@@ -111,6 +111,13 @@ export const toMatchingList =
 export const FEIDE_ID_PATTERN = /^[^@\s,]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 /** A Feide realm, e.g. `hvl.no`. */
 export const FEIDE_REALM_PATTERN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+// SECURITY: no `%`, `+`, `?`, `&`, `,`, space or name part, so the address goes into a `mailto:` link as it is and
+// cannot add a recipient, a header or a body.
+/**
+ * The address problem reports go to (`SUPPORT_EMAIL`, PROD-015): letters, digits, `.`, `_` and `-` before the `@`, a
+ * domain of at least two labels, at most 254 characters in all. The web app checks by the same rule (D-156).
+ */
+export const SUPPORT_ADDRESS_PATTERN = /^(?=.{3,254}$)[A-Za-z0-9._-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 /** A Feide group ID or prefix, e.g. `fc:fs:fs:emne:hvl.no:ppu` (D-059); a trailing `:` could never match. */
 export const FEIDE_GROUP_PATTERN = /^fc:[a-z0-9:._-]*[a-z0-9._-]$/;
 

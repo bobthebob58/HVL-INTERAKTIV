@@ -190,7 +190,8 @@ export function createApp(inputs: AppInputs): App {
   app.use('/api', h5pErrorHandler(logger));
   app.use('/h5p', authenticate, createH5pRouter(h5pRoutes, h5pAuthenticate()));
   app.use('/h5p', h5pErrorHandler(logger));
-  if (inputs.web) app.use(webRoutes(inputs.web, { canvasOrigins: env.CANVAS_ORIGINS, formActionOrigins }));
+  const webOptions = { canvasOrigins: env.CANVAS_ORIGINS, supportAddress: env.SUPPORT_EMAIL };
+  if (inputs.web) app.use(webRoutes(inputs.web, { ...webOptions, formActionOrigins }));
   app.use(portalNotFound());
   app.use(lastResortErrorHandler(logger));
   return { app, lti, studio };

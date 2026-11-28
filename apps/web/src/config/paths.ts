@@ -5,12 +5,13 @@
  *      and keeps addresses out of the markup, where they would read as user-facing text (DOC-009 lint). The studio's
  *      pages (D-089) keep their state in the address, so a filtered catalogue or a planner view can be shared
  *      (PED-003) and a planner cell can open the catalogue for its phase and course (PED-031, D-088).
- * Spec: UD-013, DATA-006, AUTH-001, LTI-006, PED-003, PED-031
+ * Spec: UD-013, DATA-006, AUTH-001, LTI-006, PED-003, PED-031, PROD-015
  * Invariants:
  *   - Every path is same-origin; an activity ID, a pattern ID and every query value are percent-encoded.
  *   - The ltik goes only into the two LTI frame addresses, as Express accepts it there (D-069).
  *   - The help and privacy links carry the page's locale (`?lang=`), which Express accepts for a page without a launch
  *     (apps/server/src/web/webRoutes.ts), so a page opened in a new tab from Canvas keeps the language (DATA-006).
+ *     The problem report link does too, and names the linking page's path (`?fra=`, PROD-015).
  *   - The studio's query names are Norwegian words (`fase`, `type`, `tid`, `emne`) and `fane` names a tab of the
  *     activity page; ./studioFilters.ts reads them back and ignores any value it does not know.
  * Collaborators: ../components/*, ../features/*, ./studioFilters.ts, apps/server/src/web/webRoutes.ts,
@@ -37,6 +38,20 @@ export const LANG_QUERY = 'lang';
  */
 export const infoHref = (path: typeof HELP_PATH | typeof PRIVACY_PATH, locale: Locale): string =>
   `${path}?${LANG_QUERY}=${locale}`;
+
+/** The problem report page (PROD-015, D-156). */
+export const PROBLEM_PATH = '/hjelp/problem';
+/** The query parameter that names the page a problem report came from. */
+export const FROM_QUERY = 'fra';
+
+/**
+ * A link to the problem report page in the language of the page that links to it, naming that page.
+ * @param locale - The linking page's locale.
+ * @param from - The linking page's path, as `usePathname` gives it: never a query or a fragment.
+ * @returns e.g. `/hjelp/problem?lang=nn&fra=%2Fapp%2Fplay`.
+ */
+export const problemHref = (locale: Locale, from?: string | null): string =>
+  `${PROBLEM_PATH}?${LANG_QUERY}=${locale}${from ? `&${FROM_QUERY}=${encodeURIComponent(from)}` : ''}`;
 
 /** The new-activity page. */
 export const NEW_ACTIVITY_PATH = '/aktivitet/ny';

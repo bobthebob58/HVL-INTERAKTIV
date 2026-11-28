@@ -8,7 +8,8 @@
   },
   "nav": {
     "help": "Help",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "problem": "Having trouble with HVL Interaktiv?"
   },
   "link": {
     "external": "(opens an external website)",
@@ -187,7 +188,9 @@
     "safety1": "The data is stored encrypted in Norway or the EEA.",
     "safety2": "The pages load no scripts, fonts or tracking from other websites. The exception is video from a video service HVL has approved, such as Panopto, when a teacher has added such a video.",
     "rightsHeading": "Your rights",
-    "rights1": "You can ask for access to, correction of and deletion of data about you. Contact HVL’s data protection officer."
+    "rights1": "You can ask for access to, correction of and deletion of data about you. Contact HVL’s data protection officer.",
+    "problemHeading": "When you report a problem",
+    "problem1": "A report of a problem with HVL Interaktiv is an ordinary e-mail that you send from your own mail program. HVL Interaktiv sends nothing itself and keeps no copy. The people who read the mailbox the e-mail goes to see your name and address and what you wrote, and HVL handles the e-mail by its rules for e-mail."
   },
   "help": {
     "title": "Help",
@@ -209,7 +212,64 @@
     "access1": "The activities must work with a keyboard and a screen reader. Correct answers are marked “✓ Correct:” and incorrect answers “✗ Incorrect:”, not by colour alone.",
     "moreHeading": "More help",
     "more1": "Ask HVL’s department for the development of learning and teaching (ALU) about learning design and universal design.",
-    "more2": "Ask TeCopp about Canvas, and HVL’s IT service desk about logging in and technical problems."
+    "more2": "Ask TeCopp about Canvas, and HVL’s IT service desk about logging in and technical problems.",
+    "problemLine": "Having trouble with HVL Interaktiv itself? Tell us about it:"
+  },
+  "problem": {
+    "title": "Having trouble with HVL Interaktiv?",
+    "intro": "Tell us briefly what happened. Your message becomes an e-mail that you send yourself, from your own mail program. You see the whole text before you send it.",
+    "privacy": "Do not write names, national identity numbers or other people’s answers.",
+    "notSetUp": "No address has been set up for such messages yet. The help page says whom you can ask.",
+    "helpLink": "Go to the help page",
+    "taskLegend": "What were you trying to do?",
+    "task": {
+      "create": "Create or change an activity",
+      "play": "Play an activity",
+      "insight": "See Innsikt",
+      "design": "Learning design or portfolio",
+      "login": "Log in",
+      "other": "Something else"
+    },
+    "happenedLabel": "What happened?",
+    "happenedHint": "Write a few sentences, at most {{max}} characters. You are welcome to copy the error message if you got one.",
+    "expectedLabel": "What did you expect to happen?",
+    "expectedHint": "Optional, at most {{max}} characters.",
+    "recursLegend": "Does it happen every time?",
+    "recurs": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "I don’t know"
+    },
+    "errorTask": "Choose what you were trying to do.",
+    "errorHappened": "Write what happened.",
+    "screenshotHeading": "Would you like to add a screenshot?",
+    "screenshot1": "Attach it to the e-mail before you send it. On Windows, press the Windows key, Shift and S. On a Mac, press Cmd, Shift and 4. On a phone it varies: see your phone’s guide.",
+    "prepare": "Write the e-mail",
+    "previewHeading": "This is what will be sent",
+    "previewIntro": "This is the whole text. You can change it in your mail program before you send it.",
+    "sendTo": "The e-mail goes to {{address}}.",
+    "send": "Open e-mail",
+    "copy": "Copy the text",
+    "copied": "The text is copied. Paste it into an e-mail to {{address}}.",
+    "copyFailed": "The text could not be copied. Select the text above and copy it yourself.",
+    "tooLong": "The text is too long to come along when the e-mail opens. Press «Copy the text» first, and paste it into the e-mail.",
+    "subject": "HVL Interaktiv: problem",
+    "pasteBody": "Paste the text you copied from the page «Having trouble with HVL Interaktiv?».",
+    "mail": {
+      "task": "What were you trying to do",
+      "happened": "What happened",
+      "expected": "What did you expect to happen",
+      "recurs": "Does it happen every time",
+      "facts": "Technical details",
+      "page": "Page",
+      "canvas": "From Canvas",
+      "yes": "yes",
+      "no": "no",
+      "language": "Language",
+      "time": "Time",
+      "browser": "Browser",
+      "window": "Window"
+    }
   },
   "notFound": {
     "title": "Page not found",

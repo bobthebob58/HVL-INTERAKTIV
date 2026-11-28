@@ -60,6 +60,7 @@ describe('[DATA-011] the web app’s sources stay first-party and nonce-safe', (
       'app/(portal)/aktivitet/[id]/page.tsx',
       'app/(portal)/aktivitet/ny/page.tsx',
       'app/(portal)/hjelp/page.tsx',
+      'app/(portal)/hjelp/problem/page.tsx',
       'app/(portal)/laeringsdesign/innhaldsbank/page.tsx',
       'app/(portal)/laeringsdesign/monster/[patternId]/page.tsx',
       'app/(portal)/laeringsdesign/page.tsx',

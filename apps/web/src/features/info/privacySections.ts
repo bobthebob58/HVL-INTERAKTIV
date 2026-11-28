@@ -2,7 +2,7 @@
  * privacySections — the sections of the privacy notice, as message keys in reading order.
  *
  * Why: the notice's order lives apart from the page file, which Next.js allows to export only page fields (DATA-006).
- * Spec: DATA-006
+ * Spec: DATA-006, PROD-015
  * Invariants:
  *   - Every key exists in nn, nb and en (the locale files are checked for the same keys).
  *   - Each sentence about what is kept, and for how long, matches a row of docs/privacy/DATA-INVENTORY.md; the content
@@ -12,9 +12,12 @@
  *   - PRIVACY: `privacy.who3` promises nothing that is not built: the administrator role opens no answers and no
  *     aggregates (D-106), and the tool for access and erasure requests logs each use (D-108). `privacy.learners4`
  *     names the choices at a Branching Scenario's decisions, which are stored since D-154.
+ *   - PRIVACY: `privacy.problem1` says that a problem report is an e-mail from the person's own mail program and
+ *     that the service keeps no copy, as ../problemReport/ does (PROD-015, D-156).
  * Collaborators: ../../components/TextSections.tsx, ../../app/(portal)/personvern/page.tsx.
  * Tests: apps/web/test/components/TextSections.test.tsx, apps/web/test/features/privacyNotice.test.ts,
- *   apps/web/test/features/privacyNoticeScope.test.ts, apps/web/test/features/privacyNoticeReaders.test.ts
+ *   apps/web/test/features/privacyNoticeScope.test.ts, apps/web/test/features/privacyNoticeReaders.test.ts,
+ *   apps/web/test/features/problemReport/problemReportPrivacy.test.ts
  */
 import type { TextSection } from '../../components/TextSections';
 
@@ -59,5 +62,6 @@ export const PRIVACY_SECTIONS: readonly TextSection[] = [
     texts: ['privacy.staff1', 'privacy.staff2', 'privacy.staff3'],
   },
   { heading: 'privacy.safetyHeading', kind: 'paragraphs', texts: ['privacy.safety1', 'privacy.safety2'] },
+  { heading: 'privacy.problemHeading', kind: 'paragraphs', texts: ['privacy.problem1'] },
   { heading: 'privacy.rightsHeading', kind: 'paragraphs', texts: ['privacy.rights1'] },
 ];

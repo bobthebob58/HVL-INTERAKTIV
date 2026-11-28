@@ -44,11 +44,13 @@ export const NOT_FOUND_PATH = '/finst-ikkje';
 
 /**
  * The web app's pages that need no activity, as a signed-out visitor and an author see them: from S5 also the
- * studio's guide (public) and its author pages, which show a sign-in prompt to a visitor (D-089).
+ * studio's guide (public) and its author pages, which show a sign-in prompt to a visitor (D-089), and from step 40 the
+ * problem report page (PROD-015, D-156).
  */
 export const PLAIN_ROUTES = [
   '/',
   '/hjelp',
+  '/hjelp/problem',
   '/personvern',
   '/aktivitet/ny',
   NOT_FOUND_PATH,
