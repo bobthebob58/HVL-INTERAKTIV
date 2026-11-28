@@ -240,6 +240,24 @@ example +7 and +21 days) and a one-click copy to place in a later Canvas module.
   on **Sjekk og publiser** for as long as the activity is published, with the studio's copy (`PROD-007`) in one
   press. The suggestion advises: it sets no reminder and stores nothing.
 
+#### PROD-015 · SHOULD · S6 · Report a problem
+Every page of the web app has a link, «Har du problem med HVL Interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address HVL sets (`SUPPORT_EMAIL`).
+Technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a Canvas page. The service sends nothing itself and stores nothing. Without an address set, the link is not
+shown.
+- **Acceptance:** The link is in the footer of every page of the web app, the portal and the Canvas page, when an
+  address is set, and nowhere when none is; the help page leads to it too, so the server's own pages reach it
+  through «Hjelp». From Canvas it opens in a new tab and keeps the language. A missing description is listed in an
+  error summary linked to its field. The `mailto:` link names exactly the set address and carries the subject and
+  the text; no text a person types can add a recipient or a header. The facts never hold a query string, an
+  `ltik`, a name, an e-mail address or a Feide ID. A copy button copies the same text and confirms it with an icon
+  and text.
+- **Verify:** Unit tests of the text builder; component tests of the form and the footer; a browser test from a
+  portal page and from a Canvas launch; the accessibility suites on `/hjelp/problem`.
+- **Added (D-156, 2026-11-28):** at the owner's request.
+
 ---
 
 ## 6. Non-functional requirements
