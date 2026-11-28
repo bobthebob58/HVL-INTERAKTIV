@@ -3,10 +3,11 @@
  * the package's `content/` folder.
  *
  * Why: when Lumi imports a package it copies each referenced file with `path.join(packageDir, 'content',
- *      reference)` and then runs the file sanitisers on that path (ContentStorer.copyFromDirectoryToTemporary).
- *      The zip guard only checks entry names, so a `path` of `../../x.svg` in content.json would make the SVG
- *      sanitiser rewrite a file outside the package. Every reference is checked before Lumi sees the package.
- * Spec: SEC-005, SEC-001
+ *      reference)` and then runs the file checks and the malware scan on that path
+ *      (ContentStorer.copyFromDirectoryToTemporary). The zip guard only checks entry names, so a `path` of
+ *      `../../x.png` in content.json would make Lumi read, and store as the author's, a file outside the
+ *      package. Every reference is checked before Lumi sees the package.
+ * Spec: SEC-005
  * Invariants:
  *   - Every string under a `path` key counts as a reference (Lumi's file objects are `{ path, mime, … }`). Only
  *     what Lumi itself skips as a web URL is skipped: a lower-case `http://` or `https://` prefix, nothing else.

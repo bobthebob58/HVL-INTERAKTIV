@@ -1,21 +1,19 @@
 /**
- * textFormats — content checks for the text extensions (json, vtt, webvtt, txt, csv, svg).
+ * textFormats — content checks for the text extensions (json, vtt, webvtt, txt, csv).
  *
  * Why: text files have no magic bytes, so SEC-002 checks their structure instead. A text file must never be
  *      something a browser would sniff as HTML or XML (WHATWG MIME Sniffing, "identify unknown MIME type"),
- *      and must not be a binary file in disguise. An SVG must really be an SVG document.
- * Spec: SEC-002
+ *      and must not be a binary file in disguise. SVG is not a text type here: it is not accepted at all
+ *      (SEC-001, D-155), so SVG text under one of these extensions is refused like any other markup.
+ * Spec: SEC-002, SEC-001
  * Invariants:
  *   - UTF-16 and UTF-32 byte-order marks are refused (we serve text as UTF-8, and a BOM overrides the charset).
  *   - No NUL byte in the first 8 KB; file-type may only report the listed textual types.
- *   - Except for SVG, the first byte after an optional UTF-8 BOM and any whitespace or control bytes is not "<",
- *     and lies within the first 64 KB. This is stricter than the WHATWG table and also covers `<?xml`, `<svg`
- *     and comments.
+ *   - The first byte after an optional UTF-8 BOM and any whitespace or control bytes is not "<", and lies within
+ *     the first 64 KB. This is stricter than the WHATWG table and also covers `<?xml`, `<svg` and comments.
  *   - json: valid UTF-8 that JSON.parse accepts, checked in portions without parsing it into memory
  *     (./jsonFileCheck.ts, D-143). vtt/webvtt: optional BOM, then "WEBVTT" and a separator.
- *   - svg: after an optional prolog (XML declaration, processing instructions, comments, DOCTYPE) the root
- *     start tag is exactly `<svg`.
- * Collaborators: ../FileTypeSniffer.ts, ./jsonFileCheck.ts; ../SvgSanitizer.ts cleans SVG content afterwards.
+ * Collaborators: ../FileTypeSniffer.ts, ./jsonFileCheck.ts.
  * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */
 import { open } from 'node:fs/promises';
@@ -32,13 +30,12 @@ const TEXTUAL_DETECTIONS: Readonly<Record<string, readonly string[]>> = {
   webvtt: ['vtt'],
   txt: ['vtt', 'vcf', 'ics'],
   csv: ['vtt', 'vcf', 'ics'],
-  svg: ['xml'],
 };
 
 /**
  * Tells whether an extension is checked as text.
  * @param extension - Lower-cased extension without the dot.
- * @returns True for json, vtt, webvtt, txt, csv and svg.
+ * @returns True for json, vtt, webvtt, txt and csv.
  */
 export const isTextExtension = (extension: string): boolean => Object.hasOwn(TEXTUAL_DETECTIONS, extension);
 
@@ -59,39 +56,6 @@ function contentStart(head: Buffer): number {
     else break;
   }
   return i;
-}
-
-/** Index of the ">" that closes a DOCTYPE starting at `start`, skipping quoted text and an internal subset. */
-function doctypeEnd(text: string, start: number): number {
-  let quote = '';
-  let depth = 0;
-  for (let i = start + 9; i < text.length; i += 1) {
-    const c = text[i];
-    if (quote) quote = c === quote ? '' : quote;
-    else if (c === '"' || c === "'") quote = c;
-    else if (c === '[') depth += 1;
-    else if (c === ']') depth -= 1;
-    else if (c === '>' && depth <= 0) return i;
-  }
-  return -1;
-}
-
-/** True when the document element of the SVG text is `<svg`, after an optional prolog. */
-function hasSvgRoot(head: Buffer): boolean {
-  const text = head.toString('latin1');
-  const skip = (from: number) => from + contentStart(head.subarray(from));
-  const after = (at: number, length: number) => (at < 0 ? -1 : at + length);
-  let i = skip(0);
-  for (;;) {
-    let end: number;
-    if (text.startsWith('<?', i)) end = after(text.indexOf('?>', i + 2), 2);
-    else if (text.startsWith('<!--', i)) end = after(text.indexOf('-->', i + 4), 3);
-    else if (text.slice(i, i + 9).toUpperCase() === '<!DOCTYPE') end = after(doctypeEnd(text, i), 1);
-    else break;
-    if (end < 0) return false;
-    i = skip(end);
-  }
-  return /^<svg[\s/>]/.test(text.slice(i, i + 5));
 }
 
 /** True when a caption file starts with an optional BOM, then "WEBVTT" and a space, tab, line break or the end. */
@@ -115,7 +79,7 @@ async function readHead(path: string): Promise<Buffer> {
 /**
  * Checks a file whose extension is a text format.
  * @param path - Path of the uploaded file.
- * @param extension - Lower-cased extension without the dot (json, vtt, webvtt, txt, csv or svg).
+ * @param extension - Lower-cased extension without the dot (json, vtt, webvtt, txt or csv).
  * @param detected - file-type's result for the file; undefined when it recognised nothing.
  * @returns True when the content fits the extension and cannot be sniffed as HTML.
  */
@@ -128,7 +92,6 @@ export async function matchesTextFormat(
   if (!textual || (detected && !textual.includes(detected.ext))) return false;
   const head = await readHead(path);
   if (hasWideBom(head) || head.subarray(0, NUL_WINDOW).includes(0)) return false;
-  if (extension === 'svg') return hasSvgRoot(head);
   // SECURITY: no text file may begin with markup; browsers sniff "<" starts as HTML or XML (WHATWG table).
   // A head that is only whitespace hides the first real byte, so a full head of it is refused as well.
   const start = contentStart(head);

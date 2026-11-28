@@ -73,15 +73,15 @@ function probeApp(maxFileSize = 1024): { app: express.Express; seen: Seen } {
 }
 
 describe('readMultipart', () => {
-  it('[SEC-001] keeps the lower-cased extension and takes the MIME type from it, not from the browser', async () => {
+  it('[SEC-002] keeps the lower-cased extension and takes the MIME type from it, not from the browser', async () => {
     const { app, seen } = probeApp();
     await request(app)
       .post('/u')
       .field('contentId', '0')
-      .attach('file', Buffer.from('<svg/>'), { filename: 'Logo.SVG', contentType: 'image/png' });
-    expect(seen.file?.tempFilePath).toMatch(/[/\\]upload\.svg$/);
-    expect(seen.file).toMatchObject({ name: 'Logo.SVG', mimetype: 'image/svg+xml', size: 6 });
-    expect(seen.content).toBe('<svg/>');
+      .attach('file', Buffer.from('WEBVTT'), { filename: 'Tekst.VTT', contentType: 'text/html' });
+    expect(seen.file?.tempFilePath).toMatch(/[/\\]upload\.vtt$/);
+    expect(seen.file).toMatchObject({ name: 'Tekst.VTT', mimetype: 'text/vtt', size: 6 });
+    expect(seen.content).toBe('WEBVTT');
     expect(seen.fields).toEqual({ contentId: '0' });
     expect(seen.folderAfterCleanup).toBe(false);
   });

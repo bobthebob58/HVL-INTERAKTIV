@@ -30,7 +30,7 @@ Some code looks odd because it is right. Do not make it ordinary; give it a shor
 follow instead. Examples you will meet:
 
 - Security checks that look redundant but guard a different path (`SECURITY:` tags: the ltik check on every use, not
-  only at launch, D-050; the SVG checks on both upload paths, D-044).
+  only at launch, D-050; the SVG refusal on both upload paths, D-155).
 - H5P and Lumi workarounds (`UPSTREAM:` tags; D-080's run-time accessibility repairs, D-111's language overlay).
 - Timing guards in the browser tests and the editor's save readiness (D-113's red-`main` fix).
 - The materialized CTE in the grade worker's claim, which looks like an over-complicated `UPDATE … WHERE id IN (…)`

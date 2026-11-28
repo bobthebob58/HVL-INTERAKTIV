@@ -42,14 +42,15 @@
       "notH5p": "Fila er ikkje ei H5P-pakke (.h5p).",
       "librariesNotInstalled": "Pakka treng innhaldstypar som ikkje er installerte: {{libraries}}. Be ein administrator om å installere dei.",
       "libraryVersionMismatch": "Pakka inneheld ein annan versjon av {{libraries}} enn den som er installert. Be ein administrator om å sjå på pakka.",
+      "svgNotAccepted": "Pakka inneheld SVG-biletet «{{entry}}». SVG-filer kan ikkje brukast i HVL Interaktiv, så ingenting vart importert. Byt ut biletet med ei PNG-fil i aktiviteten pakka kjem frå, og importer pakka på nytt.",
+      "fileNotAllowed": "Pakka inneheld fila «{{entry}}». Filtypen «.{{extension}}» er ikkje tillaten, så ingenting vart importert.",
+      "fileWithoutType": "Pakka inneheld fila «{{entry}}», som ikkje har nokon filtype. Slike filer er ikkje tillatne, så ingenting vart importert.",
       "librarySecrets": "Pakka inneheld innhaldstypar med løyndomar frå maskina dei vart bygde på, til dømes tilgangsnøklar: {{libraries}}. Ingenting vart installert. Bruk innhaldstypar frå ei pakke som er bygd og kontrollert for HVL Interaktiv."
     },
     "file": {
       "notAllowed": "Filtypen «.{{extension}}» er ikkje tillaten.",
       "typeMismatch": "Innhaldet i fila passar ikkje til filtypen «.{{extension}}».",
-      "svgRejected": "SVG-fila kan ikkje brukast fordi ho inneheld definisjonar som kan vere skadelege.",
-      "svgTooComplex": "SVG-fila er for kompleks til at ho kan kontrollerast, så ho vart ikkje lagra. Gjer teikninga enklare, eller lagre ho som PNG.",
-      "svgCheckBusy": "SVG-fila kunne ikkje kontrollerast akkurat no, så ho vart ikkje lagra. Prøv igjen om litt.",
+      "svgNotAccepted": "SVG-filer kan ikkje lastast opp. Lagre biletet som PNG, og last det opp på nytt.",
       "tooLarge": "Fila er større enn {{maxMb}} MB.",
       "malwareFound": "Viruskontrollen fann skadeleg innhald i fila, så ho vart ikkje lagra.",
       "scanUnavailable": "Fila kunne ikkje kontrollerast for virus akkurat no, så ho vart ikkje lagra. Prøv igjen om litt."

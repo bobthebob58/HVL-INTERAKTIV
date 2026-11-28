@@ -70,7 +70,7 @@ describe('[NFR-004] CI runs the maintainability gates', () => {
     expect(runs('--only-shell')).toBe(false);
   });
 
-  it('[H5P-003] never contacts the H5P Hub and installs the browser for the SVG rendering test', () => {
+  it('[H5P-003] never contacts the H5P Hub and installs the browser for the browser tests', () => {
     expect(ci).not.toMatch(/hub:check|fetch-seed-packages|hub-api\.h5p\.org/);
     expect(runs('playwright-core install --with-deps chromium')).toBe(true);
   });

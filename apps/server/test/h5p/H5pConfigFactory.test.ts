@@ -141,6 +141,14 @@ describe('[SEC-002] narrowed content allowlist', () => {
     }
   });
 
+  it('[SEC-001] SVG is not a content file type, and library folders keep it for their own icons', async () => {
+    // Act
+    const config = await createH5pConfig(undefined, OPTIONS);
+    // Assert: Lumi checks a package's content/ files against the content list alone
+    expect(config.contentWhitelist.split(' ')).not.toContain('svg');
+    expect(config.libraryWhitelist.split(' ')).toContain('svg');
+  });
+
   it('[SEC-002] library folders may also hold scripts, styles and web fonts, content files never', async () => {
     const config = await createH5pConfig(undefined, OPTIONS);
     expect(config.libraryWhitelist).toBe(LIBRARY_WHITELIST);

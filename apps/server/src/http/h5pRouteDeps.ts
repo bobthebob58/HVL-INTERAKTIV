@@ -37,7 +37,7 @@ export interface H5pRouteDeps {
   readonly ajax: H5PAjaxEndpoint;
   /** The permission system of editor and player. */
   readonly permissions: IPermissionSystem<HvlH5pUser>;
-  /** Sanitisers for uploaded files (file-type sniffer, SVG sanitiser). */
+  /** The checks for uploaded files (the file-type sniffer, which also refuses SVG). */
   readonly fileSanitizers: readonly IFileSanitizer[];
   /** Verifies the grants in the player's content-file URLs (`<files origin>/h5p/files/<grant>/…`). */
   readonly fileGrants: ContentFileGrants;

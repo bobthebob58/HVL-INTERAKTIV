@@ -1,21 +1,21 @@
 /**
  * memoryBudget — what memory the server may use against what its container gives it, said once at start.
  *
- * Why: every single thing the server does has a ceiling (one upload, one SVG, one insight view, one export),
+ * Why: every single thing the server does has a ceiling (one upload, one insight view, one export),
  *      but nobody was told whether their sum fits the container. Without any limit a runaway process can take
  *      the machine; with one below the sum the kernel stops the server without a line in its log, where Node's
  *      own heap limit at least says "heap out of memory". One start line gives the three numbers, and a warning
  *      follows when they do not fit (D-134).
  * Spec: NFR-002, NFR-006, NFR-007
  * Invariants:
- *   - Needed = Node's heap limit + the SVG worker's limit (D-119) + the server outside its heap + Chromium for
- *     `PDF_MAX_CONCURRENCY` exports + the temporary folder when it is kept in memory (a tmpfs counts against the
- *     container). The last three are measured figures, rounded up (D-134).
+ *   - Needed = Node's heap limit + the server outside its heap + Chromium for `PDF_MAX_CONCURRENCY` exports + the
+ *     temporary folder when it is kept in memory (a tmpfs counts against the container). The last three are
+ *     measured figures, rounded up (D-134). The SVG worker's 512 left the sum with the SVG cleaning (D-155).
  *   - Warns, never refuses: an estimate must not keep a working installation from starting. Production without
  *     any limit warns; a limit below the need warns in every mode.
  *   - The line holds numbers only.
- * Collaborators: ./main.ts (logs it at start), ../security/svg/svgCleaningLimits.ts, docs/ops/docker.md (the
- *   budget for operators), deploy/compose.app.yml (the example limit).
+ * Collaborators: ./main.ts (logs it at start), docs/ops/docker.md (the budget for operators),
+ *   deploy/compose.app.yml (the example limit).
  * Tests: apps/server/test/server/memoryBudget.test.ts
  */
 import { statfsSync } from 'node:fs';
@@ -23,13 +23,15 @@ import { tmpdir, totalmem } from 'node:os';
 import { getHeapStatistics } from 'node:v8';
 import type { Logger } from 'pino';
 import type { Env } from '../config/env.js';
-import { SVG_CLEANING_LIMITS } from '../security/svg/svgCleaningLimits.js';
 
 const MB = 1024 * 1024;
 /** Linux's file system type of a folder kept in memory. */
 const TMPFS = 0x01021994;
 
-/** The server process outside its heap (code, buffers, the idle SVG worker): about 250 MB measured, in MiB. */
+/**
+ * The server process outside its heap (code, buffers): about 250 MB measured, in MiB.
+ * WHY: the figure was measured with the idle SVG worker in it; it is not lowered without a new measurement (D-155).
+ */
 export const OUTSIDE_HEAP_MB = 256;
 /** Chromium while it prints one PDF: 246 MB measured, in MiB. */
 export const CHROMIUM_BASE_MB = 256;
@@ -71,8 +73,7 @@ export interface MemoryBudget {
 export function memoryBudgetOf(facts: MemoryFacts): MemoryBudget {
   const heapLimitMb = Math.ceil(facts.heapLimitBytes / MB);
   const chromiumMb = CHROMIUM_BASE_MB + Math.max(0, facts.pdfExportsAtOnce - 1) * CHROMIUM_PER_EXPORT_MB;
-  const besideHeapMb =
-    SVG_CLEANING_LIMITS.memoryMb + OUTSIDE_HEAP_MB + chromiumMb + Math.ceil(facts.temporaryFolderBytes / MB);
+  const besideHeapMb = OUTSIDE_HEAP_MB + chromiumMb + Math.ceil(facts.temporaryFolderBytes / MB);
   const neededMb = heapLimitMb + besideHeapMb;
   const sizes = { heapLimitMb, besideHeapMb, neededMb };
   if (facts.containerLimitBytes === undefined)

@@ -44,7 +44,8 @@ export const ALLOWED = new Set([
   'LGPL-3.0-only',
   'LGPL-3.0-or-later',
   'MIT',
-  // WHY: MIT without the attribution condition (@csstools/color-helpers via jsdom); it adds no restriction.
+  // WHY: MIT without the attribution condition; it adds no restriction. It came with jsdom, which is a test
+  // dependency only since D-155, so no production package carries it now.
   'MIT-0',
   'MPL-2.0',
   'Python-2.0',

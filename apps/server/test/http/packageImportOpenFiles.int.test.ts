@@ -17,6 +17,7 @@ import { requestAs } from '../support/requestAs.js';
 import { describeWithServices } from '../support/services.js';
 import { libraryFolder } from '../support/syntheticLibraries.js';
 import { MULTI_CHOICE } from '../support/tenTypeLibraries.js';
+import { PNG_1X1 } from '../support/uploadFixtures.js';
 
 const PARAMS = { question: 'Importert?', answers: ['Ja'] };
 /** Text that deflate cannot shrink much, so the entry's data is far larger than one read of the file. */
@@ -63,9 +64,9 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
     '[SEC-005] a package with an entry that declares another size than it has is refused and leaves no open file',
     async () => {
       // Arrange
-      const files = { 'content/images/large.bin': bulky(512 * 1024) };
+      const files = { 'content/files/large.txt': bulky(512 * 1024) };
       const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS, files });
-      declareSize(path, 'content/images/large.bin', 1000);
+      declareSize(path, 'content/files/large.txt', 1000);
       // Act
       const res = await importAs(author, path);
       // Assert
@@ -114,9 +115,8 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
     '[SEC-005] a file reference the storage would refuse is refused before the package is unpacked, however often',
     async () => {
       // Arrange: the file is in the package, but its reference has a segment the storage does not accept.
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>';
-      const params = { ...PARAMS, media: { path: './images/drawing.svg', mime: 'image/svg+xml' } };
-      const files = { 'content/images/drawing.svg': svg };
+      const params = { ...PARAMS, media: { path: './images/drawing.png', mime: 'image/png' } };
+      const files = { 'content/images/drawing.png': PNG_1X1 };
       const path = await buildH5pPackage({ main: MULTI_CHOICE, params, files });
       // Act
       const answers = [];
@@ -126,7 +126,7 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
         expect(res.status).toBe(400);
         expect(res.body).toMatchObject({ errorCode: 'upload.archive.unsafePath' });
       }
-      expect(openFilesUnder('drawing.svg')).toEqual([]);
+      expect(openFilesUnder('drawing.png')).toEqual([]);
       expect(openFilesUnder(UPLOAD)).toEqual([]);
     },
   );

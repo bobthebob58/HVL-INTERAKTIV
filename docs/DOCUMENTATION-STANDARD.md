@@ -46,18 +46,25 @@ Use exactly these labels. Omit a label only when it truly does not apply, never 
 
 ```ts
 /**
- * SvgSanitizer — removes executable content from SVG files that authors upload.
+ * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: @lumieducation/h5p-server up to and including 10.0.4 is affected by
- *      CVE-2025-7062 (stored XSS through uploaded files) and no fixed release
- *      exists, so HVL Interaktiv sanitises every SVG itself (decision D-003).
- * Spec: SEC-001
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
+ *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ * Spec: SEC-002, SEC-001
  * Invariants:
- *   - Output never contains <script>, on* attributes, <foreignObject>,
- *     <!DOCTYPE> or <!ENTITY>.
- *   - Never throws on malformed input; returns NotSanitized and the file is rejected.
- * Collaborators: registered in H5pEditorFactory via `fileSanitizers`.
- * Tests: apps/server/test/security/SvgSanitizer.test.ts
+ *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).
+ *   - SECURITY: `svg` is outside the list and has its own message, `upload.file.svgNotAccepted`, which names PNG:
+ *     an SVG can carry script, and none is accepted or cleaned (SEC-001, D-155). The file is not read.
+ *   - Binary extensions need a matching file-type detection (./sniff/binaryFormats.ts); raster images must also
+ *     pass the polyglot checks (./sniff/imagePolyglots.ts). Text extensions follow ./sniff/textFormats.ts.
+ *   - Fails closed: an extension with no rule, a detection error or any mismatch is refused (`typeMismatch`).
+ *   - Never changes the file; returns NotSanitized when the file is acceptable.
+ * Collaborators: the one entry of `fileSanitizers` of H5PEditor (editor uploads and package imports); Lumi
+ *   turns any thrown error into `upload-validation-error`, so routes that want the message call `sanitize`
+ *   themselves first (../http), and a package's content files are checked by name before Lumi unpacks it
+ *   (../h5p/libraries/packageContentFileTypes.ts). Uses file-type 22.
+ * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */
 ```
 
@@ -116,10 +123,11 @@ complete tour of the security-relevant lines.
 #### DOC-004 · MUST · S1 · Requirement IDs connect spec, code and tests
 - Code: `Spec:` in the module header and/or `@spec` in TSDoc.
 - Tests: the title of an `it()` or `test()` call that runs starts with the ID in brackets:
-  `it('[SEC-001] strips inline <script> elements', …)`. Mentions in comments, strings, `describe` titles
-  and skipped tests do not count (D-033). A test that pins a bug in an upstream library passes while the
-  upstream code is unsafe, so it proves nothing: its title starts with `upstream pin: ` instead, and its
-  `describe` title and module header name the requirement the workaround protects.
+  `it('[SEC-001] refuses an SVG by its name, in any letter case and as a dot-file, whatever it holds', …)`.
+  Mentions in comments, strings, `describe` titles and skipped tests do not count (D-033). A test that pins a
+  bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
+  with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
+  workaround protects.
 - `node tools/spec-trace/specTrace.mjs` (wired as `npm run spec:trace` in Session 1) regenerates
   `docs/TRACEABILITY.md`. With `--check` it fails CI on: duplicate IDs, references to unknown IDs,
   and **MUST** requirements of completed sessions that have no test reference.
@@ -141,7 +149,8 @@ Sections, in order:
   or `// Act and assert` where the steps interleave). `npm run doc:lint` fails on an `it()`/`test()` body of
   more than 10 lines whose comments do not name its Act and Assert steps.
 - Every fixture directory has a `README.md` that says what each fixture represents and why it exists
-  (e.g. `svg/xxe-external-entity.svg — standalone="no" with an external entity; must be neutralised`).
+  (e.g. `V-IMG-ALT/positive-branching-start-image-without-alt.json — a BranchingScenario start image whose alt text
+  is blank`).
 - Table-driven tests (`it.each`) are preferred for permission and role matrices, so the table in the
   test matches the table in the spec.
 

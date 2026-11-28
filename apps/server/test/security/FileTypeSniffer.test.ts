@@ -1,8 +1,9 @@
 /**
  * Tests for the file-type sniffer: magic bytes per allowlisted extension, polyglots, HTML-sniffable text,
- * extensions outside the allowlist and the image formats D-030 keeps away from image-size.
+ * extensions outside the allowlist, SVG refused by its name and under other names (D-155), and the image
+ * formats D-030 keeps away from image-size.
  *
- * Spec: SEC-002
+ * Spec: SEC-001, SEC-002
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -38,6 +39,8 @@ const expectMismatch = async (name: string, data: Buffer | string): Promise<void
   expect((await rejection(name, data)).messageKey, name).toBe('upload.file.typeMismatch');
 };
 const html = '<!DOCTYPE html><html><body><script>alert(document.domain)</script></body></html>';
+const SCRIPTED_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script></svg>';
 
 describe('[SEC-002] FileTypeSniffer', () => {
   const allowlisted = CONTENT_WHITELIST.split(' ');
@@ -66,10 +69,6 @@ describe('[SEC-002] FileTypeSniffer', () => {
       ['bom.vtt', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('WEBVTT\n')])],
       ['bom.json', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('[1]')])],
       ['empty.txt', Buffer.alloc(0)],
-      [
-        'inkscape.svg',
-        '<?xml version="1.0"?>\n<!-- x -->\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x">\n<svg/>',
-      ],
     ];
     // Act and assert: each variant passes unchanged
     for (const [name, data] of variants) {
@@ -99,7 +98,6 @@ describe('[SEC-002] FileTypeSniffer', () => {
       ['report.docx', await bytes.ooxml('xlsx')],
       ['sheet.xlsx', await bytes.odf('spreadsheet')],
       ['slides.odp', await bytes.ooxml('pptx')],
-      ['drawing.svg', bytes.png()],
       ['data.json', bytes.pdf()],
     ];
     // Act and assert: each is refused as a type mismatch
@@ -127,11 +125,34 @@ describe('[SEC-002] FileTypeSniffer', () => {
       ['data.json', '<html></html>'],
       ['data.json', '{"a":'],
       ['data.json', Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x3a, 0x31, 0x7d])],
-      ['drawing.svg', html],
-      ['drawing.svg', '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><svg/></html>'],
     ];
     // Act and assert: each is refused as a type mismatch
     for (const [name, data] of cases) await expectMismatch(name, data);
+  });
+
+  it('[SEC-001] refuses an SVG by its name, in any letter case and as a dot-file, whatever it holds', async () => {
+    // Arrange
+    const names = ['drawing.svg', 'Logo.SVG', 'a.SvG', '.svg'];
+    // Act
+    const scripted = await Promise.all(names.map((name) => rejection(name, SCRIPTED_SVG)));
+    const harmless = await rejection('tom.svg', bytes.png());
+    // Assert: one message, which names the type to use
+    for (const error of [...scripted, harmless]) expect(error.messageKey).toBe('upload.file.svgNotAccepted');
+    expect(t('upload.file.svgNotAccepted', {}, 'nn')).toContain('PNG');
+    expect(allowlisted).not.toContain('svg');
+  });
+
+  it('[SEC-001] refuses SVG text under every text and picture name on the list', async () => {
+    // Arrange: the same drawing, plain, behind an XML declaration and behind a byte-order mark
+    const prolog = `<?xml version="1.0"?>\n<!-- x -->\n${SCRIPTED_SVG}`;
+    const marked = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(`  \n${SCRIPTED_SVG}`)]);
+    const names = ['a.txt', 'a.csv', 'a.json', 'a.vtt', 'a.webvtt', 'a.png', 'a.jpg', 'a.gif', 'a.webp'];
+    // Act and assert: each is refused as a type mismatch
+    for (const name of names) {
+      await expectMismatch(name, SCRIPTED_SVG);
+      await expectMismatch(name, prolog);
+      await expectMismatch(name, marked);
+    }
   });
 
   it('[SEC-002] refuses extensions outside the allowlist', async () => {

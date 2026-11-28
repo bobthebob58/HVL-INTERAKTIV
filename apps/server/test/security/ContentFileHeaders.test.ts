@@ -50,7 +50,7 @@ describe('[SEC-004] ContentFileHeaders', () => {
     );
   });
 
-  it('[SEC-004] SVG and documents are attachments; images, audio, video and captions are inline', () => {
+  it('[SEC-004] documents and a stored SVG are attachments; images, audio, video and captions are inline', () => {
     for (const ext of allowlisted) {
       const disposition = contentDispositionFor(`file.${ext}`);
       if (INLINE.includes(ext)) expect(disposition, ext).toBe('inline');
@@ -81,7 +81,6 @@ describe('[SEC-004] ContentFileHeaders', () => {
     expect(contentTypeFor('a.json')).toBe('application/json; charset=utf-8');
     expect(contentTypeFor('a.vtt')).toBe('text/vtt; charset=utf-8');
     expect(contentTypeFor('a.webvtt')).toBe('text/vtt; charset=utf-8');
-    expect(contentTypeFor('a.svg')).toBe('image/svg+xml; charset=utf-8');
     for (const ext of ['png', 'mp4', 'mp3', 'pdf', 'docx'])
       expect(contentTypeFor(`a.${ext}`)).not.toContain('charset');
   });
@@ -120,5 +119,17 @@ describe('[SEC-004] ContentFileHeaders', () => {
     }
     // Act and assert: the case of the extension does not matter.
     expect(contentTypeFor('IMAGE.PNG')).toBe('image/png');
+  });
+
+  it('[SEC-001] an SVG still in storage has no type of its own: a download a browser does not draw', () => {
+    // Act
+    const headers = ['teikning.svg', 'Figur.SVG', '.svg'].map((name) => contentFileHeaders(name));
+    // Assert
+    for (const header of headers) {
+      expect(header['Content-Type']).toBe('application/octet-stream');
+      expect(header['Content-Disposition']).toMatch(/^attachment;/);
+      expect(header['X-Content-Type-Options']).toBe('nosniff');
+      expect(header['Content-Security-Policy']).toBe(USER_FILE_CSP);
+    }
   });
 });

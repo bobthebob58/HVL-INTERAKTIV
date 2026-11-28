@@ -42,14 +42,15 @@
       "notH5p": "Filen er ikke en H5P-pakke (.h5p).",
       "librariesNotInstalled": "Pakken trenger innholdstyper som ikke er installert: {{libraries}}. Be en administrator om å installere dem.",
       "libraryVersionMismatch": "Pakken inneholder en annen versjon av {{libraries}} enn den som er installert. Be en administrator om å se på pakken.",
+      "svgNotAccepted": "Pakken inneholder SVG-bildet «{{entry}}». SVG-filer kan ikke brukes i HVL Interaktiv, så ingenting ble importert. Bytt ut bildet med en PNG-fil i aktiviteten pakken kommer fra, og importer pakken på nytt.",
+      "fileNotAllowed": "Pakken inneholder filen «{{entry}}». Filtypen «.{{extension}}» er ikke tillatt, så ingenting ble importert.",
+      "fileWithoutType": "Pakken inneholder filen «{{entry}}», som ikke har noen filtype. Slike filer er ikke tillatt, så ingenting ble importert.",
       "librarySecrets": "Pakken inneholder innholdstyper med hemmeligheter fra maskinen de ble bygd på, for eksempel tilgangsnøkler: {{libraries}}. Ingenting ble installert. Bruk innholdstyper fra en pakke som er bygd og kontrollert for HVL Interaktiv."
     },
     "file": {
       "notAllowed": "Filtypen «.{{extension}}» er ikke tillatt.",
       "typeMismatch": "Innholdet i filen passer ikke til filtypen «.{{extension}}».",
-      "svgRejected": "SVG-filen kan ikke brukes fordi den inneholder definisjoner som kan være skadelige.",
-      "svgTooComplex": "SVG-filen er for kompleks til at den kan kontrolleres, så den ble ikke lagret. Forenkle tegningen, eller lagre den som PNG.",
-      "svgCheckBusy": "SVG-filen kunne ikke kontrolleres akkurat nå, så den ble ikke lagret. Prøv igjen om litt.",
+      "svgNotAccepted": "SVG-filer kan ikke lastes opp. Lagre bildet som PNG, og last det opp på nytt.",
       "tooLarge": "Filen er større enn {{maxMb}} MB.",
       "malwareFound": "Viruskontrollen fant skadelig innhold i filen, så den ble ikke lagret.",
       "scanUnavailable": "Filen kunne ikke kontrolleres for virus akkurat nå, så den ble ikke lagret. Prøv igjen om litt."

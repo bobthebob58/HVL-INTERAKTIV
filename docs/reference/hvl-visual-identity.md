@@ -212,7 +212,8 @@ from the logo text and the absence of any Bokmål variant on S2).
   we did not query the Patentstyret database directly.
 - Practical rules for HVL Interaktiv:
   - Do not recolour, crop, animate or restyle the logo. That includes CSS filters, theme tokens
-    and `currentColor` fills. The SVG sanitiser (CVE-2025-7062 work) must not rewrite official logo files.
+    and `currentColor` fills. Official logo files are configured assets, not uploads, and are never rewritten
+    (SVG uploads are refused, D-155).
   - Store the logo as a configured asset that is **not** derived from tokens.
 
 ### 6.4 Pending name change (affects the logo)
@@ -262,7 +263,7 @@ Remove Calibri in every option, because the manual does not name it.
 **Logo:** add a config entry with `logo.nn`, `logo.nb` (the same file as `nn`), `logo.en` and
 negative variants. The entry also holds the institution name, because of the pending
 *Universitetet på Vestlandet* rename. Require the official SVGs, exempt them from token linting and
-from SVG rewriting, and treat them as unalterable.
+from any rewriting, and treat them as unalterable.
 
 ## 8. Still needed from HVL (profil@hvl.no or Kommunikasjon/Medielab)
 

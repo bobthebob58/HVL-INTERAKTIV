@@ -2,8 +2,9 @@
  * End-to-end test of the files origin in full Chromium with third-party cookies blocked, on the built web app and the
  * real content types: the player in the mock Canvas shows ImageHotspots' image and InteractiveVideo's video with its
  * captions from the files origin; no cookie, ltik, `Authorization` or Referer reaches it, even with a portal session
- * open; and a crafted SVG from it never runs script, as an image, opened directly (a download) or even with the
- * download header stripped (D-110 amendment of 2026-11-05).
+ * open; and a crafted SVG still in storage is never drawn and never runs script: as an image, opened directly (a
+ * download), or even served as an SVG document with the download header stripped (D-110 amendment of 2026-11-05,
+ * D-155).
  *
  * Spec: SEC-004, DATA-011, H5P-004, LTI-003
  */
@@ -15,6 +16,7 @@ import {
   signedPath,
   storeUserFiles,
   STORED,
+  SVG_SCRIPT_MARK,
   SVG_SCRIPT_MARKER,
 } from '../test/support/filesOriginFixtures.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
@@ -121,13 +123,13 @@ describeWithRealWebApp('[SEC-004] the player’s files from the files origin, in
     await context.close();
   });
 
-  it('[SEC-004] an SVG from the files origin never runs script: as an image, opened, or without its download header', async () => {
+  it('[SEC-004] an SVG still in storage is not drawn and never runs script: as an image, opened, or as a document', async () => {
     // Arrange
     const svgUrl = `${app.filesBase}${signedPath(app.tb.runtime.fileGrants, '/h5p/files', hotspots, STORED.svg)}`;
     const context = await browser.newContext();
     const page = await context.newPage();
     const messages = consoleOf(page);
-    // Act 1: as an image in the player, which the page's policy allows
+    // Act 1: as an image in the player: it has no SVG type any more, so the browser does not draw it
     const player = await playInCanvas(page, hotspots);
     const width = await player.evaluate(
       (url) =>
@@ -145,22 +147,29 @@ describeWithRealWebApp('[SEC-004] the player’s files from the files origin, in
     const download = opened.waitForEvent('download');
     await opened.goto(svgUrl).catch(() => undefined);
     const filename = (await download).suggestedFilename();
-    // Act 3: shown as a document, as if a proxy dropped `Content-Disposition`; the sandbox policy still holds
+    // Act 3: shown as an SVG document, as if a proxy set the type and dropped `Content-Disposition`; the sandbox
+    // policy still holds
+    const asSvg = { 'content-type': 'image/svg+xml' };
     const shown = await context.newPage();
     const shownMessages = consoleOf(shown);
-    await servedWithout(context, app.tb, svgUrl, ['content-disposition']);
+    await servedWithout(context, app.tb, svgUrl, ['content-disposition'], asSvg);
+    // WHY: `goto` returns after the load event, and the script stands before the rectangle, so by now the script
+    // and the `onload` handler have each run or been refused: the mark on the root is read, not waited for.
     await shown.goto(svgUrl);
-    await shown.waitForTimeout(500);
+    await shown.locator('rect').waitFor({ state: 'attached' });
+    const marked = await shown.locator(`svg[${SVG_SCRIPT_MARK}]`).count();
     // Control: without the policy too, the same document does run its script, so the check above can see one
     const control = await browser.newContext();
     const controlPage = await control.newPage();
     const controlMessages = consoleOf(controlPage);
-    await servedWithout(control, app.tb, svgUrl, ['content-disposition', 'content-security-policy']);
+    await servedWithout(control, app.tb, svgUrl, ['content-disposition', 'content-security-policy'], asSvg);
     await controlPage.goto(svgUrl);
+    await controlPage.locator(`svg[${SVG_SCRIPT_MARK}]`).waitFor({ state: 'attached' });
     await expect.poll(() => controlMessages.includes(SVG_SCRIPT_MARKER), { timeout: 5_000 }).toBe(true);
-    // Assert
-    expect(width).toBe(40);
+    // Assert: act 2 shows that the address answers, so the image of act 1 failed on its type, not on the address
+    expect(width).toBe(-1);
     expect(filename).toBe('teikning.svg');
+    expect(marked).toBe(0);
     expect(messages).not.toContain(SVG_SCRIPT_MARKER);
     expect(shownMessages).not.toContain(SVG_SCRIPT_MARKER);
     await control.close();

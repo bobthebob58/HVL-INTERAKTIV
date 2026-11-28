@@ -182,16 +182,22 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 
 #### A2. Uploads and the files origin (about 2,800 lines; estimate 4 days)
 
-**Paths:** `security/` (`SvgSanitizer.ts`, `svg/`, `FileTypeSniffer.ts`, `sniff/`, `zipEntryGuard.ts`,
+**Paths:** `security/` (`FileTypeSniffer.ts`, `sniff/`, `zipEntryGuard.ts`,
 `ContentFileHeaders.ts`, `malware/`), `http/multipartUpload.ts`, `http/filesOriginRouter.ts`,
 `http/routes/signedFileRoutes.ts`, `http/routes/signedUploadRoutes.ts`, `h5p/HvlUrlGenerator.ts`, `h5p/contentFileGrants.ts`,
-`h5p/libraries/packageLibraryCheck.ts`, `config/filesOrigin.ts`.
+`h5p/libraries/packageLibraryCheck.ts`, `h5p/libraries/packageContentFileTypes.ts`, `config/filesOrigin.ts`.
 
 **Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi 10.0.4, so this code is the defence (D-003).
 
-- [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`,
-      `SvgSanitizer` (`h5p/createH5pRuntime.ts:118`) and the malware scanner; no other path stores a file.
-- [ ] The SVG pipeline fails closed: anything it cannot parse or does not know is refused (`SEC-001`).
+- [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`
+      (`h5p/createH5pRuntime.ts:117`) and the malware scanner; no other path stores a file.
+- [ ] An SVG is refused on both upload paths (`SEC-001`, D-155): an editor upload by its name in any letter case
+      (`security/FileTypeSniffer.ts`), and a package with an SVG content file whole, before anything is unpacked
+      (`h5p/libraries/packageContentFileTypes.ts`, which reads exactly the entries the unpacker writes out as content). SVG text under another name is refused by the content check, since
+      no text type may start with `<` (`SEC-002`).
+- [ ] Only libraries keep `.svg` files (their own icons), and only admins install libraries (`SEC-003`).
+- [ ] A `.svg` still in storage is served as `application/octet-stream`, an attachment, with `nosniff` and the
+      `sandbox` policy (`security/ContentFileHeaders.ts`).
 - [ ] A file whose bytes do not match its extension is refused (`SEC-002`).
 - [ ] Zip-slip, absolute paths, links, duplicate names and size bombs are refused before extraction (`SEC-005`).
 - [ ] An author's package cannot install or change library code (`SEC-003`).
@@ -207,11 +213,13 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
       (`security/malware/ClamdSettingsProbe.ts`; `npm run clamd:check`; D-110's amendment of 2026-11-06).
 - [ ] Judge the open item: `files.<host>` is the same site as the app (D-110). Since D-153 the app origin serves no
       uploaded file, and the two cookie routes for files are gone.
-- [ ] Try it: polyglots, SVGs with script in every encoding, HTML named as an image, paths with NUL bytes.
+- [ ] Try it: polyglots, SVGs under other names and in any letter case, HTML named as an image, paths with NUL bytes.
 
-**Tests that claim it:** `test/security/` (among them `SvgSanitizer.bypass.test.ts` and
-`FileTypeSniffer.bypass.test.ts`), `test/http/filesOrigin.int.test.ts`, `signedFiles.int.test.ts`,
-`contentFiles.int.test.ts`, `editorFiles.int.test.ts`, `editorUpload.int.test.ts`, `packageImport.int.test.ts`, `malwareScan.int.test.ts`,
+**Tests that claim it:** `test/security/` (among them `FileTypeSniffer.bypass.test.ts` and
+`ContentFileHeaders.test.ts`), `test/h5p/libraries/packageContentFileTypes.test.ts`,
+`test/h5p/storedSvgFromBefore.int.test.ts`, `test/http/filesOrigin.int.test.ts`, `signedFiles.int.test.ts`,
+`contentFiles.int.test.ts`, `editorFiles.int.test.ts`, `editorUpload.int.test.ts`, `packageImport.int.test.ts`,
+`packageImportFileTypes.int.test.ts`, `malwareScan.int.test.ts`,
 `test/security/malware/` (among them `FailClosedMalwareScanner.settings.test.ts` and `realClamdSettings.test.ts`).
 
 #### A3. The grade worker (about 2,500 lines; estimate 3.5 days)

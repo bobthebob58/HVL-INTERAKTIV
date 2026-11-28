@@ -31,31 +31,31 @@ const logged = (facts: MemoryFacts): Record<string, unknown>[] => {
 };
 
 describe('[NFR-002] the memory budget', () => {
-  it('[NFR-002] the example stack fits: heap, SVG worker, the server beside its heap, Chromium and /tmp', () => {
+  it('[NFR-002] the example stack fits: heap, the server beside its heap, Chromium and /tmp', () => {
     // Act
     const budget = memoryBudgetOf(stack());
-    // Assert: 512 (SVG worker) + 256 (beside the heap) + 256 + 128 (two exports) + 512 (/tmp) beside the heap
-    expect(budget).toEqual({ containerLimitMb: 5120, heapLimitMb: 2240, besideHeapMb: 1664, neededMb: 3904 });
+    // Assert: 256 (beside the heap) + 256 + 128 (two exports) + 512 (/tmp) beside the heap; no SVG worker (D-155)
+    expect(budget).toEqual({ containerLimitMb: 5120, heapLimitMb: 2240, besideHeapMb: 1152, neededMb: 3392 });
     expect(logged(stack())).toEqual([
       expect.objectContaining({
         level: 'info',
         msg: 'memory limits',
         containerLimitMb: 5120,
-        neededMb: 3904,
+        neededMb: 3392,
       }),
     ]);
   });
 
   it('[NFR-002] a limit below what the server may use is warned about, in every mode', () => {
-    // Arrange: a 3 GiB container, where Node chooses a heap of 1 728 MiB
-    const small = { heapLimitBytes: 1728 * MB, containerLimitBytes: 3072 * MB };
+    // Arrange: a 2 GiB container, where Node chooses a heap of 1 120 MiB (docs/ops/docker.md)
+    const small = { heapLimitBytes: 1120 * MB, containerLimitBytes: 2048 * MB };
     // Act
     const lines = logged(stack(small));
     // Assert
     expect(memoryBudgetOf(stack(small)).problem).toBe('limit-too-small');
     expect(memoryBudgetOf(stack({ ...small, production: false })).problem).toBe('limit-too-small');
     expect(lines.map((line) => line.level)).toEqual(['info', 'warn']);
-    expect(lines[1]).toMatchObject({ containerLimitMb: 3072, neededMb: 3392 });
+    expect(lines[1]).toMatchObject({ containerLimitMb: 2048, neededMb: 2272 });
     expect(String(lines[1]?.msg)).toContain('the memory limit is below what the server may use');
   });
 
@@ -71,9 +71,9 @@ describe('[NFR-002] the memory budget', () => {
   });
 
   it('[NFR-007] more exports at once and a larger /tmp raise the need; a /tmp on disk counts nothing', () => {
-    expect(memoryBudgetOf(stack({ pdfExportsAtOnce: 8 })).besideHeapMb).toBe(1664 + 6 * 128);
-    expect(memoryBudgetOf(stack({ temporaryFolderBytes: 0 })).besideHeapMb).toBe(1664 - 512);
-    expect(memoryBudgetOf(stack({ pdfExportsAtOnce: 1, temporaryFolderBytes: 0 })).besideHeapMb).toBe(1024);
+    expect(memoryBudgetOf(stack({ pdfExportsAtOnce: 8 })).besideHeapMb).toBe(1152 + 6 * 128);
+    expect(memoryBudgetOf(stack({ temporaryFolderBytes: 0 })).besideHeapMb).toBe(1152 - 512);
+    expect(memoryBudgetOf(stack({ pdfExportsAtOnce: 1, temporaryFolderBytes: 0 })).besideHeapMb).toBe(512);
   });
 
   it('[NFR-006] this process reads its own limits as numbers', () => {

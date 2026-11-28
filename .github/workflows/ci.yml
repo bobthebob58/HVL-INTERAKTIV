@@ -131,7 +131,7 @@ jobs:
         run: npm run content:check
       - name: Generate the Prisma client and apply migrations
         run: npm run db:generate --workspace apps/server && npm run db:migrate
-      - name: Install full Chromium for the browser and end-to-end tests (SEC-001, D-065; never --only-shell)
+      - name: Install full Chromium for the browser and end-to-end tests (SEC-004, D-065; never --only-shell)
         run: npx playwright-core install --with-deps chromium
       # WHY: the PDF export keeps Chromium's sandbox (D-096); Ubuntu 24.04's AppArmor blocks the unprivileged user
       # namespaces it needs for a non-root user, so the restriction is lifted on this throwaway runner only.

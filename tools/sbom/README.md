@@ -8,9 +8,9 @@ traced to `SEC-007` (dependency hygiene), which does not itself ask for an SBOM.
 HVL IT ([`docs/assurance/`](../../docs/assurance/README.md)): a list of what the service is made of, with versions, pins
 and licences, that IT can feed to a scanner such as OWASP Dependency-Track or compare with advisories.
 
-| Kind | Count (2026-11-27) | Read from | Pinned by |
+| Kind | Count (2026-11-28) | Read from | Pinned by |
 |---|---|---|---|
-| npm packages a production install contains, our 5 workspaces among them | 478 | `npm sbom` of the installed tree, corrected by the lock file and filtered (see below) | `package-lock.json`: version and SHA-512 integrity (473 have a hash; the 5 workspaces are folders) |
+| npm packages a production install contains, our 5 workspaces among them | 443 | `npm sbom` of the installed tree, corrected by the lock file and filtered (see below) | `package-lock.json`: version and SHA-512 integrity (438 have a hash; the 5 workspaces are folders) |
 | H5P core and H5P editor client files | 2 | `tools/h5p-core/fetchCoreClients.sh` | core: tag `1.28.0` at commit `2aeb0b83…`; editor: commit `ab2daa18…` (D-022); one SHA-256 per file in `docs/reference/h5p-core-1.28-seed-packages/` |
 | The ten authorable H5P content types | 10 | `tools/h5p-libraries/libraries.manifest.json`, at the roots in `resolveManifest.mjs` | repository, ref and commit per type (D-078) |
 | Container images | 3 | the `FROM` lines of `deploy/Dockerfile` (`ubuntu`, `node`) and the `clamav` service of `deploy/compose.app.yml` | sha256 digest |
@@ -45,9 +45,9 @@ npm), and keeps every component npm did not mark:
 
 - `cdx:npm:package:development`: npm sets it on an installed copy only when dev dependencies alone need it. It is
   the flag `npm query '*'` reports as `dev` and `check:licences` uses (D-071), so the SBOM and the licence check see
-  the same production set. The counts differ only in how they count: `check:licences` reports 489 entries because it
+  the same production set. The counts differ only in how they count: `check:licences` reports 453 entries because it
   counts the root and every install location (6 packages, such as `mime-db@1.54.0`, sit in two to four folders),
-  while the SBOM lists each `name@version` once (478).
+  while the SBOM lists each `name@version` once (443).
 - `cdx:npm:package:extraneous`: npm sets it on a copy that no installed package needs. After the corrections below
   it is left only on a package that is installed but not in `package-lock.json` (or there in another version). The
   command names such packages; run `npm ci`.

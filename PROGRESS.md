@@ -10,13 +10,13 @@ what is done, what is verified, and what is blocked.
 |---|---|---|---|
 | S0 | Specification, documentation standard, traceability tool | — | ✅ Done (2026-10-16) |
 | S1 | Monorepo scaffold, DB schema, H5P Core 1.28 spike and setup | 00 §6; 01 §1–2, §4–7; 05 §2, §4–5; DOCUMENTATION-STANDARD | ✅ Done (2026-10-21) |
-| S2 | Ten-type whitelist, seeding, SVG sanitiser, permission system, resume | 01 (all); 00 `PROD-002`, `PROD-008` | ✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047) |
+| S2 | Ten-type whitelist, seeding, upload checks (an SVG sanitiser until step 39; SVG is refused since, D-155), permission system, resume | 01 (all); 00 `PROD-002`, `PROD-008` | ✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047) |
 | S3 | Feide OIDC + LTI 1.3 (ltijs 7) dual authentication, Deep Linking | 02 §1–4, §7 | ✅ Gate passed (2026-10-23); HVL's Feide and Canvas values open (Q3, Q4) |
 | S4 | Design tokens, HVL H5P theme, WCAG 2.2 verification, pre-publish validator | 03; 04 §5; 05 `DATA-006`, `DATA-011` | ✅ Gate passed (2026-10-24); HVL's token and logo confirmation (Q2), the DPO's review of the privacy text (Q6) and the first manual AT run open |
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 38 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-154; session log, steps 1–38); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -3955,3 +3955,96 @@ Append one entry per session: date, session, what was done, gate output, and any
     list" was true of choices only. New tests from the read: a reload while a feedback screen shows, where H5P
     presses the option again itself (the choice is sent once), a check for a late duplicate after the bridge's
     next batch, and a reworded option through the real save route.
+- **2026-11-28 · Security repairs, step 39 (D-155)** — SVG files are no longer accepted, and the code that
+  cleaned them is removed (`SEC-001`, `SEC-002`). The owner, who also leads ALU, decided it and approved the plan.
+  - Checked first, in today's code: none of the ten content types needs an SVG content file; none of the ten
+    example packages holds one; H5P's own picture dialog offers JPEG, PNG and GIF only; no guide or help text
+    names SVG; and H5P's libraries keep their own `.svg` icons on a separate list, which only admins install.
+  - What an author meets: an SVG uploaded in the editor is refused with «SVG-filer kan ikkje lastast opp. Lagre
+    biletet som PNG, og last det opp på nytt.» A package that holds an SVG picture is refused whole, with a
+    message that names the file, so an activity is never imported without one of its pictures. A package with
+    any other file type outside the list, or with a file that has no type, now gets a message that names the
+    file too; before, it got only «Førespurnaden kunne ikkje handsamast.» The four messages are in nn, nb and
+    en. Files that H5P never unpacks (a name that starts with a dot or an underscore, such as the `.DS_Store`
+    of a hand-made zip) do not stop an import and are not stored, as before.
+  - What is removed: the SVG cleaning (11 source files, about 1 000 lines: the pipeline, its rules, the style
+    scanner, the worker thread and its limits), the limit per author for SVG files refused as too complex with
+    its Redis counter, three messages, nine test files and 23 test drawings. Two packages leave the production
+    install and `jsdom` is a test dependency only: 453 production packages where there were 489, and 443 in
+    the SBOM where there were 478. The memory need falls from 3 904 to 3 392 MiB; the container's limit stays
+    5 GiB.
+  - What stays as the defence against the upstream flaw (CVE-2025-7062, still unpatched): a file's type is read
+    from its content, so SVG text named `.png`, `.txt` or `.json` is refused as before; the allowlist; the
+    separate files origin with signed addresses; and the response headers. A scripted SVG put straight into
+    storage is not drawn and runs no script in a real browser, also when it is served as an SVG document
+    without its download header.
+  - **One thing differs from the plan the owner approved.** The plan said that a piece of an older activity
+    that holds an SVG could no longer be copied into another activity. A test shows that it can: Lumi copies a
+    stored file from one activity to another without the upload checks, so the copy carries the SVG along as
+    it is stored. Nothing new comes in that way, and neither file is served as a picture. Only test data
+    exists; no conversion is built.
+  - A file named only `.svg` is refused as well, with the general message for a type outside the list: the
+    upload reader gives such a name no usable type.
+  - The licence allowlist is unchanged; no production package carries MIT-0 or MPL-2.0 any more.
+  - The changed browser test ran with every answer 1.5 s late and with every processor busy before the first
+    push, and passed both ways. Screenshots of the new message in the editor, in nn at 1280 and 390 px, went
+    to the owner.
+  - **A second, independent read of the whole change (read-only).** It found no way for an SVG to be stored
+    from an upload and none for a stored one to be served as a picture. What it changed: the first form of
+    the package check also refused the hidden files that H5P passes over, so a package zipped by hand on a
+    Mac would have been refused where it imported before; the check now reads exactly the entries the
+    unpacker writes out as content files, through one shared rule (`isUnpackedContentFile`). A file without
+    a type got a message that read «Filtypen «.»»; it has its own message now. The tests of both refusals now
+    also look in the author's temporary files, so "nothing is stored" is shown and not only said. The browser
+    test reads a mark that the SVG's script would set on the document, with a control, where it had leaned on
+    the time a console message takes; it ran slowed and loaded again. D-155 said that the editor refuses a
+    file named only `.svg` with the SVG message (it is the general one), named one way a stored SVG is copied
+    where there are two, and described the tests loosely; all three are corrected. Nine line references
+    that the removals had moved are re-pointed, three test titles say what the tests check, and the deploy
+    check no longer calls 4 096 MiB "the server's budget". The reader also reported that H5P refuses a type
+    written in capitals (`Foto.JPG`); a test through the real route shows that it does not, and that is
+    pinned.
+  - The gate, on commit `cf69c042ec94`, after the corrections from the second read. The build, the Docker
+    smoke test (the image is rebuilt without the removed packages) and every suite ran one after another.
+    What failed is what cannot run in this container and runs on GitHub: four server files and one
+    end-to-end file that need a privileged database or the seccomp PDF sandbox. The accessibility suites
+    are unchanged (no page of ours looks different), so the conformance report keeps its recorded run. Gate
+    output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 242 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed; memory limit 5120 MiB)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (126 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       700 passed (108 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             226 passed
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  578 passed (19 files)
+  $ npm run test:e2e                                   43 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27095 passed, 31 skipped; 1 failed in 4 files: a
+      privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+      MAPPE-004)
+  ```
+  - The changed browser test (`e2e/filesOrigin.e2e.test.ts`) ran three ways after its last change: as it is
+    (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
+    time.

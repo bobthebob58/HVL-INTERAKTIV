@@ -14,7 +14,7 @@
  *     and the routes verify them with the same ContentFileGrants (D-058). Its file URLs and the player pages' policy
  *     name the files origin (`FILES_BASE_URL`, ../config/filesOrigin.ts); the editor's files have their own grants
  *     (`editorFileGrants`), on the files origin too (D-110 amendment of 2026-11-05, D-153).
- *   - File sanitisers run in this order: file-type sniffer, then the SVG sanitiser.
+ *   - The one file check is the file-type sniffer, which also refuses SVG; no SVG is cleaned any more (D-155).
  *   - With `CLAMAV_HOST`, the fail-closed ClamAV scanner is the editor's one malware scanner (editor uploads and
  *     package imports, SEC-006); without it there is none (../security/malware/createMalwareScanners.ts).
  *   - The cleanup job is created but not started; the server starts and stops it (S3 entry point).
@@ -25,7 +25,7 @@
  *     every engine (the server's, the seed command's, a test bed's) has it (D-111).
  * Collaborators: ./h5pServerInit.ts, ./h5pStorage.ts, ./H5pEditorFactory.ts, ./H5pPlayerFactory.ts,
  *   ./HvlUrlGenerator.ts, ./contentFileGrants.ts, ./permissionSystemGuard.ts, ./HvlPermissionSystem.ts,
- *   ../security/FileTypeSniffer.ts, ../security/SvgSanitizer.ts, ../http/createH5pRouter.ts, ../config/filesOrigin.ts,
+ *   ../security/FileTypeSniffer.ts, ../http/createH5pRouter.ts, ../config/filesOrigin.ts,
  *   ../learningDesign/content/h5pTextsContent.ts (the overlay).
  * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
  *   apps/server/test/http/filesOrigin.int.test.ts
@@ -45,7 +45,6 @@ import { loadLanguageOverlay } from '../learningDesign/content/h5pTextsContent.j
 import { PrismaLearnerStateStore } from '../learningDesign/safeEditing/PrismaLearnerStateStore.js';
 import { FileTypeSniffer } from '../security/FileTypeSniffer.js';
 import { createMalwareScanners } from '../security/malware/createMalwareScanners.js';
-import { SvgSanitizer } from '../security/SvgSanitizer.js';
 import { ContentFileGrants } from './contentFileGrants.js';
 import { createHvlEditor } from './H5pEditorFactory.js';
 import { createHvlPlayer } from './H5pPlayerFactory.js';
@@ -115,7 +114,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     auditor: new PrismaUserDataAccessAuditor(db),
   });
   const translate = createHvlTranslationCallback();
-  const fileSanitizers = [new FileTypeSniffer(), new SvgSanitizer()];
+  const fileSanitizers = [new FileTypeSniffer()];
   const malwareScanners = await createMalwareScanners(env, logger);
   const fileGrants = new ContentFileGrants(env.URL_SIGNING_KEYS);
   const filesOrigin = inputs.filesOrigin ?? filesOriginOf(env);

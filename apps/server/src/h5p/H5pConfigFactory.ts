@@ -32,12 +32,16 @@ export const HUB_REGISTRATION_ENDPOINT = 'https://hub-api.h5p.org/v1/sites';
 export const MAX_FILE_SIZE = 50 * 1024 * 1024;
 /** Largest unpacked package: 200 MB (SEC-005). */
 export const MAX_TOTAL_SIZE = 200 * 1024 * 1024;
-/** File extensions allowed in content, narrowed to what the ten types need (SEC-002). */
+/**
+ * File extensions allowed in content, narrowed to what the ten types need (SEC-002).
+ * SECURITY: no `svg`: an SVG can carry script, so it is refused on both upload paths (SEC-001, D-155).
+ */
 export const CONTENT_WHITELIST =
-  'json png jpg jpeg gif webp svg webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp';
+  'json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp';
 /**
  * Extra extensions allowed in library folders (Lumi adds the content list to these). Real libraries ship icon fonts
- * (FontAwesome, JoubelUI, FontIcons), so packages from the Hub or GitHub need them (D-047, D-078).
+ * (FontAwesome, JoubelUI, FontIcons), so packages from the Hub or GitHub need them (D-047, D-078). They also ship
+ * their icons as `svg`, which this list therefore names itself: only admins install libraries (SEC-003).
  */
 export const LIBRARY_WHITELIST = 'js css svg eot ttf woff woff2 otf';
 /** How often the player saves learner state, in milliseconds (`H5P-005`: the H5P default of 5 s). */

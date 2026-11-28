@@ -26,11 +26,9 @@ The server runs as `hvli` (uid and gid 10001) under `tini`, as `node --import ts
 volume there) and `apps/web/.next/cache`. The image's defaults are `NODE_ENV=production`, `WEB_APP=prod` and
 `PORT=3000`; everything else comes from the environment (`apps/server/.env.example`). No secret is in the image.
 
-**SVG uploads are cleaned in a worker thread of the server process (D-119).** It starts with the server; a log line
-`the SVG cleaning worker did not start` means SVG uploads will be refused until the cause is fixed. It adds about
-90 MB to the process while idle and up to 512 MB while it cleans one file; the memory budget below counts it.
-The server holds that limit itself, also when Node is started with `--max-old-space-size`. It needs
-no extra process, capability or volume, and writes only below `/tmp`.
+**SVG files are not accepted, so the server has no SVG cleaning worker any more (D-155).** An author who uploads
+one, or imports a package that holds one, is told to use PNG. The worker thread of D-119, its start-up log line
+and its 512 MiB in the memory budget below are gone.
 
 **The container needs a memory limit and a restart rule (D-134).** After a fault nothing handled, the server writes
 one `fatal` line and ends its process (D-133); a restart rule starts it again. A memory limit keeps one runaway
@@ -41,15 +39,15 @@ log. What the server may use, in MiB:
 | Part | MiB | From |
 |---|---|---|
 | The heap limit Node chooses | 560 at 1 GiB, 1 120 at 2, 1 728 at 3, 2 240 at 4 GiB and above | Measured in the image (Node 24) |
-| The SVG cleaning worker | 512 | D-119 |
-| The server outside its heap (code, buffers, the idle worker) | 256 | About 500 MB resident in all when idle |
+| The server outside its heap (code, buffers) | 256 | About 500 MB resident in all when idle, measured with the idle SVG worker of D-119 in it; not measured again, so not lowered (D-155) |
 | Chromium for the PDF export | 256, and 128 for each further export at once (`PDF_MAX_CONCURRENCY`, default 2) | 246 MB measured for one |
 | The temporary folder, when it is kept in memory (a tmpfs) | Its size: 512 in the app stack | Counts against the container |
 
-With the defaults that is 2 240 + 1 664 = 3 904 MiB, so **4 GiB is the least limit that fits while Node chooses its
-own heap, and the app stack sets 5 GiB** (`mem_limit` and `memswap_limit`, so no swap beyond it). A smaller
-container needs a smaller heap as well: start Node with `--max-old-space-size=<MiB>` so that the heap and 1 664 MiB
-fit. The server works the same sum out at start and writes it as the line `memory limits`
+With the defaults that is 2 240 + 1 152 = 3 392 MiB, and **the app stack sets 5 GiB** (`mem_limit` and
+`memswap_limit`, so no swap beyond it). Before D-155 the sum was 3 904 MiB and 4 GiB was the least limit that fit
+while Node chooses its own heap; the runbook still asks for at least 4 GiB. Of the sizes measured above, 3 GiB is
+now the smallest that fits (1 728 + 1 152 = 2 880 MiB). A smaller container needs a smaller heap as well: start
+Node with `--max-old-space-size=<MiB>` so that the heap and 1 152 MiB fit. The server works the same sum out at start and writes it as the line `memory limits`
 (`containerLimitMb`, `heapLimitMb`, `besideHeapMb`, `neededMb`); a `warn` line follows when production has no
 limit at all, or when the limit is below the need. Inside the heap the largest pieces of work wait their turn: at
 most two insight views (about 100 MB each) and eight saved states are handled at the same time.
@@ -168,7 +166,7 @@ were seeded, that `/hjelp` (nn), one of its scripts and `/h5p/core/js/h5p.js` ar
 upload is scanned and served from the files origin (`deploy/smoke/uploadProof.mjs` in the app container: the stack's
 clamd refuses the EICAR test file as `upload.file.malwareFound` and passes a clean PNG, which is saved in a draft
 activity; the player's and the editor's URL for it and the URL of a fresh upload each answer 200 on `files.localhost:<port>` with a sandbox policy, `nosniff` and no
-cookie, and 404 on the app's own host (D-153); the upload goes through the route's sanitisers and Lumi's `files` action, not
+cookie, and 404 on the app's own host (D-153); the upload goes through the route's file checks and Lumi's `files` action, not
 the HTTP route, because the stack has no Feide or LTI login); and that the mappe sample prints **inside the app container with the sandbox on** (`pdftotext` finds `æ ø å Æ Ø Å`, `pdffonts`
 shows every font embedded, `pdfinfo` says `Tagged: yes` and A4); reads the sandbox from `/proc` while a page renders
 (`deploy/smoke/sandboxProof.mjs`: every renderer in a PID namespace of its own and under Chromium's own seccomp filter,

@@ -10,9 +10,10 @@
 - **Exactly ten authorable types:** CoursePresentation, InteractiveVideo, QuestionSet, InteractiveBook,
   Column, DragText, MultiChoice, Blanks, ImageHotspots, BranchingScenario. NEVER offer `H5P.DragQuestion`,
   not even as sub-content. Dependencies stay installable.
-- **Security:** CVE-2025-7062 is UNPATCHED in h5p-server 10.0.4. Sanitise every SVG on BOTH upload paths, sniff
-  magic bytes, serve user files from a separate origin with `CSP: sandbox` + `nosniff`. Only `admin` holds
-  `GeneralPermission.*` (library install/update). NEVER use `LaissezFairePermissionSystem`.
+- **Security:** CVE-2025-7062 is UNPATCHED in h5p-server 10.0.4. Refuse every SVG on BOTH upload paths (D-155; H5P
+  libraries keep their own `.svg` icons), sniff magic bytes, serve user files from a separate origin with
+  `CSP: sandbox` + `nosniff`. Only `admin` holds `GeneralPermission.*` (library install/update). NEVER use
+  `LaissezFairePermissionSystem`.
 - **LTI:** ltijs 7 `Provider` with our `PrismaLtiDatabaseManager`. The ltik travels as `Authorization: Bearer`,
   is kept in memory only, and is stripped from the URL and logs. An LTI launch NEVER grants `admin`.
 - **Privacy:** learners are HMAC pseudonyms (`learnerKey`). NEVER store learner names, e-mails, Feide IDs, NIN

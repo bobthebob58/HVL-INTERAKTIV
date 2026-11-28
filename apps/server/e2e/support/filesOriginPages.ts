@@ -51,24 +51,26 @@ export function consoleOf(page: Page): string[] {
 }
 
 /**
- * Serves a files-origin URL to this context with some of our headers removed, everything else as the server answers.
+ * Serves a files-origin URL to this context with some of our headers removed or replaced, everything else as the
+ * server answers.
  * @param context - The browser context.
  * @param tb - The app test bed behind the files origin.
  * @param url - The absolute files-origin URL.
  * @param strip - Lower-case header names to drop, e.g. `content-disposition`.
+ * @param replace - Lower-case header names with the value to send instead, e.g. another `content-type`.
  */
 export async function servedWithout(
   context: BrowserContext,
   tb: AppTestbed,
   url: string,
   strip: readonly string[],
+  replace: Readonly<Record<string, string>> = {},
 ): Promise<void> {
   const answer = await onFilesOrigin(tb, new URL(url).pathname);
-  const headers = Object.fromEntries(
-    Object.entries(answer.headers as Record<string, string>).filter(
-      ([name]) => !strip.includes(name.toLowerCase()),
-    ),
+  const kept = Object.entries(answer.headers as Record<string, string>).filter(
+    ([name]) => !strip.includes(name.toLowerCase()) && !(name.toLowerCase() in replace),
   );
+  const headers = { ...Object.fromEntries(kept), ...replace };
   await context.route(url, (route) =>
     route.fulfill({ status: answer.status, headers, body: answer.body as Buffer }),
   );

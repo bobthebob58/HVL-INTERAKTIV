@@ -25,7 +25,8 @@ import { parse } from 'yaml';
 
 /**
  * The least memory limit the app's container may have, in MiB, when Node chooses its own heap limit: at 4 GiB
- * the heap limit (2 240 MiB) and what the server needs beside it fit (docs/ops/docker.md, D-134).
+ * the heap limit (2 240 MiB) and what the server needs beside it (3 392 MiB in all since D-155) fit, with room to
+ * spare; the runbook asks for at least this (docs/ops/docker.md, D-134).
  */
 export const MIN_APP_MEMORY_MB = 4096;
 
@@ -115,7 +116,9 @@ export function resourceProblems(text) {
     const limit = memoryMb(service.mem_limit);
     if (limit === undefined) problems.push('compose: app: needs a memory limit (mem_limit)');
     else if (limit < MIN_APP_MEMORY_MB)
-      problems.push(`compose: app: the memory limit is below ${MIN_APP_MEMORY_MB} MiB, the server's budget`);
+      problems.push(
+        `compose: app: the memory limit is below ${MIN_APP_MEMORY_MB} MiB, the least the runbook allows`,
+      );
     if (limit !== undefined && memoryMb(service.memswap_limit) !== limit)
       problems.push(
         'compose: app: memswap_limit must equal mem_limit, so the limit is not passed by swapping',

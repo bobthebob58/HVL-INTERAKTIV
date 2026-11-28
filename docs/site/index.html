@@ -269,7 +269,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S1</td><td>Monorepo scaffold, DB schema, H5P Core 1.28 spike and setup</td><td>00 §6; 01 §1–2, §4–7; 05 §2, §4–5; DOCUMENTATION-STANDARD</td><td>✅ Done (2026-10-21)</td></tr>
 <tr>
-<td>S2</td><td>Ten-type whitelist, seeding, SVG sanitiser, permission system, resume</td><td>01 (all); 00 <a class="req-ref" href="#r-PROD-002"><code>PROD-002</code></a>, <a class="req-ref" href="#r-PROD-008"><code>PROD-008</code></a></td><td>✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047)</td></tr>
+<td>S2</td><td>Ten-type whitelist, seeding, upload checks (an SVG sanitiser until step 39; SVG is refused since, D-155), permission system, resume</td><td>01 (all); 00 <a class="req-ref" href="#r-PROD-002"><code>PROD-002</code></a>, <a class="req-ref" href="#r-PROD-008"><code>PROD-008</code></a></td><td>✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047)</td></tr>
 <tr>
 <td>S3</td><td>Feide OIDC + LTI 1.3 (ltijs 7) dual authentication, Deep Linking</td><td>02 §1–4, §7</td><td>✅ Gate passed (2026-10-23); HVL&#39;s Feide and Canvas values open (Q3, Q4)</td></tr>
 <tr>
@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 38 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-154; session log, steps 1–38); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -293,7 +293,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>D-002</td><td>Pin h5p-server 10.0.4 / h5p-express 10.0.5</td><td>Accepted</td></tr>
 <tr>
-<td>D-003</td><td>Own SVG sanitising and defensive file serving (CVE-2025-7062)</td><td>Accepted</td></tr>
+<td>D-003</td><td>Own SVG sanitising and defensive file serving (CVE-2025-7062)</td><td>Accepted; amended by D-155 (2026-11-28): SVG is no longer accepted</td></tr>
 <tr>
 <td>D-004</td><td>Library installation is a <code>GeneralPermission</code></td><td>Accepted</td></tr>
 <tr>
@@ -375,7 +375,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>D-043</td><td>Multipart uploads keep their extension and are limited while streaming</td><td>Accepted (2026-10-22)</td></tr>
 <tr>
-<td>D-044</td><td>SVG sanitising rules and order</td><td>Accepted (2026-10-22)</td></tr>
+<td>D-044</td><td>SVG sanitising rules and order</td><td>Superseded by D-155 (2026-11-28)</td></tr>
 <tr>
 <td>D-045</td><td>Headers for user files; the separate files origin moves to S3/S6</td><td>Accepted (2026-10-22)</td></tr>
 <tr>
@@ -1228,43 +1228,59 @@ production, <em>install from Hub on demand</em> is disabled. Updates first go to
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-011">01 H5P engine and security, H5P-011</a> · H5P engine</p></div>
 </details>
-<details class="req" id="x-SEC-001" data-area="SEC" data-priority="MUST" data-session="S2" data-status="tested" data-text="sec-001 sanitise svg files (cve-2025-7062 mitigation) register `svgsanitizer` in `filesanitizers` for both editor uploads **and** `.h5p` package imports.
-it wraps `@lumieducation/h5p-svg-sanitizer` (dompurify) and additionally rejects or strips:
-`&lt;!doctype&gt;` and `&lt;!entity&gt;` declarations (xxe and &quot;billion laughs&quot;), `&lt;script&gt;`, `on*` attributes,
-`&lt;foreignobject&gt;`, `javascript:` and `data:text/html` urls, and external `href`/`xlink:href` references.
-- **acceptance:** a corpus of malicious svgs in `apps/server/test/fixtures/svg/` comes out inert. it
-  includes `standalone=&quot;no&quot;` with an external entity, an inline script, an event handler and a
-  foreignobject with html. benign svgs keep their appearance (snapshot of the rendered png).
-- **verify:** unit tests `[sec-001] …`; one integration test per upload path.">
-<summary><span class="req-id">SEC-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Sanitise SVG files (CVE-2025-7062 mitigation)</span> <span class="status" data-status="tested">● Tested</span></summary>
-<div class="req-body"><p>Register <code>SvgSanitizer</code> in <code>fileSanitizers</code> for both editor uploads <strong>and</strong> <code>.h5p</code> package imports.
-It wraps <code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify) and additionally rejects or strips:
-<code>&lt;!DOCTYPE&gt;</code> and <code>&lt;!ENTITY&gt;</code> declarations (XXE and &quot;billion laughs&quot;), <code>&lt;script&gt;</code>, <code>on*</code> attributes,
-<code>&lt;foreignObject&gt;</code>, <code>javascript:</code> and <code>data:text/html</code> URLs, and external <code>href</code>/<code>xlink:href</code> references.</p>
+<details class="req" id="x-SEC-001" data-area="SEC" data-priority="MUST" data-session="S2" data-status="tested" data-text="sec-001 refuse svg files (cve-2025-7062 mitigation) svg is not an accepted content file type. a `.svg` is refused on **both** upload paths: an editor upload,
+and a `.h5p` package import, where the whole package is refused and nothing is imported. the author gets a
+message that says so and names png as the type to use; for a package it names the file. svg text under
+another extension is refused by `sec-002`'s content check. h5p libraries keep the `.svg` files they ship:
+only admins install libraries (`sec-003`), and a library's `.svg` is served with `nosniff` and the sandbox
+policy of `sec-004`.
+- **acceptance:** an svg that holds a script is refused by the editor upload and by a package import, in any
+  letter case of its extension, and nothing is stored. the same text named `.png`, `.txt` or `.json` is
+  refused. a library's own `.svg` still loads.
+- **verify:** unit tests `[sec-001] …`; one integration test per upload path.
+- **amended (d-155, 2026-11-28):** until then the requirement read &quot;sanitise svg files&quot;: svg was accepted and
+  cleaned by `svgsanitizer` on both upload paths (d-044, d-119). the owner decided to stop accepting svg, and
+  the cleaning code is removed.">
+<summary><span class="req-id">SEC-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Refuse SVG files (CVE-2025-7062 mitigation)</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>SVG is not an accepted content file type. A <code>.svg</code> is refused on <strong>both</strong> upload paths: an editor upload,
+and a <code>.h5p</code> package import, where the whole package is refused and nothing is imported. The author gets a
+message that says so and names PNG as the type to use; for a package it names the file. SVG text under
+another extension is refused by <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>&#39;s content check. H5P libraries keep the <code>.svg</code> files they ship:
+only admins install libraries (<a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a>), and a library&#39;s <code>.svg</code> is served with <code>nosniff</code> and the sandbox
+policy of <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>.</p>
 <ul>
-<li><strong>Acceptance:</strong> A corpus of malicious SVGs in <code>apps/server/test/fixtures/svg/</code> comes out inert. It
-includes <code>standalone=&quot;no&quot;</code> with an external entity, an inline script, an event handler and a
-foreignObject with HTML. Benign SVGs keep their appearance (snapshot of the rendered PNG).</li>
+<li><strong>Acceptance:</strong> An SVG that holds a script is refused by the editor upload and by a package import, in any
+letter case of its extension, and nothing is stored. The same text named <code>.png</code>, <code>.txt</code> or <code>.json</code> is
+refused. A library&#39;s own <code>.svg</code> still loads.</li>
 <li><strong>Verify:</strong> Unit tests <code>[SEC-001] …</code>; one integration test per upload path.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> until then the requirement read &quot;Sanitise SVG files&quot;: SVG was accepted and
+cleaned by <code>SvgSanitizer</code> on both upload paths (D-044, D-119). The owner decided to stop accepting SVG, and
+the cleaning code is removed.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-001">01 H5P engine and security, SEC-001</a> · Upload security</p></div>
 </details>
 <details class="req" id="x-SEC-002" data-area="SEC" data-priority="MUST" data-session="S2" data-status="tested" data-text="sec-002 narrow allowlist and content sniffing the content file allowlist (`contentwhitelist`) is narrowed to what the ten types need:
-`json png jpg jpeg gif webp svg webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp`.
+`json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp`.
 `xml`, `swf`, `md`, `textile`, `diff` and `patch` are removed. `filetypesniffer` rejects a file whose
 magic bytes contradict its extension, for example html in a `.png`.
 - **verify:** unit tests with polyglot fixtures.
 - **amended (d-143, 2026-11-25):** a `.json` file is valid utf-8 that `json.parse` would accept; the server checks
-  that by reading the file in portions and following its syntax, without parsing the file into memory.">
+  that by reading the file in portions and following its syntax, without parsing the file into memory.
+- **amended (d-155, 2026-11-28):** `svg` left the list (`sec-001`). no text type may start with `&lt;` any more;
+  svg was the one exception. a package import names the file whose type is outside the list, or that has no
+  type; the files lumi never unpacks (a name that starts with `.` or `_`) are passed over, as lumi does.">
 <summary><span class="req-id">SEC-002</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Narrow allowlist and content sniffing</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The content file allowlist (<code>contentWhitelist</code>) is narrowed to what the ten types need:
-<code>json png jpg jpeg gif webp svg webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
+<code>json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
 <code>xml</code>, <code>swf</code>, <code>md</code>, <code>textile</code>, <code>diff</code> and <code>patch</code> are removed. <code>FileTypeSniffer</code> rejects a file whose
 magic bytes contradict its extension, for example HTML in a <code>.png</code>.</p>
 <ul>
 <li><strong>Verify:</strong> Unit tests with polyglot fixtures.</li>
 <li><strong>Amended (D-143, 2026-11-25):</strong> a <code>.json</code> file is valid UTF-8 that <code>JSON.parse</code> would accept; the server checks
 that by reading the file in portions and following its syntax, without parsing the file into memory.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
+SVG was the one exception. A package import names the file whose type is outside the list, or that has no
+type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-002">01 H5P engine and security, SEC-002</a> · Upload security</p></div>
 </details>
@@ -1298,7 +1314,9 @@ origin, cookies or ltik.
   file paths, and its two cookie routes for files are removed. verified by `editorfiles.int.test.ts`,
   `contentfiles.int.test.ts`, the two editor e2e tests and the image's smoke test.
 - **amended (d-133, 2026-11-22):** an answer of the main origin that sets no policy of its own (a status, an error,
-  a static file) carries `content-security-policy: default-src 'none'; frame-ancestors 'none'`.">
+  a static file) carries `content-security-policy: default-src 'none'; frame-ancestors 'none'`.
+- **amended (d-155, 2026-11-28):** no new svg is stored (`sec-001`). a `.svg` still in storage has no type of its
+  own: it is served as `application/octet-stream`, an `attachment`, with `nosniff` and the sandbox policy.">
 <summary><span class="req-id">SEC-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Serve user content defensively</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Content files are served with <code>X-Content-Type-Options: nosniff</code>. SVG and document files are served
 with <code>Content-Security-Policy: sandbox; default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;</code>. Non-media
@@ -1319,6 +1337,8 @@ file paths, and its two cookie routes for files are removed. Verified by <code>e
 <code>contentFiles.int.test.ts</code>, the two editor e2e tests and the image&#39;s smoke test.</li>
 <li><strong>Amended (D-133, 2026-11-22):</strong> an answer of the main origin that sets no policy of its own (a status, an error,
 a static file) carries <code>Content-Security-Policy: default-src &#39;none&#39;; frame-ancestors &#39;none&#39;</code>.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> no new SVG is stored (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). A <code>.svg</code> still in storage has no type of its
+own: it is served as <code>application/octet-stream</code>, an <code>attachment</code>, with <code>nosniff</code> and the sandbox policy.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-004">01 H5P engine and security, SEC-004</a> · Upload security</p></div>
 </details>
@@ -3527,18 +3547,25 @@ rendered with, and an older one only for a learner who was already in it.</li>
 
 ```ts
 /**
- * svgsanitizer — removes executable content from svg files that authors upload.
+ * filetypesniffer — refuses content files whose bytes do not match their extension.
  *
- * why: @lumieducation/h5p-server up to and including 10.0.4 is affected by
- *      cve-2025-7062 (stored xss through uploaded files) and no fixed release
- *      exists, so hvl interaktiv sanitises every svg itself (decision d-003).
- * spec: sec-001
+ * why: h5p decides how to treat and serve a file by its extension (mime type, image-size, content-type), but
+ *      the bytes come from the author's computer. html in a `.png`, a `.txt` a browser would sniff as html, or
+ *      icns/heif/jxl bytes that crash `image-size` (d-030) must be stopped before h5p stores the file. sec-002.
+ * spec: sec-002, sec-001
  * invariants:
- *   - output never contains &lt;script&gt;, on* attributes, &lt;foreignobject&gt;,
- *     &lt;!doctype&gt; or &lt;!entity&gt;.
- *   - never throws on malformed input; returns notsanitized and the file is rejected.
- * collaborators: registered in h5peditorfactory via `filesanitizers`.
- * tests: apps/server/test/security/svgsanitizer.test.ts
+ *   - the extension is lower-cased (./fileextension.ts); one outside content_whitelist is refused (`notallowed`).
+ *   - security: `svg` is outside the list and has its own message, `upload.file.svgnotaccepted`, which names png:
+ *     an svg can carry script, and none is accepted or cleaned (sec-001, d-155). the file is not read.
+ *   - binary extensions need a matching file-type detection (./sniff/binaryformats.ts); raster images must also
+ *     pass the polyglot checks (./sniff/imagepolyglots.ts). text extensions follow ./sniff/textformats.ts.
+ *   - fails closed: an extension with no rule, a detection error or any mismatch is refused (`typemismatch`).
+ *   - never changes the file; returns notsanitized when the file is acceptable.
+ * collaborators: the one entry of `filesanitizers` of h5peditor (editor uploads and package imports); lumi
+ *   turns any thrown error into `upload-validation-error`, so routes that want the message call `sanitize`
+ *   themselves first (../http), and a package's content files are checked by name before lumi unpacks it
+ *   (../h5p/libraries/packagecontentfiletypes.ts). uses file-type 22.
+ * tests: apps/server/test/security/filetypesniffer.test.ts, apps/server/test/security/filetypesniffer.bypass.test.ts
  */
 ```
 
@@ -3548,18 +3575,25 @@ and css files use the same header in their language's comment syntax.">
 <summary><span class="req-id">DOC-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Every source file starts with a module header</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use exactly these labels. Omit a label only when it truly does not apply, never &quot;TODO&quot;.</p>
 <pre class="code" tabindex="0" role="region" aria-label="Code 1, DOC-001 Every source file starts with a module header"><code>/**
- * SvgSanitizer — removes executable content from SVG files that authors upload.
+ * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: @lumieducation/h5p-server up to and including 10.0.4 is affected by
- *      CVE-2025-7062 (stored XSS through uploaded files) and no fixed release
- *      exists, so HVL Interaktiv sanitises every SVG itself (decision D-003).
- * Spec: SEC-001
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
+ *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ * Spec: SEC-002, SEC-001
  * Invariants:
- *   - Output never contains &lt;script&gt;, on* attributes, &lt;foreignObject&gt;,
- *     &lt;!DOCTYPE&gt; or &lt;!ENTITY&gt;.
- *   - Never throws on malformed input; returns NotSanitized and the file is rejected.
- * Collaborators: registered in H5pEditorFactory via `fileSanitizers`.
- * Tests: apps/server/test/security/SvgSanitizer.test.ts
+ *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).
+ *   - SECURITY: `svg` is outside the list and has its own message, `upload.file.svgNotAccepted`, which names PNG:
+ *     an SVG can carry script, and none is accepted or cleaned (SEC-001, D-155). The file is not read.
+ *   - Binary extensions need a matching file-type detection (./sniff/binaryFormats.ts); raster images must also
+ *     pass the polyglot checks (./sniff/imagePolyglots.ts). Text extensions follow ./sniff/textFormats.ts.
+ *   - Fails closed: an extension with no rule, a detection error or any mismatch is refused (`typeMismatch`).
+ *   - Never changes the file; returns NotSanitized when the file is acceptable.
+ * Collaborators: the one entry of `fileSanitizers` of H5PEditor (editor uploads and package imports); Lumi
+ *   turns any thrown error into `upload-validation-error`, so routes that want the message call `sanitize`
+ *   themselves first (../http), and a package's content files are checked by name before Lumi unpacks it
+ *   (../h5p/libraries/packageContentFileTypes.ts). Uses file-type 22.
+ * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */</code></pre>
 <p><em>Checked by:</em> <code>tools/doc-lint</code> (added in Session 1). It fails if a file under <code>apps/</code>, <code>packages/</code>
 or <code>tools/</code> lacks a header, or if a <code>Spec:</code> ID does not exist in <code>docs/specs/</code>. React components
@@ -3660,10 +3694,11 @@ complete tour of the security-relevant lines.</p>
 </details>
 <details class="req" id="x-DOC-004" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-004 requirement ids connect spec, code and tests - code: `spec:` in the module header and/or `@spec` in tsdoc.
 - tests: the title of an `it()` or `test()` call that runs starts with the id in brackets:
-  `it('[sec-001] strips inline &lt;script&gt; elements', …)`. mentions in comments, strings, `describe` titles
-  and skipped tests do not count (d-033). a test that pins a bug in an upstream library passes while the
-  upstream code is unsafe, so it proves nothing: its title starts with `upstream pin: ` instead, and its
-  `describe` title and module header name the requirement the workaround protects.
+  `it('[sec-001] refuses an svg by its name, in any letter case and as a dot-file, whatever it holds', …)`.
+  mentions in comments, strings, `describe` titles and skipped tests do not count (d-033). a test that pins a
+  bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
+  with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
+  workaround protects.
 - `node tools/spec-trace/spectrace.mjs` (wired as `npm run spec:trace` in session 1) regenerates
   `docs/traceability.md`. with `--check` it fails ci on: duplicate ids, references to unknown ids,
   and **must** requirements of completed sessions that have no test reference.">
@@ -3671,10 +3706,11 @@ complete tour of the security-relevant lines.</p>
 <div class="req-body"><ul>
 <li>Code: <code>Spec:</code> in the module header and/or <code>@spec</code> in TSDoc.</li>
 <li>Tests: the title of an <code>it()</code> or <code>test()</code> call that runs starts with the ID in brackets:
-<code>it(&#39;[SEC-001] strips inline &lt;script&gt; elements&#39;, …)</code>. Mentions in comments, strings, <code>describe</code> titles
-and skipped tests do not count (D-033). A test that pins a bug in an upstream library passes while the
-upstream code is unsafe, so it proves nothing: its title starts with <code>upstream pin: </code> instead, and its
-<code>describe</code> title and module header name the requirement the workaround protects.</li>
+<code>it(&#39;[SEC-001] refuses an SVG by its name, in any letter case and as a dot-file, whatever it holds&#39;, …)</code>.
+Mentions in comments, strings, <code>describe</code> titles and skipped tests do not count (D-033). A test that pins a
+bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
+with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
+workaround protects.</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (wired as <code>npm run spec:trace</code> in Session 1) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -3708,7 +3744,8 @@ xAPI → AGS, pseudonymisation, library install.</li>
   or `// act and assert` where the steps interleave). `npm run doc:lint` fails on an `it()`/`test()` body of
   more than 10 lines whose comments do not name its act and assert steps.
 - every fixture directory has a `readme.md` that says what each fixture represents and why it exists
-  (e.g. `svg/xxe-external-entity.svg — standalone=&quot;no&quot; with an external entity; must be neutralised`).
+  (e.g. `v-img-alt/positive-branching-start-image-without-alt.json — a branchingscenario start image whose alt text
+  is blank`).
 - table-driven tests (`it.each`) are preferred for permission and role matrices, so the table in the
   test matches the table in the spec.">
 <summary><span class="req-id">DOC-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Tests are written to be read</span> <span class="status" data-status="tested">● Tested</span></summary>
@@ -3719,7 +3756,7 @@ not <code>test checkForGeneralAction 2</code>.</li>
 or <code>// Act and assert</code> where the steps interleave). <code>npm run doc:lint</code> fails on an <code>it()</code>/<code>test()</code> body of
 more than 10 lines whose comments do not name its Act and Assert steps.</li>
 <li>Every fixture directory has a <code>README.md</code> that says what each fixture represents and why it exists
-(e.g. <code>svg/xxe-external-entity.svg — standalone=&quot;no&quot; with an external entity; must be neutralised</code>).</li>
+(e.g. <code>V-IMG-ALT/positive-branching-start-image-without-alt.json — a BranchingScenario start image whose alt text is blank</code>).</li>
 <li>Table-driven tests (<code>it.each</code>) are preferred for permission and role matrices, so the table in the
 test matches the table in the spec.</li>
 </ul>
@@ -4208,13 +4245,13 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <tr>
 <td>CVE-2025-47828 (plain-text strings not sanitised; XSS)</td><td>Fixed in h5p-server <strong>9.3.3</strong>.</td><td>Covered by our pin. A regression test is still required (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>).</td></tr>
 <tr>
-<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td>Affects versions <strong>up to and including 10.0.4</strong>. 10.0.4 removed <code>svg</code> from the default content allowlist but still trusts file extensions.</td><td><strong>No fixed release is published.</strong> We must sanitise and serve files defensively ourselves (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003)</td></tr>
+<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td>Affects versions <strong>up to and including 10.0.4</strong>. 10.0.4 removed <code>svg</code> from the default content allowlist but still trusts file extensions.</td><td><strong>No fixed release is published.</strong> We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
 <tr>
 <td>Permission enum for library installation</td><td><code>GeneralPermission.InstallRecommended</code> / <code>UpdateAndInstallLibraries</code> / <code>CreateRestricted</code></td><td>The plan&#39;s <code>ContentPermission.InstallRecommended</code> does not exist. (D-004)</td></tr>
 <tr>
 <td>Extension points in 10.0.4</td><td><code>IPermissionSystem</code>, <code>fileSanitizers: IFileSanitizer[]</code>, <code>malwareScanners: IFileMalwareScanner[]</code>, <code>UrlGenerator(…, { queryParamGenerator })</code>, <code>customization.alterLibraryFiles</code>, <code>alterLibrarySemantics</code>, <code>IContentUserDataStorage</code></td><td>All exist.</td></tr>
 <tr>
-<td>Official add-ons</td><td><code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify + jsdom), <code>h5p-clamav-scanner</code>, <code>h5p-redis-lock</code> (all 10.0.4)</td><td>Reuse them instead of writing our own where possible.</td></tr>
+<td>Official add-ons</td><td><code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify + jsdom), <code>h5p-clamav-scanner</code>, <code>h5p-redis-lock</code> (all 10.0.4)</td><td>Reuse them instead of writing our own where possible. The SVG sanitiser is not used since D-155: SVG is not accepted.</td></tr>
 <tr>
 <td>Licence</td><td>h5p-server: GPL-3.0-or-later</td><td>The repository is GPL-3.0-or-later (<a class="req-ref" href="#r-NFR-005"><code>NFR-005</code></a>).</td></tr>
 </tbody></table></div>
@@ -4266,6 +4303,7 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
   libraries/                   seeder, audited library installer, package manifest checks  H5P-003, H5P-011, SEC-003 (S2, D-042)
     auditBeforeInstall.ts          records planned library changes before Lumi installs  H5P-011 (S2)
     contentFileReferences.ts       content.json file paths stay inside content/     SEC-005 (S2)
+    packageContentFileTypes.ts     a package's content files are of accepted types   SEC-001, SEC-002 (D-155)
   render/                      our player page with script-safe JSON (editor page in S4; its file URLs on the files origin, D-153)  SEC-008 (S2, D-040)
   storage/
     PrismaContentStorage.ts        IContentStorage (metadata in PostgreSQL, files in S3)
@@ -4285,8 +4323,7 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
   jobs/TemporaryFileCleanupJob.ts  runs every 5 min, once per interval cluster-wide  H5P-004
 apps/server/src/security/
   zipEntryGuard.ts             rejects unsafe or oversize package archives before extraction  SEC-005
-  SvgSanitizer.ts + svg/       IFileSanitizer (wraps @lumieducation/h5p-svg-sanitizer + extra rules) SEC-001
-  FileTypeSniffer.ts + sniff/  compares magic bytes with the extension               SEC-002
+  FileTypeSniffer.ts + sniff/  compares magic bytes with the extension; refuses SVG  SEC-001, SEC-002
   ContentFileHeaders.ts        CSP sandbox, nosniff, Content-Disposition             SEC-004
   RejectedUploadError.ts       a refused upload with its translated message key      SEC-001, SEC-002 (S2)
   malware/                     ClamAV through Lumi's scanner, failing closed; clamd client, turns, reasons  SEC-006 (S6, D-110)
@@ -4527,26 +4564,34 @@ production, <em>install from Hub on demand</em> is disabled. Updates first go to
 </ul>
 <hr>
 <h3 id="spec-01--5-requirements--upload-and-content-security" tabindex="-1">5. Requirements — upload and content security</h3>
-<h4 id="r-SEC-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-001">SEC-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Sanitise SVG files (CVE-2025-7062 mitigation)</span></h4>
-<p>Register <code>SvgSanitizer</code> in <code>fileSanitizers</code> for both editor uploads <strong>and</strong> <code>.h5p</code> package imports.
-It wraps <code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify) and additionally rejects or strips:
-<code>&lt;!DOCTYPE&gt;</code> and <code>&lt;!ENTITY&gt;</code> declarations (XXE and &quot;billion laughs&quot;), <code>&lt;script&gt;</code>, <code>on*</code> attributes,
-<code>&lt;foreignObject&gt;</code>, <code>javascript:</code> and <code>data:text/html</code> URLs, and external <code>href</code>/<code>xlink:href</code> references.</p>
+<h4 id="r-SEC-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-001">SEC-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Refuse SVG files (CVE-2025-7062 mitigation)</span></h4>
+<p>SVG is not an accepted content file type. A <code>.svg</code> is refused on <strong>both</strong> upload paths: an editor upload,
+and a <code>.h5p</code> package import, where the whole package is refused and nothing is imported. The author gets a
+message that says so and names PNG as the type to use; for a package it names the file. SVG text under
+another extension is refused by <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>&#39;s content check. H5P libraries keep the <code>.svg</code> files they ship:
+only admins install libraries (<a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a>), and a library&#39;s <code>.svg</code> is served with <code>nosniff</code> and the sandbox
+policy of <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>.</p>
 <ul>
-<li><strong>Acceptance:</strong> A corpus of malicious SVGs in <code>apps/server/test/fixtures/svg/</code> comes out inert. It
-includes <code>standalone=&quot;no&quot;</code> with an external entity, an inline script, an event handler and a
-foreignObject with HTML. Benign SVGs keep their appearance (snapshot of the rendered PNG).</li>
+<li><strong>Acceptance:</strong> An SVG that holds a script is refused by the editor upload and by a package import, in any
+letter case of its extension, and nothing is stored. The same text named <code>.png</code>, <code>.txt</code> or <code>.json</code> is
+refused. A library&#39;s own <code>.svg</code> still loads.</li>
 <li><strong>Verify:</strong> Unit tests <code>[SEC-001] …</code>; one integration test per upload path.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> until then the requirement read &quot;Sanitise SVG files&quot;: SVG was accepted and
+cleaned by <code>SvgSanitizer</code> on both upload paths (D-044, D-119). The owner decided to stop accepting SVG, and
+the cleaning code is removed.</li>
 </ul>
 <h4 id="r-SEC-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-002">SEC-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Narrow allowlist and content sniffing</span></h4>
 <p>The content file allowlist (<code>contentWhitelist</code>) is narrowed to what the ten types need:
-<code>json png jpg jpeg gif webp svg webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
+<code>json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
 <code>xml</code>, <code>swf</code>, <code>md</code>, <code>textile</code>, <code>diff</code> and <code>patch</code> are removed. <code>FileTypeSniffer</code> rejects a file whose
 magic bytes contradict its extension, for example HTML in a <code>.png</code>.</p>
 <ul>
 <li><strong>Verify:</strong> Unit tests with polyglot fixtures.</li>
 <li><strong>Amended (D-143, 2026-11-25):</strong> a <code>.json</code> file is valid UTF-8 that <code>JSON.parse</code> would accept; the server checks
 that by reading the file in portions and following its syntax, without parsing the file into memory.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
+SVG was the one exception. A package import names the file whose type is outside the list, or that has no
+type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
 </ul>
 <h4 id="r-SEC-003" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-003">SEC-003</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Uploaded packages never install code for non-admins</span></h4>
 <p>When an author imports a <code>.h5p</code> file, the server installs <strong>only the content</strong>. A library in the
@@ -4575,6 +4620,8 @@ file paths, and its two cookie routes for files are removed. Verified by <code>e
 <code>contentFiles.int.test.ts</code>, the two editor e2e tests and the image&#39;s smoke test.</li>
 <li><strong>Amended (D-133, 2026-11-22):</strong> an answer of the main origin that sets no policy of its own (a status, an error,
 a static file) carries <code>Content-Security-Policy: default-src &#39;none&#39;; frame-ancestors &#39;none&#39;</code>.</li>
+<li><strong>Amended (D-155, 2026-11-28):</strong> no new SVG is stored (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). A <code>.svg</code> still in storage has no type of its
+own: it is served as <code>application/octet-stream</code>, an <code>attachment</code>, with <code>nosniff</code> and the sandbox policy.</li>
 </ul>
 <h4 id="r-SEC-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-005">SEC-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Size limits and archive safety</span></h4>
 <p><code>maxFileSize</code> is 50 MB and <code>maxTotalSize</code> is 200 MB per package. The server rejects zip entries with
@@ -5318,7 +5365,7 @@ replaced by the manual&#39;s palette (D-017). The plan&#39;s single orange focus
 also overstated two feedback ratios (8.3 : 1 and 7.6 : 1; measured 7.21 : 1 and 7.08 : 1).</p>
 </blockquote>
 <p><strong>Logo.</strong> The official logo files (Norwegian, English, negative, square) are configured assets, not
-token-derived. They are never recoloured, cropped, animated or rewritten by the SVG sanitiser, and the
+token-derived. They are never recoloured, cropped or animated, and the
 institution name and logo are configuration, because HVL has applied for university status under the
 proposed name <em>Universitetet på Vestlandet</em>. The Norwegian (Nynorsk-name) logo serves both <code>nn</code> and <code>nb</code>.</p>
 <hr>
@@ -6299,18 +6346,25 @@ them, so the documentation cannot quietly rot.</p>
 <h4 id="r-DOC-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-001">DOC-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Every source file starts with a module header</span></h4>
 <p>Use exactly these labels. Omit a label only when it truly does not apply, never &quot;TODO&quot;.</p>
 <pre class="code" tabindex="0" role="region" aria-label="Code 1, Rules"><code>/**
- * SvgSanitizer — removes executable content from SVG files that authors upload.
+ * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: @lumieducation/h5p-server up to and including 10.0.4 is affected by
- *      CVE-2025-7062 (stored XSS through uploaded files) and no fixed release
- *      exists, so HVL Interaktiv sanitises every SVG itself (decision D-003).
- * Spec: SEC-001
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
+ *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ * Spec: SEC-002, SEC-001
  * Invariants:
- *   - Output never contains &lt;script&gt;, on* attributes, &lt;foreignObject&gt;,
- *     &lt;!DOCTYPE&gt; or &lt;!ENTITY&gt;.
- *   - Never throws on malformed input; returns NotSanitized and the file is rejected.
- * Collaborators: registered in H5pEditorFactory via `fileSanitizers`.
- * Tests: apps/server/test/security/SvgSanitizer.test.ts
+ *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).
+ *   - SECURITY: `svg` is outside the list and has its own message, `upload.file.svgNotAccepted`, which names PNG:
+ *     an SVG can carry script, and none is accepted or cleaned (SEC-001, D-155). The file is not read.
+ *   - Binary extensions need a matching file-type detection (./sniff/binaryFormats.ts); raster images must also
+ *     pass the polyglot checks (./sniff/imagePolyglots.ts). Text extensions follow ./sniff/textFormats.ts.
+ *   - Fails closed: an extension with no rule, a detection error or any mismatch is refused (`typeMismatch`).
+ *   - Never changes the file; returns NotSanitized when the file is acceptable.
+ * Collaborators: the one entry of `fileSanitizers` of H5PEditor (editor uploads and package imports); Lumi
+ *   turns any thrown error into `upload-validation-error`, so routes that want the message call `sanitize`
+ *   themselves first (../http), and a package's content files are checked by name before Lumi unpacks it
+ *   (../h5p/libraries/packageContentFileTypes.ts). Uses file-type 22.
+ * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */</code></pre>
 <p><em>Checked by:</em> <code>tools/doc-lint</code> (added in Session 1). It fails if a file under <code>apps/</code>, <code>packages/</code>
 or <code>tools/</code> lacks a header, or if a <code>Spec:</code> ID does not exist in <code>docs/specs/</code>. React components
@@ -6363,10 +6417,11 @@ complete tour of the security-relevant lines.</p>
 <ul>
 <li>Code: <code>Spec:</code> in the module header and/or <code>@spec</code> in TSDoc.</li>
 <li>Tests: the title of an <code>it()</code> or <code>test()</code> call that runs starts with the ID in brackets:
-<code>it(&#39;[SEC-001] strips inline &lt;script&gt; elements&#39;, …)</code>. Mentions in comments, strings, <code>describe</code> titles
-and skipped tests do not count (D-033). A test that pins a bug in an upstream library passes while the
-upstream code is unsafe, so it proves nothing: its title starts with <code>upstream pin: </code> instead, and its
-<code>describe</code> title and module header name the requirement the workaround protects.</li>
+<code>it(&#39;[SEC-001] refuses an SVG by its name, in any letter case and as a dot-file, whatever it holds&#39;, …)</code>.
+Mentions in comments, strings, <code>describe</code> titles and skipped tests do not count (D-033). A test that pins a
+bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
+with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
+workaround protects.</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (wired as <code>npm run spec:trace</code> in Session 1) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -6390,7 +6445,7 @@ not <code>test checkForGeneralAction 2</code>.</li>
 or <code>// Act and assert</code> where the steps interleave). <code>npm run doc:lint</code> fails on an <code>it()</code>/<code>test()</code> body of
 more than 10 lines whose comments do not name its Act and Assert steps.</li>
 <li>Every fixture directory has a <code>README.md</code> that says what each fixture represents and why it exists
-(e.g. <code>svg/xxe-external-entity.svg — standalone=&quot;no&quot; with an external entity; must be neutralised</code>).</li>
+(e.g. <code>V-IMG-ALT/positive-branching-start-image-without-alt.json — a BranchingScenario start image whose alt text is blank</code>).</li>
 <li>Table-driven tests (<code>it.each</code>) are preferred for permission and role matrices, so the table in the
 test matches the table in the spec.</li>
 </ul>
@@ -6582,7 +6637,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npm start</code> <em>(from S3)</em></td><td>The server starts: tsx runs <code>apps/server/src/server/main.ts</code> (no build step), which syncs <code>LTI_PLATFORMS</code>, re-encrypts platform keys, starts the cleanup jobs and listens on <code>PORT</code>. With <code>npm run mock:platform</code> running, <code>curl http://localhost:3000/healthz</code> answers <code>{&quot;status&quot;:&quot;ok&quot;}</code> and <code>/lti/keys</code> the tool&#39;s public keys. Needs the setup of <code>npm test</code> plus <code>npm run h5p:fetch-core</code>; a bad configuration exits with code 1 and names the variables, never their values (<a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>)</td></tr>
 <tr>
-<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook, without «new from a pattern», which passes to the students (limitation 20; the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
+<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook, without «new from a pattern», which passes to the students (limitation 20; the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
 <tr>
 <td><code>npm run test:a11y</code> <em>(from S4)</em></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). From S5 every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>). From S6 also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). From step 38 (D-154) a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab, in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
 <tr>
@@ -6616,7 +6671,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npx vitest run -t &quot;SEC-003|H5P-011|H5P-006&quot;</code> <em>(from S2)</em></td><td>Non-admins cannot install libraries; every library change is audited; the permission matrix</td></tr>
 <tr>
-<td><code>npx vitest run -t &quot;SEC-001&quot;</code> <em>(from S2)</em></td><td>The SVG corpus is neutralised and benign drawings render identically (needs Chromium)</td></tr>
+<td><code>npx vitest run -t &quot;SEC-001&quot;</code> <em>(from S2)</em></td><td>An SVG is refused on both upload paths (by its name in any letter case; a package whole, with the file&#39;s name), SVG text under other names is refused, a library keeps its own <code>icon.svg</code>, and an SVG already stored is kept and served as a download a browser does not draw (the integration tests need the services)</td></tr>
 <tr>
 <td><code>npx vitest run -t &quot;AUTH-00&quot;</code> <em>(from S3)</em></td><td>Feide login against the mock Feide: PKCE, state and nonce in a single-use login transaction, the ID-token checks, roles from the Groups API (failing closed), portal sessions and CSRF, data minimisation, and Canvas–Feide account linking (<a class="req-ref" href="#r-AUTH-001"><code>AUTH-001</code></a>…<a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>). Needs the services</td></tr>
 <tr>
@@ -6691,7 +6746,7 @@ title (<a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a>), and w
 </ul>
 <h4 id="evaluator-guide--43-security" tabindex="-1">4.3 Security</h4>
 <ul>
-<li><strong>Good:</strong> Every SVG is sanitised on <strong>both</strong> upload paths (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). User files are served from a
+<li><strong>Good:</strong> Every SVG is refused on <strong>both</strong> upload paths (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). User files are served from a
 separate origin with <code>CSP: sandbox</code> (<a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). Non-admins can never install library code
 (<a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a>). An LTI launch never grants <code>admin</code> (<a class="req-ref" href="#r-LTI-004"><code>LTI-004</code></a>). The ltik is stripped from
 URLs and logs (<a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>). Nonces are consumed atomically (<a class="req-ref" href="#r-LTI-002"><code>LTI-002</code></a>).</li>
@@ -6746,7 +6801,7 @@ must be pasted into <code>PROGRESS.md</code>, before the next session starts.</p
 </thead><tbody><tr>
 <td>S1</td><td><code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run doc:lint</code>, <code>npx vitest run</code> (services up), <code>spec:trace --check --done-through=S1</code>, the inventory, pin, licence and audit checks pass; the boot check logs Core 1.28 and hub-api.h5p.org (or a recorded R-01 fallback decision)</td></tr>
 <tr>
-<td>S2</td><td>Only the ten types are creatable; non-admins cannot install libraries; the SVG corpus is neutralised; <code>--done-through=S2</code> passes</td></tr>
+<td>S2</td><td>Only the ten types are creatable; non-admins cannot install libraries; SVG is refused on both upload paths (D-155); <code>--done-through=S2</code> passes</td></tr>
 <tr>
 <td>S3</td><td>Every S1 and S2 gate command stays green; the mock-OIDC and mock-LTI integration tests pass (<code>-t &quot;AUTH-00&quot;</code>, <code>-t &quot;LTI-00&quot;</code>, and each S3 requirement on its own with <code>-t &quot;\[&lt;ID&gt;\]&quot;</code>); <code>npm run test:e2e</code> passes its three Chromium flows (D-065): the cookie-less Canvas iframe launch → play → resume with third-party cookies blocked, the Deep Linking round trip whose signed JWT the mock Canvas accepts, and portal sharing with logout; <code>npm start</code> against <code>npm run mock:platform</code> answers <code>/healthz</code> and <code>/lti/keys</code>; <code>--done-through=S3</code> passes; the still open <em>(verify)</em> items (Q3, Q4) and owner questions (Q12–Q15) are listed with the gate output</td></tr>
 <tr>
@@ -7025,7 +7080,7 @@ with the commands given.</p>
 <tr>
 <td>D-002</td><td>Pin h5p-server 10.0.4 / h5p-express 10.0.5</td><td>Accepted</td></tr>
 <tr>
-<td>D-003</td><td>Own SVG sanitising and defensive file serving (CVE-2025-7062)</td><td>Accepted</td></tr>
+<td>D-003</td><td>Own SVG sanitising and defensive file serving (CVE-2025-7062)</td><td>Accepted; amended by D-155 (2026-11-28): SVG is no longer accepted</td></tr>
 <tr>
 <td>D-004</td><td>Library installation is a <code>GeneralPermission</code></td><td>Accepted</td></tr>
 <tr>
@@ -7107,7 +7162,7 @@ with the commands given.</p>
 <tr>
 <td>D-043</td><td>Multipart uploads keep their extension and are limited while streaming</td><td>Accepted (2026-10-22)</td></tr>
 <tr>
-<td>D-044</td><td>SVG sanitising rules and order</td><td>Accepted (2026-10-22)</td></tr>
+<td>D-044</td><td>SVG sanitising rules and order</td><td>Superseded by D-155 (2026-11-28)</td></tr>
 <tr>
 <td>D-045</td><td>Headers for user files; the separate files origin moves to S3/S6</td><td>Accepted (2026-10-22)</td></tr>
 <tr>
@@ -7282,6 +7337,9 @@ different bug, fixed in 9.3.3.)</li>
 and a narrowed allowlist.</li>
 <li><strong>Consequences:</strong> Slightly slower uploads. SVG stays usable for diagrams.</li>
 <li><strong>Re-check:</strong> OSV and NVD entries for CVE-2025-7062; the h5p-server CHANGELOG.</li>
+<li><strong>Amendment (2026-11-28, D-155):</strong> SVG is no longer accepted, so the consequence &quot;SVG stays usable for
+diagrams&quot; ends and Lumi&#39;s SVG sanitiser with our extra rules is not used any more. The other layers stand:
+the narrowed allowlist (now without <code>svg</code>), the content check, the separate files origin and the headers.</li>
 </ul>
 <h3 id="decisions--d-004--library-installation-is-a-generalpermission" tabindex="-1">D-004 · Library installation is a <code>GeneralPermission</code></h3>
 <ul>
@@ -7744,6 +7802,10 @@ extension, its MIME type comes from the extension, and the 50 MB limit is enforc
 most 64 KB each, a field name of at most 100 characters, at most 8 parts in all. A request past one of these is
 400 after its body was read, and no value is cut short and passed on (<code>http/multipartUpload.ts</code>).</p>
 </li>
+<li><p><strong>Amendment (2026-11-28, D-155):</strong> the extension is still kept, lower-cased, for the content check and the
+response headers. Lumi&#39;s SVG sanitiser, which read only paths that end in <code>.svg</code>, is no longer a reason: it
+is not used any more.</p>
+</li>
 </ul>
 <h3 id="decisions--d-044--svg-sanitising-rules-and-order" tabindex="-1">D-044 · SVG sanitising rules and order</h3>
 <ul>
@@ -7766,6 +7828,8 @@ check parses it again as XML, as a browser does, and fails closed. Lumi&#39;s sa
 payload in our bypass test set; the layers together stop all of them.</li>
 <li><strong>Amendment (2026-11-20, D-119):</strong> the four steps are unchanged, but they now run in a worker thread with a time,
 a memory and a waiting limit, never on the server&#39;s main thread.</li>
+<li><strong>Superseded by D-155 (2026-11-28):</strong> SVG is not accepted any more, so no SVG is cleaned. The rules, the order
+and the code that held them are removed.</li>
 </ul>
 <h3 id="decisions--d-045--headers-for-user-files-the-separate-files-origin-moves-to-s3s6" tabindex="-1">D-045 · Headers for user files; the separate files origin moves to S3/S6</h3>
 <ul>
@@ -7781,6 +7845,9 @@ opening it directly downloads it instead of showing it as a page.</li>
 <li><strong>Amendment (2026-11-05):</strong> the separate origin is built in S6 as D-110&#39;s amendment of the same day describes: the
 player&#39;s files come from <code>FILES_BASE_URL</code> (by default <code>files.&lt;host&gt;</code>), every answer there carries these headers, and
 the editor&#39;s files stay on the app origin for now (<code>SPEC-DEVIATION: D-110</code>).</li>
+<li><strong>Amendment (2026-11-28, D-155):</strong> <code>svg</code> has no type of its own any more. A <code>.svg</code> still in storage is served
+like any type the server does not name: <code>application/octet-stream</code>, an <code>attachment</code>, with <code>nosniff</code> and the
+sandbox policy. A browser does not draw it.</li>
 </ul>
 <h3 id="decisions--d-046--library-language-files-fall-back-nn--nb--en" tabindex="-1">D-046 · Library language files fall back nn → nb → en</h3>
 <ul>
@@ -12650,6 +12717,9 @@ the time of <code>findCssViolation</code> and <code>neutraliseCss</code> now gro
 entry is answered with the &quot;unreadable archive&quot; message, and one whose content.json names a carried file with a
 <code>./</code>, an empty segment or a control character with the &quot;unsafe path&quot; message. <code>lumiInternals.ts</code> now also loads
 Lumi&#39;s <code>PackageImporter</code> and <code>PackageValidator</code>; a Lumi upgrade that moves them fails at start.</li>
+<li><strong>Amendment (2026-11-28, D-155):</strong> the one-pass scanner for <code>url()</code> in SVG style text is removed with the SVG
+cleaning, and the start-up sweep looks for <code>hvli-upload-*</code> folders only. The other decisions of this step
+stand.</li>
 </ul>
 <h3 id="decisions--d-119--security-repairs-step-3-the-svg-cleaning-runs-in-a-worker-thread-within-limits" tabindex="-1">D-119 · Security repairs, step 3: the SVG cleaning runs in a worker thread, within limits</h3>
 <ul>
@@ -12693,6 +12763,8 @@ must not depend on its absence. While a file is being cleaned, the main thread a
 every 50 ms (<code>worker.getHeapStatistics()</code>, answered within milliseconds also while the worker is busy) and stops
 it past the limit (<code>security/svg/svgCleaningLimits.ts</code>, which now also holds the numbers and the folder prefix
 <code>hvl-svg-</code>). A test starts a process with the flag and checks that a file past a small limit is refused.</li>
+<li><strong>Superseded by D-155 (2026-11-28):</strong> SVG is not accepted any more. The worker thread, its limits and the
+messages <code>upload.file.svgTooComplex</code> and <code>upload.file.svgCheckBusy</code> are removed.</li>
 </ul>
 <h3 id="decisions--d-120--security-repairs-step-4-limits-on-a-learners-saved-state-and-on-what-an-author-sends" tabindex="-1">D-120 · Security repairs, step 4: limits on a learner&#39;s saved state and on what an author sends</h3>
 <ul>
@@ -12728,6 +12800,9 @@ cleaning worker. They are constants, changed by a new decision, not settings.</l
 number under an account ID (and an activity ID for saves), listed in <code>docs/privacy/DATA-INVENTORY.md</code>. Every
 state write now runs in a transaction with one extra indexed count. The limits are not applied to states stored
 before this step; the preload bounds what such rows can cost.</li>
+<li><strong>Amendment (2026-11-28, D-155):</strong> the limit for an author&#39;s SVG files refused as too complex is removed
+with the cleaning, and so is its Redis counter (<code>hvli:svg-too-complex:</code>). The limits on editor uploads and
+package imports stand.</li>
 </ul>
 <h3 id="decisions--d-121--security-repairs-step-5-limits-on-stored-xapi-statements-and-on-what-insight-lists-from-them" tabindex="-1">D-121 · Security repairs, step 5: limits on stored xAPI statements and on what insight lists from them</h3>
 <ul>
@@ -13312,6 +13387,9 @@ very busy moment a view of insight waits a few seconds, or is asked for again. O
 <li><p><strong>Amendment (2026-11-26, D-144):</strong> the stack&#39;s health check is held short by the same rules file
 (<code>tools/deploy-check/resourceRules.mjs</code>), and the server writes a warning when it stood still for a second or
 more (<code>server/eventLoopWatch.ts</code>). The server does not restart itself when it stands still.</p>
+</li>
+<li><p><strong>Amendment (2026-11-28, D-155):</strong> without the SVG worker&#39;s 512 the budget is 2 240 + 256 + 384 + 512 =
+3 392 MiB. <code>mem_limit</code> stays 5 GiB.</p>
 </li>
 </ul>
 <h3 id="decisions--d-135--security-repairs-step-19-nextjs-is-pinned-at-1646" tabindex="-1">D-135 · Security repairs, step 19: Next.js is pinned at 16.4.6</h3>
@@ -14148,6 +14226,8 @@ D-145 (Dependabot&#39;s groups). Risk R-08 has the new date and R-10 is new. The
 follow, and with them the end date they propose for a stage-1 test install. The line references into this file
 and into <code>PROGRESS.md</code> moved by the lines added above them (27 of 44), each compared with the line it named
 before. The status overview counts 32 steps.</li>
+<li><strong>Amendment (2026-11-28, D-155):</strong> the rule that a link in an uploaded SVG may point only inside the drawing
+is removed with <code>svgRules.ts</code> and its test: no SVG is uploaded any more.</li>
 </ul>
 <h3 id="decisions--d-149--security-repairs-step-33-playwright-core-1651-with-chromium-159-and-what-the-new-browser-changed-in-the-tests" tabindex="-1">D-149 · Security repairs, step 33: playwright-core 1.65.1 with Chromium 159, and what the new browser changed in the tests</h3>
 <ul>
@@ -14729,6 +14809,89 @@ such a play had none. The status overview counts 38 steps.</li>
 </ol>
 </li>
 </ul>
+<h3 id="decisions--d-155--step-39-svg-files-are-no-longer-accepted-and-the-svg-cleaning-is-removed-sec-001-sec-002-sec-004-nfr-002" tabindex="-1">D-155 · Step 39: SVG files are no longer accepted, and the SVG cleaning is removed (SEC-001, SEC-002, SEC-004, NFR-002)</h3>
+<ul>
+<li><strong>Context:</strong> D-003 kept SVG as an accepted content file type (&quot;SVG stays usable for diagrams&quot;), and D-044
+built a cleaning pipeline for it. D-118, D-119 and D-120 then had to bound that pipeline: a linear scanner
+for style text, a worker thread with a time, a memory and a waiting limit, and a limit per author. Lumi
+10.0.4&#39;s own default content list has no <code>svg</code>. A check on 2026-11-28 found that none of the ten content
+types needs an SVG content file; that no seed package holds one under <code>content/</code>; that H5P&#39;s picture dialog
+offers JPEG, PNG and GIF only (<code>h5peditor-file-uploader.js</code>), so an author reaches SVG by drag and drop, by
+choosing all files, or through an imported package; and that no guide or help text names SVG. <strong>The owner,
+who also leads ALU, decided on 2026-11-28 to stop accepting SVG and to remove the cleaning,</strong> and approved
+this design the same day.</li>
+<li><strong>Decision — SVG is refused on both upload paths (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>).</strong> <code>svg</code> leaves the content allowlist
+(<code>CONTENT_WHITELIST</code>). An editor upload whose name ends in <code>.svg</code>, in any letter case, is refused by
+<code>FileTypeSniffer</code> with <code>upload.file.svgNotAccepted</code>, which tells the author to save the picture as PNG. A
+<code>.h5p</code> import with a <code>.svg</code> content file is refused whole, before Lumi unpacks it
+(<code>h5p/libraries/packageContentFileTypes.ts</code>), with <code>upload.package.svgNotAccepted</code>, which names the file.
+Nothing is imported, so an activity is never changed silently. The same check answers any other content
+file type outside the list with <code>upload.package.fileNotAllowed</code>, and a content file without a type with
+<code>upload.package.fileWithoutType</code>, each with the file&#39;s name; before, Lumi&#39;s <code>package-validation-failed</code>
+reached the author as <code>error.badRequest</code> only. The check reads exactly the entries that are unpacked as
+content files (<code>isUnpackedContentFile</code> in <code>checkedPackageReading.ts</code>): Lumi passes over a name that starts
+with a dot or an underscore, such as the <code>.DS_Store</code> of a hand-made zip, and so does the check, because such
+an entry is never unpacked and so never stored. It reads the type in lower case, as Lumi&#39;s check does, so
+<code>Foto.JPG</code> is a <code>jpg</code>. Lumi&#39;s own check stays behind ours.</li>
+<li><strong>Decision — SVG text under another name is refused as before.</strong> A text type may not start with <code>&lt;</code>, now
+without the exception SVG had (<code>security/sniff/textFormats.ts</code>), and a raster image may not carry markup in
+its first 4 KB (<code>security/sniff/imagePolyglots.ts</code>).</li>
+<li><strong>Decision — library folders keep their SVG files.</strong> H5P libraries ship their own icons as <code>.svg</code>.
+<code>LIBRARY_WHITELIST</code> names <code>svg</code> itself, Lumi checks a package&#39;s <code>content/</code> files against the content list
+alone, only admins install libraries (D-004, <a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a>), and a library&#39;s <code>.svg</code> is served with <code>nosniff</code> and
+the sandbox policy (<code>http/routes/staticRoutes.ts</code>). Nothing there changes.</li>
+<li><strong>Decision — the cleaning code is removed.</strong> <code>security/SvgSanitizer.ts</code> and <code>security/svg/</code> (the pipeline of
+D-044, the style scanner of D-118, the worker and its limits of D-119), the worker&#39;s start with the server,
+the limit per author for refused SVG files with its Redis counter (D-120), the <code>hvl-svg-</code> prefix of the
+start-up sweep (D-118), the messages <code>upload.file.svgRejected</code>, <code>svgTooComplex</code> and <code>svgCheckBusy</code>, and the
+SVG tests with their drawings. The packages <code>@lumieducation/h5p-svg-sanitizer</code> and <code>dompurify</code> leave the
+production install, and <code>jsdom</code> is a test dependency only.</li>
+<li><strong>Decision — headers (<a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>).</strong> <code>ContentFileHeaders</code> names no <code>svg</code> type any more. A <code>.svg</code> already in
+storage is served like any type the server does not name: <code>application/octet-stream</code>, an <code>attachment</code>, with
+<code>nosniff</code> and the sandbox policy. A browser does not draw it.</li>
+<li><strong>Decision — the memory need (<a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, D-134).</strong> Without the worker&#39;s 512 MiB the budget is 2 240 + 256 +
+384 + 512 = 3 392 MiB (<code>server/memoryBudget.ts</code>). The server&#39;s allowance outside its heap stays 256: it had
+counted the idle worker, and it is not lowered because it was not measured again. <code>mem_limit</code> stays 5 GiB;
+lowering a deployment limit is its own decision.</li>
+<li><strong>Why refuse and not convert:</strong> turning an SVG into a PNG on upload needs a renderer for untrusted SVG on the
+server, which is the same risk in another place. And a package imported without its picture would be an
+activity changed without the author seeing it.</li>
+<li><strong>Consequences:</strong> An author saves a diagram as PNG (or JPEG, GIF, WebP); a PNG is less sharp than an SVG
+when a learner zooms far in. A package made elsewhere with an SVG picture cannot be imported until the
+picture is replaced in the activity the package comes from. An activity that already holds an SVG file keeps
+it (only test data exists; the owner confirmed that earlier): the picture no longer shows, and a copy of the
+activity carries the file along as it is stored, because a copy takes a stored file from one activity&#39;s
+storage to another&#39;s without the upload checks: Lumi&#39;s paste copy (<code>storedSvgFromBefore.int.test.ts</code>), and
+for a name Lumi does not take, the duplicator&#39;s own copier (<code>learningDesign/collaboration/ownFileCopies.ts</code>).
+No conversion and no list of such activities is built. A file named only <code>.svg</code> has no usable type for the
+upload reader and is refused as <code>.bin</code> with <code>upload.file.notAllowed</code>. A package&#39;s content file whose bytes do
+not fit its type is refused by the content check as before, through Lumi&#39;s <code>upload-validation-error</code>, which
+still reaches the author as <code>error.badRequest</code> without the file&#39;s name; this step does not change that. The
+production install has 453 packages where it had 489, and the lock file 946 where it had 949; the licence
+allowlist is unchanged (no production package carries MIT-0 or MPL-2.0 any more). The human security review
+has about 1 000 lines fewer to read.
+CVE-2025-7062 itself is still unpatched upstream (D-003): the content check, the allowlist, the files origin
+and the headers remain the defence.</li>
+<li><strong>Supersedes D-044 and D-119. Amends</strong> D-003, D-043, D-045, D-118, D-120, D-134 and D-148, each with a dated
+line in its entry.</li>
+<li><strong>Verified:</strong> sixteen tests in nine files failed on the earlier code and pass now: <code>FileTypeSniffer.test.ts</code>
+(an SVG by its name in any letter case; <code>svg</code> is no accepted type), <code>editorUpload.int.test.ts</code>,
+<code>packageImport.int.test.ts</code> (those tests are now in <code>packageImportFileTypes.int.test.ts</code>),
+<code>H5pConfigFactory.test.ts</code>, <code>ContentFileHeaders.test.ts</code>, <code>filesOrigin.int.test.ts</code>, <code>multipartUpload.test.ts</code>,
+<code>memoryBudget.test.ts</code> and <code>staleUploadFolders.test.ts</code>. <code>packageContentFileTypes.test.ts</code> is new with the
+check. <code>FileTypeSniffer.bypass.test.ts</code> holds the cases that were refused before and still are: SVG text
+under a text or picture name on the list. A second, independent read of the change found that the first
+form of the package check also refused the hidden files Lumi passes over, and gave a file without a type a
+message that read «.»; eight tests failed on that form and pass now, among them an import through the real
+route of a package with <code>.DS_Store</code>, <code>_notat.md</code> and a hidden SVG, of which only the package&#39;s picture is
+stored. The refusal tests of both upload paths also show that nothing is stored. In full Chromium a scripted
+SVG put straight into storage is not drawn as a picture, downloads when opened, and runs no script even when
+it is served as an SVG document without the download header (<code>e2e/filesOrigin.e2e.test.ts</code>, which reads a
+mark the script would set on the document, with a control that shows the mark when the policy is taken
+away); that test also ran with every answer 1.5 s late and with every processor busy before the first push,
+and again after it changed. <code>router.int.test.ts</code> still shows a library&#39;s <code>.svg</code> served with the sandbox
+policy. The status overview counts 39 steps.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -14744,7 +14907,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S1</td><td>Monorepo scaffold, DB schema, H5P Core 1.28 spike and setup</td><td>00 §6; 01 §1–2, §4–7; 05 §2, §4–5; DOCUMENTATION-STANDARD</td><td>✅ Done (2026-10-21)</td></tr>
 <tr>
-<td>S2</td><td>Ten-type whitelist, seeding, SVG sanitiser, permission system, resume</td><td>01 (all); 00 <a class="req-ref" href="#r-PROD-002"><code>PROD-002</code></a>, <a class="req-ref" href="#r-PROD-008"><code>PROD-008</code></a></td><td>✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047)</td></tr>
+<td>S2</td><td>Ten-type whitelist, seeding, upload checks (an SVG sanitiser until step 39; SVG is refused since, D-155), permission system, resume</td><td>01 (all); 00 <a class="req-ref" href="#r-PROD-002"><code>PROD-002</code></a>, <a class="req-ref" href="#r-PROD-008"><code>PROD-008</code></a></td><td>✅ Gate passed (2026-10-23); spike step 3 open (Q7), steps 4–5 done in S4 (D-047)</td></tr>
 <tr>
 <td>S3</td><td>Feide OIDC + LTI 1.3 (ltijs 7) dual authentication, Deep Linking</td><td>02 §1–4, §7</td><td>✅ Gate passed (2026-10-23); HVL&#39;s Feide and Canvas values open (Q3, Q4)</td></tr>
 <tr>
@@ -14756,7 +14919,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 38 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-154; session log, steps 1–38); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -18778,6 +18941,101 @@ removed decision is one in a view of an older version; &quot;the back button and
 list&quot; was true of choices only. New tests from the read: a reload while a feedback screen shows, where H5P
 presses the option again itself (the choice is sent once), a check for a late duplicate after the bridge&#39;s
 next batch, and a reworded option through the real save route.</li>
+</ul>
+</li>
+<li><p><strong>2026-11-28 · Security repairs, step 39 (D-155)</strong> — SVG files are no longer accepted, and the code that
+cleaned them is removed (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>). The owner, who also leads ALU, decided it and approved the plan.</p>
+<ul>
+<li>Checked first, in today&#39;s code: none of the ten content types needs an SVG content file; none of the ten
+example packages holds one; H5P&#39;s own picture dialog offers JPEG, PNG and GIF only; no guide or help text
+names SVG; and H5P&#39;s libraries keep their own <code>.svg</code> icons on a separate list, which only admins install.</li>
+<li>What an author meets: an SVG uploaded in the editor is refused with «SVG-filer kan ikkje lastast opp. Lagre
+biletet som PNG, og last det opp på nytt.» A package that holds an SVG picture is refused whole, with a
+message that names the file, so an activity is never imported without one of its pictures. A package with
+any other file type outside the list, or with a file that has no type, now gets a message that names the
+file too; before, it got only «Førespurnaden kunne ikkje handsamast.» The four messages are in nn, nb and
+en. Files that H5P never unpacks (a name that starts with a dot or an underscore, such as the <code>.DS_Store</code>
+of a hand-made zip) do not stop an import and are not stored, as before.</li>
+<li>What is removed: the SVG cleaning (11 source files, about 1 000 lines: the pipeline, its rules, the style
+scanner, the worker thread and its limits), the limit per author for SVG files refused as too complex with
+its Redis counter, three messages, nine test files and 23 test drawings. Two packages leave the production
+install and <code>jsdom</code> is a test dependency only: 453 production packages where there were 489, and 443 in
+the SBOM where there were 478. The memory need falls from 3 904 to 3 392 MiB; the container&#39;s limit stays
+5 GiB.</li>
+<li>What stays as the defence against the upstream flaw (CVE-2025-7062, still unpatched): a file&#39;s type is read
+from its content, so SVG text named <code>.png</code>, <code>.txt</code> or <code>.json</code> is refused as before; the allowlist; the
+separate files origin with signed addresses; and the response headers. A scripted SVG put straight into
+storage is not drawn and runs no script in a real browser, also when it is served as an SVG document
+without its download header.</li>
+<li><strong>One thing differs from the plan the owner approved.</strong> The plan said that a piece of an older activity
+that holds an SVG could no longer be copied into another activity. A test shows that it can: Lumi copies a
+stored file from one activity to another without the upload checks, so the copy carries the SVG along as
+it is stored. Nothing new comes in that way, and neither file is served as a picture. Only test data
+exists; no conversion is built.</li>
+<li>A file named only <code>.svg</code> is refused as well, with the general message for a type outside the list: the
+upload reader gives such a name no usable type.</li>
+<li>The licence allowlist is unchanged; no production package carries MIT-0 or MPL-2.0 any more.</li>
+<li>The changed browser test ran with every answer 1.5 s late and with every processor busy before the first
+push, and passed both ways. Screenshots of the new message in the editor, in nn at 1280 and 390 px, went
+to the owner.</li>
+<li><strong>A second, independent read of the whole change (read-only).</strong> It found no way for an SVG to be stored
+from an upload and none for a stored one to be served as a picture. What it changed: the first form of
+the package check also refused the hidden files that H5P passes over, so a package zipped by hand on a
+Mac would have been refused where it imported before; the check now reads exactly the entries the
+unpacker writes out as content files, through one shared rule (<code>isUnpackedContentFile</code>). A file without
+a type got a message that read «Filtypen «.»»; it has its own message now. The tests of both refusals now
+also look in the author&#39;s temporary files, so &quot;nothing is stored&quot; is shown and not only said. The browser
+test reads a mark that the SVG&#39;s script would set on the document, with a control, where it had leaned on
+the time a console message takes; it ran slowed and loaded again. D-155 said that the editor refuses a
+file named only <code>.svg</code> with the SVG message (it is the general one), named one way a stored SVG is copied
+where there are two, and described the tests loosely; all three are corrected. Nine line references
+that the removals had moved are re-pointed, three test titles say what the tests check, and the deploy
+check no longer calls 4 096 MiB &quot;the server&#39;s budget&quot;. The reader also reported that H5P refuses a type
+written in capitals (<code>Foto.JPG</code>); a test through the real route shows that it does not, and that is
+pinned.</li>
+<li>The gate, on commit <code>cf69c042ec94</code>, after the corrections from the second read. The build, the Docker
+smoke test (the image is rebuilt without the removed packages) and every suite ran one after another.
+What failed is what cannot run in this container and runs on GitHub: four server files and one
+end-to-end file that need a privileged database or the seccomp PDF sandbox. The accessibility suites
+are unchanged (no page of ours looks different), so the conformance report keeps its recorded run. Gate
+output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 60, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 242 s (the PDF printed in the app
+    container with the sandbox seen in /proc; the standstill and restart checks passed; memory limit 5120 MiB)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (126 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest
+$ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npm run a11y:report -- --check                     exit 0
+$ npx vitest run --project web                       700 passed (108 files)
+$ npx vitest run --project api-contract              124 passed (15 files)
+$ npx vitest run --project tools                     609 passed (82 files)
+$ npx vitest run --project design-tokens             162 passed
+$ npx vitest run --project hvl-h5p-theme             226 passed
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run test:a11y                                  578 passed (19 files)
+$ npm run test:e2e                                   43 passed, 1 skipped; 1 file failed: learnerDataRights
+    (needs the privileged database, like DATA-010's tests)
+$ npx vitest run --project server                    27095 passed, 31 skipped; 1 failed in 4 files: a
+    privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+    MAPPE-004)</code></pre>
+<ul>
+<li>The changed browser test (<code>e2e/filesOrigin.e2e.test.ts</code>) ran three ways after its last change: as it is
+(30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
+time.</li>
 </ul>
 </li>
 </ul>

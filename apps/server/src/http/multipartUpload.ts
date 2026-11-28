@@ -1,8 +1,8 @@
 /**
  * multipartUpload — reads one uploaded file (and the text fields) of a multipart request into a fresh folder.
  *
- * Why: Lumi needs uploads as files on disk when sanitisers run, and its SVG sanitiser only reads paths that end
- *      in ".svg" (D-043). Lumi also has no size limit on editor uploads and trusts the browser's MIME type. Here
+ * Why: Lumi needs uploads as files on disk when the file checks run, and those read a file's type from its
+ *      extension (D-043). Lumi also has no size limit on editor uploads and trusts the browser's MIME type. Here
  *      the file keeps its lower-cased extension, its MIME type comes from that extension, and the size limit is
  *      enforced while the bytes arrive, so an oversize upload never fills the disk.
  * Spec: SEC-005, SEC-001, SEC-002
