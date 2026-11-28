@@ -9,9 +9,12 @@
  *     test pins the pairs, so a change on either side fails until both agree.
  *   - PRIVACY: `privacy.learners6` tells a person from another Feide organisation that their events are not stored
  *     and that their saved progress is, as the server does (apps/server/src/xapi/learningDataScope.ts, D-138).
+ *   - PRIVACY: `privacy.who3` promises nothing that is not built: the administrator role opens no answers and no
+ *     aggregates (D-106), and the tool for access and erasure requests logs each use (D-108). `privacy.learners4`
+ *     names the choices at a Branching Scenario's decisions, which are stored since D-154.
  * Collaborators: ../../components/TextSections.tsx, ../../app/(portal)/personvern/page.tsx.
  * Tests: apps/web/test/components/TextSections.test.tsx, apps/web/test/features/privacyNotice.test.ts,
- *   apps/web/test/features/privacyNoticeScope.test.ts
+ *   apps/web/test/features/privacyNoticeScope.test.ts, apps/web/test/features/privacyNoticeReaders.test.ts
  */
 import type { TextSection } from '../../components/TextSections';
 
