@@ -52,8 +52,8 @@ public.
 **Supported version:** the `main` branch and the version deployed for the pilot.
 
 **Known and mitigated:** CVE-2025-7062 (stored XSS through uploaded files) is not fixed in any release of
-`@lumieducation/h5p-server`, including 10.0.4, which HVL Interaktiv uses. HVL Interaktiv sanitises every SVG on both
+`@lumieducation/h5p-server`, including 10.0.4, which HVL Interaktiv uses. HVL Interaktiv refuses every SVG on both
 upload paths, checks file contents against their type, and serves every uploaded file from a separate origin with
 `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`, in the player and the editor alike, and
-never from the app origin (decisions D-003, D-110 and D-153, requirements `SEC-001` and `SEC-004`). A report that names the
+never from the app origin (decisions D-003, D-110, D-153 and D-155, requirements `SEC-001` and `SEC-004`). A report that names the
 CVE alone is known; a way around these measures is very welcome.

@@ -11,8 +11,9 @@
 ## The situation
 
 Lumi's newest npm release is 10.0.4 (2025-03-08). Its repository's `master` has moved on: it fixes the three Core 1.28
-adapters of spec 01 §1 (F1–F3), changes how SVG uploads are handled, and depends on
-`probe-image-size` instead of `image-size`, so a release from it would also end the audit exceptions. It still has the
+adapters of spec 01 §1 (F1–F3), changes how SVG uploads are handled (which no longer matters to us: we refuse SVG
+and do not use Lumi's SVG sanitiser, D-155), and depends on `probe-image-size` instead of `image-size`, so a release
+from it would also end the audit exceptions. It still has the
 bugs our adapters work around (`deleteAllContentUserDataByUser` deleting the acting user's state, `alterLibraryLanguageFile`
 dropping `libraryStrings`) and the findings of the private report (D-112). CLAUDE.md names 10.0.4 as an
 invariant, and `check:pins` accepts registry versions only.
@@ -22,7 +23,7 @@ invariant, and `check:pins` accepts registry versions only.
 | Choice | What it takes | Then |
 |---|---|---|
 | **A Lumi release** with a fixed `image-size` | The owner files the release request; Lumi's maintainers publish | Upgrade by its own decision; review the release notes against our adapters; remove each adapter whose bug is fixed, with its `UPSTREAM:` tag; the full gate |
-| **A reviewed Lumi commit, pinned** | A review of about 620 commits in D-022's manner; a build from source; `check:pins` and CLAUDE.md amended; the sanitiser, Redis-lock and ClamAV packages moved with it (`master` changed the malware-scanner interface) | Its own decision first; the full gate |
+| **A reviewed Lumi commit, pinned** | A review of about 620 commits in D-022's manner; a build from source; `check:pins` and CLAUDE.md amended; the Redis-lock and ClamAV packages moved with it (`master` changed the malware-scanner interface) | Its own decision first; the full gate |
 | **A renewed exception** | A review of the two `image-size` advisories again (only authenticated uploads reach it; our magic-byte checks run first), a new expiry date | The exception's entry and R-08 updated; the next deadline written down |
 
 Recommended order: ask early in the term whether a release is coming (the draft is ready); if not by early March,
@@ -32,6 +33,6 @@ but not a deadline task.
 ## Tests it needs
 
 Whatever is chosen: `npm run check:audit`, `check:pins` and `check:licences`; `npm run boot-check --workspace
-apps/server`; the ten real content types (`realTypes.browser.int.test.ts`, D-078); the upload and SVG suites
+apps/server`; the ten real content types (`realTypes.browser.int.test.ts`, D-078); the upload suites
 (`apps/server/test/security/`); the language overlay's and the data-subject tool's tests, whose adapters exist because
 of Lumi's bugs; and the full gate.

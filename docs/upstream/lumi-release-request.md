@@ -5,11 +5,13 @@
 | **Recipient** | Lumi's maintainers, repository `Lumieducation/H5P-Nodejs-library` |
 | **Channel** | A GitHub issue (or a discussion, if the maintainers prefer them for release questions) |
 | **Status** | Ready. The owner fills in the bracketed parts and chooses the account (D-112) |
-| **Our records** | D-002, D-030, D-081, D-112; risks R-01, R-08, R-09; spec 01 §1 (F1–F3) |
+| **Our records** | D-002, D-030, D-081, D-112, D-155; risks R-01, R-08, R-09; spec 01 §1 (F1–F3) |
 | **Checked** | 2026-11-05: npm `latest` is 10.0.4; `master` at 493cd3e (2026-10-13) |
 
 Before filing, check again: `npm view @lumieducation/h5p-server version time` and the newest commit on `master`. If
 a release has appeared, do not file this; open a decision to upgrade instead (D-112).
+
+The SVG items were dropped on 2026-11-28 (D-155): we no longer accept SVG uploads or use Lumi's SVG sanitiser.
 
 ---
 
@@ -29,8 +31,7 @@ Would you consider publishing a release from `master`?
 
 ### Environment
 
-- `@lumieducation/h5p-server` 10.0.4 with `@lumieducation/h5p-svg-sanitizer`, `h5p-clamav-scanner` and
-  `h5p-redis-lock` 10.0.4, on Node.js 24 and Express 5 with our own routes on `H5PAjaxEndpoint` (we do not use
+- `@lumieducation/h5p-server` 10.0.4 with `h5p-clamav-scanner` and `h5p-redis-lock` 10.0.4, on Node.js 24 and Express 5 with our own routes on `H5PAjaxEndpoint` (we do not use
   `h5p-express`).
 - H5P Core `h5p-php-library` tag 1.28.0 (commit 2aeb0b83) and the editor client at
   `h5p-editor-php-library` commit ab2daa18, the commit `master`'s own setup uses.
@@ -40,9 +41,8 @@ Would you consider publishing a release from `master`?
 
 Read at commit 493cd3e:
 
-1. **File security.** The buffer sanitizer and malware-scanner interface (#4600), and the later changes to how SVG
-   uploads are handled. By the commit log (read 2026-10-24), SVG uploads with an XML prolog are accepted (a commit
-   of 2026-10-04), and packages with unsatisfied library dependencies are refused (#4625).
+1. **File security.** The buffer sanitizer and malware-scanner interface (#4600). By the commit log (read
+   2026-10-24), packages with unsatisfied library dependencies are refused (#4625).
 2. **H5P Core 1.28 and the new Hub.** The player and editor asset lists include Core 1.28's theme styles
    (`h5p-fonts.css`, `h5p-theme.css`, `h5p-theme-variables.css`; commit 28e35fd); `local_id` is at most 15
    characters, as the new Hub requires (commit fcc7063); and the site registration accepts the Hub's 2xx answers
@@ -57,13 +57,11 @@ Read at commit 493cd3e:
 |---|---|
 | A short `local_id` passed through `getLocalIdOverride`, and a site UUID set before the editor starts, so 10.0.4 never sends its registration | fcc7063 and the registration change in item 2 |
 | Injecting Core 1.28's three theme stylesheets into the player and the editor | 28e35fd |
-| A workaround in how we hand SVG uploads to 10.0.4's sanitizer (our stricter pipeline around it stays) | The SVG changes on `master` (item 1) |
 | Two audit exceptions for `image-size` | `probe-image-size` (item 3) |
 
-Each workaround is in our code with a comment that names the 10.0.4 source it works around. Two have a test that
-fails when a new version makes them unnecessary (`H5pFactories.test.ts` for the theme styles,
-`lumiSvgSanitizer.test.ts` for the SVG copy); the `local_id` is checked by `H5pConfigFactory.test.ts`, and the audit
-exceptions carry an expiry date in our audit exception list.
+Each workaround is in our code with a comment that names the 10.0.4 source it works around. One has a test that
+fails when a new version makes it unnecessary (`H5pFactories.test.ts` for the theme styles); the `local_id` is
+checked by `H5pConfigFactory.test.ts`, and the audit exceptions carry an expiry date in our audit exception list.
 
 ### Our question
 
