@@ -114,10 +114,13 @@ export const FEIDE_REALM_PATTERN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 // SECURITY: no `%`, `+`, `?`, `&`, `,`, space or name part, so the address goes into a `mailto:` link as it is and
 // cannot add a recipient, a header or a body.
 /**
- * The address problem reports go to (`SUPPORT_EMAIL`, PROD-015): letters, digits, `.`, `_` and `-` before the `@`, a
- * domain of at least two labels, at most 254 characters in all. The web app checks by the same rule (D-156).
+ * The address problem reports go to (`SUPPORT_EMAIL`, PROD-015): before the `@`, letters, digits, `_` and `-` in
+ * parts joined by single dots; after it, labels of letters and digits with hyphens only inside, and a last label of
+ * 2–63 letters; 6–254 characters in all. The web app checks by the same rule (D-156). Each part has one way to match,
+ * so the check takes time in step with the length.
  */
-export const SUPPORT_ADDRESS_PATTERN = /^(?=.{3,254}$)[A-Za-z0-9._-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+export const SUPPORT_ADDRESS_PATTERN =
+  /^(?=.{6,254}$)[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*@(?:[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*\.)+[A-Za-z]{2,63}$/;
 /** A Feide group ID or prefix, e.g. `fc:fs:fs:emne:hvl.no:ppu` (D-059); a trailing `:` could never match. */
 export const FEIDE_GROUP_PATTERN = /^fc:[a-z0-9:._-]*[a-z0-9._-]$/;
 

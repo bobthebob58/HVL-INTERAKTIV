@@ -190,7 +190,7 @@
     "rightsHeading": "Your rights",
     "rights1": "You can ask for access to, correction of and deletion of data about you. Contact HVL’s data protection officer.",
     "problemHeading": "When you report a problem",
-    "problem1": "A report of a problem with HVL Interaktiv is an ordinary e-mail that you send from your own mail program. HVL Interaktiv sends nothing itself and keeps no copy. The people who read the mailbox the e-mail goes to see your name and address and what you wrote, and HVL handles the e-mail by its rules for e-mail."
+    "problem1": "A report of a problem with HVL Interaktiv is an ordinary e-mail that you send from your own mail program. HVL Interaktiv sends nothing itself and keeps no copy. The e-mail holds what you wrote and a few technical details that the page shows you before you send it: the address of the page you came from, the language, the time, your browser, the size of the window and whether the page was the Canvas page. The people who read the mailbox the e-mail goes to see your name and address and what the e-mail says, and HVL handles the e-mail by its rules for e-mail."
   },
   "help": {
     "title": "Help",
@@ -213,7 +213,7 @@
     "moreHeading": "More help",
     "more1": "Ask HVL’s department for the development of learning and teaching (ALU) about learning design and universal design.",
     "more2": "Ask TeCopp about Canvas, and HVL’s IT service desk about logging in and technical problems.",
-    "problemLine": "Having trouble with HVL Interaktiv itself? Tell us about it:"
+    "problemLine": "You can also report a fault in HVL Interaktiv itself:"
   },
   "problem": {
     "title": "Having trouble with HVL Interaktiv?",
@@ -232,9 +232,9 @@
     },
     "happenedLabel": "What happened?",
     "happenedHint": "Write a few sentences, at most {{max}} characters. You are welcome to copy the error message if you got one.",
-    "expectedLabel": "What did you expect to happen?",
-    "expectedHint": "Optional, at most {{max}} characters.",
-    "recursLegend": "Does it happen every time?",
+    "expectedLabel": "What did you expect to happen? (optional)",
+    "expectedHint": "At most {{max}} characters.",
+    "recursLegend": "Does it happen every time? (optional)",
     "recurs": {
       "yes": "Yes",
       "no": "No",
@@ -262,7 +262,7 @@
       "recurs": "Does it happen every time",
       "facts": "Technical details",
       "page": "Page",
-      "canvas": "From Canvas",
+      "canvas": "Canvas page",
       "yes": "yes",
       "no": "no",
       "language": "Language",

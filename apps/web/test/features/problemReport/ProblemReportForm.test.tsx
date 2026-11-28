@@ -1,13 +1,16 @@
 /**
- * Component tests for the problem report form (D-156): the four questions in the page language; a missing answer
- * listed in a summary that takes focus and links to its field; a complete report shown in full, with a heading that
- * takes focus, the address, a `mailto:` link that carries exactly that text, and a copy button whose result is
- * announced with ✓ or ✗ and words; the preview follows later edits and leaves when an answer goes missing.
+ * Component tests for the problem report form (D-156): the four questions in the page language, the two needed ones
+ * marked as needed and the two others as optional; a missing answer listed in a summary that takes focus and links to
+ * its field; a complete report shown in full, with a heading that takes focus, the address, a `mailto:` link that
+ * carries exactly that text, and a copy button whose result is announced with ✓ or ✗ and words and is withdrawn when
+ * the text changes; the preview follows later edits, and once it has left it comes back only when asked for; the
+ * browser cannot send the form itself, even before the page's script runs.
  *
  * Spec: PROD-015, UD-013, UD-003
  */
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProblemReportForm } from '../../../src/features/problemReport/ProblemReportForm';
 import { LocaleProvider } from '../../../src/i18n/LocaleContext';
@@ -36,8 +39,11 @@ describe('[PROD-015] the problem report form', () => {
     // Assert
     expect(screen.getByRole('group', { name: 'Kva prøvde du å gjere?' })).toBeTruthy();
     expect(happened()).toBeTruthy();
-    expect(screen.getByRole('textbox', { name: 'Kva venta du skulle skje?' })).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Skjer det kvar gong?' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Kva venta du skulle skje? (valfritt)' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Skjer det kvar gong? (valfritt)' })).toBeTruthy();
+    expect(happened().hasAttribute('required')).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Anna' }).hasAttribute('required')).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Ja' }).hasAttribute('required')).toBe(false);
     expect(screen.getByText('Ikkje skriv namn, fødselsnummer eller svar frå andre.')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Dette blir sendt' })).toBeNull();
   });
@@ -76,7 +82,7 @@ describe('[PROD-015] the problem report form', () => {
     expect(text).toContain('Kva prøvde du å gjere: Spele ein aktivitet');
     expect(text).toContain('Knappen «Sjekk» gjer ingenting.');
     expect(text).toContain('Side: /app/play');
-    expect(text).toContain('Frå Canvas: ja');
+    expect(text).toContain('Canvas-side: ja');
     expect(screen.getByText(`E-posten går til ${ADDRESS}.`)).toBeTruthy();
     const href = screen.getByRole('link', { name: 'Opne e-post' }).getAttribute('href') ?? '';
     const query = new URLSearchParams(href.split('?')[1]);
@@ -107,6 +113,41 @@ describe('[PROD-015] the problem report form', () => {
     await waitFor(() => expect(status.textContent).toContain('✗ Teksten kunne ikkje kopierast.'));
   });
 
+  it('[PROD-015] the browser cannot send the form itself: before the script runs the button is plain and marked not ready', () => {
+    // Act: the page as the server sends it, before React runs in the browser
+    const html = renderToString(
+      <LocaleProvider locale="nn">
+        <ProblemReportForm address={ADDRESS} from="/app/play" />
+      </LocaleProvider>,
+    );
+    // Assert: no submit button, so pressing it cannot reload the page or put answers in its address
+    expect(html).not.toMatch(/type="submit"/);
+    expect(html).toMatch(
+      /<button type="button" class="button-primary" aria-disabled="true">Lag e-posten<\/button>/,
+    );
+    // Act: once React runs
+    show();
+    // Assert
+    expect(screen.getByRole('button', { name: 'Lag e-posten' }).hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('[UD-003] a copy result is withdrawn when the text changes, so it never speaks of an older text', async () => {
+    // Arrange
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    show();
+    fillIn();
+    prepare();
+    fireEvent.click(screen.getByRole('button', { name: 'Kopier teksten' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('✓'));
+    // Act
+    fireEvent.change(happened(), { target: { value: 'Sida vart kvit.' } });
+    // Assert
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
   it('[PROD-015] the preview follows a later edit, and leaves when the description is emptied', () => {
     // Arrange
     show();
@@ -120,5 +161,11 @@ describe('[PROD-015] the problem report form', () => {
     fireEvent.change(happened(), { target: { value: '   ' } });
     // Assert
     expect(screen.queryByRole('region', { name: 'Dette blir sendt' })).toBeNull();
+    // Act: a new description does not bring the old preview back; asking for the e-mail does, with new facts
+    fireEvent.change(happened(), { target: { value: 'Sida vart kvit igjen.' } });
+    // Assert
+    expect(screen.queryByRole('region', { name: 'Dette blir sendt' })).toBeNull();
+    prepare();
+    expect(preview().querySelector('pre')?.textContent).toContain('Sida vart kvit igjen.');
   });
 });

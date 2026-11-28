@@ -34,6 +34,7 @@ import { LTIK, openWebPage, serveBuiltWebApp, WEB_APP_BUILT } from './webTestSer
       );
       // Assert
       expect(problems).toEqual([]);
+      expect(await page.locator('a[href^="/hjelp/problem"]').count()).toBe(0);
       expect(await page.getByRole('main').getByRole('textbox').count()).toBe(0);
       expect(
         await page

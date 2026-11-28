@@ -28,6 +28,8 @@ export interface ProblemChoicesProps<T extends string> {
   readonly label: (value: T) => string;
   /** What is wrong, when something is. */
   readonly error?: string;
+  /** The question must be answered: assistive technology says so (the form itself checks it). */
+  readonly required?: boolean;
 }
 
 /**
@@ -40,7 +42,8 @@ export const firstChoiceId = (id: string, values: readonly string[]): string => 
 
 /**
  * The radio group.
- * @param props - The question, its options, the chosen one, the change handler, the options' names and a problem.
+ * @param props - The question, its options, the chosen one, the change handler, the options' names, a problem and
+ *   whether an answer is needed.
  * @returns The fieldset.
  */
 export function ProblemChoices<T extends string>({
@@ -51,6 +54,7 @@ export function ProblemChoices<T extends string>({
   onChange,
   label,
   error,
+  required = false,
 }: ProblemChoicesProps<T>) {
   const errorId = fieldErrorId(id);
   return (
@@ -70,6 +74,7 @@ export function ProblemChoices<T extends string>({
             name={id}
             value={option}
             checked={option === value}
+            required={required}
             onChange={() => onChange(option)}
           />
           <label htmlFor={`${id}-${option}`}>{label(option)}</label>

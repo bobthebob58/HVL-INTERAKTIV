@@ -8,19 +8,29 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { PRIVACY_SECTIONS } from '../../../src/features/info/privacySections';
+import { PRIVACY_SECTIONS, privacySectionsFor } from '../../../src/features/info/privacySections';
 import { t, type Locale } from '../../../src/i18n/translate';
 
 const FOLDER = fileURLToPath(new URL('../../../src/features/problemReport/', import.meta.url));
-const WORDS: Readonly<Record<Locale, { readonly own: string; readonly copy: string }>> = {
-  nn: { own: 'frå ditt eige e-postprogram', copy: 'tek ikkje vare på nokon kopi' },
-  nb: { own: 'fra ditt eget e-postprogram', copy: 'tar ikke vare på noen kopi' },
-  en: { own: 'from your own mail program', copy: 'keeps no copy' },
+const WORDS: Readonly<
+  Record<Locale, { readonly own: string; readonly copy: string; readonly facts: string }>
+> = {
+  nn: {
+    own: 'frå ditt eige e-postprogram',
+    copy: 'tek ikkje vare på nokon kopi',
+    facts: 'tekniske opplysningar',
+  },
+  nb: {
+    own: 'fra ditt eget e-postprogram',
+    copy: 'tar ikke vare på noen kopi',
+    facts: 'tekniske opplysninger',
+  },
+  en: { own: 'from your own mail program', copy: 'keeps no copy', facts: 'technical details' },
 };
 
 describe('[PROD-015] the privacy notice on problem reports, as the code does it', () => {
   it.each(['nn', 'nb', 'en'] as const)(
-    '[DATA-006] in %s says the report is the person’s own e-mail and no copy is kept',
+    '[DATA-006] in %s says the report is the person’s own e-mail with the technical facts, and no copy is kept',
     (locale) => {
       // Act
       const text = t('privacy.problem1', locale);
@@ -28,6 +38,7 @@ describe('[PROD-015] the privacy notice on problem reports, as the code does it'
       expect(PRIVACY_SECTIONS.some((section) => section.texts.includes('privacy.problem1'))).toBe(true);
       expect(text).toContain(WORDS[locale].own);
       expect(text).toContain(WORDS[locale].copy);
+      expect(text).toContain(WORDS[locale].facts);
     },
   );
 
@@ -42,5 +53,14 @@ describe('[PROD-015] the privacy notice on problem reports, as the code does it'
       /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie/,
     );
     expect(sources).not.toMatch(/from '\.\.\/\.\.\/api\//);
+  });
+
+  it('[DATA-006] the notice speaks of problem reports only when a support address is set', () => {
+    // Act
+    const headings = (reporting: boolean) => privacySectionsFor(reporting).map((section) => section.heading);
+    // Assert
+    expect(headings(true)).toContain('privacy.problemHeading');
+    expect(headings(false)).not.toContain('privacy.problemHeading');
+    expect(headings(false)).toHaveLength(PRIVACY_SECTIONS.length - 1);
   });
 });

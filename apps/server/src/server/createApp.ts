@@ -6,7 +6,7 @@
  *      decides which checks a request meets. The app is built from connected clients so tests and `main.ts` run the
  *      same code. The studio's services are built in ./studioServices.ts.
  * Spec: AUTH-001, AUTH-003, LTI-001, LTI-003, H5P-007, PROD-006, PROD-003, DOC-012, NFR-002, PED-001, LTI-011,
- *   LTI-012, LTI-008, LTI-013, INS-007, NFR-006, SEC-004
+ *   LTI-012, LTI-008, LTI-013, INS-007, NFR-006, SEC-004, PROD-015
  * Invariants:
  *   - Order: trust proxy → request log → base headers → `/healthz` → page assets → the Hjelp marker and the chrome
  *     redirect (with the web app) → portal session → LTI (ltijs first) → Feide routes → start page (only without the

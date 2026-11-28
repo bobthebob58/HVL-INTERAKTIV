@@ -19,7 +19,8 @@ import { headers } from 'next/headers';
 export const SUPPORT_HEADER = 'x-hvli-support';
 
 /** One plain e-mail address, as the server's start-up check accepts it (D-156). */
-export const SUPPORT_ADDRESS_PATTERN = /^(?=.{3,254}$)[A-Za-z0-9._-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+export const SUPPORT_ADDRESS_PATTERN =
+  /^(?=.{6,254}$)[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*@(?:[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*\.)+[A-Za-z]{2,63}$/;
 
 /**
  * Reads the support address from the header's value.

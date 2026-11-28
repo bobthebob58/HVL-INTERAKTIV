@@ -46,7 +46,7 @@ describe('[DATA-006] the footer links to the privacy notice', () => {
 describe('[PROD-015] the footer links to the problem report when HVL has set an address', () => {
   beforeEach(() => resetNavigation('/app/play?ltik=eyJhbGciOi#svar'));
 
-  it('[PROD-015] names the page’s path and language, never its query or fragment', () => {
+  it('[PROD-015] names the path usePathname gives and the language', () => {
     // Act
     render(<SiteFooter locale="nb" supportAddress="interaktiv-hjelp@hvl.no" />);
     // Assert
@@ -72,5 +72,14 @@ describe('[PROD-015] the footer links to the problem report when HVL has set an 
     expect(within(footer).getAllByRole('link')).toEqual([
       within(footer).getByRole('link', { name: 'Personvern (opnar i ny fane)' }),
     ]);
+  });
+
+  it('[PROD-015] on the report page itself there is no link to it, which would reload it and lose the answers', () => {
+    // Arrange
+    resetNavigation('/hjelp/problem');
+    // Act
+    render(<SiteFooter locale="nn" supportAddress="interaktiv-hjelp@hvl.no" />);
+    // Assert
+    expect(within(screen.getByRole('contentinfo')).getAllByRole('link')).toHaveLength(1);
   });
 });

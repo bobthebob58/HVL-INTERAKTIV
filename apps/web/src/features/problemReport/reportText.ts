@@ -8,8 +8,8 @@
  * Invariants:
  *   - The page a report names is a plain path or nothing (`fromPath`): it never holds a query, a fragment or an
  *     encoded character, so never an `ltik`, and never another site.
- *   - Typed text is cleaned as every form cleans it (../../config/typedText.ts) and held to `HAPPENED_MAX` and
- *     `EXPECTED_MAX` characters; a missing answer is a dash.
+ *   - Typed text is cleaned as every form cleans it (../../config/typedText.ts), held to `HAPPENED_MAX` and
+ *     `EXPECTED_MAX` characters and made well-formed (half an emoji becomes U+FFFD); a missing answer is a dash.
  *   - SECURITY: the link is `mailto:<address>?subject=…&body=…`; the address is the server-checked one, and subject
  *     and body are percent-encoded whole, so no typed text can add a recipient, a header or a parameter.
  *   - A link longer than `MAILTO_MAX` characters keeps the subject and asks in the body to paste the copied text, so
@@ -72,7 +72,10 @@ export function fromPath(value: unknown): string | undefined {
   return PLAIN_PATH.test(value) ? value : undefined;
 }
 
-const typed = (value: string, max: number): string => cleanFreeText(value).slice(0, max).trim() || DASH;
+// WHY: half an emoji, pasted or cut at the limit, would make `encodeURIComponent` throw and the page fail; it
+// becomes U+FFFD instead.
+const typed = (value: string, max: number): string =>
+  cleanFreeText(value).slice(0, max).toWellFormed().trim() || DASH;
 
 /**
  * The text of a report, as it is shown, copied and sent.
@@ -122,7 +125,7 @@ export function mailtoHref(
   locale: Locale,
 ): { href: string; complete: boolean } {
   const subject = t('problem.subject', locale);
-  const whole = linkOf(address, subject, text);
+  const whole = linkOf(address, subject, text.toWellFormed());
   if (whole.length <= MAILTO_MAX) return { href: whole, complete: true };
   return { href: linkOf(address, subject, t('problem.pasteBody', locale)), complete: false };
 }

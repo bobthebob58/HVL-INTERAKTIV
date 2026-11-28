@@ -139,6 +139,20 @@ describe('[PROD-015] the mailto link', () => {
     expect(partsOf(href).params[1]?.[1]).toContain('x&bcc=a@example.com?cc=b@example.com');
   });
 
+  it('[PROD-015] half an emoji in pasted text, or a pair cut at the limit, becomes a replacement mark, not a crash', () => {
+    // Arrange: a lone high surrogate, a lone low surrogate, and a pair the limit would cut in two
+    const pasted = 'a\uD83Db \uDE00c';
+    const cut = `${'x'.repeat(HAPPENED_MAX - 1)}\uD83D\uDE00`;
+    // Act
+    const texts = [pasted, cut].map((happened) => reportText({ ...ANSWERS, happened }, FACTS, 'nn'));
+    const links = texts.map((text) => mailtoHref(ADDRESS, text, 'nn'));
+    // Assert
+    expect(texts[0]).toContain('a\uFFFDb \uFFFDc');
+    expect(texts[1]).toContain(`${'x'.repeat(HAPPENED_MAX - 1)}\uFFFD`);
+    expect(texts.every((text) => text.isWellFormed())).toBe(true);
+    expect(links.every(({ href }) => href.startsWith(`mailto:${ADDRESS}?`))).toBe(true);
+  });
+
   it('[PROD-015] a text too long for a link opens the mail with the subject and a line asking to paste it', () => {
     // Arrange: Norwegian letters take six characters each in a link
     const text = reportText({ ...ANSWERS, happened: 'æøå'.repeat(400) }, FACTS, 'nn');

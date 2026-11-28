@@ -20,7 +20,7 @@ describe('[PROD-015] SUPPORT_EMAIL', () => {
     expect(empty).toBeUndefined();
   });
 
-  it.each(['interaktiv-hjelp@hvl.no', 'Hjelp.Interaktiv@HVL.no', 'alu_support@stud.hvl.no'])(
+  it.each(['interaktiv-hjelp@hvl.no', 'Hjelp.Interaktiv@HVL.no', 'alu_support@stud.hvl.no', 'a@b.no'])(
     '[PROD-015] keeps the plain address %s as written',
     (address) => {
       expect(loadEnv({ ...VALID_ENV, SUPPORT_EMAIL: address }).SUPPORT_EMAIL).toBe(address);
@@ -40,6 +40,13 @@ describe('[PROD-015] SUPPORT_EMAIL', () => {
     ['a space', 'a b@hvl.no'],
     ['a line break', 'a@hvl.no\nBcc: b@example.com'],
     ['more than 254 characters', `${'a'.repeat(250)}@hvl.no`],
+    ['a dot first in the name', '.hjelp@hvl.no'],
+    ['two dots in a row', 'interaktiv..hjelp@hvl.no'],
+    ['a dot last in the name', 'hjelp.@hvl.no'],
+    ['a label that starts with a hyphen', 'hjelp@-hvl.no'],
+    ['a label that ends with a hyphen', 'hjelp@hvl-.no'],
+    ['a last label of digits', 'hjelp@hvl.1'],
+    ['a last label of one letter', 'hjelp@hvl.n'],
   ])('[PROD-015] refuses %s at start-up, naming the variable and not the value', (_what, address) => {
     // Act
     const problems = envProblems({ ...VALID_ENV, SUPPORT_EMAIL: address });

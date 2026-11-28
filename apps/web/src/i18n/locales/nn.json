@@ -190,7 +190,7 @@
     "rightsHeading": "Rettane dine",
     "rights1": "Du kan be om innsyn i, retting av og sletting av opplysningar om deg. Ta kontakt med personvernombodet ved HVL.",
     "problemHeading": "Når du melder frå om eit problem",
-    "problem1": "Ei melding om eit problem med HVL Interaktiv er ein vanleg e-post som du sender frå ditt eige e-postprogram. HVL Interaktiv sender ingenting sjølv og tek ikkje vare på nokon kopi. Dei som les postkassa e-posten går til, ser namnet og adressa di og det du skreiv, og HVL handsamar e-posten etter sine reglar for e-post."
+    "problem1": "Ei melding om eit problem med HVL Interaktiv er ein vanleg e-post som du sender frå ditt eige e-postprogram. HVL Interaktiv sender ingenting sjølv og tek ikkje vare på nokon kopi. E-posten har med det du skreiv og nokre tekniske opplysningar som sida viser deg før du sender: adressa til sida du kom frå, språket, tida, nettlesaren, storleiken på vindauget og om sida var Canvas-sida. Dei som les postkassa e-posten går til, ser namnet og adressa di og det som står i e-posten, og HVL handsamar e-posten etter sine reglar for e-post."
   },
   "help": {
     "title": "Hjelp",
@@ -213,7 +213,7 @@
     "moreHeading": "Meir hjelp",
     "more1": "Spør Avdeling for utvikling av læring og undervisning (ALU) ved HVL om læringsdesign og universell utforming.",
     "more2": "Spør TeCopp om Canvas, og IT-brukarstøtta ved HVL om innlogging og tekniske problem.",
-    "problemLine": "Har du problem med sjølve HVL Interaktiv? Fortel oss om det:"
+    "problemLine": "Du kan òg melde frå om feil i sjølve HVL Interaktiv:"
   },
   "problem": {
     "title": "Har du problem med HVL Interaktiv?",
@@ -232,9 +232,9 @@
     },
     "happenedLabel": "Kva skjedde?",
     "happenedHint": "Skriv nokre setningar, høgst {{max}} teikn. Skriv gjerne av feilmeldinga om du fekk ei.",
-    "expectedLabel": "Kva venta du skulle skje?",
-    "expectedHint": "Valfritt, høgst {{max}} teikn.",
-    "recursLegend": "Skjer det kvar gong?",
+    "expectedLabel": "Kva venta du skulle skje? (valfritt)",
+    "expectedHint": "Høgst {{max}} teikn.",
+    "recursLegend": "Skjer det kvar gong? (valfritt)",
     "recurs": {
       "yes": "Ja",
       "no": "Nei",
@@ -262,7 +262,7 @@
       "recurs": "Skjer det kvar gong",
       "facts": "Tekniske opplysningar",
       "page": "Side",
-      "canvas": "Frå Canvas",
+      "canvas": "Canvas-side",
       "yes": "ja",
       "no": "nei",
       "language": "Språk",

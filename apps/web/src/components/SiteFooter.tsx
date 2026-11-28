@@ -12,14 +12,14 @@
  *     tab from Canvas has no launch to take the language from (DATA-006, ../config/paths.ts `infoHref`).
  *   - The problem report link follows it on every page when `supportAddress` is set, and is absent otherwise
  *     (PROD-015, D-156).
- * Collaborators: ./PortalChrome.tsx, ../features/lti/LtiChrome.tsx, ./ExternalLink.tsx, ./ProblemReportLink.tsx,
+ * Collaborators: ./PortalChrome.tsx, ../features/lti/LtiChrome.tsx, ./ExternalLink.tsx, ./ProblemReportItem.tsx,
  *   ../app/(portal)/personvern.
  * Tests: apps/web/test/components/SiteFooter.test.tsx
  */
 import { infoHref, PRIVACY_PATH } from '../config/paths';
 import { t, type Locale } from '../i18n/translate';
 import { ExternalLink } from './ExternalLink';
-import { ProblemReportLink } from './ProblemReportLink';
+import { ProblemReportItem } from './ProblemReportItem';
 
 /**
  * The site footer.
@@ -50,11 +50,7 @@ export function SiteFooter({
               {t('nav.privacy', locale)}
             </ExternalLink>
           </li>
-          {supportAddress ? (
-            <li>
-              <ProblemReportLink locale={locale} inCanvas={inCanvas} />
-            </li>
-          ) : null}
+          {supportAddress ? <ProblemReportItem locale={locale} inCanvas={inCanvas} /> : null}
         </ul>
       </nav>
     </footer>

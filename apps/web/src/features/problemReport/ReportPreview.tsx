@@ -10,7 +10,8 @@
  *     link says so, and the link then asks in the mail to paste the copied text.
  *   - The heading takes focus when the preview appears, so keyboard and screen-reader users land on it (WCAG 2.4.3).
  *   - The copy result is announced in a status region that stays mounted (../../components/useAnnouncement.ts), with
- *     ✓ or ✗ beside the words, never colour alone.
+ *     ✓ or ✗ beside the words, never colour alone, and is withdrawn as soon as the text changes: it speaks only of
+ *     the text shown.
  *   - The text wraps at any width, so the page never scrolls sideways (UD-008), and keeps the page's font: it is
  *     what the mail will say, not code.
  * Collaborators: ./ProblemReportForm.tsx, ./reportText.ts, ../../components/useAnnouncement.ts.
@@ -45,25 +46,26 @@ export function ReportPreview({ address, text, headingRef }: ReportPreviewProps)
   const locale = useLocale();
   const headingId = useId();
   const [status, announce] = useAnnouncement();
-  const [copied, setCopied] = useState<boolean>();
+  const [copied, setCopied] = useState<{ readonly ok: boolean; readonly text: string }>();
   const { href, complete } = mailtoHref(address, text, locale);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
+      setCopied({ ok: true, text });
       announce(t('problem.copied', locale, { address }));
     } catch {
-      setCopied(false);
+      setCopied({ ok: false, text });
       announce(t('problem.copyFailed', locale));
     }
   };
+  const current = copied?.text === text ? copied : undefined;
   return (
     <section aria-labelledby={headingId} className="mt-8">
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
         {t('problem.previewHeading', locale)}
       </h2>
       <p>{t('problem.previewIntro', locale)}</p>
-      <p>{t('problem.sendTo', locale, { address })}</p>
+      <p className="wrap-anywhere">{t('problem.sendTo', locale, { address })}</p>
       <pre className="m-0 mb-4 whitespace-pre-wrap wrap-anywhere border-l-4 border-hvl-band bg-hvl-surface p-3 [font-family:inherit]">
         {text}
       </pre>
@@ -76,9 +78,13 @@ export function ReportPreview({ address, text, headingRef }: ReportPreviewProps)
           {t('problem.copy', locale)}
         </button>
       </div>
-      <p role="status" className="mt-2">
-        {copied === undefined ? null : <span aria-hidden="true">{copied ? DONE_ICON : ERROR_ICON} </span>}
-        {status}
+      <p role="status" className="mt-2 wrap-anywhere">
+        {current ? (
+          <>
+            <span aria-hidden="true">{current.ok ? DONE_ICON : ERROR_ICON} </span>
+            {status}
+          </>
+        ) : null}
       </p>
     </section>
   );

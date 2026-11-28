@@ -34,8 +34,8 @@ describe('[PROD-015] the support address header', () => {
 
   it('[PROD-015] checks by the same rule as the server’s start-up check', () => {
     // Act
-    const rule = SUPPORT_ADDRESS_PATTERN.source;
+    const serverRule = /export const SUPPORT_ADDRESS_PATTERN =\s*\/(.+)\/;/.exec(serverParsers)?.[1];
     // Assert
-    expect(serverParsers).toContain(`export const SUPPORT_ADDRESS_PATTERN = /${rule}/;`);
+    expect(serverRule).toBe(SUPPORT_ADDRESS_PATTERN.source);
   });
 });

@@ -14,7 +14,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TextSections } from '../../../components/TextSections';
-import { problemHref } from '../../../config/paths';
+import { HELP_PATH, problemHref } from '../../../config/paths';
 import { requestSupportAddress } from '../../../config/supportAddress';
 import { HELP_SECTIONS } from '../../../features/info/helpSections';
 import { requestLocale } from '../../../i18n/requestLocale';
@@ -41,7 +41,8 @@ export default async function HelpPage() {
       <TextSections sections={HELP_SECTIONS} locale={locale} />
       {supportAddress ? (
         <p className="font-body">
-          {t('help.problemLine', locale)} <Link href={problemHref(locale)}>{t('nav.problem', locale)}</Link>
+          {t('help.problemLine', locale)}{' '}
+          <Link href={problemHref(locale, HELP_PATH)}>{t('nav.problem', locale)}</Link>
         </p>
       ) : null}
     </>

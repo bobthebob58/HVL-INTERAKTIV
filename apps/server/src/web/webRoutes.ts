@@ -98,7 +98,10 @@ export function webRoutes(
     prepareWebRequest(req, { csp, locale });
     if (launch) req.headers[LAUNCH_HEADER] = launchHeaderValue(launch);
     // SECURITY: a client's own `x-hvli-*` headers are gone (./webRequestContract.ts), so only Express sets this.
-    if (options.supportAddress) req.headers[SUPPORT_HEADER] = options.supportAddress;
+    if (options.supportAddress) {
+      req.headers[SUPPORT_HEADER] = options.supportAddress;
+      req.rawHeaders.push(SUPPORT_HEADER, options.supportAddress);
+    }
     web.handle(req, res).catch(next);
   };
 }

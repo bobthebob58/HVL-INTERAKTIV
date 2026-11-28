@@ -1,8 +1,9 @@
 /**
  * End-to-end test of «Har du problem med HVL Interaktiv?» (PROD-015, D-156) on the whole server with the built web
- * app: from a portal page, the footer link names the page and its language; the form is filled in by keyboard; the
- * e-mail names exactly the set address, the subject and the text shown, and the copy button copies that text. From a
- * Canvas launch the link opens a new tab without the launch, and the report says it came from Canvas.
+ * app: from a portal page, the footer link names the page and its language; the form is answered with the keyboard
+ * from the first option on; the e-mail names exactly the set address, the subject and the text shown, and the copy
+ * button copies that text. From an English Canvas launch the link opens a new tab without the launch and in English,
+ * and the report says the page was the Canvas page.
  *
  * Spec: PROD-015, UD-013, UD-007
  */
@@ -20,13 +21,11 @@ const mailOf = (href: string) => {
 };
 
 /**
- * Waits until the report page's script runs, as ../a11y/support/pages.ts `openWebPage` does for a page it opens.
- * WHY: before that, «Lag e-posten» is a plain form button and the browser reloads the page (the slowed run, D-156).
+ * Waits until React runs the report page: «Lag e-posten» loses its `aria-disabled` only then.
+ * WHY: before that the button does nothing (D-156); `window.next` is set before hydration, so it is no sign.
  */
 async function reportPageReady(page: Page): Promise<void> {
-  await page.getByRole('heading', { level: 1 }).waitFor();
-  await page.waitForFunction(() => 'next' in window, undefined, { timeout: 30_000 });
-  await page.waitForLoadState('networkidle');
+  await page.locator('main button.button-primary:not([aria-disabled])').waitFor({ timeout: 30_000 });
 }
 
 /** Answers the first two questions with the keyboard only, tabs past the other two and asks for the e-mail. */
@@ -78,7 +77,7 @@ describeWithRealWebApp('[PROD-015] the problem report, in Chromium', () => {
     expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Dette blir sendt');
     const text = (await page.locator('section pre').textContent()) ?? '';
     expect(text).toContain('Side: /personvern');
-    expect(text).toContain('Fra Canvas: nei');
+    expect(text).toContain('Canvas-side: nei');
     const mail = mailOf((await page.getByRole('link', { name: 'Åpne e-post' }).getAttribute('href')) ?? '');
     expect(mail).toEqual({
       address,
@@ -92,26 +91,26 @@ describeWithRealWebApp('[PROD-015] the problem report, in Chromium', () => {
     await context.close();
   });
 
-  it('[UD-007] from a Canvas launch: a new tab without the launch, and the report says it came from Canvas', async () => {
-    // Arrange
+  it('[UD-007] from an English Canvas launch: a new tab in English without the launch, naming the Canvas page', async () => {
+    // Arrange: English, which is not the default, so a lost language would show
     const context = await browser.newContext();
-    const page = await openLaunch(context, app, app.ids.get('H5P.MultiChoice') ?? '');
+    const page = await openLaunch(context, app, app.ids.get('H5P.MultiChoice') ?? '', { locale: 'en' });
     const link = page
       .getByRole('contentinfo')
-      .getByRole('link', { name: /Har du problem med HVL Interaktiv\?/ });
+      .getByRole('link', { name: /Having trouble with HVL Interaktiv\?/ });
     // Act
     expect(await link.getAttribute('target')).toBe('_blank');
     const [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
     await reportPageReady(tab);
     expect(await tab.getByRole('heading', { level: 1 }).textContent()).toBe(
-      'Har du problem med HVL Interaktiv?',
+      'Having trouble with HVL Interaktiv?',
     );
-    await answerByKeyboard(tab, 'Spele ein aktivitet');
+    await answerByKeyboard(tab, 'Play an activity');
     // Assert: the tab has neither the ltik nor the launch, and the report names the Canvas page
-    expect(tab.url()).toBe(`${app.base}/hjelp/problem?lang=nn&fra=%2Fapp%2Fplay`);
+    expect(tab.url()).toBe(`${app.base}/hjelp/problem?lang=en&fra=%2Fapp%2Fplay`);
     const text = (await tab.locator('section pre').textContent()) ?? '';
-    expect(text).toContain('Side: /app/play');
-    expect(text).toContain('Frå Canvas: ja');
+    expect(text).toContain('Page: /app/play');
+    expect(text).toContain('Canvas page: yes');
     expect(text).not.toMatch(/ltik/i);
     await context.close();
   });
@@ -123,7 +122,7 @@ describeWithRealWebApp('[PROD-015] the problem report, in Chromium', () => {
     const page = await openWebPage(context, app.base, '/hjelp?lang=nn');
     // Assert
     const links = page.getByRole('main').getByRole('link', { name: 'Har du problem med HVL Interaktiv?' });
-    expect(await links.getAttribute('href')).toBe('/hjelp/problem?lang=nn');
+    expect(await links.getAttribute('href')).toBe('/hjelp/problem?lang=nn&fra=%2Fhjelp');
     await context.close();
   });
 });
