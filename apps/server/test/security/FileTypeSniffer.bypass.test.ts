@@ -96,7 +96,7 @@ const ATTEMPTS: [string, string, Buffer | string][] = [
     ]),
   ],
   ['SVG after a real PNG header', 'a.png', Buffer.concat([bytes.png(), utf8('<svg onload=alert(1)>')])],
-  ['a compressed SVG', 'a.svgz', bytes.gif()],
+  ['the name of a compressed SVG (.svgz), whatever the file holds', 'a.svgz', bytes.gif()],
   ['a double extension x.svg.png holding SVG', 'x.svg.png', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
   ['a double extension x.png.svg', 'x.png.svg', bytes.png()],
   ['a trailing dot after .svg', 'a.svg.', '<svg xmlns="http://www.w3.org/2000/svg"/>'],

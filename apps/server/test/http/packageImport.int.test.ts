@@ -1,10 +1,9 @@
 /**
  * Integration tests for importing an .h5p package through the editor (`ajax?action=library-upload`): authors
- * import content only, a package with an SVG or another file type outside the list is refused whole with the
- * file's name, changed library code is refused, zip-slip is refused, admin installs are audited, and no upload
- * folder is left behind.
+ * import content only, changed library code is refused, zip-slip is refused, admin installs are audited, and no
+ * upload folder is left behind. The file types a package may hold are in ./packageImportFileTypes.int.test.ts.
  *
- * Spec: SEC-001, SEC-002, SEC-003, SEC-005, H5P-002, H5P-011, H5P-006
+ * Spec: SEC-003, SEC-005, H5P-002, H5P-011, H5P-006
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -42,51 +41,6 @@ describeWithServices('H5P package import over HTTP', () => {
     const res = await importAs(author, path);
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     expect(JSON.stringify(res.body)).toContain('Importert?');
-  });
-
-  it.each(['content/images/logo.svg', 'content/images/Logo.SVG'])(
-    '[SEC-001] a package with the SVG picture %s is refused whole, with a message that names the file',
-    async (entry) => {
-      // Arrange: a package whose SVG carries a script and an event handler
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4" onload="alert(1)"><script>alert(2)</script><rect width="4" height="4"/></svg>';
-      const params = { ...PARAMS, media: { path: entry.slice('content/'.length), mime: 'image/svg+xml' } };
-      const path = await buildH5pPackage({ main: MULTI_CHOICE, params, files: { [entry]: svg } });
-      // Act
-      const res = await importAs(author, path);
-      // Assert: refused in the author's language; no content came back
-      expect(res.status).toBe(400);
-      expect(res.body).toMatchObject({
-        errorCode: 'upload.package.svgNotAccepted',
-        message: t('upload.package.svgNotAccepted', { entry }, 'nn'),
-      });
-      expect((res.body as { message: string }).message).toContain(entry);
-      expect(JSON.stringify(res.body)).not.toContain('Importert?');
-    },
-  );
-
-  it('[SEC-002] a package with a content file of another type outside the list is refused with the file’s name', async () => {
-    // Arrange
-    const entry = 'content/notat.xml';
-    const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS, files: { [entry]: '<a/>' } });
-    // Act
-    const res = await importAs(author, path);
-    // Assert
-    expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({
-      errorCode: 'upload.package.fileNotAllowed',
-      message: t('upload.package.fileNotAllowed', { entry, extension: 'xml' }, 'nn'),
-    });
-  });
-
-  it('[SEC-001] a package keeps the SVG icon its library ships: only content files are held to the content list', async () => {
-    // Arrange: the library folder holds images/icon.svg, as real libraries do
-    const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS });
-    // Act
-    const res = await importAs(author, path);
-    // Assert
-    expect(MULTI_CHOICE.files).toHaveProperty(['images/icon.svg']);
-    expect(res.status, JSON.stringify(res.body)).toBe(200);
   });
 
   it('[SEC-003] modified library code under the same version is ignored; the installed files stay', async () => {

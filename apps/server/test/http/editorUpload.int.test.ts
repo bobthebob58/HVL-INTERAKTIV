@@ -11,7 +11,7 @@ import { MAX_FILE_SIZE } from '../../src/h5p/H5pConfigFactory.js';
 import { t } from '../../src/i18n/translate.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { describeWithServices } from '../support/services.js';
-import { PNG_1X1, readUpload, uploadEditorFile } from '../support/uploadFixtures.js';
+import { PNG_1X1, readUpload, temporaryFilesOf, uploadEditorFile } from '../support/uploadFixtures.js';
 
 const EVIL_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" onload="alert(1)"><script>alert(2)</script>' +
@@ -30,9 +30,13 @@ describeWithServices('H5P editor uploads', () => {
   it.each(['Logo.SVG', 'teikning.svg', 'a.png.svg'])(
     '[SEC-001] an uploaded SVG named %s is refused with a message that names PNG, and nothing is stored',
     async (name) => {
+      // Arrange: a new author with one stored upload, so the listing below is seen to hold what is stored
+      const uploader = await tb.actor('author');
+      await uploadEditorFile(tb.app, uploader, 'bilete.png', PNG_1X1);
+      const before = await temporaryFilesOf(tb, uploader);
       // Act
-      const res = await uploadEditorFile(tb.app, author, name, Buffer.from(EVIL_SVG));
-      // Assert: refused in the author's language, with no stored path in the answer
+      const res = await uploadEditorFile(tb.app, uploader, name, Buffer.from(EVIL_SVG));
+      // Assert: refused in the author's language, with no stored path in the answer and no new stored file
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({
         errorCode: 'upload.file.svgNotAccepted',
@@ -40,6 +44,8 @@ describeWithServices('H5P editor uploads', () => {
       });
       expect((res.body as { message: string }).message).toContain('PNG');
       expect(res.body).not.toHaveProperty('path');
+      expect(before).toEqual([expect.stringMatching(/\.png$/)]);
+      expect(await temporaryFilesOf(tb, uploader)).toEqual(before);
     },
   );
 

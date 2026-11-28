@@ -1,11 +1,13 @@
 /**
  * Integration test of an activity that already holds an SVG file (stored before SVG stopped being accepted,
  * D-155), on a real content type: the file stays, a copy of the activity carries it along as it is stored, and
- * neither is served as a picture.
+ * the header rule gives both names a plain download.
  *
- * Why: no SVG comes in any more, but nothing converts or removes the ones that are there. Lumi copies a pasted
- *      file from one activity's storage to another's without running the upload checks, so this is the one way an
- *      SVG still moves; the test pins that it moves unchanged and is served as a plain download.
+ * Why: no SVG comes in any more, but nothing converts or removes the ones that are there. A copy of an activity
+ *      copies its stored files from one activity's storage to another's without running the upload checks (Lumi's
+ *      paste copy here; the duplicator's own copier for a name Lumi does not take, ownFileCopies.ts), so this is
+ *      how an SVG still moves. The test pins that it moves unchanged and which headers its name gets; that the
+ *      files route answers with those headers is in ../http/filesOrigin.int.test.ts.
  * Spec: SEC-001, SEC-004, PROD-007
  */
 import { Readable } from 'node:stream';
@@ -32,7 +34,7 @@ describeWithServices('[SEC-001] an SVG that was stored before SVG stopped being 
     }, 180_000);
     afterAll(() => bench.close());
 
-    it('[SEC-001] the file stays, a copy of the activity carries it along unchanged, and neither is a picture', async () => {
+    it('[SEC-001] the file stays, a copy of the activity carries it along unchanged, and both names get the download headers', async () => {
       // Arrange: a bank activity with an SVG put straight into its storage, as an upload before D-155 left one
       const sourceId = await bench.importExample('H5P.ImageHotspots', true);
       const storage = bench.tb.runtime.editor.contentManager.contentStorage;
@@ -49,7 +51,7 @@ describeWithServices('[SEC-001] an SVG that was stored before SVG stopped being 
       expect(copied).toHaveLength(1);
       expect(kept).toHaveLength(1);
       expect(copied[0]?.sha256).toBe(kept[0]?.sha256);
-      // Assert: both are served as a plain download, which a browser does not draw
+      // Assert: the header rule gives both names a plain download, which a browser does not draw
       for (const name of [OLD_SVG, copied[0]?.filename ?? '']) {
         expect(contentFileHeaders(name)['Content-Type']).toBe('application/octet-stream');
         expect(contentFileHeaders(name)['Content-Disposition']).toMatch(/^attachment;/);

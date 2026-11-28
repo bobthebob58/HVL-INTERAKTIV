@@ -1,12 +1,14 @@
 /**
- * uploadFixtures — small valid files, an editor-upload helper and a read-back of an upload, for the HTTP upload tests.
+ * uploadFixtures — small valid files, an editor-upload helper, a read-back of an upload and a listing of an account's
+ * temporary files, for the HTTP upload tests.
  *
  * Why: the upload checks sniff real bytes (SEC-002), so tests need genuine PNG and PDF bytes, and they send
  *      files the way the H5P editor does: `POST ajax?action=files` with `file`, `field` (JSON) and `contentId`.
  * Spec: SEC-001, SEC-002, SEC-004
  * Tests: shared by apps/server/test/http/editorUpload.int.test.ts, contentFiles.int.test.ts, malwareScan.int.test.ts,
- *   packageImport.int.test.ts and signedUploads.int.test.ts in the same folder.
+ *   packageImport.int.test.ts, packageImportFileTypes.int.test.ts and signedUploads.int.test.ts in the same folder.
  */
+import type { IUser } from '@lumieducation/h5p-server';
 import request from 'supertest';
 import type { Express } from 'express';
 import type { HttpTestbed, TestActor } from './httpTestbed.js';
@@ -82,4 +84,15 @@ export const readUpload = (tb: HttpTestbed, owner: TestActor, path: string): req
     .get(`/h5p/uploads/${grant}/${accountId}/${path.replace(/#tmp$/, '')}`)
     .buffer(true)
     .parse(rawBody);
+};
+
+/**
+ * Lists the temporary files an account holds: what an editor upload or a package import has stored for it.
+ * @param tb - The HTTP test bed.
+ * @param owner - The account.
+ * @returns The files' names, as the temporary storage keeps them.
+ */
+export const temporaryFilesOf = async (tb: HttpTestbed, owner: TestActor): Promise<string[]> => {
+  const user: IUser = { id: owner.actor.accountId, name: '', email: '', type: 'local' };
+  return (await tb.runtime.editor.temporaryStorage.listFiles(user)).map((file) => file.filename);
 };

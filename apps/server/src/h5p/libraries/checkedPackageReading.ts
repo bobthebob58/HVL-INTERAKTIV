@@ -11,7 +11,9 @@
  *   - Entries come from `readEntries`, in the name form `inspectZip` accepted, and are written through yauzl's size
  *     validation: an entry that unpacks to another size than it declares stops the import.
  *   - Lumi's own choice of entries is kept: `content/`, the library folders and `h5p.json`, by its three flags;
- *     no directory entries and no file whose base name starts with `.` or `_`.
+ *     no directory entries and no file whose base name starts with `.` or `_`. `isUnpackedContentFile` gives the
+ *     same rule to the file-type check (./packageContentFileTypes.ts), so that check reads exactly the content
+ *     files that are unpacked.
  *   - Nothing is written outside the target folder, and never more bytes in all than `DEFAULT_ZIP_LIMITS` allows.
  *   - The package file is closed, and a half-written file's streams destroyed, when unpacking ends or fails.
  *   - An entry that cannot be read, or whose name is at once a file and a folder of the package, is 400
@@ -59,6 +61,13 @@ function isWanted(name: string, parts: PackageParts): boolean {
   if (name.includes('/')) return parts.includeLibraries === true;
   return name === 'h5p.json' && parts.includeMetadata === true;
 }
+
+/**
+ * Tells whether an entry is written out as a content file when a package's content is unpacked.
+ * @param name - The entry's name, with forward slashes.
+ * @returns True for a file under `content/` whose own name starts with neither a dot nor an underscore.
+ */
+export const isUnpackedContentFile = (name: string): boolean => isWanted(name, { includeContent: true });
 
 const NAME_CLASHES: ReadonlySet<string> = new Set(['EISDIR', 'ENOTDIR', 'EEXIST']);
 

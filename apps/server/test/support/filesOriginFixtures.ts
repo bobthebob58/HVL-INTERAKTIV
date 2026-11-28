@@ -11,8 +11,9 @@
  * Invariants:
  *   - Files are written through the content storage (`addFile`), so they are registered files of the activity, as
  *     an editor save or a package import leaves them; the SVG is stored without passing any upload check.
- *   - The SVG writes `hvli-svg-script-ran` to the console from an inline script and from an `onload` handler, so a
- *     browser test sees at once if either ever runs.
+ *   - The SVG's inline script and its `onload` handler each write `hvli-svg-script-ran` to the console and mark the
+ *     root element with `data-hvli-script-ran`, so a browser test sees if either ever runs: the mark is there or
+ *     not once the document has loaded, whatever the timing of console messages.
  * Collaborators: ./appTestbed.ts, ./uploadFixtures.ts (`PNG_1X1`, `rawBody`), ../../src/config/filesOrigin.ts.
  * Tests: used by apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/editorFiles.int.test.ts and
  *   apps/server/e2e/filesOrigin.e2e.test.ts.
@@ -29,10 +30,15 @@ import { PNG_1X1, rawBody } from './uploadFixtures.js';
 /** What the SVG's script and handler print, if they ever run. */
 export const SVG_SCRIPT_MARKER = 'hvli-svg-script-ran';
 
+/** The attribute the SVG's script and handler set on the root element, if they ever run. */
+export const SVG_SCRIPT_MARK = 'data-hvli-script-ran';
+
+const RAN = `document.documentElement.setAttribute('${SVG_SCRIPT_MARK}','1');console.log('${SVG_SCRIPT_MARKER}')`;
+
 /** An SVG with an inline script and an event handler, as no upload path would accept it (SEC-001). */
 export const SCRIPTED_SVG = Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" onload="console.log('${SVG_SCRIPT_MARKER}')">` +
-    `<script>console.log('${SVG_SCRIPT_MARKER}')</script><rect width="40" height="40" fill="#004357"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" onload="${RAN}">` +
+    `<script>${RAN}</script><rect width="40" height="40" fill="#004357"/></svg>`,
 );
 
 /** The registered file names the fixtures store. */

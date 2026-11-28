@@ -1,13 +1,14 @@
 /**
- * Tests for the check that an imported package's content files are of accepted types: an SVG, and any other type
- * outside the list, refuses the package with the entry's name; library folders keep their own SVG icons; and
- * only names are read.
+ * Tests for the check that an imported package's content files are of accepted types: an SVG, another type outside
+ * the list and a file without a type each refuse the package with the entry's name; library folders keep their own
+ * SVG icons; entries that are never unpacked are passed over; and only names are read.
  *
  * Spec: SEC-001, SEC-002
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, describe, expect, it } from 'vitest';
 import { CONTENT_WHITELIST } from '../../../src/h5p/H5pConfigFactory.js';
+import { isUnpackedContentFile } from '../../../src/h5p/libraries/checkedPackageReading.js';
 import { assertContentFileTypes } from '../../../src/h5p/libraries/packageContentFileTypes.js';
 import { ZipRejectedError } from '../../../src/security/zipEntryGuard.js';
 import { buildH5pPackage, removeBuiltPackages } from '../../support/h5pPackageBuilder.js';
@@ -32,7 +33,7 @@ const refusal = async (files: Record<string, string>): Promise<ZipRejectedError>
   refusalOf(await buildH5pPackage({ main: MC, files }));
 
 describe('[SEC-001] the content files of an imported package', () => {
-  it.each(['content/images/a.svg', 'content/images/A.SVG', 'content/.svg', 'content/a.png.svg'])(
+  it.each(['content/images/a.svg', 'content/images/A.SVG', 'content/a.png.svg'])(
     '[SEC-001] refuses a package that holds the SVG %s, and names it',
     async (entry) => {
       // Act
@@ -48,7 +49,6 @@ describe('[SEC-001] the content files of an imported package', () => {
     ['content/files/Run.EXE', 'exe'],
     ['content/side.html', 'html'],
     ['content/teikning.svgz', 'svgz'],
-    ['content/README', ''],
   ])(
     '[SEC-002] refuses a package that holds %s, and names the file and its type',
     async (entry, extension) => {
@@ -60,10 +60,41 @@ describe('[SEC-001] the content files of an imported package', () => {
     },
   );
 
+  it.each(['content/README', 'content/files/notat.'])(
+    '[SEC-002] refuses a package that holds %s, a file without a type, and names it',
+    async (entry) => {
+      // Act
+      const error = await refusal({ [entry]: 'x' });
+      // Assert
+      expect(error.messageKey).toBe('upload.package.fileWithoutType');
+      expect(error.params).toEqual({ entry });
+    },
+  );
+
+  it('[SEC-002] passes over the entries that are never unpacked: a name that starts with a dot or an underscore', async () => {
+    // Arrange: what a hand-made zip often holds, and an SVG under such a name
+    const files = {
+      'content/images/.DS_Store': 'x',
+      'content/_notat.md': 'x',
+      'content/.svg': '<svg/>',
+      'content/images/._teikning.svg': '<svg/>',
+      'content/_teikning.svg': '<svg/>',
+    };
+    const path = await buildH5pPackage({ main: MC, files });
+    // Act
+    const accepted = await assertContentFileTypes(path).then(() => true);
+    // Assert: the check reads exactly the entries the unpacker writes out as content files
+    expect(accepted).toBe(true);
+    expect(Object.keys(files).filter(isUnpackedContentFile)).toEqual([]);
+    expect(isUnpackedContentFile('content/images/a.png')).toBe(true);
+  });
+
   it('[SEC-001] accepts every type on the list, and the SVG icons a library folder holds', async () => {
-    // Arrange: one content file of each accepted type; the library folder holds images/icon.svg
+    // Arrange: one content file of each accepted type, and two written in capitals, which Lumi's own check reads
+    // in lower case too; the library folder holds images/icon.svg
     const types = CONTENT_WHITELIST.split(' ');
     const files = Object.fromEntries(types.map((type) => [`content/files/a.${type}`, 'x']));
+    Object.assign(files, { 'content/images/Foto.JPG': 'x', 'content/video/Film.Mp4': 'x' });
     const path = await buildH5pPackage({ main: MC, files });
     // Act
     const accepted = await assertContentFileTypes(path).then(() => true);

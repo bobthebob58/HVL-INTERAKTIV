@@ -50,7 +50,7 @@ describe('[NFR-007] the app stack keeps its limits', () => {
     // Assert
     expect(missing).toEqual(['compose: app: needs a memory limit (mem_limit)']);
     expect(small).toEqual([
-      `compose: app: the memory limit is below ${MIN_APP_MEMORY_MB} MiB, the server's budget`,
+      `compose: app: the memory limit is below ${MIN_APP_MEMORY_MB} MiB, the least the runbook allows`,
     ]);
     const swapProblem =
       'compose: app: memswap_limit must equal mem_limit, so the limit is not passed by swapping';

@@ -16,6 +16,7 @@ import {
   signedPath,
   storeUserFiles,
   STORED,
+  SVG_SCRIPT_MARK,
   SVG_SCRIPT_MARKER,
 } from '../test/support/filesOriginFixtures.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
@@ -152,18 +153,23 @@ describeWithRealWebApp('[SEC-004] the player’s files from the files origin, in
     const shown = await context.newPage();
     const shownMessages = consoleOf(shown);
     await servedWithout(context, app.tb, svgUrl, ['content-disposition'], asSvg);
+    // WHY: `goto` returns after the load event, and the script stands before the rectangle, so by now the script
+    // and the `onload` handler have each run or been refused: the mark on the root is read, not waited for.
     await shown.goto(svgUrl);
     await shown.locator('rect').waitFor({ state: 'attached' });
+    const marked = await shown.locator(`svg[${SVG_SCRIPT_MARK}]`).count();
     // Control: without the policy too, the same document does run its script, so the check above can see one
     const control = await browser.newContext();
     const controlPage = await control.newPage();
     const controlMessages = consoleOf(controlPage);
     await servedWithout(control, app.tb, svgUrl, ['content-disposition', 'content-security-policy'], asSvg);
     await controlPage.goto(svgUrl);
+    await controlPage.locator(`svg[${SVG_SCRIPT_MARK}]`).waitFor({ state: 'attached' });
     await expect.poll(() => controlMessages.includes(SVG_SCRIPT_MARKER), { timeout: 5_000 }).toBe(true);
-    // Assert
+    // Assert: act 2 shows that the address answers, so the image of act 1 failed on its type, not on the address
     expect(width).toBe(-1);
     expect(filename).toBe('teikning.svg');
+    expect(marked).toBe(0);
     expect(messages).not.toContain(SVG_SCRIPT_MARKER);
     expect(shownMessages).not.toContain(SVG_SCRIPT_MARKER);
     await control.close();
