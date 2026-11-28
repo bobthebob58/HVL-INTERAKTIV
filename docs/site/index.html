@@ -1267,7 +1267,8 @@ magic bytes contradict its extension, for example html in a `.png`.
 - **amended (d-143, 2026-11-25):** a `.json` file is valid utf-8 that `json.parse` would accept; the server checks
   that by reading the file in portions and following its syntax, without parsing the file into memory.
 - **amended (d-155, 2026-11-28):** `svg` left the list (`sec-001`). no text type may start with `&lt;` any more;
-  svg was the one exception. a package import names the file whose type is outside the list.">
+  svg was the one exception. a package import names the file whose type is outside the list, or that has no
+  type; the files lumi never unpacks (a name that starts with `.` or `_`) are passed over, as lumi does.">
 <summary><span class="req-id">SEC-002</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Narrow allowlist and content sniffing</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The content file allowlist (<code>contentWhitelist</code>) is narrowed to what the ten types need:
 <code>json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
@@ -1278,7 +1279,8 @@ magic bytes contradict its extension, for example HTML in a <code>.png</code>.</
 <li><strong>Amended (D-143, 2026-11-25):</strong> a <code>.json</code> file is valid UTF-8 that <code>JSON.parse</code> would accept; the server checks
 that by reading the file in portions and following its syntax, without parsing the file into memory.</li>
 <li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
-SVG was the one exception. A package import names the file whose type is outside the list.</li>
+SVG was the one exception. A package import names the file whose type is outside the list, or that has no
+type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-002">01 H5P engine and security, SEC-002</a> · Upload security</p></div>
 </details>
@@ -4588,7 +4590,8 @@ magic bytes contradict its extension, for example HTML in a <code>.png</code>.</
 <li><strong>Amended (D-143, 2026-11-25):</strong> a <code>.json</code> file is valid UTF-8 that <code>JSON.parse</code> would accept; the server checks
 that by reading the file in portions and following its syntax, without parsing the file into memory.</li>
 <li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
-SVG was the one exception. A package import names the file whose type is outside the list.</li>
+SVG was the one exception. A package import names the file whose type is outside the list, or that has no
+type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
 </ul>
 <h4 id="r-SEC-003" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-003">SEC-003</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Uploaded packages never install code for non-admins</span></h4>
 <p>When an author imports a <code>.h5p</code> file, the server installs <strong>only the content</strong>. A library in the
@@ -14818,14 +14821,18 @@ choosing all files, or through an imported package; and that no guide or help te
 who also leads ALU, decided on 2026-11-28 to stop accepting SVG and to remove the cleaning,</strong> and approved
 this design the same day.</li>
 <li><strong>Decision — SVG is refused on both upload paths (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>).</strong> <code>svg</code> leaves the content allowlist
-(<code>CONTENT_WHITELIST</code>). An editor upload of a <code>.svg</code> (in any letter case, and the dot-file <code>.svg</code>) is refused
-by <code>FileTypeSniffer</code> with <code>upload.file.svgNotAccepted</code>, which tells the author to save the picture as PNG. A
-<code>.h5p</code> import with a <code>.svg</code> under <code>content/</code> is refused whole, before Lumi unpacks it
+(<code>CONTENT_WHITELIST</code>). An editor upload whose name ends in <code>.svg</code>, in any letter case, is refused by
+<code>FileTypeSniffer</code> with <code>upload.file.svgNotAccepted</code>, which tells the author to save the picture as PNG. A
+<code>.h5p</code> import with a <code>.svg</code> content file is refused whole, before Lumi unpacks it
 (<code>h5p/libraries/packageContentFileTypes.ts</code>), with <code>upload.package.svgNotAccepted</code>, which names the file.
 Nothing is imported, so an activity is never changed silently. The same check answers any other content
-file type outside the list with <code>upload.package.fileNotAllowed</code> and the file&#39;s name; before, Lumi&#39;s
-<code>package-validation-failed</code> reached the author as <code>error.badRequest</code> only. Lumi&#39;s own check stays behind
-ours.</li>
+file type outside the list with <code>upload.package.fileNotAllowed</code>, and a content file without a type with
+<code>upload.package.fileWithoutType</code>, each with the file&#39;s name; before, Lumi&#39;s <code>package-validation-failed</code>
+reached the author as <code>error.badRequest</code> only. The check reads exactly the entries that are unpacked as
+content files (<code>isUnpackedContentFile</code> in <code>checkedPackageReading.ts</code>): Lumi passes over a name that starts
+with a dot or an underscore, such as the <code>.DS_Store</code> of a hand-made zip, and so does the check, because such
+an entry is never unpacked and so never stored. It reads the type in lower case, as Lumi&#39;s check does, so
+<code>Foto.JPG</code> is a <code>jpg</code>. Lumi&#39;s own check stays behind ours.</li>
 <li><strong>Decision — SVG text under another name is refused as before.</strong> A text type may not start with <code>&lt;</code>, now
 without the exception SVG had (<code>security/sniff/textFormats.ts</code>), and a raster image may not carry markup in
 its first 4 KB (<code>security/sniff/imagePolyglots.ts</code>).</li>
@@ -14853,27 +14860,37 @@ activity changed without the author seeing it.</li>
 when a learner zooms far in. A package made elsewhere with an SVG picture cannot be imported until the
 picture is replaced in the activity the package comes from. An activity that already holds an SVG file keeps
 it (only test data exists; the owner confirmed that earlier): the picture no longer shows, and a copy of the
-activity carries the file along as it is stored, because Lumi copies a pasted file from one activity&#39;s
-storage to another&#39;s without the upload checks (<code>storedSvgFromBefore.int.test.ts</code>). No conversion and no
-list of such activities is built. A file named only <code>.svg</code> has no usable type for the upload reader and is
-refused as <code>.bin</code> with <code>upload.file.notAllowed</code>. The production install has 453 packages where it had 489,
-and the lock file 946 where it had 949; the licence allowlist is unchanged (no production package carries
-MIT-0 or MPL-2.0 any more). The human security review has about 1 000 lines fewer to read.
+activity carries the file along as it is stored, because a copy takes a stored file from one activity&#39;s
+storage to another&#39;s without the upload checks: Lumi&#39;s paste copy (<code>storedSvgFromBefore.int.test.ts</code>), and
+for a name Lumi does not take, the duplicator&#39;s own copier (<code>learningDesign/collaboration/ownFileCopies.ts</code>).
+No conversion and no list of such activities is built. A file named only <code>.svg</code> has no usable type for the
+upload reader and is refused as <code>.bin</code> with <code>upload.file.notAllowed</code>. A package&#39;s content file whose bytes do
+not fit its type is refused by the content check as before, through Lumi&#39;s <code>upload-validation-error</code>, which
+still reaches the author as <code>error.badRequest</code> without the file&#39;s name; this step does not change that. The
+production install has 453 packages where it had 489, and the lock file 946 where it had 949; the licence
+allowlist is unchanged (no production package carries MIT-0 or MPL-2.0 any more). The human security review
+has about 1 000 lines fewer to read.
 CVE-2025-7062 itself is still unpatched upstream (D-003): the content check, the allowlist, the files origin
 and the headers remain the defence.</li>
 <li><strong>Supersedes D-044 and D-119. Amends</strong> D-003, D-043, D-045, D-118, D-120, D-134 and D-148, each with a dated
 line in its entry.</li>
-<li><strong>Verified:</strong> the tests of both upload paths, the content check and the headers failed on the earlier code
-(16 of them) and pass now: <code>FileTypeSniffer.test.ts</code> and <code>FileTypeSniffer.bypass.test.ts</code> (an SVG by its
-name in any letter case; SVG text under every text and picture name on the list),
-<code>editorUpload.int.test.ts</code>, <code>packageContentFileTypes.test.ts</code>, <code>packageImport.int.test.ts</code> (the package is
-refused whole with the file&#39;s name; a library&#39;s own <code>icon.svg</code> is kept), <code>H5pConfigFactory.test.ts</code>,
-<code>ContentFileHeaders.test.ts</code>, <code>filesOrigin.int.test.ts</code>, <code>memoryBudget.test.ts</code> and
-<code>staleUploadFolders.test.ts</code>. In full Chromium a scripted SVG put straight into storage is not drawn as a
-picture, downloads when opened, and runs no script even when it is served as an SVG document without the
-download header (<code>e2e/filesOrigin.e2e.test.ts</code>); that test also ran with every answer 1.5 s late and with
-every processor busy before the first push. <code>router.int.test.ts</code> still shows a library&#39;s <code>.svg</code> served with
-the sandbox policy. The status overview counts 39 steps.</li>
+<li><strong>Verified:</strong> sixteen tests in nine files failed on the earlier code and pass now: <code>FileTypeSniffer.test.ts</code>
+(an SVG by its name in any letter case; <code>svg</code> is no accepted type), <code>editorUpload.int.test.ts</code>,
+<code>packageImport.int.test.ts</code> (those tests are now in <code>packageImportFileTypes.int.test.ts</code>),
+<code>H5pConfigFactory.test.ts</code>, <code>ContentFileHeaders.test.ts</code>, <code>filesOrigin.int.test.ts</code>, <code>multipartUpload.test.ts</code>,
+<code>memoryBudget.test.ts</code> and <code>staleUploadFolders.test.ts</code>. <code>packageContentFileTypes.test.ts</code> is new with the
+check. <code>FileTypeSniffer.bypass.test.ts</code> holds the cases that were refused before and still are: SVG text
+under a text or picture name on the list. A second, independent read of the change found that the first
+form of the package check also refused the hidden files Lumi passes over, and gave a file without a type a
+message that read «.»; eight tests failed on that form and pass now, among them an import through the real
+route of a package with <code>.DS_Store</code>, <code>_notat.md</code> and a hidden SVG, of which only the package&#39;s picture is
+stored. The refusal tests of both upload paths also show that nothing is stored. In full Chromium a scripted
+SVG put straight into storage is not drawn as a picture, downloads when opened, and runs no script even when
+it is served as an SVG document without the download header (<code>e2e/filesOrigin.e2e.test.ts</code>, which reads a
+mark the script would set on the document, with a control that shows the mark when the policy is taken
+away); that test also ran with every answer 1.5 s late and with every processor busy before the first push,
+and again after it changed. <code>router.int.test.ts</code> still shows a library&#39;s <code>.svg</code> served with the sandbox
+policy. The status overview counts 39 steps.</li>
 </ul>
 
 </section>
@@ -18935,8 +18952,10 @@ names SVG; and H5P&#39;s libraries keep their own <code>.svg</code> icons on a s
 <li>What an author meets: an SVG uploaded in the editor is refused with «SVG-filer kan ikkje lastast opp. Lagre
 biletet som PNG, og last det opp på nytt.» A package that holds an SVG picture is refused whole, with a
 message that names the file, so an activity is never imported without one of its pictures. A package with
-any other file type outside the list now gets a message that names the file too; before, it got only
-«Førespurnaden kunne ikkje handsamast.» The three messages are in nn, nb and en.</li>
+any other file type outside the list, or with a file that has no type, now gets a message that names the
+file too; before, it got only «Førespurnaden kunne ikkje handsamast.» The four messages are in nn, nb and
+en. Files that H5P never unpacks (a name that starts with a dot or an underscore, such as the <code>.DS_Store</code>
+of a hand-made zip) do not stop an import and are not stored, as before.</li>
 <li>What is removed: the SVG cleaning (11 source files, about 1 000 lines: the pipeline, its rules, the style
 scanner, the worker thread and its limits), the limit per author for SVG files refused as too complex with
 its Redis counter, three messages, nine test files and 23 test drawings. Two packages leave the production
@@ -18959,6 +18978,21 @@ upload reader gives such a name no usable type.</li>
 <li>The changed browser test ran with every answer 1.5 s late and with every processor busy before the first
 push, and passed both ways. Screenshots of the new message in the editor, in nn at 1280 and 390 px, went
 to the owner.</li>
+<li><strong>A second, independent read of the whole change (read-only).</strong> It found no way for an SVG to be stored
+from an upload and none for a stored one to be served as a picture. What it changed: the first form of
+the package check also refused the hidden files that H5P passes over, so a package zipped by hand on a
+Mac would have been refused where it imported before; the check now reads exactly the entries the
+unpacker writes out as content files, through one shared rule (<code>isUnpackedContentFile</code>). A file without
+a type got a message that read «Filtypen «.»»; it has its own message now. The tests of both refusals now
+also look in the author&#39;s temporary files, so &quot;nothing is stored&quot; is shown and not only said. The browser
+test reads a mark that the SVG&#39;s script would set on the document, with a control, where it had leaned on
+the time a console message takes; it ran slowed and loaded again. D-155 said that the editor refuses a
+file named only <code>.svg</code> with the SVG message (it is the general one), named one way a stored SVG is copied
+where there are two, and described the tests loosely; all three are corrected. Nine line references
+that the removals had moved are re-pointed, three test titles say what the tests check, and the deploy
+check no longer calls 4 096 MiB &quot;the server&#39;s budget&quot;. The reader also reported that H5P refuses a type
+written in capitals (<code>Foto.JPG</code>); a test through the real route shows that it does not, and that is
+pinned.</li>
 </ul>
 </li>
 </ul>

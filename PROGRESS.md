@@ -3963,8 +3963,10 @@ Append one entry per session: date, session, what was done, gate output, and any
   - What an author meets: an SVG uploaded in the editor is refused with «SVG-filer kan ikkje lastast opp. Lagre
     biletet som PNG, og last det opp på nytt.» A package that holds an SVG picture is refused whole, with a
     message that names the file, so an activity is never imported without one of its pictures. A package with
-    any other file type outside the list now gets a message that names the file too; before, it got only
-    «Førespurnaden kunne ikkje handsamast.» The three messages are in nn, nb and en.
+    any other file type outside the list, or with a file that has no type, now gets a message that names the
+    file too; before, it got only «Førespurnaden kunne ikkje handsamast.» The four messages are in nn, nb and
+    en. Files that H5P never unpacks (a name that starts with a dot or an underscore, such as the `.DS_Store`
+    of a hand-made zip) do not stop an import and are not stored, as before.
   - What is removed: the SVG cleaning (11 source files, about 1 000 lines: the pipeline, its rules, the style
     scanner, the worker thread and its limits), the limit per author for SVG files refused as too complex with
     its Redis counter, three messages, nine test files and 23 test drawings. Two packages leave the production
@@ -3987,3 +3989,18 @@ Append one entry per session: date, session, what was done, gate output, and any
   - The changed browser test ran with every answer 1.5 s late and with every processor busy before the first
     push, and passed both ways. Screenshots of the new message in the editor, in nn at 1280 and 390 px, went
     to the owner.
+  - **A second, independent read of the whole change (read-only).** It found no way for an SVG to be stored
+    from an upload and none for a stored one to be served as a picture. What it changed: the first form of
+    the package check also refused the hidden files that H5P passes over, so a package zipped by hand on a
+    Mac would have been refused where it imported before; the check now reads exactly the entries the
+    unpacker writes out as content files, through one shared rule (`isUnpackedContentFile`). A file without
+    a type got a message that read «Filtypen «.»»; it has its own message now. The tests of both refusals now
+    also look in the author's temporary files, so "nothing is stored" is shown and not only said. The browser
+    test reads a mark that the SVG's script would set on the document, with a control, where it had leaned on
+    the time a console message takes; it ran slowed and loaded again. D-155 said that the editor refuses a
+    file named only `.svg` with the SVG message (it is the general one), named one way a stored SVG is copied
+    where there are two, and described the tests loosely; all three are corrected. Nine line references
+    that the removals had moved are re-pointed, three test titles say what the tests check, and the deploy
+    check no longer calls 4 096 MiB "the server's budget". The reader also reported that H5P refuses a type
+    written in capitals (`Foto.JPG`); a test through the real route shows that it does not, and that is
+    pinned.

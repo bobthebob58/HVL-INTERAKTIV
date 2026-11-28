@@ -192,8 +192,8 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 - [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`
       (`h5p/createH5pRuntime.ts:117`) and the malware scanner; no other path stores a file.
 - [ ] An SVG is refused on both upload paths (`SEC-001`, D-155): an editor upload by its name in any letter case
-      (`security/FileTypeSniffer.ts`), and a package with an SVG under `content/` whole, before anything is unpacked
-      (`h5p/libraries/packageContentFileTypes.ts`). SVG text under another name is refused by the content check, since
+      (`security/FileTypeSniffer.ts`), and a package with an SVG content file whole, before anything is unpacked
+      (`h5p/libraries/packageContentFileTypes.ts`, which reads exactly the entries the unpacker writes out as content). SVG text under another name is refused by the content check, since
       no text type may start with `<` (`SEC-002`).
 - [ ] Only libraries keep `.svg` files (their own icons), and only admins install libraries (`SEC-003`).
 - [ ] A `.svg` still in storage is served as `application/octet-stream`, an attachment, with `nosniff` and the
@@ -218,7 +218,8 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 **Tests that claim it:** `test/security/` (among them `FileTypeSniffer.bypass.test.ts` and
 `ContentFileHeaders.test.ts`), `test/h5p/libraries/packageContentFileTypes.test.ts`,
 `test/h5p/storedSvgFromBefore.int.test.ts`, `test/http/filesOrigin.int.test.ts`, `signedFiles.int.test.ts`,
-`contentFiles.int.test.ts`, `editorFiles.int.test.ts`, `editorUpload.int.test.ts`, `packageImport.int.test.ts`, `malwareScan.int.test.ts`,
+`contentFiles.int.test.ts`, `editorFiles.int.test.ts`, `editorUpload.int.test.ts`, `packageImport.int.test.ts`,
+`packageImportFileTypes.int.test.ts`, `malwareScan.int.test.ts`,
 `test/security/malware/` (among them `FailClosedMalwareScanner.settings.test.ts` and `realClamdSettings.test.ts`).
 
 #### A3. The grade worker (about 2,500 lines; estimate 3.5 days)
