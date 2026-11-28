@@ -4072,11 +4072,32 @@ Append one entry per session: date, session, what was done, gate output, and any
   - The server's own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
     the web app; their «Hjelp» leads to the help page, which leads to the report.
   - Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
-    files failed to load), the form (failed to load). New browser tests: without an address, five pages show no
-    link and the report page says it is not set up; with an address, the report from a portal page (filled in by
-    keyboard; the mail link carries exactly the text shown; the copy button copies it) and from a Canvas launch (a
-    new tab without the launch; the report says it came from Canvas). `/hjelp/problem` is in every accessibility
-    suite. The slowed run found that the end-to-end test pressed «Lag e-posten» before the page's script had
-    started, so the browser reloaded the page; the test now waits for the script as the other browser tests do,
-    and passed slowed and with all four processors busy.
+    files failed to load), the form (failed to load). New browser tests: without an address, four pages show no
+    link and the report page says it is not set up and has no link either; with an address, the report from a
+    portal page (answered with the keyboard from the first option on; the mail link carries exactly the text shown;
+    the copy button copies it) and from an English Canvas launch (a new tab in English without the launch; the
+    report names the Canvas page). `/hjelp/problem` is in every accessibility suite, and a new suite scans its error
+    summary and its preview in both colour modes. The slowed run found that the end-to-end test pressed «Lag
+    e-posten» before the page's script had started, so the browser reloaded the page.
+  - **A second, independent read of the whole change (read-only).** It found no way to add a recipient or a header
+    to the mail link, and no way for anyone but Express to set the address. What it changed:
+    - Half an emoji in pasted text (a lone surrogate) made `encodeURIComponent` throw while the page rendered, and the
+      whole page failed. Typed text is now made well-formed; a test reproduced the crash first.
+    - «Lag e-posten» was a submit button: pressed before the page's script ran, the browser reloaded the page, lost
+      what was written and put the chosen answers in the address. It is now a plain button, marked `aria-disabled`
+      until React runs, and the browser tests wait for exactly that, not for the network to go quiet.
+    - The privacy page did not name the technical facts, and spoke of reports when none could be sent. It names
+      them now (nn, nb, en), and the paragraph shows only when an address is set. The DPIA input, D-156 and the
+      runbook said things the code does not do (an HVL-only address, facts with no identifier); now exact: the check
+      is for one plain address, and the path can hold an activity's ID.
+    - The copy confirmation stayed after an edit; it is withdrawn when the text changes. A preview that left came
+      back by itself with old facts; it now comes back only when asked. The two optional questions say «valfritt»,
+      and the two needed ones are `required` for assistive technology. The report page has no link to itself, the
+      help page's line names its page, and the Canvas fact is called «Canvas-side».
+    - The address rule accepted `a..b@hvl.no` and `x@hvl.1`; it is stricter now, the same on both sides. The test
+      settings used `??=`, which a local `.env` with an empty value defeated; now `||=`. Nine documents still
+      counted R1–R43.
+    - After these changes the three browser tests of the report (the end-to-end test, the test without an address,
+      and the new accessibility scan) ran again with every answer 1.5 s late and with all four processors busy, and
+      passed.
   - Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.

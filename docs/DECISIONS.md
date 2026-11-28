@@ -7261,16 +7261,22 @@ loading of one spec per session are kept.
   stored. In Canvas the link opens in a new tab, as «Hjelp» does: a `mailto:` link inside the Canvas frame is not
   reliable, and the new tab keeps the launch (UD-007).
 - **Decision — technical facts are added and shown, and limited.** The page the person came from (its path only,
-  never what follows `?` or `#`, so never an `ltik`), the page language, the time, the browser's own description of
-  itself, the window size and whether the page was a Canvas page. Never a name, an e-mail address, a Feide ID, a
-  token, a cookie, an answer or anything from an activity. The person sees the facts before anything is sent and
-  can change the text in their mail program.
-- **Decision — one setting, `SUPPORT_EMAIL`.** One plain address (letters, digits, `.`, `_` and `-` before the `@`,
-  a domain of at least two labels), checked at start-up so a wrong value stops the server with a message that
-  names the variable. Express passes it to the web app in its own request header (`x-hvli-support`), which a
+  never what follows `?` or `#`, so never an `ltik`; the path can hold an activity's ID, and on a page that does not
+  exist, whatever path was typed), the page language, the time, the browser's own description of itself, the window
+  size and whether the page was the Canvas page (`/app/…`). Never a name, an e-mail address, a Feide ID, a token, a
+  cookie, an answer or anything of an activity's content. The person sees the facts before anything is sent and can
+  change the text in their mail program.
+- **Decision — one setting, `SUPPORT_EMAIL`.** One plain address (before the `@`, letters, digits, `_` and `-` in
+  parts joined by single dots; after it, labels with hyphens only inside and a last label of letters), checked at
+  start-up so a wrong value stops the server with a message that names the variable. The check does not hold the
+  address to an HVL domain, since HVL may take a new name; the runbook asks for a shared HVL mailbox. Express passes it to the web app in its own request header (`x-hvli-support`), which a
   client cannot set, because every client-sent `x-hvli-*` header is removed first (D-068). The web app checks it
-  again by the same rule. Without the setting the link is not shown anywhere and the report page says that
-  reporting is not set up yet, with the help page's contacts.
+  again by the same rule. Without the setting the link is not shown anywhere, the report page says that reporting is
+  not set up yet and links to the help page, and the privacy page leaves out its paragraph on reports.
+- **Decision — the browser cannot send the form itself.** «Lag e-posten» is a plain button, not a submit button,
+  and is marked `aria-disabled` until React runs the page: a submit before then would reload the page, lose what was
+  written and put the chosen answers in its address. The report page has no footer link to itself, and the help
+  page's line names the help page as the page the report came from.
 - **Why not send it from the server:** a server that sends mail needs a mail relay, credentials and a guard
   against being used to send mail to others; a stored report would be new personal data in the service, with a
   retention rule and a place in the data-subject tool. The person's own mail program needs none of that, and the
@@ -7283,3 +7289,11 @@ loading of one spec per session are kept.
   opens the mail with the subject and a line asking to paste the copied text. A screenshot is added by the person
   in their mail program; the page says how. No list of reports, no replies in the app and no automatic screenshot
   in this stage.
+- **Verified:** the setting's tests and the header's tests failed on the earlier code (17 of 17), and the text, the
+  facts and the form's tests failed to load before the code was there. A second, independent read found no way to
+  add a recipient or a header to the mail link and no way for anyone but Express to set the address; what it changed
+  is in `PROGRESS.md`, step 40: half an emoji in pasted text crashed the page (now made well-formed, with a test that
+  reproduced the crash first), the button submitted the form before hydration, the privacy texts left out the
+  technical facts, the copy result outlived an edit, and the address rule accepted `a..b@hvl.no`. Browser tests with
+  and without an address, from a portal page and from an English Canvas launch, ran slowed and loaded;
+  `/hjelp/problem` is in every accessibility suite, and its error summary and preview are scanned too.

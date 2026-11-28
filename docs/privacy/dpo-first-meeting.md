@@ -46,7 +46,7 @@ The longer account is in [DPIA-INPUT.md](DPIA-INPUT.md) §1–§10; every stored
   is not built yet (R27; §8).
 - **Staff.** Display name from Feide, a keyed hash of the Feide ID, what they authored and co-authored, and audit
   events about what they did. Staff e-mail is not stored (§3).
-- **Problem reports.** When HVL sets a support address, every page links to a short form, «Har du problem med HVL
+- **Problem reports.** When HVL sets a support address, every page of the web app links to a short form, «Har du problem med HVL
   Interaktiv?». The person sends the report from their own mail program to that address; the service sends and
   keeps nothing. The report is then an e-mail in HVL's mailbox (§5 F15, R44).
 - **Where it stands.** Nothing has run against HVL's real Canvas, Feide or servers. Only made-up data and test

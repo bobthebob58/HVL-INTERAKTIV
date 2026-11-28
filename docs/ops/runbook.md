@@ -115,7 +115,7 @@ matters, its production value; the server checks them at start-up (`apps/server/
 | Keys | `PSEUDONYM_SECRETS`, `IDENTITY_HASH_KEYS`, `DATA_ENCRYPTION_KEYS`, `URL_SIGNING_KEYS` |
 | Privacy | `MIN_GROUP_SIZE` (*k* = 5), `PURGE_RUN_DATE` (31 August) |
 | PDF and uploads | `PDF_BROWSER_EXECUTABLE`, `PDF_MAX_CONCURRENCY`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_MS`, `CLAMAV_TLS` |
-| Support | `SUPPORT_EMAIL`: the address problem reports go to (`PROD-015`, D-156); empty, no page shows «Har du problem med HVL Interaktiv?» |
+| Support | `SUPPORT_EMAIL`: the address problem reports go to (`PROD-015`, D-156); empty, no page links to «Har du problem med HVL Interaktiv?», and the report page says reporting is not set up |
 
 Never set `PDF_ALLOW_NO_SANDBOX` or `CLAMAV_ALLOW_UNSCANNED_UPLOADS` in production, nor `AWS_ENDPOINT_URL_S3`,
 `AWS_ENDPOINT_URL`, `CLAMSCAN_*` or `CLAMDSCAN_*`; do not mount an AWS config file into the container.

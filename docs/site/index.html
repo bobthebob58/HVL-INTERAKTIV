@@ -2485,16 +2485,16 @@ tokens, typography (<a class="req-ref" href="#r-UD-002"><code>UD-002</code></a>)
 the top and linked to their fields with `aria-describedby`. data the user has already entered is not
 asked for again (3.3.7). login uses feide or canvas only, with no cognitive tests (3.3.8).
 - **verify:** component tests; axe.
-- **amended (d-156, 2026-11-28):** the footer of every page also has «har du problem med hvl interaktiv?», in the
-  same place everywhere, when a support address is set (`prod-015`).">
+- **amended (d-156, 2026-11-28):** the footer of every page of the web app also has «har du problem med hvl
+  interaktiv?», in the same place everywhere, when a support address is set (`prod-015`).">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
-<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page also has «Har du problem med HVL Interaktiv?», in the
-same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
+Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -5531,8 +5531,8 @@ the top and linked to their fields with <code>aria-describedby</code>. Data the 
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
-<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page also has «Har du problem med HVL Interaktiv?», in the
-same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
+Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -6829,7 +6829,7 @@ never counts (D-106&#39;s and D-102&#39;s amendments). Data-subject requests are
 with counts only (<a class="req-ref" href="#r-DATA-008"><code>DATA-008</code></a>, D-108). The app&#39;s database role can only append to the audit tables, and the
 analytics role reads <em>k</em>-suppressed views only (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, D-109). Production refuses clear-text connections and
 storage outside the EEA list (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The request log names route patterns and a request ID only (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
-<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R43, the research-export design),
+<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R44, the research-export design),
 <code>docs/ops/</code> (the runbooks), <code>apps/server/src/privacy/</code> (with <code>purge/</code> and <code>dsr/</code>), <code>apps/server/prisma/roles/</code>,
 <code>apps/server/src/config/connectionEncryption.ts</code> and <code>storageResidency.ts</code>, <code>apps/server/src/http/requestLog.ts</code>,
 <code>apps/server/src/insight/</code>, <code>apps/server/prisma/schema/</code>.</li>
@@ -14971,16 +14971,22 @@ mail program (<code>mailto:</code>) or copies it, with the address shown. Nothin
 stored. In Canvas the link opens in a new tab, as «Hjelp» does: a <code>mailto:</code> link inside the Canvas frame is not
 reliable, and the new tab keeps the launch (UD-007).</li>
 <li><strong>Decision — technical facts are added and shown, and limited.</strong> The page the person came from (its path only,
-never what follows <code>?</code> or <code>#</code>, so never an <code>ltik</code>), the page language, the time, the browser&#39;s own description of
-itself, the window size and whether the page was a Canvas page. Never a name, an e-mail address, a Feide ID, a
-token, a cookie, an answer or anything from an activity. The person sees the facts before anything is sent and
-can change the text in their mail program.</li>
-<li><strong>Decision — one setting, <code>SUPPORT_EMAIL</code>.</strong> One plain address (letters, digits, <code>.</code>, <code>_</code> and <code>-</code> before the <code>@</code>,
-a domain of at least two labels), checked at start-up so a wrong value stops the server with a message that
-names the variable. Express passes it to the web app in its own request header (<code>x-hvli-support</code>), which a
+never what follows <code>?</code> or <code>#</code>, so never an <code>ltik</code>; the path can hold an activity&#39;s ID, and on a page that does not
+exist, whatever path was typed), the page language, the time, the browser&#39;s own description of itself, the window
+size and whether the page was the Canvas page (<code>/app/…</code>). Never a name, an e-mail address, a Feide ID, a token, a
+cookie, an answer or anything of an activity&#39;s content. The person sees the facts before anything is sent and can
+change the text in their mail program.</li>
+<li><strong>Decision — one setting, <code>SUPPORT_EMAIL</code>.</strong> One plain address (before the <code>@</code>, letters, digits, <code>_</code> and <code>-</code> in
+parts joined by single dots; after it, labels with hyphens only inside and a last label of letters), checked at
+start-up so a wrong value stops the server with a message that names the variable. The check does not hold the
+address to an HVL domain, since HVL may take a new name; the runbook asks for a shared HVL mailbox. Express passes it to the web app in its own request header (<code>x-hvli-support</code>), which a
 client cannot set, because every client-sent <code>x-hvli-*</code> header is removed first (D-068). The web app checks it
-again by the same rule. Without the setting the link is not shown anywhere and the report page says that
-reporting is not set up yet, with the help page&#39;s contacts.</li>
+again by the same rule. Without the setting the link is not shown anywhere, the report page says that reporting is
+not set up yet and links to the help page, and the privacy page leaves out its paragraph on reports.</li>
+<li><strong>Decision — the browser cannot send the form itself.</strong> «Lag e-posten» is a plain button, not a submit button,
+and is marked <code>aria-disabled</code> until React runs the page: a submit before then would reload the page, lose what was
+written and put the chosen answers in its address. The report page has no footer link to itself, and the help
+page&#39;s line names the help page as the page the report came from.</li>
 <li><strong>Why not send it from the server:</strong> a server that sends mail needs a mail relay, credentials and a guard
 against being used to send mail to others; a stored report would be new personal data in the service, with a
 retention rule and a place in the data-subject tool. The person&#39;s own mail program needs none of that, and the
@@ -14993,6 +14999,14 @@ mailbox as a residual for the DPO: who reads it and how long reports are kept is
 opens the mail with the subject and a line asking to paste the copied text. A screenshot is added by the person
 in their mail program; the page says how. No list of reports, no replies in the app and no automatic screenshot
 in this stage.</li>
+<li><strong>Verified:</strong> the setting&#39;s tests and the header&#39;s tests failed on the earlier code (17 of 17), and the text, the
+facts and the form&#39;s tests failed to load before the code was there. A second, independent read found no way to
+add a recipient or a header to the mail link and no way for anyone but Express to set the address; what it changed
+is in <code>PROGRESS.md</code>, step 40: half an emoji in pasted text crashed the page (now made well-formed, with a test that
+reproduced the crash first), the button submitted the form before hydration, the privacy texts left out the
+technical facts, the copy result outlived an edit, and the address rule accepted <code>a..b@hvl.no</code>. Browser tests with
+and without an address, from a portal page and from an English Canvas launch, ran slowed and loaded;
+<code>/hjelp/problem</code> is in every accessibility suite, and its error summary and preview are scanned too.</li>
 </ul>
 
 </section>
@@ -19165,13 +19179,36 @@ long reports are kept), and the DPO&#39;s brief has R44 in its table. The runboo
 <li>The server&#39;s own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
 the web app; their «Hjelp» leads to the help page, which leads to the report.</li>
 <li>Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
-files failed to load), the form (failed to load). New browser tests: without an address, five pages show no
-link and the report page says it is not set up; with an address, the report from a portal page (filled in by
-keyboard; the mail link carries exactly the text shown; the copy button copies it) and from a Canvas launch (a
-new tab without the launch; the report says it came from Canvas). <code>/hjelp/problem</code> is in every accessibility
-suite. The slowed run found that the end-to-end test pressed «Lag e-posten» before the page&#39;s script had
-started, so the browser reloaded the page; the test now waits for the script as the other browser tests do,
-and passed slowed and with all four processors busy.</li>
+files failed to load), the form (failed to load). New browser tests: without an address, four pages show no
+link and the report page says it is not set up and has no link either; with an address, the report from a
+portal page (answered with the keyboard from the first option on; the mail link carries exactly the text shown;
+the copy button copies it) and from an English Canvas launch (a new tab in English without the launch; the
+report names the Canvas page). <code>/hjelp/problem</code> is in every accessibility suite, and a new suite scans its error
+summary and its preview in both colour modes. The slowed run found that the end-to-end test pressed «Lag
+e-posten» before the page&#39;s script had started, so the browser reloaded the page.</li>
+<li><strong>A second, independent read of the whole change (read-only).</strong> It found no way to add a recipient or a header
+to the mail link, and no way for anyone but Express to set the address. What it changed:<ul>
+<li>Half an emoji in pasted text (a lone surrogate) made <code>encodeURIComponent</code> throw while the page rendered, and the
+whole page failed. Typed text is now made well-formed; a test reproduced the crash first.</li>
+<li>«Lag e-posten» was a submit button: pressed before the page&#39;s script ran, the browser reloaded the page, lost
+what was written and put the chosen answers in the address. It is now a plain button, marked <code>aria-disabled</code>
+until React runs, and the browser tests wait for exactly that, not for the network to go quiet.</li>
+<li>The privacy page did not name the technical facts, and spoke of reports when none could be sent. It names
+them now (nn, nb, en), and the paragraph shows only when an address is set. The DPIA input, D-156 and the
+runbook said things the code does not do (an HVL-only address, facts with no identifier); now exact: the check
+is for one plain address, and the path can hold an activity&#39;s ID.</li>
+<li>The copy confirmation stayed after an edit; it is withdrawn when the text changes. A preview that left came
+back by itself with old facts; it now comes back only when asked. The two optional questions say «valfritt»,
+and the two needed ones are <code>required</code> for assistive technology. The report page has no link to itself, the
+help page&#39;s line names its page, and the Canvas fact is called «Canvas-side».</li>
+<li>The address rule accepted <code>a..b@hvl.no</code> and <code>x@hvl.1</code>; it is stricter now, the same on both sides. The test
+settings used <code>??=</code>, which a local <code>.env</code> with an empty value defeated; now <code>||=</code>. Nine documents still
+counted R1–R43.</li>
+<li>After these changes the three browser tests of the report (the end-to-end test, the test without an address,
+and the new accessibility scan) ran again with every answer 1.5 s late and with all four processors busy, and
+passed.</li>
+</ul>
+</li>
 <li>Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.</li>
 </ul>
 </li>
