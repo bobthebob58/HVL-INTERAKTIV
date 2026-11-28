@@ -46,6 +46,9 @@ The longer account is in [DPIA-INPUT.md](DPIA-INPUT.md) §1–§10; every stored
   is not built yet (R27; §8).
 - **Staff.** Display name from Feide, a keyed hash of the Feide ID, what they authored and co-authored, and audit
   events about what they did. Staff e-mail is not stored (§3).
+- **Problem reports.** When HVL sets a support address, every page links to a short form, «Har du problem med HVL
+  Interaktiv?». The person sends the report from their own mail program to that address; the service sends and
+  keeps nothing. The report is then an e-mail in HVL's mailbox (§5 F15, R44).
 - **Where it stands.** Nothing has run against HVL's real Canvas, Feide or servers. Only made-up data and test
   users have been used. A pilot with real students needs the DPO's approval of the impact assessment and a human
   security review first ([docs/assurance/README.md](../assurance/README.md)).
@@ -78,11 +81,11 @@ sorts them by risk.
 | Working out one learner from group figures | 12 | R1–R4, R6–R8, R10, R14, R36, R41, R42 | Figures that are not hidden, or that can be combined: counts in a colleague's course, 0 % and 100 %, differences between two figures or two periods, students who read insight, learners who cooperate with the reader, a scenario's decisions |
 | Kept longer than needed | 7 | R5, R15–R18, R27, R28 | The ended year until the purge and until its secret is destroyed (a manual step); the encrypted Canvas user ID; audit records that nothing deletes after 2 years yet; staff accounts that are never deleted automatically; aggregate snapshots that outlive the year; small leftovers |
 | Around the application: hosting, logs and other systems | 7 | R23–R26, R35, R38, R39 | Where the data actually lives; the reverse proxy's own log; the analytics role; Panopto in the learner's browser; the virus scanner's log; build-machine details in H5P code |
-| Personal data where the design does not expect it | 6 | R29, R30, R31, R37, R40, R43 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner |
+| Personal data where the design does not expect it | 7 | R29, R30, R31, R37, R40, R43, R44 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox |
 | Rights and the erasure tool | 5 | R19–R22, R34 | Objection without a per-person opt-out; staff requests outside the tool; the operator's terminal; an erasure interrupted before its audit event; a rare race at login |
 | Figures that could mislead a teacher | 4 | R9, R11, R12, R13 | What "first answer" means; the completion rate's base; the hours around 1 August; how Canvas's test student is recognised |
 | What people are told | 2 | R32, R33 | The privacy notice against what was built; the audit log used for pilot measures |
-| **All** | **43** | R1–R43 | |
+| **All** | **44** | R1–R44 | |
 
 Who decides is named per row in DPIA-INPUT.md §12. The DPO decides most of them, alone or with the owner. HVL IT
 or HVL operations have a part in R15, R21, R23–R28, R35, R37 and R38, TeCopp (Canvas at HVL) in R11 and R13, and

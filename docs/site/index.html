@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">126</a> <span class="sub">106 must · 17 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">127</a> <span class="sub">106 must · 18 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>8 <span class="sub">8 of 8 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -558,7 +558,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 126 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 127 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -771,6 +771,43 @@ on <strong>Sjekk og publiser</strong> for as long as the activity is published, 
 press. The suggestion advises: it sets no reminder and stores nothing.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-014">00 Product and pedagogy, PROD-014</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-015" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-015 report a problem every page of the web app has a link, «har du problem med hvl interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address hvl sets (`support_email`).
+technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a canvas page. the service sends nothing itself and stores nothing. without an address set, the link is not
+shown.
+- **acceptance:** the link is in the footer of every page of the web app, the portal and the canvas page, when an
+  address is set, and nowhere when none is; the help page leads to it too, so the server's own pages reach it
+  through «hjelp». from canvas it opens in a new tab and keeps the language. a missing description is listed in an
+  error summary linked to its field. the `mailto:` link names exactly the set address and carries the subject and
+  the text; no text a person types can add a recipient or a header. the facts never hold a query string, an
+  `ltik`, a name, an e-mail address or a feide id. a copy button copies the same text and confirms it with an icon
+  and text.
+- **verify:** unit tests of the text builder; component tests of the form and the footer; a browser test from a
+  portal page and from a canvas launch; the accessibility suites on `/hjelp/problem`.
+- **added (d-156, 2026-11-28):** at the owner's request.">
+<summary><span class="req-id">PROD-015</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Report a problem</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>Every page of the web app has a link, «Har du problem med HVL Interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address HVL sets (<code>SUPPORT_EMAIL</code>).
+Technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a Canvas page. The service sends nothing itself and stores nothing. Without an address set, the link is not
+shown.</p>
+<ul>
+<li><strong>Acceptance:</strong> The link is in the footer of every page of the web app, the portal and the Canvas page, when an
+address is set, and nowhere when none is; the help page leads to it too, so the server&#39;s own pages reach it
+through «Hjelp». From Canvas it opens in a new tab and keeps the language. A missing description is listed in an
+error summary linked to its field. The <code>mailto:</code> link names exactly the set address and carries the subject and
+the text; no text a person types can add a recipient or a header. The facts never hold a query string, an
+<code>ltik</code>, a name, an e-mail address or a Feide ID. A copy button copies the same text and confirms it with an icon
+and text.</li>
+<li><strong>Verify:</strong> Unit tests of the text builder; component tests of the form and the footer; a browser test from a
+portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/problem</code>.</li>
+<li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-015">00 Product and pedagogy, PROD-015</a> · Product</p></div>
 </details>
 <details class="req" id="x-NFR-001" data-area="NFR" data-priority="MUST" data-session="S6" data-status="tested" data-text="nfr-001 performance an activity page (player plus content) becomes interactive in ≤ 3 s at p95 on a simulated &quot;fast 4g&quot;
 profile with 200 concurrent learners on one application node. api p95 is ≤ 300 ms excluding file downloads.
@@ -2447,13 +2484,17 @@ tokens, typography (<a class="req-ref" href="#r-UD-002"><code>UD-002</code></a>)
 <details class="req" id="x-UD-013" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-013 consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7) a **hjelp** link appears in the same place on every page. form errors are listed in a summary at
 the top and linked to their fields with `aria-describedby`. data the user has already entered is not
 asked for again (3.3.7). login uses feide or canvas only, with no cognitive tests (3.3.8).
-- **verify:** component tests; axe.">
+- **verify:** component tests; axe.
+- **amended (d-156, 2026-11-28):** the footer of every page also has «har du problem med hvl interaktiv?», in the
+  same place everywhere, when a support address is set (`prod-015`).">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page also has «Har du problem med HVL Interaktiv?», in the
+same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -4110,6 +4151,25 @@ example +7 and +21 days) and a one-click copy to place in a later Canvas module.
 on <strong>Sjekk og publiser</strong> for as long as the activity is published, with the studio&#39;s copy (<a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>) in one
 press. The suggestion advises: it sets no reminder and stores nothing.</li>
 </ul>
+<h4 id="r-PROD-015" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-015">PROD-015</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Report a problem</span></h4>
+<p>Every page of the web app has a link, «Har du problem med HVL Interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address HVL sets (<code>SUPPORT_EMAIL</code>).
+Technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a Canvas page. The service sends nothing itself and stores nothing. Without an address set, the link is not
+shown.</p>
+<ul>
+<li><strong>Acceptance:</strong> The link is in the footer of every page of the web app, the portal and the Canvas page, when an
+address is set, and nowhere when none is; the help page leads to it too, so the server&#39;s own pages reach it
+through «Hjelp». From Canvas it opens in a new tab and keeps the language. A missing description is listed in an
+error summary linked to its field. The <code>mailto:</code> link names exactly the set address and carries the subject and
+the text; no text a person types can add a recipient or a header. The facts never hold a query string, an
+<code>ltik</code>, a name, an e-mail address or a Feide ID. A copy button copies the same text and confirms it with an icon
+and text.</li>
+<li><strong>Verify:</strong> Unit tests of the text builder; component tests of the form and the footer; a browser test from a
+portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/problem</code>.</li>
+<li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
+</ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
 <h4 id="r-NFR-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-001">NFR-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Performance</span></h4>
@@ -5471,6 +5531,8 @@ the top and linked to their fields with <code>aria-describedby</code>. Data the 
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page also has «Har du problem med HVL Interaktiv?», in the
+same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -14892,6 +14954,46 @@ away); that test also ran with every answer 1.5 s late and with every processor 
 and again after it changed. <code>router.int.test.ts</code> still shows a library&#39;s <code>.svg</code> served with the sandbox
 policy. The status overview counts 39 steps.</li>
 </ul>
+<h3 id="decisions--d-156--step-40-har-du-problem-med-hvl-interaktiv-a-problem-report-the-person-sends-from-their-own-mail-program-prod-015-ud-013-data-006" tabindex="-1">D-156 · Step 40: «Har du problem med HVL Interaktiv?», a problem report the person sends from their own mail program (PROD-015, UD-013, DATA-006)</h3>
+<ul>
+<li><strong>Context:</strong> The owner asked on 2026-11-28 for a way for users to report a problem: a few short questions, then
+the report goes by e-mail to an address the owner chooses, so problems can be read, answered and passed on for
+fixing. The service sends no e-mail and has no support address. The help page names ALU, TeCopp and IT support,
+but gives no way to describe a fault with what a developer needs to find it. The owner approved this design on
+2026-11-28 with the recommended answers: everyone sees the link, and the address is given later.</li>
+<li><strong>Decision — the person&#39;s own mail program sends the report (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</strong> A link «Har du problem med HVL
+Interaktiv?» in the footer of every page of the web app (the portal and the Canvas page), next to «Personvern»,
+and a line at the end of «Meir hjelp» on the help page, lead to <code>/hjelp/problem</code>. The server&#39;s own pages (the
+Canvas picker, an H5P page opened on its own, the message pages) have no footer of the web app; their «Hjelp»
+leads to the help page and so to the report. There the person answers four questions (what they were trying to do, what happened, what
+they expected, whether it happens every time), sees the e-mail&#39;s whole text, and either opens it in their own
+mail program (<code>mailto:</code>) or copies it, with the address shown. Nothing is sent to the server and nothing is
+stored. In Canvas the link opens in a new tab, as «Hjelp» does: a <code>mailto:</code> link inside the Canvas frame is not
+reliable, and the new tab keeps the launch (UD-007).</li>
+<li><strong>Decision — technical facts are added and shown, and limited.</strong> The page the person came from (its path only,
+never what follows <code>?</code> or <code>#</code>, so never an <code>ltik</code>), the page language, the time, the browser&#39;s own description of
+itself, the window size and whether the page was a Canvas page. Never a name, an e-mail address, a Feide ID, a
+token, a cookie, an answer or anything from an activity. The person sees the facts before anything is sent and
+can change the text in their mail program.</li>
+<li><strong>Decision — one setting, <code>SUPPORT_EMAIL</code>.</strong> One plain address (letters, digits, <code>.</code>, <code>_</code> and <code>-</code> before the <code>@</code>,
+a domain of at least two labels), checked at start-up so a wrong value stops the server with a message that
+names the variable. Express passes it to the web app in its own request header (<code>x-hvli-support</code>), which a
+client cannot set, because every client-sent <code>x-hvli-*</code> header is removed first (D-068). The web app checks it
+again by the same rule. Without the setting the link is not shown anywhere and the report page says that
+reporting is not set up yet, with the help page&#39;s contacts.</li>
+<li><strong>Why not send it from the server:</strong> a server that sends mail needs a mail relay, credentials and a guard
+against being used to send mail to others; a stored report would be new personal data in the service, with a
+retention rule and a place in the data-subject tool. The person&#39;s own mail program needs none of that, and the
+person sees and sends exactly what goes.</li>
+<li><strong>Privacy:</strong> the service stores nothing new, but the e-mail is personal data in HVL&#39;s mailbox: who sent it and
+what they wrote. The page asks the person not to write names, national identity numbers or other people&#39;s
+answers. The privacy page says what a report is and that the service keeps no copy. DPIA input R44 names the
+mailbox as a residual for the DPO: who reads it and how long reports are kept is HVL&#39;s to decide.</li>
+<li><strong>Consequences:</strong> a person whose mail is in the browser copies the text; a body too long for a <code>mailto:</code> link
+opens the mail with the subject and a line asking to paste the copied text. A screenshot is added by the person
+in their mail program; the page says how. No list of reports, no replies in the app and no automatic screenshot
+in this stage.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -14919,7 +15021,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19036,6 +19138,41 @@ $ npx vitest run --project server                    27095 passed, 31 skipped; 1
 <li>The changed browser test (<code>e2e/filesOrigin.e2e.test.ts</code>) ran three ways after its last change: as it is
 (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
 time.</li>
+</ul>
+</li>
+<li><p><strong>2026-11-28 · Step 40 (D-156): «Har du problem med HVL Interaktiv?», stage 1</strong> — a person can report a problem
+in four short questions and send it as an e-mail from their own mail program (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>). The owner asked for it
+and approved the design with the recommended answers: everyone sees the link, and the address is given later.
+From this step the work is done on Opus 5.5, by the owner&#39;s choice.</p>
+<ul>
+<li>What a person sees: «Har du problem med HVL Interaktiv?» in the footer of every page of the web app, next to
+«Personvern», and at the end of «Meir hjelp» on the help page; in Canvas it opens a new tab, as «Hjelp» does.
+<code>/hjelp/problem</code> asks what they were trying to do, what happened, what they expected and whether it happens
+every time, asks them not to write names, national identity numbers or others&#39; answers, and says how to add a
+screenshot. «Lag e-posten» shows the whole text with the technical facts (the path of the page they came from,
+never its query; the language, the time, the browser, the window size, whether it was a Canvas page), then
+«Opne e-post» opens their own mail program with the address, the subject and that text, and «Kopier teksten»
+copies it, confirmed with ✓ and words. A missing answer is listed in the error summary, linked to its field.
+Everything is in nn, nb and en.</li>
+<li>What the service does: nothing is sent to the server and nothing is stored. The address is one setting,
+<code>SUPPORT_EMAIL</code>: one plain address, checked at start-up; Express passes it to every page in <code>x-hvli-support</code>,
+which a client cannot set, and the web app checks it again by the same rule. Without it no page shows the link,
+and the report page says reporting is not set up. A text too long for a mail link opens the mail with a line
+asking to paste the copied text.</li>
+<li>Privacy: the report is personal data in HVL&#39;s mailbox, not in the service. The privacy page has a paragraph
+on it; the DPIA input has the flow (F15) and a new residual for the DPO (R44: who reads the mailbox and how
+long reports are kept), and the DPO&#39;s brief has R44 in its table. The runbook asks for a shared HVL mailbox.</li>
+<li>The server&#39;s own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
+the web app; their «Hjelp» leads to the help page, which leads to the report.</li>
+<li>Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
+files failed to load), the form (failed to load). New browser tests: without an address, five pages show no
+link and the report page says it is not set up; with an address, the report from a portal page (filled in by
+keyboard; the mail link carries exactly the text shown; the copy button copies it) and from a Canvas launch (a
+new tab without the launch; the report says it came from Canvas). <code>/hjelp/problem</code> is in every accessibility
+suite. The slowed run found that the end-to-end test pressed «Lag e-posten» before the page&#39;s script had
+started, so the browser reloaded the page; the test now waits for the script as the other browser tests do,
+and passed slowed and with all four processors busy.</li>
+<li>Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.</li>
 </ul>
 </li>
 </ul>

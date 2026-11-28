@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4048,3 +4048,35 @@ Append one entry per session: date, session, what was done, gate output, and any
   - The changed browser test (`e2e/filesOrigin.e2e.test.ts`) ran three ways after its last change: as it is
     (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
     time.
+- **2026-11-28 · Step 40 (D-156): «Har du problem med HVL Interaktiv?», stage 1** — a person can report a problem
+  in four short questions and send it as an e-mail from their own mail program (`PROD-015`). The owner asked for it
+  and approved the design with the recommended answers: everyone sees the link, and the address is given later.
+  From this step the work is done on Opus 5.5, by the owner's choice.
+  - What a person sees: «Har du problem med HVL Interaktiv?» in the footer of every page of the web app, next to
+    «Personvern», and at the end of «Meir hjelp» on the help page; in Canvas it opens a new tab, as «Hjelp» does.
+    `/hjelp/problem` asks what they were trying to do, what happened, what they expected and whether it happens
+    every time, asks them not to write names, national identity numbers or others' answers, and says how to add a
+    screenshot. «Lag e-posten» shows the whole text with the technical facts (the path of the page they came from,
+    never its query; the language, the time, the browser, the window size, whether it was a Canvas page), then
+    «Opne e-post» opens their own mail program with the address, the subject and that text, and «Kopier teksten»
+    copies it, confirmed with ✓ and words. A missing answer is listed in the error summary, linked to its field.
+    Everything is in nn, nb and en.
+  - What the service does: nothing is sent to the server and nothing is stored. The address is one setting,
+    `SUPPORT_EMAIL`: one plain address, checked at start-up; Express passes it to every page in `x-hvli-support`,
+    which a client cannot set, and the web app checks it again by the same rule. Without it no page shows the link,
+    and the report page says reporting is not set up. A text too long for a mail link opens the mail with a line
+    asking to paste the copied text.
+  - Privacy: the report is personal data in HVL's mailbox, not in the service. The privacy page has a paragraph
+    on it; the DPIA input has the flow (F15) and a new residual for the DPO (R44: who reads the mailbox and how
+    long reports are kept), and the DPO's brief has R44 in its table. The runbook asks for a shared HVL mailbox.
+  - The server's own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
+    the web app; their «Hjelp» leads to the help page, which leads to the report.
+  - Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
+    files failed to load), the form (failed to load). New browser tests: without an address, five pages show no
+    link and the report page says it is not set up; with an address, the report from a portal page (filled in by
+    keyboard; the mail link carries exactly the text shown; the copy button copies it) and from a Canvas launch (a
+    new tab without the launch; the report says it came from Canvas). `/hjelp/problem` is in every accessibility
+    suite. The slowed run found that the end-to-end test pressed «Lag e-posten» before the page's script had
+    started, so the browser reloaded the page; the test now waits for the script as the other browser tests do,
+    and passed slowed and with all four processors busy.
+  - Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.

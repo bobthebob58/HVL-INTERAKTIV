@@ -115,6 +115,7 @@ matters, its production value; the server checks them at start-up (`apps/server/
 | Keys | `PSEUDONYM_SECRETS`, `IDENTITY_HASH_KEYS`, `DATA_ENCRYPTION_KEYS`, `URL_SIGNING_KEYS` |
 | Privacy | `MIN_GROUP_SIZE` (*k* = 5), `PURGE_RUN_DATE` (31 August) |
 | PDF and uploads | `PDF_BROWSER_EXECUTABLE`, `PDF_MAX_CONCURRENCY`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_MS`, `CLAMAV_TLS` |
+| Support | `SUPPORT_EMAIL`: the address problem reports go to (`PROD-015`, D-156); empty, no page shows «Har du problem med HVL Interaktiv?» |
 
 Never set `PDF_ALLOW_NO_SANDBOX` or `CLAMAV_ALLOW_UNSCANNED_UPLOADS` in production, nor `AWS_ENDPOINT_URL_S3`,
 `AWS_ENDPOINT_URL`, `CLAMSCAN_*` or `CLAMDSCAN_*`; do not mount an AWS config file into the container.
@@ -347,6 +348,8 @@ Tick every line before the first learner, and again after a change of hosting:
 - [ ] The app container has a memory limit of at least 4 GiB (or a smaller heap with it, [docker.md](docker.md))
       and is restarted when its process ends; the start line `memory limits` is followed by no warning.
 - [ ] The daily backup runs, its copy reaches the off-server storage, and a restore drill has passed (section 6).
+- [ ] `SUPPORT_EMAIL` is a shared HVL mailbox, not a person's address, and someone named reads it and follows HVL's
+      rules for keeping e-mail (`PROD-015`, DPIA input R44); without it, no page offers the problem report.
 - [ ] `/healthz` is monitored, the logs reach the log store, and the alerts of section 7 are set.
 - [ ] The full load test has passed on a node like production (section 8), and its services were removed afterwards.
 - [ ] The root `docker-compose.yml` runs on no production node (section 8).
