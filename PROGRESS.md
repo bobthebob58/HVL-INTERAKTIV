@@ -4004,3 +4004,47 @@ Append one entry per session: date, session, what was done, gate output, and any
     check no longer calls 4 096 MiB "the server's budget". The reader also reported that H5P refuses a type
     written in capitals (`Foto.JPG`); a test through the real route shows that it does not, and that is
     pinned.
+  - The gate, on commit `cf69c042ec94`, after the corrections from the second read. The build, the Docker
+    smoke test (the image is rebuilt without the removed packages) and every suite ran one after another.
+    What failed is what cannot run in this container and runs on GitHub: four server files and one
+    end-to-end file that need a privileged database or the seccomp PDF sandbox. The accessibility suites
+    are unchanged (no page of ours looks different), so the conformance report keeps its recorded run. Gate
+    output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 242 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed; memory limit 5120 MiB)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (126 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       700 passed (108 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             226 passed
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  578 passed (19 files)
+  $ npm run test:e2e                                   43 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27095 passed, 31 skipped; 1 failed in 4 files: a
+      privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+      MAPPE-004)
+  ```
+  - The changed browser test (`e2e/filesOrigin.e2e.test.ts`) ran three ways after its last change: as it is
+    (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
+    time.
