@@ -3873,6 +3873,21 @@ Append one entry per session: date, session, what was done, gate output, and any
     `npm run privacy:dpia-check` now also fails when the brief's table does not name every residual of §12
     exactly once, when a theme's count is wrong, or when the brief cites a residual §12 does not list
     (`tools/privacy/dpoBriefProblems.mjs`, with tests).
+  - The privacy notice (`DATA-006`), corrected on the owner's decision of 2026-11-28, so that it is true when
+    choices begin to be stored. `/personvern` now says that in a «forgreina scenario» the option chosen at each
+    decision is stored, and that no teacher sees one student's answers or choices. Its sentence that
+    administrators see data "only through a support action that is logged" is replaced: that action
+    (`INS-007`) is not built, so the notice says what is true: the administrator role gives no access to answers
+    or aggregates, the people who run the service at HVL have the database, where answers stand under the
+    learner's code, and the tool for access and erasure requests logs each use. A content test holds the three
+    sentences in nn, nb and en to the server's rules (`privacyNoticeReaders.test.ts`; it failed on the earlier
+    text). The DPIA input's R32 lists what is still open in the notice; the new sentences are the builder's
+    wording and wait for the DPO and HVL's language advisers like the rest. Screenshots in nn at 1280 and 390 px
+    went to the owner.
+  - One thing seen and not explained: while the privacy tests ran, an unrelated web test failed once
+    (`PatternCatalogue.test.tsx`, focus after «Vis alle mønstera», `PED-003`). It passed in nine further runs of
+    its folder, four of them with every processor more than busy, and no cause was found. It is written here so
+    that a repeat is recognised.
   - The gate found two things that GitHub would have refused. A document test in the server suite still
     expected the DPO to be asked about «R1–R41» (`dpiaRecordedLearners.test.ts`): it had not been run again
     after the DPIA input gained R42 and R43, and it now reads the table's last residual instead of a number

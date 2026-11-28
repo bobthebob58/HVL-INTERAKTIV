@@ -99,7 +99,7 @@ not rank its residuals.
 | R37 | Anyone with a Feide login can play activities shared with «anyone with Feide», and Feide also serves schools, so that can include pupils. No learning event of theirs is stored, but an account, the login log and their saved progress are. Restricting the Feide registration to HVL is a setting |
 | R36, R41 | Who reads insight, and who is counted in it. A teaching assistant in Canvas, who can be a student, sees the aggregates. A reader who has four cooperating learners in a group of five can work out the fifth's answers |
 | R43, R30 | A Branching Scenario's choices are stored per pseudonym (added 2026-11-28) and can show an attitude, not only knowledge; typed answers can hold anything a learner writes. Both point to guidance for authors |
-| R32 | The privacy notice says some things that are not built as written, for example a logged support action for administrators and automatic deletion of the login log. The text is ours to correct once the DPO has read it |
+| R32 | The privacy notice still states as done some things that are not, for example automatic deletion of the login log and destruction of the year's key, and it leaves some things out. Two points were corrected on 2026-11-28 (what administrators can see; a scenario's choices); those sentences are the builder's wording, and the rest waits for the DPO's reading |
 | R24, R26 | Facts only HVL IT has: where the database, the storage and the backups stand, and that the reverse proxy does not log query strings |
 
 ## 5. What the first meeting should decide
@@ -109,7 +109,7 @@ not rank its residuals.
 3. Which decisions need the owner in the room (§13 names R1, R2, R3 and R36; §12 also names the owner for R41,
    R42 and R43, among others), and which need HVL IT (most of §3's third row).
 4. Who answers the facts marked *(verify)* in the DPIA input, for example the size of the pilot.
-5. Whether the privacy notice (`/personvern`) is corrected before or after the DPO's review of R32.
+5. Who reads the privacy notice (`/personvern`) for the DPO, and when. R32 lists what is still open in it.
 
 ## 6. What this brief is not
 

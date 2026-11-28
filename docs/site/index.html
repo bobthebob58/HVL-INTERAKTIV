@@ -18697,6 +18697,21 @@ meeting should decide. It adds nothing to the DPIA input, which stays the author
 <code>npm run privacy:dpia-check</code> now also fails when the brief&#39;s table does not name every residual of §12
 exactly once, when a theme&#39;s count is wrong, or when the brief cites a residual §12 does not list
 (<code>tools/privacy/dpoBriefProblems.mjs</code>, with tests).</li>
+<li>The privacy notice (<a class="req-ref" href="#r-DATA-006"><code>DATA-006</code></a>), corrected on the owner&#39;s decision of 2026-11-28, so that it is true when
+choices begin to be stored. <code>/personvern</code> now says that in a «forgreina scenario» the option chosen at each
+decision is stored, and that no teacher sees one student&#39;s answers or choices. Its sentence that
+administrators see data &quot;only through a support action that is logged&quot; is replaced: that action
+(<a class="req-ref" href="#r-INS-007"><code>INS-007</code></a>) is not built, so the notice says what is true: the administrator role gives no access to answers
+or aggregates, the people who run the service at HVL have the database, where answers stand under the
+learner&#39;s code, and the tool for access and erasure requests logs each use. A content test holds the three
+sentences in nn, nb and en to the server&#39;s rules (<code>privacyNoticeReaders.test.ts</code>; it failed on the earlier
+text). The DPIA input&#39;s R32 lists what is still open in the notice; the new sentences are the builder&#39;s
+wording and wait for the DPO and HVL&#39;s language advisers like the rest. Screenshots in nn at 1280 and 390 px
+went to the owner.</li>
+<li>One thing seen and not explained: while the privacy tests ran, an unrelated web test failed once
+(<code>PatternCatalogue.test.tsx</code>, focus after «Vis alle mønstera», <a class="req-ref" href="#r-PED-003"><code>PED-003</code></a>). It passed in nine further runs of
+its folder, four of them with every processor more than busy, and no cause was found. It is written here so
+that a repeat is recognised.</li>
 <li>The gate found two things that GitHub would have refused. A document test in the server suite still
 expected the DPO to be asked about «R1–R41» (<code>dpiaRecordedLearners.test.ts</code>): it had not been run again
 after the DPIA input gained R42 and R43, and it now reads the table&#39;s last residual instead of a number
