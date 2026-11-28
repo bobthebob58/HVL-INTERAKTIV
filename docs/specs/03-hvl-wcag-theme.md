@@ -66,7 +66,7 @@ whether they may be used.
 > also overstated two feedback ratios (8.3 : 1 and 7.6 : 1; measured 7.21 : 1 and 7.08 : 1).
 
 **Logo.** The official logo files (Norwegian, English, negative, square) are configured assets, not
-token-derived. They are never recoloured, cropped, animated or rewritten by the SVG sanitiser, and the
+token-derived. They are never recoloured, cropped or animated, and the
 institution name and logo are configuration, because HVL has applied for university status under the
 proposed name *Universitetet på Vestlandet*. The Norwegian (Nynorsk-name) logo serves both `nn` and `nb`.
 

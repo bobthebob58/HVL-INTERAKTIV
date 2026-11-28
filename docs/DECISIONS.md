@@ -13,7 +13,7 @@ with the commands given.
 |---|---|---|
 | D-001 | Node.js 24 LTS instead of 22 | Accepted |
 | D-002 | Pin h5p-server 10.0.4 / h5p-express 10.0.5 | Accepted |
-| D-003 | Own SVG sanitising and defensive file serving (CVE-2025-7062) | Accepted |
+| D-003 | Own SVG sanitising and defensive file serving (CVE-2025-7062) | Accepted; amended by D-155 (2026-11-28): SVG is no longer accepted |
 | D-004 | Library installation is a `GeneralPermission` | Accepted |
 | D-005 | ltijs 7 with a PostgreSQL `DatabaseManager` | Accepted |
 | D-006 | Branching Scenario replaces Drag and Drop in the ten types | Accepted (from plan) |
@@ -54,7 +54,7 @@ with the commands given.
 | D-041 | Library change control: one audited install path, no Hub installs | Accepted (2026-10-22) |
 | D-042 | The seeder lives in `apps/server`; where the seed packages are kept | Accepted (2026-10-22) |
 | D-043 | Multipart uploads keep their extension and are limited while streaming | Accepted (2026-10-22) |
-| D-044 | SVG sanitising rules and order | Accepted (2026-10-22) |
+| D-044 | SVG sanitising rules and order | Superseded by D-155 (2026-11-28) |
 | D-045 | Headers for user files; the separate files origin moves to S3/S6 | Accepted (2026-10-22) |
 | D-046 | Library language files fall back nn → nb → en | Accepted (2026-10-22) |
 | D-048 | The Session 3 LTI views are server-rendered pages until `apps/web` (S4) | Accepted (2026-10-23) |
@@ -155,6 +155,9 @@ with the commands given.
   and a narrowed allowlist.
 - **Consequences:** Slightly slower uploads. SVG stays usable for diagrams.
 - **Re-check:** OSV and NVD entries for CVE-2025-7062; the h5p-server CHANGELOG.
+- **Amendment (2026-11-28, D-155):** SVG is no longer accepted, so the consequence "SVG stays usable for
+  diagrams" ends and Lumi's SVG sanitiser with our extra rules is not used any more. The other layers stand:
+  the narrowed allowlist (now without `svg`), the content check, the separate files origin and the headers.
 
 ### D-004 · Library installation is a `GeneralPermission`
 - **Context:** The plan restricts `ContentPermission.InstallRecommended`. In h5p-server 10.0.4 the
@@ -579,6 +582,9 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-25, D-143):** the text fields of an upload request are few and small: at most 4 fields of at
   most 64 KB each, a field name of at most 100 characters, at most 8 parts in all. A request past one of these is
   400 after its body was read, and no value is cut short and passed on (`http/multipartUpload.ts`).
+- **Amendment (2026-11-28, D-155):** the extension is still kept, lower-cased, for the content check and the
+  response headers. Lumi's SVG sanitiser, which read only paths that end in `.svg`, is no longer a reason: it
+  is not used any more.
 
 ### D-044 · SVG sanitising rules and order
 - **Context:** `SEC-001` asks to reject or strip DOCTYPE/ENTITY, scripts, event handlers, `foreignObject`,
@@ -600,6 +606,8 @@ loading of one spec per session are kept.
   payload in our bypass test set; the layers together stop all of them.
 - **Amendment (2026-11-20, D-119):** the four steps are unchanged, but they now run in a worker thread with a time,
   a memory and a waiting limit, never on the server's main thread.
+- **Superseded by D-155 (2026-11-28):** SVG is not accepted any more, so no SVG is cleaned. The rules, the order
+  and the code that held them are removed.
 
 ### D-045 · Headers for user files; the separate files origin moves to S3/S6
 - **Context:** `SEC-004` asks for `nosniff`, a sandbox CSP for SVG and documents, and `attachment` for
@@ -614,6 +622,9 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-05):** the separate origin is built in S6 as D-110's amendment of the same day describes: the
   player's files come from `FILES_BASE_URL` (by default `files.<host>`), every answer there carries these headers, and
   the editor's files stay on the app origin for now (`SPEC-DEVIATION: D-110`).
+- **Amendment (2026-11-28, D-155):** `svg` has no type of its own any more. A `.svg` still in storage is served
+  like any type the server does not name: `application/octet-stream`, an `attachment`, with `nosniff` and the
+  sandbox policy. A browser does not draw it.
 
 ### D-046 · Library language files fall back nn → nb → en
 - **Context:** `H5P-008` asks that a content type without `language/nn.json` uses its `nb` strings, then `en`.
@@ -5132,6 +5143,9 @@ loading of one spec per session are kept.
   entry is answered with the "unreadable archive" message, and one whose content.json names a carried file with a
   `./`, an empty segment or a control character with the "unsafe path" message. `lumiInternals.ts` now also loads
   Lumi's `PackageImporter` and `PackageValidator`; a Lumi upgrade that moves them fails at start.
+- **Amendment (2026-11-28, D-155):** the one-pass scanner for `url()` in SVG style text is removed with the SVG
+  cleaning, and the start-up sweep looks for `hvli-upload-*` folders only. The other decisions of this step
+  stand.
 
 ### D-119 · Security repairs, step 3: the SVG cleaning runs in a worker thread, within limits
 - **Context:** Making an uploaded SVG safe (D-044) parses the author's text into a document twice with the HTML
@@ -5172,6 +5186,8 @@ loading of one spec per session are kept.
   every 50 ms (`worker.getHeapStatistics()`, answered within milliseconds also while the worker is busy) and stops
   it past the limit (`security/svg/svgCleaningLimits.ts`, which now also holds the numbers and the folder prefix
   `hvl-svg-`). A test starts a process with the flag and checks that a file past a small limit is refused.
+- **Superseded by D-155 (2026-11-28):** SVG is not accepted any more. The worker thread, its limits and the
+  messages `upload.file.svgTooComplex` and `upload.file.svgCheckBusy` are removed.
 
 ### D-120 · Security repairs, step 4: limits on a learner's saved state and on what an author sends
 - **Context:** H5P-005 keeps a learner's answers so that a reload resumes them, and SEC-005 limits the size of one
@@ -5206,6 +5222,9 @@ loading of one spec per session are kept.
   number under an account ID (and an activity ID for saves), listed in `docs/privacy/DATA-INVENTORY.md`. Every
   state write now runs in a transaction with one extra indexed count. The limits are not applied to states stored
   before this step; the preload bounds what such rows can cost.
+- **Amendment (2026-11-28, D-155):** the limit for an author's SVG files refused as too complex is removed
+  with the cleaning, and so is its Redis counter (`hvli:svg-too-complex:`). The limits on editor uploads and
+  package imports stand.
 
 ### D-121 · Security repairs, step 5: limits on stored xAPI statements and on what insight lists from them
 - **Context:** LTI-011 stores the player's statements with DATA-012's minimal fields, 120 a minute per learner and
@@ -5767,6 +5786,8 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-26, D-144):** the stack's health check is held short by the same rules file
   (`tools/deploy-check/resourceRules.mjs`), and the server writes a warning when it stood still for a second or
   more (`server/eventLoopWatch.ts`). The server does not restart itself when it stands still.
+- **Amendment (2026-11-28, D-155):** without the SVG worker's 512 the budget is 2 240 + 256 + 384 + 512 =
+  3 392 MiB. `mem_limit` stays 5 GiB.
 
 ### D-135 · Security repairs, step 19: Next.js is pinned at 16.4.6
 - **Context:** D-068 pinned `next` at 16.4.2, the first release past the three advisories its probe found.
@@ -6571,6 +6592,8 @@ loading of one spec per session are kept.
   follow, and with them the end date they propose for a stage-1 test install. The line references into this file
   and into `PROGRESS.md` moved by the lines added above them (27 of 44), each compared with the line it named
   before. The status overview counts 32 steps.
+- **Amendment (2026-11-28, D-155):** the rule that a link in an uploaded SVG may point only inside the drawing
+  is removed with `svgRules.ts` and its test: no SVG is uploaded any more.
 
 ### D-149 · Security repairs, step 33: playwright-core 1.65.1 with Chromium 159, and what the new browser changed in the tests
 - **Context:** D-148 left playwright-core at 1.56.1, which pins Chromium 141 of October 2025: the browser that
@@ -7139,3 +7162,71 @@ loading of one spec per session are kept.
   `INS-001` changes for a scenario: the median time on task is measured from a page load's first to its last
   stored statement, so a learner who chose at least once without finishing now has a measured time, where
   such a play had none. The status overview counts 38 steps.
+
+### D-155 · Step 39: SVG files are no longer accepted, and the SVG cleaning is removed (SEC-001, SEC-002, SEC-004, NFR-002)
+- **Context:** D-003 kept SVG as an accepted content file type ("SVG stays usable for diagrams"), and D-044
+  built a cleaning pipeline for it. D-118, D-119 and D-120 then had to bound that pipeline: a linear scanner
+  for style text, a worker thread with a time, a memory and a waiting limit, and a limit per author. Lumi
+  10.0.4's own default content list has no `svg`. A check on 2026-11-28 found that none of the ten content
+  types needs an SVG content file; that no seed package holds one under `content/`; that H5P's picture dialog
+  offers JPEG, PNG and GIF only (`h5peditor-file-uploader.js`), so an author reaches SVG by drag and drop, by
+  choosing all files, or through an imported package; and that no guide or help text names SVG. **The owner,
+  who also leads ALU, decided on 2026-11-28 to stop accepting SVG and to remove the cleaning,** and approved
+  this design the same day.
+- **Decision — SVG is refused on both upload paths (`SEC-001`, `SEC-002`).** `svg` leaves the content allowlist
+  (`CONTENT_WHITELIST`). An editor upload of a `.svg` (in any letter case, and the dot-file `.svg`) is refused
+  by `FileTypeSniffer` with `upload.file.svgNotAccepted`, which tells the author to save the picture as PNG. A
+  `.h5p` import with a `.svg` under `content/` is refused whole, before Lumi unpacks it
+  (`h5p/libraries/packageContentFileTypes.ts`), with `upload.package.svgNotAccepted`, which names the file.
+  Nothing is imported, so an activity is never changed silently. The same check answers any other content
+  file type outside the list with `upload.package.fileNotAllowed` and the file's name; before, Lumi's
+  `package-validation-failed` reached the author as `error.badRequest` only. Lumi's own check stays behind
+  ours.
+- **Decision — SVG text under another name is refused as before.** A text type may not start with `<`, now
+  without the exception SVG had (`security/sniff/textFormats.ts`), and a raster image may not carry markup in
+  its first 4 KB (`security/sniff/imagePolyglots.ts`).
+- **Decision — library folders keep their SVG files.** H5P libraries ship their own icons as `.svg`.
+  `LIBRARY_WHITELIST` names `svg` itself, Lumi checks a package's `content/` files against the content list
+  alone, only admins install libraries (D-004, `SEC-003`), and a library's `.svg` is served with `nosniff` and
+  the sandbox policy (`http/routes/staticRoutes.ts`). Nothing there changes.
+- **Decision — the cleaning code is removed.** `security/SvgSanitizer.ts` and `security/svg/` (the pipeline of
+  D-044, the style scanner of D-118, the worker and its limits of D-119), the worker's start with the server,
+  the limit per author for refused SVG files with its Redis counter (D-120), the `hvl-svg-` prefix of the
+  start-up sweep (D-118), the messages `upload.file.svgRejected`, `svgTooComplex` and `svgCheckBusy`, and the
+  SVG tests with their drawings. The packages `@lumieducation/h5p-svg-sanitizer` and `dompurify` leave the
+  production install, and `jsdom` is a test dependency only.
+- **Decision — headers (`SEC-004`).** `ContentFileHeaders` names no `svg` type any more. A `.svg` already in
+  storage is served like any type the server does not name: `application/octet-stream`, an `attachment`, with
+  `nosniff` and the sandbox policy. A browser does not draw it.
+- **Decision — the memory need (`NFR-002`, D-134).** Without the worker's 512 MiB the budget is 2 240 + 256 +
+  384 + 512 = 3 392 MiB (`server/memoryBudget.ts`). The server's allowance outside its heap stays 256: it had
+  counted the idle worker, and it is not lowered because it was not measured again. `mem_limit` stays 5 GiB;
+  lowering a deployment limit is its own decision.
+- **Why refuse and not convert:** turning an SVG into a PNG on upload needs a renderer for untrusted SVG on the
+  server, which is the same risk in another place. And a package imported without its picture would be an
+  activity changed without the author seeing it.
+- **Consequences:** An author saves a diagram as PNG (or JPEG, GIF, WebP); a PNG is less sharp than an SVG
+  when a learner zooms far in. A package made elsewhere with an SVG picture cannot be imported until the
+  picture is replaced in the activity the package comes from. An activity that already holds an SVG file keeps
+  it (only test data exists; the owner confirmed that earlier): the picture no longer shows, and a copy of the
+  activity carries the file along as it is stored, because Lumi copies a pasted file from one activity's
+  storage to another's without the upload checks (`storedSvgFromBefore.int.test.ts`). No conversion and no
+  list of such activities is built. A file named only `.svg` has no usable type for the upload reader and is
+  refused as `.bin` with `upload.file.notAllowed`. The production install has 453 packages where it had 489,
+  and the lock file 946 where it had 949; the licence allowlist is unchanged (no production package carries
+  MIT-0 or MPL-2.0 any more). The human security review has about 1 000 lines fewer to read.
+  CVE-2025-7062 itself is still unpatched upstream (D-003): the content check, the allowlist, the files origin
+  and the headers remain the defence.
+- **Supersedes D-044 and D-119. Amends** D-003, D-043, D-045, D-118, D-120, D-134 and D-148, each with a dated
+  line in its entry.
+- **Verified:** the tests of both upload paths, the content check and the headers failed on the earlier code
+  (16 of them) and pass now: `FileTypeSniffer.test.ts` and `FileTypeSniffer.bypass.test.ts` (an SVG by its
+  name in any letter case; SVG text under every text and picture name on the list),
+  `editorUpload.int.test.ts`, `packageContentFileTypes.test.ts`, `packageImport.int.test.ts` (the package is
+  refused whole with the file's name; a library's own `icon.svg` is kept), `H5pConfigFactory.test.ts`,
+  `ContentFileHeaders.test.ts`, `filesOrigin.int.test.ts`, `memoryBudget.test.ts` and
+  `staleUploadFolders.test.ts`. In full Chromium a scripted SVG put straight into storage is not drawn as a
+  picture, downloads when opened, and runs no script even when it is served as an SVG document without the
+  download header (`e2e/filesOrigin.e2e.test.ts`); that test also ran with every answer 1.5 s late and with
+  every processor busy before the first push. `router.int.test.ts` still shows a library's `.svg` served with
+  the sandbox policy. The status overview counts 39 steps.
