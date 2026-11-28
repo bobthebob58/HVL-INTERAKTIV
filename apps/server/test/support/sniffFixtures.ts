@@ -133,8 +133,6 @@ export const odf = (kind: 'text' | 'spreadsheet' | 'presentation'): Promise<Buff
     { name: 'content.xml', data: '<?xml version="1.0"?><office:document-content/>' },
   ]);
 
-const SVG = '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>\n';
-
 /** A genuine sample for every extension in CONTENT_WHITELIST. */
 export const SAMPLES: Readonly<Record<string, () => Buffer | Promise<Buffer>>> = {
   json: () => Buffer.from('{"title":"Oppgåve","items":[1,2]}', 'utf8'),
@@ -143,7 +141,6 @@ export const SAMPLES: Readonly<Record<string, () => Buffer | Promise<Buffer>>> =
   jpeg: () => jpeg(),
   gif,
   webp,
-  svg: () => ascii(SVG),
   webm,
   mp4: () => ftyp('isom'),
   mp3: () => mp3(),

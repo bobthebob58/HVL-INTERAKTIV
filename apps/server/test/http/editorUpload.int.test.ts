@@ -1,6 +1,6 @@
 /**
- * Integration tests for editor file uploads: SVGs are neutralised, wrong bytes and disallowed types are refused
- * with the reason, oversize files get 413, and no upload folder is left behind.
+ * Integration tests for editor file uploads: SVG files, wrong bytes and disallowed types are refused with the
+ * reason, oversize files get 413, and no upload folder is left behind.
  *
  * Spec: SEC-001, SEC-002, SEC-004, SEC-005, H5P-006
  */
@@ -27,19 +27,41 @@ describeWithServices('H5P editor uploads', () => {
   }, 60_000);
   afterAll(() => tb.close());
 
-  it('[SEC-001] an uploaded SVG is stored without script, event handlers or javascript: links', async () => {
+  it.each(['Logo.SVG', 'teikning.svg', 'a.png.svg'])(
+    '[SEC-001] an uploaded SVG named %s is refused with a message that names PNG, and nothing is stored',
+    async (name) => {
+      // Act
+      const res = await uploadEditorFile(tb.app, author, name, Buffer.from(EVIL_SVG));
+      // Assert: refused in the author's language, with no stored path in the answer
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        errorCode: 'upload.file.svgNotAccepted',
+        message: t('upload.file.svgNotAccepted', {}, 'nn'),
+      });
+      expect((res.body as { message: string }).message).toContain('PNG');
+      expect(res.body).not.toHaveProperty('path');
+    },
+  );
+
+  it('[SEC-001] a file named only «.svg» is refused too: the upload reader gives it no usable type', async () => {
     // Act
-    const res = await uploadEditorFile(tb.app, author, 'Logo.SVG', Buffer.from(EVIL_SVG));
-    // Assert: accepted, and served back sandboxed and without active content
-    expect(res.status, JSON.stringify(res.body)).toBe(200);
-    const { path } = res.body as { path: string };
-    const file = await readUpload(tb, author, path);
-    expect(file.status).toBe(200);
-    expect(file.headers['content-security-policy']).toMatch(/^sandbox/);
-    const stored = (file.body as Buffer).toString('utf8');
-    expect(stored).toContain('<rect');
-    expect(stored).not.toMatch(/<script|onload|javascript:/i);
+    const res = await uploadEditorFile(tb.app, author, '.svg', Buffer.from(EVIL_SVG));
+    // Assert
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({ errorCode: 'upload.file.notAllowed' });
+    expect(res.body).not.toHaveProperty('path');
   });
+
+  it.each(['bilete.png', 'notat.txt', 'data.json'])(
+    '[SEC-001] SVG text named %s is refused: its content does not fit the type',
+    async (name) => {
+      // Act
+      const res = await uploadEditorFile(tb.app, author, name, Buffer.from(EVIL_SVG));
+      // Assert
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ errorCode: 'upload.file.typeMismatch' });
+    },
+  );
 
   it('[SEC-002] HTML saved as .png is refused with the reason, in the author’s language', async () => {
     // Act

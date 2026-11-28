@@ -1,9 +1,10 @@
 /**
  * Integration tests for importing an .h5p package through the editor (`ajax?action=library-upload`): authors
- * import content only, changed library code is refused, zip-slip is refused, admin installs are audited, and
- * no upload folder is left behind.
+ * import content only, a package with an SVG or another file type outside the list is refused whole with the
+ * file's name, changed library code is refused, zip-slip is refused, admin installs are audited, and no upload
+ * folder is left behind.
  *
- * Spec: SEC-003, SEC-005, H5P-002, H5P-011, H5P-006
+ * Spec: SEC-001, SEC-002, SEC-003, SEC-005, H5P-002, H5P-011, H5P-006
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +15,6 @@ import { buildH5pPackage, removeBuiltPackages } from '../support/h5pPackageBuild
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { describeWithServices } from '../support/services.js';
 import { MULTI_CHOICE, NOT_AUTHORABLE } from '../support/tenTypeLibraries.js';
-import { readUpload } from '../support/uploadFixtures.js';
 import { requestAs } from '../support/requestAs.js';
 
 const PARAMS = { question: 'Importert?', answers: ['Ja'] };
@@ -44,29 +44,49 @@ describeWithServices('H5P package import over HTTP', () => {
     expect(JSON.stringify(res.body)).toContain('Importert?');
   });
 
-  it('[SEC-001] an SVG inside an imported package is sanitised like an editor upload', async () => {
-    // Arrange: a package whose SVG carries a script and an event handler.
-    const svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4" onload="alert(1)"><script>alert(2)</script><rect width="4" height="4"/></svg>';
-    const params = { ...PARAMS, media: { path: 'images/logo.svg', mime: 'image/svg+xml' } };
-    const path = await buildH5pPackage({
-      main: MULTI_CHOICE,
-      params,
-      files: { 'content/images/logo.svg': svg },
-    });
-    // Act: import the package.
+  it.each(['content/images/logo.svg', 'content/images/Logo.SVG'])(
+    '[SEC-001] a package with the SVG picture %s is refused whole, with a message that names the file',
+    async (entry) => {
+      // Arrange: a package whose SVG carries a script and an event handler
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4" onload="alert(1)"><script>alert(2)</script><rect width="4" height="4"/></svg>';
+      const params = { ...PARAMS, media: { path: entry.slice('content/'.length), mime: 'image/svg+xml' } };
+      const path = await buildH5pPackage({ main: MULTI_CHOICE, params, files: { [entry]: svg } });
+      // Act
+      const res = await importAs(author, path);
+      // Assert: refused in the author's language; no content came back
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        errorCode: 'upload.package.svgNotAccepted',
+        message: t('upload.package.svgNotAccepted', { entry }, 'nn'),
+      });
+      expect((res.body as { message: string }).message).toContain(entry);
+      expect(JSON.stringify(res.body)).not.toContain('Importert?');
+    },
+  );
+
+  it('[SEC-002] a package with a content file of another type outside the list is refused with the file’s name', async () => {
+    // Arrange
+    const entry = 'content/notat.xml';
+    const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS, files: { [entry]: '<a/>' } });
+    // Act
     const res = await importAs(author, path);
-    // Assert: the import succeeds and names the stored SVG.
+    // Assert
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      errorCode: 'upload.package.fileNotAllowed',
+      message: t('upload.package.fileNotAllowed', { entry, extension: 'xml' }, 'nn'),
+    });
+  });
+
+  it('[SEC-001] a package keeps the SVG icon its library ships: only content files are held to the content list', async () => {
+    // Arrange: the library folder holds images/icon.svg, as real libraries do
+    const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS });
+    // Act
+    const res = await importAs(author, path);
+    // Assert
+    expect(MULTI_CHOICE.files).toHaveProperty(['images/icon.svg']);
     expect(res.status, JSON.stringify(res.body)).toBe(200);
-    const imported = JSON.stringify(res.body).match(/images\/[^"#]*\.svg/)?.[0];
-    expect(imported).toBeDefined();
-    // Act: read the stored SVG back.
-    const file = await readUpload(tb, author, imported ?? '');
-    // Assert: the drawing stays; the script and the event handler are gone.
-    expect(file.status).toBe(200);
-    const stored = (file.body as Buffer).toString('utf8');
-    expect(stored).toContain('<rect');
-    expect(stored).not.toMatch(/<script|onload/i);
   });
 
   it('[SEC-003] modified library code under the same version is ignored; the installed files stay', async () => {
@@ -107,21 +127,21 @@ describeWithServices('H5P package import over HTTP', () => {
   });
 
   it('[SEC-005] a content file reference that leaves the package is refused before Lumi touches the target', async () => {
-    // Arrange: an SVG outside the package that the sanitiser would rewrite if Lumi reached it.
+    // Arrange: a file outside the package that Lumi would read and store as the author's if it reached it.
     const outside = mkdtempSync(join(tmpdir(), 'hvli-victim-'));
-    const victim = join(outside, 'victim.svg');
-    const original =
-      '<svg xmlns="http://www.w3.org/2000/svg"><script>x()</script><rect width="1" height="1"/></svg>';
+    const victim = join(outside, 'victim.txt');
+    const original = 'hvli-text-outside-the-package';
     writeFileSync(victim, original);
     try {
       for (const scheme of ['', 'HTTPS://', 'Http://']) {
         const path = `${scheme}${'../'.repeat(20)}${victim.slice(1)}`;
-        const params = { ...PARAMS, media: { path, mime: 'image/svg+xml' } };
+        const params = { ...PARAMS, attachment: { path, mime: 'text/plain' } };
         // Act
         const res = await importAs(author, await buildH5pPackage({ main: MULTI_CHOICE, params }));
-        // Assert
+        // Assert: refused, nothing of the file in the answer, and the file as it was
         expect(res.status, scheme).toBe(400);
         expect(res.body).toMatchObject({ errorCode: 'upload.archive.unsafePath' });
+        expect(JSON.stringify(res.body), scheme).not.toContain(original);
         expect(readFileSync(victim, 'utf8'), scheme).toBe(original);
       }
     } finally {

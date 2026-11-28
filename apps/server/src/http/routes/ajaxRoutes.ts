@@ -3,7 +3,7 @@
  *
  * Why: the H5P editor client talks to one `ajax?action=…` URL. Only authors and admins use the editor; the
  *      answers go through Lumi's H5PAjaxEndpoint on our HvlH5PEditor, so the ten-type list, the upload checks
- *      and the Hub refusal apply. Uploads arrive as files that keep their extension (D-043) and are sanitised
+ *      and the Hub refusal apply. Uploads arrive as files that keep their extension (D-043) and are checked
  *      first here, so the author learns the actual reason when a file is refused.
  * Spec: H5P-002, H5P-006, SEC-001, SEC-002, SEC-003, SEC-005
  * Invariants:
@@ -11,9 +11,7 @@
  *   - The language is the actor's, or a supported `language` query value; never free text.
  *   - Every temporary upload folder is removed after the request, whatever happens.
  *   - An author's file uploads and package imports are counted before the body is read; past a limit the answer is
- *     429 `hvl:rate-limited` with `Retry-After` (../h5pRouteLimits.ts, D-120). An author whose SVG files were
- *     refused as too complex as often as the budget allows gets the same answer for further SVG files, so one
- *     person cannot hold the SVG cleaning worker (D-119).
+ *     429 `hvl:rate-limited` with `Retry-After` (../h5pRouteLimits.ts, D-120).
  *   - Pasted content (`action=filter`) past the limits for one activity is 400 before Lumi reads it
  *     (./contentSaveBodies.ts, D-126).
  *   - A request names exactly one action that Lumi's endpoint knows for its method; any other is 400 before a
@@ -30,7 +28,6 @@ import { Router, type Request, type RequestHandler, type Response } from 'expres
 import { MAX_FILE_SIZE } from '../../h5p/H5pConfigFactory.js';
 import { asAccountUser } from '../../h5p/HvlH5pUser.js';
 import { isLocale, t, type Locale } from '../../i18n/translate.js';
-import { fileExtension } from '../../security/fileExtension.js';
 import { scanningFor } from '../../security/malware/scanOwner.js';
 import { HttpError } from '../HttpError.js';
 import { requireActor, requireRole } from '../h5pLocals.js';
@@ -78,29 +75,14 @@ const unlessUpload = (handlers: RequestHandler[]): RequestHandler[] =>
   handlers.map((handler) => (req, res, next) => (isUpload(req) ? next() : handler(req, res, next)));
 
 /**
- * Runs the sanitisers on an uploaded file before Lumi does, and counts an SVG that was refused as too complex.
- * @param deps - The sanitisers and the limits.
+ * Runs the file checks on an uploaded file before Lumi does.
+ * @param deps - The checks (`fileSanitizers`).
  * @param file - The uploaded file's path.
- * @param accountId - The author.
- * @param res - The response, for `Retry-After`.
- * @throws HttpError 429 `hvl:rate-limited` for an SVG while the author's budget is spent; else what a sanitiser throws.
+ * @throws RejectedUploadError with the reason, e.g. `upload.file.svgNotAccepted` for an SVG (SEC-001).
  */
-async function sanitizeFirst(
-  deps: H5pRouteDeps,
-  file: string,
-  accountId: string,
-  res: Response,
-): Promise<void> {
-  const slowSvgs = fileExtension(file) === 'svg' ? deps.limits?.slowSvgs : undefined;
-  refuseWhenLimited(await slowSvgs?.check(accountId), res);
-  try {
-    // WHY: Lumi reports any sanitiser failure as "upload-validation-error"; running them first keeps our reason.
-    for (const sanitizer of deps.fileSanitizers) await sanitizer.sanitize(file);
-  } catch (error) {
-    const key = (error as { messageKey?: unknown } | null)?.messageKey;
-    if (key === 'upload.file.svgTooComplex') await slowSvgs?.spend(accountId);
-    throw error;
-  }
+async function sanitizeFirst(deps: H5pRouteDeps, file: string): Promise<void> {
+  // WHY: Lumi reports any failure of these checks as "upload-validation-error"; running them first keeps our reason.
+  for (const sanitizer of deps.fileSanitizers) await sanitizer.sanitize(file);
 }
 
 /** Messages for the libraries an admin's import installed or updated (Lumi asks for them by these IDs). */
@@ -166,7 +148,7 @@ export function ajaxRoutes(deps: H5pRouteDeps): Router {
     try {
       if (!upload.file) throw new HttpError(400, 'error.badRequest');
       if (isFile) {
-        await sanitizeFirst(deps, upload.file.tempFilePath, accountId, res);
+        await sanitizeFirst(deps, upload.file.tempFilePath);
         const { fields, file } = upload;
         const stored = () => deps.ajax.postAjax('files', fields as never, language, user, file);
         res.json(await scanningFor(accountId, stored));

@@ -14,7 +14,6 @@ import {
   removeStaleUploadFolders,
   STALE_AFTER_MS,
 } from '../../src/http/staleUploadFolders.js';
-import { SVG_COPY_FOLDER_PREFIX } from '../../src/security/svg/SvgCleaner.js';
 
 describe('[SEC-005] stale upload folders', () => {
   let dir: string;
@@ -34,15 +33,14 @@ describe('[SEC-005] stale upload folders', () => {
   it('[SEC-005] removes the server’s own folders that are older than an hour, with their files', async () => {
     // Arrange
     folder(`${UPLOAD_FOLDER_PREFIX}old`, STALE_AFTER_MS + 60_000);
-    folder(`${SVG_COPY_FOLDER_PREFIX}old`, STALE_AFTER_MS + 60_000);
     folder(`${UPLOAD_FOLDER_PREFIX}fresh`, 5_000);
     folder('someone-elses-old-folder', STALE_AFTER_MS * 10);
     // Act
     const removed = await removeStaleUploadFolders({ dir, now });
-    // Assert
-    expect(removed).toBe(2);
+    // Assert: one prefix only; the SVG cleaning's folders are no longer made (D-155)
+    expect(removed).toBe(1);
     expect(readdirSync(dir).sort()).toEqual([`${UPLOAD_FOLDER_PREFIX}fresh`, 'someone-elses-old-folder']);
-    expect(OWN_FOLDER_PREFIXES).toEqual(['hvli-upload-', 'hvl-svg-']);
+    expect(OWN_FOLDER_PREFIXES).toEqual(['hvli-upload-']);
   });
 
   it('[SEC-005] leaves a file with a folder’s name alone, and a missing temporary folder is no error', async () => {

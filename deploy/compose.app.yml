@@ -153,8 +153,8 @@ services:
     # (`docker compose stop`) stays a stop.
     restart: unless-stopped
     # WHY: a ceiling for when something goes wrong, with no swap beyond it. At 5 GiB the heap limit Node chooses
-    # (2 240 MiB), the SVG worker (512), Chromium for two PDF exports (512), the server outside its heap (256) and a
-    # full /tmp (512) fit with about 1 GiB to spare (docs/ops/docker.md, D-134).
+    # (2 240 MiB), Chromium for two PDF exports (384), the server outside its heap (256) and a full /tmp (512) fit
+    # with about 1.7 GiB to spare (docs/ops/docker.md, D-134, D-155).
     mem_limit: 5g
     memswap_limit: 5g
     ports: ['127.0.0.1:${HVLI_APP_PORT:-18080}:3000']

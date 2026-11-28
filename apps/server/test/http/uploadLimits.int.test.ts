@@ -1,22 +1,16 @@
 /**
- * Integration tests for the per-person limits on what an author sends (D-120): file uploads, package imports, and
- * SVG files that the cleaning refused as too complex; and for the size limit on an upload's text fields (D-143).
+ * Integration tests for the per-person limits on what an author sends (D-120): file uploads and package imports;
+ * and for the size limit on an upload's text fields (D-143).
  *
- * Spec: SEC-005, SEC-001
+ * Spec: SEC-005
  */
 import { readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
-import { FileSanitizerResult, type IFileSanitizer } from '@lumieducation/h5p-server';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import {
-  IMPORTS_PER_TEN_MINUTES,
-  SLOW_SVGS_PER_TEN_MINUTES,
-  UPLOADS_PER_TEN_MINUTES,
-} from '../../src/http/h5pRouteLimits.js';
+import { IMPORTS_PER_TEN_MINUTES, UPLOADS_PER_TEN_MINUTES } from '../../src/http/h5pRouteLimits.js';
 import { MAX_UPLOAD_FIELD_BYTES } from '../../src/http/multipartUpload.js';
-import { RejectedUploadError } from '../../src/security/RejectedUploadError.js';
 import { buildH5pPackage, removeBuiltPackages } from '../support/h5pPackageBuilder.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { requestAs } from '../support/requestAs.js';
@@ -24,7 +18,6 @@ import { describeWithServices } from '../support/services.js';
 import { MULTI_CHOICE } from '../support/tenTypeLibraries.js';
 import { PNG_1X1, uploadEditorFile } from '../support/uploadFixtures.js';
 
-const SVG = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>');
 const uploadFolders = () => readdirSync(tmpdir()).filter((name) => name.startsWith('hvli-upload-')).length;
 /** The number of upload folders once the last request's own clean-up, which follows its answer, has run. */
 const settledUploadFolders = async (expected: number): Promise<number> => {
@@ -97,32 +90,4 @@ describeWithServices('[SEC-005] per-person limits on uploads and imports', () =>
     expect(Number(past.headers['retry-after'])).toBeGreaterThan(0);
     expect(other.status).toBe(200);
   }, 120_000);
-
-  it('[SEC-001] after as many SVG files refused as too complex as the budget allows, an author’s further SVGs wait', async () => {
-    // Arrange: a sanitiser that finds every SVG named "slow" too complex, as the cleaning worker's time limit would
-    const tooComplex: IFileSanitizer = {
-      name: 'test: too complex',
-      sanitize: async (file) => {
-        if (file.endsWith('.svg')) throw new RejectedUploadError('upload.file.svgTooComplex');
-        return FileSanitizerResult.Ignored;
-      },
-    };
-    const app = tb.appWith({ fileSanitizers: [tooComplex] });
-    const [author, colleague] = [await tb.actor('author'), await tb.actor('author')];
-    // Act
-    const refused: string[] = [];
-    for (let n = 0; n < SLOW_SVGS_PER_TEN_MINUTES; n += 1) {
-      const res = await uploadEditorFile(app, author, `slow-${n}.svg`, SVG);
-      refused.push(`${res.status} ${(res.body as { errorCode?: string }).errorCode}`);
-    }
-    const waiting = await uploadEditorFile(app, author, 'ordinary.svg', SVG);
-    const picture = await uploadEditorFile(app, author, 'bilde.png', PNG_1X1);
-    const other = await uploadEditorFile(app, colleague, 'slow.svg', SVG);
-    // Assert
-    expect(new Set(refused)).toEqual(new Set(['400 upload.file.svgTooComplex']));
-    expect(waiting.status).toBe(429);
-    expect(Number(waiting.headers['retry-after'])).toBeGreaterThan(0);
-    expect(picture.status).toBe(200);
-    expect(other.body).toMatchObject({ errorCode: 'upload.file.svgTooComplex' });
-  });
 });

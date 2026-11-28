@@ -1,14 +1,12 @@
 /**
  * h5pRouteLimits — the per-person limits of the H5P routes: how often a learner's state may be saved for one
- * activity, how many files and packages an author may send, how many activities an author may create, and how
- * many SVG files of an author may be refused as too complex before further ones must wait.
+ * activity, how many files and packages an author may send, and how many activities an author may create.
  *
  * Why: every one of these requests costs the server work and storage that the person chooses the amount of. A
  *      real activity saves twelve times a minute, and an author sends a handful of files; the limits are far above
- *      that and bound what one person can ask for (D-120). The SVG rule keeps one person from holding the SVG
- *      cleaning worker, which cleans one file at a time (D-119), busy for everyone else. New activities are
- *      counted too, with the ones made from a pattern (D-128).
- * Spec: H5P-005, SEC-005, SEC-001
+ *      that and bound what one person can ask for (D-120). New activities are counted too, with the ones made
+ *      from a pattern (D-128). The limit for SVG files refused as too complex ended with the SVG cleaning (D-155).
+ * Spec: H5P-005, SEC-005
  * Invariants:
  *   - Counters live in Redis, so the limits hold across server nodes; a counter is a number under a key that names
  *     an account ID (and for saves an activity ID), never content (docs/privacy/DATA-INVENTORY.md).
@@ -36,25 +34,8 @@ const TEN_MINUTES = 600;
 export const UPLOADS_PER_TEN_MINUTES = 120;
 /** Package imports one author may send in ten minutes. */
 export const IMPORTS_PER_TEN_MINUTES = 20;
-/** SVG files of one author that may be refused as too complex in ten minutes before further SVGs wait. */
-export const SLOW_SVGS_PER_TEN_MINUTES = 3;
 /** Activities one author may create in ten minutes: new ones in the editor and ones from a pattern together. */
 export const CREATIONS_PER_TEN_MINUTES = 60;
-
-/** A count of events that is checked before an action and raised only when the event happens. */
-export interface PersonBudget {
-  /**
-   * Tells whether the person's budget is spent.
-   * @param userId - The account.
-   * @returns Allowed, or refused with the seconds until the window ends.
-   */
-  check(userId: string): Promise<RateDecision>;
-  /**
-   * Counts one event of the person.
-   * @param userId - The account.
-   */
-  spend(userId: string): Promise<void>;
-}
 
 /** The limits of the H5P routes. */
 export interface H5pRouteLimits {
@@ -68,29 +49,6 @@ export interface H5pRouteLimits {
   readonly imports: PersonLimit;
   /** New activities of one author (D-128). */
   readonly creations: PersonLimit;
-  /** SVG uploads of one author that the cleaning refused as too complex (D-119). */
-  readonly slowSvgs: PersonBudget;
-}
-
-/** A budget in Redis, in fixed windows that start with the first event. */
-class RedisPersonBudget implements PersonBudget {
-  constructor(
-    private readonly redis: Redis,
-    private readonly shape: { keyPrefix: string; limit: number; windowSeconds: number },
-  ) {}
-
-  async check(userId: string): Promise<RateDecision> {
-    const key = this.shape.keyPrefix + userId;
-    const [count, ttl] = await this.redis.multi().get(key).ttl(key).exec();
-    if (Number(count ?? 0) < this.shape.limit) return { allowed: true };
-    return { allowed: false, retryAfterSeconds: Math.max(1, Number(ttl)) };
-  }
-
-  async spend(userId: string): Promise<void> {
-    const key = this.shape.keyPrefix + userId;
-    // WHY: INCR and EXPIRE NX in one MULTI: the first event of a window sets its end, later ones never move it.
-    await this.redis.multi().incr(key).expire(key, this.shape.windowSeconds, 'NX').exec();
-  }
 }
 
 /**
@@ -120,17 +78,12 @@ export function createH5pRouteLimits(redis: Redis): H5pRouteLimits {
     uploads: window('hvli:uploads:', UPLOADS_PER_TEN_MINUTES, TEN_MINUTES),
     imports: window('hvli:imports:', IMPORTS_PER_TEN_MINUTES, TEN_MINUTES),
     creations: creationLimit(redis),
-    slowSvgs: new RedisPersonBudget(redis, {
-      keyPrefix: 'hvli:svg-too-complex:',
-      limit: SLOW_SVGS_PER_TEN_MINUTES,
-      windowSeconds: TEN_MINUTES,
-    }),
   };
 }
 
 /**
  * Answers a decision of a limit: nothing when allowed, else 429 with `Retry-After`.
- * @param decision - From a limit's `take` or a budget's `check`; undefined where no limit is configured.
+ * @param decision - From a limit's `take`; undefined where no limit is configured.
  * @param res - The response, for the header.
  * @throws HttpError 429 `hvl:rate-limited` when the decision refuses.
  */

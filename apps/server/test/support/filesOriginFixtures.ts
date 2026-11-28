@@ -2,14 +2,15 @@
  * filesOriginFixtures — an activity with an image and a scripted SVG stored as they are, a fresh upload, signed URLs
  * for every kind of grant, and requests addressed to the files origin or the app origin of an app test bed.
  *
- * Why: the `SEC-004` tests need files the sanitiser never saw (a crafted SVG must be inert because of how it is
- *      served, not only because the upload path cleans it) and need to say which origin a request is for. Node does
+ * Why: the `SEC-004` tests need a file no upload check ever saw (an SVG is refused on both upload paths since
+ *      D-155, so a crafted one in storage must be inert because of how it is served: it is one stored before
+ *      that, or one that got past the checks) and need to say which origin a request is for. Node does
  *      not resolve `files.localhost`, so a request names the files host in its `Host` header (D-110 amendment of
  *      2026-11-05).
  * Spec: SEC-004
  * Invariants:
  *   - Files are written through the content storage (`addFile`), so they are registered files of the activity, as
- *     an editor save or a package import leaves them; the SVG is stored without passing the sanitiser.
+ *     an editor save or a package import leaves them; the SVG is stored without passing any upload check.
  *   - The SVG writes `hvli-svg-script-ran` to the console from an inline script and from an `onload` handler, so a
  *     browser test sees at once if either ever runs.
  * Collaborators: ./appTestbed.ts, ./uploadFixtures.ts (`PNG_1X1`, `rawBody`), ../../src/config/filesOrigin.ts.
@@ -28,7 +29,7 @@ import { PNG_1X1, rawBody } from './uploadFixtures.js';
 /** What the SVG's script and handler print, if they ever run. */
 export const SVG_SCRIPT_MARKER = 'hvli-svg-script-ran';
 
-/** An SVG with an inline script and an event handler, as the sanitiser would never let it through (SEC-001). */
+/** An SVG with an inline script and an event handler, as no upload path would accept it (SEC-001). */
 export const SCRIPTED_SVG = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" onload="console.log('${SVG_SCRIPT_MARKER}')">` +
     `<script>console.log('${SVG_SCRIPT_MARKER}')</script><rect width="40" height="40" fill="#004357"/></svg>`,

@@ -1,8 +1,8 @@
 /**
  * Adversarial uploads beyond the main sniffer tests: polyglot images, encoding and whitespace tricks in text
- * files, dot-files and double extensions, and SVG root tricks. Each must be refused.
+ * files, dot-files and double extensions, and SVG under its own and other names (D-155). Each must be refused.
  *
- * Spec: SEC-002
+ * Spec: SEC-001, SEC-002
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -85,28 +85,21 @@ const ATTEMPTS: [string, string, Buffer | string][] = [
   ['a dot-file named .png holding HTML', '.png', HTML],
   ['a double extension x.html.png', 'x.html.png', HTML],
   ['upper-case .TXT holding HTML', 'NOTAT.TXT', HTML],
+  ['SVG as .txt behind a comment', 'a.txt', '<!-- x --><svg xmlns="http://www.w3.org/2000/svg"/>'],
+  ['SVG with a prefixed root as .csv', 'a.csv', '<svg:svg xmlns:svg="http://www.w3.org/2000/svg"/>'],
   [
-    'SVG whose root is HTML behind a comment',
-    'a.svg',
-    '<!-- <svg> --><html><script>alert(1)</script></html>',
-  ],
-  ['SVG whose root is upper-case <SVG>', 'a.svg', '<SVG xmlns="http://www.w3.org/2000/svg"></SVG>'],
-  ['SVG with an unterminated comment', 'a.svg', '<!-- <svg xmlns="http://www.w3.org/2000/svg"/>'],
-  ['SVG with a prefixed root', 'a.svg', '<svg:svg xmlns:svg="http://www.w3.org/2000/svg"/>'],
-  [
-    'SVG in UTF-16',
-    'a.svg',
+    'SVG in UTF-16 as .txt',
+    'a.txt',
     Buffer.concat([
       Buffer.from([0xff, 0xfe]),
       Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>', 'utf16le'),
     ]),
   ],
-  [
-    'SVG behind 64 KB of comment',
-    'a.svg',
-    `<!--${'x'.repeat(65 * 1024)}--><svg xmlns="http://www.w3.org/2000/svg"/>`,
-  ],
-  ['GIF disguised as SVG', 'a.svg', bytes.gif()],
+  ['SVG after a real PNG header', 'a.png', Buffer.concat([bytes.png(), utf8('<svg onload=alert(1)>')])],
+  ['a compressed SVG', 'a.svgz', bytes.gif()],
+  ['a double extension x.svg.png holding SVG', 'x.svg.png', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
+  ['a double extension x.png.svg', 'x.png.svg', bytes.png()],
+  ['a trailing dot after .svg', 'a.svg.', '<svg xmlns="http://www.w3.org/2000/svg"/>'],
   ['a trailing space after the extension', 'a.png ', bytes.png()],
   ['a trailing dot after the extension', 'a.png.', bytes.png()],
 ];
@@ -115,7 +108,7 @@ describe('[SEC-002] FileTypeSniffer bypass attempts', () => {
   it.each(ATTEMPTS)('[SEC-002] refuses: %s', async (_what, name, data) => {
     const error = await sniffer.sanitize(place(name, data)).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(RejectedUploadError);
-    expect(['upload.file.typeMismatch', 'upload.file.notAllowed']).toContain(
+    expect(['upload.file.typeMismatch', 'upload.file.notAllowed', 'upload.file.svgNotAccepted']).toContain(
       (error as RejectedUploadError).messageKey,
     );
   });

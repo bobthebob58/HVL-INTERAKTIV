@@ -91,10 +91,10 @@ describeWithServices('[SEC-004] the files origin', () => {
     expect(Buffer.compare(res.body as Buffer, PNG_1X1)).toBe(0);
   });
 
-  it('[SEC-004] an SVG there is a download in its own text type, under the sandbox policy', async () => {
+  it('[SEC-004] an SVG still in storage is a plain download there, with no SVG type, under the sandbox policy', async () => {
     const res = await onFilesOrigin(tb, playerPath(STORED.svg));
     expect(res.status).toBe(200);
-    expect(res.headers['content-type']).toBe('image/svg+xml; charset=utf-8');
+    expect(res.headers['content-type']).toBe('application/octet-stream');
     expect(res.headers['content-disposition']).toMatch(/^attachment; filename="teikning\.svg"/);
     expectUserFileHeaders(res.headers);
     expect(Buffer.compare(res.body as Buffer, SCRIPTED_SVG)).toBe(0);

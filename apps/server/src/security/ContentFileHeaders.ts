@@ -8,9 +8,11 @@
  * Invariants:
  *   - Every file gets `X-Content-Type-Options: nosniff` and the sandbox CSP, whatever its type; the CSP also
  *     forbids framing the file (`frame-ancestors 'none'`, D-110's amendment of 2026-11-05, S6 step 7).
- *   - Only raster images, audio, video and captions are `inline`; everything else (SVG, documents, JSON, text,
+ *   - Only raster images, audio, video and captions are `inline`; everything else (documents, JSON, text,
  *     unknown) is an `attachment`, with an RFC 6266 `filename*` parameter.
  *   - Text types carry `charset=utf-8`; an unknown extension is `application/octet-stream`.
+ *   - SECURITY: `svg` has no type here. No SVG is accepted any more (SEC-001, D-155), so one still in storage is
+ *     an unknown type: an octet-stream attachment, which a browser neither draws nor opens as a document.
  *   - Header values never contain CR, LF or quotes from the file name.
  *   - These headers are the second defence: every user file is served from the separate files origin
  *     (../http/filesOriginRouter.ts, D-110 amendment of 2026-11-05, D-153), and never as a file from the app's own.
@@ -28,8 +30,6 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   jpeg: 'image/jpeg',
   gif: 'image/gif',
   webp: 'image/webp',
-  // WHY: SVG is XML text; a transport charset overrides any encoding declaration a file could still carry.
-  svg: `image/svg+xml${UTF8}`,
   webm: 'video/webm',
   mp4: 'video/mp4',
   mp3: 'audio/mpeg',
