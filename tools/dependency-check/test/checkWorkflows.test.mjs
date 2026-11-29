@@ -95,8 +95,8 @@ describe('[SEC-007] the workflows name exact versions of what they run', () => {
     const write = ci(stated, 'permissions:\n  contents: write\n  packages: read\n');
     const all = ci(stated, 'permissions: write-all\n');
     const job = ci(
-      '    runs-on: ubuntu-24.04\n',
-      '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n',
+      '    name: Session gate\n',
+      '    name: Session gate\n    permissions:\n      id-token: write\n',
     );
     // Assert
     expect(missing).toEqual(['ci.yml: the workflow must set top-level permissions']);

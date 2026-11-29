@@ -7510,3 +7510,26 @@ loading of one spec per session are kept.
   changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
   end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
   first shows in GitHub's run, about an hour after the push. Nothing the service does changes.
+
+### D-161 · Step 45: GitHub's check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)
+- **Context:** GitHub's check ran every command one after another in one job, «Session gate». On pull request #44 it
+  took 61 of the 75 minutes `ci.yml` allows (run 46266957357): setup, installs, build and the quick checks 3 minutes,
+  the unit and integration tests 28, the end-to-end tests 9, the accessibility suite 20. Each pull request waited
+  about an hour, and the next tests would reach the limit. The owner chose on 2026-11-29 to split it.
+- **Decision:** one job with five parts in a matrix, run at the same time on separate runners with the same services,
+  settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P
+  boot check), the unit and integration tests in two halves (`npm test -- --shard=1/2` and `--shard=2/2`), the
+  end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A part that
+  fails lets the others finish (`fail-fast: false`). A last job, named «Session gate» as before, waits for the parts
+  and fails unless all of them passed, so `main`'s ruleset, which requires that check, stays as it is. Each part keeps
+  a 60-minute limit, more than twice its expected time.
+- **Alternatives considered:**
+  - (a) A higher limit: the wait stays an hour and grows with the tests.
+  - (b) Separate jobs written out in full, or a shared setup action: the same setup copied five times, or a local
+    action that `check:workflows` does not read; the matrix states the setup once.
+  - (c) Halving the accessibility suite too: its report is one run, recorded whole (UD-040); it is the longest part,
+    and halving it is left until it needs to be.
+- **Consequences:** the wait becomes the longest part's, expected at about 22 minutes instead of 61; the first run's
+  times go into the next `PROGRESS.md` entry (D-160). Each part sets itself up, so the machine time is expected to
+  grow by about 8 minutes per run. The two test halves run in separate databases, so a test that only
+  passed because another one ran before it in the same run now fails, and is repaired, not hidden.

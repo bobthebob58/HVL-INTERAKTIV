@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4444,3 +4444,23 @@ Append one entry per session: date, session, what was done, gate output, and any
    Test Files  82 passed (82)
         Tests  609 passed (609)
   ```
+- **2026-11-29 · Step 45 (D-161): GitHub's check runs in five parallel parts** — the owner chose «split the check».
+  GitHub's «Session gate» ran every command one after another in one job and took 61 of its 75 minutes on pull request
+  #44: setup and the quick checks 3 minutes, the unit and integration tests 28, the end-to-end tests 9, the
+  accessibility suite 20.
+  - **The parts (`.github/workflows/ci.yml`).** One job with a matrix of five parts on separate runners, each with the
+    same services, settings and setup: the quick checks and documents, the unit and integration tests in two halves
+    (`npm test -- --shard=1/2` and `--shard=2/2`, 439 and 438 test files), the end-to-end tests with the live seam,
+    and the accessibility suite with its report. A failing part lets the others finish. Each part has a 60-minute
+    limit.
+  - **«Session gate» decides as one.** A last job with that name waits for the parts and fails unless all of them
+    passed, so `main`'s ruleset, which requires that check, is unchanged. It checks nothing out and runs no action.
+  - **Tests written first** (`tools/doc-lint/test/ciGateParts.test.mjs`, 5): the five parts side by side and to the
+    end, the halves covering every test, each long suite in its own part, a time limit on every job, and «Session
+    gate» waiting for every part and passing only when all of them passed. All five failed on the old workflow and
+    pass on the new one. The workflow check's test of a job permission now edits the «Session gate» job, since
+    `runs-on` is no longer one line (`tools/dependency-check/test/checkWorkflows.test.mjs`). actionlint 1.7.12 finds
+    nothing in the three workflows.
+  - **Documents.** D-161; the Evaluator Guide's §5.1; the line references into `ci.yml` in
+    `docs/assurance/how-it-was-built.md`, `architecture.md` and `threat-model.md` point at the new lines, each checked
+    by its text, and three of the paper's cells say what changed.
