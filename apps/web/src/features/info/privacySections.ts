@@ -2,7 +2,7 @@
  * privacySections — the sections of the privacy notice, as message keys in reading order.
  *
  * Why: the notice's order lives apart from the page file, which Next.js allows to export only page fields (DATA-006).
- * Spec: DATA-006, PROD-015
+ * Spec: DATA-006, PROD-015, DATA-007
  * Invariants:
  *   - Every key exists in nn, nb and en (the locale files are checked for the same keys).
  *   - Each sentence about what is kept, and for how long, matches a row of docs/privacy/DATA-INVENTORY.md; the content
@@ -15,10 +15,13 @@
  *   - PRIVACY: `privacy.problem1` says that a problem report is an e-mail from the person's own mail program, with the
  *     technical facts the page shows, and that the service keeps no copy, as ../problemReport/ does (PROD-015,
  *     D-156); the notice shows it only when a support address is set (`privacySectionsFor`).
+ *   - PRIVACY: a sentence states as done only what the server does; what HVL's people do by hand is HVL's duty (D-157):
+ *     the 2-year log is deleted by the server's hourly job, `privacy.howLong1` gives the purge's run date and says the
+ *     year's key is destroyed by hand, and `privacy.safety1` says HVL must store the data in Norway or the EEA.
  * Collaborators: ../../components/TextSections.tsx, ../../app/(portal)/personvern/page.tsx.
  * Tests: apps/web/test/components/TextSections.test.tsx, apps/web/test/features/privacyNotice.test.ts,
  *   apps/web/test/features/privacyNoticeScope.test.ts, apps/web/test/features/privacyNoticeReaders.test.ts,
- *   apps/web/test/features/problemReport/problemReportPrivacy.test.ts
+ *   apps/web/test/features/problemReport/problemReportPrivacy.test.ts, apps/web/test/features/privacyNoticeDone.test.ts
  */
 import type { TextSection } from '../../components/TextSections';
 
