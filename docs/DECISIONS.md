@@ -7465,3 +7465,48 @@ loading of one spec per session are kept.
   speed too, every time. The update does not cause it: with `@axe-core/playwright` 4.14.0 the slowed scan shows the
   same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
   give other controls) is a step of its own for the owner to decide.
+
+### D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)
+- **Context:** since the S6 gate, every security repair step ran its full gate in the development container before its
+  first push: the list each step's gate output shows, about an hour with the Docker smoke test. GitHub then ran its
+  own full check on the pull request («Session gate», which `main`'s ruleset requires; about an hour, 61 of the 75
+  minutes `ci.yml` allows for pull request #44), and again on the merge to `main`. GitHub's run is the one that
+  counts, and it also runs the test files this container cannot (a privileged database, the seccomp PDF sandbox). Both
+  grow with every test. The owner asked on 2026-11-29 whether the full local run is needed every time, and chose
+  tiered checks; asked then whether changes could share a pull request, the owner chose that too, starting with steps
+  43 and 44.
+- **Decision — which check (Evaluator Guide §5.2).** A milestone session still runs its row of §5. A security repair
+  step runs its full gate here before the first push when it changes what the service does about security or privacy
+  (a row of `docs/assurance/compared-with-h5p.md` or `docs/privacy/DPIA-INPUT.md` changes because the code changes),
+  the database (schema, migrations, roles, grants), sign-in, the LTI launch or grade sync, the image, the deploy
+  files, a workflow or a check itself, or when it takes a major version or an update whose published files change code
+  the server or the browser runs (D-147); when in doubt, the full gate. Any other step, a documents-only step among
+  them, gets the targeted check: the quick checks every time (typecheck, lint, formatting, CSS lint, doc-lint, file
+  sizes, traceability, the spec website, `content:check`, `tokens:check`, the privacy inventory check, `docs:api`; the
+  dependency checks and the SBOM when a manifest or the lock file changes), the step's new and changed test files and
+  the tests that import the code it changes (`vitest related`), the `tools` project when a document or `content/`
+  changes, each new or changed browser test three ways (the owner's rule of 2026-11-28, Evaluator Guide §5.1, stays),
+  the accessibility suite when a page, the theme or that suite changes, and the build when `apps/web` or a package
+  changes.
+- **Decision — which steps share a pull request.** Related steps that get the targeted check share one pull request,
+  two to four at a time, as the plan the owner approves names them; a step with nothing related may go alone. A step
+  that needs the full gate shares one only with steps that change documents alone. The pull request is opened when its
+  last step is done, since each push to an open pull request starts GitHub's run again. Each step keeps its commits,
+  decision entry and `PROGRESS.md` entry; a repair after a red GitHub run belongs to the step it repairs. Steps 43
+  (its full gate) and 44 (documents) are the first pair.
+- **Decision — where the results are written.** A step's `PROGRESS.md` entry names its check and holds what ran here.
+  GitHub's result for a pull request goes into the first entry written after its run has finished, since a commit
+  after the green run would start the hour-long run again. CLAUDE.md §4 step 4 says so.
+- **Alternatives considered:**
+  - (a) The full gate in both places for every step: each step waits about two hours on checks, and the time grows
+    with the tests.
+  - (b) GitHub's run only: a fault would then first show an hour after the push, and the slowed and loaded browser
+    runs, which GitHub does not do, would be lost.
+  - (c) GitHub's run split into parallel parts: it shortens GitHub's run, not the local one. With 61 of 75 minutes
+    used on pull request #44, it is the next step to propose to the owner.
+- **Consequences:** of the faults the local runs found and GitHub's did not (`docs/assurance/how-it-was-built.md`
+  §5.1), the ones that depended on test order came from S6's per-requirement runs, which a step's full gate does not
+  repeat either, and the ones under full processor load came from S5's runs; the slowed and loaded runs of new and
+  changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
+  end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
+  first shows in GitHub's run, about an hour after the push. Nothing the service does changes.

@@ -98,7 +98,9 @@ that depended on test order (`92ca2c5`, `5a5b8c3`), and CI's fresh runner found 
 - **Local gate:** the AI runs it on its development container at the end of each session; for S6, 144 steps in ten
   parts over about 11 hours, among them 19 filtered and 89 per-requirement runs, the load smoke, the Docker smoke and
   the running-server walk, which CI does not do. The same AI pasted the output into `PROGRESS.md`; nobody else saw the
-  runs (`PROGRESS.md`, session log «2026-11-06 · S6 gate»).
+  runs (`PROGRESS.md`, session log «2026-11-06 · S6 gate»). From security repair step 44, a step runs its full gate
+  here only when its risk calls for it, and a targeted check otherwise; GitHub's «Session gate» still runs on every
+  pull request (D-160).
 - **GitHub CI:** GitHub runs the committed workflow on a fresh runner for every pull request and push to `main`, each
   command once as one full suite in its default order, and keeps the result and logs under a run ID that anyone with
   access can check; `main` accepts only a pull request with a green «Session gate» check (`.github/workflows/ci.yml`,

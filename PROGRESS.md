@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 43 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-159; session log, steps 1–43); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4383,4 +4383,64 @@ Append one entry per session: date, session, what was done, gate output, and any
       (needs the privileged database, like DATA-010's tests)
   $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-29 · Step 44 (D-160): the check a step runs before its push follows its risk, and low-risk steps share a
+  pull request** — the owner asked whether the full local check is needed every time and whether changes could share a
+  pull request, and chose both: «tiered checks», then «batch 43 and 44». Documents only; nothing the service does
+  changes.
+  - **Which check (Evaluator Guide §5.2).** A milestone session still runs its row of §5. A security repair step runs
+    its full gate here before the first push when it changes security or privacy behaviour, the database, sign-in, the
+    LTI launch or grade sync, the image, the deploy files, a workflow or a check, or takes a major version or an
+    update that changes code we run; when in doubt, the full gate. Any other step, documents-only steps among them,
+    gets the targeted check: the quick checks every time, the tests that import what it changes, the `tools` tests
+    when a document changes, its new or changed browser tests three ways, the accessibility suite when a page, the
+    theme or that suite changes, and the build when the web app or a package changes. GitHub's «Session gate» still
+    runs on every pull request.
+  - **Which steps share a pull request.** Related steps that get the targeted check go in one pull request, two to
+    four at a time, as the approved plan names them; a step that needs the full gate shares one only with
+    documents-only steps. The pull request is opened when its last step is done. Steps 43 and 44 are the first pair.
+  - **Where results go.** A step's entry names its check and holds what ran here; GitHub's result for a pull request
+    goes into the first entry written after its run has finished. GitHub's result for step 42 (pull request #44, head
+    `b8d2014`): «Session gate» passed (run 46266957357, 61 of the 75 minutes `ci.yml` allows), the image build and app
+    stack smoke test passed (run 46266957321), and code scanning passed. At 61 minutes, splitting GitHub's run into
+    parallel parts is the next thing to propose (D-160, alternative (c)).
+  - **A second, independent read (read-only)** found no High point. Its Medium points changed the text: GitHub's
+    result now goes into the first entry after its run, which also works when steps share a pull request; the step's
+    full gate is named command by command; the rule applies to security repair steps, and a milestone session keeps
+    its row of §5; documents-only steps get the targeted check by name; GitHub's run is called its own full check, not
+    the same gate; the quick checks gained `content:check`, `tokens:check`, the privacy inventory check and
+    `docs:api`, the `tools` tests run when a document changes, the build runs when a package changes; and what the
+    targeted check leaves to GitHub is stated. Its Low points sharpened the batching rule (who names a batch, a step
+    alone, a repair after a red run) and this table's status row.
+  - **Changed:** `CLAUDE.md` §4 step 4 and an operational rule; the Evaluator Guide's §5 introduction, its §5.1 table
+    and a new §5.2; `docs/DECISIONS.md` D-160; one sentence each in `docs/assurance/how-it-was-built.md` §5.1 and
+    `docs/assurance/human-review.md` §2.4; `docs/site/index.html` regenerated.
+  - **Check: the targeted check** (documents only), the first use of the rule. Output:
+
+  ```
+  $ npm run typecheck
+  exit 0
+  $ npm run lint && npm run format:check
+  lint exit 0
+  All matched files use Prettier code style!
+  $ npm run lint:css
+  exit 0
+  $ npm run doc:lint && npm run check:filesize
+  ✓ doc-lint: 11 checks passed.
+  ✓ doc-lint: file-size passed.
+  $ npm run spec:trace -- --check --done-through=S6
+  ✓ 127 requirements, traceability up to date.
+  $ node tools/spec-site/buildSpecSite.mjs --check
+  ✓ docs/site/index.html is up to date.
+  $ npm run content:check
+  exit 0
+  $ npm run tokens:check
+  exit 0
+  $ npm run privacy:inventory-check
+  ✓ privacy:inventory-check: 22 models, 182 fields, all in docs/privacy/DATA-INVENTORY.md.
+  $ npm run docs:api
+  exit 0
+  $ npx vitest run --project tools
+   Test Files  82 passed (82)
+        Tests  609 passed (609)
   ```

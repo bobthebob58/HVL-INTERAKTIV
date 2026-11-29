@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 43 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-159; session log, steps 1–43); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -6887,7 +6887,9 @@ without a session or requirement reference. Hard-coded UI strings.</li>
 <hr>
 <h3 id="evaluator-guide--5-session-gates" tabindex="-1">5. Session gates</h3>
 <p>Each Claude Code build session ends with a deterministic gate. The gate must pass, and its output
-must be pasted into <code>PROGRESS.md</code>, before the next session starts.</p>
+must be pasted into <code>PROGRESS.md</code>, before the next session starts.
+From security repair step 44, the check a step runs in the development container follows its risk (§5.2, D-160);
+GitHub&#39;s own full check («Session gate», <code>ci.yml</code>) runs on every pull request, as before.</p>
 <div class="table-wrap" role="region" aria-label="Table 3, 5. Session gates" tabindex="0"><table><thead><tr>
 <th scope="col">Session</th><th scope="col">Gate</th></tr>
 </thead><tbody><tr>
@@ -6944,7 +6946,7 @@ the gate output lists them so (limitation 23).</p>
 </thead><tbody><tr>
 <td><strong>When</strong></td><td>Before a push, by the session that wrote the change</td><td>On every pull request and every push to <code>main</code> (<code>ci.yml</code>, <code>docker.yml</code>); the advisory check once a day (<code>audit.yml</code>)</td></tr>
 <tr>
-<td><strong>What</strong></td><td>The gate of this section, with the Docker smoke test</td><td>The same gate (the check «Session gate»), the image build with the app stack smoke test, and code scanning (CodeQL, D-150)</td></tr>
+<td><strong>What</strong></td><td>A milestone session&#39;s row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2)</td><td>Its own full check (the check «Session gate»: <code>npm test</code> and the other commands of <code>ci.yml</code>), the image build with the app stack smoke test, and code scanning (CodeQL, D-150)</td></tr>
 <tr>
 <td><strong>Where the result is</strong></td><td>Pasted into <code>PROGRESS.md</code> by the session; nobody else saw the run</td><td>On the pull request, for anyone with access: each check passed or failed</td></tr>
 <tr>
@@ -6966,6 +6968,67 @@ wait before anything was pushed.</p>
 <p><strong>When GitHub fails and the container passed:</strong> read the failed check&#39;s log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to
 get a green check.</p>
+<h4 id="evaluator-guide--52-which-check-a-step-gets-and-which-steps-share-a-pull-request-the-owners-decisions-2026-11-29-d-160" tabindex="-1">5.2 Which check a step gets, and which steps share a pull request (the owner&#39;s decisions, 2026-11-29; D-160)</h4>
+<p>From security repair step 44, the check a step runs here before its first push follows its risk. A milestone
+session (S1–S6 and any later one) still runs its row of the table above. GitHub&#39;s «Session gate» runs on every pull
+request, and the owner merges only when it is green (§5.1).</p>
+<ul>
+<li><p><strong>The step&#39;s full gate</strong> is the list each step&#39;s gate output in <code>PROGRESS.md</code> shows since step 41: <code>npm run build</code>,
+the Docker smoke test with the sandbox (<code>HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh</code>), the quick
+checks below, <code>npm run privacy:dpia-check</code>, <code>npm run check:workflows</code>, <code>node tools/deploy-check/checkDeployFiles.mjs</code>,
+every vitest project (<code>web</code>, <code>api-contract</code>, <code>tools</code>, <code>design-tokens</code>, <code>hvl-h5p-theme</code>, <code>server</code>),
+<code>LIVE_TARGET=mock npm run test:live</code>, <code>npm run test:a11y</code> recorded in the conformance report, and <code>npm run test:e2e</code>.
+A step gets it when it:</p>
+<ul>
+<li>changes what the service does about security or privacy, so that a row of
+<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/compared-with-h5p.md" rel="noopener" class="ext">assurance/compared-with-h5p.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> or of
+<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/privacy/DPIA-INPUT.md" rel="noopener" class="ext">privacy/DPIA-INPUT.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> changes because the code changes;</li>
+<li>changes the database: the schema, a migration, a role or a grant;</li>
+<li>changes sign-in, the LTI launch or the grades sent to Canvas;</li>
+<li>changes the image, the deploy files, a workflow, or a check itself (a script under <code>tools/</code> that a check runs, a
+check&#39;s npm script, a test configuration);</li>
+<li>takes a major version, or an update whose published files change code the server or the browser runs (D-147).</li>
+</ul>
+<p>When in doubt, the full gate.</p>
+</li>
+<li><p><strong>Otherwise the targeted check.</strong> A step that changes documents only gets it too, also when it corrects a row of
+those two papers to say what the code already does.</p>
+<ul>
+<li>The quick checks, every time: <code>npm run typecheck</code>, <code>npm run lint &amp;&amp; npm run format:check</code>, <code>npm run lint:css</code>,
+<code>npm run doc:lint &amp;&amp; npm run check:filesize</code>, <code>npm run spec:trace -- --check --done-through=S6</code>,
+<code>node tools/spec-site/buildSpecSite.mjs --check</code>, <code>npm run content:check</code>, <code>npm run tokens:check</code>,
+<code>npm run privacy:inventory-check</code> and <code>npm run docs:api</code>; when a manifest or the lock file changes, also
+<code>npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:audit</code> and
+<code>npm run sbom -- --check</code>.</li>
+<li>Each new or changed test file, and the tests that import the code the step changes
+(<code>npx vitest related --run &lt;changed files&gt;</code>); when a document or <code>content/</code> changes, <code>npx vitest run --project tools</code>, whose document checks read files rather than import them.</li>
+<li>Each new or changed browser test three ways (§5.1).</li>
+<li><code>npm run test:a11y</code> when a page, the theme or the accessibility suite changes, recorded in the conformance report
+as <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/a11y-report/README.md" rel="noopener" class="ext">tools/a11y-report/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> says.</li>
+<li><code>npm run build</code> when <code>apps/web</code> or a package under <code>packages/</code> changes, so that the built files CI compares are
+current.</li>
+</ul>
+</li>
+</ul>
+<p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
+a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
+that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
+request would need a commit after the green run, and that commit would start the hour-long run again.</p>
+<p><strong>Which steps share a pull request.</strong> GitHub&#39;s run takes about an hour on each pull request and again on the merge to
+<code>main</code>, so related steps that get the targeted check share one pull request, two to four at a time; a step with
+nothing related may go alone. A step that needs the full gate shares one only with steps that change documents
+alone, so that a failure points at it. The plan the owner approves names the steps of a pull request. The pull request
+is opened when its last step is done: each push to an open pull request starts GitHub&#39;s run again, and <code>ci.yml</code>&#39;s
+<code>concurrency</code> cancels the run in progress. Each step keeps its own commits, its decision entry and its entry in
+<code>PROGRESS.md</code>. If GitHub&#39;s run fails, the repair belongs to the step it repairs and goes into the same pull request,
+and every step in it waits for the repair.</p>
+<p><strong>What the targeted check gives up.</strong> Of the faults the local runs found and GitHub&#39;s did not
+(<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/how-it-was-built.md" rel="noopener" class="ext">assurance/how-it-was-built.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §5.1), the ones that depended on test order came
+from S6&#39;s per-requirement runs, which a step&#39;s full gate does not repeat either; the ones under full processor load
+came from S5&#39;s runs, and the slowed and loaded runs of new and changed browser tests stay. What the targeted check
+leaves to GitHub is every test that does not import the changed code: the end-to-end and accessibility tests of a
+change outside their own files, and the tests of other areas. A fault there first shows in GitHub&#39;s run, about an
+hour after the push.</p>
 <h3 id="evaluator-guide--6-known-limitations-stated-honestly" tabindex="-1">6. Known limitations (stated honestly)</h3>
 <ol>
 <li><strong>Scores are computed in the browser.</strong> H5P scoring cannot be made tamper-proof. HVL Interaktiv
@@ -15233,6 +15296,54 @@ speed too, every time. The update does not cause it: with <code>@axe-core/playwr
 same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
 give other controls) is a step of its own for the owner to decide.</li>
 </ul>
+<h3 id="decisions--d-160--step-44-the-check-a-step-runs-before-its-push-follows-its-risk-and-low-risk-steps-share-a-pull-request-process" tabindex="-1">D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)</h3>
+<ul>
+<li><strong>Context:</strong> since the S6 gate, every security repair step ran its full gate in the development container before its
+first push: the list each step&#39;s gate output shows, about an hour with the Docker smoke test. GitHub then ran its
+own full check on the pull request («Session gate», which <code>main</code>&#39;s ruleset requires; about an hour, 61 of the 75
+minutes <code>ci.yml</code> allows for pull request #44), and again on the merge to <code>main</code>. GitHub&#39;s run is the one that
+counts, and it also runs the test files this container cannot (a privileged database, the seccomp PDF sandbox). Both
+grow with every test. The owner asked on 2026-11-29 whether the full local run is needed every time, and chose
+tiered checks; asked then whether changes could share a pull request, the owner chose that too, starting with steps
+43 and 44.</li>
+<li><strong>Decision — which check (Evaluator Guide §5.2).</strong> A milestone session still runs its row of §5. A security repair
+step runs its full gate here before the first push when it changes what the service does about security or privacy
+(a row of <code>docs/assurance/compared-with-h5p.md</code> or <code>docs/privacy/DPIA-INPUT.md</code> changes because the code changes),
+the database (schema, migrations, roles, grants), sign-in, the LTI launch or grade sync, the image, the deploy
+files, a workflow or a check itself, or when it takes a major version or an update whose published files change code
+the server or the browser runs (D-147); when in doubt, the full gate. Any other step, a documents-only step among
+them, gets the targeted check: the quick checks every time (typecheck, lint, formatting, CSS lint, doc-lint, file
+sizes, traceability, the spec website, <code>content:check</code>, <code>tokens:check</code>, the privacy inventory check, <code>docs:api</code>; the
+dependency checks and the SBOM when a manifest or the lock file changes), the step&#39;s new and changed test files and
+the tests that import the code it changes (<code>vitest related</code>), the <code>tools</code> project when a document or <code>content/</code>
+changes, each new or changed browser test three ways (the owner&#39;s rule of 2026-11-28, Evaluator Guide §5.1, stays),
+the accessibility suite when a page, the theme or that suite changes, and the build when <code>apps/web</code> or a package
+changes.</li>
+<li><strong>Decision — which steps share a pull request.</strong> Related steps that get the targeted check share one pull request,
+two to four at a time, as the plan the owner approves names them; a step with nothing related may go alone. A step
+that needs the full gate shares one only with steps that change documents alone. The pull request is opened when its
+last step is done, since each push to an open pull request starts GitHub&#39;s run again. Each step keeps its commits,
+decision entry and <code>PROGRESS.md</code> entry; a repair after a red GitHub run belongs to the step it repairs. Steps 43
+(its full gate) and 44 (documents) are the first pair.</li>
+<li><strong>Decision — where the results are written.</strong> A step&#39;s <code>PROGRESS.md</code> entry names its check and holds what ran here.
+GitHub&#39;s result for a pull request goes into the first entry written after its run has finished, since a commit
+after the green run would start the hour-long run again. CLAUDE.md §4 step 4 says so.</li>
+<li><strong>Alternatives considered:</strong><ul>
+<li>(a) The full gate in both places for every step: each step waits about two hours on checks, and the time grows
+with the tests.</li>
+<li>(b) GitHub&#39;s run only: a fault would then first show an hour after the push, and the slowed and loaded browser
+runs, which GitHub does not do, would be lost.</li>
+<li>(c) GitHub&#39;s run split into parallel parts: it shortens GitHub&#39;s run, not the local one. With 61 of 75 minutes
+used on pull request #44, it is the next step to propose to the owner.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> of the faults the local runs found and GitHub&#39;s did not (<code>docs/assurance/how-it-was-built.md</code>
+§5.1), the ones that depended on test order came from S6&#39;s per-requirement runs, which a step&#39;s full gate does not
+repeat either, and the ones under full processor load came from S5&#39;s runs; the slowed and loaded runs of new and
+changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
+end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
+first shows in GitHub&#39;s run, about an hour after the push. Nothing the service does changes.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15260,7 +15371,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 43 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-159; session log, steps 1–43); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19735,6 +19846,66 @@ $ npm run test:e2e                                   46 passed, 1 skipped; 1 fil
     (needs the privileged database, like DATA-010's tests)
 $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
+</li>
+<li><p><strong>2026-11-29 · Step 44 (D-160): the check a step runs before its push follows its risk, and low-risk steps share a
+pull request</strong> — the owner asked whether the full local check is needed every time and whether changes could share a
+pull request, and chose both: «tiered checks», then «batch 43 and 44». Documents only; nothing the service does
+changes.</p>
+<ul>
+<li><strong>Which check (Evaluator Guide §5.2).</strong> A milestone session still runs its row of §5. A security repair step runs
+its full gate here before the first push when it changes security or privacy behaviour, the database, sign-in, the
+LTI launch or grade sync, the image, the deploy files, a workflow or a check, or takes a major version or an
+update that changes code we run; when in doubt, the full gate. Any other step, documents-only steps among them,
+gets the targeted check: the quick checks every time, the tests that import what it changes, the <code>tools</code> tests
+when a document changes, its new or changed browser tests three ways, the accessibility suite when a page, the
+theme or that suite changes, and the build when the web app or a package changes. GitHub&#39;s «Session gate» still
+runs on every pull request.</li>
+<li><strong>Which steps share a pull request.</strong> Related steps that get the targeted check go in one pull request, two to
+four at a time, as the approved plan names them; a step that needs the full gate shares one only with
+documents-only steps. The pull request is opened when its last step is done. Steps 43 and 44 are the first pair.</li>
+<li><strong>Where results go.</strong> A step&#39;s entry names its check and holds what ran here; GitHub&#39;s result for a pull request
+goes into the first entry written after its run has finished. GitHub&#39;s result for step 42 (pull request #44, head
+<code>b8d2014</code>): «Session gate» passed (run 46266957357, 61 of the 75 minutes <code>ci.yml</code> allows), the image build and app
+stack smoke test passed (run 46266957321), and code scanning passed. At 61 minutes, splitting GitHub&#39;s run into
+parallel parts is the next thing to propose (D-160, alternative (c)).</li>
+<li><strong>A second, independent read (read-only)</strong> found no High point. Its Medium points changed the text: GitHub&#39;s
+result now goes into the first entry after its run, which also works when steps share a pull request; the step&#39;s
+full gate is named command by command; the rule applies to security repair steps, and a milestone session keeps
+its row of §5; documents-only steps get the targeted check by name; GitHub&#39;s run is called its own full check, not
+the same gate; the quick checks gained <code>content:check</code>, <code>tokens:check</code>, the privacy inventory check and
+<code>docs:api</code>, the <code>tools</code> tests run when a document changes, the build runs when a package changes; and what the
+targeted check leaves to GitHub is stated. Its Low points sharpened the batching rule (who names a batch, a step
+alone, a repair after a red run) and this table&#39;s status row.</li>
+<li><strong>Changed:</strong> <code>CLAUDE.md</code> §4 step 4 and an operational rule; the Evaluator Guide&#39;s §5 introduction, its §5.1 table
+and a new §5.2; <code>docs/DECISIONS.md</code> D-160; one sentence each in <code>docs/assurance/how-it-was-built.md</code> §5.1 and
+<code>docs/assurance/human-review.md</code> §2.4; <code>docs/site/index.html</code> regenerated.</li>
+<li><strong>Check: the targeted check</strong> (documents only), the first use of the rule. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 65, Session log"><code>$ npm run typecheck
+exit 0
+$ npm run lint &amp;&amp; npm run format:check
+lint exit 0
+All matched files use Prettier code style!
+$ npm run lint:css
+exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize
+✓ doc-lint: 11 checks passed.
+✓ doc-lint: file-size passed.
+$ npm run spec:trace -- --check --done-through=S6
+✓ 127 requirements, traceability up to date.
+$ node tools/spec-site/buildSpecSite.mjs --check
+✓ docs/site/index.html is up to date.
+$ npm run content:check
+exit 0
+$ npm run tokens:check
+exit 0
+$ npm run privacy:inventory-check
+✓ privacy:inventory-check: 22 models, 182 fields, all in docs/privacy/DATA-INVENTORY.md.
+$ npm run docs:api
+exit 0
+$ npx vitest run --project tools
+ Test Files  82 passed (82)
+      Tests  609 passed (609)</code></pre>
 </li>
 </ul>
 
