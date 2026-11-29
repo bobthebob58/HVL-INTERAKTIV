@@ -218,7 +218,7 @@ pattern, e.g. `/api/content/:contentId`, never the path or the query), `status`,
 when the client left. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can
 be matched. Watch the API's p95 (`NFR-001`: ≤ 300 ms) and the rate of 5xx answers. Alert also on every `error` line,
 on `retention purge` and `audit retention` lines that are not `done` (`audit retention done` carries the rows deleted
-per audit table, D-157), and on the start-up warning `pseudonym secrets of purged academic
+per audit table; a failure after rows were deleted names their counts in the error, D-157), and on the start-up warning `pseudonym secrets of purged academic
 years are still configured`. A `fatal` line means the process has ended with exit code 1 (a fault nothing handled,
 or a start that failed); the fault itself is in that line, cleaned like every other, and nothing is printed
 outside the log (D-133). In production the start-up warning `not in production mode` must never appear, nor, behind a proxy, `TRUST_PROXY is 0` (D-153).

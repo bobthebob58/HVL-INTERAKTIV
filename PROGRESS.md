@@ -4149,14 +4149,16 @@ Append one entry per session: date, session, what was done, gate output, and any
     `AuditEvent`, `AuthAuditEvent` and `LibraryAuditEvent` rows more than 2 years old by the database's own clock in
     UTC, oldest first, at most 5 000 per table per call. It runs as its owner, the migration role, on a fixed
     search path, and takes no input. The grants script lets the app role run it and nothing else changes for the
-    app: it still may not change or delete an audit row. A leased job runs it every hour, calls again while a table
-    comes back full (at most 20 calls), logs the counts and, when it deleted rows, writes one `audit.retention`
-    event with the counts only. Hourly, not daily, because a timer starts again at every restart.
+    app: it still may not change or delete an audit row. A leased job runs it five minutes after the server starts
+    and then every hour, calls again while a table comes back full (at most 20 calls), logs the counts and, when it
+    deleted rows, writes one `audit.retention` event with the counts only. Not daily, because a timer starts again
+    at every restart.
   - **The notice says what is true (nn, nb, en).** The three sentences on the 2-year log stay, since they are now
     true. Learning data goes on 31 August or a later day before the new year that HVL has chosen, not «30 days
-    after». The people who run the service destroy the year's key by hand, and the service reminds them until it is
-    done. The data is sent encrypted between the parts of the service, and HVL must store it encrypted in Norway or
-    the EEA, backups included. «31. august» is joined by a non-breaking space, so it never breaks across lines.
+    after». The people who run the service destroy the year's key by hand, and the service reminds them each time it
+    starts until it is done. The service sends the data encrypted to the database and the storage it uses, and HVL
+    must store it encrypted in Norway or the EEA, backups included. «31. august» is joined by a non-breaking space,
+    so it never breaks across lines.
   - Q26 is resolved. DPIA R27 is narrowed: backups keep deleted rows 30 days. R32 keeps only what the notice leaves
     out. The runbook asks for a log store that keeps 30 days, as the notice says.
   - **Tests that failed first:**
@@ -4174,3 +4176,16 @@ Append one entry per session: date, session, what was done, gate output, and any
     cannot delete an audit row. The function runs as the migration role on a fixed path and takes no input. Neither
     PUBLIC nor the analytics role may run it, and the app role can neither replace nor drop it.
   - Screenshots of `/personvern` in nn at 1280 and 390 px went to the owner during the work.
+  - **A second, independent read of the whole change (read-only).** It found no way for the app, or anyone, to use,
+    replace or steer the function to delete an audit row younger than 2 years, and no High or Medium point. What
+    its seven Low points changed:
+    - `02-grants.sql` takes `EXECUTE` from `PUBLIC` again, since a restore without privileges gives it back.
+    - The job's first run comes five minutes after the start, so servers that restart often still run it.
+    - A run whose `audit.retention` row cannot be written now fails with the counts of the rows already deleted.
+    - The privacy notice says the service reminds the operators each time it starts, which is what it does. It says
+      the service sends the data encrypted to its database and storage, which production enforces, instead of
+      «between the parts of the service», which would include the hop from HVL's proxy.
+    - A new test runs the function under session time zones from +14 to −11 hours, with rows a minute on each side
+      of the limit. A query showed that a function without the UTC step would delete the row a minute short.
+    - The job test first clears rows an interrupted earlier run left.
+    - The data inventory lists the job's Redis lease, and says «about an hour», not «within an hour».

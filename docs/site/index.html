@@ -3401,7 +3401,7 @@ audit log itself has no free-text personal data. it is kept for 2 years.
   needs its own amendment and grant (dpia input r27).
 - **amended (d-144, 2026-11-26):** `purge.run`'s `outcome` is `started` (a real run, before its first change, with
   the planned counts), `completed` or `failed`.
-- **amended (d-157, 2026-11-29):** rows older than 2 years are deleted every hour by one database function. the
+- **amended (d-157, 2026-11-29):** rows older than 2 years are deleted every hour, and a few minutes after each start, by one database function. the
   function takes no input and deletes only rows past 2 years by the database's own clock. the app role may run it,
   and still may not change or delete an audit row itself. a run that deleted rows writes `audit.retention` with the
   three counts only.">
@@ -3418,7 +3418,7 @@ read audit rows but never change or delete them (D-109), so the deletion after 2
 needs its own amendment and grant (DPIA input R27).</li>
 <li><strong>Amended (D-144, 2026-11-26):</strong> <code>purge.run</code>&#39;s <code>outcome</code> is <code>started</code> (a real run, before its first change, with
 the planned counts), <code>completed</code> or <code>failed</code>.</li>
-<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour by one database function. The
+<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour, and a few minutes after each start, by one database function. The
 function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
 and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
 three counts only.</li>
@@ -6221,7 +6221,7 @@ read audit rows but never change or delete them (D-109), so the deletion after 2
 needs its own amendment and grant (DPIA input R27).</li>
 <li><strong>Amended (D-144, 2026-11-26):</strong> <code>purge.run</code>&#39;s <code>outcome</code> is <code>started</code> (a real run, before its first change, with
 the planned counts), <code>completed</code> or <code>failed</code>.</li>
-<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour by one database function. The
+<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour, and a few minutes after each start, by one database function. The
 function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
 and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
 three counts only.</li>
@@ -15048,8 +15048,9 @@ its schema. It takes no parameters.</li>
 <li>It deletes the rows of <code>AuditEvent</code>, <code>AuthAuditEvent</code> and <code>LibraryAuditEvent</code> whose <code>at</code> is more than 2 years
 before the database&#39;s own clock in UTC (<code>now() AT TIME ZONE &#39;UTC&#39; - interval &#39;2 years&#39;</code>; Prisma writes <code>at</code> in
 UTC). It deletes the oldest first, at most 5 000 per table per call, and returns the three counts.</li>
-<li>The migration revokes <code>EXECUTE</code> from <code>PUBLIC</code>, and <code>02-grants.sql</code> grants it to <code>hvli_app</code> alone. The app role
-keeps <code>SELECT</code> and <code>INSERT</code> only on the three tables.</li>
+<li>The migration revokes <code>EXECUTE</code> from <code>PUBLIC</code>. <code>02-grants.sql</code> revokes it again, since a restore without
+privileges or a migration that recreates the function gives it back, and grants it to <code>hvli_app</code> alone. The app
+role keeps <code>SELECT</code> and <code>INSERT</code> only on the three tables.</li>
 </ul>
 </li>
 <li><p><strong>Why the app may run it:</strong> the period and the tables are fixed in the database, so the app chooses only when the
@@ -15059,12 +15060,16 @@ database&#39;s clock decides, so a wrong server clock cannot either. HVL IT need
 </li>
 <li><p><strong>Decision — a leased job runs it every hour.</strong></p>
 <ul>
-<li><code>AuditRetentionJob</code> (a <code>LeasedIntervalJob</code>) runs on one node each hour. It calls the function until a call
-deletes fewer than 5 000 rows from every table, at most 20 calls in a run.</li>
+<li><code>AuditRetentionJob</code> (a <code>LeasedIntervalJob</code>) runs on one node five minutes after the server starts and then each
+hour. It calls the function until a call deletes fewer than 5 000 rows from every table, at most 20 calls in a
+run.</li>
 <li>It logs the counts only. When it deleted anything, it writes one <code>AuditEvent</code> <code>audit.retention</code>: no actor,
-target type <code>AuditLog</code>, target ID the run&#39;s day in UTC, and the three counts as its only details.</li>
-<li><strong>Why hourly, not daily:</strong> a timer starts again at every restart, so a daily one would never run on a server
-that restarts every day. A row outlives its 2 years by about an hour, plus any time the server is down.</li>
+target type <code>AuditLog</code>, target ID the run&#39;s day in UTC, and the three counts as its only details. Each call
+commits on its own, so if that row cannot be written the run fails with an error that names the three counts,
+and the job&#39;s failure line carries them.</li>
+<li><strong>Why hourly, and a first run soon after the start:</strong> a timer starts again at every restart, so a daily one
+would never run on a server that restarts every day, and an hourly one alone not on servers that restart more
+often than hourly. A row outlives its 2 years by about an hour, plus any time the server is down.</li>
 </ul>
 </li>
 <li><p><strong>Decision — the privacy notice states as done what the service does, and as HVL&#39;s duty what people must do
@@ -15072,9 +15077,10 @@ that restarts every day. A row outlives its 2 years by about an hour, plus any t
 <ul>
 <li><code>privacy.howLong1</code> gives the purge&#39;s date rule: 31 August, or a later day before the new year that HVL has
 chosen. It says that the people who run the service destroy the year&#39;s key by hand, and that the service
-reminds them until it is done.</li>
-<li><code>privacy.safety1</code> says that the data is sent encrypted between the parts of the service, and that HVL shall
-store it encrypted in Norway or the EEA, backups included.</li>
+reminds them each time it starts until it is done (the purge job&#39;s warning at start and after each purge).</li>
+<li><code>privacy.safety1</code> says that the service sends the data encrypted to the database and the storage it uses, which
+production enforces, and that HVL must store it encrypted in Norway or the EEA, backups included. It does not
+claim the hop from HVL&#39;s reverse proxy to the server, which is HVL&#39;s set-up.</li>
 <li>The three sentences on the 2-year log stay as they were: they are now true.</li>
 <li>The rest of R32 (things the notice leaves out) waits for the DPO&#39;s reading.</li>
 </ul>
@@ -19352,15 +19358,17 @@ option. The DPIA input&#39;s R32 had found three sentences that stated as done w
 <code>AuditEvent</code>, <code>AuthAuditEvent</code> and <code>LibraryAuditEvent</code> rows more than 2 years old by the database&#39;s own clock in
 UTC, oldest first, at most 5 000 per table per call. It runs as its owner, the migration role, on a fixed
 search path, and takes no input. The grants script lets the app role run it and nothing else changes for the
-app: it still may not change or delete an audit row. A leased job runs it every hour, calls again while a table
-comes back full (at most 20 calls), logs the counts and, when it deleted rows, writes one <code>audit.retention</code>
-event with the counts only. Hourly, not daily, because a timer starts again at every restart.</p>
+app: it still may not change or delete an audit row. A leased job runs it five minutes after the server starts
+and then every hour, calls again while a table comes back full (at most 20 calls), logs the counts and, when it
+deleted rows, writes one <code>audit.retention</code> event with the counts only. Not daily, because a timer starts again
+at every restart.</p>
 </li>
 <li><p><strong>The notice says what is true (nn, nb, en).</strong> The three sentences on the 2-year log stay, since they are now
 true. Learning data goes on 31 August or a later day before the new year that HVL has chosen, not «30 days
-after». The people who run the service destroy the year&#39;s key by hand, and the service reminds them until it is
-done. The data is sent encrypted between the parts of the service, and HVL must store it encrypted in Norway or
-the EEA, backups included. «31. august» is joined by a non-breaking space, so it never breaks across lines.</p>
+after». The people who run the service destroy the year&#39;s key by hand, and the service reminds them each time it
+starts until it is done. The service sends the data encrypted to the database and the storage it uses, and HVL
+must store it encrypted in Norway or the EEA, backups included. «31. august» is joined by a non-breaking space,
+so it never breaks across lines.</p>
 </li>
 <li><p>Q26 is resolved. DPIA R27 is narrowed: backups keep deleted rows 30 days. R32 keeps only what the notice leaves
 out. The runbook asks for a log store that keeps 30 days, as the notice says.</p>
@@ -19384,6 +19392,22 @@ cannot delete an audit row. The function runs as the migration role on a fixed p
 PUBLIC nor the analytics role may run it, and the app role can neither replace nor drop it.</p>
 </li>
 <li><p>Screenshots of <code>/personvern</code> in nn at 1280 and 390 px went to the owner during the work.</p>
+</li>
+<li><p><strong>A second, independent read of the whole change (read-only).</strong> It found no way for the app, or anyone, to use,
+replace or steer the function to delete an audit row younger than 2 years, and no High or Medium point. What
+its seven Low points changed:</p>
+<ul>
+<li><code>02-grants.sql</code> takes <code>EXECUTE</code> from <code>PUBLIC</code> again, since a restore without privileges gives it back.</li>
+<li>The job&#39;s first run comes five minutes after the start, so servers that restart often still run it.</li>
+<li>A run whose <code>audit.retention</code> row cannot be written now fails with the counts of the rows already deleted.</li>
+<li>The privacy notice says the service reminds the operators each time it starts, which is what it does. It says
+the service sends the data encrypted to its database and storage, which production enforces, instead of
+«between the parts of the service», which would include the hop from HVL&#39;s proxy.</li>
+<li>A new test runs the function under session time zones from +14 to −11 hours, with rows a minute on each side
+of the limit. A query showed that a function without the UTC step would delete the row a minute short.</li>
+<li>The job test first clears rows an interrupted earlier run left.</li>
+<li>The data inventory lists the job&#39;s Redis lease, and says «about an hour», not «within an hour».</li>
+</ul>
 </li>
 </ul>
 </li>

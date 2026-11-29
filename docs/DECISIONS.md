@@ -7322,26 +7322,32 @@ loading of one spec per session are kept.
   - It deletes the rows of `AuditEvent`, `AuthAuditEvent` and `LibraryAuditEvent` whose `at` is more than 2 years
     before the database's own clock in UTC (`now() AT TIME ZONE 'UTC' - interval '2 years'`; Prisma writes `at` in
     UTC). It deletes the oldest first, at most 5 000 per table per call, and returns the three counts.
-  - The migration revokes `EXECUTE` from `PUBLIC`, and `02-grants.sql` grants it to `hvli_app` alone. The app role
-    keeps `SELECT` and `INSERT` only on the three tables.
+  - The migration revokes `EXECUTE` from `PUBLIC`. `02-grants.sql` revokes it again, since a restore without
+    privileges or a migration that recreates the function gives it back, and grants it to `hvli_app` alone. The app
+    role keeps `SELECT` and `INSERT` only on the three tables.
 - **Why the app may run it:** the period and the tables are fixed in the database, so the app chooses only when the
   function runs. A flaw in the app can delete nothing younger than 2 years, which is what D-109 protects, and the
   database's clock decides, so a wrong server clock cannot either. HVL IT needs no new login and no new secret:
   `02-grants.sql` already runs after every migration.
 - **Decision — a leased job runs it every hour.**
-  - `AuditRetentionJob` (a `LeasedIntervalJob`) runs on one node each hour. It calls the function until a call
-    deletes fewer than 5 000 rows from every table, at most 20 calls in a run.
+  - `AuditRetentionJob` (a `LeasedIntervalJob`) runs on one node five minutes after the server starts and then each
+    hour. It calls the function until a call deletes fewer than 5 000 rows from every table, at most 20 calls in a
+    run.
   - It logs the counts only. When it deleted anything, it writes one `AuditEvent` `audit.retention`: no actor,
-    target type `AuditLog`, target ID the run's day in UTC, and the three counts as its only details.
-  - **Why hourly, not daily:** a timer starts again at every restart, so a daily one would never run on a server
-    that restarts every day. A row outlives its 2 years by about an hour, plus any time the server is down.
+    target type `AuditLog`, target ID the run's day in UTC, and the three counts as its only details. Each call
+    commits on its own, so if that row cannot be written the run fails with an error that names the three counts,
+    and the job's failure line carries them.
+  - **Why hourly, and a first run soon after the start:** a timer starts again at every restart, so a daily one
+    would never run on a server that restarts every day, and an hourly one alone not on servers that restart more
+    often than hourly. A row outlives its 2 years by about an hour, plus any time the server is down.
 - **Decision — the privacy notice states as done what the service does, and as HVL's duty what people must do
   (`DATA-006`).**
   - `privacy.howLong1` gives the purge's date rule: 31 August, or a later day before the new year that HVL has
     chosen. It says that the people who run the service destroy the year's key by hand, and that the service
-    reminds them until it is done.
-  - `privacy.safety1` says that the data is sent encrypted between the parts of the service, and that HVL shall
-    store it encrypted in Norway or the EEA, backups included.
+    reminds them each time it starts until it is done (the purge job's warning at start and after each purge).
+  - `privacy.safety1` says that the service sends the data encrypted to the database and the storage it uses, which
+    production enforces, and that HVL must store it encrypted in Norway or the EEA, backups included. It does not
+    claim the hop from HVL's reverse proxy to the server, which is HVL's set-up.
   - The three sentences on the 2-year log stay as they were: they are now true.
   - The rest of R32 (things the notice leaves out) waits for the DPO's reading.
 - **Alternatives considered:**

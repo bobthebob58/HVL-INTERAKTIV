@@ -63,7 +63,8 @@ has the views, so without this step such a migration would fail here first. The 
 while the step runs. The last command prints `{"applied":"02-grants.sql","as":"hvli_migrator"}`. Both runner steps
 refuse any other user (for the grants, because PostgreSQL ties default privileges to the user that sets them). The grants step grants
 the app its rows (new tables are covered by default privileges anyway), keeps the audit tables append-only, lets the
-app run the one function that deletes audit rows past 2 years, and builds the analytics views again. If the migration fails, run the grants step anyway once the migration is fixed or rolled
+app run the one function that deletes audit rows past 2 years (and takes it from `PUBLIC` again, which a restore
+without privileges gives it), and builds the analytics views again. If the migration fails, run the grants step anyway once the migration is fixed or rolled
 back, so the views come back.
 
 The runner applies the server's production TLS rule to its own `DATABASE_URL` in every environment: unless the
