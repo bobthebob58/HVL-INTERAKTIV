@@ -15223,6 +15223,15 @@ table&#39;s other npm versions match.</li>
 new version (<code>@aws-sdk/*</code>, <code>@smithy/core</code>); the lock file holds 947 registry packages, one more than before (the
 nested <code>@types/react</code>). #38 is then out of date: Dependabot closes such a pull request when it next looks at it, or
 the owner closes it.</li>
+<li><strong>Found on the way, not changed here (UD-030, WCAG 4.1.2):</strong> the two accessibility files that scan inside H5P&#39;s
+frames (<code>a11y/axeContentTypes.a11y.test.ts</code>, <code>a11y/axeEditor.a11y.test.ts</code>) pass as written and with every processor
+busy, 53 of 53. With every answer 1.5 s late, the Column editor&#39;s «Collapse all content» button
+(<code>h5peditor-button-collapse</code>) has no accessible name in both colour modes: H5P&#39;s list editor
+(<code>h5peditor-list-editor.js</code>, <code>handleResize</code>) hides the button&#39;s label with <code>no-label</code> when it measures too little
+room beside the list&#39;s own button, and the button has no <code>aria-label</code>. At 390 px width it has no name at normal
+speed too, every time. The update does not cause it: with <code>@axe-core/playwright</code> 4.14.0 the slowed scan shows the
+same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
+give other controls) is a step of its own for the owner to decide.</li>
 </ul>
 
 </section>
@@ -19682,6 +19691,14 @@ comment checker, and formatting pass with nothing new. The 30 storage tests pass
 (<code>apps/server/test/h5p/S3TemporaryFileStorage.test.ts</code>, <code>S3ContentFileStore.test.ts</code>, <code>s3Objects.test.ts</code>,
 <code>contentStorage.int.test.ts</code>, <code>activityFileLimits.int.test.ts</code>, <code>sharedState.int.test.ts</code> and
 <code>apps/server/test/infra/s3Client.test.ts</code>).</li>
+<li><strong>The scans inside H5P&#39;s frames, run three ways:</strong> the two accessibility files that scan inside the player&#39;s and
+the editor&#39;s frames (<code>apps/server/a11y/axeContentTypes.a11y.test.ts</code>, <code>axeEditor.a11y.test.ts</code>) pass as written
+(53 of 53, 245 s) and with all four processors busy (53 of 53, 324 s). With every answer 1.5 s late (1 093 s), 51
+pass and 2 fail: the Column editor&#39;s «Collapse all content» button has no name a screen reader can read, in both
+colour modes. H5P&#39;s list editor hides the button&#39;s text when it measures too little room, and gives it no other
+name; at 390 px width that happens every time, at normal speed. The update does not cause it: the old scanner
+4.14.0 shows the same in two of three slowed runs, the new one in three of three. Repairing it is a step of its
+own, for the owner to decide (D-159).</li>
 </ul>
 </li>
 </ul>

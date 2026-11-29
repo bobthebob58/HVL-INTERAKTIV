@@ -4338,3 +4338,11 @@ Append one entry per session: date, session, what was done, gate output, and any
     (`apps/server/test/h5p/S3TemporaryFileStorage.test.ts`, `S3ContentFileStore.test.ts`, `s3Objects.test.ts`,
     `contentStorage.int.test.ts`, `activityFileLimits.int.test.ts`, `sharedState.int.test.ts` and
     `apps/server/test/infra/s3Client.test.ts`).
+  - **The scans inside H5P's frames, run three ways:** the two accessibility files that scan inside the player's and
+    the editor's frames (`apps/server/a11y/axeContentTypes.a11y.test.ts`, `axeEditor.a11y.test.ts`) pass as written
+    (53 of 53, 245 s) and with all four processors busy (53 of 53, 324 s). With every answer 1.5 s late (1 093 s), 51
+    pass and 2 fail: the Column editor's «Collapse all content» button has no name a screen reader can read, in both
+    colour modes. H5P's list editor hides the button's text when it measures too little room, and gives it no other
+    name; at 390 px width that happens every time, at normal speed. The update does not cause it: the old scanner
+    4.14.0 shows the same in two of three slowed runs, the new one in three of three. Repairing it is a step of its
+    own, for the owner to decide (D-159).

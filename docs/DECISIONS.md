@@ -7456,3 +7456,12 @@ loading of one spec per session are kept.
   new version (`@aws-sdk/*`, `@smithy/core`); the lock file holds 947 registry packages, one more than before (the
   nested `@types/react`). #38 is then out of date: Dependabot closes such a pull request when it next looks at it, or
   the owner closes it.
+- **Found on the way, not changed here (UD-030, WCAG 4.1.2):** the two accessibility files that scan inside H5P's
+  frames (`a11y/axeContentTypes.a11y.test.ts`, `a11y/axeEditor.a11y.test.ts`) pass as written and with every processor
+  busy, 53 of 53. With every answer 1.5 s late, the Column editor's «Collapse all content» button
+  (`h5peditor-button-collapse`) has no accessible name in both colour modes: H5P's list editor
+  (`h5peditor-list-editor.js`, `handleResize`) hides the button's label with `no-label` when it measures too little
+  room beside the list's own button, and the button has no `aria-label`. At 390 px width it has no name at normal
+  speed too, every time. The update does not cause it: with `@axe-core/playwright` 4.14.0 the slowed scan shows the
+  same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
+  give other controls) is a step of its own for the owner to decide.
