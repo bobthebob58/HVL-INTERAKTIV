@@ -14173,6 +14173,9 @@ last day can run 120 days. Amends D-029, D-030 and D-110, and <a class="req-ref"
 request of its own, because its version is tied to the image and to the cookie tests; the other minor and
 patch updates come together as before. For <code>ubuntu</code> no minor version is proposed.</p>
 </li>
+<li><p><strong>Amendment (2026-11-29, D-163):</strong> Dependabot proposes a version of an npm package or an action only once it is
+7 days old (<code>cooldown</code>); the images keep no wait.</p>
+</li>
 </ul>
 <h3 id="decisions--d-146--security-repairs-step-30-the-insight-routes-answer-only-a-request-with-the-own-page-header-the-hjelp-header-shows-on-every-page-of-canvass-frame-the-shortlists-texts-say-what-it-holds-and-the-documents-line-references-are-re-pointed" tabindex="-1">D-146 · Security repairs, step 30: the insight routes answer only a request with the own-page header, the Hjelp header shows on every page of Canvas&#39;s frame, the shortlist&#39;s texts say what it holds, and the documents&#39; line references are re-pointed</h3>
 <ul>
@@ -15411,26 +15414,30 @@ taken here.</li>
 <li><strong>Residual:</strong> a later plain <code>npm install</code> may again write Tailwind&#39;s bundled copies into the lock file, as here;
 <code>check:lockfile</code> then fails, and the step that meets it decides, with this entry&#39;s way as one answer.</li>
 </ul>
-<h3 id="decisions--d-163--step-46-dependabot-proposes-an-npm-package-or-a-build-step-only-7-days-after-its-release-sec-007-amends-d-145" tabindex="-1">D-163 · Step 46: Dependabot proposes an npm package or a build step only 7 days after its release (SEC-007, amends D-145)</h3>
+<h3 id="decisions--d-163--step-46-dependabot-proposes-an-npm-package-or-an-action-only-once-it-is-7-days-old-sec-007-amends-d-145" tabindex="-1">D-163 · Step 46: Dependabot proposes an npm package or an action only once it is 7 days old (SEC-007, amends D-145)</h3>
 <ul>
 <li><strong>Context:</strong> Dependabot runs monthly (D-145) and keeps its open pull request current: when <code>main</code>&#39;s package files
-change, it rebuilds the pull request with the newest releases, as #38 became #46 a minute after #45 merged (D-162).
-Some packages publish almost daily (<code>@aws-sdk/client-s3</code> was at 3.1180.0 the same day), so each merge could bring a
-new pull request. The owner asked on 2026-11-29 why Dependabot could not give a break, and chose a 7-day cooldown.</li>
+change, it rebuilds the pull request with the newest releases, as #38 became #46 after #45 merged (D-162). Some
+packages publish almost daily (<code>@aws-sdk/client-s3</code> was at 3.1180.0 the same day). The owner asked on 2026-11-29
+why Dependabot could not give a break, and chose a 7-day cooldown.</li>
 <li><strong>Decision:</strong> <code>.github/dependabot.yml</code> sets <code>cooldown: default-days: 7</code> for the npm packages and the GitHub
-Actions: Dependabot proposes a version only once it has been published for 7 days. The setting and its range (0–90
-days) are those of Dependabot&#39;s published configuration schema (SchemaStore&#39;s <code>dependabot-2.0.json</code>), and the file
-validates against it. The Docker images have none: a new digest of the base image carries the operating system&#39;s
-security fixes, and no daily check watches the image, so a wait would only delay them (D-110, ROS-21).</li>
-<li><strong>SECURITY:</strong> a release made with a stolen publishing key is usually found and withdrawn within days; with the
-cooldown, Dependabot does not propose it. An advisory does not wait for it: the daily audit run fails on the day a
-high or critical advisory is published for a production package (<code>.github/workflows/audit.yml</code>, D-145), and the fix
-is then taken by hand, as any update is.</li>
-<li><strong>Test:</strong> <code>tools/doc-lint/test/ciDependencyGates.test.mjs</code> holds the 7 days for npm and the actions, and no
-cooldown for the images; it failed on the file before.</li>
+Actions: Dependabot proposes a version only once it has been published for 7 days. GitHub&#39;s own check of the file
+(«.github/dependabot.yml» on pull request #48) passed, and the file validates against SchemaStore&#39;s community
+schema <code>dependabot-2.0.json</code>. The Docker images have none: a new digest of the base image carries the operating
+system&#39;s security fixes, and no daily check watches the image, so a wait would only delay them (D-110, ROS-21).</li>
+<li><strong>SECURITY:</strong> a release made with a stolen publishing key is usually found and withdrawn within days; if it is
+withdrawn within the 7 days, Dependabot does not propose it. The cooldown holds only the versions Dependabot itself
+proposes: a package that an update brings with it into the lock file (as #46 brought <code>vite</code> 8.4.0 and <code>rolldown</code>
+1.3.4, D-162) and a hand update are not held by it. A high or critical advisory for a production package does not
+wait for it: the next daily audit run fails (<code>.github/workflows/audit.yml</code>, D-145), and the fix is then taken by
+hand, as any update is.</li>
+<li><strong>Test:</strong> <code>tools/doc-lint/test/ciDependencyGates.test.mjs</code> reads the file as YAML and holds exactly
+<code>default-days: 7</code> on every npm and actions entry, and no cooldown on any image entry; it failed on the file before,
+and fails when the wait is narrowed or put on the images.</li>
 <li><strong>Consequences:</strong> a version newer than 7 days at a monthly run waits for the next run, so an ordinary update can
-reach a pull request up to about five weeks after its release. Dependabot&#39;s schedule, groups and limits are
-unchanged.</li>
+reach a pull request up to about five weeks after its release. The cooldown does not stop the rebuild: a package
+that publishes almost daily also has a new version that turns 7 days old almost daily, so a merge that changes
+<code>main</code>&#39;s package files can still renew the pull request. Dependabot&#39;s schedule, groups and limits are unchanged.</li>
 </ul>
 
 </section>
@@ -20087,26 +20094,31 @@ they have no checksum of their own. Against the lock file before, 30 entries cha
 helper of <code>vite</code>) and one is removed; 947 registry packages, as before.</li>
 <li><strong>Read before taking them.</strong> The storage packages change version strings and, in <code>client-s3</code>, one development
 dependency of its own (<code>npm diff</code>), so nothing the server does changes. The test runner and its build tools run
-only in tests; each test half still holds 439 files. Lint over every file reports nothing before and after; a
+only in tests; each test half still holds 439 files (<code>npx vitest list --shard=1/2 --filesOnly</code>, and <code>2/2</code>). Lint
+over every file reports nothing before and after; a
 probe file shows the DOC-002 rule still refuses an exported function without TSDoc.</li>
 <li><strong>What the checks show:</strong> every version is pinned (<code>check:pins</code>), the lock file holds 947 packages from the
 registry with sha512 checksums (<code>check:lockfile</code>), 453 production packages fit the licence (<code>check:licences</code>), the
 advisory check finds nothing new (<code>check:audit</code>), and the SBOM lists 443 npm packages, as before, three with a new
 version. Typecheck and lint pass. The 30 storage tests pass against the S3 emulator (the seven files step 43 names).</li>
 <li><strong>A 7-day cooldown (D-163).</strong> The owner asked why Dependabot could not give a break, and chose a 7-day cooldown:
-<code>.github/dependabot.yml</code> proposes an npm package or an action only once it has been published for 7 days, so a
-package that publishes almost daily no longer renews the open pull request at each merge, and a release made with
-a stolen publishing key and withdrawn within days is never proposed. The images keep none: a new base image digest
-carries the operating system&#39;s security fixes. The setting validates against Dependabot&#39;s published schema. Test
-first: <code>ciDependencyGates.test.mjs</code> failed on the file before and passes after; the threat model (T-90) and the
-risk analysis (ROS-24) say so.</li>
+Dependabot proposes a version of an npm package or an action only once it is 7 days old
+(<code>.github/dependabot.yml</code>), so a release made with a stolen publishing key and withdrawn within those 7 days is
+not proposed by it. It holds neither a package that an update brings with it into the lock file nor a hand
+update. It does not stop the rebuild either: a package that publishes almost daily also has a version that turns
+7 days old almost daily, so a merge that changes <code>main</code>&#39;s package files can still renew the pull request. The
+images keep none: a new base image digest carries the operating system&#39;s security fixes. GitHub&#39;s own check of
+the settings file passed on pull request #48. Test first: <code>ciDependencyGates.test.mjs</code> failed on the file before
+and passes after, and fails when the wait is narrowed or put on the images; the threat model (T-90) and the risk
+analysis (ROS-24) say so, and now count the lock file&#39;s 947 registry packages and the SBOM&#39;s 443.</li>
 <li><strong>Documents.</strong> D-162 and D-163; the architecture paper&#39;s package row names 3.1178.0
 (<code>docs/assurance/architecture.md</code>); the SBOM; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No
 page changes, so no screenshots; no browser test changes, so no slowed runs.</li>
-<li><strong>Check: the full gate</strong>, as D-160 names for an update that changes code we run. It started on commit
-<code>59fbc4eee20b</code>; the two commits after it change documents, the Dependabot settings and one tools test, and every
-check that reads them (the tools tests, <code>check:workflows</code>, doc-lint, traceability, the spec website) ran after
-them. Nothing failed that does not fail in this container for every step. No test title changed, so the
+<li><strong>Check: the full gate</strong>, as D-160 names for an update whose published files change code the server runs
+(§5.2), here only in the storage packages&#39; version strings. It started on commit <code>59fbc4eee20b</code>; the two commits
+after it change documents, the Dependabot settings and one tools test, and the checks that read them (the tools
+tests, doc-lint, traceability, the spec website) ran after them; lint and formatting checked them at commit. Nothing
+failed that does not fail in this container for every step. No accessibility test title changed, so the
 conformance report stays as recorded. Gate output:</li>
 </ul>
 <pre class="code" tabindex="0" role="region" aria-label="Code 67, Session log"><code>$ npm run build                                      exit 0
@@ -20140,6 +20152,14 @@ $ npm run test:e2e                                   46 passed, 1 skipped; 1 fil
     (needs the privileged database, like DATA-010's tests)
 $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
+<ul>
+<li><strong>Second read</strong> (independent, read-only), twice. Of the updates: no High point; its points on the wording and on
+the timing baseline were acted on. Of the cooldown: no High point; its two Medium points corrected what the
+texts claimed (the cooldown does not stop the rebuild, and holds only what Dependabot itself proposes), and its
+Low points were acted on: the test reads the file as YAML and holds every entry, the advisory sentence names
+high and critical advisories, D-145 points to D-163, and T-90 names the test. The targeted check ran on the
+correction: the tools tests, lint, formatting, doc-lint, traceability and the spec website.</li>
+</ul>
 </li>
 </ul>
 

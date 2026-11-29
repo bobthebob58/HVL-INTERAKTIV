@@ -1,14 +1,15 @@
 /**
  * Tests that CI runs the dependency gates (SEC-007): it installs from the lock file, checks the lock file before
  * anything is installed, checks pins, workflow pins and advisories, a daily run checks the advisories on the
- * default branch, and Dependabot proposes grouped monthly updates, of npm packages and build steps only once they
- * are 7 days old.
+ * default branch, and Dependabot proposes grouped monthly updates, of npm packages and actions only once they are
+ * 7 days old.
  *
  * Spec: SEC-007
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ci = readFileSync(`${root}.github/workflows/ci.yml`, 'utf8');
@@ -62,15 +63,18 @@ describe('[SEC-007] dependency hygiene in CI', () => {
     );
   });
 
-  it('[SEC-007] Dependabot proposes an npm package or a build step only 7 days after its release, an image at once (D-163)', () => {
-    // Act: read the committed settings, one block per ecosystem
-    const dependabot = readFileSync(`${root}.github/dependabot.yml`, 'utf8');
-    const block = (ecosystem) =>
-      dependabot.split(`package-ecosystem: ${ecosystem}`)[1].split('package-ecosystem:')[0];
-    // Assert: SECURITY: a hijacked release is usually found and withdrawn within days, so it is never proposed
-    for (const ecosystem of ['npm', 'github-actions'])
-      expect(block(ecosystem), ecosystem).toMatch(/\n {4}cooldown:\n {6}default-days: 7\n/);
+  it('[SEC-007] Dependabot proposes an npm package or an action only once it is 7 days old, an image without a wait (D-163)', () => {
+    // Act: read every entry of the committed settings, by its ecosystem
+    const { updates } = parse(readFileSync(`${root}.github/dependabot.yml`, 'utf8'));
+    const entries = (ecosystem) => updates.filter((entry) => entry['package-ecosystem'] === ecosystem);
+    // Assert: SECURITY: a release withdrawn within 7 days is not proposed; nothing narrows the wait
+    for (const ecosystem of ['npm', 'github-actions']) {
+      expect(entries(ecosystem).length, ecosystem).toBeGreaterThan(0);
+      for (const entry of entries(ecosystem))
+        expect(entry.cooldown, ecosystem).toEqual({ 'default-days': 7 });
+    }
     // WHY: a new base image digest carries the operating system's security fixes, which no daily check watches
-    expect(block('docker')).not.toMatch(/cooldown:/);
+    expect(entries('docker').length).toBeGreaterThan(0);
+    for (const entry of entries('docker')) expect(entry.cooldown).toBeUndefined();
   });
 });
