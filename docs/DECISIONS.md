@@ -7538,34 +7538,37 @@ loading of one spec per session are kept.
 
 ### D-162 · Step 46: Dependabot's six minor and patch updates of late November taken by hand (SEC-007)
 - **Context:** once pull request #45 had merged, Dependabot closed #38 and opened #46 in its place, with six updates:
-  `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 → 3.1178.0, `vitest` 5.1.1 → 5.1.2 (which brings `vite`
-  8.4.0 and `rolldown` 1.3.4), `eslint-plugin-jsdoc` 65.5.4 → 65.5.6, `@types/node` 24.19.2 → 24.19.4 and
-  `@types/react` 19.3.1 → 19.3.3. Its checks passed, still as one job (74 min 34 s, before D-161). As in D-159, its
-  lock file writes `apps/web`'s `@types/react` as `^19.3.3` while the manifest pins `19.3.3`, and the SBOM would keep
-  naming the old storage packages, since GitHub's check does not run `sbom -- --check`. The owner asked on 2026-11-29
-  for the update to be taken by hand.
+  `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 → 3.1178.0, `vitest` 5.1.1 → 5.1.2,
+  `eslint-plugin-jsdoc` 65.5.4 → 65.5.6, `@types/node` 24.19.2 → 24.19.4 and `@types/react` 19.3.1 → 19.3.3. Its
+  resolution also takes `vite` 8.4.0 and `rolldown` 1.3.4, which the test runner uses; `vitest`'s own range already
+  allowed both. Its checks passed, still as one job (74 min 34 s, before D-161). As in D-159, its lock file writes
+  `apps/web`'s `@types/react` as `^19.3.3` while the manifest pins `19.3.3`, and the SBOM would keep naming the old
+  versions of three packages, since GitHub's check does not run `sbom -- --check`. The owner asked on 2026-11-29 for
+  the update to be taken by hand.
 - **Decision — the six updates by exact pin, with Dependabot's resolution.** One `npm install --save-exact` per
   workspace with Dependabot's versions. npm's own run then resolves ten entries differently: it drops four helper
-  packages that only `rolldown`'s old WebAssembly binding asked for (`@emnapi/core`, `@emnapi/wasi-threads`,
-  `@napi-rs/wasm-runtime`, `@tybys/wasm-util`), and lists six copies that `@tailwindcss/oxide-wasm32-wasi` bundles
-  inside its own package. `check:lockfile` refuses those six (D-145): a bundled package has no checksum of its own. So
-  the lock file is Dependabot's, with only `apps/web`'s entry set to the exact pin, and a following
-  `npm install --package-lock-only` keeps it. Against the lock file before, 30 entries change (27 packages and the
-  three workspaces), one is added (`napi-windows-process-start-time` 0.1.0, which `vite` asks for on Windows only;
-  development, optional, no install script) and one is removed (the `@emnapi/runtime` nested under `rolldown`'s old
-  binding); 947 registry packages, as before. The four helper packages stay listed as development and optional;
-  nothing asks for them now, and `npm ci` installs none of them here. Newer releases of two of the six (`@aws-sdk/*`
-  3.1180.0, `eslint-plugin-jsdoc` 65.6.1) are left for the next monthly run.
+  packages (`@emnapi/core`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime`, `@tybys/wasm-util`) that `rolldown`'s
+  old WebAssembly binding asked for, and lists the six copies that `@tailwindcss/oxide-wasm32-wasi` bundles inside its
+  own package, which asks for the same four. `check:lockfile` refuses those six (D-145): a bundled package has no
+  checksum of its own. So the lock file is Dependabot's, with only `apps/web`'s entry set to the exact pin, and a
+  following `npm install --package-lock-only` keeps it. Against the lock file before, 30 entries change (27 packages,
+  the root and the two workspaces), one is added (`napi-windows-process-start-time` 0.1.0, which `vite` asks for on
+  Windows only; development, optional, no install script) and one is removed (the `@emnapi/runtime` nested under
+  `rolldown`'s old binding); 947 registry packages, as before. The four helper packages stay listed as development and
+  optional; outside Tailwind's WebAssembly package, which carries its own copies, nothing asks for them now, `npm ci`
+  installs none of them here, and the image's production prune removes development packages. Newer releases of three
+  of the six (`@aws-sdk/*` 3.1180.0, `eslint-plugin-jsdoc` 65.6.1) are left for the next monthly run.
 - **Read before taking them (D-147).** `npm diff` of the storage packages: `client-s3` changes its version string and
   one development dependency of its own; `lib-storage` changes its `package.json` only. Nothing the server does
   changes. `vitest`, `vite`, `rolldown` and their helpers are development packages that run the tests; the two test
-  halves still hold 439 files each (D-161). By its release notes, `eslint-plugin-jsdoc` 65.5.6 corrects which
-  declarations `require-jsdoc`'s `publicOnly` counts as exported: no longer one declared inside an exported
-  function. Lint over every file reports nothing before and after the update, and a probe file shows the DOC-002 rule
-  still refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.
+  halves still hold 439 files each (D-161), and the test projects do not share a file. Of the fixes in
+  `eslint-plugin-jsdoc` 65.5.5 and 65.5.6, the one that touches our settings corrects, by its release notes, which
+  declarations `require-jsdoc`'s `publicOnly` counts as exported: no longer one declared inside an exported function.
+  Lint over every file reports nothing before and after the update, and a probe file shows the DOC-002 rule still
+  refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.
 - **Consequences:** nothing the service does changes. The SBOM lists 443 npm packages, as before, three with a new
-  version (`@aws-sdk/client-s3`, `@aws-sdk/lib-storage`, and `@types/node`, type files that a production package
-  declares). `check:licences` counts 453 production packages, as before. #46 is then out of date: Dependabot closes it
-  when it next looks, or the owner closes it.
+  version (`@aws-sdk/client-s3`, `@aws-sdk/lib-storage`, and `@types/node`, type files that `@types/pg` asks for).
+  `check:licences` counts 453 production packages, as before. #46 is then out of date: Dependabot closes it when it
+  next looks, or the owner closes it.
 - **Residual:** a later plain `npm install` may again write Tailwind's bundled copies into the lock file, as here;
   `check:lockfile` then fails, and the step that meets it decides, with this entry's way as one answer.

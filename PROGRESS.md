@@ -4523,20 +4523,21 @@ Append one entry per session: date, session, what was done, gate output, and any
   - **GitHub's result for step 45** (pull request #47, head `91f8f5e`), the first run in five parts (D-161): «Session
     gate» passed 22 min 36 s after the run started (run 46308334016), set by its longest part. The parts: the quick
     checks 3 min 28 s, the first test half 14 min 41 s, the second 19 min 8 s, the end-to-end tests 13 min 28 s, the
-    accessibility suite 22 min 28 s; «Session gate» itself 5 s. Together they used about 73 runner minutes, about one
-    less than the single job on #45, where D-161 expected about 8 more. The image build and app stack smoke test passed
-    in 4 min 26 s (run 46308334021); code scanning passed.
+    accessibility suite 22 min 28 s; «Session gate» itself 5 s. Together they used about 73 runner minutes: about 12
+    more than the single job on #44, which D-161 measured and expected about 8 more than, and one less than the
+    single job on #45, which ran 13 minutes slower than #44. GitHub counts each job in whole minutes, 77 in all. The
+    image build and app stack smoke test passed in 4 min 26 s (run 46308334021); code scanning passed.
   - **The updates (`SEC-007`).** By exact pin: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1178.0 (the file
-    storage), `vitest` 5.1.2 (the test runner, with `vite` 8.4.0 and `rolldown` 1.3.4), `eslint-plugin-jsdoc` 65.5.6
-    (the comment checker), `@types/node` 24.19.4 and `@types/react` 19.3.3 (type files). The lock file is
-    Dependabot's, with `apps/web`'s entry at the exact pin instead of `^19.3.3`: npm's own resolution listed six
-    copies bundled inside Tailwind's WebAssembly package, which `check:lockfile` refuses because they have no checksum
-    of their own. Against the lock file before, 30 entries change, one is added (a Windows-only helper of `vite`) and
-    one is removed; 947 registry packages, as before.
-  - **Read before taking them.** The storage packages change version strings only (`npm diff`), so nothing the
-    server does changes. The test runner and its build tools run only in tests; each test half still holds 439 files.
-    Lint over every file reports nothing before and after; a probe file shows the DOC-002 rule still refuses an
-    exported function without TSDoc.
+    storage), `vitest` 5.1.2 (the test runner; Dependabot's resolution also takes `vite` 8.4.0 and `rolldown` 1.3.4),
+    `eslint-plugin-jsdoc` 65.5.6 (the comment checker), `@types/node` 24.19.4 and `@types/react` 19.3.3 (type files).
+    The lock file is Dependabot's, with `apps/web`'s entry at the exact pin instead of `^19.3.3`: npm's own
+    resolution listed six copies bundled inside Tailwind's WebAssembly package, which `check:lockfile` refuses because
+    they have no checksum of their own. Against the lock file before, 30 entries change, one is added (a Windows-only
+    helper of `vite`) and one is removed; 947 registry packages, as before.
+  - **Read before taking them.** The storage packages change version strings and, in `client-s3`, one development
+    dependency of its own (`npm diff`), so nothing the server does changes. The test runner and its build tools run
+    only in tests; each test half still holds 439 files. Lint over every file reports nothing before and after; a
+    probe file shows the DOC-002 rule still refuses an exported function without TSDoc.
   - **What the checks show:** every version is pinned (`check:pins`), the lock file holds 947 packages from the
     registry with sha512 checksums (`check:lockfile`), 453 production packages fit the licence (`check:licences`), the
     advisory check finds nothing new (`check:audit`), and the SBOM lists 443 npm packages, as before, three with a new
