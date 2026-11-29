@@ -7352,6 +7352,11 @@ loading of one spec per session are kept.
 - **Consequences:**
   - Backups still hold deleted rows for up to 30 days, so R27 is narrowed, not closed.
   - R16's leftover login rows go when their 2 years end.
+  - The yearly purge reads its own `purge.run` rows: this autumn's, and the latest completed run, for the reminder
+    about years whose secret is still configured. A purge completes every year, so neither row is near 2 years old.
+    Only if no purge completed for 2 years would the reminder lose its starting point, and the purge job's own
+    failure lines would have shown that long before.
+  - A data-subject export holds a person's login rows of the last 2 years only, as the retention says.
   - The source scan that keeps the server from changing audit rows now also requires that the function is named
     in one source file only.
   - The runbook asks for a log store that keeps 30 days, as `privacy.howLong3` says.

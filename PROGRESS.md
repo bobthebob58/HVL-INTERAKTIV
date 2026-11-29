@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 41 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-157; session log, steps 1–41); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -984,7 +984,7 @@ under the step that does it):
 | Q23 | A statement names no Canvas link (`DATA-012`), so since D-104's amendment of 2026-11-04 a learner's score in a graded link counts their plays of the same activity in the same course through any other link too, an ungraded practice link included, whose newer results also reopen the graded job. Keep it, or store the resource link with each statement (a `DATA-012` change) so that each link counts its own plays? | Owner | The pilot |
 | Q24 | Insight's freshness (D-106's amendment of 2026-11-04, the step-4 privacy review): every period now ends at the latest midnight in Oslo, so the **Innsikt** tab shows the data up to and including yesterday («Tal til og med i går») and two views on the same day are always the same; a teacher who wants to see what students did before a seminar the same morning sees it the next day. Views on two consecutive days still differ by one day's learners. Keep the daily view (the default), or show a new view only once *k* or more new learners have played since the last one, which closes the day-by-day difference too but can leave a small course without new numbers for days? | Owner, ALU | The pilot |
 | Q25 | Research export (the owner's idea of 2026-10-26, S6 step 5): researchers at ALU and Pedagogisk akademi would get *k*-suppressed packages (tiers A and B), or re-keyed event rows for one approved question (tier C), built and tested in TypeScript and analysed in Python or R (`docs/privacy/research-export.md`, design only). Research is a purpose of its own: the DPO decides the legal basis and whether tiers A and B are anonymous, and each export order needs the DPO's approval. Until then nothing is built, and giving a researcher the `hvli_analytics` role counts as research use too. Then the owner decides whether to build it (a decision and a requirement first) | HVL DPO, owner, ALU / Pedagogisk akademi | Any research use of learning data |
-| Q26 | Audit records are kept 2 years (`DATA-007`), but nothing deletes them yet, and the app's database role may not (D-109's amendment of 2026-11-04). Decide how: a deletion job with its own role and grant (an amendment to D-109), or an operations step in a runbook (DPIA input R27) | Owner, HVL IT | Two years after the pilot starts |
+| Q26 | ~~Audit records are kept 2 years (`DATA-007`), but nothing deletes them yet, and the app's database role may not (D-109's amendment of 2026-11-04). Decide how: a deletion job with its own role and grant (an amendment to D-109), or an operations step in a runbook (DPIA input R27)~~ Resolved 2026-11-29 by the owner (D-157): one database function with the 2-year limit fixed, which the app may run, called by an hourly job; nothing new for HVL IT | — | — |
 | Q27 | Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members' own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL's leaver list, and who handles the activities they own (DPIA input R22, R28) | HVL DPO, HVL IT | The pilot |
 | Q28 | A learner may object to the processing (GDPR Art. 21, since the basis is Art. 6(1)(e)), but there is no way to stop capturing one person's statements while they use activities. Accept a manual routine (an erasure after the objection, repeated as needed), or ask for an opt-out feature (its own decision; it would store who objected) (DPIA input R34) | HVL DPO, owner | The pilot |
 | Q29 | Who may log in to the portal? The recommended Feide registration leaves «Restrict login to selected organizations» off (`docs/reference/feide-values.md`), so anyone with Feide, also from schools (pupils, possibly children), can log in as a learner and play activities shared with «anyone with Feide» (spec 02's role table, D-059), and their play is stored and counted. Restrict Feide's «Restrict login to selected organizations» to HVL (and named partners), or keep it open with the DPO's basis for those users and a line in `/personvern` (DPIA input R37) | Owner, HVL IT, HVL DPO | The pilot |
@@ -4142,3 +4142,35 @@ Append one entry per session: date, session, what was done, gate output, and any
       privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
       MAPPE-004)
   ```
+- **2026-11-29 · Step 41 (D-157): what the privacy notice promises is true** — the owner, who also leads ALU, chose
+  to make the privacy notice `/personvern` true before anything else. They approved the design with the recommended
+  option. The DPIA input's R32 had found three sentences that stated as done what was not.
+  - **Audit rows are deleted after 2 years (`DATA-007`).** One database function, created by a migration, deletes the
+    `AuditEvent`, `AuthAuditEvent` and `LibraryAuditEvent` rows more than 2 years old by the database's own clock in
+    UTC, oldest first, at most 5 000 per table per call. It runs as its owner, the migration role, on a fixed
+    search path, and takes no input. The grants script lets the app role run it and nothing else changes for the
+    app: it still may not change or delete an audit row. A leased job runs it every hour, calls again while a table
+    comes back full (at most 20 calls), logs the counts and, when it deleted rows, writes one `audit.retention`
+    event with the counts only. Hourly, not daily, because a timer starts again at every restart.
+  - **The notice says what is true (nn, nb, en).** The three sentences on the 2-year log stay, since they are now
+    true. Learning data goes on 31 August or a later day before the new year that HVL has chosen, not «30 days
+    after». The people who run the service destroy the year's key by hand, and the service reminds them until it is
+    done. The data is sent encrypted between the parts of the service, and HVL must store it encrypted in Norway or
+    the EEA, backups included. «31. august» is joined by a non-breaking space, so it never breaks across lines.
+  - Q26 is resolved. DPIA R27 is narrowed: backups keep deleted rows 30 days. R32 keeps only what the notice leaves
+    out. The runbook asks for a log store that keeps 30 days, as the notice says.
+  - **Tests that failed first:**
+    - the deletion's unit and integration tests (their module was missing);
+    - the source scan's new test (no file named the function);
+    - six of the nine new privacy-notice tests (the old wording).
+
+    The source scan now also catches a schema-qualified audit table, which it missed before.
+  - **What the tests show:** a real PostgreSQL deletes rows just over 2 years old in all three tables and keeps rows
+    just under. One call takes at most 5 000 rows per table, and the job goes on until none is left. The log line
+    and the audit event carry the same counts and nothing else. Each changed sentence of the notice is held to the
+    server code that does what it says.
+  - **The role test runs on GitHub only** (`test/db/auditRetentionGrant.int.test.ts`): this container cannot create
+    database roles. It checks that the app role runs the function, which takes only rows past 2 years, and still
+    cannot delete an audit row. The function runs as the migration role on a fixed path and takes no input. Neither
+    PUBLIC nor the analytics role may run it, and the app role can neither replace nor drop it.
+  - Screenshots of `/personvern` in nn at 1280 and 390 px went to the owner during the work.

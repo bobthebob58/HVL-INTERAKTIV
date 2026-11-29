@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `DATA-010` (separate roles; production data never in development), `DATA-004` (EEA, TLS), `DATA-007` (audit) |
-| **Decisions** | D-109 and its amendments of 2026-11-04 and 2026-11-05 |
+| **Decisions** | D-109 and its amendments of 2026-11-04, 2026-11-05 and 2026-11-29 (D-157) |
 | **Code** | `apps/server/prisma/roles/` (the three SQL scripts), `apps/server/src/infra/databaseRolesCli.ts` (the runner), `apps/server/src/config/connectionEncryption.ts` and `storageResidency.ts` (the start-up checks) |
 | **Tests** | `apps/server/test/db/databaseRoles.int.test.ts` logs in as each role and proves what it may and may not do; `databaseRolesDeploy.int.test.ts` runs a migration that changes a column a view reads; `databaseRolesTls.test.ts` proves the runner's TLS rule; `test/config/storageResidency.test.ts` the plain bucket names |
 | **Who** | HVL's database administrator (once per database), the deployment's migrate step (every deployment) |
@@ -15,7 +15,7 @@ Development and CI keep one database user (`hvli`); everything below is for stag
 | Role | Used by | May | May not |
 |---|---|---|---|
 | `hvli_migrator` | `00-views-down.sql`, `prisma migrate deploy` and `02-grants.sql`, in the deployment's migrate step and in CI/CD only | Own schema `public` and every table in it; create, change and drop tables; create schema `analytics` and its views | Be a superuser, create databases or roles |
-| `hvli_app` | The server (`DATABASE_URL`) | Read, add, change and delete rows in every table of `public`, also in tables later migrations add; add and read audit rows | Create, change, drop or empty (`TRUNCATE`) a table; create a schema or a temporary table; read Prisma's `_prisma_migrations`; change or delete an audit row (`AuditEvent`, `AuthAuditEvent`, `LibraryAuditEvent`) |
+| `hvli_app` | The server (`DATABASE_URL`) | Read, add, change and delete rows in every table of `public`, also in tables later migrations add; add and read audit rows; run `hvli_delete_expired_audit_rows()`, which deletes only audit rows more than 2 years old (D-157) | Create, change, drop or empty (`TRUNCATE`) a table; create a schema or a temporary table; read Prisma's `_prisma_migrations`; change or delete an audit row (`AuditEvent`, `AuthAuditEvent`, `LibraryAuditEvent`) |
 | `hvli_analytics` | Analysts and researchers' tools (read-only) | Read the views in schema `analytics`: today `analytics.insight_snapshot`, the *k*-suppressed snapshots with each activity's content type | Read any table, so no learner row, `learnerKey`, encrypted value or token; write anything (its sessions also start read-only) |
 
 No role holds a password from the scripts. Use psql's `\password <role>`, which sends the password hashed, or
@@ -62,8 +62,8 @@ grant): PostgreSQL refuses a migration that drops or changes the type of a colum
 has the views, so without this step such a migration would fail here first. The views hold no data; analysts miss them
 while the step runs. The last command prints `{"applied":"02-grants.sql","as":"hvli_migrator"}`. Both runner steps
 refuse any other user (for the grants, because PostgreSQL ties default privileges to the user that sets them). The grants step grants
-the app its rows (new tables are covered by default privileges anyway), keeps the audit tables append-only and builds
-the analytics views again. If the migration fails, run the grants step anyway once the migration is fixed or rolled
+the app its rows (new tables are covered by default privileges anyway), keeps the audit tables append-only, lets the
+app run the one function that deletes audit rows past 2 years, and builds the analytics views again. If the migration fails, run the grants step anyway once the migration is fixed or rolled
 back, so the views come back.
 
 The runner applies the server's production TLS rule to its own `DATABASE_URL` in every environment: unless the
@@ -93,6 +93,9 @@ SELECT DISTINCT relowner::regrole FROM pg_class c JOIN pg_namespace n ON n.oid =
 WHERE nspname IN ('public', 'analytics') AND relkind IN ('r', 'v');
 -- The app may not change the audit trail (expect false, false).
 SELECT has_table_privilege('hvli_app', '"AuditEvent"', 'UPDATE'), has_table_privilege('hvli_app', '"AuditEvent"', 'DELETE');
+-- It may run the 2-year deletion, and analytics may not (expect true, false).
+SELECT has_function_privilege('hvli_app', 'public.hvli_delete_expired_audit_rows()', 'EXECUTE'),
+  has_function_privilege('hvli_analytics', 'public.hvli_delete_expired_audit_rows()', 'EXECUTE');
 -- Analytics reaches no table (expect false).
 SELECT has_schema_privilege('hvli_analytics', 'public', 'USAGE');
 ```
