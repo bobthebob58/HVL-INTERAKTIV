@@ -4552,3 +4552,42 @@ Append one entry per session: date, session, what was done, gate output, and any
   - **Documents.** D-162 and D-163; the architecture paper's package row names 3.1178.0
     (`docs/assurance/architecture.md`); the SBOM; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No
     page changes, so no screenshots; no browser test changes, so no slowed runs.
+  - **Check: the full gate**, as D-160 names for an update that changes code we run. It started on commit
+    `59fbc4eee20b`; the two commits after it change documents, the Dependabot settings and one tools test, and every
+    check that reads them (the tools tests, `check:workflows`, doc-lint, traceability, the spec website) ran after
+    them. Nothing failed that does not fail in this container for every step. No test title changed, so the
+    conformance report stays as recorded. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 216 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     616 passed (83 files), the cooldown test among them
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             244 passed (20 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
