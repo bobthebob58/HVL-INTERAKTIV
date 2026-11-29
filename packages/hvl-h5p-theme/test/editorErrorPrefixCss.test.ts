@@ -1,7 +1,8 @@
 /**
  * Tests for the prefix the generated stylesheet draws in front of each message of H5P's editor (D-158): the three
- * locales' texts, the same words as our own editor page's error label, the rule for a message paragraph and for a box
- * that holds its text directly, alternative text without the icon, and the build's refusal of a prefix without ✗.
+ * locales' texts, the same words as our own editor page's error label, one rule for each place a message is written,
+ * alternative text without the icon, the hidden style of the status region, and the build's refusal of a prefix
+ * without ✗.
  *
  * Spec: UD-013, UD-003, UD-010
  */
@@ -69,14 +70,29 @@ describe('[UD-013] the prefix of the H5P editor’s messages', () => {
     },
   );
 
-  it('[UD-013] draws it before a message paragraph and before a message written straight into the box', () => {
+  it('[UD-013] draws it, by a rule of its own, wherever H5P’s editor writes a message', () => {
     // Act
-    const rule = css.split('\n\n').find((r) => r.includes('--hvl-editor-error-prefix) /')) ?? '';
-    const selectors = (rule.split(' {')[0] ?? '').split(',\n');
+    const rules = css.split('\n\n').filter((r) => r.includes('--hvl-editor-error-prefix) /'));
+    const selectors = rules.map((r) => r.split(' {')[0]);
     // Assert
-    expect(selectors).toEqual(['.h5p-errors > p::before', '.h5p-errors:not(:empty):not(:has(> *))::before']);
+    expect(selectors).toEqual([
+      '.h5p-errors > p::before',
+      '.h5p-errors:not(:empty):not(:has(> *))::before',
+      '.libwrap.errors > p::before',
+      '.h5peditor-conflicting-time-msg::before',
+    ]);
     // A11Y: the alternative text is the label, so a screen reader reads «Feil:» and not the icon (D-158).
-    expect(rule).toContain('content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);');
+    for (const rule of rules)
+      expect(rule).toContain('content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);');
+  });
+
+  it('[UD-013] hides the status region that says new messages from sight, not from screen readers', () => {
+    // Act
+    const rule = css.split('\n\n').find((r) => r.startsWith('.hvl-editor-announcer {')) ?? '';
+    // Assert
+    expect(rule).toContain('clip-path: inset(50%);');
+    expect(rule).toContain('position: absolute;');
+    expect(rule).not.toMatch(/display: none|visibility: hidden/);
   });
 
   it('[UD-013] the build refuses an editor prefix without its icon, or none, and writes nothing', () => {

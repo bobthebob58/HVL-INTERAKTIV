@@ -15,10 +15,10 @@
  *      `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme is added here too, after the
  *      core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The two markup
- *      repair scripts (D-080), the script that marks the editor's message boxes (D-158) and the reduced-motion
- *      script (UD-009) need the same documents as the prefix script, so they are loaded the same way. The xAPI bridge (LTI-010) is different: it runs only in the player document
- *      and only for learners (D-102), so its scripts are the player's last ones, never the editor's, and the player
- *      page removes them for anyone else (./render/xapiBridgeConfig.ts).
+ *      repair scripts (D-080), the script for the editor's messages (D-158) and the reduced-motion script (UD-009)
+ *      need the same documents as the prefix script, so they are loaded the same way. The xAPI bridge (LTI-010) is
+ *      different: it runs only in the player document and only for learners (D-102), so its scripts are the player's
+ *      last ones, never the editor's, and the player page removes them for anyone else (./render/xapiBridgeConfig.ts).
  * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own

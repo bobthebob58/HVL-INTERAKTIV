@@ -102,11 +102,43 @@
   word-break: normal;
 }
 
-.h5p-errors > p::before,
+.h5p-errors > p::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 .h5p-errors:not(:empty):not(:has(> *))::before {
   content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
   display: inline-block;
   margin-inline-end: 0.25em;
   font-weight: bold;
+  white-space: nowrap;
+}
+
+.libwrap.errors > p::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.h5peditor-conflicting-time-msg::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.hvl-editor-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }

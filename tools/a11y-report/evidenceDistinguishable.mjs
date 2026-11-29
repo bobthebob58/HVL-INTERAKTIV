@@ -32,8 +32,8 @@ export const DISTINGUISHABLE = {
       testCheck(['UD-021', 'V-COLOUR-WORDS'], 'The validator hints at text that refers to colour alone'),
       testCheck(
         ['UD-013'],
-        'Every message of H5P’s editor shows «✗ Feil:» («✗ Error:» in en) besides H5P’s red, drawn and as a ' +
-          'screen reader gets it',
+        'Each message H5P’s editor writes about a field shows «✗ Feil:» («✗ Error:» in en) besides H5P’s red, ' +
+          'drawn and in Chromium’s accessibility tree',
         { path: 'editorErrors', contains: '✗ Feil:' },
       ),
     ],

@@ -183,10 +183,14 @@ export const UNDERSTANDABLE_ROBUST = {
         'an activity page in the portal',
       ),
       testCheck(['UD-006'], 'Status messages are heard every time', { contains: ['status', 'announce'] }),
-      testCheck(['UD-013'], 'Each message box of H5P’s editor is a polite live region', {
-        path: 'editorErrors',
-        contains: 'live region',
-      }),
+      testCheck(
+        ['UD-013'],
+        'A status region says each new message of H5P’s editor once, not again on a re-check',
+        {
+          path: 'editorErrors',
+          contains: ['status region', 'said once', 'says nothing'],
+        },
+      ),
     ],
     protocol: ['J1.9', 'J1.10', 'J2.3', 'J3.3', 'J4.3', 'J4.4'],
   },
