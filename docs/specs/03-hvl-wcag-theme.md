@@ -164,6 +164,10 @@ asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive test
 - **Verify:** Component tests; axe.
 - **Amended (D-156, 2026-11-28):** the footer of every page of the web app also has «Har du problem med HVL
   Interaktiv?», in the same place everywhere, when a support address is set (`PROD-015`).
+- **Amended (D-158, 2026-11-29):** inside H5P's editor, every message in a field's `.h5p-errors` box shows «✗ Feil:»
+  (`nn`, `nb`) or «✗ Error:» (`en`) in front, never colour alone. A screen reader reads «Feil:» without the icon.
+  The box carries the interface language and is a polite live region, so a message is announced when it appears.
+  Verify: the theme's CSS and script tests, and a browser test in the real editor.
 
 ---
 
