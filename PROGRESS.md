@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4518,8 +4518,8 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
   $ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)
   ```
-- **2026-11-29 · Step 46 (D-162): Dependabot's six updates of late November, taken by hand** — the owner asked for
-  #46 to be taken as #38 was (D-159), not merged as it is.
+- **2026-11-29 · Step 46 (D-162, D-163): Dependabot's six updates of late November, taken by hand, and a 7-day
+  cooldown** — the owner asked for #46 to be taken as #38 was (D-159), not merged as it is, and closed #46.
   - **GitHub's result for step 45** (pull request #47, head `91f8f5e`), the first run in five parts (D-161): «Session
     gate» passed 22 min 36 s after the run started (run 46308334016), set by its longest part. The parts: the quick
     checks 3 min 28 s, the first test half 14 min 41 s, the second 19 min 8 s, the end-to-end tests 13 min 28 s, the
@@ -4542,6 +4542,13 @@ Append one entry per session: date, session, what was done, gate output, and any
     registry with sha512 checksums (`check:lockfile`), 453 production packages fit the licence (`check:licences`), the
     advisory check finds nothing new (`check:audit`), and the SBOM lists 443 npm packages, as before, three with a new
     version. Typecheck and lint pass. The 30 storage tests pass against the S3 emulator (the seven files step 43 names).
-  - **Documents.** D-162; the architecture paper's package row names 3.1178.0 (`docs/assurance/architecture.md`);
-    the SBOM; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No page changes, so no screenshots; no
-    browser test changes, so no slowed runs.
+  - **A 7-day cooldown (D-163).** The owner asked why Dependabot could not give a break, and chose a 7-day cooldown:
+    `.github/dependabot.yml` proposes an npm package or an action only once it has been published for 7 days, so a
+    package that publishes almost daily no longer renews the open pull request at each merge, and a release made with
+    a stolen publishing key and withdrawn within days is never proposed. The images keep none: a new base image digest
+    carries the operating system's security fixes. The setting validates against Dependabot's published schema. Test
+    first: `ciDependencyGates.test.mjs` failed on the file before and passes after; the threat model (T-90) and the
+    risk analysis (ROS-24) say so.
+  - **Documents.** D-162 and D-163; the architecture paper's package row names 3.1178.0
+    (`docs/assurance/architecture.md`); the SBOM; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No
+    page changes, so no screenshots; no browser test changes, so no slowed runs.

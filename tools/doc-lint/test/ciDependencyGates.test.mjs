@@ -1,7 +1,8 @@
 /**
  * Tests that CI runs the dependency gates (SEC-007): it installs from the lock file, checks the lock file before
  * anything is installed, checks pins, workflow pins and advisories, a daily run checks the advisories on the
- * default branch, and Dependabot proposes grouped monthly updates.
+ * default branch, and Dependabot proposes grouped monthly updates, of npm packages and build steps only once they
+ * are 7 days old.
  *
  * Spec: SEC-007
  */
@@ -59,5 +60,17 @@ describe('[SEC-007] dependency hygiene in CI', () => {
     expect(block('docker')).toMatch(
       /- dependency-name: 'ubuntu'\n\s+update-types: \['version-update:semver-minor'\]/,
     );
+  });
+
+  it('[SEC-007] Dependabot proposes an npm package or a build step only 7 days after its release, an image at once (D-163)', () => {
+    // Act: read the committed settings, one block per ecosystem
+    const dependabot = readFileSync(`${root}.github/dependabot.yml`, 'utf8');
+    const block = (ecosystem) =>
+      dependabot.split(`package-ecosystem: ${ecosystem}`)[1].split('package-ecosystem:')[0];
+    // Assert: SECURITY: a hijacked release is usually found and withdrawn within days, so it is never proposed
+    for (const ecosystem of ['npm', 'github-actions'])
+      expect(block(ecosystem), ecosystem).toMatch(/\n {4}cooldown:\n {6}default-days: 7\n/);
+    // WHY: a new base image digest carries the operating system's security fixes, which no daily check watches
+    expect(block('docker')).not.toMatch(/cooldown:/);
   });
 });

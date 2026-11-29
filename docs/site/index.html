@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -15406,10 +15406,31 @@ Lint over every file reports nothing before and after the update, and a probe fi
 refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.</li>
 <li><strong>Consequences:</strong> nothing the service does changes. The SBOM lists 443 npm packages, as before, three with a new
 version (<code>@aws-sdk/client-s3</code>, <code>@aws-sdk/lib-storage</code>, and <code>@types/node</code>, type files that <code>@types/pg</code> asks for).
-<code>check:licences</code> counts 453 production packages, as before. #46 is then out of date: Dependabot closes it when it
-next looks, or the owner closes it.</li>
+<code>check:licences</code> counts 453 production packages, as before. The owner closed #46 on 2026-11-29, as its updates are
+taken here.</li>
 <li><strong>Residual:</strong> a later plain <code>npm install</code> may again write Tailwind&#39;s bundled copies into the lock file, as here;
 <code>check:lockfile</code> then fails, and the step that meets it decides, with this entry&#39;s way as one answer.</li>
+</ul>
+<h3 id="decisions--d-163--step-46-dependabot-proposes-an-npm-package-or-a-build-step-only-7-days-after-its-release-sec-007-amends-d-145" tabindex="-1">D-163 · Step 46: Dependabot proposes an npm package or a build step only 7 days after its release (SEC-007, amends D-145)</h3>
+<ul>
+<li><strong>Context:</strong> Dependabot runs monthly (D-145) and keeps its open pull request current: when <code>main</code>&#39;s package files
+change, it rebuilds the pull request with the newest releases, as #38 became #46 a minute after #45 merged (D-162).
+Some packages publish almost daily (<code>@aws-sdk/client-s3</code> was at 3.1180.0 the same day), so each merge could bring a
+new pull request. The owner asked on 2026-11-29 why Dependabot could not give a break, and chose a 7-day cooldown.</li>
+<li><strong>Decision:</strong> <code>.github/dependabot.yml</code> sets <code>cooldown: default-days: 7</code> for the npm packages and the GitHub
+Actions: Dependabot proposes a version only once it has been published for 7 days. The setting and its range (0–90
+days) are those of Dependabot&#39;s published configuration schema (SchemaStore&#39;s <code>dependabot-2.0.json</code>), and the file
+validates against it. The Docker images have none: a new digest of the base image carries the operating system&#39;s
+security fixes, and no daily check watches the image, so a wait would only delay them (D-110, ROS-21).</li>
+<li><strong>SECURITY:</strong> a release made with a stolen publishing key is usually found and withdrawn within days; with the
+cooldown, Dependabot does not propose it. An advisory does not wait for it: the daily audit run fails on the day a
+high or critical advisory is published for a production package (<code>.github/workflows/audit.yml</code>, D-145), and the fix
+is then taken by hand, as any update is.</li>
+<li><strong>Test:</strong> <code>tools/doc-lint/test/ciDependencyGates.test.mjs</code> holds the 7 days for npm and the actions, and no
+cooldown for the images; it failed on the file before.</li>
+<li><strong>Consequences:</strong> a version newer than 7 days at a monthly run waits for the next run, so an ordinary update can
+reach a pull request up to about five weeks after its release. Dependabot&#39;s schedule, groups and limits are
+unchanged.</li>
 </ul>
 
 </section>
@@ -15438,7 +15459,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20047,8 +20068,8 @@ $ npx vitest run --project server                    27145 passed, 35 skipped; 1
 $ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
 $ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)</code></pre>
 </li>
-<li><p><strong>2026-11-29 · Step 46 (D-162): Dependabot&#39;s six updates of late November, taken by hand</strong> — the owner asked for
-#46 to be taken as #38 was (D-159), not merged as it is.</p>
+<li><p><strong>2026-11-29 · Step 46 (D-162, D-163): Dependabot&#39;s six updates of late November, taken by hand, and a 7-day
+cooldown</strong> — the owner asked for #46 to be taken as #38 was (D-159), not merged as it is, and closed #46.</p>
 <ul>
 <li><strong>GitHub&#39;s result for step 45</strong> (pull request #47, head <code>91f8f5e</code>), the first run in five parts (D-161): «Session
 gate» passed 22 min 36 s after the run started (run 46308334016), set by its longest part. The parts: the quick
@@ -20072,9 +20093,16 @@ probe file shows the DOC-002 rule still refuses an exported function without TSD
 registry with sha512 checksums (<code>check:lockfile</code>), 453 production packages fit the licence (<code>check:licences</code>), the
 advisory check finds nothing new (<code>check:audit</code>), and the SBOM lists 443 npm packages, as before, three with a new
 version. Typecheck and lint pass. The 30 storage tests pass against the S3 emulator (the seven files step 43 names).</li>
-<li><strong>Documents.</strong> D-162; the architecture paper&#39;s package row names 3.1178.0 (<code>docs/assurance/architecture.md</code>);
-the SBOM; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No page changes, so no screenshots; no
-browser test changes, so no slowed runs.</li>
+<li><strong>A 7-day cooldown (D-163).</strong> The owner asked why Dependabot could not give a break, and chose a 7-day cooldown:
+<code>.github/dependabot.yml</code> proposes an npm package or an action only once it has been published for 7 days, so a
+package that publishes almost daily no longer renews the open pull request at each merge, and a release made with
+a stolen publishing key and withdrawn within days is never proposed. The images keep none: a new base image digest
+carries the operating system&#39;s security fixes. The setting validates against Dependabot&#39;s published schema. Test
+first: <code>ciDependencyGates.test.mjs</code> failed on the file before and passes after; the threat model (T-90) and the
+risk analysis (ROS-24) say so.</li>
+<li><strong>Documents.</strong> D-162 and D-163; the architecture paper&#39;s package row names 3.1178.0
+(<code>docs/assurance/architecture.md</code>); the SBOM; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No
+page changes, so no screenshots; no browser test changes, so no slowed runs.</li>
 </ul>
 </li>
 </ul>

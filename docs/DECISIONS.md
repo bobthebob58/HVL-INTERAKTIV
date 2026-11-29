@@ -7568,7 +7568,27 @@ loading of one spec per session are kept.
   refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.
 - **Consequences:** nothing the service does changes. The SBOM lists 443 npm packages, as before, three with a new
   version (`@aws-sdk/client-s3`, `@aws-sdk/lib-storage`, and `@types/node`, type files that `@types/pg` asks for).
-  `check:licences` counts 453 production packages, as before. #46 is then out of date: Dependabot closes it when it
-  next looks, or the owner closes it.
+  `check:licences` counts 453 production packages, as before. The owner closed #46 on 2026-11-29, as its updates are
+  taken here.
 - **Residual:** a later plain `npm install` may again write Tailwind's bundled copies into the lock file, as here;
   `check:lockfile` then fails, and the step that meets it decides, with this entry's way as one answer.
+
+### D-163 · Step 46: Dependabot proposes an npm package or a build step only 7 days after its release (SEC-007, amends D-145)
+- **Context:** Dependabot runs monthly (D-145) and keeps its open pull request current: when `main`'s package files
+  change, it rebuilds the pull request with the newest releases, as #38 became #46 a minute after #45 merged (D-162).
+  Some packages publish almost daily (`@aws-sdk/client-s3` was at 3.1180.0 the same day), so each merge could bring a
+  new pull request. The owner asked on 2026-11-29 why Dependabot could not give a break, and chose a 7-day cooldown.
+- **Decision:** `.github/dependabot.yml` sets `cooldown: default-days: 7` for the npm packages and the GitHub
+  Actions: Dependabot proposes a version only once it has been published for 7 days. The setting and its range (0–90
+  days) are those of Dependabot's published configuration schema (SchemaStore's `dependabot-2.0.json`), and the file
+  validates against it. The Docker images have none: a new digest of the base image carries the operating system's
+  security fixes, and no daily check watches the image, so a wait would only delay them (D-110, ROS-21).
+- **SECURITY:** a release made with a stolen publishing key is usually found and withdrawn within days; with the
+  cooldown, Dependabot does not propose it. An advisory does not wait for it: the daily audit run fails on the day a
+  high or critical advisory is published for a production package (`.github/workflows/audit.yml`, D-145), and the fix
+  is then taken by hand, as any update is.
+- **Test:** `tools/doc-lint/test/ciDependencyGates.test.mjs` holds the 7 days for npm and the actions, and no
+  cooldown for the images; it failed on the file before.
+- **Consequences:** a version newer than 7 days at a monthly run waits for the next run, so an ordinary update can
+  reach a pull request up to about five weeks after its release. Dependabot's schedule, groups and limits are
+  unchanged.
