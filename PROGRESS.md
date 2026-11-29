@@ -4101,3 +4101,45 @@ Append one entry per session: date, session, what was done, gate output, and any
       and the new accessibility scan) ran again with every answer 1.5 s late and with all four processors busy, and
       passed.
   - Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.
+  - The gate ran on commit `f3402bc3593b`, after the second read's corrections. One thing failed that was this
+    step's: the Evaluator Guide's `npm run test:e2e` row must name every end-to-end test file, and did not name
+    `problemReport.e2e.test.ts`. The row names it now, with what it shows, and the tools suite passes again. Nothing
+    else failed that does not fail in this container for every step. The accessibility run is recorded in the
+    conformance report (599 tests in 20 files) on commit `f3402bc3593b`. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 292 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after the guide's row and the report)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0 after the run was recorded (before: not current,
+      as expected for a step with a new page and a new suite)
+  $ npx vitest run --project web                       750 passed (113 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     608 passed, 1 failed: the guide's e2e row (above);
+      after the correction 609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             226 passed
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  599 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27126 passed, 31 skipped; 1 failed in 4 files: a
+      privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+      MAPPE-004)
+  ```
