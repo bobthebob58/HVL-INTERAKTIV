@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4518,3 +4518,29 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
   $ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)
   ```
+- **2026-11-29 · Step 46 (D-162): Dependabot's six updates of late November, taken by hand** — the owner asked for
+  #46 to be taken as #38 was (D-159), not merged as it is.
+  - **GitHub's result for step 45** (pull request #47, head `91f8f5e`), the first run in five parts (D-161): «Session
+    gate» passed 22 min 36 s after the run started (run 46308334016), set by its longest part. The parts: the quick
+    checks 3 min 28 s, the first test half 14 min 41 s, the second 19 min 8 s, the end-to-end tests 13 min 28 s, the
+    accessibility suite 22 min 28 s; «Session gate» itself 5 s. Together they used about 73 runner minutes, about one
+    less than the single job on #45, where D-161 expected about 8 more. The image build and app stack smoke test passed
+    in 4 min 26 s (run 46308334021); code scanning passed.
+  - **The updates (`SEC-007`).** By exact pin: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1178.0 (the file
+    storage), `vitest` 5.1.2 (the test runner, with `vite` 8.4.0 and `rolldown` 1.3.4), `eslint-plugin-jsdoc` 65.5.6
+    (the comment checker), `@types/node` 24.19.4 and `@types/react` 19.3.3 (type files). The lock file is
+    Dependabot's, with `apps/web`'s entry at the exact pin instead of `^19.3.3`: npm's own resolution listed six
+    copies bundled inside Tailwind's WebAssembly package, which `check:lockfile` refuses because they have no checksum
+    of their own. Against the lock file before, 30 entries change, one is added (a Windows-only helper of `vite`) and
+    one is removed; 947 registry packages, as before.
+  - **Read before taking them.** The storage packages change version strings only (`npm diff`), so nothing the
+    server does changes. The test runner and its build tools run only in tests; each test half still holds 439 files.
+    Lint over every file reports nothing before and after; a probe file shows the DOC-002 rule still refuses an
+    exported function without TSDoc.
+  - **What the checks show:** every version is pinned (`check:pins`), the lock file holds 947 packages from the
+    registry with sha512 checksums (`check:lockfile`), 453 production packages fit the licence (`check:licences`), the
+    advisory check finds nothing new (`check:audit`), and the SBOM lists 443 npm packages, as before, three with a new
+    version. Typecheck and lint pass. The 30 storage tests pass against the S3 emulator (the seven files step 43 names).
+  - **Documents.** D-162; the architecture paper's package row names 3.1178.0 (`docs/assurance/architecture.md`);
+    the SBOM; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No page changes, so no screenshots; no
+    browser test changes, so no slowed runs.

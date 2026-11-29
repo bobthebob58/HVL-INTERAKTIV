@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:4238a61b-dd44-5746-9447-aa49d812ecf9",
+  "serialNumber": "urn:uuid:19ef6786-6f82-5619-b42d-3d51c9b6d236",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -90,19 +90,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/client-s3@3.1177.0",
+      "bom-ref": "@aws-sdk/client-s3@3.1178.0",
       "type": "library",
       "name": "@aws-sdk/client-s3",
-      "version": "3.1177.0",
+      "version": "3.1178.0",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "AWS SDK for JavaScript S3 Client for Node.js, Browser and React Native",
-      "purl": "pkg:npm/%40aws-sdk/client-s3@3.1177.0",
+      "purl": "pkg:npm/%40aws-sdk/client-s3@3.1178.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1177.0.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1178.0.tgz"
         },
         {
           "type": "vcs",
@@ -116,7 +116,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3dedfa883f003c5cb32ad9cf4789b13858d3869fb0bf44e0f5a356d638c6086966ad8bfab33d9963bae2e25694259b91f2c242fe31e2e5ab66a872d420ecb6ee"
+          "content": "4fbd401a4ca1413c7c97435e6fbf5db4cfb71ce4888c8c167cf5d6a0d11278317ba22260455d879390828c35f97cad4b84f8f01779adafae775c3241f539c725"
         }
       ],
       "licenses": [
@@ -470,19 +470,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/lib-storage@3.1177.0",
+      "bom-ref": "@aws-sdk/lib-storage@3.1178.0",
       "type": "library",
       "name": "@aws-sdk/lib-storage",
-      "version": "3.1177.0",
+      "version": "3.1178.0",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "Storage higher order operation",
-      "purl": "pkg:npm/%40aws-sdk/lib-storage@3.1177.0",
+      "purl": "pkg:npm/%40aws-sdk/lib-storage@3.1178.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/lib-storage/-/lib-storage-3.1177.0.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/lib-storage/-/lib-storage-3.1178.0.tgz"
         },
         {
           "type": "vcs",
@@ -496,7 +496,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "27f9986da0b2c34c3ba2ec845184e11b01690738eb7c45c73ffc8d4e2299b12b8fc9ba7ef07ba8f1daf3d825032dacb4192a9ba389fb60117a4c56b453bec514"
+          "content": "8db86134b8664956a5137fa8a664fbccfa69b1615173fd7a77ba7f76ab818e6228a69b2a3fff26dff4d94b0f5d47a74d893da110079064d0e7304763afc389f7"
         }
       ],
       "licenses": [
@@ -3605,18 +3605,18 @@
       ]
     },
     {
-      "bom-ref": "@types/node@24.19.2",
+      "bom-ref": "@types/node@24.19.4",
       "type": "library",
       "name": "@types/node",
-      "version": "24.19.2",
+      "version": "24.19.4",
       "scope": "required",
       "description": "TypeScript definitions for node",
-      "purl": "pkg:npm/%40types/node@24.19.2",
+      "purl": "pkg:npm/%40types/node@24.19.4",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@types/node/-/node-24.19.2.tgz"
+          "url": "https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz"
         },
         {
           "type": "vcs",
@@ -3630,7 +3630,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f77778f700962640b237ceccc4ba4d37a2973c2c05c3b6d5520efd986515d4e4b8d09196c150abf27eb50d7092ab3ec257afd57cf91bef179ceee3f633e40759"
+          "content": "b34e2876547792c26b2eeed02e2fa975d9162c3d119926dc3fd2ae5a7dbfa3340a029fd8830042ffac7d9098fcc80cd99c63dfc5e3e6ef39bb9f2b153c245a83"
         }
       ],
       "licenses": [
@@ -16611,7 +16611,7 @@
       ]
     },
     {
-      "ref": "@aws-sdk/client-s3@3.1177.0",
+      "ref": "@aws-sdk/client-s3@3.1178.0",
       "dependsOn": [
         "@aws-sdk/checksums@3.1002.7",
         "@aws-sdk/core@3.981.2",
@@ -16740,9 +16740,9 @@
       ]
     },
     {
-      "ref": "@aws-sdk/lib-storage@3.1177.0",
+      "ref": "@aws-sdk/lib-storage@3.1178.0",
       "dependsOn": [
-        "@aws-sdk/client-s3@3.1177.0",
+        "@aws-sdk/client-s3@3.1178.0",
         "@smithy/core@3.41.1",
         "@smithy/types@4.20.0",
         "buffer@5.6.0",
@@ -16866,8 +16866,8 @@
     {
       "ref": "@hvl-interaktiv/server@0.1.0",
       "dependsOn": [
-        "@aws-sdk/client-s3@3.1177.0",
-        "@aws-sdk/lib-storage@3.1177.0",
+        "@aws-sdk/client-s3@3.1178.0",
+        "@aws-sdk/lib-storage@3.1178.0",
         "@fastify/busboy@3.2.6",
         "@hvl-interaktiv/api-contract@0.1.0",
         "@hvl-interaktiv/design-tokens@0.1.0",
@@ -17358,7 +17358,7 @@
       "dependsOn": []
     },
     {
-      "ref": "@types/node@24.19.2",
+      "ref": "@types/node@24.19.4",
       "dependsOn": [
         "undici-types@7.24.6"
       ]
@@ -17366,7 +17366,7 @@
     {
       "ref": "@types/pg@8.23.1",
       "dependsOn": [
-        "@types/node@24.19.2",
+        "@types/node@24.19.4",
         "pg-protocol@1.16.1",
         "pg-types@2.2.0"
       ]
@@ -18259,7 +18259,7 @@
         "@hvl-interaktiv/hvl-h5p-theme@0.1.0",
         "@hvl-interaktiv/server@0.1.0",
         "@hvl-interaktiv/web@0.1.0",
-        "@types/node@24.19.2",
+        "@types/node@24.19.4",
         "jose@6.2.18",
         "pkg:github/h5p/h5p-blanks@5fc308e6ea96331aee6412366c6477498c21c341",
         "pkg:github/h5p/h5p-branching-scenario@6860e97e916054c09e9f2c4bb824ca958521213a",
@@ -18577,7 +18577,7 @@
     {
       "ref": "mysql2@3.24.4",
       "dependsOn": [
-        "@types/node@24.19.2",
+        "@types/node@24.19.4",
         "aws-ssl-profiles@1.1.2",
         "generate-function@2.3.1",
         "iconv-lite@0.7.3",

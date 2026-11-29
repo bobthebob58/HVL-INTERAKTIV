@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -15373,6 +15373,41 @@ times go into the next <code>PROGRESS.md</code> entry (D-160). Each part sets it
 grow by about 8 minutes per run. The two test halves run in separate databases, so a test that only
 passed because another one ran before it in the same run now fails, and is repaired, not hidden.</li>
 </ul>
+<h3 id="decisions--d-162--step-46-dependabots-six-minor-and-patch-updates-of-late-november-taken-by-hand-sec-007" tabindex="-1">D-162 · Step 46: Dependabot&#39;s six minor and patch updates of late November taken by hand (SEC-007)</h3>
+<ul>
+<li><strong>Context:</strong> once pull request #45 had merged, Dependabot closed #38 and opened #46 in its place, with six updates:
+<code>@aws-sdk/client-s3</code> and <code>@aws-sdk/lib-storage</code> 3.1177.0 → 3.1178.0, <code>vitest</code> 5.1.1 → 5.1.2 (which brings <code>vite</code>
+8.4.0 and <code>rolldown</code> 1.3.4), <code>eslint-plugin-jsdoc</code> 65.5.4 → 65.5.6, <code>@types/node</code> 24.19.2 → 24.19.4 and
+<code>@types/react</code> 19.3.1 → 19.3.3. Its checks passed, still as one job (74 min 34 s, before D-161). As in D-159, its
+lock file writes <code>apps/web</code>&#39;s <code>@types/react</code> as <code>^19.3.3</code> while the manifest pins <code>19.3.3</code>, and the SBOM would keep
+naming the old storage packages, since GitHub&#39;s check does not run <code>sbom -- --check</code>. The owner asked on 2026-11-29
+for the update to be taken by hand.</li>
+<li><strong>Decision — the six updates by exact pin, with Dependabot&#39;s resolution.</strong> One <code>npm install --save-exact</code> per
+workspace with Dependabot&#39;s versions. npm&#39;s own run then resolves ten entries differently: it drops four helper
+packages that only <code>rolldown</code>&#39;s old WebAssembly binding asked for (<code>@emnapi/core</code>, <code>@emnapi/wasi-threads</code>,
+<code>@napi-rs/wasm-runtime</code>, <code>@tybys/wasm-util</code>), and lists six copies that <code>@tailwindcss/oxide-wasm32-wasi</code> bundles
+inside its own package. <code>check:lockfile</code> refuses those six (D-145): a bundled package has no checksum of its own. So
+the lock file is Dependabot&#39;s, with only <code>apps/web</code>&#39;s entry set to the exact pin, and a following
+<code>npm install --package-lock-only</code> keeps it. Against the lock file before, 30 entries change (27 packages and the
+three workspaces), one is added (<code>napi-windows-process-start-time</code> 0.1.0, which <code>vite</code> asks for on Windows only;
+development, optional, no install script) and one is removed (the <code>@emnapi/runtime</code> nested under <code>rolldown</code>&#39;s old
+binding); 947 registry packages, as before. The four helper packages stay listed as development and optional;
+nothing asks for them now, and <code>npm ci</code> installs none of them here. Newer releases of two of the six (<code>@aws-sdk/*</code>
+3.1180.0, <code>eslint-plugin-jsdoc</code> 65.6.1) are left for the next monthly run.</li>
+<li><strong>Read before taking them (D-147).</strong> <code>npm diff</code> of the storage packages: <code>client-s3</code> changes its version string and
+one development dependency of its own; <code>lib-storage</code> changes its <code>package.json</code> only. Nothing the server does
+changes. <code>vitest</code>, <code>vite</code>, <code>rolldown</code> and their helpers are development packages that run the tests; the two test
+halves still hold 439 files each (D-161). By its release notes, <code>eslint-plugin-jsdoc</code> 65.5.6 corrects which
+declarations <code>require-jsdoc</code>&#39;s <code>publicOnly</code> counts as exported: no longer one declared inside an exported
+function. Lint over every file reports nothing before and after the update, and a probe file shows the DOC-002 rule
+still refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.</li>
+<li><strong>Consequences:</strong> nothing the service does changes. The SBOM lists 443 npm packages, as before, three with a new
+version (<code>@aws-sdk/client-s3</code>, <code>@aws-sdk/lib-storage</code>, and <code>@types/node</code>, type files that a production package
+declares). <code>check:licences</code> counts 453 production packages, as before. #46 is then out of date: Dependabot closes it
+when it next looks, or the owner closes it.</li>
+<li><strong>Residual:</strong> a later plain <code>npm install</code> may again write Tailwind&#39;s bundled copies into the lock file, as here;
+<code>check:lockfile</code> then fails, and the step that meets it decides, with this entry&#39;s way as one answer.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15400,7 +15435,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-162; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20008,6 +20043,35 @@ $ npx vitest run --project server                    27145 passed, 35 skipped; 1
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
 $ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
 $ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)</code></pre>
+</li>
+<li><p><strong>2026-11-29 · Step 46 (D-162): Dependabot&#39;s six updates of late November, taken by hand</strong> — the owner asked for
+#46 to be taken as #38 was (D-159), not merged as it is.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 45</strong> (pull request #47, head <code>91f8f5e</code>), the first run in five parts (D-161): «Session
+gate» passed 22 min 36 s after the run started (run 46308334016), set by its longest part. The parts: the quick
+checks 3 min 28 s, the first test half 14 min 41 s, the second 19 min 8 s, the end-to-end tests 13 min 28 s, the
+accessibility suite 22 min 28 s; «Session gate» itself 5 s. Together they used about 73 runner minutes, about one
+less than the single job on #45, where D-161 expected about 8 more. The image build and app stack smoke test passed
+in 4 min 26 s (run 46308334021); code scanning passed.</li>
+<li><strong>The updates (<a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>).</strong> By exact pin: <code>@aws-sdk/client-s3</code> and <code>@aws-sdk/lib-storage</code> 3.1178.0 (the file
+storage), <code>vitest</code> 5.1.2 (the test runner, with <code>vite</code> 8.4.0 and <code>rolldown</code> 1.3.4), <code>eslint-plugin-jsdoc</code> 65.5.6
+(the comment checker), <code>@types/node</code> 24.19.4 and <code>@types/react</code> 19.3.3 (type files). The lock file is
+Dependabot&#39;s, with <code>apps/web</code>&#39;s entry at the exact pin instead of <code>^19.3.3</code>: npm&#39;s own resolution listed six
+copies bundled inside Tailwind&#39;s WebAssembly package, which <code>check:lockfile</code> refuses because they have no checksum
+of their own. Against the lock file before, 30 entries change, one is added (a Windows-only helper of <code>vite</code>) and
+one is removed; 947 registry packages, as before.</li>
+<li><strong>Read before taking them.</strong> The storage packages change version strings only (<code>npm diff</code>), so nothing the
+server does changes. The test runner and its build tools run only in tests; each test half still holds 439 files.
+Lint over every file reports nothing before and after; a probe file shows the DOC-002 rule still refuses an
+exported function without TSDoc.</li>
+<li><strong>What the checks show:</strong> every version is pinned (<code>check:pins</code>), the lock file holds 947 packages from the
+registry with sha512 checksums (<code>check:lockfile</code>), 453 production packages fit the licence (<code>check:licences</code>), the
+advisory check finds nothing new (<code>check:audit</code>), and the SBOM lists 443 npm packages, as before, three with a new
+version. Typecheck and lint pass. The 30 storage tests pass against the S3 emulator (the seven files step 43 names).</li>
+<li><strong>Documents.</strong> D-162; the architecture paper&#39;s package row names 3.1178.0 (<code>docs/assurance/architecture.md</code>);
+the SBOM; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No page changes, so no screenshots; no
+browser test changes, so no slowed runs.</li>
+</ul>
 </li>
 </ul>
 
