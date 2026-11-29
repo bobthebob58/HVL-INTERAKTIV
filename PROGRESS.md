@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 43 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-159; session log, steps 1–43); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4312,3 +4312,29 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```
+- **2026-11-29 · Step 43 (D-159): Dependabot's five minor and patch updates of November, taken by hand** — the owner
+  asked for Dependabot's pull request #38 to be taken. Its checks had passed, on a `main` before steps 36–42, and its
+  lock file wrote one version with a `^` where the manifest pins it exactly.
+  - **The updates (`SEC-007`).** By exact pin: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 (the file
+    storage), `@axe-core/playwright` 4.14.1 (the accessibility scanner in the tests), `eslint-plugin-jsdoc` 65.5.4
+    (the comment checker) and `@types/react` 19.3.1 (type files of the web app). The lock file's 20 changed package
+    entries are the versions and checksums of Dependabot's proposal; one of them, `@es-joy/jsdoccomment` 1.2.1, is
+    Dependabot's where npm would have taken 1.2.3, published on the day of Dependabot's run. Newer releases wait for
+    the next monthly run.
+  - **Read before they were taken.** The old and new published files side by side. The storage packages change version
+    strings, the models of credential services the server does not call, and, in `@smithy/core`, what an aborted
+    request reports; the server never aborts a request to S3. The scanner adapter now checks that a frame can run
+    scripts before it scans it, and drops one that cannot without a word, as it drops a slow one; our scans already
+    fail when they miss a shown H5P frame, and the `[UD-030] control` test in
+    `apps/server/a11y/axeContentTypes.a11y.test.ts` still shows that.
+  - **`@types/react`** stays 19.3.0 at the root, which still fits `@types/react-dom` and the packages of Prisma's
+    database tool (development only), and 19.3.1 is nested for `apps/web`, as in Dependabot's proposal. Nothing runs
+    from type files; the typecheck passes with both.
+  - **The architecture paper** named `@aws-sdk/client-s3` 3.1155.0 and `openid-client` 6.8.8, both already behind; it
+    now names the pinned versions, and its other npm versions were checked against the manifests.
+  - **What the checks show:** every version is pinned and every licence fits; the advisory check finds nothing new;
+    the SBOM lists 443 npm packages, as before, 16 with a new version. Typecheck, lint over every file with the new
+    comment checker, and formatting pass with nothing new. The 30 storage tests pass against the S3 emulator
+    (`apps/server/test/h5p/S3TemporaryFileStorage.test.ts`, `S3ContentFileStore.test.ts`, `s3Objects.test.ts`,
+    `contentStorage.int.test.ts`, `activityFileLimits.int.test.ts`, `sharedState.int.test.ts` and
+    `apps/server/test/infra/s3Client.test.ts`).

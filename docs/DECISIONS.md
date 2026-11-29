@@ -7418,3 +7418,41 @@ loading of one spec per session are kept.
     a field's control does not point at its message, so a screen reader that comes back to the field later does not
     read the message there. The manual protocol (§8) asks testers to note what this means.
   - The prefix also covers the editor widgets of libraries added later, as long as they use H5P's `.h5p-errors` box.
+
+### D-159 · Step 43: Dependabot's five minor and patch updates of November taken by hand (SEC-007)
+- **Context:** Dependabot's monthly run of 2026-11-27 opened one grouped pull request (#38) with five updates, two
+  minor and three patch: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1176.0 → 3.1177.0, `@axe-core/playwright`
+  4.14.0 → 4.14.1, `eslint-plugin-jsdoc` 65.5.3 → 65.5.4 and `@types/react` 19.3.0 → 19.3.1. Its checks passed, on a
+  `main` before steps 36–42 (723fb25). Its lock file writes `apps/web`'s `@types/react` as `^19.3.1`, while the
+  manifest pins `19.3.1`. The owner asked on 2026-11-29 for the update to be taken.
+- **Decision — the five updates by exact pin, with Dependabot's resolution.** One `npm install --save-exact` per
+  workspace with Dependabot's versions, so the lock file's workspace entries equal the manifests. npm's own run then
+  also takes `@es-joy/jsdoccomment` 1.2.3, which `eslint-plugin-jsdoc` brings for linting, with a newer
+  `@types/estree` and a nested `comment-parser`; Dependabot's proposal keeps it at 1.2.1. That one entry is
+  Dependabot's, and a following `npm install --package-lock-only` keeps it. The lock file's 20 changed package entries
+  are then the same versions and checksums as Dependabot's proposal. Its three workspace entries equal the manifests:
+  the root's equals Dependabot's, and `apps/server`'s and `apps/web`'s differ from it only by the `^` and by what step
+  39 removed from `apps/server`'s manifest. Newer releases of four of the five packages, some published that week, are
+  left for the next monthly run: Dependabot's versions are the ones its run proposed and its checks passed.
+- **Read before taking them (D-147).** The old and new published files side by side (`npm diff`). In the running
+  server, `@aws-sdk/*` changes version strings and, in `nested-clients`, the models of the credential services (STS,
+  sign-in), which the server does not call: it signs with the keys it is given. `@smithy/core` 3.41.1 keeps an abort's
+  reason on the error it throws and stops retrying once a request is aborted; the server passes no abort signal to S3
+  (`src/h5p/storage/`, `src/infra/s3Client.ts`). For testing, `@axe-core/playwright` 4.14.1 checks that a frame can
+  run scripts before it injects axe, and drops a frame that cannot in the same empty `catch` as one that takes longer
+  than 1 s. `axeScan` already fails a scan whose results miss a shown H5P frame (`axeFrames.ts`), so its headers stay
+  true. It also honours `iframes: false`, which our scans do not set.
+- **Decision — `@types/react` keeps npm's layout.** The root copy stays 19.3.0, because npm does not replace a copy
+  that still satisfies everything that asks for it: `@types/react-dom` (`^19.3.0`, a development package of
+  `apps/web`) and Prisma Studio's packages (`@prisma/studio-core` and, through it, `@visx/*` and Radix), which
+  `apps/server`'s `prisma` tool brings for development. 19.3.1 is nested under `apps/web`, as in Dependabot's
+  proposal, so `apps/web`'s typecheck loads both copies. Type files only: nothing runs from either copy, and the
+  typecheck covers both. `npm dedupe` would also move 22 packages nothing asked to move, so it is not used.
+- **Decision — the architecture paper names the pinned versions.** Its package table named `@aws-sdk/client-s3`
+  3.1155.0 and `openid-client` 6.8.8, both already behind the manifests. Checked row by row against the manifests and
+  the lock file, it now names `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 and `openid-client` 6.9.1; the
+  table's other npm versions match.
+- **Consequences:** nothing the service does changes. The SBOM lists 443 npm packages, as before, 16 of them with a
+  new version (`@aws-sdk/*`, `@smithy/core`); the lock file holds 947 registry packages, one more than before (the
+  nested `@types/react`). #38 is then out of date: Dependabot closes such a pull request when it next looks at it, or
+  the owner closes it.
