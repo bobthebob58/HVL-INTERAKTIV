@@ -54,8 +54,8 @@ export const UNDERSTANDABLE_ROBUST = {
       testCheck(['UD-021', 'V-LANG'], 'The validator warns when an activity does not state its language'),
       testCheck(
         ['UD-010'],
-        'Server, component and theme tests of the lang of parts: the content container, titles, purposes, references ' +
-          'and feedback prefixes',
+        'Server, component and theme tests of the lang of parts: the content container, titles, purposes, references, ' +
+          'feedback prefixes and the H5P editor’s message boxes',
         {
           contains: 'lang',
         },
@@ -183,6 +183,10 @@ export const UNDERSTANDABLE_ROBUST = {
         'an activity page in the portal',
       ),
       testCheck(['UD-006'], 'Status messages are heard every time', { contains: ['status', 'announce'] }),
+      testCheck(['UD-013'], 'Each message box of H5P’s editor is a polite live region', {
+        path: 'editorErrors',
+        contains: 'live region',
+      }),
     ],
     protocol: ['J1.9', 'J1.10', 'J2.3', 'J3.3', 'J4.3', 'J4.4'],
   },

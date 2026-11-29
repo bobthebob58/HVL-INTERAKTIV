@@ -40,9 +40,15 @@ const STYLE_ORDER = [
   'hvl-h5p-indicators.css',
   'hvl-feedback-prefixes.css',
 ];
-/** The answer prefixes (UD-003), the content and editor markup repairs (D-080) and the jQuery half of reduced
- * motion (UD-009). */
-const SCRIPT_ORDER = ['feedbackPrefixes.js', 'a11yRepairs.js', 'a11yEditorRepairs.js', 'reducedMotion.js'];
+/** The answer prefixes (UD-003), the content and editor markup repairs (D-080), the editor's message boxes (D-158)
+ * and the jQuery half of reduced motion (UD-009). */
+const SCRIPT_ORDER = [
+  'feedbackPrefixes.js',
+  'a11yRepairs.js',
+  'a11yEditorRepairs.js',
+  'editorErrors.js',
+  'reducedMotion.js',
+];
 /** The xAPI bridge: its rules, its batch rules and the bridge, after every theme script, in the player only. */
 const BRIDGE_ORDER = [
   'xapiSingleChoiceSet.js',

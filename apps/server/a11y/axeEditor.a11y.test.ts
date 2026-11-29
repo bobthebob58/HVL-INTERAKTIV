@@ -3,9 +3,10 @@
  * **Rediger** tab as an author sees it, in the light theme and with forced colours emulated, and on the editor of a
  * MultiChoice and a QuestionSet made in Nynorsk, whose labels are HVL's language overlay's (D-111). Only the recorded
  * H5P upstream problems may remain, and each of them must still occur. BranchingScenario's editor opens with a
- * guided tour, so it is scanned with the tour open and again after the tour is closed.
+ * guided tour, so it is scanned with the tour open and again after the tour is closed. The ImageHotspots editor is
+ * also scanned with a message about an empty title showing, with its «✗ Feil:» prefix and live region (D-158).
  *
- * Spec: UD-030, UD-011, UD-012, H5P-008
+ * Spec: UD-030, UD-011, UD-012, H5P-008, UD-013
  */
 import { describe, expect, it } from 'vitest';
 import { describeA11y } from './support/a11ySuite.js';
@@ -62,6 +63,25 @@ describeA11y('[UD-030] axe on the H5P editor of each content type', (env) => {
       const report = await scanPage(page, `${mode}, the BranchingScenario editor after its tour`);
       // Assert
       expectOnlyRecorded(report, recordedFor('editor', 'H5P.BranchingScenario', { forced, tour: false }));
+      await context.close();
+    });
+
+    it('[UD-030][UD-013] the ImageHotspots editor showing a message about an empty title has only recorded upstream problems', async () => {
+      // Arrange
+      const { app, browser } = env();
+      const context = await browser.newContext({ forcedColors, storageState: app.authorStorage });
+      const contentId = app.ids.get('H5P.ImageHotspots') ?? '';
+      const page = await openView(app, context, { kind: 'activity', tab: 'edit' }, { contentId });
+      const editor = await editorFrame(page);
+      // Act
+      const title = editor.locator('.field-name-extraTitle input');
+      await title.fill('');
+      await title.press('Tab');
+      // WHY: D-158's prefix and live region are scanned with a message showing, not only on an untouched form.
+      await editor.locator('.field-name-extraTitle > .h5p-errors > p').waitFor();
+      const report = await scanPage(page, `${mode}, the ImageHotspots editor with a message`);
+      // Assert
+      expectOnlyRecorded(report, recordedFor('editor', 'H5P.ImageHotspots', { forced }));
       await context.close();
     });
   });

@@ -16,6 +16,7 @@
     "./feedbackPrefixes.js": "./src/feedbackPrefixes.js",
     "./a11yRepairs.js": "./src/a11yRepairs.js",
     "./a11yEditorRepairs.js": "./src/a11yEditorRepairs.js",
+    "./editorErrors.js": "./src/editorErrors.js",
     "./reducedMotion.js": "./src/reducedMotion.js",
     "./xapiSingleChoiceSet.js": "./src/xapiSingleChoiceSet.js",
     "./xapiBranchingChoices.js": "./src/xapiBranchingChoices.js",
