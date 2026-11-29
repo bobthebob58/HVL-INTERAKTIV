@@ -505,7 +505,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>D-108</td><td>Data-subject requests: a server CLI that HVL operations run</td><td>Accepted (2026-10-30)</td></tr>
 <tr>
-<td>D-109</td><td>Database roles, encrypted-connection checks in production, and a request log without personal data</td><td>Accepted (2026-10-30)</td></tr>
+<td>D-109</td><td>Database roles, encrypted-connection checks in production, and a request log without personal data</td><td>Accepted (2026-10-30); amended by D-157 (2026-11-29): the app role may run one function that deletes audit rows older than 2 years</td></tr>
 <tr>
 <td>D-110</td><td>Deployment and operations design: runtime, image, compose, content types, files origin, ClamAV</td><td>Accepted (2026-10-30), built in S6 step 6 (amendments of 2026-11-05 and 2026-11-06), HVL&#39;s runtime and DNS open (Q5), build egress to the owner (Q21)</td></tr>
 <tr>
@@ -3400,7 +3400,11 @@ audit log itself has no free-text personal data. it is kept for 2 years.
   read audit rows but never change or delete them (d-109), so the deletion after 2 years, which is not built yet,
   needs its own amendment and grant (dpia input r27).
 - **amended (d-144, 2026-11-26):** `purge.run`'s `outcome` is `started` (a real run, before its first change, with
-  the planned counts), `completed` or `failed`.">
+  the planned counts), `completed` or `failed`.
+- **amended (d-157, 2026-11-29):** rows older than 2 years are deleted every hour by one database function. the
+  function takes no input and deletes only rows past 2 years by the database's own clock. the app role may run it,
+  and still may not change or delete an audit row itself. a run that deleted rows writes `audit.retention` with the
+  three counts only.">
 <summary><span class="req-id">DATA-007</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Audit log</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>AuditEvent(at, actorUserId, action, targetType, targetId, details jsonb)</code> records: insight views,
 exports, library installs and updates, permission changes, data-subject actions and purge runs. The
@@ -3414,6 +3418,10 @@ read audit rows but never change or delete them (D-109), so the deletion after 2
 needs its own amendment and grant (DPIA input R27).</li>
 <li><strong>Amended (D-144, 2026-11-26):</strong> <code>purge.run</code>&#39;s <code>outcome</code> is <code>started</code> (a real run, before its first change, with
 the planned counts), <code>completed</code> or <code>failed</code>.</li>
+<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour by one database function. The
+function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
+and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
+three counts only.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DATA-007">05 Insight and privacy, DATA-007</a> · Data protection</p></div>
 </details>
@@ -6213,6 +6221,10 @@ read audit rows but never change or delete them (D-109), so the deletion after 2
 needs its own amendment and grant (DPIA input R27).</li>
 <li><strong>Amended (D-144, 2026-11-26):</strong> <code>purge.run</code>&#39;s <code>outcome</code> is <code>started</code> (a real run, before its first change, with
 the planned counts), <code>completed</code> or <code>failed</code>.</li>
+<li><strong>Amended (D-157, 2026-11-29):</strong> rows older than 2 years are deleted every hour by one database function. The
+function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
+and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
+three counts only.</li>
 </ul>
 <h4 id="r-DATA-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DATA-008">DATA-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Data-subject requests</span></h4>
 <p>An admin-only tool takes a Feide ID or an <code>(iss, sub)</code> pair. It derives the learner keys for the
@@ -7354,7 +7366,7 @@ with the commands given.</p>
 <tr>
 <td>D-108</td><td>Data-subject requests: a server CLI that HVL operations run</td><td>Accepted (2026-10-30)</td></tr>
 <tr>
-<td>D-109</td><td>Database roles, encrypted-connection checks in production, and a request log without personal data</td><td>Accepted (2026-10-30)</td></tr>
+<td>D-109</td><td>Database roles, encrypted-connection checks in production, and a request log without personal data</td><td>Accepted (2026-10-30); amended by D-157 (2026-11-29): the app role may run one function that deletes audit rows older than 2 years</td></tr>
 <tr>
 <td>D-110</td><td>Deployment and operations design: runtime, image, compose, content types, files origin, ClamAV</td><td>Accepted (2026-10-30), built in S6 step 6 (amendments of 2026-11-05 and 2026-11-06), HVL&#39;s runtime and DNS open (Q5), build egress to the owner (Q21)</td></tr>
 <tr>
@@ -11147,6 +11159,10 @@ lower-case letters, digits, dots and hyphens, beginning and ending with a letter
 <code>:</code> and <code>/</code>, is refused; the message names the variable only, never the value (an ARN holds an account ID)
 (<code>apps/server/src/config/storageResidency.ts</code>, <code>bucketNameProblems</code>; <code>test/config/storageResidency.test.ts</code>).
 An access point alias (<code>…-s3alias</code>) is a plain name and goes through the client&#39;s own region.</li>
+<li><strong>Amendment (2026-11-29, D-157):</strong> the two-year deletion of audit rows is built as the amendment above asked.
+The app role still has <code>SELECT</code> and <code>INSERT</code> only on the three audit tables. It may also run one function,
+<code>public.hvli_delete_expired_audit_rows()</code>. That function takes no input and deletes only rows older than 2 years
+by the database&#39;s own clock. So a flaw in the app can still not change or erase a row inside its 2 years.</li>
 </ul>
 <h3 id="decisions--d-110--deployment-and-operations-design-runtime-image-compose-content-types-files-origin-clamav" tabindex="-1">D-110 · Deployment and operations design: runtime, image, compose, content types, files origin, ClamAV</h3>
 <ul>
@@ -15007,6 +15023,79 @@ reproduced the crash first), the button submitted the form before hydration, the
 technical facts, the copy result outlived an edit, and the address rule accepted <code>a..b@hvl.no</code>. Browser tests with
 and without an address, from a portal page and from an English Canvas launch, ran slowed and loaded;
 <code>/hjelp/problem</code> is in every accessibility suite, and its error summary and preview are scanned too.</li>
+</ul>
+<h3 id="decisions--d-157--step-41-audit-records-are-deleted-after-2-years-and-the-privacy-notice-states-only-what-is-done-data-007-data-006-data-003-data-004" tabindex="-1">D-157 · Step 41: audit records are deleted after 2 years, and the privacy notice states only what is done (DATA-007, DATA-006, DATA-003, DATA-004)</h3>
+<ul>
+<li><p><strong>Context:</strong> The DPIA input&#39;s R32 found three sentences of the privacy notice <code>/personvern</code> that state as done
+what is not:</p>
+<ul>
+<li>the login log «blir sletta etter 2 år», but nothing deletes the audit rows (R27, Q26). D-109&#39;s amendment of
+2026-11-04 lets the app role add and read them only, and says their deletion &quot;needs its own amendment and
+grant&quot;;</li>
+<li>the year&#39;s key «blir øydelagd», but destroying it is a manual step for operations (R15);</li>
+<li>the data «er lagra kryptert i Noreg eller EØS», but where the database, the disks and the backups stand is a
+fact only HVL IT can give (R24, Q5).</li>
+</ul>
+<p>The notice also put the purge «30 dagar etter at studieåret er slutt», where the purge runs on 31 August or on a
+later day HVL sets (D-107). R27 names the owner and HVL IT as the ones who decide. The owner, who also leads ALU,
+approved this design on 2026-11-29 with the recommended option.</p>
+</li>
+<li><p><strong>Decision — one database function deletes audit rows older than 2 years (<a class="req-ref" href="#r-DATA-007"><code>DATA-007</code></a>; amends D-109).</strong></p>
+<ul>
+<li>A migration creates <code>public.hvli_delete_expired_audit_rows()</code>. It is <code>SECURITY DEFINER</code>, owned by
+<code>hvli_migrator</code> (who owns the tables), with <code>SET search_path = pg_catalog, pg_temp</code> and every table named with
+its schema. It takes no parameters.</li>
+<li>It deletes the rows of <code>AuditEvent</code>, <code>AuthAuditEvent</code> and <code>LibraryAuditEvent</code> whose <code>at</code> is more than 2 years
+before the database&#39;s own clock in UTC (<code>now() AT TIME ZONE &#39;UTC&#39; - interval &#39;2 years&#39;</code>; Prisma writes <code>at</code> in
+UTC). It deletes the oldest first, at most 5 000 per table per call, and returns the three counts.</li>
+<li>The migration revokes <code>EXECUTE</code> from <code>PUBLIC</code>, and <code>02-grants.sql</code> grants it to <code>hvli_app</code> alone. The app role
+keeps <code>SELECT</code> and <code>INSERT</code> only on the three tables.</li>
+</ul>
+</li>
+<li><p><strong>Why the app may run it:</strong> the period and the tables are fixed in the database, so the app chooses only when the
+function runs. A flaw in the app can delete nothing younger than 2 years, which is what D-109 protects, and the
+database&#39;s clock decides, so a wrong server clock cannot either. HVL IT needs no new login and no new secret:
+<code>02-grants.sql</code> already runs after every migration.</p>
+</li>
+<li><p><strong>Decision — a leased job runs it every hour.</strong></p>
+<ul>
+<li><code>AuditRetentionJob</code> (a <code>LeasedIntervalJob</code>) runs on one node each hour. It calls the function until a call
+deletes fewer than 5 000 rows from every table, at most 20 calls in a run.</li>
+<li>It logs the counts only. When it deleted anything, it writes one <code>AuditEvent</code> <code>audit.retention</code>: no actor,
+target type <code>AuditLog</code>, target ID the run&#39;s day in UTC, and the three counts as its only details.</li>
+<li><strong>Why hourly, not daily:</strong> a timer starts again at every restart, so a daily one would never run on a server
+that restarts every day. A row outlives its 2 years by about an hour, plus any time the server is down.</li>
+</ul>
+</li>
+<li><p><strong>Decision — the privacy notice states as done what the service does, and as HVL&#39;s duty what people must do
+(<a class="req-ref" href="#r-DATA-006"><code>DATA-006</code></a>).</strong></p>
+<ul>
+<li><code>privacy.howLong1</code> gives the purge&#39;s date rule: 31 August, or a later day before the new year that HVL has
+chosen. It says that the people who run the service destroy the year&#39;s key by hand, and that the service
+reminds them until it is done.</li>
+<li><code>privacy.safety1</code> says that the data is sent encrypted between the parts of the service, and that HVL shall
+store it encrypted in Norway or the EEA, backups included.</li>
+<li>The three sentences on the 2-year log stay as they were: they are now true.</li>
+<li>The rest of R32 (things the notice leaves out) waits for the DPO&#39;s reading.</li>
+</ul>
+</li>
+<li><p><strong>Alternatives considered:</strong></p>
+<ul>
+<li>(a) A separate login for the deletion job: about as safe, but HVL IT would create and keep one more password.</li>
+<li>(b) A yearly manual step: no code, but easy to forget, as R15 shows.</li>
+<li>(c) <code>DELETE</code> for the app role with the 2-year rule in server code: a flaw in the app could then delete young
+rows.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li>Backups still hold deleted rows for up to 30 days, so R27 is narrowed, not closed.</li>
+<li>R16&#39;s leftover login rows go when their 2 years end.</li>
+<li>The source scan that keeps the server from changing audit rows now also requires that the function is named
+in one source file only.</li>
+<li>The runbook asks for a log store that keeps 30 days, as <code>privacy.howLong3</code> says.</li>
+</ul>
+</li>
 </ul>
 
 </section>
