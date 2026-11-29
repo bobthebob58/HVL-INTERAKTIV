@@ -26,7 +26,7 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 | A reverse proxy in front | TLS; an access log without the query string; `X-Request-Id`; compression of scripts and styles | section 9 |
 | A secret store and a CI/CD secret for every variable marked `Secret: yes` | Never in the image, the compose file or a log | `DATA-009` |
 | Backup storage outside the server, encrypted, in the EEA, kept 30 days | Daily copy of the backup folder | `NFR-002` |
-| A log store and monitoring of `/healthz` | 99.5 % monthly availability during the semester is about 3.6 hours of downtime | `NFR-002`, `NFR-006` |
+| A log store that keeps the server's lines 30 days and then deletes them, and monitoring of `/healthz` | 99.5 % monthly availability during the semester is about 3.6 hours of downtime; the privacy notice says the service's logs are deleted after 30 days | `NFR-002`, `NFR-006`, `DATA-009` |
 | A memory limit and a restart rule for the app container | At least 4 GiB while Node chooses its own heap (5 GiB in the app stack), with no swap beyond it; restart after the process ends ([docker.md](docker.md), «memory limit») | `NFR-002`, `NFR-007`, D-134 |
 | ClamAV (`clamd`), optional but recommended | `AlertExceedsMax yes` and `AlertEncrypted yes`; `StreamMaxLength` at least 50 MB; signature updates are HVL's ([clamav.md](clamav.md)) | `SEC-006` |
 | PostgreSQL 16's client tools (`pg_dump`, `pg_restore`, `psql`) on the host that runs backups | The same major version as the server | `NFR-002` |
@@ -98,8 +98,8 @@ version:
 
 **Stop** with SIGTERM (`docker stop`, a Kubernetes rollout): the server stops its jobs, stops accepting connections,
 closes the PDF browser and its clients, and exits 0 (or 1 if a service failed to close). Allow 30 seconds. The jobs
-(the grade worker, the cleanups, the yearly purge) each run on one node per interval through a lease, so nodes can be
-stopped and started in any order.
+(the grade worker, the cleanups, the yearly purge, the hourly deletion of audit rows past 2 years) each run on one
+node per interval through a lease, so nodes can be stopped and started in any order.
 
 ## 3. Configuration
 
@@ -217,7 +217,8 @@ is back; nothing is kept to be sent later.
 pattern, e.g. `/api/content/:contentId`, never the path or the query), `status`, `durationMs`, and `aborted: true`
 when the client left. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can
 be matched. Watch the API's p95 (`NFR-001`: ≤ 300 ms) and the rate of 5xx answers. Alert also on every `error` line,
-on `retention purge` lines that are not `done`, and on the start-up warning `pseudonym secrets of purged academic
+on `retention purge` and `audit retention` lines that are not `done` (`audit retention done` carries the rows deleted
+per audit table; a failure after rows were deleted names their counts in the error, D-157), and on the start-up warning `pseudonym secrets of purged academic
 years are still configured`. A `fatal` line means the process has ended with exit code 1 (a fault nothing handled,
 or a start that failed); the fault itself is in that line, cleaned like every other, and nothing is printed
 outside the log (D-133). In production the start-up warning `not in production mode` must never appear, nor, behind a proxy, `TRUST_PROXY is 0` (D-153).
@@ -350,6 +351,7 @@ Tick every line before the first learner, and again after a change of hosting:
 - [ ] The daily backup runs, its copy reaches the off-server storage, and a restore drill has passed (section 6).
 - [ ] `SUPPORT_EMAIL` is a shared HVL mailbox, not a person's address, and someone named reads it and follows HVL's
       rules for keeping e-mail (`PROD-015`, DPIA input R44); without it, no page offers the problem report.
-- [ ] `/healthz` is monitored, the logs reach the log store, and the alerts of section 7 are set.
+- [ ] `/healthz` is monitored, the logs reach the log store, which keeps them 30 days, and the alerts of section 7
+  are set.
 - [ ] The full load test has passed on a node like production (section 8), and its services were removed afterwards.
 - [ ] The root `docker-compose.yml` runs on no production node (section 8).

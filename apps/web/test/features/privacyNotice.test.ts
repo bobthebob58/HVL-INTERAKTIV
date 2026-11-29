@@ -158,9 +158,9 @@ const PINS: readonly Pin[] = [
     category: /^Pseudonymous$/,
     retention: /^Yearly purge$/,
     says: {
-      nn: ['30 dagar', 'studieåret'],
-      nb: ['30 dager', 'studieåret'],
-      en: ['30 days', 'academic year'],
+      nn: ['31.\u00a0august', 'studieåret'],
+      nb: ['31.\u00a0august', 'studieåret'],
+      en: ['31\u00a0August', 'academic year'],
     },
   },
 ];

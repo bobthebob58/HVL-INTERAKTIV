@@ -6,7 +6,7 @@
  * Why: one entry point for `npm start`, the e2e tests and production. ltijs never listens itself (D-050), and the
  *      platforms in `LTI_PLATFORMS` are synchronised before the first launch can arrive (D-051). Run as a program,
  *      this file hands `startServer` to ./serverProcess.ts, which owns the exit codes, the signals and the faults.
- * Spec: NFR-002, LTI-001, LTI-002, H5P-001, PED-001, LTI-012, LTI-008, DATA-003, DATA-004, MAPPE-004
+ * Spec: NFR-002, LTI-001, LTI-002, H5P-001, PED-001, LTI-012, LTI-008, DATA-003, DATA-004, DATA-007, MAPPE-004
  * Invariants:
  *   - The validator's hint thresholds (content/laeringsdesign/hint-thresholds.yaml) are read before any connection
  *     is made (D-073), and the studio content in `content/` (D-082) next: a bad file stops the start with every
@@ -15,7 +15,8 @@
  *     it logs whether the PDF export works with its sandbox, and `stop` waits for that probe (D-110 amendments).
  *   - The xAPI ingestion hands a learner's stored rows to the grade enqueuer (LTI-012), and each resource-link launch
  *     refreshes its course's NRPS learner count (LTI-008). The grade worker (D-104) and the cleanup of its jobs' LTI
- *     subjects (DATA-002) and the yearly purge (D-107) start with the cleanup jobs and stop with them; each runs on
+ *     subjects (DATA-002), the yearly purge (D-107) and the hourly deletion of audit rows past 2 years (D-157) start
+ *     with the cleanup jobs and stop with them; each runs on
  *     one node per interval. The worker sends only to line item URLs, and the NRPS count reads only roster URLs, on
  *     `CANVAS_ORIGINS` or the platform's own origins, https in production (D-104, D-106 amendments).
  *   - The first log line names the mode (`NODE_ENV`) and where the data lives (database and Redis hosts, the S3
@@ -33,6 +34,7 @@
  * Collaborators: ./createApp.ts, ./studioServices.ts, ../h5p/createH5pRuntime.ts, ../lti/platforms/syncLtiPlatforms.ts,
  *   ../lti/platforms/reencryptPlatformKeys.ts, ../lti/storage/LtiRecordCleanupJob.ts, ../grades/GradeJobEnqueuer.ts,
  *   ../grades/GradeSyncWorker.ts, ../grades/GradeSubjectCleanupJob.ts, ../privacy/purge/RetentionPurgeJob.ts,
+ *   ../privacy/auditRetention/AuditRetentionJob.ts,
  *   ../lti/nrps/nrpsServices.ts, ../config/env.ts, ../config/storageResidency.ts, ../config/validationContext.ts,
  *   ../validation/validateContent.ts, ../learningDesign/content/loadStudioContent.ts, ../web/nextWebApp.ts,
  *   ../web/webRoutes.ts (`webUpgrades`), ../learningDesign/mappe/pdf/pdfAvailability.ts, ./serverProcess.ts,
@@ -60,6 +62,7 @@ import { syncLtiPlatforms } from '../lti/platforms/syncLtiPlatforms.js';
 import { createNrpsServices } from '../lti/nrps/nrpsServices.js';
 import { LtiRecordCleanupJob } from '../lti/storage/LtiRecordCleanupJob.js';
 import { createLogger } from '../logging/logger.js';
+import { AuditRetentionJob } from '../privacy/auditRetention/AuditRetentionJob.js';
 import { RetentionPurgeJob } from '../privacy/purge/RetentionPurgeJob.js';
 import { DataEncryption } from '../security/keys/DataEncryption.js';
 import { createContentValidator } from '../validation/validateContent.js';
@@ -148,6 +151,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
     }),
     new GradeSubjectCleanupJob({ db, redis, logger }),
     new RetentionPurgeJob({ db, redis, logger, env }),
+    new AuditRetentionJob({ db, redis, logger }),
     // WHY: a server that stood still for a second or more says so in its log (NFR-002, D-144).
     new EventLoopWatch(logger),
   ];

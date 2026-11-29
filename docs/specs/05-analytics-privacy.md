@@ -259,6 +259,10 @@ audit log itself has no free-text personal data. It is kept for 2 years.
   needs its own amendment and grant (DPIA input R27).
 - **Amended (D-144, 2026-11-26):** `purge.run`'s `outcome` is `started` (a real run, before its first change, with
   the planned counts), `completed` or `failed`.
+- **Amended (D-157, 2026-11-29):** rows older than 2 years are deleted every hour, and a few minutes after each start, by one database function. The
+  function takes no input and deletes only rows past 2 years by the database's own clock. The app role may run it,
+  and still may not change or delete an audit row itself. A run that deleted rows writes `audit.retention` with the
+  three counts only.
 
 #### DATA-008 · MUST · S6 · Data-subject requests
 An admin-only tool takes a Feide ID or an `(iss, sub)` pair. It derives the learner keys for the

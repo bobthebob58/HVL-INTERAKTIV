@@ -10,12 +10,14 @@
 --     dropping the analytics views; idempotent, so every deployment runs it.
 --   - The app: SELECT, INSERT, UPDATE, DELETE on every table in `public` (also later ones, by default privileges),
 --     except Prisma's `_prisma_migrations` (nothing) and the audit tables (SELECT and INSERT only). Never TRUNCATE,
---     REFERENCES, TRIGGER, CREATE or TEMPORARY.
+--     REFERENCES, TRIGGER, CREATE or TEMPORARY. EXECUTE on one function, which deletes audit rows older than 2 years
+--     and nothing else (D-157).
 --   - Analytics: no USAGE on `public`; SELECT on the views of schema `analytics`, which show only rows stored after
 --     k-suppression (InsightSnapshot, D-106, D-107). A new view needs an amendment to D-109.
 -- Collaborators: ./01-roles.sql, ./00-views-down.sql, apps/server/src/infra/databaseRolesCli.ts (`grants`),
 --   docs/ops/database-roles.md.
--- Tests: apps/server/test/db/databaseRoles.int.test.ts, apps/server/test/db/databaseRolesDeploy.int.test.ts
+-- Tests: apps/server/test/db/databaseRoles.int.test.ts, apps/server/test/db/databaseRolesDeploy.int.test.ts,
+--   apps/server/test/db/auditRetentionGrant.int.test.ts
 
 DO $$
 BEGIN
@@ -36,6 +38,10 @@ REVOKE ALL ON TABLE public."_prisma_migrations" FROM hvli_app;
 -- SECURITY: the audit trail is append-only for the app, so a flaw in the app cannot rewrite or erase it (DATA-007).
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE public."AuditEvent", public."AuthAuditEvent", public."LibraryAuditEvent"
   FROM hvli_app;
+-- PRIVACY: the one way audit rows leave: a function with a fixed 2-year limit and no input, run as its owner (D-157).
+-- WHY: a restore (pg_restore --no-privileges) or a migration that recreates the function gives PUBLIC EXECUTE again.
+REVOKE ALL ON FUNCTION public.hvli_delete_expired_audit_rows() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.hvli_delete_expired_audit_rows() TO hvli_app;
 
 -- Analytics: aggregate views only.
 CREATE SCHEMA IF NOT EXISTS analytics;
