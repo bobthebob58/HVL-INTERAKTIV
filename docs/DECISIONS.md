@@ -7517,12 +7517,14 @@ loading of one spec per session are kept.
   the unit and integration tests 28, the end-to-end tests 9, the accessibility suite 20. Each pull request waited
   about an hour, and the next tests would reach the limit. The owner chose on 2026-11-29 to split it.
 - **Decision:** one job with five parts in a matrix, run at the same time on separate runners with the same services,
-  settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P
-  boot check), the unit and integration tests in two halves (`npm test -- --shard=1/2` and `--shard=2/2`), the
-  end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A part that
-  fails lets the others finish (`fail-fast: false`). A last job, named «Session gate» as before, waits for the parts
-  and fails unless all of them passed, so `main`'s ruleset, which requires that check, stays as it is. Each part keeps
-  a 60-minute limit, more than twice its expected time.
+  settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P boot
+  check), the unit and integration tests in two halves (`npm test -- --shard=1/2` and `--shard=2/2`, 439 test files
+  each), the end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A
+  part that fails lets the others finish (`fail-fast: false`). A last job, named «Session gate» as before, waits for
+  the parts and fails unless all of them passed, so `main`'s ruleset, which requires that check, stays as it is. It
+  runs whatever happened to the parts (`if: always()`), a cancelled run included: GitHub counts a skipped job as
+  passed, even as a required check, so a gate left out of a cancelled run would let the pull request merge. Each part
+  gets a 60-minute limit, more than twice its expected time.
 - **Alternatives considered:**
   - (a) A higher limit: the wait stays an hour and grows with the tests.
   - (b) Separate jobs written out in full, or a shared setup action: the same setup copied five times, or a local

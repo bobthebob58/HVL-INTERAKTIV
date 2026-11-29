@@ -15352,12 +15352,14 @@ took 61 of the 75 minutes <code>ci.yml</code> allows (run 46266957357): setup, i
 the unit and integration tests 28, the end-to-end tests 9, the accessibility suite 20. Each pull request waited
 about an hour, and the next tests would reach the limit. The owner chose on 2026-11-29 to split it.</li>
 <li><strong>Decision:</strong> one job with five parts in a matrix, run at the same time on separate runners with the same services,
-settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P
-boot check), the unit and integration tests in two halves (<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>), the
-end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A part that
-fails lets the others finish (<code>fail-fast: false</code>). A last job, named «Session gate» as before, waits for the parts
-and fails unless all of them passed, so <code>main</code>&#39;s ruleset, which requires that check, stays as it is. Each part keeps
-a 60-minute limit, more than twice its expected time.</li>
+settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P boot
+check), the unit and integration tests in two halves (<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>, 439 test files
+each), the end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A
+part that fails lets the others finish (<code>fail-fast: false</code>). A last job, named «Session gate» as before, waits for
+the parts and fails unless all of them passed, so <code>main</code>&#39;s ruleset, which requires that check, stays as it is. It
+runs whatever happened to the parts (<code>if: always()</code>), a cancelled run included: GitHub counts a skipped job as
+passed, even as a required check, so a gate left out of a cancelled run would let the pull request merge. Each part
+gets a 60-minute limit, more than twice its expected time.</li>
 <li><strong>Alternatives considered:</strong><ul>
 <li>(a) A higher limit: the wait stays an hour and grows with the tests.</li>
 <li>(b) Separate jobs written out in full, or a shared setup action: the same setup copied five times, or a local
@@ -19939,22 +19941,34 @@ GitHub&#39;s «Session gate» ran every command one after another in one job and
 #44: setup and the quick checks 3 minutes, the unit and integration tests 28, the end-to-end tests 9, the
 accessibility suite 20.</p>
 <ul>
+<li><strong>GitHub&#39;s result for steps 43–44</strong> (pull request #45, head <code>dd3f322</code>): «Session gate» passed in 74 min 37 s, 23 s
+inside its limit (run 46289949497: the tests 35.7 min, the end-to-end tests 11.3, the accessibility suite 23.2);
+the image build and app stack smoke test passed (run 46289949499); code scanning passed. The same commands took 13
+minutes longer than on #44 a few hours before.</li>
 <li><strong>The parts (<code>.github/workflows/ci.yml</code>).</strong> One job with a matrix of five parts on separate runners, each with the
 same services, settings and setup: the quick checks and documents, the unit and integration tests in two halves
-(<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>, 439 and 438 test files), the end-to-end tests with the live seam,
-and the accessibility suite with its report. A failing part lets the others finish. Each part has a 60-minute
-limit.</li>
+(<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>, 439 of the 878 test files each), the end-to-end tests with the live
+seam, and the accessibility suite with its report. A failing part lets the others finish. Each part has a
+60-minute limit.</li>
 <li><strong>«Session gate» decides as one.</strong> A last job with that name waits for the parts and fails unless all of them
-passed, so <code>main</code>&#39;s ruleset, which requires that check, is unchanged. It checks nothing out and runs no action.</li>
-<li><strong>Tests written first</strong> (<code>tools/doc-lint/test/ciGateParts.test.mjs</code>, 5): the five parts side by side and to the
-end, the halves covering every test, each long suite in its own part, a time limit on every job, and «Session
-gate» waiting for every part and passing only when all of them passed. All five failed on the old workflow and
-pass on the new one. The workflow check&#39;s test of a job permission now edits the «Session gate» job, since
-<code>runs-on</code> is no longer one line (<code>tools/dependency-check/test/checkWorkflows.test.mjs</code>). actionlint 1.7.12 finds
-nothing in the three workflows.</li>
-<li><strong>Documents.</strong> D-161; the Evaluator Guide&#39;s §5.1; the line references into <code>ci.yml</code> in
-<code>docs/assurance/how-it-was-built.md</code>, <code>architecture.md</code> and <code>threat-model.md</code> point at the new lines, each checked
-by its text, and three of the paper&#39;s cells say what changed.</li>
+passed, so <code>main</code>&#39;s ruleset, which requires that check, is unchanged. It runs whatever happened to the parts, a
+cancelled run included (<code>if: always()</code>): GitHub counts a skipped job as passed, even as a required check. It
+checks nothing out and runs no action.</li>
+<li><strong>Tests written first</strong> (<code>tools/doc-lint/test/ciGateParts.test.mjs</code>): the five parts side by side and to the end,
+the halves covering every test, each long suite in its own part, a time limit on every job, and «Session gate»
+waiting for every part, running whatever happened and passing only when all of them passed. All five failed on the
+old workflow and pass on the new one. A sixth, from the second read, refuses a condition that names no part or
+leaves a step running in none; with one condition misspelt (<code>&#39;check&#39;</code>) it fails, and passes again once the file is
+restored. The workflow check&#39;s test of a job permission now edits the «Session gate» job, since <code>runs-on: ubuntu-24.04</code> now occurs twice (<code>tools/dependency-check/test/checkWorkflows.test.mjs</code>). actionlint 1.7.12
+(shellcheck off) finds nothing in the three workflows.</li>
+<li><strong>A second, independent read (read-only)</strong> found no High point. Its two Medium points changed the step: «Session
+gate» first ran only when the run was not cancelled, which would have left a cancelled run&#39;s required check
+skipped and so passed, and the tests did not catch a part named wrong in a condition. Its Low points corrected the
+shard counts, two comments in <code>ci.yml</code>, the assurance paper&#39;s description of GitHub&#39;s run, and this entry.</li>
+<li><strong>Documents.</strong> D-161; the Evaluator Guide&#39;s §5.1 and two sentences of §5.2; the line references into <code>ci.yml</code> in
+<code>docs/assurance/how-it-was-built.md</code>, <code>architecture.md</code>, <code>threat-model.md</code>, <code>human-review.md</code> and <code>README.md</code>
+point at the new lines, each checked by its text, and the cells and sentences that describe GitHub&#39;s run say what
+changed; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated.</li>
 </ul>
 </li>
 </ul>

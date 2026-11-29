@@ -28,9 +28,9 @@ jobs:
     # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured durations on
     # pull request #44's run, when they ran one after another
     # (46266957357): setup, installs, build and the quick checks 3 min, the unit and integration tests 28 min, the
-    # end-to-end flows 9 min, the accessibility suite 20 min. Halved, the tests take about 15 min; with each part's
-    # own setup the longest part, accessibility, takes about 22 min. fail-fast is off, so one failing part does not
-    # cancel the others and every failure shows in one run.
+    # end-to-end flows 9 min, the accessibility suite 20 min. Expected: the halves (split by file count, not by time)
+    # about 15 min each, and with each part's own setup the longest part, accessibility, about 22 min. fail-fast is
+    # off, so one failing part does not cancel the others and every failure shows in one run.
     strategy:
       fail-fast: false
       matrix:
@@ -134,7 +134,7 @@ jobs:
       - name: Fetch, build and verify the ten real content types at pinned commits (D-078, D-047)
         run: npm run h5p:fetch-libraries
       # WHY: after the fetch, so the pattern skeletons can be checked against the installed libraries' semantics
-      # (D-084); it needs no database or service, so a broken content file fails the run before the long steps.
+      # (D-084); it needs no database or service, so a broken content file fails the checks part within minutes.
       - name: Studio content in content/ loads and is complete in nn, nb and en (PED-001, D-082)
         if: matrix.part == 'checks'
         run: npm run content:check
@@ -237,13 +237,14 @@ jobs:
         if: matrix.part == 'checks'
         run: npm run boot-check --workspace apps/server
   # WHY: `main`'s ruleset requires the check «Session gate»; this job keeps that name and passes only when every part
-  # passed (D-161). needs.parts.result is `success` only when all five parts succeeded. It runs after a failure too,
-  # so the check turns red instead of staying pending, and is left out only when the run itself was cancelled.
-  # SECURITY: it checks nothing out and runs no action; it reads one result.
+  # passed (D-161). needs.parts.result is `success` only when all five parts succeeded. SECURITY: it runs whatever
+  # happened to the parts, a cancelled run included, so the check turns red: GitHub counts a skipped job as passed,
+  # even as a required check, so a gate left out of a cancelled run would let its pull request merge.
+  # It checks nothing out and runs no action; it reads one result.
   gate:
     name: Session gate
     needs: [parts]
-    if: ${{ !cancelled() }}
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

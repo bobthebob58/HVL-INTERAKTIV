@@ -4448,19 +4448,32 @@ Append one entry per session: date, session, what was done, gate output, and any
   GitHub's «Session gate» ran every command one after another in one job and took 61 of its 75 minutes on pull request
   #44: setup and the quick checks 3 minutes, the unit and integration tests 28, the end-to-end tests 9, the
   accessibility suite 20.
+  - **GitHub's result for steps 43–44** (pull request #45, head `dd3f322`): «Session gate» passed in 74 min 37 s, 23 s
+    inside its limit (run 46289949497: the tests 35.7 min, the end-to-end tests 11.3, the accessibility suite 23.2);
+    the image build and app stack smoke test passed (run 46289949499); code scanning passed. The same commands took 13
+    minutes longer than on #44 a few hours before.
   - **The parts (`.github/workflows/ci.yml`).** One job with a matrix of five parts on separate runners, each with the
     same services, settings and setup: the quick checks and documents, the unit and integration tests in two halves
-    (`npm test -- --shard=1/2` and `--shard=2/2`, 439 and 438 test files), the end-to-end tests with the live seam,
-    and the accessibility suite with its report. A failing part lets the others finish. Each part has a 60-minute
-    limit.
+    (`npm test -- --shard=1/2` and `--shard=2/2`, 439 of the 878 test files each), the end-to-end tests with the live
+    seam, and the accessibility suite with its report. A failing part lets the others finish. Each part has a
+    60-minute limit.
   - **«Session gate» decides as one.** A last job with that name waits for the parts and fails unless all of them
-    passed, so `main`'s ruleset, which requires that check, is unchanged. It checks nothing out and runs no action.
-  - **Tests written first** (`tools/doc-lint/test/ciGateParts.test.mjs`, 5): the five parts side by side and to the
-    end, the halves covering every test, each long suite in its own part, a time limit on every job, and «Session
-    gate» waiting for every part and passing only when all of them passed. All five failed on the old workflow and
-    pass on the new one. The workflow check's test of a job permission now edits the «Session gate» job, since
-    `runs-on` is no longer one line (`tools/dependency-check/test/checkWorkflows.test.mjs`). actionlint 1.7.12 finds
-    nothing in the three workflows.
-  - **Documents.** D-161; the Evaluator Guide's §5.1; the line references into `ci.yml` in
-    `docs/assurance/how-it-was-built.md`, `architecture.md` and `threat-model.md` point at the new lines, each checked
-    by its text, and three of the paper's cells say what changed.
+    passed, so `main`'s ruleset, which requires that check, is unchanged. It runs whatever happened to the parts, a
+    cancelled run included (`if: always()`): GitHub counts a skipped job as passed, even as a required check. It
+    checks nothing out and runs no action.
+  - **Tests written first** (`tools/doc-lint/test/ciGateParts.test.mjs`): the five parts side by side and to the end,
+    the halves covering every test, each long suite in its own part, a time limit on every job, and «Session gate»
+    waiting for every part, running whatever happened and passing only when all of them passed. All five failed on the
+    old workflow and pass on the new one. A sixth, from the second read, refuses a condition that names no part or
+    leaves a step running in none; with one condition misspelt (`'check'`) it fails, and passes again once the file is
+    restored. The workflow check's test of a job permission now edits the «Session gate» job, since `runs-on:
+    ubuntu-24.04` now occurs twice (`tools/dependency-check/test/checkWorkflows.test.mjs`). actionlint 1.7.12
+    (shellcheck off) finds nothing in the three workflows.
+  - **A second, independent read (read-only)** found no High point. Its two Medium points changed the step: «Session
+    gate» first ran only when the run was not cancelled, which would have left a cancelled run's required check
+    skipped and so passed, and the tests did not catch a part named wrong in a condition. Its Low points corrected the
+    shard counts, two comments in `ci.yml`, the assurance paper's description of GitHub's run, and this entry.
+  - **Documents.** D-161; the Evaluator Guide's §5.1 and two sentences of §5.2; the line references into `ci.yml` in
+    `docs/assurance/how-it-was-built.md`, `architecture.md`, `threat-model.md`, `human-review.md` and `README.md`
+    point at the new lines, each checked by its text, and the cells and sentences that describe GitHub's run say what
+    changed; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated.
