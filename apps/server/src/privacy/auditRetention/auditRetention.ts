@@ -13,6 +13,8 @@
  *     while any table came back full, at most `AUDIT_RETENTION_MAX_CALLS` times, and the next run goes on.
  *   - PRIVACY: a run that deleted anything writes one `audit.retention` row: no actor, target type `AuditLog`, the
  *     run's day in UTC as the target, and the three counts as its only details. Nothing about a deleted row.
+ *   - Each call commits on its own, so when that row cannot be written the rows are gone all the same: the run then
+ *     fails with an error that names the three counts, which the job's failure line carries (DATA-009: numbers only).
  * Collaborators: ./AuditRetentionJob.ts (runs it every hour),
  *   apps/server/prisma/migrations/20261129120000_audit_retention/migration.sql (the function),
  *   apps/server/prisma/roles/02-grants.sql (the grant), ../../infra/prismaClient.ts.
@@ -84,7 +86,14 @@ export async function deleteExpiredAuditRows(
     total.libraryAuditEvents += batch.libraryAuditEvents;
     full = Object.values(batch).some((count) => count >= AUDIT_RETENTION_BATCH);
   }
-  if (total.auditEvents + total.authAuditEvents + total.libraryAuditEvents > 0) {
+  if (total.auditEvents + total.authAuditEvents + total.libraryAuditEvents > 0)
+    await recordRun(db, now, total);
+  return { ...total, calls };
+}
+
+/** Writes the run's `audit.retention` row; when it cannot, fails with the counts of the rows already gone. */
+async function recordRun(db: AuditRetentionDatabase, now: Date, total: BatchRow): Promise<void> {
+  try {
     await db.auditEvent.create({
       data: {
         actorUserId: null,
@@ -94,6 +103,10 @@ export async function deleteExpiredAuditRows(
         details: { ...total },
       },
     });
+  } catch (cause) {
+    const counts = `auditEvents ${total.auditEvents}, authAuditEvents ${total.authAuditEvents}, libraryAuditEvents ${total.libraryAuditEvents}`;
+    throw new Error(`audit rows deleted, but their audit.retention row was not written: ${counts}`, {
+      cause,
+    });
   }
-  return { ...total, calls };
 }

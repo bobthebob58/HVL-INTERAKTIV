@@ -37,6 +37,14 @@ describeWithServices('[DATA-007] audit rows past their 2 years, on PostgreSQL', 
 
   beforeAll(async () => {
     redis = await connectRedis(serviceEnv().REDIS_URL);
+    // WHY: rows past 2 years left by an earlier, interrupted run go first, so the counts below are this file's.
+    let left = 1;
+    while (left > 0) {
+      const [row] = await db.$queryRaw<{ n: number }[]>`
+        SELECT audit_events + auth_audit_events + library_audit_events AS n
+        FROM public.hvli_delete_expired_audit_rows()`;
+      left = Number(row?.n ?? 0);
+    }
   });
 
   afterAll(async () => {

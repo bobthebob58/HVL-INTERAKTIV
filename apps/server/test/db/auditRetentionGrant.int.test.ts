@@ -67,6 +67,8 @@ describeWithServices('[DATA-007] the deletion of audit rows under the database r
           WHERE p.oid = ${FUNCTION}::regprocedure AND a.grantee = 0) AS public`;
     // Assert
     expect(rights).toEqual({ app: true, analytics: false, public: false });
+    // WHY: analytics is refused here already for want of USAGE on `public`; the privilege check above is the one that
+    // would see an EXECUTE grant to it.
     expect(await sqlStateOf(rdb.analytics.$queryRawUnsafe(`SELECT * FROM ${FUNCTION}`))).toBe(REFUSED);
   });
 

@@ -39,6 +39,8 @@ REVOKE ALL ON TABLE public."_prisma_migrations" FROM hvli_app;
 REVOKE UPDATE, DELETE, TRUNCATE ON TABLE public."AuditEvent", public."AuthAuditEvent", public."LibraryAuditEvent"
   FROM hvli_app;
 -- PRIVACY: the one way audit rows leave: a function with a fixed 2-year limit and no input, run as its owner (D-157).
+-- WHY: a restore (pg_restore --no-privileges) or a migration that recreates the function gives PUBLIC EXECUTE again.
+REVOKE ALL ON FUNCTION public.hvli_delete_expired_audit_rows() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.hvli_delete_expired_audit_rows() TO hvli_app;
 
 -- Analytics: aggregate views only.
