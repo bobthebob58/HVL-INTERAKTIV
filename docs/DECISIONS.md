@@ -7366,3 +7366,55 @@ loading of one spec per session are kept.
   - The source scan that keeps the server from changing audit rows now also requires that the function is named
     in one source file only.
   - The runbook asks for a log store that keeps 30 days, as `privacy.howLong3` says.
+
+### D-158 · Step 42: the H5P editor's messages show ✗ and «Feil:», in the interface language, and new ones are said once (UD-013, UD-003, UD-010)
+- **Context:** H5P's editor shows what is wrong with a field as red text: in the field's `.h5p-errors` box, as a `<p>`
+  from `H5PEditor.createError` (the library selector writes its one message straight into the box), in `.libwrap.errors`
+  when a content type cannot be loaded (`h5peditor-library.js`), and in InteractiveVideo 1.26's
+  `.h5peditor-conflicting-time-msg`, which it shows by removing `h5p-hide`. Examples are a refused upload (D-155's
+  «SVG-filer kan ikkje lastast opp …»), an empty required field and letters in a number field. The text carries no icon and no
+  prefix. HVL's rule (CLAUDE.md; `UD-003` for answers) is that a message about something wrong never relies on colour
+  alone, and our own editor page already writes «✗ Feil:» before the errors it lists (`page.editor.errorLabel`). No
+  screen reader says a message when it appears (WCAG 4.1.3). The editor's frame is marked with the activity's
+  language (`h5peditor-editor.js` writes `<html lang>` from `metadata.defaultLanguage`), while the messages are in
+  the interface language. The owner, who also leads ALU, approved this design on 2026-11-29 with the recommended
+  option: a message is also said.
+- **Decision (`UD-013`, amended):**
+  - The theme's generated CSS draws «✗ Feil:» (`nn`, `nb`) or «✗ Error:» (`en`), the words of
+    `page.editor.errorLabel`, as `::before` content in front of each of those messages, with one rule per selector, so
+    a browser without `:has()` still draws the others. Its CSS alternative text is the label without the icon
+    (`content: '✗ Feil:' / 'Feil:'`), so a screen reader reads «Feil:» and then the message. The texts are the
+    theme's i18n key `editor.errorPrefix`.
+  - A theme script, `editorErrors.js`, gives every message box `lang`, the editor page's interface language
+    (`<html lang>` of the page that holds the frame, `UD-010`), and leaves it as it is when that page cannot be read.
+    It adds one node of its own: a visually hidden `role="status"` region at the end of the frame's body, made
+    before any message. When a shown box holds text the region has not said for that box, the region says
+    «Feil: …», with the label read back from the box's `--hvl-editor-error-label`. A box that is emptied or hidden is
+    forgotten, so its next message is said again.
+  - H5P's own red colour stays (D-072 amendment (f)): the text now says what the colour said.
+- **Why a region of our own, not a live region on each box:** H5P checks every field again on «Lagre» and on
+  «Kopier» (`getParams()` in `h5peditor-library-selector.js`). Each check empties the box and writes the same message
+  again (for example `h5peditor-text.js`), so a live region on the boxes would repeat, at every save and every copy,
+  each message the author has already heard. The region says a message once, after what the screen reader is
+  saying. It also says a box that arrives with its text already in it, which a live region made with its content
+  usually does not.
+- **Why generated content for the prefix, not `UD-003`'s visually hidden text node:** H5P decides that a field is
+  valid when its box has no children (`H5PEditor.checkErrors`, `$errors.children().length`) or no HTML
+  (`h5peditor-number.js`), so a node of ours directly in the box would make a valid field invalid. A node inside H5P's
+  `<p>` would not, but every check removes it with `$errors.html('')`, so it would have to be added again each time.
+  `::before` changes nothing H5P reads. `UD-003` names the hidden node for answer states, which this does not touch.
+- **Alternatives considered:**
+  - (a) A live region on each box: it repeats every message at every save and every copy (above).
+  - (b) Patching `H5PEditor.createError`: it misses the library selector's and InteractiveVideo's messages and
+    changes H5P's code path.
+  - (c) The activity's language for the prefix (D-072 amendment (c) as it stands): an English activity would show
+    «✗ Error:» before a Norwegian message.
+- **Consequences:**
+  - A message in a library's English fallback text (a widget without an `nn` or `nb` translation) is marked with the
+    interface language.
+  - A message in a box that is hidden when it is written (a collapsed list item) is not said; the author meets it
+    when they open the item.
+  - `UD-013`'s link from an error to its field with `aria-describedby` applies to our own forms. Inside H5P's editor,
+    a field's control does not point at its message, so a screen reader that comes back to the field later does not
+    read the message there. The manual protocol (§8) asks testers to note what this means.
+  - The prefix also covers the editor widgets of libraries added later, as long as they use H5P's `.h5p-errors` box.

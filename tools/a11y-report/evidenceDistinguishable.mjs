@@ -30,6 +30,12 @@ export const DISTINGUISHABLE = {
         'The validator warns when a BranchingScenario choice relies on colour coding without text',
       ),
       testCheck(['UD-021', 'V-COLOUR-WORDS'], 'The validator hints at text that refers to colour alone'),
+      testCheck(
+        ['UD-013'],
+        'Each message H5P’s editor writes about a field shows «✗ Feil:» («✗ Error:» in en) besides H5P’s red, ' +
+          'drawn and in Chromium’s accessibility tree',
+        { path: 'editorErrors', contains: '✗ Feil:' },
+      ),
     ],
     protocol: ['J2.3', 'J4.2'],
   },

@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 41 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-157; session log, steps 1–41); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4228,4 +4228,87 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server                    27141 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files, the new auditRetentionGrant among them) and the seccomp PDF sandbox,
       limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-29 · Step 42 (D-158): the H5P editor's messages show ✗ and «Feil:», not only red** — the owner, who
+  also leads ALU, approved the design with the recommended option: a message is also said. H5P's editor showed what
+  is wrong with a field (an empty required field, a refused SVG upload) as red text only, against HVL's rule that
+  something wrong never relies on colour alone, and no screen reader said it.
+  - **The prefix (`UD-013`, amended).** The theme's generated CSS draws «✗ Feil:» (`nn`, `nb`) or «✗ Error:» (`en`),
+    the words of our own editor page's error label, in front of each message H5P writes about a field: in its
+    `.h5p-errors` box, in `.libwrap.errors` and in InteractiveVideo's time conflict, with one rule each. Its CSS
+    alternative text is the label without the icon, so a screen reader reads «Feil:» and the message. The texts are
+    the theme's i18n key `editor.errorPrefix`.
+  - **Said once (`UD-013`, `UD-010`).** A new theme script, `editorErrors.js`, gives each message box the interface
+    language: the `lang` of the editor page that holds H5P's frame, whose own `lang` is the activity's. It keeps one
+    visually hidden status region of its own at the end of the frame, made before any message, and says there each
+    new message once, «Feil: …». H5P checks every field again on «Lagre» and «Kopier», emptying and refilling each
+    box, and the region says nothing then. It adds nothing inside H5P's boxes: H5P judges a field valid when its box
+    has no children. H5P's own red stays.
+  - **Tests that failed first:**
+    - the generated CSS's prefix in the three languages, its rule, and the build's refusal of a prefix without ✗
+      (8 tests);
+    - the script's tests (its file was missing);
+    - the theme's file list;
+    - the new browser test in the real editor (no prefix drawn).
+  - **What the tests show:** in the real editor with a real ImageHotspots activity in nynorsk, an empty title and a
+    refused SVG upload show «✗ Feil:» in front of the message. Chromium's own accessibility tree holds «Feil:» and the
+    message, without the ✗. The box has `lang="nn"`, and the status region says «Feil: …» once. When H5P checks the
+    title again with the same message, the region says nothing; the refusal that follows is the one thing it says.
+    For an author with an English interface, the prefix is «✗ Error:» and the box is marked `en`, while H5P's frame
+    keeps the activity's `nn`. Filled in again, the title counts as valid: its box is empty. axe finds nothing new on
+    the ImageHotspots editor with a message showing, in the light theme and with forced colours.
+  - **A second, independent read (read-only)** found no High point. Its Medium point was true: the first design
+    made every box a live region, so each «Lagre» and «Kopier» would have read every open message again. The status
+    region replaced it. Its Low points changed:
+    - one CSS rule per selector, so a browser without `:has()` still draws the others;
+    - the unknown-library message and InteractiveVideo's time conflict are covered;
+    - a box that arrives with its message already in it is said too;
+    - the browser test reads Chromium's accessibility tree, not Playwright's model of it;
+    - D-158 states the reason against a hidden text node exactly, and drops a sentence no test showed;
+    - the link from an error to its field (`aria-describedby`, `UD-013`) is recorded as applying to our own forms,
+      not to H5P's editor, and the manual protocol asks testers what that means.
+  - The browser test and the new accessibility case ran three ways before the first push, and passed each time:
+    - as written: 19 s and 34 s;
+    - with every answer 1.5 s late: 57 s and 77 s;
+    - with all four processors busy: 43 s and 59 s.
+  - Screenshots of the editor with both messages, in nn at 1280 and 390 px, went to the owner during the work.
+  - The manual protocol §8 asks testers to confirm with each screen reader that a message is read once, as «Feil:»
+    and the message, and not again on «Lagre» or «Kopier». The conformance report's evidence for 1.4.1 and 4.1.3
+    names the new tests.
+  - The gate ran on commit `3b459fa38f23`, after the second read's corrections. Nothing failed that does not fail in
+    this container for every step. The accessibility run on that commit (601 tests in 20 files) is recorded in the
+    conformance report. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 229 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --from-run=<the gate's run>   recorded commit 3b459fa38f23 (clean)
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             244 passed (20 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```

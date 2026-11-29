@@ -5,6 +5,7 @@
  * Where the library draws its own ✓/✗ icon, the prefix is the label alone, so no icon appears twice.
  * Where two entries match one element, the label rule comes later and wins over the icon-and-label rule.
  * `--hvl-feedback-*-shown`: the targets whose label src/feedbackPrefixes.js shows as text (no pseudo-element).
+ * Last: the prefix of the H5P editor's messages (D-158), in the language of their box.
  */
 
 :root {
@@ -20,6 +21,8 @@
   --hvl-feedback-correct-label: 'Riktig:';
   --hvl-feedback-incorrect-prefix: '✗ Feil:';
   --hvl-feedback-incorrect-label: 'Feil:';
+  --hvl-editor-error-prefix: '✗ Feil:';
+  --hvl-editor-error-label: 'Feil:';
 }
 
 :lang(nb),
@@ -28,6 +31,8 @@
   --hvl-feedback-correct-label: 'Riktig:';
   --hvl-feedback-incorrect-prefix: '✗ Feil:';
   --hvl-feedback-incorrect-label: 'Feil:';
+  --hvl-editor-error-prefix: '✗ Feil:';
+  --hvl-editor-error-label: 'Feil:';
 }
 
 :lang(en) {
@@ -35,6 +40,8 @@
   --hvl-feedback-correct-label: 'Correct:';
   --hvl-feedback-incorrect-prefix: '✗ Incorrect:';
   --hvl-feedback-incorrect-label: 'Incorrect:';
+  --hvl-editor-error-prefix: '✗ Error:';
+  --hvl-editor-error-label: 'Error:';
 }
 
 .h5p-multichoice .h5p-answer.h5p-should .h5p-alternative-inner::before,
@@ -93,4 +100,45 @@
   text-indent: 0;
   white-space: nowrap;
   word-break: normal;
+}
+
+.h5p-errors > p::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.h5p-errors:not(:empty):not(:has(> *))::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.libwrap.errors > p::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.h5peditor-conflicting-time-msg::before {
+  content: var(--hvl-editor-error-prefix) / var(--hvl-editor-error-label);
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.hvl-editor-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

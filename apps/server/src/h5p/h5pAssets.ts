@@ -1,7 +1,8 @@
 /**
  * h5pAssets — the files the player and the editor add to Lumi's lists: the H5P Core 1.28 files that h5p-server
  * 10.0.4 leaves out, the one editor script H5P would load in a way our page policy refuses, and HVL's theme for H5P
- * (tokens, Daylight mapping, theme, feedback prefixes, the content and editor markup repairs, reduced motion).
+ * (tokens, Daylight mapping, theme, feedback prefixes, the content and editor markup repairs, the editor's message
+ * boxes, reduced motion).
  *
  * Why: Lumi 10.0.4's asset lists were written for Core 1.27. Core 1.28 adds the theme ("Daylight") styles and
  *      fonts (F3 in spec 01 §1). The editor list also lacks the tooltip and table styles and two core scripts
@@ -14,11 +15,11 @@
  *      `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme is added here too, after the
  *      core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The two markup
- *      repair scripts (D-080) and the reduced-motion script (UD-009) need the same documents as the prefix script,
- *      so they are loaded the same way. The xAPI bridge (LTI-010) is different: it runs only in the player document
- *      and only for learners (D-102), so its scripts are the player's last ones, never the editor's, and the player
- *      page removes them for anyone else (./render/xapiBridgeConfig.ts).
- * Spec: H5P-001, UD-003, UD-009, UD-011, UD-030, LTI-010, H5P-009
+ *      repair scripts (D-080), the script for the editor's messages (D-158) and the reduced-motion script (UD-009)
+ *      need the same documents as the prefix script, so they are loaded the same way. The xAPI bridge (LTI-010) is
+ *      different: it runs only in the player document and only for learners (D-102), so its scripts are the player's
+ *      last ones, never the editor's, and the player page removes them for anyone else (./render/xapiBridgeConfig.ts).
+ * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own
  *     H5PCore lists (`h5p.classes.php`), checked by a test against the fetched core.
@@ -26,8 +27,8 @@
  *     so is the picture tool's script, which comes after the core scripts and before the theme's.
  *   - Theme URLs are `<baseUrl>/theme/<name>?version=<content hash>`; only the names in `HVL_THEME_FILES` are served
  *     there (../http/routes/staticRoutes.ts). The tokens come before the Daylight mapping, which comes before the
- *     theme, the feedback styles, the indicator styles (drop zones, task dots) and the prefixes; the prefix, repair
- *     and reduced-motion scripts come after every core script.
+ *     theme, the feedback styles, the indicator styles (drop zones, task dots) and the prefixes; the prefix, repair,
+ *     message-box and reduced-motion scripts come after every core script.
  *   - The bridge's files (`XAPI_BRIDGE_FILES`) are never in `HVL_THEME_FILES`, which also feeds the editor; they come
  *     last in the player's scripts, after the theme's, and are served under the same `/theme/` path (D-115).
  *   - The files are resolved through the packages' `exports` at start-up; a missing file stops the server.
@@ -98,6 +99,7 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['feedbackPrefixes.js', '@hvl-interaktiv/hvl-h5p-theme/feedbackPrefixes.js'],
   ['a11yRepairs.js', '@hvl-interaktiv/hvl-h5p-theme/a11yRepairs.js'],
   ['a11yEditorRepairs.js', '@hvl-interaktiv/hvl-h5p-theme/a11yEditorRepairs.js'],
+  ['editorErrors.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrors.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
 ];
 

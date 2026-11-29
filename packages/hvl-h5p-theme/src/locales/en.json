@@ -2,5 +2,8 @@
   "feedback": {
     "correctPrefix": "✓ Correct:",
     "incorrectPrefix": "✗ Incorrect:"
+  },
+  "editor": {
+    "errorPrefix": "✗ Error:"
   }
 }

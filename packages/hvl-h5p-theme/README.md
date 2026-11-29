@@ -7,8 +7,10 @@ iframe content and the editor's iframe, which the web app's CSS never reaches. I
 Daylight theme: the design tokens point Daylight's custom properties at HVL's colours, and this package adds HVL's
 typography (`UD-002`), the two-tone focus ring (`UD-004`), 24 px targets (`UD-005`), reduced motion for CSS and for
 H5P's jQuery animations (`UD-009`) and forced colours (`UD-012`), and shows every correct or incorrect answer with an
-icon and a text prefix, not by colour alone (`UD-003`), also in the question types the containers offer. It also
-repairs, at run time, H5P markup barriers that an attribute-only change can remove (`UD-030`, D-080).
+icon and a text prefix, not by colour alone (`UD-003`), also in the question types the containers offer. In H5P's
+editor, each message H5P writes about a field starts with «✗ Feil:» («✗ Error:» in English), in the interface
+language, and a new message is said once by a status region of the theme (`UD-013`, D-158). It also repairs, at run
+time, H5P markup barriers that an attribute-only change can remove (`UD-030`, D-080).
 
 ## How to run
 
@@ -18,13 +20,14 @@ npm run check --workspace packages/hvl-h5p-theme       # fail when it is out of 
 npx vitest run --root packages/hvl-h5p-theme           # generator, structure and script tests
 cd apps/server && npx vitest run test/h5p/hvlTheme test/h5p/hvlFeedback   # real types in Chromium
 cd apps/server && npx vitest run test/h5p/a11yRepairs.browser.int.test.ts   # the repaired controls by keyboard
+cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # the editor's messages (D-158)
 ```
 
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
 `customization.global` (`apps/server/src/h5p/h5pAssets.ts`), in this order, after Core's own styles:
 `tokens.css`, `h5p-daylight.css` (both from `@hvl-interaktiv/design-tokens`), `hvl-h5p-theme.css`,
 `hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the scripts
-`feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js` and `reducedMotion.js`. A learner's player page
+`feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js` and `reducedMotion.js`. A learner's player page
 (never the editor, never an author's preview) then gets the xAPI bridge's five scripts last:
 `xapiSingleChoiceSet.js`, `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js` and `xapiBridge.js`
 (`XAPI_BRIDGE_FILES`, D-102, D-115, D-151, D-154).
@@ -42,15 +45,17 @@ The server serves the files under `/h5p/theme/<name>?version=<content hash>` and
 | `src/reducedMotion.js` | Browser script: turns H5P's jQuery animations off (`H5P.jQuery.fx.off`) while the reader asks for reduced motion |
 | `src/a11yRepairs.js` | Browser script: names, roles and levels the content types' own markup (what a learner sees) lacks (D-080; documented in its header) |
 | `src/a11yEditorRepairs.js` | Browser script: names, roles and labels H5P's editor, its widgets and the hub's list lack, and `inert` on the parts BranchingScenario's tour fades (D-080; documented in its header) |
+| `src/editorErrors.js` | Browser script: gives each message box of H5P's editor (`.h5p-errors`, `.libwrap.errors`, InteractiveVideo's time conflict) the interface language (`lang` of the page that holds the frame), and says each new message once, «Feil: …», in a visually hidden `role="status"` region of its own; it adds nothing inside H5P's boxes, since H5P judges a field valid by its empty box (D-158) |
 | `src/xapiSingleChoiceSet.js` | Player-only browser script: the answer of a SingleChoiceSet's question as the set itself recorded it (the stored index of the chosen alternative), for the one statement the bridge does not send as the library wrote it (D-151; `window.hvliXapiSingleChoiceSet`) |
 | `src/xapiBranchingChoices.js` | Player-only browser script: hands the bridge the `answered` statement a BranchingScenario keeps for each choice at a decision and does not dispatch (D-154; `window.hvliXapiBranchingChoices`) |
 | `src/xapiStatements.js` | Player-only browser script: D-115's root and gradable-result tests and the cut of a statement to what the server stores (`window.hvliXapiStatements`) |
 | `src/xapiBatching.js` | Player-only browser script: batch sizes (50 items, 60 000 bytes), fitting, the answer's outcome by status, back-off (`window.hvliXapiBatching`) |
 | `src/xapiBridge.js` | Player-only browser script, last on the page: registers on H5P's dispatcher in the player document (not in Core's iframe), reads the inert `#hvl-xapi-bridge` configuration, sends batches every 2 s with the Bearer ltik or the CSRF token, flushes on `pagehide` with `keepalive`; no storage, cookies or console (LTI-003, ESLint) |
-| `src/locales/{nn,nb,en}.json` | `feedback.correctPrefix` and `feedback.incorrectPrefix` (`✓ Riktig:` / `✗ Feil:`, `✓ Correct:` / `✗ Incorrect:`) |
+| `src/locales/{nn,nb,en}.json` | `feedback.correctPrefix` and `feedback.incorrectPrefix` (`✓ Riktig:` / `✗ Feil:`, `✓ Correct:` / `✗ Incorrect:`), and `editor.errorPrefix` for the editor's messages (`✗ Feil:`, `✗ Error:`) |
 | `scripts/buildFeedbackPrefixes.mjs` | Generates `dist/hvl-feedback-prefixes.css` from the locales and targets; `--check` for drift |
 | `scripts/feedbackTargetList.mjs` | Reads and checks `src/feedbackTargets.json` for the generator |
-| `dist/hvl-feedback-prefixes.css` | Generated: `:lang()` prefix texts, the target lists for the script, the `::before` and `::after` prefixes |
+| `scripts/editorErrorPrefix.mjs` | The generator's part for the editor's messages: the prefix and label per language, one `::before` rule for each place H5P writes a message, and the status region's hidden style (D-158) |
+| `dist/hvl-feedback-prefixes.css` | Generated: `:lang()` prefix texts, the target lists for the script, the `::before` and `::after` prefixes, and the editor messages' prefix |
 | `test/` | Generator, theme structure and script (jsdom) tests; `test/support/` opens the jsdom documents (`prefixDocument.ts` for the prefixes, `repairDocument.ts` for both repair scripts, `bridgeDocument.ts` for the xAPI bridge with P1's fixtures) |
 | `.gitignore` | Re-includes `dist/` (the root ignores every `dist/`) |
 
