@@ -4230,30 +4230,48 @@ Append one entry per session: date, session, what was done, gate output, and any
       limits of this container (DATA-010, MAPPE-004)
   ```
 - **2026-11-29 · Step 42 (D-158): the H5P editor's messages show ✗ and «Feil:», not only red** — the owner, who
-  also leads ALU, approved the design with the recommended option: the message is also announced. H5P's editor
-  showed what is wrong with a field (an empty required field, a refused SVG upload) as red text only, against HVL's
-  rule that something wrong never relies on colour alone, and no screen reader announced it.
+  also leads ALU, approved the design with the recommended option: a message is also said. H5P's editor showed what
+  is wrong with a field (an empty required field, a refused SVG upload) as red text only, against HVL's rule that
+  something wrong never relies on colour alone, and no screen reader said it.
   - **The prefix (`UD-013`, amended).** The theme's generated CSS draws «✗ Feil:» (`nn`, `nb`) or «✗ Error:» (`en`),
-    the words of our own editor page's error label, before each message in a field's `.h5p-errors` box. Its CSS
+    the words of our own editor page's error label, in front of each message H5P writes about a field: in its
+    `.h5p-errors` box, in `.libwrap.errors` and in InteractiveVideo's time conflict, with one rule each. Its CSS
     alternative text is the label without the icon, so a screen reader reads «Feil:» and the message. The texts are
     the theme's i18n key `editor.errorPrefix`.
-  - **The box (`UD-013`, `UD-010`).** A new theme script, `editorErrors.js`, gives each box the interface language
-    (the `lang` of the editor page that holds H5P's frame, whose own `lang` is the activity's) and
-    `aria-live="polite"`. It writes these two attributes and nothing else: H5P judges a field valid when its box has
-    no children, so a node of ours there would break H5P. H5P's own red stays.
-  - **Tests that failed first:** the generated CSS's prefix in the three languages and its rule, and the build's
-    refusal of a prefix without ✗ (8 tests); the script's tests (its file was missing); the theme's file list; and
-    the new browser test in the real editor (no prefix drawn).
+  - **Said once (`UD-013`, `UD-010`).** A new theme script, `editorErrors.js`, gives each message box the interface
+    language: the `lang` of the editor page that holds H5P's frame, whose own `lang` is the activity's. It keeps one
+    visually hidden status region of its own at the end of the frame, made before any message, and says there each
+    new message once, «Feil: …». H5P checks every field again on «Lagre» and «Kopier», emptying and refilling each
+    box, and the region says nothing then. It adds nothing inside H5P's boxes: H5P judges a field valid when its box
+    has no children. H5P's own red stays.
+  - **Tests that failed first:**
+    - the generated CSS's prefix in the three languages, its rule, and the build's refusal of a prefix without ✗
+      (8 tests);
+    - the script's tests (its file was missing);
+    - the theme's file list;
+    - the new browser test in the real editor (no prefix drawn).
   - **What the tests show:** in the real editor with a real ImageHotspots activity in nynorsk, an empty title and a
-    refused SVG upload show «✗ Feil:» before the message, and the accessibility tree reads «Feil: …» without the ✗.
-    The box has `lang="nn"` and is a polite live region. For an author with an English interface, the prefix is
-    «✗ Error:» and the box is marked `en`, while H5P's frame keeps the activity's `nn`. Filled in again, the title
-    counts as valid: its box is empty. axe finds nothing new on the ImageHotspots editor with a message showing, in
-    the light theme and with forced colours.
+    refused SVG upload show «✗ Feil:» in front of the message. Chromium's own accessibility tree holds «Feil:» and the
+    message, without the ✗. The box has `lang="nn"`, and the status region says «Feil: …» once. When H5P checks the
+    title again with the same message, the region says nothing; the refusal that follows is the one thing it says.
+    For an author with an English interface, the prefix is «✗ Error:» and the box is marked `en`, while H5P's frame
+    keeps the activity's `nn`. Filled in again, the title counts as valid: its box is empty. axe finds nothing new on
+    the ImageHotspots editor with a message showing, in the light theme and with forced colours.
+  - **A second, independent read (read-only)** found no High point. Its Medium point was true: the first design
+    made every box a live region, so each «Lagre» and «Kopier» would have read every open message again. The status
+    region replaced it. Its Low points changed:
+    - one CSS rule per selector, so a browser without `:has()` still draws the others;
+    - the unknown-library message and InteractiveVideo's time conflict are covered;
+    - a box that arrives with its message already in it is said too;
+    - the browser test reads Chromium's accessibility tree, not Playwright's model of it;
+    - D-158 states the reason against a hidden text node exactly, and drops a sentence no test showed;
+    - the link from an error to its field (`aria-describedby`, `UD-013`) is recorded as applying to our own forms,
+      not to H5P's editor, and the manual protocol asks testers what that means.
   - The browser test and the new accessibility case ran three ways before the first push, and passed each time:
-    - as written: 21 s and 42 s;
-    - with every answer 1.5 s late: 55 s and 77 s;
-    - with all four processors busy: 39 s and 53 s.
+    - as written: 19 s and 34 s;
+    - with every answer 1.5 s late: 57 s and 77 s;
+    - with all four processors busy: 43 s and 59 s.
   - Screenshots of the editor with both messages, in nn at 1280 and 390 px, went to the owner during the work.
   - The manual protocol §8 asks testers to confirm with each screen reader that a message is read once, as «Feil:»
-    and the message. The conformance report's evidence for 1.4.1 and 4.1.3 names the new tests.
+    and the message, and not again on «Lagre» or «Kopier». The conformance report's evidence for 1.4.1 and 4.1.3
+    names the new tests.
