@@ -65,7 +65,9 @@
 1. Read `PROGRESS.md`. Find the first session that is not done. Read ONLY the specs it lists.
 2. Plan in Plan Mode. Keep to ONE milestone. Do not scaffold future sessions' features.
 3. Implement in small files with headers and TSDoc as you go (not afterwards).
-4. Run the session gate from `docs/EVALUATOR-GUIDE.md` §5 and paste its output into `PROGRESS.md`.
+4. Run the gate from `docs/EVALUATOR-GUIDE.md` §5: a milestone session its row; a security repair step the full gate
+   or the targeted check that §5.2 names for its risk (D-160). Paste its output into `PROGRESS.md`, with GitHub's
+   result for the last pull request whose run has finished since the previous entry.
 5. Regenerate `docs/TRACEABILITY.md`, update the `PROGRESS.md` checklist and log, then make a conventional commit with a `Refs:` footer.
 
 Operational rules:
@@ -81,6 +83,10 @@ Operational rules:
   (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/`) also with every answer delayed about 1.5 s
   and with every processor busy. GitHub's runner is slower and exposes waits that rely on timing
   (`docs/EVALUATOR-GUIDE.md` §5.1).
+- **Steps share a pull request (owner's decision, 2026-11-29):** related steps that get the targeted check go in one
+  pull request, two to four at a time, as the approved plan names them; a step that needs the full gate shares one
+  only with documents-only steps. Open the pull request when its last step is done (`docs/EVALUATOR-GUIDE.md` §5.2,
+  D-160).
 - **Two papers kept true (owner's request, 2026-11-28):** a step that changes what the service does about security
   or privacy updates the row it touches in `docs/assurance/compared-with-h5p.md`, or adds one, in the same pull
   request; a row states only what a named file or test shows. A new residual in `docs/privacy/DPIA-INPUT.md` §12

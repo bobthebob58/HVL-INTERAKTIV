@@ -7418,3 +7418,95 @@ loading of one spec per session are kept.
     a field's control does not point at its message, so a screen reader that comes back to the field later does not
     read the message there. The manual protocol (§8) asks testers to note what this means.
   - The prefix also covers the editor widgets of libraries added later, as long as they use H5P's `.h5p-errors` box.
+
+### D-159 · Step 43: Dependabot's five minor and patch updates of November taken by hand (SEC-007)
+- **Context:** Dependabot's monthly run of 2026-11-27 opened one grouped pull request (#38) with five updates, two
+  minor and three patch: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1176.0 → 3.1177.0, `@axe-core/playwright`
+  4.14.0 → 4.14.1, `eslint-plugin-jsdoc` 65.5.3 → 65.5.4 and `@types/react` 19.3.0 → 19.3.1. Its checks passed, on a
+  `main` before steps 36–42 (723fb25). Its lock file writes `apps/web`'s `@types/react` as `^19.3.1`, while the
+  manifest pins `19.3.1`. The owner asked on 2026-11-29 for the update to be taken.
+- **Decision — the five updates by exact pin, with Dependabot's resolution.** One `npm install --save-exact` per
+  workspace with Dependabot's versions, so the lock file's workspace entries equal the manifests. npm's own run then
+  also takes `@es-joy/jsdoccomment` 1.2.3, which `eslint-plugin-jsdoc` brings for linting, with a newer
+  `@types/estree` and a nested `comment-parser`; Dependabot's proposal keeps it at 1.2.1. That one entry is
+  Dependabot's, and a following `npm install --package-lock-only` keeps it. The lock file's 20 changed package entries
+  are then the same versions and checksums as Dependabot's proposal. Its three workspace entries equal the manifests:
+  the root's equals Dependabot's, and `apps/server`'s and `apps/web`'s differ from it only by the `^` and by what step
+  39 removed from `apps/server`'s manifest. Newer releases of four of the five packages, some published that week, are
+  left for the next monthly run: Dependabot's versions are the ones its run proposed and its checks passed.
+- **Read before taking them (D-147).** The old and new published files side by side (`npm diff`). In the running
+  server, `@aws-sdk/*` changes version strings and, in `nested-clients`, the models of the credential services (STS,
+  sign-in), which the server does not call: it signs with the keys it is given. `@smithy/core` 3.41.1 keeps an abort's
+  reason on the error it throws and stops retrying once a request is aborted; the server passes no abort signal to S3
+  (`src/h5p/storage/`, `src/infra/s3Client.ts`). For testing, `@axe-core/playwright` 4.14.1 checks that a frame can
+  run scripts before it injects axe, and drops a frame that cannot in the same empty `catch` as one that takes longer
+  than 1 s. `axeScan` already fails a scan whose results miss a shown H5P frame (`axeFrames.ts`), so its headers stay
+  true. It also honours `iframes: false`, which our scans do not set.
+- **Decision — `@types/react` keeps npm's layout.** The root copy stays 19.3.0, because npm does not replace a copy
+  that still satisfies everything that asks for it: `@types/react-dom` (`^19.3.0`, a development package of
+  `apps/web`) and Prisma Studio's packages (`@prisma/studio-core` and, through it, `@visx/*` and Radix), which
+  `apps/server`'s `prisma` tool brings for development. 19.3.1 is nested under `apps/web`, as in Dependabot's
+  proposal, so `apps/web`'s typecheck loads both copies. Type files only: nothing runs from either copy, and the
+  typecheck covers both. `npm dedupe` would also move 22 packages nothing asked to move, so it is not used.
+- **Decision — the architecture paper names the pinned versions.** Its package table named `@aws-sdk/client-s3`
+  3.1155.0 and `openid-client` 6.8.8, both already behind the manifests. Checked row by row against the manifests and
+  the lock file, it now names `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 and `openid-client` 6.9.1; the
+  table's other npm versions match.
+- **Consequences:** nothing the service does changes. The SBOM lists 443 npm packages, as before, 16 of them with a
+  new version (`@aws-sdk/*`, `@smithy/core`); the lock file holds 947 registry packages, one more than before (the
+  nested `@types/react`). #38 is then out of date: Dependabot closes such a pull request when it next looks at it, or
+  the owner closes it.
+- **Found on the way, not changed here (UD-030, WCAG 4.1.2):** the two accessibility files that scan inside H5P's
+  frames (`a11y/axeContentTypes.a11y.test.ts`, `a11y/axeEditor.a11y.test.ts`) pass as written and with every processor
+  busy, 53 of 53. With every answer 1.5 s late, the Column editor's «Collapse all content» button
+  (`h5peditor-button-collapse`) has no accessible name in both colour modes: H5P's list editor
+  (`h5peditor-list-editor.js`, `handleResize`) hides the button's label with `no-label` when it measures too little
+  room beside the list's own button, and the button has no `aria-label`. At 390 px width it has no name at normal
+  speed too, every time. The update does not cause it: with `@axe-core/playwright` 4.14.0 the slowed scan shows the
+  same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
+  give other controls) is a step of its own for the owner to decide.
+
+### D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)
+- **Context:** since the S6 gate, every security repair step ran its full gate in the development container before its
+  first push: the list each step's gate output shows, about an hour with the Docker smoke test. GitHub then ran its
+  own full check on the pull request («Session gate», which `main`'s ruleset requires; about an hour, 61 of the 75
+  minutes `ci.yml` allows for pull request #44), and again on the merge to `main`. GitHub's run is the one that
+  counts, and it also runs the test files this container cannot (a privileged database, the seccomp PDF sandbox). Both
+  grow with every test. The owner asked on 2026-11-29 whether the full local run is needed every time, and chose
+  tiered checks; asked then whether changes could share a pull request, the owner chose that too, starting with steps
+  43 and 44.
+- **Decision — which check (Evaluator Guide §5.2).** A milestone session still runs its row of §5. A security repair
+  step runs its full gate here before the first push when it changes what the service does about security or privacy
+  (a row of `docs/assurance/compared-with-h5p.md` or `docs/privacy/DPIA-INPUT.md` changes because the code changes),
+  the database (schema, migrations, roles, grants), sign-in, the LTI launch or grade sync, the image, the deploy
+  files, a workflow or a check itself, or when it takes a major version or an update whose published files change code
+  the server or the browser runs (D-147); when in doubt, the full gate. Any other step, a documents-only step among
+  them, gets the targeted check: the quick checks every time (typecheck, lint, formatting, CSS lint, doc-lint, file
+  sizes, traceability, the spec website, `content:check`, `tokens:check`, the privacy inventory check, `docs:api`; the
+  dependency checks and the SBOM when a manifest or the lock file changes), the step's new and changed test files and
+  the tests that import the code it changes (`vitest related`), the `tools` project when a document or `content/`
+  changes, each new or changed browser test three ways (the owner's rule of 2026-11-28, Evaluator Guide §5.1, stays),
+  the accessibility suite when a page, the theme or that suite changes, and the build when `apps/web` or a package
+  changes.
+- **Decision — which steps share a pull request.** Related steps that get the targeted check share one pull request,
+  two to four at a time, as the plan the owner approves names them; a step with nothing related may go alone. A step
+  that needs the full gate shares one only with steps that change documents alone. The pull request is opened when its
+  last step is done, since each push to an open pull request starts GitHub's run again. Each step keeps its commits,
+  decision entry and `PROGRESS.md` entry; a repair after a red GitHub run belongs to the step it repairs. Steps 43
+  (its full gate) and 44 (documents) are the first pair.
+- **Decision — where the results are written.** A step's `PROGRESS.md` entry names its check and holds what ran here.
+  GitHub's result for a pull request goes into the first entry written after its run has finished, since a commit
+  after the green run would start the hour-long run again. CLAUDE.md §4 step 4 says so.
+- **Alternatives considered:**
+  - (a) The full gate in both places for every step: each step waits about two hours on checks, and the time grows
+    with the tests.
+  - (b) GitHub's run only: a fault would then first show an hour after the push, and the slowed and loaded browser
+    runs, which GitHub does not do, would be lost.
+  - (c) GitHub's run split into parallel parts: it shortens GitHub's run, not the local one. With 61 of 75 minutes
+    used on pull request #44, it is the next step to propose to the owner.
+- **Consequences:** of the faults the local runs found and GitHub's did not (`docs/assurance/how-it-was-built.md`
+  §5.1), the ones that depended on test order came from S6's per-requirement runs, which a step's full gate does not
+  repeat either, and the ones under full processor load came from S5's runs; the slowed and loaded runs of new and
+  changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
+  end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
+  first shows in GitHub's run, about an hour after the push. Nothing the service does changes.

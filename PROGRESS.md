@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4311,4 +4311,136 @@ Append one entry per session: date, session, what was done, gate output, and any
       (needs the privileged database, like DATA-010's tests)
   $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-29 · Step 43 (D-159): Dependabot's five minor and patch updates of November, taken by hand** — the owner
+  asked for Dependabot's pull request #38 to be taken. Its checks had passed, on a `main` before steps 36–42, and its
+  lock file wrote one version with a `^` where the manifest pins it exactly.
+  - **The updates (`SEC-007`).** By exact pin: `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 (the file
+    storage), `@axe-core/playwright` 4.14.1 (the accessibility scanner in the tests), `eslint-plugin-jsdoc` 65.5.4
+    (the comment checker) and `@types/react` 19.3.1 (type files of the web app). The lock file's 20 changed package
+    entries are the versions and checksums of Dependabot's proposal; one of them, `@es-joy/jsdoccomment` 1.2.1, is
+    Dependabot's where npm would have taken 1.2.3, published on the day of Dependabot's run. Newer releases wait for
+    the next monthly run.
+  - **Read before they were taken.** The old and new published files side by side. The storage packages change version
+    strings, the models of credential services the server does not call, and, in `@smithy/core`, what an aborted
+    request reports; the server never aborts a request to S3. The scanner adapter now checks that a frame can run
+    scripts before it scans it, and drops one that cannot without a word, as it drops a slow one; our scans already
+    fail when they miss a shown H5P frame, and the `[UD-030] control` test in
+    `apps/server/a11y/axeContentTypes.a11y.test.ts` still shows that.
+  - **`@types/react`** stays 19.3.0 at the root, which still fits `@types/react-dom` and the packages of Prisma's
+    database tool (development only), and 19.3.1 is nested for `apps/web`, as in Dependabot's proposal. Nothing runs
+    from type files; the typecheck passes with both.
+  - **The architecture paper** named `@aws-sdk/client-s3` 3.1155.0 and `openid-client` 6.8.8, both already behind; it
+    now names the pinned versions, and its other npm versions were checked against the manifests.
+  - **What the checks show:** every version is pinned and every licence fits; the advisory check finds nothing new;
+    the SBOM lists 443 npm packages, as before, 16 with a new version. Typecheck, lint over every file with the new
+    comment checker, and formatting pass with nothing new. The 30 storage tests pass against the S3 emulator
+    (`apps/server/test/h5p/S3TemporaryFileStorage.test.ts`, `S3ContentFileStore.test.ts`, `s3Objects.test.ts`,
+    `contentStorage.int.test.ts`, `activityFileLimits.int.test.ts`, `sharedState.int.test.ts` and
+    `apps/server/test/infra/s3Client.test.ts`).
+  - **The scans inside H5P's frames, run three ways:** the two accessibility files that scan inside the player's and
+    the editor's frames (`apps/server/a11y/axeContentTypes.a11y.test.ts`, `axeEditor.a11y.test.ts`) pass as written
+    (53 of 53, 245 s) and with all four processors busy (53 of 53, 324 s). With every answer 1.5 s late (1 093 s), 51
+    pass and 2 fail: the Column editor's «Collapse all content» button has no name a screen reader can read, in both
+    colour modes. H5P's list editor hides the button's text when it measures too little room, and gives it no other
+    name; at 390 px width that happens every time, at normal speed. The update does not cause it: the old scanner
+    4.14.0 shows the same in two of three slowed runs, the new one in three of three. Repairing it is a step of its
+    own, for the owner to decide (D-159).
+  - The gate ran on commit `b9e71ed66c45`. Nothing failed that does not fail in this container for every step. The
+    accessibility run on that commit is recorded in the conformance report: 601 tests in 20 files, as before. One item
+    left to review by hand is gone, the MultiChoice score bar caught mid-animation, which earlier runs with the old
+    scanner showed in some runs (steps 40 and 42) and not in others (step 41). Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 230 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --from-run=<the gate's run>   recorded commit b9e71ed66c45 (clean)
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             244 passed (20 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-29 · Step 44 (D-160): the check a step runs before its push follows its risk, and low-risk steps share a
+  pull request** — the owner asked whether the full local check is needed every time and whether changes could share a
+  pull request, and chose both: «tiered checks», then «batch 43 and 44». Documents only; nothing the service does
+  changes.
+  - **Which check (Evaluator Guide §5.2).** A milestone session still runs its row of §5. A security repair step runs
+    its full gate here before the first push when it changes security or privacy behaviour, the database, sign-in, the
+    LTI launch or grade sync, the image, the deploy files, a workflow or a check, or takes a major version or an
+    update that changes code we run; when in doubt, the full gate. Any other step, documents-only steps among them,
+    gets the targeted check: the quick checks every time, the tests that import what it changes, the `tools` tests
+    when a document changes, its new or changed browser tests three ways, the accessibility suite when a page, the
+    theme or that suite changes, and the build when the web app or a package changes. GitHub's «Session gate» still
+    runs on every pull request.
+  - **Which steps share a pull request.** Related steps that get the targeted check go in one pull request, two to
+    four at a time, as the approved plan names them; a step that needs the full gate shares one only with
+    documents-only steps. The pull request is opened when its last step is done. Steps 43 and 44 are the first pair.
+  - **Where results go.** A step's entry names its check and holds what ran here; GitHub's result for a pull request
+    goes into the first entry written after its run has finished. GitHub's result for step 42 (pull request #44, head
+    `b8d2014`): «Session gate» passed (run 46266957357, 61 of the 75 minutes `ci.yml` allows), the image build and app
+    stack smoke test passed (run 46266957321), and code scanning passed. At 61 minutes, splitting GitHub's run into
+    parallel parts is the next thing to propose (D-160, alternative (c)).
+  - **A second, independent read (read-only)** found no High point. Its Medium points changed the text: GitHub's
+    result now goes into the first entry after its run, which also works when steps share a pull request; the step's
+    full gate is named command by command; the rule applies to security repair steps, and a milestone session keeps
+    its row of §5; documents-only steps get the targeted check by name; GitHub's run is called its own full check, not
+    the same gate; the quick checks gained `content:check`, `tokens:check`, the privacy inventory check and
+    `docs:api`, the `tools` tests run when a document changes, the build runs when a package changes; and what the
+    targeted check leaves to GitHub is stated. Its Low points sharpened the batching rule (who names a batch, a step
+    alone, a repair after a red run) and this table's status row.
+  - **Changed:** `CLAUDE.md` §4 step 4 and an operational rule; the Evaluator Guide's §5 introduction, its §5.1 table
+    and a new §5.2; `docs/DECISIONS.md` D-160; one sentence each in `docs/assurance/how-it-was-built.md` §5.1 and
+    `docs/assurance/human-review.md` §2.4; `docs/site/index.html` regenerated.
+  - **Check: the targeted check** (documents only), the first use of the rule. Output:
+
+  ```
+  $ npm run typecheck
+  exit 0
+  $ npm run lint && npm run format:check
+  lint exit 0
+  All matched files use Prettier code style!
+  $ npm run lint:css
+  exit 0
+  $ npm run doc:lint && npm run check:filesize
+  ✓ doc-lint: 11 checks passed.
+  ✓ doc-lint: file-size passed.
+  $ npm run spec:trace -- --check --done-through=S6
+  ✓ 127 requirements, traceability up to date.
+  $ node tools/spec-site/buildSpecSite.mjs --check
+  ✓ docs/site/index.html is up to date.
+  $ npm run content:check
+  exit 0
+  $ npm run tokens:check
+  exit 0
+  $ npm run privacy:inventory-check
+  ✓ privacy:inventory-check: 22 models, 182 fields, all in docs/privacy/DATA-INVENTORY.md.
+  $ npm run docs:api
+  exit 0
+  $ npx vitest run --project tools
+   Test Files  82 passed (82)
+        Tests  609 passed (609)
   ```

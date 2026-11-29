@@ -106,9 +106,9 @@ file does not list»).
 | Ten content types | Pinned commits; see section 10 | The authorable activity types | `tools/h5p-libraries/libraries.manifest.json`; D-078 |
 | H5P core API version | `{ major: 1, minor: 28 }`; Hub endpoints on `hub-api.h5p.org`; usage statistics and Content Hub off | Engine configuration | `src/h5p/H5pConfigFactory.ts:24-30,113-115` |
 | ltijs | 7.0.7. Its `mongoose`, `mongodb` and `ioredis` are installed and loaded but never connected | LTI 1.3 launch, Deep Linking, NRPS | `apps/server/package.json`; `src/lti/LtiProviderFactory.ts:1-20`; D-050 |
-| openid-client | 6.8.8 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
+| openid-client | 6.9.1 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
 | Prisma, pg | `@prisma/client`, `@prisma/adapter-pg`, `prisma` 7.10.1; `pg` 8.23.1 | Database access and migrations | `apps/server/package.json`; `package-lock.json` |
-| Other server packages | `redis` 4.7.1, `@aws-sdk/client-s3` 3.1155.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, S3, clamd client, logs, validation | `apps/server/package.json` |
+| Other server packages | `redis` 4.7.1, `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, S3, clamd client, logs, validation | `apps/server/package.json` |
 | playwright-core and Chromium | `playwright-core` 1.65.1; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3443-3444`; D-096, D-149 |
 | tini, fonts, Chromium's system libraries | From Ubuntu's archive at build time, **versions not pinned** | PID 1; æ, ø and å in the PDF | `deploy/Dockerfile:107-112,140` |
 | Seccomp profile | Docker Engine 29.9.2's default profile (SHA-256 `785b24292643…`) with one rule added (D-144); the file's SHA-256 is `42127de905b5…` | Lets Chromium keep its sandbox as non-root | `deploy/seccomp/README.md`; `tools/deploy-check/seccompRules.mjs` |

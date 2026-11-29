@@ -254,6 +254,8 @@ For each area: what *good* looks like, where to look, and the red flags that sho
 
 Each Claude Code build session ends with a deterministic gate. The gate must pass, and its output
 must be pasted into `PROGRESS.md`, before the next session starts.
+From security repair step 44, the check a step runs in the development container follows its risk (§5.2, D-160);
+GitHub's own full check («Session gate», `ci.yml`) runs on every pull request, as before.
 
 | Session | Gate |
 |---|---|
@@ -294,7 +296,7 @@ Every step is checked on two machines, which differ on purpose. What each has ca
 | | The development container | GitHub (`.github/workflows/`) |
 |---|---|---|
 | **When** | Before a push, by the session that wrote the change | On every pull request and every push to `main` (`ci.yml`, `docker.yml`); the advisory check once a day (`audit.yml`) |
-| **What** | The gate of this section, with the Docker smoke test | The same gate (the check «Session gate»), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
+| **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
 | **Where the result is** | Pasted into `PROGRESS.md` by the session; nobody else saw the run | On the pull request, for anyone with access: each check passed or failed |
 | **What it cannot run** | A few test files that need a privileged database or a kernel sandbox the container lacks; each step's gate output names them | Nothing is left out |
 
@@ -317,6 +319,67 @@ wait before anything was pushed.
 **When GitHub fails and the container passed:** read the failed check's log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to
 get a green check.
+
+### 5.2 Which check a step gets, and which steps share a pull request (the owner's decisions, 2026-11-29; D-160)
+
+From security repair step 44, the check a step runs here before its first push follows its risk. A milestone
+session (S1–S6 and any later one) still runs its row of the table above. GitHub's «Session gate» runs on every pull
+request, and the owner merges only when it is green (§5.1).
+
+- **The step's full gate** is the list each step's gate output in `PROGRESS.md` shows since step 41: `npm run build`,
+  the Docker smoke test with the sandbox (`HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh`), the quick
+  checks below, `npm run privacy:dpia-check`, `npm run check:workflows`, `node tools/deploy-check/checkDeployFiles.mjs`,
+  every vitest project (`web`, `api-contract`, `tools`, `design-tokens`, `hvl-h5p-theme`, `server`),
+  `LIVE_TARGET=mock npm run test:live`, `npm run test:a11y` recorded in the conformance report, and `npm run test:e2e`.
+  A step gets it when it:
+  - changes what the service does about security or privacy, so that a row of
+    [assurance/compared-with-h5p.md](assurance/compared-with-h5p.md) or of
+    [privacy/DPIA-INPUT.md](privacy/DPIA-INPUT.md) changes because the code changes;
+  - changes the database: the schema, a migration, a role or a grant;
+  - changes sign-in, the LTI launch or the grades sent to Canvas;
+  - changes the image, the deploy files, a workflow, or a check itself (a script under `tools/` that a check runs, a
+    check's npm script, a test configuration);
+  - takes a major version, or an update whose published files change code the server or the browser runs (D-147).
+
+  When in doubt, the full gate.
+- **Otherwise the targeted check.** A step that changes documents only gets it too, also when it corrects a row of
+  those two papers to say what the code already does.
+  - The quick checks, every time: `npm run typecheck`, `npm run lint && npm run format:check`, `npm run lint:css`,
+    `npm run doc:lint && npm run check:filesize`, `npm run spec:trace -- --check --done-through=S6`,
+    `node tools/spec-site/buildSpecSite.mjs --check`, `npm run content:check`, `npm run tokens:check`,
+    `npm run privacy:inventory-check` and `npm run docs:api`; when a manifest or the lock file changes, also
+    `npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:audit` and
+    `npm run sbom -- --check`.
+  - Each new or changed test file, and the tests that import the code the step changes
+    (`npx vitest related --run <changed files>`); when a document or `content/` changes, `npx vitest run --project
+    tools`, whose document checks read files rather than import them.
+  - Each new or changed browser test three ways (§5.1).
+  - `npm run test:a11y` when a page, the theme or the accessibility suite changes, recorded in the conformance report
+    as [tools/a11y-report/README.md](../tools/a11y-report/README.md) says.
+  - `npm run build` when `apps/web` or a package under `packages/` changes, so that the built files CI compares are
+    current.
+
+The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
+a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
+that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
+request would need a commit after the green run, and that commit would start the hour-long run again.
+
+**Which steps share a pull request.** GitHub's run takes about an hour on each pull request and again on the merge to
+`main`, so related steps that get the targeted check share one pull request, two to four at a time; a step with
+nothing related may go alone. A step that needs the full gate shares one only with steps that change documents
+alone, so that a failure points at it. The plan the owner approves names the steps of a pull request. The pull request
+is opened when its last step is done: each push to an open pull request starts GitHub's run again, and `ci.yml`'s
+`concurrency` cancels the run in progress. Each step keeps its own commits, its decision entry and its entry in
+`PROGRESS.md`. If GitHub's run fails, the repair belongs to the step it repairs and goes into the same pull request,
+and every step in it waits for the repair.
+
+**What the targeted check gives up.** Of the faults the local runs found and GitHub's did not
+([assurance/how-it-was-built.md](assurance/how-it-was-built.md) §5.1), the ones that depended on test order came
+from S6's per-requirement runs, which a step's full gate does not repeat either; the ones under full processor load
+came from S5's runs, and the slowed and loaded runs of new and changed browser tests stay. What the targeted check
+leaves to GitHub is every test that does not import the changed code: the end-to-end and accessibility tests of a
+change outside their own files, and the tests of other areas. A fault there first shows in GitHub's run, about an
+hour after the push.
 
 ## 6. Known limitations (stated honestly)
 
