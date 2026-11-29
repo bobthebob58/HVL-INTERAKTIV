@@ -4051,7 +4051,6 @@ Append one entry per session: date, session, what was done, gate output, and any
 - **2026-11-28 · Step 40 (D-156): «Har du problem med HVL Interaktiv?», stage 1** — a person can report a problem
   in four short questions and send it as an e-mail from their own mail program (`PROD-015`). The owner asked for it
   and approved the design with the recommended answers: everyone sees the link, and the address is given later.
-  From this step the work is done on Opus 5.5, by the owner's choice.
   - What a person sees: «Har du problem med HVL Interaktiv?» in the footer of every page of the web app, next to
     «Personvern», and at the end of «Meir hjelp» on the help page; in Canvas it opens a new tab, as «Hjelp» does.
     `/hjelp/problem` asks what they were trying to do, what happened, what they expected and whether it happens
