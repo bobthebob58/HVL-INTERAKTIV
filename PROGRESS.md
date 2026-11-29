@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 41 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-157; session log, steps 1–41); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4229,3 +4229,31 @@ Append one entry per session: date, session, what was done, gate output, and any
       privileged database (four files, the new auditRetentionGrant among them) and the seccomp PDF sandbox,
       limits of this container (DATA-010, MAPPE-004)
   ```
+- **2026-11-29 · Step 42 (D-158): the H5P editor's messages show ✗ and «Feil:», not only red** — the owner, who
+  also leads ALU, approved the design with the recommended option: the message is also announced. H5P's editor
+  showed what is wrong with a field (an empty required field, a refused SVG upload) as red text only, against HVL's
+  rule that something wrong never relies on colour alone, and no screen reader announced it.
+  - **The prefix (`UD-013`, amended).** The theme's generated CSS draws «✗ Feil:» (`nn`, `nb`) or «✗ Error:» (`en`),
+    the words of our own editor page's error label, before each message in a field's `.h5p-errors` box. Its CSS
+    alternative text is the label without the icon, so a screen reader reads «Feil:» and the message. The texts are
+    the theme's i18n key `editor.errorPrefix`.
+  - **The box (`UD-013`, `UD-010`).** A new theme script, `editorErrors.js`, gives each box the interface language
+    (the `lang` of the editor page that holds H5P's frame, whose own `lang` is the activity's) and
+    `aria-live="polite"`. It writes these two attributes and nothing else: H5P judges a field valid when its box has
+    no children, so a node of ours there would break H5P. H5P's own red stays.
+  - **Tests that failed first:** the generated CSS's prefix in the three languages and its rule, and the build's
+    refusal of a prefix without ✗ (8 tests); the script's tests (its file was missing); the theme's file list; and
+    the new browser test in the real editor (no prefix drawn).
+  - **What the tests show:** in the real editor with a real ImageHotspots activity in nynorsk, an empty title and a
+    refused SVG upload show «✗ Feil:» before the message, and the accessibility tree reads «Feil: …» without the ✗.
+    The box has `lang="nn"` and is a polite live region. For an author with an English interface, the prefix is
+    «✗ Error:» and the box is marked `en`, while H5P's frame keeps the activity's `nn`. Filled in again, the title
+    counts as valid: its box is empty. axe finds nothing new on the ImageHotspots editor with a message showing, in
+    the light theme and with forced colours.
+  - The browser test and the new accessibility case ran three ways before the first push, and passed each time:
+    - as written: 21 s and 42 s;
+    - with every answer 1.5 s late: 55 s and 77 s;
+    - with all four processors busy: 39 s and 53 s.
+  - Screenshots of the editor with both messages, in nn at 1280 and 390 px, went to the owner during the work.
+  - The manual protocol §8 asks testers to confirm with each screen reader that a message is read once, as «Feil:»
+    and the message. The conformance report's evidence for 1.4.1 and 4.1.3 names the new tests.

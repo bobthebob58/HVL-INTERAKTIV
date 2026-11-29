@@ -184,6 +184,10 @@ for the set-up, because the impact on a screen-reader user is what the conforman
   of H5P's editor), the vertical tabs of QuestionSet, InteractiveBook and ImageHotspots are buttons
   (the open item current) and their forms plain groups, CoursePresentation's paste button is named "Paste" (H5P has
   no nn or nb text for it), and QuestionSet's editor-mode switch is a group whose active mode is pressed.
+- In H5P's editor, each message about a field starts with «✗ Feil:» and is announced when it appears (D-158); for
+  example, upload an SVG picture, which is refused, or empty a required field and leave it. With each screen reader,
+  confirm that the message is read once, as «Feil:» and the message, after what the screen reader was saying, and
+  that the ✗ sign is not read.
 - CoursePresentation's progress bar keeps H5P's keyboard model: only one slide link is in the Tab order, and the
   arrow, Home and End keys move between the links, which the list does not announce. With each screen reader,
   confirm that every slide link can be reached and activated both in browse mode and with Tab plus the arrow keys.

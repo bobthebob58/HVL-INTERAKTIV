@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 41 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-157; session log, steps 1–41); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -2486,7 +2486,11 @@ the top and linked to their fields with `aria-describedby`. data the user has al
 asked for again (3.3.7). login uses feide or canvas only, with no cognitive tests (3.3.8).
 - **verify:** component tests; axe.
 - **amended (d-156, 2026-11-28):** the footer of every page of the web app also has «har du problem med hvl
-  interaktiv?», in the same place everywhere, when a support address is set (`prod-015`).">
+  interaktiv?», in the same place everywhere, when a support address is set (`prod-015`).
+- **amended (d-158, 2026-11-29):** inside h5p's editor, every message in a field's `.h5p-errors` box shows «✗ feil:»
+  (`nn`, `nb`) or «✗ error:» (`en`) in front, never colour alone. a screen reader reads «feil:» without the icon.
+  the box carries the interface language and is a polite live region, so a message is announced when it appears.
+  verify: the theme's css and script tests, and a browser test in the real editor.">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
@@ -2495,6 +2499,10 @@ asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive test
 <li><strong>Verify:</strong> Component tests; axe.</li>
 <li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
 Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
+<li><strong>Amended (D-158, 2026-11-29):</strong> inside H5P&#39;s editor, every message in a field&#39;s <code>.h5p-errors</code> box shows «✗ Feil:»
+(<code>nn</code>, <code>nb</code>) or «✗ Error:» (<code>en</code>) in front, never colour alone. A screen reader reads «Feil:» without the icon.
+The box carries the interface language and is a polite live region, so a message is announced when it appears.
+Verify: the theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -5541,6 +5549,10 @@ asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive test
 <li><strong>Verify:</strong> Component tests; axe.</li>
 <li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
 Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
+<li><strong>Amended (D-158, 2026-11-29):</strong> inside H5P&#39;s editor, every message in a field&#39;s <code>.h5p-errors</code> box shows «✗ Feil:»
+(<code>nn</code>, <code>nb</code>) or «✗ Error:» (<code>en</code>) in front, never colour alone. A screen reader reads «Feil:» without the icon.
+The box carries the interface language and is a polite live region, so a message is announced when it appears.
+Verify: the theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -15108,6 +15120,50 @@ in one source file only.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-158--step-42-the-h5p-editors-messages-show--and-feil-in-the-interface-language-and-are-announced-ud-013-ud-003-ud-010" tabindex="-1">D-158 · Step 42: the H5P editor&#39;s messages show ✗ and «Feil:», in the interface language, and are announced (UD-013, UD-003, UD-010)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s editor shows what is wrong with a field as red text in the field&#39;s <code>.h5p-errors</code> box. Examples
+are a refused upload (D-155&#39;s «SVG-filer kan ikkje lastast opp …»), an empty required field, and letters in a
+number field. The core editor and the editor widgets of the libraries we install all use this box. Each message is
+a <code>&lt;p&gt;</code> from <code>H5PEditor.createError</code>; the library selector writes one message straight into the box. The text
+carries no icon and no prefix. HVL&#39;s rule (CLAUDE.md; <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a> for answers) is that a message about something
+wrong never relies on colour alone, and our own editor page already writes «✗ Feil:» before the errors it lists
+(<code>page.editor.errorLabel</code>). The box is not a live region either, so a screen reader says nothing when an upload is
+refused (WCAG 4.1.3). The editor&#39;s frame is marked with the activity&#39;s language (<code>h5peditor-editor.js</code> writes
+<code>&lt;html lang&gt;</code> from <code>metadata.defaultLanguage</code>), while the messages are in the interface language. The owner, who
+also leads ALU, approved this design on 2026-11-29 with the recommended option.</li>
+<li><strong>Decision (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>, amended):</strong><ul>
+<li>The theme&#39;s generated CSS draws <code>::before</code> each message, in the box&#39;s language: «✗ Feil:» (<code>nn</code>, <code>nb</code>) and
+«✗ Error:» (<code>en</code>), the words of <code>page.editor.errorLabel</code>. Its CSS alternative text is the label without the icon
+(<code>content: &#39;✗ Feil:&#39; / &#39;Feil:&#39;</code>), so a screen reader reads «Feil:» and then the message. The texts are the theme&#39;s
+i18n key <code>editor.errorPrefix</code>.</li>
+<li>A theme script, <code>editorErrors.js</code>, gives every <code>.h5p-errors</code> box two attributes, and nothing else: <code>lang</code>, the
+editor page&#39;s interface language (<code>&lt;html lang&gt;</code> of the page that holds the frame, <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a>), and
+<code>aria-live=&quot;polite&quot;</code>. It is left as it is when that page cannot be read. The script is attribute-only and
+idempotent, as D-080&#39;s editor repairs are.</li>
+<li>H5P&#39;s own red colour stays (D-072 amendment (f)): the text now says what the colour said.</li>
+</ul>
+</li>
+<li><strong>Why CSS alternative text, not <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>&#39;s visually hidden text node:</strong> H5P decides that a field is valid when its
+box has no children (<code>H5PEditor.checkErrors</code>, <code>$errors.children().length</code>) or no HTML (<code>h5peditor-number.js</code>). A
+node of ours in the box, or text in its messages, would be a node H5P reads. Generated content changes nothing it
+reads. <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a> names the hidden node for answer states, which this does not touch.</li>
+<li><strong>Why polite:</strong> H5P checks a field on <code>change</code> (when the user leaves it), not at each key press, so the box changes
+once per check. On save, each wrong field&#39;s message is read once, after what the screen reader is saying.</li>
+<li><strong>Alternatives considered:</strong><ul>
+<li>(a) The prefix only, with no live region: less change, but a refused upload stays silent (4.1.3).</li>
+<li>(b) Patching <code>H5PEditor.createError</code>: it misses the library selector&#39;s message and changes H5P&#39;s code path.</li>
+<li>(c) The activity&#39;s language for the prefix (D-072 amendment (c) as it stands): an English activity would show
+«✗ Error:» before a Norwegian message.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>A message in a library&#39;s English fallback text (a widget without an <code>nn</code> or <code>nb</code> translation) is marked with the
+interface language. Before, it was marked with the activity&#39;s language, which was usually the same.</li>
+<li>The prefix also covers the editor widgets of libraries added later, as long as they use H5P&#39;s <code>.h5p-errors</code> box.</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15135,7 +15191,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 41 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-157; session log, steps 1–41); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 42 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-158; session log, steps 1–42); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19449,6 +19505,39 @@ $ npm run test:e2e                                   46 passed, 1 skipped; 1 fil
 $ npx vitest run --project server                    27141 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files, the new auditRetentionGrant among them) and the seccomp PDF sandbox,
     limits of this container (DATA-010, MAPPE-004)</code></pre>
+</li>
+<li><p><strong>2026-11-29 · Step 42 (D-158): the H5P editor&#39;s messages show ✗ and «Feil:», not only red</strong> — the owner, who
+also leads ALU, approved the design with the recommended option: the message is also announced. H5P&#39;s editor
+showed what is wrong with a field (an empty required field, a refused SVG upload) as red text only, against HVL&#39;s
+rule that something wrong never relies on colour alone, and no screen reader announced it.</p>
+<ul>
+<li><strong>The prefix (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>, amended).</strong> The theme&#39;s generated CSS draws «✗ Feil:» (<code>nn</code>, <code>nb</code>) or «✗ Error:» (<code>en</code>),
+the words of our own editor page&#39;s error label, before each message in a field&#39;s <code>.h5p-errors</code> box. Its CSS
+alternative text is the label without the icon, so a screen reader reads «Feil:» and the message. The texts are
+the theme&#39;s i18n key <code>editor.errorPrefix</code>.</li>
+<li><strong>The box (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>, <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a>).</strong> A new theme script, <code>editorErrors.js</code>, gives each box the interface language
+(the <code>lang</code> of the editor page that holds H5P&#39;s frame, whose own <code>lang</code> is the activity&#39;s) and
+<code>aria-live=&quot;polite&quot;</code>. It writes these two attributes and nothing else: H5P judges a field valid when its box has
+no children, so a node of ours there would break H5P. H5P&#39;s own red stays.</li>
+<li><strong>Tests that failed first:</strong> the generated CSS&#39;s prefix in the three languages and its rule, and the build&#39;s
+refusal of a prefix without ✗ (8 tests); the script&#39;s tests (its file was missing); the theme&#39;s file list; and
+the new browser test in the real editor (no prefix drawn).</li>
+<li><strong>What the tests show:</strong> in the real editor with a real ImageHotspots activity in nynorsk, an empty title and a
+refused SVG upload show «✗ Feil:» before the message, and the accessibility tree reads «Feil: …» without the ✗.
+The box has <code>lang=&quot;nn&quot;</code> and is a polite live region. For an author with an English interface, the prefix is
+«✗ Error:» and the box is marked <code>en</code>, while H5P&#39;s frame keeps the activity&#39;s <code>nn</code>. Filled in again, the title
+counts as valid: its box is empty. axe finds nothing new on the ImageHotspots editor with a message showing, in
+the light theme and with forced colours.</li>
+<li>The browser test and the new accessibility case ran three ways before the first push, and passed each time:<ul>
+<li>as written: 21 s and 42 s;</li>
+<li>with every answer 1.5 s late: 55 s and 77 s;</li>
+<li>with all four processors busy: 39 s and 53 s.</li>
+</ul>
+</li>
+<li>Screenshots of the editor with both messages, in nn at 1280 and 390 px, went to the owner during the work.</li>
+<li>The manual protocol §8 asks testers to confirm with each screen reader that a message is read once, as «Feil:»
+and the message. The conformance report&#39;s evidence for 1.4.1 and 4.1.3 names the new tests.</li>
+</ul>
 </li>
 </ul>
 
