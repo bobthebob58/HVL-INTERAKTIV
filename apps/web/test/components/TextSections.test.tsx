@@ -22,7 +22,7 @@ describe('[DATA-006] the privacy notice', () => {
     // Assert
     const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     expect(headings).toEqual(PRIVACY_SECTIONS.map((section) => t(section.heading, locale)));
-    expect(headings).toHaveLength(8);
+    expect(headings).toHaveLength(9);
     for (const section of PRIVACY_SECTIONS) {
       for (const key of section.texts) expect(t(key, locale)).not.toBe(key);
     }

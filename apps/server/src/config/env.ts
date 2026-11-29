@@ -3,7 +3,7 @@
  *
  * Why: a missing or malformed setting should stop the server at boot with a message that names the
  *      variable, rather than fail later inside a request. Every variable is documented in .env.example.
- * Spec: DOC-008, MAPPE-003, MAPPE-004, LTI-013, LTI-008, DATA-003, SEC-004
+ * Spec: DOC-008, MAPPE-003, MAPPE-004, LTI-013, LTI-008, DATA-003, SEC-004, PROD-015
  * Invariants:
  *   - Every variable read anywhere in the server is declared here, one per line as `NAME: z…`
  *     (doc-lint compares this list with .env.example).
@@ -21,11 +21,13 @@
  *     every environment, and https in production (./filesOrigin.ts, SEC-004, D-110 amendment of 2026-11-05).
  *   - Uploads are scanned only with `CLAMAV_HOST`; production needs it, or `CLAMAV_ALLOW_UNSCANNED_UPLOADS=true`, and
  *     TLS off the loopback; `CLAMSCAN_*` and `CLAMDSCAN_*` are refused (./malwareScanConfig.ts, SEC-006, D-110).
+ *   - `SUPPORT_EMAIL`, when set, is one plain address (`SUPPORT_ADDRESS_PATTERN`, PROD-015, D-156).
  * Collaborators: apps/server/.env.example, ./envParsers.ts, ./productionChecks.ts, ./publicAddressRules.ts,
  *   ./filesOrigin.ts, ../privacy/pseudonymSecrets.ts, ../privacy/purge/purgeCalendar.ts,
  *   ../h5p/H5pConfigFactory.ts.
  * Tests: apps/server/test/config/env.test.ts, apps/server/test/config/studioEnv.test.ts,
- *   apps/server/test/config/canvasExtrasEnv.test.ts, apps/server/test/config/purgeEnv.test.ts
+ *   apps/server/test/config/canvasExtrasEnv.test.ts, apps/server/test/config/purgeEnv.test.ts,
+ *   apps/server/test/config/supportEnv.test.ts
  */
 import { isAbsolute } from 'node:path';
 import { z } from 'zod';
@@ -37,6 +39,7 @@ import {
   FEIDE_ID_PATTERN,
   FEIDE_REALM_PATTERN,
   ltiPlatformList,
+  SUPPORT_ADDRESS_PATTERN,
   parsedWith,
   toJson,
   toKeyring,
@@ -130,6 +133,7 @@ export const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  SUPPORT_EMAIL: z.string().regex(SUPPORT_ADDRESS_PATTERN, 'must be one plain e-mail address').optional(),
 });
 
 /** The parsed configuration. */

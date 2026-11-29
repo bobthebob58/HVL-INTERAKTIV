@@ -4,7 +4,7 @@
  * Why: Express owns sessions, tokens, APIs and the H5P pages; the web app is mounted last (D-068). Each page gets a
  *      fresh nonce policy (D-070) and Express's locale decision, and never sees the request's credentials. The LTI
  *      chrome page (`/app/play`) also gets the launch facts that ../lti/play/appLaunchRoutes.ts resolved.
- * Spec: DATA-011, LTI-003, LTI-006, PROD-012, UD-010, DATA-006
+ * Spec: DATA-011, LTI-003, LTI-006, PROD-012, UD-010, DATA-006, PROD-015
  * Invariants:
  *   - Only GET and HEAD reach Next.js; other methods fall through to the HTML 404 (no server actions, D-068).
  *   - The response's `Content-Security-Policy` and the request's copy carry the same nonce.
@@ -15,12 +15,13 @@
  *   - The locale is the launch's, else an allowlisted `lang` query (`nn`, `nb`, `en`; the web app's help and privacy
  *     links carry the page's locale, because they open in a new tab without the launch), else the portal session's,
  *     else Nynorsk. Any other `lang` value is ignored.
+ *   - Every page gets the checked `SUPPORT_EMAIL` in `x-hvli-support` when it is set, and never otherwise (D-156).
  *   - WebSocket upgrades (the development server's hot reload) reach Next.js only under `/_next/`, stripped of
  *     credentials and the ltik like every request (D-068); any other upgrade is closed.
  * Collaborators: ./nextWebApp.ts, ./webPageCsp.ts, ./webRequestContract.ts, ./appLaunch.ts, ../server/createApp.ts,
  *   ../server/main.ts (mounts `webUpgrades`).
  * Tests: apps/server/test/web/webRoutes.int.test.ts, apps/server/test/web/webApp.browser.int.test.ts,
- *   apps/server/test/web/portalPageFraming.browser.int.test.ts
+ *   apps/server/test/web/portalPageFraming.browser.int.test.ts, apps/server/test/web/webSupportAddress.int.test.ts
  */
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
@@ -52,12 +53,17 @@ export interface WebRouteOptions {
   readonly canvasOrigins?: readonly string[];
   /** Origins the logout form's redirect may reach (Feide's issuer origin). */
   readonly formActionOrigins?: readonly string[];
+  /** `SUPPORT_EMAIL`, checked at start-up: the address of the problem report (PROD-015). */
+  readonly supportAddress?: string;
 }
+
+/** The request header that carries the support address to the web app (same name in apps/web, D-156). */
+export const SUPPORT_HEADER = 'x-hvli-support';
 
 /**
  * Builds the handler.
  * @param web - The loaded web app.
- * @param options - The Canvas origins for launch pages and the Feide origin for the logout form.
+ * @param options - The Canvas origins for launch pages, the Feide origin for the logout form and the support address.
  * @returns Express middleware for the end of the chain.
  */
 export function webRoutes(
@@ -91,6 +97,11 @@ export function webRoutes(
     }
     prepareWebRequest(req, { csp, locale });
     if (launch) req.headers[LAUNCH_HEADER] = launchHeaderValue(launch);
+    // SECURITY: a client's own `x-hvli-*` headers are gone (./webRequestContract.ts), so only Express sets this.
+    if (options.supportAddress) {
+      req.headers[SUPPORT_HEADER] = options.supportAddress;
+      req.rawHeaders.push(SUPPORT_HEADER, options.supportAddress);
+    }
     web.handle(req, res).catch(next);
   };
 }

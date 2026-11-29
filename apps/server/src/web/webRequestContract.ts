@@ -9,7 +9,8 @@
  *   - Removed: `cookie`, `authorization`, `proxy-authorization`, both CSP headers, every `x-hvli-*` and
  *     `x-middleware-*` header, `next-action`, and the `ltik` query parameter (all spellings of the names).
  *   - `rawHeaders` is filtered the same way, so no code path sees a removed header.
- *   - Set afterwards: `content-security-policy` (Next.js takes the nonce from it) and `x-hvli-locale`.
+ *   - Set afterwards: `content-security-policy` (Next.js takes the nonce from it) and `x-hvli-locale`; ./webRoutes.ts
+ *     then adds `x-hvli-launch` for a launch and `x-hvli-support` when a support address is set (PROD-015).
  *   - The development server's WebSocket upgrades get the same removal (`stripForWebApp`), without a policy or a
  *     locale: an upgrade answers no page.
  * Collaborators: ./webRoutes.ts, ../server/main.ts (upgrades), apps/web/src/i18n/requestLocale.ts (reads

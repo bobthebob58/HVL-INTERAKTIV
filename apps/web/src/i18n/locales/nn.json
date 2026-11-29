@@ -8,7 +8,8 @@
   },
   "nav": {
     "help": "Hjelp",
-    "privacy": "Personvern"
+    "privacy": "Personvern",
+    "problem": "Har du problem med HVL Interaktiv?"
   },
   "link": {
     "external": "(opnar ekstern nettstad)",
@@ -187,7 +188,9 @@
     "safety1": "Opplysningane er lagra kryptert i Noreg eller EØS.",
     "safety2": "Sidene hentar ikkje skript, skrifter eller sporing frå andre nettstader. Unntaket er video frå ei videoteneste HVL har godkjent, til dømes Panopto, når ein lærar har lagt inn ein slik video.",
     "rightsHeading": "Rettane dine",
-    "rights1": "Du kan be om innsyn i, retting av og sletting av opplysningar om deg. Ta kontakt med personvernombodet ved HVL."
+    "rights1": "Du kan be om innsyn i, retting av og sletting av opplysningar om deg. Ta kontakt med personvernombodet ved HVL.",
+    "problemHeading": "Når du melder frå om eit problem",
+    "problem1": "Ei melding om eit problem med HVL Interaktiv er ein vanleg e-post som du sender frå ditt eige e-postprogram. HVL Interaktiv sender ingenting sjølv og tek ikkje vare på nokon kopi. E-posten har med det du skreiv og nokre tekniske opplysningar som sida viser deg før du sender: adressa til sida du kom frå, språket, tida, nettlesaren, storleiken på vindauget og om sida var Canvas-sida. Dei som les postkassa e-posten går til, ser namnet og adressa di og det som står i e-posten, og HVL handsamar e-posten etter sine reglar for e-post."
   },
   "help": {
     "title": "Hjelp",
@@ -209,7 +212,64 @@
     "access1": "Aktivitetane skal kunne brukast med tastatur og skjermlesar. Rette svar blir merkte med «✓ Riktig:» og feil svar med «✗ Feil:», ikkje berre med farge.",
     "moreHeading": "Meir hjelp",
     "more1": "Spør Avdeling for utvikling av læring og undervisning (ALU) ved HVL om læringsdesign og universell utforming.",
-    "more2": "Spør TeCopp om Canvas, og IT-brukarstøtta ved HVL om innlogging og tekniske problem."
+    "more2": "Spør TeCopp om Canvas, og IT-brukarstøtta ved HVL om innlogging og tekniske problem.",
+    "problemLine": "Du kan òg melde frå om feil i sjølve HVL Interaktiv:"
+  },
+  "problem": {
+    "title": "Har du problem med HVL Interaktiv?",
+    "intro": "Fortel kort kva som skjedde. Meldinga blir ein e-post som du sender sjølv, frå ditt eige e-postprogram. Du ser heile teksten før du sender han.",
+    "privacy": "Ikkje skriv namn, fødselsnummer eller svar frå andre.",
+    "notSetUp": "Det er ikkje sett opp noka adresse for slike meldingar enno. På hjelpesida står det kven du kan spørje.",
+    "helpLink": "Til hjelpesida",
+    "taskLegend": "Kva prøvde du å gjere?",
+    "task": {
+      "create": "Lage eller endre ein aktivitet",
+      "play": "Spele ein aktivitet",
+      "insight": "Sjå Innsikt",
+      "design": "Læringsdesign eller mappe",
+      "login": "Logge inn",
+      "other": "Anna"
+    },
+    "happenedLabel": "Kva skjedde?",
+    "happenedHint": "Skriv nokre setningar, høgst {{max}} teikn. Skriv gjerne av feilmeldinga om du fekk ei.",
+    "expectedLabel": "Kva venta du skulle skje? (valfritt)",
+    "expectedHint": "Høgst {{max}} teikn.",
+    "recursLegend": "Skjer det kvar gong? (valfritt)",
+    "recurs": {
+      "yes": "Ja",
+      "no": "Nei",
+      "unknown": "Veit ikkje"
+    },
+    "errorTask": "Vel kva du prøvde å gjere.",
+    "errorHappened": "Skriv kva som skjedde.",
+    "screenshotHeading": "Vil du leggje ved eit skjermbilete?",
+    "screenshot1": "Legg det ved i e-posten før du sender han. På Windows trykkjer du Windows-tasten, Shift og S. På Mac trykkjer du Cmd, Shift og 4. På ein telefon er det ulikt: sjå rettleiinga for telefonen din.",
+    "prepare": "Lag e-posten",
+    "previewHeading": "Dette blir sendt",
+    "previewIntro": "Dette er heile teksten. Du kan endre han i e-postprogrammet før du sender.",
+    "sendTo": "E-posten går til {{address}}.",
+    "send": "Opne e-post",
+    "copy": "Kopier teksten",
+    "copied": "Teksten er kopiert. Lim han inn i ein e-post til {{address}}.",
+    "copyFailed": "Teksten kunne ikkje kopierast. Merk teksten over og kopier han sjølv.",
+    "tooLong": "Teksten er for lang til å kome med når e-posten opnar. Trykk «Kopier teksten» først, og lim han inn i e-posten.",
+    "subject": "HVL Interaktiv: problem",
+    "pasteBody": "Lim inn teksten du kopierte frå sida «Har du problem med HVL Interaktiv?».",
+    "mail": {
+      "task": "Kva prøvde du å gjere",
+      "happened": "Kva skjedde",
+      "expected": "Kva venta du skulle skje",
+      "recurs": "Skjer det kvar gong",
+      "facts": "Tekniske opplysningar",
+      "page": "Side",
+      "canvas": "Canvas-side",
+      "yes": "ja",
+      "no": "nei",
+      "language": "Språk",
+      "time": "Tid",
+      "browser": "Nettlesar",
+      "window": "Vindauge"
+    }
   },
   "notFound": {
     "title": "Fann ikkje sida",

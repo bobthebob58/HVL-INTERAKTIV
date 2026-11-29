@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4048,3 +4048,97 @@ Append one entry per session: date, session, what was done, gate output, and any
   - The changed browser test (`e2e/filesOrigin.e2e.test.ts`) ran three ways after its last change: as it is
     (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
     time.
+- **2026-11-28 · Step 40 (D-156): «Har du problem med HVL Interaktiv?», stage 1** — a person can report a problem
+  in four short questions and send it as an e-mail from their own mail program (`PROD-015`). The owner asked for it
+  and approved the design with the recommended answers: everyone sees the link, and the address is given later.
+  - What a person sees: «Har du problem med HVL Interaktiv?» in the footer of every page of the web app, next to
+    «Personvern», and at the end of «Meir hjelp» on the help page; in Canvas it opens a new tab, as «Hjelp» does.
+    `/hjelp/problem` asks what they were trying to do, what happened, what they expected and whether it happens
+    every time, asks them not to write names, national identity numbers or others' answers, and says how to add a
+    screenshot. «Lag e-posten» shows the whole text with the technical facts (the path of the page they came from,
+    never its query; the language, the time, the browser, the window size, whether it was a Canvas page), then
+    «Opne e-post» opens their own mail program with the address, the subject and that text, and «Kopier teksten»
+    copies it, confirmed with ✓ and words. A missing answer is listed in the error summary, linked to its field.
+    Everything is in nn, nb and en.
+  - What the service does: nothing is sent to the server and nothing is stored. The address is one setting,
+    `SUPPORT_EMAIL`: one plain address, checked at start-up; Express passes it to every page in `x-hvli-support`,
+    which a client cannot set, and the web app checks it again by the same rule. Without it no page shows the link,
+    and the report page says reporting is not set up. A text too long for a mail link opens the mail with a line
+    asking to paste the copied text.
+  - Privacy: the report is personal data in HVL's mailbox, not in the service. The privacy page has a paragraph
+    on it; the DPIA input has the flow (F15) and a new residual for the DPO (R44: who reads the mailbox and how
+    long reports are kept), and the DPO's brief has R44 in its table. The runbook asks for a shared HVL mailbox.
+  - The server's own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
+    the web app; their «Hjelp» leads to the help page, which leads to the report.
+  - Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
+    files failed to load), the form (failed to load). New browser tests: without an address, four pages show no
+    link and the report page says it is not set up and has no link either; with an address, the report from a
+    portal page (answered with the keyboard from the first option on; the mail link carries exactly the text shown;
+    the copy button copies it) and from an English Canvas launch (a new tab in English without the launch; the
+    report names the Canvas page). `/hjelp/problem` is in every accessibility suite, and a new suite scans its error
+    summary and its preview in both colour modes. The slowed run found that the end-to-end test pressed «Lag
+    e-posten» before the page's script had started, so the browser reloaded the page.
+  - **A second, independent read of the whole change (read-only).** It found no way to add a recipient or a header
+    to the mail link, and no way for anyone but Express to set the address. What it changed:
+    - Half an emoji in pasted text (a lone surrogate) made `encodeURIComponent` throw while the page rendered, and the
+      whole page failed. Typed text is now made well-formed; a test reproduced the crash first.
+    - «Lag e-posten» was a submit button: pressed before the page's script ran, the browser reloaded the page, lost
+      what was written and put the chosen answers in the address. It is now a plain button, marked `aria-disabled`
+      until React runs, and the browser tests wait for exactly that, not for the network to go quiet.
+    - The privacy page did not name the technical facts, and spoke of reports when none could be sent. It names
+      them now (nn, nb, en), and the paragraph shows only when an address is set. The DPIA input, D-156 and the
+      runbook said things the code does not do (an HVL-only address, facts with no identifier); now exact: the check
+      is for one plain address, and the path can hold an activity's ID.
+    - The copy confirmation stayed after an edit; it is withdrawn when the text changes. A preview that left came
+      back by itself with old facts; it now comes back only when asked. The two optional questions say «valfritt»,
+      and the two needed ones are `required` for assistive technology. The report page has no link to itself, the
+      help page's line names its page, and the Canvas fact is called «Canvas-side».
+    - The address rule accepted `a..b@hvl.no` and `x@hvl.1`; it is stricter now, the same on both sides. The test
+      settings used `??=`, which a local `.env` with an empty value defeated; now `||=`. Nine documents still
+      counted R1–R43.
+    - After these changes the three browser tests of the report (the end-to-end test, the test without an address,
+      and the new accessibility scan) ran again with every answer 1.5 s late and with all four processors busy, and
+      passed.
+  - Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.
+  - The gate ran on commit `f3402bc3593b`, after the second read's corrections. One thing failed that was this
+    step's: the Evaluator Guide's `npm run test:e2e` row must name every end-to-end test file, and did not name
+    `problemReport.e2e.test.ts`. The row names it now, with what it shows, and the tools suite passes again. Nothing
+    else failed that does not fail in this container for every step. The accessibility run is recorded in the
+    conformance report (599 tests in 20 files) on commit `f3402bc3593b`. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 292 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after the guide's row and the report)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0 after the run was recorded (before: not current,
+      as expected for a step with a new page and a new suite)
+  $ npx vitest run --project web                       750 passed (113 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     608 passed, 1 failed: the guide's e2e row (above);
+      after the correction 609 passed (82 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             226 passed
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  599 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27126 passed, 31 skipped; 1 failed in 4 files: a
+      privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+      MAPPE-004)
+  ```

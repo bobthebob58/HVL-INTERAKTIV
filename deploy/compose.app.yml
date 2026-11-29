@@ -54,6 +54,8 @@ x-app-env: &app-env
   # SECURITY: every upload is scanned before it is stored and refused when clamd cannot answer (SEC-006).
   CLAMAV_HOST: clamav
   CLAMAV_PORT: '3310'
+  # WHY: the problem report's address (PROD-015, D-156); empty, no page offers the report.
+  SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
 
 x-hardened: &hardened
   image: ${HVLI_IMAGE:?}

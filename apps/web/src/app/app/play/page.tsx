@@ -5,13 +5,15 @@
  * Why: LTI-006 and D-067: Express resolves the ltik and the View right before Next.js runs, and passes the launch in
  *      the `x-hvli-launch` header (./../../../lti/launchHeader.ts). Without a valid header there is no launch, and
  *      the page says to open the activity again from Canvas.
- * Spec: LTI-006, LTI-003, DATA-006
+ * Spec: LTI-006, LTI-003, DATA-006, PROD-015
  * Invariants:
  *   - The server component never sees the ltik; the client view reads it from the address bar (D-069).
- * Collaborators: ../../../lti/launchHeader.ts, ../../../features/lti/LtiPlayView.tsx, ../../../features/lti/LtiChrome.tsx.
+ * Collaborators: ../../../lti/launchHeader.ts, ../../../features/lti/LtiPlayView.tsx, ../../../features/lti/LtiChrome.tsx,
+ *   ../../../config/supportAddress.ts (the footer's problem report link).
  * Tests: apps/web/test/lti/launchHeader.test.ts, apps/server/test/web/webPages.browser.int.test.ts
  */
 import type { Metadata } from 'next';
+import { requestSupportAddress } from '../../../config/supportAddress';
 import { LtiChrome } from '../../../features/lti/LtiChrome';
 import { LtiPlayView, NoLaunch } from '../../../features/lti/LtiPlayView';
 import { requestLocale } from '../../../i18n/requestLocale';
@@ -33,6 +35,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * @returns The page content.
  */
 export default async function AppPlayPage() {
-  const [locale, launch] = await Promise.all([requestLocale(), requestLaunch()]);
-  return <LtiChrome locale={locale}>{launch ? <LtiPlayView launch={launch} /> : <NoLaunch />}</LtiChrome>;
+  const [locale, launch, supportAddress] = await Promise.all([
+    requestLocale(),
+    requestLaunch(),
+    requestSupportAddress(),
+  ]);
+  return (
+    <LtiChrome locale={locale} supportAddress={supportAddress}>
+      {launch ? <LtiPlayView launch={launch} /> : <NoLaunch />}
+    </LtiChrome>
+  );
 }

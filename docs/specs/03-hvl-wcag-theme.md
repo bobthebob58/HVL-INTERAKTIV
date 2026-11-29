@@ -162,6 +162,8 @@ A **Hjelp** link appears in the same place on every page. Form errors are listed
 the top and linked to their fields with `aria-describedby`. Data the user has already entered is not
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).
 - **Verify:** Component tests; axe.
+- **Amended (D-156, 2026-11-28):** the footer of every page of the web app also has «Har du problem med HVL
+  Interaktiv?», in the same place everywhere, when a support address is set (`PROD-015`).
 
 ---
 

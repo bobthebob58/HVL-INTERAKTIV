@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">126</a> <span class="sub">106 must · 17 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">127</a> <span class="sub">106 must · 18 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>8 <span class="sub">8 of 8 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -558,7 +558,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 126 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 127 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -771,6 +771,43 @@ on <strong>Sjekk og publiser</strong> for as long as the activity is published, 
 press. The suggestion advises: it sets no reminder and stores nothing.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-014">00 Product and pedagogy, PROD-014</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-015" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-015 report a problem every page of the web app has a link, «har du problem med hvl interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address hvl sets (`support_email`).
+technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a canvas page. the service sends nothing itself and stores nothing. without an address set, the link is not
+shown.
+- **acceptance:** the link is in the footer of every page of the web app, the portal and the canvas page, when an
+  address is set, and nowhere when none is; the help page leads to it too, so the server's own pages reach it
+  through «hjelp». from canvas it opens in a new tab and keeps the language. a missing description is listed in an
+  error summary linked to its field. the `mailto:` link names exactly the set address and carries the subject and
+  the text; no text a person types can add a recipient or a header. the facts never hold a query string, an
+  `ltik`, a name, an e-mail address or a feide id. a copy button copies the same text and confirms it with an icon
+  and text.
+- **verify:** unit tests of the text builder; component tests of the form and the footer; a browser test from a
+  portal page and from a canvas launch; the accessibility suites on `/hjelp/problem`.
+- **added (d-156, 2026-11-28):** at the owner's request.">
+<summary><span class="req-id">PROD-015</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Report a problem</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>Every page of the web app has a link, «Har du problem med HVL Interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address HVL sets (<code>SUPPORT_EMAIL</code>).
+Technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a Canvas page. The service sends nothing itself and stores nothing. Without an address set, the link is not
+shown.</p>
+<ul>
+<li><strong>Acceptance:</strong> The link is in the footer of every page of the web app, the portal and the Canvas page, when an
+address is set, and nowhere when none is; the help page leads to it too, so the server&#39;s own pages reach it
+through «Hjelp». From Canvas it opens in a new tab and keeps the language. A missing description is listed in an
+error summary linked to its field. The <code>mailto:</code> link names exactly the set address and carries the subject and
+the text; no text a person types can add a recipient or a header. The facts never hold a query string, an
+<code>ltik</code>, a name, an e-mail address or a Feide ID. A copy button copies the same text and confirms it with an icon
+and text.</li>
+<li><strong>Verify:</strong> Unit tests of the text builder; component tests of the form and the footer; a browser test from a
+portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/problem</code>.</li>
+<li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-015">00 Product and pedagogy, PROD-015</a> · Product</p></div>
 </details>
 <details class="req" id="x-NFR-001" data-area="NFR" data-priority="MUST" data-session="S6" data-status="tested" data-text="nfr-001 performance an activity page (player plus content) becomes interactive in ≤ 3 s at p95 on a simulated &quot;fast 4g&quot;
 profile with 200 concurrent learners on one application node. api p95 is ≤ 300 ms excluding file downloads.
@@ -2447,13 +2484,17 @@ tokens, typography (<a class="req-ref" href="#r-UD-002"><code>UD-002</code></a>)
 <details class="req" id="x-UD-013" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-013 consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7) a **hjelp** link appears in the same place on every page. form errors are listed in a summary at
 the top and linked to their fields with `aria-describedby`. data the user has already entered is not
 asked for again (3.3.7). login uses feide or canvas only, with no cognitive tests (3.3.8).
-- **verify:** component tests; axe.">
+- **verify:** component tests; axe.
+- **amended (d-156, 2026-11-28):** the footer of every page of the web app also has «har du problem med hvl
+  interaktiv?», in the same place everywhere, when a support address is set (`prod-015`).">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
+Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -4110,6 +4151,25 @@ example +7 and +21 days) and a one-click copy to place in a later Canvas module.
 on <strong>Sjekk og publiser</strong> for as long as the activity is published, with the studio&#39;s copy (<a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>) in one
 press. The suggestion advises: it sets no reminder and stores nothing.</li>
 </ul>
+<h4 id="r-PROD-015" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-015">PROD-015</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Report a problem</span></h4>
+<p>Every page of the web app has a link, «Har du problem med HVL Interaktiv?», to a short page where a person describes a problem
+in four questions and sends it by e-mail from their own mail program to the address HVL sets (<code>SUPPORT_EMAIL</code>).
+Technical facts that help to find the fault are added and shown before anything is sent: the path of the page the
+person came from (never its query or fragment), the language, the time, the browser, the window size and whether it
+was a Canvas page. The service sends nothing itself and stores nothing. Without an address set, the link is not
+shown.</p>
+<ul>
+<li><strong>Acceptance:</strong> The link is in the footer of every page of the web app, the portal and the Canvas page, when an
+address is set, and nowhere when none is; the help page leads to it too, so the server&#39;s own pages reach it
+through «Hjelp». From Canvas it opens in a new tab and keeps the language. A missing description is listed in an
+error summary linked to its field. The <code>mailto:</code> link names exactly the set address and carries the subject and
+the text; no text a person types can add a recipient or a header. The facts never hold a query string, an
+<code>ltik</code>, a name, an e-mail address or a Feide ID. A copy button copies the same text and confirms it with an icon
+and text.</li>
+<li><strong>Verify:</strong> Unit tests of the text builder; component tests of the form and the footer; a browser test from a
+portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/problem</code>.</li>
+<li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
+</ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
 <h4 id="r-NFR-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-001">NFR-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Performance</span></h4>
@@ -5471,6 +5531,8 @@ the top and linked to their fields with <code>aria-describedby</code>. Data the 
 asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive tests (3.3.8).</p>
 <ul>
 <li><strong>Verify:</strong> Component tests; axe.</li>
+<li><strong>Amended (D-156, 2026-11-28):</strong> the footer of every page of the web app also has «Har du problem med HVL
+Interaktiv?», in the same place everywhere, when a support address is set (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -6637,7 +6699,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npm start</code> <em>(from S3)</em></td><td>The server starts: tsx runs <code>apps/server/src/server/main.ts</code> (no build step), which syncs <code>LTI_PLATFORMS</code>, re-encrypts platform keys, starts the cleanup jobs and listens on <code>PORT</code>. With <code>npm run mock:platform</code> running, <code>curl http://localhost:3000/healthz</code> answers <code>{&quot;status&quot;:&quot;ok&quot;}</code> and <code>/lti/keys</code> the tool&#39;s public keys. Needs the setup of <code>npm test</code> plus <code>npm run h5p:fetch-core</code>; a bad configuration exits with code 1 and names the variables, never their values (<a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>)</td></tr>
 <tr>
-<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook, without «new from a pattern», which passes to the students (limitation 20; the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
+<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook, without «new from a pattern», which passes to the students (limitation 20; the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). From step 40 (D-156): «Har du problem med HVL Interaktiv?» from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
 <tr>
 <td><code>npm run test:a11y</code> <em>(from S4)</em></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). From S5 every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>). From S6 also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). From step 38 (D-154) a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab, in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
 <tr>
@@ -6767,7 +6829,7 @@ never counts (D-106&#39;s and D-102&#39;s amendments). Data-subject requests are
 with counts only (<a class="req-ref" href="#r-DATA-008"><code>DATA-008</code></a>, D-108). The app&#39;s database role can only append to the audit tables, and the
 analytics role reads <em>k</em>-suppressed views only (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, D-109). Production refuses clear-text connections and
 storage outside the EEA list (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The request log names route patterns and a request ID only (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
-<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R43, the research-export design),
+<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R44, the research-export design),
 <code>docs/ops/</code> (the runbooks), <code>apps/server/src/privacy/</code> (with <code>purge/</code> and <code>dsr/</code>), <code>apps/server/prisma/roles/</code>,
 <code>apps/server/src/config/connectionEncryption.ts</code> and <code>storageResidency.ts</code>, <code>apps/server/src/http/requestLog.ts</code>,
 <code>apps/server/src/insight/</code>, <code>apps/server/prisma/schema/</code>.</li>
@@ -14892,6 +14954,60 @@ away); that test also ran with every answer 1.5 s late and with every processor 
 and again after it changed. <code>router.int.test.ts</code> still shows a library&#39;s <code>.svg</code> served with the sandbox
 policy. The status overview counts 39 steps.</li>
 </ul>
+<h3 id="decisions--d-156--step-40-har-du-problem-med-hvl-interaktiv-a-problem-report-the-person-sends-from-their-own-mail-program-prod-015-ud-013-data-006" tabindex="-1">D-156 · Step 40: «Har du problem med HVL Interaktiv?», a problem report the person sends from their own mail program (PROD-015, UD-013, DATA-006)</h3>
+<ul>
+<li><strong>Context:</strong> The owner asked on 2026-11-28 for a way for users to report a problem: a few short questions, then
+the report goes by e-mail to an address the owner chooses, so problems can be read, answered and passed on for
+fixing. The service sends no e-mail and has no support address. The help page names ALU, TeCopp and IT support,
+but gives no way to describe a fault with what a developer needs to find it. The owner approved this design on
+2026-11-28 with the recommended answers: everyone sees the link, and the address is given later.</li>
+<li><strong>Decision — the person&#39;s own mail program sends the report (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>).</strong> A link «Har du problem med HVL
+Interaktiv?» in the footer of every page of the web app (the portal and the Canvas page), next to «Personvern»,
+and a line at the end of «Meir hjelp» on the help page, lead to <code>/hjelp/problem</code>. The server&#39;s own pages (the
+Canvas picker, an H5P page opened on its own, the message pages) have no footer of the web app; their «Hjelp»
+leads to the help page and so to the report. There the person answers four questions (what they were trying to do, what happened, what
+they expected, whether it happens every time), sees the e-mail&#39;s whole text, and either opens it in their own
+mail program (<code>mailto:</code>) or copies it, with the address shown. Nothing is sent to the server and nothing is
+stored. In Canvas the link opens in a new tab, as «Hjelp» does: a <code>mailto:</code> link inside the Canvas frame is not
+reliable, and the new tab keeps the launch (UD-007).</li>
+<li><strong>Decision — technical facts are added and shown, and limited.</strong> The page the person came from (its path only,
+never what follows <code>?</code> or <code>#</code>, so never an <code>ltik</code>; the path can hold an activity&#39;s ID, and on a page that does not
+exist, whatever path was typed), the page language, the time, the browser&#39;s own description of itself, the window
+size and whether the page was the Canvas page (<code>/app/…</code>). Never a name, an e-mail address, a Feide ID, a token, a
+cookie, an answer or anything of an activity&#39;s content. The person sees the facts before anything is sent and can
+change the text in their mail program.</li>
+<li><strong>Decision — one setting, <code>SUPPORT_EMAIL</code>.</strong> One plain address (before the <code>@</code>, letters, digits, <code>_</code> and <code>-</code> in
+parts joined by single dots; after it, labels with hyphens only inside and a last label of letters), checked at
+start-up so a wrong value stops the server with a message that names the variable. The check does not hold the
+address to an HVL domain, since HVL may take a new name; the runbook asks for a shared HVL mailbox. Express passes it to the web app in its own request header (<code>x-hvli-support</code>), which a
+client cannot set, because every client-sent <code>x-hvli-*</code> header is removed first (D-068). The web app checks it
+again by the same rule. Without the setting the link is not shown anywhere, the report page says that reporting is
+not set up yet and links to the help page, and the privacy page leaves out its paragraph on reports.</li>
+<li><strong>Decision — the browser cannot send the form itself.</strong> «Lag e-posten» is a plain button, not a submit button,
+and is marked <code>aria-disabled</code> until React runs the page: a submit before then would reload the page, lose what was
+written and put the chosen answers in its address. The report page has no footer link to itself, and the help
+page&#39;s line names the help page as the page the report came from.</li>
+<li><strong>Why not send it from the server:</strong> a server that sends mail needs a mail relay, credentials and a guard
+against being used to send mail to others; a stored report would be new personal data in the service, with a
+retention rule and a place in the data-subject tool. The person&#39;s own mail program needs none of that, and the
+person sees and sends exactly what goes.</li>
+<li><strong>Privacy:</strong> the service stores nothing new, but the e-mail is personal data in HVL&#39;s mailbox: who sent it and
+what they wrote. The page asks the person not to write names, national identity numbers or other people&#39;s
+answers. The privacy page says what a report is and that the service keeps no copy. DPIA input R44 names the
+mailbox as a residual for the DPO: who reads it and how long reports are kept is HVL&#39;s to decide.</li>
+<li><strong>Consequences:</strong> a person whose mail is in the browser copies the text; a body too long for a <code>mailto:</code> link
+opens the mail with the subject and a line asking to paste the copied text. A screenshot is added by the person
+in their mail program; the page says how. No list of reports, no replies in the app and no automatic screenshot
+in this stage.</li>
+<li><strong>Verified:</strong> the setting&#39;s tests and the header&#39;s tests failed on the earlier code (17 of 17), and the text, the
+facts and the form&#39;s tests failed to load before the code was there. A second, independent read found no way to
+add a recipient or a header to the mail link and no way for anyone but Express to set the address; what it changed
+is in <code>PROGRESS.md</code>, step 40: half an emoji in pasted text crashed the page (now made well-formed, with a test that
+reproduced the crash first), the button submitted the form before hydration, the privacy texts left out the
+technical facts, the copy result outlived an edit, and the address rule accepted <code>a..b@hvl.no</code>. Browser tests with
+and without an address, from a portal page and from an English Canvas launch, ran slowed and loaded;
+<code>/hjelp/problem</code> is in every accessibility suite, and its error summary and preview are scanned too.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -14919,7 +15035,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 39 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 40 steps, each with tests, a gate run and a decision entry</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-156; session log, steps 1–40); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19037,6 +19153,102 @@ $ npx vitest run --project server                    27095 passed, 31 skipped; 1
 (30 s), with every answer 1.5 s late (117 s) and with all four processors busy (53 s). It passed each
 time.</li>
 </ul>
+</li>
+<li><p><strong>2026-11-28 · Step 40 (D-156): «Har du problem med HVL Interaktiv?», stage 1</strong> — a person can report a problem
+in four short questions and send it as an e-mail from their own mail program (<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>). The owner asked for it
+and approved the design with the recommended answers: everyone sees the link, and the address is given later.</p>
+<ul>
+<li>What a person sees: «Har du problem med HVL Interaktiv?» in the footer of every page of the web app, next to
+«Personvern», and at the end of «Meir hjelp» on the help page; in Canvas it opens a new tab, as «Hjelp» does.
+<code>/hjelp/problem</code> asks what they were trying to do, what happened, what they expected and whether it happens
+every time, asks them not to write names, national identity numbers or others&#39; answers, and says how to add a
+screenshot. «Lag e-posten» shows the whole text with the technical facts (the path of the page they came from,
+never its query; the language, the time, the browser, the window size, whether it was a Canvas page), then
+«Opne e-post» opens their own mail program with the address, the subject and that text, and «Kopier teksten»
+copies it, confirmed with ✓ and words. A missing answer is listed in the error summary, linked to its field.
+Everything is in nn, nb and en.</li>
+<li>What the service does: nothing is sent to the server and nothing is stored. The address is one setting,
+<code>SUPPORT_EMAIL</code>: one plain address, checked at start-up; Express passes it to every page in <code>x-hvli-support</code>,
+which a client cannot set, and the web app checks it again by the same rule. Without it no page shows the link,
+and the report page says reporting is not set up. A text too long for a mail link opens the mail with a line
+asking to paste the copied text.</li>
+<li>Privacy: the report is personal data in HVL&#39;s mailbox, not in the service. The privacy page has a paragraph
+on it; the DPIA input has the flow (F15) and a new residual for the DPO (R44: who reads the mailbox and how
+long reports are kept), and the DPO&#39;s brief has R44 in its table. The runbook asks for a shared HVL mailbox.</li>
+<li>The server&#39;s own pages (the Canvas picker, an H5P page opened on its own, the message pages) have no footer of
+the web app; their «Hjelp» leads to the help page, which leads to the report.</li>
+<li>Tests that failed first: the setting and its header (17 of 17), the text, the mail link and the facts (both
+files failed to load), the form (failed to load). New browser tests: without an address, four pages show no
+link and the report page says it is not set up and has no link either; with an address, the report from a
+portal page (answered with the keyboard from the first option on; the mail link carries exactly the text shown;
+the copy button copies it) and from an English Canvas launch (a new tab in English without the launch; the
+report names the Canvas page). <code>/hjelp/problem</code> is in every accessibility suite, and a new suite scans its error
+summary and its preview in both colour modes. The slowed run found that the end-to-end test pressed «Lag
+e-posten» before the page&#39;s script had started, so the browser reloaded the page.</li>
+<li><strong>A second, independent read of the whole change (read-only).</strong> It found no way to add a recipient or a header
+to the mail link, and no way for anyone but Express to set the address. What it changed:<ul>
+<li>Half an emoji in pasted text (a lone surrogate) made <code>encodeURIComponent</code> throw while the page rendered, and the
+whole page failed. Typed text is now made well-formed; a test reproduced the crash first.</li>
+<li>«Lag e-posten» was a submit button: pressed before the page&#39;s script ran, the browser reloaded the page, lost
+what was written and put the chosen answers in the address. It is now a plain button, marked <code>aria-disabled</code>
+until React runs, and the browser tests wait for exactly that, not for the network to go quiet.</li>
+<li>The privacy page did not name the technical facts, and spoke of reports when none could be sent. It names
+them now (nn, nb, en), and the paragraph shows only when an address is set. The DPIA input, D-156 and the
+runbook said things the code does not do (an HVL-only address, facts with no identifier); now exact: the check
+is for one plain address, and the path can hold an activity&#39;s ID.</li>
+<li>The copy confirmation stayed after an edit; it is withdrawn when the text changes. A preview that left came
+back by itself with old facts; it now comes back only when asked. The two optional questions say «valfritt»,
+and the two needed ones are <code>required</code> for assistive technology. The report page has no link to itself, the
+help page&#39;s line names its page, and the Canvas fact is called «Canvas-side».</li>
+<li>The address rule accepted <code>a..b@hvl.no</code> and <code>x@hvl.1</code>; it is stricter now, the same on both sides. The test
+settings used <code>??=</code>, which a local <code>.env</code> with an empty value defeated; now <code>||=</code>. Nine documents still
+counted R1–R43.</li>
+<li>After these changes the three browser tests of the report (the end-to-end test, the test without an address,
+and the new accessibility scan) ran again with every answer 1.5 s late and with all four processors busy, and
+passed.</li>
+</ul>
+</li>
+<li>Screenshots of the page in nn at 1280 and 390 px went to the owner during the work.</li>
+<li>The gate ran on commit <code>f3402bc3593b</code>, after the second read&#39;s corrections. One thing failed that was this
+step&#39;s: the Evaluator Guide&#39;s <code>npm run test:e2e</code> row must name every end-to-end test file, and did not name
+<code>problemReport.e2e.test.ts</code>. The row names it now, with what it shows, and the tools suite passes again. Nothing
+else failed that does not fail in this container for every step. The accessibility run is recorded in the
+conformance report (599 tests in 20 files) on commit <code>f3402bc3593b</code>. Gate output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 61, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 292 s (the PDF printed in the app
+    container with the sandbox seen in /proc; the standstill and restart checks passed)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             946 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest
+$ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after the guide's row and the report)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npm run a11y:report -- --check                     exit 0 after the run was recorded (before: not current,
+    as expected for a step with a new page and a new suite)
+$ npx vitest run --project web                       750 passed (113 files)
+$ npx vitest run --project api-contract              124 passed (15 files)
+$ npx vitest run --project tools                     608 passed, 1 failed: the guide's e2e row (above);
+    after the correction 609 passed (82 files)
+$ npx vitest run --project design-tokens             162 passed
+$ npx vitest run --project hvl-h5p-theme             226 passed
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run test:a11y                                  599 passed (20 files)
+$ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+    (needs the privileged database, like DATA-010's tests)
+$ npx vitest run --project server                    27126 passed, 31 skipped; 1 failed in 4 files: a
+    privileged database (three files) and the seccomp PDF sandbox, limits of this container (DATA-010,
+    MAPPE-004)</code></pre>
 </li>
 </ul>
 

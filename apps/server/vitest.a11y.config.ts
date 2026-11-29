@@ -15,6 +15,10 @@ import { defineConfig } from 'vitest/config';
 // WHY: locally, apps/server/.env tells the tests where the docker compose services are (D-023).
 const envFile = fileURLToPath(new URL('.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
+// WHY: the footer's problem report link shows only with a support address (PROD-015, D-156), so the browser tests
+// see the pages as HVL will run them. No mail goes to a `.invalid` name (RFC 2606). `||=`, because a local .env
+// copied from .env.example sets it empty.
+process.env.SUPPORT_EMAIL ||= 'problem@example.invalid';
 
 export default defineConfig({
   test: {

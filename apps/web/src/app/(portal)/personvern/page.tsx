@@ -6,19 +6,21 @@
  *      k = 5 learners (INS-006). Its text summarises spec 05 §2 and docs/privacy/DATA-INVENTORY.md in plain language.
  *      HVL's data protection officer must review the text before the pilot, together with the legal basis and the
  *      DPIA input (Q6, DATA-005); learning events and the Canvas gradebook arrive in S6 and are described as designed.
- * Spec: DATA-006, DATA-002, DATA-003, DATA-011
+ * Spec: DATA-006, DATA-002, DATA-003, DATA-011, PROD-015
  * Invariants:
  *   - The text promises nothing the data inventory does not hold true, for learners in particular: the Feide login
  *     token kept for the session, the Canvas ID kept for 24 h and for grade sync, and the login log with keyed IP
  *     hashes kept for 2 years. apps/web/test/features/privacyNotice.test.ts pins each sentence to its inventory row.
  *   - The page is titled "Personvern – HVL Interaktiv" and follows a link's `?lang=` (DATA-006, PROD-012).
+ *   - The section on problem reports is shown only when HVL has set a support address (PROD-015).
  * Collaborators: ../../../components/TextSections.tsx, ../../../components/SiteFooter.tsx (`PRIVACY_PATH`).
  * Tests: apps/web/test/components/TextSections.test.tsx, apps/web/test/features/privacyNotice.test.ts,
  *   apps/server/test/web/webPages.browser.int.test.ts, apps/server/test/web/webChrome.browser.int.test.ts
  */
 import type { Metadata } from 'next';
 import { TextSections } from '../../../components/TextSections';
-import { PRIVACY_SECTIONS } from '../../../features/info/privacySections';
+import { requestSupportAddress } from '../../../config/supportAddress';
+import { privacySectionsFor } from '../../../features/info/privacySections';
 import { requestLocale } from '../../../i18n/requestLocale';
 import { t } from '../../../i18n/translate';
 
@@ -35,12 +37,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * @returns The page content.
  */
 export default async function PrivacyPage() {
-  const locale = await requestLocale();
+  const [locale, supportAddress] = await Promise.all([requestLocale(), requestSupportAddress()]);
   return (
     <>
       <h1>{t('privacy.title', locale)}</h1>
       <p className="font-body">{t('privacy.intro', locale)}</p>
-      <TextSections sections={PRIVACY_SECTIONS} locale={locale} />
+      <TextSections sections={privacySectionsFor(supportAddress !== undefined)} locale={locale} />
     </>
   );
 }

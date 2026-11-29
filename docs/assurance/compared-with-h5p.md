@@ -50,7 +50,7 @@ and `apps/server/a11y/support/upstreamRegister.ts`.
 
 - **It collects more than the bare software.** The server library keeps saved progress only. This service also keeps
   learning events. That is a new processing of personal data, with the limits in rows 7 to 11, and it waits for
-  the data protection officer: residuals R1 to R43 in the DPIA input are open.
+  the data protection officer: residuals R1 to R44 in the DPIA input are open.
 - **It carries H5P's code and the upstream flaw.** Everything H5P's content types do in a learner's browser, they do
   here too, on the application's own address, unread line by line. CVE-2025-7062 is defended around, not removed.
 - **It allows larger files than the upstream defaults.** One file may be 50 MB and one activity 200 MB, against
