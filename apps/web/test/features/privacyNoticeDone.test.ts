@@ -3,8 +3,9 @@
  * the server code that does it, and what HVL's people must do by hand is said as HVL's duty, never as done:
  * - the login log and the other audit rows are deleted after 2 years, by the hourly job the server starts;
  * - learning data goes on the purge's run date, 31 August or a later day before the new year (D-107);
- * - the year's key is destroyed by hand; the server only reminds (it warns until the secret is removed);
- * - the data is sent encrypted, which production enforces, and HVL must store it in Norway or the EEA.
+ * - the year's key is destroyed by hand; the server reminds each time it starts (a warning, until it is removed);
+ * - the service sends the data encrypted to its database and storage, which production enforces (not the hop from
+ *   HVL's reverse proxy to the server, which is HVL's), and HVL must store it in Norway or the EEA.
  *
  * Spec: DATA-006, DATA-007, DATA-003, DATA-004
  */
@@ -26,17 +27,32 @@ const say = (key: MessageKey) => ({ nn: t(key, 'nn'), nb: t(key, 'nb'), en: t(ke
 
 /** Words a sentence must hold, and words it must not, per locale. */
 const HOW_LONG: Readonly<Record<Locale, { readonly has: readonly string[]; readonly not: RegExp }>> = {
-  nn: { has: ['31.\u00a0august', 'før nyttår', 'for hand', 'minner'], not: /30 dagar|blir òg nøkkelen/ },
-  nb: { has: ['31.\u00a0august', 'før nyttår', 'for hånd', 'minner'], not: /30 dager|blir også nøkkelen/ },
+  nn: {
+    has: ['31.\u00a0august', 'før nyttår', 'for hand', 'kvar gong ho startar'],
+    not: /30 dagar|blir òg nøkkelen/,
+  },
+  nb: {
+    has: ['31.\u00a0august', 'før nyttår', 'for hånd', 'hver gang den starter'],
+    not: /30 dager|blir også nøkkelen/,
+  },
   en: {
-    has: ['31\u00a0August', 'before the new year', 'by hand', 'reminds'],
+    has: ['31\u00a0August', 'before the new year', 'by hand', 'each time it starts'],
     not: /30 days|is destroyed too/,
   },
 };
 const SAFETY: Readonly<Record<Locale, { readonly has: readonly string[]; readonly not: RegExp }>> = {
-  nn: { has: ['sende kryptert', 'HVL skal lagre', 'EØS', 'reservekopiane'], not: /er lagra/ },
-  nb: { has: ['sendt kryptert', 'HVL skal lagre', 'EØS', 'sikkerhetskopiene'], not: /er lagret/ },
-  en: { has: ['sent encrypted', 'HVL must store', 'EEA', 'backups'], not: /is stored/ },
+  nn: {
+    has: ['sender opplysningane kryptert til databasen', 'HVL skal lagre', 'EØS', 'reservekopiane'],
+    not: /er lagra/,
+  },
+  nb: {
+    has: ['sender opplysningene kryptert til databasen', 'HVL skal lagre', 'EØS', 'sikkerhetskopiene'],
+    not: /er lagret/,
+  },
+  en: {
+    has: ['sends the data encrypted to the database', 'HVL must store', 'EEA', 'backups'],
+    not: /is stored/,
+  },
 };
 
 describe('[DATA-006] the privacy notice states as done only what the service does', () => {
@@ -73,6 +89,7 @@ describe('[DATA-006] the privacy notice states as done only what the service doe
     expect(calendar).toContain("'must be a day from 08-31 to 12-31");
     expect(job).toContain('the job does not destroy the year');
     expect(job).toContain('staleSecretYears(');
+    expect(job).toContain('at `start()` and after each completed real run');
   });
 
   it.each(['nn', 'nb', 'en'] as const)(

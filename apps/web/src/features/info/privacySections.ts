@@ -17,7 +17,8 @@
  *     D-156); the notice shows it only when a support address is set (`privacySectionsFor`).
  *   - PRIVACY: a sentence states as done only what the server does; what HVL's people do by hand is HVL's duty (D-157):
  *     the 2-year log is deleted by the server's hourly job, `privacy.howLong1` gives the purge's run date and says the
- *     year's key is destroyed by hand, and `privacy.safety1` says HVL must store the data in Norway or the EEA.
+ *     year's key is destroyed by hand (the server reminds at each start), and `privacy.safety1` says the service sends
+ *     the data encrypted to its database and storage, and HVL must store it in Norway or the EEA.
  * Collaborators: ../../components/TextSections.tsx, ../../app/(portal)/personvern/page.tsx.
  * Tests: apps/web/test/components/TextSections.test.tsx, apps/web/test/features/privacyNotice.test.ts,
  *   apps/web/test/features/privacyNoticeScope.test.ts, apps/web/test/features/privacyNoticeReaders.test.ts,
