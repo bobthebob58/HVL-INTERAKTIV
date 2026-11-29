@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -6946,7 +6946,7 @@ the gate output lists them so (limitation 23).</p>
 </thead><tbody><tr>
 <td><strong>When</strong></td><td>Before a push, by the session that wrote the change</td><td>On every pull request and every push to <code>main</code> (<code>ci.yml</code>, <code>docker.yml</code>); the advisory check once a day (<code>audit.yml</code>)</td></tr>
 <tr>
-<td><strong>What</strong></td><td>A milestone session&#39;s row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2)</td><td>Its own full check (the check «Session gate»: <code>npm test</code> and the other commands of <code>ci.yml</code>), the image build with the app stack smoke test, and code scanning (CodeQL, D-150)</td></tr>
+<td><strong>What</strong></td><td>A milestone session&#39;s row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2)</td><td>Its own full check (the check «Session gate»: <code>npm test</code> and the other commands of <code>ci.yml</code>, in five parts at the same time since step 45, D-161), the image build with the app stack smoke test, and code scanning (CodeQL, D-150)</td></tr>
 <tr>
 <td><strong>Where the result is</strong></td><td>Pasted into <code>PROGRESS.md</code> by the session; nobody else saw the run</td><td>On the pull request, for anyone with access: each check passed or failed</td></tr>
 <tr>
@@ -6958,7 +6958,8 @@ each time, so nothing left over from earlier work can help a test pass, and it i
 only <em>when</em> things happen, never what the code does. That is its use: it exposes a test, or a piece of code, that
 was right here by lucky timing. Step 37&#39;s browser test of the picture tool read a list before the server&#39;s answer
 had arrived and failed only on GitHub; the standstill line that step 37 corrected had failed one run there for the
-same kind of reason. The cost of such a find is time (a run is about an hour), not a risk to users.</p>
+same kind of reason. The cost of such a find is time (a run took about an hour before its parts ran side by side,
+D-161), not a risk to users.</p>
 <p><strong>The rule that follows (the owner&#39;s decision, 2026-11-28; first used in step 38).</strong> Before its first push, a new
 or changed browser test (<code>*.browser.int.test.ts</code>, <code>apps/server/e2e/</code>, <code>apps/server/a11y/</code>) is run three ways
 here: as it is, with every answer to the browser delayed by about 1.5 s, and with every processor busy. A test
@@ -7013,8 +7014,8 @@ current.</li>
 <p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
 that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
-request would need a commit after the green run, and that commit would start the hour-long run again.</p>
-<p><strong>Which steps share a pull request.</strong> GitHub&#39;s run takes about an hour on each pull request and again on the merge to
+request would need a commit after the green run, and that commit would start GitHub&#39;s run again.</p>
+<p><strong>Which steps share a pull request.</strong> GitHub&#39;s run takes its time on each pull request and again on the merge to
 <code>main</code>, so related steps that get the targeted check share one pull request, two to four at a time; a step with
 nothing related may go alone. A step that needs the full gate shares one only with steps that change documents
 alone, so that a failure points at it. The plan the owner approves names the steps of a pull request. The pull request
@@ -15344,6 +15345,34 @@ changed browser tests stay. A targeted check leaves to GitHub every test that do
 end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
 first shows in GitHub&#39;s run, about an hour after the push. Nothing the service does changes.</li>
 </ul>
+<h3 id="decisions--d-161--step-45-githubs-check-runs-in-five-parallel-parts-and-session-gate-passes-only-when-all-of-them-passed-process-nfr-004" tabindex="-1">D-161 · Step 45: GitHub&#39;s check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)</h3>
+<ul>
+<li><strong>Context:</strong> GitHub&#39;s check ran every command one after another in one job, «Session gate». On pull request #44 it
+took 61 of the 75 minutes <code>ci.yml</code> allows (run 46266957357): setup, installs, build and the quick checks 3 minutes,
+the unit and integration tests 28, the end-to-end tests 9, the accessibility suite 20. Each pull request waited
+about an hour, and the next tests would reach the limit. The owner chose on 2026-11-29 to split it.</li>
+<li><strong>Decision:</strong> one job with five parts in a matrix, run at the same time on separate runners with the same services,
+settings and setup: the quick checks and documents (with the API docs, the conformance report check and the H5P boot
+check), the unit and integration tests in two halves (<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>, 439 test files
+each), the end-to-end tests with the live seam against the mocks, and the accessibility suite with its report. A
+part that fails lets the others finish (<code>fail-fast: false</code>). A last job, named «Session gate» as before, waits for
+the parts and fails unless all of them passed, so <code>main</code>&#39;s ruleset, which requires that check, stays as it is. It
+runs whatever happened to the parts (<code>if: always()</code>), a cancelled run included: GitHub counts a skipped job as
+passed, even as a required check, so a gate left out of a cancelled run would let the pull request merge. Each part
+gets a 60-minute limit, more than twice its expected time.</li>
+<li><strong>Alternatives considered:</strong><ul>
+<li>(a) A higher limit: the wait stays an hour and grows with the tests.</li>
+<li>(b) Separate jobs written out in full, or a shared setup action: the same setup copied five times, or a local
+action that <code>check:workflows</code> does not read; the matrix states the setup once.</li>
+<li>(c) Halving the accessibility suite too: its report is one run, recorded whole (UD-040); it is the longest part,
+and halving it is left until it needs to be.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> the wait becomes the longest part&#39;s, expected at about 22 minutes instead of 61; the first run&#39;s
+times go into the next <code>PROGRESS.md</code> entry (D-160). Each part sets itself up, so the machine time is expected to
+grow by about 8 minutes per run. The two test halves run in separate databases, so a test that only
+passed because another one ran before it in the same run now fails, and is repaired, not hidden.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15371,7 +15400,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19906,6 +19935,79 @@ exit 0
 $ npx vitest run --project tools
  Test Files  82 passed (82)
       Tests  609 passed (609)</code></pre>
+</li>
+<li><p><strong>2026-11-29 · Step 45 (D-161): GitHub&#39;s check runs in five parallel parts</strong> — the owner chose «split the check».
+GitHub&#39;s «Session gate» ran every command one after another in one job and took 61 of its 75 minutes on pull request
+#44: setup and the quick checks 3 minutes, the unit and integration tests 28, the end-to-end tests 9, the
+accessibility suite 20.</p>
+<ul>
+<li><strong>GitHub&#39;s result for steps 43–44</strong> (pull request #45, head <code>dd3f322</code>): «Session gate» passed in 74 min 37 s, 23 s
+inside its limit (run 46289949497: the tests 35.7 min, the end-to-end tests 11.3, the accessibility suite 23.2);
+the image build and app stack smoke test passed (run 46289949499); code scanning passed. The same commands took 13
+minutes longer than on #44 a few hours before.</li>
+<li><strong>The parts (<code>.github/workflows/ci.yml</code>).</strong> One job with a matrix of five parts on separate runners, each with the
+same services, settings and setup: the quick checks and documents, the unit and integration tests in two halves
+(<code>npm test -- --shard=1/2</code> and <code>--shard=2/2</code>, 439 of the 878 test files each), the end-to-end tests with the live
+seam, and the accessibility suite with its report. A failing part lets the others finish. Each part has a
+60-minute limit.</li>
+<li><strong>«Session gate» decides as one.</strong> A last job with that name waits for the parts and fails unless all of them
+passed, so <code>main</code>&#39;s ruleset, which requires that check, is unchanged. It runs whatever happened to the parts, a
+cancelled run included (<code>if: always()</code>): GitHub counts a skipped job as passed, even as a required check. It
+checks nothing out and runs no action.</li>
+<li><strong>Tests written first</strong> (<code>tools/doc-lint/test/ciGateParts.test.mjs</code>): the five parts side by side and to the end,
+the halves covering every test, each long suite in its own part, a time limit on every job, and «Session gate»
+waiting for every part, running whatever happened and passing only when all of them passed. All five failed on the
+old workflow and pass on the new one. A sixth, from the second read, refuses a condition that names no part or
+leaves a step running in none; with one condition misspelt (<code>&#39;check&#39;</code>) it fails, and passes again once the file is
+restored. The workflow check&#39;s test of a job permission now edits the «Session gate» job, since <code>runs-on: ubuntu-24.04</code> now occurs twice (<code>tools/dependency-check/test/checkWorkflows.test.mjs</code>). actionlint 1.7.12
+(shellcheck off) finds nothing in the three workflows.</li>
+<li><strong>A second, independent read (read-only)</strong> found no High point. Its two Medium points changed the step: «Session
+gate» first ran only when the run was not cancelled, which would have left a cancelled run&#39;s required check
+skipped and so passed, and the tests did not catch a part named wrong in a condition. Its Low points corrected the
+shard counts, two comments in <code>ci.yml</code>, the assurance paper&#39;s description of GitHub&#39;s run, and this entry.</li>
+<li><strong>Documents.</strong> D-161; the Evaluator Guide&#39;s §5.1 and two sentences of §5.2; the line references into <code>ci.yml</code> in
+<code>docs/assurance/how-it-was-built.md</code>, <code>architecture.md</code>, <code>threat-model.md</code>, <code>human-review.md</code> and <code>README.md</code>
+point at the new lines, each checked by its text, and the cells and sentences that describe GitHub&#39;s run say what
+changed; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated.</li>
+<li><strong>Check: the full gate</strong>, as D-160 names for a change to a workflow. It ran on commit <code>8e3e32d0584c</code>. Nothing
+failed that does not fail in this container for every step. No test title changed, so the conformance report stays
+as recorded. Each half of the unit and integration tests also ran alone, as a part runs it on GitHub. Together they
+ran the 878 files and 29 085 tests that the projects run one by one, with the same five files failing, all in the
+first half; so no test relies on another half&#39;s tests. Gate output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 66, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 195 s (the PDF printed in the app
+    container with the sandbox seen in /proc; the standstill and restart checks passed)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+$ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npm run a11y:report -- --check                     exit 0
+$ npx vitest run --project web                       759 passed (114 files)
+$ npx vitest run --project api-contract              124 passed (15 files)
+$ npx vitest run --project tools                     615 passed (83 files)
+$ npx vitest run --project design-tokens             162 passed
+$ npx vitest run --project hvl-h5p-theme             244 passed (20 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run test:a11y                                  601 passed (20 files)
+$ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+    (needs the privileged database, like DATA-010's tests)
+$ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
+    privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+$ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
+$ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)</code></pre>
 </li>
 </ul>
 

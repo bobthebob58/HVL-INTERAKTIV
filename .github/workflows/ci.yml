@@ -1,4 +1,5 @@
-# CI: the Session gate from docs/EVALUATOR-GUIDE.md §5, on every push to main and every pull request.
+# CI: the Session gate from docs/EVALUATOR-GUIDE.md §5, on every push to main and every pull request, in five parallel
+# parts that one last job, «Session gate», decides as one (D-161).
 # Requirements: NFR-004 (typecheck, lint, tests, traceability), SEC-007 (pins, lock file, workflow pins, audit), NFR-005 (licences),
 # DATA-001 (data inventory), H5P-001 (verified H5P client files and the boot check), D-023 (services), SEC-006
 # (the fail-closed scanner and its settings probe against a strict and a lax clamd), UD-040 (the conformance report
@@ -20,16 +21,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  gate:
-    name: Session gate
+  parts:
+    name: Gate part (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    # WHY: sized from the steps' measured durations on this repository's 4-vCPU development machine, the runner's CPU
-    # count (2026-10-24, with other work on it): the accessibility suite 15 min, unit and integration
-    # tests 5-7 min, the end-to-end flows 2 min, a cold h5p:fetch-libraries about 5 min (120 checkouts, 23 builds;
-    # cached below), and npm ci, Chromium with its system packages, the Next.js build and the other checks about
-    # 6 min: about 35 min in all. 75 min gives that a 2x margin for a slower runner and stops a hung browser test
-    # long before GitHub's 6-hour limit.
-    timeout-minutes: 75
+    # WHY: one job, five parts on separate runners at the same time, each with the same services, settings and setup
+    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured durations on
+    # pull request #44's run, when they ran one after another
+    # (46266957357): setup, installs, build and the quick checks 3 min, the unit and integration tests 28 min, the
+    # end-to-end flows 9 min, the accessibility suite 20 min. Expected: the halves (split by file count, not by time)
+    # about 15 min each, and with each part's own setup the longest part, accessibility, about 22 min. fail-fast is
+    # off, so one failing part does not cancel the others and every failure shows in one run.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [checks, tests-1, tests-2, e2e, a11y]
+    # WHY: more than twice the longest part's expected time, for a slower runner; it stops a hung browser test long
+    # before GitHub's 6-hour limit.
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
@@ -126,75 +134,123 @@ jobs:
       - name: Fetch, build and verify the ten real content types at pinned commits (D-078, D-047)
         run: npm run h5p:fetch-libraries
       # WHY: after the fetch, so the pattern skeletons can be checked against the installed libraries' semantics
-      # (D-084); it needs no database or service, so a broken content file fails the run before the long steps.
+      # (D-084); it needs no database or service, so a broken content file fails the checks part within minutes.
       - name: Studio content in content/ loads and is complete in nn, nb and en (PED-001, D-082)
+        if: matrix.part == 'checks'
         run: npm run content:check
       - name: Generate the Prisma client and apply migrations
         run: npm run db:generate --workspace apps/server && npm run db:migrate
       - name: Install full Chromium for the browser and end-to-end tests (SEC-004, D-065; never --only-shell)
+        if: matrix.part != 'checks'
         run: npx playwright-core install --with-deps chromium
       # WHY: the PDF export keeps Chromium's sandbox (D-096); Ubuntu 24.04's AppArmor blocks the unprivileged user
       # namespaces it needs for a non-root user, so the restriction is lifted on this throwaway runner only.
       - name: Allow Chromium's sandbox for the non-root runner (MAPPE-004, D-096)
+        if: matrix.part != 'checks'
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
       # WHY: the workspace build regenerates the committed token and theme files, so they are checked before it.
       - name: Design tokens and theme prefixes are up to date (UD-001, UD-003, D-072)
+        if: matrix.part == 'checks'
         run: npm run tokens:check && npm run check --workspace packages/hvl-h5p-theme
       - name: Build the web app (apps/web, Next.js in the server process; D-068)
         run: npm run build
       - name: The build left the committed token and theme files unchanged (D-072)
+        if: matrix.part == 'checks'
         run: git diff --exit-code -- packages/design-tokens/dist packages/hvl-h5p-theme/dist
       - name: Typecheck
+        if: matrix.part == 'checks'
         run: npm run typecheck
       - name: Lint
+        if: matrix.part == 'checks'
         run: npm run lint
       - name: CSS lint (colours only from tokens, no uppercase or justified text; UD-001, UD-002)
+        if: matrix.part == 'checks'
         run: npm run lint:css
       - name: Formatting
+        if: matrix.part == 'checks'
         run: npm run format:check
       - name: Documentation standard (doc-lint rules, see tools/doc-lint/README.md)
+        if: matrix.part == 'checks'
         run: npm run doc:lint
       - name: File size (DOC-007)
+        if: matrix.part == 'checks'
         run: npm run check:filesize
       - name: Exact pins (SEC-007)
+        if: matrix.part == 'checks'
         run: npm run check:pins
       - name: Workflows name actions by commit and service images by digest (SEC-007)
+        if: matrix.part == 'checks'
         run: npm run check:workflows
       - name: Licences (NFR-005)
+        if: matrix.part == 'checks'
         run: npm run check:licences
       - name: Audit with reviewed exceptions (SEC-007)
+        if: matrix.part == 'checks'
         run: npm run check:audit
       - name: Data inventory (DATA-001)
+        if: matrix.part == 'checks'
         run: npm run privacy:inventory-check
-      - name: Tests (unit and integration)
-        run: npm test
+      # WHY: the halves split the test files by count (vitest's --shard), about 440 each; each half has its own
+      # services, so a test that needs another test to have run first fails here instead of passing by its order.
+      - name: Tests (unit and integration), first half
+        if: matrix.part == 'tests-1'
+        run: npm test -- --shard=1/2
+      - name: Tests (unit and integration), second half
+        if: matrix.part == 'tests-2'
+        run: npm test -- --shard=2/2
       - name: End-to-end flows in Chromium with third-party cookies blocked (LTI-003, LTI-005, LTI-006, PROD-003, PROD-006, UD-022, D-065)
+        if: matrix.part == 'e2e'
         run: npm run test:e2e
       - name: Live-contract seam against the mock Canvas and mock Feide, so its checks work before they meet Canvas (D-101)
+        if: matrix.part == 'e2e'
         run: npm run test:live
         env:
           LIVE_TARGET: mock
       - name: Accessibility suite in Chromium (axe WCAG 2.2 AA, keyboard, reflow, motion, target size, lang, first-party; UD-030, D-079)
+        if: matrix.part == 'a11y'
         run: npm run test:a11y
         env:
           A11Y_REPORT_DIR: a11y-report
       - name: Keep the accessibility report
-        if: always()
+        if: always() && matrix.part == 'a11y'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: a11y-report
           path: a11y-report
           if-no-files-found: ignore
       - name: API documentation builds without warnings (TypeDoc, DOC-002)
+        if: matrix.part == 'checks'
         run: npm run docs:api
       - name: Traceability (every MUST of a finished session has a running test)
+        if: matrix.part == 'checks'
         run: npm run spec:trace -- --check --done-through=S6
       - name: Spec website is up to date
+        if: matrix.part == 'checks'
         run: npm run spec:site -- --check
       - name: Conformance report matches its sources (UD-040, D-079)
+        if: matrix.part == 'checks'
         run: npm run a11y:report -- --check
       - name: H5P boot check (H5P-001)
+        if: matrix.part == 'checks'
         run: npm run boot-check --workspace apps/server
+  # WHY: `main`'s ruleset requires the check «Session gate»; this job keeps that name and passes only when every part
+  # passed (D-161). needs.parts.result is `success` only when all five parts succeeded. SECURITY: it runs whatever
+  # happened to the parts, a cancelled run included, so the check turns red: GitHub counts a skipped job as passed,
+  # even as a required check, so a gate left out of a cancelled run would let its pull request merge.
+  # It checks nothing out and runs no action; it reads one result.
+  gate:
+    name: Session gate
+    needs: [parts]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part of the gate passed
+        env:
+          RESULT: ${{ needs.parts.result }}
+        run: |
+          echo "The gate's parts: $RESULT"
+          [ "$RESULT" = success ]

@@ -296,7 +296,7 @@ Every step is checked on two machines, which differ on purpose. What each has ca
 | | The development container | GitHub (`.github/workflows/`) |
 |---|---|---|
 | **When** | Before a push, by the session that wrote the change | On every pull request and every push to `main` (`ci.yml`, `docker.yml`); the advisory check once a day (`audit.yml`) |
-| **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
+| **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`, in five parts at the same time since step 45, D-161), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
 | **Where the result is** | Pasted into `PROGRESS.md` by the session; nobody else saw the run | On the pull request, for anyone with access: each check passed or failed |
 | **What it cannot run** | A few test files that need a privileged database or a kernel sandbox the container lacks; each step's gate output names them | Nothing is left out |
 
@@ -307,7 +307,8 @@ each time, so nothing left over from earlier work can help a test pass, and it i
 only *when* things happen, never what the code does. That is its use: it exposes a test, or a piece of code, that
 was right here by lucky timing. Step 37's browser test of the picture tool read a list before the server's answer
 had arrived and failed only on GitHub; the standstill line that step 37 corrected had failed one run there for the
-same kind of reason. The cost of such a find is time (a run is about an hour), not a risk to users.
+same kind of reason. The cost of such a find is time (a run took about an hour before its parts ran side by side,
+D-161), not a risk to users.
 
 **The rule that follows (the owner's decision, 2026-11-28; first used in step 38).** Before its first push, a new
 or changed browser test (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/`) is run three ways
@@ -362,9 +363,9 @@ request, and the owner merges only when it is green (§5.1).
 The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
 that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
-request would need a commit after the green run, and that commit would start the hour-long run again.
+request would need a commit after the green run, and that commit would start GitHub's run again.
 
-**Which steps share a pull request.** GitHub's run takes about an hour on each pull request and again on the merge to
+**Which steps share a pull request.** GitHub's run takes its time on each pull request and again on the merge to
 `main`, so related steps that get the targeted check share one pull request, two to four at a time; a step with
 nothing related may go alone. A step that needs the full gate shares one only with steps that change documents
 alone, so that a failure points at it. The plan the owner approves names the steps of a pull request. The pull request

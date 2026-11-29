@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 44 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-160; session log, steps 1–44); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 45 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-161; session log, steps 1–45); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4443,4 +4443,78 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project tools
    Test Files  82 passed (82)
         Tests  609 passed (609)
+  ```
+- **2026-11-29 · Step 45 (D-161): GitHub's check runs in five parallel parts** — the owner chose «split the check».
+  GitHub's «Session gate» ran every command one after another in one job and took 61 of its 75 minutes on pull request
+  #44: setup and the quick checks 3 minutes, the unit and integration tests 28, the end-to-end tests 9, the
+  accessibility suite 20.
+  - **GitHub's result for steps 43–44** (pull request #45, head `dd3f322`): «Session gate» passed in 74 min 37 s, 23 s
+    inside its limit (run 46289949497: the tests 35.7 min, the end-to-end tests 11.3, the accessibility suite 23.2);
+    the image build and app stack smoke test passed (run 46289949499); code scanning passed. The same commands took 13
+    minutes longer than on #44 a few hours before.
+  - **The parts (`.github/workflows/ci.yml`).** One job with a matrix of five parts on separate runners, each with the
+    same services, settings and setup: the quick checks and documents, the unit and integration tests in two halves
+    (`npm test -- --shard=1/2` and `--shard=2/2`, 439 of the 878 test files each), the end-to-end tests with the live
+    seam, and the accessibility suite with its report. A failing part lets the others finish. Each part has a
+    60-minute limit.
+  - **«Session gate» decides as one.** A last job with that name waits for the parts and fails unless all of them
+    passed, so `main`'s ruleset, which requires that check, is unchanged. It runs whatever happened to the parts, a
+    cancelled run included (`if: always()`): GitHub counts a skipped job as passed, even as a required check. It
+    checks nothing out and runs no action.
+  - **Tests written first** (`tools/doc-lint/test/ciGateParts.test.mjs`): the five parts side by side and to the end,
+    the halves covering every test, each long suite in its own part, a time limit on every job, and «Session gate»
+    waiting for every part, running whatever happened and passing only when all of them passed. All five failed on the
+    old workflow and pass on the new one. A sixth, from the second read, refuses a condition that names no part or
+    leaves a step running in none; with one condition misspelt (`'check'`) it fails, and passes again once the file is
+    restored. The workflow check's test of a job permission now edits the «Session gate» job, since `runs-on:
+    ubuntu-24.04` now occurs twice (`tools/dependency-check/test/checkWorkflows.test.mjs`). actionlint 1.7.12
+    (shellcheck off) finds nothing in the three workflows.
+  - **A second, independent read (read-only)** found no High point. Its two Medium points changed the step: «Session
+    gate» first ran only when the run was not cancelled, which would have left a cancelled run's required check
+    skipped and so passed, and the tests did not catch a part named wrong in a condition. Its Low points corrected the
+    shard counts, two comments in `ci.yml`, the assurance paper's description of GitHub's run, and this entry.
+  - **Documents.** D-161; the Evaluator Guide's §5.1 and two sentences of §5.2; the line references into `ci.yml` in
+    `docs/assurance/how-it-was-built.md`, `architecture.md`, `threat-model.md`, `human-review.md` and `README.md`
+    point at the new lines, each checked by its text, and the cells and sentences that describe GitHub's run say what
+    changed; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated.
+  - **Check: the full gate**, as D-160 names for a change to a workflow. It ran on commit `8e3e32d0584c`. Nothing
+    failed that does not fail in this container for every step. No test title changed, so the conformance report stays
+    as recorded. Each half of the unit and integration tests also ran alone, as a part runs it on GitHub. Together they
+    ran the 878 files and 29 085 tests that the projects run one by one, with the same five files failing, all in the
+    first half; so no test relies on another half's tests. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 195 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     615 passed (83 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             244 passed (20 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27145 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  $ npm test -- --shard=1/2                            6904 passed, 29 skipped (439 files); the same 5 files failed
+  $ npm test -- --shard=2/2                            22145 passed, 6 skipped (439 files)
   ```
