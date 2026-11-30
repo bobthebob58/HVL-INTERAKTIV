@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -15556,7 +15556,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20249,6 +20249,53 @@ texts claimed (the cooldown does not stop the rebuild, and holds only what Depen
 Low points were acted on: the test reads the file as YAML and holds every entry, the advisory sentence names
 high and critical advisories, D-145 points to D-163, and T-90 names the test. The targeted check ran on the
 correction: the tools tests, lint, formatting, doc-lint, traceability and the spec website.</li>
+</ul>
+</li>
+<li><p><strong>2026-11-30 · Steps 47 and 48 (D-164, D-165): the editor&#39;s collapse button has a name, and each field of H5P&#39;s
+editor points at its message</strong> — the owner approved a plan of three editor steps; these two share a pull request,
+with the targeted check (D-160), and the third has its own.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 46</strong> (pull request #48, head <code>e0523ee</code>): «Session gate» passed 21 min 25 s after the
+run started (run 46325375123). The parts: the quick checks 2 min 42 s, the first test half 15 min 49 s, the
+second 19 min 28 s, the end-to-end tests 10 min 23 s, the accessibility suite 21 min 16 s; «Session gate» itself
+5 s. The image build and app stack smoke test passed in 5 min 11 s (run 46325375205); code scanning passed. The
+run on the head before it (<code>9ae0d1a</code>) was cancelled when the correction was pushed, and «Session gate» reported
+that as a failure, as D-161 makes it do.</li>
+<li><strong>Step 47: the collapse button (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-164).</strong> H5P&#39;s list editor hides the text of the button that collapses
+or expands every item when it measures too little room (always at 390 px), and gives it no other name.
+<code>a11yEditorRepairs.js</code> (repair (n)) points the button&#39;s <code>aria-labelledby</code> at its own label, which names it while
+hidden and follows the text H5P writes after a press. A name H5P gives the button itself (<code>aria-label</code>, or an
+<code>aria-labelledby</code> the repair did not write) wins. The name is H5P&#39;s text, which its Nynorsk and Bokmål files
+leave in English. Tests first: <code>collapseButtonName.browser.int.test.ts</code> opens the real Column editor at 390 px
+and reads Chromium&#39;s accessibility tree; it found no name before the repair.</li>
+<li><strong>Step 48: each field points at its message (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>, D-165).</strong> A new theme script, <code>editorErrorLinks.js</code>, gives
+a field&#39;s control the message box&#39;s <code>id</code> at the end of <code>aria-describedby</code> (after H5P&#39;s link to the description)
+and <code>aria-invalid=&quot;true&quot;</code> while the box holds a message, and takes both away when the box empties or goes. The
+control is the one the field&#39;s label names, a tick box inside its label, or, for rich text, CKEditor&#39;s editable
+area while it runs. Nothing goes inside a box. A list&#39;s message, the content-type picker&#39;s and InteractiveVideo&#39;s
+time conflict belong to no field&#39;s control and keep D-158&#39;s status region only. Tests first:
+<code>editorErrorLinks.test.ts</code> (11 cases) and <code>editorErrorLinks.browser.int.test.ts</code>, which reads Chromium&#39;s tree in
+the real editor for an emptied title and an emptied rich-text question.</li>
+<li><strong>A second, independent read (read-only)</strong> found one High point, which was true: CKEditor&#39;s view removes every
+attribute it does not hold from its editable area on each focus and blur, so the link went when an author left a
+wrong rich-text field and came back. The browser test now leaves the running CKEditor and comes back; it failed,
+and passes since the script also watches the two attributes and writes them again. Its Medium points: a list&#39;s
+message is named as left, the collapse test leaves out H5P&#39;s hidden measuring copies, and D-165&#39;s test bullet
+says only what the tests show. Its Low points were acted on: the repair keeps a name H5P gives by
+<code>aria-labelledby</code>, a removed box unlinks its control, the script no longer watches text changes, and the draft
+for H5P suggests CKEditor&#39;s view writer.</li>
+<li><strong>The browser tests, three ways</strong> (both files, three tests): as written 47 s, with every answer 1.5 s late 80 s,
+with every processor busy 89 s. The first slowed run found a test that assumed one collapse button while the
+lists inside the Column&#39;s items had loaded theirs; the test now reads the Column&#39;s own.</li>
+<li><strong>The editor scans:</strong> <code>axeEditor.a11y.test.ts</code> passes, 28 of 28, and the items to review by hand are the same as
+in step 43&#39;s run for each of the 24 editor scans.</li>
+<li><strong>Not here:</strong> the conformance report&#39;s generated evidence for 3.3.1 still lists our own forms&#39; tests only, since
+naming the editor&#39;s tests there changes the report&#39;s generator, a check (D-160).</li>
+<li><strong>Documents.</strong> D-164 and D-165, with pointers from D-159 and D-158; <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s amendment in spec 03; the manual
+test protocol §8 (testers come back to a wrong field, rich text too); the conformance report&#39;s note on barriers;
+two drafts for H5P (<code>docs/upstream/h5p-accessibility/editor-list-collapse-button.md</code>, <code>editor-error-links.md</code>) and
+their table; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No page of ours changes, so no
+screenshots.</li>
 </ul>
 </li>
 </ul>
