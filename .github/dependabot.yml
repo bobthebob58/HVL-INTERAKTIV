@@ -6,12 +6,20 @@
 # Between two runs, .github/workflows/audit.yml runs the audit check once a day on the default branch (D-145), so a
 # new advisory does not wait for the next month or the next push.
 # The actions are named by commit with the version as a comment (`npm run check:workflows`); Dependabot updates both.
+# SECURITY: Dependabot proposes a version of an npm package or an action only once it is 7 days old (`cooldown`,
+# D-163), so a release made with a stolen publishing key and withdrawn within those 7 days is not proposed by it. Such
+# a release can still reach the lock file as a package an update brings with it, or by a hand update. A high or
+# critical advisory in a production package does not wait: the next daily audit run fails, and the fix is taken by
+# hand. The images have no cooldown: a new base image digest carries the operating system's security fixes, which no
+# daily check watches.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     versioning-strategy: increase
     open-pull-requests-limit: 3
     groups:
@@ -31,6 +39,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 1
     groups:
       minor-and-patch:

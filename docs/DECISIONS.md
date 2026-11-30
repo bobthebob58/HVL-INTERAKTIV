@@ -6388,6 +6388,8 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-27, D-148):** Dependabot's npm entry has two groups. playwright-core comes as a pull
   request of its own, because its version is tied to the image and to the cookie tests; the other minor and
   patch updates come together as before. For `ubuntu` no minor version is proposed.
+- **Amendment (2026-11-29, D-163):** Dependabot proposes a version of an npm package or an action only once it is
+  7 days old (`cooldown`); the images keep no wait.
 
 ### D-146 · Security repairs, step 30: the insight routes answer only a request with the own-page header, the Hjelp header shows on every page of Canvas's frame, the shortlist's texts say what it holds, and the documents' line references are re-pointed
 - **Context:** Four things left at the end of the repairs. (1) D-106's amendment of 2026-11-05 left a residual: the
@@ -7535,3 +7537,64 @@ loading of one spec per session are kept.
   times go into the next `PROGRESS.md` entry (D-160). Each part sets itself up, so the machine time is expected to
   grow by about 8 minutes per run. The two test halves run in separate databases, so a test that only
   passed because another one ran before it in the same run now fails, and is repaired, not hidden.
+
+### D-162 · Step 46: Dependabot's six minor and patch updates of late November taken by hand (SEC-007)
+- **Context:** once pull request #45 had merged, Dependabot closed #38 and opened #46 in its place, with six updates:
+  `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1177.0 → 3.1178.0, `vitest` 5.1.1 → 5.1.2,
+  `eslint-plugin-jsdoc` 65.5.4 → 65.5.6, `@types/node` 24.19.2 → 24.19.4 and `@types/react` 19.3.1 → 19.3.3. Its
+  resolution also takes `vite` 8.4.0 and `rolldown` 1.3.4, which the test runner uses; `vitest`'s own range already
+  allowed both. Its checks passed, still as one job (74 min 34 s, before D-161). As in D-159, its lock file writes
+  `apps/web`'s `@types/react` as `^19.3.3` while the manifest pins `19.3.3`, and the SBOM would keep naming the old
+  versions of three packages, since GitHub's check does not run `sbom -- --check`. The owner asked on 2026-11-29 for
+  the update to be taken by hand.
+- **Decision — the six updates by exact pin, with Dependabot's resolution.** One `npm install --save-exact` per
+  workspace with Dependabot's versions. npm's own run then resolves ten entries differently: it drops four helper
+  packages (`@emnapi/core`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime`, `@tybys/wasm-util`) that `rolldown`'s
+  old WebAssembly binding asked for, and lists the six copies that `@tailwindcss/oxide-wasm32-wasi` bundles inside its
+  own package, which asks for the same four. `check:lockfile` refuses those six (D-145): a bundled package has no
+  checksum of its own. So the lock file is Dependabot's, with only `apps/web`'s entry set to the exact pin, and a
+  following `npm install --package-lock-only` keeps it. Against the lock file before, 30 entries change (27 packages,
+  the root and the two workspaces), one is added (`napi-windows-process-start-time` 0.1.0, which `vite` asks for on
+  Windows only; development, optional, no install script) and one is removed (the `@emnapi/runtime` nested under
+  `rolldown`'s old binding); 947 registry packages, as before. The four helper packages stay listed as development and
+  optional; outside Tailwind's WebAssembly package, which carries its own copies, nothing asks for them now, `npm ci`
+  installs none of them here, and the image's production prune removes development packages. Newer releases of three
+  of the six (`@aws-sdk/*` 3.1180.0, `eslint-plugin-jsdoc` 65.6.1) are left for the next monthly run.
+- **Read before taking them (D-147).** `npm diff` of the storage packages: `client-s3` changes its version string and
+  one development dependency of its own; `lib-storage` changes its `package.json` only. Nothing the server does
+  changes. `vitest`, `vite`, `rolldown` and their helpers are development packages that run the tests; the two test
+  halves still hold 439 files each (D-161), and the test projects do not share a file. Of the fixes in
+  `eslint-plugin-jsdoc` 65.5.5 and 65.5.6, the one that touches our settings corrects, by its release notes, which
+  declarations `require-jsdoc`'s `publicOnly` counts as exported: no longer one declared inside an exported function.
+  Lint over every file reports nothing before and after the update, and a probe file shows the DOC-002 rule still
+  refuses an exported function without TSDoc, while an undocumented function inside a documented export passes.
+- **Consequences:** nothing the service does changes. The SBOM lists 443 npm packages, as before, three with a new
+  version (`@aws-sdk/client-s3`, `@aws-sdk/lib-storage`, and `@types/node`, type files that `@types/pg` asks for).
+  `check:licences` counts 453 production packages, as before. The owner closed #46 on 2026-11-29, as its updates are
+  taken here.
+- **Residual:** a later plain `npm install` may again write Tailwind's bundled copies into the lock file, as here;
+  `check:lockfile` then fails, and the step that meets it decides, with this entry's way as one answer.
+
+### D-163 · Step 46: Dependabot proposes an npm package or an action only once it is 7 days old (SEC-007, amends D-145)
+- **Context:** Dependabot runs monthly (D-145) and keeps its open pull request current: when `main`'s package files
+  change, it rebuilds the pull request with the newest releases, as #38 became #46 after #45 merged (D-162). Some
+  packages publish almost daily (`@aws-sdk/client-s3` was at 3.1180.0 the same day). The owner asked on 2026-11-29
+  why Dependabot could not give a break, and chose a 7-day cooldown.
+- **Decision:** `.github/dependabot.yml` sets `cooldown: default-days: 7` for the npm packages and the GitHub
+  Actions: Dependabot proposes a version only once it has been published for 7 days. GitHub's own check of the file
+  («.github/dependabot.yml» on pull request #48) passed, and the file validates against SchemaStore's community
+  schema `dependabot-2.0.json`. The Docker images have none: a new digest of the base image carries the operating
+  system's security fixes, and no daily check watches the image, so a wait would only delay them (D-110, ROS-21).
+- **SECURITY:** a release made with a stolen publishing key is usually found and withdrawn within days; if it is
+  withdrawn within the 7 days, Dependabot does not propose it. The cooldown holds only the versions Dependabot itself
+  proposes: a package that an update brings with it into the lock file (as #46 brought `vite` 8.4.0 and `rolldown`
+  1.3.4, D-162) and a hand update are not held by it. A high or critical advisory for a production package does not
+  wait for it: the next daily audit run fails (`.github/workflows/audit.yml`, D-145), and the fix is then taken by
+  hand, as any update is.
+- **Test:** `tools/doc-lint/test/ciDependencyGates.test.mjs` reads the file as YAML and holds exactly
+  `default-days: 7` on every npm and actions entry, and no cooldown on any image entry; it failed on the file before,
+  and fails when the wait is narrowed or put on the images.
+- **Consequences:** a version newer than 7 days at a monthly run waits for the next run, so an ordinary update can
+  reach a pull request up to about five weeks after its release. The cooldown does not stop the rebuild: a package
+  that publishes almost daily also has a new version that turns 7 days old almost daily, so a merge that changes
+  `main`'s package files can still renew the pull request. Dependabot's schedule, groups and limits are unchanged.
