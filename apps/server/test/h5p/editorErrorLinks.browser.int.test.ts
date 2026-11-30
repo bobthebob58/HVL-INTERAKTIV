@@ -2,7 +2,8 @@
  * Browser tests of the link from a field of H5P's editor to its message (D-165), in the real editor with real
  * activities (D-078) written in nynorsk: Chromium's own accessibility tree, what a screen reader gets, describes an
  * emptied title by «Feil: …» and marks it invalid, and drops both once the title is filled in again; an emptied
- * rich-text question is described and marked the same when the author comes back to it, in CKEditor's editable area.
+ * rich-text question is described and marked the same when the author comes back to it, in CKEditor's editable area,
+ * also after leaving the running CKEditor and coming back, and is neither once filled in again.
  *
  * Spec: UD-013
  */
@@ -83,29 +84,48 @@ describeWithServices('the link from a field of the H5P editor to its message', (
         await page.close();
       }, 120_000);
 
-      it('[UD-013] an emptied rich-text question is described by «Feil: …» and invalid where the author types on return (D-165)', async () => {
+      it('[UD-013] an emptied rich-text question is described by «Feil: …» and invalid where the author types on return, also after leaving it, and neither once filled in (D-165)', async () => {
         // Arrange
         const page = await browser().newPage();
         const editor = await openEditor(page, ids.choice, `${QUESTION} .ckeditor`);
         const area = `${QUESTION} .ck-editor__editable`;
-        // Act: empty the question in CKEditor, then move to the next rich-text field, which stops the question's
+        // WHY: while CKEditor runs, H5P's own element of the question is hidden, so this is another field's
+        const otherRichText = editor.locator('.field.html .ckeditor:visible').first();
+        // Act: empty the question in CKEditor, then move to another rich-text field, which stops the question's
         await editor.locator(`${QUESTION} .ckeditor`).click();
         await editor.locator(area).waitFor({ timeout: 30_000 });
         await editor.locator(area).press('ControlOrMeta+a');
         await editor.locator(area).press('Delete');
-        // WHY: while CKEditor runs, H5P's own element of the question is hidden, so this is another field's
-        await editor.locator('.field.html .ckeditor:visible').first().click();
-        const box = editor.locator(`${QUESTION} > .h5p-errors p`).first();
-        await box.waitFor({ timeout: 30_000 });
-        const message = (await box.textContent()) ?? '';
+        await otherRichText.click();
+        const box = editor.locator(`${QUESTION} > .h5p-errors`);
+        await box.locator('p').first().waitFor({ timeout: 30_000 });
+        const message = (await box.locator('p').first().textContent()) ?? '';
         await editor.locator(`${QUESTION} .ckeditor`).click();
         await editor.locator(area).waitFor({ timeout: 30_000 });
         const back = await nodeOf(page, area, ['textbox'], (n) => n.invalid === 'true');
+        // Leave the running CKEditor for the title and come back: CKEditor's view rewrites the area's attributes
+        await editor.locator('.field-name-extraTitle input').click();
+        await editor.locator(`${area}.ck-blurred`).waitFor({ timeout: 30_000 });
+        await editor.locator(area).click();
+        await editor.locator(`${area}.ck-focused`).waitFor({ timeout: 30_000 });
+        const [again] = await chromiumNodes(page, area, ['textbox']);
+        await editor.locator(area).pressSequentially('Kva er læringsdesign?');
+        await otherRichText.click();
+        await expect.poll(() => box.evaluate((b) => b.children.length), { timeout: 30_000 }).toBe(0);
+        const fixed = await editor
+          .locator(`${QUESTION} .ckeditor`)
+          .evaluate((element) => [
+            element.getAttribute('aria-describedby') ?? '',
+            element.getAttribute('aria-invalid'),
+          ]);
         // Assert
         expect(message).toContain('påkravd');
         expect(back.description).toContain(`Feil: ${message}`);
+        expect([again?.invalid, again?.description.includes(`Feil: ${message}`)]).toEqual(['true', true]);
+        expect(fixed[0]).not.toContain(await box.getAttribute('id'));
+        expect(fixed[1]).toBeNull();
         await page.close();
-      }, 120_000);
+      }, 150_000);
     });
   });
 });

@@ -6,9 +6,9 @@
  *      same way (D-080, UD-030): one helper keeps the tests about what each repair writes, not about set-up.
  * Spec: UD-030
  * Invariants: scripts run only through `window.eval` of the theme's own file (`runScripts: 'outside-only'`).
- * Collaborators: ../../src/a11yRepairs.js, ../../src/a11yEditorRepairs.js.
+ * Collaborators: ../../src/a11yRepairs.js, ../../src/a11yEditorRepairs.js, ../../src/editorErrorLinks.js.
  * Tests: packages/hvl-h5p-theme/test/a11yRepairs.test.ts, packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts,
- *   packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts
+ *   packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts, packages/hvl-h5p-theme/test/editorErrorLinks.test.ts
  */
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';

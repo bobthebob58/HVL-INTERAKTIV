@@ -2,9 +2,10 @@
  * Tests for the script that links each field of H5P's editor to its message while the message shows
  * (src/editorErrorLinks.js, D-165), in a simulated document (jsdom) on markup as H5P's `createFieldMarkup` and its
  * fields write it: the control the field's label names, a tick box inside its label, a choice list, a rich-text field
- * before and while CKEditor runs, a field inside a group, and a file field H5P rebuilds. The control points at the box
- * after H5P's link to the description and is marked invalid while the box holds a message, and loses both when the box
- * empties; a value H5P set itself stays; a message that belongs to no field is left; nothing goes inside a box. Real
+ * before and while CKEditor runs (also after CKEditor's view strips the attributes), a field inside a group, and a
+ * file field H5P rebuilds. The control points at the box after H5P's link to the description and is marked invalid
+ * while the box holds a message, and loses both when the box empties or is removed; a value H5P set itself stays; a
+ * list's message and one that belongs to no field are left; nothing goes inside a box. Real
  * H5P in Chromium: apps/server/test/h5p/editorErrorLinks.browser.int.test.ts.
  *
  * Spec: UD-013
@@ -23,6 +24,7 @@ const EDITOR = `<div class="h5p-editor h5peditor">
   <div class="field field-name-question html">${label('question', 'Spørsmål')}<div id="question" class="ckeditor" tabindex="0" contenteditable="true"></div><div class="h5p-errors" id="questionBox"></div></div>
   <div class="field field-name-hotspot group"><div class="title">Punkt</div><div class="content"><div class="field field-name-header text">${label('header', 'Overskrift')}<input id="header"><div class="h5p-errors" id="headerBox"></div></div></div><div class="h5p-errors" id="groupBox"></div></div>
   <div class="field field-name-image image">${label('image', 'Bilete')}<div class="file"><a href="#" id="image" class="add">Legg til</a></div><div class="h5p-errors" id="imageBox"></div></div>
+  <div class="field field-name-answers list"><div class="h5peditor-widget-wrapper"><ul class="h5p-ul" id="answers"></ul><div class="h5p-errors" id="answersBox"></div></div></div>
   <div class="libwrap errors" id="library"></div>
 </div>`;
 const MESSAGE = '<p>"Tittel" er påkravd og må ha ein verdi.</p>';
@@ -99,6 +101,11 @@ describe('[UD-013] the script that links each field of H5P’s editor to its mes
     );
     await settle();
     const running = [link('#area'), link('#question')];
+    // CKEditor's view removes every attribute it does not hold whenever the area's own attributes change (focus)
+    for (const name of ['aria-describedby', 'aria-invalid', 'data-hvl-invalid'])
+      $('#area').removeAttribute(name);
+    await settle();
+    const refocused = link('#area');
     $('.ck-editor').remove();
     await settle();
     // Assert
@@ -106,6 +113,7 @@ describe('[UD-013] the script that links each field of H5P’s editor to its mes
       ['questionBox', 'true'],
       [null, null],
     ]);
+    expect(refocused).toEqual(['questionBox', 'true']);
     expect(link('#question')).toEqual(['questionBox', 'true']);
   });
 
@@ -120,22 +128,36 @@ describe('[UD-013] the script that links each field of H5P’s editor to its mes
     expect(link('#image')).toEqual(['imageBox', 'true']);
   });
 
-  it('[UD-013] leaves an aria-invalid H5P set itself, and a message that belongs to no single field', async () => {
+  it('[UD-013] leaves an aria-invalid H5P set itself, and the messages that belong to no single control', async () => {
     // Arrange
-    const { fail, fix, link, $, attr, settle } = openEditor();
-    $('#mode').setAttribute('aria-invalid', 'true');
-    // Act
+    const { fail, fix, link, document, settle } = openEditor();
+    document.getElementById('mode')!.setAttribute('aria-invalid', 'true');
+    // Act: a list's message sits in its widget wrapper; the unknown-library message outside any field
     await fail('#modeBox');
     await fix('#modeBox');
-    $('#library').textContent = 'Ukjent innhaldstype.';
+    await fail('#answersBox');
+    document.getElementById('library')!.textContent = 'Ukjent innhaldstype.';
     await settle();
     // Assert
     expect(link('#mode')).toEqual([null, 'true']);
-    expect(attr('#library', 'id')).toBe('library');
-    expect($('#library').getAttribute('aria-describedby')).toBeNull();
+    expect(link('#answers')).toEqual([null, null]);
+    expect(
+      document.querySelectorAll('[aria-describedby~="answersBox"], [aria-describedby~="library"]'),
+    ).toHaveLength(0);
   });
 
-  it('[UD-013] adds nothing inside a box, a second copy does nothing, and the code adds no node', async () => {
+  it('[UD-013] unlinks a control whose message box is removed while the control stays', async () => {
+    // Arrange
+    const { fail, link, $, settle } = openEditor();
+    await fail('#titleBox');
+    // Act
+    $('#titleBox').remove();
+    await settle();
+    // Assert
+    expect(link('#title')).toEqual(['title-description', null]);
+  });
+
+  it('[UD-013] adds nothing inside a box, still works when loaded twice, and the code adds no node', async () => {
     // Arrange
     const { window, fail, fix, $, link } = openEditor();
     // Act

@@ -33,6 +33,7 @@ export interface ChromiumNode {
  * @param selector - A CSS selector the element must match, inside the frame.
  * @param roles - The roles to look at; the others are skipped without asking the page, which keeps the read short.
  * @returns The matching nodes, in the tree's order.
+ * @throws Error when the page holds no frame (the editor page writes H5P's editor into one).
  */
 export async function chromiumNodes(page: Page, selector: string, roles: string[]): Promise<ChromiumNode[]> {
   const cdp = await page.context().newCDPSession(page);

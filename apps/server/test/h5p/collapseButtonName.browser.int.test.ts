@@ -18,7 +18,8 @@ import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPack
 import { describeWithServices } from '../support/services.js';
 
 const PACKAGE = join(REAL_PACKAGES_DIR, 'H5P.Column.h5p');
-const BUTTON = '.h5p-editor-flex-wrapper > button.h5peditor-button-collapse';
+// WHY: H5P measures the button on hidden copies in a `.h5peditor.offsite` box until the fonts are ready; not those
+const BUTTON = ':not(.offsite) > .h5p-editor-flex-wrapper > button.h5peditor-button-collapse';
 
 /** The names Chromium's accessibility tree gives H5P's collapse buttons in the editor frame. */
 async function chromiumNames(page: Page): Promise<string[]> {

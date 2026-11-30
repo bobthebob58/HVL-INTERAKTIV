@@ -7614,12 +7614,15 @@ loading of one spec per session are kept.
   that is hidden, so the button is named whether its text shows or not, and the name follows H5P when it rewrites the
   text as the button's action changes. The repair is attribute-only like the others: the label gets an `id` when it
   has none, and H5P finds the button by its class only and never reads its ARIA attributes.
-- **When it goes:** when a pinned editor names the button itself. A button with its own `aria-label` is left alone,
-  and a reference the repair wrote is removed again, so H5P's own name wins at once.
+- **When it goes:** when a pinned editor names the button itself. A button with its own `aria-label`, or with an
+  `aria-labelledby` the repair did not write, is left alone, and a reference the repair wrote is removed again, so
+  H5P's own name wins at once; when H5P takes its own `aria-label` away, the repair names the button again.
 - **Test:** `apps/server/test/h5p/collapseButtonName.browser.int.test.ts` opens the real Column editor at 390 px and
-  reads Chromium's own accessibility tree: the button had no name, and now has the text H5P hides; after a press it
-  has the new text. `packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts` holds the attributes and the case of a
-  button with its own name.
+  reads Chromium's own accessibility tree. It failed before the repair, when the button had no name; now the Column
+  list's button has the text H5P hides, after a press the new text, and no collapse button of the lists inside the
+  Column's items is without a name (H5P's hidden measuring copies are left out).
+  `packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts` holds the attributes and the cases of a button H5P names
+  itself.
 - **Consequences:** the name is H5P's own text, which H5P's Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report's note on 4.1.2 name
   the repair, and `docs/upstream/` holds a draft report for H5P.
 
@@ -7641,19 +7644,26 @@ loading of one spec per session are kept.
   (`label[for]`), else the field's own input, select or text area (a tick box, whose label holds it). For a rich-text
   field it is the place where the author types: CKEditor's editable area while CKEditor runs, else H5P's own
   `contenteditable` element. H5P rebuilds a file or picture field and starts and stops CKEditor, so the link is
-  written again whenever the field's markup changes. Only the field's own control is linked, never a control of a
+  written again whenever the field's markup changes; and CKEditor's view removes every attribute it does not hold
+  from its editable area whenever the area's own attributes change (on each focus and blur), so the script also
+  watches the two attributes and writes them again. Only the field's own control is linked, never a control of a
   field inside it.
-- **What is left:** a box that belongs to no single control: the core editor's unknown-library message
-  (`.libwrap.errors`) and InteractiveVideo's time conflict (`.h5peditor-conflicting-time-msg`). D-158's status
-  region still says those once.
+- **What is left:** a box that is not a child of a field: a list's message about too many or too few items (H5P puts
+  it in the list's widget wrapper, and the list itself takes no focus), the content-type picker's messages
+  (`.libwrap.errors` and the library selector's own box), and InteractiveVideo's time conflict
+  (`.h5peditor-conflicting-time-msg`). D-158's status region still says those once.
 - **Why this is safe for H5P:** H5P decides that a field is valid when its box has no children or HTML, and it finds
   boxes by class; nothing reads an `id` on a box, or `aria-invalid` on a control. The script adds no node and no
   text; it writes attributes only, and only when a value changes, so it settles with the other theme scripts that
   watch `aria-describedby` (`feedbackPrefixes.js`).
-- **Test:** `packages/hvl-h5p-theme/test/editorErrorLinks.test.ts` (each kind of field, a field inside a group, a
-  rebuilt field, CKEditor's area, a value H5P set); `apps/server/test/h5p/editorErrorLinks.browser.int.test.ts` in
-  the real editor reads Chromium's accessibility tree: an emptied title, and an emptied rich-text question when the
-  author comes back to it, are described by «Feil: …» and invalid, and are neither once filled in again.
+- **Test:** `packages/hvl-h5p-theme/test/editorErrorLinks.test.ts`: a text field, a tick box, a choice list, a
+  rich-text field before and while CKEditor runs (also after CKEditor's view strips the attributes), a field inside
+  a group, a rebuilt file field, a removed box, a list's message, a value H5P set.
+  `apps/server/test/h5p/editorErrorLinks.browser.int.test.ts` in the real editor reads Chromium's accessibility
+  tree: an emptied title is described by «Feil: …» and invalid, and neither once filled in again; an emptied
+  rich-text question is described and invalid in CKEditor's area when the author comes back to it, still after
+  leaving the running CKEditor and coming back, and its link and mark are gone once it is filled in again. The
+  second case failed on the first version of the script, which did not watch the attributes.
 - **Consequences:** `UD-013`'s amendment in spec 03 says the link now applies to H5P's editor too. The manual test
   protocol (§8) asks testers to confirm the message is read when they come back to a wrong field, and
   `docs/upstream/` holds a draft for H5P. The conformance report's generated evidence for 3.3.1 still lists our own

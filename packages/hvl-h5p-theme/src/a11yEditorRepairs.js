@@ -140,8 +140,13 @@
   function collapseButton(button) {
     var label = button.querySelector(':scope > .label');
     if (!label) return;
-    if (!button.hasAttribute('aria-label')) set(button, 'aria-labelledby', idOf(label));
-    else if (button.getAttribute('aria-labelledby') === label.id) set(button, 'aria-labelledby', null);
+    var current = button.getAttribute('aria-labelledby');
+    var ours = Boolean(label.id) && current === label.id;
+    if (button.hasAttribute('aria-label') || (current && !ours)) {
+      if (ours) set(button, 'aria-labelledby', null);
+      return;
+    }
+    set(button, 'aria-labelledby', idOf(label));
   }
 
   var REPAIRS = [

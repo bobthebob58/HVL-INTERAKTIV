@@ -10,11 +10,13 @@
  *   - Attribute-only: a box gets an `id` when it has none; its control gets the box's `id` at the end of
  *     `aria-describedby`, after H5P's own tokens, and `aria-invalid="true"`. Nothing goes inside a box: H5P decides
  *     that a field is valid when its box has no children or HTML.
- *   - When the box empties, or the field's control is another element (H5P rebuilt it, CKEditor started or stopped),
- *     the old control loses the box's `id` and the `aria-invalid` this script set (`data-hvl-invalid`); a value
- *     H5P set itself is left.
- *   - Only a field's own control is linked, never one of a field inside it; a box outside a `.field` (the core
- *     editor's `.libwrap.errors`, InteractiveVideo's time conflict) is left.
+ *   - When the box empties or goes, or the field's control is another element (H5P rebuilt it, CKEditor started or
+ *     stopped), the old control loses the box's `id` and the `aria-invalid` this script set (`data-hvl-invalid`); a
+ *     value H5P set itself is left. CKEditor's view removes every attribute it does not hold from its editable area
+ *     whenever the area's own attributes change (focus), so the link is written again then too.
+ *   - Only a field's own control is linked, never one of a field inside it. A box that is not a child of a `.field`
+ *     is left: a list's (in its widget wrapper; the list itself takes no focus), the library selector's, the core
+ *     editor's `.libwrap.errors` and InteractiveVideo's time conflict.
  *   - Idempotent: an attribute is written only when it differs; a second copy of the script does nothing.
  *   - A static same-origin file with no inline code and no eval (D-070 strict policy); never throws into H5P.
  * Collaborators: apps/server/src/h5p/h5pAssets.ts (loads it into player and editor documents), ./editorErrors.js
@@ -26,7 +28,7 @@
   if (window.hvlEditorErrorLinksStarted) return;
   window.hvlEditorErrorLinksStarted = true;
 
-  var BOXES = '.field > .h5p-errors';
+  var boxes = document.getElementsByClassName('h5p-errors');
   var CONTROLS = 'input:not([type="hidden"]), select, textarea';
   var linked = new Map();
   var lastId = 0;
@@ -86,7 +88,8 @@
   function update() {
     try {
       var seen = new Set();
-      document.querySelectorAll(BOXES).forEach(function check(box) {
+      Array.prototype.forEach.call(boxes, function check(box) {
+        if (!box.parentElement || !box.parentElement.classList.contains('field')) return;
         var before = linked.get(box);
         if (!box.firstChild && !before) return;
         seen.add(box);
@@ -100,19 +103,23 @@
         }
       });
       linked.forEach(function gone(control, box) {
-        if (!seen.has(box)) linked.delete(box);
+        if (seen.has(box)) return;
+        unlink(control, box);
+        linked.delete(box);
       });
     } catch {
       // WHY: linking must never break H5P; a field it misses keeps H5P's own markup.
     }
   }
 
-  // WHY: H5P writes messages, rebuilds file fields and starts or stops CKEditor long after this file runs, so the
-  // document's nodes and text are watched; the attributes written are not, so the script's own writes cause no run.
+  // WHY: H5P writes messages (as nodes), rebuilds file fields and starts or stops CKEditor long after this file runs,
+  // and CKEditor strips the two attributes from its area, so nodes and those attributes are watched. The script writes
+  // only what differs, so the run its own writes cause writes nothing and it settles.
   new MutationObserver(update).observe(document.documentElement, {
     subtree: true,
     childList: true,
-    characterData: true,
+    attributes: true,
+    attributeFilter: ['aria-describedby', 'aria-invalid'],
   });
   update();
 })();

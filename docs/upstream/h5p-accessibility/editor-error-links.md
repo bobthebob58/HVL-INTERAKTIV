@@ -54,11 +54,14 @@ WCAG's technique ARIA21 describes: the control points at the message with `aria-
 
 Give each field's box an `id` (for example `getDescriptionId(id)` with an `-errors` ending), add it to the control's
 `aria-describedby` while the box holds a message and set `aria-invalid="true"`, and remove both when `checkErrors`
-or a widget's `validate` empties the box. For a rich-text field, set them on CKEditor's editable area while it runs.
+or a widget's `validate` empties the box. For a rich-text field, set them on CKEditor's editable area through
+CKEditor's view (`editor.editing.view.change(writer => writer.setAttribute(…, editor.editing.view.document.getRoot()))`):
+CKEditor removes from the area every DOM attribute its view does not hold, on each focus and blur.
 
 ### Our workaround
 
 `packages/hvl-h5p-theme/src/editorErrorLinks.js` does this from outside, with attributes only: it finds the control by
 the field's `label[for]` (else its own input), uses CKEditor's editable area while CKEditor runs, and writes the links
-again when H5P rebuilds a file field or starts or stops CKEditor. Our tests: `editorErrorLinks.test.ts` and
+again when H5P rebuilds a file field, starts or stops CKEditor, or CKEditor's view removes them. A list's message,
+which H5P puts in the list's widget wrapper, is not linked. Our tests: `editorErrorLinks.test.ts` and
 `editorErrorLinks.browser.int.test.ts`, which reads Chromium's accessibility tree in the real editor.

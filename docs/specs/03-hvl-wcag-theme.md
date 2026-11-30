@@ -172,8 +172,8 @@ asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive test
   theme's CSS and script tests, and a browser test in the real editor.
 - **Amended (D-165, 2026-11-30):** inside H5P's editor too, a field's control points at its message with
   `aria-describedby` while the message shows, after H5P's link to the field's description, and is marked
-  `aria-invalid="true"`; both go when the message goes. A message that belongs to no single field (`.libwrap.errors`,
-  InteractiveVideo's time conflict) keeps D-158's status region only. Verify: the theme's script tests, and a browser
+  `aria-invalid="true"`; both go when the message goes. A message whose box is not a child of a field (a list's,
+  the content-type picker's, InteractiveVideo's time conflict) keeps D-158's status region only. Verify: the theme's script tests, and a browser
   test in the real editor that reads Chromium's accessibility tree.
 
 ---
