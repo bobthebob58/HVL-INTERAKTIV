@@ -45,7 +45,7 @@ const open = () => {
 const closeEventsArrive = () => act(() => new Promise((done) => setTimeout(done, 5)));
 
 describe('[UD-006] the modal dialog', () => {
-  it('[UD-006] is the browser’s own dialog, shown as a modal, named by its title, with focus on it', () => {
+  it('[UD-006] is a labelled modal, the browser’s own dialog, named by its title, with focus on it', () => {
     // Act
     const { dialog, showModal } = open();
     // Assert
