@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:19ef6786-6f82-5619-b42d-3d51c9b6d236",
+  "serialNumber": "urn:uuid:4d6d5fdb-1139-5eab-80df-4992ac01d8c2",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -12624,13 +12624,13 @@
       ]
     },
     {
-      "bom-ref": "pkg:oci/node@sha256%3Ac86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c?repository_url=docker.io/library/node&tag=24-bookworm-slim",
+      "bom-ref": "pkg:oci/node@sha256%3A873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530?repository_url=docker.io/library/node&tag=24-bookworm-slim",
       "type": "container",
       "name": "node",
       "version": "24-bookworm-slim",
       "scope": "required",
       "description": "Node.js for the server image: only /usr/local/bin/node and /usr/local/lib/node_modules (npm) are copied from it",
-      "purl": "pkg:oci/node@sha256%3Ac86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c?repository_url=docker.io/library/node&tag=24-bookworm-slim",
+      "purl": "pkg:oci/node@sha256%3A873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530?repository_url=docker.io/library/node&tag=24-bookworm-slim",
       "properties": [
         {
           "name": "hvl:dockerfile:stage",
@@ -12644,7 +12644,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c"
+          "content": "873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530"
         }
       ]
     },
@@ -18273,7 +18273,7 @@
         "pkg:github/h5p/h5p-multi-choice@571f5e002fba50046b24809994f7161f4f7d2c31",
         "pkg:github/h5p/h5p-php-library@2aeb0b83fa603e331381b3a6b8bf42c3773ba140",
         "pkg:github/h5p/h5p-question-set@4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
-        "pkg:oci/node@sha256%3Ac86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c?repository_url=docker.io/library/node&tag=24-bookworm-slim",
+        "pkg:oci/node@sha256%3A873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530?repository_url=docker.io/library/node&tag=24-bookworm-slim",
         "pkg:oci/ubuntu@sha256%3A562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b?repository_url=docker.io/library/ubuntu&tag=24.04",
         "typescript@6.0.3",
         "yazl@3.3.1"
@@ -18839,7 +18839,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:oci/node@sha256%3Ac86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c?repository_url=docker.io/library/node&tag=24-bookworm-slim",
+      "ref": "pkg:oci/node@sha256%3A873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530?repository_url=docker.io/library/node&tag=24-bookworm-slim",
       "dependsOn": []
     },
     {

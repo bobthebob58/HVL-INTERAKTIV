@@ -7727,3 +7727,21 @@ loading of one spec per session are kept.
   (`tools/a11y-report/evidenceUnderstandableRobust.mjs`), which D-165 left for such a step. Screenshots of the editor in
   `nn` at 1280 and 390 px, before and after, went to the owner.
 
+
+### D-167 · Step 50: Node 24.22.3 in the image, taken by hand from Dependabot's pull request (SEC-007; follows D-150)
+- **Context:** Dependabot's pull request #49 (2026-11-30) proposes a new digest of `node:24-bookworm-slim`, the image
+  the app image copies Node and npm from (D-110, P3 amendment). The new digest
+  (`sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530`, built 2026-11-24) holds Node
+  v24.22.3; the old one (`sha256:c86ecead…`) held v24.22.2. Node 24.22.3 is a security release of 2026-11-11 with
+  fifteen fixes, seven of them rated High: HTTP/2 streams and buffers held after a stream ends, a TLS server crash
+  that can be reached from the network, and SNI changes through session resumption. The server itself serves plain
+  HTTP/1.1 (`app.listen`, `apps/server/src/server/main.ts`) and has no HTTP/2 or TLS server of its own, but its TLS
+  and HTTP clients reach Feide, Canvas and the storage, and the image should not keep a Node with known flaws.
+- **Decision:** the digest is taken by hand, as D-150 says until the parts list's check runs in GitHub's check:
+  `deploy/Dockerfile`, the parts list (`docs/assurance/sbom.cdx.json`, `npm run sbom`) and the architecture paper's
+  Node row change together, and the Docker smoke test ran on the image built from it. Dependabot's pull request is not
+  merged; it closes once `main` holds its digest.
+- **Consequences:** the image runs Node 24.22.3. GitHub's check installs the newest Node 24 from `.nvmrc` (`24`);
+  this container runs v24.22.1 for the tests, as before. Nothing in the code changes.
+- **Verified:** the Docker smoke test on the new image (the full gate of steps 50 and 51), with `node --version` in
+  the app container; `npm run sbom -- --check`; `node tools/deploy-check/checkDeployFiles.mjs`.
