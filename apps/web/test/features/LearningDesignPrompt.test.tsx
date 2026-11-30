@@ -5,6 +5,7 @@
  * Spec: PED-030, UD-006
  */
 // @vitest-environment jsdom
+import '../support/dialogShim';
 import type { LearningDesign } from '@hvl-interaktiv/api-contract';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

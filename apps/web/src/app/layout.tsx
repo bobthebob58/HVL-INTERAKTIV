@@ -5,16 +5,18 @@
  * Why: screen readers need the page language (WCAG 3.1.1, UD-010), and the language is Express's decision
  *      (./../i18n/requestLocale.ts). Reading it makes every page dynamic, so each response carries its own nonce (D-070).
  *      The skip link is the first thing on every page (UD-006); each page's chrome provides its `main#main` target.
- * Spec: UD-010, PROD-012, UD-006, UD-013
+ * Spec: UD-010, PROD-012, UD-006, UD-013, UD-008
  * Invariants:
  *   - `lang` is always one of `nn`, `nb`, `en`.
+ *   - Every page opts into the operating system's text size (`<meta name="text-scale" content="scale">`, D-174).
  *   - No inline script or style of our own; Next.js puts the request's nonce on its scripts.
  *   - The skip link is the first focusable element and targets `#main` (../components/PortalChrome.tsx `MAIN_ID`).
  *   - A page's title is "<page> – HVL Interaktiv" (WCAG 2.4.2, ../i18n/pageTitle.ts); a page without one of its own
  *     (the start page) is titled with the site name.
  * Collaborators: ../i18n/requestLocale.ts, ../i18n/translate.ts, ../i18n/LocaleContext.tsx, ./globals.css,
  *   ./(portal)/layout.tsx, ./app/play/page.tsx, ./not-found.tsx.
- * Tests: apps/server/test/web/webApp.browser.int.test.ts, apps/server/test/web/webPages.browser.int.test.ts
+ * Tests: apps/server/test/web/webApp.browser.int.test.ts, apps/server/test/web/webPages.browser.int.test.ts,
+ *   apps/server/test/web/webPageHead.int.test.ts, apps/web/test/styles/rootFontSize.test.ts
  */
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
@@ -46,6 +48,11 @@ export default async function RootLayout({ children }: { readonly children: Reac
   const locale = await requestLocale();
   return (
     <html lang={locale}>
+      <head>
+        {/* A11Y: WCAG 1.4.4: a phone's own larger text applies here too; no stylesheet fixes the root size. Written
+            here, not in the metadata, which Next.js may stream after the page has started to show (D-174). */}
+        <meta name="text-scale" content="scale" />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a href={`#${MAIN_ID}`} className="skip-link">
           {t('site.skipToMain', locale)}

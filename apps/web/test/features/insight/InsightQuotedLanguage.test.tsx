@@ -6,6 +6,7 @@
  * Spec: UD-010, INS-002, INS-003, INS-005
  */
 // @vitest-environment jsdom
+import '../../support/dialogShim';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthoredLanguageContext } from '../../../src/features/insight/authoredLanguage';

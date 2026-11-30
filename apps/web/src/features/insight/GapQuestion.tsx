@@ -33,7 +33,7 @@ import { acceptedAnswerParts, cellText, shownValue, type AnyCell, KIND } from '.
 import type { GapInsight, GapMisconception } from './insightReportShape';
 import { gapSummary } from './insightSummaries';
 import { Quoted } from './quotedText';
-import { DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
+import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
 
 /** One gap's rows; `answer` marks a row named by an answer given in the activity rather than by the tab. */
 function gapRows(
@@ -115,7 +115,7 @@ function Gap({
         <ScrollTable caption={t('insight.gaps.caption', locale, { number })}>
           <thead>
             <tr>
-              <th scope="col" className={HEAD_CELL}>
+              <th scope="col" className={CORNER_CELL}>
                 {t('insight.gaps.colAnswer', locale)}
               </th>
               <th scope="col" className={HEAD_CELL}>

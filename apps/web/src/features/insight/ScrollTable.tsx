@@ -12,21 +12,18 @@
  *     header cells use `scope` (the callers' `HEAD_CELL` and `ROW_HEAD_CELL`), so each value is read with its row
  *     and column.
  *   - Borders and the header band come from the tokens (D-017).
- * Collaborators: ./ItemDifficultySection.tsx, ./ChoiceQuestion.tsx, ./GapQuestion.tsx,
+ *   - A11Y: when the table scrolls sideways, its caption and each row's header cell stay in view (D-175).
+ * Collaborators: ../../components/scrollTableClasses.ts, ./ItemDifficultySection.tsx, ./ChoiceQuestion.tsx, ./GapQuestion.tsx,
  *   ./VideoEngagementSection.tsx, ./BranchingSection.tsx.
  * Tests: apps/web/test/features/insight/InsightCharts.test.tsx,
- *   apps/web/test/features/insight/InsightBranching.test.tsx
+ *   apps/web/test/features/insight/InsightBranching.test.tsx, apps/server/a11y/stickyTableColumn.a11y.test.ts
  */
 'use client';
 
 import { useId, type ReactNode } from 'react';
+import { CAPTION_TEXT, SCROLL_REGION, SCROLL_TABLE } from '../../components/scrollTableClasses';
 
-/** The classes of a column header cell (`<th scope="col">`). */
-export const HEAD_CELL = 'border border-hvl-ink-muted bg-hvl-band p-2 align-bottom';
-/** The classes of a row header cell (`<th scope="row">`). */
-export const ROW_HEAD_CELL = 'border border-hvl-ink-muted p-2 align-top font-normal';
-/** The classes of a data cell. */
-export const DATA_CELL = 'border border-hvl-ink-muted p-2 align-top';
+export { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL } from '../../components/scrollTableClasses';
 
 /**
  * A captioned table in a scrolling region.
@@ -46,10 +43,10 @@ export function ScrollTable({
   const captionId = useId();
   return (
     // WHY: `relative` makes the region the containing block of visually hidden texts in its cells, so it clips them.
-    <div role="region" aria-labelledby={captionId} tabIndex={0} className="relative mb-4 overflow-x-auto">
-      <table className={`${fit ? 'w-full max-w-xl' : 'min-w-xl'} border-collapse bg-hvl-surface text-left`}>
+    <div role="region" aria-labelledby={captionId} tabIndex={0} className={`${SCROLL_REGION} mb-4`}>
+      <table className={`${fit ? 'w-full max-w-xl' : 'min-w-xl'} ${SCROLL_TABLE}`}>
         <caption id={captionId} className="mb-2 text-left font-bold">
-          {caption}
+          <span className={CAPTION_TEXT}>{caption}</span>
         </caption>
         {children}
       </table>

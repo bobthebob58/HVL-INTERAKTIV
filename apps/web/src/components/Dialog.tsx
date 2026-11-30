@@ -1,22 +1,33 @@
 /**
- * Dialog — a modal dialog: focus moves in and stays in, Escape closes it, and focus returns to what opened it.
+ * Dialog — a modal dialog: the browser's own `<dialog>`, shown with `showModal()`, so focus moves in and the page
+ * behind it cannot be reached, nor scrolled where the browser supports it; Escape, the close button and the browser's
+ * close requests close it, and focus returns to what opened it.
  *
  * Why: UD-006 forbids keyboard traps and asks modal dialogs to return focus on close (WAI-ARIA dialog pattern). The
- *      rest of the page is made `inert` while the dialog is open, so neither pointer, keyboard nor screen reader
- *      reaches it; Tab and Shift+Tab wrap inside the dialog.
- * Spec: UD-006, UD-004
+ *      browser's modal dialog makes the rest of the page inert and hides it from assistive technology, puts the dialog
+ *      in the top layer and closes it on Escape and on Android's back gesture; a hand-built one imitated the first
+ *      and could not do the last, so the back gesture left the page and lost what was typed (D-173).
+ * Spec: UD-006, UD-004, UD-008
  * Invariants:
- *   - Rendered into `document.body` only while open; every other child of `body` is `inert` until it closes.
- *   - On open, focus goes to the dialog itself, so its name is read first; on close, back to the element that had
- *     focus when it opened, if that element is still on the page.
- *   - Escape and the close button both call `onClose`; the caller decides what closing means.
+ *   - Rendered into `document.body` only while open, and shown with `showModal()`; nothing of ours marks the page
+ *     behind it (no `inert`, no focus trap): Tab past the last control goes to the browser's own controls, never to
+ *     the page.
+ *   - On open, focus goes to the dialog itself (`autofocus`), so its name is read first; on close, back to the
+ *     element that had focus when it opened, if that element is still on the page.
+ *   - Escape, the close button and the browser's close requests call `onClose` once each: one the page may refuse
+ *     (a cancellable `cancel`) is refused, and the caller decides; one it may not has closed the dialog already, and
+ *     the caller's `onClose` removes it before the `close` event comes. The caller sets `open` to false on `onClose`.
+ *   - A `close` event for a dialog that is open again is a past one (React's strict mode runs the effect twice), and
+ *     is ignored.
+ *   - The page behind does not scroll while it is open, where the browser supports `overscroll-behavior` on it
+ *     (`.dialog` in ../styles/components.css; Safari may scroll it, D-173).
  * Collaborators: ./PublishDialog.tsx, ./ConfirmDialog.tsx, ../features/insight/InsightShortlist.tsx,
- *   ../i18n/LocaleContext.tsx.
- * Tests: apps/web/test/components/Dialog.test.tsx
+ *   ../i18n/LocaleContext.tsx, ../styles/components.css.
+ * Tests: apps/web/test/components/Dialog.test.tsx, apps/server/a11y/dialogNative.a11y.test.ts
  */
 'use client';
 
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from '../i18n/LocaleContext';
 import { t } from '../i18n/translate';
@@ -30,12 +41,6 @@ export interface DialogProps {
   readonly children: ReactNode;
 }
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
-
-const focusableIn = (root: HTMLElement): HTMLElement[] =>
-  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => !element.closest('[hidden]'));
-
 /**
  * A modal dialog.
  * @param props - Whether it is open, its title, the close handler and its content.
@@ -44,74 +49,53 @@ const focusableIn = (root: HTMLElement): HTMLElement[] =>
 export function Dialog({ open, title, onClose, children }: DialogProps) {
   const locale = useLocale();
   const titleId = useId();
-  const box = useRef<HTMLDivElement>(null);
-  const opener = useRef<Element | null>(null);
+  const box = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    opener.current = document.activeElement;
-    const container = box.current?.closest('[data-dialog-root]');
-    // A11Y: WCAG 2.4.3: the page behind a modal dialog cannot be reached until the dialog closes.
-    const others = [...document.body.children].filter(
-      (child) => child !== container && !child.hasAttribute('inert'),
-    );
-    for (const element of others) element.setAttribute('inert', '');
-    box.current?.focus();
+    const dialog = box.current;
+    if (!open || !dialog) return;
+    const opener = document.activeElement;
+    // A11Y: WCAG 2.4.3: the browser's modal makes the page behind inert until the dialog closes (D-173); with
+    // `autofocus` the dialog itself takes focus, so its name is read before any of its buttons.
+    dialog.setAttribute('autofocus', '');
+    dialog.showModal();
+    dialog.focus();
     return () => {
-      for (const element of others) element.removeAttribute('inert');
-      const previous = opener.current;
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (dialog.open) dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
   }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== 'Tab' || !box.current) return;
-    const focusable = focusableIn(box.current);
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (!first || !last) return event.preventDefault();
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === box.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+  // WHY: Escape or a back gesture; the page may refuse it only after a recent tap or key (`cancelable`). When it may
+  // not, the browser closes the dialog; the caller's `onClose` has removed it before the `close` event comes.
+  const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (event.cancelable) event.preventDefault();
+    onClose();
+  };
+  // WHY: a `close` event for a dialog that is open again is a past one (React's strict mode runs the effect twice).
+  const onClosed = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!event.currentTarget.open) onClose();
   };
 
   return createPortal(
-    <div
-      data-dialog-root=""
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4"
+    <dialog
+      ref={box}
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onCancel={onCancel}
+      onClose={onClosed}
+      className="dialog"
     >
-      {/* WHY: the scrim is decoration behind the dialog; no text sits on it, so it is not a contrast pairing. */}
-      <div aria-hidden="true" className="fixed inset-0 bg-hvl-ink opacity-60" />
-      <div
-        ref={box}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        onKeyDown={onKeyDown}
-        className="relative mt-8 w-full max-w-2xl rounded bg-hvl-surface p-6 text-hvl-ink"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId}>{title}</h2>
-          <button type="button" className="button-secondary" onClick={onClose}>
-            {t('common.close', locale)}
-          </button>
-        </div>
-        {children}
+      <div className="flex items-start justify-between gap-4">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className="button-secondary" onClick={onClose}>
+          {t('common.close', locale)}
+        </button>
       </div>
-    </div>,
+      {children}
+    </dialog>,
     document.body,
   );
 }

@@ -7,6 +7,7 @@
  * Spec: INS-003, INS-006, UD-006
  */
 // @vitest-environment jsdom
+import '../../support/dialogShim';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { InsightPanel } from '../../../src/features/insight/InsightPanel';
@@ -28,11 +29,7 @@ import {
 import { FINDINGS } from './insightOtherAnswers';
 
 const QUESTION = 'Kva gjer mitokondriane?';
-/**
- * The accessible name of a button about the question: its visible label and the question in brackets.
- * @param label - The visible label.
- * @returns The name.
- */
+/** The accessible name of a button about the question: its visible label, then the question in brackets. */
 const named = (label: string) => `${label} (${QUESTION})`;
 
 const openPanel = async (locale: Locale = 'nn') => {

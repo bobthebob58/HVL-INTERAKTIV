@@ -33,7 +33,7 @@ import { cellText, shownValue, KIND } from './insightFormat';
 import type { BranchingDecisionInsight } from './insightReportShape';
 import { decisionLabel, decisionSummary, optionLabel } from './insightSummaries';
 import { Quoted, quotedSentence } from './quotedText';
-import { DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
+import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
 
 /** One decision; `place` is its number among the scenario's decisions. */
 function Decision({
@@ -96,7 +96,7 @@ function Decision({
         <ScrollTable caption={<Quoted value={caption} />} fit>
           <thead>
             <tr>
-              <th scope="col" className={HEAD_CELL}>
+              <th scope="col" className={CORNER_CELL}>
                 {t('insight.branching.colOption', locale)}
               </th>
               <th scope="col" className={HEAD_CELL}>

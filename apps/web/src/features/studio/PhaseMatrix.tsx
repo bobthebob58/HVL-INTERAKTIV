@@ -9,18 +9,26 @@
  * Spec: PED-002, PED-001, PED-003
  * Invariants:
  *   - A real `<table>` with a `<caption>`, `th scope="col"` for the phases and `th scope="row"` for the aspects
- *     (WCAG 1.3.1); inside a focusable, labelled region that scrolls sideways on narrow screens (WCAG 1.4.10).
+ *     (WCAG 1.3.1); inside a focusable, labelled region that scrolls sideways on narrow screens (WCAG 1.4.10), where
+ *     the caption and each aspect stay in view (D-175).
  *   - The *samling* stands between the first and the second phase, as a column of its own that says it is not
  *     authored; it is never a filter.
  *   - Each phase's filter link keeps the catalogue's other filters and the course (`catalogueHref`), and moves focus
  *     to the catalogue's heading (`focusCatalogueHeading`, WCAG 2.4.3).
- * Collaborators: ./GuideView.tsx, ../../config/paths.ts (`catalogueHref`, `patternPath`),
- *   ./catalogue/PatternCatalogue.tsx (`focusCatalogueHeading`).
+ * Collaborators: ./GuideView.tsx, ../../components/scrollTableClasses.ts, ../../config/paths.ts (`catalogueHref`,
+ *   `patternPath`), ./catalogue/PatternCatalogue.tsx (`focusCatalogueHeading`).
  * Tests: apps/web/test/features/PhaseMatrix.test.tsx, apps/web/test/features/PatternCatalogue.test.tsx
  */
 import type { Phase, PhaseKey, StudioOverview } from '@hvl-interaktiv/api-contract';
 import Link from 'next/link';
 import { useId, type ReactNode } from 'react';
+import {
+  CAPTION_TEXT,
+  CELL_LINES,
+  SCROLL_REGION,
+  SCROLL_TABLE,
+  STICKY_COLUMN,
+} from '../../components/scrollTableClasses';
 import { catalogueHref, patternPath, type StudioFilters } from '../../config/paths';
 import { t, type Locale, type MessageKey } from '../../i18n/translate';
 import { focusCatalogueHeading } from './catalogue/PatternCatalogue';
@@ -33,7 +41,7 @@ export interface PhaseMatrixProps {
   readonly locale: Locale;
 }
 
-const CELL = 'border border-hvl-ink-muted p-2 align-top text-left';
+const CELL = `${CELL_LINES} p-2 align-top text-left`;
 
 function PatternLinks({ phase, overview, filters, locale }: PhaseMatrixProps & { readonly phase: PhaseKey }) {
   const label = overview.phases.find((candidate) => candidate.key === phase)?.label[locale] ?? phase;
@@ -85,14 +93,14 @@ export function PhaseMatrix({ overview, filters, locale }: PhaseMatrixProps) {
     </td>
   );
   return (
-    <div role="region" aria-labelledby={captionId} tabIndex={0} className="mb-6 overflow-x-auto">
-      <table className="min-w-[48rem] border-collapse bg-hvl-surface text-hvl-ink">
+    <div role="region" aria-labelledby={captionId} tabIndex={0} className={`${SCROLL_REGION} mb-6`}>
+      <table className={`min-w-[48rem] ${SCROLL_TABLE} text-hvl-ink`}>
         <caption id={captionId} className="mb-2 text-left text-lg font-bold text-hvl-primary-dark">
-          {t('studio.matrixCaption', locale)}
+          <span className={CAPTION_TEXT}>{t('studio.matrixCaption', locale)}</span>
         </caption>
         <thead>
           <tr>
-            <td className={CELL} />
+            <td className={`${CELL} ${STICKY_COLUMN} bg-hvl-surface`} />
             {phases.map((phase, index) => [
               <th key={phase.key} scope="col" className={CELL}>
                 {phase.label[locale]}
@@ -108,7 +116,7 @@ export function PhaseMatrix({ overview, filters, locale }: PhaseMatrixProps) {
         <tbody>
           {rows.map(([labelKey, cell], row) => (
             <tr key={labelKey}>
-              <th scope="row" className={`${CELL} font-bold`}>
+              <th scope="row" className={`${CELL} ${STICKY_COLUMN} bg-hvl-surface font-bold`}>
                 {t(labelKey, locale)}
               </th>
               {phases.map((phase, index) => [

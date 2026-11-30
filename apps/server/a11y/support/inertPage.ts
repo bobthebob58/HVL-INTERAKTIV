@@ -13,8 +13,9 @@
  *     a status region's counts too; scripts and styles never count.
  *   - The accessibility tree is the main frame's (CDP `Accessibility.getFullAXTree` without a frame ID); a node counts
  *     when it is not ignored and is text, a heading, an image or a control.
- * Collaborators: ../axeSaveChoice.a11y.test.ts.
- * Tests: apps/server/a11y/axeSaveChoice.a11y.test.ts
+ * Collaborators: ../axeSaveChoice.a11y.test.ts, ../dialogNative.a11y.test.ts (`exposedInPage`, for the web app's
+ *   own dialogs).
+ * Tests: apps/server/a11y/axeSaveChoice.a11y.test.ts, apps/server/a11y/dialogNative.a11y.test.ts
  */
 import type { Page } from 'playwright-core';
 

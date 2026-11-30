@@ -9,8 +9,8 @@
  * Invariants:
  *   - Nothing happens before the person presses the action's button in the dialog; «Avbryt», «Lukk» and Escape close
  *     it and do nothing else.
- *   - A11Y: it is ./Dialog.tsx: focus moves in, stays in, and returns to the control that opened it; the question is
- *     the dialog's name, read first.
+ *   - A11Y: it is ./Dialog.tsx: focus moves in, never reaches the page behind, and returns to the control that opened
+ *     it; the question is the dialog's name, read first.
  * Collaborators: ./Dialog.tsx, ../features/activity/CheckPanel.tsx, ../features/sharing/CoAuthorSection.tsx,
  *   ../features/sharing/BankUnlistButton.tsx.
  * Tests: apps/web/test/features/AskBeforeActing.test.tsx

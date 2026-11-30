@@ -1,23 +1,27 @@
 /**
- * Component tests for Dialog: a labelled modal dialog that takes focus, keeps Tab and Shift+Tab inside, makes the
- * page behind it inert, closes on Escape and returns focus to the element that opened it.
+ * Component tests for Dialog: the browser's own `<dialog>`, shown as a modal and named by its title, with focus on it;
+ * it marks nothing on the page behind it (the browser's modal does that). A close request (Escape, the back gesture),
+ * one the page may not refuse, a close by the browser alone and the close button each end in one call of `onClose`,
+ * with focus back on the element that opened it; in React's strict mode the dialog stays open. The modality itself is
+ * tested in Chromium (apps/server/a11y/dialogNative.a11y.test.ts).
  *
  * Spec: UD-006, UD-004
  */
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
+import '../support/dialogShim';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../src/components/Dialog';
 
-const Harness = () => {
+const Harness = ({ onClosed }: { readonly onClosed: () => void }) => {
   const [open, setOpen] = useState(false);
   return (
     <div data-testid="page">
       <button type="button" onClick={() => setOpen(true)}>
         Opne
       </button>
-      <Dialog open={open} title="Publiser aktiviteten" onClose={() => setOpen(false)}>
+      <Dialog open={open} title="Publiser aktiviteten" onClose={() => (onClosed(), setOpen(false))}>
         <label htmlFor="r">Grunngjeving</label>
         <textarea id="r" />
         <button type="button">Publiser no</button>
@@ -27,51 +31,103 @@ const Harness = () => {
 };
 
 const open = () => {
-  render(<Harness />);
+  const onClosed = vi.fn();
+  const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+  render(<Harness onClosed={onClosed} />);
   const opener = screen.getByRole('button', { name: 'Opne' });
   opener.focus();
   fireEvent.click(opener);
-  return { opener, dialog: screen.getByRole('dialog', { name: 'Publiser aktiviteten' }) };
+  const dialog = screen.getByRole('dialog', { name: 'Publiser aktiviteten' }) as HTMLDialogElement;
+  return { opener, dialog, onClosed, showModal };
 };
 
+/** Lets the stand-in's `close` event, which comes a moment later as in browsers, arrive. */
+const closeEventsArrive = () => act(() => new Promise((done) => setTimeout(done, 5)));
+
 describe('[UD-006] the modal dialog', () => {
-  it('[UD-006] is a labelled modal that takes focus and makes the page behind it inert', () => {
+  it('[UD-006] is the browser’s own dialog, shown as a modal, named by its title, with focus on it', () => {
     // Act
-    const { dialog } = open();
+    const { dialog, showModal } = open();
     // Assert
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(showModal).toHaveBeenCalledTimes(1);
+    expect([dialog.open, dialog.hasAttribute('autofocus')]).toEqual([true, true]);
     expect(document.activeElement).toBe(dialog);
-    expect(screen.getByTestId('page').closest('[inert]')).not.toBeNull();
-    expect(dialog.closest('[inert]')).toBeNull();
   });
 
-  it('[UD-006] Tab from the last control wraps to the first, Shift+Tab from the first wraps to the last', () => {
+  it('[UD-006] marks nothing on the page behind it and moves no focus on Tab: the browser’s modal does that', () => {
     // Arrange
     const { dialog } = open();
-    const close = screen.getByRole('button', { name: 'Lukk' });
     const last = screen.getByRole('button', { name: 'Publiser no' });
     last.focus();
-    // Act and assert
+    // Act
     fireEvent.keyDown(dialog, { key: 'Tab' });
-    expect(document.activeElement).toBe(close);
-    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    // Assert: no inert, no aria-modal, no focus trap of our own
+    expect(document.querySelector('[inert]')).toBeNull();
+    expect(dialog.hasAttribute('aria-modal')).toBe(false);
     expect(document.activeElement).toBe(last);
   });
 
-  it('[UD-006] Escape closes it, the page is reachable again and focus returns to the opener', () => {
+  it('[UD-006] a close request (Escape, the back gesture) closes it once, and focus returns to the opener', async () => {
     // Arrange
-    const { dialog, opener } = open();
+    const { dialog, opener, onClosed } = open();
     // Act
-    fireEvent.keyDown(dialog, { key: 'Escape' });
+    act(() => dialog.requestClose());
+    await closeEventsArrive();
     // Assert
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.querySelector('[inert]')).toBeNull();
+    expect(onClosed).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(opener);
   });
 
-  it('[UD-006] the close button closes it too', () => {
-    open();
-    fireEvent.click(screen.getByRole('button', { name: 'Lukk' }));
+  it('[UD-006] a close request the page may not refuse, and the close that follows it, tell the caller once', async () => {
+    // Arrange
+    const { dialog, onClosed } = open();
+    // Act: Android's back gesture without a recent tap: a `cancel` that cannot be cancelled, then the browser closes
+    act(() => {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: false }));
+      dialog.close();
+    });
+    await closeEventsArrive();
+    // Assert
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  it('[UD-006] a close by the browser alone tells the caller once', async () => {
+    // Arrange
+    const { dialog, onClosed } = open();
+    // Act
+    act(() => dialog.close());
+    await closeEventsArrive();
+    // Assert
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  it('[UD-006] mounted open in React’s strict mode it stays open: the first setup’s late close event is a past one', async () => {
+    // Arrange: strict mode opens, closes and opens the dialog again when it is mounted open
+    const onClosed = vi.fn();
+    render(
+      <Dialog open title="Publiser aktiviteten" onClose={onClosed}>
+        <button type="button">Publiser no</button>
+      </Dialog>,
+      { reactStrictMode: true },
+    );
+    // Act
+    await closeEventsArrive();
+    // Assert
+    expect((screen.getByRole('dialog') as HTMLDialogElement).open).toBe(true);
+    expect(onClosed).not.toHaveBeenCalled();
+  });
+
+  it('[UD-006] the close button closes it too', () => {
+    // Arrange
+    const { onClosed } = open();
+    // Act
+    fireEvent.click(screen.getByRole('button', { name: 'Lukk' }));
+    // Assert
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onClosed).toHaveBeenCalledTimes(1);
   });
 });
