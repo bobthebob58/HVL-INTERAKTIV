@@ -27,12 +27,15 @@ function leaves(value: unknown, path = '', out = new Map<string, unknown>()): Ma
 /** Where an edit lands in the language file, as a leaf path. */
 function leafOf(edit: OverlayEdit, semantics: readonly ISemanticsEntry[]): string | undefined {
   if (edit.kind === 'libraryString') return `libraryStrings.${edit.key}`;
-  const steps = resolveSemanticsPath(semantics, edit.path)?.steps;
-  if (!steps) return undefined;
-  const parts = steps.map(
+  const resolved = resolveSemanticsPath(semantics, edit.path);
+  if (!resolved) return undefined;
+  const parts = resolved.steps.map(
     (step, at) => `${at === 0 ? 'semantics' : 'fields'}.${step.index}${step.item ? '.field' : ''}`,
   );
-  return `${parts.join('.')}.${edit.property}`;
+  if (edit.kind === 'field') return `${parts.join('.')}.${edit.property}`;
+  const options = (resolved.field.options ?? []) as { value?: unknown }[];
+  const index = options.findIndex((option) => String(option?.value) === edit.value);
+  return `${parts.join('.')}.options.${index}.label`;
 }
 
 /** The file Lumi would serve without the overlay, for the first of `files` the library has. */

@@ -22,12 +22,13 @@
  *     version, both on PostgreSQL (D-093, ../learningDesign/safeEditing/).
  *   - The editor carries the per-person copy limit in Redis, which the duplicator counts (D-092 amendment).
  *   - Editor and player get HVL's language overlay: the one given, or else `content/h5p-tekstar/` loaded here, so
- *     every engine (the server's, the seed command's, a test bed's) has it (D-111).
+ *     every engine (the server's, the seed command's, a test bed's) has it (D-111); the same holds for HVL's texts
+ *     for the H5P server library, laid over its own before the translation function is built (D-168).
  * Collaborators: ./h5pServerInit.ts, ./h5pStorage.ts, ./H5pEditorFactory.ts, ./H5pPlayerFactory.ts,
  *   ./HvlUrlGenerator.ts, ./contentFileGrants.ts, ./permissionSystemGuard.ts, ./HvlPermissionSystem.ts,
  *   ../security/FileTypeSniffer.ts, ../http/createH5pRouter.ts, ../config/filesOrigin.ts,
  *   ../learningDesign/content/h5pTextsContent.ts (the overlay), ../learningDesign/content/editorTextsContent.ts (the
- *   editor texts).
+ *   editor texts), ../learningDesign/content/h5pServerTextsContent.ts and ./hvlServerTextResources.ts.
  * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
  *   apps/server/test/http/filesOrigin.int.test.ts
  */
@@ -43,6 +44,7 @@ import type { Redis } from '../infra/redisClient.js';
 import { PrismaContentVersionReader } from '../learningDesign/safeEditing/contentVersionOnPages.js';
 import { CopyRateLimit } from '../learningDesign/collaboration/CopyRateLimit.js';
 import { loadEditorTexts, type EditorTexts } from '../learningDesign/content/editorTextsContent.js';
+import { loadH5pServerTexts, type H5pServerTexts } from '../learningDesign/content/h5pServerTextsContent.js';
 import { loadLanguageOverlay } from '../learningDesign/content/h5pTextsContent.js';
 import { PrismaLearnerStateStore } from '../learningDesign/safeEditing/PrismaLearnerStateStore.js';
 import { FileTypeSniffer } from '../security/FileTypeSniffer.js';
@@ -55,6 +57,8 @@ import { createH5pStorage } from './h5pStorage.js';
 import { HvlPermissionSystem } from './HvlPermissionSystem.js';
 import { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { createHvlTranslationCallback } from './HvlTranslationCallback.js';
+import { loadH5pTranslationResources } from './h5pTranslationResources.js';
+import { withHvlServerTexts } from './hvlServerTextResources.js';
 import { TemporaryFileCleanupJob } from './jobs/TemporaryFileCleanupJob.js';
 import { PrismaLibraryAuditSink } from './libraries/LibraryAuditSink.js';
 import type { LanguageOverlay } from './languageOverlay/languageOverlay.js';
@@ -82,6 +86,8 @@ export interface H5pRuntimeInputs {
   readonly languageOverlay?: LanguageOverlay;
   /** HVL's texts for the editor itself (D-166), as the start-up loaded them; loaded from `content/` when absent. */
   readonly editorTexts?: EditorTexts;
+  /** HVL's texts for the H5P server library (D-168), as the start-up loaded them; loaded from `content/` when absent. */
+  readonly serverTexts?: H5pServerTexts;
 }
 
 /** The assembled engine: everything the routes need, plus the config and the cleanup job. */
@@ -96,7 +102,7 @@ export interface H5pRuntime extends H5pRouteDeps {
  * @returns The runtime, ready to pass to `createH5pRouter`.
  * @throws CoreVersionMismatchError when the core files do not match (H5P-001);
  *   PermissionSystemMismatchError when any component would use another permission system;
- *   StudioContentError when no overlay is given and `content/h5p-tekstar/` has a problem.
+ *   StudioContentError when no overlay or server texts are given and `content/h5p-tekstar/` has a problem.
  */
 export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRuntime> {
   const { env, logger, db, redis } = inputs;
@@ -117,7 +123,10 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     content: contentFacts,
     auditor: new PrismaUserDataAccessAuditor(db),
   });
-  const translate = createHvlTranslationCallback();
+  const serverTexts = inputs.serverTexts ?? loadH5pServerTexts();
+  const translate = createHvlTranslationCallback(
+    withHvlServerTexts(loadH5pTranslationResources(), serverTexts),
+  );
   const fileSanitizers = [new FileTypeSniffer()];
   const malwareScanners = await createMalwareScanners(env, logger);
   const fileGrants = new ContentFileGrants(env.URL_SIGNING_KEYS);
@@ -138,6 +147,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     // PRIVACY: the kind of failure only; the save itself is stored and answered as stored (D-139).
     onCleanupFailed: (kind) => logger.warn({ kind }, 'files a save dropped could not be removed'),
     translate,
+    contentTypeNames: serverTexts.titles ?? {},
     fileSanitizers,
     malwareScanners,
     urlGenerator,

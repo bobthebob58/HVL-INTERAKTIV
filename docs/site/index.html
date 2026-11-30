@@ -1146,7 +1146,14 @@ content-type library has no `language/nn.json`, the library's `nb` and then `en`
 - **amended (d-166, 2026-11-30):** h5p's editor itself (`h5peditor.language.core`) gets hvl's nynorsk and bokmål
   texts from `content/h5p-tekstar/editor-texts.{nn,nb}.yaml` (drafts until reviewed), carried in the editor page's
   integration object and applied by a theme script after the editor's language file. verify: the content tests,
-  the theme script's tests and a browser test in the real editor in `nn`, `nb` and `en`.">
+  the theme script's tests and a browser test in the real editor in `nn`, `nb` and `en`.
+- **amended (d-168, 2026-11-30):** for a nynorsk author, the overlay also sets every field's help text, list item
+  name, placeholder and dropdown choice of the ten types and the pieces inside them, and the words of the editor
+  widgets they load (`library-texts.nn.yaml`), and
+  hvl's nynorsk for the h5p server library's licence and metadata forms, core words and library names
+  (`content/h5p-tekstar/h5p-server-texts.nn.yaml`) is laid over its own `nn` before the translation function is
+  built; the content-type list shows the same names. bokmål and english are unchanged. verify: the content tests,
+  a coverage test over the installed libraries, and a browser test in the real editor in `nn`, `nb` and `en`.">
 <summary><span class="req-id">H5P-008</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Nynorsk-first translation</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>HvlTranslationCallback</code> uses i18next with <code>fallbackLng: [&#39;nb&#39;, &#39;en&#39;]</code> and default <code>lng: &#39;nn&#39;</code>. When a
 content-type library has no <code>language/nn.json</code>, the library&#39;s <code>nb</code> and then <code>en</code> strings are used.</p>
@@ -1167,6 +1174,13 @@ including a real <code>nn</code> player and <code>nb</code> editor, and in <code
 texts from <code>content/h5p-tekstar/editor-texts.{nn,nb}.yaml</code> (drafts until reviewed), carried in the editor page&#39;s
 integration object and applied by a theme script after the editor&#39;s language file. Verify: the content tests,
 the theme script&#39;s tests and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
+<li><strong>Amended (D-168, 2026-11-30):</strong> for a Nynorsk author, the overlay also sets every field&#39;s help text, list item
+name, placeholder and dropdown choice of the ten types and the pieces inside them, and the words of the editor
+widgets they load (<code>library-texts.nn.yaml</code>), and
+HVL&#39;s Nynorsk for the H5P server library&#39;s licence and metadata forms, core words and library names
+(<code>content/h5p-tekstar/h5p-server-texts.nn.yaml</code>) is laid over its own <code>nn</code> before the translation function is
+built; the content-type list shows the same names. Bokmål and English are unchanged. Verify: the content tests,
+a coverage test over the installed libraries, and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-008">01 H5P engine and security, H5P-008</a> · H5P engine</p></div>
 </details>
@@ -4610,6 +4624,13 @@ including a real <code>nn</code> player and <code>nb</code> editor, and in <code
 texts from <code>content/h5p-tekstar/editor-texts.{nn,nb}.yaml</code> (drafts until reviewed), carried in the editor page&#39;s
 integration object and applied by a theme script after the editor&#39;s language file. Verify: the content tests,
 the theme script&#39;s tests and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
+<li><strong>Amended (D-168, 2026-11-30):</strong> for a Nynorsk author, the overlay also sets every field&#39;s help text, list item
+name, placeholder and dropdown choice of the ten types and the pieces inside them, and the words of the editor
+widgets they load (<code>library-texts.nn.yaml</code>), and
+HVL&#39;s Nynorsk for the H5P server library&#39;s licence and metadata forms, core words and library names
+(<code>content/h5p-tekstar/h5p-server-texts.nn.yaml</code>) is laid over its own <code>nn</code> before the translation function is
+built; the content-type list shows the same names. Bokmål and English are unchanged. Verify: the content tests,
+a coverage test over the installed libraries, and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
 </ul>
 <h4 id="r-H5P-009" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-009">H5P-009</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Inject theme and client scripts into player and editor</span></h4>
 <p>Use <code>customization.global.styles</code> and <code>customization.global.scripts</code>, or <code>alterLibraryFiles</code>, to add
@@ -7198,9 +7219,13 @@ the learner-facing buttons and messages of the ten types and their common sub-co
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
 until HVL&#39;s language advisers and ALU review them (Q2, Q17), and an activity keeps the texts it was saved with.
 The editor&#39;s own words (its buttons, dialogs and messages) come from HVL&#39;s drafts in Nynorsk and Bokmål (D-166)
-wherever the editor&#39;s own file is English, Bokmål or a mix; three whose English holds markup stay English. The metadata and licence forms and some shared buttons, from the H5P
-server library, stay Bokmål or English for a Nynorsk author. Most other editor labels, the <code>H5PEditor.*</code> libraries&#39; strings
-and less common sub-content stay English. Three
+wherever the editor&#39;s own file is English, Bokmål or a mix; three whose English holds markup stay English. For a
+Nynorsk author, every field of the ten types and of the pieces inside them (names, help texts, list item names,
+placeholders and dropdown choices), the H5P server library&#39;s licence and metadata forms and core words, and the
+names in the content-type list and the words of the editor widgets those types load are HVL&#39;s Nynorsk drafts too
+(D-168), and a test fails when a library update brings a text without one. For a Bokmål author many field texts,
+widget words and about 100 core words stay English; «Additional information» in the metadata form is written by
+the editor&#39;s program code; and the learners&#39; texts beyond D-111&#39;s stay as H5P ships them. Three
 texts no language file reaches are listed in the upstream register (<code>UPSTREAM_ENGLISH_TEXTS</code>): H5P.Video&#39;s
 &quot;Video source is missing.&quot;, ImageHotspots&#39; &quot;Missing required background image&quot; and InteractiveVideo&#39;s
 end-screen summary of a scored question, which screen readers read in English.</li>
@@ -15622,6 +15647,80 @@ merged; it closes once <code>main</code> holds its digest.</li>
 this container runs v24.22.1 for the tests, as before. Nothing in the code changes.</li>
 <li><strong>Verified:</strong> the Docker smoke test on the new image (the full gate of steps 50 and 51), with <code>node --version</code> in
 the app container; <code>npm run sbom -- --check</code>; <code>node tools/deploy-check/checkDeployFiles.mjs</code>.</li>
+</ul>
+<h3 id="decisions--d-168--step-51-the-rest-of-h5ps-editor-in-nynorsk-the-content-types-fields-and-the-h5p-server-librarys-texts-h5p-008-amends-d-111-and-d-166" tabindex="-1">D-168 · Step 51: the rest of H5P&#39;s editor in Nynorsk: the content types&#39; fields and the H5P server library&#39;s texts (H5P-008; amends D-111 and D-166)</h3>
+<ul>
+<li><strong>Context:</strong> after D-166 the editor&#39;s own words are Nynorsk, but most of what an author reads in the editor still
+came in English or Bokmål. Counted from the installed files on 2026-11-30:<ul>
+<li><strong>The content types&#39; fields.</strong> 1,277 texts of the ten types and of the 41 pieces an author can add inside them
+(each at its newest installed version; the pieces HVL refuses left out): field names, help texts under a field,
+a list&#39;s item name (the «Legg til …» button), placeholders and dropdown choices, where the library&#39;s <code>nn.json</code>
+lacks the text or has the English or the Bokmål one; D-111 covered 18 of them, field names of four types. The
+editor widgets those types load (the <code>H5PEditor.*</code> libraries: Branching Scenario&#39;s editor, the range list, the
+textual editors) leave 220 of their own words English or Bokmål («Distribute Evenly»).</li>
+<li><strong>The H5P server library (Lumi 10.0.4).</strong> Its <code>nn</code> translation files are copies of its Bokmål ones: the licence
+form (<code>copyright-semantics</code>), the metadata form (<code>metadata-semantics</code>) and the core words the player and the
+editor share (<code>client</code>, where 100 of its 167 have no Norwegian at all). The editor&#39;s content-type list shows the
+libraries&#39; English titles («Multiple Choice»), because the server library translates only entries of the Hub&#39;s
+list, which HVL keeps empty (<code>offlineContentTypeCache.ts</code>).</li>
+<li>The owner chose «everything» and asked for this step and step 50 «in one go» (2026-11-30).</li>
+</ul>
+</li>
+<li><strong>Decision — the fields, in <code>library-texts.nn.yaml</code> (amends D-111):</strong> beside <code>defaults</code> and <code>labels</code>, a library&#39;s
+section takes <code>descriptions</code>, <code>entities</code> and <code>placeholders</code> (a field&#39;s help text, item name and placeholder, by
+the field&#39;s path) and <code>options</code> (a dropdown&#39;s choice, written <code>path=value</code>, since a language file lists the choices
+by position and the value names one whatever its place). The overlay sets them in the <code>nn</code> language file as it sets
+a label (<code>applyLanguageOverlay.ts</code>); <code>content:check</code> compares each <code>en</code> with that property or that choice&#39;s label in
+<code>semantics.json</code>, and an entry whose English has changed is skipped. Every text of the file now keeps exactly the
+placeholders of its <code>en</code> (<code>@score</code>, <code>:num</code>), each as often (<code>textPlaceholders.ts</code>, shared with D-166&#39;s files); the
+texts D-111 wrote pass. D-111&#39;s character rule is unchanged: one line, no <code>&lt;</code>, <code>&gt;</code> or <code>&quot;</code>. The widgets&#39; words go
+under <code>libraryStrings</code>, as D-111&#39;s DragNBar words do.</li>
+<li><strong>Decision — the server library&#39;s texts, in <code>h5p-server-texts.nn.yaml</code>:</strong> four groups, <code>copyright-semantics</code>,
+<code>metadata-semantics</code>, <code>client</code> (by the server library&#39;s own keys) and <code>titles</code> (by machine name). At start-up the
+server reads the file with the rest of <code>content/</code> and refuses a broken one; each key must be one of the server
+library&#39;s own (<code>en.json</code> of that namespace, the package installed with the server) and <code>en</code> exactly its text; a
+name&#39;s <code>en</code> is compared with the installed library&#39;s title in <code>content:check</code>. The texts are laid over the server
+library&#39;s <code>nn</code> before the translation function is built (<code>hvlServerTextResources.ts</code>), so a Nynorsk author gets
+them wherever the server library asks, and Bokmål and English stay its own. A name is set in both places the
+server library looks it up (<code>hub</code>, then <code>library-metadata</code>, as <code>H5P_Name.title</code>). The content-type list takes HVL&#39;s
+names directly, for a Nynorsk author only (<code>contentTypeTitles.ts</code>, from the editor factory), so Bokmål and English
+authors keep the list as the server library builds it (it does not translate names for English either,
+<code>LibraryManager.getLibrary</code>). The ten types carry the names the studio already uses («Fleirval», «Kolonne»).</li>
+<li><strong>SECURITY:</strong> the forms and the player join these texts into markup and into attributes in double quotation marks,
+so HVL&#39;s text holds none of <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>&quot;</code>, <code>&#39;</code> and <code>`</code>, as D-166&#39;s; a text whose English holds markup (3
+core words) is left to the server library; a key is a plain key and never one that would reach a prototype.</li>
+<li><strong>What the files cover:</strong> <code>library-texts.nn.yaml</code> has 1,567 entries (D-111&#39;s 91, 1,259 field texts and 217 widget
+words), and
+<code>h5p-server-texts.nn.yaml</code> 291. Both are drafts until HVL&#39;s language advisers and ALU have read them (Q2, Q17);
+terms follow <code>docs/GLOSSARY.md</code> and the files&#39; earlier Nynorsk («lenkje», «beskriving», «bilete»). The licence
+names are draft Nynorsk forms of Creative Commons&#39; names («Namngiving-DelPåSameVilkår»), with the short forms
+(CC BY-SA) kept. A coverage test walks the installed libraries as the editor offers them and fails on any text an
+author meets that has no Nynorsk entry, widget words included, so a library update cannot leave one unnoticed.</li>
+<li><strong>What this step leaves:</strong> Bokmål&#39;s own English leftovers (about 720 field texts and the same 100 core words); the
+learners&#39; buttons and messages D-111 did not cover (about 300 defaults); older installed versions of a type, which
+only old imported activities use; 4 field texts whose English holds markup; the 2 texts of «important» boxes (one is
+MarkTheWords&#39; example), which the overlay has no group for; 5 dropdown choices whose value is not a plain word
+(«(root relative)»); a field that shares its name with another in the same group (in H5P.MemoryGame&#39;s texts), which
+a path cannot name; the 3 texts of the server library&#39;s Content Hub «discipline» group, which HVL does not use; one
+widget text whose syntax example keeps «tip» and «feedback», which the placeholder rule reads as placeholders
+(«:tip»); 3 widget texts on several lines (the help and examples
+of two textual editors), which the overlay cannot carry; «Additional information» in the metadata form, which the
+editor&#39;s program code writes (<code>h5peditor-metadata.js</code>, «TODO: l10n»); the folder <code>H5P.RowColumn-1.3</code>, whose <code>library.json</code>
+names it H5P.Column 1.3, so the editor finds H5P.RowColumn at 1.0, which the file covers; and the type list&#39;s search
+field («Search for content type to create»), a default of H5P&#39;s hub client that is not a text of the editor&#39;s
+language file. Each is a step of its own.</li>
+<li><strong>Deviation from D-160:</strong> steps 50 and 51 share one pull request with one full gate, as the owner asked. Both need
+the full gate on their own (an image update; texts that reach the editor&#39;s page), so the gate covers each.</li>
+<li><strong>Test:</strong> <code>apps/server/test/learningDesign/content/h5pTextsGroups.test.ts</code> (the four groups load and are checked,
+a dropped placeholder is refused), <code>h5pServerTextsContent.test.ts</code> (the file loads; markup, a quotation mark, an
+unknown or unsafe key, a changed English text and a wrong name are refused), <code>h5pTextsCoverage.test.ts</code> (with
+<code>h5pTextsReach.ts</code>, the real files cover every text), <code>apps/server/test/h5p/languageOverlay/applyLanguageOverlay.test.ts</code>
+(a help text, an item name, a placeholder and a choice reach the language file), <code>hvlServerTextResources.test.ts</code>,
+<code>contentTypeTitles.test.ts</code>, and <code>editorFieldTexts.browser.int.test.ts</code> in the real editor for a Nynorsk, a
+Bokmål and an English author.</li>
+<li><strong>Consequences:</strong> D-111&#39;s overlay gains the four groups; D-166&#39;s character rule now also holds for the server
+library&#39;s texts. <code>content/h5p-tekstar/README.md</code>, the Evaluator Guide&#39;s item 22 and <a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment say
+what is translated now. Screenshots of the editor in <code>nn</code> at 1280 and 390 px, before and after, went to the owner.</li>
 </ul>
 
 </section>

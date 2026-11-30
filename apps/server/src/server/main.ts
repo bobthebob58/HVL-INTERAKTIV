@@ -116,8 +116,18 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
   // WHY: the engine gets the H5P texts checked above, so `content/` is read once, also a test's folder (D-111).
   const languageOverlay = studioContent.h5pTexts.overlay;
   const editorTexts = studioContent.editorTexts.texts;
+  const serverTexts = studioContent.h5pServerTexts.texts;
   const s3 = createS3Client(env);
-  const h5p = await createH5pRuntime({ env, logger, db, redis, s3, languageOverlay, editorTexts });
+  const h5p = await createH5pRuntime({
+    env,
+    logger,
+    db,
+    redis,
+    s3,
+    languageOverlay,
+    editorTexts,
+    serverTexts,
+  });
   const web = env.WEB_APP === 'off' ? undefined : await loadWebApp(env.WEB_APP);
   const encryption = new DataEncryption(env.DATA_ENCRYPTION_KEYS);
   // WHY: a learner's stored gradable results become grade jobs, which the grade worker below sends (LTI-012, D-104).

@@ -8,14 +8,15 @@
  *      library files directly instead of asking Lumi's asynchronous library manager.
  * Spec: PED-010, PED-011
  * Invariants:
- *   - Reads only `library.json`, `semantics.json` and language files of folders directly under `folder`; never runs
- *     library code.
+ *   - Reads only `library.json` (versions and titles), `semantics.json` and language files of folders directly
+ *     under `folder`; never runs library code.
  *   - Semantics are filtered as the server's `alterLibrarySemantics` hook filters them (no H5P.DragQuestion option),
  *     so a skeleton is checked against the options the editor and the sub-content policy really allow.
  *   - A missing folder is not an error here: the result says so, and whether the check must fail without it (CI).
  *   - Semantics are read once per library and cached; an unreadable or malformed file reads as "not installed".
  * Collaborators: ./studioContentContext.ts (the optional input), ./contentCheckCli.ts (builds it),
- *   ./skeletonLibraryChecks.ts and ./h5pTextsLibraryChecks.ts (use it), ../../h5p/semantics/removeDragQuestion.ts.
+ *   ./skeletonLibraryChecks.ts, ./h5pTextsLibraryChecks.ts and ./h5pServerTextsContent.ts (use it),
+ *   ../../h5p/semantics/removeDragQuestion.ts.
  * Tests: apps/server/test/learningDesign/content/patternLibraryChecks.test.ts
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -55,6 +56,13 @@ export interface InstalledLibraryCatalogue {
    * @returns The parsed file, or undefined when that version or file is missing or malformed.
    */
   languageFileOf?(library: string, code: string): unknown;
+  /**
+   * The title in one installed library's `library.json` (for the H5P server texts' names, D-168); absent in test
+   * doubles that need none.
+   * @param library - `H5P.Name major.minor`.
+   * @returns The title, or undefined when that version is not installed or has no title.
+   */
+  titleOf?(library: string): string | undefined;
 }
 
 /** The installed libraries for the content check, or the fact that they are missing. */
@@ -86,19 +94,22 @@ const readJson = (file: string): unknown => {
 function catalogueOf(folder: string): InstalledLibraryCatalogue {
   const versions = new Map<string, LibraryVersion[]>();
   const folders = new Map<string, string>();
+  const titles = new Map<string, string>();
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const info = readJson(join(folder, entry.name, 'library.json')) as
-      { machineName?: unknown; majorVersion?: unknown; minorVersion?: unknown } | undefined;
-    const { machineName, majorVersion: major, minorVersion: minor } = info ?? {};
+      { machineName?: unknown; majorVersion?: unknown; minorVersion?: unknown; title?: unknown } | undefined;
+    const { machineName, majorVersion: major, minorVersion: minor, title } = info ?? {};
     if (typeof machineName !== 'string' || typeof major !== 'number' || typeof minor !== 'number') continue;
     versions.set(machineName, [...(versions.get(machineName) ?? []), { major, minor }]);
     folders.set(`${machineName} ${major}.${minor}`, join(folder, entry.name));
+    if (typeof title === 'string') titles.set(`${machineName} ${major}.${minor}`, title);
   }
   for (const list of versions.values()) list.sort((a, b) => b.major - a.major || b.minor - a.minor);
   const semantics = new Map<string, readonly ISemanticsEntry[] | undefined>();
   return {
     versionsOf: (machineName) => versions.get(machineName) ?? [],
+    titleOf: (library) => titles.get(library),
     languageFileOf: (library, code) => {
       const where = folders.get(library);
       return where ? readJson(join(where, 'language', `${code}.json`)) : undefined;

@@ -48,10 +48,14 @@ describe('[H5P-008] the H5P texts in content/h5p-tekstar/', () => {
       { library: 'H5P.InteractiveVideo 1.28', path: 'interactiveVideo.video.files' },
       { library: 'H5P.Video 1.6', path: 'sources' },
     ]);
-    for (const language of ['nn', 'nb'] as const)
-      expect(overlay.edits['H5P.Video 1.6']?.[language]).toEqual([
-        expect.objectContaining({ kind: 'field', property: 'description', path: 'sources' }),
-      ]);
+    // WHY: the guidance is the one help text under the video field in both languages (D-111, D-168).
+    for (const language of ['nn', 'nb'] as const) {
+      const descriptions = overlay.edits['H5P.Video 1.6']?.[language]?.filter(
+        (edit) => edit.kind === 'field' && edit.property === 'description' && edit.path === 'sources',
+      );
+      expect(descriptions).toHaveLength(1);
+      expect(descriptions?.[0]).not.toHaveProperty('english');
+    }
     expect(Object.isFrozen(overlay.edits)).toBe(true);
   });
 

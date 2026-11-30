@@ -20,7 +20,8 @@
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
  *   (cleans what the editor's form is handed on opening and on import, D-124),
  *   ./h5pStorage.ts, ./semantics/videoGuidance.ts, ./storage/LanguageFallbackLibraryStorage.ts,
- *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts.
+ *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts,
+ *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts
  */
 import type {
@@ -34,6 +35,7 @@ import { editorGlobalAssets } from './h5pAssets.js';
 import { localIdFor } from './H5pConfigFactory.js';
 import type { ActivityFileLimits } from './activityFileBudget.js';
 import type { H5pStorage } from './h5pStorage.js';
+import { localizeContentTypeTitles } from './contentTypeTitles.js';
 import { HvlH5PEditor } from './HvlH5PEditor.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
 import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
@@ -78,12 +80,14 @@ export interface EditorFactoryInputs {
   readonly urlGenerator: HvlUrlGenerator;
   /** HVL's texts for the libraries' nn and nb language files and the video guidance (D-111); none by default. */
   readonly languageOverlay?: LanguageOverlay;
+  /** HVL's Nynorsk names of the content types for the editor's content-type list (D-168); none by default. */
+  readonly contentTypeNames?: Readonly<Record<string, string>>;
 }
 
 /**
  * Builds the editor.
  * @param inputs - Config, storages, permission system, audit sink, activity facts, learner-state rows, copy limit,
- *   translation, sanitisers, malware scanners, URL generator and language overlay.
+ *   translation, sanitisers, malware scanners, URL generator, language overlay and content-type names.
  * @returns The editor; check it with `assertPermissionSystem` before use.
  */
 export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
@@ -133,5 +137,7 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   editor.setRenderer((model) => model);
   // SECURITY: what the editor's form is handed, on opening and on import, is cleaned first (D-124).
   useEditorFormParams(editor);
+  // WHY: Lumi's content-type list keeps the libraries' English titles; the rest of the editor names them (D-168).
+  localizeContentTypeTitles(editor, inputs.contentTypeNames ?? {});
   return editor;
 }

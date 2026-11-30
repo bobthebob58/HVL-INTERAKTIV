@@ -524,9 +524,13 @@ hour after the push.
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts
     until HVL's language advisers and ALU review them (Q2, Q17), and an activity keeps the texts it was saved with.
     The editor's own words (its buttons, dialogs and messages) come from HVL's drafts in Nynorsk and Bokmål (D-166)
-    wherever the editor's own file is English, Bokmål or a mix; three whose English holds markup stay English. The metadata and licence forms and some shared buttons, from the H5P
-    server library, stay Bokmål or English for a Nynorsk author. Most other editor labels, the `H5PEditor.*` libraries' strings
-    and less common sub-content stay English. Three
+    wherever the editor's own file is English, Bokmål or a mix; three whose English holds markup stay English. For a
+    Nynorsk author, every field of the ten types and of the pieces inside them (names, help texts, list item names,
+    placeholders and dropdown choices), the H5P server library's licence and metadata forms and core words, and the
+    names in the content-type list and the words of the editor widgets those types load are HVL's Nynorsk drafts too
+    (D-168), and a test fails when a library update brings a text without one. For a Bokmål author many field texts,
+    widget words and about 100 core words stay English; «Additional information» in the metadata form is written by
+    the editor's program code; and the learners' texts beyond D-111's stay as H5P ships them. Three
     texts no language file reaches are listed in the upstream register (`UPSTREAM_ENGLISH_TEXTS`): H5P.Video's
     "Video source is missing.", ImageHotspots' "Missing required background image" and InteractiveVideo's
     end-screen summary of a scored question, which screen readers read in English.

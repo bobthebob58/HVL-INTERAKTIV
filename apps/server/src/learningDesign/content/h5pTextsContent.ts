@@ -14,7 +14,8 @@
  *     and nb, and gives its English text to the editor's semantics hook.
  * Collaborators: ./loadStudioContent.ts (calls it), ./runContentCheck.ts (the summary), ./h5pTextsYaml.ts,
  *   ./h5pTextsLibraryChecks.ts, ./contentSource.ts, ../../h5p/languageOverlay/languageOverlay.ts.
- * Tests: apps/server/test/learningDesign/content/h5pTextsContent.test.ts
+ * Tests: apps/server/test/learningDesign/content/h5pTextsContent.test.ts,
+ *   apps/server/test/learningDesign/content/h5pTextsGroups.test.ts
  */
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -30,7 +31,10 @@ import { readContentSource, type ContentSource } from './contentSource.js';
 import { deepFreeze } from './deepFreeze.js';
 import { h5pTextsLibraryProblems } from './h5pTextsLibraryChecks.js';
 import {
+  FIELD_TEXT_GROUPS,
+  libraryTextsCount,
   libraryTextsSchema,
+  parseOptionKey,
   videoGuidanceSchema,
   type LibraryTextsFile,
   type VideoGuidanceFile,
@@ -76,12 +80,11 @@ function overlayOf(
   for (const language of OVERLAY_LANGUAGES) {
     for (const [library, section] of Object.entries(texts[language].libraries)) {
       const list = editsOf(edits, library, language);
-      for (const [part, property] of [
-        ['defaults', 'default'],
-        ['labels', 'label'],
-      ] as const)
+      for (const [part, property] of FIELD_TEXT_GROUPS)
         for (const [path, entry] of Object.entries(section[part] ?? {}))
           list.push({ kind: 'field', property, path, text: entry[language] ?? '', english: entry.en });
+      for (const [key, entry] of Object.entries(section.options ?? {}))
+        list.push({ kind: 'option', ...parseOptionKey(key), text: entry[language] ?? '', english: entry.en });
       for (const [key, entry] of Object.entries(section.libraryStrings ?? {}))
         list.push({ kind: 'libraryString', key, text: entry[language] ?? '', english: entry.en });
     }
@@ -96,17 +99,6 @@ function overlayOf(
   const fields = guidance.fields.map(({ library, field }) => ({ library, path: field }));
   return { edits, videoGuidance: { fields, english: guidance.description.en } };
 }
-
-const countOf = (file: LibraryTextsFile) =>
-  Object.values(file.libraries).reduce(
-    (sum, section) =>
-      sum +
-      [section.defaults, section.labels, section.libraryStrings].reduce(
-        (part, entries) => part + Object.keys(entries ?? {}).length,
-        0,
-      ),
-    0,
-  );
 
 /**
  * Loads and checks `content/h5p-tekstar/`.
@@ -159,8 +151,8 @@ export function loadH5pTextsContent(context: StudioContentContext): ContentLoadR
   );
   const drafts = [nn.value, nb.value, guidance.value].filter((file) => file.status === 'draft').length;
   const summary = {
-    nn: countOf(nn.value),
-    nb: countOf(nb.value),
+    nn: libraryTextsCount(nn.value),
+    nb: libraryTextsCount(nb.value),
     fields: guidance.value.fields.length,
     drafts,
   };

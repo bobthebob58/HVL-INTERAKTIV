@@ -13,11 +13,12 @@
  *     quotation marks, and shows some as plain text, where an `&` entity would read as written; `'` and `` ` `` are
  *     refused as a margin (D-166).
  *   - HVL's text holds exactly the placeholders of its `en` (`:title`, `%lib`), each as often, so H5P fills them.
- * Collaborators: ./editorTextsContent.ts, ./contentText.ts.
+ * Collaborators: ./editorTextsContent.ts, ./contentText.ts, ./textPlaceholders.ts.
  * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts
  */
 import { z } from 'zod';
 import { contentText } from './contentText.js';
+import { checkSamePlaceholders } from './textPlaceholders.js';
 import { H5P_TEXT_MAX_LENGTH, H5P_TEXTS_STATUSES } from './h5pTextsYaml.js';
 
 /** The interface languages that have an editor-texts file. */
@@ -28,7 +29,6 @@ export type EditorTextLanguage = (typeof EDITOR_TEXT_LANGUAGES)[number];
 
 const CORE_KEY = /^[A-Za-z][A-Za-z0-9]*$/;
 const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
-const PLACEHOLDER = /[:%][A-Za-z]+/g;
 
 const englishText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH }).refine(
   (text) => !/[<>]/.test(text),
@@ -42,9 +42,6 @@ const ownText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH }).refine(
   'must not hold < > & " \' or ` (write «» for quotation marks, ’ for an apostrophe and «og» for &)',
 );
 
-/** The placeholders of a text, sorted, each as often as it occurs. */
-export const placeholdersOf = (text: string): string[] => (text.match(PLACEHOLDER) ?? []).sort();
-
 const coreKey = z
   .string()
   .regex(CORE_KEY, 'is not an editor text key (letters and digits)')
@@ -56,16 +53,7 @@ const entryOf = <L extends EditorTextLanguage>(language: L) =>
       L,
       typeof ownText
     >)
-    .superRefine((parsed, context) => {
-      const entry = parsed as unknown as Readonly<Record<string, string>>;
-      const english = placeholdersOf(entry.en ?? '').join(' ');
-      if (placeholdersOf(entry[language] ?? '').join(' ') !== english)
-        context.addIssue({
-          code: 'custom',
-          path: [language],
-          message: `must hold the placeholders of en, each as often (${english || 'none'})`,
-        });
-    });
+    .superRefine((entry, context) => checkSamePlaceholders(entry, language, context));
 
 /**
  * The schema of `editor-texts.<language>.yaml`.

@@ -10,18 +10,26 @@
  * Spec: H5P-008, H5P-010
  * Invariants:
  *   - Reads only through the catalogue (`semanticsOf`, `languageFileOf`); never changes anything.
- *   - A `default` entry needs a field with a text default, a `label` entry a field with a label; the library's text
- *     is compared trimmed, as the overlay compares it.
+ *   - A dropdown choice (`options`, `path=value`) needs a field with an option of that value, and `en` its label.
+ *   - An entry of a field group needs a field with that property as text (a `default` entry a text default, an
+ *     `entities` entry a list's `entity`, D-168); the library's text is compared trimmed, as the overlay compares it.
  *   - A guidance field must be a `video` field, of a library version with no `language/en.json`, whose description
  *     would hide the English guidance in the editor.
  * Collaborators: ./h5pTextsContent.ts (the caller), ./installedLibraries.ts, ./contentSource.ts,
  *   ../../h5p/languageOverlay/semanticsPath.ts.
- * Tests: apps/server/test/learningDesign/content/h5pTextsLibraryChecks.test.ts
+ * Tests: apps/server/test/learningDesign/content/h5pTextsLibraryChecks.test.ts,
+ *   apps/server/test/learningDesign/content/h5pTextsGroups.test.ts
  */
 import { resolveSemanticsPath } from '../../h5p/languageOverlay/semanticsPath.js';
 import type { ContentProblem } from './contentProblem.js';
 import { problemAt, type ContentSource } from './contentSource.js';
-import type { LibraryTextEntry, LibraryTextsFile, VideoGuidanceFile } from './h5pTextsYaml.js';
+import {
+  FIELD_TEXT_GROUPS,
+  parseOptionKey,
+  type LibraryTextEntry,
+  type LibraryTextsFile,
+  type VideoGuidanceFile,
+} from './h5pTextsYaml.js';
 import { parseLibraryName, type InstalledLibraryCatalogue } from './installedLibraries.js';
 
 /** The loaded files of `content/h5p-tekstar/`, with their locators. */
@@ -40,6 +48,7 @@ const installed = (catalogue: InstalledLibraryCatalogue, library: string): boole
 
 const notInstalled = (library: string) =>
   `${library} is not installed; correct the version, or run npm run h5p:fetch-libraries`;
+const notAField = (library: string) => `is not a field of ${library}; check the spelling`;
 const changed = (english: string) =>
   `is not the library's English text any more, which is now "${english}"; update en and check the translation`;
 
@@ -69,20 +78,10 @@ function entryProblems(
     else if (english.trim() !== entry.en)
       problems.push(problemAt(source, [...at, 'en'], changed(english.trim())));
   };
-  for (const [part, property] of [
-    ['defaults', 'default'],
-    ['labels', 'label'],
-  ] as const) {
+  for (const [part, property] of FIELD_TEXT_GROUPS) {
     for (const [path, entry] of Object.entries(section[part] ?? {})) {
       const field = resolveSemanticsPath(semantics, path)?.field;
-      if (!field)
-        problems.push(
-          problemAt(
-            source,
-            ['libraries', library, part, path],
-            `is not a field of ${library}; check the spelling`,
-          ),
-        );
+      if (!field) problems.push(problemAt(source, ['libraries', library, part, path], notAField(library)));
       else
         check(
           part,
@@ -92,6 +91,19 @@ function entryProblems(
           `this field of ${library} has no ${property} text to translate`,
         );
     }
+  }
+  for (const [key, entry] of Object.entries(section.options ?? {})) {
+    const { path, value } = parseOptionKey(key);
+    const field = resolveSemanticsPath(semantics, path)?.field;
+    const options: unknown[] = Array.isArray(field?.options) ? (field.options as unknown[]) : [];
+    const option = options.find(
+      (choice): choice is { label?: unknown } =>
+        typeof choice === 'object' &&
+        choice !== null &&
+        String((choice as { value?: unknown }).value) === value,
+    );
+    if (!field) problems.push(problemAt(source, ['libraries', library, 'options', key], notAField(library)));
+    else check('options', key, entry, option?.label, `this field of ${library} has no option ${value}`);
   }
   const strings = englishStringsOf(catalogue, library);
   for (const [key, entry] of Object.entries(section.libraryStrings ?? {})) {
