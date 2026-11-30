@@ -183,7 +183,9 @@ for the set-up, because the impact on a screen-reader user is what the conforman
   dash (for example "Poengområde* 51 % –"; a screen reader may read the "*" as "star", as in every required field
   of H5P's editor), the vertical tabs of QuestionSet, InteractiveBook and ImageHotspots are buttons
   (the open item current) and their forms plain groups, CoursePresentation's paste button is named "Paste" (H5P has
-  no nn or nb text for it), and QuestionSet's editor-mode switch is a group whose active mode is pressed.
+  no nn or nb text for it), QuestionSet's editor-mode switch is a group whose active mode is pressed, and the
+  Column editor's button that collapses every item is named by its action («Collapse all content») also at phone
+  width, where H5P hides its text (D-164).
 - In H5P's editor, each message about a field starts with «✗ Feil:», and a new message is said once (D-158); for
   example, upload an SVG picture, which is refused, or empty a required field and leave it. With each screen reader,
   confirm that the message is read once, as «Feil:» and the message, after what the screen reader was saying, and

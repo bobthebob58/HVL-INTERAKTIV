@@ -7467,6 +7467,7 @@ loading of one spec per session are kept.
   speed too, every time. The update does not cause it: with `@axe-core/playwright` 4.14.0 the slowed scan shows the
   same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
   give other controls) is a step of its own for the owner to decide.
+- **Amendment (2026-11-30, D-164):** repaired: the button is named by the text H5P hides (repair (n)).
 
 ### D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)
 - **Context:** since the S6 gate, every security repair step ran its full gate in the development container before its
@@ -7598,3 +7599,24 @@ loading of one spec per session are kept.
   reach a pull request up to about five weeks after its release. The cooldown does not stop the rebuild: a package
   that publishes almost daily also has a new version that turns 7 days old almost daily, so a merge that changes
   `main`'s package files can still renew the pull request. Dependabot's schedule, groups and limits are unchanged.
+
+### D-164 · Step 47: the editor's collapse button is named by the text H5P hides (UD-030, WCAG 4.1.2; repair (n) of D-080)
+- **Context:** a list of groups in H5P's editor (such as Column's content) has a button that
+  collapses or expands every item, «Collapse all content» and «Expand all content». H5P's list editor
+  (`scripts/h5peditor-list-editor.js` of the pinned editor, `handleResize` and `toggleCollapseButtonMainLabel`) hides
+  the button's text with the class `no-label` when it measures too little room beside the list's own button, and gives
+  the button no other name. At 390 px width that happens every time, and at full width on a slow machine (D-159), so a
+  screen reader announces a button with no name. The owner chose on 2026-11-30 to repair it.
+- **Decision:** `packages/hvl-h5p-theme/src/a11yEditorRepairs.js` gives the button `aria-labelledby` pointing at its
+  own `.label` child, the text H5P shows and hides. A name taken from `aria-labelledby` includes a referenced element
+  that is hidden, so the button is named whether its text shows or not, and the name follows H5P when it rewrites the
+  text as the button's action changes. The repair is attribute-only like the others: the label gets an `id` when it
+  has none, and H5P finds the button by its class only and never reads its ARIA attributes.
+- **When it goes:** when a pinned editor names the button itself. A button with its own `aria-label` is left alone,
+  and a reference the repair wrote is removed again, so H5P's own name wins at once.
+- **Test:** `apps/server/test/h5p/collapseButtonName.browser.int.test.ts` opens the real Column editor at 390 px and
+  reads Chromium's own accessibility tree: the button had no name, and now has the text H5P hides; after a press it
+  has the new text. `packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts` holds the attributes and the case of a
+  button with its own name.
+- **Consequences:** the name is H5P's own text, which H5P's Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report's note on 4.1.2 name
+  the repair, and `docs/upstream/` holds a draft report for H5P.

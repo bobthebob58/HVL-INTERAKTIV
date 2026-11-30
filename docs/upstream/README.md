@@ -66,6 +66,7 @@ the content as an exported `.h5p` file.
 | [editor-branching-scenario.md](h5p-accessibility/editor-branching-scenario.md) | H5PEditor.BranchingScenario 1.5.13 | Tour leaves faded controls reachable; "Paste" disabled by a class only (2.4.3, 2.4.7, 4.1.2, 1.4.3) | Ready |
 | [editor-mode-switch.md](h5p-accessibility/editor-mode-switch.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | Mode switch: no keyboard, `tabindex="1"`, state by colour (2.1.1, 2.4.3, 4.1.2, 1.4.1) | Ready |
 | [hub-client.md](h5p-accessibility/hub-client.md) | `h5p/h5p-hub-client` (in the editor at ab2daa18) | Nested interactive tabs and content types; list that is no list (4.1.2, 1.3.1) | Ready |
+| [editor-list-collapse-button.md](h5p-accessibility/editor-list-collapse-button.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | The list editor's collapse button has no name when its label is hidden for lack of room (4.1.2) | Ready |
 | [editor-vertical-tabs.md](h5p-accessibility/editor-vertical-tabs.md) | H5PEditor.VerticalTabs 1.3.16 | Tab list holding other buttons; no Enter (2.1.1, 4.1.2, 1.3.1) | Ready |
 | [editor-range-list.md](h5p-accessibility/editor-range-list.md) | H5PEditor.RangeList 1.0.13 | Score range "to" field without a label (1.3.1, 4.1.2, 3.3.2) | Ready |
 | [editor-image-coordinate-selector.md](h5p-accessibility/editor-image-coordinate-selector.md) | H5PEditor.ImageCoordinateSelector 1.2.7 | Hotspot position by pointer only; image without `alt` (2.1.1, 1.1.1) | Ready |

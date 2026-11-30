@@ -108,6 +108,22 @@ describe('the H5P editor markup repair script', () => {
     expect([attr('#hub2', 'role'), labelledBy('#hub2')]).toEqual(['group', 'Alle innhaldstypar']);
   });
 
+  it("[UD-030] names a list's collapse button by the text H5P hides, follows it, and leaves H5P's own name (D-164)", async () => {
+    // Arrange: H5P's list editor at too little room (`no-label`), and a later list whose button H5P names itself
+    const { $, labelledBy, attr, settle } = openDocument(
+      `<div class="h5p-editor-flex-wrapper has-button-collapse"><button class="h5peditor-button h5peditor-button-textual h5peditor-button-collapse no-label" id="collapse"><div class="icon"></div><div class="label">Collapse all content</div></button></div>`,
+    );
+    const before = labelledBy('#collapse');
+    // Act: a press makes H5P rewrite the text; then H5P names the button itself
+    $('#collapse .label').textContent = 'Expand all content';
+    const pressed = labelledBy('#collapse');
+    $('#collapse').setAttribute('aria-label', 'Utvid alt');
+    await settle();
+    // Assert
+    expect([before, pressed]).toEqual(['Collapse all content', 'Expand all content']);
+    expect(attr('#collapse', 'aria-labelledby')).toBeNull();
+  });
+
   it('[UD-030] is idempotent: a second copy and later changes write nothing more', async () => {
     // Arrange
     const { window, document, settle } = openDocument(EDITOR);
