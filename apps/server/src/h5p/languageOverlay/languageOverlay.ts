@@ -24,7 +24,7 @@ export const OVERLAY_LANGUAGES = ['nn', 'nb'] as const;
 export type OverlayLanguage = (typeof OVERLAY_LANGUAGES)[number];
 
 /** The property of a semantics field an edit sets in a language file. */
-export type OverlayFieldProperty = 'default' | 'label' | 'description';
+export type OverlayFieldProperty = 'default' | 'label' | 'description' | 'entity' | 'placeholder';
 
 /** One change to one library's language file. */
 export type OverlayEdit =
@@ -36,6 +36,16 @@ export type OverlayEdit =
       readonly text: string;
       /** The library's English text this translates; absent when the edit replaces whatever is there. */
       readonly english?: string;
+    }
+  | {
+      readonly kind: 'option';
+      /** The select field's semantics path, e.g. `behaviour.mode`. */
+      readonly path: string;
+      /** The option's `value` in `semantics.json`, which names it whatever its position. */
+      readonly value: string;
+      readonly text: string;
+      /** The option's English label this translates. */
+      readonly english: string;
     }
   | {
       readonly kind: 'libraryString';

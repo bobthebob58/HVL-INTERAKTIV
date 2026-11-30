@@ -47,6 +47,51 @@ describe('[H5P-008] laying the overlay over a language file', () => {
     });
   });
 
+  it('[H5P-008] sets a help text, a list’s item name and a placeholder, and skips one whose English changed', () => {
+    // Act
+    const { file, skipped } = applyLanguageOverlay(
+      FIXTURE_NB,
+      [
+        field('UI', 'Tekstane på knappane.', 'Texts on the buttons.', 'description'),
+        field('steps', 'steg', 'step', 'entity'),
+        field('question', 'Skriv spørsmålet', 'Write the question', 'placeholder'),
+        field('steps', 'trinn', 'stage', 'entity'),
+      ],
+      sources,
+    );
+    // Assert
+    const semantics = (file as { semantics: Record<string, unknown>[] }).semantics;
+    expect(semantics[0]).toEqual({ label: 'Spørsmål', placeholder: 'Skriv spørsmålet' });
+    expect(semantics[1]).toMatchObject({ description: 'Tekstane på knappane.' });
+    expect(semantics[2]).toEqual({ entity: 'steg' });
+    expect(skipped).toEqual([field('steps', 'trinn', 'stage', 'entity')]);
+  });
+
+  it('[H5P-008] names a dropdown choice by its value, and skips one whose value or English is not the library’s', () => {
+    // Arrange
+    const option = (value: string, text: string, english: string): OverlayEdit => ({
+      kind: 'option',
+      path: 'mode',
+      value,
+      text,
+      english,
+    });
+    // Act
+    const { file, skipped } = applyLanguageOverlay(
+      FIXTURE_NB,
+      [
+        option('hard', 'Vanskeleg', 'Hard'),
+        option('medium', 'Middels', 'Medium'),
+        option('easy', 'Lett', 'Simple'),
+      ],
+      sources,
+    );
+    // Assert
+    const semantics = (file as { semantics: Record<string, unknown>[] }).semantics;
+    expect(semantics[5]).toEqual({ options: [{}, { label: 'Vanskeleg' }] });
+    expect(skipped).toEqual([option('medium', 'Middels', 'Medium'), option('easy', 'Lett', 'Simple')]);
+  });
+
   it('[H5P-008] reaches a list item’s field and fills the positions before it with {}, never null', () => {
     // Act
     const { file } = applyLanguageOverlay(

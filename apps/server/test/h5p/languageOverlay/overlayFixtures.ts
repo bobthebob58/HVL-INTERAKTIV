@@ -12,11 +12,12 @@ import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.
 
 /** `H5P.Fixture 1.0`'s semantics. */
 export const FIXTURE_SEMANTICS: ISemanticsEntry[] = [
-  { name: 'question', type: 'text', label: 'Question' },
+  { name: 'question', type: 'text', label: 'Question', placeholder: 'Write the question' },
   {
     name: 'UI',
     type: 'group',
     label: 'User interface',
+    description: 'Texts on the buttons.',
     fields: [
       { name: 'check', type: 'text', label: 'Check button label', default: 'Check' },
       { name: 'submit', type: 'text', label: 'Submit button label', default: 'Submit' },
@@ -26,6 +27,7 @@ export const FIXTURE_SEMANTICS: ISemanticsEntry[] = [
     name: 'steps',
     type: 'list',
     label: 'Steps',
+    entity: 'step',
     field: {
       name: 'step',
       type: 'group',
@@ -38,6 +40,15 @@ export const FIXTURE_SEMANTICS: ISemanticsEntry[] = [
   },
   { name: 'video', type: 'video', label: 'Video', description: 'Add a video.' },
   { name: 'tags', type: 'list', label: 'Tags', field: { name: 'tag', type: 'text', default: 'Tag' } },
+  {
+    name: 'mode',
+    type: 'select',
+    label: 'Mode',
+    options: [
+      { value: 'easy', label: 'Easy' },
+      { value: 'hard', label: 'Hard' },
+    ],
+  },
 ] as ISemanticsEntry[];
 
 /** Its `language/nb.json`: Bokmål where H5P has it, English elsewhere, positional and partly missing. */

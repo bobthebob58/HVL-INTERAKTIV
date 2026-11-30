@@ -1,6 +1,7 @@
 /**
- * applyLanguageOverlay — lays HVL's texts over one library's language file: sets the default, label or description
- * of the fields an edit names, and its library strings, on a copy that keeps every other key.
+ * applyLanguageOverlay — lays HVL's texts over one library's language file: sets the default, label, description,
+ * item name or placeholder of the fields an edit names, the labels of a dropdown's choices, and its library strings,
+ * on a copy that keeps every other key.
  *
  * Why: the editor deep-merges a library's `language/<code>.json` over its semantics, by position (h5peditor.js), and
  *      reads the editor's own texts from its `libraryStrings`. Setting HVL's Nynorsk and Bokmål texts there reaches
@@ -12,9 +13,10 @@
  *     included.
  *   - A position the file lacks becomes `{}`, which H5P's deep merge ignores; never `null`, which would blank the
  *     field in the editor.
- *   - An edit is skipped, not applied, when its path names no field of `semantics`, or when its `english` is no
- *     longer the library's English text (the field's own property in `semantics.json`, or the key in the English
- *     language file), so a changed field never gets a stale translation.
+ *   - An edit is skipped, not applied, when its path names no field of `semantics` (or a dropdown without that
+ *     choice), or when its `english` is no longer the library's English text (the field's own property or the
+ *     choice's label in `semantics.json`, or the key in the English language file), so a changed field never gets
+ *     a stale translation. A choice is found by its `value`, and its label set at that position (D-168).
  *   - Library-string keys that would reach the prototype (`__proto__`, `constructor`, `prototype`) are skipped.
  * Collaborators: ./languageOverlay.ts, ./semanticsPath.ts, ../storage/LanguageOverlayLibraryStorage.ts.
  * Tests: apps/server/test/h5p/languageOverlay/applyLanguageOverlay.test.ts
@@ -95,6 +97,22 @@ function applyFieldEdit(
   return true;
 }
 
+function applyOptionEdit(
+  file: Json,
+  edit: Extract<OverlayEdit, { kind: 'option' }>,
+  semantics: readonly ISemanticsEntry[] | undefined,
+): boolean {
+  const resolved = semantics ? resolveSemanticsPath(semantics, edit.path) : undefined;
+  const options: unknown[] = Array.isArray(resolved?.field.options)
+    ? (resolved.field.options as unknown[])
+    : [];
+  const index = options.findIndex((option) => isObject(option) && String(option.value) === edit.value);
+  const option = options[index];
+  if (!resolved || !isObject(option) || !sameText(option.label, edit.english)) return false;
+  entryAt(listOf(fieldEntry(file, resolved.steps), 'options'), index).label = edit.text;
+  return true;
+}
+
 function applyStringEdit(
   file: Json,
   edit: Extract<OverlayEdit, { kind: 'libraryString' }>,
@@ -121,11 +139,12 @@ export function applyLanguageOverlay(
   sources: OverlaySources,
 ): OverlaidLanguageFile {
   const copy: Json = isObject(file) ? (structuredClone(file) as Json) : {};
-  const skipped = edits.filter(
-    (edit) =>
-      !(edit.kind === 'field'
-        ? applyFieldEdit(copy, edit, sources.semantics)
-        : applyStringEdit(copy, edit, sources.englishStrings)),
-  );
+  const applied = (edit: OverlayEdit): boolean =>
+    edit.kind === 'field'
+      ? applyFieldEdit(copy, edit, sources.semantics)
+      : edit.kind === 'option'
+        ? applyOptionEdit(copy, edit, sources.semantics)
+        : applyStringEdit(copy, edit, sources.englishStrings);
+  const skipped = edits.filter((edit) => !applied(edit));
   return { file: copy, skipped };
 }

@@ -36,6 +36,7 @@ describe('[PED-001] loadStudioContent', () => {
       'mappe',
       'h5pTexts',
       'editorTexts',
+      'h5pServerTexts',
     ]);
     expect(Object.isFrozen(content)).toBe(true);
     expect(Object.isFrozen(content.phases.phases[0]?.label)).toBe(true);

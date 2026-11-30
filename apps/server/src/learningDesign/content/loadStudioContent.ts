@@ -12,7 +12,8 @@
  *   - The returned object and everything in it is frozen; it is built only when no section has a problem.
  *   - Reads files only under `root` (and what `inputs` names); contacts no service, no database and no network.
  * Collaborators: ./phasesContent.ts, ./referencesContent.ts, ./guideContent.ts, ./patternContent.ts,
- *   ./mappeContent.ts, ./h5pTextsContent.ts, ./editorTextsContent.ts, ./StudioContentError.ts, ./runContentCheck.ts;
+ *   ./mappeContent.ts, ./h5pTextsContent.ts, ./editorTextsContent.ts, ./h5pServerTextsContent.ts,
+ *   ./StudioContentError.ts, ./runContentCheck.ts;
  *   the server's start-up wiring.
  * Tests: apps/server/test/learningDesign/content/loadStudioContent.test.ts,
  *   apps/server/test/learningDesign/content/phasesContent.test.ts
@@ -22,6 +23,7 @@ import { REPOSITORY_ROOT } from './contentProblem.js';
 import { deepFreeze } from './deepFreeze.js';
 import { loadGuideContent, type GuideContent } from './guideContent.js';
 import { loadEditorTextsContent, type EditorTextsContent } from './editorTextsContent.js';
+import { loadH5pServerTextsContent, type H5pServerTextsContent } from './h5pServerTextsContent.js';
 import { loadH5pTextsContent, type H5pTextsContent } from './h5pTextsContent.js';
 import { loadMappeContent, type MappeContent } from './mappeContent.js';
 import { loadPatternContent, type PatternContent } from './patternContent.js';
@@ -50,6 +52,8 @@ export interface StudioContent {
   readonly h5pTexts: H5pTextsContent;
   /** `h5p-tekstar/editor-texts.*.yaml`: HVL's texts for H5P's editor itself (./editorTextsContent.ts, D-166). */
   readonly editorTexts: EditorTextsContent;
+  /** `h5p-tekstar/h5p-server-texts.nn.yaml`: HVL's texts for the H5P server library (./h5pServerTextsContent.ts). */
+  readonly h5pServerTexts: H5pServerTextsContent;
 }
 
 const valueOf = <T>(result: ContentLoadResult<T>): T | undefined => (result.ok ? result.value : undefined);
@@ -82,8 +86,18 @@ export function loadStudioContent(
   const mappe = loadMappeContent(context);
   const h5pTexts = loadH5pTextsContent(context);
   const editorTexts = loadEditorTextsContent(context);
-  const sections = [phases, references, guide, patterns, mappe, h5pTexts, editorTexts];
-  if (phases.ok && references.ok && guide.ok && patterns.ok && mappe.ok && h5pTexts.ok && editorTexts.ok) {
+  const serverTexts = loadH5pServerTextsContent(context);
+  const sections = [phases, references, guide, patterns, mappe, h5pTexts, editorTexts, serverTexts];
+  if (
+    phases.ok &&
+    references.ok &&
+    guide.ok &&
+    patterns.ok &&
+    mappe.ok &&
+    h5pTexts.ok &&
+    editorTexts.ok &&
+    serverTexts.ok
+  ) {
     return deepFreeze({
       phases: phases.value,
       references: references.value,
@@ -92,6 +106,7 @@ export function loadStudioContent(
       mappe: mappe.value,
       h5pTexts: h5pTexts.value,
       editorTexts: editorTexts.value,
+      h5pServerTexts: serverTexts.value,
     });
   }
   throw new StudioContentError(problemsOf(sections));

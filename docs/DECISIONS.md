@@ -634,6 +634,8 @@ loading of one spec per session are kept.
   translation callback for Lumi's own strings uses i18next (`lng: 'nn'`, `fallbackLng: ['nb', 'en']`); our own
   server messages stay in `src/i18n/translate.ts`.
 - **Consequences:** Lumi's own `nn` client strings are partly Bokmål; HVL's language advisers review them (Q2).
+- **Amendment (2026-11-30, D-168):** HVL's own Nynorsk for those strings (`content/h5p-tekstar/h5p-server-texts.nn.yaml`)
+  is laid over Lumi's `nn` before `nb` and `en` are tried.
 
 ### D-048 · The Session 3 LTI views are server-rendered pages until `apps/web` (S4)
 - **Context:** `LTI-003` and `LTI-005` describe the Canvas views as Next.js pages, but `apps/web` and its design
@@ -7727,3 +7729,94 @@ loading of one spec per session are kept.
   (`tools/a11y-report/evidenceUnderstandableRobust.mjs`), which D-165 left for such a step. Screenshots of the editor in
   `nn` at 1280 and 390 px, before and after, went to the owner.
 
+
+### D-167 · Step 50: Node 24.22.3 in the image, taken by hand from Dependabot's pull request (SEC-007; follows D-150)
+- **Context:** Dependabot's pull request #49 (2026-11-30) proposes a new digest of `node:24-bookworm-slim`, the image
+  the app image copies Node and npm from (D-110, P3 amendment). The new digest
+  (`sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530`, built 2026-11-24) holds Node
+  v24.22.3; the old one (`sha256:c86ecead…`) held v24.22.2. Node 24.22.3 is a security release of 2026-11-11 with
+  fifteen fixes, seven of them rated High: HTTP/2 streams and buffers held after a stream ends, a TLS server crash
+  that can be reached from the network, and SNI changes through session resumption. The server itself serves plain
+  HTTP/1.1 (`app.listen`, `apps/server/src/server/main.ts`) and has no HTTP/2 or TLS server of its own, but its TLS
+  and HTTP clients reach Feide, Canvas and the storage, and the image should not keep a Node with known flaws.
+- **Decision:** the digest is taken by hand, as D-150 says until the parts list's check runs in GitHub's check:
+  `deploy/Dockerfile`, the parts list (`docs/assurance/sbom.cdx.json`, `npm run sbom`) and the architecture paper's
+  Node row change together, and the Docker smoke test ran on the image built from it. Dependabot's pull request is not
+  merged; it closes once `main` holds its digest.
+- **Consequences:** the image runs Node 24.22.3. GitHub's check installs the newest Node 24 from `.nvmrc` (`24`);
+  this container runs v24.22.1 for the tests, as before. Nothing in the code changes.
+- **Verified:** the Docker smoke test on the new image (the full gate of steps 50 and 51), with `node --version` in
+  the app container; `npm run sbom -- --check`; `node tools/deploy-check/checkDeployFiles.mjs`.
+
+### D-168 · Step 51: the rest of H5P's editor in Nynorsk: the content types' fields and the H5P server library's texts (H5P-008; amends D-111 and D-166)
+- **Context:** after D-166 the editor's own words are Nynorsk, but most of what an author reads in the editor still
+  came in English or Bokmål. Counted from the installed files on 2026-11-30:
+  - **The content types' fields.** 1,277 texts of the ten types and of the 41 pieces an author can add inside them
+    (each at its newest installed version; the pieces HVL refuses left out): field names, help texts under a field,
+    a list's item name (the «Legg til …» button), placeholders and dropdown choices, where the library's `nn.json`
+    lacks the text or has the English or the Bokmål one; D-111 covered 18 of them, field names of four types. The
+    editor widgets those types load (the `H5PEditor.*` libraries: Branching Scenario's editor, the range list, the
+    textual editors) leave 220 of their own words English or Bokmål («Distribute Evenly»).
+  - **The H5P server library (Lumi 10.0.4).** Its `nn` translation files are copies of its Bokmål ones: the licence
+    form (`copyright-semantics`), the metadata form (`metadata-semantics`) and the core words the player and the
+    editor share (`client`, where 100 of its 167 have no Norwegian at all). The editor's content-type list shows the
+    libraries' English titles («Multiple Choice»), because the server library translates only entries of the Hub's
+    list, which HVL keeps empty (`offlineContentTypeCache.ts`).
+  - The owner chose «everything» and asked for this step and step 50 «in one go» (2026-11-30).
+- **Decision — the fields, in `library-texts.nn.yaml` (amends D-111):** beside `defaults` and `labels`, a library's
+  section takes `descriptions`, `entities` and `placeholders` (a field's help text, item name and placeholder, by
+  the field's path) and `options` (a dropdown's choice, written `path=value`, since a language file lists the choices
+  by position and the value names one whatever its place). The overlay sets them in the `nn` language file as it sets
+  a label (`applyLanguageOverlay.ts`); `content:check` compares each `en` with that property or that choice's label in
+  `semantics.json`, and an entry whose English has changed is skipped. Every text of the file now keeps exactly the
+  placeholders of its `en` (`@score`, `:num`), each as often (`textPlaceholders.ts`, shared with D-166's files); the
+  texts D-111 wrote pass. D-111's character rule is unchanged: one line, no `<`, `>` or `"`. The widgets' words go
+  under `libraryStrings`, as D-111's DragNBar words do.
+- **Decision — the server library's texts, in `h5p-server-texts.nn.yaml`:** four groups, `copyright-semantics`,
+  `metadata-semantics`, `client` (by the server library's own keys) and `titles` (by machine name). At start-up the
+  server reads the file with the rest of `content/` and refuses a broken one; each key must be one of the server
+  library's own (`en.json` of that namespace, the package installed with the server) and `en` exactly its text; a
+  name's `en` is compared with the installed library's title in `content:check`. The texts are laid over the server
+  library's `nn` before the translation function is built (`hvlServerTextResources.ts`), so a Nynorsk author gets
+  them wherever the server library asks, and Bokmål and English stay its own. A name is set in both places the
+  server library looks it up (`hub`, then `library-metadata`, as `H5P_Name.title`). The content-type list takes HVL's
+  names directly, for a Nynorsk author only (`contentTypeTitles.ts`, from the editor factory), so Bokmål and English
+  authors keep the list as the server library builds it (it does not translate names for English either,
+  `LibraryManager.getLibrary`). The ten types carry the names the studio already uses («Fleirval», «Kolonne»).
+- **SECURITY:** the forms and the player join these texts into markup and into attributes in double quotation marks,
+  so HVL's text holds none of `<`, `>`, `&`, `"`, `'` and `` ` ``, as D-166's; a text whose English holds markup (3
+  core words) is left to the server library; a key is a plain key and never one that would reach a prototype.
+- **What the files cover:** `library-texts.nn.yaml` has 1,567 entries (D-111's 91, 1,259 field texts and 217 widget
+  words), and
+  `h5p-server-texts.nn.yaml` 291. Both are drafts until HVL's language advisers and ALU have read them (Q2, Q17);
+  terms follow `docs/GLOSSARY.md` and the files' earlier Nynorsk («lenkje», «beskriving», «bilete»). The licence
+  names are draft Nynorsk forms of Creative Commons' names («Namngiving-DelPåSameVilkår»), with the short forms
+  (CC BY-SA) kept. A coverage test walks the installed libraries as the editor offers them and fails on any text an
+  author meets that has no Nynorsk entry, widget words included, so a library update cannot leave one unnoticed.
+- **What this step leaves:** Bokmål's own English leftovers (about 720 field texts and the same 100 core words); the
+  learners' buttons and messages D-111 did not cover (about 300 defaults); older installed versions of a type, which
+  only old imported activities use; 4 field texts whose English holds markup; the 2 texts of «important» boxes (one is
+  MarkTheWords' example), which the overlay has no group for; 5 dropdown choices whose value is not a plain word
+  («(root relative)»); a field that shares its name with another in the same group (in H5P.MemoryGame's texts), which
+  a path cannot name; the 3 texts of the server library's Content Hub «discipline» group, which HVL does not use; one
+  widget text whose syntax example keeps «tip» and «feedback», which the placeholder rule reads as placeholders
+  («:tip»); 3 widget texts on several lines (the help and examples
+  of two textual editors), which the overlay cannot carry; «Additional information» in the metadata form, which the
+  editor's program code writes (`h5peditor-metadata.js`, «TODO: l10n»), and «Data Reset» and «OK» in the dialog that
+  tells a learner an activity has changed, which H5P core's program code writes (`h5p.js`); the folder `H5P.RowColumn-1.3`, whose `library.json`
+  names it H5P.Column 1.3, so the editor finds H5P.RowColumn at 1.0, which the file covers; and the type list's search
+  field («Search for content type to create»), a default of H5P's hub client that is not a text of the editor's
+  language file. Each is a step of its own.
+- **Deviation from D-160:** steps 50 and 51 share one pull request with one full gate, as the owner asked. Both need
+  the full gate on their own (an image update; texts that reach the editor's page), so the gate covers each.
+- **Test:** `apps/server/test/learningDesign/content/h5pTextsGroups.test.ts` (the four groups load and are checked,
+  a dropped placeholder is refused), `h5pServerTextsContent.test.ts` (the file loads; markup, a quotation mark, an
+  unknown or unsafe key, a changed English text and a wrong name are refused), `h5pTextsCoverage.test.ts` (with
+  `h5pTextsReach.ts`, the real files cover every text), `apps/server/test/h5p/languageOverlay/applyLanguageOverlay.test.ts`
+  (a help text, an item name, a placeholder and a choice reach the language file), `hvlServerTextResources.test.ts`,
+  `contentTypeTitles.test.ts`, and `editorFieldTexts.browser.int.test.ts` in the real editor for a Nynorsk, a
+  Bokmål and an English author. The core words reach a Nynorsk learner too: `skeletonCreation.browser.int.test.ts`
+  («Fullskjerm») and `learnerStateAfterEdit.browser.int.test.ts` (the changed-activity dialog) now expect them.
+- **Consequences:** D-111's overlay gains the four groups; D-166's character rule now also holds for the server
+  library's texts. `content/h5p-tekstar/README.md`, the Evaluator Guide's item 22 and `H5P-008`'s amendment say
+  what is translated now. Screenshots of the editor in `nn` at 1280 and 390 px, before and after, went to the owner.

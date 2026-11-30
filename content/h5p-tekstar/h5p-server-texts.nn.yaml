@@ -1,0 +1,886 @@
+# content/h5p-tekstar/h5p-server-texts.nn.yaml: HVL’s Nynorsk texts for the H5P server library we use (Lumi), laid over
+# its own nn files, which are copies of its Bokmål ones (H5P-008, D-168): the licence and metadata forms
+# (copyright-semantics, metadata-semantics), the player’s and editor’s core words (client), and the names of the
+# content types and pieces (titles, by machine name).
+#
+# DRAFT, not reviewed by HVL’s language advisers or ALU (open questions Q2 and Q17).
+# How to edit: content/h5p-tekstar/README.md. Each entry gives `en`, the server library’s or content type’s English
+#   text, and `nn`, HVL’s text. Change only `nn`; `en` must stay as it is. Run `npm run content:check`.
+status: draft
+copyright-semantics:
+  copyright-information:
+    en: 'Copyright information'
+    nn: 'Opplysningar om opphavsrett'
+  title:
+    en: 'Title'
+    nn: 'Tittel'
+  title-placeholder:
+    en: 'La Gioconda'
+    nn: 'Skrik'
+  author:
+    en: 'Author'
+    nn: 'Forfattar'
+  author-placeholder:
+    en: 'Leonardo da Vinci'
+    nn: 'Edvard Munch'
+  years:
+    en: 'Year(s)'
+    nn: 'År'
+  years-placeholder:
+    en: '1503 - 1517'
+    nn: '1893 - 1910'
+  source:
+    en: 'Source'
+    nn: 'Kjelde'
+  source-placeholder:
+    en: 'http://en.wikipedia.org/wiki/Mona_Lisa'
+    nn: 'https://nn.wikipedia.org/wiki/Skrik'
+  license:
+    en: 'License'
+    nn: 'Lisens'
+  undisclosed:
+    en: 'Undisclosed'
+    nn: 'Ikkje oppgitt'
+  attribution:
+    en: 'Attribution'
+    nn: 'Namngiving'
+  40-international:
+    en: '4.0 International'
+    nn: '4.0 Internasjonal'
+  30-unported:
+    en: '3.0 Unported'
+    nn: '3.0 Ikkje tilpassa'
+  25-generic:
+    en: '2.5 Generic'
+    nn: '2.5 Generisk'
+  20-generic:
+    en: '2.0 Generic'
+    nn: '2.0 Generisk'
+  10-generic:
+    en: '1.0 Generic'
+    nn: '1.0 Generisk'
+  attribution-sharealike:
+    en: 'Attribution-ShareAlike'
+    nn: 'Namngiving-DelPåSameVilkår'
+  attribution-noderivs:
+    en: 'Attribution-NoDerivs'
+    nn: 'Namngiving-IngenTilarbeiding'
+  attribution-noncommercial:
+    en: 'Attribution-NonCommercial'
+    nn: 'Namngiving-IkkjeKommersiell'
+  attribution-noncommercial-sharealike:
+    en: 'Attribution-NonCommercial-ShareAlike'
+    nn: 'Namngiving-IkkjeKommersiell-DelPåSameVilkår'
+  attribution-noncommercial-noderivs:
+    en: 'Attribution-NonCommercial-NoDerivs'
+    nn: 'Namngiving-IkkjeKommersiell-IngenTilarbeiding'
+  general-public-license:
+    en: 'General Public License'
+    nn: 'General Public License'
+  gpl-version-3:
+    en: 'Version 3'
+    nn: 'Versjon 3'
+  gpl-version-2:
+    en: 'Version 2'
+    nn: 'Versjon 2'
+  gpl-version-1:
+    en: 'Version 1'
+    nn: 'Versjon 1'
+  public-domain:
+    en: 'Public Domain'
+    nn: 'Allemannseige'
+  pd-no-version:
+    en: '-'
+    nn: '-'
+  CC0-1-0-universal:
+    en: 'CC0 1.0 Universal'
+    nn: 'CC0 1.0 Universell'
+  public-domain-mark:
+    en: 'Public Domain Mark'
+    nn: 'Merke for allemannseige'
+  copyright:
+    en: 'Copyright'
+    nn: 'Opphavsrett'
+  license-version:
+    en: 'License Version'
+    nn: 'Lisensversjon'
+metadata-semantics:
+  title:
+    en: 'Title'
+    nn: 'Tittel'
+  title-placeholder:
+    en: 'La Gioconda'
+    nn: 'Skrik'
+  license:
+    en: 'License'
+    nn: 'Lisens'
+  undisclosed:
+    en: 'Undisclosed'
+    nn: 'Ikkje oppgitt'
+  creative-commons:
+    en: 'Creative Commons'
+    nn: 'Creative Commons'
+  CC-BY:
+    en: 'Attribution (CC BY)'
+    nn: 'Namngiving (CC BY)'
+  40-international:
+    en: '4.0 International'
+    nn: '4.0 Internasjonal'
+  30-unported:
+    en: '3.0 Unported'
+    nn: '3.0 Ikkje tilpassa'
+  25-generic:
+    en: '2.5 Generic'
+    nn: '2.5 Generisk'
+  20-generic:
+    en: '2.0 Generic'
+    nn: '2.0 Generisk'
+  10-generic:
+    en: '1.0 Generic'
+    nn: '1.0 Generisk'
+  CC-BY-SA:
+    en: 'Attribution-ShareAlike (CC BY-SA)'
+    nn: 'Namngiving-DelPåSameVilkår (CC BY-SA)'
+  CC-BY-ND:
+    en: 'Attribution-NoDerivs (CC BY-ND)'
+    nn: 'Namngiving-IngenTilarbeiding (CC BY-ND)'
+  CC-BY-NC:
+    en: 'Attribution-NonCommercial (CC BY-NC)'
+    nn: 'Namngiving-IkkjeKommersiell (CC BY-NC)'
+  CC-BY-NC-SA:
+    en: 'Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)'
+    nn: 'Namngiving-IkkjeKommersiell-DelPåSameVilkår (CC BY-NC-SA)'
+  CC-BY-NC-ND:
+    en: 'Attribution-NonCommercial-NoDerivs (CC BY-NC-ND)'
+    nn: 'Namngiving-IkkjeKommersiell-IngenTilarbeiding (CC BY-NC-ND)'
+  CC0:
+    en: 'Public Domain Dedication (CC0)'
+    nn: 'Overført til allemannseige (CC0)'
+  PDM:
+    en: 'Public Domain Mark (PDM)'
+    nn: 'Merke for allemannseige (PDM)'
+  GPLv3:
+    en: 'General Public License v3'
+    nn: 'General Public License v3'
+  public-domain:
+    en: 'Public Domain'
+    nn: 'Allemannseige'
+  public-domain-dedication-and-licence:
+    en: 'Public Domain Dedication and Licence'
+    nn: 'Overføring til allemannseige og lisens'
+  copyright:
+    en: 'Copyright'
+    nn: 'Opphavsrett'
+  license-version:
+    en: 'License Version'
+    nn: 'Lisensversjon'
+  years-from:
+    en: 'Years (from)'
+    nn: 'År (frå)'
+  years-from-placeholder:
+    en: '1991'
+    nn: '1991'
+  years-to:
+    en: 'Years (to)'
+    nn: 'År (til)'
+  years-to-placeholder:
+    en: '1992'
+    nn: '1992'
+  source:
+    en: 'Source'
+    nn: 'Kjelde'
+  source-placeholder:
+    en: 'https://'
+    nn: 'https://'
+  author-name:
+    en: "Author's name"
+    nn: 'Namnet til forfattaren'
+  author-role:
+    en: "Author's role"
+    nn: 'Rolla til forfattaren'
+  author:
+    en: 'Author'
+    nn: 'Forfattar'
+  editor:
+    en: 'Editor'
+    nn: 'Redaktør'
+  licensee:
+    en: 'Licensee'
+    nn: 'Lisenshavar'
+  originator:
+    en: 'Originator'
+    nn: 'Opphavsperson'
+  license-extras:
+    en: 'License Extras'
+    nn: 'Tillegg til lisensen'
+  license-extras-description:
+    en: 'Any additional information about the license'
+    nn: 'Andre opplysningar om lisensen'
+  changelog:
+    en: 'Changelog'
+    nn: 'Endringslogg'
+  date:
+    en: 'Date'
+    nn: 'Dato'
+  changed-by:
+    en: 'Changed by'
+    nn: 'Endra av'
+  change-description:
+    en: 'Description of change'
+    nn: 'Beskriving av endringa'
+  change-description-placeholder:
+    en: 'Photo cropped, text changed, etc.'
+    nn: 'Biletet beskore, tekst endra og så vidare'
+  author-comments:
+    en: 'Author comments'
+    nn: 'Kommentarar frå forfattaren'
+  author-comments-description:
+    en: 'Comments for the editor of the content (This text will not be published as a part of copyright info)'
+    nn: 'Kommentarar til den som redigerer innhaldet (denne teksten blir ikkje publisert saman med opplysningane om opphavsrett)'
+  a11y-title:
+    en: 'Assistive Technologies label'
+    nn: 'Namn for assisterande teknologi'
+client:
+  fullscreen:
+    en: 'Fullscreen'
+    nn: 'Fullskjerm'
+  disableFullscreen:
+    en: 'Disable fullscreen'
+    nn: 'Gå ut av fullskjerm'
+  download:
+    en: 'Download'
+    nn: 'Last ned'
+  copyrights:
+    en: 'Rights of use'
+    nn: 'Bruksrett'
+  embed:
+    en: 'Embed'
+    nn: 'Bygg inn'
+  size:
+    en: 'Size'
+    nn: 'Storleik'
+  showAdvanced:
+    en: 'Show advanced'
+    nn: 'Vis avanserte val'
+  hideAdvanced:
+    en: 'Hide advanced'
+    nn: 'Gøym avanserte val'
+  advancedHelp:
+    en: 'Include this script on your website if you want dynamic sizing of the embedded content:'
+    nn: 'Legg dette skriptet på nettstaden din om du vil at storleiken på det innebygde innhaldet skal tilpassast:'
+  copyrightInformation:
+    en: 'Rights of use'
+    nn: 'Bruksrett'
+  close:
+    en: 'Close'
+    nn: 'Lukk'
+  title:
+    en: 'Title'
+    nn: 'Tittel'
+  author:
+    en: 'Author'
+    nn: 'Forfattar'
+  year:
+    en: 'Year'
+    nn: 'År'
+  source:
+    en: 'Source'
+    nn: 'Kjelde'
+  license:
+    en: 'License'
+    nn: 'Lisens'
+  thumbnail:
+    en: 'Thumbnail'
+    nn: 'Miniatyrbilete'
+  noCopyrights:
+    en: 'No copyright information available for this content.'
+    nn: 'Det finst ingen opplysningar om opphavsrett for dette innhaldet.'
+  reuse:
+    en: 'Reuse'
+    nn: 'Bruk på nytt'
+  reuseContent:
+    en: 'Reuse Content'
+    nn: 'Bruk innhaldet på nytt'
+  reuseDescription:
+    en: 'Reuse this content.'
+    nn: 'Bruk dette innhaldet på nytt.'
+  downloadDescription:
+    en: 'Download this content as a H5P file.'
+    nn: 'Last ned dette innhaldet som ei H5P-fil.'
+  copyrightsDescription:
+    en: 'View copyright information for this content.'
+    nn: 'Sjå opplysningane om opphavsrett for dette innhaldet.'
+  embedDescription:
+    en: 'View the embed code for this content.'
+    nn: 'Sjå koden for å byggje inn dette innhaldet.'
+  h5pDescription:
+    en: 'Visit H5P.org to check out more cool content.'
+    nn: 'Gå til H5P.org for å sjå meir innhald.'
+  contentChanged:
+    en: 'This content has changed since you last used it.'
+    nn: 'Dette innhaldet er endra sidan du brukte det sist.'
+  startingOver:
+    en: "You'll be starting over."
+    nn: 'Du byrjar på nytt.'
+  by:
+    en: 'by'
+    nn: 'av'
+  showMore:
+    en: 'Show more'
+    nn: 'Vis meir'
+  showLess:
+    en: 'Show less'
+    nn: 'Vis mindre'
+  subLevel:
+    en: 'Sublevel'
+    nn: 'Undernivå'
+  confirmDialogHeader:
+    en: 'Confirm action'
+    nn: 'Stadfest handlinga'
+  confirmDialogBody:
+    en: 'Please confirm that you wish to proceed. This action is not reversible.'
+    nn: 'Stadfest at du vil halde fram. Handlinga kan ikkje gjerast om.'
+  cancelLabel:
+    en: 'Cancel'
+    nn: 'Avbryt'
+  confirmLabel:
+    en: 'Confirm'
+    nn: 'Stadfest'
+  licenseU:
+    en: 'Undisclosed'
+    nn: 'Ikkje oppgitt'
+  licenseCCBY:
+    en: 'Attribution'
+    nn: 'Namngiving'
+  licenseCCBYSA:
+    en: 'Attribution-ShareAlike'
+    nn: 'Namngiving-DelPåSameVilkår'
+  licenseCCBYND:
+    en: 'Attribution-NoDerivs'
+    nn: 'Namngiving-IngenTilarbeiding'
+  licenseCCBYNC:
+    en: 'Attribution-NonCommercial'
+    nn: 'Namngiving-IkkjeKommersiell'
+  licenseCCBYNCSA:
+    en: 'Attribution-NonCommercial-ShareAlike'
+    nn: 'Namngiving-IkkjeKommersiell-DelPåSameVilkår'
+  licenseCCBYNCND:
+    en: 'Attribution-NonCommercial-NoDerivs'
+    nn: 'Namngiving-IkkjeKommersiell-IngenTilarbeiding'
+  licenseCC40:
+    en: '4.0 International'
+    nn: '4.0 Internasjonal'
+  licenseCC30:
+    en: '3.0 Unported'
+    nn: '3.0 Ikkje tilpassa'
+  licenseCC25:
+    en: '2.5 Generic'
+    nn: '2.5 Generisk'
+  licenseCC20:
+    en: '2.0 Generic'
+    nn: '2.0 Generisk'
+  licenseCC10:
+    en: '1.0 Generic'
+    nn: '1.0 Generisk'
+  licenseGPL:
+    en: 'General Public License'
+    nn: 'General Public License'
+  licenseV3:
+    en: 'Version 3'
+    nn: 'Versjon 3'
+  licenseV2:
+    en: 'Version 2'
+    nn: 'Versjon 2'
+  licenseV1:
+    en: 'Version 1'
+    nn: 'Versjon 1'
+  licensePD:
+    en: 'Public Domain'
+    nn: 'Allemannseige'
+  licenseCC010:
+    en: 'CC0 1.0 Universal (CC0 1.0) Public Domain Dedication'
+    nn: 'CC0 1.0 Universell (CC0 1.0), overført til allemannseige'
+  licensePDM:
+    en: 'Public Domain Mark'
+    nn: 'Merke for allemannseige'
+  licenseC:
+    en: 'Copyright'
+    nn: 'Opphavsrett'
+  contentType:
+    en: 'Content Type'
+    nn: 'Innhaldstype'
+  licenseExtras:
+    en: 'License Extras'
+    nn: 'Tillegg til lisensen'
+  changes:
+    en: 'Changelog'
+    nn: 'Endringslogg'
+  contentCopied:
+    en: 'Content is copied to the clipboard'
+    nn: 'Innhaldet er kopiert til utklippstavla'
+  connectionLost:
+    en: 'Connection lost. Results will be stored and sent when you regain connection.'
+    nn: 'Mista sambandet. Resultata blir lagra og sende når du har samband att.'
+  connectionReestablished:
+    en: 'Connection reestablished.'
+    nn: 'Sambandet er oppretta att.'
+  resubmitScores:
+    en: 'Attempting to submit stored results.'
+    nn: 'Prøver å sende lagra resultat.'
+  offlineDialogHeader:
+    en: 'Your connection to the server was lost'
+    nn: 'Sambandet til tenaren er brote'
+  offlineDialogBody:
+    en: 'We were unable to send information about your completion of this task. Please check your internet connection.'
+    nn: 'Vi fekk ikkje sendt opplysningane om at du har fullført denne oppgåva. Sjekk internettsambandet ditt.'
+  offlineDialogRetryMessage:
+    en: 'Retrying in :num....'
+    nn: 'Prøver igjen om :num....'
+  offlineDialogRetryButtonLabel:
+    en: 'Retry now'
+    nn: 'Prøv igjen no'
+  offlineSuccessfulSubmit:
+    en: 'Successfully submitted results.'
+    nn: 'Resultata er sende.'
+  cancel:
+    en: 'Cancel'
+    nn: 'Avbryt'
+  back:
+    en: 'Back'
+    nn: 'Tilbake'
+  next:
+    en: 'Next'
+    nn: 'Neste'
+  reviewInfo:
+    en: 'Review info'
+    nn: 'Sjå over opplysningane'
+  share:
+    en: 'Share'
+    nn: 'Del'
+  saveChanges:
+    en: 'Save changes'
+    nn: 'Lagre endringane'
+  registerOnHub:
+    en: 'Register on the H5P Hub'
+    nn: 'Registrer deg på H5P Hub'
+  updateRegistrationOnHub:
+    en: 'Save account settings'
+    nn: 'Lagre kontoinnstillingane'
+  requiredInfo:
+    en: 'Required Info'
+    nn: 'Påkravde opplysningar'
+  optionalInfo:
+    en: 'Optional Info'
+    nn: 'Valfrie opplysningar'
+  reviewAndShare:
+    en: 'Review & Share'
+    nn: 'Sjå over og del'
+  reviewAndSave:
+    en: 'Review & Save'
+    nn: 'Sjå over og lagre'
+  shared:
+    en: 'Shared'
+    nn: 'Delt'
+  currentStep:
+    en: 'Step :step of :total'
+    nn: 'Steg :step av :total'
+  sharingNote:
+    en: 'All content details can be edited after sharing'
+    nn: 'Alle opplysningane om innhaldet kan endrast etter at det er delt'
+  licenseDescription:
+    en: 'Select a license for your content'
+    nn: 'Vel ein lisens for innhaldet ditt'
+  licenseVersion:
+    en: 'License Version'
+    nn: 'Lisensversjon'
+  licenseVersionDescription:
+    en: 'Select a license version'
+    nn: 'Vel ein lisensversjon'
+  disciplineLabel:
+    en: 'Disciplines'
+    nn: 'Fagområde'
+  disciplineDescription:
+    en: 'You can select multiple disciplines'
+    nn: 'Du kan velje fleire fagområde'
+  disciplineLimitReachedMessage:
+    en: 'You can select up to :numDisciplines disciplines'
+    nn: 'Du kan velje opptil :numDisciplines fagområde'
+  removeChip:
+    en: 'Remove :chip from the list'
+    nn: 'Fjern :chip frå lista'
+  keywordsPlaceholder:
+    en: 'Add keywords'
+    nn: 'Legg til nøkkelord'
+  keywords:
+    en: 'Keywords'
+    nn: 'Nøkkelord'
+  keywordsDescription:
+    en: 'You can add multiple keywords separated by commas. Press "Enter" or "Add" to confirm keywords'
+    nn: 'Du kan leggje til fleire nøkkelord skilde med komma. Trykk «Enter» eller «Legg til» for å stadfeste nøkkelorda'
+  altText:
+    en: 'Alt text'
+    nn: 'Alternativ tekst'
+  reviewMessage:
+    en: 'Please review the info below before you share'
+    nn: 'Sjå over opplysningane nedanfor før du deler'
+  subContentWarning:
+    en: 'Sub-content (images, questions etc.) will be shared under :license unless otherwise specified in the authoring tool'
+    nn: 'Underinnhald (bilete, spørsmål og liknande) blir delt under :license om ikkje anna er sett i redigeringsverktøyet'
+  disciplines:
+    en: 'Disciplines'
+    nn: 'Fagområde'
+  shortDescription:
+    en: 'Short description'
+    nn: 'Kort beskriving'
+  longDescription:
+    en: 'Long description'
+    nn: 'Lang beskriving'
+  icon:
+    en: 'Icon'
+    nn: 'Ikon'
+  screenshots:
+    en: 'Screenshots'
+    nn: 'Skjermbilete'
+  helpChoosingLicense:
+    en: 'Help me choose a license'
+    nn: 'Hjelp meg å velje lisens'
+  shareFailed:
+    en: 'Share failed.'
+    nn: 'Delinga gjekk ikkje.'
+  editingFailed:
+    en: 'Editing failed.'
+    nn: 'Redigeringa gjekk ikkje.'
+  shareTryAgain:
+    en: 'Something went wrong, please try to share again.'
+    nn: 'Noko gjekk gale, prøv å dele på nytt.'
+  pleaseWait:
+    en: 'Please wait...'
+    nn: 'Vent litt ...'
+  language:
+    en: 'Language'
+    nn: 'Språk'
+  level:
+    en: 'Level'
+    nn: 'Nivå'
+  shortDescriptionPlaceholder:
+    en: 'Short description of your content'
+    nn: 'Kort beskriving av innhaldet ditt'
+  longDescriptionPlaceholder:
+    en: 'Long description of your content'
+    nn: 'Lang beskriving av innhaldet ditt'
+  description:
+    en: 'Description'
+    nn: 'Beskriving'
+  iconDescription:
+    en: '640x480px. If not selected content will use category icon'
+    nn: '640x480px. Er ingenting valt, brukar innhaldet ikonet til kategorien'
+  screenshotsDescription:
+    en: 'Add up to five screenshots of your content'
+    nn: 'Legg til opptil fem skjermbilete av innhaldet ditt'
+  submitted:
+    en: 'Submitted!'
+    nn: 'Sendt inn!'
+  isNowSubmitted:
+    en: 'Is now submitted to H5P Hub'
+    nn: 'Er no sendt inn til H5P Hub'
+  changeHasBeenSubmitted:
+    en: 'A change has been submited for'
+    nn: 'Ei endring er send inn for'
+  contentAvailable:
+    en: 'Your content will normally be available in the Hub within one business day.'
+    nn: 'Innhaldet ditt blir vanlegvis tilgjengeleg i Hub innan ein arbeidsdag.'
+  contentUpdateSoon:
+    en: 'Your content will update soon'
+    nn: 'Innhaldet ditt blir snart oppdatert'
+  contentLicenseTitle:
+    en: 'Content License Info'
+    nn: 'Opplysningar om lisensen til innhaldet'
+  licenseDialogDescription:
+    en: 'Click on a specific license to get info about proper usage'
+    nn: 'Klikk på ein lisens for å lese korleis han skal brukast'
+  publisherFieldTitle:
+    en: 'Publisher'
+    nn: 'Utgivar'
+  publisherFieldDescription:
+    en: 'This will display as the "Publisher name" on shared content'
+    nn: 'Dette blir vist som «Namn på utgivar» på delt innhald'
+  emailAddress:
+    en: 'Email Address'
+    nn: 'E-postadresse'
+  publisherDescription:
+    en: 'Publisher description'
+    nn: 'Beskriving av utgivaren'
+  publisherDescriptionText:
+    en: 'This will be displayed under "Publisher info" on shared content'
+    nn: 'Dette blir vist under «Om utgivaren» på delt innhald'
+  contactPerson:
+    en: 'Contact Person'
+    nn: 'Kontaktperson'
+  phone:
+    en: 'Phone'
+    nn: 'Telefon'
+  address:
+    en: 'Address'
+    nn: 'Adresse'
+  city:
+    en: 'City'
+    nn: 'Poststad'
+  zip:
+    en: 'Zip'
+    nn: 'Postnummer'
+  country:
+    en: 'Country'
+    nn: 'Land'
+  logoUploadText:
+    en: 'Organization logo or avatar'
+    nn: 'Logo eller profilbilete for organisasjonen'
+  successfullyRegistred:
+    en: 'You have successfully registered an account on the H5P Hub'
+    nn: 'Du har registrert ein konto på H5P Hub'
+  successfullyRegistredDescription:
+    en: 'You account details can be changed'
+    nn: 'Kontoopplysningane dine kan endrast'
+  successfullyUpdated:
+    en: 'Your H5P Hub account settings have successfully been changed'
+    nn: 'Kontoinnstillingane dine på H5P Hub er endra'
+  accountDetailsLinkText:
+    en: 'here'
+    nn: 'her'
+  registrationTitle:
+    en: 'H5P Hub Registration'
+    nn: 'Registrering på H5P Hub'
+  registrationFailed:
+    en: 'An error occurred'
+    nn: 'Det oppstod ein feil'
+  registrationFailedDescription:
+    en: 'We were not able to create an account at this point. Something went wrong. Try again later.'
+    nn: 'Vi fekk ikkje oppretta ein konto no. Noko gjekk gale. Prøv igjen seinare.'
+  maxLength:
+    en: ':length is the maximum number of characters'
+    nn: ':length er det høgste talet på teikn'
+  keywordExists:
+    en: 'Keyword already exists!'
+    nn: 'Nøkkelordet finst alt!'
+  licenseDetails:
+    en: 'License details'
+    nn: 'Opplysningar om lisensen'
+  remove:
+    en: 'Remove'
+    nn: 'Fjern'
+  removeImage:
+    en: 'Remove image'
+    nn: 'Fjern biletet'
+  cancelPublishConfirmationDialogTitle:
+    en: 'Cancel sharing'
+    nn: 'Avbryt delinga'
+  cancelPublishConfirmationDialogDescription:
+    en: 'Are you sure you want to cancel the sharing process?'
+    nn: 'Er du sikker på at du vil avbryte delinga?'
+  cancelPublishConfirmationDialogCancelButtonText:
+    en: 'No'
+    nn: 'Nei'
+  cancelPublishConfirmationDialogConfirmButtonText:
+    en: 'Yes'
+    nn: 'Ja'
+  add:
+    en: 'Add'
+    nn: 'Legg til'
+  age:
+    en: 'Typical age'
+    nn: 'Vanleg alder'
+  ageDescription:
+    en: 'The target audience of this content. Possible input formats separated by commas: "1,34-45,-50,59-".'
+    nn: 'Målgruppa for innhaldet. Moglege format, skilde med komma: «1,34-45,-50,59-».'
+  invalidAge:
+    en: 'Invalid input format for Typical age. Possible input formats separated by commas: "1, 34-45, -50, -59-".'
+    nn: 'Ugyldig format for vanleg alder. Moglege format, skilde med komma: «1, 34-45, -50, -59-».'
+  contactPersonDescription:
+    en: 'H5P will reach out to the contact person in case there are any issues with the content shared by the publisher. The contact person"s name or other information will not be published or shared with third parties'
+    nn: 'H5P kontaktar kontaktpersonen om det er problem med innhaldet utgivaren har delt. Namnet og andre opplysningar om kontaktpersonen blir ikkje publiserte eller delte med andre'
+  emailAddressDescription:
+    en: 'The email address will be used by H5P to reach out to the publisher in case of any issues with the content or in case the publisher needs to recover their account. It will not be published or shared with any third parties'
+    nn: 'H5P brukar e-postadressa til å kontakte utgivaren om det er problem med innhaldet, eller om utgivaren treng å få tilbake kontoen sin. Ho blir ikkje publisert eller delt med andre'
+  copyrightWarning:
+    en: 'Copyrighted material cannot be shared in the H5P Content Hub. If the content is licensed with a OER friendly license like Creative Commons, please choose the appropriate license. If not this content cannot be shared.'
+    nn: 'Innhald med opphavsrett kan ikkje delast i H5P Content Hub. Har innhaldet ein open lisens, som Creative Commons, vel han. Elles kan innhaldet ikkje delast.'
+  keywordsExits:
+    en: 'Keywords already exists!'
+    nn: 'Nøkkelorda finst alt!'
+  someKeywordsExits:
+    en: 'Some of these keywords already exist'
+    nn: 'Nokre av desse nøkkelorda finst alt'
+  width:
+    en: 'width'
+    nn: 'breidd'
+  height:
+    en: 'height'
+    nn: 'høgd'
+  rotateLeft:
+    en: 'Rotate Left'
+    nn: 'Roter til venstre'
+  rotateRight:
+    en: 'Rotate Right'
+    nn: 'Roter til høgre'
+  cropImage:
+    en: 'Crop Image'
+    nn: 'Beskjer biletet'
+  confirmCrop:
+    en: 'Confirm Crop'
+    nn: 'Stadfest beskjeringa'
+  cancelCrop:
+    en: 'Cancel Crop'
+    nn: 'Avbryt beskjeringa'
+titles:
+  H5P.CoursePresentation:
+    en: 'Course Presentation'
+    nn: 'Kurspresentasjon'
+  H5P.InteractiveVideo:
+    en: 'Interactive Video'
+    nn: 'Interaktiv video'
+  H5P.QuestionSet:
+    en: 'Question Set'
+    nn: 'Spørsmålssett'
+  H5P.InteractiveBook:
+    en: 'Interactive Book'
+    nn: 'Interaktiv bok'
+  H5P.Column:
+    en: 'Page'
+    nn: 'Kolonne'
+  H5P.DragText:
+    en: 'Drag the Words'
+    nn: 'Dra orda'
+  H5P.MultiChoice:
+    en: 'Multiple Choice'
+    nn: 'Fleirval'
+  H5P.Blanks:
+    en: 'Fill in the Blanks'
+    nn: 'Fyll inn orda'
+  H5P.ImageHotspots:
+    en: 'Image Hotspots'
+    nn: 'Bilete med klikkpunkt'
+  H5P.BranchingScenario:
+    en: 'Branching Scenario'
+    nn: 'Forgreina scenario'
+  H5P.AdvancedText:
+    en: 'Text'
+    nn: 'Tekst'
+  H5P.Link:
+    en: 'Link'
+    nn: 'Lenkje'
+  H5P.Image:
+    en: 'Image'
+    nn: 'Bilete'
+  H5P.Shape:
+    en: 'Shapes'
+    nn: 'Former'
+  H5P.Video:
+    en: 'Video'
+    nn: 'Video'
+  H5P.Audio:
+    en: 'Audio'
+    nn: 'Lyd'
+  H5P.SingleChoiceSet:
+    en: 'Single Choice Set'
+    nn: 'Sett med eittvalsspørsmål'
+  H5P.TrueFalse:
+    en: 'True/False Question'
+    nn: 'Rett eller feil'
+  H5P.Summary:
+    en: 'Summary'
+    nn: 'Oppsummering'
+  H5P.MarkTheWords:
+    en: 'Mark the Words'
+    nn: 'Merk orda'
+  H5P.Dialogcards:
+    en: 'Dialog Cards'
+    nn: 'Dialogkort'
+  H5P.ContinuousText:
+    en: 'Continuous Text'
+    nn: 'Samanhengande tekst'
+  H5P.ExportableTextArea:
+    en: 'Exportable Text Area'
+    nn: 'Tekstfelt som kan eksporterast'
+  H5P.Table:
+    en: 'Table'
+    nn: 'Tabell'
+  H5P.MultiMediaChoice:
+    en: 'Multimedia Choice'
+    nn: 'Fleirval med media'
+  H5P.Nil:
+    en: 'Label'
+    nn: 'Etikett'
+  H5P.Text:
+    en: 'Text'
+    nn: 'Tekst'
+  H5P.GoToQuestion:
+    en: 'Crossroads'
+    nn: 'Vegkryss'
+  H5P.IVHotspot:
+    en: 'Navigation Hotspot'
+    nn: 'Klikkpunkt for navigering'
+  H5P.FreeTextQuestion:
+    en: 'Free Text Question'
+    nn: 'Fritekstspørsmål'
+  H5P.Essay:
+    en: 'Essay'
+    nn: 'Essay'
+  H5P.Accordion:
+    en: 'Accordion'
+    nn: 'Trekkspel'
+  H5P.Agamotto:
+    en: 'Agamotto'
+    nn: 'Agamotto'
+  H5P.Chart:
+    en: 'Chart'
+    nn: 'Diagram'
+  H5P.Collage:
+    en: 'Collage'
+    nn: 'Collage'
+  H5P.DocumentationTool:
+    en: 'Documentation Tool'
+    nn: 'Dokumentasjonsverktøy'
+  H5P.GuessTheAnswer:
+    en: 'Guess the Answer'
+    nn: 'Gjett svaret'
+  H5P.IFrameEmbed:
+    en: 'Iframe Embedder'
+    nn: 'Innbygging med iframe'
+  H5P.ImageHotspotQuestion:
+    en: 'Find the Hotspot'
+    nn: 'Finn klikkpunktet'
+  H5P.ImageSlider:
+    en: 'Image Slider'
+    nn: 'Biletglidar'
+  H5P.MemoryGame:
+    en: 'Memory Game'
+    nn: 'Minnespel'
+  H5P.Row:
+    en: 'Row'
+    nn: 'Rad'
+  H5P.Timeline:
+    en: 'Timeline'
+    nn: 'Tidslinje'
+  H5P.BranchingQuestion:
+    en: 'Branching Question'
+    nn: 'Forgreiningsspørsmål'
+  H5P.StandardPage:
+    en: 'Standard page'
+    nn: 'Standardside'
+  H5P.GoalsPage:
+    en: 'Goals page'
+    nn: 'Målside'
+  H5P.GoalsAssessmentPage:
+    en: 'Goals assessment page'
+    nn: 'Side for målvurdering'
+  H5P.DocumentExportPage:
+    en: 'Document Export Page'
+    nn: 'Side for dokumenteksport'
+  H5P.ImageSlide:
+    en: 'Image Slide'
+    nn: 'Bilete i biletglidaren'
+  H5P.RowColumn:
+    en: 'Column'
+    nn: 'Kolonne'
+  H5P.TextInputField:
+    en: 'Text input field editor element'
+    nn: 'Skrivefelt i dokumentasjonsverktøyet'
