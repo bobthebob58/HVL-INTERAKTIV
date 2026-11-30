@@ -4646,3 +4646,25 @@ Append one entry per session: date, session, what was done, gate output, and any
     two drafts for H5P (`docs/upstream/h5p-accessibility/editor-list-collapse-button.md`, `editor-error-links.md`) and
     their table; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No page of ours changes, so no
     screenshots.
+  - **Check: the targeted check** (D-160): the theme scripts change what runs in H5P's documents in the browser, and
+    nothing about security, privacy, data, sign-in, the image or a check. It ran on commit `cfaf574a66d7`, after the
+    second read's corrections; the commits after it change `PROGRESS.md` and the spec website only. The server tests
+    are the ones of what changed: `test/h5p` (every theme and H5P browser test), the theme routes, the answer headers,
+    the server pages, the statement rows and the editor's save dialog. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    127 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api && npm run a11y:report -- --check exit 0
+  $ npx vitest run --project hvl-h5p-theme             256 passed (21 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project server test/h5p …         19646 passed (158 files)
+  $ npm run build                                      exit 0
+  $ npm run test:a11y                                  601 passed (20 files)
+  ```
