@@ -7995,3 +7995,46 @@ loading of one spec per session are kept.
   that version.
 - **A second, independent read** found the fixed column too wide on a narrow screen, the planner's two backgrounds,
   the phase table left out and a test that did not show which table it measured; each is corrected above.
+
+### D-176 · Step 59: the web app follows the device's dark mode, from dark design tokens (UD-001, UD-004, UD-012)
+- **Context:** the owner asked for dark mode and approved dark colours over inverted ones: inverting turns HVL's dark
+  blue brown and photos into negatives, and nobody can promise the contrast that results. Until now the web app stayed
+  light on a device set to dark (screenshots before this step).
+- **Decision:** each colour token in `tokens.json` has a dark form (`dark`: a value with its source, or a token
+  resolved in dark mode); a token that refers to another follows it. The generator writes `dist/tokens-dark.css`:
+  the same `--hvl-*` names under `@media screen and (prefers-color-scheme: dark) and (forced-colors: none)`, with
+  `color-scheme: light dark` on the root (light for print). Only the web app imports it, and its layout writes
+  `<meta name="color-scheme" content="light dark">` in the head, as the guide asks, so a dark device gets no white
+  flash. There is no switch and nothing is stored: the page follows the device. Amends D-017 and spec 03 §2.
+- **The dark palette:** Blågrå lys `#C9D5DA` for headings, links and primary buttons; Mørk blå 2 `#004357` for bands,
+  table headers and secondary buttons; Mørk blå 1 `#008AAF` unchanged for non-text UI; neutral surfaces (`#1A2226`,
+  `#101619`) and text (`#F1F4F5`, `#B4C1C7`); feedback colours neutral, as in light. Mørk rød fails on a dark surface,
+  so wrong-answer text is a light rose `#F5B5C0`: **HVL (profil@hvl.no) must confirm it**, with D-017's question on
+  derived shades. The pairings the web app draws in dark mode are declared with their ratios (`darkPairings`), which a
+  test recomputes; a second test checks that every pair of colours one class list draws together is declared (one
+  decorative stripe named), and axe checks the text of every view in dark mode.
+- **A11Y:** the focus ring keeps its two colours (D-007, `UD-004`), swapped: in dark mode the white ring is outside,
+  against the dark page, and Mørk blå 2 inside, against light buttons. The site header stays Mørk blå 2 with white
+  text in both modes (`header-bg`, `header-text`); a dialog's backdrop is black (`backdrop`). Under forced colours the
+  dark forms are off and the system colours apply as before (`UD-012`).
+- **What stays light:** the H5P player and editor: their documents load `tokens.css` only, neither Core 1.28 nor the
+  ten types has a dark rule, and HVL's H5P theme declares `color-scheme: light` and paints the document's own light
+  ground, so no browser shows the dark page through it (the second read: a frame's ground was transparent, and only
+  Chromium paints a frame of another scheme light by itself); the server's own pages (they load `tokens.css` only);
+  printing (the dark forms are for the screen); the mappe PDF (its own HTML, printed). A shortlist projected from a
+  dark laptop is dark; printing it is light.
+- **Other browsers:** `prefers-color-scheme`, `color-scheme` and `forced-colors` work in every browser `NFR-003`
+  names. Inside Canvas, Chrome and Firefox are documented to give a frame the scheme of the page around it, so the
+  web app's Canvas views would stay light in a light Canvas, while Safari follows the device; this is not tested here
+  (the suite opens the launch as a page of its own) and the manual protocol checks it. Native checkboxes, radio
+  buttons, date pickers and scrollbars take the browser's own dark colours, not the tokens'.
+- **Test:** `packages/design-tokens/test/darkTokens.test.ts` (every dark form valid, every dark pairing at its WCAG
+  minimum and documented ratio, the focus ring's two colours in both modes, the dark file only for the screen and off
+  under forced colours, and never served to H5P); `apps/web/test/styles/darkMode.test.ts` (every colour the web app
+  draws has a dark form and a dark pairing, every pair drawn in one class list is declared; the stylesheet imports
+  the dark file); `packages/hvl-h5p-theme/test/themeStructure.test.ts` (H5P's light ground and scheme);
+  `webPageHead.int.test.ts` (the `color-scheme` line); `darkMode.a11y.test.ts` (axe on every web view with the device
+  set to dark, the page dark, H5P's player and editor painting their own light ground, print light, the focus ring's
+  colours, forced colours). The frame test and the class-pair test were shown to fail without their fix.
+- **A second, independent read** found no High point; its Medium points (the frame's transparent ground, the Canvas
+  sentence, a test that could not fail) and its Low ones (a missing pairing, a comment, wording) are acted on above.

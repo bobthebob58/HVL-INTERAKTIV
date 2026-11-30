@@ -56,6 +56,13 @@ export const NAVIGABLE = {
         STUDIO,
       ),
       testCheck(['UD-006'], 'Component tests of where focus goes after a change', { contains: 'focus' }),
+      suiteCheck(
+        'dialogNative.a11y.test.ts',
+        ['UD-006'],
+        'Escape, «Lukk» and a close request from the browser close the dialog, and focus returns to its opener (D-173)',
+        'the publish dialog on a 390 × 640 CSS px screen',
+        'focus returns',
+      ),
     ],
     protocol: ['J1.3', 'J1.8', 'J1.13', 'J4.1'],
   },
@@ -84,7 +91,14 @@ export const NAVIGABLE = {
       ),
       testCheck(
         ['UD-004'],
-        'The two-tone focus ring (#004357 outside, white inside) in the web app and in H5P',
+        'The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P',
+      ),
+      suiteCheck(
+        'darkMode.a11y.test.ts',
+        ['UD-004'],
+        'In dark mode the focus ring is white outside and #004357 inside (D-176)',
+        'the start page with the device set to dark',
+        'focus ring',
       ),
     ],
     protocol: ['J2.6'],
@@ -97,6 +111,13 @@ export const NAVIGABLE = {
         'Every focused element is in the viewport and not covered by the header or anything else ' +
           '(`elementFromPoint`)',
         TAB_WALK,
+      ),
+      suiteCheck(
+        'stickyTableColumn.a11y.test.ts',
+        ['UD-008'],
+        'Tab through a table scrolled sideways never hides a control entirely under the fixed column (D-175)',
+        'the planner’s table at 320 CSS px',
+        '2.4.11',
       ),
     ],
     protocol: ['J2.6'],

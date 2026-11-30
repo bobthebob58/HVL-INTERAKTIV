@@ -30,6 +30,10 @@
   --color-hvl-feedback-info-bg: var(--hvl-feedback-info-bg);
   --color-hvl-focus-outer: var(--hvl-focus-outer);
   --color-hvl-focus-inner: var(--hvl-focus-inner);
+  --color-hvl-header-bg: var(--hvl-header-bg);
+  --color-hvl-header-text: var(--hvl-header-text);
+  --color-hvl-backdrop: var(--hvl-backdrop);
+  --color-hvl-dialog-edge: var(--hvl-dialog-edge);
   --font-ui: var(--hvl-font-ui);
   --font-body: var(--hvl-font-body);
   --font-mono: var(--hvl-font-mono);

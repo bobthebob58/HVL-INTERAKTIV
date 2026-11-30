@@ -5,16 +5,17 @@
  * Why: these few patterns repeat on every page and need rules Tailwind classes cannot say well (focus-revealed skip
  *      link, a header that is sticky only where there is room, forced-colours borders, a dialog's backdrop).
  *      Colours come only from the design tokens (UD-001); targets are at least 24 px (UD-005).
- * Spec: UD-006, UD-004, UD-005, UD-008, UD-012
+ * Spec: UD-006, UD-004, UD-005, UD-008, UD-012, UD-001
  * Invariants:
- *   - No colour literal; system colours only under `forced-colors: active`.
+ *   - No colour literal; system colours only under `forced-colors: active`. The tokens switch to their dark forms on a
+ *     dark device (D-176), so these rules hold for both; the header stays Mørk blå 2.
  *   - `--site-header-height` is the header's minimum height and the scroll padding below it (UD-004).
  *   - While a dialog is open, scrolling inside it or over its backdrop does not scroll the page, where the browser
  *     supports `overscroll-behavior` on it (Safari may, D-173); on a short screen the dialog takes nearly its height.
  * Collaborators: ../app/globals.css (imports it), ../components/SiteHeader.tsx, ../components/StudioNav.tsx,
  *   ../app/layout.tsx (skip link), ../components/Tabs.tsx, ../components/Dialog.tsx.
  * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/server/test/web/webChrome.browser.int.test.ts,
- *   apps/server/a11y/dialogNative.a11y.test.ts
+ *   apps/server/a11y/dialogNative.a11y.test.ts, apps/server/a11y/darkMode.a11y.test.ts
  */
 @layer components {
   /* A11Y: WCAG 2.4.1 (UD-006): the first element on every page; visible as soon as it has focus. */
@@ -33,13 +34,14 @@
     top: var(--hvl-space-s);
   }
 
+  /* WHY: D-176: Mørk blå 2 with white text in both modes; in dark mode `primary-dark` is the light Blågrå lys. */
   .site-header {
-    background-color: var(--hvl-primary-dark);
-    color: var(--hvl-surface);
+    background-color: var(--hvl-header-bg);
+    color: var(--hvl-header-text);
   }
 
   .site-header a {
-    color: var(--hvl-surface);
+    color: var(--hvl-header-text);
   }
 
   /* A11Y: WCAG 1.4.10: sticky only where there is room, so a narrow or zoomed screen keeps its height for content. */
@@ -113,14 +115,15 @@
   }
 
   /* A11Y: UD-006 (D-173): the browser's own modal dialog (../components/Dialog.tsx), near the top of the screen as
-     before. The transparent border is its outline under forced colours. */
+     before. The border is its outline under forced colours, and its edge against the backdrop in dark mode (D-176);
+     on the light dialog it is the dialog's own colour. */
   .dialog {
     inline-size: min(100% - 2 * var(--hvl-space-m), 42rem);
     max-inline-size: none;
     max-block-size: calc(100% - 2 * var(--hvl-space-xxl));
     margin: var(--hvl-space-xxl) auto auto;
     padding: var(--hvl-space-l);
-    border: 1px solid transparent;
+    border: 1px solid var(--hvl-dialog-edge);
     border-radius: 0.25rem;
     background-color: var(--hvl-surface);
     color: var(--hvl-ink);
@@ -139,10 +142,11 @@
     }
   }
 
-  /* WHY: the backdrop is decoration behind the dialog; no text sits on it, so it is not a contrast pairing. It must
-     be a scroll container (`overflow`) for `overscroll-behavior` to apply. */
+  /* WHY: the backdrop is decoration behind the dialog; no text sits on it. The dialog's edge is declared against it
+     at full strength (`dialog-edge` on `backdrop`, D-176); at the 60 % shown over the page it measures about 5 : 1 in
+     light and 11 : 1 in dark. It must be a scroll container (`overflow`) for `overscroll-behavior` to apply. */
   .dialog::backdrop {
-    background-color: var(--hvl-ink);
+    background-color: var(--hvl-backdrop);
     opacity: 0.6;
     overflow: hidden;
     overscroll-behavior: contain;

@@ -1,0 +1,40 @@
+/*
+ * tokens-dark — GENERATED from packages/design-tokens/tokens.json by scripts/buildTokens.mjs. Do not edit.
+ * The dark forms of the colour tokens for the web app only (D-176): `@import '…/tokens-dark.css';` after the theme.
+ * Rebuild with `npm run tokens:build`; `npm run tokens:check` fails when this file is out of date (D-072).
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) and (forced-colors: none) {
+  :root {
+    --hvl-primary-dark: #c9d5da;
+    --hvl-accent: #008aaf;
+    --hvl-band: #004357;
+    --hvl-ink: #f1f4f5;
+    --hvl-ink-muted: #b4c1c7;
+    --hvl-surface: #1a2226;
+    --hvl-surface-alt: #101619;
+    --hvl-feedback-correct-fg: #a3ddbe;
+    --hvl-feedback-correct-bg: #123222;
+    --hvl-feedback-correct-border: #3daa6e;
+    --hvl-feedback-incorrect-fg: #f5b5c0;
+    --hvl-feedback-incorrect-bg: #3e1c25;
+    --hvl-feedback-incorrect-border: #e5606f;
+    --hvl-feedback-info-bg: #0d3340;
+    --hvl-focus-outer: #ffffff;
+    --hvl-focus-inner: #004357;
+    --hvl-header-bg: #004357;
+    --hvl-header-text: #ffffff;
+    --hvl-backdrop: #000000;
+    --hvl-dialog-edge: var(--hvl-ink-muted);
+  }
+}
