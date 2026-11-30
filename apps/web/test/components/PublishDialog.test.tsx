@@ -1,12 +1,13 @@
 /**
- * Component tests for PublishDialog: one reason field per unexplained error with a short label and the error's message
- * as its description, an error summary for missing or too long reasons, the publish request with the findings'
- * `updatedAt`, and plain-language messages for the 409 answers. The dialog's texts for new reasons on a published
- * activity are tested through the panel (../features/CheckPanelTransitions.test.tsx).
+ * Component tests for PublishDialog: one reason field per unexplained error, labelled briefly and described by the
+ * error's message; an error summary for missing or too long reasons; the publish request with the findings'
+ * `updatedAt`; plain-language messages for the 409 answers. Texts for new reasons on a published activity are tested
+ * through the panel (../features/CheckPanelTransitions.test.tsx).
  *
  * Spec: PROD-003, UD-022, UD-013
  */
 // @vitest-environment jsdom
+import '../support/dialogShim';
 import {
   MAX_ACKNOWLEDGEMENTS,
   REASON_MAX_LENGTH,
@@ -41,9 +42,8 @@ const FINDINGS: FindingsResponse = {
   ],
 };
 
-const show = (
-  handlers: Partial<Record<'onPublished' | 'onStale' | 'onFindings' | 'onClose', () => void>> = {},
-) =>
+type Handlers = Partial<Record<'onPublished' | 'onStale' | 'onFindings' | 'onClose', () => void>>;
+const show = (handlers: Handlers = {}) =>
   render(
     <ApiAuthProvider auth={{ kind: 'portal', csrfToken: 'csrf-1' }}>
       <PublishDialog

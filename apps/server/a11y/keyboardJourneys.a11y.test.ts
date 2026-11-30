@@ -22,14 +22,15 @@ import { openWebPage, playerFrame } from './support/pages.js';
 import { openView } from './support/views.js';
 import { webText } from '../test/support/webAppTexts.js';
 
-const DIALOG = '[role=dialog]';
+const DIALOG = 'dialog';
 /** Whether a response answers the notice's read of the dismissals (`GET /api/me`). */
 const isMeRead = (response: Response): boolean =>
   new URL(response.url()).pathname === '/api/me' && response.request().method() === 'GET';
 const inDialog = (page: Parameters<typeof focusIs>[0]) => focusIs(page, `${DIALOG}, ${DIALOG} *`);
 const focusedText = (page: Parameters<typeof focusIs>[0]) =>
-  page.evaluate(() => document.activeElement?.textContent ?? '');
+  page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
 const PANEL = '[role=tabpanel]:not([hidden])';
+const AFTER_REQUEST = { timeout: 15_000 }; // WHY: a slow runner answers late; Vitest's own wait is 1 s.
 
 describeA11y('[UD-006] keyboard-only journeys', (env) => {
   it('[UD-006] J1: the teacher picks an activity in the Deep Linking picker and returns to Canvas', async () => {
@@ -83,14 +84,15 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
     const { app, browser } = env();
     const context = await browser.newContext({ storageState: app.authorStorage });
     const page = await openView(app, context, { kind: 'activity', tab: 'check' });
-    // Act and assert: open, wrap, close
+    // Act and assert: open, Tab around, close
     await tabTo(page, '[role=tabpanel] button.button-primary');
     await page.keyboard.press('Enter');
     await page.getByRole('dialog', { name: 'Publiser aktiviteten' }).waitFor();
     expect(await inDialog(page)).toBe(true);
     for (let i = 0; i < 12; i += 1) {
       await page.keyboard.press('Tab');
-      expect(await inDialog(page)).toBe(true);
+      // WHY: past the last control, focus goes to the browser's own controls (headless: the document, D-173).
+      expect(await focusIs(page, `${DIALOG}, ${DIALOG} *, body`)).toBe(true);
     }
     await page.keyboard.press('Escape');
     await expect.poll(() => page.getByRole('dialog').count()).toBe(0);
@@ -105,11 +107,9 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
         await page.keyboard.type('Formativ øving; feilen er kjend.');
     }
     await page.keyboard.press('Enter');
-    await expect.poll(() => page.getByRole('dialog').count(), { timeout: 15_000 }).toBe(0);
-    await expect.poll(() => page.getByText('Aktiviteten er publisert.').count()).toBeGreaterThan(0);
-    await expect
-      .poll(() => page.evaluate(() => document.activeElement?.textContent?.trim()))
-      .toBe('Gjer om til utkast');
+    await expect.poll(() => page.getByRole('dialog').count(), AFTER_REQUEST).toBe(0);
+    await expect.poll(() => page.getByText('Aktiviteten er publisert.').count(), AFTER_REQUEST).toBeTruthy();
+    await expect.poll(() => focusedText(page), AFTER_REQUEST).toBe('Gjer om til utkast');
     await context.close();
   });
 
@@ -175,7 +175,7 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
     await tabTo(page, '[role=tabpanel] section[aria-labelledby] button');
     const dismissText = await page.evaluate(() => document.activeElement?.textContent?.trim());
     await page.keyboard.press('Enter');
-    await expect.poll(() => noticeRegion(page).count()).toBe(0);
+    await expect.poll(() => noticeRegion(page).count(), AFTER_REQUEST).toBe(0);
     const focusAfter = await page.evaluate(() => document.activeElement?.getAttribute('role'));
     const stored = await app.tb.db.noticeDismissal.count({ where: { userId: app.authorId } });
     await page.close();

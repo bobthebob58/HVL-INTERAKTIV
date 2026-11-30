@@ -4,7 +4,8 @@
  *
  * Why: PED-031 must be "an accessible HTML table with row and column headers, not only a visual canvas". D-088 fixes
  *      the markup: a `<table>` with a `<caption>`, `th scope="col"` for the phases, `th scope="row"` for the outcomes,
- *      inside a focusable, labelled region that scrolls sideways on narrow screens (WCAG 1.4.10, 2.1.1).
+ *      inside a focusable, labelled region that scrolls sideways on narrow screens (WCAG 1.4.10, 2.1.1); there the
+ *      caption and each outcome stay in view (D-175).
  * Spec: PED-031, UD-003, UD-008, UD-010
  * Invariants:
  *   - Phase headers are the content's labels in the page's language (PED-001), in the planner's column order.
@@ -12,15 +13,24 @@
  *   - An empty cell links to the catalogue filtered by its phase and carrying the course; the link's accessible name
  *     starts with its visible text and names the phase and the outcome (WCAG 2.4.4, 2.5.3).
  *   - The etterarbeid cell of an outcome without one says "Hol" with an icon, never by colour alone (D-088).
- * Collaborators: ./PlannerWorkspace.tsx, ../../components/StatusBadge.tsx, ../../config/paths.ts,
- *   ../learningDesign/OutcomeFields.tsx (`CATEGORY_LABEL`), ../../i18n/partLanguage.ts.
- * Tests: apps/web/test/features/PlannerTable.test.tsx
+ * Collaborators: ./PlannerWorkspace.tsx, ../../components/StatusBadge.tsx, ../../components/scrollTableClasses.ts,
+ *   ../../config/paths.ts, ../learningDesign/OutcomeFields.tsx (`CATEGORY_LABEL`), ../../i18n/partLanguage.ts.
+ * Tests: apps/web/test/features/PlannerTable.test.tsx, apps/server/a11y/stickyTableColumn.a11y.test.ts
  */
 'use client';
 
 import type { PhaseKey, Planner, PlannerCell } from '@hvl-interaktiv/api-contract';
 import { useId } from 'react';
 import { SEVERITY_ICON } from '../../components/FindingsList';
+import {
+  CAPTION_TEXT,
+  CORNER_CELL,
+  DATA_CELL,
+  HEAD_CELL,
+  ROW_HEAD_CELL,
+  SCROLL_REGION,
+  SCROLL_TABLE,
+} from '../../components/scrollTableClasses';
 import { StatusBadge } from '../../components/StatusBadge';
 import { activityPath, catalogueHref } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
@@ -79,18 +89,18 @@ export function PlannerTable({ planner, phaseLabel }: PlannerTableProps) {
   return (
     // WHY: `relative` makes the region the containing block of the cells' visually hidden texts (absolutely
     // positioned), so the region clips them too; otherwise they widened the page at 320 px (WCAG 1.4.10).
-    <div role="region" aria-labelledby={captionId} tabIndex={0} className="relative mb-6 overflow-x-auto">
-      <table className="min-w-2xl border-collapse text-left">
+    <div role="region" aria-labelledby={captionId} tabIndex={0} className={`${SCROLL_REGION} mb-6`}>
+      <table className={`min-w-2xl ${SCROLL_TABLE}`}>
         <caption id={captionId} className="mb-2 text-left text-lg font-bold">
-          {t('planner.caption', locale, { course })}
+          <span className={CAPTION_TEXT}>{t('planner.caption', locale, { course })}</span>
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="border border-hvl-ink-muted bg-hvl-band p-2">
+            <th scope="col" className={CORNER_CELL}>
               {t('planner.outcomeColumn', locale)}
             </th>
             {planner.phases.map((phase) => (
-              <th key={phase} scope="col" className="border border-hvl-ink-muted bg-hvl-band p-2">
+              <th key={phase} scope="col" className={HEAD_CELL}>
                 {phaseLabel(phase)}
               </th>
             ))}
@@ -103,12 +113,12 @@ export function PlannerTable({ planner, phaseLabel }: PlannerTableProps) {
             );
             return (
               <tr key={`${row.outcome.category}|${row.outcome.text}`}>
-                <th scope="row" className="border border-hvl-ink-muted p-2 align-top font-normal">
+                <th scope="row" className={ROW_HEAD_CELL}>
                   <span className="block font-bold">{row.outcome.text}</span>
                   <span className="block">{t(CATEGORY_LABEL[row.outcome.category], locale)}</span>
                 </th>
                 {row.cells.map((cell) => (
-                  <td key={cell.phase} className="border border-hvl-ink-muted p-2 align-top">
+                  <td key={cell.phase} className={DATA_CELL}>
                     {cellContent(cell, row.outcome.text, gap && cell.phase === CONSOLIDATION_PHASE)}
                   </td>
                 ))}

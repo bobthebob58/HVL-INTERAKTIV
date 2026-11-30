@@ -30,7 +30,7 @@ import { cellText, shownValue, KIND } from './insightFormat';
 import type { ItemDifficultyInsight } from './insightReportShape';
 import { itemsSummary, questionLabel } from './insightSummaries';
 import { Quoted } from './quotedText';
-import { DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
+import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
 import { ShortlistButton } from './ShortlistButton';
 import { itemKey } from './shortlistEntries';
 
@@ -91,7 +91,7 @@ export function ItemDifficultySection({
                 <th scope="col" className={HEAD_CELL}>
                   {t('insight.items.colNumber', locale)}
                 </th>
-                <th scope="col" className={HEAD_CELL}>
+                <th scope="col" className={CORNER_CELL}>
                   {t('insight.items.colQuestion', locale)}
                 </th>
                 <th scope="col" className={HEAD_CELL}>

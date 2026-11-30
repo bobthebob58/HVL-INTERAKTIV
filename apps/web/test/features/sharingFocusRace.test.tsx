@@ -15,6 +15,7 @@
  * Collaborators: ../support/commitOrder.tsx (forces the orders), ../support/fakeFetch.ts.
  */
 // @vitest-environment jsdom
+import '../support/dialogShim';
 import type { CoAuthorList, ContentDetail } from '@hvl-interaktiv/api-contract';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

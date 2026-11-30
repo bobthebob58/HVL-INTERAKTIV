@@ -29,7 +29,7 @@ import { cellText, shownValue, videoTime, KIND } from './insightFormat';
 import type { VideoInteractionInsight } from './insightReportShape';
 import { interactionName, videoSummary } from './insightSummaries';
 import { Quoted } from './quotedText';
-import { DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
+import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
 
 /**
  * The video engagement section.
@@ -74,7 +74,7 @@ export function VideoEngagementSection({
               <th scope="col" className={HEAD_CELL}>
                 {t('insight.video.colTime', locale)}
               </th>
-              <th scope="col" className={HEAD_CELL}>
+              <th scope="col" className={CORNER_CELL}>
                 {t('insight.video.colTask', locale)}
               </th>
               <th scope="col" className={HEAD_CELL}>

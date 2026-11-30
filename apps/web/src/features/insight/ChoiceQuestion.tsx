@@ -30,7 +30,7 @@ import { cellText, shownValue, type AnyCell, KIND } from './insightFormat';
 import type { ChoiceMisconception } from './insightReportShape';
 import { choiceSummary } from './insightSummaries';
 import { Quoted, quotedSentence } from './quotedText';
-import { DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
+import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from './ScrollTable';
 
 /** The icon before a right and a wrong option (UD-003); always followed by its word. */
 export const OPTION_ICON = { correct: '✓', wrong: '✗' } as const;
@@ -119,7 +119,7 @@ export function ChoiceQuestion({
       <ScrollTable caption={<Quoted value={caption} />}>
         <thead>
           <tr>
-            <th scope="col" className={HEAD_CELL}>
+            <th scope="col" className={CORNER_CELL}>
               {t('insight.choice.colOption', locale)}
             </th>
             <th scope="col" className={HEAD_CELL}>

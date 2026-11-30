@@ -1,17 +1,20 @@
 /*
  * components — the shared classes of the web app's chrome: the skip link, the site header, stand-alone links, the
- * two button styles and the tabs' underline.
+ * two button styles, the tabs' underline and the modal dialog.
  *
  * Why: these few patterns repeat on every page and need rules Tailwind classes cannot say well (focus-revealed skip
- *      link, a header that is sticky only where there is room, forced-colours borders). Colours come only from the
- *      design tokens (UD-001); targets are at least 24 px (UD-005).
+ *      link, a header that is sticky only where there is room, forced-colours borders, a dialog's backdrop).
+ *      Colours come only from the design tokens (UD-001); targets are at least 24 px (UD-005).
  * Spec: UD-006, UD-004, UD-005, UD-008, UD-012
  * Invariants:
  *   - No colour literal; system colours only under `forced-colors: active`.
  *   - `--site-header-height` is the header's minimum height and the scroll padding below it (UD-004).
+ *   - While a dialog is open, scrolling inside it or over its backdrop does not scroll the page, where the browser
+ *     supports `overscroll-behavior` on it (Safari may, D-173); on a short screen the dialog takes nearly its height.
  * Collaborators: ../app/globals.css (imports it), ../components/SiteHeader.tsx, ../components/StudioNav.tsx,
- *   ../app/layout.tsx (skip link), ../components/Tabs.tsx.
- * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/server/test/web/webChrome.browser.int.test.ts
+ *   ../app/layout.tsx (skip link), ../components/Tabs.tsx, ../components/Dialog.tsx.
+ * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/server/test/web/webChrome.browser.int.test.ts,
+ *   apps/server/a11y/dialogNative.a11y.test.ts
  */
 @layer components {
   /* A11Y: WCAG 2.4.1 (UD-006): the first element on every page; visible as soon as it has focus. */
@@ -107,6 +110,42 @@
   .button-primary[aria-disabled='true'],
   .button-secondary[aria-disabled='true'] {
     cursor: not-allowed;
+  }
+
+  /* A11Y: UD-006 (D-173): the browser's own modal dialog (../components/Dialog.tsx), near the top of the screen as
+     before. The transparent border is its outline under forced colours. */
+  .dialog {
+    inline-size: min(100% - 2 * var(--hvl-space-m), 42rem);
+    max-inline-size: none;
+    max-block-size: calc(100% - 2 * var(--hvl-space-xxl));
+    margin: var(--hvl-space-xxl) auto auto;
+    padding: var(--hvl-space-l);
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background-color: var(--hvl-surface);
+    color: var(--hvl-ink);
+  }
+
+  /* A11Y: UD-008: scrolling inside the dialog or over its backdrop does not move the page behind it (D-173). */
+  .dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  /* A11Y: WCAG 1.4.10 at 400 % zoom (a 256 px tall screen): small margins, so the dialog keeps the room to scroll. */
+  @media (max-height: 30rem) {
+    .dialog {
+      max-block-size: calc(100% - 2 * var(--hvl-space-s));
+      margin-block-start: var(--hvl-space-s);
+    }
+  }
+
+  /* WHY: the backdrop is decoration behind the dialog; no text sits on it, so it is not a contrast pairing. It must
+     be a scroll container (`overflow`) for `overscroll-behavior` to apply. */
+  .dialog::backdrop {
+    background-color: var(--hvl-ink);
+    opacity: 0.6;
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   /* A11Y: UD-003: the selected tab is underlined (with bold text, ../components/Tabs.tsx); the transparent border

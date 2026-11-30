@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 55 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-172; session log, steps 1–55); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 58 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-175; session log, steps 1–58); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4952,4 +4952,67 @@ Append one entry per session: date, session, what was done, gate output, and any
       (needs the privileged database, like DATA-010's tests)
   $ npx vitest run --project server                    27303 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-30 · Steps 56 to 58 (D-173 to D-175): the browser's own dialogs, the phone's text size, and table columns
+  that stay in view** — from a review of `apps/web` against the Modern Web Guidance (version 1.0.3, run outside the
+  repository), which the owner asked for and approved as a plan; dark mode follows as step 59 in a pull request of
+  its own. With them, at the owner's request, two short papers: Nynorsk, and user interface and accessibility, each
+  compared with H5P as it comes (`docs/assurance/compared-with-h5p-nynorsk.md`,
+  `compared-with-h5p-accessibility.md`).
+  - **GitHub's result for steps 52 to 55** (pull request #53, head `d47d0f4`): «Session gate» passed 22 min 51 s after
+    the run started (run 46499824733). The parts: the quick checks 3 min 16 s, the first test half 22 min 47 s, the
+    second 14 min 33 s, the end-to-end tests 13 min 21 s, the accessibility suite 21 min 13 s. The image build and app
+    stack smoke test passed in 4 min 49 s (run 46499824683); code scanning passed.
+  - **Step 56 (D-173, `UD-006`).** `Dialog.tsx` renders a `<dialog>` shown with `showModal()`: the browser makes the
+    page behind inert and hides it from assistive technology, and Escape and Android's back gesture close it (the
+    back gesture used to leave the page). On a long page the old dialog let the page behind scroll 2,025 px; the new
+    one keeps it still with the guide's two `overscroll-behavior` rules, and without them it scrolled too. Focus goes
+    to the dialog itself (`autofocus`) and back to its opener; Tab past the last control goes to the browser's own
+    controls, never to the page. jsdom has no `showModal`, so the web tests import a stand-in (`dialogShim.ts`).
+  - **Step 57 (D-174, `UD-008`).** Every page writes `<meta name="text-scale" content="scale">` in its head, so Chrome
+    and Edge on Android follow the phone's text size; a test keeps the root font size the browser's.
+  - **Step 58 (D-175, `UD-008`).** In a table that scrolls sideways (the planner, the insight tables, the studio's
+    phase table) the caption, the row headers and the header above them stay at the region's left edge; in a narrow
+    region the fixed column is 40 % of it, and focus scrolls clear of it (WCAG 2.4.11).
+  - **Tests first:** `dialogNative.a11y.test.ts`, `Dialog.test.tsx`, `stickyTableColumn.a11y.test.ts`,
+    `webPageHead.int.test.ts` and `rootFontSize.test.ts` failed on the code before their change; the scroll test first
+    passed on a page too short to scroll, and was made to fail on the old dialog with a long page behind it.
+  - **A second, independent read (read-only)** found one High point, true in development only: in React's strict
+    mode a dialog mounted open closed itself at once (today's callers mount it closed). A `close` event for a dialog
+    that is open again is now ignored, and `Dialog.test.tsx` mounts one open in strict mode, which fails without that.
+    Its Medium points were true and are corrected: the fixed column could take most of a narrow region; the text-size
+    line came through Next.js's streamed metadata; the dialog was short at 400 % zoom; and some tests could not fail
+    (a dead guard was removed; the scroll test has a control; the insight test names the table it measured). Its Low
+    points too: the planner's two backgrounds, the phase table, focus that went first to «Lukk», and wording that
+    promised more than Safari does. Not changed: J1's title, which the conformance report's generator matches.
+  - **Browser tests run three ways before the first push:** `dialogNative`, `stickyTableColumn` and
+    `keyboardJourneys` (14 tests): as written 99 s, with every answer 1.5 s late 323 s, with every processor busy 173 s.
+    The first slowed run failed two of J1's waits, which allowed Vitest's 1 s after a request; they now allow 15 s.
+  - **Screenshots** in `nn` at 1280 and 390 px, before and after (the two dialogs, the planner and an insight table
+    scrolled sideways), went to the owner during the step.
+  - **Documents.** D-173 to D-175; the manual test protocol (J1.8, J2.1, J3.2, J4.2) and the browser matrix; the two
+    papers and the assurance pack's index; the status table (58 steps, D-117…D-175); `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated; the conformance report from the recorded run.
+  - **Check: the targeted check** (D-160): the steps change pages, not security, privacy, data, sign-in or a check. It
+    ran on commit `44c185b`. The commit after it records the run in the conformance report, changes `PROGRESS.md`
+    and the spec website, and renames one test of `Dialog.test.tsx` back to «labelled modal», which the report's
+    generator matches for 4.1.2 (it had dropped the link). The two new suite files are in the report's appendix A;
+    they become evidence under their criteria with step 59, whose dark-mode scan needs the same. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run build                                      exit 0
+  $ npx vitest related --run <the 30 changed files>    262 passed (the 42 test files they affect, of 898)
+  $ npx vitest run --project web                       764 passed (115 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npm run a11y:report -- --run                       609 passed (22 files); recorded on 44c185b (clean)
+  $ npm run a11y:report -- --check                     exit 0
   ```

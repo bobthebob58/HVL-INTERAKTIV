@@ -7,8 +7,9 @@
  * Spec: UD-006, PROD-007, PROD-003
  */
 // @vitest-environment jsdom
+import '../support/dialogShim';
 import type { CoAuthorList, ContentDetail } from '@hvl-interaktiv/api-contract';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { ApiAuthProvider } from '../../src/api/ApiAuthContext';
@@ -135,9 +136,9 @@ describe('[UD-006] controls that take something away ask first', () => {
       expect(said).toContain(c.consequence);
       expect(screen.queryByRole('dialog')).toBeNull();
       await waitFor(() => expect(document.activeElement).toBe(control));
-      // Act: press again, and close with Escape
+      // Act: press again, and close with Escape (the browser turns it into a close request, D-173)
       fireEvent.click(control);
-      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+      act(() => (screen.getByRole('dialog') as HTMLDialogElement).requestClose());
       // Assert
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(sent()).toBe(0);

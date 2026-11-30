@@ -86,7 +86,7 @@ in the portal.
 | J1.5 | Use the tabs «Spel», «Rediger», «Sjekk og publiser». | Arrow keys move between tabs; Enter or Space selects (manual activation). The selected tab is announced. |
 | J1.6 | In «Rediger», change the question text and save («Lagre»). | The H5P editor frame is announced with its title «Rediger: …». Every field has a label. The save result is announced. Known H5P problems: §8. |
 | J1.7 | In «Sjekk og publiser», read the findings and use «Gå til feltet» on one. | Each finding states severity in text. «Gå til feltet» moves focus to the field in the editor. |
-| J1.8 | Activate «Publiser». | A dialog «Publiser aktiviteten» opens and takes focus; Tab stays inside it; Escape closes it and focus returns to «Publiser». |
+| J1.8 | Activate «Publiser». | A dialog «Publiser aktiviteten» opens and takes focus; Tab stays inside it or goes to the browser's own controls and back, never to the page behind; scrolling does not move the page behind (Safari may); Escape closes it and focus returns to «Publiser». On Android, the back gesture closes the dialog and the page stays (D-173). |
 | J1.9 | Open it again; give a reason for each error if asked; activate «Publiser no». | Errors in the form are listed at the top and linked to their fields (`UD-013`). After publishing, the status «Publisert» is announced, and focus stays on the same button, now «Gjer om til utkast». |
 | J1.10 | Open «Læringsdesign» in the main menu (`/laeringsdesign`). Move by headings to «Mønsterkatalogen» and set «Fase» to Forarbeid. | The guide's boxes are regions with distinct names. The phase matrix is a table with its caption «Fasane rundt samlinga»; its link «Alle mønstera for … i katalogen» moves focus to the catalogue's heading. Choosing a phase keeps focus on the select and announces «Viser … av … mønster»; the address keeps the filter (`PED-003`). |
 | J1.11 | Open the short-video pattern (`/laeringsdesign/monster/fa-video`), read it, and under «Lag frå dette mønsteret» activate «Lag aktiviteten». | The page reads in order: what it is for, when it fits, why it works with its references (an English reference read with an English voice). The fields have labels and hints. The new draft opens on «Rediger» with the editor frame announced (`PROD-001`). |
@@ -100,7 +100,7 @@ once per activity.
 
 | Step | Action | Expected result |
 |---|---|---|
-| J2.1 | Open the activity from the Canvas module. | The page is in the launch language (`<html lang>`); the activity's own text is read in Nynorsk voice where the screen reader switches language (`UD-010`). No sideways scrolling at 320 px (`UD-008`); ImageHotspots may pan its image. |
+| J2.1 | Open the activity from the Canvas module. | The page is in the launch language (`<html lang>`); the activity's own text is read in Nynorsk voice where the screen reader switches language (`UD-010`). No sideways scrolling at 320 px (`UD-008`); ImageHotspots may pan its image. On Android Chrome with the phone's larger text, the page's text is larger too (D-174). |
 | J2.2 | Find the activity's first task with headings or the rotor, and answer one item wrongly. | Every control has a name and a role; the chosen state is announced. |
 | J2.3 | Check the answer («Sjekk»). | The verdict is announced as «Feil:» (or «Riktig:») before the answer text, followed by the explanation (`UD-003`). Nothing is conveyed by colour alone. |
 | J2.4 | Retry and answer correctly. | «Riktig:» is announced; the earlier «Feil:» is gone. Scores are described as formative, never as a grade. |
@@ -121,7 +121,7 @@ view `/app/play`, one context at a time, never as a page of its own (D-101, D-10
 | Step | Action | Expected result |
 |---|---|---|
 | J3.1 | Open **Innsikt → Før samlinga** for an activity. | Headings structure the page; the aggregate numbers are text, not only a chart. |
-| J3.2 | Read the per-question results. | Every chart has an equivalent table; suppressed cells (fewer than five students) are announced as hidden, not as zero. |
+| J3.2 | Read the per-question results. | Every chart has an equivalent table; suppressed cells (fewer than five students) are announced as hidden, not as zero. At 320 px a table scrolls sideways in its region, and its caption, its questions and their header stay in view (D-175). |
 | J3.3 | Add a question to the *Bring to seminar* shortlist. | The change is announced; the shortlist is reachable by keyboard. |
 
 ### J4 — Document practice for the teaching portfolio (teacher; `PED-030`, `MAPPE-001`…`MAPPE-004`) — from Session 5
@@ -134,7 +134,7 @@ what a person hears and what PAC reports.
 | Step | Action | Expected result |
 |---|---|---|
 | J4.1 | On an activity's «Læringsdesign» tab, set the phase, the course code, two learning outcomes with their category, a rationale, the minutes and the purpose; remove an outcome; save with «Lagre læringsdesignet». | Every field has a label, and its hint and error are read with it; the course code's suggestions can be chosen by keyboard. Adding or removing an outcome moves focus to a sensible place and says so. «Læringsdesignet er lagra.» is announced; errors are listed at the top and linked to their fields (`PED-030`, `UD-013`). |
-| J4.2 | Open «Planleggar», choose the course and «Vis planen». | The table has the caption «Læringsutbytte og fasar i …», column headers for the phases and a row header for each outcome. The table region is reached with Tab and scrolls sideways with the arrow keys at 320 px. Gaps are read as text («Hol»), never shown by colour alone, and each «Lag frå mønster» link names its phase and outcome (`PED-031`). |
+| J4.2 | Open «Planleggar», choose the course and «Vis planen». | The table has the caption «Læringsutbytte og fasar i …», column headers for the phases and a row header for each outcome. The table region is reached with Tab and scrolls sideways with the arrow keys at 320 px; the caption and each outcome stay in view (D-175). Gaps are read as text («Hol»), never shown by colour alone, and each «Lag frå mønster» link names its phase and outcome (`PED-031`). |
 | J4.3 | Open «Mappe» (`/mappe`), filter by the course, choose the activities with «Vel alle som passar», and pick the criteria set and the language Nynorsk. | The filters' result («… av … aktivitetar passar med filtera») and the Del 1 word count are announced politely, the word count with a text prefix besides its icon; the picker is a group of checkboxes with its legend, and its limit of 50 is said in text (`MAPPE-001`, `MAPPE-002`). |
 | J4.4 | Download «Last ned Markdown (til å redigere)» and «Last ned PDF». | Each button names the file type, and «Fila … er lasta ned» is announced. The size is not known until the server has made the file, so it is not shown: record whether that is a problem for `UD-007` («file links show type and size»). |
 | J4.5 | Run PAC on the PDF and record its PDF/UA and WCAG results. | No failure other than the residuals listed below. The document has a title, shown in the title bar instead of the file name, and the language `nn` (`MAPPE-004`). |

@@ -6,6 +6,7 @@
  * Spec: PROD-007, UD-006, UD-013
  */
 // @vitest-environment jsdom
+import '../support/dialogShim';
 import type { CoAuthorList } from '@hvl-interaktiv/api-contract';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';

@@ -145,6 +145,8 @@ and the hand-off index says the tasks that need a person or system at HVL "are n
 | [human-review.md](human-review.md) | What has and has not been reviewed, by whom, and what people should review first |
 | [how-it-was-built.md](how-it-was-built.md) | The method: the plan, build, test, verify cycle; fixes as experiments; adversarial AI review; the local gate and GitHub CI compared; the evidence, and what people still need to check |
 | [compared-with-h5p.md](compared-with-h5p.md) | What the service adds to the H5P software in security and privacy, row by row with the file or test that shows it; where it is not better; and what is not verified (H5P.com) |
+| [compared-with-h5p-nynorsk.md](compared-with-h5p-nynorsk.md) | What a Nynorsk author and learner meet in H5P as it comes and in HVL Interaktiv, area by area with the decision or test that shows it, and what is still English, Bokmål or unreviewed |
+| [compared-with-h5p-accessibility.md](compared-with-h5p-accessibility.md) | What the service adds to H5P's user interface and accessibility (its own pages, HVL's theme, repairs of H5P's markup, the publish check), with the file or test that shows it, and what no person has tested yet |
 | [test-environment.md](test-environment.md) | The stage-1 request: an isolated test install with made-up data only |
 | [sbom.cdx.json](sbom.cdx.json) | A CycloneDX software bill of materials, made by `npm run sbom` ([tools/sbom/](../../tools/sbom/README.md)) |
 

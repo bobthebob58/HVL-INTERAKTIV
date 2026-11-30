@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 55 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-172; session log, steps 1–55); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 58 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-175; session log, steps 1–58); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -15855,6 +15855,90 @@ temporary-file clean-up removes it (two hours), as before this step.</li>
 <code>packageImportFileTypes.int.test.ts</code> (the message through the import route; the refused file is not stored);
 <code>malwareScan.int.test.ts</code> still passes unchanged.</li>
 </ul>
+<h3 id="decisions--d-173--step-56-the-web-apps-dialogs-are-the-browsers-own-dialog-ud-006" tabindex="-1">D-173 · Step 56: the web app&#39;s dialogs are the browser&#39;s own <code>&lt;dialog&gt;</code> (UD-006)</h3>
+<ul>
+<li><strong>Context:</strong> a review of <code>apps/web</code> against the Modern Web Guidance (version 1.0.3, run outside the repository)
+found the dialogs (<code>Dialog.tsx</code>: «Publiser aktiviteten», the questions of D-125, the insight shortlist) hand-built:
+<code>role=&quot;dialog&quot;</code>, <code>aria-modal</code>, every other child of <code>&lt;body&gt;</code> made <code>inert</code>, and a Tab trap of our own. It worked for
+the keyboard, but a close request from the platform (Android&#39;s back gesture) left the page and lost what was
+typed, and on a page taller than the screen the wheel and the scroll keys scrolled the page behind the dialog
+(2,025 px in the new browser test, <code>dialogNative.a11y.test.ts</code>).</li>
+<li><strong>Decision:</strong> <code>Dialog.tsx</code> renders a <code>&lt;dialog&gt;</code> into <code>document.body</code> and shows it with <code>showModal()</code>. The browser
+makes the page behind inert, hides it from assistive technology and closes the dialog on Escape and on the back
+gesture; the dialog&#39;s <code>cancel</code> and <code>close</code> events and the «Lukk» button end in one call of <code>onClose</code>, so callers do
+not change. Focus still goes to the dialog itself first, and back to the button that opened it. The guide&#39;s two
+rules (<code>overscroll-behavior: contain</code> on the dialog and its backdrop, the backdrop a scroll container) keep the
+page behind still (<code>.dialog</code> in <code>components.css</code>); without them the native dialog let it scroll too.</li>
+<li><strong>A11Y:</strong> Tab past the last control now goes to the browser&#39;s own controls (in a headless browser, the document)
+and from there back into the dialog, instead of jumping to the first control; it never reaches the page behind.
+<a class="req-ref" href="#r-UD-006"><code>UD-006</code></a> asks for no keyboard trap and focus back on close, which holds; the native dialog is not a custom widget.
+The H5P editor&#39;s own save dialog (D-093) is inside its frame and keeps <code>inertOutside.ts</code>. The dialog carries
+<code>autofocus</code>, so <code>showModal()</code> puts focus on the dialog itself, not first on «Lukk», and its name is read first. On a
+screen less than 30rem tall (400 % zoom) its margins shrink, so it keeps nearly the whole height to scroll in.</li>
+<li><strong>Other browsers:</strong> the <code>&lt;dialog&gt;</code> element works in all browsers <a class="req-ref" href="#r-NFR-003"><code>NFR-003</code></a> names (since 2022). <code>overscroll-behavior</code>
+on the dialog works in Chrome and Edge 144 and Firefox 150; in Safari the page behind may still scroll, as before.
+The new behaviour is in the manual protocol (J1.8) for HVL&#39;s checks in Firefox and Safari.</li>
+<li><strong>Closing:</strong> a close request the page may refuse (a cancellable <code>cancel</code>) is refused, and <code>onClose</code> lets the caller
+decide; one it may not has closed the dialog already, and the caller&#39;s <code>onClose</code> removes it before the browser&#39;s
+<code>close</code> event comes. A <code>close</code> event for a dialog that is open again is a past one and is ignored: React&#39;s strict
+mode (development only) opens, closes and opens a dialog mounted open, and the first close arrived after the second
+open. Today&#39;s callers mount the dialog closed, so it did not happen to them.</li>
+<li><strong>Test:</strong> jsdom 26 has no <code>showModal</code>, so the web app&#39;s component tests import a stand-in
+(<code>apps/web/test/support/dialogShim.ts</code>) that fires <code>close</code> a moment later, as browsers do, and send Escape as the
+browser does, as a close request; <code>Dialog.test.tsx</code> mounts a dialog open in strict mode, which fails without the
+check above. The browser&#39;s behaviour is tested in Chromium (<code>dialogNative.a11y.test.ts</code>: the same scrolling input
+moves the page once the dialog is closed, as a control; and a 320 × 256 screen), and by J1 in
+<code>keyboardJourneys.a11y.test.ts</code>, whose waits after a request now allow 15 s (they allowed Vitest&#39;s 1 s and failed
+with every answer 1.5 s late). J1&#39;s title still says the dialog «keeps focus inside»: focus never reaches the page,
+and the conformance report&#39;s generator matches the test by that title.</li>
+<li><strong>A second, independent read</strong> found the strict-mode close (High, development only), the short dialog at 400 %
+zoom, the focus that went first to «Lukk», tests that could not fail (a dead guard was removed, not tested), and
+wording that promised more than Safari does; each is corrected above.</li>
+</ul>
+<h3 id="decisions--d-174--step-57-the-pages-follow-the-phones-text-size-ud-008" tabindex="-1">D-174 · Step 57: the pages follow the phone&#39;s text size (UD-008)</h3>
+<ul>
+<li><strong>Context:</strong> phone browsers keep pages at their own default text size, whatever larger text a person chose for the
+phone, unless the page opts in (<code>&lt;meta name=&quot;text-scale&quot; content=&quot;scale&quot;&gt;</code>). The web app&#39;s sizes are already in
+<code>rem</code> and no stylesheet sets the root font size, so the opt-in is safe.</li>
+<li><strong>Decision:</strong> the root layout writes <code>&lt;meta name=&quot;text-scale&quot; content=&quot;scale&quot;&gt;</code> into the page&#39;s <code>&lt;head&gt;</code> itself.
+Not through the metadata: Next.js streams the metadata of <code>generateMetadata</code>, so the line could come after the page
+has started to show (the second read). A test keeps the root font size the browser&#39;s: no rule of the web app&#39;s
+stylesheets or its tokens sets <code>font</code> or <code>font-size</code> on <code>html</code> or <code>:root</code> (<code>rootFontSize.test.ts</code>).</li>
+<li><strong>Not verified:</strong> whether the line counts inside a frame, as when Canvas shows the page; the H5P player and editor
+are frames of their own without it, and keep H5P&#39;s sizes.</li>
+<li><strong>Other browsers:</strong> Chrome and Edge 146 on Android follow the phone&#39;s setting; Firefox and Safari ignore the line and
+show the page as before, and Safari&#39;s own text button (aA) still works.</li>
+<li><strong>Test:</strong> <code>webPageHead.int.test.ts</code> (the line in the head of six pages of the built web app, one of each layout,
+each answered 200) and <code>rootFontSize.test.ts</code>.</li>
+</ul>
+<h3 id="decisions--d-175--step-58-a-table-that-scrolls-sideways-keeps-its-caption-and-row-headers-in-view-ud-008" tabindex="-1">D-175 · Step 58: a table that scrolls sideways keeps its caption and row headers in view (UD-008)</h3>
+<ul>
+<li><strong>Context:</strong> on a phone the planner&#39;s table (D-088) and the insight tables (INS-008) scroll inside their region
+(WCAG 1.4.10). Scrolled to the right, the caption and the first column scrolled away, so a reader no longer saw
+which table and which outcome or question a value belonged to (screenshots before this step).</li>
+<li><strong>Decision:</strong> as the guide&#39;s responsive table does it, the row header cells and the column header above them stay
+at the region&#39;s left edge (<code>position: sticky</code>), and the caption&#39;s text stays there too, wrapped at the region&#39;s
+width (<code>100cqi</code> of the region as a query container). A column before the row headers (the number in «Spørsmåla,
+vanskelegast først», the time in the video table) scrolls under them like the rest. The borders are separate, each
+cell drawing its own right and bottom line, so a sticky cell keeps its lines; a sticky cell&#39;s background comes
+from the tokens, and so does the table&#39;s own, so the fixed column matches the cells. The classes are shared in
+<code>components/scrollTableClasses.ts</code>; the studio&#39;s phase table (<code>PhaseMatrix.tsx</code>) uses them too.</li>
+<li><strong>A11Y:</strong> in a region narrower than 40rem the fixed column is 40 % of it (<code>40cqi</code>), so the other columns keep room,
+and focus scrolls a control at least that far from the region&#39;s edge (<code>scroll-padding-inline-start: 40%</code>), so the
+fixed column never hides a focused control entirely (WCAG 2.4.11). In Chromium no control was hidden with or
+without that room; a browser that scrolls a control only just into view (Firefox, by the second read) needs it, and
+that is not verified here.</li>
+<li><strong>Other browsers:</strong> <code>position: sticky</code> in a table, container query units and separate borders work in every browser
+<a class="req-ref" href="#r-NFR-003"><code>NFR-003</code></a> names. The manual protocol (J3.2, J4.2) asks for the same at 320 px.</li>
+<li><strong>Test:</strong> <code>stickyTableColumn.a11y.test.ts</code>: at 390 px, the planner&#39;s table and an insight table scrolled to their
+far right keep every row header and the header above it in view, in line and on top, and the caption in view, and
+the insight table measured is the one with a number column; the page itself does not scroll sideways; at 320 px no
+control Tab reaches in the planner&#39;s table is hidden entirely. A first version made the first header cell sticky,
+which left the insight table&#39;s question header behind its questions; the alignment check was added and fails on
+that version.</li>
+<li><strong>A second, independent read</strong> found the fixed column too wide on a narrow screen, the planner&#39;s two backgrounds,
+the phase table left out and a test that did not show which table it measured; each is corrected above.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15882,7 +15966,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 55 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-172; session log, steps 1–55); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 58 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-175; session log, steps 1–58); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20929,6 +21013,69 @@ $ npm run test:e2e                                   46 passed, 1 skipped; 1 fil
     (needs the privileged database, like DATA-010's tests)
 $ npx vitest run --project server                    27303 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
+</li>
+<li><p><strong>2026-11-30 · Steps 56 to 58 (D-173 to D-175): the browser&#39;s own dialogs, the phone&#39;s text size, and table columns
+that stay in view</strong> — from a review of <code>apps/web</code> against the Modern Web Guidance (version 1.0.3, run outside the
+repository), which the owner asked for and approved as a plan; dark mode follows as step 59 in a pull request of
+its own. With them, at the owner&#39;s request, two short papers: Nynorsk, and user interface and accessibility, each
+compared with H5P as it comes (<code>docs/assurance/compared-with-h5p-nynorsk.md</code>,
+<code>compared-with-h5p-accessibility.md</code>).</p>
+<ul>
+<li><strong>GitHub&#39;s result for steps 52 to 55</strong> (pull request #53, head <code>d47d0f4</code>): «Session gate» passed 22 min 51 s after
+the run started (run 46499824733). The parts: the quick checks 3 min 16 s, the first test half 22 min 47 s, the
+second 14 min 33 s, the end-to-end tests 13 min 21 s, the accessibility suite 21 min 13 s. The image build and app
+stack smoke test passed in 4 min 49 s (run 46499824683); code scanning passed.</li>
+<li><strong>Step 56 (D-173, <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>).</strong> <code>Dialog.tsx</code> renders a <code>&lt;dialog&gt;</code> shown with <code>showModal()</code>: the browser makes the
+page behind inert and hides it from assistive technology, and Escape and Android&#39;s back gesture close it (the
+back gesture used to leave the page). On a long page the old dialog let the page behind scroll 2,025 px; the new
+one keeps it still with the guide&#39;s two <code>overscroll-behavior</code> rules, and without them it scrolled too. Focus goes
+to the dialog itself (<code>autofocus</code>) and back to its opener; Tab past the last control goes to the browser&#39;s own
+controls, never to the page. jsdom has no <code>showModal</code>, so the web tests import a stand-in (<code>dialogShim.ts</code>).</li>
+<li><strong>Step 57 (D-174, <a class="req-ref" href="#r-UD-008"><code>UD-008</code></a>).</strong> Every page writes <code>&lt;meta name=&quot;text-scale&quot; content=&quot;scale&quot;&gt;</code> in its head, so Chrome
+and Edge on Android follow the phone&#39;s text size; a test keeps the root font size the browser&#39;s.</li>
+<li><strong>Step 58 (D-175, <a class="req-ref" href="#r-UD-008"><code>UD-008</code></a>).</strong> In a table that scrolls sideways (the planner, the insight tables, the studio&#39;s
+phase table) the caption, the row headers and the header above them stay at the region&#39;s left edge; in a narrow
+region the fixed column is 40 % of it, and focus scrolls clear of it (WCAG 2.4.11).</li>
+<li><strong>Tests first:</strong> <code>dialogNative.a11y.test.ts</code>, <code>Dialog.test.tsx</code>, <code>stickyTableColumn.a11y.test.ts</code>,
+<code>webPageHead.int.test.ts</code> and <code>rootFontSize.test.ts</code> failed on the code before their change; the scroll test first
+passed on a page too short to scroll, and was made to fail on the old dialog with a long page behind it.</li>
+<li><strong>A second, independent read (read-only)</strong> found one High point, true in development only: in React&#39;s strict
+mode a dialog mounted open closed itself at once (today&#39;s callers mount it closed). A <code>close</code> event for a dialog
+that is open again is now ignored, and <code>Dialog.test.tsx</code> mounts one open in strict mode, which fails without that.
+Its Medium points were true and are corrected: the fixed column could take most of a narrow region; the text-size
+line came through Next.js&#39;s streamed metadata; the dialog was short at 400 % zoom; and some tests could not fail
+(a dead guard was removed; the scroll test has a control; the insight test names the table it measured). Its Low
+points too: the planner&#39;s two backgrounds, the phase table, focus that went first to «Lukk», and wording that
+promised more than Safari does. Not changed: J1&#39;s title, which the conformance report&#39;s generator matches.</li>
+<li><strong>Browser tests run three ways before the first push:</strong> <code>dialogNative</code>, <code>stickyTableColumn</code> and
+<code>keyboardJourneys</code> (14 tests): as written 99 s, with every answer 1.5 s late 323 s, with every processor busy 173 s.
+The first slowed run failed two of J1&#39;s waits, which allowed Vitest&#39;s 1 s after a request; they now allow 15 s.</li>
+<li><strong>Screenshots</strong> in <code>nn</code> at 1280 and 390 px, before and after (the two dialogs, the planner and an insight table
+scrolled sideways), went to the owner during the step.</li>
+<li><strong>Documents.</strong> D-173 to D-175; the manual test protocol (J1.8, J2.1, J3.2, J4.2) and the browser matrix; the two
+papers and the assurance pack&#39;s index; the status table (58 steps, D-117…D-175); <code>docs/TRACEABILITY.md</code> and
+<code>docs/site/index.html</code> regenerated; the conformance report from the recorded run.</li>
+<li><strong>Check: the targeted check</strong> (D-160): the steps change pages, not security, privacy, data, sign-in or a check. It
+ran on commit <code>44c185b</code>. The commit after it records the run in the conformance report, changes <code>PROGRESS.md</code>
+and the spec website, and renames one test of <code>Dialog.test.tsx</code> back to «labelled modal», which the report&#39;s
+generator matches for 4.1.2 (it had dropped the link). The two new suite files are in the report&#39;s appendix A;
+they become evidence under their criteria with step 59, whose dark-mode scan needs the same. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 72, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run docs:api                                   exit 0
+$ npm run build                                      exit 0
+$ npx vitest related --run &lt;the 30 changed files&gt;    262 passed (the 42 test files they affect, of 898)
+$ npx vitest run --project web                       764 passed (115 files)
+$ npx vitest run --project tools                     616 passed (83 files)
+$ npm run a11y:report -- --run                       609 passed (22 files); recorded on 44c185b (clean)
+$ npm run a11y:report -- --check                     exit 0</code></pre>
 </li>
 </ul>
 

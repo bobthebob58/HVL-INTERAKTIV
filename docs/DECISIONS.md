@@ -7914,3 +7914,84 @@ loading of one spec per session are kept.
 - **Test:** `packageFileRefusals.test.ts` (the message, two imports at once, other failures unchanged) and
   `packageImportFileTypes.int.test.ts` (the message through the import route; the refused file is not stored);
   `malwareScan.int.test.ts` still passes unchanged.
+
+### D-173 · Step 56: the web app's dialogs are the browser's own `<dialog>` (UD-006)
+- **Context:** a review of `apps/web` against the Modern Web Guidance (version 1.0.3, run outside the repository)
+  found the dialogs (`Dialog.tsx`: «Publiser aktiviteten», the questions of D-125, the insight shortlist) hand-built:
+  `role="dialog"`, `aria-modal`, every other child of `<body>` made `inert`, and a Tab trap of our own. It worked for
+  the keyboard, but a close request from the platform (Android's back gesture) left the page and lost what was
+  typed, and on a page taller than the screen the wheel and the scroll keys scrolled the page behind the dialog
+  (2,025 px in the new browser test, `dialogNative.a11y.test.ts`).
+- **Decision:** `Dialog.tsx` renders a `<dialog>` into `document.body` and shows it with `showModal()`. The browser
+  makes the page behind inert, hides it from assistive technology and closes the dialog on Escape and on the back
+  gesture; the dialog's `cancel` and `close` events and the «Lukk» button end in one call of `onClose`, so callers do
+  not change. Focus still goes to the dialog itself first, and back to the button that opened it. The guide's two
+  rules (`overscroll-behavior: contain` on the dialog and its backdrop, the backdrop a scroll container) keep the
+  page behind still (`.dialog` in `components.css`); without them the native dialog let it scroll too.
+- **A11Y:** Tab past the last control now goes to the browser's own controls (in a headless browser, the document)
+  and from there back into the dialog, instead of jumping to the first control; it never reaches the page behind.
+  `UD-006` asks for no keyboard trap and focus back on close, which holds; the native dialog is not a custom widget.
+  The H5P editor's own save dialog (D-093) is inside its frame and keeps `inertOutside.ts`. The dialog carries
+  `autofocus`, so `showModal()` puts focus on the dialog itself, not first on «Lukk», and its name is read first. On a
+  screen less than 30rem tall (400 % zoom) its margins shrink, so it keeps nearly the whole height to scroll in.
+- **Other browsers:** the `<dialog>` element works in all browsers `NFR-003` names (since 2022). `overscroll-behavior`
+  on the dialog works in Chrome and Edge 144 and Firefox 150; in Safari the page behind may still scroll, as before.
+  The new behaviour is in the manual protocol (J1.8) for HVL's checks in Firefox and Safari.
+- **Closing:** a close request the page may refuse (a cancellable `cancel`) is refused, and `onClose` lets the caller
+  decide; one it may not has closed the dialog already, and the caller's `onClose` removes it before the browser's
+  `close` event comes. A `close` event for a dialog that is open again is a past one and is ignored: React's strict
+  mode (development only) opens, closes and opens a dialog mounted open, and the first close arrived after the second
+  open. Today's callers mount the dialog closed, so it did not happen to them.
+- **Test:** jsdom 26 has no `showModal`, so the web app's component tests import a stand-in
+  (`apps/web/test/support/dialogShim.ts`) that fires `close` a moment later, as browsers do, and send Escape as the
+  browser does, as a close request; `Dialog.test.tsx` mounts a dialog open in strict mode, which fails without the
+  check above. The browser's behaviour is tested in Chromium (`dialogNative.a11y.test.ts`: the same scrolling input
+  moves the page once the dialog is closed, as a control; and a 320 × 256 screen), and by J1 in
+  `keyboardJourneys.a11y.test.ts`, whose waits after a request now allow 15 s (they allowed Vitest's 1 s and failed
+  with every answer 1.5 s late). J1's title still says the dialog «keeps focus inside»: focus never reaches the page,
+  and the conformance report's generator matches the test by that title.
+- **A second, independent read** found the strict-mode close (High, development only), the short dialog at 400 %
+  zoom, the focus that went first to «Lukk», tests that could not fail (a dead guard was removed, not tested), and
+  wording that promised more than Safari does; each is corrected above.
+
+### D-174 · Step 57: the pages follow the phone's text size (UD-008)
+- **Context:** phone browsers keep pages at their own default text size, whatever larger text a person chose for the
+  phone, unless the page opts in (`<meta name="text-scale" content="scale">`). The web app's sizes are already in
+  `rem` and no stylesheet sets the root font size, so the opt-in is safe.
+- **Decision:** the root layout writes `<meta name="text-scale" content="scale">` into the page's `<head>` itself.
+  Not through the metadata: Next.js streams the metadata of `generateMetadata`, so the line could come after the page
+  has started to show (the second read). A test keeps the root font size the browser's: no rule of the web app's
+  stylesheets or its tokens sets `font` or `font-size` on `html` or `:root` (`rootFontSize.test.ts`).
+- **Not verified:** whether the line counts inside a frame, as when Canvas shows the page; the H5P player and editor
+  are frames of their own without it, and keep H5P's sizes.
+- **Other browsers:** Chrome and Edge 146 on Android follow the phone's setting; Firefox and Safari ignore the line and
+  show the page as before, and Safari's own text button (aA) still works.
+- **Test:** `webPageHead.int.test.ts` (the line in the head of six pages of the built web app, one of each layout,
+  each answered 200) and `rootFontSize.test.ts`.
+
+### D-175 · Step 58: a table that scrolls sideways keeps its caption and row headers in view (UD-008)
+- **Context:** on a phone the planner's table (D-088) and the insight tables (INS-008) scroll inside their region
+  (WCAG 1.4.10). Scrolled to the right, the caption and the first column scrolled away, so a reader no longer saw
+  which table and which outcome or question a value belonged to (screenshots before this step).
+- **Decision:** as the guide's responsive table does it, the row header cells and the column header above them stay
+  at the region's left edge (`position: sticky`), and the caption's text stays there too, wrapped at the region's
+  width (`100cqi` of the region as a query container). A column before the row headers (the number in «Spørsmåla,
+  vanskelegast først», the time in the video table) scrolls under them like the rest. The borders are separate, each
+  cell drawing its own right and bottom line, so a sticky cell keeps its lines; a sticky cell's background comes
+  from the tokens, and so does the table's own, so the fixed column matches the cells. The classes are shared in
+  `components/scrollTableClasses.ts`; the studio's phase table (`PhaseMatrix.tsx`) uses them too.
+- **A11Y:** in a region narrower than 40rem the fixed column is 40 % of it (`40cqi`), so the other columns keep room,
+  and focus scrolls a control at least that far from the region's edge (`scroll-padding-inline-start: 40%`), so the
+  fixed column never hides a focused control entirely (WCAG 2.4.11). In Chromium no control was hidden with or
+  without that room; a browser that scrolls a control only just into view (Firefox, by the second read) needs it, and
+  that is not verified here.
+- **Other browsers:** `position: sticky` in a table, container query units and separate borders work in every browser
+  `NFR-003` names. The manual protocol (J3.2, J4.2) asks for the same at 320 px.
+- **Test:** `stickyTableColumn.a11y.test.ts`: at 390 px, the planner's table and an insight table scrolled to their
+  far right keep every row header and the header above it in view, in line and on top, and the caption in view, and
+  the insight table measured is the one with a number column; the page itself does not scroll sideways; at 320 px no
+  control Tab reaches in the planner's table is hidden entirely. A first version made the first header cell sticky,
+  which left the insight table's question header behind its questions; the alignment check was added and fails on
+  that version.
+- **A second, independent read** found the fixed column too wide on a narrow screen, the planner's two backgrounds,
+  the phase table left out and a test that did not show which table it measured; each is corrected above.
