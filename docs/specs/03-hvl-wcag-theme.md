@@ -170,6 +170,11 @@ asked for again (3.3.7). Login uses Feide or Canvas only, with no cognitive test
   and a status region of the theme says each new message once, not again when H5P checks the field again. The link
   from an error to its field with `aria-describedby` applies to our own forms, not to H5P's editor. Verify: the
   theme's CSS and script tests, and a browser test in the real editor.
+- **Amended (D-165, 2026-11-30):** inside H5P's editor too, a field's control points at its message with
+  `aria-describedby` while the message shows, after H5P's link to the field's description, and is marked
+  `aria-invalid="true"`; both go when the message goes. A message that belongs to no single field (`.libwrap.errors`,
+  InteractiveVideo's time conflict) keeps D-158's status region only. Verify: the theme's script tests, and a browser
+  test in the real editor that reads Chromium's accessibility tree.
 
 ---
 

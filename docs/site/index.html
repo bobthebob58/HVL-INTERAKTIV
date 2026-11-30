@@ -2492,7 +2492,12 @@ asked for again (3.3.7). login uses feide or canvas only, with no cognitive test
   front, never colour alone. a screen reader reads «feil:» without the icon. the box carries the interface language,
   and a status region of the theme says each new message once, not again when h5p checks the field again. the link
   from an error to its field with `aria-describedby` applies to our own forms, not to h5p's editor. verify: the
-  theme's css and script tests, and a browser test in the real editor.">
+  theme's css and script tests, and a browser test in the real editor.
+- **amended (d-165, 2026-11-30):** inside h5p's editor too, a field's control points at its message with
+  `aria-describedby` while the message shows, after h5p's link to the field's description, and is marked
+  `aria-invalid=&quot;true&quot;`; both go when the message goes. a message that belongs to no single field (`.libwrap.errors`,
+  interactivevideo's time conflict) keeps d-158's status region only. verify: the theme's script tests, and a browser
+  test in the real editor that reads chromium's accessibility tree.">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
@@ -2507,6 +2512,11 @@ front, never colour alone. A screen reader reads «Feil:» without the icon. The
 and a status region of the theme says each new message once, not again when H5P checks the field again. The link
 from an error to its field with <code>aria-describedby</code> applies to our own forms, not to H5P&#39;s editor. Verify: the
 theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
+<li><strong>Amended (D-165, 2026-11-30):</strong> inside H5P&#39;s editor too, a field&#39;s control points at its message with
+<code>aria-describedby</code> while the message shows, after H5P&#39;s link to the field&#39;s description, and is marked
+<code>aria-invalid=&quot;true&quot;</code>; both go when the message goes. A message that belongs to no single field (<code>.libwrap.errors</code>,
+InteractiveVideo&#39;s time conflict) keeps D-158&#39;s status region only. Verify: the theme&#39;s script tests, and a browser
+test in the real editor that reads Chromium&#39;s accessibility tree.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -5559,6 +5569,11 @@ front, never colour alone. A screen reader reads «Feil:» without the icon. The
 and a status region of the theme says each new message once, not again when H5P checks the field again. The link
 from an error to its field with <code>aria-describedby</code> applies to our own forms, not to H5P&#39;s editor. Verify: the
 theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
+<li><strong>Amended (D-165, 2026-11-30):</strong> inside H5P&#39;s editor too, a field&#39;s control points at its message with
+<code>aria-describedby</code> while the message shows, after H5P&#39;s link to the field&#39;s description, and is marked
+<code>aria-invalid=&quot;true&quot;</code>; both go when the message goes. A message that belongs to no single field (<code>.libwrap.errors</code>,
+InteractiveVideo&#39;s time conflict) keeps D-158&#39;s status region only. Verify: the theme&#39;s script tests, and a browser
+test in the real editor that reads Chromium&#39;s accessibility tree.</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -15251,6 +15266,8 @@ read the message there. The manual protocol (§8) asks testers to note what this
 <li>The prefix also covers the editor widgets of libraries added later, as long as they use H5P&#39;s <code>.h5p-errors</code> box.</li>
 </ul>
 </li>
+<li><strong>Amendment (2026-11-30, D-165):</strong> inside H5P&#39;s editor too, a field&#39;s control now points at its message while the
+message shows (<code>aria-describedby</code>) and is marked <code>aria-invalid</code>; the box gets an <code>id</code> as well as <code>lang</code>.</li>
 </ul>
 <h3 id="decisions--d-159--step-43-dependabots-five-minor-and-patch-updates-of-november-taken-by-hand-sec-007" tabindex="-1">D-159 · Step 43: Dependabot&#39;s five minor and patch updates of November taken by hand (SEC-007)</h3>
 <ul>
@@ -15461,6 +15478,46 @@ has the new text. <code>packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts</c
 button with its own name.</li>
 <li><strong>Consequences:</strong> the name is H5P&#39;s own text, which H5P&#39;s Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report&#39;s note on 4.1.2 name
 the repair, and <code>docs/upstream/</code> holds a draft report for H5P.</li>
+</ul>
+<h3 id="decisions--d-165--step-48-in-h5ps-editor-a-field-points-at-its-message-while-the-message-shows-ud-013-wcag-131-331-412-amends-d-158" tabindex="-1">D-165 · Step 48: in H5P&#39;s editor, a field points at its message while the message shows (UD-013, WCAG 1.3.1, 3.3.1, 4.1.2; amends D-158)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s editor writes what is wrong with a field into the field&#39;s <code>.h5p-errors</code> box, the last child of
+the field (<code>wrapFieldMarkup</code> in <code>scripts/h5peditor.js</code> of the pinned editor). The field&#39;s control points only at
+the field&#39;s description, when it has one (<code>aria-describedby</code>), and nothing marks it as wrong. D-158 has the theme
+say each new message once, but a screen reader that comes back to the field later reads the field without its
+message, and D-158 recorded <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s link from an error to its field as applying to our own forms only. The owner
+chose on 2026-11-30 to give H5P&#39;s editor the link too.</li>
+<li><strong>Decision:</strong> a theme script, <code>packages/hvl-h5p-theme/src/editorErrorLinks.js</code>, loaded with the others into the
+editor&#39;s documents (<code>apps/server/src/h5p/h5pAssets.ts</code>). While a field&#39;s box holds a message:<ul>
+<li>the box has an <code>id</code> (<code>hvl-editor-error-&lt;n&gt;</code> when H5P gave it none);</li>
+<li>the field&#39;s control has the box&#39;s <code>id</code> at the end of its <code>aria-describedby</code>, after H5P&#39;s link to the
+description, so a screen reader reads the description and then «Feil: …»;</li>
+<li>the control has <code>aria-invalid=&quot;true&quot;</code>.
+When the box is empty again, the control loses the box&#39;s <code>id</code> and the <code>aria-invalid</code> the script set
+(<code>data-hvl-invalid</code> marks it; a value H5P set itself is left). The control is the one the field&#39;s own label names
+(<code>label[for]</code>), else the field&#39;s own input, select or text area (a tick box, whose label holds it). For a rich-text
+field it is the place where the author types: CKEditor&#39;s editable area while CKEditor runs, else H5P&#39;s own
+<code>contenteditable</code> element. H5P rebuilds a file or picture field and starts and stops CKEditor, so the link is
+written again whenever the field&#39;s markup changes. Only the field&#39;s own control is linked, never a control of a
+field inside it.</li>
+</ul>
+</li>
+<li><strong>What is left:</strong> a box that belongs to no single control: the core editor&#39;s unknown-library message
+(<code>.libwrap.errors</code>) and InteractiveVideo&#39;s time conflict (<code>.h5peditor-conflicting-time-msg</code>). D-158&#39;s status
+region still says those once.</li>
+<li><strong>Why this is safe for H5P:</strong> H5P decides that a field is valid when its box has no children or HTML, and it finds
+boxes by class; nothing reads an <code>id</code> on a box, or <code>aria-invalid</code> on a control. The script adds no node and no
+text; it writes attributes only, and only when a value changes, so it settles with the other theme scripts that
+watch <code>aria-describedby</code> (<code>feedbackPrefixes.js</code>).</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/editorErrorLinks.test.ts</code> (each kind of field, a field inside a group, a
+rebuilt field, CKEditor&#39;s area, a value H5P set); <code>apps/server/test/h5p/editorErrorLinks.browser.int.test.ts</code> in
+the real editor reads Chromium&#39;s accessibility tree: an emptied title, and an emptied rich-text question when the
+author comes back to it, are described by «Feil: …» and invalid, and are neither once filled in again.</li>
+<li><strong>Consequences:</strong> <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s amendment in spec 03 says the link now applies to H5P&#39;s editor too. The manual test
+protocol (§8) asks testers to confirm the message is read when they come back to a wrong field, and
+<code>docs/upstream/</code> holds a draft for H5P. The conformance report&#39;s generated evidence for 3.3.1 still lists our own
+forms&#39; tests only: naming the new tests there changes the report&#39;s generator, a check, which D-160 gives the full
+gate, so it waits for the next step that has it.</li>
 </ul>
 
 </section>

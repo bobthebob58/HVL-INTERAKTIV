@@ -190,8 +190,9 @@ for the set-up, because the impact on a screen-reader user is what the conforman
   example, upload an SVG picture, which is refused, or empty a required field and leave it. With each screen reader,
   confirm that the message is read once, as «Feil:» and the message, after what the screen reader was saying, and
   that the ✗ sign is not read. Then leave three fields wrong and press «Lagre» and «Kopier»: nothing already said
-  should be said again. Note what a screen reader reads when it comes back to a wrong field: H5P's field does not
-  point at its message (`aria-describedby`), so the message may not be read there.
+  should be said again. Then come back to a wrong field, also a rich-text one such as a question: confirm that the
+  screen reader reads the field as invalid and reads its message after the field's name and description, and that
+  neither is read once the field is right again (D-165).
 - CoursePresentation's progress bar keeps H5P's keyboard model: only one slide link is in the Tab order, and the
   arrow, Home and End keys move between the links, which the list does not announce. With each screen reader,
   confirm that every slide link can be reached and activated both in browse mode and with Tab plus the arrow keys.

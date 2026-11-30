@@ -66,6 +66,7 @@ the content as an exported `.h5p` file.
 | [editor-branching-scenario.md](h5p-accessibility/editor-branching-scenario.md) | H5PEditor.BranchingScenario 1.5.13 | Tour leaves faded controls reachable; "Paste" disabled by a class only (2.4.3, 2.4.7, 4.1.2, 1.4.3) | Ready |
 | [editor-mode-switch.md](h5p-accessibility/editor-mode-switch.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | Mode switch: no keyboard, `tabindex="1"`, state by colour (2.1.1, 2.4.3, 4.1.2, 1.4.1) | Ready |
 | [hub-client.md](h5p-accessibility/hub-client.md) | `h5p/h5p-hub-client` (in the editor at ab2daa18) | Nested interactive tabs and content types; list that is no list (4.1.2, 1.3.1) | Ready |
+| [editor-error-links.md](h5p-accessibility/editor-error-links.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | A field's message is not linked to the field, and the field is not marked invalid (1.3.1, 3.3.1, 4.1.2) | Ready |
 | [editor-list-collapse-button.md](h5p-accessibility/editor-list-collapse-button.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | The list editor's collapse button has no name when its label is hidden for lack of room (4.1.2) | Ready |
 | [editor-vertical-tabs.md](h5p-accessibility/editor-vertical-tabs.md) | H5PEditor.VerticalTabs 1.3.16 | Tab list holding other buttons; no Enter (2.1.1, 4.1.2, 1.3.1) | Ready |
 | [editor-range-list.md](h5p-accessibility/editor-range-list.md) | H5PEditor.RangeList 1.0.13 | Score range "to" field without a label (1.3.1, 4.1.2, 3.3.2) | Ready |
@@ -80,7 +81,7 @@ the content as an exported `.h5p` file.
 | [h5p-branching-scenario-choice-statement.md](h5p-branching-scenario-choice-statement.md) | H5P.BranchingScenario 1.10.1, H5P.BranchingQuestion 1.0 | Not a barrier: no dispatched xAPI statement says which alternative was chosen at a branching question; the `answered` statement exists only for the report contract (D-154) | Needs the owner's check: newer releases not read |
 
 These cover every entry of D-080's register (`apps/server/a11y/support/upstreamRegister.ts`: its two findings and
-three English texts; InteractiveVideo's was found by D-111's review and added at step 7's integration), every run-time repair of `a11yRepairs.js` and `a11yEditorRepairs.js`, the theme's upstream
+three English texts; InteractiveVideo's was found by D-111's review and added at step 7's integration), every run-time repair of `a11yRepairs.js` and `a11yEditorRepairs.js`, the links of `editorErrorLinks.js`, the theme's upstream
 contrast and target-size rules, and the keyboard barriers that axe cannot see (D-080; the manual test protocol §8).
 
 Texts H5P lacks in Nynorsk and Bokmål (for example DragNBar's "Paste") are not issues. H5P's contribution guide

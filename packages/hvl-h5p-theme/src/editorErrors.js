@@ -13,8 +13,9 @@
  *      «✗ Error:» and give the label the region reads back.
  * Spec: UD-013, UD-010
  * Invariants:
- *   - H5P's boxes get `lang` and nothing else: H5P decides that a field is valid when its box has no children or
- *     HTML. The one node the script adds is its own region, at the end of the frame's body, outside H5P's markup.
+ *   - H5P's boxes get `lang` from this script and nothing else (./editorErrorLinks.js gives a box an `id`, D-165): H5P
+ *     decides that a field is valid when its box has no children or HTML. The one node the script adds is its own
+ *     region, at the end of the frame's body, outside H5P's markup.
  *   - `lang` is one of the interface languages (nn, nb, en), read once from the page that holds the frame (this page
  *     when it is not framed); when that page cannot be read (another origin) or has another language, it is left.
  *   - A box's message is said once: again only after the box was empty or hidden, or when its text changed.
@@ -22,7 +23,8 @@
  *   - Idempotent: an attribute is written only when it differs; a second copy of the script does nothing.
  *   - A static same-origin file with no inline code and no eval (D-070 strict policy); never throws into H5P.
  * Collaborators: apps/server/src/h5p/h5pAssets.ts (loads it into player and editor documents),
- *   ../scripts/editorErrorPrefix.mjs (the prefix, the label and the region's hidden style), ./a11yEditorRepairs.js.
+ *   ../scripts/editorErrorPrefix.mjs (the prefix, the label and the region's hidden style), ./a11yEditorRepairs.js,
+ *   ./editorErrorLinks.js (links each field to its message).
  * Tests: packages/hvl-h5p-theme/test/editorErrors.test.ts, apps/server/test/h5p/editorErrors.browser.int.test.ts
  */
 (function hvlEditorErrors() {

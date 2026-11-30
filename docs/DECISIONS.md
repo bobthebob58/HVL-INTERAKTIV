@@ -7420,6 +7420,8 @@ loading of one spec per session are kept.
     a field's control does not point at its message, so a screen reader that comes back to the field later does not
     read the message there. The manual protocol (§8) asks testers to note what this means.
   - The prefix also covers the editor widgets of libraries added later, as long as they use H5P's `.h5p-errors` box.
+- **Amendment (2026-11-30, D-165):** inside H5P's editor too, a field's control now points at its message while the
+  message shows (`aria-describedby`) and is marked `aria-invalid`; the box gets an `id` as well as `lang`.
 
 ### D-159 · Step 43: Dependabot's five minor and patch updates of November taken by hand (SEC-007)
 - **Context:** Dependabot's monthly run of 2026-11-27 opened one grouped pull request (#38) with five updates, two
@@ -7620,3 +7622,40 @@ loading of one spec per session are kept.
   button with its own name.
 - **Consequences:** the name is H5P's own text, which H5P's Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report's note on 4.1.2 name
   the repair, and `docs/upstream/` holds a draft report for H5P.
+
+### D-165 · Step 48: in H5P's editor, a field points at its message while the message shows (UD-013, WCAG 1.3.1, 3.3.1, 4.1.2; amends D-158)
+- **Context:** H5P's editor writes what is wrong with a field into the field's `.h5p-errors` box, the last child of
+  the field (`wrapFieldMarkup` in `scripts/h5peditor.js` of the pinned editor). The field's control points only at
+  the field's description, when it has one (`aria-describedby`), and nothing marks it as wrong. D-158 has the theme
+  say each new message once, but a screen reader that comes back to the field later reads the field without its
+  message, and D-158 recorded `UD-013`'s link from an error to its field as applying to our own forms only. The owner
+  chose on 2026-11-30 to give H5P's editor the link too.
+- **Decision:** a theme script, `packages/hvl-h5p-theme/src/editorErrorLinks.js`, loaded with the others into the
+  editor's documents (`apps/server/src/h5p/h5pAssets.ts`). While a field's box holds a message:
+  - the box has an `id` (`hvl-editor-error-<n>` when H5P gave it none);
+  - the field's control has the box's `id` at the end of its `aria-describedby`, after H5P's link to the
+    description, so a screen reader reads the description and then «Feil: …»;
+  - the control has `aria-invalid="true"`.
+  When the box is empty again, the control loses the box's `id` and the `aria-invalid` the script set
+  (`data-hvl-invalid` marks it; a value H5P set itself is left). The control is the one the field's own label names
+  (`label[for]`), else the field's own input, select or text area (a tick box, whose label holds it). For a rich-text
+  field it is the place where the author types: CKEditor's editable area while CKEditor runs, else H5P's own
+  `contenteditable` element. H5P rebuilds a file or picture field and starts and stops CKEditor, so the link is
+  written again whenever the field's markup changes. Only the field's own control is linked, never a control of a
+  field inside it.
+- **What is left:** a box that belongs to no single control: the core editor's unknown-library message
+  (`.libwrap.errors`) and InteractiveVideo's time conflict (`.h5peditor-conflicting-time-msg`). D-158's status
+  region still says those once.
+- **Why this is safe for H5P:** H5P decides that a field is valid when its box has no children or HTML, and it finds
+  boxes by class; nothing reads an `id` on a box, or `aria-invalid` on a control. The script adds no node and no
+  text; it writes attributes only, and only when a value changes, so it settles with the other theme scripts that
+  watch `aria-describedby` (`feedbackPrefixes.js`).
+- **Test:** `packages/hvl-h5p-theme/test/editorErrorLinks.test.ts` (each kind of field, a field inside a group, a
+  rebuilt field, CKEditor's area, a value H5P set); `apps/server/test/h5p/editorErrorLinks.browser.int.test.ts` in
+  the real editor reads Chromium's accessibility tree: an emptied title, and an emptied rich-text question when the
+  author comes back to it, are described by «Feil: …» and invalid, and are neither once filled in again.
+- **Consequences:** `UD-013`'s amendment in spec 03 says the link now applies to H5P's editor too. The manual test
+  protocol (§8) asks testers to confirm the message is read when they come back to a wrong field, and
+  `docs/upstream/` holds a draft for H5P. The conformance report's generated evidence for 3.3.1 still lists our own
+  forms' tests only: naming the new tests there changes the report's generator, a check, which D-160 gives the full
+  gate, so it waits for the next step that has it.
