@@ -528,9 +528,11 @@ hour after the push.
     Nynorsk author, every field of the ten types and of the pieces inside them (names, help texts, list item names,
     placeholders and dropdown choices), the H5P server library's licence and metadata forms and core words, and the
     names in the content-type list and the words of the editor widgets those types load are HVL's Nynorsk drafts too
-    (D-168), and a test fails when a library update brings a text without one. For a Bokmål author many field texts,
-    widget words and about 100 core words stay English; «Additional information» in the metadata form is written by
-    the editor's program code; and the learners' texts beyond D-111's stay as H5P ships them. Three
+    (D-168), and a test fails when a library update brings a text without one. The same holds for a Bokmål author
+    (D-170) and for the learners' default texts in both languages (D-169); the four words H5P writes in its program
+    code (the type list's search field, «Additional information», and «Data Reset» and «OK» in the changed-activity
+    message) come from HVL's drafts through the theme's scripts, and the text editors' multi-line help through the
+    overlay (D-171). Three
     texts no language file reaches are listed in the upstream register (`UPSTREAM_ENGLISH_TEXTS`): H5P.Video's
     "Video source is missing.", ImageHotspots' "Missing required background image" and InteractiveVideo's
     end-screen summary of a scored question, which screen readers read in English.

@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 51 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-168; session log, steps 1–51); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 55 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-172; session log, steps 1–55); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1153,7 +1153,16 @@ content-type library has no `language/nn.json`, the library's `nb` and then `en`
   hvl's nynorsk for the h5p server library's licence and metadata forms, core words and library names
   (`content/h5p-tekstar/h5p-server-texts.nn.yaml`) is laid over its own `nn` before the translation function is
   built; the content-type list shows the same names. bokmål and english are unchanged. verify: the content tests,
-  a coverage test over the installed libraries, and a browser test in the real editor in `nn`, `nb` and `en`.">
+  a coverage test over the installed libraries, and a browser test in the real editor in `nn`, `nb` and `en`.
+- **amended (d-169 to d-172, 2026-11-30):** the overlay also gives the learners' default texts in nynorsk, keeping a
+  library's own word where it is already good nynorsk, and never a setting such as a choice, a colour or a language
+  code, and each «show solution» button's screen-reader name starting with its visible word (d-169); bokmål gets the
+  same groups, its own server-texts file and bokmål names in the type list (d-170);
+  the four words h5p writes in its program code (the type list's search field, the metadata form's last group, the
+  changed-activity message's heading and button) come from hvl's files through the theme's scripts, and the text
+  editors' multi-line help through the overlay, with as many line breaks as its english (d-171); and a package's content file refused by the file check is named in the
+  message (d-172, `sec-002`). english is unchanged. verify: the coverage test for `nn` and `nb`, the content and
+  theme tests, and the browser tests in the real editor and player.">
 <summary><span class="req-id">H5P-008</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Nynorsk-first translation</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>HvlTranslationCallback</code> uses i18next with <code>fallbackLng: [&#39;nb&#39;, &#39;en&#39;]</code> and default <code>lng: &#39;nn&#39;</code>. When a
 content-type library has no <code>language/nn.json</code>, the library&#39;s <code>nb</code> and then <code>en</code> strings are used.</p>
@@ -1181,6 +1190,15 @@ HVL&#39;s Nynorsk for the H5P server library&#39;s licence and metadata forms, c
 (<code>content/h5p-tekstar/h5p-server-texts.nn.yaml</code>) is laid over its own <code>nn</code> before the translation function is
 built; the content-type list shows the same names. Bokmål and English are unchanged. Verify: the content tests,
 a coverage test over the installed libraries, and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
+<li><strong>Amended (D-169 to D-172, 2026-11-30):</strong> the overlay also gives the learners&#39; default texts in Nynorsk, keeping a
+library&#39;s own word where it is already good Nynorsk, and never a setting such as a choice, a colour or a language
+code, and each «Show solution» button&#39;s screen-reader name starting with its visible word (D-169); Bokmål gets the
+same groups, its own server-texts file and Bokmål names in the type list (D-170);
+the four words H5P writes in its program code (the type list&#39;s search field, the metadata form&#39;s last group, the
+changed-activity message&#39;s heading and button) come from HVL&#39;s files through the theme&#39;s scripts, and the text
+editors&#39; multi-line help through the overlay, with as many line breaks as its English (D-171); and a package&#39;s content file refused by the file check is named in the
+message (D-172, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>). English is unchanged. Verify: the coverage test for <code>nn</code> and <code>nb</code>, the content and
+theme tests, and the browser tests in the real editor and player.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-008">01 H5P engine and security, H5P-008</a> · H5P engine</p></div>
 </details>
@@ -4631,6 +4649,15 @@ HVL&#39;s Nynorsk for the H5P server library&#39;s licence and metadata forms, c
 (<code>content/h5p-tekstar/h5p-server-texts.nn.yaml</code>) is laid over its own <code>nn</code> before the translation function is
 built; the content-type list shows the same names. Bokmål and English are unchanged. Verify: the content tests,
 a coverage test over the installed libraries, and a browser test in the real editor in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
+<li><strong>Amended (D-169 to D-172, 2026-11-30):</strong> the overlay also gives the learners&#39; default texts in Nynorsk, keeping a
+library&#39;s own word where it is already good Nynorsk, and never a setting such as a choice, a colour or a language
+code, and each «Show solution» button&#39;s screen-reader name starting with its visible word (D-169); Bokmål gets the
+same groups, its own server-texts file and Bokmål names in the type list (D-170);
+the four words H5P writes in its program code (the type list&#39;s search field, the metadata form&#39;s last group, the
+changed-activity message&#39;s heading and button) come from HVL&#39;s files through the theme&#39;s scripts, and the text
+editors&#39; multi-line help through the overlay, with as many line breaks as its English (D-171); and a package&#39;s content file refused by the file check is named in the
+message (D-172, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>). English is unchanged. Verify: the coverage test for <code>nn</code> and <code>nb</code>, the content and
+theme tests, and the browser tests in the real editor and player.</li>
 </ul>
 <h4 id="r-H5P-009" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-009">H5P-009</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Inject theme and client scripts into player and editor</span></h4>
 <p>Use <code>customization.global.styles</code> and <code>customization.global.scripts</code>, or <code>alterLibraryFiles</code>, to add
@@ -7223,9 +7250,11 @@ wherever the editor&#39;s own file is English, Bokmål or a mix; three whose Eng
 Nynorsk author, every field of the ten types and of the pieces inside them (names, help texts, list item names,
 placeholders and dropdown choices), the H5P server library&#39;s licence and metadata forms and core words, and the
 names in the content-type list and the words of the editor widgets those types load are HVL&#39;s Nynorsk drafts too
-(D-168), and a test fails when a library update brings a text without one. For a Bokmål author many field texts,
-widget words and about 100 core words stay English; «Additional information» in the metadata form is written by
-the editor&#39;s program code; and the learners&#39; texts beyond D-111&#39;s stay as H5P ships them. Three
+(D-168), and a test fails when a library update brings a text without one. The same holds for a Bokmål author
+(D-170) and for the learners&#39; default texts in both languages (D-169); the four words H5P writes in its program
+code (the type list&#39;s search field, «Additional information», and «Data Reset» and «OK» in the changed-activity
+message) come from HVL&#39;s drafts through the theme&#39;s scripts, and the text editors&#39; multi-line help through the
+overlay (D-171). Three
 texts no language file reaches are listed in the upstream register (<code>UPSTREAM_ENGLISH_TEXTS</code>): H5P.Video&#39;s
 &quot;Video source is missing.&quot;, ImageHotspots&#39; &quot;Missing required background image&quot; and InteractiveVideo&#39;s
 end-screen summary of a scored question, which screen readers read in English.</li>
@@ -15726,6 +15755,106 @@ Bokmål and an English author. The core words reach a Nynorsk learner too: <code
 library&#39;s texts. <code>content/h5p-tekstar/README.md</code>, the Evaluator Guide&#39;s item 22 and <a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment say
 what is translated now. Screenshots of the editor in <code>nn</code> at 1280 and 390 px, before and after, went to the owner.</li>
 </ul>
+<h3 id="decisions--d-169--step-52-the-learners-texts-in-nynorsk-h5p-008-amends-d-111" tabindex="-1">D-169 · Step 52: the learners&#39; texts in Nynorsk (H5P-008; amends D-111)</h3>
+<ul>
+<li><strong>Context:</strong> after D-168 an author meets Nynorsk in the editor, but 228 of the content types&#39; default texts
+(buttons, messages, labels for screen readers) had no Nynorsk entry that HVL had checked; D-111 covered about 60
+in S6. Most were already right in the library&#39;s own «nn» file, often the same word as in Bokmål («Side», «Neste»,
+«Vis svar»); some a learner in Nynorsk met in English or Bokmål: «Retry the task. Reset all responses …»,
+«Previous», «Bekreft», «Videospilleren laster...».</li>
+<li><strong>Decision:</strong> 230 new entries in the <code>defaults</code> group of <code>library-texts.nn.yaml</code>, for the ten types and the
+pieces inside them, at their newest installed versions, with D-111&#39;s rules unchanged. 173 keep the library&#39;s own
+Nynorsk text, so learners see no needless change, and a library update that changes it is noticed; 57 change what
+a learner sees.</li>
+<li><strong>A11Y:</strong> a «Show solution» button&#39;s name for screen readers starts with the word the button shows (WCAG 2.2
+2.5.3, Label in Name). True/False and Mark the Words showed «Fasit» but were read as «Vis svar. …», and Multimedia
+Choice and Essay had the same mismatch; each button now shows «Vis svar» («Vis løysingsforslag» for Essay, whose
+help texts name it so), in Nynorsk and Bokmål, and a content test holds the pairs.</li>
+<li><strong>SECURITY:</strong> a default is translated only where it is a text a learner reads. A dropdown choice («auto»), a
+colour («#000000»), a number, a lone placeholder («@currentpageurl») or a language code (<code>srcLang</code>) is a
+setting: translated, it would change or break the activity. <code>textDefaults.ts</code> says which is which, and
+<code>content:check</code> refuses a <code>defaults</code> entry on a setting.</li>
+<li><strong>What this step leaves:</strong> older installed versions of a type; the texts the overlay has no place for (D-168).</li>
+<li><strong>Deviation from D-160:</strong> steps 52 to 55 share one pull request with one full gate, as the owner asked («1, 2, 3
+and 4, in one go»). Each needs the full gate on its own: texts and scripts that reach the page, and an import
+check, so the gate covers each.</li>
+<li><strong>Test:</strong> <code>h5pTextsCoverage.test.ts</code> (with <code>h5pTextsReach.ts</code>) counts the learners&#39; defaults in both languages;
+<code>h5pTextsLibraryChecks.test.ts</code> (a <code>defaults</code> entry on a setting is refused); <code>solutionButtonNames.test.ts</code>. The
+pattern test&#39;s list of English left in Nynorsk activities (<code>skeletonCreationExpected.ts</code>) keeps only «Pause»,
+which is also the Nynorsk word.</li>
+</ul>
+<h3 id="decisions--d-170--step-53-the-editor-and-the-learners-texts-in-bokmal-h5p-008-amends-d-111-and-d-168" tabindex="-1">D-170 · Step 53: the editor and the learners&#39; texts in Bokmål (H5P-008; amends D-111 and D-168)</h3>
+<ul>
+<li><strong>Context:</strong> a Bokmål author met about 1,100 English texts: field names, help texts, list item names,
+placeholders and dropdown choices (730), the editor widgets&#39; words (172), the server library&#39;s licence and
+metadata forms and core words (121), and the type names (51). The libraries&#39; own «nb» files leave them English;
+the editor&#39;s own words were already Bokmål.</li>
+<li><strong>Decision:</strong> 910 new entries in <code>library-texts.nb.yaml</code> (the same groups as Nynorsk, 49 of them learners&#39;
+defaults, 8 of which keep the library&#39;s word so that each solution button is named as D-169 says), and a new <code>h5p-server-texts.nb.yaml</code> with 172 entries (the forms, the core words and the names),
+under the same rules as their Nynorsk files. Step 51&#39;s code now takes a language: <code>h5pServerTextsContent.ts</code>
+loads one file per language, <code>hvlServerTextResources.ts</code> lays the texts over «nb» as over «nn», and
+<code>contentTypeTitles.ts</code> gives the type list Bokmål names too.</li>
+<li><strong>Consequences:</strong> an English author sees no change: the server library never looks a name up in English
+(LibraryManager), and English core words come from its own English file. The Bokmål drafts await HVL&#39;s language
+advisers, as the Nynorsk ones do (Q2, Q17).</li>
+<li><strong>Found on the way (the browser test for an English author):</strong> Lumi&#39;s LibraryManager writes the name it translates
+for one author into the library record it got from the cache, and the cache hands the same record to the next
+author: after a Bokmål author opened Multiple Choice, an English author&#39;s type list said «Flervalg» (since D-168 a
+Nynorsk name could travel the same way, for up to the cache&#39;s five minutes). Each read of the cache is now its own
+copy (<code>libraryStorageFactory.ts</code>). Also, English no longer falls back to Bokmål for a key English lacks
+(<code>HvlTranslationCallback.ts</code>); it gets H5P&#39;s own text.</li>
+<li><strong>What this step leaves:</strong> this pass covers the texts the libraries leave English in Bokmål; where a library&#39;s own
+«nb» file holds a Nynorsk form (CoursePresentation&#39;s «Denne sida», «Skriv ut denne sida»), it stays for HVL&#39;s
+language advisers or a later step.</li>
+<li><strong>Test:</strong> <code>h5pTextsCoverage.test.ts</code> for nb; <code>h5pServerTextsContent.test.ts</code>, <code>hvlServerTextResources.test.ts</code>
+and <code>contentTypeTitles.test.ts</code> for two languages; <code>libraryStorageFactory.test.ts</code> and
+<code>HvlTranslationCallback.test.ts</code> (an English author gets English); <code>editorFieldTexts.browser.int.test.ts</code> for a
+Nynorsk, a Bokmål and an English author in one run.</li>
+</ul>
+<h3 id="decisions--d-171--step-54-the-words-h5p-writes-in-its-program-code-h5p-008-amends-d-166" tabindex="-1">D-171 · Step 54: the words H5P writes in its program code (H5P-008; amends D-166)</h3>
+<ul>
+<li><strong>Context:</strong> seven texts stayed English for everyone because no language file reaches them: the type list&#39;s search
+field, «Additional information» in the metadata form, the three multi-line help texts and examples of the Question
+Set and Summary text editors, and «Data Reset» and «OK» in the message a learner gets when an activity changed.</li>
+<li><strong>Decision:</strong><ul>
+<li>A <code>programTexts</code> group in <code>editor-texts.{nn,nb}.yaml</code> names the four single words by key (<code>programTexts.ts</code>),
+each <code>en</code> the code&#39;s own English; <code>content:check</code> refuses an <code>en</code> the installed code no longer writes.</li>
+<li><code>editorTexts.js</code> adds the one key the type list reads from the editor&#39;s word list
+(<code>contentTypeSearchCreatePlaceholder</code>), and names the metadata form&#39;s <code>additionals</code> group through H5P&#39;s own
+group widget, for that group only.</li>
+<li>A new player script, <code>playerTexts.js</code>, gives that one message its heading and button through H5P&#39;s own dialog;
+the player page carries the two words (<code>hvlPlayerTexts</code>, <code>playerTexts.ts</code>).</li>
+<li>A library string holds as many line breaks as its English, and the same placeholders; a «:» that starts a line
+of a text editor&#39;s example is a marker, not a placeholder (<code>checkSameLines</code>). The example, a text area&#39;s
+placeholder, keeps its lines; the help text&#39;s lines run together, as H5P&#39;s English ones do.</li>
+</ul>
+</li>
+<li><strong>SECURITY:</strong> the words come only from the checked files, under D-166&#39;s rule (no <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>&quot;</code>, <code>&#39;</code>, <code>`</code>),
+since the scripts put them into markup, and the player script puts its word in as written (a <code>$</code> is never read as
+a replacement pattern). H5P&#39;s files stay as pinned (D-027, D-078); each wrapper changes only the one group or
+dialog it names and leaves every other one as it is called.</li>
+<li><strong>Test:</strong> <code>editorProgramTexts.test.ts</code>, <code>editorTexts.test.ts</code>, <code>playerTexts.test.ts</code> (both), <code>h5pTextsGroups.test.ts</code>,
+and in the real pages <code>editorFieldTexts.browser.int.test.ts</code> and <code>learnerStateAfterEdit.browser.int.test.ts</code>.</li>
+</ul>
+<h3 id="decisions--d-172--step-55-a-refused-file-inside-a-package-is-named-sec-002" tabindex="-1">D-172 · Step 55: a refused file inside a package is named (SEC-002)</h3>
+<ul>
+<li><strong>Context:</strong> when a content file of an imported package does not hold what its type says (text in a <code>.png</code>), Lumi&#39;s
+file check refuses it, but Lumi turns the refusal into a general <code>upload-validation-error</code>, so the author got
+«bad request» with no file named (D-155 noted this).</li>
+<li><strong>Decision:</strong> the file check is wrapped so that, inside a package import, its first refusal is remembered with the
+file (<code>AsyncLocalStorage</code>, one record per import), and the editor&#39;s <code>uploadPackage</code> turns Lumi&#39;s general error
+into <code>upload.package.typeMismatch</code>, which names the file as the package names it (<code>content/…</code>), in nn, nb and en
+(<code>packageFileRefusals.ts</code>).</li>
+<li><strong>SECURITY:</strong> nothing else changes: the same files are refused by the same check, in Lumi&#39;s order, malware scan
+first (SEC-006), and the import stops as before. A first version ran the check while unpacking, before the virus
+scan; it was dropped, because a picture holding a virus would then have been reported as a wrong type and never
+scanned.</li>
+<li><strong>Consequences:</strong> a good picture before the refused file stays in the author&#39;s temporary storage until the
+temporary-file clean-up removes it (two hours), as before this step.</li>
+<li><strong>Test:</strong> <code>packageFileRefusals.test.ts</code> (the message, two imports at once, other failures unchanged) and
+<code>packageImportFileTypes.int.test.ts</code> (the message through the import route; the refused file is not stored);
+<code>malwareScan.int.test.ts</code> still passes unchanged.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15753,7 +15882,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 51 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-168; session log, steps 1–51); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 55 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-172; session log, steps 1–55); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>

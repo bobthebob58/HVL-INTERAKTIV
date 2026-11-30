@@ -185,7 +185,7 @@ describe('[H5P-008] the H5P texts in content/h5p-tekstar/', () => {
     expect(code).toBe(1);
     expect(lines).toContainEqual(
       expect.stringMatching(
-        /library-texts\.nn\.yaml:\d+: libraries\.H5P\.MultiChoice 1\.16\.defaults\.UI\.submitAnswerButton\.nn: must not hold < or >/,
+        /library-texts\.nn\.yaml:\d+: libraries\.H5P\.\w+ \d+\.\d+\.defaults\.[\w.[\]]+\.nn: must not hold < or >/,
       ),
     );
   });

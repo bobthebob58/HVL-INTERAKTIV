@@ -1,16 +1,17 @@
 /**
- * contentTypeTitles — the editor's content-type list shows a Nynorsk author HVL's Nynorsk name of each type.
+ * contentTypeTitles — the editor's content-type list shows a Nynorsk or a Bokmål author HVL's name of each type in
+ * their language.
  *
  * Why: Lumi builds the list from the installed libraries' own English titles and translates only entries of the
  *      Hub's list, which HVL keeps empty offline (./offlineContentTypeCache.ts), so the list said «Multiple Choice»
  *      where the rest of the editor, which names a library through the translation function, now says «Fleirval»
- *      (D-168). The names come straight from HVL's texts, for a Nynorsk author only, so Bokmål and English authors
- *      keep the list as Lumi builds it (Lumi does not translate names for English either, LibraryManager).
+ *      (D-168, and for Bokmål D-170). The names come straight from HVL's texts, for a Nynorsk or Bokmål author, so
+ *      English authors keep the list as Lumi builds it (Lumi does not translate names for English either).
  * Spec: H5P-008
  * Invariants:
- *   - Only an author whose language reduces to nn (./HvlTranslationCallback.ts `normaliseH5pLanguage`) gets HVL's
- *     names, a request without a language included (Nynorsk is HVL's default); for any other language the wrapped
- *     method's answer is returned as it is.
+ *   - Only an author whose language reduces to nn or nb (./HvlTranslationCallback.ts `normaliseH5pLanguage`) gets
+ *     HVL's names of that language, a request without a language counting as nn (HVL's default); for English, or a
+ *     language without names, the wrapped method's answer is returned as it is.
  *   - Only `title` changes, and only for a type HVL names; the list the wrapped method returns is never changed in
  *     place, so the ten types, none installable, stay as ./HvlH5PEditor.ts filters them.
  *   - Without names the editor is not wrapped at all.
@@ -35,20 +36,22 @@ export interface ContentTypeListSource {
 }
 
 /**
- * Makes the editor's content-type list carry HVL's Nynorsk names for a Nynorsk author.
+ * Makes the editor's content-type list carry HVL's names for a Nynorsk and a Bokmål author.
  * @param editor - The editor; its `getContentTypeCache` is wrapped on this instance.
- * @param names - HVL's Nynorsk names by machine name (`titles` of `h5p-server-texts.nn.yaml`); empty for none.
+ * @param byLanguage - HVL's names by language and machine name (`titles` of `h5p-server-texts.*.yaml`).
  * @spec H5P-008
  */
 export function localizeContentTypeTitles(
   editor: ContentTypeListSource,
-  names: Readonly<Record<string, string>>,
+  byLanguage: Readonly<Partial<Record<'nn' | 'nb', Readonly<Record<string, string>>>>>,
 ): void {
-  if (Object.keys(names).length === 0) return;
+  if (Object.values(byLanguage).every((names) => Object.keys(names ?? {}).length === 0)) return;
   const list = editor.getContentTypeCache.bind(editor);
   editor.getContentTypeCache = async (user, language) => {
     const info = await list(user, language);
-    if (normaliseH5pLanguage(language) !== 'nn') return info;
+    const locale = normaliseH5pLanguage(language);
+    const names = locale === 'en' ? undefined : byLanguage[locale];
+    if (!names || Object.keys(names).length === 0) return info;
     const libraries = info.libraries.map((type) =>
       Object.hasOwn(names, type.machineName)
         ? { ...type, title: names[type.machineName] ?? type.title }

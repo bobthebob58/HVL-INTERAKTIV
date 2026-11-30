@@ -103,6 +103,7 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['editorErrors.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrors.js'],
   ['editorErrorLinks.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrorLinks.js'],
   ['editorTexts.js', '@hvl-interaktiv/hvl-h5p-theme/editorTexts.js'],
+  ['playerTexts.js', '@hvl-interaktiv/hvl-h5p-theme/playerTexts.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
 ];
 

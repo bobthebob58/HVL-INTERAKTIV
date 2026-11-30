@@ -624,3 +624,18 @@ core:
   reuseSuccess:
     en: ':title was successfully imported from the H5P Hub.'
     nn: ':title vart henta frå H5P-huben.'
+# Words H5P writes in its program code, not in a language file (D-171): the type list's search field, the last
+# group of the metadata form, and the heading and button of the message a learner gets when an activity has changed.
+programTexts:
+  contentTypeSearchCreatePlaceholder:
+    en: 'Search for content type to create'
+    nn: 'Søk etter innhaldstypen du vil lage'
+  metadataAdditionalInformation:
+    en: 'Additional information'
+    nn: 'Tilleggsopplysningar'
+  contentChangedTitle:
+    en: 'Data Reset'
+    nn: 'Svara dine er nullstilte'
+  contentChangedOk:
+    en: 'OK'
+    nn: 'OK'

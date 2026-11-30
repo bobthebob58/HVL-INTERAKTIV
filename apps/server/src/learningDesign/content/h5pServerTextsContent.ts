@@ -1,7 +1,8 @@
 /**
  * h5pServerTextsContent — the H5P server texts' part of the content: loads `content/h5p-tekstar/h5p-server-texts.nn.yaml`
- * (HVL's Nynorsk for the H5P server library's licence and metadata forms, core words and library names), checks it
- * against the server library's English and returns what the translation function lays over its own «nn».
+ * and `.nb.yaml` (HVL's Nynorsk and Bokmål for the H5P server library's licence and metadata forms, core words and
+ * library names, D-168, D-170), checks each against the server library's English and returns what the translation
+ * function lays over its own «nn» and «nb».
  *
  * Why: the texts are ALU's to edit without code (D-168, D-082). The server's start-up loads them with the rest of
  *      `content/` and refuses a broken file. The server library's English files come with the installed package, so
@@ -9,7 +10,7 @@
  *      libraries' titles (../../h5p/hvlServerTextResources.ts uses the texts).
  * Spec: H5P-008
  * Invariants:
- *   - The file is optional: no file is "no texts", and the server library keeps its own Nynorsk.
+ *   - Each file is optional: no file is "no texts", and the server library keeps its own texts in that language.
  *   - Every problem names the file and the line or key; nothing is returned when there is any problem.
  *   - A key of `copyright-semantics`, `metadata-semantics` or `client` must be a text of that namespace in the server
  *     library's `en.json` (its own key, never an inherited name such as `toString`), and `en` exactly that text.
@@ -27,8 +28,10 @@ import { problemAt, readContentSource, type ContentSource } from './contentSourc
 import { deepFreeze } from './deepFreeze.js';
 import {
   h5pServerTextsSchema,
+  SERVER_TEXT_LANGUAGES,
   SERVER_TEXT_NAMESPACES,
   type H5pServerTextsFile,
+  type ServerTextLanguage,
   type ServerTextNamespace,
 } from './h5pServerTextsYaml.js';
 import type { InstalledLibraryCatalogue } from './installedLibraries.js';
@@ -36,19 +39,25 @@ import { studioContentFile, type StudioContentContext } from './studioContentCon
 import { StudioContentError } from './StudioContentError.js';
 import { contentLoadFailed, type ContentLoadResult } from './yamlContentFile.js';
 
-/** The file, relative to the content folder. */
-export const H5P_SERVER_TEXTS_FILE = 'h5p-tekstar/h5p-server-texts.nn.yaml';
+/** The files, relative to the content folder; each may be absent. */
+export const H5P_SERVER_TEXTS_FILES = {
+  nn: 'h5p-tekstar/h5p-server-texts.nn.yaml',
+  nb: 'h5p-tekstar/h5p-server-texts.nb.yaml',
+} as const satisfies Record<ServerTextLanguage, string>;
 
-/** HVL's Nynorsk texts by group and key: the three namespaces' keys, and `titles` by machine name. */
+/** HVL's texts of one language by group and key: the three namespaces' keys, and `titles` by machine name. */
 export type H5pServerTexts = Readonly<
   Partial<Record<ServerTextNamespace | 'titles', Readonly<Record<string, string>>>>
 >;
 
+/** HVL's texts by language (D-170). */
+export type H5pServerTextsByLanguage = Readonly<Partial<Record<ServerTextLanguage, H5pServerTexts>>>;
+
 /** The loaded H5P server texts. */
 export interface H5pServerTextsContent {
-  readonly texts: H5pServerTexts;
-  /** The number of texts and whether the file is still a draft; undefined while there is no file. */
-  readonly summary?: { readonly nn: number; readonly draft: boolean };
+  readonly texts: H5pServerTextsByLanguage;
+  /** The number of texts per language and whether a file is still a draft; undefined while there is no file. */
+  readonly summary?: { readonly nn: number; readonly nb: number; readonly draft: boolean };
 }
 
 /** The server library's English texts of one namespace (`<namespace>/en.json`). */
@@ -108,23 +117,36 @@ function titleProblems(
 export function loadH5pServerTextsContent(
   context: StudioContentContext,
 ): ContentLoadResult<H5pServerTextsContent> {
-  const path = studioContentFile(context, H5P_SERVER_TEXTS_FILE);
-  if (!existsSync(path)) return { ok: true, value: deepFreeze({ texts: {} }) };
-  const loaded = readContentSource(path, h5pServerTextsSchema, 'yaml');
-  if (!loaded.ok) return contentLoadFailed(loaded.problems);
-  const problems = englishProblems(loaded);
-  const libraries = context.installedLibraries;
-  if (libraries?.kind === 'installed') problems.push(...titleProblems(loaded, libraries.catalogue));
-  if (problems.length > 0) return contentLoadFailed(problems);
-  const texts: Partial<Record<ServerTextNamespace | 'titles', Record<string, string>>> = {};
-  let count = 0;
-  for (const group of [...SERVER_TEXT_NAMESPACES, 'titles'] as const) {
-    const entries = Object.entries(loaded.value[group] ?? {});
-    if (entries.length > 0) texts[group] = Object.fromEntries(entries.map(([key, entry]) => [key, entry.nn]));
-    count += entries.length;
+  const files = SERVER_TEXT_LANGUAGES.map((language) => ({
+    language,
+    path: studioContentFile(context, H5P_SERVER_TEXTS_FILES[language]),
+  })).filter(({ path }) => existsSync(path));
+  if (files.length === 0) return { ok: true, value: deepFreeze({ texts: {} }) };
+  const texts: Partial<Record<ServerTextLanguage, H5pServerTexts>> = {};
+  const counts = { nn: 0, nb: 0 };
+  const problems: ContentProblem[] = [];
+  let draft = false;
+  for (const { language, path } of files) {
+    const loaded = readContentSource<H5pServerTextsFile>(path, h5pServerTextsSchema(language), 'yaml');
+    if (!loaded.ok) {
+      problems.push(...loaded.problems);
+      continue;
+    }
+    problems.push(...englishProblems(loaded));
+    const libraries = context.installedLibraries;
+    if (libraries?.kind === 'installed') problems.push(...titleProblems(loaded, libraries.catalogue));
+    const own: Partial<Record<ServerTextNamespace | 'titles', Record<string, string>>> = {};
+    for (const group of [...SERVER_TEXT_NAMESPACES, 'titles'] as const) {
+      const entries = Object.entries(loaded.value[group] ?? {});
+      if (entries.length > 0)
+        own[group] = Object.fromEntries(entries.map(([key, entry]) => [key, entry[language] ?? '']));
+      counts[language] += entries.length;
+    }
+    texts[language] = own;
+    draft ||= loaded.value.status === 'draft';
   }
-  const summary = { nn: count, draft: loaded.value.status === 'draft' };
-  return { ok: true, value: deepFreeze({ texts, summary }) };
+  if (problems.length > 0) return contentLoadFailed(problems);
+  return { ok: true, value: deepFreeze({ texts, summary: { ...counts, draft } }) };
 }
 
 /**
@@ -135,7 +157,9 @@ export function loadH5pServerTextsContent(
  */
 export function describeH5pServerTextsContent(content: H5pServerTextsContent): string | undefined {
   const { summary } = content;
-  return summary && `H5P server texts: ${summary.nn} in nn${summary.draft ? ' (draft)' : ''}`;
+  return (
+    summary && `H5P server texts: ${summary.nn} in nn, ${summary.nb} in nb${summary.draft ? ' (draft)' : ''}`
+  );
 }
 
 /**
@@ -145,7 +169,9 @@ export function describeH5pServerTextsContent(content: H5pServerTextsContent): s
  * @throws StudioContentError listing every problem in the file.
  * @spec H5P-008
  */
-export function loadH5pServerTexts(root: string = join(REPOSITORY_ROOT, 'content')): H5pServerTexts {
+export function loadH5pServerTexts(
+  root: string = join(REPOSITORY_ROOT, 'content'),
+): H5pServerTextsByLanguage {
   const loaded = loadH5pServerTextsContent({ root: resolve(root), phases: undefined, references: undefined });
   if (!loaded.ok) throw new StudioContentError(loaded.problems);
   return loaded.value.texts;

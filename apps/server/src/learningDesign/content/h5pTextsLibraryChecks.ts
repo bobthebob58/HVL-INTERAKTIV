@@ -20,6 +20,7 @@
  * Tests: apps/server/test/learningDesign/content/h5pTextsLibraryChecks.test.ts,
  *   apps/server/test/learningDesign/content/h5pTextsGroups.test.ts
  */
+import { isTextDefault } from './textDefaults.js';
 import { resolveSemanticsPath } from '../../h5p/languageOverlay/semanticsPath.js';
 import type { ContentProblem } from './contentProblem.js';
 import { problemAt, type ContentSource } from './contentSource.js';
@@ -81,7 +82,13 @@ function entryProblems(
   for (const [part, property] of FIELD_TEXT_GROUPS) {
     for (const [path, entry] of Object.entries(section[part] ?? {})) {
       const field = resolveSemanticsPath(semantics, path)?.field;
+      const english = field?.[property];
       if (!field) problems.push(problemAt(source, ['libraries', library, part, path], notAField(library)));
+      // SECURITY: a choice, a colour or a number keeps its value; a translated one would change the activity (D-169).
+      else if (part === 'defaults' && typeof english === 'string' && !isTextDefault(field, english.trim()))
+        problems.push(
+          problemAt(source, ['libraries', library, part, path], `is a setting of ${library}, not a text`),
+        );
       else
         check(
           part,

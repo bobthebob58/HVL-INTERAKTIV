@@ -36,7 +36,7 @@ const SemanticsLocalizer = (
 // proven on small resources where every language says something different.
 const LAYERED = {
   nn: { client: { onlyNn: 'nn', inAll: 'nn', emptyInNn: '' } },
-  nb: { client: { inAll: 'nb', inNbAndEn: 'nb', emptyInNn: 'nb' } },
+  nb: { client: { inAll: 'nb', inNbAndEn: 'nb', emptyInNn: 'nb', onlyNb: 'nb' } },
   en: { client: { inAll: 'en', inNbAndEn: 'en', onlyEn: 'en', emptyInNn: 'en' } },
 };
 
@@ -89,12 +89,11 @@ describe('[H5P-008] HvlTranslationCallback', () => {
   it('[H5P-008] the language can be chosen per user', () => {
     // Arrange
     const t = createHvlTranslationCallback(LAYERED);
-
     // Act and assert: one callback serves every user; the language of one call does not stick.
     expect(['nn', 'nb', 'en'].map((language) => t('client:inAll', language))).toEqual(['nn', 'nb', 'en']);
-    // From nb the chain is nb → en: a Bokmål reader never gets Nynorsk-only text.
+    // From nb the chain is nb → en, from en only en (D-170): no reader gets the other Norwegian form, nor English Bokmål.
     expect(t('client:onlyNn', 'nb')).toBe('client:onlyNn');
-
+    expect(t('client:onlyNb', 'en')).toBe('client:onlyNb');
     expect(lumi('client:fullscreen', 'nn')).toBe('Full skjerm');
     expect(lumi('client:fullscreen', 'nb')).toBe('Full skjerm');
     expect(lumi('client:fullscreen', 'en')).toBe('Fullscreen');

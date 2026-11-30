@@ -7,6 +7,8 @@
  *      the editor page hands the author's language's texts to H5P's editor (../../h5p/render/editorIntegration.ts).
  * Spec: H5P-008
  * Invariants:
+ *   - The `programTexts` groups (D-171) load beside `core`; against the installed H5P files, `content:check` refuses
+ *     a word the program code no longer writes (./programTexts.ts).
  *   - The two files come together: neither is "no texts" (the editor keeps its own); one alone is a problem naming
  *     the missing one.
  *   - Every problem names the file and the line or key; nothing is returned when there is any problem.
@@ -19,7 +21,7 @@
  *   apps/server/test/learningDesign/content/editorTextsInstalled.test.ts
  */
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { contentDisplayPath, REPOSITORY_ROOT, type ContentProblem } from './contentProblem.js';
 import { problemAt, readContentSource, type ContentSource } from './contentSource.js';
 import { deepFreeze } from './deepFreeze.js';
@@ -30,6 +32,7 @@ import {
   type EditorTextsFile,
 } from './editorTextsYaml.js';
 import type { InstalledEditorEnglish } from './installedEditorTexts.js';
+import { PROGRAM_TEXT_KEYS, programTextProblem, type ProgramTextKey } from './programTexts.js';
 import { studioContentFile, type StudioContentContext } from './studioContentContext.js';
 import { StudioContentError } from './StudioContentError.js';
 import { contentLoadFailed, type ContentLoadResult } from './yamlContentFile.js';
@@ -43,9 +46,16 @@ export const EDITOR_TEXTS_FILES = {
 /** HVL's texts for the editor, by interface language and editor key; empty while there are no files. */
 export type EditorTexts = Readonly<Partial<Record<EditorTextLanguage, Readonly<Record<string, string>>>>>;
 
+/** HVL's texts for words H5P writes in its program code (./programTexts.ts, D-171), by interface language. */
+export type ProgramTexts = Readonly<
+  Partial<Record<EditorTextLanguage, Readonly<Partial<Record<ProgramTextKey, string>>>>>
+>;
+
 /** The loaded editor texts. */
 export interface EditorTextsContent {
   readonly texts: EditorTexts;
+  /** The `programTexts` groups; empty while the files have none. */
+  readonly programTexts?: ProgramTexts;
   /** Entries per language, the files still drafts and whether each `en` was compared with the installed editor's. */
   readonly summary?: {
     readonly nn: number;
@@ -64,6 +74,13 @@ function installedProblems(
       ? [{ file: contentDisplayPath(english.file), message: 'is missing: run npm run h5p:fetch-core' }]
       : [];
   const problems: ContentProblem[] = [];
+  // WHY: the editor's en.js lies in <h5p>/editor/language; the program code in <h5p>/editor and <h5p>/core.
+  const h5pFolder = dirname(dirname(dirname(english.file)));
+  for (const source of sources)
+    for (const key of PROGRAM_TEXT_KEYS) {
+      const problem = source.value.programTexts?.[key] && programTextProblem(key, h5pFolder);
+      if (problem) problems.push(problemAt(source, ['programTexts', key, 'en'], problem));
+    }
   for (const source of sources)
     for (const [key, entry] of Object.entries(source.value.core)) {
       const installed = Object.hasOwn(english.texts, key) ? english.texts[key] : undefined;
@@ -106,10 +123,15 @@ export function loadEditorTextsContent(context: StudioContentContext): ContentLo
     problems.push(...installedProblems(sources, context.installedEditorEnglish));
   if (problems.length > 0) return contentLoadFailed(problems);
   const texts: Partial<Record<EditorTextLanguage, Record<string, string>>> = {};
+  const programTexts: Partial<Record<EditorTextLanguage, Partial<Record<ProgramTextKey, string>>>> = {};
   EDITOR_TEXT_LANGUAGES.forEach((language, index) => {
     const own: Record<string, string> = {};
     for (const [key, entry] of Object.entries(sources[index]!.value.core)) own[key] = entry[language] ?? '';
     texts[language] = own;
+    const program = sources[index]!.value.programTexts ?? {};
+    programTexts[language] = Object.fromEntries(
+      PROGRAM_TEXT_KEYS.flatMap((key) => (program[key] ? [[key, program[key][language] ?? '']] : [])),
+    );
   });
   const english = context.installedEditorEnglish;
   const summary = {
@@ -119,7 +141,7 @@ export function loadEditorTextsContent(context: StudioContentContext): ContentLo
     editorCheck:
       english === undefined ? 'not-requested' : english.kind === 'installed' ? 'checked' : 'editor-missing',
   } as const;
-  return { ok: true, value: deepFreeze({ texts, summary }) };
+  return { ok: true, value: deepFreeze({ texts, programTexts, summary }) };
 }
 
 /**
@@ -152,4 +174,18 @@ export function loadEditorTexts(root: string = join(REPOSITORY_ROOT, 'content'))
   const loaded = loadEditorTextsContent({ root: resolve(root), phases: undefined, references: undefined });
   if (!loaded.ok) throw new StudioContentError(loaded.problems);
   return loaded.value.texts;
+}
+
+/**
+ * Loads HVL's texts for words in H5P's program code from the content folder; used where no start-up content is
+ * passed in (the seed command, tests).
+ * @param root - The content folder; the repository's `content/` by default.
+ * @returns The texts by interface language; empty without files.
+ * @throws StudioContentError when a file breaks its rules.
+ * @spec H5P-008
+ */
+export function loadProgramTexts(root: string = join(REPOSITORY_ROOT, 'content')): ProgramTexts {
+  const loaded = loadEditorTextsContent({ root: resolve(root), phases: undefined, references: undefined });
+  if (!loaded.ok) throw new StudioContentError(loaded.problems);
+  return loaded.value.programTexts ?? {};
 }

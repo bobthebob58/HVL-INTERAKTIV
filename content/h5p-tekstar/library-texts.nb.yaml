@@ -30,10 +30,13 @@ libraries:
         nb: 'Vis svar. Oppgaven blir merket med riktige svar.'
       UI.a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
-        nb: 'Prøv igjen. Alle svar blir nullstilt, og oppgaven starter på nytt.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
       confirmCheck.header:
         en: 'Finish ?'
         nb: 'Ferdig?'
+      UI.showSolutionButton:
+        en: 'Show solution'
+        nb: 'Vis svar'
     labels:
       UI.submitAnswerButton:
         en: 'Submit answer button label'
@@ -56,6 +59,159 @@ libraries:
       UI.a11yRetry:
         en: 'Assistive technology description for "Retry" button'
         nb: 'Beskrivelse av «Prøv igjen»-knappen for assisterende teknologi'
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+      answers[]:
+        en: 'Option'
+        nb: 'Alternativ'
+      answers[].correct:
+        en: 'Correct'
+        nb: 'Riktig'
+      UI:
+        en: 'User interface translations for multichoice'
+        nb: 'Oversettelse av brukergrensesnittet i flervalg'
+      UI.checkAnswerButton:
+        en: 'Check answer button label'
+        nb: 'Navn på «Sjekk»-knappen'
+      UI.showSolutionButton:
+        en: 'Show solution button label'
+        nb: 'Navn på «Vis svar»-knappen'
+      UI.tryAgainButton:
+        en: 'Retry button label'
+        nb: 'Navn på «Prøv igjen»-knappen'
+      UI.tipsLabel:
+        en: 'Tip label'
+        nb: 'Navn på tipset'
+      UI.tipAvailable:
+        en: 'Tip Available (not displayed)'
+        nb: 'Tips finnes (vises ikke)'
+      UI.feedbackAvailable:
+        en: 'Feedback Available (not displayed)'
+        nb: 'Tilbakemelding finnes (vises ikke)'
+      UI.wrongAnswer:
+        en: 'Wrong Answer (not displayed)'
+        nb: 'Feil svar (vises ikke)'
+      UI.shouldCheck:
+        en: 'Option should have been checked'
+        nb: 'Alternativet skulle vært krysset av'
+      UI.shouldNotCheck:
+        en: 'Option should not have been checked'
+        nb: 'Alternativet skulle ikke vært krysset av'
+      UI.noInput:
+        en: 'Text for "Requires answer" message'
+        nb: 'Tekst i meldingen «Krever svar»'
+      behaviour:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+      behaviour.enableRetry:
+        en: 'Enable "Retry" button'
+        nb: 'Slå på «Prøv igjen»-knappen'
+      behaviour.enableSolutionsButton:
+        en: 'Enable "Show Solution" button'
+        nb: 'Slå på «Vis svar»-knappen'
+      behaviour.enableCheckButton:
+        en: 'Enable "Check" button'
+        nb: 'Slå på «Sjekk»-knappen'
+      behaviour.type:
+        en: 'Question Type'
+        nb: 'Spørsmålstype'
+      behaviour.singlePoint:
+        en: 'Give one point for the whole task'
+        nb: 'Gi ett poeng for hele oppgaven'
+      behaviour.randomAnswers:
+        en: 'Randomize answers'
+        nb: 'Tilfeldig rekkefølge på svarene'
+      behaviour.showSolutionsRequiresInput:
+        en: 'Require answer before the solution can be viewed'
+        nb: 'Krev svar før løsningen kan vises'
+      behaviour.confirmCheckDialog:
+        en: 'Show confirmation dialog on "Check"'
+        nb: 'Vis bekreftelsesdialog ved «Sjekk»'
+      behaviour.confirmRetryDialog:
+        en: 'Show confirmation dialog on "Retry"'
+        nb: 'Vis bekreftelsesdialog ved «Prøv igjen»'
+      behaviour.autoCheck:
+        en: 'Automatically check answers'
+        nb: 'Sjekk svarene automatisk'
+      behaviour.passPercentage:
+        en: 'Pass percentage'
+        nb: 'Prosent for bestått'
+      behaviour.showScorePoints:
+        en: 'Show score points'
+        nb: 'Vis poeng'
+      confirmCheck:
+        en: 'Check confirmation dialog'
+        nb: 'Bekreftelsesdialog ved «Sjekk»'
+      confirmRetry:
+        en: 'Retry confirmation dialog'
+        nb: 'Bekreftelsesdialog ved «Prøv igjen»'
+      confirmRetry.header:
+        en: 'Header text'
+        nb: 'Overskrift'
+      confirmRetry.body:
+        en: 'Body text'
+        nb: 'Brødtekst'
+      confirmRetry.cancelLabel:
+        en: 'Cancel button label'
+        nb: 'Navn på avbryt-knappen'
+      confirmRetry.confirmLabel:
+        en: 'Confirm button label'
+        nb: 'Navn på bekreft-knappen'
+    descriptions:
+      UI.scoreBarLabel:
+        en: 'Available variables are :num and :total'
+        nb: 'Tilgjengelige variabler er :num og :total'
+      UI.tipAvailable:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+      UI.feedbackAvailable:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+      UI.readFeedback:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+      UI.wrongAnswer:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+      UI.correctAnswer:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+      behaviour:
+        en: 'These options will let you control how the task behaves.'
+        nb: 'Med disse innstillingene styrer du hvordan oppgaven oppfører seg.'
+      behaviour.type:
+        en: 'Select the look and behaviour of the question.'
+        nb: 'Velg hvordan spørsmålet ser ut og oppfører seg.'
+      behaviour.singlePoint:
+        en: 'Enable to give a total of one point for multiple correct answers. This will not be an option in "Single answer" mode.'
+        nb: 'Slå på for å gi ett poeng totalt for flere riktige svar. Dette kan ikke velges i modusen «Ett svar».'
+      behaviour.randomAnswers:
+        en: 'Enable to randomize the order of the answers on display.'
+        nb: 'Slå på for å vise svarene i tilfeldig rekkefølge.'
+      behaviour.autoCheck:
+        en: "Enabling this option will make accessibility suffer, make sure you know what you're doing."
+        nb: 'Slår du på dette, blir tilgjengeligheten dårligere. Vær sikker på hva du gjør.'
+      behaviour.passPercentage:
+        en: "This setting often won't have any effect. It is the percentage of the total score required for getting 1 point when one point for the entire task is enabled, and for getting result.success in xAPI statements."
+        nb: 'Denne innstillingen har ofte ingen virkning. Den er prosenten av samlet poengsum som trengs for å få 1 poeng når ett poeng for hele oppgaven er slått på, og for å få result.success i xAPI-utsagn.'
+      behaviour.showScorePoints:
+        en: "Show points earned for each answer. This will not be an option in 'Single answer' mode or if 'Give one point for the whole task' option is enabled."
+        nb: 'Vis poengene for hvert svar. Dette kan ikke velges i modusen «Ett svar» eller når «Gi ett poeng for hele oppgaven» er slått på.'
+    entities:
+      answers:
+        en: 'option'
+        nb: 'alternativ'
+    options:
+      behaviour.type=auto:
+        en: 'Automatic'
+        nb: 'Automatisk'
+      behaviour.type=multi:
+        en: 'Multiple Choice (Checkboxes)'
+        nb: 'Flere svar (avkrysningsbokser)'
+      behaviour.type=single:
+        en: 'Single Choice (Radio Buttons)'
+        nb: 'Ett svar (radioknapper)'
   H5P.QuestionSet 1.21:
     defaults:
       texts.previous:
@@ -83,6 +239,19 @@ libraries:
       texts.noQuestionAdded:
         en: 'Message displayed when no question has been added'
         nb: 'Melding når ingen oppgave er lagt til'
+      introPage.backgroundImageAltText:
+        en: 'Alternative text'
+        nb: 'Alternativ tekst'
+      override:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+    descriptions:
+      introPage.backgroundImageAltText:
+        en: 'If the browser can''t load the image this text will be displayed instead. Also used by "text-to-speech" readers.'
+        nb: 'Hvis nettleseren ikke kan laste bildet, vises denne teksten i stedet. Skjermlesere leser den også opp.'
+      progressType:
+        en: 'Question set progress indicator style. Will be Textual if backwards navigation is disabled.'
+        nb: 'Hvordan fremdriften i spørsmålssettet vises. Blir tekst hvis navigering bakover er slått av.'
   H5P.BranchingScenario 1.10:
     defaults:
       branchingScenario.content[].proceedButtonText:
@@ -110,6 +279,148 @@ libraries:
       branchingScenario.l10n.fullscreenAria:
         en: 'Aria label for fullscreen button'
         nb: 'Navn på fullskjermknappen for skjermlesere'
+      branchingScenario:
+        en: 'Branching Scenario Editor'
+        nb: 'Redigering av forgrenet scenario'
+      branchingScenario.title:
+        en: 'Title'
+        nb: 'Tittel'
+      branchingScenario.startScreen:
+        en: 'Start screen'
+        nb: 'Startbilde'
+      branchingScenario.startScreen.startScreenAltText:
+        en: 'Image alternative text'
+        nb: 'Alternativ tekst til bildet'
+      branchingScenario.endScreens:
+        en: 'List of end screens'
+        nb: 'Liste over sluttbilder'
+      branchingScenario.endScreens[]:
+        en: 'End screen'
+        nb: 'Sluttbilde'
+      branchingScenario.endScreens[].endScreenTitle:
+        en: 'Title'
+        nb: 'Tittel'
+      branchingScenario.endScreens[].endScreenSubtitle:
+        en: 'Text'
+        nb: 'Tekst'
+      branchingScenario.endScreens[].endScreenImage:
+        en: 'Image'
+        nb: 'Bilde'
+      branchingScenario.endScreens[].endScreenScore:
+        en: 'Score'
+        nb: 'Poeng'
+      branchingScenario.endScreens[].contentId:
+        en: 'Content ID'
+        nb: 'Innholds-ID'
+      branchingScenario.content:
+        en: 'List of branching scenario content'
+        nb: 'Liste over innholdet i det forgrenede scenarioet'
+      branchingScenario.content[].showContentTitle:
+        en: 'Show content title in view'
+        nb: 'Vis tittelen på innholdet'
+      branchingScenario.content[].forceContentFinished:
+        en: 'Override require content finished'
+        nb: 'Overstyr kravet om at innholdet må være fullført'
+      branchingScenario.content[].feedback:
+        en: 'Feedback'
+        nb: 'Tilbakemelding'
+      branchingScenario.content[].feedback.title:
+        en: 'Feedback title'
+        nb: 'Tittel på tilbakemeldingen'
+      branchingScenario.content[].feedback.subtitle:
+        en: 'Feedback text'
+        nb: 'Tekst i tilbakemeldingen'
+      branchingScenario.content[].feedback.image:
+        en: 'Feedback image'
+        nb: 'Bilde i tilbakemeldingen'
+      branchingScenario.content[].feedback.endScreenScore:
+        en: 'Score for this scenario'
+        nb: 'Poeng for dette scenarioet'
+      branchingScenario.content[].contentBehaviour:
+        en: 'Navigate back'
+        nb: 'Tillat å gå tilbake'
+      branchingScenario.scoringOptionGroup:
+        en: 'Scoring options'
+        nb: 'Poengvalg'
+      branchingScenario.scoringOptionGroup.scoringOption:
+        en: 'Scoring options'
+        nb: 'Poengvalg'
+      branchingScenario.scoringOptionGroup.includeInteractionsScores:
+        en: 'Include scores from interactions within the Branching Scenario'
+        nb: 'Ta med poeng fra oppgaver inne i det forgrenede scenarioet'
+      branchingScenario.behaviour:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+      branchingScenario.behaviour.forceContentFinished:
+        en: 'Required to watch'
+        nb: 'Må ses'
+      branchingScenario.behaviour.randomizeBranchingQuestions:
+        en: 'Randomize Branching Questions'
+        nb: 'Tilfeldig rekkefølge på forgreningsspørsmålene'
+      branchingScenario.l10n:
+        en: 'Localization'
+        nb: 'Oversettelse'
+      branchingScenario.l10n.startScreenButtonText:
+        en: 'Text for the button on the start screen'
+        nb: 'Tekst på knappen på startbildet'
+      branchingScenario.l10n.endScreenButtonText:
+        en: 'Text for the button on the end screen'
+        nb: 'Tekst på knappen på sluttbildet'
+      branchingScenario.l10n.scoreText:
+        en: 'Label for score on the end screen'
+        nb: 'Navn på poengene på sluttbildet'
+    descriptions:
+      branchingScenario.content[].showContentTitle:
+        en: 'If selected, the user will see the content title in the top bar above this content.'
+        nb: 'Er dette valgt, ser brukeren tittelen på innholdet i linjen over det.'
+      branchingScenario.content[].forceContentFinished:
+        en: 'Override the individual settings for requiring the content to be finished before activating the "Proceed" button. Will not have any effect if the content doesn''t indicate if it was "finished", e.g. images or course presentations with just one slide.'
+        nb: 'Overstyr de enkelte innstillingene om at innholdet må være fullført før «Gå videre»-knappen kan brukes. Har ingen virkning hvis innholdet ikke sier fra når det er fullført, for eksempel bilder eller kurspresentasjoner med bare ett lysbilde.'
+      branchingScenario.scoringOptionGroup.includeInteractionsScores:
+        en: 'If chosen scores from for instance Interactive Videos will be added to the total score obtained. If not chosen only scores specified in the feedback sections of the content items, branching questions and end scenarios will count.'
+        nb: 'Er dette valgt, blir poeng fra for eksempel interaktive videoer lagt til samlet poengsum. Er det ikke valgt, teller bare poeng som er satt i tilbakemeldingene til innholdet, i forgreningsspørsmålene og i sluttscenarioene.'
+    entities:
+      branchingScenario.endScreens:
+        en: 'end screen'
+        nb: 'sluttbilde'
+      branchingScenario.content:
+        en: 'content'
+        nb: 'innhold'
+    placeholders:
+      branchingScenario.startScreen.startScreenTitle:
+        en: 'Title for your course'
+        nb: 'Tittel på kurset'
+      branchingScenario.startScreen.startScreenSubtitle:
+        en: 'Details about the course'
+        nb: 'Opplysninger om kurset'
+    options:
+      branchingScenario.content[].forceContentFinished=useBehavioural:
+        en: 'Use behavioural setting'
+        nb: 'Bruk innstillingen for atferd'
+      branchingScenario.content[].forceContentFinished=enabled:
+        en: 'Enabled'
+        nb: 'På'
+      branchingScenario.content[].forceContentFinished=disabled:
+        en: 'Disabled'
+        nb: 'Av'
+      branchingScenario.content[].contentBehaviour=useBehavioural:
+        en: 'Use behavioural setting'
+        nb: 'Bruk innstillingen for atferd'
+      branchingScenario.content[].contentBehaviour=enabled:
+        en: 'Enabled'
+        nb: 'På'
+      branchingScenario.content[].contentBehaviour=disabled:
+        en: 'Disabled'
+        nb: 'Av'
+      branchingScenario.scoringOptionGroup.scoringOption=static-end-score:
+        en: 'Statically set score for each end scenario'
+        nb: 'Fast poengsum for hvert sluttscenario'
+      branchingScenario.scoringOptionGroup.scoringOption=dynamic-score:
+        en: 'Dynamically calculate score from user answers'
+        nb: 'Regn ut poeng fra svarene til brukeren'
+      branchingScenario.scoringOptionGroup.scoringOption=no-score:
+        en: 'No scoring'
+        nb: 'Ingen poeng'
   H5P.InteractiveVideo 1.28:
     defaults:
       l10n.endcardQuestion:
@@ -118,6 +429,29 @@ libraries:
       l10n.endCardTableRowSummaryWithoutScore:
         en: 'You have answered the @question that appeared after @minutes minutes and @seconds seconds.'
         nb: 'Du har svart på spørsmål @question, som kom etter @minutes minutter og @seconds sekunder.'
+      l10n.pause:
+        en: 'Pause'
+        nb: 'Pause'
+    labels:
+      interactiveVideo.assets.interactions[].goto.type:
+        en: 'Type'
+        nb: 'Type'
+      interactiveVideo.assets.interactions[].goto.url:
+        en: 'URL'
+        nb: 'Nettadresse'
+      interactiveVideo.assets.interactions[].goto.url.url:
+        en: 'URL'
+        nb: 'Nettadresse'
+      override.hasNoAutoPause:
+        en: 'Deactivate auto-pause'
+        nb: 'Slå av automatisk pause'
+      l10n.endcardQuestion:
+        en: 'Submit screen question label'
+        nb: 'Navn på spørsmål på innsendingsbildet'
+    descriptions:
+      override.hasNoAutoPause:
+        en: 'Prevents video from pausing automatically if video gets hidden.'
+        nb: 'Hindrer at videoen settes på pause av seg selv når den blir skjult.'
   H5P.ImageHotspots 1.11:
     defaults:
       untitledHotspotLabel:
@@ -126,6 +460,111 @@ libraries:
       containsAudioVideoLabel:
         en: 'Contains Audio/Video'
         nb: 'Inneholder lyd eller video'
+    labels:
+      globalIconType:
+        en: 'Global hotspot Icon'
+        nb: 'Felles ikon for klikkpunktene'
+      globalIcon:
+        en: 'Predefined icon'
+        nb: 'Ferdig ikon'
+      globalIconImage:
+        en: 'Uploaded image'
+        nb: 'Opplastet bilde'
+      globalColor:
+        en: 'Hotspot color'
+        nb: 'Farge på klikkpunktene'
+      hotspots[]:
+        en: 'Hotspot'
+        nb: 'Klikkpunkt'
+      hotspots[].hotspotIconType:
+        en: 'Custom hotspot icon'
+        nb: 'Eget ikon for klikkpunktet'
+      hotspots[].hotspotIcon:
+        en: 'Predefined icon'
+        nb: 'Ferdig ikon'
+      hotspots[].hotspotIconImage:
+        en: 'Uploaded image'
+        nb: 'Opplastet bilde'
+      hotspots[].hotspotColor:
+        en: 'Hotspot color'
+        nb: 'Farge på klikkpunktene'
+      untitledHotspotLabel:
+        en: 'Fallback label for hotspots without a header'
+        nb: 'Reservenavn for klikkpunkt uten overskrift'
+      containsAudioVideoLabel:
+        en: 'Label for assistive technologies denoting that hotspot contains Audio/Video'
+        nb: 'Tekst for skjermlesere som sier at klikkpunktet har lyd eller video'
+    descriptions:
+      globalIcon:
+        en: 'Using a predefined icon for the hotspots.'
+        nb: 'Klikkpunktene bruker et ferdig ikon.'
+      globalColor:
+        en: 'The color of the hotspots'
+        nb: 'Fargen på klikkpunktene'
+      hotspots[].hotspotIcon:
+        en: 'Using a predefined icon for the hotspot.'
+        nb: 'Klikkpunktet bruker et ferdig ikon.'
+      hotspots[].hotspotColor:
+        en: 'The color of the hotspot'
+        nb: 'Fargen på klikkpunktet'
+    options:
+      globalIconType=icon:
+        en: 'Predefined icon'
+        nb: 'Ferdig ikon'
+      globalIconType=numbers:
+        en: 'Consecutive numbers'
+        nb: 'Fortløpende tall'
+      globalIcon=plus:
+        en: 'Plus'
+        nb: 'Pluss'
+      globalIcon=minus:
+        en: 'Minus'
+        nb: 'Minus'
+      globalIcon=times:
+        en: 'Times'
+        nb: 'Ganger'
+      globalIcon=check:
+        en: 'Check'
+        nb: 'Sjekk'
+      globalIcon=question:
+        en: 'Question'
+        nb: 'Spørsmål'
+      globalIcon=info:
+        en: 'Info'
+        nb: 'Info'
+      globalIcon=exclamation:
+        en: 'Exclamation'
+        nb: 'Utropstegn'
+      hotspots[].hotspotIconType=default:
+        en: 'Default'
+        nb: 'Standard'
+      hotspots[].hotspotIconType=icon:
+        en: 'Predefined icon'
+        nb: 'Ferdig ikon'
+      hotspots[].hotspotIconType=image:
+        en: 'Uploaded image'
+        nb: 'Opplastet bilde'
+      hotspots[].hotspotIcon=plus:
+        en: 'Plus'
+        nb: 'Pluss'
+      hotspots[].hotspotIcon=minus:
+        en: 'Minus'
+        nb: 'Minus'
+      hotspots[].hotspotIcon=times:
+        en: 'Times'
+        nb: 'Ganger'
+      hotspots[].hotspotIcon=check:
+        en: 'Check'
+        nb: 'Sjekk'
+      hotspots[].hotspotIcon=question:
+        en: 'Question'
+        nb: 'Spørsmål'
+      hotspots[].hotspotIcon=info:
+        en: 'Info'
+        nb: 'Info'
+      hotspots[].hotspotIcon=exclamation:
+        en: 'Exclamation'
+        nb: 'Utropstegn'
   H5P.CoursePresentation 1.28:
     defaults:
       l10n.resultHeader:
@@ -143,6 +582,25 @@ libraries:
       l10n.confirmDialogCancelLabel:
         en: 'Cancel'
         nb: 'Avbryt'
+    labels:
+      presentation.slides[].elements[].buttonLabel:
+        en: 'Optional button label'
+        nb: 'Valgfritt navn på knappen'
+      l10n.resultHeader:
+        en: 'Header for result screen'
+        nb: 'Overskrift på resultatsiden'
+      l10n.amountCorrect:
+        en: 'Amount of correct tasks'
+        nb: 'Antall riktige oppgaver'
+      l10n.amountCorrectAria:
+        en: 'Screen reader friendly version of x/y'
+        nb: 'Skjermleservennlig versjon av x/y'
+      l10n.confirmDialogConfirmLabel:
+        en: 'Confirm button label'
+        nb: 'Navn på bekreft-knappen'
+      l10n.confirmDialogCancelLabel:
+        en: 'Cancel button label'
+        nb: 'Navn på avbryt-knappen'
   H5P.TrueFalse 1.8:
     defaults:
       l10n.submitAnswer:
@@ -159,7 +617,38 @@ libraries:
         nb: 'Vis svar. Oppgaven blir merket med riktige svar.'
       l10n.a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
-        nb: 'Prøv igjen. Alle svar blir nullstilt, og oppgaven starter på nytt.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
+      l10n.showSolutionButton:
+        en: 'Show solution'
+        nb: 'Vis svar'
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+      l10n.submitAnswer:
+        en: 'Text for "Submit" button'
+        nb: 'Tekst på «Send inn»-knappen'
+      l10n.scoreBarLabel:
+        en: 'Textual representation of the score bar for those using a readspeaker'
+        nb: 'Poenglinjen som tekst, for dem som bruker skjermleser'
+      l10n.a11yCheck:
+        en: 'Assistive technology description for "Check" button'
+        nb: 'Beskrivelse av «Sjekk»-knappen for hjelpemiddelteknologi'
+      l10n.a11yShowSolution:
+        en: 'Assistive technology description for "Show Solution" button'
+        nb: 'Beskrivelse av «Vis svar»-knappen for hjelpemiddelteknologi'
+      l10n.a11yRetry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+      behaviour.enableRetry:
+        en: 'Enable "Retry" button'
+        nb: 'Slå på «Prøv igjen»-knappen'
+      behaviour.enableSolutionsButton:
+        en: 'Enable "Show Solution" button'
+        nb: 'Slå på «Vis svar»-knappen'
+      behaviour.enableCheckButton:
+        en: 'Enable "Check" button'
+        nb: 'Slå på «Sjekk»-knappen'
   H5P.MarkTheWords 1.11:
     defaults:
       submitAnswerButton:
@@ -191,7 +680,70 @@ libraries:
         nb: 'Vis svar. Oppgaven blir merket med riktige svar.'
       a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
-        nb: 'Prøv igjen. Alle svar blir nullstilt, og oppgaven starter på nytt.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
+      showSolutionButton:
+        en: 'Show solution'
+        nb: 'Vis svar'
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+      submitAnswerButton:
+        en: 'Text for "Submit" button'
+        nb: 'Tekst på «Send inn»-knappen'
+      tryAgainButton:
+        en: 'Text for "Retry" button'
+        nb: 'Tekst på «Prøv igjen»-knappen'
+      behaviour.enableCheckButton:
+        en: 'Enable "Check" button'
+        nb: 'Slå på «Sjekk»-knappen'
+      behaviour.showScorePoints:
+        en: 'Show score points'
+        nb: 'Vis poeng'
+      scoreBarLabel:
+        en: 'Textual representation of the score bar for those using a readspeaker'
+        nb: 'Poenglinjen som tekst, for dem som bruker skjermleser'
+      a11yFullTextLabel:
+        en: 'Label for the full readable text for assistive technologies'
+        nb: 'Navn for hjelpemiddelteknologi på hele teksten'
+      a11yClickableTextLabel:
+        en: 'Label for the text where words can be marked for assistive technologies'
+        nb: 'Navn for hjelpemiddelteknologi på teksten der ord kan merkes'
+      a11ySolutionModeHeader:
+        en: 'Solution mode header for assistive technologies'
+        nb: 'Overskrift for hjelpemiddelteknologi når løsningen vises'
+      a11yCheckingHeader:
+        en: 'Checking mode header for assistive technologies'
+        nb: 'Overskrift for hjelpemiddelteknologi når svarene sjekkes'
+      a11yCheck:
+        en: 'Assistive technology description for "Check" button'
+        nb: 'Beskrivelse av «Sjekk»-knappen for hjelpemiddelteknologi'
+      a11yShowSolution:
+        en: 'Assistive technology description for "Show Solution" button'
+        nb: 'Beskrivelse av «Vis svar»-knappen for hjelpemiddelteknologi'
+      a11yRetry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+    descriptions:
+      behaviour.showScorePoints:
+        en: 'Show points earned for each answer.'
+        nb: 'Vis poengene for hvert svar.'
+      correctAnswer:
+        en: 'Text used to indicate that an answer is correct'
+        nb: 'Tekst som viser at et svar er riktig'
+      incorrectAnswer:
+        en: 'Text used to indicate that an answer is incorrect'
+        nb: 'Tekst som viser at et svar er feil'
+      missedAnswer:
+        en: 'Text used to indicate that an answer is missing'
+        nb: 'Tekst som viser at et svar mangler'
+      displaySolutionDescription:
+        en: 'This text tells the user that the tasks has been updated with the solution.'
+        nb: 'Denne teksten forteller brukeren at oppgaven er oppdatert med løsningen.'
+    placeholders:
+      taskDescription:
+        en: 'Click on all the verbs in the text that follows.'
+        nb: 'Klikk på alle verbene i teksten nedenfor.'
   H5P.SingleChoiceSet 1.11:
     defaults:
       l10n.nextButton:
@@ -202,7 +754,7 @@ libraries:
         nb: 'Vis resultatet'
       l10n.a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
-        nb: 'Prøv igjen. Alle svar blir nullstilt, og oppgaven starter på nytt.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
       l10n.resultHeader:
         en: 'Your result:'
         nb: 'Resultatet ditt:'
@@ -215,6 +767,35 @@ libraries:
       l10n.resultScoreTableHeader:
         en: 'Score'
         nb: 'Poeng'
+    labels:
+      l10n.nextButton:
+        en: 'Visual label for the "Next" button'
+        nb: 'Synlig navn på «Neste»-knappen'
+      l10n.showResultsButtonLabel:
+        en: 'Label for the "Show results" button'
+        nb: 'Navn på «Vis resultat»-knappen'
+      l10n.a11yRetry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+      l10n.resultHeader:
+        en: 'The main header of the result screen'
+        nb: 'Hovedoverskriften på resultatsiden'
+      l10n.totalScore:
+        en: 'The score header of the result screen'
+        nb: 'Poengoverskriften på resultatsiden'
+      l10n.resultTableHeader:
+        en: 'The Question header of the result screen table'
+        nb: 'Overskriften for spørsmål i tabellen på resultatsiden'
+      l10n.resultScoreTableHeader:
+        en: 'The Score header of the result screen table'
+        nb: 'Overskriften for poeng i tabellen på resultatsiden'
+      l10n.correctAnswerIntroduction:
+        en: 'Correct answer introduction'
+        nb: 'Innledning til riktig svar'
+    descriptions:
+      behaviour.enableSolutionsButton:
+        en: 'This feature is not applicable when the new look and feel is enabled.'
+        nb: 'Dette gjelder ikke når det nye utseendet er slått på.'
   H5P.Summary 1.10:
     defaults:
       labelIncorrect:
@@ -229,6 +810,52 @@ libraries:
       progressText:
         en: 'Progress :num of :total'
         nb: 'Fremdrift :num av :total'
+    labels:
+      overallFeedback.overallFeedback:
+        en: 'Define custom feedback for any score range'
+        nb: 'Lag egen tilbakemelding for hvert poengintervall'
+      overallFeedback.overallFeedback[].from:
+        en: 'Score Range'
+        nb: 'Poengintervall'
+      overallFeedback.overallFeedback[].feedback:
+        en: 'Feedback for defined score range'
+        nb: 'Tilbakemelding for det valgte poengintervallet'
+      labelIncorrect:
+        en: 'Readspeaker text for announcing incorrect answer'
+        nb: 'Tekst for skjermleser som sier fra om feil svar'
+      alternativeIncorrectLabel:
+        en: 'Readspeaker label for incorrect answer'
+        nb: 'Navn for skjermleser på feil svar'
+      labelCorrectAnswers:
+        en: 'Label list of correct answers'
+        nb: 'Navn på listen over riktige svar'
+      tipButtonLabel:
+        en: 'Label for the show tip button'
+        nb: 'Navn på tipsknappen'
+      scoreBarLabel:
+        en: 'Textual representation of the score bar for those using a readspeaker'
+        nb: 'Poenglinjen som tekst, for dem som bruker skjermleser'
+      progressText:
+        en: 'Text used for readspeakers to communicate progress'
+        nb: 'Tekst som skjermlesere bruker for å si hvor langt man har kommet'
+    descriptions:
+      overallFeedback.overallFeedback:
+        en: 'Click the "Add range" button to add as many ranges as you need. Example: 0-20% Bad score, 21-91% Average Score, 91-100% Great Score!'
+        nb: 'Klikk på «Legg til intervall» for å legge til så mange intervaller du trenger. Eksempel: 0–20 % svakt resultat, 21–90 % middels resultat, 91–100 % svært godt resultat!'
+      scoreBarLabel:
+        en: ':num and :total are special keywords which are programmatically updated'
+        nb: ':num og :total er spesielle nøkkelord som oppdateres av programmet'
+      progressText:
+        en: ':num and :total are special keywords which are programmatically updated'
+        nb: ':num og :total er spesielle nøkkelord som oppdateres av programmet'
+    entities:
+      overallFeedback.overallFeedback:
+        en: 'range'
+        nb: 'intervall'
+    placeholders:
+      overallFeedback.overallFeedback[].feedback:
+        en: 'Fill in the feedback'
+        nb: 'Skriv tilbakemeldingen'
   H5P.Essay 1.5:
     defaults:
       checkAnswer:
@@ -269,10 +896,318 @@ libraries:
         nb: 'Sjekk svaret.'
       ariaShowSolution:
         en: 'Show the solution. You will be provided with a sample solution.'
-        nb: 'Vis løsningsforslaget. Du får se et eksempel på et svar.'
+        nb: 'Vis løsningsforslag. Du får se et eksempel på et svar.'
       ariaRetry:
         en: 'Retry the task. You can improve your previous answer if the author allowed that.'
         nb: 'Prøv igjen. Du kan forbedre svaret ditt hvis forfatteren har tillatt det.'
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+      placeholderText:
+        en: 'Help text'
+        nb: 'Hjelpetekst'
+      solution:
+        en: 'Sample solution'
+        nb: 'Løsningsforslag'
+      solution.introduction:
+        en: 'Introduction'
+        nb: 'Innledning'
+      solution.sample:
+        en: 'Sample solution text'
+        nb: 'Tekst i løsningsforslaget'
+      keywords:
+        en: 'Keywords'
+        nb: 'Nøkkelord'
+      keywords[]:
+        en: 'Keyword'
+        nb: 'Nøkkelord'
+      keywords[].keyword:
+        en: 'Keyword'
+        nb: 'Nøkkelord'
+      keywords[].alternatives:
+        en: 'Variations'
+        nb: 'Varianter'
+      keywords[].alternatives[]:
+        en: 'Keyword variation'
+        nb: 'Variant av nøkkelordet'
+      keywords[].options:
+        en: 'Points, Options and Feedback'
+        nb: 'Poeng, valg og tilbakemelding'
+      keywords[].options.points:
+        en: 'Points'
+        nb: 'Poeng'
+      keywords[].options.occurrences:
+        en: 'Occurrences'
+        nb: 'Forekomster'
+      keywords[].options.caseSensitive:
+        en: 'Case sensitive'
+        nb: 'Skill mellom store og små bokstaver'
+      keywords[].options.forgiveMistakes:
+        en: 'Forgive minor mistakes'
+        nb: 'Godta små feil'
+      keywords[].options.feedbackIncluded:
+        en: 'Feedback if keyword included'
+        nb: 'Tilbakemelding når nøkkelordet er med'
+      keywords[].options.feedbackMissed:
+        en: 'Feedback if keyword missing'
+        nb: 'Tilbakemelding når nøkkelordet mangler'
+      keywords[].options.feedbackIncludedWord:
+        en: 'Feedback word shown if keyword included'
+        nb: 'Ord som vises når nøkkelordet er med'
+      keywords[].options.feedbackMissedWord:
+        en: 'Feedback word shown if keyword missing'
+        nb: 'Ord som vises når nøkkelordet mangler'
+      overallFeedback:
+        en: 'Overall Feedback'
+        nb: 'Samlet tilbakemelding'
+      overallFeedback.overallFeedback:
+        en: 'Define custom feedback for any score range'
+        nb: 'Lag egen tilbakemelding for hvert poengintervall'
+      overallFeedback.overallFeedback[].from:
+        en: 'Score Range'
+        nb: 'Poengintervall'
+      overallFeedback.overallFeedback[].feedback:
+        en: 'Feedback for defined score range'
+        nb: 'Tilbakemelding for det valgte poengintervallet'
+      behaviour:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+      behaviour.minimumLength:
+        en: 'Minimum number of characters'
+        nb: 'Minste antall tegn'
+      behaviour.maximumLength:
+        en: 'Maximum number of characters'
+        nb: 'Største antall tegn'
+      behaviour.inputFieldSize:
+        en: 'Input field size'
+        nb: 'Størrelse på skrivefeltet'
+      behaviour.enableRetry:
+        en: 'Enable "Retry"'
+        nb: 'Slå på «Prøv igjen»'
+      behaviour.ignoreScoring:
+        en: 'Ignore scoring'
+        nb: 'Se bort fra poengene'
+      behaviour.pointsHost:
+        en: 'Points in host environment'
+        nb: 'Poeng i vertsmiljøet'
+      behaviour.percentagePassing:
+        en: 'Passing percentage'
+        nb: 'Prosent for bestått'
+      behaviour.percentageMastering:
+        en: 'Mastering percentage'
+        nb: 'Prosent for mestring'
+      behaviour.overrideCaseSensitive:
+        en: 'Override case sensitive'
+        nb: 'Overstyr skille mellom store og små bokstaver'
+      behaviour.overrideForgiveMistakes:
+        en: 'Override forgive mistakes'
+        nb: 'Overstyr godta feil'
+      behaviour.linebreakReplacement:
+        en: 'Replacement for line breaks'
+        nb: 'Erstatning for linjeskift'
+      checkAnswer:
+        en: 'Text for "Check" button'
+        nb: 'Tekst på «Sjekk»-knappen'
+      submitAnswer:
+        en: 'Text for "Submit" button'
+        nb: 'Tekst på «Send inn»-knappen'
+      tryAgain:
+        en: 'Text for "Retry" button'
+        nb: 'Tekst på «Prøv igjen»-knappen'
+      showSolution:
+        en: 'Text for "Show solution" button'
+        nb: 'Tekst på «Vis løsningsforslag»-knappen'
+      feedbackHeader:
+        en: 'Header for panel containing feedback for included/missing keywords'
+        nb: 'Overskrift på panelet med tilbakemelding om nøkkelord som er med eller mangler'
+      solutionTitle:
+        en: 'Label for solution'
+        nb: 'Navn på løsningen'
+      remainingChars:
+        en: 'Remaining characters'
+        nb: 'Tegn igjen'
+      notEnoughChars:
+        en: 'Not enough characters'
+        nb: 'Ikke nok tegn'
+      messageSave:
+        en: 'Save message'
+        nb: 'Melding ved lagring'
+      ariaYourResult:
+        en: 'Your result (not displayed)'
+        nb: 'Resultatet ditt (vises ikke)'
+      ariaNavigatedToSolution:
+        en: 'Navigation message (not displayed)'
+        nb: 'Navigeringsmelding (vises ikke)'
+      ariaCheck:
+        en: 'Assistive technology description for "Check" button'
+        nb: 'Beskrivelse av «Sjekk»-knappen for hjelpemiddelteknologi'
+      ariaShowSolution:
+        en: 'Assistive technology description for "Show Solution" button'
+        nb: 'Beskrivelse av «Vis løsningsforslag»-knappen for hjelpemiddelteknologi'
+      ariaRetry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+    descriptions:
+      taskDescription:
+        en: 'Describe your task here. The task description will appear above text input area.'
+        nb: 'Beskriv oppgaven her. Oppgaveteksten vises over skrivefeltet.'
+      placeholderText:
+        en: 'This text should help the user to get started.'
+        nb: 'Denne teksten skal hjelpe brukeren i gang.'
+      solution:
+        en: "You can optionally add a sample solution that's shown after the student created a text. It's called sample solution because there probably is not only one solution."
+        nb: 'Du kan legge til et løsningsforslag som vises etter at studenten har skrevet en tekst. Det heter løsningsforslag fordi det trolig finnes flere løsninger.'
+      solution.sample:
+        en: 'The student will see a "Show solution" button after submitting if you provide some text here.'
+        nb: 'Studenten ser en «Vis løsningsforslag»-knapp etter innsending hvis du skriver noe her.'
+      keywords[].keyword:
+        en: "Keyword or phrase to look for. Use an asterisk '*' as a wildcard for one or more characters. Use a slash '/' at the beginning and the end to use a regular expression."
+        nb: 'Nøkkelord eller frase å se etter. Bruk stjerne «*» for ett eller flere tegn. Bruk skråstrek «/» først og sist for å bruke et regulært uttrykk.'
+      keywords[].alternatives:
+        en: "Add optional variations for this keyword. Example: For a 'city' add alternatives 'town', 'municipality' etc. Points will be awarded if the user includes any of the specified alternatives."
+        nb: 'Legg til varianter av nøkkelordet om du vil. Eksempel: for «by» kan du legge til «tettsted», «kommune» og så videre. Brukeren får poeng hvis svaret har med en av variantene.'
+      keywords[].options.points:
+        en: 'Points that the user will get if he/she includes this keyword or its alternatives in the answer.'
+        nb: 'Poeng brukeren får hvis svaret har med dette nøkkelordet eller en av variantene.'
+      keywords[].options.occurrences:
+        en: 'Define how many occurrences of the keyword or its variations should be awarded with points.'
+        nb: 'Hvor mange forekomster av nøkkelordet eller variantene som skal gi poeng.'
+      keywords[].options.caseSensitive:
+        en: 'Makes sure the user input has to be exactly the same as the answer.'
+        nb: 'Svaret til brukeren må være nøyaktig likt fasiten.'
+      keywords[].options.forgiveMistakes:
+        en: 'This will accept minor spelling mistakes (3-9 characters: 1 mistake, more than 9 characters: 2 mistakes).'
+        nb: 'Godtar små stavefeil (3–9 tegn: 1 feil, mer enn 9 tegn: 2 feil).'
+      keywords[].options.feedbackIncluded:
+        en: 'This feedback will be displayed if the user includes this keyword or its alternatives in the answer.'
+        nb: 'Denne tilbakemeldingen vises når svaret har med nøkkelordet eller en av variantene.'
+      keywords[].options.feedbackMissed:
+        en: 'This feedback will be displayed if the user doesn’t include this keyword or its alternatives in the answer.'
+        nb: 'Denne tilbakemeldingen vises når svaret ikke har med nøkkelordet eller noen av variantene.'
+      keywords[].options.feedbackIncludedWord:
+        en: 'This option allows you to specify which word should be shown in front of your feedback if a keyword was found in the text.'
+        nb: 'Her kan du velge hvilket ord som skal stå foran tilbakemeldingen når nøkkelordet er funnet i teksten.'
+      keywords[].options.feedbackMissedWord:
+        en: 'This option allows you to specify which word should be shown in front of your feedback if a keyword was not found in the text.'
+        nb: 'Her kan du velge hvilket ord som skal stå foran tilbakemeldingen når nøkkelordet ikke er funnet i teksten.'
+      overallFeedback.overallFeedback:
+        en: 'Click the "Add range" button to add as many ranges as you need. Example: 0-20% Bad score, 21-91% Average Score, 91-100% Great Score!'
+        nb: 'Klikk på «Legg til intervall» for å legge til så mange intervaller du trenger. Eksempel: 0–20 % svakt resultat, 21–90 % middels resultat, 91–100 % svært godt resultat!'
+      behaviour:
+        en: 'These options will let you control how the task behaves.'
+        nb: 'Med disse innstillingene styrer du hvordan oppgaven oppfører seg.'
+      behaviour.minimumLength:
+        en: 'Specify the minimum number of characters that the user must enter.'
+        nb: 'Hvor mange tegn brukeren minst må skrive.'
+      behaviour.maximumLength:
+        en: 'Specify the maximum number of characters that the user can enter.'
+        nb: 'Hvor mange tegn brukeren høyst kan skrive.'
+      behaviour.inputFieldSize:
+        en: 'The size of the input field in amount of lines it will cover'
+        nb: 'Størrelsen på skrivefeltet, i antall linjer'
+      behaviour.enableRetry:
+        en: 'If checked, learners can retry the task.'
+        nb: 'Er dette krysset av, kan studentene prøve oppgaven på nytt.'
+      behaviour.ignoreScoring:
+        en: 'If checked, learners will only see the feedback that you provided for the keywords, but no score.'
+        nb: 'Er dette krysset av, ser studentene bare tilbakemeldingene du har skrevet til nøkkelordene, og ingen poeng.'
+      behaviour.pointsHost:
+        en: 'Used to award points in host environment merely for answering (not shown to learner).'
+        nb: 'Gir poeng i vertsmiljøet bare for å svare (vises ikke til studenten).'
+      behaviour.percentagePassing:
+        en: "Percentage that's necessary for passing"
+        nb: 'Prosenten som trengs for å bestå'
+      behaviour.percentageMastering:
+        en: 'Percentage that''s necessary for mastering. Setting the mastering percentage below 100 % will lower the maximum possible score accordingly. It''s intended to give some leeway to students, not to "graciously accept" solutions that do not contain all keywords.'
+        nb: 'Prosenten som trengs for mestring. Setter du den under 100 %, blir den høyeste mulige poengsummen lavere tilsvarende. Det er ment for å gi studentene litt slakk, ikke for å godta løsninger som mangler nøkkelord.'
+      behaviour.overrideCaseSensitive:
+        en: 'This option determines if the "Case sensitive" option will be activated for all keywords.'
+        nb: 'Avgjør om «Skill mellom store og små bokstaver» skal være slått på for alle nøkkelordene.'
+      behaviour.overrideForgiveMistakes:
+        en: 'This option determines if the "Forgive mistakes" option will be activated for all keywords.'
+        nb: 'Avgjør om «Godta feil» skal være slått på for alle nøkkelordene.'
+      behaviour.linebreakReplacement:
+        en: 'By default, line breaks will be replaced with a space character. If you want to check for line breaks, e.g. in regular expressions, you can set a different replacement here.'
+        nb: 'Som standard byttes linjeskift ut med et mellomrom. Vil du sjekke linjeskift, for eksempel i regulære uttrykk, kan du velge en annen erstatning her.'
+      remainingChars:
+        en: 'Message for remaining characters. You can use @chars which will be replaced by the corresponding number.'
+        nb: 'Melding om tegn som står igjen. @chars byttes ut med tallet.'
+      notEnoughChars:
+        en: "Message to indicate that the text doesn't contain enough characters. You can use @chars which will be replaced by the corresponding number."
+        nb: 'Melding om at teksten ikke har nok tegn. @chars byttes ut med tallet.'
+      messageSave:
+        en: 'Message indicating that the text has been saved'
+        nb: 'Melding om at teksten er lagret'
+      ariaYourResult:
+        en: 'Accessibility text used for readspeakers. @score will be replaced by the number of points. @total will be replaced by the maximum possible points.'
+        nb: 'Tekst for skjermlesere. @score byttes ut med poengene, @total med høyeste mulige poengsum.'
+      ariaNavigatedToSolution:
+        en: 'Accessibility text used for readspeakers'
+        nb: 'Tekst for skjermlesere'
+    entities:
+      keywords:
+        en: 'Keyword'
+        nb: 'Nøkkelord'
+      keywords[].alternatives:
+        en: 'variation'
+        nb: 'variant'
+      overallFeedback.overallFeedback:
+        en: 'range'
+        nb: 'intervall'
+    placeholders:
+      taskDescription:
+        en: 'Summarize the book in 500 characters ...'
+        nb: 'Skriv et sammendrag av boken på 500 tegn ...'
+      placeholderText:
+        en: 'This book is about ...'
+        nb: 'Denne boken handler om ...'
+      solution.introduction:
+        en: "Please remember that you were not expected to come up with the exact same solution. It's just a good example."
+        nb: 'Husk at det ikke var ventet at du skulle komme frem til nøyaktig samme løsning. Dette er bare et godt eksempel.'
+      overallFeedback.overallFeedback[].feedback:
+        en: 'Fill in the feedback'
+        nb: 'Skriv tilbakemeldingen'
+    options:
+      keywords[].options.feedbackIncludedWord=keyword:
+        en: 'keyword'
+        nb: 'nøkkelord'
+      keywords[].options.feedbackIncludedWord=alternative:
+        en: 'alternative found'
+        nb: 'variant funnet'
+      keywords[].options.feedbackIncludedWord=answer:
+        en: 'answer given'
+        nb: 'svar gitt'
+      keywords[].options.feedbackIncludedWord=none:
+        en: 'none'
+        nb: 'ingen'
+      keywords[].options.feedbackMissedWord=keyword:
+        en: 'keyword'
+        nb: 'nøkkelord'
+      keywords[].options.feedbackMissedWord=none:
+        en: 'none'
+        nb: 'ingen'
+      behaviour.inputFieldSize=1:
+        en: '1 line'
+        nb: '1 linje'
+      behaviour.inputFieldSize=3:
+        en: '3 lines'
+        nb: '3 linjer'
+      behaviour.inputFieldSize=10:
+        en: '10 lines'
+        nb: '10 linjer'
+      behaviour.overrideCaseSensitive=on:
+        en: 'Enabled'
+        nb: 'På'
+      behaviour.overrideCaseSensitive=off:
+        en: 'Disabled'
+        nb: 'Av'
+      behaviour.overrideForgiveMistakes=on:
+        en: 'Enabled'
+        nb: 'På'
+      behaviour.overrideForgiveMistakes=off:
+        en: 'Disabled'
+        nb: 'Av'
   H5P.DragNBar 1.5:
     libraryStrings:
       transformLabel:
@@ -292,11 +1227,9 @@ libraries:
         nb: 'Flytt bakerst'
       unableToPaste:
         en: >-
-          Cannot paste this object. Unfortunately, the object you are trying to paste is not supported by this content
-          type or version.
+          Cannot paste this object. Unfortunately, the object you are trying to paste is not supported by this content type or version.
         nb: >-
-          Kan ikke lime inn dette objektet. Innholdstypen eller versjonen støtter dessverre ikke objektet du prøver å
-          lime inn.
+          Kan ikke lime inn dette objektet. Innholdstypen eller versjonen støtter dessverre ikke objektet du prøver å lime inn.
       sizeLabel:
         en: 'Size'
         nb: 'Størrelse'
@@ -318,3 +1251,1959 @@ libraries:
       moreElements:
         en: 'More elements'
         nb: 'Flere elementer'
+  H5P.InteractiveBook 1.15:
+    defaults:
+      scoreText:
+        en: '@score / @maxscore'
+        nb: '@score / @maxscore'
+    labels:
+      page:
+        en: 'Label for page counter'
+        nb: 'Tekst i sidetelleren'
+      next:
+        en: 'Label for forwards navigation button'
+        nb: 'Navn på knappen som går fremover'
+      nextPage:
+        en: 'Translation for "Next page"'
+        nb: 'Oversettelse av «Neste side»'
+      previous:
+        en: 'Label for backwards navigation button'
+        nb: 'Navn på knappen som går tilbake'
+      previousPage:
+        en: 'Translation for "Previous page"'
+        nb: 'Oversettelse av «Forrige side»'
+  H5P.DragText 1.10:
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+    placeholders:
+      distractors:
+        en: '*Reykjavík* *Helsinki*'
+        nb: '*Bergen* *Førde*'
+    defaults:
+      showSolution:
+        en: 'Show solution'
+        nb: 'Vis svar'
+      a11yShowSolution:
+        en: 'Show the solution. The task will be marked with its correct solution.'
+        nb: 'Vis svar. Oppgaven blir merket med riktige svar.'
+  H5P.Blanks 1.14:
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+    defaults:
+      showSolutions:
+        en: 'Show solution'
+        nb: 'Vis svar'
+      a11yShowSolution:
+        en: 'Show the solution. The task will be marked with its correct solution.'
+        nb: 'Vis svar. Oppgaven blir merket med riktige svar.'
+  H5P.Link 1.3:
+    labels:
+      linkWidget.url:
+        en: 'URL'
+        nb: 'Nettadresse'
+  H5P.Shape 1.0:
+    labels:
+      type:
+        en: 'Type'
+        nb: 'Type'
+    options:
+      shape.borderWidth=0:
+        en: '0'
+        nb: '0'
+      shape.borderWidth=1:
+        en: '1'
+        nb: '1'
+      shape.borderWidth=2:
+        en: '2'
+        nb: '2'
+      shape.borderWidth=3:
+        en: '3'
+        nb: '3'
+      shape.borderWidth=4:
+        en: '4'
+        nb: '4'
+      shape.borderWidth=5:
+        en: '5'
+        nb: '5'
+      shape.borderWidth=6:
+        en: '6'
+        nb: '6'
+      shape.borderWidth=7:
+        en: '7'
+        nb: '7'
+      shape.borderWidth=8:
+        en: '8'
+        nb: '8'
+      shape.borderWidth=9:
+        en: '9'
+        nb: '9'
+      shape.borderWidth=10:
+        en: '10'
+        nb: '10'
+      shape.borderWidth=11:
+        en: '11'
+        nb: '11'
+      shape.borderWidth=12:
+        en: '12'
+        nb: '12'
+      shape.borderWidth=13:
+        en: '13'
+        nb: '13'
+      shape.borderWidth=14:
+        en: '14'
+        nb: '14'
+      shape.borderWidth=15:
+        en: '15'
+        nb: '15'
+      shape.borderWidth=16:
+        en: '16'
+        nb: '16'
+      shape.borderWidth=17:
+        en: '17'
+        nb: '17'
+      shape.borderWidth=18:
+        en: '18'
+        nb: '18'
+      shape.borderWidth=19:
+        en: '19'
+        nb: '19'
+      shape.borderWidth=20:
+        en: '20'
+        nb: '20'
+      shape.borderWidth=21:
+        en: '21'
+        nb: '21'
+      shape.borderWidth=22:
+        en: '22'
+        nb: '22'
+      shape.borderWidth=23:
+        en: '23'
+        nb: '23'
+      shape.borderWidth=24:
+        en: '24'
+        nb: '24'
+      shape.borderStyle=solid:
+        en: 'Solid'
+        nb: 'Heltrukket'
+      shape.borderRadius=0:
+        en: '0'
+        nb: '0'
+      shape.borderRadius=1:
+        en: '1'
+        nb: '1'
+      shape.borderRadius=2:
+        en: '2'
+        nb: '2'
+      shape.borderRadius=3:
+        en: '3'
+        nb: '3'
+      shape.borderRadius=4:
+        en: '4'
+        nb: '4'
+      shape.borderRadius=5:
+        en: '5'
+        nb: '5'
+      shape.borderRadius=6:
+        en: '6'
+        nb: '6'
+      shape.borderRadius=7:
+        en: '7'
+        nb: '7'
+      shape.borderRadius=8:
+        en: '8'
+        nb: '8'
+      shape.borderRadius=9:
+        en: '9'
+        nb: '9'
+      shape.borderRadius=10:
+        en: '10'
+        nb: '10'
+      shape.borderRadius=11:
+        en: '11'
+        nb: '11'
+      shape.borderRadius=12:
+        en: '12'
+        nb: '12'
+      shape.borderRadius=13:
+        en: '13'
+        nb: '13'
+      shape.borderRadius=14:
+        en: '14'
+        nb: '14'
+      shape.borderRadius=15:
+        en: '15'
+        nb: '15'
+      shape.borderRadius=16:
+        en: '16'
+        nb: '16'
+      shape.borderRadius=17:
+        en: '17'
+        nb: '17'
+      shape.borderRadius=18:
+        en: '18'
+        nb: '18'
+      shape.borderRadius=19:
+        en: '19'
+        nb: '19'
+      shape.borderRadius=20:
+        en: '20'
+        nb: '20'
+      line.borderWidth=1:
+        en: '1'
+        nb: '1'
+      line.borderWidth=2:
+        en: '2'
+        nb: '2'
+      line.borderWidth=3:
+        en: '3'
+        nb: '3'
+      line.borderWidth=4:
+        en: '4'
+        nb: '4'
+      line.borderWidth=5:
+        en: '5'
+        nb: '5'
+      line.borderWidth=6:
+        en: '6'
+        nb: '6'
+      line.borderWidth=7:
+        en: '7'
+        nb: '7'
+      line.borderWidth=8:
+        en: '8'
+        nb: '8'
+      line.borderWidth=9:
+        en: '9'
+        nb: '9'
+      line.borderWidth=10:
+        en: '10'
+        nb: '10'
+      line.borderWidth=11:
+        en: '11'
+        nb: '11'
+      line.borderWidth=12:
+        en: '12'
+        nb: '12'
+      line.borderWidth=13:
+        en: '13'
+        nb: '13'
+      line.borderWidth=14:
+        en: '14'
+        nb: '14'
+      line.borderWidth=15:
+        en: '15'
+        nb: '15'
+      line.borderWidth=16:
+        en: '16'
+        nb: '16'
+      line.borderWidth=17:
+        en: '17'
+        nb: '17'
+      line.borderWidth=18:
+        en: '18'
+        nb: '18'
+      line.borderWidth=19:
+        en: '19'
+        nb: '19'
+      line.borderWidth=20:
+        en: '20'
+        nb: '20'
+      line.borderWidth=21:
+        en: '21'
+        nb: '21'
+      line.borderWidth=22:
+        en: '22'
+        nb: '22'
+      line.borderWidth=23:
+        en: '23'
+        nb: '23'
+      line.borderWidth=24:
+        en: '24'
+        nb: '24'
+      line.borderStyle=solid:
+        en: 'Solid'
+        nb: 'Heltrukket'
+  H5P.Video 1.6:
+    defaults:
+      l10n.name:
+        en: 'Video'
+        nb: 'Video'
+    labels:
+      playback.hasNoAutoPause:
+        en: 'Deactivate auto-pause'
+        nb: 'Slå av automatisk pause'
+      a11y.videoTrack[]:
+        en: 'Track'
+        nb: 'Spor'
+      a11y.videoTrack[].label:
+        en: 'Track label'
+        nb: 'Navn på sporet'
+      a11y.videoTrack[].track:
+        en: 'Track file (WebVTT)'
+        nb: 'Sporfil (WebVTT)'
+      a11y.videoTrack[].srcLang:
+        en: 'Source language, must be defined for subtitles'
+        nb: 'Kildespråk, må angis for teksting'
+    descriptions:
+      playback.hasNoAutoPause:
+        en: 'Prevents video from pausing automatically if video gets hidden.'
+        nb: 'Hindrer at videoen settes på pause av seg selv når den blir skjult.'
+      a11y.videoTrack[].srcLang:
+        en: 'Must be a valid BCP 47 language tag. If the kind attribute is set to subtitles, then srclang must be defined.'
+        nb: 'Må være en gyldig BCP 47-språkkode. Er typen satt til teksting, må srclang angis.'
+    options:
+      a11y.videoTrack[].kind=subtitles:
+        en: 'Subtitles'
+        nb: 'Teksting'
+      a11y.videoTrack[].kind=captions:
+        en: 'Captions'
+        nb: 'Teksting for hørselshemmede'
+      a11y.videoTrack[].kind=descriptions:
+        en: 'Descriptions'
+        nb: 'Synstolking'
+      a11y.videoTrack[].kind=chapters:
+        en: 'Chapters'
+        nb: 'Kapitler'
+  H5P.Dialogcards 1.9:
+    labels:
+      dialogs[].tips:
+        en: 'Tips'
+        nb: 'Tips'
+  H5P.MultiMediaChoice 0.3:
+    defaults:
+      l10n.checkAnswer:
+        en: 'Check the answers. The responses will be marked as correct, incorrect, or unanswered.'
+        nb: 'Sjekk svarene. Svarene blir merket som riktige, feil eller ubesvarte.'
+      l10n.showSolution:
+        en: 'Show the solution. The correct options will be marked.'
+        nb: 'Vis svar. De riktige alternativene blir merket.'
+      l10n.correctAnswer:
+        en: 'Correct answer'
+        nb: 'Riktig svar'
+      l10n.wrongAnswer:
+        en: 'Wrong answer'
+        nb: 'Feil svar'
+      l10n.shouldCheck:
+        en: 'Should have been checked'
+        nb: 'Skulle vært krysset av'
+      l10n.shouldNotCheck:
+        en: 'Should not have been checked'
+        nb: 'Skulle ikke vært krysset av'
+      l10n.noAnswer:
+        en: 'Please answer before viewing the solution'
+        nb: 'Svar før du ser løsningen'
+      l10n.retryText:
+        en: 'Retry'
+        nb: 'Prøv igjen'
+      l10n.retry:
+        en: 'Retry the task. Reset all responses and start the task over again.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
+      l10n.result:
+        en: 'You got :num out of :total points'
+        nb: 'Du fikk :num av :total poeng'
+      l10n.confirmCheck.header:
+        en: 'Finish?'
+        nb: 'Ferdig?'
+      l10n.confirmCheck.body:
+        en: 'Are you sure you want to finish?'
+        nb: 'Er du sikker på at du vil avslutte?'
+      l10n.confirmCheck.cancelLabel:
+        en: 'Cancel'
+        nb: 'Avbryt'
+      l10n.confirmCheck.confirmLabel:
+        en: 'Finish'
+        nb: 'Ferdig'
+      l10n.confirmRetry.header:
+        en: 'Retry?'
+        nb: 'Prøv igjen?'
+      l10n.confirmRetry.body:
+        en: 'Are you sure you wish to retry?'
+        nb: 'Er du sikker på at du vil prøve igjen?'
+      l10n.confirmRetry.cancelLabel:
+        en: 'Cancel'
+        nb: 'Avbryt'
+      l10n.confirmRetry.confirmLabel:
+        en: 'Retry'
+        nb: 'Prøv igjen'
+      l10n.missingAltText:
+        en: 'Alt text missing'
+        nb: 'Alternativ tekst mangler'
+      l10n.closeModalText:
+        en: 'Close modal'
+        nb: 'Lukk vinduet'
+      l10n.showSolutionButtonText:
+        en: 'Show solution'
+        nb: 'Vis svar'
+    labels:
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+      options[]:
+        en: 'Option'
+        nb: 'Alternativ'
+      options[].media:
+        en: 'Media'
+        nb: 'Media'
+      options[].poster:
+        en: 'Poster image'
+        nb: 'Plakatbilde'
+      options[].correct:
+        en: 'Correct'
+        nb: 'Riktig'
+      behaviour.enableRetry:
+        en: 'Enable "Retry" button'
+        nb: 'Slå på «Prøv igjen»-knappen'
+      behaviour.enableSolutionsButton:
+        en: 'Enable "Show Solution" button'
+        nb: 'Slå på «Vis svar»-knappen'
+      behaviour.confirmCheckDialog:
+        en: 'Show confirmation dialog on "Check"'
+        nb: 'Vis bekreftelsesdialog ved «Sjekk»'
+      behaviour.confirmRetryDialog:
+        en: 'Show confirmation dialog on "Retry"'
+        nb: 'Vis bekreftelsesdialog ved «Prøv igjen»'
+      behaviour.singlePoint:
+        en: 'Give one point for the whole question'
+        nb: 'Gi ett poeng for hele spørsmålet'
+      behaviour.showSolutionsRequiresInput:
+        en: 'Require answer before the solution can be viewed'
+        nb: 'Krev svar før løsningen kan vises'
+      behaviour.questionType:
+        en: 'Question Type'
+        nb: 'Spørsmålstype'
+      behaviour.aspectRatio:
+        en: 'Aspect ratio'
+        nb: 'Sideforhold'
+      behaviour.maxAlternativesPerRow:
+        en: 'Maximum alternatives per row'
+        nb: 'Høyeste antall alternativer per rad'
+      behaviour.passPercentage:
+        en: 'Pass percentage'
+        nb: 'Prosent for bestått'
+      l10n.checkAnswer:
+        en: 'Assistive technology description for "Check" button'
+        nb: 'Beskrivelse av «Sjekk»-knappen for hjelpemiddelteknologi'
+      l10n.showSolution:
+        en: 'Assistive technology description for "Show Solution" button'
+        nb: 'Beskrivelse av «Vis svar»-knappen for hjelpemiddelteknologi'
+      l10n.correctAnswer:
+        en: 'Correct Answer (not displayed)'
+        nb: 'Riktig svar (vises ikke)'
+      l10n.wrongAnswer:
+        en: 'Wrong Answer (not displayed)'
+        nb: 'Feil svar (vises ikke)'
+      l10n.shouldCheck:
+        en: 'Option should have been checked'
+        nb: 'Alternativet skulle vært krysset av'
+      l10n.shouldNotCheck:
+        en: 'Option should not have been checked'
+        nb: 'Alternativet skulle ikke vært krysset av'
+      l10n.noAnswer:
+        en: 'Text for "Requires answer" message'
+        nb: 'Tekst i meldingen «Krever svar»'
+      l10n.retryText:
+        en: 'Text for "Retry" button'
+        nb: 'Tekst på «Prøv igjen»-knappen'
+      l10n.retry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+      l10n.result:
+        en: 'Your result'
+        nb: 'Resultatet ditt'
+      l10n.confirmCheck:
+        en: 'Check confirmation dialog'
+        nb: 'Bekreftelsesdialog ved «Sjekk»'
+      l10n.confirmCheck.header:
+        en: 'Header text'
+        nb: 'Overskrift'
+      l10n.confirmCheck.body:
+        en: 'Body text'
+        nb: 'Brødtekst'
+      l10n.confirmCheck.cancelLabel:
+        en: 'Cancel button label'
+        nb: 'Navn på avbryt-knappen'
+      l10n.confirmCheck.confirmLabel:
+        en: 'Confirm button label'
+        nb: 'Navn på bekreft-knappen'
+      l10n.confirmRetry:
+        en: 'Retry confirmation dialog'
+        nb: 'Bekreftelsesdialog ved «Prøv igjen»'
+      l10n.confirmRetry.header:
+        en: 'Header text'
+        nb: 'Overskrift'
+      l10n.confirmRetry.body:
+        en: 'Body text'
+        nb: 'Brødtekst'
+      l10n.confirmRetry.cancelLabel:
+        en: 'Cancel button label'
+        nb: 'Navn på avbryt-knappen'
+      l10n.confirmRetry.confirmLabel:
+        en: 'Confirm button label'
+        nb: 'Navn på bekreft-knappen'
+      l10n.missingAltText:
+        en: 'Text if alt text is missing for an image'
+        nb: 'Tekst når et bilde mangler alternativ tekst'
+      l10n.closeModalText:
+        en: 'Close modal button label'
+        nb: 'Navn på knappen som lukker dialogen'
+    descriptions:
+      options[].media:
+        en: 'Media to display as a choice.'
+        nb: 'Media som skal vises som et valg.'
+      behaviour.singlePoint:
+        en: 'Awards one point to the question if the percentage score is higher than the pass percentage'
+        nb: 'Gir ett poeng for spørsmålet hvis prosentpoengene er høyere enn prosenten for bestått'
+      behaviour.questionType:
+        en: 'Select the look and behaviour of the question.'
+        nb: 'Velg hvordan spørsmålet ser ut og oppfører seg.'
+      behaviour.aspectRatio:
+        en: 'Select the aspect ratio of the alternatives'
+        nb: 'Velg sideforholdet til alternativene'
+      behaviour.maxAlternativesPerRow:
+        en: 'Set the maximum number of alternatives per row to ensure the questions look alright.'
+        nb: 'Angi hvor mange alternativer en rad kan ha, så spørsmålene ser ryddige ut.'
+      behaviour.passPercentage:
+        en: "This setting often won't have any effect. It is the percentage of the total score required for getting 1 point when one point for the entire task is enabled, and for getting result.success in xAPI statements."
+        nb: 'Denne innstillingen har ofte ingen virkning. Den er prosenten av samlet poengsum som trengs for å få 1 poeng når ett poeng for hele oppgaven er slått på, og for å få result.success i xAPI-utsagn.'
+      l10n.result:
+        en: ':num and :total are variables and will be replaced by their respective values.'
+        nb: ':num og :total er variabler som byttes ut med verdiene sine.'
+    entities:
+      options:
+        en: 'option'
+        nb: 'alternativ'
+    options:
+      behaviour.questionType=auto:
+        en: 'Automatic'
+        nb: 'Automatisk'
+      behaviour.questionType=multi:
+        en: 'Multiple Choice (Checkboxes)'
+        nb: 'Flere svar (avkrysningsbokser)'
+      behaviour.questionType=single:
+        en: 'Single Choice (Radio Buttons)'
+        nb: 'Ett svar (radioknapper)'
+      behaviour.aspectRatio=auto:
+        en: 'Automatic'
+        nb: 'Automatisk'
+      behaviour.aspectRatio=16to9:
+        en: '16:9'
+        nb: '16:9'
+      behaviour.aspectRatio=4to3:
+        en: '4:3'
+        nb: '4:3'
+      behaviour.aspectRatio=3to2:
+        en: '3:2'
+        nb: '3:2'
+      behaviour.aspectRatio=1to1:
+        en: '1:1'
+        nb: '1:1'
+      behaviour.maxAlternativesPerRow=1:
+        en: '1'
+        nb: '1'
+      behaviour.maxAlternativesPerRow=2:
+        en: '2'
+        nb: '2'
+      behaviour.maxAlternativesPerRow=3:
+        en: '3'
+        nb: '3'
+      behaviour.maxAlternativesPerRow=4:
+        en: '4'
+        nb: '4'
+  H5P.IVHotspot 1.2:
+    labels:
+      destination.type:
+        en: 'Type'
+        nb: 'Type'
+      destination.url:
+        en: 'URL'
+        nb: 'Nettadresse'
+      destination.url.url:
+        en: 'URL'
+        nb: 'Nettadresse'
+      texts.alternativeText:
+        en: 'Alternative Text'
+        nb: 'Alternativ tekst'
+      texts.label:
+        en: 'Hotspot Label'
+        nb: 'Navn på klikkpunktet'
+      texts.showLabel:
+        en: 'Show label'
+        nb: 'Vis navnet'
+      texts.labelColor:
+        en: 'Label color'
+        nb: 'Farge på navnet'
+    descriptions:
+      texts.alternativeText:
+        en: 'Describe the subject the hotspot covers. Used for readspeakers'
+        nb: 'Beskriv det klikkpunktet dekker. Leses opp av skjermlesere'
+    placeholders:
+      texts.alternativeText:
+        en: 'An apple on a table'
+        nb: 'Et eple på et bord'
+  H5P.FreeTextQuestion 1.0:
+    defaults:
+      placeholder:
+        en: 'Enter your response here'
+        nb: 'Skriv svaret ditt her'
+      i10n.requiredText:
+        en: 'required'
+        nb: 'påkrevd'
+      i10n.requiredMessage:
+        en: 'This question requires an answer'
+        nb: 'Dette spørsmålet krever svar'
+      i10n.skipButtonLabel:
+        en: 'Skip Question'
+        nb: 'Hopp over spørsmålet'
+      i10n.submitButtonLabel:
+        en: 'Answer and proceed'
+        nb: 'Svar og gå videre'
+    labels:
+      question:
+        en: 'Question'
+        nb: 'Spørsmål'
+      placeholder:
+        en: 'Placeholder text'
+        nb: 'Plassholdertekst'
+      maxScore:
+        en: 'Max score'
+        nb: 'Høyeste poengsum'
+      isRequired:
+        en: 'Required'
+        nb: 'Påkrevd'
+      i10n:
+        en: 'Localize Free Text Question buttons'
+        nb: 'Oversettelse av knappene i fritekstspørsmålet'
+      i10n.requiredText:
+        en: 'Required text label'
+        nb: 'Tekst som markerer påkrevde felt'
+      i10n.requiredMessage:
+        en: 'Required message'
+        nb: 'Melding om påkrevd svar'
+      i10n.skipButtonLabel:
+        en: 'Skip button label'
+        nb: 'Navn på hopp over-knappen'
+      i10n.submitButtonLabel:
+        en: 'Proceed button label'
+        nb: 'Navn på «Gå videre»-knappen'
+      i10n.language:
+        en: 'Wysiwyg editor language'
+        nb: 'Språk i tekstredigereren'
+    descriptions:
+      placeholder:
+        en: 'Text that initially will be shown in the input field. Will be removed automatically when the user starts writing.'
+        nb: 'Tekst som først vises i skrivefeltet. Den forsvinner av seg selv når brukeren begynner å skrive.'
+      maxScore:
+        en: 'Used for grading and not shown to the learner'
+        nb: 'Brukes til poenggiving og vises ikke til studenten'
+      isRequired:
+        en: 'Learners must provide an answer in order to proceed'
+        nb: 'Studentene må svare for å komme videre'
+      i10n.requiredText:
+        en: 'Text shown to notify learner that input is required before proceeding'
+        nb: 'Tekst som forteller studenten at det må skrives noe før man kan gå videre'
+      i10n.requiredMessage:
+        en: 'Will display if this field is unanswered and required by a wrapper content type'
+        nb: 'Vises når feltet ikke er besvart og en omsluttende innholdstype krever svar'
+      i10n.language:
+        en: 'The language of the wysiwyg user interface'
+        nb: 'Språket i brukergrensesnittet til tekstredigereren'
+    options:
+      i10n.language=af:
+        en: 'Afrikaans'
+        nb: 'Afrikaans'
+      i10n.language=ar:
+        en: 'Arabic'
+        nb: 'Arabisk'
+      i10n.language=az:
+        en: 'Azerbaijani'
+        nb: 'Aserbajdsjansk'
+      i10n.language=bg:
+        en: 'Bulgarian'
+        nb: 'Bulgarsk'
+      i10n.language=bn:
+        en: 'Bengali'
+        nb: 'Bengali'
+      i10n.language=bs:
+        en: 'Bosnian'
+        nb: 'Bosnisk'
+      i10n.language=ca:
+        en: 'Catalan'
+        nb: 'Katalansk'
+      i10n.language=cs:
+        en: 'Czech'
+        nb: 'Tsjekkisk'
+      i10n.language=cy:
+        en: 'Welsh'
+        nb: 'Walisisk'
+      i10n.language=da:
+        en: 'Danish'
+        nb: 'Dansk'
+      i10n.language=de-ch:
+        en: 'German (Switzerland)'
+        nb: 'Tysk (Sveits)'
+      i10n.language=de:
+        en: 'German'
+        nb: 'Tysk'
+      i10n.language=el:
+        en: 'Greek'
+        nb: 'Gresk'
+      i10n.language=en-au:
+        en: 'English (Australia)'
+        nb: 'Engelsk (Australia)'
+      i10n.language=en-ca:
+        en: 'English (Canada)'
+        nb: 'Engelsk (Canada)'
+      i10n.language=en-gb:
+        en: 'English (United Kingdom)'
+        nb: 'Engelsk (Storbritannia)'
+      i10n.language=en:
+        en: 'English'
+        nb: 'Engelsk'
+      i10n.language=eo:
+        en: 'Esperanto'
+        nb: 'Esperanto'
+      i10n.language=es-mx:
+        en: 'Spanish (Mexico)'
+        nb: 'Spansk (Mexico)'
+      i10n.language=es:
+        en: 'Spanish (Spain)'
+        nb: 'Spansk (Spania)'
+      i10n.language=et:
+        en: 'Estonian'
+        nb: 'Estisk'
+      i10n.language=eu:
+        en: 'Basque'
+        nb: 'Baskisk'
+      i10n.language=fa:
+        en: 'Farsi'
+        nb: 'Persisk'
+      i10n.language=fi:
+        en: 'Finnish'
+        nb: 'Finsk'
+      i10n.language=fo:
+        en: 'Faeroese'
+        nb: 'Færøysk'
+      i10n.language=fr-ca:
+        en: 'French (Canada)'
+        nb: 'Fransk (Canada)'
+      i10n.language=fr:
+        en: 'French (Standard)'
+        nb: 'Fransk (standard)'
+      i10n.language=gl:
+        en: 'Galician'
+        nb: 'Galisisk'
+      i10n.language=gu:
+        en: 'Gujarati'
+        nb: 'Gujarati'
+      i10n.language=he:
+        en: 'Hebrew (modern)'
+        nb: 'Hebraisk (moderne)'
+      i10n.language=hi:
+        en: 'Hindi'
+        nb: 'Hindi'
+      i10n.language=hr:
+        en: 'Croatian'
+        nb: 'Kroatisk'
+      i10n.language=hu:
+        en: 'Hungarian'
+        nb: 'Ungarsk'
+      i10n.language=id:
+        en: 'Indonesian'
+        nb: 'Indonesisk'
+      i10n.language=is:
+        en: 'Icelandic'
+        nb: 'Islandsk'
+      i10n.language=it:
+        en: 'Italian (Standard)'
+        nb: 'Italiensk (standard)'
+      i10n.language=ja:
+        en: 'Japanese'
+        nb: 'Japansk'
+      i10n.language=ka:
+        en: 'Georgian'
+        nb: 'Georgisk'
+      i10n.language=km:
+        en: 'Central Khmer'
+        nb: 'Khmer'
+      i10n.language=ko:
+        en: 'Korean'
+        nb: 'Koreansk'
+      i10n.language=ku:
+        en: 'Kurdish'
+        nb: 'Kurdisk'
+      i10n.language=lt:
+        en: 'Lithuanian'
+        nb: 'Litauisk'
+      i10n.language=lv:
+        en: 'Latvian'
+        nb: 'Latvisk'
+      i10n.language=mk:
+        en: 'Macedonian'
+        nb: 'Makedonsk'
+      i10n.language=mn:
+        en: 'Mongolian'
+        nb: 'Mongolsk'
+      i10n.language=ms:
+        en: 'Malay'
+        nb: 'Malayisk'
+      i10n.language=nb:
+        en: 'Norwegian Bokmål'
+        nb: 'Norsk bokmål'
+      i10n.language=nl:
+        en: 'Dutch (Standard)'
+        nb: 'Nederlandsk (standard)'
+      i10n.language=no:
+        en: 'Norwegian'
+        nb: 'Norsk'
+      i10n.language=oc:
+        en: 'Occitan'
+        nb: 'Oksitansk'
+      i10n.language=pl:
+        en: 'Polish'
+        nb: 'Polsk'
+      i10n.language=pt-br:
+        en: 'Portuguese (Brazil)'
+        nb: 'Portugisisk (Brasil)'
+      i10n.language=pt:
+        en: 'Portuguese (Portugal)'
+        nb: 'Portugisisk (Portugal)'
+      i10n.language=ro:
+        en: 'Romanian'
+        nb: 'Rumensk'
+      i10n.language=ru:
+        en: 'Russian'
+        nb: 'Russisk'
+      i10n.language=si:
+        en: 'Sinhala/Sinhalese'
+        nb: 'Singalesisk'
+      i10n.language=sk:
+        en: 'Slovak'
+        nb: 'Slovakisk'
+      i10n.language=sl:
+        en: 'Slovenian'
+        nb: 'Slovensk'
+      i10n.language=sq:
+        en: 'Albanian'
+        nb: 'Albansk'
+      i10n.language=sr-latn:
+        en: 'Serbian (Latin)'
+        nb: 'Serbisk (latinsk)'
+      i10n.language=sr:
+        en: 'Serbian'
+        nb: 'Serbisk'
+      i10n.language=sv:
+        en: 'Swedish'
+        nb: 'Svensk'
+      i10n.language=th:
+        en: 'Thai'
+        nb: 'Thai'
+      i10n.language=tr:
+        en: 'Turkish'
+        nb: 'Tyrkisk'
+      i10n.language=tt:
+        en: 'Tatar'
+        nb: 'Tatarisk'
+      i10n.language=ug:
+        en: 'Uighur/Uyghur'
+        nb: 'Uigurisk'
+      i10n.language=uk:
+        en: 'Ukrainian'
+        nb: 'Ukrainsk'
+      i10n.language=vi:
+        en: 'Vietnamese'
+        nb: 'Vietnamesisk'
+      i10n.language=zh-cn:
+        en: 'Chinese (PRC)'
+        nb: 'Kinesisk (Kina)'
+  H5P.Accordion 1.0:
+    entities:
+      panels:
+        en: 'panel'
+        nb: 'panel'
+    options:
+      hTag=h2:
+        en: 'H2'
+        nb: 'H2'
+      hTag=h3:
+        en: 'H3'
+        nb: 'H3'
+      hTag=h4:
+        en: 'H4'
+        nb: 'H4'
+  H5P.Agamotto 1.6:
+    defaults:
+      a11y.image:
+        en: 'Image'
+        nb: 'Bilde'
+      a11y.imageSlider:
+        en: 'Image Slider'
+        nb: 'Bildeglider'
+      a11y.buttonFullscreenEnter:
+        en: 'Enter fullscreen mode'
+        nb: 'Gå til fullskjerm'
+      a11y.buttonFullscreenExit:
+        en: 'Exit fullscreen mode'
+        nb: 'Gå ut av fullskjerm'
+    labels:
+      items[].description:
+        en: 'Description'
+        nb: 'Beskrivelse'
+      items[].audio:
+        en: 'Audio'
+        nb: 'Lyd'
+      behaviour:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+      behaviour.startImage:
+        en: 'Start image'
+        nb: 'Startbilde'
+      behaviour.snap:
+        en: 'Snap slider'
+        nb: 'Glideren fester seg'
+      behaviour.ticks:
+        en: 'Display tick marks'
+        nb: 'Vis markeringer'
+      behaviour.labels:
+        en: 'Display labels'
+        nb: 'Vis navn'
+      behaviour.transparencyReplacementColor:
+        en: 'Transparency Replacement Color'
+        nb: 'Farge i stedet for gjennomsiktige områder'
+      behaviour.imagesDescriptionsRatio:
+        en: 'Image space in fullscreen mode'
+        nb: 'Plass til bilder i fullskjerm'
+      a11y:
+        en: 'Readspeaker'
+        nb: 'Skjermleser'
+      a11y.image:
+        en: 'Image'
+        nb: 'Bilde'
+      a11y.imageSlider:
+        en: 'Image Slider'
+        nb: 'Bildeglider'
+      a11y.mute:
+        en: 'Mute title'
+        nb: 'Tittel for å slå av lyden'
+      a11y.unmute:
+        en: 'Unmute title'
+        nb: 'Tittel for å slå på lyden'
+      a11y.buttonFullscreenEnter:
+        en: 'Title for fullscreen button (enter)'
+        nb: 'Tittel på fullskjermknappen (gå inn)'
+      a11y.buttonFullscreenExit:
+        en: 'Title for fullscreen button (exit)'
+        nb: 'Tittel på fullskjermknappen (gå ut)'
+    descriptions:
+      items[].labelText:
+        en: "Optional label for a tick. Please make sure it's not too long, or it will be hidden."
+        nb: 'Valgfritt navn på en markering. Pass på at det ikke er for langt, ellers blir det skjult.'
+      items[].description:
+        en: 'Optional description for the image'
+        nb: 'Valgfri beskrivelse av bildet'
+      items[].audio:
+        en: 'Optional audio that plays when an image is shown.'
+        nb: 'Valgfri lyd som spilles av når et bilde vises.'
+      behaviour:
+        en: 'These options will let you control how the task behaves.'
+        nb: 'Med disse innstillingene styrer du hvordan oppgaven oppfører seg.'
+      behaviour.startImage:
+        en: 'Set the number of the image to start with.'
+        nb: 'Hvilket bilde det skal startes med (nummeret).'
+      behaviour.snap:
+        en: "If activated, the slider will snap to an image's position."
+        nb: 'Er dette slått på, fester glideren seg til plassen til et bilde.'
+      behaviour.ticks:
+        en: 'If activated, the slider bar will display a tick mark for each image.'
+        nb: 'Er dette slått på, viser glideren en markering for hvert bilde.'
+      behaviour.labels:
+        en: 'If activated, the slider bar will display a label instead of/in addition to tick marks.'
+        nb: 'Er dette slått på, viser glideren et navn i stedet for eller i tillegg til markeringene.'
+      behaviour.transparencyReplacementColor:
+        en: 'Set the color that will replace transparent areas of the images.'
+        nb: 'Fargen som skal erstatte gjennomsiktige områder i bildene.'
+      behaviour.imagesDescriptionsRatio:
+        en: 'If you have descriptions in addition to the images, set the the percentage of space that the images should use in fullscreen mode.'
+        nb: 'Har du beskrivelser i tillegg til bildene, angi hvor mange prosent av plassen bildene skal bruke i fullskjerm.'
+    placeholders:
+      items[].description:
+        en: 'My image description ...'
+        nb: 'Min beskrivelse av bildet ...'
+  H5P.Collage 0.3:
+    options:
+      collage.template=1:
+        en: '1'
+        nb: '1'
+      collage.template=1-1:
+        en: '1-1'
+        nb: '1-1'
+      collage.template=2:
+        en: '2'
+        nb: '2'
+      collage.template=2-1:
+        en: '2-1'
+        nb: '2-1'
+      collage.template=1-2:
+        en: '1-2'
+        nb: '1-2'
+      collage.template=2-2:
+        en: '2-2'
+        nb: '2-2'
+      collage.template=3-1:
+        en: '3-1'
+        nb: '3-1'
+      collage.template=1-3:
+        en: '1-3'
+        nb: '1-3'
+      collage.template=2-3:
+        en: '2-3'
+        nb: '2-3'
+      collage.template=3-2:
+        en: '3-2'
+        nb: '3-2'
+      collage.template=3-3:
+        en: '3-3'
+        nb: '3-3'
+  H5P.DocumentationTool 1.8:
+    defaults:
+      taskDescription:
+        en: 'Documentation tool'
+        nb: 'Dokumentasjonsverktøy'
+    labels:
+      i10n:
+        en: 'Localize documentation tool buttons'
+        nb: 'Oversettelse av knappene i dokumentasjonsverktøyet'
+      i10n.previousLabel:
+        en: 'Previous button label'
+        nb: 'Navn på «Forrige»-knappen'
+      i10n.nextLabel:
+        en: 'Next button label'
+        nb: 'Navn på «Neste»-knappen'
+      i10n.closeLabel:
+        en: 'Close button label'
+        nb: 'Navn på lukk-knappen'
+    descriptions:
+      taskDescription:
+        en: 'Title for the documentation tool.'
+        nb: 'Tittel på dokumentasjonsverktøyet.'
+  H5P.GuessTheAnswer 1.5:
+    labels:
+      media:
+        en: 'Media'
+        nb: 'Media'
+      media.type:
+        en: 'Type'
+        nb: 'Type'
+  H5P.ImageHotspotQuestion 1.8:
+    defaults:
+      imageHotspotQuestion.hotspotSettings.l10n.retryText:
+        en: 'Retry'
+        nb: 'Prøv igjen'
+      imageHotspotQuestion.hotspotSettings.l10n.closeText:
+        en: 'Close'
+        nb: 'Lukk'
+      scoreBarLabel:
+        en: 'You got :num out of :total points'
+        nb: 'Du fikk :num av :total poeng'
+      a11yRetry:
+        en: 'Retry the task. Reset all responses and start the task over again.'
+        nb: 'Prøv igjen. Alle svarene blir nullstilt, og oppgaven starter på nytt.'
+    labels:
+      imageHotspotQuestion.hotspotSettings.showFeedbackAsPopup:
+        en: 'Show feedback as a popup'
+        nb: 'Vis tilbakemeldingen i et sprettoppvindu'
+      imageHotspotQuestion.hotspotSettings.l10n:
+        en: 'Localization'
+        nb: 'Oversettelse'
+      imageHotspotQuestion.hotspotSettings.l10n.retryText:
+        en: 'Retry button text'
+        nb: 'Tekst på «Prøv igjen»-knappen'
+      imageHotspotQuestion.hotspotSettings.l10n.closeText:
+        en: 'Close button text'
+        nb: 'Tekst på lukk-knappen'
+      scoreBarLabel:
+        en: 'Textual representation of the score bar for those using a readspeaker'
+        nb: 'Poenglinjen som tekst, for dem som bruker skjermleser'
+      a11yRetry:
+        en: 'Assistive technology description for "Retry" button'
+        nb: 'Beskrivelse av «Prøv igjen»-knappen for hjelpemiddelteknologi'
+  H5P.ImageSlider 1.1:
+    defaults:
+      a11y.nextSlide:
+        en: 'Next Image'
+        nb: 'Neste bilde'
+      a11y.prevSlide:
+        en: 'Previous Image'
+        nb: 'Forrige bilde'
+      a11y.gotoSlide:
+        en: 'Go to image %slide'
+        nb: 'Gå til bilde %slide'
+    labels:
+      aspectRatioMode:
+        en: 'Aspect ratio'
+        nb: 'Sideforhold'
+      aspectRatio:
+        en: 'Aspect Ratio Settings'
+        nb: 'Innstillinger for sideforhold'
+      aspectRatio.aspectWidth:
+        en: 'Aspect ratio width'
+        nb: 'Bredde i sideforholdet'
+      aspectRatio.aspectHeight:
+        en: 'Aspect ratio height'
+        nb: 'Høyde i sideforholdet'
+      a11y:
+        en: 'Image slider accessibility'
+        nb: 'Tilgjengelighet i bildeglideren'
+      a11y.nextSlide:
+        en: 'Label for next slide buttons'
+        nb: 'Navn på knappene til neste lysbilde'
+      a11y.prevSlide:
+        en: 'Label for previous slide buttons'
+        nb: 'Navn på knappene til forrige lysbilde'
+      a11y.gotoSlide:
+        en: 'Label for slide buttons'
+        nb: 'Navn på lysbildeknappene'
+    descriptions:
+      aspectRatioMode:
+        en: 'Automatic means fixed aspect ratio automatically determined based on the images'
+        nb: 'Automatisk betyr at sideforholdet fastsettes ut fra bildene'
+      aspectRatio.aspectWidth:
+        en: 'If you use 4 here, and 3 for the height the aspect ratio will be 4:3'
+        nb: 'Skriver du 4 her og 3 for høyden, blir sideforholdet 4:3'
+      aspectRatio.aspectHeight:
+        en: 'If you use 3 here, and 4 for the width the aspect ratio will be 4:3'
+        nb: 'Skriver du 3 her og 4 for bredden, blir sideforholdet 4:3'
+      a11y.nextSlide:
+        en: "This is only used for read-speakers. It won't be displayed."
+        nb: 'Dette brukes bare av skjermlesere og vises ikke.'
+      a11y.prevSlide:
+        en: "This is only used for read-speakers. It won't be displayed."
+        nb: 'Dette brukes bare av skjermlesere og vises ikke.'
+      a11y.gotoSlide:
+        en: "This is only used for read-speakers. It won't be displayed. %slide is a variable and will be replaced with the image number."
+        nb: 'Dette brukes bare av skjermlesere og vises ikke. %slide er en variabel som byttes ut med nummeret på bildet.'
+    options:
+      aspectRatioMode=auto:
+        en: 'Automatic'
+        nb: 'Automatisk'
+      aspectRatioMode=custom:
+        en: 'Custom'
+        nb: 'Egendefinert'
+      aspectRatioMode=notFixed:
+        en: 'Not fixed'
+        nb: 'Ikke fast'
+  H5P.Row 1.3:
+    labels:
+      columns:
+        en: 'Columns'
+        nb: 'Kolonner'
+      columns[].width:
+        en: 'Width'
+        nb: 'Bredde'
+      columns[].content:
+        en: 'Column'
+        nb: 'Kolonne'
+    descriptions:
+      columns[].width:
+        en: 'Column width in percentage.'
+        nb: 'Bredden på kolonnen i prosent.'
+  H5P.Timeline 1.1:
+    labels:
+      timeline:
+        en: 'Timeline'
+        nb: 'Tidslinje'
+      timeline.asset.media:
+        en: 'Media'
+        nb: 'Media'
+      timeline.date[].asset.media:
+        en: 'Media'
+        nb: 'Media'
+    options:
+      timeline.language=af:
+        en: 'Afrikaans'
+        nb: 'Afrikaans'
+      timeline.language=ar:
+        en: 'Arabic'
+        nb: 'Arabisk'
+      timeline.language=hy:
+        en: 'Armenian'
+        nb: 'Armensk'
+      timeline.language=eu:
+        en: 'Basque'
+        nb: 'Baskisk'
+      timeline.language=bg:
+        en: 'Bulgarian'
+        nb: 'Bulgarsk'
+      timeline.language=ca:
+        en: 'Catalan'
+        nb: 'Katalansk'
+      timeline.language=zh-cn:
+        en: 'Chinese'
+        nb: 'Kinesisk'
+      timeline.language=hr:
+        en: 'Croatian / Hrvatski'
+        nb: 'Kroatisk'
+      timeline.language=cz:
+        en: 'Czech'
+        nb: 'Tsjekkisk'
+      timeline.language=da:
+        en: 'Danish'
+        nb: 'Dansk'
+      timeline.language=nl:
+        en: 'Dutch'
+        nb: 'Nederlandsk'
+      timeline.language=en:
+        en: 'English'
+        nb: 'Engelsk'
+      timeline.language=en-24hr:
+        en: 'English (24-hour time)'
+        nb: 'Engelsk (24-timers klokke)'
+      timeline.language=eo:
+        en: 'Esperanto'
+        nb: 'Esperanto'
+      timeline.language=et:
+        en: 'Estonian'
+        nb: 'Estisk'
+      timeline.language=fo:
+        en: 'Faroese'
+        nb: 'Færøysk'
+      timeline.language=fa:
+        en: 'Farsi'
+        nb: 'Persisk'
+      timeline.language=fi:
+        en: 'Finnish'
+        nb: 'Finsk'
+      timeline.language=fr:
+        en: 'French'
+        nb: 'Fransk'
+      timeline.language=gl:
+        en: 'Galician'
+        nb: 'Galisisk'
+      timeline.language=ka:
+        en: 'Georgian'
+        nb: 'Georgisk'
+      timeline.language=de:
+        en: 'German / Deutsch'
+        nb: 'Tysk'
+      timeline.language=el:
+        en: 'Greek'
+        nb: 'Gresk'
+      timeline.language=he:
+        en: 'Hebrew'
+        nb: 'Hebraisk'
+      timeline.language=hu:
+        en: 'Hungarian'
+        nb: 'Ungarsk'
+      timeline.language=is:
+        en: 'Icelandic'
+        nb: 'Islandsk'
+      timeline.language=id:
+        en: 'Indonesian'
+        nb: 'Indonesisk'
+      timeline.language=it:
+        en: 'Italian'
+        nb: 'Italiensk'
+      timeline.language=ja:
+        en: 'Japanese'
+        nb: 'Japansk'
+      timeline.language=ko:
+        en: 'Korean'
+        nb: 'Koreansk'
+      timeline.language=lv:
+        en: 'Latvian'
+        nb: 'Latvisk'
+      timeline.language=lt:
+        en: 'Lithuanian'
+        nb: 'Litauisk'
+      timeline.language=lb:
+        en: 'Luxembourgish'
+        nb: 'Luxembourgsk'
+      timeline.language=ms:
+        en: 'Malay'
+        nb: 'Malayisk'
+      timeline.language=ne:
+        en: 'Nepali'
+        nb: 'Nepali'
+      timeline.language=no:
+        en: 'Norwegian'
+        nb: 'Norsk'
+      timeline.language=pl:
+        en: 'Polish'
+        nb: 'Polsk'
+      timeline.language=pt:
+        en: 'Portuguese'
+        nb: 'Portugisisk'
+      timeline.language=pt-br:
+        en: 'Portuguese (Brazilian)'
+        nb: 'Portugisisk (brasiliansk)'
+      timeline.language=rm:
+        en: 'Romansh'
+        nb: 'Retoromansk'
+      timeline.language=ru:
+        en: 'Russian'
+        nb: 'Russisk'
+      timeline.language=sr-cy:
+        en: 'Serbian - Cyrillic'
+        nb: 'Serbisk (kyrillisk)'
+      timeline.language=sr:
+        en: 'Serbian - Latin'
+        nb: 'Serbisk (latinsk)'
+      timeline.language=si:
+        en: 'Sinhalese'
+        nb: 'Singalesisk'
+      timeline.language=sk:
+        en: 'Slovak'
+        nb: 'Slovakisk'
+      timeline.language=sl:
+        en: 'Slovenian'
+        nb: 'Slovensk'
+      timeline.language=es:
+        en: 'Spanish'
+        nb: 'Spansk'
+      timeline.language=sv:
+        en: 'Swedish'
+        nb: 'Svensk'
+      timeline.language=tl:
+        en: 'Tagalog'
+        nb: 'Tagalog'
+      timeline.language=ta:
+        en: 'Tamil'
+        nb: 'Tamil'
+      timeline.language=zh-tw:
+        en: 'Taiwanese'
+        nb: 'Taiwansk'
+      timeline.language=te:
+        en: 'Telugu'
+        nb: 'Telugu'
+      timeline.language=tr:
+        en: 'Turkish'
+        nb: 'Tyrkisk'
+      timeline.language=uk:
+        en: 'Ukrainian'
+        nb: 'Ukrainsk'
+  H5P.BranchingQuestion 1.0:
+    labels:
+      branchingQuestion:
+        en: 'Branching Question Editor'
+        nb: 'Redigering av forgreningsspørsmål'
+      branchingQuestion.alternatives[].feedback.endScreenScore:
+        en: 'Score for this scenario'
+        nb: 'Poeng for dette scenarioet'
+    descriptions:
+      branchingQuestion.alternatives[].feedback.endScreenScore:
+        en: 'The score will be sent to any LMS, LRS or any other connected service that receives scores from H5P for users who reach this scenario'
+        nb: 'Poengene sendes til læringsplattformen eller en annen tilkoblet tjeneste som tar imot poeng fra H5P, for brukere som kommer til dette scenarioet'
+  H5P.GoalsPage 1.5:
+    labels:
+      goalDeletionConfirmation:
+        en: 'Localize goal deletion confirmation'
+        nb: 'Oversettelse av bekreftelsen når et mål slettes'
+      goalDeletionConfirmation.header:
+        en: 'Header'
+        nb: 'Overskrift'
+      goalDeletionConfirmation.message:
+        en: 'Message'
+        nb: 'Melding'
+      goalDeletionConfirmation.cancelLabel:
+        en: 'Cancel button label'
+        nb: 'Navn på avbryt-knappen'
+      goalDeletionConfirmation.confirmLabel:
+        en: 'Confirm button label'
+        nb: 'Navn på bekreft-knappen'
+  H5P.DocumentExportPage 1.5:
+    labels:
+      submitSuccessTextLabel:
+        en: 'Submit success label'
+        nb: 'Navn på melding om vellykket innsending'
+  H5P.TextInputField 1.2:
+    defaults:
+      remainingChars:
+        en: 'Remaining characters: @chars'
+        nb: 'Tegn igjen: @chars'
+    labels:
+      maximumLength:
+        en: 'Maximum text length'
+        nb: 'Største tekstlengde'
+      remainingChars:
+        en: 'Remaining characters'
+        nb: 'Tegn igjen'
+    descriptions:
+      maximumLength:
+        en: 'Maximum number of characters for the text.'
+        nb: 'Hvor mange tegn teksten høyst kan ha.'
+      remainingChars:
+        en: 'Message for remaining characters. You can use @chars which will be replaced by the corresponding number.'
+        nb: 'Melding om tegn som står igjen. @chars byttes ut med tallet.'
+  H5PEditor.CoursePresentation 1.26:
+    libraryStrings:
+      cancel:
+        en: 'Cancel'
+        nb: 'Avbryt'
+      done:
+        en: 'Done'
+        nb: 'Ferdig'
+      slides:
+        en: 'Slides'
+        nb: 'Lysbilder'
+      element:
+        en: 'Element'
+        nb: 'Element'
+      ok:
+        en: 'OK'
+        nb: 'OK'
+      slide:
+        en: 'Slide'
+        nb: 'Lysbilde'
+  H5PEditor.InteractiveVideo 1.26:
+    libraryStrings:
+      ok:
+        en: 'Ok'
+        nb: 'OK'
+  H5PEditor.RangeList 1.0:
+    libraryStrings:
+      distributeButtonLabel:
+        en: 'Distribute Evenly'
+        nb: 'Fordel jevnt'
+      distributeButtonWarning:
+        en: 'Values will be changed for all of the ranges. Do you wish to proceed?'
+        nb: 'Verdiene blir endret for alle intervallene. Vil du fortsette?'
+      rangeOutOfSequenceWarning:
+        en: 'The score ranges are out of sequence'
+        nb: 'Poengintervallene står ikke i rekkefølge'
+  H5PEditor.QuestionSetTextualEditor 1.3:
+    libraryStrings:
+      helpText:
+        en: 'Use an empty line to separate each question. In multi choice the first line is the question and the next lines are the answer alternatives. The correct alternatives are prefixed with an asterisk(*), tips and feedback can also be added: *alternative:tip:feedback if chosen:feedback if not chosen. Example:'
+        nb: 'Bruk en tom linje mellom spørsmålene. I flervalg er første linje spørsmålet og de neste linjene svaralternativene. Riktige alternativer har en stjerne (*) foran. Tips og tilbakemelding kan også legges til slik: *alternativ:tip:feedback ved valg:feedback ved ikke valg. Eksempel:'
+      example:
+        en: |-
+          What number is PI?
+          *3.14
+          9.82
+
+          What is 4 * 0?
+          1
+          4
+          *0
+        nb: |-
+          Hvilket tall er pi?
+          *3.14
+          9.82
+
+          Hva er 4 * 0?
+          1
+          4
+          *0
+      warning:
+        en: 'Warning! If you change the tasks in the textual editor all rich text formatting(incl. line breaks) will be removed.'
+        nb: 'Advarsel! Endrer du oppgavene i tekstredigereren, forsvinner all rik tekstformatering (også linjeskift).'
+      unknownQuestionType:
+        en: 'Non-editable question'
+        nb: 'Spørsmål som ikke kan redigeres'
+  H5PEditor.ImageCoordinateSelector 1.2:
+    libraryStrings:
+      resize:
+        en: 'Resize'
+        nb: 'Endre størrelse'
+  H5PEditor.BranchingScenario 1.5:
+    libraryStrings:
+      delete:
+        en: 'Delete'
+        nb: 'Slett'
+      cancel:
+        en: 'Cancel'
+        nb: 'Avbryt'
+      copy:
+        en: 'Copy'
+        nb: 'Kopier'
+      saveChanges:
+        en: 'Save changes'
+        nb: 'Lagre endringene'
+      close:
+        en: 'Close'
+        nb: 'Lukk'
+      remove:
+        en: 'Remove'
+        nb: 'Fjern'
+      done:
+        en: 'Done'
+        nb: 'Ferdig'
+      preview:
+        en: 'Preview'
+        nb: 'Forhåndsvisning'
+      quickInfo:
+        en: 'Quick info'
+        nb: 'Kort informasjon'
+      metadata:
+        en: 'Metadata'
+        nb: 'Metadata'
+      settings:
+        en: 'Settings'
+        nb: 'Innstillinger'
+      tutorial:
+        en: 'Tutorial'
+        nb: 'Veiledning'
+      zoomToFit:
+        en: 'Zoom to fit'
+        nb: 'Zoom så alt får plass'
+      zoomOut:
+        en: 'Zoom out'
+        nb: 'Zoom ut'
+      zoomIn:
+        en: 'Zoom in'
+        nb: 'Zoom inn'
+      iGotIt:
+        en: 'I got it'
+        nb: 'Jeg skjønner'
+      addNew:
+        en: 'Add new'
+        nb: 'Legg til ny'
+      addFromClipboard:
+        en: 'Add from clipboard'
+        nb: 'Legg til fra utklippstavlen'
+      paste:
+        en: 'Paste'
+        nb: 'Lim inn'
+      show:
+        en: 'Show'
+        nb: 'Vis'
+      hide:
+        en: 'Hide'
+        nb: 'Skjul'
+      exit:
+        en: 'Exit'
+        nb: 'Gå ut'
+      enter:
+        en: 'Enter'
+        nb: 'Gå inn'
+      contentOptions:
+        en: 'Content Options'
+        nb: 'Valg for innholdet'
+      enterTitleHere:
+        en: 'Enter title here'
+        nb: 'Skriv tittelen her'
+      branchingQuestionOptions:
+        en: 'Branching Question Options'
+        nb: 'Valg for forgreningsspørsmålet'
+      behaviouralSettings:
+        en: 'Behavioural settings'
+        nb: 'Innstillinger for atferd'
+      alternative:
+        en: 'Alternative'
+        nb: 'Alternativ'
+      alternativeWithoutCustomEnd:
+        en: 'alternatives without custom end scenario'
+        nb: 'alternativer uten eget sluttscenario'
+      backToEdit:
+        en: 'Back to edit'
+        nb: 'Tilbake til redigeringen'
+      proceedToSave:
+        en: 'Proceed to save'
+        nb: 'Gå videre til lagring'
+      tutorialDescription:
+        en: 'Learn how to use Branching Scenario editor'
+        nb: 'Lær å bruke redigeringen av forgrenet scenario'
+      addMetadata:
+        en: 'Add metadata for main content'
+        nb: 'Legg til metadata for hovedinnholdet'
+      metadataDescription:
+        en: 'Metadata help users to reuse your content.'
+        nb: 'Metadata hjelper andre å bruke innholdet ditt på nytt.'
+      loading:
+        en: 'loading...'
+        nb: 'laster ...'
+      deleteContent:
+        en: 'Delete content'
+        nb: 'Slett innholdet'
+      dropzone:
+        en: 'Dropzone'
+        nb: 'Slippsone'
+      legendDropzone:
+        en: 'It appears when you select or start dragging content'
+        nb: 'Kommer frem når du velger eller begynner å dra innhold'
+      content:
+        en: 'Content'
+        nb: 'Innhold'
+      translations:
+        en: 'Translations'
+        nb: 'Oversettelser'
+      translationsDescription:
+        en: 'The language and labels used in all content types can be customised by editing the fields below'
+        nb: 'Språket og navnene i alle innholdstypene kan tilpasses i feltene nedenfor'
+      branchingQuestion:
+        en: 'Branching Question'
+        nb: 'Forgreningsspørsmål'
+      scoringOptions:
+        en: 'Scoring options'
+        nb: 'Poengvalg'
+      legendBranchingQuestion:
+        en: 'Each alternative can lead to different question/content'
+        nb: 'Hvert alternativ kan føre til et annet spørsmål eller innhold'
+      legendAlternative:
+        en: 'Alternative leads to another question/content'
+        nb: 'Alternativet fører til et annet spørsmål eller innhold'
+      legendPathEndDefault:
+        en: 'Path ends here (with the default end scenario)'
+        nb: 'Veien slutter her (med standardslutten)'
+      legendPathEndCustom:
+        en: 'Path ends here (with the custom end scenario)'
+        nb: 'Veien slutter her (med egen slutt)'
+      legendPathRetread:
+        en: 'Path takes the learner to an existing question/content. Click to see where it leads to'
+        nb: 'Veien fører studenten til et spørsmål eller innhold som finnes fra før. Klikk for å se hvor den fører'
+      stepByStepTutorial:
+        en: 'Step by step tutorial'
+        nb: 'Veiledning steg for steg'
+      startPreview:
+        en: 'Start preview'
+        nb: 'Start forhåndsvisningen'
+      editContent:
+        en: 'Edit content'
+        nb: 'Rediger innholdet'
+      editQuestionOrAlternative:
+        en: 'Edit question or alternatives'
+        nb: 'Rediger spørsmålet eller alternativene'
+      confirmDeleteContent:
+        en: 'Are you sure you want to delete this content?'
+        nb: 'Er du sikker på at du vil slette dette innholdet?'
+      deleteAlternative:
+        en: 'Delete alternative'
+        nb: 'Slett alternativet'
+      confirmDeleteAlternative:
+        en: 'Are you sure you want to delete this alternative?'
+        nb: 'Er du sikker på at du vil slette dette alternativet?'
+      replaceContent:
+        en: 'Replace content'
+        nb: 'Bytt ut innholdet'
+      confirmReplaceContent:
+        en: 'Are you sure you want to replace this content?'
+        nb: 'Er du sikker på at du vil bytte ut dette innholdet?'
+      replace:
+        en: 'Replace'
+        nb: 'Bytt ut'
+      endScreenButtonText:
+        en: 'Restart the course'
+        nb: 'Start kurset på nytt'
+      proceed:
+        en: 'Proceed'
+        nb: 'Gå videre'
+      proceedToSaveBranchingScenario:
+        en: 'Proceed to save your Branching Scenario'
+        nb: 'Gå videre til å lagre det forgrenede scenarioet'
+      alternativesMissing:
+        en: 'alternative(s) are missing the custom end scenario'
+        nb: 'alternativer mangler eget sluttscenario'
+      clickHereToHighlight:
+        en: 'Click here to highlight these'
+        nb: 'Klikk her for å markere dem'
+      noContentAdded:
+        en: 'No content has been added yet'
+        nb: 'Det er ikke lagt til noe innhold ennå'
+      dragIconFromMenu:
+        en: 'To create content drag the icons from the left menu to the dropzone below'
+        nb: 'Dra ikonene fra menyen til venstre ned i slippsonen nedenfor for å lage innhold'
+      startScreenButtonText:
+        en: 'Start the course'
+        nb: 'Start kurset'
+      branchingScenarioTitle:
+        en: 'Branching Scenario Main Title'
+        nb: 'Hovedtittel for det forgrenede scenarioet'
+      feedbackTitle:
+        en: 'Feedback title'
+        nb: 'Tittel på tilbakemeldingen'
+      feedbackText:
+        en: 'Feedback text'
+        nb: 'Tekst i tilbakemeldingen'
+      feedbackImage:
+        en: 'Feedback image'
+        nb: 'Bilde i tilbakemeldingen'
+      expandCollapse:
+        en: 'Expand/Collapse'
+        nb: 'Fold ut eller sammen'
+      fullScreenMode:
+        en: 'Full-screen mode'
+        nb: 'Fullskjermmodus'
+      editFullScreen:
+        en: 'Edit in full-screen'
+        nb: 'Rediger i fullskjerm'
+      fullScreenModeButton:
+        en: 'Use this button to go in and out of full-screen mode'
+        nb: 'Bruk denne knappen for å gå inn i og ut av fullskjerm'
+      dragContentTypesBelow:
+        en: 'Drag and drop any content type below alternatives to create a content that will appear after an alternative is selected'
+        nb: 'Dra en innholdstype ned under alternativene for å lage innhold som kommer etter at et alternativ er valgt'
+      dragBranchingQuestionBelow:
+        en: 'Drag Branching question and drop it below your content to create branching'
+        nb: 'Dra et forgreningsspørsmål ned under innholdet ditt for å lage en forgrening'
+      editWindow:
+        en: 'Edit in window-mode'
+        nb: 'Rediger i vindu'
+      noPreviewContentTitle:
+        en: 'No content to preview'
+        nb: 'Ikke noe innhold å forhåndsvise'
+      noPreviewContentText:
+        en: 'Go back to the editor and add content'
+        nb: 'Gå tilbake til redigeringen og legg til innhold'
+      previewMode:
+        en: 'Preview Mode'
+        nb: 'Forhåndsvisning'
+      previewModeBody:
+        en: 'This is how users will see your content'
+        nb: 'Slik ser brukerne innholdet ditt'
+      previewLoading:
+        en: 'Preview is loading...'
+        nb: 'Forhåndsvisningen laster ...'
+      previewSelectorTitle:
+        en: 'Preview Branching Questions set from'
+        nb: 'Forhåndsvis forgreningsspørsmålene fra'
+      previewFromBeginning:
+        en: 'Preview from the beginning'
+        nb: 'Forhåndsvis fra starten'
+      tooltipInfo:
+        en: 'Create new content by dragging content below to dropzones on the right'
+        nb: 'Lag nytt innhold ved å dra det ned i slippsonene til høyre'
+      tooltipBranching:
+        en: 'Create Branching Question to add a custom path in the Branching Scenario'
+        nb: 'Lag et forgreningsspørsmål for å legge til en egen vei i det forgrenede scenarioet'
+      tooltipReuse:
+        en: 'Drag into a dropzone to insert content from the clipboard'
+        nb: 'Dra inn i en slippsone for å sette inn innhold fra utklippstavlen'
+      tooltipStartingScreen:
+        en: 'Starting screen is an intro screen that should give a learner additional information about the course'
+        nb: 'Startbildet er et innledningsbilde som skal gi studenten mer informasjon om kurset'
+      tooltipEndScenario:
+        en: 'Each alternative that does not have a custom end screen set - will lead to a default end screen'
+        nb: 'Hvert alternativ som ikke har eget sluttbilde, fører til standard sluttbilde'
+      tooltipEndFeedback:
+        en: 'You can customize the feedback, set a different text size and color using textual editor'
+        nb: 'Du kan tilpasse tilbakemeldingen, og sette en annen tekststørrelse og farge i tekstredigereren'
+      getHelp:
+        en: 'Get help'
+        nb: 'Få hjelp'
+      tooltipStaticScoreTitle:
+        en: 'Statically set score for each end scenario'
+        nb: 'Fast poengsum for hvert sluttscenario'
+      tooltipStaticScoreText:
+        en: 'The author gives points for each scenario'
+        nb: 'Forfatteren gir poeng for hvert scenario'
+      tooltipDynamicScoreTitle:
+        en: 'Dynamically calculate score from user answers'
+        nb: 'Regn ut poeng fra svarene til brukeren'
+      tooltipDynamicScoreText:
+        en: 'The author gives points for each content and/or for each alternative inside branching question. The final score is calculated as a sum of points that the user earned until he reached the end'
+        nb: 'Forfatteren gir poeng for hvert innhold og/eller for hvert alternativ i forgreningsspørsmålet. Sluttpoengene er summen av poengene brukeren har fått frem til slutten'
+      tooltipNoScoreTitle:
+        en: 'No scoring'
+        nb: 'Ingen poeng'
+      tooltipNoScoreText:
+        en: 'Upon reaching the end - the user will get only feedback'
+        nb: 'Når brukeren kommer til slutten, får hen bare tilbakemelding'
+      contentInfo:
+        en: 'Info Content'
+        nb: 'Informasjonsinnhold'
+      contentBranching:
+        en: 'Branching content'
+        nb: 'Innhold i forgreningen'
+      contentReuse:
+        en: 'Reuse Content'
+        nb: 'Bruk innholdet på nytt'
+      branchingQuestionSettingsDescription:
+        en: 'Below are the settings for your Branching Questions'
+        nb: 'Nedenfor er innstillingene for forgreningsspørsmålene dine'
+      configureStartScreen:
+        en: 'Configure starting screen'
+        nb: 'Sett opp startbildet'
+      specialActionSelected:
+        en: 'Special action if selected'
+        nb: 'Spesiell handling når dette er valgt'
+      fullScreenRecommendation:
+        en: 'We strongly recommend to use Branching Scenario editor in full-screen mode, for better editing experience.'
+        nb: 'Vi anbefaler sterkt å bruke redigeringen av forgrenet scenario i fullskjerm, så blir det lettere å redigere.'
+      advancedBranchingOptions:
+        en: 'Advanced branching options'
+        nb: 'Avanserte valg for forgrening'
+      specialActionAfterContent:
+        en: 'Special action after this content'
+        nb: 'Spesiell handling etter dette innholdet'
+      customEndScenario:
+        en: 'Custom end scenario'
+        nb: 'Eget sluttscenario'
+      configureEndScenario:
+        en: 'Configure the default end scenario screen'
+        nb: 'Sett opp standard sluttbilde'
+      jumpToOtherBranch:
+        en: 'Jump to another branch'
+        nb: 'Hopp til en annen gren'
+      selectABranchToJump:
+        en: 'Select a branch to jump to'
+        nb: 'Velg en gren å hoppe til'
+      feedbackOnEndScreen:
+        en: 'Feedback on the end screen'
+        nb: 'Tilbakemelding på sluttbildet'
+      shiftConfirmationAlternative:
+        en: 'If you proceed, you will lose all the content attached to this alternative'
+        nb: 'Fortsetter du, mister du alt innholdet som hører til dette alternativet'
+      shiftConfirmationBranch:
+        en: 'If you proceed you will lose all content attached to this branch'
+        nb: 'Fortsetter du, mister du alt innholdet som hører til denne grenen'
+      contentDeletionConfirmation:
+        en: 'Only this content will be deleted and removed from the branch'
+        nb: 'Bare dette innholdet blir slettet og fjernet fra grenen'
+      feedbackDescription:
+        en: "It is recommended to provide feedback that motivates and also provides guidance. Leave all fields empty if you don't want the user to get feedback after choosing this alternative/viewing this content."
+        nb: 'Gi gjerne en tilbakemelding som motiverer og veileder. La alle feltene stå tomme hvis brukeren ikke skal få tilbakemelding etter å ha valgt dette alternativet eller sett dette innholdet.'
+      requiresFinishingCoursePresentationLabel:
+        en: 'Required to view entire presentation'
+        nb: 'Hele presentasjonen må ses'
+      requiresFinishingCoursePresentationDescription:
+        en: 'Urges viewers to navigate all the way to the last slide of the presentation in order to proceed. This setting will not work for active surface mode presentations'
+        nb: 'Ber brukeren gå helt til det siste lysbildet i presentasjonen før scenarioet fortsetter. Dette virker ikke for presentasjoner i modus for aktiv flate'
+      requiresFinishingVideoLabel:
+        en: 'Required to watch until the end'
+        nb: 'Må ses til slutten'
+      requiresFinishingVideoDescription:
+        en: 'Urges viewers to complete the video before proceeding with the scenario'
+        nb: 'Ber brukeren se hele videoen før scenarioet fortsetter'
+      newContentOnDropzone:
+        en: 'Drop here to create a new :newContentTypeName'
+        nb: 'Slipp her for å lage ny :newContentTypeName'
+      existingContentOnDropzone:
+        en: 'Drop here to move ":existingContentName"'
+        nb: 'Slipp her for å flytte «:existingContentName»'
+      newContentOnExisitingContent:
+        en: 'Drop here to replace ":existingContentName" with a new :newContentTypeName'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med ny :newContentTypeName'
+      existingContentOnExisitingContent:
+        en: 'Drop here to replace ":existingContentName" with a ":newContentTypeName"'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med «:newContentTypeName»'
+      existingContentOnExisitingBQ:
+        en: 'Drop here to replace ":existingContentName" with ":newContentTypeName". Important! The entire branch below this question will be deleted.'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med «:newContentTypeName». Viktig! Hele grenen under dette spørsmålet blir slettet.'
+      newContentOnExisitingBQ:
+        en: 'Drop here to replace ":existingContentName" with a new :newContentTypeName. Important! The entire branch below this question will be deleted.'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med ny :newContentTypeName. Viktig! Hele grenen under dette spørsmålet blir slettet.'
+      pastedContentOnDropzone:
+        en: 'Drop here to paste ":newContentTypeName"'
+        nb: 'Slipp her for å lime inn «:newContentTypeName»'
+      pastedContentOnExisitingContent:
+        en: 'Drop here to replace ":existingContentName" with a ":newContentTypeName"'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med «:newContentTypeName»'
+      pastedContentOnExisitingBQ:
+        en: 'Drop here to replace ":existingContentName" with ":newContentTypeName". Important! The entire branch below this question will be deleted.'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med «:newContentTypeName». Viktig! Hele grenen under dette spørsmålet blir slettet.'
+      newBQOnLastDropzone:
+        en: 'Drop here to create a new Branching question.'
+        nb: 'Slipp her for å lage et nytt forgreningsspørsmål.'
+      newBQOnDropzone:
+        en: 'Drop here to create a new Branching question. The existing structure below this dropzone will attach to the first alternative.'
+        nb: 'Slipp her for å lage et nytt forgreningsspørsmål. Det som ligger under denne slippsonen, blir knyttet til det første alternativet.'
+      newBQOnExisitingContent:
+        en: 'Drop here to replace ":existingContentName" with a new Branching question. The existing structure below this content will attach to the first alternative.'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med et nytt forgreningsspørsmål. Det som ligger under dette innholdet, blir knyttet til det første alternativet.'
+      pastedBQOnDropzone:
+        en: 'Drop here to paste ":newContentTypeName". The existing structure below this dropzone will attach to the first alternative.'
+        nb: 'Slipp her for å lime inn «:newContentTypeName». Det som ligger under denne slippsonen, blir knyttet til det første alternativet.'
+      pastedBQOnExisitingContent:
+        en: 'Drop here to replace ":existingContentName" with a ":newContentTypeName". The existing structure below this content will attach to the first alternative.'
+        nb: 'Slipp her for å bytte ut «:existingContentName» med «:newContentTypeName». Det som ligger under dette innholdet, blir knyttet til det første alternativet.'
+  H5PEditor.SingleChoiceSetTextualEditor 1.0:
+    libraryStrings:
+      helpText:
+        en: 'Create blocks of question and answers, where each block is separated by an empty line. In each block the first line is the question, the other lines contains the answers. The first answer is the correct one'
+        nb: 'Lag blokker med spørsmål og svar, med en tom linje mellom hver blokk. I hver blokk er første linje spørsmålet, og de andre linjene svarene. Det første svaret er det riktige'
+      warning:
+        en: 'Warning! If you change the tasks in the textual editor all rich text formatting(incl. line breaks) will be removed.'
+        nb: 'Advarsel! Endrer du oppgavene i tekstredigereren, forsvinner all rik tekstformatering (også linjeskift).'
+  H5PEditor.SummaryTextualEditor 1.1:
+    libraryStrings:
+      example:
+        en: |-
+          2 + 2 = 4
+          0 * 4 = 4
+
+          :Scandinavian city
+          Oslo is the capital of Norway
+          Oslo is the capital of Sweden
+          Oslo is the capital of Island
+        nb: |-
+          2 + 2 = 4
+          0 * 4 = 4
+
+          :Skandinavisk by
+          Oslo er hovedstaden i Norge
+          Oslo er hovedstaden i Sverige
+          Oslo er hovedstaden på Island
+      warning:
+        en: 'Warning! If you change the tasks in the textual editor all rich text formatting(incl. line breaks) will be removed.'
+        nb: 'Advarsel! Endrer du oppgavene i tekstredigereren, forsvinner all rik tekstformatering (også linjeskift).'
+  H5PEditor.Collage 0.3:
+    libraryStrings:
+      confirmReset:
+        en: 'Are you sure you wish to change the layout? This will reset the preview.'
+        nb: 'Er du sikker på at du vil endre oppsettet? Forhåndsvisningen blir nullstilt.'
+      sameAsSpacing:
+        en: 'Same as spacing'
+        nb: 'Samme som avstanden'
+      noFrame:
+        en: 'No frame'
+        nb: 'Ingen ramme'
+      uploadError:
+        en: 'Unable to upload image. The file is probably too large.'
+        nb: 'Kunne ikke laste opp bildet. Filen er trolig for stor.'
+      zoomIn:
+        en: 'Zoom In'
+        nb: 'Zoom inn'
+      zoomOut:
+        en: 'Zoom Out'
+        nb: 'Zoom ut'
+      noMoreZoom:
+        en: 'No more zoom'
+        nb: 'Kan ikke zoome mer'
+      addImage:
+        en: 'Add Image'
+        nb: 'Legg til bilde'
+      changeImage:
+        en: 'Change Image'
+        nb: 'Bytt bilde'
+      imageSettings:
+        en: 'Image settings'
+        nb: 'Innstillinger for bildet'
+      close:
+        en: 'Close'
+        nb: 'Lukk'
+      imageAltLabel:
+        en: 'Alternative text'
+        nb: 'Alternativ tekst'
+      imageTitleLabel:
+        en: 'Hover text'
+        nb: 'Tekst ved peker'
+      pleaseConfirm:
+        en: 'Please confirm'
+        nb: 'Bekreft'
+      metadata:
+        en: 'Metadata settings'
+        nb: 'Innstillinger for metadata'
+  H5PEditor.ImageHotspotQuestion 1.8:
+    libraryStrings:
+      done:
+        en: 'Done'
+        nb: 'Ferdig'
+  H5PEditor.BranchingQuestion 1.0:
+    libraryStrings:
+      feedbackDescription:
+        en: "It is recommended to provide feedback that motivates and also provides guidance. Leave all fields empty if you don't want the user to get feedback after choosing this alternative/viewing this content."
+        nb: 'Gi gjerne en tilbakemelding som motiverer og veileder. La alle feltene stå tomme hvis brukeren ikke skal få tilbakemelding etter å ha valgt dette alternativet eller sett dette innholdet.'
+  H5PEditor.Duration 1.1:
+    libraryStrings:
+      exceedsMin:
+        en: '":property" exceeds minimum value of :min.'
+        nb: '«:property» er under minsteverdien :min.'
+      fromBiggerThanTo:
+        en: '"From" must be earlier than "To".'
+        nb: '«Fra» må være tidligere enn «Til».'
+      invalidTime:
+        en: '":property" contains an invalid time format.'
+        nb: '«:property» har et ugyldig tidsformat.'

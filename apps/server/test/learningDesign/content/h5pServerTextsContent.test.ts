@@ -36,10 +36,23 @@ titles:
     nn: 'Kolonne'
 `;
 
-const rootWith = (text: string | null): string => {
+/** A valid Bokmål file with one core word and one name. */
+const VALID_NB = `status: draft
+client:
+  reuse:
+    en: 'Reuse'
+    nb: 'Gjenbruk'
+titles:
+  H5P.Column:
+    en: 'Page'
+    nb: 'Kolonne'
+`;
+
+const rootWith = (text: string | null, nb: string | null = null): string => {
   const root = mkdtempSync(join(tmpdir(), 'hvli-server-texts-'));
   mkdirSync(join(root, 'h5p-tekstar'));
   if (text !== null) writeFileSync(join(root, 'h5p-tekstar', 'h5p-server-texts.nn.yaml'), text);
+  if (nb !== null) writeFileSync(join(root, 'h5p-tekstar', 'h5p-server-texts.nb.yaml'), nb);
   return root;
 };
 
@@ -62,10 +75,10 @@ const problemsOf = (text: string, installed?: InstalledLibraryCatalogue): string
 };
 
 describe('[H5P-008] HVL’s texts for the H5P server library (D-168)', () => {
-  it('[H5P-008] loads the four groups by the server library’s keys, and no file is no texts', () => {
+  it('[H5P-008] loads the four groups by the server library’s keys, per language, and no file is no texts (D-170)', () => {
     // Act
     const loaded = loadH5pServerTextsContent({
-      root: rootWith(VALID),
+      root: rootWith(VALID, VALID_NB),
       phases: undefined,
       references: undefined,
     });
@@ -76,13 +89,16 @@ describe('[H5P-008] HVL’s texts for the H5P server library (D-168)', () => {
     });
     // Assert
     expect(loaded.ok && loaded.value.texts).toEqual({
-      'copyright-semantics': { title: 'Tittel' },
-      'metadata-semantics': { license: 'Lisens' },
-      client: { fullscreen: 'Fullskjerm' },
-      titles: { 'H5P.Column': 'Kolonne' },
+      nn: {
+        'copyright-semantics': { title: 'Tittel' },
+        'metadata-semantics': { license: 'Lisens' },
+        client: { fullscreen: 'Fullskjerm' },
+        titles: { 'H5P.Column': 'Kolonne' },
+      },
+      nb: { client: { reuse: 'Gjenbruk' }, titles: { 'H5P.Column': 'Kolonne' } },
     });
     expect(loaded.ok && describeH5pServerTextsContent(loaded.value)).toBe(
-      'H5P server texts: 4 in nn (draft)',
+      'H5P server texts: 4 in nn, 2 in nb (draft)',
     );
     expect(none.ok && none.value.texts).toEqual({});
     expect(none.ok && describeH5pServerTextsContent(none.value)).toBeUndefined();

@@ -1,7 +1,7 @@
 /**
  * Integration tests for the file types of an imported .h5p package (`ajax?action=library-upload`): a package with
- * an SVG, another type outside the list or a file without a type is refused whole with the file's name, and nothing
- * of it is stored; a type written in capitals is read in lower case; a library's own SVG icon does not stop an
+ * an SVG, another type outside the list, a file without a type or a file whose bytes do not fit its type (D-172) is
+ * refused whole with the file's name, and nothing of it is stored; a type written in capitals is read in lower case; a library's own SVG icon does not stop an
  * import; and the files that are never unpacked (a name that starts with a dot or an underscore) neither stop an
  * import nor get stored.
  *
@@ -106,6 +106,23 @@ describeWithServices('the file types of an imported H5P package', () => {
       expect(stored).toEqual([]);
     },
   );
+
+  it('[SEC-002] a package with a picture that holds text is refused whole, with a message that names the file (D-172)', async () => {
+    // Arrange: before, Lumi's own check refused it with a general sentence that named nothing
+    const entry = 'content/images/falsk.png';
+    // Act
+    const { res, stored } = await importWith({ [entry]: 'ikkje eit bilete' }, entry.slice('content/'.length));
+    // Assert
+    expect(res.status).toBe(400);
+    expect(res.body).toMatchObject({
+      errorCode: 'upload.package.typeMismatch',
+      message: t('upload.package.typeMismatch', { entry, extension: 'png' }, 'nn'),
+    });
+    expect((res.body as { message: string }).message).toContain(entry);
+    // WHY: Lumi checks the files in order after its malware scan; the refused file is never stored, while a good
+    // picture before it stays in the author's temporary storage until it expires, as before this step.
+    expect(stored.filter((file) => file.includes('falsk'))).toEqual([]);
+  });
 
   it('[SEC-002] a picture whose type is written in capitals (Foto.PNG) is imported: the type is read in lower case', async () => {
     // Act: a second good picture, referred to as the attachment

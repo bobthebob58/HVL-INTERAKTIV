@@ -28,6 +28,99 @@ libraries:
       l10n.confirmDialogCancelLabel:
         en: 'Cancel'
         nn: 'Avbryt'
+      l10n.slide:
+        en: 'Slide'
+        nn: 'Side'
+      l10n.score:
+        en: 'Score'
+        nn: 'Poengsum'
+      l10n.maxScore:
+        en: 'Max Score'
+        nn: 'Maksimal poengsum'
+      l10n.total:
+        en: 'Total'
+        nn: 'Totalt'
+      l10n.totalScore:
+        en: 'Total Score'
+        nn: 'Samla poengsum'
+      l10n.showSolutions:
+        en: 'Show solutions'
+        nn: 'Vis svar'
+      l10n.retry:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      l10n.exportAnswers:
+        en: 'Export text'
+        nn: 'Eksporter tekst'
+      l10n.hideKeywords:
+        en: 'Hide sidebar navigation menu'
+        nn: 'Gøym sidemeny'
+      l10n.showKeywords:
+        en: 'Show sidebar navigation menu'
+        nn: 'Vis sidemeny'
+      l10n.fullscreen:
+        en: 'Fullscreen'
+        nn: 'Fullskjerm'
+      l10n.exitFullscreen:
+        en: 'Exit fullscreen'
+        nn: 'Gå ut av fullskjerm'
+      l10n.nextSlide:
+        en: 'Next slide'
+        nn: 'Neste side'
+      l10n.currentSlide:
+        en: 'Current slide'
+        nn: 'Denne sida'
+      l10n.lastSlide:
+        en: 'Last slide'
+        nn: 'Siste side'
+      l10n.solutionModeTitle:
+        en: 'Exit solution mode'
+        nn: 'Avslutt fasitmodus'
+      l10n.solutionModeText:
+        en: 'Solution Mode'
+        nn: 'Fasitmodus'
+      l10n.scoreMessage:
+        en: 'You achieved:'
+        nn: 'Du klarte:'
+      l10n.shareFacebook:
+        en: 'Share on Facebook'
+        nn: 'Del på Facebook'
+      l10n.shareTwitter:
+        en: 'Share on Twitter'
+        nn: 'Del på Twitter'
+      l10n.shareGoogle:
+        en: 'Share on Google+'
+        nn: 'Del på Google+'
+      l10n.summary:
+        en: 'Summary'
+        nn: 'Oppsummering'
+      l10n.printTitle:
+        en: 'Print'
+        nn: 'Skriv ut'
+      l10n.printAllSlides:
+        en: 'Print all slides'
+        nn: 'Skriv ut alle sider'
+      l10n.printCurrentSlide:
+        en: 'Print current slide'
+        nn: 'Skriv ut denne sida'
+      l10n.slideCount:
+        en: 'Slide @index of @total'
+        nn: 'Side @index av @total'
+      l10n.shareResult:
+        en: 'Share Result'
+        nn: 'Del resultat'
+      l10n.accessibilityExitedFullscreen:
+        en: 'Exited fullscreen'
+        nn: 'Fullskjermvisning er avslutta.'
+      l10n.confirmDialogHeader:
+        en: 'Submit your answers'
+        nn: 'Send inn svar'
+      l10n.slideshowNavigationLabel:
+        en: 'Slideshow navigation'
+        nn: 'Sidenavigering'
+      override.social.twitterShare.hashtags:
+        en: 'h5p, course'
+        nn: 'H5P, kurs, øving'
     labels:
       presentation.slides[].elements[].displayAsButton:
         en: 'Display as button'
@@ -165,6 +258,81 @@ libraries:
       l10n.endCardTableRowSummaryWithoutScore:
         en: 'You have answered the @question that appeared after @minutes minutes and @seconds seconds.'
         nn: 'Du har svart på @question, som kom etter @minutes minutt og @seconds sekund.'
+      interactiveVideo.video.startScreenOptions.title:
+        en: 'Interactive Video'
+        nn: 'Interaktiv video'
+      interactiveVideo.video.textTracks.videoTrack[].label:
+        en: 'Subtitles'
+        nn: 'Teksting'
+      l10n.interaction:
+        en: 'Interaction'
+        nn: 'Interaksjon'
+      l10n.pause:
+        en: 'Pause'
+        nn: 'Pause'
+      l10n.mute:
+        en: 'Mute, currently unmuted'
+        nn: 'Lyd er på. Slå av lyd.'
+      l10n.unmute:
+        en: 'Unmute, currently muted'
+        nn: 'Lyd er av. Slå på lyd.'
+      l10n.quality:
+        en: 'Video Quality'
+        nn: 'Videokvalitet'
+      l10n.captions:
+        en: 'Captions'
+        nn: 'Teksting'
+      l10n.close:
+        en: 'Close'
+        nn: 'Lukk'
+      l10n.fullscreen:
+        en: 'Fullscreen'
+        nn: 'Fullskjerm'
+      l10n.exitFullscreen:
+        en: 'Exit Fullscreen'
+        nn: 'Gå ut av fullskjerm'
+      l10n.summary:
+        en: 'Open summary dialog'
+        nn: 'Oppsummering'
+      l10n.endscreen:
+        en: 'Submit screen'
+        nn: 'Innsendingsside'
+      l10n.navDisabled:
+        en: 'Navigation is disabled'
+        nn: 'Navigasjon er deaktivert'
+      l10n.navForwardDisabled:
+        en: 'Navigating forward is disabled'
+        nn: 'Framovernavigering er deaktivert'
+      l10n.sndDisabled:
+        en: 'Sound is disabled'
+        nn: 'Lyd er deaktivert'
+      l10n.back:
+        en: 'Back'
+        nn: 'Tilbake'
+      l10n.currentTime:
+        en: 'Current time:'
+        nn: 'Tidsbruk så langt:'
+      l10n.totalTime:
+        en: 'Total time:'
+        nn: 'Total tidsbruk:'
+      l10n.singleInteractionAnnouncement:
+        en: 'Interaction appeared:'
+        nn: 'Interaktivt element har dukka opp:'
+      l10n.answered:
+        en: '@answered answered'
+        nn: 'Du har svart på @answered spørsmål'
+      l10n.endcardInformationOnSubmitButtonDisabled:
+        en: 'You have answered @answered questions.'
+        nn: 'Du har svart på @answered spørsmål.'
+      l10n.endcardSubmitButton:
+        en: 'Submit Answers'
+        nn: 'Send inn svar'
+      l10n.endcardTableRowScore:
+        en: 'Score'
+        nn: 'Poengsum'
+      l10n.videoProgressBar:
+        en: 'Video progress'
+        nn: 'Videoframdrift'
     labels:
       interactiveVideo:
         en: 'Interactive Video Editor'
@@ -372,6 +540,36 @@ libraries:
       endGame.scoreHeader:
         en: 'Score'
         nn: 'Poeng'
+      introPage.startButtonText:
+        en: 'Start Quiz'
+        nn: 'Start'
+      texts.nextButton:
+        en: 'Next question'
+        nn: 'Neste'
+      texts.finishButton:
+        en: 'Finish'
+        nn: 'Avslutt'
+      texts.submitButton:
+        en: 'Submit'
+        nn: 'Send inn'
+      endGame.noResultMessage:
+        en: 'Finished'
+        nn: 'Ferdig'
+      endGame.solutionButtonText:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      endGame.retryButtonText:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      endGame.finishButtonText:
+        en: 'Finish'
+        nn: 'Avslutt'
+      endGame.submitButtonText:
+        en: 'Submit'
+        nn: 'Send inn'
+      endGame.skipButtonText:
+        en: 'Skip video'
+        nn: 'Hopp over video'
     labels:
       texts.previous:
         en: 'Back button label'
@@ -520,6 +718,57 @@ libraries:
       previous:
         en: 'Previous'
         nn: 'Førre'
+      read:
+        en: 'Read'
+        nn: 'Les'
+      nextPage:
+        en: 'Next page'
+        nn: 'Neste side'
+      chapterCompleted:
+        en: 'Page completed!'
+        nn: 'Fullført side'
+      partCompleted:
+        en: '@pages of @total completed'
+        nn: '@pages av @total fullført'
+      incompleteChapter:
+        en: 'Incomplete page'
+        nn: 'Delvis fullført side'
+      navigateToTop:
+        en: 'Navigate to the top'
+        nn: 'Gå til toppen'
+      fullscreen:
+        en: 'Fullscreen'
+        nn: 'Fullskjerm'
+      exitFullscreen:
+        en: 'Exit fullscreen'
+        nn: 'Gå ut av fullskjerm'
+      bookProgressSubtext:
+        en: '@count of @total pages'
+        nn: '@count av @total sider'
+      submitReport:
+        en: 'Submit Report'
+        nn: 'Send inn rapport'
+      restartLabel:
+        en: 'Restart'
+        nn: 'Prøv igjen'
+      scoreText:
+        en: '@score / @maxscore'
+        nn: '@score / @maxscore'
+      score:
+        en: 'Score'
+        nn: 'Poengsum'
+      bookProgress:
+        en: 'Book progress'
+        nn: 'Framdrift i boka'
+      totalScoreLabel:
+        en: 'Total score'
+        nn: 'Samla poengsum'
+      a11y.progress:
+        en: 'Page @page of @total.'
+        nn: 'Side @page av @total'
+      a11y.menu:
+        en: 'Toggle navigation menu'
+        nn: 'Vis eller gøym navigasjonsmenyen'
     labels:
       page:
         en: 'Label for page counter'
@@ -594,6 +843,37 @@ libraries:
         en: 'Always use ruler above'
         nn: 'Alltid linje over'
   H5P.DragText 1.10:
+    defaults:
+      checkAnswer:
+        en: 'Check'
+        nn: 'Sjekk'
+      submitAnswer:
+        en: 'Submit'
+        nn: 'Send inn'
+      tryAgain:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      showSolution:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      tipLabel:
+        en: 'Show tip'
+        nn: 'Vis tips'
+      incorrectText:
+        en: 'Incorrect!'
+        nn: 'Feil'
+      resetDropTitle:
+        en: 'Reset drop'
+        nn: 'Nullstill flyttbart element'
+      resetDropDescription:
+        en: 'Are you sure you want to reset this drop zone?'
+        nn: 'Er du sikker på at du vil nullstille dette elementet?'
+      feedbackHeader:
+        en: 'Feedback'
+        nn: 'Tilbakemelding'
+      a11yShowSolution:
+        en: 'Show the solution. The task will be marked with its correct solution.'
+        nn: 'Vis svar. Oppgåva blir merkt med rette svar.'
     labels:
       media:
         en: 'Media'
@@ -647,6 +927,33 @@ libraries:
       UI.a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
         nn: 'Prøv igjen. Alle svara blir nullstilte, og oppgåva startar på nytt.'
+      UI.checkAnswerButton:
+        en: 'Check'
+        nn: 'Sjekk'
+      UI.showSolutionButton:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      UI.tryAgainButton:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      UI.tipsLabel:
+        en: 'Show tip'
+        nn: 'Vis tips'
+      UI.wrongAnswer:
+        en: 'Wrong answer'
+        nn: 'Feil svar'
+      confirmCheck.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      confirmRetry.header:
+        en: 'Retry ?'
+        nn: 'Prøv igjen?'
+      confirmRetry.body:
+        en: 'Are you sure you wish to retry ?'
+        nn: 'Er du sikker på at du vil prøve igjen?'
+      confirmRetry.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
     labels:
       UI.submitAnswerButton:
         en: 'Submit answer button label'
@@ -863,6 +1170,55 @@ libraries:
         en: 'Single Choice (Radio Buttons)'
         nn: 'Eitt svar (radioknappar)'
   H5P.Blanks 1.14:
+    defaults:
+      showSolutions:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      tryAgain:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      checkAnswer:
+        en: 'Check'
+        nn: 'Sjekk'
+      submitAnswer:
+        en: 'Submit'
+        nn: 'Send inn'
+      answerIsCorrect:
+        en: "':ans' is correct"
+        nn: "':ans' er korrekt"
+      answerIsWrong:
+        en: "':ans' is wrong"
+        nn: "':ans' er feil"
+      answeredIncorrectly:
+        en: 'Answered incorrectly'
+        nn: 'Feil svar'
+      inputLabel:
+        en: 'Blank input @num of @total'
+        nn: 'Felt @num av @total'
+      tipLabel:
+        en: 'Tip'
+        nn: 'Tips'
+      confirmCheck.body:
+        en: 'Are you sure you wish to finish ?'
+        nn: 'Er du sikker på at du er ferdig?'
+      confirmCheck.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      confirmRetry.header:
+        en: 'Retry ?'
+        nn: 'Prøv igjen?'
+      confirmRetry.body:
+        en: 'Are you sure you wish to retry ?'
+        nn: 'Er du sikker på at du vil prøve igjen?'
+      confirmRetry.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      a11yCheckingModeHeader:
+        en: 'Checking mode'
+        nn: '«Sjekk»-modus er slått på'
+      a11yShowSolution:
+        en: 'Show the solution. The task will be marked with its correct solution.'
+        nn: 'Vis svar. Oppgåva blir merkt med rette svar.'
     labels:
       media:
         en: 'Media'
@@ -934,6 +1290,9 @@ libraries:
       containsAudioVideoLabel:
         en: 'Contains Audio/Video'
         nn: 'Inneheld lyd eller video'
+      closeButtonLabel:
+        en: 'Close'
+        nn: 'Lukk'
     labels:
       globalIconType:
         en: 'Global hotspot Icon'
@@ -1063,6 +1422,9 @@ libraries:
       branchingScenario.l10n.fullscreenAria:
         en: 'Fullscreen'
         nn: 'Fullskjerm'
+      branchingScenario.l10n.startScreenButtonText:
+        en: 'Start the course'
+        nn: 'Start kurset'
     labels:
       branchingScenario.content[].proceedButtonText:
         en: 'Text for the proceed button (max length: 50 characters)'
@@ -1301,6 +1663,25 @@ libraries:
         en: 'Text'
         nn: 'Tekst'
   H5P.Agamotto 1.6:
+    defaults:
+      a11y.image:
+        en: 'Image'
+        nn: 'Bilete'
+      a11y.imageSlider:
+        en: 'Image Slider'
+        nn: 'Biletglidar'
+      a11y.mute:
+        en: 'Mute, currently unmuted'
+        nn: 'Slå av lyden, lyden er på no'
+      a11y.unmute:
+        en: 'Unmute, currently muted'
+        nn: 'Slå på lyden, lyden er av no'
+      a11y.buttonFullscreenEnter:
+        en: 'Enter fullscreen mode'
+        nn: 'Gå til fullskjerm'
+      a11y.buttonFullscreenExit:
+        en: 'Exit fullscreen mode'
+        nn: 'Gå ut av fullskjerm'
     labels:
       title:
         en: 'Heading'
@@ -1411,6 +1792,10 @@ libraries:
         en: 'My image description ...'
         nn: 'Beskrivinga mi av biletet ...'
   H5P.Audio 1.5:
+    defaults:
+      contentName:
+        en: 'Audio'
+        nn: 'Lyd'
     labels:
       files:
         en: 'Source files'
@@ -1457,6 +1842,10 @@ libraries:
         en: 'alternative'
         nn: 'alternativ'
   H5P.Chart 1.2:
+    defaults:
+      figureDefinition:
+        en: 'Chart'
+        nn: 'Diagram'
     labels:
       graphMode:
         en: 'Type of chart'
@@ -1588,6 +1977,52 @@ libraries:
         en: 'Text'
         nn: 'Tekst'
   H5P.Dialogcards 1.9:
+    defaults:
+      answer:
+        en: 'Turn'
+        nn: 'Snu'
+      next:
+        en: 'Next'
+        nn: 'Neste'
+      retry:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      round:
+        en: 'Round @round'
+        nn: 'Runde @round'
+      showSummary:
+        en: 'Next'
+        nn: 'Neste'
+      summary:
+        en: 'Summary'
+        nn: 'Oppsummering'
+      summaryCardsRight:
+        en: 'Cards you got right:'
+        nn: 'Kort du svarte rett på:'
+      summaryCardsWrong:
+        en: 'Cards you got wrong:'
+        nn: 'Kort du svarte feil på:'
+      summaryOverallScore:
+        en: 'Overall Score'
+        nn: 'Samla poengsum'
+      summaryCardsCompleted:
+        en: 'Cards you have completed learning:'
+        nn: 'Kort du er ferdig med:'
+      progressText:
+        en: 'Card @card of @total'
+        nn: 'Kort @card av @total'
+      cardFrontLabel:
+        en: 'Card front'
+        nn: 'Framside'
+      cardBackLabel:
+        en: 'Card back'
+        nn: 'Bakside'
+      tipButtonLabel:
+        en: 'Show tip'
+        nn: 'Vis tips'
+      confirmStartingOver.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
     labels:
       title:
         en: 'Heading'
@@ -1682,6 +2117,19 @@ libraries:
         en: 'Repetition'
         nn: 'Repetisjon'
   H5P.DocumentationTool 1.8:
+    defaults:
+      i10n.previous:
+        en: 'Previous'
+        nn: 'Førre'
+      i10n.nextLabel:
+        en: 'Next documentation step'
+        nn: 'Neste steg i dokumentasjonen'
+      i10n.next:
+        en: 'Next'
+        nn: 'Neste'
+      i10n.closeLabel:
+        en: 'Close'
+        nn: 'Lukk'
     labels:
       taskDescription:
         en: 'Heading'
@@ -1713,6 +2161,13 @@ libraries:
         en: 'page'
         nn: 'side'
   H5P.DocumentExportPage 1.5:
+    defaults:
+      createDocumentLabel:
+        en: 'Create document'
+        nn: 'Lag dokument'
+      exportTextLabel:
+        en: 'Export'
+        nn: 'Eksporter dokument'
     labels:
       createDocumentLabel:
         en: 'Create document button label'
@@ -1817,7 +2272,7 @@ libraries:
         nn: 'Sjekk svaret.'
       ariaShowSolution:
         en: 'Show the solution. You will be provided with a sample solution.'
-        nn: 'Vis løysingsforslaget. Du får sjå eit døme på eit svar.'
+        nn: 'Vis løysingsforslag. Du får sjå eit døme på eit svar.'
       ariaRetry:
         en: 'Retry the task. You can improve your previous answer if the author allowed that.'
         nn: 'Prøv igjen. Du kan forbetre svaret ditt dersom forfattaren har tillate det.'
@@ -1947,7 +2402,7 @@ libraries:
         nn: 'Tekst på «Prøv igjen»-knappen'
       showSolution:
         en: 'Text for "Show solution" button'
-        nn: 'Tekst på «Vis svar»-knappen'
+        nn: 'Tekst på «Vis løysingsforslag»-knappen'
       feedbackHeader:
         en: 'Header for panel containing feedback for included/missing keywords'
         nn: 'Overskrift på panelet med tilbakemelding om nøkkelord som er med eller manglar'
@@ -1974,7 +2429,7 @@ libraries:
         nn: 'Beskriving av «Sjekk»-knappen for assisterande teknologi'
       ariaShowSolution:
         en: 'Assistive technology description for "Show Solution" button'
-        nn: 'Beskriving av «Vis svar»-knappen for assisterande teknologi'
+        nn: 'Beskriving av «Vis løysingsforslag»-knappen for assisterande teknologi'
       ariaRetry:
         en: 'Assistive technology description for "Retry" button'
         nn: 'Beskriving av «Prøv igjen»-knappen for assisterande teknologi'
@@ -1996,7 +2451,7 @@ libraries:
         nn: 'Du kan gi studentane ei forklaring til dømet ditt. Forklaringa blir berre vist om du òg legg til eit døme.'
       solution.sample:
         en: 'The student will see a "Show solution" button after submitting if you provide some text here.'
-        nn: 'Studenten ser ein «Vis svar»-knapp etter innsending om du skriv noko her.'
+        nn: 'Studenten ser ein «Vis løysingsforslag»-knapp etter innsending om du skriv noko her.'
       keywords[].keyword:
         en: "Keyword or phrase to look for. Use an asterisk '*' as a wildcard for one or more characters. Use a slash '/' at the beginning and the end to use a regular expression."
         nn: 'Nøkkelord eller frase å sjå etter. Bruk stjerne «*» for eitt eller fleire teikn. Bruk skråstrek «/» først og sist for å bruke eit regulært uttrykk.'
@@ -2416,6 +2871,16 @@ libraries:
         en: 'Chinese (PRC)'
         nn: 'Kinesisk (Kina)'
   H5P.GoalsAssessmentPage 1.4:
+    defaults:
+      lowRating:
+        en: 'Learned little'
+        nn: 'Kan litt'
+      goalHeader:
+        en: 'Goals'
+        nn: 'Mål'
+      ratingHeader:
+        en: 'Rating'
+        nn: 'Vurdering'
     labels:
       midRating:
         en: 'Medium rating text'
@@ -2433,6 +2898,31 @@ libraries:
         en: 'Rating header'
         nn: 'Overskrift for vurdering'
   H5P.GoalsPage 1.5:
+    defaults:
+      defineGoalPlaceholder:
+        en: 'Write here...'
+        nn: 'Skriv her...'
+      goalsAddedText:
+        en: 'Goals added:'
+        nn: 'Mål lagt til:'
+      specifyGoalText:
+        en: 'Specification'
+        nn: 'Konkretiser'
+      removeGoalText:
+        en: 'Remove Goal'
+        nn: 'Slett'
+      goalDeletionConfirmation.header:
+        en: 'Confirm deletion'
+        nn: 'Stadfest slettinga'
+      goalDeletionConfirmation.message:
+        en: 'Are you sure you want to delete this goal?'
+        nn: 'Sikker på at du vil slette målet?'
+      goalDeletionConfirmation.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      goalDeletionConfirmation.confirmLabel:
+        en: 'Confirm'
+        nn: 'Stadfest'
     labels:
       defineGoalPlaceholder:
         en: 'Define goal placeholder'
@@ -2551,6 +3041,10 @@ libraries:
         en: 'Hover text'
         nn: 'Tekst ved peikar'
   H5P.ImageHotspotQuestion 1.8:
+    defaults:
+      a11yRetry:
+        en: 'Retry the task. Reset all responses and start the task over again.'
+        nn: 'Prøv igjen. Alle svara blir nullstilte, og oppgåva startar på nytt.'
     labels:
       imageHotspotQuestion:
         en: 'Image Hotspot Question Editor'
@@ -2633,6 +3127,16 @@ libraries:
         en: 'Image'
         nn: 'Bilete'
   H5P.ImageSlider 1.1:
+    defaults:
+      a11y.nextSlide:
+        en: 'Next Image'
+        nn: 'Neste bilete'
+      a11y.prevSlide:
+        en: 'Previous Image'
+        nn: 'Førre bilete'
+      a11y.gotoSlide:
+        en: 'Go to image %slide'
+        nn: 'Gå til bilete %slide'
     labels:
       imageSlides:
         en: 'Images'
@@ -2814,6 +3318,18 @@ libraries:
       a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
         nn: 'Prøv igjen. Alle svara blir nullstilte, og oppgåva startar på nytt.'
+      checkAnswerButton:
+        en: 'Check'
+        nn: 'Sjekk'
+      showSolutionButton:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      correctAnswer:
+        en: 'Correct!'
+        nn: 'Riktig!'
+      incorrectAnswer:
+        en: 'Incorrect!'
+        nn: 'Feil!'
     labels:
       media:
         en: 'Media'
@@ -2915,6 +3431,22 @@ libraries:
         en: 'Fill in the feedback'
         nn: 'Skriv tilbakemeldinga'
   H5P.MemoryGame 1.3:
+    defaults:
+      l10n.cardTurns:
+        en: 'Card turns'
+        nn: 'Snudde kort'
+      l10n.timeSpent:
+        en: 'Time spent'
+        nn: 'Tid brukt'
+      l10n.closeLabel:
+        en: 'Close'
+        nn: 'Lukk'
+      l10n.cardPrefix:
+        en: 'Card %num of %total:'
+        nn: 'Kort %num av %total:'
+      l10n.cardTurned:
+        en: 'Turned.'
+        nn: 'Snudd.'
     labels:
       cards:
         en: 'Cards'
@@ -2951,6 +3483,76 @@ libraries:
         en: 'card'
         nn: 'kort'
   H5P.MultiMediaChoice 0.3:
+    defaults:
+      l10n.checkAnswerButtonText:
+        en: 'Check'
+        nn: 'Sjekk'
+      l10n.submitAnswerButtonText:
+        en: 'Submit'
+        nn: 'Send inn'
+      l10n.checkAnswer:
+        en: 'Check the answers. The responses will be marked as correct, incorrect, or unanswered.'
+        nn: 'Sjekk svara. Svara blir merkte som rette, feil eller utan svar.'
+      l10n.showSolutionButtonText:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      l10n.showSolution:
+        en: 'Show the solution. The correct options will be marked.'
+        nn: 'Vis svar. Dei rette alternativa blir merkte.'
+      l10n.correctAnswer:
+        en: 'Correct answer'
+        nn: 'Riktig svar'
+      l10n.wrongAnswer:
+        en: 'Wrong answer'
+        nn: 'Feil svar'
+      l10n.shouldCheck:
+        en: 'Should have been checked'
+        nn: 'Skulle ha vore haka av'
+      l10n.shouldNotCheck:
+        en: 'Should not have been checked'
+        nn: 'Skulle ikkje ha vore haka av'
+      l10n.noAnswer:
+        en: 'Please answer before viewing the solution'
+        nn: 'Svar før du ser løysinga'
+      l10n.retryText:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      l10n.retry:
+        en: 'Retry the task. Reset all responses and start the task over again.'
+        nn: 'Prøv igjen. Alle svara blir nullstilte, og oppgåva startar på nytt.'
+      l10n.result:
+        en: 'You got :num out of :total points'
+        nn: 'Du fekk :num av :total poeng'
+      l10n.confirmCheck.header:
+        en: 'Finish?'
+        nn: 'Ferdig?'
+      l10n.confirmCheck.body:
+        en: 'Are you sure you want to finish?'
+        nn: 'Er du sikker på at du vil gjere deg ferdig?'
+      l10n.confirmCheck.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      l10n.confirmCheck.confirmLabel:
+        en: 'Finish'
+        nn: 'Ferdig'
+      l10n.confirmRetry.header:
+        en: 'Retry?'
+        nn: 'Prøv igjen?'
+      l10n.confirmRetry.body:
+        en: 'Are you sure you wish to retry?'
+        nn: 'Er du sikker på at du vil prøve igjen?'
+      l10n.confirmRetry.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      l10n.confirmRetry.confirmLabel:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      l10n.missingAltText:
+        en: 'Alt text missing'
+        nn: 'Alternativ tekst manglar'
+      l10n.closeModalText:
+        en: 'Close modal'
+        nn: 'Lukk vindauget'
     labels:
       media:
         en: 'Media'
@@ -3492,6 +4094,30 @@ libraries:
       l10n.resultScoreTableHeader:
         en: 'Score'
         nn: 'Poeng'
+      l10n.nextButtonLabel:
+        en: 'Next question'
+        nn: 'Neste spørsmål'
+      l10n.retryButtonLabel:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      l10n.incorrectText:
+        en: 'Incorrect!'
+        nn: 'Feil'
+      l10n.muteButtonLabel:
+        en: 'Mute feedback sound'
+        nn: 'Slå av lyd'
+      l10n.closeButtonLabel:
+        en: 'Close'
+        nn: 'Lukk'
+      l10n.slideOfTotal:
+        en: 'Slide :num of :total'
+        nn: 'Side :num av :total'
+      l10n.solutionListQuestionNumber:
+        en: 'Question :num'
+        nn: 'Spørsmål :num'
+      l10n.correctAnswerIntroduction:
+        en: 'Correct answer'
+        nn: 'Riktig svar'
     labels:
       choices:
         en: 'List of questions'
@@ -3585,6 +4211,10 @@ libraries:
         en: 'element'
         nn: 'element'
   H5P.Summary 1.10:
+    defaults:
+      tipButtonLabel:
+        en: 'Show tip'
+        nn: 'Vis tips'
     labels:
       intro:
         en: 'Introduction text'
@@ -3666,6 +4296,10 @@ libraries:
         en: 'Text'
         nn: 'Tekst'
   H5P.TextInputField 1.2:
+    defaults:
+      remainingChars:
+        en: 'Remaining characters: @chars'
+        nn: 'Teikn att: @chars'
     labels:
       taskDescription:
         en: 'Description of inputfield'
@@ -4068,6 +4702,39 @@ libraries:
       l10n.a11yRetry:
         en: 'Retry the task. Reset all responses and start the task over again.'
         nn: 'Prøv igjen. Alle svara blir nullstilte, og oppgåva startar på nytt.'
+      l10n.trueText:
+        en: 'True'
+        nn: 'Rett'
+      l10n.score:
+        en: 'You got @score of @total points'
+        nn: '@score av @total poeng'
+      l10n.checkAnswer:
+        en: 'Check'
+        nn: 'Sjekk'
+      l10n.showSolutionButton:
+        en: 'Show solution'
+        nn: 'Vis svar'
+      l10n.tryAgain:
+        en: 'Retry'
+        nn: 'Prøv igjen'
+      confirmCheck.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      confirmCheck.confirmLabel:
+        en: 'Finish'
+        nn: 'Ferdig'
+      confirmRetry.header:
+        en: 'Retry ?'
+        nn: 'Prøv igjen?'
+      confirmRetry.body:
+        en: 'Are you sure you wish to retry ?'
+        nn: 'Er du sikker på at du vil prøve igjen?'
+      confirmRetry.cancelLabel:
+        en: 'Cancel'
+        nn: 'Avbryt'
+      confirmRetry.confirmLabel:
+        en: 'Confirm'
+        nn: 'Stadfest'
     labels:
       media:
         en: 'Media'
@@ -4098,7 +4765,7 @@ libraries:
         nn: 'Feil svar'
       l10n.correctAnswerMessage:
         en: 'Correct Answer'
-        nn: 'Rett svar'
+        nn: 'Riktig svar'
       l10n.scoreBarLabel:
         en: 'Textual representation of the score bar for those using a readspeaker'
         nn: 'Poenglinja som tekst, for dei som brukar skjermlesar'
@@ -4156,6 +4823,46 @@ libraries:
         en: 'True'
         nn: 'Sant'
   H5P.Video 1.6:
+    defaults:
+      l10n.name:
+        en: 'Video'
+        nn: 'Video'
+      l10n.loading:
+        en: 'Video player loading...'
+        nn: 'Videospelaren lastar ...'
+      l10n.noPlayers:
+        en: 'Found no video players that supports the given video format.'
+        nn: 'Fann ingen videospelar som kan spele av dette videoformatet.'
+      l10n.noSources:
+        en: 'Video is missing sources.'
+        nn: 'Videoen manglar kjelder.'
+      l10n.aborted:
+        en: 'Media playback has been aborted.'
+        nn: 'Avspelinga vart avbroten.'
+      l10n.networkFailure:
+        en: 'Network failure.'
+        nn: 'Nettverksfeil'
+      l10n.cannotDecode:
+        en: 'Unable to decode media.'
+        nn: 'Kunne ikkje lese mediefila.'
+      l10n.formatNotSupported:
+        en: 'Video format not supported.'
+        nn: 'Videoformatet er ikkje støtta.'
+      l10n.mediaEncrypted:
+        en: 'Media encrypted.'
+        nn: 'Kilden er kryptert.'
+      l10n.unknownError:
+        en: 'Unknown error.'
+        nn: 'Ukjend feil.'
+      l10n.invalidYtId:
+        en: 'Invalid YouTube ID.'
+        nn: 'Ugyldig YouTube-ID.'
+      l10n.unknownYtId:
+        en: 'Unable to find video with the given YouTube ID.'
+        nn: 'Fann ingen video med denne YouTube-ID-en.'
+      l10n.restrictedYt:
+        en: 'The owner of this video does not allow it to be embedded.'
+        nn: 'Eigaren av denne videoen tillèt ikkje at han blir bygd inn.'
     labels:
       sources:
         en: 'Video sources'
@@ -4901,6 +5608,25 @@ libraries:
       unknownQuestionType:
         en: 'Non-editable question'
         nn: 'Spørsmål som ikkje kan redigerast'
+      example:
+        en: |-
+          What number is PI?
+          *3.14
+          9.82
+
+          What is 4 * 0?
+          1
+          4
+          *0
+        nn: |-
+          Kva tal er pi?
+          *3.14
+          9.82
+
+          Kva er 4 * 0?
+          1
+          4
+          *0
   H5PEditor.RangeList 1.0:
     libraryStrings:
       distributeButtonLabel:
@@ -4925,6 +5651,34 @@ libraries:
       warning:
         en: 'Warning! If you change the tasks in the textual editor all rich text formatting(incl. line breaks) will be removed.'
         nn: 'Åtvaring! Endrar du oppgåvene i tekstredigeraren, forsvinn all rik tekstformatering (også linjeskift).'
+      helpText:
+        en: |-
+          Write each statement on a separate line.
+          Use an empty line to separate sets of statements.
+          First statement is always correct.
+          If there is a tip - it is written on the first line with the prefix " : "
+        nn: |-
+          Skriv kvar påstand på ei eiga linje.
+          Bruk ei tom linje mellom sett med påstandar.
+          Den første påstanden er alltid rett.
+          Har du eit tips, skriv det på første linje med « : » framfor
+      example:
+        en: |-
+          2 + 2 = 4
+          0 * 4 = 4
+
+          :Scandinavian city
+          Oslo is the capital of Norway
+          Oslo is the capital of Sweden
+          Oslo is the capital of Island
+        nn: |-
+          2 + 2 = 4
+          0 * 4 = 4
+
+          :Skandinavisk by
+          Oslo er hovudstaden i Noreg
+          Oslo er hovudstaden i Sverige
+          Oslo er hovudstaden på Island
   H5PEditor.Timecode 1.2:
     libraryStrings:
       invalidTime:

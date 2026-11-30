@@ -93,7 +93,7 @@ export const EDITOR_METADATA_FIELDS: ReadonlySet<string> = new Set([
  * InteractiveBook's navigation and ImageHotspots' two labels).
  */
 export const ENGLISH_IN_NYNORSK: Readonly<Record<string, readonly string[]>> = {
-  // WHY: "Pause" is also the Nynorsk word; listed because it is the same text, so the overlay has no entry for it.
+  // WHY: "Pause" is also the Nynorsk word; listed because the overlay's entry keeps the same text (D-169).
   'fa-video': ['l10n.pause'],
   'uv-case': [],
   'uv-module': [],

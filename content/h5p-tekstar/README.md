@@ -13,11 +13,20 @@ HVL Interaktiv speaks Nynorsk or Bokmål from the start (`H5P-008`, D-111). Ther
 | `editor-texts.nn.yaml` | HVL's Nynorsk texts for H5P's editor itself: its buttons, dialogs and messages, by the editor's own key (D-166) |
 | `editor-texts.nb.yaml` | HVL's Bokmål texts for the few of the editor's own texts that its Bokmål file leaves in English |
 | `h5p-server-texts.nn.yaml` | HVL's Nynorsk texts for the H5P server library the service uses: the licence and metadata forms, the player's and editor's core words, and the names of the content types and pieces (D-168) |
+| `h5p-server-texts.nb.yaml` | HVL's Bokmål texts for the same, where the server library's own Bokmål is English (D-170) |
 
 English needs no file of its own: the content types' own texts are English. The first three files come together:
 while none of them exists, the content types keep their own texts; if only some exist, the server does not start and
-names each missing file. The two editor-texts files come together in the same way, on their own. The server-texts
-file stands alone: while it does not exist, the H5P server library keeps its own Nynorsk, which is Bokmål.
+names each missing file. The two editor-texts files come together in the same way, on their own. Each server-texts
+file stands alone: while one does not exist, the H5P server library keeps its own texts in that language.
+
+The editor-texts files also hold `programTexts`: four words H5P writes in its program code, not in a language file
+(the type list's search field, the metadata form's last group, and the heading and button of the message a learner
+gets when an activity has changed). Only those four keys are accepted (D-171).
+
+A learner's default text is translated only where it is words. A dropdown choice, a colour, a number or a language
+code keeps its value, and `npm run content:check` refuses an entry for one (D-169). A library string on several
+lines (a text editor's help or example) keeps its lines; H5P shows it as written.
 
 In the editor-texts and server-texts files, each text keeps the placeholders of its English text (`:title`, `%lib`), which the editor
 fills in, and holds no `<`, `>`, `&`, `"`, `'` or `` ` ``: write «» for quotation marks, ’ for an apostrophe and
@@ -29,14 +38,15 @@ together (WCAG 2.5.3; the editor's accessibility scans fail otherwise).
 ## Status
 
 The first three files were written on 2026-11-05 (S6), the two editor-texts files on 2026-11-30 (D-166), and on the
-same day `library-texts.nn.yaml` grew to every field of the editor and the server-texts file was added (D-168). All are
+same day `library-texts.nn.yaml` grew to every field of the editor and the server-texts file was added (D-168); then
+the learners' texts in Nynorsk, everything in Bokmål and H5P's program words were added (D-169 to D-171). All are
 **drafts** (`status: draft`) until HVL's language advisers and ALU have read them (open questions Q2 and Q17). When a file has been reviewed, change its first line to
 `status: reviewed`.
 
 | File | What the drafts cover | What HVL and ALU decide |
 |---|---|---|
-| `library-texts.nn.yaml`, `library-texts.nb.yaml` | The student's buttons and messages of MultiChoice, QuestionSet, InteractiveBook and BranchingScenario first, then InteractiveVideo, ImageHotspots, CoursePresentation, TrueFalse, MarkTheWords, SingleChoiceSet, Summary (Bokmål) and Essay; the editor's toolbar words in CoursePresentation and InteractiveVideo (H5P.DragNBar: «Lim inn», «Rediger» …); and in Nynorsk, every field an author meets in the editor of the ten types and of the pieces inside them, where H5P leaves it English or Bokmål: 1,259 field names, help texts, list item names, placeholders and dropdown choices, and 217 words of the editor widgets they load (`H5PEditor.*`, under `libraryStrings`; D-168). The ten types come first in the file | The wording, and the terms. The Bokmål file still leaves many field texts English |
-| `h5p-server-texts.nn.yaml` | 291 texts: the licence form, the metadata form, the core words of the player and the editor («Last ned», «Bruksrett», «Bygg inn»), and the Nynorsk names of the ten types and the pieces, which the content-type list and the «add» menus show | The wording, and the Nynorsk names of the Creative Commons licences («Namngiving-DelPåSameVilkår») |
+| `library-texts.nn.yaml`, `library-texts.nb.yaml` | The student's buttons and messages of MultiChoice, QuestionSet, InteractiveBook and BranchingScenario first, then InteractiveVideo, ImageHotspots, CoursePresentation, TrueFalse, MarkTheWords, SingleChoiceSet, Summary (Bokmål) and Essay; the editor's toolbar words in CoursePresentation and InteractiveVideo (H5P.DragNBar: «Lim inn», «Rediger» …); and in Nynorsk, every field an author meets in the editor of the ten types and of the pieces inside them, where H5P leaves it English or Bokmål: 1,259 field names, help texts, list item names, placeholders and dropdown choices, and 217 words of the editor widgets they load (`H5PEditor.*`, under `libraryStrings`; D-168). The ten types come first in the file | The wording, and the terms. In Nynorsk, 230 learners' texts (173 keep the library's own Nynorsk, 57 change what a learner sees); in Bokmål the same groups (910 entries, 49 of them learners' texts; D-169, D-170). A «Show solution» button's screen-reader name starts with the button's word |
+| `h5p-server-texts.nn.yaml`, `h5p-server-texts.nb.yaml` | 291 texts in Nynorsk: the licence form, the metadata form, the core words of the player and the editor («Last ned», «Bruksrett», «Bygg inn»), and the names of the ten types and the pieces, which the content-type list and the «add» menus show; 172 in Bokmål, where the server library's Bokmål is English | The wording, and the names of the Creative Commons licences («Namngiving-DelPåSameVilkår», «Navngivelse-DelPåSammeVilkår») |
 | `video-guidance.yaml` | One text in three languages, under the video field of InteractiveVideo and of H5P.Video (which CoursePresentation, Column, InteractiveBook and BranchingScenario use) | The wording, and whether to name HVL's Panopto address |
 | `editor-texts.nn.yaml`, `editor-texts.nb.yaml` | 205 of the editor's own texts in Nynorsk, where its Nynorsk file is English, Bokmål or a mix: the content-type picker and upload, copy and paste, the editor's own words in the licence and metadata dialogs (the form fields come from the H5P server library and are in `h5p-server-texts.nn.yaml`), «Fald saman alt innhald», and its messages; 4 in Bokmål | The wording, and the terms (for example *utklippstavle*, *loggføre*, *underlisensiere*) |
 
@@ -100,7 +110,8 @@ libraries:
   changes that text in a new version, `npm run content:check` names the entry and the new English text; until the
   entry is updated, the server leaves that field as H5P ships it, so a student never sees a translation of a text
   that has changed.
-- **Texts are plain text**, on one line, at most 600 characters. The characters `<` and `>` are refused: the editor
+- **Texts are plain text**, on one line, at most 600 characters. A library string whose English spans several lines
+  (the help and examples of the Question Set and Summary text editors) keeps exactly as many line breaks. The characters `<` and `>` are refused: the editor
   shows these texts as HTML. A straight double quote (`"`) is refused in your `nn` and `nb` texts and in the video
   guidance, because the content types put some texts inside HTML attributes; write «» for quotation marks, as the
   files already do (`en` may hold `"`, since it is the content type's own text). Placeholders such as `@finals`,

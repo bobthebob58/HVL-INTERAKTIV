@@ -3,6 +3,8 @@
  * (jsdom): with the integration object's texts it replaces those keys of `H5PEditor.language.core` after the
  * editor's language file, skips a key the editor has not loaded as a text and one that reaches a prototype, leaves
  * the content types' texts alone, does nothing without texts or without the editor, and adds no node or handler.
+ * For two words H5P writes in its program code (D-171) it adds the type list's search word, and no other key, and
+ * names the metadata form's `additionals` group, and no other group.
  * Real H5P in Chromium: apps/server/test/h5p/editorTexts.browser.int.test.ts.
  *
  * Spec: H5P-008
@@ -15,6 +17,7 @@ const SCRIPT = repairScript('editorTexts.js');
 
 /** The editor's language object after `language/nn.js` ran, as JSON (parsed inside the frame). */
 const EDITOR = JSON.stringify({
+  widgets: {},
   language: {
     core: { collapseAllContent: 'Collapse all content', removeImage: 'Fjern bilde', filters: { level: {} } },
     'H5P.Column': { libraryStrings: { add: 'Add' } },
@@ -22,9 +25,15 @@ const EDITOR = JSON.stringify({
 });
 
 interface Frame {
-  H5PEditor?: { language: Record<string, Record<string, unknown>> };
+  H5PEditor?: {
+    language: Record<string, Record<string, unknown>>;
+    widgets: Record<string, new (...args: unknown[]) => { field: { name: string; label: string } }>;
+  };
   Object: ObjectConstructor;
 }
+
+/** The editor's group widget, as h5peditor.js defines it: it keeps the field it is given. */
+const GROUP_WIDGET = 'H5PEditor.widgets.group = function (parent, field) { this.field = field; };';
 
 /**
  * An editor frame after `language/nn.js` ran, with the integration object H5P's editor copies from the page. Both are
@@ -41,6 +50,7 @@ function openFrame(integration: string | undefined, withEditor = true): Frame {
   };
   if (integration !== undefined) window.H5PIntegration = window.JSON.parse(integration);
   if (withEditor) window.H5PEditor = window.JSON.parse(EDITOR);
+  if (withEditor) window.eval(GROUP_WIDGET);
   window.eval(SCRIPT);
   return window as unknown as Frame;
 }
@@ -91,6 +101,40 @@ describe('[H5P-008] the script that gives H5P’s editor HVL’s texts', () => {
     // Assert
     if (withEditor) expect(frame.H5PEditor!.language.core!.collapseAllContent).toBe('Collapse all content');
     else expect(frame.H5PEditor).toBeUndefined();
+  });
+
+  it('[H5P-008] adds the type list’s search word, and no other key the editor lacks (D-171)', () => {
+    // Act
+    const frame = openFrame(
+      JSON.stringify({
+        hvlEditorTexts: {
+          core: { collapseAllContent: 'Fald saman alt innhald' },
+          program: { contentTypeSearchCreatePlaceholder: 'Søk etter innhaldstypen du vil lage', other: 'x' },
+        },
+      }),
+    );
+    // Assert
+    const core = frame.H5PEditor!.language.core!;
+    expect(core.contentTypeSearchCreatePlaceholder).toBe('Søk etter innhaldstypen du vil lage');
+    expect(core.collapseAllContent).toBe('Fald saman alt innhald');
+    expect(core).not.toHaveProperty('other');
+  });
+
+  it('[H5P-008] names the metadata form’s `additionals` group, and leaves every other group as given (D-171)', () => {
+    // Arrange
+    const frame = openFrame(
+      JSON.stringify({
+        hvlEditorTexts: { program: { metadataAdditionalInformation: 'Tilleggsopplysningar' } },
+      }),
+    );
+    const Group = frame.H5PEditor!.widgets.group!;
+    // Act: the metadata form's own call, and an ordinary group of a content type
+    const additionals = new Group({}, { name: 'additionals', label: 'Additional information', fields: [] });
+    const behaviour = new Group({}, { name: 'behaviour', label: 'Additional information', fields: [] });
+    // Assert
+    expect(additionals.field).toEqual({ name: 'additionals', label: 'Tilleggsopplysningar', fields: [] });
+    expect(behaviour.field.label).toBe('Additional information');
+    expect(additionals).toBeInstanceOf(Group);
   });
 
   it('[H5P-008] runs under the strict H5P policy and adds no node, handler or markup', () => {

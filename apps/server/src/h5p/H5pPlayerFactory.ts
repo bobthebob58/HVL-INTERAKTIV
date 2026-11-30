@@ -25,7 +25,7 @@
  * Collaborators: ./h5pAssets.ts, ./HvlUrlGenerator.ts, ./render/playerPage.ts, ./render/xapiBridgeConfig.ts,
  *   ./semantics/playedParams.ts,
  *   ./storage/LanguageFallbackLibraryStorage.ts, ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts,
- *   ../learningDesign/safeEditing/contentVersionOnPages.ts.
+ *   ../learningDesign/safeEditing/contentVersionOnPages.ts, ./playerTexts.ts (HVL's words for H5P core's message, D-171).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
  *   apps/server/test/h5p/HvlUrlGenerator.test.ts
  */
@@ -45,10 +45,12 @@ import {
   stampContentVersion,
   type ContentVersionReader,
 } from '../learningDesign/safeEditing/contentVersionOnPages.js';
+import type { ProgramTexts } from '../learningDesign/content/editorTextsContent.js';
 import { playerGlobalAssets } from './h5pAssets.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
 import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
+import { carryPlayerTexts } from './playerTexts.js';
 import { fitPlayedContent } from './semantics/playedParams.js';
 import { withLanguageFallback } from './storage/LanguageFallbackLibraryStorage.js';
 import { withLanguageOverlay } from './storage/LanguageOverlayLibraryStorage.js';
@@ -69,6 +71,8 @@ export interface PlayerFactoryInputs {
   readonly contentVersions?: ContentVersionReader;
   /** HVL's texts for the libraries' nn and nb language files (D-111); none by default. */
   readonly languageOverlay?: LanguageOverlay;
+  /** HVL's words for H5P core's «activity changed» message (D-171); none by default. */
+  readonly programTexts?: ProgramTexts;
 }
 
 /** The renderer that hands Lumi's model to our template instead of Lumi's HTML. */
@@ -125,5 +129,6 @@ export function createHvlPlayer(inputs: PlayerFactoryInputs): H5PPlayer {
   const semantics = new LibraryManager(inputs.libraryStorage);
   fitPlayedContent(player, (library) => semantics.getSemantics(library));
   if (inputs.contentVersions) stampContentVersion(player, inputs.contentVersions);
+  if (inputs.programTexts) carryPlayerTexts(player, inputs.programTexts);
   return player;
 }

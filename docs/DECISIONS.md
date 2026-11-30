@@ -7820,3 +7820,97 @@ loading of one spec per session are kept.
 - **Consequences:** D-111's overlay gains the four groups; D-166's character rule now also holds for the server
   library's texts. `content/h5p-tekstar/README.md`, the Evaluator Guide's item 22 and `H5P-008`'s amendment say
   what is translated now. Screenshots of the editor in `nn` at 1280 and 390 px, before and after, went to the owner.
+
+### D-169 · Step 52: the learners' texts in Nynorsk (H5P-008; amends D-111)
+- **Context:** after D-168 an author meets Nynorsk in the editor, but 228 of the content types' default texts
+  (buttons, messages, labels for screen readers) had no Nynorsk entry that HVL had checked; D-111 covered about 60
+  in S6. Most were already right in the library's own «nn» file, often the same word as in Bokmål («Side», «Neste»,
+  «Vis svar»); some a learner in Nynorsk met in English or Bokmål: «Retry the task. Reset all responses …»,
+  «Previous», «Bekreft», «Videospilleren laster...».
+- **Decision:** 230 new entries in the `defaults` group of `library-texts.nn.yaml`, for the ten types and the
+  pieces inside them, at their newest installed versions, with D-111's rules unchanged. 173 keep the library's own
+  Nynorsk text, so learners see no needless change, and a library update that changes it is noticed; 57 change what
+  a learner sees.
+- **A11Y:** a «Show solution» button's name for screen readers starts with the word the button shows (WCAG 2.2
+  2.5.3, Label in Name). True/False and Mark the Words showed «Fasit» but were read as «Vis svar. …», and Multimedia
+  Choice and Essay had the same mismatch; each button now shows «Vis svar» («Vis løysingsforslag» for Essay, whose
+  help texts name it so), in Nynorsk and Bokmål, and a content test holds the pairs.
+- **SECURITY:** a default is translated only where it is a text a learner reads. A dropdown choice («auto»), a
+  colour («#000000»), a number, a lone placeholder («@currentpageurl») or a language code (`srcLang`) is a
+  setting: translated, it would change or break the activity. `textDefaults.ts` says which is which, and
+  `content:check` refuses a `defaults` entry on a setting.
+- **What this step leaves:** older installed versions of a type; the texts the overlay has no place for (D-168).
+- **Deviation from D-160:** steps 52 to 55 share one pull request with one full gate, as the owner asked («1, 2, 3
+  and 4, in one go»). Each needs the full gate on its own: texts and scripts that reach the page, and an import
+  check, so the gate covers each.
+- **Test:** `h5pTextsCoverage.test.ts` (with `h5pTextsReach.ts`) counts the learners' defaults in both languages;
+  `h5pTextsLibraryChecks.test.ts` (a `defaults` entry on a setting is refused); `solutionButtonNames.test.ts`. The
+  pattern test's list of English left in Nynorsk activities (`skeletonCreationExpected.ts`) keeps only «Pause»,
+  which is also the Nynorsk word.
+
+### D-170 · Step 53: the editor and the learners' texts in Bokmål (H5P-008; amends D-111 and D-168)
+- **Context:** a Bokmål author met about 1,100 English texts: field names, help texts, list item names,
+  placeholders and dropdown choices (730), the editor widgets' words (172), the server library's licence and
+  metadata forms and core words (121), and the type names (51). The libraries' own «nb» files leave them English;
+  the editor's own words were already Bokmål.
+- **Decision:** 910 new entries in `library-texts.nb.yaml` (the same groups as Nynorsk, 49 of them learners'
+  defaults, 8 of which keep the library's word so that each solution button is named as D-169 says), and a new `h5p-server-texts.nb.yaml` with 172 entries (the forms, the core words and the names),
+  under the same rules as their Nynorsk files. Step 51's code now takes a language: `h5pServerTextsContent.ts`
+  loads one file per language, `hvlServerTextResources.ts` lays the texts over «nb» as over «nn», and
+  `contentTypeTitles.ts` gives the type list Bokmål names too.
+- **Consequences:** an English author sees no change: the server library never looks a name up in English
+  (LibraryManager), and English core words come from its own English file. The Bokmål drafts await HVL's language
+  advisers, as the Nynorsk ones do (Q2, Q17).
+- **Found on the way (the browser test for an English author):** Lumi's LibraryManager writes the name it translates
+  for one author into the library record it got from the cache, and the cache hands the same record to the next
+  author: after a Bokmål author opened Multiple Choice, an English author's type list said «Flervalg» (since D-168 a
+  Nynorsk name could travel the same way, for up to the cache's five minutes). Each read of the cache is now its own
+  copy (`libraryStorageFactory.ts`). Also, English no longer falls back to Bokmål for a key English lacks
+  (`HvlTranslationCallback.ts`); it gets H5P's own text.
+- **What this step leaves:** this pass covers the texts the libraries leave English in Bokmål; where a library's own
+  «nb» file holds a Nynorsk form (CoursePresentation's «Denne sida», «Skriv ut denne sida»), it stays for HVL's
+  language advisers or a later step.
+- **Test:** `h5pTextsCoverage.test.ts` for nb; `h5pServerTextsContent.test.ts`, `hvlServerTextResources.test.ts`
+  and `contentTypeTitles.test.ts` for two languages; `libraryStorageFactory.test.ts` and
+  `HvlTranslationCallback.test.ts` (an English author gets English); `editorFieldTexts.browser.int.test.ts` for a
+  Nynorsk, a Bokmål and an English author in one run.
+
+### D-171 · Step 54: the words H5P writes in its program code (H5P-008; amends D-166)
+- **Context:** seven texts stayed English for everyone because no language file reaches them: the type list's search
+  field, «Additional information» in the metadata form, the three multi-line help texts and examples of the Question
+  Set and Summary text editors, and «Data Reset» and «OK» in the message a learner gets when an activity changed.
+- **Decision:**
+  - A `programTexts` group in `editor-texts.{nn,nb}.yaml` names the four single words by key (`programTexts.ts`),
+    each `en` the code's own English; `content:check` refuses an `en` the installed code no longer writes.
+  - `editorTexts.js` adds the one key the type list reads from the editor's word list
+    (`contentTypeSearchCreatePlaceholder`), and names the metadata form's `additionals` group through H5P's own
+    group widget, for that group only.
+  - A new player script, `playerTexts.js`, gives that one message its heading and button through H5P's own dialog;
+    the player page carries the two words (`hvlPlayerTexts`, `playerTexts.ts`).
+  - A library string holds as many line breaks as its English, and the same placeholders; a «:» that starts a line
+    of a text editor's example is a marker, not a placeholder (`checkSameLines`). The example, a text area's
+    placeholder, keeps its lines; the help text's lines run together, as H5P's English ones do.
+- **SECURITY:** the words come only from the checked files, under D-166's rule (no `<`, `>`, `&`, `"`, `'`, `` ` ``),
+  since the scripts put them into markup, and the player script puts its word in as written (a `$` is never read as
+  a replacement pattern). H5P's files stay as pinned (D-027, D-078); each wrapper changes only the one group or
+  dialog it names and leaves every other one as it is called.
+- **Test:** `editorProgramTexts.test.ts`, `editorTexts.test.ts`, `playerTexts.test.ts` (both), `h5pTextsGroups.test.ts`,
+  and in the real pages `editorFieldTexts.browser.int.test.ts` and `learnerStateAfterEdit.browser.int.test.ts`.
+
+### D-172 · Step 55: a refused file inside a package is named (SEC-002)
+- **Context:** when a content file of an imported package does not hold what its type says (text in a `.png`), Lumi's
+  file check refuses it, but Lumi turns the refusal into a general `upload-validation-error`, so the author got
+  «bad request» with no file named (D-155 noted this).
+- **Decision:** the file check is wrapped so that, inside a package import, its first refusal is remembered with the
+  file (`AsyncLocalStorage`, one record per import), and the editor's `uploadPackage` turns Lumi's general error
+  into `upload.package.typeMismatch`, which names the file as the package names it (`content/…`), in nn, nb and en
+  (`packageFileRefusals.ts`).
+- **SECURITY:** nothing else changes: the same files are refused by the same check, in Lumi's order, malware scan
+  first (SEC-006), and the import stops as before. A first version ran the check while unpacking, before the virus
+  scan; it was dropped, because a picture holding a virus would then have been reported as a wrong type and never
+  scanned.
+- **Consequences:** a good picture before the refused file stays in the author's temporary storage until the
+  temporary-file clean-up removes it (two hours), as before this step.
+- **Test:** `packageFileRefusals.test.ts` (the message, two imports at once, other failures unchanged) and
+  `packageImportFileTypes.int.test.ts` (the message through the import route; the refused file is not stored);
+  `malwareScan.int.test.ts` still passes unchanged.
