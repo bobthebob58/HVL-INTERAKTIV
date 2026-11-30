@@ -1,8 +1,9 @@
 /**
  * Browser test of the name of the button that collapses or expands every item of a list in H5P's editor, in the real
  * editor with a real Column activity (D-078) at phone width (390 px), where H5P hides the button's text to save room
- * (`no-label`). Chromium's own accessibility tree, what a screen reader gets, names the button by the text H5P shows
- * and hides, and the name follows H5P when a press changes the button's action (D-164).
+ * (`no-label`). Chromium's own accessibility tree, what a screen reader gets, names the Column list's button by the
+ * text H5P shows and hides, and the name follows H5P when a press changes the button's action; no collapse button
+ * of the lists inside the Column's items is left without a name (D-164).
  *
  * Spec: UD-030
  */
@@ -48,20 +49,20 @@ describeWithServices('the name of the editor’s collapse button', () => {
       await page.goto(`${base}/h5p/edit/${id}`);
       const editor = await (await page.waitForSelector('iframe.h5p-editor-iframe')).contentFrame();
       if (!editor) throw new Error('the editor iframe has no document');
-      await editor.locator(`${BUTTON}.no-label`).waitFor({ state: 'attached', timeout: 45_000 });
+      await editor.locator(`${BUTTON}.no-label`).first().waitFor({ state: 'attached', timeout: 45_000 });
       return editor;
     }
 
     describeWithBrowser('[UD-030] in Chromium', (browser) => {
       it('[UD-030] names the button by the text H5P hides at phone width, and follows a press (D-164)', async () => {
-        // Arrange
+        // Arrange: the Column's own list comes first; the lists of its items may have buttons of their own
         const page = await browser().newPage();
         const editor = await openAtPhoneWidth(page);
-        const label = editor.locator(`${BUTTON} > .label`);
+        const label = editor.locator(`${BUTTON} > .label`).first();
         const shown = (await label.textContent())?.trim() ?? '';
         // Act
         const before = await chromiumNames(page);
-        await editor.locator(BUTTON).click();
+        await editor.locator(BUTTON).first().click();
         await expect
           .poll(async () => (await label.textContent())?.trim(), { timeout: 15_000 })
           .not.toBe(shown);
@@ -70,8 +71,9 @@ describeWithServices('the name of the editor’s collapse button', () => {
         // Assert
         expect(shown).not.toBe('');
         expect(await label.isVisible()).toBe(false);
-        expect(before).toEqual([shown]);
-        expect(after).toEqual([pressed]);
+        expect(before[0]).toBe(shown);
+        expect(after[0]).toBe(pressed);
+        expect([...before, ...after].filter((name) => name === '')).toEqual([]);
         await page.close();
       }, 120_000);
     });
