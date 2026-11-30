@@ -147,7 +147,7 @@ describeWithServices('creating activities from pattern skeletons (probe P1)', ()
         expect(video?.tree).toBe('- text: Video source is missing.');
         // WHY: `.*` after the button: an icon-font glyph follows its name.
         expect(hotspots?.tree).toMatch(
-          /^- button "Full skjerm":.*\n- text: Missing required background image$/,
+          /^- button "Fullskjerm":.*\n- text: Missing required background image$/,
         );
         // WHY: the button's name ends with an icon-font glyph (U+F178).
         expect(branching?.tree).toMatch(/- button "Start kurset[^"]*"/);

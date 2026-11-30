@@ -634,6 +634,8 @@ loading of one spec per session are kept.
   translation callback for Lumi's own strings uses i18next (`lng: 'nn'`, `fallbackLng: ['nb', 'en']`); our own
   server messages stay in `src/i18n/translate.ts`.
 - **Consequences:** Lumi's own `nn` client strings are partly Bokmål; HVL's language advisers review them (Q2).
+- **Amendment (2026-11-30, D-168):** HVL's own Nynorsk for those strings (`content/h5p-tekstar/h5p-server-texts.nn.yaml`)
+  is laid over Lumi's `nn` before `nb` and `en` are tried.
 
 ### D-048 · The Session 3 LTI views are server-rendered pages until `apps/web` (S4)
 - **Context:** `LTI-003` and `LTI-005` describe the Canvas views as Next.js pages, but `apps/web` and its design
@@ -7800,7 +7802,8 @@ loading of one spec per session are kept.
   widget text whose syntax example keeps «tip» and «feedback», which the placeholder rule reads as placeholders
   («:tip»); 3 widget texts on several lines (the help and examples
   of two textual editors), which the overlay cannot carry; «Additional information» in the metadata form, which the
-  editor's program code writes (`h5peditor-metadata.js`, «TODO: l10n»); the folder `H5P.RowColumn-1.3`, whose `library.json`
+  editor's program code writes (`h5peditor-metadata.js`, «TODO: l10n»), and «Data Reset» and «OK» in the dialog that
+  tells a learner an activity has changed, which H5P core's program code writes (`h5p.js`); the folder `H5P.RowColumn-1.3`, whose `library.json`
   names it H5P.Column 1.3, so the editor finds H5P.RowColumn at 1.0, which the file covers; and the type list's search
   field («Search for content type to create»), a default of H5P's hub client that is not a text of the editor's
   language file. Each is a step of its own.
@@ -7812,7 +7815,8 @@ loading of one spec per session are kept.
   `h5pTextsReach.ts`, the real files cover every text), `apps/server/test/h5p/languageOverlay/applyLanguageOverlay.test.ts`
   (a help text, an item name, a placeholder and a choice reach the language file), `hvlServerTextResources.test.ts`,
   `contentTypeTitles.test.ts`, and `editorFieldTexts.browser.int.test.ts` in the real editor for a Nynorsk, a
-  Bokmål and an English author.
+  Bokmål and an English author. The core words reach a Nynorsk learner too: `skeletonCreation.browser.int.test.ts`
+  («Fullskjerm») and `learnerStateAfterEdit.browser.int.test.ts` (the changed-activity dialog) now expect them.
 - **Consequences:** D-111's overlay gains the four groups; D-166's character rule now also holds for the server
   library's texts. `content/h5p-tekstar/README.md`, the Evaluator Guide's item 22 and `H5P-008`'s amendment say
   what is translated now. Screenshots of the editor in `nn` at 1280 and 390 px, before and after, went to the owner.

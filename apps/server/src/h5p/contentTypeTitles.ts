@@ -25,6 +25,12 @@ import { normaliseH5pLanguage } from './HvlTranslationCallback.js';
 
 /** The part of the editor this module wraps. */
 export interface ContentTypeListSource {
+  /**
+   * Lumi's list of content types for the editor's type list and «add» menus.
+   * @param user - The author asking.
+   * @param language - The author's language as the editor sends it (`nn`, `nb`, `en` …).
+   * @returns The list, with each local library's title.
+   */
   getContentTypeCache(user: IUser, language?: string): Promise<IHubInfo>;
 }
 
