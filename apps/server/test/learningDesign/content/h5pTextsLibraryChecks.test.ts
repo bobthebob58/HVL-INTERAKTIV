@@ -1,7 +1,7 @@
 /**
  * Tests for the H5P texts' check against the installed libraries in `content:check`: an entry whose library, field or
  * library string does not exist, or whose `en` is no longer the library's English text, is refused with its file,
- * line and key; the guidance must go under a video field of a library without an English language file. The real
+ * line and key, as is a `defaults` entry on a setting (D-169); the guidance must go under a video field of a library without an English language file. The real
  * texts pass against the pinned libraries.
  *
  * Spec: H5P-008, H5P-010
@@ -18,11 +18,13 @@ import { describeWithRealPackages } from '../../support/realPackages.js';
 import { FIXTURE_EN, FIXTURE_SEMANTICS } from '../../h5p/languageOverlay/overlayFixtures.js';
 import { h5pTextsRoot, VALID_GUIDANCE, VALID_NB, VALID_NN } from './h5pTextsFixture.js';
 
-/** H5P.Fixture 1.0 installed, with an English language file only when `withEnJson`. */
-const catalogue = (options: { english?: object; withEnJson?: boolean } = {}): InstalledLibraryCatalogue => ({
+/** H5P.Fixture 1.0 installed (its semantics `semantics`), with an English language file only when `withEnJson`. */
+const catalogue = (
+  options: { english?: object; withEnJson?: boolean; semantics?: ISemanticsEntry[] } = {},
+): InstalledLibraryCatalogue => ({
   versionsOf: (name) => (name === 'H5P.Fixture' ? [{ major: 1, minor: 0 }] : []),
   semanticsOf: (library) =>
-    library === 'H5P.Fixture 1.0' ? (FIXTURE_SEMANTICS as ISemanticsEntry[]) : undefined,
+    library === 'H5P.Fixture 1.0' ? (options.semantics ?? FIXTURE_SEMANTICS) : undefined,
   languageFileOf: (library, code) =>
     library !== 'H5P.Fixture 1.0'
       ? undefined
@@ -73,6 +75,35 @@ describe('[H5P-008] the H5P texts against the installed libraries', () => {
       'library-texts.nb.yaml:5: libraries.H5P.Fixture 1.0.defaults.steps[].next: is not a field of H5P.Fixture 1.0; check the spelling',
       'library-texts.nb.yaml:8: libraries.H5P.Fixture 1.0.defaults.question: this field of H5P.Fixture 1.0 has no default text to translate',
     ]);
+  });
+
+  it('[H5P-008] refuses a default entry on a setting: a choice, a colour, a language code or a lone placeholder', () => {
+    // Arrange: four settings, each «translated» as itself, beside the word default «Submit», which stays accepted
+    const settings = [
+      { name: 'level', type: 'select', default: 'easy', options: [{ value: 'easy', label: 'Easy' }] },
+      { name: 'tint', type: 'text', widget: 'colorSelector', default: '#000000' },
+      { name: 'srcLang', type: 'text', default: 'en' },
+      { name: 'link', type: 'text', default: '@currentpageurl' },
+    ] as ISemanticsEntry[];
+    const entries = settings
+      .map(
+        (field) =>
+          `      ${field.name}:\n        en: "${String(field.default)}"\n        nn: "${String(field.default)}"\n`,
+      )
+      .join('');
+    // Act
+    const problems = problemsWith(
+      { nn: VALID_NN.replace('    labels:', `${entries}    labels:`) },
+      catalogue({ semantics: [...FIXTURE_SEMANTICS, ...settings] }),
+    );
+    // Assert
+    expect(problems).toEqual(
+      [8, 11, 14, 17].map(
+        (line, i) =>
+          `library-texts.nn.yaml:${line}: libraries.H5P.Fixture 1.0.defaults.${settings[i]?.name}: ` +
+          'is a setting of H5P.Fixture 1.0, not a text',
+      ),
+    );
   });
 
   it('[H5P-008] refuses a library string the library does not have, or whose English changed', () => {

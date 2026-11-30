@@ -129,4 +129,34 @@ describe('[H5P-008] help texts, item names and placeholders in the library texts
       'library-texts.nn.yaml:7: libraries.H5P.Fixture 1.0.defaults.UI.submit.nn: must hold the placeholders of en, each as often (none)',
     ]);
   });
+
+  it('[H5P-008] a library string holds as many line breaks as its English, and keeps its placeholders (D-171)', () => {
+    // Arrange: a textual editor's example, whose «:» line marker is no placeholder, a one-line string given two lines,
+    // and a two-line string that drops its placeholder or its line break
+    const example = VALID_NN.replace(
+      '      paste:\n        en: "Paste"\n        nn: "Lim inn"\n',
+      '      example:\n        en: |-\n          :Scandinavian city\n          *Oslo\n        nn: |-\n          :Skandinavisk by\n          *Oslo\n',
+    );
+    const twoLines = (nn: string) =>
+      VALID_NN.replace('en: "Paste"', 'en: "Score: @score\\nPaste"').replace('nn: "Lim inn"', `nn: "${nn}"`);
+    // Act
+    const loaded = loadH5pTextsContent({
+      root: h5pTextsRoot({ nn: example }),
+      phases: undefined,
+      references: undefined,
+    });
+    const problems = [
+      ...problemsWith(VALID_NN.replace('nn: "Lim inn"', 'nn: "Lim\\ninn"')),
+      ...problemsWith(twoLines('Poeng\\nLim inn')),
+      ...problemsWith(twoLines('Poeng: @score, lim inn')),
+    ];
+    // Assert
+    const at = 'library-texts.nn.yaml:15: libraries.H5P.Fixture 1.0.libraryStrings.paste.nn:';
+    expect(loaded.ok).toBe(true);
+    expect(problems).toEqual([
+      `${at} must hold as many line breaks as its en (0)`,
+      `${at} must hold the placeholders of en, each as often (@score)`,
+      `${at} must hold as many line breaks as its en (1)`,
+    ]);
+  });
 });

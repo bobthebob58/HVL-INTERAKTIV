@@ -7,8 +7,8 @@
  *      take the same nn → nb → en route through ./storage/LanguageFallbackLibraryStorage.ts.
  * Spec: H5P-008
  * Invariants:
- *   - One i18next instance per callback, `lng: 'nn'`, `fallbackLng: ['nb', 'en']`, initialised
- *     synchronously, so the callback answers from the first call on.
+ *   - One i18next instance per callback, `lng: 'nn'`, falling back to `['nb', 'en']` (English only to
+ *     English), initialised synchronously, so the callback answers from the first call on.
  *   - Any language is reduced to nn, nb or en; anything unknown or missing becomes nn.
  *   - On a miss (no language has the key, or the key names a group instead of a string) the key is
  *     returned unchanged. Lumi treats a result that contains the key as "not translated" and keeps its
@@ -85,7 +85,8 @@ export function createHvlTranslationCallback(
   // is synchronous and may be called before any promise could settle.
   void i18n.init({
     lng: DEFAULT_LOCALE,
-    fallbackLng: [...H5P_FALLBACK_LANGUAGES],
+    // WHY: an English reader gets English or H5P's own text, never Bokmål for a key English lacks (D-170).
+    fallbackLng: { en: ['en'], default: [...H5P_FALLBACK_LANGUAGES] },
     resources,
     ns: [...new Set(Object.values(resources).flatMap((namespaces) => Object.keys(namespaces)))],
     // WHY: a key without a namespace is a plain label from a library's semantics, never one of our keys.

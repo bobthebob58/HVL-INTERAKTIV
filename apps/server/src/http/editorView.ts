@@ -25,7 +25,13 @@ import type { H5pRouteDeps } from './h5pRouteDeps.js';
 /** What the editor view needs from the H5P runtime. */
 export type EditorViewDeps = Pick<
   H5pRouteDeps,
-  'editor' | 'permissions' | 'uploadGrants' | 'editorFileGrants' | 'filesOrigin' | 'editorTexts'
+  | 'editor'
+  | 'permissions'
+  | 'uploadGrants'
+  | 'editorFileGrants'
+  | 'filesOrigin'
+  | 'editorTexts'
+  | 'programTexts'
 >;
 
 /**
@@ -58,6 +64,7 @@ export async function editorView(
     filesOrigin: deps.filesOrigin,
     now: new Date(),
     editorTexts: actor.locale === 'en' ? undefined : deps.editorTexts[actor.locale],
+    programTexts: actor.locale === 'en' ? undefined : deps.programTexts?.[actor.locale],
   });
   const { config } = deps.editor;
   const assets = outerPageAssets(model, `${config.baseUrl}${config.editorLibraryUrl}/`);

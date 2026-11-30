@@ -45,6 +45,7 @@
       "svgNotAccepted": "Pakka inneheld SVG-biletet «{{entry}}». SVG-filer kan ikkje brukast i HVL Interaktiv, så ingenting vart importert. Byt ut biletet med ei PNG-fil i aktiviteten pakka kjem frå, og importer pakka på nytt.",
       "fileNotAllowed": "Pakka inneheld fila «{{entry}}». Filtypen «.{{extension}}» er ikkje tillaten, så ingenting vart importert.",
       "fileWithoutType": "Pakka inneheld fila «{{entry}}», som ikkje har nokon filtype. Slike filer er ikkje tillatne, så ingenting vart importert.",
+      "typeMismatch": "Pakka inneheld fila «{{entry}}», men innhaldet i fila passar ikkje til filtypen «.{{extension}}», så ingenting vart importert.",
       "librarySecrets": "Pakka inneheld innhaldstypar med løyndomar frå maskina dei vart bygde på, til dømes tilgangsnøklar: {{libraries}}. Ingenting vart installert. Bruk innhaldstypar frå ei pakke som er bygd og kontrollert for HVL Interaktiv."
     },
     "file": {

@@ -43,8 +43,10 @@ import type { Database } from '../infra/prismaClient.js';
 import type { Redis } from '../infra/redisClient.js';
 import { PrismaContentVersionReader } from '../learningDesign/safeEditing/contentVersionOnPages.js';
 import { CopyRateLimit } from '../learningDesign/collaboration/CopyRateLimit.js';
-import { loadEditorTexts, type EditorTexts } from '../learningDesign/content/editorTextsContent.js';
-import { loadH5pServerTexts, type H5pServerTexts } from '../learningDesign/content/h5pServerTextsContent.js';
+import { loadEditorTexts, loadProgramTexts } from '../learningDesign/content/editorTextsContent.js';
+import type { EditorTexts, ProgramTexts } from '../learningDesign/content/editorTextsContent.js';
+import { loadH5pServerTexts } from '../learningDesign/content/h5pServerTextsContent.js';
+import type { H5pServerTextsByLanguage } from '../learningDesign/content/h5pServerTextsContent.js';
 import { loadLanguageOverlay } from '../learningDesign/content/h5pTextsContent.js';
 import { PrismaLearnerStateStore } from '../learningDesign/safeEditing/PrismaLearnerStateStore.js';
 import { FileTypeSniffer } from '../security/FileTypeSniffer.js';
@@ -86,8 +88,10 @@ export interface H5pRuntimeInputs {
   readonly languageOverlay?: LanguageOverlay;
   /** HVL's texts for the editor itself (D-166), as the start-up loaded them; loaded from `content/` when absent. */
   readonly editorTexts?: EditorTexts;
+  /** HVL's words for H5P's program code (D-171), as the start-up loaded them; loaded from `content/` when absent. */
+  readonly programTexts?: ProgramTexts;
   /** HVL's texts for the H5P server library (D-168), as the start-up loaded them; loaded from `content/` when absent. */
-  readonly serverTexts?: H5pServerTexts;
+  readonly serverTexts?: H5pServerTextsByLanguage;
 }
 
 /** The assembled engine: everything the routes need, plus the config and the cleanup job. */
@@ -133,6 +137,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
   const filesOrigin = inputs.filesOrigin ?? filesOriginOf(env);
   const urlGenerator = new HvlUrlGenerator(config, fileGrants, filesOrigin);
   const languageOverlay = inputs.languageOverlay ?? loadLanguageOverlay();
+  const programTexts = inputs.programTexts ?? loadProgramTexts();
   const editor = createHvlEditor({
     config,
     storages,
@@ -147,7 +152,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     // PRIVACY: the kind of failure only; the save itself is stored and answered as stored (D-139).
     onCleanupFailed: (kind) => logger.warn({ kind }, 'files a save dropped could not be removed'),
     translate,
-    contentTypeNames: serverTexts.titles ?? {},
+    contentTypeNames: { nn: serverTexts.nn?.titles ?? {}, nb: serverTexts.nb?.titles ?? {} },
     fileSanitizers,
     malwareScanners,
     urlGenerator,
@@ -161,6 +166,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     urlGenerator,
     contentVersions: new PrismaContentVersionReader(db),
     languageOverlay,
+    programTexts,
   });
   assertPermissionSystem({ editor, player }, permissions);
   const cleanupJob = new TemporaryFileCleanupJob({
@@ -180,6 +186,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     uploadGrants: new ContentFileGrants(env.URL_SIGNING_KEYS, 'temporary-file-url'),
     filesOrigin,
     editorTexts: inputs.editorTexts ?? loadEditorTexts(),
+    programTexts,
     limits: createH5pRouteLimits(redis),
     corePath: paths.coreDir,
     editorPath: paths.editorDir,

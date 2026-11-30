@@ -21,3 +21,18 @@ core:
   openInNewTab:
     en: 'Open in a new tab'
     nb: 'Åpne i en ny fane'
+# Words H5P writes in its program code, not in a language file (D-171): the type list's search field, the last
+# group of the metadata form, and the heading and button of the message a learner gets when an activity has changed.
+programTexts:
+  contentTypeSearchCreatePlaceholder:
+    en: 'Search for content type to create'
+    nb: 'Søk etter innholdstypen du vil lage'
+  metadataAdditionalInformation:
+    en: 'Additional information'
+    nb: 'Tilleggsopplysninger'
+  contentChangedTitle:
+    en: 'Data Reset'
+    nb: 'Svarene dine er nullstilt'
+  contentChangedOk:
+    en: 'OK'
+    nb: 'OK'

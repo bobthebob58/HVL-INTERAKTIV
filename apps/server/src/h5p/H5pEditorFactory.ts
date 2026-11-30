@@ -21,7 +21,8 @@
  *   (cleans what the editor's form is handed on opening and on import, D-124),
  *   ./h5pStorage.ts, ./semantics/videoGuidance.ts, ./storage/LanguageFallbackLibraryStorage.ts,
  *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts,
- *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168).
+ *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168), ./libraries/packageFileRefusals.ts (names
+ *   a package's refused content file, D-172).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts
  */
 import type {
@@ -42,6 +43,7 @@ import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import type { PersonLimit } from '../learningDesign/collaboration/PersonRateLimit.js';
 import type { LearnerStateStore } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { useCheckedPackageReading } from './libraries/checkedPackageReading.js';
+import { nameRefusedPackageFiles, recordingRefusals } from './libraries/packageFileRefusals.js';
 import { useEditorFormParams } from './editorFormReads.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
@@ -81,7 +83,7 @@ export interface EditorFactoryInputs {
   /** HVL's texts for the libraries' nn and nb language files and the video guidance (D-111); none by default. */
   readonly languageOverlay?: LanguageOverlay;
   /** HVL's Nynorsk names of the content types for the editor's content-type list (D-168); none by default. */
-  readonly contentTypeNames?: Readonly<Record<string, string>>;
+  readonly contentTypeNames?: Readonly<Partial<Record<'nn' | 'nb', Readonly<Record<string, string>>>>>;
 }
 
 /**
@@ -109,7 +111,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
         // WHY: Lumi types the option as IPermissionSystem<IUser>; ours denies any user it did not issue.
         permissionSystem: permissionSystem as unknown as IPermissionSystem,
         lockProvider: storages.lockProvider,
-        fileSanitizers: [...inputs.fileSanitizers],
+        // WHY: a refusal is remembered on its way past Lumi, which names no file (D-172).
+        fileSanitizers: inputs.fileSanitizers.map(recordingRefusals),
         malwareScanners: [...(inputs.malwareScanners ?? [])],
         customization: {
           alterLibrarySemantics: editorSemanticsHook(overlay.videoGuidance),
@@ -137,6 +140,7 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   editor.setRenderer((model) => model);
   // SECURITY: what the editor's form is handed, on opening and on import, is cleaned first (D-124).
   useEditorFormParams(editor);
+  nameRefusedPackageFiles(editor);
   // WHY: Lumi's content-type list keeps the libraries' English titles; the rest of the editor names them (D-168).
   localizeContentTypeTitles(editor, inputs.contentTypeNames ?? {});
   return editor;

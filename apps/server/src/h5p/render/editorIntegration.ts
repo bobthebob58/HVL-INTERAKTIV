@@ -20,12 +20,14 @@
  *   - `crossorigin` is `anonymous`, as on the player page: H5P's picture tool draws a picture into a canvas and
  *     exports it, which a browser allows for another origin's picture only when it was loaded in CORS mode (D-153).
  *   - `hvlEditorTexts` is set only when there are texts; their safety rules are the content loader's (D-166).
+ *     Of HVL's words for H5P's program code it carries only the editor's two (`program`, D-171).
  * Collaborators: ./editorPage.ts, ../contentFileGrants.ts, ../../http/editorView.ts, ../../http/routes/editorRoutes.ts,
  *   ../../lti/play/ltiEditRoutes.ts, ../../http/filesOriginRouter.ts (serves both), ../../config/filesOrigin.ts,
  *   ./playerPage.ts (`USER_FILE_CROSSORIGIN`), ../../learningDesign/content/editorTextsContent.ts and
  *   packages/hvl-h5p-theme/src/editorTexts.js (the editor texts).
  * Tests: apps/server/test/h5p/render/editorIntegration.test.ts
  */
+import { EDITOR_PROGRAM_TEXT_KEYS, type ProgramTextKey } from '../../learningDesign/content/programTexts.js';
 import type { IIntegration } from '@lumieducation/h5p-server';
 import type { ContentFileGrants } from '../contentFileGrants.js';
 import { ANONYMOUS_H5P_USER, USER_FILE_CROSSORIGIN } from './playerPage.js';
@@ -53,6 +55,8 @@ export interface EditorGrantInputs {
   readonly now: Date;
   /** HVL's texts for the editor itself in the author's interface language (D-166); none for English. */
   readonly editorTexts?: Readonly<Record<string, string>>;
+  /** HVL's words for H5P's program code in the author's language (D-171); only the editor's are carried. */
+  readonly programTexts?: Readonly<Partial<Record<ProgramTextKey, string>>>;
 }
 
 /**
@@ -73,8 +77,16 @@ export function editorIntegration(integration: IIntegration, inputs: EditorGrant
   };
   const contents = id === undefined ? {} : { [`cid-${id}`]: { contentUrl: contentUrl(id) } };
   const texts = inputs.editorTexts ?? {};
+  const program = Object.fromEntries(
+    EDITOR_PROGRAM_TEXT_KEYS.flatMap((key) =>
+      inputs.programTexts?.[key] ? [[key, inputs.programTexts[key]]] : [],
+    ),
+  );
   // WHY: the editor frame copies this object; packages/hvl-h5p-theme/src/editorTexts.js applies the texts there.
-  const editorTexts = Object.keys(texts).length > 0 ? { hvlEditorTexts: { core: texts } } : {};
+  const editorTexts =
+    Object.keys(texts).length + Object.keys(program).length > 0
+      ? { hvlEditorTexts: { core: texts, ...(Object.keys(program).length > 0 ? { program } : {}) } }
+      : {};
   return {
     ...integration,
     user: { ...ANONYMOUS_H5P_USER },

@@ -126,6 +126,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
     s3,
     languageOverlay,
     editorTexts,
+    programTexts: studioContent.editorTexts.programTexts ?? {},
     serverTexts,
   });
   const web = env.WEB_APP === 'off' ? undefined : await loadWebApp(env.WEB_APP);

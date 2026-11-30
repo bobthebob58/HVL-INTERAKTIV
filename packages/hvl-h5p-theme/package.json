@@ -19,6 +19,7 @@
     "./editorErrors.js": "./src/editorErrors.js",
     "./editorErrorLinks.js": "./src/editorErrorLinks.js",
     "./editorTexts.js": "./src/editorTexts.js",
+    "./playerTexts.js": "./src/playerTexts.js",
     "./reducedMotion.js": "./src/reducedMotion.js",
     "./xapiSingleChoiceSet.js": "./src/xapiSingleChoiceSet.js",
     "./xapiBranchingChoices.js": "./src/xapiBranchingChoices.js",

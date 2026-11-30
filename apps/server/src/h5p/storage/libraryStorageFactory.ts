@@ -7,7 +7,11 @@
  * Invariants:
  *   - The cache lives at most `LIBRARY_CACHE_TTL_SECONDS`, so a library update on one node reaches the others
  *     within that time (Lumi's own default is 24 hours, too long for several nodes).
- * Collaborators: @lumieducation/h5p-server (FileLibraryStorage, CachedLibraryStorage), ../h5pStorage.ts (the caller).
+ *   - Each `getLibrary` answers its own copy of the cached record, with the record's methods: Lumi's LibraryManager
+ *     writes the title it translates for one author into the record it gets, which must not reach the next author
+ *     (D-170).
+ * Collaborators: @lumieducation/h5p-server (FileLibraryStorage, CachedLibraryStorage, LibraryManager),
+ *   ../h5pStorage.ts (the caller).
  * Tests: apps/server/test/h5p/sharedState.int.test.ts, apps/server/test/h5p/libraryStorageFactory.test.ts
  */
 import { mkdirSync } from 'node:fs';
@@ -34,8 +38,16 @@ export function createLibraryStorage(
 ): ILibraryStorage {
   mkdirSync(libraryDir, { recursive: true });
   const cache = createCache({ store: 'memory', ttl: LIBRARY_CACHE_TTL_SECONDS, max: 10_000 });
-  return new cacheImplementations.CachedLibraryStorage(
+  const storage = new cacheImplementations.CachedLibraryStorage(
     new fsImplementations.FileLibraryStorage(libraryDir),
     cache,
   );
+  const read = storage.getLibrary.bind(storage);
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/LibraryManager.ts
+  // (getLibrary sets `metadata.title` on the cached record), so a Bokmål author's name reached English authors.
+  storage.getLibrary = async (library) => {
+    const record = await read(library);
+    return Object.assign(Object.create(Object.getPrototypeOf(record) as object), record) as typeof record;
+  };
+  return storage;
 }

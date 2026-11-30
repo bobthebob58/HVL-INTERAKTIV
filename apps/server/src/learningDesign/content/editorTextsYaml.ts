@@ -13,13 +13,17 @@
  *     quotation marks, and shows some as plain text, where an `&` entity would read as written; `'` and `` ` `` are
  *     refused as a margin (D-166).
  *   - HVL's text holds exactly the placeholders of its `en` (`:title`, `%lib`), each as often, so H5P fills them.
- * Collaborators: ./editorTextsContent.ts, ./contentText.ts, ./textPlaceholders.ts.
- * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts
+ *   - `programTexts` names only the four words of ./programTexts.ts, each `en` the code's own English (D-171); the
+ *     same text rule holds, since the theme's scripts put these words into markup too.
+ * Collaborators: ./editorTextsContent.ts, ./contentText.ts, ./textPlaceholders.ts, ./programTexts.ts.
+ * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts,
+ *   apps/server/test/learningDesign/content/editorProgramTexts.test.ts
  */
 import { z } from 'zod';
 import { contentText } from './contentText.js';
 import { checkSamePlaceholders } from './textPlaceholders.js';
 import { H5P_TEXT_MAX_LENGTH, H5P_TEXTS_STATUSES } from './h5pTextsYaml.js';
+import { PROGRAM_TEXT_KEYS, PROGRAM_TEXTS, type ProgramTextKey } from './programTexts.js';
 
 /** The interface languages that have an editor-texts file. */
 export const EDITOR_TEXT_LANGUAGES = ['nn', 'nb'] as const;
@@ -55,16 +59,39 @@ const entryOf = <L extends EditorTextLanguage>(language: L) =>
     >)
     .superRefine((entry, context) => checkSamePlaceholders(entry, language, context));
 
+/** The `programTexts` group: only the four words, each `en` the program code's English (D-171). */
+const programTextsGroup = <L extends EditorTextLanguage>(language: L) =>
+  z
+    .strictObject(
+      Object.fromEntries(PROGRAM_TEXT_KEYS.map((key) => [key, entryOf(language).optional()])) as Record<
+        ProgramTextKey,
+        z.ZodOptional<ReturnType<typeof entryOf<L>>>
+      >,
+    )
+    .superRefine((group, context) => {
+      for (const key of PROGRAM_TEXT_KEYS) {
+        const english = PROGRAM_TEXTS[key].en;
+        const entry = group[key] as { readonly en?: string } | undefined;
+        if (entry && entry.en !== english)
+          context.addIssue({
+            code: 'custom',
+            path: [key, 'en'],
+            message: `is not the English H5P's program code writes: «${english}»`,
+          });
+      }
+    });
+
 /**
  * The schema of `editor-texts.<language>.yaml`.
  * @param language - `nn` or `nb`: the key of each entry's translated text.
- * @returns A strict schema of `{ status, core }`.
+ * @returns A strict schema of `{ status, core, programTexts? }`.
  * @spec H5P-008
  */
 export const editorTextsSchema = <L extends EditorTextLanguage>(language: L) =>
   z.strictObject({
     status: z.enum(H5P_TEXTS_STATUSES),
     core: z.record(coreKey, entryOf(language)),
+    programTexts: programTextsGroup(language).optional(),
   });
 
 /** One entry: the editor's English text and HVL's text under the file's language. */
@@ -74,4 +101,6 @@ export type EditorTextEntry = { readonly en: string } & Readonly<Partial<Record<
 export interface EditorTextsFile {
   readonly status: (typeof H5P_TEXTS_STATUSES)[number];
   readonly core: Readonly<Record<string, EditorTextEntry>>;
+  /** HVL's texts for words H5P writes in its program code (./programTexts.ts, D-171). */
+  readonly programTexts?: Readonly<Partial<Record<ProgramTextKey, EditorTextEntry>>>;
 }
