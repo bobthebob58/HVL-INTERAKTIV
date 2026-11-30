@@ -19,7 +19,7 @@
 # Build: docs/ops/docker.md. The contexts `h5pcore` (apps/server/h5p) and `h5pbundle` (tools/h5p-bundle) are needed;
 #        `pwbrowsers` (a Playwright browser folder) only where Playwright's download host is out of reach.
 
-FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS node
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node
 
 FROM ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b AS base
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
