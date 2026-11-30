@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 49 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-166; session log, steps 1–49); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4667,4 +4667,85 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server test/h5p …         19646 passed (158 files)
   $ npm run build                                      exit 0
   $ npm run test:a11y                                  601 passed (20 files)
+  ```
+- **2026-11-30 · Step 49 (D-166): H5P's editor itself speaks Nynorsk, from HVL's texts in `content/`** — the third
+  of the three editor steps the owner approved. It has its own pull request and the full gate (D-160), since it puts
+  a new kind of text into the editor's page.
+  - **GitHub's result for steps 47 and 48** (pull request #50, head `82705ee`): «Session gate» passed 21 min 2 s after
+    the run started (run 46371876582). The parts: the quick checks 3 min 57 s, the first test half 14 min 51 s, the
+    second 14 min 57 s, the end-to-end tests 11 min 18 s, the accessibility suite 20 min 56 s; «Session gate» itself
+    4 s. The image build and app stack smoke test passed in 4 min 46 s (run 46371876426); code scanning passed.
+  - **What changes (`H5P-008`, D-166).** The pinned editor's `language/nn.js` has 255 texts; 155 were English («Use»,
+    «Add title», «Collapse all content») and others Bokmål or a mix («Fjern bilde», «Innstillinger og tekstar»).
+    `content/h5p-tekstar/editor-texts.nn.yaml` now gives 205 of them in Nynorsk, and `editor-texts.nb.yaml` the 4
+    that `nb.js` leaves English; both are drafts until HVL's language advisers and ALU read them (Q2, Q17). The
+    server loads them at start with the rest of `content/` and refuses a broken file. The editor page's integration
+    object carries the author's language's texts (`hvlEditorTexts`, none for English), and a theme script,
+    `editorTexts.js`, loaded after the editor's language file, replaces those keys of `H5PEditor.language.core`. The
+    46 texts `nn.js` already has in Nynorsk, and three whose English holds markup, stay the editor's own.
+  - **SECURITY.** H5P's editor joins its texts into markup and into double-quoted attributes, so a text is one line
+    and holds no `<`, `>`, `&`, `"`, `'` or `` ` ``, and exactly the placeholders of its English; a key is a plain
+    identifier that never reaches a prototype. `npm run content:check` also compares each `en` with the installed
+    editor's `language/en.js`; in CI a missing editor is a problem, on a maintainer's machine the summary says the
+    comparison was skipped. The theme script writes only a key the loaded editor has as a text of its own.
+  - **Tests first:** `editorTextsContent.test.ts` and `editorTextsInstalled.test.ts` (the files and every refusal, with
+    a shared fixture), `editorTexts.test.ts` in the theme (texts parsed inside the frame, so `__proto__` arrives as a
+    key), `editorIntegration.test.ts`, and `editorTexts.browser.int.test.ts` in the real editor for a Nynorsk, a
+    Bokmål and an English author. The browser test ran three ways before the first push: as written 25 s, with every
+    answer 1.5 s late 55 s, with every processor busy 41 s; after the correction once more, 22 s.
+  - **The full gate found one real point.** Its first run, on `444b191`, failed the editor scans of Blanks and
+    DragText (4 tests, light and forced colours): H5P's important-instructions button shows `hide` and is named by
+    `hideImportantInstructions`, and HVL's «Gøym» sat on a button `nn.js` names «Skjul viktige instruksjonar», a name
+    without its visible word (`UD-030`, WCAG 2.5.3). The Nynorsk file now gives «Gøym viktige instruksjonar», a
+    content test keeps the two together, and the README tells editors. No other text of the editor or its
+    content-type picker names a button by another text than it shows. The scans pass again, 28 of 28.
+  - **A second, independent read (read-only)** found no High point. Its Medium point was true: about 20 texts of
+    `nn.js` were still Bokmål or a mix and neither translated nor named as left; the Nynorsk file now has them. Its
+    Low points were acted on: `&` is refused, so a text reads the same where H5P shows it as plain text; the
+    comparison reads only the editor's own keys (`toString` is refused); the summary names a skipped comparison;
+    D-166 says the language file is loaded instead of the English one and why the single quotation mark is refused;
+    the README says which parts of the licence and metadata dialogs are covered; and six of its wording suggestions
+    were taken («Vil du byte innhaldstype?», «Lista kan ha høgst :max element.»).
+  - **The conformance report** now names D-165's editor tests under 3.3.1 (tests: 2), which steps 47 and 48 left for a
+    step with the full gate.
+  - **Screenshots** of the editor in `nn` at 1280 and 390 px, before and after, went to the owner during the step.
+  - **Documents.** D-166 (amends D-111); `H5P-008`'s amendment in spec 01; `content/h5p-tekstar/README.md`; the
+    Evaluator Guide's item 22; the conformance evidence; `docs/TRACEABILITY.md` and `docs/site/index.html`
+    regenerated. The branch was brought level with `main` after #50's merge.
+  - **Check: the full gate** (D-160: a text that reaches the editor's page is a security matter). It ran again on
+    `10e1238`, after the correction and the merge of `main`; the commit after it changes `PROGRESS.md` and the spec
+    website only. Nothing failed that does not fail in this container for every step. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 544 s (the PDF printed in the app
+      container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0 (… editor texts: 205 in nn, 4 in nb (draft))
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             262 passed (22 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27172 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```
