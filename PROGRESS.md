@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 49 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-166; session log, steps 1–49); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 51 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-168; session log, steps 1–51); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4747,5 +4747,112 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
       (needs the privileged database, like DATA-010's tests)
   $ npx vitest run --project server                    27172 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-11-30 · Steps 50 and 51 (D-167, D-168): Node 24.22.3 in the image, and the rest of H5P's editor in
+  Nynorsk** — the owner asked for both «in one go» and chose «everything» for the second. They share one pull request
+  and one full gate, which D-168 records against D-160; each needs the full gate on its own.
+  - **GitHub's result for step 49** (pull request #51, head `17cdded`): «Session gate» passed 26 min 5 s after the run
+    started (run 46403601431). The parts: the quick checks 2 min 44 s, the first test half 15 min 34 s, the second
+    13 min 50 s, the end-to-end tests 10 min 2 s, the accessibility suite 25 min 59 s; «Session gate» itself 3 s. The
+    image build and app stack smoke test passed in 4 min 50 s (run 46403601387); code scanning passed.
+  - **Step 50 (D-167, `SEC-007`).** Dependabot's #49 proposed a new digest of `node:24-bookworm-slim`: Node 24.22.3,
+    a security release of 2026-11-11 with fifteen fixes, seven rated High (HTTP/2 streams and buffers, a TLS server
+    crash reachable from the network, SNI through session resumption). As D-150 says, the digest is taken by hand with
+    the parts list and the architecture paper's Node row; the Docker smoke test ran on the image built from it, and
+    #49 closes once `main` holds the digest.
+  - **Step 51 (`H5P-008`, D-168).** Counted from the installed files, an author in Nynorsk met about 1,550 texts that
+    H5P leaves English or Bokmål. Now:
+    - **The content types' fields** (`library-texts.nn.yaml`): 1,259 new entries for the ten types and the 41 pieces
+      inside them, in four new groups beside `defaults` and `labels`: help texts (`descriptions`), list item names
+      (`entities`), placeholders and dropdown choices (`options`, written `path=value`). The overlay sets them in the
+      `nn` language file; `content:check` compares each `en` with the installed library; every text keeps the
+      placeholders of its English (`textPlaceholders.ts`, shared with D-166's files). The same file now also has 217
+      words of the editor widgets those types load (`H5PEditor.*`: Branching Scenario's editor, the range list, the
+      textual editors), under `libraryStrings`; the screenshots showed «Distribute Evenly», and the count had missed
+      them.
+    - **The H5P server library** (`h5p-server-texts.nn.yaml`, new): 291 texts of its licence and metadata forms, its
+      core words and the names of the types and pieces, laid over its own «nn» (copies of its Bokmål) before the
+      translation function is built; each key and `en` is checked against the server library's English at every
+      start. The content-type list, which showed the libraries' English titles, now shows HVL's names for a Nynorsk
+      author («Fleirval», «Kolonne»).
+    - Both files are drafts for HVL's language advisers and ALU (Q2, Q17). Bokmål and English authors see what they
+      saw before.
+  - **SECURITY.** D-111's rule holds for the field texts (one line, no `<`, `>` or `"`), D-166's for the server
+    library's (also no `&`, `'` or `` ` ``); a text whose English holds markup is left as H5P ships it; a key never
+    reaches a prototype; a broken file stops the start with its line.
+  - **Tests first:** `h5pTextsGroups.test.ts` (the four groups and the placeholder rule; its 4 tests failed before),
+    `h5pServerTextsContent.test.ts`, `hvlServerTextResources.test.ts` and `contentTypeTitles.test.ts` (failed before:
+    the modules did not exist), `applyLanguageOverlay.test.ts` (two new cases), and the coverage test
+    `h5pTextsCoverage.test.ts`, which walks the installed libraries as the editor offers them and fails on any text an
+    author meets without a Nynorsk entry, widget words included. `editorFieldTexts.browser.int.test.ts` opens the
+    real editor for a Nynorsk, a Bokmål and an English author: before the change the Nynorsk case failed and the other
+    two passed; now all pass. It ran three ways before the first push: as written 28.6 s, with every answer 1.5 s late
+    80.3 s, with every processor busy 50.5 s.
+  - **Found on the way, and left (D-168):** the folder `H5P.RowColumn-1.3` names itself H5P.Column 1.3 in its
+    `library.json`, so the editor finds H5P.RowColumn at 1.0, which the file covers; the type list's search field is
+    a default of H5P's hub client; «Additional information» in the metadata form is written by the editor's program
+    code, and «Data Reset» and «OK» in the player's changed-activity dialog by H5P core's; 3 widget texts span several
+    lines, which the overlay cannot carry. Each is a later step, with Bokmål's own English leftovers and the learners'
+    texts beyond D-111's.
+  - **A second, independent read (read-only)** found no High point. Its Medium point was true: «Public Domain» was
+    «Offentleg eigedom», which means property the public owns; the licence names now say «allemannseige». Of its Low
+    points: the claim that an English author sees Bokmål names in the «add» menus was wrong (the server library does
+    not translate names for English) and is gone; D-168's leftovers now name the «important» boxes, the Content Hub's
+    «discipline» texts, a field name used twice in one group and the syntax example the placeholder rule keeps; the
+    README's editor-texts row and D-168's count (1,277 texts, 18 of them D-111's) are current; the coverage test reads
+    a numeric choice value; and its wording points were taken («Gøym» for Hide throughout, as in D-166's files;
+    «Poststad», «Bilete i biletglidaren», «Tillat å gå tilbake», «Høgste tal på alternativ per rad»). Left for HVL's
+    language advisers: CoursePresentation's learner text «Sider» against the editor's «lysbilete» (D-111's draft).
+  - **Screenshots** of the editor in `nn` at 1280 and 390 px, before and after (a form, the licence and metadata dialog,
+    the type list), went to the owner during the step.
+  - **Documents.** D-167 and D-168; `H5P-008`'s amendment in spec 01; `content/h5p-tekstar/README.md` and
+    `content/README.md`; the Evaluator Guide's item 22; `docs/assurance/architecture.md` and the parts list;
+    `docs/TRACEABILITY.md` and `docs/site/index.html` regenerated. `docs/assurance/compared-with-h5p.md` has no row on
+    texts, and this step adds none: the files are HVL's own and are checked as D-166's are.
+  - **What the first full gate found** (on `64851cb`), all from step 51 and corrected in `95075d9`: two existing
+    browser tests still expected the server library's Bokmål for a Nynorsk learner («Full skjerm»; «Dette innholdet
+    har endret seg …» in the changed-activity dialog) and now expect HVL's Nynorsk («Fullskjerm»; «Dette innhaldet er
+    endra sidan du brukte det sist.»); and `npm run docs:api` found the new `ContentTypeListSource` method without its
+    doc comment. The two tests ran three ways before the first push (14 tests): as written 79.3 s, with every answer
+    1.5 s late 218.1 s, with every processor busy 123.7 s. D-046 gained a line saying HVL's Nynorsk lies over the
+    server library's.
+  - **Check: the full gate** (D-160: an image update, and texts that reach the editor's page). It ran first on
+    `64851cb` and found the three points above; it ran again on `95075d9`, after their correction; the commit after it
+    changes `PROGRESS.md` and the spec website only. Nothing failed that does not fail in this container for every
+    step. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 240 s (the build printed Node v24.22.3; the
+      PDF printed in the app container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                2 high/critical advisories, both covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0 (… H5P texts: 1567 in nn, 93 in nb …, editor texts: 205
+      in nn, 4 in nb (draft), H5P server texts: 291 in nn (draft))
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       759 passed (114 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project design-tokens             162 passed
+  $ npx vitest run --project hvl-h5p-theme             262 passed (22 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run test:a11y                                  601 passed (20 files)
+  $ npm run test:e2e                                   46 passed, 1 skipped; 1 file failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27245 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```
