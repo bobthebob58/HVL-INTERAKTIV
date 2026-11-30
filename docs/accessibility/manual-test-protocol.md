@@ -183,13 +183,16 @@ for the set-up, because the impact on a screen-reader user is what the conforman
   dash (for example "Poengområde* 51 % –"; a screen reader may read the "*" as "star", as in every required field
   of H5P's editor), the vertical tabs of QuestionSet, InteractiveBook and ImageHotspots are buttons
   (the open item current) and their forms plain groups, CoursePresentation's paste button is named "Paste" (H5P has
-  no nn or nb text for it), and QuestionSet's editor-mode switch is a group whose active mode is pressed.
+  no nn or nb text for it), QuestionSet's editor-mode switch is a group whose active mode is pressed, and the
+  Column editor's button that collapses every item is named by its action («Collapse all content») also at phone
+  width, where H5P hides its text (D-164).
 - In H5P's editor, each message about a field starts with «✗ Feil:», and a new message is said once (D-158); for
   example, upload an SVG picture, which is refused, or empty a required field and leave it. With each screen reader,
   confirm that the message is read once, as «Feil:» and the message, after what the screen reader was saying, and
   that the ✗ sign is not read. Then leave three fields wrong and press «Lagre» and «Kopier»: nothing already said
-  should be said again. Note what a screen reader reads when it comes back to a wrong field: H5P's field does not
-  point at its message (`aria-describedby`), so the message may not be read there.
+  should be said again. Then come back to a wrong field, also a rich-text one such as a question: confirm that the
+  screen reader reads the field as invalid and reads its message after the field's name and description, and that
+  neither is read once the field is right again (D-165).
 - CoursePresentation's progress bar keeps H5P's keyboard model: only one slide link is in the Tab order, and the
   arrow, Home and End keys move between the links, which the list does not announce. With each screen reader,
   confirm that every slide link can be reached and activated both in browse mode and with Tab plus the arrow keys.

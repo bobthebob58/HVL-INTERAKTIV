@@ -7420,6 +7420,8 @@ loading of one spec per session are kept.
     a field's control does not point at its message, so a screen reader that comes back to the field later does not
     read the message there. The manual protocol (§8) asks testers to note what this means.
   - The prefix also covers the editor widgets of libraries added later, as long as they use H5P's `.h5p-errors` box.
+- **Amendment (2026-11-30, D-165):** inside H5P's editor too, a field's control now points at its message while the
+  message shows (`aria-describedby`) and is marked `aria-invalid`; the box gets an `id` as well as `lang`.
 
 ### D-159 · Step 43: Dependabot's five minor and patch updates of November taken by hand (SEC-007)
 - **Context:** Dependabot's monthly run of 2026-11-27 opened one grouped pull request (#38) with five updates, two
@@ -7467,6 +7469,7 @@ loading of one spec per session are kept.
   speed too, every time. The update does not cause it: with `@axe-core/playwright` 4.14.0 the slowed scan shows the
   same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
   give other controls) is a step of its own for the owner to decide.
+- **Amendment (2026-11-30, D-164):** repaired: the button is named by the text H5P hides (repair (n)).
 
 ### D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)
 - **Context:** since the S6 gate, every security repair step ran its full gate in the development container before its
@@ -7598,3 +7601,71 @@ loading of one spec per session are kept.
   reach a pull request up to about five weeks after its release. The cooldown does not stop the rebuild: a package
   that publishes almost daily also has a new version that turns 7 days old almost daily, so a merge that changes
   `main`'s package files can still renew the pull request. Dependabot's schedule, groups and limits are unchanged.
+
+### D-164 · Step 47: the editor's collapse button is named by the text H5P hides (UD-030, WCAG 4.1.2; repair (n) of D-080)
+- **Context:** a list of groups in H5P's editor (such as Column's content) has a button that
+  collapses or expands every item, «Collapse all content» and «Expand all content». H5P's list editor
+  (`scripts/h5peditor-list-editor.js` of the pinned editor, `handleResize` and `toggleCollapseButtonMainLabel`) hides
+  the button's text with the class `no-label` when it measures too little room beside the list's own button, and gives
+  the button no other name. At 390 px width that happens every time, and at full width on a slow machine (D-159), so a
+  screen reader announces a button with no name. The owner chose on 2026-11-30 to repair it.
+- **Decision:** `packages/hvl-h5p-theme/src/a11yEditorRepairs.js` gives the button `aria-labelledby` pointing at its
+  own `.label` child, the text H5P shows and hides. A name taken from `aria-labelledby` includes a referenced element
+  that is hidden, so the button is named whether its text shows or not, and the name follows H5P when it rewrites the
+  text as the button's action changes. The repair is attribute-only like the others: the label gets an `id` when it
+  has none, and H5P finds the button by its class only and never reads its ARIA attributes.
+- **When it goes:** when a pinned editor names the button itself. A button with its own `aria-label`, or with an
+  `aria-labelledby` the repair did not write, is left alone, and a reference the repair wrote is removed again, so
+  H5P's own name wins at once; when H5P takes its own `aria-label` away, the repair names the button again.
+- **Test:** `apps/server/test/h5p/collapseButtonName.browser.int.test.ts` opens the real Column editor at 390 px and
+  reads Chromium's own accessibility tree. It failed before the repair, when the button had no name; now the Column
+  list's button has the text H5P hides, after a press the new text, and no collapse button of the lists inside the
+  Column's items is without a name (H5P's hidden measuring copies are left out).
+  `packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts` holds the attributes and the cases of a button H5P names
+  itself.
+- **Consequences:** the name is H5P's own text, which H5P's Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report's note on 4.1.2 name
+  the repair, and `docs/upstream/` holds a draft report for H5P.
+
+### D-165 · Step 48: in H5P's editor, a field points at its message while the message shows (UD-013, WCAG 1.3.1, 3.3.1, 4.1.2; amends D-158)
+- **Context:** H5P's editor writes what is wrong with a field into the field's `.h5p-errors` box, the last child of
+  the field (`wrapFieldMarkup` in `scripts/h5peditor.js` of the pinned editor). The field's control points only at
+  the field's description, when it has one (`aria-describedby`), and nothing marks it as wrong. D-158 has the theme
+  say each new message once, but a screen reader that comes back to the field later reads the field without its
+  message, and D-158 recorded `UD-013`'s link from an error to its field as applying to our own forms only. The owner
+  chose on 2026-11-30 to give H5P's editor the link too.
+- **Decision:** a theme script, `packages/hvl-h5p-theme/src/editorErrorLinks.js`, loaded with the others into the
+  editor's documents (`apps/server/src/h5p/h5pAssets.ts`). While a field's box holds a message:
+  - the box has an `id` (`hvl-editor-error-<n>` when H5P gave it none);
+  - the field's control has the box's `id` at the end of its `aria-describedby`, after H5P's link to the
+    description, so a screen reader reads the description and then «Feil: …»;
+  - the control has `aria-invalid="true"`.
+  When the box is empty again, the control loses the box's `id` and the `aria-invalid` the script set
+  (`data-hvl-invalid` marks it; a value H5P set itself is left). The control is the one the field's own label names
+  (`label[for]`), else the field's own input, select or text area (a tick box, whose label holds it). For a rich-text
+  field it is the place where the author types: CKEditor's editable area while CKEditor runs, else H5P's own
+  `contenteditable` element. H5P rebuilds a file or picture field and starts and stops CKEditor, so the link is
+  written again whenever the field's markup changes; and CKEditor's view removes every attribute it does not hold
+  from its editable area whenever the area's own attributes change (on each focus and blur), so the script also
+  watches the two attributes and writes them again. Only the field's own control is linked, never a control of a
+  field inside it.
+- **What is left:** a box that is not a child of a field: a list's message about too many or too few items (H5P puts
+  it in the list's widget wrapper, and the list itself takes no focus), the content-type picker's messages
+  (`.libwrap.errors` and the library selector's own box), and InteractiveVideo's time conflict
+  (`.h5peditor-conflicting-time-msg`). D-158's status region still says those once.
+- **Why this is safe for H5P:** H5P decides that a field is valid when its box has no children or HTML, and it finds
+  boxes by class; nothing reads an `id` on a box, or `aria-invalid` on a control. The script adds no node and no
+  text; it writes attributes only, and only when a value changes, so it settles with the other theme scripts that
+  watch `aria-describedby` (`feedbackPrefixes.js`).
+- **Test:** `packages/hvl-h5p-theme/test/editorErrorLinks.test.ts`: a text field, a tick box, a choice list, a
+  rich-text field before and while CKEditor runs (also after CKEditor's view strips the attributes), a field inside
+  a group, a rebuilt file field, a removed box, a list's message, a value H5P set.
+  `apps/server/test/h5p/editorErrorLinks.browser.int.test.ts` in the real editor reads Chromium's accessibility
+  tree: an emptied title is described by «Feil: …» and invalid, and neither once filled in again; an emptied
+  rich-text question is described and invalid in CKEditor's area when the author comes back to it, still after
+  leaving the running CKEditor and coming back, and its link and mark are gone once it is filled in again. The
+  second case failed on the first version of the script, which did not watch the attributes.
+- **Consequences:** `UD-013`'s amendment in spec 03 says the link now applies to H5P's editor too. The manual test
+  protocol (§8) asks testers to confirm the message is read when they come back to a wrong field, and
+  `docs/upstream/` holds a draft for H5P. The conformance report's generated evidence for 3.3.1 still lists our own
+  forms' tests only: naming the new tests there changes the report's generator, a check, which D-160 gives the full
+  gate, so it waits for the next step that has it.

@@ -15,8 +15,8 @@
  *      `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme is added here too, after the
  *      core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The two markup
- *      repair scripts (D-080), the script for the editor's messages (D-158) and the reduced-motion script (UD-009)
- *      need the same documents as the prefix script, so they are loaded the same way. The xAPI bridge (LTI-010) is
+ *      repair scripts (D-080), the two scripts for the editor's messages (D-158, D-165) and the reduced-motion script
+ *      (UD-009) need the same documents as the prefix script, so they are loaded the same way. The xAPI bridge (LTI-010) is
  *      different: it runs only in the player document and only for learners (D-102), so its scripts are the player's
  *      last ones, never the editor's, and the player page removes them for anyone else (./render/xapiBridgeConfig.ts).
  * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009
@@ -100,6 +100,7 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['a11yRepairs.js', '@hvl-interaktiv/hvl-h5p-theme/a11yRepairs.js'],
   ['a11yEditorRepairs.js', '@hvl-interaktiv/hvl-h5p-theme/a11yEditorRepairs.js'],
   ['editorErrors.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrors.js'],
+  ['editorErrorLinks.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrorLinks.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
 ];
 

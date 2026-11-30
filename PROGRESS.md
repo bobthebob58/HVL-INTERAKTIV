@@ -16,7 +16,7 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -4602,3 +4602,69 @@ Append one entry per session: date, session, what was done, gate output, and any
     Low points were acted on: the test reads the file as YAML and holds every entry, the advisory sentence names
     high and critical advisories, D-145 points to D-163, and T-90 names the test. The targeted check ran on the
     correction: the tools tests, lint, formatting, doc-lint, traceability and the spec website.
+- **2026-11-30 · Steps 47 and 48 (D-164, D-165): the editor's collapse button has a name, and each field of H5P's
+  editor points at its message** — the owner approved a plan of three editor steps; these two share a pull request,
+  with the targeted check (D-160), and the third has its own.
+  - **GitHub's result for step 46** (pull request #48, head `e0523ee`): «Session gate» passed 21 min 25 s after the
+    run started (run 46325375123). The parts: the quick checks 2 min 42 s, the first test half 15 min 49 s, the
+    second 19 min 28 s, the end-to-end tests 10 min 23 s, the accessibility suite 21 min 16 s; «Session gate» itself
+    5 s. The image build and app stack smoke test passed in 5 min 11 s (run 46325375205); code scanning passed. The
+    run on the head before it (`9ae0d1a`) was cancelled when the correction was pushed, and «Session gate» reported
+    that as a failure, as D-161 makes it do.
+  - **Step 47: the collapse button (`UD-030`, D-164).** H5P's list editor hides the text of the button that collapses
+    or expands every item when it measures too little room (always at 390 px), and gives it no other name.
+    `a11yEditorRepairs.js` (repair (n)) points the button's `aria-labelledby` at its own label, which names it while
+    hidden and follows the text H5P writes after a press. A name H5P gives the button itself (`aria-label`, or an
+    `aria-labelledby` the repair did not write) wins. The name is H5P's text, which its Nynorsk and Bokmål files
+    leave in English. Tests first: `collapseButtonName.browser.int.test.ts` opens the real Column editor at 390 px
+    and reads Chromium's accessibility tree; it found no name before the repair.
+  - **Step 48: each field points at its message (`UD-013`, D-165).** A new theme script, `editorErrorLinks.js`, gives
+    a field's control the message box's `id` at the end of `aria-describedby` (after H5P's link to the description)
+    and `aria-invalid="true"` while the box holds a message, and takes both away when the box empties or goes. The
+    control is the one the field's label names, a tick box inside its label, or, for rich text, CKEditor's editable
+    area while it runs. Nothing goes inside a box. A list's message, the content-type picker's and InteractiveVideo's
+    time conflict belong to no field's control and keep D-158's status region only. Tests first:
+    `editorErrorLinks.test.ts` (11 cases) and `editorErrorLinks.browser.int.test.ts`, which reads Chromium's tree in
+    the real editor for an emptied title and an emptied rich-text question.
+  - **A second, independent read (read-only)** found one High point, which was true: CKEditor's view removes every
+    attribute it does not hold from its editable area on each focus and blur, so the link went when an author left a
+    wrong rich-text field and came back. The browser test now leaves the running CKEditor and comes back; it failed,
+    and passes since the script also watches the two attributes and writes them again. Its Medium points: a list's
+    message is named as left, the collapse test leaves out H5P's hidden measuring copies, and D-165's test bullet
+    says only what the tests show. Its Low points were acted on: the repair keeps a name H5P gives by
+    `aria-labelledby`, a removed box unlinks its control, the script no longer watches text changes, and the draft
+    for H5P suggests CKEditor's view writer.
+  - **The browser tests, three ways** (both files, three tests): as written 47 s, with every answer 1.5 s late 80 s,
+    with every processor busy 89 s. The first slowed run found a test that assumed one collapse button while the
+    lists inside the Column's items had loaded theirs; the test now reads the Column's own.
+  - **The editor scans:** `axeEditor.a11y.test.ts` passes, 28 of 28, and the items to review by hand are the same as
+    in step 43's run for each of the 24 editor scans.
+  - **Not here:** the conformance report's generated evidence for 3.3.1 still lists our own forms' tests only, since
+    naming the editor's tests there changes the report's generator, a check (D-160).
+  - **Documents.** D-164 and D-165, with pointers from D-159 and D-158; `UD-013`'s amendment in spec 03; the manual
+    test protocol §8 (testers come back to a wrong field, rich text too); the conformance report's note on barriers;
+    two drafts for H5P (`docs/upstream/h5p-accessibility/editor-list-collapse-button.md`, `editor-error-links.md`) and
+    their table; `docs/site/index.html` and `docs/TRACEABILITY.md` regenerated. No page of ours changes, so no
+    screenshots.
+  - **Check: the targeted check** (D-160): the theme scripts change what runs in H5P's documents in the browser, and
+    nothing about security, privacy, data, sign-in, the image or a check. It ran on commit `cfaf574a66d7`, after the
+    second read's corrections; the commits after it change `PROGRESS.md` and the spec website only. The server tests
+    are the ones of what changed: `test/h5p` (every theme and H5P browser test), the theme routes, the answer headers,
+    the server pages, the statement rows and the editor's save dialog. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    127 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api && npm run a11y:report -- --check exit 0
+  $ npx vitest run --project hvl-h5p-theme             256 passed (21 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project server test/h5p …         19646 passed (158 files)
+  $ npm run build                                      exit 0
+  $ npm run test:a11y                                  601 passed (20 files)
+  ```

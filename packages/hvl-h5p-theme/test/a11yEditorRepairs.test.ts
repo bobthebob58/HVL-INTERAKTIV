@@ -108,6 +108,34 @@ describe('the H5P editor markup repair script', () => {
     expect([attr('#hub2', 'role'), labelledBy('#hub2')]).toEqual(['group', 'Alle innhaldstypar']);
   });
 
+  it("[UD-030] names a list's collapse button by the text H5P hides, follows it, and leaves H5P's own name (D-164)", async () => {
+    // Arrange: H5P's list editor at too little room (`no-label`), and a later list whose button H5P names itself
+    const { $, labelledBy, attr, settle } = openDocument(
+      `<div class="h5p-editor-flex-wrapper has-button-collapse"><button class="h5peditor-button h5peditor-button-textual h5peditor-button-collapse no-label" id="collapse"><div class="icon"></div><div class="label">Collapse all content</div></button></div>`,
+    );
+    const before = labelledBy('#collapse');
+    // Act: a press makes H5P rewrite the text; H5P names the button itself, takes that away, then names it by another
+    $('#collapse .label').textContent = 'Expand all content';
+    const pressed = labelledBy('#collapse');
+    $('#collapse').setAttribute('aria-label', 'Utvid alt');
+    await settle();
+    const ownLabel = attr('#collapse', 'aria-labelledby');
+    $('#collapse').removeAttribute('aria-label');
+    await settle();
+    const back = labelledBy('#collapse');
+    $('#collapse').setAttribute('aria-labelledby', 'elsewhere');
+    $('#collapse').setAttribute('aria-label', '');
+    $('#collapse').removeAttribute('aria-label');
+    await settle();
+    // Assert
+    expect([before, pressed, back]).toEqual([
+      'Collapse all content',
+      'Expand all content',
+      'Expand all content',
+    ]);
+    expect([ownLabel, attr('#collapse', 'aria-labelledby')]).toEqual([null, 'elsewhere']);
+  });
+
   it('[UD-030] is idempotent: a second copy and later changes write nothing more', async () => {
     // Arrange
     const { window, document, settle } = openDocument(EDITOR);

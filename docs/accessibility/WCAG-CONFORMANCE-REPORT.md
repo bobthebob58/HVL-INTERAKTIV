@@ -132,7 +132,9 @@ with assistive technology.*
 - BranchingScenario editor (4.1.2, 1.4.3): the disabled «Paste» item is not announced as disabled, and it stays
   faded in a contrast theme (it is also in §10).
 - Repaired at run time but still to be reported upstream (D-080): BranchingScenario's default start and end pictures
-  have no `alt` in H5P's code; the repair marks them decorative (`alt=""`).
+  have no `alt` in H5P's code; the repair marks them decorative (`alt=""`). The list editor's collapse button (4.1.2)
+  has no name where H5P hides its text for lack of room (always at phone width); the repair names it by that text
+  (D-164).
 <!-- manual:end barriers-axe-cannot-see -->
 
 ## 6. Perceivable

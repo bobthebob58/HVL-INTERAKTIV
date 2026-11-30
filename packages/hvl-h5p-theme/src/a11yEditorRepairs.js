@@ -19,7 +19,7 @@
  *   documents), apps/server/a11y/support/upstreamRegister.ts (what remains), ./a11yRepairs.js (the same pattern).
  * Tests: packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts, packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts,
  *   apps/server/test/h5p/a11yRepairs.browser.int.test.ts, apps/server/test/h5p/branchingTour.browser.int.test.ts,
- *   apps/server/a11y/axeEditor.a11y.test.ts
+ *   apps/server/test/h5p/collapseButtonName.browser.int.test.ts, apps/server/a11y/axeEditor.a11y.test.ts
  */
 (function hvlA11yEditorRepairs() {
   'use strict';
@@ -133,6 +133,22 @@
     set(element, 'data-hvl-inert', faded ? '' : null);
   }
 
+  // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5peditor-list-editor.js (no issue filed yet; SPEC-DEVIATION: D-164 says when this repair goes)
+  // A list of groups has a button that collapses or expands every item. With too little room (always at phone width)
+  // H5P hides its text (`no-label`) and gives it no other name. The button is named by that text, which a name from
+  // aria-labelledby includes while hidden and which H5P rewrites when the action changes. H5P's own name wins.
+  function collapseButton(button) {
+    var label = button.querySelector(':scope > .label');
+    if (!label) return;
+    var current = button.getAttribute('aria-labelledby');
+    var ours = Boolean(label.id) && current === label.id;
+    if (button.hasAttribute('aria-label') || (current && !ours)) {
+      if (ours) set(button, 'aria-labelledby', null);
+      return;
+    }
+    set(button, 'aria-labelledby', idOf(label));
+  }
+
   var REPAIRS = [
     ['table.h5p-editor-range-list', rangeList],
     ['.h5p-vtabs-container > ol', verticalTabs],
@@ -142,6 +158,7 @@
     ['.h5p-dragnbar-li > a.h5p-dragnbar-a:not([aria-label]):not([title])', toolbarButton],
     ['.h5p-hub-content-type-list > ol', hubList],
     ['.tour-fade, [data-hvl-inert]', tourFade],
+    ['button.h5peditor-button-collapse', collapseButton],
   ];
 
   function repairAll() {

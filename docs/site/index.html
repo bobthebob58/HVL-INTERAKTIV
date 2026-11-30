@@ -281,7 +281,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -2492,7 +2492,12 @@ asked for again (3.3.7). login uses feide or canvas only, with no cognitive test
   front, never colour alone. a screen reader reads «feil:» without the icon. the box carries the interface language,
   and a status region of the theme says each new message once, not again when h5p checks the field again. the link
   from an error to its field with `aria-describedby` applies to our own forms, not to h5p's editor. verify: the
-  theme's css and script tests, and a browser test in the real editor.">
+  theme's css and script tests, and a browser test in the real editor.
+- **amended (d-165, 2026-11-30):** inside h5p's editor too, a field's control points at its message with
+  `aria-describedby` while the message shows, after h5p's link to the field's description, and is marked
+  `aria-invalid=&quot;true&quot;`; both go when the message goes. a message whose box is not a child of a field (a list's,
+  the content-type picker's, interactivevideo's time conflict) keeps d-158's status region only. verify: the theme's script tests, and a browser
+  test in the real editor that reads chromium's accessibility tree.">
 <summary><span class="req-id">UD-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Consistent help and accessible errors (3.2.6, 3.3.1, 3.3.3, 3.3.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A <strong>Hjelp</strong> link appears in the same place on every page. Form errors are listed in a summary at
 the top and linked to their fields with <code>aria-describedby</code>. Data the user has already entered is not
@@ -2507,6 +2512,11 @@ front, never colour alone. A screen reader reads «Feil:» without the icon. The
 and a status region of the theme says each new message once, not again when H5P checks the field again. The link
 from an error to its field with <code>aria-describedby</code> applies to our own forms, not to H5P&#39;s editor. Verify: the
 theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
+<li><strong>Amended (D-165, 2026-11-30):</strong> inside H5P&#39;s editor too, a field&#39;s control points at its message with
+<code>aria-describedby</code> while the message shows, after H5P&#39;s link to the field&#39;s description, and is marked
+<code>aria-invalid=&quot;true&quot;</code>; both go when the message goes. A message whose box is not a child of a field (a list&#39;s,
+the content-type picker&#39;s, InteractiveVideo&#39;s time conflict) keeps D-158&#39;s status region only. Verify: the theme&#39;s script tests, and a browser
+test in the real editor that reads Chromium&#39;s accessibility tree.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-013">03 Universal design, UD-013</a> · Universal design</p></div>
 </details>
@@ -5559,6 +5569,11 @@ front, never colour alone. A screen reader reads «Feil:» without the icon. The
 and a status region of the theme says each new message once, not again when H5P checks the field again. The link
 from an error to its field with <code>aria-describedby</code> applies to our own forms, not to H5P&#39;s editor. Verify: the
 theme&#39;s CSS and script tests, and a browser test in the real editor.</li>
+<li><strong>Amended (D-165, 2026-11-30):</strong> inside H5P&#39;s editor too, a field&#39;s control points at its message with
+<code>aria-describedby</code> while the message shows, after H5P&#39;s link to the field&#39;s description, and is marked
+<code>aria-invalid=&quot;true&quot;</code>; both go when the message goes. A message whose box is not a child of a field (a list&#39;s,
+the content-type picker&#39;s, InteractiveVideo&#39;s time conflict) keeps D-158&#39;s status region only. Verify: the theme&#39;s script tests, and a browser
+test in the real editor that reads Chromium&#39;s accessibility tree.</li>
 </ul>
 <hr>
 <h3 id="spec-03--4-requirements--pre-publish-validator" tabindex="-1">4. Requirements — pre-publish validator</h3>
@@ -15251,6 +15266,8 @@ read the message there. The manual protocol (§8) asks testers to note what this
 <li>The prefix also covers the editor widgets of libraries added later, as long as they use H5P&#39;s <code>.h5p-errors</code> box.</li>
 </ul>
 </li>
+<li><strong>Amendment (2026-11-30, D-165):</strong> inside H5P&#39;s editor too, a field&#39;s control now points at its message while the
+message shows (<code>aria-describedby</code>) and is marked <code>aria-invalid</code>; the box gets an <code>id</code> as well as <code>lang</code>.</li>
 </ul>
 <h3 id="decisions--d-159--step-43-dependabots-five-minor-and-patch-updates-of-november-taken-by-hand-sec-007" tabindex="-1">D-159 · Step 43: Dependabot&#39;s five minor and patch updates of November taken by hand (SEC-007)</h3>
 <ul>
@@ -15299,6 +15316,7 @@ room beside the list&#39;s own button, and the button has no <code>aria-label</c
 speed too, every time. The update does not cause it: with <code>@axe-core/playwright</code> 4.14.0 the slowed scan shows the
 same in two of three runs, with 4.14.1 in three of three. Repairing it (a name for the button, as our editor repairs
 give other controls) is a step of its own for the owner to decide.</li>
+<li><strong>Amendment (2026-11-30, D-164):</strong> repaired: the button is named by the text H5P hides (repair (n)).</li>
 </ul>
 <h3 id="decisions--d-160--step-44-the-check-a-step-runs-before-its-push-follows-its-risk-and-low-risk-steps-share-a-pull-request-process" tabindex="-1">D-160 · Step 44: the check a step runs before its push follows its risk, and low-risk steps share a pull request (process)</h3>
 <ul>
@@ -15439,6 +15457,78 @@ reach a pull request up to about five weeks after its release. The cooldown does
 that publishes almost daily also has a new version that turns 7 days old almost daily, so a merge that changes
 <code>main</code>&#39;s package files can still renew the pull request. Dependabot&#39;s schedule, groups and limits are unchanged.</li>
 </ul>
+<h3 id="decisions--d-164--step-47-the-editors-collapse-button-is-named-by-the-text-h5p-hides-ud-030-wcag-412-repair-n-of-d-080" tabindex="-1">D-164 · Step 47: the editor&#39;s collapse button is named by the text H5P hides (UD-030, WCAG 4.1.2; repair (n) of D-080)</h3>
+<ul>
+<li><strong>Context:</strong> a list of groups in H5P&#39;s editor (such as Column&#39;s content) has a button that
+collapses or expands every item, «Collapse all content» and «Expand all content». H5P&#39;s list editor
+(<code>scripts/h5peditor-list-editor.js</code> of the pinned editor, <code>handleResize</code> and <code>toggleCollapseButtonMainLabel</code>) hides
+the button&#39;s text with the class <code>no-label</code> when it measures too little room beside the list&#39;s own button, and gives
+the button no other name. At 390 px width that happens every time, and at full width on a slow machine (D-159), so a
+screen reader announces a button with no name. The owner chose on 2026-11-30 to repair it.</li>
+<li><strong>Decision:</strong> <code>packages/hvl-h5p-theme/src/a11yEditorRepairs.js</code> gives the button <code>aria-labelledby</code> pointing at its
+own <code>.label</code> child, the text H5P shows and hides. A name taken from <code>aria-labelledby</code> includes a referenced element
+that is hidden, so the button is named whether its text shows or not, and the name follows H5P when it rewrites the
+text as the button&#39;s action changes. The repair is attribute-only like the others: the label gets an <code>id</code> when it
+has none, and H5P finds the button by its class only and never reads its ARIA attributes.</li>
+<li><strong>When it goes:</strong> when a pinned editor names the button itself. A button with its own <code>aria-label</code>, or with an
+<code>aria-labelledby</code> the repair did not write, is left alone, and a reference the repair wrote is removed again, so
+H5P&#39;s own name wins at once; when H5P takes its own <code>aria-label</code> away, the repair names the button again.</li>
+<li><strong>Test:</strong> <code>apps/server/test/h5p/collapseButtonName.browser.int.test.ts</code> opens the real Column editor at 390 px and
+reads Chromium&#39;s own accessibility tree. It failed before the repair, when the button had no name; now the Column
+list&#39;s button has the text H5P hides, after a press the new text, and no collapse button of the lists inside the
+Column&#39;s items is without a name (H5P&#39;s hidden measuring copies are left out).
+<code>packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts</code> holds the attributes and the cases of a button H5P names
+itself.</li>
+<li><strong>Consequences:</strong> the name is H5P&#39;s own text, which H5P&#39;s Nynorsk and Bokmål files leave in English. The manual test protocol (§8) and the conformance report&#39;s note on 4.1.2 name
+the repair, and <code>docs/upstream/</code> holds a draft report for H5P.</li>
+</ul>
+<h3 id="decisions--d-165--step-48-in-h5ps-editor-a-field-points-at-its-message-while-the-message-shows-ud-013-wcag-131-331-412-amends-d-158" tabindex="-1">D-165 · Step 48: in H5P&#39;s editor, a field points at its message while the message shows (UD-013, WCAG 1.3.1, 3.3.1, 4.1.2; amends D-158)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s editor writes what is wrong with a field into the field&#39;s <code>.h5p-errors</code> box, the last child of
+the field (<code>wrapFieldMarkup</code> in <code>scripts/h5peditor.js</code> of the pinned editor). The field&#39;s control points only at
+the field&#39;s description, when it has one (<code>aria-describedby</code>), and nothing marks it as wrong. D-158 has the theme
+say each new message once, but a screen reader that comes back to the field later reads the field without its
+message, and D-158 recorded <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s link from an error to its field as applying to our own forms only. The owner
+chose on 2026-11-30 to give H5P&#39;s editor the link too.</li>
+<li><strong>Decision:</strong> a theme script, <code>packages/hvl-h5p-theme/src/editorErrorLinks.js</code>, loaded with the others into the
+editor&#39;s documents (<code>apps/server/src/h5p/h5pAssets.ts</code>). While a field&#39;s box holds a message:<ul>
+<li>the box has an <code>id</code> (<code>hvl-editor-error-&lt;n&gt;</code> when H5P gave it none);</li>
+<li>the field&#39;s control has the box&#39;s <code>id</code> at the end of its <code>aria-describedby</code>, after H5P&#39;s link to the
+description, so a screen reader reads the description and then «Feil: …»;</li>
+<li>the control has <code>aria-invalid=&quot;true&quot;</code>.
+When the box is empty again, the control loses the box&#39;s <code>id</code> and the <code>aria-invalid</code> the script set
+(<code>data-hvl-invalid</code> marks it; a value H5P set itself is left). The control is the one the field&#39;s own label names
+(<code>label[for]</code>), else the field&#39;s own input, select or text area (a tick box, whose label holds it). For a rich-text
+field it is the place where the author types: CKEditor&#39;s editable area while CKEditor runs, else H5P&#39;s own
+<code>contenteditable</code> element. H5P rebuilds a file or picture field and starts and stops CKEditor, so the link is
+written again whenever the field&#39;s markup changes; and CKEditor&#39;s view removes every attribute it does not hold
+from its editable area whenever the area&#39;s own attributes change (on each focus and blur), so the script also
+watches the two attributes and writes them again. Only the field&#39;s own control is linked, never a control of a
+field inside it.</li>
+</ul>
+</li>
+<li><strong>What is left:</strong> a box that is not a child of a field: a list&#39;s message about too many or too few items (H5P puts
+it in the list&#39;s widget wrapper, and the list itself takes no focus), the content-type picker&#39;s messages
+(<code>.libwrap.errors</code> and the library selector&#39;s own box), and InteractiveVideo&#39;s time conflict
+(<code>.h5peditor-conflicting-time-msg</code>). D-158&#39;s status region still says those once.</li>
+<li><strong>Why this is safe for H5P:</strong> H5P decides that a field is valid when its box has no children or HTML, and it finds
+boxes by class; nothing reads an <code>id</code> on a box, or <code>aria-invalid</code> on a control. The script adds no node and no
+text; it writes attributes only, and only when a value changes, so it settles with the other theme scripts that
+watch <code>aria-describedby</code> (<code>feedbackPrefixes.js</code>).</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/editorErrorLinks.test.ts</code>: a text field, a tick box, a choice list, a
+rich-text field before and while CKEditor runs (also after CKEditor&#39;s view strips the attributes), a field inside
+a group, a rebuilt file field, a removed box, a list&#39;s message, a value H5P set.
+<code>apps/server/test/h5p/editorErrorLinks.browser.int.test.ts</code> in the real editor reads Chromium&#39;s accessibility
+tree: an emptied title is described by «Feil: …» and invalid, and neither once filled in again; an emptied
+rich-text question is described and invalid in CKEditor&#39;s area when the author comes back to it, still after
+leaving the running CKEditor and coming back, and its link and mark are gone once it is filled in again. The
+second case failed on the first version of the script, which did not watch the attributes.</li>
+<li><strong>Consequences:</strong> <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s amendment in spec 03 says the link now applies to H5P&#39;s editor too. The manual test
+protocol (§8) asks testers to confirm the message is read when they come back to a wrong field, and
+<code>docs/upstream/</code> holds a draft for H5P. The conformance report&#39;s generated evidence for 3.3.1 still lists our own
+forms&#39; tests only: naming the new tests there changes the report&#39;s generator, a check, which D-160 gives the full
+gate, so it waits for the next step that has it.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -15466,7 +15556,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>S6</td><td>xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report</td><td>02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>, <a class="req-ref" href="#r-H5P-010"><code>H5P-010</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, §6 (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>); 04 <a class="req-ref" href="#r-MAPPE-003"><code>MAPPE-003</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a> (D-101)</td><td>✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116)</td></tr>
 <tr>
-<td>SR</td><td>Security repairs after the S6 gate: 46 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-29; D-117…D-163; session log, steps 1–46); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
+<td>SR</td><td>Security repairs after the S6 gate: 48 steps, each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-30; D-117…D-165; session log, steps 1–48); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20160,6 +20250,72 @@ Low points were acted on: the test reads the file as YAML and holds every entry,
 high and critical advisories, D-145 points to D-163, and T-90 names the test. The targeted check ran on the
 correction: the tools tests, lint, formatting, doc-lint, traceability and the spec website.</li>
 </ul>
+</li>
+<li><p><strong>2026-11-30 · Steps 47 and 48 (D-164, D-165): the editor&#39;s collapse button has a name, and each field of H5P&#39;s
+editor points at its message</strong> — the owner approved a plan of three editor steps; these two share a pull request,
+with the targeted check (D-160), and the third has its own.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 46</strong> (pull request #48, head <code>e0523ee</code>): «Session gate» passed 21 min 25 s after the
+run started (run 46325375123). The parts: the quick checks 2 min 42 s, the first test half 15 min 49 s, the
+second 19 min 28 s, the end-to-end tests 10 min 23 s, the accessibility suite 21 min 16 s; «Session gate» itself
+5 s. The image build and app stack smoke test passed in 5 min 11 s (run 46325375205); code scanning passed. The
+run on the head before it (<code>9ae0d1a</code>) was cancelled when the correction was pushed, and «Session gate» reported
+that as a failure, as D-161 makes it do.</li>
+<li><strong>Step 47: the collapse button (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-164).</strong> H5P&#39;s list editor hides the text of the button that collapses
+or expands every item when it measures too little room (always at 390 px), and gives it no other name.
+<code>a11yEditorRepairs.js</code> (repair (n)) points the button&#39;s <code>aria-labelledby</code> at its own label, which names it while
+hidden and follows the text H5P writes after a press. A name H5P gives the button itself (<code>aria-label</code>, or an
+<code>aria-labelledby</code> the repair did not write) wins. The name is H5P&#39;s text, which its Nynorsk and Bokmål files
+leave in English. Tests first: <code>collapseButtonName.browser.int.test.ts</code> opens the real Column editor at 390 px
+and reads Chromium&#39;s accessibility tree; it found no name before the repair.</li>
+<li><strong>Step 48: each field points at its message (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>, D-165).</strong> A new theme script, <code>editorErrorLinks.js</code>, gives
+a field&#39;s control the message box&#39;s <code>id</code> at the end of <code>aria-describedby</code> (after H5P&#39;s link to the description)
+and <code>aria-invalid=&quot;true&quot;</code> while the box holds a message, and takes both away when the box empties or goes. The
+control is the one the field&#39;s label names, a tick box inside its label, or, for rich text, CKEditor&#39;s editable
+area while it runs. Nothing goes inside a box. A list&#39;s message, the content-type picker&#39;s and InteractiveVideo&#39;s
+time conflict belong to no field&#39;s control and keep D-158&#39;s status region only. Tests first:
+<code>editorErrorLinks.test.ts</code> (11 cases) and <code>editorErrorLinks.browser.int.test.ts</code>, which reads Chromium&#39;s tree in
+the real editor for an emptied title and an emptied rich-text question.</li>
+<li><strong>A second, independent read (read-only)</strong> found one High point, which was true: CKEditor&#39;s view removes every
+attribute it does not hold from its editable area on each focus and blur, so the link went when an author left a
+wrong rich-text field and came back. The browser test now leaves the running CKEditor and comes back; it failed,
+and passes since the script also watches the two attributes and writes them again. Its Medium points: a list&#39;s
+message is named as left, the collapse test leaves out H5P&#39;s hidden measuring copies, and D-165&#39;s test bullet
+says only what the tests show. Its Low points were acted on: the repair keeps a name H5P gives by
+<code>aria-labelledby</code>, a removed box unlinks its control, the script no longer watches text changes, and the draft
+for H5P suggests CKEditor&#39;s view writer.</li>
+<li><strong>The browser tests, three ways</strong> (both files, three tests): as written 47 s, with every answer 1.5 s late 80 s,
+with every processor busy 89 s. The first slowed run found a test that assumed one collapse button while the
+lists inside the Column&#39;s items had loaded theirs; the test now reads the Column&#39;s own.</li>
+<li><strong>The editor scans:</strong> <code>axeEditor.a11y.test.ts</code> passes, 28 of 28, and the items to review by hand are the same as
+in step 43&#39;s run for each of the 24 editor scans.</li>
+<li><strong>Not here:</strong> the conformance report&#39;s generated evidence for 3.3.1 still lists our own forms&#39; tests only, since
+naming the editor&#39;s tests there changes the report&#39;s generator, a check (D-160).</li>
+<li><strong>Documents.</strong> D-164 and D-165, with pointers from D-159 and D-158; <a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>&#39;s amendment in spec 03; the manual
+test protocol §8 (testers come back to a wrong field, rich text too); the conformance report&#39;s note on barriers;
+two drafts for H5P (<code>docs/upstream/h5p-accessibility/editor-list-collapse-button.md</code>, <code>editor-error-links.md</code>) and
+their table; <code>docs/site/index.html</code> and <code>docs/TRACEABILITY.md</code> regenerated. No page of ours changes, so no
+screenshots.</li>
+<li><strong>Check: the targeted check</strong> (D-160): the theme scripts change what runs in H5P&#39;s documents in the browser, and
+nothing about security, privacy, data, sign-in, the image or a check. It ran on commit <code>cfaf574a66d7</code>, after the
+second read&#39;s corrections; the commits after it change <code>PROGRESS.md</code> and the spec website only. The server tests
+are the ones of what changed: <code>test/h5p</code> (every theme and H5P browser test), the theme routes, the answer headers,
+the server pages, the statement rows and the editor&#39;s save dialog. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 68, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    127 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run docs:api &amp;&amp; npm run a11y:report -- --check exit 0
+$ npx vitest run --project hvl-h5p-theme             256 passed (21 files)
+$ npx vitest run --project tools                     616 passed (83 files)
+$ npx vitest run --project server test/h5p …         19646 passed (158 files)
+$ npm run build                                      exit 0
+$ npm run test:a11y                                  601 passed (20 files)</code></pre>
 </li>
 </ul>
 
