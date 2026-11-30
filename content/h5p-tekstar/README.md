@@ -10,21 +10,28 @@ HVL Interaktiv speaks Nynorsk or Bokmål from the start (`H5P-008`, D-111). Ther
 | `library-texts.nn.yaml` | HVL's Nynorsk texts, per content type and version |
 | `library-texts.nb.yaml` | HVL's Bokmål texts, per content type and version |
 | `video-guidance.yaml` | The guidance under the video field when an author adds a video (Panopto first, captions, at most 50 MB; `H5P-010`), in Nynorsk, Bokmål and English |
+| `editor-texts.nn.yaml` | HVL's Nynorsk texts for H5P's editor itself: its buttons, dialogs and messages, by the editor's own key (D-166) |
+| `editor-texts.nb.yaml` | HVL's Bokmål texts for the few of the editor's own texts that its Bokmål file leaves in English |
 
-English needs no file of its own: the content types' own texts are English. The three files come together: while none
-of them exists, the content types keep their own texts; if only some exist, the server does not start and names each
-missing file.
+English needs no file of its own: the content types' own texts are English. The first three files come together:
+while none of them exists, the content types keep their own texts; if only some exist, the server does not start and
+names each missing file. The two editor-texts files come together in the same way, on their own.
+
+In the editor-texts files, each text keeps the placeholders of its English text (`:title`, `%lib`), which the editor
+fills in, and holds no `<`, `>`, `"`, `'` or `` ` ``: write «» for quotation marks and ’ for an apostrophe. A text
+whose English holds markup is left to the editor.
 
 ## Status
 
-All three files were written on 2026-11-05 (S6) and are **drafts** (`status: draft`) until HVL's language advisers
-and ALU have read them (open questions Q2 and Q17). When a file has been reviewed, change its first line to
+The first three files were written on 2026-11-05 (S6), the two editor-texts files on 2026-11-30 (D-166). All are
+**drafts** (`status: draft`) until HVL's language advisers and ALU have read them (open questions Q2 and Q17). When a file has been reviewed, change its first line to
 `status: reviewed`.
 
 | File | What the drafts cover | What HVL and ALU decide |
 |---|---|---|
 | `library-texts.nn.yaml`, `library-texts.nb.yaml` | The student's buttons and messages of MultiChoice, QuestionSet, InteractiveBook and BranchingScenario first, then InteractiveVideo, ImageHotspots, CoursePresentation, TrueFalse, MarkTheWords, SingleChoiceSet, Summary (Bokmål) and Essay; the editor's labels of those fields for the first four; the editor's toolbar words in CoursePresentation and InteractiveVideo (H5P.DragNBar: «Lim inn», «Rediger» …) | The wording. The content types' other English labels in the editor are not translated yet |
 | `video-guidance.yaml` | One text in three languages, under the video field of InteractiveVideo and of H5P.Video (which CoursePresentation, Column, InteractiveBook and BranchingScenario use) | The wording, and whether to name HVL's Panopto address |
+| `editor-texts.nn.yaml`, `editor-texts.nb.yaml` | 185 of the editor's own texts in Nynorsk, where its Nynorsk file is English or Bokmål: the content-type picker and upload, copy and paste, the licence and metadata dialogs, «Fald saman alt innhald», and its messages; 4 in Bokmål | The wording, and the terms (for example *utklippstavle*, *loggføre*, *underlisensiere*) |
 
 ## What changes, and what does not
 
@@ -33,7 +40,8 @@ and ALU have read them (open questions Q2 and Q17). When a file has been reviewe
 - **Activities already saved keep their texts.** H5P stores every text with the activity. To get the new texts, the
   author changes the field (or deletes it, and the editor fills it in again).
 - **The editor.** An author whose language is Nynorsk or Bokmål sees these texts in the editor's fields, the labels
-  they give, and the video guidance.
+  they give, and the video guidance, and the editor's own words from the editor-texts files. Those apply at once to
+  every activity, since the editor does not store them.
 - **English is untouched**, except for the English video guidance.
 
 A few English texts are written by the content types' program code and cannot be changed here, for example H5P.Video's

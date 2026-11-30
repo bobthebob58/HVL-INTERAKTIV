@@ -18,6 +18,7 @@
 import { resolve } from 'node:path';
 import { contentDisplayPath, formatContentProblem } from './contentProblem.js';
 import { describeGuideContent } from './guideContent.js';
+import { describeEditorTextsContent } from './editorTextsContent.js';
 import { describeH5pTextsContent } from './h5pTextsContent.js';
 import { loadStudioContent, STUDIO_CONTENT_ROOT, type StudioContent } from './loadStudioContent.js';
 import { describeMappeContent } from './mappeContent.js';
@@ -75,6 +76,7 @@ export function describeStudioContent(content: StudioContent): string {
     describePatternContent(content.patterns),
     describeMappeContent(content.mappe),
     describeH5pTextsContent(content.h5pTexts),
+    describeEditorTextsContent(content.editorTexts),
   ]
     .filter((part) => part !== undefined)
     .join(', ');

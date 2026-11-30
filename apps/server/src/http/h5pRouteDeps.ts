@@ -24,6 +24,7 @@ import type { Logger } from 'pino';
 import type { ContentFileGrants } from '../h5p/contentFileGrants.js';
 import type { HvlH5PEditor } from '../h5p/HvlH5PEditor.js';
 import type { HvlH5pUser } from '../h5p/HvlH5pUser.js';
+import type { EditorTexts } from '../learningDesign/content/editorTextsContent.js';
 import type { H5pPageCspSettings } from './h5pPageCsp.js';
 import type { H5pRouteLimits } from './h5pRouteLimits.js';
 
@@ -47,6 +48,8 @@ export interface H5pRouteDeps {
   readonly uploadGrants: ContentFileGrants;
   /** Where the pages' file URLs point (../config/filesOrigin.ts); `''` in a test bed that serves the files itself. */
   readonly filesOrigin: string;
+  /** HVL's texts for the editor itself, by interface language (D-166); the editor page carries the author's. */
+  readonly editorTexts: EditorTexts;
   /** Absolute folder of the H5P core client files. */
   readonly corePath: string;
   /** Absolute folder of the H5P editor client files. */

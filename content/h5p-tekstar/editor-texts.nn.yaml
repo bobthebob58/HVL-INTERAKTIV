@@ -1,0 +1,566 @@
+# content/h5p-tekstar/editor-texts.nn.yaml: HVL's Nynorsk texts for H5P's editor itself (its buttons, dialogs and
+# messages), laid over the editor's own language/nn.js, where many are still English or Bokmål (H5P-008, D-166).
+#
+# DRAFT, not reviewed by HVL's language advisers or ALU (open questions Q2 and Q17).
+# Source: the English text of each key (`en`, as `npm run content:check` reads it from the installed editor's
+#   language/en.js) and the Nynorsk wording HVL Interaktiv already uses (Lagre, Avbryt, Prøv igjen, innhaldstype).
+# How to edit: content/h5p-tekstar/README.md. Each entry gives `en`, the editor's English text, and `nn`, HVL's text.
+#   Change only `nn`; `en` must stay the editor's own text. Keep every placeholder (:title, %lib) as it is, and write
+#   «» for quotation marks. Run `npm run content:check`.
+status: draft
+core:
+  illegalDecimalNumber:
+    en: ':property can only contain numbers with max :decimals decimals.'
+    nn: ':property kan berre innehalde tal med høgst :decimals desimalar.'
+  listExceedsMax:
+    en: 'The list exceeds the maximum of :max items.'
+    nn: 'Talet på element i lista er over det høgste talet, :max element.'
+  belowMin:
+    en: 'The :property value is below the minimum of :min.'
+    nn: '«:property» er mindre enn den lågaste verdien, :min.'
+  listBelowMin:
+    en: 'The list needs at least :min items for the content to function properly.'
+    nn: 'Lista treng minst :min element for at innhaldet skal fungere.'
+  removeImage:
+    en: 'Remove image'
+    nn: 'Fjern bilete'
+  changeFile:
+    en: 'Change file'
+    nn: 'Byt fil'
+  changeLibrary:
+    en: 'Change content type?'
+    nn: 'Endre innhaldstype'
+  tutorial:
+    en: 'Tutorial'
+    nn: 'Rettleiing'
+  uploadError:
+    en: 'File Upload Error'
+    nn: 'Opplastinga av fila feila'
+  fileToLarge:
+    en: 'The file you are trying to upload might be too large.'
+    nn: 'Fila du prøver å laste opp, kan vere for stor.'
+  unknownFileUploadError:
+    en: 'Unknown file upload error'
+    nn: 'Ukjend feil ved opplasting av fil'
+  resetToOriginalLabel:
+    en: 'Reset to original'
+    nn: 'Tilbakestill biletet'
+  loadingImageEditor:
+    en: 'Loading image editor, please wait...'
+    nn: 'Lastar inn biletredigeringa, ver venleg og vent...'
+  selectFiletoUpload:
+    en: 'Select file to upload'
+    nn: 'Vel fila som skal lastast opp'
+  enterVideoUrl:
+    en: 'Enter video URL'
+    nn: 'Skriv inn nettadressa til videoen'
+  addVideoDescription:
+    en: 'H5P supports all external video sources formatted as mp4, webm or ogv, like Vimeo Pro, and has support for YouTube and Panopto links.'
+    nn: 'H5P støttar alle eksterne videokjelder i formata mp4, webm og ogv, slik som Vimeo Pro, og har støtte for YouTube- og Panopto-lenkjer.'
+  insert:
+    en: 'Insert'
+    nn: 'Set inn'
+  height:
+    en: 'height'
+    nn: 'Høgd'
+  width:
+    en: 'width'
+    nn: 'Breidd'
+  numberField:
+    en: 'number field'
+    nn: 'Talfelt'
+  orderItemUp:
+    en: 'Order item up'
+    nn: 'Flytt elementet opp'
+  orderItemDown:
+    en: 'Order item down'
+    nn: 'Flytt elementet ned'
+  expandAllContent:
+    en: 'Expand all content'
+    nn: 'Utvid alt innhald'
+  collapseAllContent:
+    en: 'Collapse all content'
+    nn: 'Fald saman alt innhald'
+  removeItem:
+    en: 'Remove item'
+    nn: 'Fjern elementet'
+  hubPanelLabel:
+    en: 'Select content type'
+    nn: 'Vel innhaldstype'
+  hide:
+    en: 'Hide'
+    nn: 'Gøym'
+  example:
+    en: 'Example'
+    nn: 'Døme'
+  createContentTabLabel:
+    en: 'Create Content'
+    nn: 'Lag innhald'
+  uploadTabLabel:
+    en: 'Upload'
+    nn: 'Last opp'
+  uploadPlaceholder:
+    en: 'No file chosen'
+    nn: 'Inga fil er vald'
+  uploadInstructionsTitle:
+    en: 'Upload an H5P file.'
+    nn: 'Last opp ei H5P-fil.'
+  uploadFileButtonLabel:
+    en: 'Upload a file'
+    nn: 'Last opp ei fil'
+  uploadFileButtonChangeLabel:
+    en: 'Change file'
+    nn: 'Byt fil'
+  uploadingThrobber:
+    en: 'Now uploading...'
+    nn: 'Lastar opp...'
+  uploadSuccess:
+    en: ':title was successfully uploaded!'
+    nn: ':title vart lasta opp!'
+  unableToInterpretError:
+    en: 'Unable to interpret response.'
+    nn: 'Kan ikkje tolke svaret.'
+  unableToInterpretSolution:
+    en: 'Please check your error log.'
+    nn: 'Sjå i feilloggen din.'
+  h5pFileWrongExtensionTitle:
+    en: 'The selected file could not be uploaded'
+    nn: 'Den valde fila kunne ikkje lastast opp'
+  h5pFileWrongExtensionContent:
+    en: 'Only files with the .h5p extension are allowed.'
+    nn: 'Berre filer som endar på .h5p, er tillatne.'
+  h5pFileValidationFailedTitle:
+    en: 'Could not validate H5P file.'
+    nn: 'Kunne ikkje kontrollere H5P-fila.'
+  h5pFileValidationFailedContent:
+    en: 'Make sure the uploaded H5P contains valid H5P content. H5P files containing only libraries should be uploaded through the H5P Libraries page.'
+    nn: 'Sjå til at H5P-fila du lastar opp, har gyldig H5P-innhald. H5P-filer som berre har bibliotek, skal lastast opp på sida for H5P-bibliotek.'
+  h5pFileUploadServerErrorTitle:
+    en: 'The H5P file could not be uploaded'
+    nn: 'H5P-fila kunne ikkje lastast opp'
+  h5pFileUploadServerErrorContent:
+    en: 'An unexpected error occured. Check your server error log for more details.'
+    nn: 'Det oppstod ein uventa feil. Sjå i feilloggen til serveren for fleire detaljar.'
+  searchResults:
+    en: 'Search Results'
+    nn: 'Søkjeresultat'
+  contentTypeSearchFieldPlaceholder:
+    en: 'Search for Content Types'
+    nn: 'Søk etter innhaldstypar'
+  contentTypeInstallButtonLabel:
+    en: 'Install'
+    nn: 'Installer'
+  contentTypeInstallingButtonLabel:
+    en: 'Installing'
+    nn: 'Installerer'
+  contentTypeUseButtonLabel:
+    en: 'Use'
+    nn: 'Bruk'
+  contentTypeDetailButtonLabel:
+    en: 'Details'
+    nn: 'Detaljar'
+  contentTypeUpdateButtonLabel:
+    en: 'Update'
+    nn: 'Oppdater'
+  contentTypeUpdatingButtonLabel:
+    en: 'Updating'
+    nn: 'Oppdaterer'
+  contentTypeGetButtonLabel:
+    en: 'Get'
+    nn: 'Hent'
+  contentTypeBackButtonLabel:
+    en: 'Back'
+    nn: 'Tilbake'
+  contentTypeIconAltText:
+    en: 'Icon'
+    nn: 'Ikon'
+  contentTypeInstallSuccess:
+    en: ':contentType successfully installed!'
+    nn: ':contentType er installert!'
+  contentTypeUpdateSuccess:
+    en: ':contentType successfully updated!'
+    nn: ':contentType er oppdatert!'
+  contentTypeInstallError:
+    en: ':contentType could not be installed. Contact your administrator.'
+    nn: ':contentType kunne ikkje installerast. Kontakt administratoren din.'
+  contentTypeLicensePanelTitle:
+    en: 'License'
+    nn: 'Lisens'
+  contentTypeDemoButtonLabel:
+    en: 'Content Demo'
+    nn: 'Døme på innhald'
+  recentlyUsedFirst:
+    en: 'Recently Used First'
+    nn: 'Sist brukte først'
+  newestFirst:
+    en: 'Newest First'
+    nn: 'Nyaste først'
+  noResultsFound:
+    en: 'No results found'
+    nn: 'Ingen resultat'
+  noResultsFoundDesc:
+    en: 'There is no content type that matches your search criteria.'
+    nn: 'Det finst ingen innhaldstype som passar med det du søkte etter.'
+  readMore:
+    en: 'Read more'
+    nn: 'Les meir'
+  readLess:
+    en: 'Read less'
+    nn: 'Les mindre'
+  contentTypeOwner:
+    en: 'By :owner'
+    nn: 'Av :owner'
+  contentTypeUnsupportedApiVersionTitle:
+    en: 'This content type requires a newer core version'
+    nn: 'Denne innhaldstypen krev ein nyare kjerneversjon'
+  contentTypeUnsupportedApiVersionContent:
+    en: 'Contact your system administrator to provide you with the necessary updates'
+    nn: 'Kontakt systemadministratoren din for å få dei oppdateringane som trengst'
+  contentTypeUpdateAvailable:
+    en: 'Update available'
+    nn: 'Oppdatering tilgjengeleg'
+  theContentType:
+    en: 'the content type'
+    nn: 'innhaldstypen'
+  currentMenuSelected:
+    en: 'current selection'
+    nn: 'noverande val'
+  errorCommunicatingHubTitle:
+    en: 'Not able to communicate with hub.'
+    nn: 'Får ikkje kontakt med huben.'
+  errorCommunicatingHubContent:
+    en: 'An error occured. Please try again.'
+    nn: 'Det oppstod ein feil. Prøv igjen.'
+  warningNoContentTypesInstalled:
+    en: "You don't have any content types installed."
+    nn: 'Du har ingen innhaldstypar installert.'
+  warningUpdateAvailableTitle:
+    en: 'A new version of :contentType is available.'
+    nn: 'Ein ny versjon av :contentType er tilgjengeleg.'
+  warningUpdateAvailableBody:
+    en: 'Update to the latest version for an improved experience.'
+    nn: 'Oppdater til den nyaste versjonen for ei betre oppleving.'
+  licenseDescription:
+    en: 'Some of the features of this license are indicated below. Click the info icon above to read the original license text.'
+    nn: 'Nokre av eigenskapane til denne lisensen er viste nedanfor. Klikk på informasjonsikonet over for å lese den opphavlege lisensteksten.'
+  licenseModalTitle:
+    en: 'License Details'
+    nn: 'Lisensdetaljar'
+  licenseModalSubtitle:
+    en: 'Select a license to view information about proper usage'
+    nn: 'Vel ein lisens for å sjå korleis innhaldet kan brukast'
+  licenseUnspecified:
+    en: 'Unspecified'
+    nn: 'Ikkje oppgitt'
+  licenseCanUseCommercially:
+    en: 'Can use commercially'
+    nn: 'Kan brukast kommersielt'
+  licenseCanModify:
+    en: 'Can modify'
+    nn: 'Kan endrast'
+  licenseCanDistribute:
+    en: 'Can distribute'
+    nn: 'Kan distribuerast'
+  licenseCanSublicense:
+    en: 'Can sublicense'
+    nn: 'Kan underlisensierast'
+  licenseCanHoldLiable:
+    en: 'Can hold liable'
+    nn: 'Kan haldast ansvarleg'
+  licenseCannotHoldLiable:
+    en: 'Cannot hold liable'
+    nn: 'Kan ikkje haldast ansvarleg'
+  licenseMustIncludeCopyright:
+    en: 'Must include copyright'
+    nn: 'Må ta med opphavsretten'
+  licenseMustIncludeLicense:
+    en: 'Must include license'
+    nn: 'Må ta med lisensen'
+  licenseFetchDetailsFailed:
+    en: 'Failed fetching license details'
+    nn: 'Klarte ikkje å hente lisensdetaljane'
+  imageLightboxTitle:
+    en: 'Images'
+    nn: 'Bilete'
+  imageLightBoxProgress:
+    en: ':num of :total'
+    nn: ':num av :total'
+  nextImage:
+    en: 'Next image'
+    nn: 'Neste bilete'
+  previousImage:
+    en: 'Previous image'
+    nn: 'Førre bilete'
+  screenshots:
+    en: 'Screenshots'
+    nn: 'Skjermbilete'
+  reloadButtonLabel:
+    en: 'Reload'
+    nn: 'Last inn på nytt'
+  videoQuality:
+    en: 'Video quality label'
+    nn: 'Namn på videokvaliteten'
+  tryAgain:
+    en: 'Try again'
+    nn: 'Prøv igjen'
+  getHelp:
+    en: 'Get help'
+    nn: 'Få hjelp'
+  untitled:
+    en: 'Untitled :libraryTitle'
+    nn: ':libraryTitle utan tittel'
+  title:
+    en: 'Title'
+    nn: 'Tittel'
+  addTitle:
+    en: 'Add title'
+    nn: 'Legg til tittel'
+  usedForSearchingReportsAndCopyrightInformation:
+    en: 'Used for searching, reports and copyright information'
+    nn: 'Blir brukt til søk, rapportar og informasjon om opphavsrett'
+  metadataSharingAndLicensingInfo:
+    en: 'Metadata (sharing and licensing info)'
+    nn: 'Metadata (informasjon om deling og lisens)'
+  fillInTheFieldsBelow:
+    en: 'Fill in the fields below'
+    nn: 'Fyll ut felta nedanfor'
+  saveMetadata:
+    en: 'Save metadata'
+    nn: 'Lagre metadata'
+  addAuthor:
+    en: 'Save author'
+    nn: 'Lagre forfattaren'
+  confirmRemoveAuthor:
+    en: 'Are you sure you would like to remove this author?'
+    nn: 'Er du sikker på at du vil fjerne denne forfattaren?'
+  addNewChange:
+    en: 'Add new change'
+    nn: 'Legg til ei ny endring'
+  confirmDeleteChangeLog:
+    en: 'Are you sure you would like to delete this change log entry?'
+    nn: 'Er du sikker på at du vil slette denne oppføringa i endringsloggen?'
+  changelogDescription:
+    en: 'Some licenses require that changes made to the original work, or derivatives are logged and displayed. You may log your changes here for licensing reasons or just to allow yourself and others to keep track of the changes made to this content.'
+    nn: 'Nokre lisensar krev at endringar i det opphavlege verket, eller i verk som byggjer på det, blir loggførte og viste. Her kan du loggføre endringane dine av omsyn til lisensen, eller berre for at du og andre kan følgje med på endringane i dette innhaldet.'
+  logThisChange:
+    en: 'Log this change'
+    nn: 'Loggfør denne endringa'
+  newChangeHasBeenLogged:
+    en: 'New change has been logged'
+    nn: 'Den nye endringa er loggført'
+  loggedChanges:
+    en: 'Logged changes'
+    nn: 'Loggførte endringar'
+  noChangesHaveBeenLogged:
+    en: 'No changes have been logged'
+    nn: 'Ingen endringar er loggførte'
+  errorHeader:
+    en: 'An error occured'
+    nn: 'Det oppstod ein feil'
+  errorCalculatingMaxScore:
+    en: 'Could not calculate the max score for this content. The max score is assumed to be 0. Contact your administrator if this isn’t correct.'
+    nn: 'Kunne ikkje rekne ut den høgste poengsummen for dette innhaldet. Han blir sett til 0. Kontakt administratoren din om dette ikkje stemmer.'
+  maxScoreSemanticsMissing:
+    en: 'Could not find the expected semantics in the content.'
+    nn: 'Fann ikkje den venta semantikken i innhaldet.'
+  pasteAndReplaceButton:
+    en: 'Paste & Replace'
+    nn: 'Lim inn og erstatt'
+  pasteContent:
+    en: 'Replace Content'
+    nn: 'Erstatt innhaldet'
+  confirmPasteContent:
+    en: 'By doing this you will replace the current content with the content from your clipboard. The current content will be lost. Are you sure you wish to continue?'
+    nn: 'Dersom du gjer dette, blir innhaldet erstatta med innhaldet frå utklippstavla, og det noverande innhaldet går tapt. Er du sikker på at du vil halde fram?'
+  confirmPasteButtonText:
+    en: 'Replace content'
+    nn: 'Erstatt innhaldet'
+  copyToClipboard:
+    en: 'Copy H5P content to the clipboard'
+    nn: 'Kopier H5P-innhaldet til utklippstavla'
+  copiedToClipboard:
+    en: 'Content is copied to the clipboard'
+    nn: 'Innhaldet er kopiert til utklippstavla'
+  pasteFromClipboard:
+    en: 'Paste H5P content from the clipboard'
+    nn: 'Lim inn H5P-innhald frå utklippstavla'
+  pasteAndReplaceFromClipboard:
+    en: 'Replace existing content with H5P Content from the clipboard'
+    nn: 'Erstatt innhaldet med H5P-innhald frå utklippstavla'
+  pasteNoContent:
+    en: 'No H5P content on the clipboard'
+    nn: 'Det er ikkje noko H5P-innhald på utklippstavla'
+  pasteError:
+    en: 'Cannot paste from clipboard'
+    nn: 'Kan ikkje lime inn frå utklippstavla'
+  pasteContentNotSupported:
+    en: 'The content in the H5P clipboard is not supported in this context'
+    nn: 'Innhaldet på H5P-utklippstavla kan ikkje brukast her'
+  pasteContentRestricted:
+    en: 'The content in the clipboard has been restricted on this site'
+    nn: 'Innhaldet på utklippstavla er avgrensa på denne nettstaden'
+  pasteTooOld:
+    en: 'The content in the H5P clipboard is of a lower version (:clip) than what is supported in this context (:local), if possible try to have the content you want to paste upgraded, copy it again and try pasting it here.'
+    nn: 'Innhaldet på H5P-utklippstavla har ein lågare versjon (:clip) enn den som kan brukast her (:local). Prøv om mogleg å få innhaldet du vil lime inn, oppgradert, kopier det på nytt og prøv å lime det inn her.'
+  pasteTooNew:
+    en: 'The content in the H5P clipboard is of a higher version (:clip) than what is supported in this context (:local), if possible try to have this content upgraded first, and then try pasting the content here again.'
+    nn: 'Innhaldet på H5P-utklippstavla har ein høgare versjon (:clip) enn den som kan brukast her (:local). Prøv om mogleg å få dette innhaldet oppgradert først, og prøv så å lime det inn her igjen.'
+  avTablistLabel:
+    en: 'Insert using'
+    nn: 'Set inn med'
+  tabTitleBasicFileUpload:
+    en: 'File Upload'
+    nn: 'Filopplasting'
+  tabTitleInputLinkURL:
+    en: 'Link/URL'
+    nn: 'Lenkje eller nettadresse'
+  openInNewTab:
+    en: 'Open in a new tab'
+    nn: 'Opne i ei ny fane'
+  errorTooHighVersion:
+    en: 'Parameters contain %used while only %supported or earlier are supported.'
+    nn: 'Parametrane inneheld %used, men berre %supported eller eldre er støtta.'
+  errorNotSupported:
+    en: 'Parameters contain %used which is not supported.'
+    nn: 'Parametrane inneheld %used, som ikkje er støtta.'
+  errorParamsBroken:
+    en: 'Parameters are broken.'
+    nn: 'Parametrane er øydelagde.'
+  libraryMissing:
+    en: 'Missing required library %lib.'
+    nn: 'Manglar det påkravde biblioteket %lib.'
+  scriptMissing:
+    en: 'Could not load upgrades script for %lib.'
+    nn: 'Kunne ikkje laste inn oppgraderingsskriptet for %lib.'
+  language:
+    en: 'Language'
+    nn: 'Språk'
+  noLanguagesSupported:
+    en: 'No languages supported'
+    nn: 'Ingen språk er støtta'
+  changeLanguage:
+    en: 'Change language to :language?'
+    nn: 'Byte språk til :language?'
+  thisWillPotentially:
+    en: "This will potentially reset all the text and translations. You can't undo this. The content itself will not be changed. Do you want to proceed?"
+    nn: 'Dette kan nullstille alle tekstane og omsetjingane. Du kan ikkje angre det. Sjølve innhaldet blir ikkje endra. Vil du halde fram?'
+  notAllTextsChanged:
+    en: 'Not all texts were changed, there is only partial coverage for :language.'
+    nn: 'Ikkje alle tekstane vart endra: det finst berre delvis omsetjing til :language.'
+  unknownLibrary:
+    en: "Unfortunately, the selected content type '%lib' isn't installed on this system."
+    nn: 'Den valde innhaldstypen «%lib» er dessverre ikkje installert på dette systemet.'
+  proceedButtonLabel:
+    en: 'Proceed to save'
+    nn: 'Gå vidare og lagre'
+  enterFullscreenButtonLabel:
+    en: 'Enter fullscreen'
+    nn: 'Vis i fullskjerm'
+  exitFullscreenButtonLabel:
+    en: 'Exit fullscreen'
+    nn: 'Avslutt fullskjerm'
+  noContentHeader:
+    en: 'No Fitting Content?'
+    nn: 'Finn du ikkje innhald som passar?'
+  noContentSuggestion:
+    en: 'Create one yourself!'
+    nn: 'Lag det sjølv!'
+  tutorials:
+    en: 'Tutorials'
+    nn: 'Rettleiingar'
+  contentSectionAll:
+    en: 'All shared content'
+    nn: 'Alt delt innhald'
+  popularContent:
+    en: 'Popular Content'
+    nn: 'Populært innhald'
+  allPopular:
+    en: 'All Popular'
+    nn: 'Alt populært'
+  newOnTheHub:
+    en: 'New on the Hub'
+    nn: 'Nytt på huben'
+  allNew:
+    en: 'All New'
+    nn: 'Alt nytt'
+  filterBy:
+    en: 'Filter by'
+    nn: 'Filtrer etter'
+  clearFilters:
+    en: 'Clear all filters'
+    nn: 'Fjern alle filter'
+  contentSearchFieldPlaceholder:
+    en: 'Search for Content'
+    nn: 'Søk etter innhald'
+  loadingContentTitle:
+    en: 'We are loading content for you...'
+    nn: 'Vi lastar inn innhald til deg...'
+  loadingContentSubtitle:
+    en: 'Please wait'
+    nn: 'Ver venleg og vent'
+  by:
+    en: 'By'
+    nn: 'Av'
+  dropdownButton:
+    en: 'Open dropdown'
+    nn: 'Opne nedtrekkslista'
+  paginationNavigation:
+    en: 'Pagination navigation'
+    nn: 'Sidenavigering'
+  page:
+    en: 'Page'
+    nn: 'Side'
+  currentPage:
+    en: 'Current page'
+    nn: 'Noverande side'
+  nextPage:
+    en: 'Go to next page'
+    nn: 'Gå til neste side'
+  previousPage:
+    en: 'Go to previous page'
+    nn: 'Gå til førre side'
+  contentPreviewButtonLabel:
+    en: 'Preview'
+    nn: 'Førehandsvis'
+  contentDownloadButtonLabel:
+    en: 'Get Content'
+    nn: 'Hent innhald'
+  reuseContentTabLabel:
+    en: 'Create from OER Content'
+    nn: 'Lag frå ope innhald (OER)'
+  contentPublisherPanelHeader:
+    en: 'Publisher Info'
+    nn: 'Om utgjevaren'
+  noContentFoundDesc:
+    en: 'There is no content that matches your search criteria.'
+    nn: 'Det finst ikkje noko innhald som passar med det du søkte etter.'
+  h5pType:
+    en: 'H5P Type'
+    nn: 'H5P-type'
+  level:
+    en: 'Level'
+    nn: 'Nivå'
+  size:
+    en: 'Size'
+    nn: 'Storleik'
+  failedFetchingData:
+    en: 'Failed fetching data'
+    nn: 'Klarte ikkje å hente data'
+  filterErrorMessage:
+    en: 'Something went wrong. Please reload the page.'
+    nn: 'Noko gjekk gale. Last inn sida på nytt.'
+  in:
+    en: 'in'
+    nn: 'i'
+  navigateToParent:
+    en: 'Navigate to parent'
+    nn: 'Gå til nivået over'
+  a11yTitleShowLabel:
+    en: 'Show label for AT'
+    nn: 'Vis etiketten for hjelpemiddel'
+  a11yTitleHideLabel:
+    en: 'Hide label for AT'
+    nn: 'Gøym etiketten for hjelpemiddel'
+  reuseSuccess:
+    en: ':title was successfully imported from the H5P Hub.'
+    nn: ':title vart henta frå H5P-huben.'

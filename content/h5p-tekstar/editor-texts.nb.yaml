@@ -1,0 +1,23 @@
+# content/h5p-tekstar/editor-texts.nb.yaml: HVL's Bokmål texts for H5P's editor itself, laid over the editor's own
+# language/nb.js, where a few are still English (H5P-008, D-166).
+#
+# DRAFT, not reviewed by HVL's language advisers or ALU (open questions Q2 and Q17).
+# Source: the English text of each key (`en`, as `npm run content:check` reads it from the installed editor's
+#   language/en.js).
+# How to edit: content/h5p-tekstar/README.md. Each entry gives `en`, the editor's English text, and `nb`, HVL's text.
+#   Change only `nb`; `en` must stay the editor's own text. Keep every placeholder as it is, and write «» for
+#   quotation marks. Run `npm run content:check`.
+status: draft
+core:
+  expandAllContent:
+    en: 'Expand all content'
+    nb: 'Utvid alt innhold'
+  collapseAllContent:
+    en: 'Collapse all content'
+    nb: 'Fold sammen alt innhold'
+  licenseModalTitle:
+    en: 'License Details'
+    nb: 'Lisensdetaljer'
+  openInNewTab:
+    en: 'Open in a new tab'
+    nb: 'Åpne i en ny fane'

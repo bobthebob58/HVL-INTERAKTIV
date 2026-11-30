@@ -18,6 +18,7 @@
     "./a11yEditorRepairs.js": "./src/a11yEditorRepairs.js",
     "./editorErrors.js": "./src/editorErrors.js",
     "./editorErrorLinks.js": "./src/editorErrorLinks.js",
+    "./editorTexts.js": "./src/editorTexts.js",
     "./reducedMotion.js": "./src/reducedMotion.js",
     "./xapiSingleChoiceSet.js": "./src/xapiSingleChoiceSet.js",
     "./xapiBranchingChoices.js": "./src/xapiBranchingChoices.js",

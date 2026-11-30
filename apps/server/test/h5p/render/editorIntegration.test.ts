@@ -1,9 +1,9 @@
 /**
  * Tests for our editor integration: no user identity, an editor grant for an existing activity only, never valid as
- * a player's grant, an upload grant bound to the owner, both on the files origin and loaded in CORS mode, and Lumi's
- * object left unchanged.
+ * a player's grant, an upload grant bound to the owner, both on the files origin and loaded in CORS mode, HVL's
+ * editor texts of the author's language (D-166), and Lumi's object left unchanged.
  *
- * Spec: H5P-007, DATA-002, SEC-004
+ * Spec: H5P-007, H5P-008, DATA-002, SEC-004
  */
 import type { IIntegration } from '@lumieducation/h5p-server';
 import { describe, expect, it } from 'vitest';
@@ -71,6 +71,19 @@ describe('[H5P-007] editor integration', () => {
     // Assert
     expect(result.contents['cid-c1']?.contentUrl).toMatch(/^\/h5p\/editor-files\/[^/]+\/c1$/);
     expect(result.editor.filesPath).toMatch(/^\/h5p\/uploads\/[^/]+\/acc%201$/);
+  });
+
+  it('[H5P-008] carries HVL’s editor texts of the author’s language, and none when there are none (D-166)', () => {
+    // Act
+    const texts = { collapseAllContent: 'Fald saman alt innhald' };
+    const withTexts = editorIntegration(lumi(), { ...inputs('c1'), editorTexts: texts }) as unknown as {
+      hvlEditorTexts?: unknown;
+    };
+    const english = editorIntegration(lumi(), { ...inputs('c1'), editorTexts: {} }) as unknown as object;
+    // Assert
+    expect(withTexts.hvlEditorTexts).toEqual({ core: texts });
+    expect('hvlEditorTexts' in english).toBe(false);
+    expect('hvlEditorTexts' in (editorIntegration(lumi(), inputs('c1')) as unknown as object)).toBe(false);
   });
 
   it('[H5P-007] a new activity gets no content grant, and Lumi’s object is not changed', () => {
