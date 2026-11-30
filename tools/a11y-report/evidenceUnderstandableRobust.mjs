@@ -108,6 +108,9 @@ export const UNDERSTANDABLE_ROBUST = {
       testCheck(['UD-013'], 'Errors are listed in a summary at the top and linked to their fields', {
         contains: ['summary', 'names the error'],
       }),
+      testCheck(['UD-013'], 'In H5P’s editor, a wrong field is described by its message and marked invalid', {
+        contains: 'is described by «Feil: …» and invalid',
+      }),
     ],
     protocol: ['J1.9', 'J4.1'],
   },

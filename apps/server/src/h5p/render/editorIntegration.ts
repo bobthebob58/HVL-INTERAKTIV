@@ -1,13 +1,15 @@
 /**
- * editorIntegration — turns Lumi's editor integration into the one our editor page sends: no user identity, and
- * file URLs on the files origin that carry signed grants instead of needing a cookie.
+ * editorIntegration — turns Lumi's editor integration into the one our editor page sends: no user identity, file
+ * URLs on the files origin that carry signed grants instead of needing a cookie, and HVL's texts for the editor in the
+ * author's language.
  *
  * Why: in a Canvas iframe without third-party cookies the editor's `<img>` and `<video>` requests carry no
  *      credential, so content files and fresh uploads need grant-bearing URLs (D-058, D-069). H5P builds them from
  *      `H5PIntegration.contents['cid-<id>'].contentUrl` (saved files) and `H5PIntegration.editor.filesPath`
  *      (uploads ending in `#tmp`). Both are files an author uploaded, so both come from the files origin, as the
- *      player's do (`SEC-004`, D-153). Lumi's integration also names the user, which no page needs (DATA-002).
- * Spec: H5P-007, SEC-004, DATA-002
+ *      player's do (`SEC-004`, D-153). Lumi's integration also names the user, which no page needs (DATA-002). The
+ *      editor's own Nynorsk and Bokmål files leave many texts English or Bokmål; HVL's texts travel here (D-166).
+ * Spec: H5P-007, H5P-008, SEC-004, DATA-002
  * Invariants:
  *   - Call only after the Edit check on `contentId` (a new activity has none); the grants are issued here.
  *   - `user` is always `{ name: '', mail: '', id: '' }`.
@@ -17,9 +19,11 @@
  *   - The upload grant is bound to the account that owns the uploads (the account view's `id`).
  *   - `crossorigin` is `anonymous`, as on the player page: H5P's picture tool draws a picture into a canvas and
  *     exports it, which a browser allows for another origin's picture only when it was loaded in CORS mode (D-153).
+ *   - `hvlEditorTexts` is set only when there are texts; their safety rules are the content loader's (D-166).
  * Collaborators: ./editorPage.ts, ../contentFileGrants.ts, ../../http/editorView.ts, ../../http/routes/editorRoutes.ts,
  *   ../../lti/play/ltiEditRoutes.ts, ../../http/filesOriginRouter.ts (serves both), ../../config/filesOrigin.ts,
- *   ./playerPage.ts (`USER_FILE_CROSSORIGIN`).
+ *   ./playerPage.ts (`USER_FILE_CROSSORIGIN`), ../../learningDesign/content/editorTextsContent.ts and
+ *   packages/hvl-h5p-theme/src/editorTexts.js (the editor texts).
  * Tests: apps/server/test/h5p/render/editorIntegration.test.ts
  */
 import type { IIntegration } from '@lumieducation/h5p-server';
@@ -47,6 +51,8 @@ export interface EditorGrantInputs {
   /** The files origin (../../config/filesOrigin.ts); `''` in a test bed that serves the files on its one server. */
   readonly filesOrigin: string;
   readonly now: Date;
+  /** HVL's texts for the editor itself in the author's interface language (D-166); none for English. */
+  readonly editorTexts?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -66,6 +72,9 @@ export function editorIntegration(integration: IIntegration, inputs: EditorGrant
     return `${files}${EDITOR_FILES_PATH}/${fileGrant}/${encodeURIComponent(saved)}`;
   };
   const contents = id === undefined ? {} : { [`cid-${id}`]: { contentUrl: contentUrl(id) } };
+  const texts = inputs.editorTexts ?? {};
+  // WHY: the editor frame copies this object; packages/hvl-h5p-theme/src/editorTexts.js applies the texts there.
+  const editorTexts = Object.keys(texts).length > 0 ? { hvlEditorTexts: { core: texts } } : {};
   return {
     ...integration,
     user: { ...ANONYMOUS_H5P_USER },
@@ -73,5 +82,6 @@ export function editorIntegration(integration: IIntegration, inputs: EditorGrant
     crossorigin: USER_FILE_CROSSORIGIN,
     editor: { ...integration.editor, filesPath },
     contents: contents as unknown as IIntegration['contents'],
+    ...editorTexts,
   } as IIntegration;
 }

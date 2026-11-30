@@ -11,12 +11,15 @@
  *   - `phases` or `references` is undefined when that file failed to load; its problems are already reported, so a
  *     section loader then skips the cross-check instead of reporting a second, misleading problem.
  *   - Any further field is optional and comes from the caller (`StudioContentInputs`): `npm run content:check` may
- *     pass what the server's start-up does not have (the installed libraries' semantics, D-084 amendment).
+ *     pass what the server's start-up does not have (the installed libraries' semantics, D-084 amendment; the
+ *     installed editor's English texts, D-166).
  * Collaborators: ./loadStudioContent.ts (builds it), ./runContentCheck.ts and ./contentCheckCli.ts (pass the inputs),
- *   ./guideContent.ts, ./patternContent.ts, ./mappeContent.ts, ./installedLibraries.ts.
+ *   ./guideContent.ts, ./patternContent.ts, ./mappeContent.ts, ./editorTextsContent.ts, ./installedLibraries.ts,
+ *   ./installedEditorTexts.ts.
  * Tests: apps/server/test/learningDesign/content/loadStudioContent.test.ts
  */
 import { join } from 'node:path';
+import type { InstalledEditorEnglish } from './installedEditorTexts.js';
 import type { InstalledLibraries } from './installedLibraries.js';
 import type { PhasesContent } from './phasesContent.js';
 import type { ReferencesContent } from './referencesContent.js';
@@ -34,6 +37,8 @@ export interface StudioContentContext {
    * passes them, the server's start-up does not (it then skips those checks).
    */
   readonly installedLibraries?: InstalledLibraries;
+  /** The installed editor's English texts HVL's editor texts are checked against (D-166); only `content:check`. */
+  readonly installedEditorEnglish?: InstalledEditorEnglish;
 }
 
 /**

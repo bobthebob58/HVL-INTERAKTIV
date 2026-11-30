@@ -7669,3 +7669,61 @@ loading of one spec per session are kept.
   `docs/upstream/` holds a draft for H5P. The conformance report's generated evidence for 3.3.1 still lists our own
   forms' tests only: naming the new tests there changes the report's generator, a check, which D-160 gives the full
   gate, so it waits for the next step that has it.
+
+### D-166 · Step 49: H5P's editor itself speaks Nynorsk, from HVL's texts in `content/` (H5P-008; amends D-111)
+- **Context:** the editor's own words (its buttons, dialogs and messages, `H5PEditor.language.core`) come from the
+  pinned editor's `language/nn.js` and `nb.js`, which Lumi loads instead of the English file for an author whose
+  interface language is `nn` or `nb`. Of the 255 texts in `nn.js`, 155 are still English («Use», «Add title», «Paste &
+  Replace», «Collapse all content», the licence and metadata dialogs) and about 59 are the Bokmål of `nb.js` («Fjern
+  bilde», «Laster inn»); `nb.js` leaves 6 in English. The editor's files are fetched at a pinned commit and checked by
+  SHA-256 (D-022, D-027), so they cannot be edited, and D-111's overlay reaches the content types' language files,
+  not the editor's. The owner approved on 2026-11-30 a step that gives the editor's own texts Norwegian.
+- **Decision:**
+  - **The texts** are in `content/h5p-tekstar/editor-texts.nn.yaml` and `editor-texts.nb.yaml`, in the form of
+    D-111's files: each entry under `core` names an editor key and gives `en`, the editor's English text, and the
+    text in the file's language. They are drafts until HVL's language advisers and ALU review them (Q2, Q17). The
+    two files come together, like D-111's three, but on their own: while neither exists, the editor keeps its own
+    texts.
+  - **Their rules** (`apps/server/src/learningDesign/content/editorTextsYaml.ts`): a key is a plain identifier, never
+    one that reaches a prototype; a text is one line of at most 600 characters and holds no `<`, `>`, `&`, `"`, `'`
+    or `` ` ``; and it holds exactly the placeholders of its `en` (`:title`, `%lib`). The server refuses to start
+    otherwise, naming the file, line and key, as for D-111's files.
+  - **SECURITY:** H5P's editor builds markup and attributes by joining its texts into strings, with attributes in
+    double quotation marks, so a text that could hold markup or end an attribute is refused (the single quotation
+    mark and the backtick too, as a margin; `&` because some places show a text as plain text, where an entity would
+    read as written), and a placeholder H5P fills
+    stays where H5P expects it. `npm run content:check` also compares each `en` with the installed editor's
+    `language/en.js` and refuses a key the editor does not have as a text of its own (an inherited name such as `toString` too). On a
+    maintainer's machine without the fetched editor the summary says the comparison was skipped; in CI that is a
+    problem. To read that file it
+    runs it in a new context with a time limit: the file holds one assignment, it is the pinned editor's checked by
+    SHA-256 and served to every author's browser, and only the check command reads it; the server never runs it.
+  - **How they reach the editor:** the editor page's integration object carries the texts of the author's interface
+    language (`hvlEditorTexts`, `apps/server/src/h5p/render/editorIntegration.ts`), none for English. H5P's editor
+    frame copies that object, and a theme script, `packages/hvl-h5p-theme/src/editorTexts.js`, loaded after the
+    editor's language file, replaces those keys in `H5PEditor.language.core`; a key the loaded editor does not have
+    as a text is skipped. The same script runs on the page that holds the frame, which shares that language object;
+    the one text the editor shows there («Lastar…») is the editor's own Nynorsk.
+  - **What the Nynorsk file covers:** 205 texts: every text of `nn.js` that is English, Bokmål or a mix of the two,
+    found by reading all 255 against the English and Bokmål files. The 46 texts `nn.js` already has in Nynorsk
+    («Legg til», «Lastar opp fil, ver venleg og vent...») stay its own.
+  - **A11Y:** one button of the editor shows `hide` and is named by `hideImportantInstructions` (`h5peditor.js`'s
+    important instructions). The full gate's editor scans (`axeEditor.a11y.test.ts`, Blanks and DragText) found
+    HVL's «Gøym» against `nn.js`'s «Skjul viktige instruksjonar», a name without its visible word (WCAG 2.5.3); the
+    file now has «Gøym viktige instruksjonar», a content test keeps the two together, and the README tells editors.
+    No other text of the editor or its content-type picker names a button with a different text than it shows.
+- **What this step leaves:** the three texts whose English holds markup (`uploadInstructionsContent`,
+  `warningChangeBrowsingToSeeResults`, `contributeTranslations`); the texts of the H5P server library we use (Lumi's
+  client strings, and its metadata and licence forms), whose `nn` files are Bokmål; and the content types' own field
+  labels beyond D-111's four types. Each is a step of its own.
+- **Test:** `apps/server/test/learningDesign/content/editorTextsContent.test.ts` (the repository's files load; a
+  text with markup, a quotation mark or a missing placeholder is refused; `content:check` refuses an `en` that is not
+  the editor's or a key it lacks, in `editorTextsInstalled.test.ts`); `packages/hvl-h5p-theme/test/editorTexts.test.ts`;
+  `apps/server/test/h5p/render/editorIntegration.test.ts`; and `apps/server/test/h5p/editorTexts.browser.int.test.ts`
+  in the real editor, for a Nynorsk, a Bokmål and an English author.
+- **Consequences:** D-111's overlay is unchanged. `content/h5p-tekstar/README.md` names the two files; the Evaluator
+  Guide's list of English texts and `H5P-008`'s amendment say what is translated now. This step has the full gate, so
+  it also names D-165's editor tests in the conformance report's generated evidence for 3.3.1
+  (`tools/a11y-report/evidenceUnderstandableRobust.mjs`), which D-165 left for such a step. Screenshots of the editor in
+  `nn` at 1280 and 390 px, before and after, went to the owner.
+

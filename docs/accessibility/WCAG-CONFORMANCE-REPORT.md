@@ -87,7 +87,7 @@ NVDA, JAWS, VoiceOver, keyboard only and 400 % zoom (`UD-031`), and the browser 
 | [3.2.3 Consistent Navigation](#323-consistent-navigation) | AA | Not yet determined | tests: 1 | 0 |
 | [3.2.4 Consistent Identification](#324-consistent-identification) | AA | Not yet determined | none | 0 |
 | [3.2.6 Consistent Help](#326-consistent-help) | A | Not yet determined | tests: 1 | 1 |
-| [3.3.1 Error Identification](#331-error-identification) | A | Not yet determined | tests: 1 | 2 |
+| [3.3.1 Error Identification](#331-error-identification) | A | Not yet determined | tests: 2 | 2 |
 | [3.3.2 Labels or Instructions](#332-labels-or-instructions) | A | Not yet determined | axe: 1 | 4 |
 | [3.3.3 Error Suggestion](#333-error-suggestion) | AA | Not yet determined | tests: 1 | 2 |
 | [3.3.4 Error Prevention (Legal, Financial, Data)](#334-error-prevention-legal-financial-data) | AA | Not yet determined | suite: 1 | 2 |
@@ -1086,6 +1086,7 @@ Level A · since WCAG 2.0 · [Understanding 3.3.1](https://www.w3.org/WAI/WCAG22
 **Automated evidence (generated):**
 
 - `UD-013`: Errors are listed in a summary at the top and linked to their fields. Runs in `npm test`: [`apps/server/test/lti/pages/deepLinkPicker.browser.test.ts`](../../apps/server/test/lti/pages/deepLinkPicker.browser.test.ts) (2 test titles), [`apps/server/test/lti/pages/deepLinkPickerPage.test.ts`](../../apps/server/test/lti/pages/deepLinkPickerPage.test.ts) (2 test titles), [`apps/web/test/components/PublishDialog.test.tsx`](../../apps/web/test/components/PublishDialog.test.tsx) (1 test title), [`apps/web/test/features/CreateFromPatternFocus.test.tsx`](../../apps/web/test/features/CreateFromPatternFocus.test.tsx) (1 test title), [`apps/web/test/features/LearningDesignPanel.test.tsx`](../../apps/web/test/features/LearningDesignPanel.test.tsx) (1 test title), [`apps/web/test/features/problemReport/ProblemReportForm.test.tsx`](../../apps/web/test/features/problemReport/ProblemReportForm.test.tsx) (1 test title).
+- `UD-013`: In H5P’s editor, a wrong field is described by its message and marked invalid. Runs in `npm test`: [`apps/server/test/h5p/editorErrorLinks.browser.int.test.ts`](../../apps/server/test/h5p/editorErrorLinks.browser.int.test.ts) (2 test titles).
 
 **Manual protocol:** J1.9 «Open it again; give a reason for each error if asked; activate «Publiser no».»; J4.1 «On an activity's «Læringsdesign» tab, set the phase, the course code, two learning outcomes with their category, a rationale, the minutes and the purpose; remove an outcome; save with «Lagre læringsdesignet».»
 

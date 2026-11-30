@@ -26,7 +26,8 @@
  * Collaborators: ./h5pServerInit.ts, ./h5pStorage.ts, ./H5pEditorFactory.ts, ./H5pPlayerFactory.ts,
  *   ./HvlUrlGenerator.ts, ./contentFileGrants.ts, ./permissionSystemGuard.ts, ./HvlPermissionSystem.ts,
  *   ../security/FileTypeSniffer.ts, ../http/createH5pRouter.ts, ../config/filesOrigin.ts,
- *   ../learningDesign/content/h5pTextsContent.ts (the overlay).
+ *   ../learningDesign/content/h5pTextsContent.ts (the overlay), ../learningDesign/content/editorTextsContent.ts (the
+ *   editor texts).
  * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
  *   apps/server/test/http/filesOrigin.int.test.ts
  */
@@ -41,6 +42,7 @@ import type { Database } from '../infra/prismaClient.js';
 import type { Redis } from '../infra/redisClient.js';
 import { PrismaContentVersionReader } from '../learningDesign/safeEditing/contentVersionOnPages.js';
 import { CopyRateLimit } from '../learningDesign/collaboration/CopyRateLimit.js';
+import { loadEditorTexts, type EditorTexts } from '../learningDesign/content/editorTextsContent.js';
 import { loadLanguageOverlay } from '../learningDesign/content/h5pTextsContent.js';
 import { PrismaLearnerStateStore } from '../learningDesign/safeEditing/PrismaLearnerStateStore.js';
 import { FileTypeSniffer } from '../security/FileTypeSniffer.js';
@@ -78,6 +80,8 @@ export interface H5pRuntimeInputs {
   readonly filesOrigin?: string;
   /** HVL's texts for the libraries (D-111), as the start-up loaded them; loaded from `content/` when absent. */
   readonly languageOverlay?: LanguageOverlay;
+  /** HVL's texts for the editor itself (D-166), as the start-up loaded them; loaded from `content/` when absent. */
+  readonly editorTexts?: EditorTexts;
 }
 
 /** The assembled engine: everything the routes need, plus the config and the cleanup job. */
@@ -165,6 +169,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     editorFileGrants: new ContentFileGrants(env.URL_SIGNING_KEYS, 'editor-file-url'),
     uploadGrants: new ContentFileGrants(env.URL_SIGNING_KEYS, 'temporary-file-url'),
     filesOrigin,
+    editorTexts: inputs.editorTexts ?? loadEditorTexts(),
     limits: createH5pRouteLimits(redis),
     corePath: paths.coreDir,
     editorPath: paths.editorDir,

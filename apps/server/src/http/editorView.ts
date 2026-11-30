@@ -25,12 +25,13 @@ import type { H5pRouteDeps } from './h5pRouteDeps.js';
 /** What the editor view needs from the H5P runtime. */
 export type EditorViewDeps = Pick<
   H5pRouteDeps,
-  'editor' | 'permissions' | 'uploadGrants' | 'editorFileGrants' | 'filesOrigin'
+  'editor' | 'permissions' | 'uploadGrants' | 'editorFileGrants' | 'filesOrigin' | 'editorTexts'
 >;
 
 /**
  * Renders the editor page when the actor may edit.
- * @param deps - Editor, permission system, the grants of the editor's files and uploads, and the files origin.
+ * @param deps - Editor, permission system, the grants of the editor's files and uploads, the files origin and HVL's
+ *   editor texts (D-166).
  * @param actor - The authenticated person.
  * @param contentId - The activity; undefined for a new one.
  * @param firstScripts - Same-origin static scripts that run before H5P's.
@@ -56,6 +57,7 @@ export async function editorView(
     baseUrl: deps.editor.config.baseUrl,
     filesOrigin: deps.filesOrigin,
     now: new Date(),
+    editorTexts: actor.locale === 'en' ? undefined : deps.editorTexts[actor.locale],
   });
   const { config } = deps.editor;
   const assets = outerPageAssets(model, `${config.baseUrl}${config.editorLibraryUrl}/`);
