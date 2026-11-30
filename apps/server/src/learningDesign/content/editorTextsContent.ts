@@ -10,11 +10,13 @@
  *   - The two files come together: neither is "no texts" (the editor keeps its own); one alone is a problem naming
  *     the missing one.
  *   - Every problem names the file and the line or key; nothing is returned when there is any problem.
- *   - With the installed editor's English (`content:check`), each key must be one of its texts and each `en` that text
- *     exactly; without it in CI, that is a problem, so CI never passes a text it did not compare.
+ *   - With the installed editor's English (`content:check`), each key must be one of its own texts and each `en` that
+ *     text exactly; without it in CI, that is a problem, so CI never passes a text it did not compare, and on a
+ *     maintainer's machine the summary says the comparison was skipped.
  * Collaborators: ./loadStudioContent.ts (calls it), ./runContentCheck.ts (the summary), ./editorTextsYaml.ts,
  *   ./installedEditorTexts.ts, ./contentSource.ts, ../../h5p/createH5pRuntime.ts (`loadEditorTexts`).
- * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts
+ * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts,
+ *   apps/server/test/learningDesign/content/editorTextsInstalled.test.ts
  */
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -44,8 +46,13 @@ export type EditorTexts = Readonly<Partial<Record<EditorTextLanguage, Readonly<R
 /** The loaded editor texts. */
 export interface EditorTextsContent {
   readonly texts: EditorTexts;
-  /** Entries per language and the files still drafts; undefined while there are no files. */
-  readonly summary?: { readonly nn: number; readonly nb: number; readonly drafts: number };
+  /** Entries per language, the files still drafts and whether each `en` was compared with the installed editor's. */
+  readonly summary?: {
+    readonly nn: number;
+    readonly nb: number;
+    readonly drafts: number;
+    readonly editorCheck: 'checked' | 'editor-missing' | 'not-requested';
+  };
 }
 
 function installedProblems(
@@ -59,7 +66,7 @@ function installedProblems(
   const problems: ContentProblem[] = [];
   for (const source of sources)
     for (const [key, entry] of Object.entries(source.value.core)) {
-      const installed = english.texts[key];
+      const installed = Object.hasOwn(english.texts, key) ? english.texts[key] : undefined;
       if (installed === undefined)
         problems.push(problemAt(source, ['core', key], 'is not a text of the installed editor'));
       else if (installed !== entry.en)
@@ -104,24 +111,34 @@ export function loadEditorTextsContent(context: StudioContentContext): ContentLo
     for (const [key, entry] of Object.entries(sources[index]!.value.core)) own[key] = entry[language] ?? '';
     texts[language] = own;
   });
+  const english = context.installedEditorEnglish;
   const summary = {
     nn: Object.keys(texts.nn ?? {}).length,
     nb: Object.keys(texts.nb ?? {}).length,
     drafts: sources.filter((source) => source.value.status === 'draft').length,
-  };
+    editorCheck:
+      english === undefined ? 'not-requested' : english.kind === 'installed' ? 'checked' : 'editor-missing',
+  } as const;
   return { ok: true, value: deepFreeze({ texts, summary }) };
 }
 
 /**
  * This section's part of the one-line `npm run content:check` summary.
  * @param content - The loaded editor texts.
- * @returns e.g. `editor texts: 185 in nn, 4 in nb (draft)`, or undefined while there are none.
+ * @returns e.g. `editor texts: 205 in nn, 4 in nb (draft)`, with a note when the `en` texts could not be compared with
+ *   the installed editor's, or undefined while there are none.
  * @spec H5P-008
  */
 export function describeEditorTextsContent(content: EditorTextsContent): string | undefined {
   const { summary } = content;
   if (!summary) return undefined;
-  return `editor texts: ${summary.nn} in nn, ${summary.nb} in nb${summary.drafts > 0 ? ' (draft)' : ''}`;
+  const notes = [
+    ...(summary.drafts > 0 ? ['draft'] : []),
+    ...(summary.editorCheck === 'editor-missing'
+      ? ['en not compared with the editor: run npm run h5p:fetch-core']
+      : []),
+  ];
+  return `editor texts: ${summary.nn} in nn, ${summary.nb} in nb${notes.length > 0 ? ` (${notes.join('; ')})` : ''}`;
 }
 
 /**

@@ -523,8 +523,8 @@ hour after the push.
     the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts
     until HVL's language advisers and ALU review them (Q2, Q17), and an activity keeps the texts it was saved with.
-    The editor's own words (its buttons, dialogs and messages) come from HVL's drafts in Nynorsk and Bokmål (D-166),
-    except three whose English holds markup. The metadata and licence forms and some shared buttons, from the H5P
+    The editor's own words (its buttons, dialogs and messages) come from HVL's drafts in Nynorsk and Bokmål (D-166)
+    wherever the editor's own file is English, Bokmål or a mix; three whose English holds markup stay English. The metadata and licence forms and some shared buttons, from the H5P
     server library, stay Bokmål or English for a Nynorsk author. Most other editor labels, the `H5PEditor.*` libraries' strings
     and less common sub-content stay English. Three
     texts no language file reaches are listed in the upstream register (`UPSTREAM_ENGLISH_TEXTS`): H5P.Video's

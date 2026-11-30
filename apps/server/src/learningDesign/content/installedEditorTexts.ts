@@ -14,7 +14,7 @@
  *   - Only string values are returned; a key whose value is an object (`filters`) is left out.
  * Collaborators: ./contentCheckCli.ts (calls it), ./editorTextsContent.ts (compares), ../../config/env.ts
  *   (`H5P_EDITOR_DIR`), tools/h5p-core/fetchCoreClients.sh (fetches the editor).
- * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts
+ * Tests: apps/server/test/learningDesign/content/editorTextsInstalled.test.ts
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

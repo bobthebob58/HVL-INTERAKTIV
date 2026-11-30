@@ -9,12 +9,18 @@
 #   «» for quotation marks. Run `npm run content:check`.
 status: draft
 core:
+  missingTranslation:
+    en: '[Missing translation :key]'
+    nn: '[Manglar omsetjing :key]'
   illegalDecimalNumber:
     en: ':property can only contain numbers with max :decimals decimals.'
     nn: ':property kan berre innehalde tal med høgst :decimals desimalar.'
+  exceedsMax:
+    en: 'The :property value exceeds the maximum of :max.'
+    nn: '«:property» er over den høgste verdien, :max.'
   listExceedsMax:
     en: 'The list exceeds the maximum of :max items.'
-    nn: 'Talet på element i lista er over det høgste talet, :max element.'
+    nn: 'Lista kan ha høgst :max element.'
   belowMin:
     en: 'The :property value is below the minimum of :min.'
     nn: '«:property» er mindre enn den lågaste verdien, :min.'
@@ -24,12 +30,30 @@ core:
   removeImage:
     en: 'Remove image'
     nn: 'Fjern bilete'
+  confirmImageRemoval:
+    en: 'This will remove your image. Are you sure you wish to proceed?'
+    nn: 'Dette fjernar biletet ditt. Er du sikker på at du vil halde fram?'
   changeFile:
     en: 'Change file'
     nn: 'Byt fil'
   changeLibrary:
     en: 'Change content type?'
-    nn: 'Endre innhaldstype'
+    nn: 'Vil du byte innhaldstype?'
+  tooLong:
+    en: 'Field value is too long, should contain :max letters or less.'
+    nn: 'Verdien i feltet er for lang. Skriv høgst :max teikn.'
+  invalidFormat:
+    en: 'Field value contains an invalid format or characters that are forbidden.'
+    nn: 'Verdien i feltet har eit ugyldig format eller teikn som ikkje er tillatne.'
+  confirmChangeLibrary:
+    en: 'By doing this you will lose all work done with the current content type. Are you sure you wish to change content type?'
+    nn: 'Gjer du dette, mistar du alt arbeidet med den noverande innhaldstypen. Er du sikker på at du vil byte innhaldstype?'
+  commonFields:
+    en: 'Text overrides and translations'
+    nn: 'Overstyring og omsetjing av tekstar'
+  commonFieldsDescription:
+    en: 'Here you can edit settings or translate texts used in this content.'
+    nn: 'Her kan du endre innstillingar eller omsetje tekstar som blir brukte i dette innhaldet.'
   tutorial:
     en: 'Tutorial'
     nn: 'Rettleiing'
@@ -42,9 +66,12 @@ core:
   unknownFileUploadError:
     en: 'Unknown file upload error'
     nn: 'Ukjend feil ved opplasting av fil'
+  noSemantics:
+    en: 'Error, could not load the content type form.'
+    nn: 'Feil, kunne ikkje laste skjemaet for innhaldstypen.'
   resetToOriginalLabel:
     en: 'Reset to original'
-    nn: 'Tilbakestill biletet'
+    nn: 'Tilbakestill til originalen'
   loadingImageEditor:
     en: 'Loading image editor, please wait...'
     nn: 'Lastar inn biletredigeringa, ver venleg og vent...'
@@ -54,6 +81,12 @@ core:
   enterVideoUrl:
     en: 'Enter video URL'
     nn: 'Skriv inn nettadressa til videoen'
+  enterAudioTitle:
+    en: 'Paste link or other audio source URL'
+    nn: 'Lim inn ei lenkje eller ein annan URL til lyd'
+  enterVideoTitle:
+    en: 'Paste YouTube link or other video source URL'
+    nn: 'Lim inn ei YouTube-lenkje eller ein annan URL til video'
   addVideoDescription:
     en: 'H5P supports all external video sources formatted as mp4, webm or ogv, like Vimeo Pro, and has support for YouTube and Panopto links.'
     nn: 'H5P støttar alle eksterne videokjelder i formata mp4, webm og ogv, slik som Vimeo Pro, og har støtte for YouTube- og Panopto-lenkjer.'
@@ -87,6 +120,9 @@ core:
   hubPanelLabel:
     en: 'Select content type'
     nn: 'Vel innhaldstype'
+  hideImportantInstructions:
+    en: 'Hide important instructions'
+    nn: 'Gøym viktige instruksjonar'
   hide:
     en: 'Hide'
     nn: 'Gøym'
@@ -219,6 +255,15 @@ core:
   contentTypeUpdateAvailable:
     en: 'Update available'
     nn: 'Oppdatering tilgjengeleg'
+  contentTypeRestricted:
+    en: 'Restricted content type'
+    nn: 'Avgrensa innhaldstype'
+  contentTypeRestrictedDesc:
+    en: 'The use of this content type has been restricted by an administrator.'
+    nn: 'Ein administrator har avgrensa bruken av denne innhaldstypen.'
+  contentTypeNotInstalled:
+    en: 'Content type not installed'
+    nn: 'Innhaldstypen er ikkje installert'
   theContentType:
     en: 'the content type'
     nn: 'innhaldstypen'
@@ -272,7 +317,7 @@ core:
     nn: 'Kan ikkje haldast ansvarleg'
   licenseMustIncludeCopyright:
     en: 'Must include copyright'
-    nn: 'Må ta med opphavsretten'
+    nn: 'Må ta med opphavsrettsmerknaden'
   licenseMustIncludeLicense:
     en: 'Must include license'
     nn: 'Må ta med lisensen'
@@ -300,6 +345,21 @@ core:
   videoQuality:
     en: 'Video quality label'
     nn: 'Namn på videokvaliteten'
+  videoQualityDescription:
+    en: 'This label helps the user identify the current quality of the video. E.g. 1080p, 720p, HD or Mobile'
+    nn: 'Denne merkelappen hjelper brukaren å sjå kva kvalitet videoen har no. Til dømes 1080p, 720p, HD eller Mobil'
+  noContentTypesAvailable:
+    en: 'No content types are available'
+    nn: 'Ingen innhaldstypar er tilgjengelege'
+  noContentTypesAvailableDesc:
+    en: 'Your site is having difficulties connecting to H5P.org and listing the available content types.'
+    nn: 'Nettstaden din har problem med å kople seg til H5P.org og liste opp innhaldstypane som er tilgjengelege.'
+  contentTypeCacheOutdated:
+    en: 'Content type list outdated'
+    nn: 'Lista over innhaldstypar er forelda'
+  contentTypeCacheOutdatedDesc:
+    en: 'Your site is having difficulties connecting to H5P.org to check for content type updates. You may not be able to update or install new content types.'
+    nn: 'Nettstaden din har problem med å kople seg til H5P.org for å sjå etter oppdateringar av innhaldstypar. Det kan hende du ikkje kan oppdatere eller installere nye innhaldstypar.'
   tryAgain:
     en: 'Try again'
     nn: 'Prøv igjen'
@@ -398,7 +458,7 @@ core:
     nn: 'Innhaldet på H5P-utklippstavla kan ikkje brukast her'
   pasteContentRestricted:
     en: 'The content in the clipboard has been restricted on this site'
-    nn: 'Innhaldet på utklippstavla er avgrensa på denne nettstaden'
+    nn: 'Innhaldet på utklippstavla er ikkje tillate på denne nettstaden'
   pasteTooOld:
     en: 'The content in the H5P clipboard is of a lower version (:clip) than what is supported in this context (:local), if possible try to have the content you want to paste upgraded, copy it again and try pasting it here.'
     nn: 'Innhaldet på H5P-utklippstavla har ein lågare versjon (:clip) enn den som kan brukast her (:local). Prøv om mogleg å få innhaldet du vil lime inn, oppgradert, kopier det på nytt og prøv å lime det inn her.'
@@ -428,7 +488,7 @@ core:
     nn: 'Parametrane er øydelagde.'
   libraryMissing:
     en: 'Missing required library %lib.'
-    nn: 'Manglar det påkravde biblioteket %lib.'
+    nn: 'Det påkravde biblioteket %lib manglar.'
   scriptMissing:
     en: 'Could not load upgrades script for %lib.'
     nn: 'Kunne ikkje laste inn oppgraderingsskriptet for %lib.'

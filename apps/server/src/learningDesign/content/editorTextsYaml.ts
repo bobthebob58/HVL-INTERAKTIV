@@ -9,8 +9,9 @@
  *   - The schema is strict: an unknown key is a problem at its own line.
  *   - A key is a plain identifier (letters and digits), never one that would reach a prototype.
  *   - Every text is trimmed, one line and at most 600 characters. `en` holds no `<` or `>`; HVL's text holds none of
- *     `<`, `>`, `"`, `'` and `` ` ``, because H5P's editor joins its texts into markup and into attributes quoted
- *     with either quotation mark (D-166).
+ *     `<`, `>`, `&`, `"`, `'` and `` ` ``: H5P's editor joins its texts into markup and into attributes in double
+ *     quotation marks, and shows some as plain text, where an `&` entity would read as written; `'` and `` ` `` are
+ *     refused as a margin (D-166).
  *   - HVL's text holds exactly the placeholders of its `en` (`:title`, `%lib`), each as often, so H5P fills them.
  * Collaborators: ./editorTextsContent.ts, ./contentText.ts.
  * Tests: apps/server/test/learningDesign/content/editorTextsContent.test.ts
@@ -34,10 +35,11 @@ const englishText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH }).refine(
   'must not hold < or > (a text whose English holds markup is left to the editor)',
 );
 
-// SECURITY: H5P's editor joins these texts into markup and into attributes quoted with " or ' (D-166).
+// SECURITY: H5P's editor joins these texts into markup and into attributes in double quotation marks; ' and ` are
+// refused as a margin, and & because some places show a text as plain text (D-166).
 const ownText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH }).refine(
-  (text) => !/[<>"'`]/.test(text),
-  'must not hold < > " \' or ` (write «» for quotation marks and ’ for an apostrophe)',
+  (text) => !/[<>&"'`]/.test(text),
+  'must not hold < > & " \' or ` (write «» for quotation marks, ’ for an apostrophe and «og» for &)',
 );
 
 /** The placeholders of a text, sorted, each as often as it occurs. */

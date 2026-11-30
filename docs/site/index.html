@@ -7197,8 +7197,8 @@ because H5P&#39;s editor upgrades it, so authors whose students have saved progr
 the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
 until HVL&#39;s language advisers and ALU review them (Q2, Q17), and an activity keeps the texts it was saved with.
-The editor&#39;s own words (its buttons, dialogs and messages) come from HVL&#39;s drafts in Nynorsk and Bokmål (D-166),
-except three whose English holds markup. The metadata and licence forms and some shared buttons, from the H5P
+The editor&#39;s own words (its buttons, dialogs and messages) come from HVL&#39;s drafts in Nynorsk and Bokmål (D-166)
+wherever the editor&#39;s own file is English, Bokmål or a mix; three whose English holds markup stay English. The metadata and licence forms and some shared buttons, from the H5P
 server library, stay Bokmål or English for a Nynorsk author. Most other editor labels, the <code>H5PEditor.*</code> libraries&#39; strings
 and less common sub-content stay English. Three
 texts no language file reaches are listed in the upstream register (<code>UPSTREAM_ENGLISH_TEXTS</code>): H5P.Video&#39;s
@@ -15547,8 +15547,8 @@ gate, so it waits for the next step that has it.</li>
 <h3 id="decisions--d-166--step-49-h5ps-editor-itself-speaks-nynorsk-from-hvls-texts-in-content-h5p-008-amends-d-111" tabindex="-1">D-166 · Step 49: H5P&#39;s editor itself speaks Nynorsk, from HVL&#39;s texts in <code>content/</code> (H5P-008; amends D-111)</h3>
 <ul>
 <li><strong>Context:</strong> the editor&#39;s own words (its buttons, dialogs and messages, <code>H5PEditor.language.core</code>) come from the
-pinned editor&#39;s <code>language/nn.js</code> and <code>nb.js</code>, which Lumi loads after the English file for an author whose interface
-language is <code>nn</code> or <code>nb</code>. Of the 255 texts in <code>nn.js</code>, 155 are still English («Use», «Add title», «Paste &amp;
+pinned editor&#39;s <code>language/nn.js</code> and <code>nb.js</code>, which Lumi loads instead of the English file for an author whose
+interface language is <code>nn</code> or <code>nb</code>. Of the 255 texts in <code>nn.js</code>, 155 are still English («Use», «Add title», «Paste &amp;
 Replace», «Collapse all content», the licence and metadata dialogs) and about 59 are the Bokmål of <code>nb.js</code> («Fjern
 bilde», «Laster inn»); <code>nb.js</code> leaves 6 in English. The editor&#39;s files are fetched at a pinned commit and checked by
 SHA-256 (D-022, D-027), so they cannot be edited, and D-111&#39;s overlay reaches the content types&#39; language files,
@@ -15560,21 +15560,33 @@ text in the file&#39;s language. They are drafts until HVL&#39;s language advise
 two files come together, like D-111&#39;s three, but on their own: while neither exists, the editor keeps its own
 texts.</li>
 <li><strong>Their rules</strong> (<code>apps/server/src/learningDesign/content/editorTextsYaml.ts</code>): a key is a plain identifier, never
-one that reaches a prototype; a text is one line of at most 600 characters and holds no <code>&lt;</code>, <code>&gt;</code>, <code>&quot;</code>, <code>&#39;</code> or
-<code>`</code>; and it holds exactly the placeholders of its <code>en</code> (<code>:title</code>, <code>%lib</code>). The server refuses to start
+one that reaches a prototype; a text is one line of at most 600 characters and holds no <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>&quot;</code>, <code>&#39;</code>
+or <code>`</code>; and it holds exactly the placeholders of its <code>en</code> (<code>:title</code>, <code>%lib</code>). The server refuses to start
 otherwise, naming the file, line and key, as for D-111&#39;s files.</li>
-<li><strong>SECURITY:</strong> H5P&#39;s editor builds markup and attributes by joining its texts into strings, quoted with either
-quotation mark, so a text that could hold markup or end an attribute is refused, and a placeholder H5P fills
+<li><strong>SECURITY:</strong> H5P&#39;s editor builds markup and attributes by joining its texts into strings, with attributes in
+double quotation marks, so a text that could hold markup or end an attribute is refused (the single quotation
+mark and the backtick too, as a margin; <code>&amp;</code> because some places show a text as plain text, where an entity would
+read as written), and a placeholder H5P fills
 stays where H5P expects it. <code>npm run content:check</code> also compares each <code>en</code> with the installed editor&#39;s
-<code>language/en.js</code> and refuses a key the editor does not have or whose text is not a string. To read that file it
+<code>language/en.js</code> and refuses a key the editor does not have as a text of its own (an inherited name such as <code>toString</code> too). On a
+maintainer&#39;s machine without the fetched editor the summary says the comparison was skipped; in CI that is a
+problem. To read that file it
 runs it in a new context with a time limit: the file holds one assignment, it is the pinned editor&#39;s checked by
 SHA-256 and served to every author&#39;s browser, and only the check command reads it; the server never runs it.</li>
 <li><strong>How they reach the editor:</strong> the editor page&#39;s integration object carries the texts of the author&#39;s interface
 language (<code>hvlEditorTexts</code>, <code>apps/server/src/h5p/render/editorIntegration.ts</code>), none for English. H5P&#39;s editor
 frame copies that object, and a theme script, <code>packages/hvl-h5p-theme/src/editorTexts.js</code>, loaded after the
 editor&#39;s language file, replaces those keys in <code>H5PEditor.language.core</code>; a key the loaded editor does not have
-as a text is skipped. The editor&#39;s own script on the page that holds the frame keeps its language file, whose
-one text there («Lastar…») is already Nynorsk.</li>
+as a text is skipped. The same script runs on the page that holds the frame, which shares that language object;
+the one text the editor shows there («Lastar…») is the editor&#39;s own Nynorsk.</li>
+<li><strong>What the Nynorsk file covers:</strong> 205 texts: every text of <code>nn.js</code> that is English, Bokmål or a mix of the two,
+found by reading all 255 against the English and Bokmål files. The 46 texts <code>nn.js</code> already has in Nynorsk
+(«Legg til», «Lastar opp fil, ver venleg og vent...») stay its own.</li>
+<li><strong>A11Y:</strong> one button of the editor shows <code>hide</code> and is named by <code>hideImportantInstructions</code> (<code>h5peditor.js</code>&#39;s
+important instructions). The full gate&#39;s editor scans (<code>axeEditor.a11y.test.ts</code>, Blanks and DragText) found
+HVL&#39;s «Gøym» against <code>nn.js</code>&#39;s «Skjul viktige instruksjonar», a name without its visible word (WCAG 2.5.3); the
+file now has «Gøym viktige instruksjonar», a content test keeps the two together, and the README tells editors.
+No other text of the editor or its content-type picker names a button with a different text than it shows.</li>
 </ul>
 </li>
 <li><strong>What this step leaves:</strong> the three texts whose English holds markup (<code>uploadInstructionsContent</code>,
@@ -15583,7 +15595,7 @@ client strings, and its metadata and licence forms), whose <code>nn</code> files
 labels beyond D-111&#39;s four types. Each is a step of its own.</li>
 <li><strong>Test:</strong> <code>apps/server/test/learningDesign/content/editorTextsContent.test.ts</code> (the repository&#39;s files load; a
 text with markup, a quotation mark or a missing placeholder is refused; <code>content:check</code> refuses an <code>en</code> that is not
-the editor&#39;s or a key it lacks); <code>packages/hvl-h5p-theme/test/editorTexts.test.ts</code>;
+the editor&#39;s or a key it lacks, in <code>editorTextsInstalled.test.ts</code>); <code>packages/hvl-h5p-theme/test/editorTexts.test.ts</code>;
 <code>apps/server/test/h5p/render/editorIntegration.test.ts</code>; and <code>apps/server/test/h5p/editorTexts.browser.int.test.ts</code>
 in the real editor, for a Nynorsk, a Bokmål and an English author.</li>
 <li><strong>Consequences:</strong> D-111&#39;s overlay is unchanged. <code>content/h5p-tekstar/README.md</code> names the two files; the Evaluator

@@ -18,8 +18,11 @@ while none of them exists, the content types keep their own texts; if only some 
 names each missing file. The two editor-texts files come together in the same way, on their own.
 
 In the editor-texts files, each text keeps the placeholders of its English text (`:title`, `%lib`), which the editor
-fills in, and holds no `<`, `>`, `"`, `'` or `` ` ``: write «» for quotation marks and ’ for an apostrophe. A text
-whose English holds markup is left to the editor.
+fills in, and holds no `<`, `>`, `&`, `"`, `'` or `` ` ``: write «» for quotation marks, ’ for an apostrophe and
+«og» for &. A text whose English holds markup is left to the editor, and so is a text the editor's own Nynorsk file
+already has in Nynorsk. One button shows one text and is read aloud by another: its visible word, `hide` («Gøym»),
+must stay the start of its spoken name, `hideImportantInstructions` («Gøym viktige instruksjonar»), so change the two
+together (WCAG 2.5.3; the editor's accessibility scans fail otherwise).
 
 ## Status
 
@@ -31,7 +34,7 @@ The first three files were written on 2026-11-05 (S6), the two editor-texts file
 |---|---|---|
 | `library-texts.nn.yaml`, `library-texts.nb.yaml` | The student's buttons and messages of MultiChoice, QuestionSet, InteractiveBook and BranchingScenario first, then InteractiveVideo, ImageHotspots, CoursePresentation, TrueFalse, MarkTheWords, SingleChoiceSet, Summary (Bokmål) and Essay; the editor's labels of those fields for the first four; the editor's toolbar words in CoursePresentation and InteractiveVideo (H5P.DragNBar: «Lim inn», «Rediger» …) | The wording. The content types' other English labels in the editor are not translated yet |
 | `video-guidance.yaml` | One text in three languages, under the video field of InteractiveVideo and of H5P.Video (which CoursePresentation, Column, InteractiveBook and BranchingScenario use) | The wording, and whether to name HVL's Panopto address |
-| `editor-texts.nn.yaml`, `editor-texts.nb.yaml` | 185 of the editor's own texts in Nynorsk, where its Nynorsk file is English or Bokmål: the content-type picker and upload, copy and paste, the licence and metadata dialogs, «Fald saman alt innhald», and its messages; 4 in Bokmål | The wording, and the terms (for example *utklippstavle*, *loggføre*, *underlisensiere*) |
+| `editor-texts.nn.yaml`, `editor-texts.nb.yaml` | 205 of the editor's own texts in Nynorsk, where its Nynorsk file is English, Bokmål or a mix: the content-type picker and upload, copy and paste, the editor's own words in the licence and metadata dialogs (the form fields that come from the H5P server library stay Bokmål), «Fald saman alt innhald», and its messages; 4 in Bokmål | The wording, and the terms (for example *utklippstavle*, *loggføre*, *underlisensiere*) |
 
 ## What changes, and what does not
 
