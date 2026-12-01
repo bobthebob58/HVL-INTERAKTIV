@@ -13,7 +13,8 @@
  *     the last page that has any.
  *   - Archiving asks first with the Canvas count (../sharing/useArchiveQuestion.tsx); a restore and a hand-over say
  *     what happened in the status region and reload the page; a refusal is shown in words with ✗ until the next
- *     action, search or page. A press on «Hent fram att» while that restore is on its way sends nothing.
+ *     action, search or page. A press on «Hent fram att» sends nothing while that restore is on its way, nor after
+ *     it until the list is fetched again.
  * Collaborators: ../../api/adminApi.ts, ../../api/archiveApi.ts, ./AdminContentTable.tsx, ./HandOverDialog.tsx,
  *   ../sharing/useArchiveQuestion.tsx, ../../config/typedText.ts.
  * Tests: apps/web/test/features/AdminView.test.tsx
@@ -65,6 +66,8 @@ export function AdminWorkspace() {
       const last = result.ok ? Math.max(1, Math.ceil(result.data.total / ADMIN_PAGE_SIZE)) : wanted.page;
       if (result.ok && result.data.items.length === 0 && last < wanted.page)
         return setWanted({ ...wanted, page: last });
+      // WHY: a restore's button stays on the page until this fresh list arrives; until then it sends nothing.
+      restoring.current.clear();
       setData(result.ok ? result.data : 'failed');
     });
     return () => {
@@ -84,9 +87,10 @@ export function AdminWorkspace() {
     restoring.current.add(item.id);
     setProblem(undefined);
     void restoreContent(item.id, auth).then((result) => {
-      restoring.current.delete(item.id);
-      if (!result.ok)
+      if (!result.ok) {
+        restoring.current.delete(item.id);
         return setProblem(result.error?.message ?? t('home.restoreFailed', locale, { title: item.title }));
+      }
       announce(t('home.restored', locale, { title: item.title }));
       reload();
     });

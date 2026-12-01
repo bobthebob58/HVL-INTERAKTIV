@@ -12,8 +12,9 @@
  *   - Authors also get their archived activities with «Hent fram att» (./ArchivedList.tsx, D-181); a restore is said
  *     in the status region and reloads both lists; a refused one is shown in words with ✗. After an archive
  *     (`?arkivert=1`) the page says once where it went: the flag is taken off the address, so a reload does not repeat
- *     it, and a restore ends it. A press while that restore is on its way sends nothing; after it, focus moves to
- *     «Aktivitetane dine», since the pressed button has left the page (A11Y, WCAG 2.4.3).
+ *     it, and a restore ends it. A press sends nothing while that restore is on its way, nor after it until the list
+ *     is fetched again. After it, focus moves to «Aktivitetane dine», since the pressed button has left the page
+ *     (A11Y, WCAG 2.4.3).
  * Collaborators: ../../api/usePortalSession.ts, ../../api/contentApi.ts, ../../api/archiveApi.ts, ./ActivityList.tsx,
  *   ./ArchivedList.tsx,
  *   ../../components/LoginPrompt.tsx, ../../app/(portal)/page.tsx.
@@ -94,7 +95,10 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
     // PRIVACY: a learner has no activities of their own, so the archive is not asked for.
     if (author) {
       void listArchivedContent(auth).then((result) => {
-        if (active && result.ok) setArchived(result.data.items);
+        if (!active || !result.ok) return;
+        // WHY: a restored activity's button stays until this fresh list arrives; until then it sends nothing.
+        restoring.current.clear();
+        setArchived(result.data.items);
       });
     }
     return () => {
@@ -106,9 +110,10 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
     restoring.current.add(item.id);
     setProblem(undefined);
     void restoreContent(item.id, auth).then((result) => {
-      restoring.current.delete(item.id);
-      if (!result.ok)
+      if (!result.ok) {
+        restoring.current.delete(item.id);
         return setProblem(result.error?.message ?? t('home.restoreFailed', locale, { title: item.title }));
+      }
       setArchivedNotice(false);
       activitiesHeading.current?.focus();
       announce(t('home.restored', locale, { title: item.title }));

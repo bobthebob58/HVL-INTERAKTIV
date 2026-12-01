@@ -11,7 +11,9 @@
  *     restored in the meantime stays too.
  *   - One activity at a time, oldest archive first, at most `ARCHIVE_REMOVAL_BATCH` removed per run and at most ten
  *     times as many tried; the next run takes the rest. A removal that fails is counted and tried again the next run;
- *     within a run an activity is tried once, so ones that keep failing do not hold back the others.
+ *     within a run an activity is tried once, so ones that keep failing do not hold back the others. A run that
+ *     outlasts its lease (slow storage) can overlap the next node's run; each removal holds its activity's write
+ *     lock and reads it again, so none is done twice.
  *   - Each removal writes `content.delete` with no actor (./ContentDeleter.ts). The log line carries only the counts.
  * Collaborators: ./ContentDeleter.ts, ../h5p/storage/PrismaContentStorage.ts, ../jobs/LeasedIntervalJob.ts,
  *   ../server/main.ts.

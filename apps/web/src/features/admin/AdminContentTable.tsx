@@ -8,8 +8,8 @@
  *   - The state is a word, never colour alone: «Utkast», «Publisert», or «Arkivert, blir sletta <dag>» (UD-003).
  *   - A11Y: a captioned table whose title cells are row headers; every action button names its activity (visible
  *     verb first, the title for screen readers) so the buttons can be told apart (WCAG 2.4.6, 2.5.3).
- *   - A live activity offers «Overlat» and «Arkiver»; an archived one «Overlat» and «Hent fram att». The owner's
- *     unknown name is said in words.
+ *   - A live activity offers «Overlat» and «Arkiver»; an archived one «Overlat», and «Hent fram att» until its
+ *     removal day (after it the server refuses a restore, D-181). The owner's unknown name is said in words.
  *   - PRIVACY: no learner's answer, result or count is shown; the owner by display name only.
  * Collaborators: ./AdminWorkspace.tsx, ../insight/ScrollTable.tsx, ../../components/StatusBadge.tsx,
  *   ../../i18n/formatDate.ts.
@@ -22,6 +22,10 @@ import { formatDateTime, formatLongDate } from '../../i18n/formatDate';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t, type MessageKey } from '../../i18n/translate';
 import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from '../insight/ScrollTable';
+
+/** Whether an archived activity can still be restored: its removal day has not come (D-181). */
+const restorable = (item: AdminContentItem): boolean =>
+  item.removeAfter !== null && Date.parse(item.removeAfter) > Date.now();
 
 /** The table's actions on one activity. */
 export interface AdminRowActions {
@@ -95,19 +99,20 @@ export function AdminContentTable({
                   title={item.title}
                   onClick={() => actions.onHandOver(item)}
                 />
-                {item.archivedAt ? (
-                  <ActionButton
-                    verb={t('home.restore', locale)}
-                    title={item.title}
-                    onClick={() => actions.onRestore(item)}
-                  />
-                ) : (
+                {item.archivedAt === null ? (
                   <ActionButton
                     verb={t('archive.button', locale)}
                     title={item.title}
                     onClick={() => actions.onArchive(item)}
                   />
-                )}
+                ) : null}
+                {restorable(item) ? (
+                  <ActionButton
+                    verb={t('home.restore', locale)}
+                    title={item.title}
+                    onClick={() => actions.onRestore(item)}
+                  />
+                ) : null}
               </div>
             </td>
           </tr>

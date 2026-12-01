@@ -30,8 +30,11 @@ export interface FakeAnswer {
   readonly headers?: Record<string, string>;
 }
 
-/** Answers keyed by `METHOD /path`; a function answers each call afresh. */
-export type FakeRoutes = Record<string, FakeAnswer | ((request: RecordedRequest) => FakeAnswer)>;
+/** Answers keyed by `METHOD /path`; a function answers each call afresh, at once or later (a promise). */
+export type FakeRoutes = Record<
+  string,
+  FakeAnswer | ((request: RecordedRequest) => FakeAnswer | Promise<FakeAnswer>)
+>;
 
 /**
  * Replaces `fetch` for the current test (restored by ./cleanup.ts).
@@ -51,7 +54,9 @@ export function fakeFetch(routes: FakeRoutes): RecordedRequest[] {
     };
     requests.push(request);
     const route = routes[`${request.method} ${path}`];
-    const answer = typeof route === 'function' ? route(request) : (route ?? { status: 404, body: {} });
+    const answer = await (typeof route === 'function'
+      ? route(request)
+      : (route ?? { status: 404, body: {} }));
     if (answer.raw !== undefined) {
       return new Response(answer.raw, { status: answer.status, headers: answer.headers ?? {} });
     }

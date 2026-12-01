@@ -69,6 +69,7 @@ describeWithServices('[PROD-016] the removal of archived activities after 30 day
     expect([await exists(expired), await exists(exactly)]).toEqual([false, false]);
     expect([await exists(recent), await exists(live)]).toEqual([true, true]);
     expect(removed).not.toContain(recent);
+    await tb.db.h5PContent.update({ where: { id: recent }, data: { archivedAt: null } });
   });
 
   it('[DATA-007] each removal writes content.delete with no actor, the owner and the status it had', async () => {

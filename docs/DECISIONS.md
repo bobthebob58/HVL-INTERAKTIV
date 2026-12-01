@@ -8315,7 +8315,11 @@ loading of one spec per session are kept.
   activity is archived is sent at the next tick after the restore; when the archive outlasted the job's 24-hour
   retry window (D-104), that send is its last try, and a refusal fails it, so the teacher sends it again from the
   grade status, as after any long outage. A sharing, co-author or bank-listing change does not take the write lock:
-  one whose check passed just before the archive still lands, and a restore brings the activity back with it.
+  one whose check passed just before the archive still lands, and a restore brings the activity back with it. Such a
+  change that lands between an archive's, a restore's or a hand-over's read and its write also has its newer «last
+  changed» date set back to the one read; the content cannot change unseen there, since saves take the lock. A
+  removal run that outlasts its hour can overlap the next server's run; each removal still holds its activity's
+  write lock, so none is done twice. On `/admin`, an archived activity past its removal day offers no restore.
 - **Test:** integration tests of each list and way in, of archive and restore and their rules, and of the removal job
   (after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.
 

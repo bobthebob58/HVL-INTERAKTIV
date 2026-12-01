@@ -1,8 +1,9 @@
 /**
  * Tests the start page's «Arkivert» section (D-181): an author sees their archived activities with the day each will
  * be removed and «Hent fram att»; a restore asks the server once, says so in the status region and brings the
- * activity back to the list; a refused one is shown in words with ✗; the start page says once when an activity was
- * just archived; a learner is not asked for the archive, and an author with nothing archived sees no section.
+ * activity back to the list, and a second press before the lists come again sends nothing; a refused one is shown
+ * in words with ✗; the start page says once when an activity was just archived; a learner is not asked for the
+ * archive, and an author with nothing archived sees no section.
  *
  * Spec: PROD-016, UD-006
  */
@@ -11,7 +12,7 @@ import type { ContentSummary } from '@hvl-interaktiv/api-contract';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PortalHome } from '../../src/features/portal/PortalHome';
-import { errorBody, fakeFetch, type FakeRoutes } from '../support/fakeFetch';
+import { errorBody, fakeFetch, type FakeAnswer, type FakeRoutes } from '../support/fakeFetch';
 
 const ID = '7d3c1a8e-5b2f-4c1d-9e8f-0a1b2c3d4e5f';
 const session = (roles: string[]) => ({
@@ -82,6 +83,31 @@ describe('[PROD-016] the start page’s archive', () => {
     expect(posts.map((r) => [r.path, r.headers['x-csrf-token']])).toEqual([
       [`/api/content/${ID}/restore`, 'csrf-1'],
     ]);
+  });
+
+  it('[PROD-016] a second press after the restore is answered, before the lists come again, sends nothing', async () => {
+    // Arrange: the archive's second answer waits until the test lets it go
+    let calls = 0;
+    let release: () => void = () => undefined;
+    const later = new Promise<FakeAnswer>(
+      (resolve) => (release = () => resolve({ status: 200, body: { items: [] } })),
+    );
+    const requests = start({
+      'GET /api/content': { status: 200, body: { items: [] } },
+      'GET /api/archived-content': () =>
+        (calls += 1) === 1 ? { status: 200, body: { items: [ARCHIVED] } } : later,
+      [`POST /api/content/${ID}/restore`]: { status: 204 },
+    });
+    const button = await screen.findByRole('button', { name: 'Hent fram att «Celler og vev»' });
+    // Act
+    fireEvent.click(button);
+    await screen.findByText('«Celler og vev» er henta fram att.');
+    await waitFor(() => expect(calls).toBe(2));
+    fireEvent.click(button);
+    release();
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Arkivert' })).toBeNull());
+    expect(requests.filter((r) => r.method === 'POST')).toHaveLength(1);
   });
 
   it('[PROD-016] a refused restore is shown in words with ✗, and the activity stays under «Arkivert»', async () => {
