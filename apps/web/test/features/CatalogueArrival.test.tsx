@@ -1,7 +1,9 @@
 /**
  * Tests for arriving at the guide page's catalogue by its address (`#monsterkatalog`, as the planner's «Lag frå
  * mønster» and a pattern page's way back link to it): once the content has loaded, the catalogue's heading takes
- * focus, only that first time, and an address without the fragment leaves focus alone.
+ * focus, only that first time, and an address without the fragment leaves focus alone, also when the fragment is
+ * written into the address after the page opened (as the catalogue's filters write it) but before the first-load
+ * focus has run.
  *
  * Spec: PED-031, PED-003, UD-006
  */
@@ -76,6 +78,28 @@ describe('[PED-031] arriving at the catalogue from the planner', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     // Assert
     expect(document.activeElement).not.toBe(heading);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('[UD-006] decides when the page opens: a fragment written later, before the first-load focus, leaves focus alone', async () => {
+    // Arrange: the content is held back until the address has changed
+    resetNavigation('/laeringsdesign?fase=underveis');
+    fakeFetch(studioRoutes(NO_GUIDE));
+    const answer = globalThis.fetch;
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    vi.stubGlobal(
+      'fetch',
+      async (...request: Parameters<typeof fetch>) => (await released, answer(...request)),
+    );
+    render(page('nn'));
+    // Act: the address gains the fragment, as «Vis alle mønstera» writes it, before the first-load focus runs
+    window.history.replaceState(null, '', '/laeringsdesign#monsterkatalog');
+    release();
+    const catalogue = await screen.findByRole('region', { name: 'Mønsterkatalogen' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Assert
+    expect(document.activeElement).not.toBe(within(catalogue).getByRole('heading', { level: 2 }));
     expect(document.activeElement).toBe(document.body);
   });
 });
