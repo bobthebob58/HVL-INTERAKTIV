@@ -16044,19 +16044,20 @@ the session behind the cookie was still that person&#39;s: after someone else si
 page of the first person would repeat its request as the second.</li>
 <li><strong>Decision — results go when the page is hidden (LTI-010, H5P-009).</strong> The bridge makes the same flush on
 <code>visibilitychange</code> to <code>hidden</code> as on <code>pagehide</code>: everything not acknowledged, the batch in flight included, in one
-<code>keepalive</code> request, oldest first, within the limits of D-115. The flush becomes the batch in flight, so the 2 s
-timer sends nothing newer until it is answered, and the server stores results in the order they were made (the
-<code>latest</code> and <code>mastery</code> scores of D-104 and D-115 read that order); a flush the server did not take goes back to the
-head of the queue with the server&#39;s pause or the backoff, like any batch. A hide while the server&#39;s own pause (a 429
-with <code>Retry-After</code>) lasts sends nothing; the bridge&#39;s backoff after a failure does not hold a hide back, and
-<code>pagehide</code>, the last chance, always sends. A browser lets all <code>keepalive</code> bodies on their way carry 64 KiB together
-(the Fetch standard), and a flush on its way keeps its share: while one is on its way, a hide or <code>pagehide</code> sends it
-again, oldest first, only with newer results that fit beside it, and otherwise nothing. A flush of more than half
-the budget is therefore never followed by another; what waits behind it is sent if the page lives on. A batch that
-was on its way without <code>keepalive</code> goes again with it on a hide, and a hidden page sends on the tick with
-<code>keepalive</code>, so a page discarded later does not cancel it. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of <code>xapiBridge.js</code> into
-<code>xapiSending.js</code> (<code>window.hvliXapiSending</code>), loaded just before it, to keep both within DOC-007&#39;s 200 lines; the
-bridge still picks and cuts the statements (<code>XAPI_BRIDGE_FILES</code> lists six scripts).</li>
+<code>keepalive</code> request, oldest first, within the limits of D-115. The flush becomes the batch in flight, so the 2 s timer
+sends nothing newer until it is answered, and the server stores results in the order they were made (the <code>latest</code> and
+<code>mastery</code> scores of D-104 and D-115 read that order); a flush the server did not take goes back to the head of the
+queue with the server&#39;s pause or the backoff, like any batch. A hide while the server&#39;s own pause (a 429 with
+<code>Retry-After</code>) lasts sends nothing; the bridge&#39;s backoff after a failure does not hold a hide back, and <code>pagehide</code>,
+the last chance, is never held back by a pause. A browser lets all <code>keepalive</code> bodies on their way carry 64 KiB
+together (the Fetch standard), and a flush on its way keeps its share: while one is on its way, a hide or <code>pagehide</code>
+sends it again, oldest first, only with newer results that fit beside it, and otherwise nothing. A flush of more than
+half the budget is therefore never followed by another; what waits behind it is sent if the page lives on. A batch
+that was on its way without <code>keepalive</code> goes again with it on a hide, and a hidden page sends on the tick with
+<code>keepalive</code>, so a page discarded later does not cancel it. A statement sent twice is stored once (D-115). Nothing goes
+to browser storage (D-102). The sending moved out of <code>xapiBridge.js</code> into <code>xapiSending.js</code> (<code>window.hvliXapiSending</code>),
+loaded just before it, to keep both within DOC-007&#39;s 200 lines; the bridge still picks and cuts the statements
+(<code>XAPI_BRIDGE_FILES</code> lists six scripts).</li>
 <li><strong>Decision — a refused request is repeated only for the same person (AUTH-003).</strong> Every answer of
 <code>GET /auth/session</code> gives a new same-person proof, <code>personProof</code>: a random nonce and an HMAC of the nonce and the
 internal user ID, under a purpose key of its own (<code>session-person</code>) of the identity key ring (D-055)
@@ -16077,20 +16078,21 @@ nothing a script could compare, and only the server, with the key, can tell. A f
 hash of the user ID that was the same for years on every device; the second read rated that a pseudonymous ID that
 any script on our pages could read, and the proof replaces it. Proofs are stored and logged nowhere; the answer is
 <code>no-store</code> (D-131). A key rotation keeps a person the same person while the old key is in the ring.</li>
-<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts</code> (a hide sends the queue in one <code>keepalive</code>
-request; newer results wait until it is answered; a failed flush keeps the server&#39;s pause; a hide during that pause
-sends nothing and <code>pagehide</code> still does; a hide during the backoff sends; a leave while a flush is on its way sends
-nothing twice, or the flush again with newer results) and <code>xapiBridgeKeepalive.test.ts</code> (a full flush is not sent
-twice; a flush sent again fits beside the first in 64 KiB; a plain batch goes again with <code>keepalive</code> on a hide; a
-hidden page&#39;s tick uses <code>keepalive</code>); <code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real
-player, an answer reaches the server from a page that is hidden and then discarded without <code>pagehide</code>: the test
-crashes the renderer); <code>apps/server/test/auth/session/samePersonProof.test.ts</code> (new for every answer, no user ID,
-its own purpose key, every key of the ring) and <code>apps/server/test/auth/feide/samePersonProof.int.test.ts</code> (the same
-person after a new login, not someone else); <code>apps/web/test/api/csrfRetry.test.ts</code> (same person, someone else, two
-refusals together, an answer that says nothing) and <code>SessionChangedAlert.test.tsx</code> (also: not back on the way back
-to the page, gone after a repeat for the same person); and the end-to-end
-<code>apps/server/e2e/sessionChanged.e2e.test.ts</code> (a page opened by one teacher saves nothing after another signs in in
-the same browser, and says so; it failed on the web app as it was, which saved the change under the second teacher).</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts</code> (a hide sends the queue in one <code>keepalive</code> request;
+newer results wait until it is answered; a failed flush keeps the server&#39;s pause; a hide during that pause sends
+nothing and <code>pagehide</code> still does; a hide during the backoff sends; a leave while a flush is on its way sends nothing
+twice, or the flush again with newer results) and <code>xapiBridgeKeepalive.test.ts</code> (a full flush is not sent twice; a
+flush sent again fits beside the first in 64 KiB; an answered flush gives its share back; a plain batch goes again
+with <code>keepalive</code> on a hide; a hidden page&#39;s tick uses <code>keepalive</code>);
+<code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real player, an answer reaches the server from a
+page that is hidden and then discarded without <code>pagehide</code>: the test crashes the renderer);
+<code>apps/server/test/auth/session/samePersonProof.test.ts</code> (new for every answer, no user ID, its own purpose key, every
+key of the ring) and <code>apps/server/test/auth/feide/samePersonProof.int.test.ts</code> (the same person after a new login, not
+someone else); <code>apps/web/test/api/csrfRetry.test.ts</code> (same person, someone else, two refusals together, an answer that
+says nothing) and <code>SessionChangedAlert.test.tsx</code> (also: not back on the way back to the page, gone after a repeat for
+the same person); and the end-to-end <code>apps/server/e2e/sessionChanged.e2e.test.ts</code> (a page opened by one teacher saves
+nothing after another signs in in the same browser, and says so; it failed on the web app as it was, which saved the
+change under the second teacher).</li>
 <li><strong>A second, independent read and two reviews</strong> (security review: no finding) found the flush beside the timer
 (results out of order) and its pause, the long-lived hash, two refusals together, the alert&#39;s wording after a key
 rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
@@ -16099,8 +16101,9 @@ on its way, a hide held back by the backoff, the alert back on the way back to a
 own session answered again, and a browser test that could end the page before the flush had left. A fourth read of
 that round found a full flush still sent twice when more waited than fitted, a flush sent again that, with the one
 on its way, could exceed the browser&#39;s 64 KiB, a guard without a test, plain requests from a hidden page, the
-queue&#39;s limit worded too tightly, and D-178&#39;s words on eslint&#39;s commands. Each is acted on above, in the tests or in
-the papers.</li>
+queue&#39;s limit worded too tightly, and D-178&#39;s words on eslint&#39;s commands; a last read of those changes found a test
+missing for the budget given back and «always sends» for <code>pagehide</code>. Each is acted on above, in the tests or in the
+papers.</li>
 </ul>
 <h3 id="decisions--d-178--a-reviewed-exception-for-cross-spawns-windows-only-advisory-not-a-three-day-old-update-sec-007" tabindex="-1">D-178 · A reviewed exception for cross-spawn&#39;s Windows-only advisory, not a three-day-old update (SEC-007)</h3>
 <ul>
@@ -16115,11 +16118,12 @@ within nine hours.</li>
 now. No code here hands cross-spawn an argument from outside. eslint calls it only for <code>--inspect-config</code> (<code>npx @eslint/config-inspector@latest</code> with the local configuration&#39;s own paths) and <code>--env-info</code> (the versions of npm and
 Node), which a developer types and no script of this repository runs. <code>@prisma/dev</code> loads only
 <code>foreground-child/proxy-signals</code>, not the part that calls cross-spawn, and starts its engine with Node&#39;s own
-<code>child_process</code>. The service, GitHub&#39;s runners and the development container also run Linux, where the batch-file
-path does not exist. On Windows, <code>npx</code> and <code>npm</code> are batch files, so a contributor there could reach that path, but
-only with eslint&#39;s own arguments and their own paths, which no attacker shapes. Taking a three-day-old release that had three versions in nine hours would
-trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
-review once it has settled, before the exception expires. The owner can choose the update instead.</li>
+<code>child_process</code>. The service, GitHub&#39;s runners and the development container also run Linux, where the batch-file path
+does not exist. On Windows, <code>npx</code> and <code>npm</code> are batch files, so a contributor there could reach that path, but only
+with eslint&#39;s own arguments and their own paths, which no attacker shapes. Taking a three-day-old release that had
+three versions in nine hours would trade a risk that cannot occur here for a supply-chain one. Dependabot offers
+7.1.x; it is taken by its usual review once it has settled, before the exception expires. The owner can choose the
+update instead.</li>
 <li><strong>Test:</strong> <code>npm run check:audit</code> passes with the exception; <code>auditExceptionRules.mjs</code> (D-145) holds its fields, its
 date of at most 120 days and its package.</li>
 </ul>

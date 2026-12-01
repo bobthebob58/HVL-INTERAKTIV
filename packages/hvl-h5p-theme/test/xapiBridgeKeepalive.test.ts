@@ -2,8 +2,9 @@
  * Tests that the xAPI bridge keeps its `keepalive` requests within what a browser lets them carry together (jsdom,
  * with its 2-second timer and the server's answers driven by hand): every `keepalive` body still on its way counts
  * against 64 KiB (the Fetch standard), so a flush sent again beside one on its way goes only when newer results fit
- * beside it, and a full flush is never sent twice. A batch that was on its way without `keepalive` goes again with it
- * when the page is hidden, and a hidden page sends on the tick with `keepalive` (D-177).
+ * beside it, a full flush is never sent twice, and an answered flush gives its share back. A batch that was on its way
+ * without `keepalive` goes again with it when the page is hidden, and a hidden page sends on the tick with `keepalive`
+ * (D-177).
  *
  * Spec: LTI-010
  */
@@ -51,6 +52,20 @@ describe('[LTI-010] the bridge’s keepalive requests', () => {
     expect(ids(again).slice(0, 10)).toEqual(ids(flush));
     expect(again?.body.statements.length).toBeGreaterThan(10);
     expect((flush?.bytes ?? 0) + (again?.bytes ?? 0)).toBeLessThanOrEqual(KEEPALIVE_BYTES);
+  });
+
+  it('[LTI-010] an answered flush gives its share of the 64 KiB back, so the next flush is full again', async () => {
+    // Arrange: the hide's flush of about 58 KB is taken
+    const page = pageWithLarge(80);
+    page.visibility('hidden');
+    await page.answer(0, 202);
+    // Act
+    page.pagehide();
+    // Assert: the next items, as many as the first flush carried
+    const [flush, next] = page.requests;
+    expect(page.requests.map((r) => r.keepalive)).toEqual([true, true]);
+    expect(next?.body.statements.length).toBe(flush?.body.statements.length);
+    expect(ids(next).filter((id) => ids(flush).includes(id))).toEqual([]);
   });
 
   it('[LTI-010] a hide while a tick’s batch is on its way sends that batch again with keepalive', () => {
