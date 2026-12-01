@@ -143,7 +143,7 @@ describeA11y('[UD-030] axe and the sizes of the warmer look', (env) => {
     );
   });
 
-  it('[UD-005] in the player on a phone, answer rows and buttons are 48 px high and the progress dots 24 px apart', async () => {
+  it('[UD-005] on a phone, answer rows and buttons are 48 px, a chosen row stands out, dots are 24 px apart', async () => {
     // Arrange
     const { app, browser } = env();
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -180,7 +180,13 @@ describeA11y('[UD-030] axe and the sizes of the warmer look', (env) => {
         };
       }),
     );
+    await rows.first().click();
+    await page.mouse.move(1, 1);
+    const fills = await rows.evaluateAll((all) =>
+      all.slice(0, 2).map((row) => getComputedStyle(row).backgroundColor),
+    );
     // Assert
+    expect(fills[0]).not.toBe(fills[1]);
     expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(48 - ROUNDING);
     expect(buttons.length).toBeGreaterThan(0);
     expect(Math.min(...buttons)).toBeGreaterThanOrEqual(48 - ROUNDING);

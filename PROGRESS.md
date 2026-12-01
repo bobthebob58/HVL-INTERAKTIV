@@ -5625,7 +5625,13 @@ Append one entry per session: date, session, what was done, gate output, and any
       circles' own box clips them, and the band grows with its text;
     - documents: D-183 said the shadow came from Mørk blå 2 and that the brand colours were drawn only on the band
       (the phase tiles' stripes use them too), and that every page's `h1` is Georgia (the server's own pages keep
-      Arial); the meeting brief's «On main» row lagged.
+      Arial); the meeting brief's «On main» row lagged;
+    - found after the pull request opened, by the code review of the next step's diff: the answer-row rule outranked
+      H5P's own chosen-row and hover rules (0,5,0 against 0,4,0), so a chosen answer looked like the others until
+      checked. The row's colours now sit in a weaker rule (0,3,0), which every state rule outranks; the phone test now
+      chooses an answer and expects its row to differ from an open one (before the change both were white). The file
+      passed as written (69 s), with every answer 1.5 s late (338 s) and with every processor busy (109 s); H5P's
+      feedback browser tests (25) and the theme's tests (293) pass.
 
     The new browser checks (page width and focus ring) failed on the build from before the corrections, on the
     Innsikt tab at 390 px in all three colour modes and on the start page's ring in light mode, and pass after. The

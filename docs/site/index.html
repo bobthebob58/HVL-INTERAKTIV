@@ -22335,7 +22335,13 @@ its circles by hiding everything that overflowed it, so it could also have cut i
 circles&#39; own box clips them, and the band grows with its text;</li>
 <li>documents: D-183 said the shadow came from Mørk blå 2 and that the brand colours were drawn only on the band
 (the phase tiles&#39; stripes use them too), and that every page&#39;s <code>h1</code> is Georgia (the server&#39;s own pages keep
-Arial); the meeting brief&#39;s «On main» row lagged.</li>
+Arial); the meeting brief&#39;s «On main» row lagged;</li>
+<li>found after the pull request opened, by the code review of the next step&#39;s diff: the answer-row rule outranked
+H5P&#39;s own chosen-row and hover rules (0,5,0 against 0,4,0), so a chosen answer looked like the others until
+checked. The row&#39;s colours now sit in a weaker rule (0,3,0), which every state rule outranks; the phone test now
+chooses an answer and expects its row to differ from an open one (before the change both were white). The file
+passed as written (69 s), with every answer 1.5 s late (338 s) and with every processor busy (109 s); H5P&#39;s
+feedback browser tests (25) and the theme&#39;s tests (293) pass.</li>
 </ul>
 <p>The new browser checks (page width and focus ring) failed on the build from before the corrections, on the
 Innsikt tab at 390 px in all three colour modes and on the start page&#39;s ring in light mode, and pass after. The

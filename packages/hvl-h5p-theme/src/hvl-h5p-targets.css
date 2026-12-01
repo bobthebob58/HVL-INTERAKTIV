@@ -83,16 +83,21 @@
   border-width: 3px;
 }
 
-/* WHY: D-183: MultiChoice's answer options as full-width rows at least 3 rem (48 px) high with a rounded border, as
-   the owner's phone mock-up draws them; the boundary is ink-muted, 3 : 1 or more on white (WCAG 1.4.11). A chosen,
-   right or wrong row keeps its own colours (the library's and ./hvl-h5p-feedback.css, both more specific). Not inside
-   Course Presentation, whose slides scale their text to fit, so a fixed 3 rem would not. */
+/* WHY: D-183: MultiChoice's answer options as full-width rows at least 3 rem (48 px) high with rounded corners, as
+   the owner's phone mock-up draws them. Not inside Course Presentation, whose slides scale their text to fit, so a
+   fixed 3 rem would not. */
 :root .h5p-multichoice:not(.h5p-course-presentation *) .h5p-answer .h5p-alternative-container {
   box-sizing: border-box;
   min-height: 3rem;
   padding-block: 0.75rem;
-  border: 1px solid var(--hvl-ink-muted);
   border-radius: var(--hvl-radius-card);
+}
+
+/* WHY: an open row's ink-muted boundary, 3 : 1 or more on white (WCAG 1.4.11). Its own rule, weaker (0,3,0) than the
+   library's chosen and hover rows (0,4,0 and up) and ./hvl-h5p-feedback.css's right and wrong rows (0,5,0), so each
+   of those states keeps its own fill and border (UD-003). */
+:root .h5p-multichoice :where(.h5p-answer:not(.h5p-course-presentation *)) .h5p-alternative-container {
+  border: 1px solid var(--hvl-ink-muted);
   background: var(--hvl-surface);
   box-shadow: none;
 }
