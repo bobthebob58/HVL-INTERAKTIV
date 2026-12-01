@@ -1,14 +1,14 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2026-11-30",
-  "commit": "dddf09212bd234d28a3d0ed2a7610f720fd0b85f",
+  "date": "2026-12-01",
+  "commit": "281745420b88501cb80563ba4d2b6dd7c7a39d4c",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 23,
+    "files": 24,
     "failedFiles": 0,
-    "passed": 640,
+    "passed": 642,
     "failed": 0,
     "skipped": 0
   },
@@ -128,6 +128,10 @@
       {"group":"[UD-030] axe on the server-rendered pages › light","title":"[UD-030] the sign-in page a login opened from another site gets has no serious or critical violation","status":"passed"},
       {"group":"[UD-030] axe on the server-rendered pages › light","title":"[UD-030] the signed-out page has no serious or critical violation","status":"passed"},
       {"group":"[UD-030] axe on the server-rendered pages › light","title":"[UD-030][LTI-012] the Deep Linking picker with an activity that sends no score has no serious or critical violation","status":"passed"}
+    ],
+    "axeSessionChanged.a11y.test.ts": [
+      {"group":"[UD-030] axe on the alert that someone else is signed in › forced colours","title":"[UD-030] the start page with the alert has no serious or critical violation","status":"passed"},
+      {"group":"[UD-030] axe on the alert that someone else is signed in › light","title":"[UD-030] the start page with the alert has no serious or critical violation","status":"passed"}
     ],
     "axeStudioViews.a11y.test.ts": [
       {"group":"[UD-030] axe on the læringsdesign studio","title":"[UD-030][PED-002] the guide page: every box is a region of its own name, and all content is in landmarks","status":"passed"},
@@ -702,7 +706,7 @@
     ]
   },
   "axe": {
-    "scans": 219,
+    "scans": 221,
     "labels": [
       {"label":"dark: /","scans":1},
       {"label":"dark: /aktivitet/<copy> (attribution)","scans":1},
@@ -819,6 +823,7 @@
       {"label":"forced colours, the save choice dialog","scans":1},
       {"label":"forced colours, the sign-in page","scans":1},
       {"label":"forced colours, the signed-out page","scans":1},
+      {"label":"forced colours, the start page with the alert that someone else is signed in","scans":1},
       {"label":"forced colours: /aktivitet/[id] Innsikt","scans":1},
       {"label":"forced colours: /aktivitet/[id] Innsikt, Branching Scenario","scans":1},
       {"label":"forced colours: /aktivitet/[id] Innsikt, shortened period","scans":1},
@@ -914,6 +919,7 @@
       {"label":"light, the save choice dialog","scans":1},
       {"label":"light, the sign-in page","scans":1},
       {"label":"light, the signed-out page","scans":1},
+      {"label":"light, the start page with the alert that someone else is signed in","scans":1},
       {"label":"light: /aktivitet/[id] Innsikt","scans":1},
       {"label":"light: /aktivitet/[id] Innsikt, Branching Scenario","scans":1},
       {"label":"light: /aktivitet/[id] Innsikt, a period over the limit","scans":1},
@@ -933,7 +939,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1592,"scans":155},
+      {"rule":"color-contrast","impact":"serious","elements":1630,"scans":157},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]

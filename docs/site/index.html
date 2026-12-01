@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–59, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-11-30; D-156…D-176; session log, steps 40–59)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–60, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-178; session log, steps 40–60)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -16156,17 +16156,15 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–59, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-11-30; D-156…D-176; session log, steps 40–59)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–60, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-178; session log, steps 40–60)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
 <h3 id="progress--planned-next" tabindex="-1">Planned next</h3>
 <p>Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
-first, a check and a decision; the owner merges. Two of them harden the service, and they are named in full only once
-they are done (D-117&#39;s rule for security work).</p>
+first, a check and a decision; the owner merges. One of them hardens the service, and it is named in full only once it
+is done (D-117&#39;s rule for security work).</p>
 <ul>
-<li><strong>60:</strong> a learner&#39;s results are also sent when a page is hidden, so a phone that switches apps does not lose them;
-and a hardening step for sign-in.</li>
 <li><strong>61:</strong> a hardening step for saving.</li>
 <li><strong>62:</strong> the hand-off documents brought up to date, with a check that keeps their counts true; the project&#39;s step
 routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
@@ -21371,6 +21369,111 @@ $ npx vitest run --root apps/server &lt;the tests that touch the tokens, the H5P
                                                      186 passed (24 files)
 $ npm run a11y:report -- --run                       640 passed (23 files); recorded on dddf092 (clean)
 $ npm run a11y:report -- --check                     exit 0</code></pre>
+</li>
+<li><p><strong>2026-12-01 · Step 60 (D-177, D-178): a learner&#39;s results are sent when a page is hidden; a refused save is
+repeated only for the same person</strong> — the first step of «Planned next», in a pull request of its own as the
+approved plan said.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 59</strong> (pull request #55, head <code>b1734eb</code>): «Session gate» passed 22 min 42 s after the
+run started (run 46549366395). The parts: the quick checks 2 min 44 s, the first test half 16 min 43 s, the second
+14 min 29 s, the end-to-end tests 10 min 27 s, the accessibility suite 22 min 37 s (640 passed in 23 files). The
+image build and app stack smoke test passed in 4 min 4 s (run 46549366777). The first run, on <code>6f7af06</code> (run
+46544633721), had failed one accessibility test of the publish dialog, which it checked while the dialog&#39;s notice
+could still be loading; <code>b1734eb</code> waits for the notice&#39;s link first. On <code>main</code> after the merge (run 46576209125),
+the first test half failed one web test of the pattern catalogue (PED-003): after «Vis alle mønstera», focus was on
+the catalogue&#39;s heading, not on the phase filter. The page can still be running its first-load focus when the
+test presses the button, and the test&#39;s router has then put <code>#monsterkatalog</code> in the address. It is not this
+step&#39;s; a fix that reads the address only when the page opens is proposed to the owner.</li>
+<li><strong>Results when a page is hidden (LTI-010, H5P-009).</strong> A phone hides a page when its owner switches app or locks
+the screen, and may throw it away later without the <code>pagehide</code> signal the bridge waited for; what the page still
+held, the score for Canvas included, was then lost. The sender, now <code>packages/hvl-h5p-theme/src/xapiSending.js</code>,
+also sends everything not yet acknowledged in one <code>keepalive</code> request when the page is hidden. That request is
+the batch in flight, so newer results wait for it and the server keeps their order; one that fails goes back with
+the server&#39;s pause or the backoff. A hide during the server&#39;s own pause sends nothing; <code>pagehide</code> is never held
+back by a pause. A browser lets all such requests on their way carry 64 KiB together, so a flush is sent again
+only with newer results that fit beside the one on its way, and never twice; a hidden page also sends on the tick
+with <code>keepalive</code>. The bridge itself still picks and cuts the statements; the split keeps both files within 200
+lines, and the page now loads six bridge scripts.</li>
+<li><strong>A refused save is repeated only for the same person (AUTH-003).</strong> A page whose save is refused for its out-of-date
+CSRF token asked for the session&#39;s current one and tried again (D-131), without checking whose session it was: on
+a shared computer, a page left open by one teacher saved as the next one who signed in. Every answer of
+<code>GET /auth/session</code> now carries a new same-person proof, which names no one
+(<code>apps/server/src/auth/session/samePersonProof.ts</code>); the page sends it back, and repeats the request only when
+the server says the session is still that person&#39;s. Otherwise nothing is saved, and the page says «Ein annan
+brukar er no logga inn i denne nettlesaren. Det du gjorde sist, vart ikkje lagra.» with a button that reloads it
+(nn, nb, en; icon and text, read out at once). The message goes away on the next page, and when a later save works
+for the same person again.</li>
+<li><strong>Tests first:</strong> the theme test of the hidden page (<code>xapiBridgeHidden.test.ts</code>), the server tests of the proof,
+the web tests of the retry and of the message, and the end-to-end test <code>sessionChanged.e2e.test.ts</code> failed on the
+code before the change; the end-to-end test showed the old fault itself (the open page&#39;s change was stored under
+the second teacher). The tests of the 64 KiB budget (<code>xapiBridgeKeepalive.test.ts</code>) failed on the sender before
+that correction. The new browser test <code>xapiBridgeHidden.browser.int.test.ts</code> plays a real activity, hides the page
+and crashes it without <code>pagehide</code>, and the server holds the answer.</li>
+<li><strong>The advisory check</strong> first failed on 2026-12-01 during this step&#39;s gate: a critical advisory in <code>cross-spawn</code>,
+on Windows only, came in through eslint and prisma. D-178 records a reviewed exception until 2027-01-31 rather
+than a three-day-old update, and why nothing here can reach it; the owner can choose the update instead (R-11).</li>
+<li><strong>Reviews.</strong> The security review (no finding), the code review and a second, independent read (read-only),
+then the same read again after each round of changes, found over four rounds: the first version&#39;s flush beside
+the timer (results out of order), a fixed identifier of the person that any script on our pages could read
+(replaced by the proof that is new in every answer), two refusals together, the message&#39;s life across pages, a
+flush sent twice, a hide held back by the backoff, a resend beyond the browser&#39;s 64 KiB, plain requests from a
+hidden page, the comparison paper&#39;s count of accepted advisories, D-178&#39;s words on eslint, and tests that could
+pass without the change. Each is corrected; D-177 lists them. The last read found no fault in the code.</li>
+<li><strong>Browser tests run three ways before the first push</strong> (as written; every answer 1.5 s late; every processor
+busy): the end-to-end test <code>sessionChanged.e2e.test.ts</code> 29.1 s, 44.6 s, 49.9 s; the axe test
+<code>axeSessionChanged.a11y.test.ts</code> (2 tests) 32.1 s, 46.8 s, 51.5 s. After the last change to the sender,
+<code>xapiBridgeHidden.browser.int.test.ts</code> 23.2 s, 43.0 s, 47.4 s, and <code>xapiBridge.browser.int.test.ts</code> (4 tests, whose
+page now loads the new script) 33.5 s, 116.6 s, 57.3 s. For these two, the late answers came from the browser&#39;s
+own network emulation: a test that holds requests back loses the <code>keepalive</code> requests of a page that crashes or
+unloads.</li>
+<li><strong>Screenshots</strong> of the message in <code>nn</code> at 1280 and 390 px went to the owner during the step; nothing else on the
+pages changes.</li>
+<li><strong>Documents.</strong> D-177 and D-178; spec 02&#39;s notes on AUTH-003 and LTI-010; <code>docs/assurance/compared-with-h5p.md</code>
+rows 14 and 15; the manual test protocol (J1.14 on a shared computer, J2.7 on a phone); the Evaluator Guide&#39;s
+end-to-end row; the theme README, CLAUDE.md&#39;s map and two review papers name the new script; R-11; the status
+table&#39;s improvements row, «Planned next» and the README&#39;s status; <code>docs/TRACEABILITY.md</code> and
+<code>docs/site/index.html</code> regenerated; the conformance report from the recorded run.</li>
+<li><strong>Check: the full gate</strong> (D-160): the step changes sign-in and what reaches the server. It ran on <code>df28e6d</code>.
+<code>2817454</code> came after it, with one theme test and D-177&#39;s wording; the theme tests (288), the tools&#39; tests,
+doc-lint, the traceability and site checks, ESLint, Prettier, the CSS lint and the API docs passed on it. The
+accessibility suite&#39;s first run met three activities that runs stopped earlier had left in this container&#39;s test
+database, and its language test counted their cards in the content bank; it passed in full on <code>2817454</code> once they
+were taken off the bank&#39;s list. Nothing else failed that does not fail in this container for every step. The
+commit after it records the accessibility run and changes <code>PROGRESS.md</code>, the README and the spec website. Gate
+output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 74, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 213 s (core and editor files match their
+    hashes; the PDF printed in the app container with the sandbox seen in /proc; the standstill and restart checks passed)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0 (on 2817454)
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+$ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0 (… H5P texts: 1800 in nn, 1003 in nb …, editor texts:
+    205 in nn, 4 in nb (draft), H5P server texts: 291 in nn, 172 in nb (draft))
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0 (on 2817454)
+$ npm run a11y:report -- --check                     exit 0
+$ npx vitest run --project web                       782 passed (117 files)
+$ npx vitest run --project api-contract              124 passed (15 files)
+$ npx vitest run --project tools                     616 passed (83 files)
+$ npx vitest run --project design-tokens             265 passed (6 files)
+$ npx vitest run --project hvl-h5p-theme             287 passed (25 files); 288 on 2817454
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run a11y:report -- --run                       642 passed (24 files); recorded on 2817454 (clean)
+$ npm run test:e2e                                   47 passed, 1 skipped; 1 file failed: learnerDataRights
+    (needs the privileged database, like DATA-010's tests)
+$ npx vitest run --project server                    27313 passed, 35 skipped; 1 failed in 5 files: a
+    privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
 </li>
 </ul>
 
