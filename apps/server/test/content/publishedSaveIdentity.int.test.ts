@@ -9,7 +9,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { HeldLease } from '../../src/content/ContentWriteLock.js';
 import { PublishedSaveGate } from '../../src/content/PublishedSaveGate.js';
-import { ALWAYS_HELD } from '../../src/content/writeLockRenewal.js';
+import { ALWAYS_HELD } from '../../src/content/RenewedLease.js';
 import { editorSavedForm } from '../../src/content/savedForm.js';
 import type { Finding, ValidationInput } from '../../src/validation/types.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';

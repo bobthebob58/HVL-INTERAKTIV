@@ -16153,19 +16153,22 @@ the lease has run out, a second save, a publish or a delete of the same activity
 parameters can be overwritten by the first save&#39;s second write, a file the second save names can be deleted as
 unused by the first, and a publish can commit between a save&#39;s check and its write.</li>
 <li><strong>Decision (PROD-003).</strong><ul>
-<li><strong>The lease is renewed while the work runs.</strong> Every <code>renewMs</code> (20 s, a third of the lease) the holder sets the
-lease back to <code>leaseMs</code> (60 s), only while the key still holds its own random token: one Lua script compares and
-extends (<code>PEXPIRE</code>), as the release already compares and deletes. A node that stops stops renewing, so its lease
-ends by itself within a minute, as before. The timer is <code>unref</code>&#39;d and is cleared when the work ends.</li>
+<li><strong>The lease is renewed while the work runs.</strong> <code>renewMs</code> (20 s, a third of the lease) after the previous renewal
+has answered, the holder sets the lease back to <code>leaseMs</code> (60 s), only while the key still holds its own random
+token: one Lua script compares and extends (<code>PEXPIRE</code>), as the release already compares and deletes. Renewals
+never pile up while Redis is slow. A node that stops stops renewing, so its lease ends by itself within a minute,
+as before. The timer is <code>unref</code>&#39;d and is cleared when the work ends. A timing whose <code>renewMs</code> is not between 0
+and <code>leaseMs</code> is refused when the lock is built.</li>
 <li><strong>A ceiling.</strong> Renewal stops after <code>maxHoldMs</code> (10 minutes) of work, so work that hangs (a storage call that
-never answers) blocks the activity for at most about 11 minutes. Saves, publishes and deletes take seconds.</li>
+never answers) blocks the activity for at most about 11 minutes, and a confirmation after the ceiling is refused,
+so such work cannot start its write on a lease nothing renews. Saves, publishes and deletes take seconds.</li>
 <li><strong>A check before the step that changes the activity.</strong> <code>hold</code> hands the work a lease whose <code>confirm()</code> asks
 Redis, with the same compare-and-extend script, whether the lease is still the holder&#39;s. The save gate confirms
 after its check and before the editor writes; a publish before its transaction; a delete before the editor
 removes the files and the row. A lease that is no longer the holder&#39;s is 409 <code>hvl:content-changed</code>, and nothing
 is written. This covers what renewal cannot: Redis losing the key (a restart without persistence), or a node that
-stood still for longer than the lease (D-144&#39;s standstill watch marks such a node unhealthy within half a
-minute).</li>
+stood still for longer than the lease (D-144&#39;s health check marks such a node unhealthy within half a minute,
+though nothing stops it from going on with its work when it runs again).</li>
 <li><strong>Redis errors.</strong> An error answer during a renewal is ignored, and the next renewal tries again; one during
 <code>confirm()</code> refuses the write (fail closed), as one while taking the lock already does; one while freeing the
 lock stays ignored, because the lease ends by itself.</li>
@@ -16175,12 +16178,23 @@ and single-process tools, whose <code>confirm()</code> always passes.</li>
 </li>
 <li><strong>Rejected:</strong> a lease as long as the longest possible save, which would keep a dead node&#39;s activities blocked for
 that long; fencing tokens checked by the database, which the editor library&#39;s own writes cannot carry.</li>
-<li><strong>Consequences:</strong> D-074&#39;s residual risk narrows. A holder can still lose its lease between its <code>confirm()</code> and the
-write that follows, if Redis loses the key or the node stands still for a minute in that moment, and work that
-runs past the ceiling can still meet another holder. Both need a failure of Redis or of the node, not just slow
-storage.</li>
+<li><strong>Consequences:</strong> D-074&#39;s residual risk narrows. A holder can still lose its lease while its write runs, which for
+a save includes the editor&#39;s file copies and deletes after the confirmation: if Redis loses the key, answers the
+renewals with errors for longer than a lease (a replica that became read-only after a failover; the client keeps
+no offline queue, D-144), or the node stands still for a minute. Each needs a failure of Redis or of the node. A
+write still running a minute after the ceiling can also meet another holder; that needs only storage slow enough
+to make one write last ten minutes.</li>
 <li><strong>Test:</strong> <code>apps/server/test/content/ContentWriteLock.int.test.ts</code> and <code>writeLockRenewal.int.test.ts</code> (renewal,
-ceiling, a lease taken over, a stopped node&#39;s lease), and the save, publish and delete tests of a lost lease.</li>
+the ceiling and a confirmation after it, a lease taken over, a Redis error, the timing check, a stopped node&#39;s
+lease), and <code>lostWriteLease.int.test.ts</code> (a save, a publish and a delete of a lost lease).</li>
+<li><strong>Review:</strong> the code review found that a confirmation after the ceiling still passed, so a write could start on a
+lease nothing renews; it is refused now, with a test. It also found that renewals could pile up while Redis was
+slow, that no check kept <code>renewMs</code> below <code>leaseMs</code>, and tight test margins (the lease is now six renewals long);
+each is corrected. The security review found no vulnerability. An independent read found the same three points,
+and that this entry and the comparison paper put the remaining risk too narrowly (only between the confirmation
+and the write, only after a failure), the error notes of the save gate, the delete and the content route, the
+client&#39;s offline queue, which D-144 removed, still named in the lock&#39;s header, and the renewal file&#39;s name
+(DOC-007: <code>RenewedLease.ts</code>, as it exports a class); each is corrected.</li>
 </ul>
 
 </section>

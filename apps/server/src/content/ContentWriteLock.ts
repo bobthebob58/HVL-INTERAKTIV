@@ -15,15 +15,15 @@
  *     a holder whose lease ran out never frees someone else's lock.
  *   - A caller waits at most `waitMs`; then it gets 409 `hvl:content-changed` (the activity is being changed).
  *   - The lease is renewed while the work runs, for at most `maxHoldMs`, and the work confirms it just before it
- *     changes the activity (`HeldLease.confirm`, ./writeLockRenewal.ts, D-179). A node that dies stops renewing, so
+ *     changes the activity (`HeldLease.confirm`, ./RenewedLease.ts, D-179). A node that dies stops renewing, so
  *     its lease ends by itself within `leaseMs` and cannot block an activity for longer.
- *   - An error answer from Redis while taking the lock rejects (nothing is saved or published); one while freeing
- *     it is ignored, because the lease ends by itself and the save or publish already happened. While the client
- *     reconnects, its offline queue holds the command, so the caller waits for Redis (as the Redis-backed session
- *     and H5P cache on the same request already do) rather than failing fast.
+ *   - An error answer from Redis while taking the lock or confirming the lease rejects (nothing is saved, published
+ *     or deleted); one while freeing it is ignored, because the lease ends by itself and the work already happened.
+ *     While Redis is unreachable, the client refuses commands at once (no offline queue, D-144), so the caller
+ *     fails fast rather than waiting.
  *   - `IN_PROCESS_WRITE_LOCK` serialises within one process only, and its lease is never lost; createApp passes the
  *     Redis lock.
- * Collaborators: ./writeLockRenewal.ts, ./PublishedSaveGate.ts, ./ContentPublisher.ts, ./ContentDeleter.ts,
+ * Collaborators: ./RenewedLease.ts, ./PublishedSaveGate.ts, ./ContentPublisher.ts, ./ContentDeleter.ts,
  *   ./publishingDeps.ts, ../server/createApp.ts, ../infra/redisClient.ts.
  * Tests: apps/server/test/content/ContentWriteLock.int.test.ts, apps/server/test/content/writeLockRenewal.int.test.ts,
  *   apps/server/test/content/lostWriteLease.int.test.ts, apps/server/test/content/saveRace.int.test.ts
@@ -32,9 +32,9 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { authError } from '../http/authErrors.js';
 import type { Redis } from '../infra/redisClient.js';
-import { ALWAYS_HELD, RenewedLease, type HeldLease } from './writeLockRenewal.js';
+import { ALWAYS_HELD, RenewedLease, type HeldLease, type LeaseRenewalTiming } from './RenewedLease.js';
 
-export type { HeldLease } from './writeLockRenewal.js';
+export type { HeldLease } from './RenewedLease.js';
 
 /** Runs work while no other save, publish or delete of the same activity runs. */
 export interface ContentWriteLock {
@@ -89,14 +89,21 @@ const RELEASE_SCRIPT =
 
 /** The lock on Redis, shared by every node. */
 export class RedisContentWriteLock implements ContentWriteLock {
+  private readonly renewal: LeaseRenewalTiming;
+
   /**
    * @param redis - The shared Redis client.
-   * @param timing - Lease, wait and poll interval; the defaults outside tests.
+   * @param timing - Lease, wait, poll interval and renewal; the defaults outside tests.
+   * @throws RangeError when a lease would not be renewed before it ends (`renewMs` not between 0 and `leaseMs`).
    */
   constructor(
     private readonly redis: Pick<Redis, 'set' | 'eval'>,
     private readonly timing: WriteLockTiming = DEFAULT_WRITE_LOCK_TIMING,
-  ) {}
+  ) {
+    const { leaseMs, renewMs = Math.floor(leaseMs / 3), maxHoldMs = MAX_HOLD_MS } = timing;
+    if (!(renewMs > 0 && renewMs < leaseMs)) throw new RangeError('renewMs must lie between 0 and leaseMs');
+    this.renewal = { leaseMs, renewMs, maxHoldMs };
+  }
 
   /**
    * Takes the lease (waiting up to `waitMs`), runs the work while renewing it, and frees the lease if it is still
@@ -110,12 +117,7 @@ export class RedisContentWriteLock implements ContentWriteLock {
       if (Date.now() >= deadline) throw authError('hvl:content-changed');
       await delay(this.timing.pollMs);
     }
-    const { leaseMs, renewMs, maxHoldMs } = this.timing;
-    const lease = new RenewedLease(this.redis, key, token, {
-      leaseMs,
-      renewMs: renewMs ?? Math.floor(leaseMs / 3),
-      maxHoldMs: maxHoldMs ?? MAX_HOLD_MS,
-    });
+    const lease = new RenewedLease(this.redis, key, token, this.renewal);
     try {
       return await work(lease);
     } finally {

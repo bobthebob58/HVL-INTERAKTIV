@@ -28,7 +28,8 @@ export interface ContentDeletion {
    * @param actorUserId - `User.id` of the person who deletes.
    * @param remove - The editor's delete: it checks the permission and removes the row, the files and the state.
    * @throws HttpError 409 `hvl:content-changed` when a save or a publish holds the activity for longer than the
-   *   lock's wait; whatever `remove` throws (403, 404).
+   *   lock's wait, or when the lease is no longer this delete's at its confirmation (D-179); Redis's error at that
+   *   confirmation; whatever `remove` throws (403, 404).
    */
   delete(contentId: string, actorUserId: string, remove: () => Promise<void>): Promise<void>;
 }

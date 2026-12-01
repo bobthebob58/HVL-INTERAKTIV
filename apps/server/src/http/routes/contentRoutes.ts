@@ -20,8 +20,9 @@
  *     through it: under the activity's write lock, a published activity meets the publish gate on what the editor
  *     will store; an error without an acknowledgement younger than 14 days is 409 `hvl:published-save-blocked` with
  *     the findings, and nothing is saved (D-074). When another save or a publish holds the lock for longer than its
- *     30-second wait, the answer is 409 `hvl:content-changed` and nothing is saved; the editor then shows its "try
- *     again" text, which keeps the author's unsaved work.
+ *     30-second wait, or the save's lease is no longer its own when it confirms it (D-179), the answer is 409
+ *     `hvl:content-changed` and nothing is saved; the editor then shows its "try again" text, which keeps the
+ *     author's unsaved work.
  *   - Then the editor's learner-state check (D-093): a structural edit while anyone but the saver has saved
  *     progress is 409 `hvl:learner-state-reset-needed` (no counts) and nothing is saved, unless the body says
  *     `confirmLearnerStateReset: true`; a structural save that goes through deletes the activity's learner state

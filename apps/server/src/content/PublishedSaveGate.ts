@@ -59,7 +59,8 @@ export interface ContentSaveGate {
    * @param write - The editor's save (with its learner-state step, D-093); it returns the saved activity's ID.
    * @returns The saved activity's ID.
    * @throws PublishBlockedError (409 `hvl:published-save-blocked`) with the findings; HttpError 409
-   *   `hvl:content-changed` when another save or a publish holds the activity for longer than the lock's wait.
+   *   `hvl:content-changed` when another save or a publish holds the activity for longer than the lock's wait, or
+   *   when the lease is no longer this save's at its confirmation (D-179); Redis's error at that confirmation.
    */
   save(contentId: string, submitted: SubmittedSave, write: () => Promise<string>): Promise<string>;
 }

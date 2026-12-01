@@ -1,5 +1,5 @@
 /**
- * writeLockRenewal — keeps an activity's write lease alive while the save, publish or delete that holds it runs, and
+ * RenewedLease — keeps an activity's write lease alive while the save, publish or delete that holds it runs, and
  * lets that work confirm the lease is still its own just before it changes the activity.
  *
  * Why: the lease in Redis ends by itself, so that a node that stops cannot block an activity, but work that outlasts
@@ -11,8 +11,11 @@
  * Invariants:
  *   - A renewal and a confirmation run one script that extends the lease to `leaseMs` only while the key holds this
  *     holder's token (compare, then `PEXPIRE`), so neither ever extends or recreates another holder's lease.
- *   - Renewal runs every `renewMs` until `stop()` or until `maxHoldMs` have passed since the lease was taken, and
- *     stops once it finds the lease is no longer this holder's; the timer is `unref`'d.
+ *   - A renewal runs `renewMs` after the previous one has answered, so renewals never pile up while Redis is slow;
+ *     renewal ends with `stop()`, once `maxHoldMs` have passed since the lease was taken, or once it finds the lease
+ *     is no longer this holder's. The timer is `unref`'d.
+ *   - Past `maxHoldMs` a confirmation is refused too: work that took that long must not start its write on a lease
+ *     that is no longer renewed.
  *   - An error answer to a renewal is ignored (the next one tries again); one to a confirmation rejects with that error
  *     (fail closed). A lease that is no longer this holder's is 409 `hvl:content-changed`.
  * Collaborators: ./ContentWriteLock.ts, ./PublishedSaveGate.ts, ./ContentPublisher.ts, ./ContentDeleter.ts,
@@ -26,8 +29,8 @@ import type { Redis } from '../infra/redisClient.js';
 export interface HeldLease {
   /**
    * Confirms that the lease is still this holder's and extends it; called just before the work changes the activity.
-   * @throws HttpError 409 `hvl:content-changed` when the lease has ended or another holder has it; Redis's error when
-   *   Redis answers with one.
+   * @throws HttpError 409 `hvl:content-changed` when the lease has ended, another holder has it, or the work has held
+   *   it past the ceiling; Redis's error when Redis answers with one.
    */
   confirm(): Promise<void>;
 }
@@ -47,7 +50,9 @@ const EXTEND_SCRIPT =
 
 /** A lease one holder took in Redis, renewed on a timer until `stop()`. */
 export class RenewedLease implements HeldLease {
-  private readonly timer: NodeJS.Timeout;
+  private readonly until: number;
+  private timer: NodeJS.Timeout | undefined;
+  private stopped = false;
 
   /**
    * Starts renewing at once; the caller has just taken the lease with `token`.
@@ -62,26 +67,39 @@ export class RenewedLease implements HeldLease {
     private readonly token: string,
     private readonly timing: LeaseRenewalTiming,
   ) {
-    const until = Date.now() + timing.maxHoldMs;
-    this.timer = setInterval(() => {
-      // WHY: work that hangs must not block the activity for good; past the ceiling the lease runs out (D-179).
-      if (Date.now() >= until) return this.stop();
-      this.extend().then(
-        (held) => (held ? undefined : this.stop()),
-        () => undefined,
-      );
-    }, timing.renewMs);
-    this.timer.unref();
+    this.until = Date.now() + timing.maxHoldMs;
+    this.schedule();
   }
 
   /** Confirms and extends the lease; see {@link HeldLease.confirm}. */
   async confirm(): Promise<void> {
-    if (!(await this.extend())) throw authError('hvl:content-changed');
+    // WHY: past the ceiling nothing renews the lease, so a write started now could outlast it (D-179).
+    if (this.pastCeiling() || !(await this.extend())) throw authError('hvl:content-changed');
   }
 
   /** Stops renewing; the work has ended. */
   stop(): void {
-    clearInterval(this.timer);
+    this.stopped = true;
+    clearTimeout(this.timer);
+  }
+
+  private pastCeiling(): boolean {
+    return Date.now() >= this.until;
+  }
+
+  /** Sets the next renewal, `renewMs` from now. */
+  private schedule(): void {
+    this.timer = setTimeout(() => void this.renew(), this.timing.renewMs);
+    this.timer.unref();
+  }
+
+  /** Renews once and sets the next renewal, unless the work has ended, the ceiling is past or the lease is lost. */
+  private async renew(): Promise<void> {
+    // WHY: work that hangs must not block the activity for good; past the ceiling the lease runs out (D-179).
+    if (this.stopped || this.pastCeiling()) return;
+    // WHY: an error answer says nothing about the lease; the next renewal tries again.
+    const held = await this.extend().catch(() => true);
+    if (held && !this.stopped) this.schedule();
   }
 
   /** Extends the lease if it is still this holder's; true when it was. */
