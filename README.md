@@ -15,7 +15,7 @@ be resumed where they left off.
 > improvements came after (2026-11-28 to 2026-12-01): problem reporting, the privacy notice made true, Nynorsk and
 > Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
 > column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the
-> same person, and an activity's write lock that lasts as long as its save, publish or delete. Steps 1–60 are on
+> same person, and an activity's write lock that lasts as long as its save, publish or delete. Steps 1–61 are on
 > `main`; GitHub's check passed on their last pull request on 2026-12-01.** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P

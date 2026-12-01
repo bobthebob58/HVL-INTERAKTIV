@@ -21629,6 +21629,61 @@ $ npm run test:e2e                                   46 passed, 1 skipped; 2 fil
 $ npx vitest run --project server                    27323 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
 </li>
+<li><p><strong>2026-12-01 · After step 61: the guide decides when it opens whether it was opened at the catalogue (PED-003,
+UD-006)</strong> — the fix for the web test of the pattern catalogue that failed on <code>main</code> after #55 and on #57, in a pull
+request of its own as step 61&#39;s approved plan said (D-160: it needs only the targeted check).</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 61</strong> (pull request #57, head <code>87c910e</code>, run 46645327138): the first attempt failed one
+part, the first test half, on that same web test; the other parts passed: the quick checks 2 min 44 s, the second
+test half 17 min 23 s, the end-to-end tests 10 min 48 s (<code>insightInCanvas</code> among them), the accessibility suite
+26 min 51 s. One comment on the pull request said why it was not step 61&#39;s, and the failed part, run once more,
+passed in 17 min 7 s; «Session gate» then passed. The image build and app stack smoke test passed in 5 min 10 s
+(run 46645326708); code scanning passed. On <code>main</code> after the merge (<code>10fd03c</code>, run 46657103192)
+every part of «Session gate» passed, the pattern catalogue test among them; the image smoke test (run
+46657103553) was still running when this entry was written, and the next entry records it.</li>
+<li><strong>The fault.</strong> The guide page moves focus to the catalogue&#39;s heading when it was opened at <code>#monsterkatalog</code> (the
+planner&#39;s «Lag frå mønster», a pattern page&#39;s way back), once its content has loaded. It read the address at that
+later moment. The catalogue&#39;s filters write the same fragment into the address, so a filter used before that
+first-load focus had run, such as «Vis alle mønstera», sent focus to the heading instead of keeping it on the
+control. In the test, the first-load focus can run after the click on a busy runner; in a browser the window is
+short, but the page did the wrong thing in it.</li>
+<li><strong>What changed.</strong> <code>apps/web/src/features/studio/GuideView.tsx</code> reads the address once, when the page mounts, and
+the first showing uses that answer. Next.js has written a new page&#39;s address by then (its router does it in the
+commit, before the page&#39;s effects), so the planner&#39;s «Lag frå mønster» still lands on the heading: the keyboard
+journey <code>keyboardStudioJourneys.a11y.test.ts</code> (6 tests) passed in a real browser.</li>
+<li><strong>Test first:</strong> a new test in <code>CatalogueArrival.test.tsx</code> holds the content back, writes the fragment into the
+address as the catalogue&#39;s filters do, and then lets the content load. It failed on the code before the change
+(focus on the heading) and passes after.</li>
+<li><strong>Review.</strong> The code review found no fault: one point to keep in mind (the read relies on Next.js writing the
+address before the page&#39;s effects, which the keyboard journey guards) and one hard-to-read test line, now plain.
+No security review: the change moves focus only.</li>
+<li><strong>Browser tests:</strong> none changed, so the three-way rule does not apply.</li>
+<li><strong>Documents.</strong> The page&#39;s header; the README&#39;s status (steps 1–61 on <code>main</code>). The conformance report keeps step
+61&#39;s recorded run, since the whole suite did not run here; it is regenerated from its sources, which count the
+new test under UD-006. That was missed at first: GitHub&#39;s quick checks failed on the report
+(<code>npm run a11y:report -- --check</code>), and the next commit regenerated it. A narrowed run must still regenerate the
+report.</li>
+<li><strong>Check: the targeted check</strong> (D-160): a page changes, and nothing in security, privacy, the database, sign-in or
+the build. The accessibility suite ran here only in the three files that open the guide page, at the owner&#39;s
+choice (2026-12-01): the change moves focus on that page only, and GitHub runs the whole suite on the pull
+request. A first full run was stopped part-way for that; it left one test activity listed in the content bank of
+this container&#39;s test database, which was taken off the list. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 76, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run docs:api                                   exit 0
+$ npm run build                                      exit 0
+$ npx vitest related --run GuideView.tsx CatalogueArrival.test.tsx   40 passed (5 files)
+$ npx vitest run --project tools                     616 passed (83 files)
+$ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
+$ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0 (after GitHub's quick checks failed on it)</code></pre>
+</li>
 </ul>
 
 </section>

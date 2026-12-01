@@ -16,7 +16,8 @@
  *   - A11Y: a page opened at `#monsterkatalog` (the planner's «Lag frå mønster», a pattern page's way back) scrolls
  *     to the catalogue and focuses its heading once the content has loaded, since the browser looked for the target
  *     before it existed; only the first time, so a later reload or filter change never takes focus (WCAG 2.4.3,
- *     3.2.2).
+ *     3.2.2). Whether the page was opened there is read once, when it mounts: the catalogue's filters write the
+ *     fragment into the address, and a filter used before the first-load focus has run must not take focus.
  * Collaborators: ../../app/(portal)/laeringsdesign/page.tsx, ../../api/studioApi.ts, ./useApiLoad.ts,
  *   ./guide/GuideBlocks.tsx, ./guide/ReferenceList.tsx, ./PhaseMatrix.tsx, ./catalogue/PatternCatalogue.tsx,
  *   ./DraftBanner.tsx.
@@ -50,13 +51,15 @@ const withEveryMarker = (nodes: readonly GuideBlockNode[]): GuideBlockNode[] => 
   ),
 ];
 
+/** Whether the address points at the catalogue. */
+const addressAtCatalogue = (): boolean => window.location.hash === `#${CATALOGUE_ID}`;
+
 /**
- * Brings the catalogue into view and focuses its heading when the page was opened at its address.
+ * Brings the catalogue into view and focuses its heading.
  * A11Y: WCAG 2.4.3: the catalogue renders after the API answers, so the browser's own jump to the fragment found
  * nothing; scrolling the section keeps the header's scroll padding, as the phase matrix's link does.
  */
 const arriveAtCatalogue = (): void => {
-  if (window.location.hash !== `#${CATALOGUE_ID}`) return;
   document.getElementById(CATALOGUE_ID)?.scrollIntoView?.();
   document.getElementById(CATALOGUE_HEADING_ID)?.focus({ preventScroll: true });
 };
@@ -75,11 +78,16 @@ export function GuideView() {
   const nodes = guide.status === 'loaded' ? guide.data.nodes : [];
   const references = guide.status === 'loaded' ? guide.data.references : [];
   const shown = !loading && overview.status === 'loaded';
-  const arrived = useRef(false);
+  const arriving = useRef(false);
+  useEffect(() => {
+    // WHY: read once, when the page mounts; the router has written a new page's address by then, and a filter used
+    // before the first showing writes the fragment later (WCAG 3.2.2).
+    arriving.current = addressAtCatalogue();
+  }, []);
   useEffect(() => {
     // WHY: only on the first showing; the filters keep the fragment in the address (WCAG 3.2.2).
-    if (!shown || arrived.current) return;
-    arrived.current = true;
+    if (!shown || !arriving.current) return;
+    arriving.current = false;
     arriveAtCatalogue();
   }, [shown]);
   const renderMarker = (studio: StudioOverview) => (name: GuideMarkerName) =>
