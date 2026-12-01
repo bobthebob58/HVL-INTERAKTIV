@@ -88,10 +88,10 @@ describe('[PED-031] arriving at the catalogue from the planner', () => {
     const answer = globalThis.fetch;
     let release = () => {};
     const released = new Promise<void>((resolve) => (release = resolve));
-    vi.stubGlobal(
-      'fetch',
-      async (...request: Parameters<typeof fetch>) => (await released, answer(...request)),
-    );
+    vi.stubGlobal('fetch', async (...request: Parameters<typeof fetch>) => {
+      await released;
+      return answer(...request);
+    });
     render(page('nn'));
     // Act: the address gains the fragment, as «Vis alle mønstera» writes it, before the first-load focus runs
     window.history.replaceState(null, '', '/laeringsdesign#monsterkatalog');
