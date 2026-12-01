@@ -22049,6 +22049,166 @@ $ npm run privacy:dpia-check                         13 sections, the developer 
 $ npm run a11y:report -- --check                     exit 0
 $ npx vitest run --project tools                     639 passed (84 files), 23 of them the new test's</code></pre>
 </li>
+<li><p><strong>2026-12-01 · Steps 63 and 64 (D-181, D-182): an activity is archived, not deleted; an admin page lists every
+activity and hands one over</strong> — the first group of «Planned next», in one pull request with one full gate, as the
+owner decided (D-181 records the deviation from D-160).</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for step 62</strong> (pull request #59, head <code>5dc3d10</code>): «Session gate» passed in run 46678195037: the
+quick checks 2 min 53 s, the first test half 23 min 17 s, the second 20 min 19 s, the end-to-end tests 13 min 28 s,
+the accessibility suite 24 min 8 s. The image smoke test passed in 4 min 7 s (run 46678195146), and code scanning
+passed. On <code>main</code> after #59 (<code>662cd41</code>), «Session gate» (run 46683927628) and the image smoke test (run
+46683927128) passed. On <code>main</code> after #58, the end-to-end part passed when run once more (run 46668232166); the
+image build there was not run again, and the one after #59 passed with the same image files.</p>
+</li>
+<li><p><strong>The need.</strong> A delete removed an activity at once, with its files, the learners&#39; saved progress and results, its
+insight figures and its Canvas placements, and nothing could undo it; a co-author could do it as well as the
+owner. Nobody could see every activity in one place, and an activity could never change owner, so a teacher who
+leaves HVL left their activities with nobody (Q27).</p>
+</li>
+<li><p><strong>What changed: archiving (step 63, PROD-016, D-181).</strong></p>
+<ul>
+<li>A delete now archives: a new field, <code>H5PContent.archivedAt</code>, with its migration. The activity is hidden at once
+from every list and every way in: the start page, the content bank, the Canvas picker, the planner, the mappe,
+insight, the Canvas launch and the portal link («Ikkje tilgjengeleg»), the player, saved progress and results.
+Pending scores for Canvas wait.</li>
+<li>Nothing is removed for 30 days, so a restore brings it back exactly as it was: a published activity is
+published again, with its files, saved progress, results, co-authors and Canvas placements.</li>
+<li>Only the owner or an admin may archive or restore; co-authors may no longer delete (H5P-006). Archiving and
+restoring take the activity&#39;s write lock (D-179) and keep its «last changed» date; they write <code>content.archive</code>
+and <code>content.restore</code> with IDs and fixed words only (DATA-007).</li>
+<li>The <strong>Deling</strong> tab has «Arkiver» for the owner. Its question says the activity is hidden for everyone at once
+and kept 30 days, and, when it is placed in Canvas, in how many courses, where students will see «Ikkje
+tilgjengeleg» until it is restored. The start page lists the author&#39;s archived activities with the day each will
+be removed and «Hent fram att».</li>
+<li>An hourly job, on one server at a time, removes activities archived 30 days or more ago, at most 100 a run, as
+a delete did, and writes <code>content.delete</code> with no person as actor; it logs counts only.</li>
+</ul>
+</li>
+<li><p><strong>What changed: the admin page (step 64, PROD-017, D-182).</strong></p>
+<ul>
+<li><code>/admin</code>, for admins only (a Feide login in <code>ADMIN_FEIDE_IDS</code>; a Canvas launch never makes one), with a menu
+item that only admins see. It lists every activity: title, owner&#39;s name, state with the removal day of an
+archived one, last change; 50 a page, newest change first, searchable by title or owner&#39;s name.</li>
+<li>An admin archives, restores and hands an activity over. The new owner is picked with the colleague search from
+«Deling» and must be findable HVL staff. The previous owner loses access, the new owner&#39;s co-authorship ends,
+other co-authors stay, the bank listing ends (the new owner may list it again), and <code>content.owner.change</code>
+records both user IDs. It runs under the write lock in one transaction.</li>
+<li>The privacy page&#39;s staff section says that an administrator can see which activities you own and hand them to a
+colleague (nn, nb, en). Admins still see no learner&#39;s answers or results.</li>
+</ul>
+</li>
+<li><p><strong>Tests first:</strong> the new tests failed on the code before the change. Server: archiving, restoring and hiding (8 of
+the first 9), the removal job (its file did not load), the grade claim (1), the admin list and hand-over (9 of
+9), and 53 updated tests in the permission matrix, the delete race and the save tests, which
+expected a co-author&#39;s delete and an immediate removal. Web: 5 failed in 4 files (the «Arkiver» section, the
+«Arkivert» section, the admin view and the admin menu item). The contract&#39;s new schemas each have tests.</p>
+</li>
+<li><p><strong>Reviews.</strong> The security review found no vulnerability; it rated low that a file link given before an archive
+opens the activity&#39;s files until it expires, which D-181 now says. The code review and an independent read-only
+second read (repository files only) found:</p>
+<ul>
+<li>a refused restore on the start page was said only to screen readers;</li>
+<li>an owner&#39;s ID in upper case passed the hand-over&#39;s «already the owner» check;</li>
+<li>a removal that failed halfway left an activity that could be restored without its files, and removals that
+kept failing could hold back every other one;</li>
+<li>the privacy-notice test was over 200 lines;</li>
+<li>on the admin page an old refusal stayed after a later success, an empty later page had no way back, and a
+second press sent a second request; on the start page the «arkivert» notice came back on every reload and
+focus was lost after a restore;</li>
+<li>a hand-over moved the activity&#39;s last-change date;</li>
+<li>weak tests: a restore checked two fields, the no-Canvas archive never archived, a title promised a learner,
+the removal test reached other files&#39; archived rows, audit actors were read without an order;</li>
+<li>documents: D-181 said a file link opens one file (it opens the activity&#39;s files); comparison row 16 did not
+name the hand-over&#39;s files; row 17 understated the removal&#39;s delay; the inventory lacked the new lease and
+gave the lock&#39;s old lifetime; the privacy sentence said «hidden from everyone» though admins see it.</li>
+</ul>
+<p>Each is corrected in <code>3571310</code>: a restore past the 30 days is refused and leaves the owner&#39;s list; a removal run
+tries an activity once, at most 100 removed and 1,000 tried; the hand-over uses the stored ID and keeps the date;
+the pages guard against a second press, show refusals in words with ✗ and move focus. Each new test was shown to
+fail without its fix. Two points are recorded instead of changed, in D-181: a score held through an archive
+longer than D-104&#39;s 24-hour window gets one send after the restore, and a refusal fails it, so the teacher sends
+it again from the grade status; and a sharing, co-author or bank-listing change whose check passed just before an
+archive still lands. A follow-up read of those corrections found that <code>/admin</code> still offered «Hent fram att»
+past the removal day, which the server now refuses; that a second press after the restore was answered, but
+before the list came again, still went through; that the removal test left an archived row behind; and three
+residuals the documents did not name (a «last changed» date set back by a sharing change that lands around an
+archive, restore or hand-over; removal runs that overlap when one outlasts its hour; row 17&#39;s sharing race).
+<code>c1470c1</code> corrects the first three, with tests shown to fail without each fix, and names the residuals in D-181,
+the removal job&#39;s header and row 17.</p>
+</li>
+<li><p><strong>Browser tests three ways</strong> (Evaluator Guide §5.1), the new end-to-end test <code>archiveInCanvas.e2e.test.ts</code> (1 test) and the
+new accessibility file <code>axeArchiveAdmin.a11y.test.ts</code> (13 tests): each passed as written (39 s and 57 s), with
+every answer 1.5 s late (122 s and 195 s), and with every processor busy (69 s and 89 s).</p>
+</li>
+<li><p><strong>Screenshots</strong> of the «Arkiver» question, the «Arkivert» section, the admin page and the hand-over dialog in
+<code>nn</code> at 1280 and 390 px were sent to the owner during the step.</p>
+</li>
+<li><p><strong>Documents.</strong> D-181 and D-182 (D-063&#39;s and D-117&#39;s notes point to them); spec 00 gains PROD-016 and PROD-017
+and its admin role row names them; spec 01&#39;s H5P-006, spec 02&#39;s LTI-006 and spec 05&#39;s DATA-007 are amended;
+<code>docs/privacy/DATA-INVENTORY.md</code> (<code>archivedAt</code>, the hand-over, the three audit actions, retention «until removed,
+30 days after it is archived»); the DPIA input&#39;s new residual R45 (the admin page shows staff names and every
+title in one place), R28&#39;s mitigation and the retention row; the DPO brief&#39;s theme table; Q27&#39;s note;
+<code>docs/assurance/compared-with-h5p.md</code> row 16 and a new row 17 (H5P deletes at once; we archive and restore);
+the runbook&#39;s leaver bullet; the status table, «Planned next», the README&#39;s status, the meeting brief and the
+hand-off index; the API docs; <code>docs/TRACEABILITY.md</code>, <code>docs/site/index.html</code> and the conformance report
+regenerated.</p>
+</li>
+<li><p><strong>Check: the full gate</strong> (D-160): the steps change the database, permissions and privacy, and the whole
+accessibility suite ran (D-180). It ran on <code>3571310</code>, with the code review&#39;s and the second read&#39;s corrections.
+It found three faults of the step&#39;s own, each corrected after it: two tests that call every route of the API
+description did not know the admin routes yet (a sample <code>page</code>; the hand-over called as an author, which an
+admin route refuses before it reads the ID), corrected in <code>31e4130</code>; and the Evaluator Guide&#39;s end-to-end row
+did not name the new test, corrected in <code>9abfe59</code>. The follow-up read&#39;s corrections (<code>c1470c1</code>) came while it
+ran; the checks after the gate output ran on the final tree. Nothing else failed that does not fail in this
+container for every step. The commit after it records the accessibility run and changes <code>PROGRESS.md</code>, the
+README and the meeting brief. Gate output:</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 78, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 294 s
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (129 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+$ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project web                       808 passed (121 files)
+$ npx vitest run --project api-contract              131 passed (17 files)
+$ npx vitest run --project tools                     638 passed, 1 failed (84 files): the Evaluator Guide's e2e row
+    did not name archiveInCanvas.e2e.test.ts (corrected in 9abfe59)
+$ npx vitest run --project design-tokens             265 passed (6 files)
+$ npx vitest run --project hvl-h5p-theme             288 passed (25 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run a11y:report -- --run                       655 passed (25 files); recorded on 3571310
+$ npm run a11y:report -- --check                     exit 0
+$ npm run test:e2e                                   48 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+    privileged database, like DATA-010's tests)
+$ npx vitest run --project server                    27350 passed, 35 skipped; 3 failed in 7 files: apiDocs and
+    publishGuards (the admin routes, corrected in 31e4130), a privileged database (four files) and the seccomp PDF
+    sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
+<p>After the gate, on the final tree (<code>9abfe59</code>), the checks of what changed after its build:</p>
+<pre class="code" tabindex="0" role="region" aria-label="Code 79, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (129 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run build                                      exit 0
+$ npx vitest run --project web                       808 passed (121 files)
+$ npx vitest run --project tools                     639 passed (84 files)
+$ npx vitest run … archivedContentRemoval archiveRoutes adminRoutes adminHandOver apiDocs publishGuards   32 passed (6 files)
+$ npx vitest run … a11y/axeArchiveAdmin.a11y.test.ts      13 passed
+$ npx vitest run … e2e/archiveInCanvas.e2e.test.ts         1 passed</code></pre>
+</li>
 </ul>
 
 </section>

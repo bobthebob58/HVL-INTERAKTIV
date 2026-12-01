@@ -2,13 +2,13 @@
   "format": 2,
   "command": "npm run test:a11y",
   "date": "2026-12-01",
-  "commit": "018f675742e610531cba4c96cba2adb7bf2234be",
+  "commit": "c1470c13f4d95b39e0bc654361437370d5106911",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 24,
+    "files": 25,
     "failedFiles": 0,
-    "passed": 642,
+    "passed": 655,
     "failed": 0,
     "skipped": 0
   },
@@ -18,6 +18,21 @@
       {"group":"[UD-031] the manual accessibility documents","title":"[NFR-003] the matrix covers every browser and screen reader and names only suites that exist","status":"passed"},
       {"group":"[UD-031] the manual accessibility documents","title":"[UD-031] every file in the results folder is a dated result of a known set-up","status":"passed"},
       {"group":"[UD-031] the manual accessibility documents","title":"[UD-031] the protocol scripts J1 to J4 for NVDA + Firefox, JAWS + Chrome, VoiceOver + iOS, keyboard and 400 %","status":"passed"}
+    ],
+    "axeArchiveAdmin.a11y.test.ts": [
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page","title":"[PROD-017] an author who is not an admin is told the admin page is for admins, and gets no table","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] the «Arkiver» question on the Deling tab, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] the «Arkiver» question on the Deling tab, phone","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] «Arkivert» on the start page, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] «Arkivert» on the start page, phone","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-017] the admin page and its hand-over dialog, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-017] the admin page and its hand-over dialog, phone","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-016] the «Arkiver» question on the Deling tab, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-016] the «Arkiver» question on the Deling tab, phone","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-016] «Arkivert» on the start page, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-016] «Arkivert» on the start page, phone","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-017] the admin page and its hand-over dialog, desktop","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page › light","title":"[PROD-017] the admin page and its hand-over dialog, phone","status":"passed"}
     ],
     "axeContentTypes.a11y.test.ts": [
       {"group":"[UD-030] axe inside the H5P player of each content type","title":"[UD-030] control: a scan that cannot enter the player frame fails instead of passing on the Canvas page","status":"passed"},
@@ -706,7 +721,7 @@
     ]
   },
   "axe": {
-    "scans": 221,
+    "scans": 237,
     "labels": [
       {"label":"dark: /","scans":1},
       {"label":"dark: /aktivitet/<copy> (attribution)","scans":1},
@@ -763,6 +778,14 @@
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"forced colours, H5P.QuestionSet started or answered","scans":1},
+      {"label":"forced colours, desktop: the admin page","scans":1},
+      {"label":"forced colours, desktop: the archive question","scans":1},
+      {"label":"forced colours, desktop: the hand-over dialog","scans":1},
+      {"label":"forced colours, desktop: the start page with «Arkivert»","scans":1},
+      {"label":"forced colours, phone: the admin page","scans":1},
+      {"label":"forced colours, phone: the archive question","scans":1},
+      {"label":"forced colours, phone: the hand-over dialog","scans":1},
+      {"label":"forced colours, phone: the start page with «Arkivert»","scans":1},
       {"label":"forced colours, signed in: /","scans":1},
       {"label":"forced colours, signed in: /aktivitet/<MultiChoice draft> (check)","scans":1},
       {"label":"forced colours, signed in: /aktivitet/<MultiChoice draft> (edit)","scans":1},
@@ -859,6 +882,14 @@
       {"label":"light, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"light, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"light, H5P.QuestionSet started or answered","scans":1},
+      {"label":"light, desktop: the admin page","scans":1},
+      {"label":"light, desktop: the archive question","scans":1},
+      {"label":"light, desktop: the hand-over dialog","scans":1},
+      {"label":"light, desktop: the start page with «Arkivert»","scans":1},
+      {"label":"light, phone: the admin page","scans":1},
+      {"label":"light, phone: the archive question","scans":1},
+      {"label":"light, phone: the hand-over dialog","scans":1},
+      {"label":"light, phone: the start page with «Arkivert»","scans":1},
       {"label":"light, signed in: /","scans":1},
       {"label":"light, signed in: /aktivitet/<MultiChoice draft> (check)","scans":1},
       {"label":"light, signed in: /aktivitet/<MultiChoice draft> (edit)","scans":1},
@@ -939,7 +970,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1630,"scans":159},
+      {"rule":"color-contrast","impact":"serious","elements":1712,"scans":167},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]
