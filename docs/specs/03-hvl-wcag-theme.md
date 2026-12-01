@@ -99,6 +99,9 @@ for paragraphs. `text-transform: uppercase` and `text-align: justify` are forbid
 rule. Underline is used only for links. All sizes are in `rem` or `em`. Layout survives 200 % text
 resize (1.4.4) and the text-spacing overrides of 1.4.12.
 - **Verify:** Stylelint rules; a Playwright test applies the 1.4.12 bookmarklet styles and checks for clipped text.
+- **Amended (D-183, 2026-12-01):** the large page headings (`h1`) use Georgia through the token `font.display`, as
+  the owner's mock-ups do; every other heading, control and caption keeps Arial. A deviation from D-018 until HVL's
+  profile office and ALU agree (Q35); going back is that one token.
 
 #### UD-003 · MUST · S4 · Feedback never relies on colour alone (WCAG 1.4.1)
 Every correct or incorrect state shows an icon **and** a text prefix as well as colour:

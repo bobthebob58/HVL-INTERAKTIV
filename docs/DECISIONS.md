@@ -273,6 +273,8 @@ loading of one spec per session are kept.
   The licensed profile fonts may be self-hosted in front of these stacks once HVL confirms web licences.
   Inter and Calibri are dropped.
 - **Consequences:** No third-party font requests are needed (`DATA-011`).
+- **Amended (D-183, 2026-12-01):** the large page headings (`h1`) use Georgia through the token `font.display`;
+  every other heading, control and caption keeps Arial, until HVL's profile office and ALU answer (Q35).
 
 ### D-019 · Phases are course-organisation vocabulary at the model's *mikronivå*
 - **Context:** Spec 04 assumed that *Modellen for læringsdesign ved HVL* defines phases. HVL's annual
@@ -8348,3 +8350,30 @@ loading of one spec per session are kept.
   had open keeps its file links until they expire, 12 to 13 hours (D-058); a save from it is refused.
 - **Test:** integration tests of the list's guard, search and paging, and of the hand-over's rules and transaction;
   component tests of the page and its dialogs; the accessibility suites on `/admin`.
+
+### D-183 · Step 65: a warmer look; the large page headings in Georgia (amends D-018)
+- **Context:** the pages worked and passed every accessibility check, but looked like a form. The owner drew four
+  mock-ups of a warmer look on 2026-11-30 (the start page, an activity page, the **Innsikt** tab and a student on a
+  phone in Canvas) and chose all four ideas on 2026-12-01: a welcome band, rounded cards with an icon for each content
+  type, tiles for the phases, larger tiles and bars on **Innsikt**, larger answer rows and buttons on the phone. The
+  mock-ups set the large headings in Georgia, where D-018 sets headings in Arial and keeps Georgia for long-form body
+  text. The owner chose Georgia for those headings now, and the look only: the mock-ups' new numbers (answers this
+  week, new answers since yesterday, activities per phase) wait for a step of their own, since they need server work
+  and a privacy check.
+- **Decision:**
+  - A new token, `font.display`, holds the Georgia stack, and every page's `h1` uses it. Other headings, controls,
+    captions and body text keep D-018's stacks. Going back to Arial is a change of that one token.
+  - New tokens for corner radii (cards, pill buttons) and a soft card shadow mixed from `primary-dark`; colours stay
+    those of D-017. Sjøgrønn, Oransje and Mørk blå 1 appear only as decoration on the Mørk blå 2 welcome band, which
+    keeps its colour in dark mode (D-176), and each is recorded as a non-text pairing on it.
+  - Every new mark keeps the fixed rules: an icon has its word beside it, a state is never colour alone, underlines
+    only on links, no capitals, and decoration is hidden from screen readers.
+  - **Deviation from D-018** until HVL's profile office (profil@hvl.no) and ALU agree (Q35); D-018 stands for every
+    other heading.
+- **Rejected:** Georgia on every heading (less legible at small sizes, and a wider deviation); a web font (licences and
+  third-party requests, DATA-011); the mock-ups' «Legg inn i Canvas» button, «Om aktiviteten» side panel and the
+  phase-and-week band on the phone (new functions or new data, not look).
+- **Consequences:** HVL may answer no; the token then goes back to Arial. The dark mode gains no new colour.
+- **Test:** token and contrast tests of the new tokens and pairings; component tests of the start page, the activity
+  header and the learner's note; theme tests of the player's answer rows, buttons and progress; an accessibility file
+  that opens the four screens light, dark and in forced colours at desktop and phone width.
