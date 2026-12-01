@@ -92,7 +92,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 | Step | Do | Expect | Answers |
 |---|---|---|---|
 | H1 | `LIVE_TARGET=mock npm run test:live` on your machine | Every test passes: the checks work | — |
-| H2 | Fill in `apps/server/live/.env` (the seam's README), then run the same command without `LIVE_TARGET` | Every check passes; each failure is a fact the mock got wrong | `LTI-005`, `LTI-008`, `LTI-012`, `LTI-013`, `AUTH-001` |
+| H2 | Copy `apps/server/live/.env.example` to `.env` beside it and fill it in (the seam's README), then run the same command without `LIVE_TARGET` | Every check passes; each failure is a fact the mock got wrong | `LTI-005`, `LTI-008`, `LTI-012`, `LTI-013`, `AUTH-001` |
 | H3 | Paste the summary lines (not the whole output) into the results file | — | — |
 
 ## I. Dynamic Registration (only once built)

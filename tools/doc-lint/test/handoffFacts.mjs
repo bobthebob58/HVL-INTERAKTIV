@@ -24,6 +24,9 @@ import { sectionOf } from '../../privacy/checkDpiaInput.mjs';
 export const PATH_BASES = ['apps/server', 'apps/server/src', 'apps/server/test', 'apps/web', 'apps/web/src'];
 
 const TOP_FOLDERS = ['apps', 'docs', 'tools', 'packages', 'content', 'deploy', '.github', '.claude'];
+const SOURCE_FILE = /^[\w.-]+\.(?:ts|tsx|mjs|js|json|md|yml|yaml|sh|prisma|css)$/;
+const NO_PHASES =
+  "PROGRESS.md's status rows «SR» and «IM» no longer read as «(from to to; D-a…D-b; session log, steps n–m)»";
 const DATE = '(\\d{4}-\\d{2}-\\d{2})';
 const maxOf = (text, pattern) => Math.max(0, ...[...text.matchAll(pattern)].map((m) => Number(m[1])));
 const flat = (text) => text.replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');
@@ -49,7 +52,10 @@ export function phaseOf(progress, name) {
  * @returns {number} The sum of the summary's «Total» column.
  */
 export function requirementTotal(traceability) {
-  const rows = traceability.split('\n').filter((line) => /^\| (planned|in code|tested) \|/.test(line));
+  const lines = traceability.split('\n');
+  const start = lines.findIndex((line) => line.startsWith('| | MUST |'));
+  const rows = [];
+  for (let i = start + 2; start >= 0 && lines[i]?.startsWith('|'); i += 1) rows.push(lines[i]);
   return rows.reduce((sum, row) => sum + Number(row.split('|').at(-2).trim()), 0);
 }
 
@@ -73,6 +79,7 @@ export function highestNumbers({ decisions, progress, dpia }) {
  * @returns {string[]} The problems; none when they agree.
  */
 export function statusProblems(text, { sr, im }) {
+  if (!sr || !im) return [NO_PHASES];
   const problems = [];
   const said = [...flat(text).matchAll(new RegExp(`(\\d+) steps[^(]{0,40}\\(${DATE} to ${DATE}\\)`, 'g'))];
   [sr, im].forEach((phase, i) => {
@@ -98,11 +105,17 @@ export function statusProblems(text, { sr, im }) {
  * @returns {string[]} The problems.
  */
 export function decisionRangeProblems(text, { sr, im }) {
+  if (!sr || !im) return [NO_PHASES];
   const said = [...flat(text).matchAll(/(D-\d{3}) to (D-\d{3})/g)].map((m) => `${m[1]}…${m[2]}`);
   const want = [`${sr.dFirst}…${sr.dLast}`, `${im.dFirst}…${im.dLast}`];
-  return want.flatMap((w, i) =>
+  const inOrder = want.flatMap((w, i) =>
     said[i] === w ? [] : [`decision range ${i + 1}: says ${said[i] ?? 'nothing'}, want ${w}`],
   );
+  const later = said.slice(2).filter((s) => !want.includes(s));
+  return [
+    ...inOrder,
+    ...later.map((s) => `a later decision range says ${s}, want one of ${want.join(', ')}`),
+  ];
 }
 
 /**
@@ -150,22 +163,30 @@ export const missingDateProblems = (text, dates) =>
   dates.filter((date) => !text.includes(date)).map((date) => `names no audit exception ending on ${date}`);
 
 /**
- * The paths a document names in code spans that do not exist.
+ * The files and folders a document names in code spans that do not exist. A path with a folder counts when it names
+ * a top folder, a file with an extension or a folder (a trailing `/`); a bare source file name counts when a tracked
+ * file has that name.
  * @param {string} file - The document's path from the root.
  * @param {string} text - The document.
- * @param {(path: string) => boolean} exists - Whether a path from the root exists (or a file starts with it).
+ * @param {(path: string) => boolean} exists - Whether a path from the root exists.
+ * @param {Set<string>} trackedNames - The names of the repository's tracked files.
  * @returns {string[]} The problems, with line numbers.
  */
-export function pathProblems(file, text, exists) {
+export function pathProblems(file, text, exists, trackedNames) {
   const folder = file.split('/').slice(0, -1).join('/');
   const problems = [];
   for (const m of text.matchAll(/`([^`\s]+)`/g)) {
     const path = m[1];
-    if (!path.includes('/') || /[<>*{}$@]|^https?:|^\/\//.test(path)) continue;
-    const named = TOP_FOLDERS.includes(path.split('/')[0]) || /\.[A-Za-z0-9]{1,6}\/?$/.test(path);
-    const found = ['', folder, ...PATH_BASES].some((base) => exists(base ? `${base}/${path}` : path));
-    if (named && !found)
-      problems.push(`${file}:${text.slice(0, m.index).split('\n').length}: ${path} does not exist`);
+    if (/[<>*{}$@]|^https?:|^\/\//.test(path)) continue;
+    const bare = !path.includes('/') && SOURCE_FILE.test(path);
+    const named =
+      path.includes('/') &&
+      (TOP_FOLDERS.includes(path.split('/')[0]) || /\.[A-Za-z0-9]{1,6}$/.test(path) || path.endsWith('/'));
+    const found = bare
+      ? trackedNames.has(path)
+      : ['', folder, ...PATH_BASES].some((base) => exists(base ? `${base}/${path}` : path));
+    const line = text.slice(0, m.index).split('\n').length;
+    if ((bare || named) && !found) problems.push(`${file}:${line}: ${path} does not exist`);
   }
   return problems;
 }

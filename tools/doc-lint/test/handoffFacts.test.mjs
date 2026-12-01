@@ -2,12 +2,13 @@
  * Tests that the figures the hand-off documents state agree with the files they come from (step 62, D-180): the
  * README's requirement count, step counts, dates and the steps on `main`; the meeting brief's step counts, decision
  * ranges and date; the hand-off index's decision, question and residual ranges and its count of accessibility
- * verdicts; the dates the audit exceptions end; and every file the hand-off documents name. Each rule is also shown to
- * fail on a changed copy of a real document.
+ * verdicts; the dates the audit exceptions end; and every file and folder the hand-off documents name. Each rule is
+ * also shown to fail on a changed copy of a real document, and reworded status rows are named, not a crash.
  *
  * Spec: NFR-004
  */
 import { describe, it, expect } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,12 +44,19 @@ const handoffFiles = readdirSync(join(root, 'docs/handoff'))
   .filter((name) => name.endsWith('.md'))
   .map((name) => `docs/handoff/${name}`);
 
-/** Whether a path from the root exists, or a file in its folder starts with its last part (`docs/specs/00`). */
+const trackedNames = new Set(
+  execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .map((path) => path.split('/').at(-1)),
+);
+
+/** Whether a path from the root exists; a name without an extension may also start a file's name (`docs/specs/00`). */
 function exists(path) {
   const full = join(root, path.replace(/\/$/, ''));
   if (existsSync(full)) return true;
   const folder = dirname(full);
-  return existsSync(folder) && readdirSync(folder).some((name) => name.startsWith(basename(full)));
+  const prefix = !basename(full).includes('.');
+  return prefix && existsSync(folder) && readdirSync(folder).some((name) => name.startsWith(basename(full)));
 }
 
 /** Every problem the rules find in the given documents. */
@@ -86,7 +94,7 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
 
   it('[NFR-004] every file the hand-off documents name exists', () => {
     // Act
-    const problems = handoffFiles.flatMap((file) => pathProblems(file, read(file), exists));
+    const problems = handoffFiles.flatMap((file) => pathProblems(file, read(file), exists, trackedNames));
     // Assert
     expect(problems).toEqual([]);
   });
@@ -103,6 +111,7 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     ['an exception’s end date in the index', 'index', new RegExp(exceptionDates[0], 'g'), '2099-01-01'],
     ['the brief’s first decision range', 'brief', /D-\d{3} to D-\d{3}/, 'D-117 to D-147'],
     ['the brief’s improvements step count', 'brief', /\d+ steps (?=\(2026-11-28)/, '9 steps '],
+    ['a stale later decision range in the brief', 'brief', /\n## 7\./, '\nOnce D-156 to D-170.\n\n## 7.'],
   ])('[NFR-004] a changed copy fails on %s', (_what, doc, pattern, replacement) => {
     // Arrange
     const docs = real();
@@ -113,12 +122,33 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     expect(problems.length).toBeGreaterThan(0);
   });
 
-  it('[NFR-004] a changed copy fails on a file it names that does not exist', () => {
+  it.each([
+    ['a file in a folder', 'apps/server/src/nowhere/missing.ts'],
+    ['a file name cut short', 'docs/DECISIONS.m'],
+    ['a folder', 'src/nowhere/'],
+    ['a bare file name', 'nowhereToBeFound.ts'],
+  ])('[NFR-004] a changed copy fails on %s it names that does not exist', (_what, path) => {
     // Arrange
-    const text = `${read('docs/handoff/README.md')}\nSee \`apps/server/src/nowhere/missing.ts\`.\n`;
+    const text = `${read('docs/handoff/README.md')}\nSee \`${path}\`.\n`;
     // Act
-    const problems = pathProblems('docs/handoff/README.md', text, exists);
+    const problems = pathProblems('docs/handoff/README.md', text, exists, trackedNames);
     // Assert
-    expect(problems).toEqual([expect.stringContaining('apps/server/src/nowhere/missing.ts does not exist')]);
+    expect(problems).toEqual([expect.stringContaining(`${path} does not exist`)]);
+  });
+
+  it('[NFR-004] the requirement count adds every row of the summary, so a status added later counts too', () => {
+    // Arrange
+    const matrix = read('docs/TRACEABILITY.md');
+    // Act
+    const total = requirementTotal(matrix.replace('| tested |', '| deferred | 0 | 0 | 2 | 2 |\n| tested |'));
+    // Assert
+    expect(total).toBe(requirementTotal(matrix) + 2);
+  });
+
+  it('[NFR-004] reworded status rows in PROGRESS.md are named as a problem, not a crash', () => {
+    // Act
+    const problems = statusProblems(read('README.md'), { sr: phases.sr, im: undefined });
+    // Assert
+    expect(problems).toEqual([expect.stringContaining('no longer read as')]);
   });
 });
