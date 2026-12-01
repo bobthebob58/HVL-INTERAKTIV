@@ -2046,9 +2046,10 @@ in-memory queue. they never block or slow down the activity.
   statement by the schema and the rules it had.
 - **amended (d-177, 2026-12-01):** the flush made on `pagehide` is also made when the page becomes hidden
   (`visibilitychange`), because a phone may discard a hidden page without `pagehide`, but not while the server's
-  pause lasts: everything not yet acknowledged goes in one `keepalive` request within the same limits. the flush is
-  the batch in flight, so newer statements wait until it is answered, and one that fails goes back with the server's
-  pause. a page shown again goes on sending every 2 s.">
+  own pause (`retry-after`) lasts: everything not yet acknowledged goes in one `keepalive` request within the same
+  limits. the flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
+  back with the server's pause or the backoff. a leave while a flush is on its way sends it again only with newer
+  statements behind it. a page shown again goes on sending every 2 s (`xapisending.js`).">
 <summary><span class="req-id">LTI-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Capture xAPI in the player</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The injected client script (<code>packages/hvl-h5p-theme/src/xapiBridge.ts</code>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>) subscribes with
 <code>H5P.externalDispatcher.on(&#39;xAPI&#39;, …)</code>. It POSTs each statement to <code>/api/h5p/xapi</code>, batched every
@@ -2094,9 +2095,10 @@ for a kept entry the script cannot read as that choice. <a class="req-ref" href=
 statement by the schema and the rules it had.</li>
 <li><strong>Amended (D-177, 2026-12-01):</strong> the flush made on <code>pagehide</code> is also made when the page becomes hidden
 (<code>visibilitychange</code>), because a phone may discard a hidden page without <code>pagehide</code>, but not while the server&#39;s
-pause lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same limits. The flush is
-the batch in flight, so newer statements wait until it is answered, and one that fails goes back with the server&#39;s
-pause. A page shown again goes on sending every 2 s.</li>
+own pause (<code>Retry-After</code>) lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same
+limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
+back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
+statements behind it. A page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-010">02 Feide, LTI and grades, LTI-010</a> · Canvas LTI and grades</p></div>
 </details>
@@ -5258,9 +5260,10 @@ for a kept entry the script cannot read as that choice. <a class="req-ref" href=
 statement by the schema and the rules it had.</li>
 <li><strong>Amended (D-177, 2026-12-01):</strong> the flush made on <code>pagehide</code> is also made when the page becomes hidden
 (<code>visibilitychange</code>), because a phone may discard a hidden page without <code>pagehide</code>, but not while the server&#39;s
-pause lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same limits. The flush is
-the batch in flight, so newer statements wait until it is answered, and one that fails goes back with the server&#39;s
-pause. A page shown again goes on sending every 2 s.</li>
+own pause (<code>Retry-After</code>) lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same
+limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
+back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
+statements behind it. A page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
 </ul>
 <h4 id="r-LTI-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-011">LTI-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Validate and store statements</span></h4>
 <p><code>/api/h5p/xapi</code> validates statements with a zod schema. It accepts only verbs it uses
@@ -16040,9 +16043,14 @@ page of the first person would repeat its request as the second.</li>
 <code>visibilitychange</code> to <code>hidden</code> as on <code>pagehide</code>: everything not acknowledged, the batch in flight included, in one
 <code>keepalive</code> request, oldest first, within the limits of D-115. The flush becomes the batch in flight, so the 2 s
 timer sends nothing newer until it is answered, and the server stores results in the order they were made (the
-<code>latest</code> and <code>mastery</code> scores of D-104 and D-115 read that order); a flush the server did not take goes back to the head of
-the queue with the server&#39;s pause, like any batch. A hide while that pause lasts sends nothing; <code>pagehide</code>, the last
-chance, still does. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102).</li>
+<code>latest</code> and <code>mastery</code> scores of D-104 and D-115 read that order); a flush the server did not take goes back to the
+head of the queue with the server&#39;s pause or the backoff, like any batch. A hide while the server&#39;s own pause (a 429
+with <code>Retry-After</code>) lasts sends nothing; the bridge&#39;s backoff after a failure does not hold a hide back, and
+<code>pagehide</code>, the last chance, always sends. While a flush is on its way, a hide or <code>pagehide</code> sends nothing more,
+unless newer results wait behind it; then the flush goes again with them, oldest first. A statement sent twice is
+stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of <code>xapiBridge.js</code> into
+<code>xapiSending.js</code> (<code>window.hvliXapiSending</code>), loaded just before it, to keep both within DOC-007&#39;s 200 lines; the
+bridge still picks and cuts the statements (<code>XAPI_BRIDGE_FILES</code> lists six scripts).</li>
 <li><strong>Decision — a refused request is repeated only for the same person (AUTH-003).</strong> Every answer of
 <code>GET /auth/session</code> gives a new same-person proof, <code>personProof</code>: a random nonce and an HMAC of the nonce and the
 internal user ID, under a purpose key of its own (<code>session-person</code>) of the identity key ring (D-055)
@@ -16052,7 +16060,9 @@ the header <code>x-hvli-person-proof</code>, and the server answers <code>samePe
 the ring, for the person of the session now. The page repeats the request only on <code>true</code>. On <code>false</code> it repeats
 nothing and announces <code>hvl:session-changed</code>; <code>SessionChangedAlert</code> (in <code>PortalChrome</code>) then says that someone else
 is signed in in this browser, that the last change was not saved, and offers to reload the page (nn, nb, en; icon
-and text, <code>role=&quot;alert&quot;</code>; said again for each refusal, scrolled into view, and gone on the next page). An answer
+and text, <code>role=&quot;alert&quot;</code>; said again for each refusal and scrolled into view). It is gone for good when the person
+goes to another page, which reads the session anew, and when a later request is repeated for the page&#39;s own person
+(<code>hvl:session-same</code>), as when that person signs in again. An answer
 without <code>samePerson</code>, and a page that holds no proof, repeat nothing and say nothing. Two requests refused together
 are both repeated: the page compares the new token with the one each request carried. The server&#39;s CSRF check is
 unchanged.</li>
@@ -16062,31 +16072,41 @@ hash of the user ID that was the same for years on every device; the second read
 any script on our pages could read, and the proof replaces it. Proofs are stored and logged nowhere; the answer is
 <code>no-store</code> (D-131). A key rotation keeps a person the same person while the old key is in the ring.</li>
 <li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts</code> (a hide sends the queue in one <code>keepalive</code>
-request; newer results wait until it is answered; a failed flush keeps the server&#39;s pause; a hide during a pause
-sends nothing and <code>pagehide</code> still does); <code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real
+request; newer results wait until it is answered; a failed flush keeps the server&#39;s pause; a hide during that pause
+sends nothing and <code>pagehide</code> still does; a hide during the backoff sends; a leave while a flush is on its way sends
+nothing twice, or the flush again with newer results); <code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real
 player, an answer reaches the server from a page that is hidden and then discarded without <code>pagehide</code>: the test
 crashes the renderer); <code>apps/server/test/auth/session/samePersonProof.test.ts</code> (new for every answer, no user ID,
 its own purpose key, every key of the ring) and <code>apps/server/test/auth/feide/samePersonProof.int.test.ts</code> (the same
 person after a new login, not someone else); <code>apps/web/test/api/csrfRetry.test.ts</code> (same person, someone else, two
-refusals together, an answer that says nothing) and <code>SessionChangedAlert.test.tsx</code>; and the end-to-end
+refusals together, an answer that says nothing) and <code>SessionChangedAlert.test.tsx</code> (also: not back on the way back
+to the page, gone after a repeat for the same person); and the end-to-end
 <code>apps/server/e2e/sessionChanged.e2e.test.ts</code> (a page opened by one teacher saves nothing after another signs in in
 the same browser, and says so; it failed on the web app as it was, which saved the change under the second teacher).</li>
 <li><strong>A second, independent read and two reviews</strong> (security review: no finding) found the flush beside the timer
 (results out of order) and its pause, the long-lived hash, two refusals together, the alert&#39;s wording after a key
 rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
-without the change; each is acted on above or in the papers.</li>
+without the change. A third round after those changes found a flush sent twice when the page was left while one was
+on its way, a hide held back by the backoff, the alert back on the way back to a page and left after the person&#39;s
+own session answered again, and a browser test that could end the page before the flush had left; each is acted on
+above, in the tests or in the papers.</li>
 </ul>
 <h3 id="decisions--d-178--a-reviewed-exception-for-cross-spawns-windows-only-advisory-not-a-three-day-old-update-sec-007" tabindex="-1">D-178 · A reviewed exception for cross-spawn&#39;s Windows-only advisory, not a three-day-old update (SEC-007)</h3>
 <ul>
 <li><strong>Context:</strong> GHSA-ghv9-86vm-4v8m, rated critical: cross-spawn 7.0.0 to 7.0.6 lets a command be injected when it
-spawns a batch file on Windows. cross-spawn 7.0.6 comes in through eslint (development only) and prisma&#39;s
-<code>@prisma/dev</code> (through <code>foreground-child</code>). The advisory check first found it on 2026-12-01, during step 60&#39;s full
-gate; it had passed for pull request #55 that night, so every pull request and the daily run fail from that day
-until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2 within nine hours.</li>
+spawns a batch file on Windows with arguments an attacker shapes. cross-spawn 7.0.6 comes in through eslint
+(development only) and through prisma&#39;s <code>@prisma/dev</code> (by <code>foreground-child</code>). The prisma CLI also ships in the
+runtime image, where it runs <code>migrate deploy</code> (deploy/Dockerfile). The advisory check first found it on 2026-12-01,
+during step 60&#39;s full gate; it had passed for pull request #55 that night, so every pull request and the daily run
+fail from that day until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2
+within nine hours.</li>
 <li><strong>Decision:</strong> a reviewed exception until 2027-01-31 in <code>tools/dependency-check/audit-exceptions.json</code>, not an update
-now. The service, GitHub&#39;s runners and the development container run Linux only, where the batch-file path does
-not exist, so nothing here can reach the flaw. Taking a three-day-old release that had three versions in nine hours
-would trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
+now. No code here hands cross-spawn an argument from outside. eslint calls it only for <code>--inspect-config</code> (<code>npx @eslint/config-inspector@latest</code>) and <code>--env-info</code> (the versions of npm and Node), with fixed commands that no
+script of this repository runs. <code>@prisma/dev</code> loads only <code>foreground-child/proxy-signals</code>, not the part that calls
+cross-spawn, and starts its engine with Node&#39;s own <code>child_process</code>. The service, GitHub&#39;s runners and the
+development container also run Linux, where the batch-file path does not exist. A contributor on Windows is not
+reached either, for the same reason. Taking a three-day-old release that had three versions in nine hours would
+trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
 review once it has settled, before the exception expires. The owner can choose the update instead.</li>
 <li><strong>Test:</strong> <code>npm run check:audit</code> passes with the exception; <code>auditExceptionRules.mjs</code> (D-145) holds its fields, its
 date of at most 120 days and its package.</li>
@@ -17275,6 +17295,8 @@ log, «2026-11-06 · S6 gate»)</li>
 <td>R-09</td><td>Lumi&#39;s npm releases lag its repository: none since 10.0.4 (2025-03-08), while <code>master</code> carries file-security work we would want (D-081)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; S6 asks for a release or pins a reviewed commit (D-081); the revisit triggers in D-081. The release request is drafted for the owner to file (<code>docs/upstream/lumi-release-request.md</code>, D-112); the choice before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
+<tr>
+<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows; accepted until 2027-01-31 (D-178)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
 </tbody></table></div>
 <h3 id="progress--session-log" tabindex="-1">Session log</h3>
 <p>Append one entry per session: date, session, what was done, gate output, and any decisions added.</p>

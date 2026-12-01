@@ -12,8 +12,9 @@
  * Invariants:
  *   - Asks `GET /auth/session` at most once per refused request, with the same-person proof the page was given
  *     (`rememberPersonProof`); a token that is no newer than the one the refused request carried ends the attempt.
- *   - SECURITY: repeats a request only when the answer says `samePerson: true`; on `false` it repeats nothing and
- *     raises `SESSION_CHANGED_EVENT`; an answer without it, and a page that holds no proof, repeat nothing.
+ *   - SECURITY: repeats a request only when the answer says `samePerson: true` (raising `SESSION_SAME_EVENT`); on
+ *     `false` it repeats nothing and raises `SESSION_CHANGED_EVENT`; an answer without it, and a page that holds no
+ *     proof, repeat nothing.
  *   - A fresher token is remembered against the one the page holds, so later requests carry it straight away.
  *   - PRIVACY: the token and the proof live in this module's memory only; nothing is written to storage, a cookie or
  *     a log. The proof names no one: the server makes a new one for every answer (D-177).
@@ -31,6 +32,9 @@ export const PERSON_PROOF_HEADER = 'x-hvli-person-proof';
 
 /** The event a page raises when someone else's session answered behind its cookie (../components/SessionChangedAlert). */
 export const SESSION_CHANGED_EVENT = 'hvl:session-changed';
+
+/** The event a page raises when its own person's session answers again, so an earlier alert no longer holds. */
+export const SESSION_SAME_EVENT = 'hvl:session-same';
 
 /** The session's newer token, by the token a page still holds. */
 const fresher = new Map<string, string>();
@@ -72,9 +76,9 @@ export async function isCsrfRefusal(response: Response): Promise<boolean> {
  * Asks for the session's current token, and whether the session is still the person's the page was opened by.
  * @param held - The token the page read when it opened.
  * @param sent - The token the refused request carried.
- * @returns The newer token for the same person; undefined when there is no session, its token is the refused one, the
- *   page holds no proof, or the answer does not say it is the same person (raising `SESSION_CHANGED_EVENT` when it
- *   says it is someone else).
+ * @returns The newer token for the same person (raising `SESSION_SAME_EVENT`); undefined when there is no session, its
+ *   token is the refused one, the page holds no proof, or the answer does not say it is the same person (raising
+ *   `SESSION_CHANGED_EVENT` when it says it is someone else).
  */
 export async function fresherCsrfToken(held: string, sent: string): Promise<string | undefined> {
   const proof = proofOf.get(held);
@@ -90,15 +94,21 @@ export async function fresherCsrfToken(held: string, sent: string): Promise<stri
     const body = (await response.json()) as { csrfToken?: unknown; samePerson?: unknown } | null;
     const token = body?.csrfToken;
     if (typeof token !== 'string' || token === '' || token === sent) return undefined;
+    const same = body?.samePerson;
     // SECURITY: someone else signed in behind this page's cookie; the page repeats nothing and says so (D-177).
-    if (body?.samePerson === false && typeof window !== 'undefined')
-      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
-    if (body?.samePerson !== true) return undefined;
+    if (same === false) tell(SESSION_CHANGED_EVENT);
+    if (same !== true) return undefined;
     fresher.set(held, token);
+    tell(SESSION_SAME_EVENT);
     return token;
   } catch {
     return undefined;
   }
+}
+
+/** Raises one of this module's events on the page, where there is one. */
+function tell(event: string): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(event));
 }
 
 /** Forgets every remembered token and proof; for tests only, which share this module between cases. */

@@ -147,7 +147,7 @@ describe('[LTI-010] how the bridge sends', () => {
   });
 
   it('[LTI-010] keeps everything in page memory: no storage, cookies, eval, console or markup', () => {
-    for (const name of ['xapiBridge.js', 'xapiBatching.js', 'xapiStatements.js']) {
+    for (const name of ['xapiBridge.js', 'xapiSending.js', 'xapiBatching.js', 'xapiStatements.js']) {
       const code = readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/.*$/gm, '');

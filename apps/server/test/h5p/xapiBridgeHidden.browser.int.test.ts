@@ -78,11 +78,15 @@ describeWithServices('[LTI-010] the xAPI bridge on a page that is hidden', () =>
             await page.locator('.h5p-answer').nth(0).click();
             await page.locator(CHECK).first().click();
             await page.waitForFunction(() => (window as { answered?: boolean }).answered === true);
-            // Act: the phone hides the page, then discards it; no pagehide
+            // Act: the phone hides the page, then discards it once the flush has left; no pagehide
+            const flush = page.waitForRequest(
+              (request) => request.method() === 'POST' && /\/api\/h5p\/xapi$/.test(request.url()),
+            );
             await page.evaluate(() => {
               Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
               document.dispatchEvent(new Event('visibilitychange'));
             });
+            await flush;
             const cdp = await context.newCDPSession(page);
             const crashed = page.waitForEvent('crash');
             // WHY: the crash ends the page before CDP can answer, so the command's own promise never settles.

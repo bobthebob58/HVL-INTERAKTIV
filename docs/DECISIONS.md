@@ -8051,9 +8051,14 @@ loading of one spec per session are kept.
   `visibilitychange` to `hidden` as on `pagehide`: everything not acknowledged, the batch in flight included, in one
   `keepalive` request, oldest first, within the limits of D-115. The flush becomes the batch in flight, so the 2 s
   timer sends nothing newer until it is answered, and the server stores results in the order they were made (the
-  `latest` and `mastery` scores of D-104 and D-115 read that order); a flush the server did not take goes back to the head of
-  the queue with the server's pause, like any batch. A hide while that pause lasts sends nothing; `pagehide`, the last
-  chance, still does. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102).
+  `latest` and `mastery` scores of D-104 and D-115 read that order); a flush the server did not take goes back to the
+  head of the queue with the server's pause or the backoff, like any batch. A hide while the server's own pause (a 429
+  with `Retry-After`) lasts sends nothing; the bridge's backoff after a failure does not hold a hide back, and
+  `pagehide`, the last chance, always sends. While a flush is on its way, a hide or `pagehide` sends nothing more,
+  unless newer results wait behind it; then the flush goes again with them, oldest first. A statement sent twice is
+  stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of `xapiBridge.js` into
+  `xapiSending.js` (`window.hvliXapiSending`), loaded just before it, to keep both within DOC-007's 200 lines; the
+  bridge still picks and cuts the statements (`XAPI_BRIDGE_FILES` lists six scripts).
 - **Decision — a refused request is repeated only for the same person (AUTH-003).** Every answer of
   `GET /auth/session` gives a new same-person proof, `personProof`: a random nonce and an HMAC of the nonce and the
   internal user ID, under a purpose key of its own (`session-person`) of the identity key ring (D-055)
@@ -8063,7 +8068,9 @@ loading of one spec per session are kept.
   the ring, for the person of the session now. The page repeats the request only on `true`. On `false` it repeats
   nothing and announces `hvl:session-changed`; `SessionChangedAlert` (in `PortalChrome`) then says that someone else
   is signed in in this browser, that the last change was not saved, and offers to reload the page (nn, nb, en; icon
-  and text, `role="alert"`; said again for each refusal, scrolled into view, and gone on the next page). An answer
+  and text, `role="alert"`; said again for each refusal and scrolled into view). It is gone for good when the person
+  goes to another page, which reads the session anew, and when a later request is repeated for the page's own person
+  (`hvl:session-same`), as when that person signs in again. An answer
   without `samePerson`, and a page that holds no proof, repeat nothing and say nothing. Two requests refused together
   are both repeated: the page compares the new token with the one each request carried. The server's CSRF check is
   unchanged.
@@ -8073,30 +8080,41 @@ loading of one spec per session are kept.
   any script on our pages could read, and the proof replaces it. Proofs are stored and logged nowhere; the answer is
   `no-store` (D-131). A key rotation keeps a person the same person while the old key is in the ring.
 - **Test:** `packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts` (a hide sends the queue in one `keepalive`
-  request; newer results wait until it is answered; a failed flush keeps the server's pause; a hide during a pause
-  sends nothing and `pagehide` still does); `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real
+  request; newer results wait until it is answered; a failed flush keeps the server's pause; a hide during that pause
+  sends nothing and `pagehide` still does; a hide during the backoff sends; a leave while a flush is on its way sends
+  nothing twice, or the flush again with newer results); `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real
   player, an answer reaches the server from a page that is hidden and then discarded without `pagehide`: the test
   crashes the renderer); `apps/server/test/auth/session/samePersonProof.test.ts` (new for every answer, no user ID,
   its own purpose key, every key of the ring) and `apps/server/test/auth/feide/samePersonProof.int.test.ts` (the same
   person after a new login, not someone else); `apps/web/test/api/csrfRetry.test.ts` (same person, someone else, two
-  refusals together, an answer that says nothing) and `SessionChangedAlert.test.tsx`; and the end-to-end
+  refusals together, an answer that says nothing) and `SessionChangedAlert.test.tsx` (also: not back on the way back
+  to the page, gone after a repeat for the same person); and the end-to-end
   `apps/server/e2e/sessionChanged.e2e.test.ts` (a page opened by one teacher saves nothing after another signs in in
   the same browser, and says so; it failed on the web app as it was, which saved the change under the second teacher).
 - **A second, independent read and two reviews** (security review: no finding) found the flush beside the timer
   (results out of order) and its pause, the long-lived hash, two refusals together, the alert's wording after a key
   rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
-  without the change; each is acted on above or in the papers.
+  without the change. A third round after those changes found a flush sent twice when the page was left while one was
+  on its way, a hide held back by the backoff, the alert back on the way back to a page and left after the person's
+  own session answered again, and a browser test that could end the page before the flush had left; each is acted on
+  above, in the tests or in the papers.
 
 ### D-178 · A reviewed exception for cross-spawn's Windows-only advisory, not a three-day-old update (SEC-007)
 - **Context:** GHSA-ghv9-86vm-4v8m, rated critical: cross-spawn 7.0.0 to 7.0.6 lets a command be injected when it
-  spawns a batch file on Windows. cross-spawn 7.0.6 comes in through eslint (development only) and prisma's
-  `@prisma/dev` (through `foreground-child`). The advisory check first found it on 2026-12-01, during step 60's full
-  gate; it had passed for pull request #55 that night, so every pull request and the daily run fail from that day
-  until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2 within nine hours.
+  spawns a batch file on Windows with arguments an attacker shapes. cross-spawn 7.0.6 comes in through eslint
+  (development only) and through prisma's `@prisma/dev` (by `foreground-child`). The prisma CLI also ships in the
+  runtime image, where it runs `migrate deploy` (deploy/Dockerfile). The advisory check first found it on 2026-12-01,
+  during step 60's full gate; it had passed for pull request #55 that night, so every pull request and the daily run
+  fail from that day until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2
+  within nine hours.
 - **Decision:** a reviewed exception until 2027-01-31 in `tools/dependency-check/audit-exceptions.json`, not an update
-  now. The service, GitHub's runners and the development container run Linux only, where the batch-file path does
-  not exist, so nothing here can reach the flaw. Taking a three-day-old release that had three versions in nine hours
-  would trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
+  now. No code here hands cross-spawn an argument from outside. eslint calls it only for `--inspect-config` (`npx
+  @eslint/config-inspector@latest`) and `--env-info` (the versions of npm and Node), with fixed commands that no
+  script of this repository runs. `@prisma/dev` loads only `foreground-child/proxy-signals`, not the part that calls
+  cross-spawn, and starts its engine with Node's own `child_process`. The service, GitHub's runners and the
+  development container also run Linux, where the batch-file path does not exist. A contributor on Windows is not
+  reached either, for the same reason. Taking a three-day-old release that had three versions in nine hours would
+  trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
   review once it has settled, before the exception expires. The owner can choose the update instead.
 - **Test:** `npm run check:audit` passes with the exception; `auditExceptionRules.mjs` (D-145) holds its fields, its
   date of at most 120 days and its package.

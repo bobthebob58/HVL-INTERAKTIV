@@ -55,9 +55,10 @@ describeWithServices('[LTI-010] the xAPI bridge on the Canvas player page', () =
       'xapiBranchingChoices.js',
       'xapiStatements.js',
       'xapiBatching.js',
+      'xapiSending.js',
       'xapiBridge.js',
     ]);
-    expect(bridge.coreScripts).toHaveLength(5);
+    expect(bridge.coreScripts).toHaveLength(6);
     expect(bridge.bridgeAfterTheme).toBe(true);
     expect(bridge.reporting).toBe(true);
   });

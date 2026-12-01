@@ -14,7 +14,7 @@ import { XAPI_BRIDGE_CONFIG_ID } from '../../../src/h5p/render/xapiBridgeConfig.
 import { integrationFromPage } from '../../support/playerIntegration.js';
 
 const BRIDGE_SCRIPT =
-  /\/h5p\/theme\/xapi(SingleChoiceSet|BranchingChoices|Statements|Batching|Bridge)\.js\?version=/;
+  /\/h5p\/theme\/xapi(SingleChoiceSet|BranchingChoices|Statements|Batching|Sending|Bridge)\.js\?version=/;
 const CONFIG_BLOCK = new RegExp(
   `<script type="application/json" id="${XAPI_BRIDGE_CONFIG_ID}">(.*?)</script>`,
   's',

@@ -248,7 +248,7 @@ gradebook. Its claim bug was found only by a full test run (`PROGRESS.md`, S6 st
 
 #### A4. The xAPI bridge and ingestion (about 1,600 lines; estimate 2 days)
 
-**Paths:** `packages/hvl-h5p-theme/src/xapiBridge.js`, `xapiBatching.js`, `xapiStatements.js`; `xapi/`.
+**Paths:** `packages/hvl-h5p-theme/src/xapiBridge.js`, `xapiSending.js`, `xapiBatching.js`, `xapiStatements.js`; `xapi/`.
 
 **Why:** learner data enters here from the browser, where a student can forge anything.
 

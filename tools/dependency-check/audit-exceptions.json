@@ -18,6 +18,6 @@
     "package": "cross-spawn",
     "decision": "D-178",
     "expires": "2027-01-31",
-    "mitigation": "Command injection when spawning a batch file on Windows only. cross-spawn 7.0.6 comes through eslint (development) and prisma's @prisma/dev; the service, CI and the development container run Linux only, where that path does not exist. The fixed 7.1.x is three days old (three releases in nine hours); taken through Dependabot once settled, before this date (D-178)."
+    "mitigation": "Command injection when a batch file is spawned on Windows with arguments an attacker shapes. No code here hands cross-spawn such an argument: eslint calls it only for --inspect-config and --env-info with fixed commands, and @prisma/dev loads only foreground-child's signal proxy, not its spawning. The service, CI and the development container also run Linux. The fixed 7.1.x is three days old (three releases in nine hours); taken through Dependabot once settled, before this date (D-178)."
   }
 ]

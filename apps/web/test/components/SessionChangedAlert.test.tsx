@@ -1,14 +1,15 @@
 /**
  * Component tests for the alert a portal page shows when someone else has signed in in the same browser (D-177):
  * nothing until the page is told, then an alert with the icon and text in nn, nb and en and a button that reloads;
- * said again when another request is refused, brought into view, and gone on the next page the person goes to.
+ * said again when another request is refused, brought into view, gone on the next page the person goes to and not
+ * back on the way back, and gone when a later request is repeated for the person's own session.
  *
  * Spec: AUTH-003, UD-003, UD-013
  */
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SESSION_CHANGED_EVENT } from '../../src/api/csrfRetry';
+import { SESSION_CHANGED_EVENT, SESSION_SAME_EVENT } from '../../src/api/csrfRetry';
 import { SessionChangedAlert } from '../../src/components/SessionChangedAlert';
 import { LocaleProvider } from '../../src/i18n/LocaleContext';
 import type { Locale } from '../../src/i18n/translate';
@@ -22,11 +23,14 @@ const page = (locale: Locale) => (
   </LocaleProvider>
 );
 const show = (locale: Locale = 'nn') => render(page(locale));
-const tell = () => act(() => void window.dispatchEvent(new Event(SESSION_CHANGED_EVENT)));
+const raise = (event: string) => act(() => void window.dispatchEvent(new Event(event)));
+const tell = () => raise(SESSION_CHANGED_EVENT);
+const scrollIntoView = Element.prototype.scrollIntoView;
 const message = () => screen.getByRole('alert').firstElementChild;
 
 describe('[AUTH-003] the alert that someone else is signed in', () => {
   afterEach(() => {
+    Element.prototype.scrollIntoView = scrollIntoView;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     route.path = '/aktivitet/1';
@@ -90,6 +94,29 @@ describe('[AUTH-003] the alert that someone else is signed in', () => {
     // Act
     route.path = '/mappe';
     view.rerender(page('nn'));
+    // Assert
+    expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
+  it('[AUTH-003] does not come back when the person returns to the page it was raised on', () => {
+    // Arrange
+    const view = show();
+    tell();
+    route.path = '/mappe';
+    view.rerender(page('nn'));
+    // Act
+    route.path = '/aktivitet/1';
+    view.rerender(page('nn'));
+    // Assert
+    expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
+  it('[AUTH-003] is gone when a later request is repeated for the person’s own session', () => {
+    // Arrange
+    show();
+    tell();
+    // Act
+    raise(SESSION_SAME_EVENT);
     // Assert
     expect(screen.getByRole('alert').textContent).toBe('');
   });

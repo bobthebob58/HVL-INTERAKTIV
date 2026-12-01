@@ -15,8 +15,9 @@
  *     server's refusals say nothing a retry could change (trap (a) of step 3).
  *   - A pause is counted in ticks of 2 s, at most 30 ticks after failures and 150 after a `Retry-After`.
  *   - Pure: reads only its arguments, never throws on them. Defined once per window as a read-only global.
- * Collaborators: ./xapiBridge.js (the only reader; loaded right before it), apps/server/src/h5p/h5pAssets.ts,
- *   packages/api-contract/src/xapi.ts (`XAPI_BATCH_MAX_STATEMENTS`, `XAPI_BRIDGE_BATCH_BYTES`).
+ * Collaborators: ./xapiSending.js and ./xapiBridge.js (its readers; loaded right before them),
+ *   apps/server/src/h5p/h5pAssets.ts, packages/api-contract/src/xapi.ts (`XAPI_BATCH_MAX_STATEMENTS`,
+ *   `XAPI_BRIDGE_BATCH_BYTES`).
  * Tests: packages/hvl-h5p-theme/test/xapiBatching.test.ts
  */
 (function hvlXapiBatching() {

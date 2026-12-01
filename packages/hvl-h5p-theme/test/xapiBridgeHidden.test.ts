@@ -1,8 +1,9 @@
 /**
  * Tests that the xAPI bridge sends what it holds when the page is hidden (jsdom, with its 2-second timer and the
  * server's answers driven by hand): a phone hides the page when its owner switches app or locks the screen, and may
- * then discard it without `pagehide` (D-177). The hide's flush is the batch in flight, so newer results wait for it,
- * and it keeps the server's pause.
+ * then discard it without `pagehide` (D-177). The hide's flush is the batch in flight, so newer results wait for it;
+ * a leave while it is on its way sends it again only with newer results behind it; it keeps the server's pause, but
+ * not the bridge's own backoff.
  *
  * Spec: LTI-010
  */
@@ -65,6 +66,43 @@ describe('[LTI-010] the bridge when the page is hidden', () => {
     expect(flushed).toEqual([true]);
     expect(page.requests).toHaveLength(1);
     expect(page.requests[0]?.body.statements).toHaveLength(4);
+  });
+
+  it('[LTI-010] a pagehide while the hide’s flush is on its way, with nothing behind it, sends nothing twice', () => {
+    // Arrange
+    const page = pageWith(4);
+    page.visibility('hidden');
+    // Act: closing the tab before the flush is answered
+    page.pagehide();
+    // Assert
+    expect(page.requests.map((r) => r.keepalive)).toEqual([true]);
+  });
+
+  it('[LTI-010] a pagehide with newer results behind an unanswered flush sends them with it, oldest first', () => {
+    // Arrange
+    const page = pageWith(2);
+    page.visibility('hidden');
+    page.dispatch(statement('answered'));
+    // Act
+    page.pagehide();
+    // Assert: the flush again, then the newer one, so nothing newer arrives first
+    const [flush, again] = page.requests;
+    expect(page.requests.map((r) => r.keepalive)).toEqual([true, true]);
+    expect(ids(again).slice(0, 2)).toEqual(ids(flush));
+    expect(again?.body.statements).toHaveLength(3);
+  });
+
+  it('[LTI-010] a hide during the bridge’s own backoff after network errors still sends', async () => {
+    // Arrange: two failures in a row, so the backoff pauses a tick; the server asked for nothing
+    const page = pageWith(2);
+    page.tick();
+    await page.answer(0, null);
+    page.tick();
+    await page.answer(1, null);
+    // Act
+    page.visibility('hidden');
+    // Assert
+    expect(page.requests.map((r) => r.keepalive)).toEqual([false, false, true]);
   });
 
   it('[LTI-010] a page shown again sends nothing newer until the hide’s flush is answered, so results stay in order', async () => {

@@ -1,17 +1,22 @@
 /**
  * Tests that a portal request refused for its CSRF token is sent once more with the session's current token, and
  * only when the server says the session is still the person's the page was opened by (D-131, D-177): the page sends
- * the proof it was given, the fresh token is fetched once and remembered, two requests refused together are both
- * repeated, a token that is no newer ends the attempt, someone else's session gets no retry and the page is told, an
- * answer that says nothing about the person gets no retry, and a Canvas page or one that never read its session never
- * asks.
+ * the proof it was given, the fresh token is fetched once and remembered (and the page told it is its own person's
+ * session), two requests refused together are both repeated, a token that is no newer ends the attempt, someone
+ * else's session gets no retry and the page is told, an answer that says nothing about the person gets no retry, and
+ * a Canvas page or one that never read its session never asks.
  *
  * Spec: AUTH-003, LTI-003
  */
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { apiRequest, CSRF_HEADER, type ApiAuth } from '../../src/api/apiRequest';
-import { PERSON_PROOF_HEADER, resetCsrfRetryForTests, SESSION_CHANGED_EVENT } from '../../src/api/csrfRetry';
+import {
+  PERSON_PROOF_HEADER,
+  resetCsrfRetryForTests,
+  SESSION_CHANGED_EVENT,
+  SESSION_SAME_EVENT,
+} from '../../src/api/csrfRetry';
 import { fetchPortalSession } from '../../src/api/portalSession';
 import { errorBody, fakeFetch, type RecordedRequest } from '../support/fakeFetch';
 
@@ -50,12 +55,17 @@ const routes = (requests: readonly RecordedRequest[]) =>
 
 describe('[AUTH-003] a request refused for an out-of-date CSRF token', () => {
   let changes: number;
+  let sames: number;
   const count = () => (changes += 1);
+  const countSame = () => (sames += 1);
   beforeEach(() => {
     resetCsrfRetryForTests();
     changes = 0;
+    sames = 0;
     window.removeEventListener(SESSION_CHANGED_EVENT, count);
     window.addEventListener(SESSION_CHANGED_EVENT, count);
+    window.removeEventListener(SESSION_SAME_EVENT, countSame);
+    window.addEventListener(SESSION_SAME_EVENT, countSame);
   });
 
   it('[AUTH-003] is sent once more for the same person, with the session’s token, which later requests carry', async () => {
@@ -68,7 +78,7 @@ describe('[AUTH-003] a request refused for an out-of-date CSRF token', () => {
     const first = await save(auth);
     const later = await save(auth);
     // Assert
-    expect([first.ok, later.ok, changes]).toEqual([true, true, 0]);
+    expect([first.ok, later.ok, changes, sames]).toEqual([true, true, 0, 1]);
     expect(routes(requests)).toEqual([SESSION, SAVE, SESSION, SAVE, SAVE]);
     expect(requests[2]?.headers[PERSON_PROOF_HEADER]).toBe('proof-of-a');
     expect(requests.map((request) => request.headers[CSRF_HEADER])).toEqual([
@@ -94,7 +104,7 @@ describe('[AUTH-003] a request refused for an out-of-date CSRF token', () => {
     expect(again.ok).toBe(false);
     expect(routes(requests)).toEqual([SESSION, SAVE, SESSION, SAVE, SESSION]);
     expect(requests.filter((request) => request.headers[CSRF_HEADER] === 'new-token')).toEqual([]);
-    expect(changes).toBe(2);
+    expect([changes, sames]).toEqual([2, 0]);
   });
 
   it('[AUTH-003] two requests refused together are both sent once more', async () => {

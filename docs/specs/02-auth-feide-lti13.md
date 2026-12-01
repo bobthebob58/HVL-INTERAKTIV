@@ -367,9 +367,10 @@ in-memory queue. They never block or slow down the activity.
   statement by the schema and the rules it had.
 - **Amended (D-177, 2026-12-01):** the flush made on `pagehide` is also made when the page becomes hidden
   (`visibilitychange`), because a phone may discard a hidden page without `pagehide`, but not while the server's
-  pause lasts: everything not yet acknowledged goes in one `keepalive` request within the same limits. The flush is
-  the batch in flight, so newer statements wait until it is answered, and one that fails goes back with the server's
-  pause. A page shown again goes on sending every 2 s.
+  own pause (`Retry-After`) lasts: everything not yet acknowledged goes in one `keepalive` request within the same
+  limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
+  back with the server's pause or the backoff. A leave while a flush is on its way sends it again only with newer
+  statements behind it. A page shown again goes on sending every 2 s (`xapiSending.js`).
 
 #### LTI-011 · MUST · S6 · Validate and store statements
 `/api/h5p/xapi` validates statements with a zod schema. It accepts only verbs it uses

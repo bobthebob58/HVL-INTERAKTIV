@@ -59,6 +59,7 @@ const BRIDGE_ORDER = [
   'xapiBranchingChoices.js',
   'xapiStatements.js',
   'xapiBatching.js',
+  'xapiSending.js',
   'xapiBridge.js',
 ];
 
