@@ -55,7 +55,8 @@ export class RenewedLease implements HeldLease {
   private stopped = false;
 
   /**
-   * Starts renewing at once; the caller has just taken the lease with `token`.
+   * Starts renewing at once; the caller has just taken the lease with `token`, and has checked the timing
+   * (`RedisContentWriteLock`'s constructor).
    * @param redis - The shared Redis client.
    * @param key - The lock's key (`writeLockKey`).
    * @param token - The random value this holder set.

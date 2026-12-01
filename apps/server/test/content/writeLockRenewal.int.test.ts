@@ -144,27 +144,32 @@ describeWithServices('[PROD-003] the renewal of the activities’ write lock', (
     const watched = watchedRedis(redis, true);
     const lock = new RedisContentWriteLock(watched, TIMING);
     const id = activity();
-    // Act
+    let renewed = 0;
+    // Act: renewals are counted before the confirmation, so only renewals tried again after an error count
     const confirmed = await lock.hold(id, async (lease) => {
-      await delay(250);
+      await delay(450);
+      renewed = watched.renewals;
       return lease.confirm().catch((error: unknown) => error);
     });
     // Assert
-    expect(watched.renewals).toBeGreaterThanOrEqual(2);
+    expect(renewed).toBeGreaterThanOrEqual(2);
     expect((confirmed as Error).message).toBe('READONLY');
     expect(await redis.exists(writeLockKey(id))).toBe(0);
   });
 
   it('[PROD-003] a timing that would let a lease end before it is renewed is refused when the lock is built', () => {
     // Arrange
-    const build = (timing: { leaseMs: number; renewMs?: number }) => () =>
+    const build = (timing: { leaseMs: number; renewMs?: number; maxHoldMs?: number }) => () =>
       new RedisContentWriteLock(redis, { waitMs: 10, pollMs: 10, ...timing });
     // Act
-    const builders = [build({ leaseMs: 300, renewMs: 300 }), build({ leaseMs: 2 }), build({ leaseMs: 300 })];
+    const refused = [
+      build({ leaseMs: 300, renewMs: 300 }),
+      build({ leaseMs: 2 }),
+      build({ leaseMs: 300, maxHoldMs: 0 }),
+    ];
     // Assert
-    expect(builders[0]).toThrow(RangeError);
-    expect(builders[1]).toThrow(RangeError);
-    expect(builders[2]).not.toThrow();
+    for (const builder of refused) expect(builder).toThrow(RangeError);
+    expect(build({ leaseMs: 300 })).not.toThrow();
   });
 
   it('[PROD-003] the in-process lock hands its work a lease whose confirm() passes', async () => {

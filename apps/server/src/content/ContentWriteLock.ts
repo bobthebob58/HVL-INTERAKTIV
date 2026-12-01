@@ -94,7 +94,7 @@ export class RedisContentWriteLock implements ContentWriteLock {
   /**
    * @param redis - The shared Redis client.
    * @param timing - Lease, wait, poll interval and renewal; the defaults outside tests.
-   * @throws RangeError when a lease would not be renewed before it ends (`renewMs` not between 0 and `leaseMs`).
+   * @throws RangeError when `renewMs` is not between 0 and `leaseMs`, or `maxHoldMs` is not above 0.
    */
   constructor(
     private readonly redis: Pick<Redis, 'set' | 'eval'>,
@@ -102,6 +102,7 @@ export class RedisContentWriteLock implements ContentWriteLock {
   ) {
     const { leaseMs, renewMs = Math.floor(leaseMs / 3), maxHoldMs = MAX_HOLD_MS } = timing;
     if (!(renewMs > 0 && renewMs < leaseMs)) throw new RangeError('renewMs must lie between 0 and leaseMs');
+    if (!(maxHoldMs > 0)) throw new RangeError('maxHoldMs must be above 0');
     this.renewal = { leaseMs, renewMs, maxHoldMs };
   }
 

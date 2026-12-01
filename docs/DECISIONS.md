@@ -8169,11 +8169,12 @@ loading of one spec per session are kept.
 - **Rejected:** a lease as long as the longest possible save, which would keep a dead node's activities blocked for
   that long; fencing tokens checked by the database, which the editor library's own writes cannot carry.
 - **Consequences:** D-074's residual risk narrows. A holder can still lose its lease while its write runs, which for
-  a save includes the editor's file copies and deletes after the confirmation: if Redis loses the key, answers the
-  renewals with errors for longer than a lease (a replica that became read-only after a failover; the client keeps
-  no offline queue, D-144), or the node stands still for a minute. Each needs a failure of Redis or of the node. A
-  write still running a minute after the ceiling can also meet another holder; that needs only storage slow enough
-  to make one write last ten minutes.
+  a save includes the editor's file copies and deletes after the confirmation: if Redis loses the key; if it answers
+  the renewals with errors, or does not answer one at all, until the last renewed lease has run out, which can be as
+  little as 40 seconds after the first failed renewal (a replica that became read-only after a failover; the client
+  keeps no offline queue, D-144); or if the node stands still for a minute. Each needs a failure of Redis or of the
+  node. A write still running when the last renewal's lease ends, 40 to 60 seconds after the ceiling, can also meet
+  another holder; that needs only storage slow enough to make one write last ten minutes.
 - **Test:** `apps/server/test/content/ContentWriteLock.int.test.ts` and `writeLockRenewal.int.test.ts` (renewal,
   the ceiling and a confirmation after it, a lease taken over, a Redis error, the timing check, a stopped node's
   lease), and `lostWriteLease.int.test.ts` (a save, a publish and a delete of a lost lease).
@@ -8184,4 +8185,7 @@ loading of one spec per session are kept.
   and that this entry and the comparison paper put the remaining risk too narrowly (only between the confirmation
   and the write, only after a failure), the error notes of the save gate, the delete and the content route, the
   client's offline queue, which D-144 removed, still named in the lock's header, and the renewal file's name
-  (DOC-007: `RenewedLease.ts`, as it exports a class); each is corrected.
+  (DOC-007: `RenewedLease.ts`, as it exports a class); each is corrected. Its read of those corrections found that
+  the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first error
+  (it now counts renewals before the confirmation, and fails when they stop), that the windows above were given as
+  a minute where 40 seconds can be enough, and that `maxHoldMs` was not checked; each is corrected.
