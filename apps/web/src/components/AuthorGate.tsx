@@ -5,16 +5,17 @@
  * Why: the planner, the content bank and the portfolio are for authors only (D-089), with the same sign-in redirect
  *      and refusal as the other portal pages (../features/activity/NewActivityView.tsx). The web app never sees the
  *      session (D-068), so the page learns in the browser who is signed in; one component keeps the pages alike.
- * Spec: AUTH-001, AUTH-003, UD-013
+ * Spec: AUTH-001, AUTH-003, UD-013, PROD-017
  * Invariants:
- *   - The content renders only for a signed-in author or admin; the server checks every request again.
+ *   - The content renders only for a signed-in author or admin; with `adminOnly` (the admin page, PROD-017) only for an
+ *     admin, and anyone else gets one sentence. The server checks every request again.
  *   - The login link returns to this page with its query (`?emne=` and the like), which the server reduces to a local
  *     path again (apps/server/src/auth/returnTo.ts); the address is read only in the browser, after the session
  *     answer, so it never differs from a server render.
  *   - The content is wrapped in the portal credential (cookie and CSRF token), so its API calls need no props.
  * Collaborators: ../api/usePortalSession.ts, ../api/ApiAuthContext.tsx, ./LoginPrompt.tsx, the views in
- *   ../features/planner/, ../features/bank/, ../features/mappe/.
- * Tests: apps/web/test/components/AuthorGate.test.tsx
+ *   ../features/planner/, ../features/bank/, ../features/mappe/, ../features/admin/.
+ * Tests: apps/web/test/components/AuthorGate.test.tsx, apps/web/test/features/AdminView.test.tsx
  */
 'use client';
 
@@ -33,6 +34,8 @@ export interface AuthorGateProps {
   readonly returnTo?: string;
   /** The page's content for a signed-in author. */
   readonly children: (session: PortalSession) => ReactNode;
+  /** Admins only (the admin page, PROD-017): anyone else is told so. */
+  readonly adminOnly?: boolean;
 }
 
 const currentPath = (): string =>
@@ -43,7 +46,7 @@ const currentPath = (): string =>
  * @param props - Where the login returns to, and the content.
  * @returns A status, the login prompt, a refusal, or the content.
  */
-export function AuthorGate({ returnTo, children }: AuthorGateProps) {
+export function AuthorGate({ returnTo, children, adminOnly = false }: AuthorGateProps) {
   const locale = useLocale();
   const state = usePortalSession();
   const csrfToken = state.status === 'signedIn' ? state.session.csrfToken : undefined;
@@ -58,6 +61,10 @@ export function AuthorGate({ returnTo, children }: AuthorGateProps) {
         returnTo={returnTo ?? currentPath()}
       />
     );
+  }
+  // WHY: the admin role comes only from a Feide login in ADMIN_FEIDE_IDS; the server checks it on every request.
+  if (adminOnly && !state.session.roles.includes('admin')) {
+    return <p role="alert">{t('admin.adminsOnly', locale)}</p>;
   }
   if (!isAuthor(state.session)) return <p role="alert">{t('studio.authorsOnly', locale)}</p>;
   return <ApiAuthProvider auth={auth}>{children(state.session)}</ApiAuthProvider>;

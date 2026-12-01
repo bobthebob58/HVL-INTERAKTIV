@@ -1,12 +1,13 @@
 /**
- * StudioNav — the header's main menu on every portal page: «Læringsdesign» for everyone, and «Planleggar»,
- * «Innhaldsbank» and «Mappe» once `GET /api/me` says the person is a signed-in author.
+ * StudioNav — the header's main menu on every portal page: «Læringsdesign» for everyone, «Planleggar»,
+ * «Innhaldsbank» and «Mappe» once `GET /api/me` says the person is a signed-in author, and «Administrasjon» for an
+ * admin (PROD-017).
  *
  * Why: D-089 puts the studio's links in the header, in the same place on every portal page, so people find them
  *      where they found them last (WCAG 3.2.3, spec 03 §1). The guide is public; the planner, the bank and the
  *      portfolio are for authors, and the server refuses everyone else again. The web app never sees the session
  *      (D-068), so the menu asks the API in the browser who is signed in.
- * Spec: UD-013, UD-006, UD-005, UD-003
+ * Spec: UD-013, UD-006, UD-005, UD-003, PROD-017
  * Invariants:
  *   - A labelled `nav` with a list of links, always in the order of `STUDIO_NAV_ITEMS`; author links are added, never
  *     reordered, so the guide link keeps its place.
@@ -20,12 +21,13 @@
  */
 'use client';
 
+import type { ApiRole } from '@hvl-interaktiv/api-contract';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { getMe } from '../api/meApi';
 import { hasAuthorRole } from '../api/portalSession';
-import { BANK_PATH, GUIDE_PATH, MAPPE_PATH, PLANNER_PATH } from '../config/paths';
+import { ADMIN_PATH, BANK_PATH, GUIDE_PATH, MAPPE_PATH, PLANNER_PATH } from '../config/paths';
 import { t, type Locale, type MessageKey } from '../i18n/translate';
 
 /** One link of the main menu. */
@@ -34,6 +36,8 @@ export interface StudioNavItem {
   readonly labelKey: MessageKey;
   /** Shown only to signed-in authors and admins. */
   readonly authorsOnly: boolean;
+  /** Shown only to admins (the admin page, PROD-017). */
+  readonly adminsOnly?: true;
 }
 
 /** The main menu's links, in their fixed order (D-089). */
@@ -42,6 +46,7 @@ export const STUDIO_NAV_ITEMS: readonly StudioNavItem[] = [
   { href: PLANNER_PATH, labelKey: 'studio.navPlanner', authorsOnly: true },
   { href: BANK_PATH, labelKey: 'studio.navBank', authorsOnly: true },
   { href: MAPPE_PATH, labelKey: 'studio.navMappe', authorsOnly: true },
+  { href: ADMIN_PATH, labelKey: 'studio.navAdmin', authorsOnly: false, adminsOnly: true },
 ];
 
 /**
@@ -79,11 +84,11 @@ export const ariaCurrentFor = (
  */
 export function StudioNav({ locale }: { readonly locale: Locale }) {
   const pathname = usePathname();
-  const [author, setAuthor] = useState(false);
+  const [roles, setRoles] = useState<readonly ApiRole[]>([]);
   useEffect(() => {
     let active = true;
     void getMe({ kind: 'portal' }).then((result) => {
-      if (active && result.ok) setAuthor(hasAuthorRole(result.data.roles));
+      if (active && result.ok) setRoles(result.data.roles);
     });
     return () => {
       active = false;
@@ -93,7 +98,11 @@ export function StudioNav({ locale }: { readonly locale: Locale }) {
     pathname,
     STUDIO_NAV_ITEMS.map((item) => item.href),
   );
-  const items = STUDIO_NAV_ITEMS.filter((item) => author || !item.authorsOnly);
+  const author = hasAuthorRole(roles);
+  // WHY: the admin role comes only from a Feide login in ADMIN_FEIDE_IDS; the admin page's server checks it again.
+  const items = STUDIO_NAV_ITEMS.filter((item) =>
+    item.adminsOnly ? roles.includes('admin') : author || !item.authorsOnly,
+  );
   return (
     <nav aria-label={t('studio.navLabel', locale)}>
       <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">

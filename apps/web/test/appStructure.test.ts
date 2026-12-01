@@ -57,6 +57,7 @@ describe('[DATA-011] the web app’s sources stay first-party and nonce-safe', (
       .sort();
     // Assert
     expect(pages).toEqual([
+      'app/(portal)/admin/page.tsx',
       'app/(portal)/aktivitet/[id]/page.tsx',
       'app/(portal)/aktivitet/ny/page.tsx',
       'app/(portal)/hjelp/page.tsx',

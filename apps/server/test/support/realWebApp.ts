@@ -12,7 +12,8 @@
  *   - The libraries are installed through the seed path (D-078), the activities through the package import, so the
  *     S2 package checks run on them; every activity belongs to the Feide author who signed in.
  *   - The author is the mock Feide's `author` with a Feide ID of this run (./runFeideAuthor.ts): a new account with
- *     no notice dismissals and no activities but this run's, whatever earlier runs left in the database.
+ *     no notice dismissals and no activities but this run's, whatever earlier runs left in the database. The mock's
+ *     `admin` (`ADMIN_KEY`) is this run's too and the only admin; a test signs it in when it needs one (D-182).
  *   - `ids` hold published activities; `draftId` is a draft MultiChoice for flows that change state.
  *   - `filesBase` is the files origin every uploaded file comes from (SEC-004, D-153), ours and so first-party (DATA-011).
  *   - `close` removes the seed audit rows this run wrote (by ID, ./testLibraryAuditSink.ts) and the library folder,
@@ -96,7 +97,7 @@ export interface RealWebApp {
  */
 export async function openRealWebApp(browser: Browser): Promise<RealWebApp> {
   const web: WebApp = await loadWebApp('prod');
-  const tb = await openAppTestbed([], { web, runAuthor: true });
+  const tb = await openAppTestbed([], { web, runAuthor: true, runAdmin: true });
   const { packageImporter, libraryManager } = tb.runtime.editor;
   const seedAudit = new TestLibraryAuditSink(tb.db);
   await seedLibraries(REAL_PACKAGES_DIR, new LibraryInstaller(packageImporter, seedAudit, libraryManager));

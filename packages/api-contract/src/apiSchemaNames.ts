@@ -17,6 +17,8 @@
  */
 import type { z } from 'zod';
 import type { ApiSchemaNames } from './apiRouteTypes.js';
+import { ADMIN_SCHEMA_NAMES } from './routes/adminSchemaNames.js';
+import { ARCHIVE_SCHEMA_NAMES } from './routes/archiveSchemaNames.js';
 import { COLLABORATION_SCHEMA_NAMES } from './routes/collaborationSchemaNames.js';
 import { CORE_SCHEMA_NAMES } from './routes/coreSchemaNames.js';
 import { GRADE_BRIDGE_SCHEMA_NAMES } from './routes/gradeBridgeSchemaNames.js';
@@ -59,6 +61,8 @@ const MERGED = mergeSchemaNames([
   LEARNING_DESIGN_SCHEMA_NAMES,
   COLLABORATION_SCHEMA_NAMES,
   MAPPE_SCHEMA_NAMES,
+  ARCHIVE_SCHEMA_NAMES,
+  ADMIN_SCHEMA_NAMES,
   INSIGHT_SCHEMA_NAMES,
   GRADE_BRIDGE_SCHEMA_NAMES,
 ]);

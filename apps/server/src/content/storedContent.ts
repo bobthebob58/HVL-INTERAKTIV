@@ -71,15 +71,16 @@ export const storedValidationInput = (row: StoredContentRow, locale: Locale): Va
  * @param contentId - The canonical activity ID (from the access check).
  * @param locale - The language of the messages.
  * @returns The row and the validator's findings.
- * @throws HttpError 404 `hvl:activity-unavailable` when the activity no longer exists.
+ * @throws HttpError 404 `hvl:activity-unavailable` when the activity no longer exists or is archived.
  */
 export async function validateStoredContent(
   deps: Pick<PublishingDeps, 'db' | 'validator'>,
   contentId: string,
   locale: Locale,
 ): Promise<{ row: StoredContentRow; findings: readonly Finding[] }> {
+  // WHY: an archived activity is gone until it is restored; it is neither checked nor published (D-181).
   const row = await deps.db.h5PContent.findUnique({
-    where: { id: contentId },
+    where: { id: contentId, archivedAt: null },
     select: { id: true, mainLibrary: true, params: true, metadata: true, status: true, updatedAt: true },
   });
   if (!row) throw authError('hvl:activity-unavailable');

@@ -2,7 +2,7 @@
  * Content tests for the privacy notice against docs/privacy/DATA-INVENTORY.md: every sentence that says what is kept
  * about a learner or an author, and for how long, is pinned to the inventory row it summarises. When a row's category
  * or retention changes, or a sentence loses its period, the test fails until the notice and the inventory agree again.
- * What the notice must not claim is tested in privacyNoticeScope.test.ts.
+ * What the notice must not claim is tested in privacyNoticeScope.test.ts; the pins are in ../support/privacyPins.ts.
  *
  * Spec: DATA-006, DATA-002, DATA-009
  */
@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { PRIVACY_SECTIONS } from '../../src/features/info/privacySections';
-import { t, type Locale, type MessageKey } from '../../src/i18n/translate';
+import { t, type Locale } from '../../src/i18n/translate';
+import { PINS } from '../support/privacyPins';
 
 const INVENTORY = readFileSync(
   fileURLToPath(new URL('../../../../docs/privacy/DATA-INVENTORY.md', import.meta.url)),
@@ -27,143 +28,6 @@ function inventoryRow(section: string, field: string): readonly string[] {
     .slice(2, -1)
     .map((cell) => cell.trim());
 }
-
-/** One pinned sentence: the inventory row, what the row must say, and the words the sentence must hold. */
-interface Pin {
-  readonly key: MessageKey;
-  readonly row: readonly [section: string, field: string];
-  readonly category: RegExp;
-  readonly retention: RegExp;
-  readonly says: Readonly<Record<Locale, readonly string[]>>;
-}
-
-const PINS: readonly Pin[] = [
-  {
-    key: 'privacy.login1',
-    row: ['Redis keys', 'session `idTokenEncrypted`'],
-    category: /learner PII \(encrypted\)/,
-    retention: /^Logout, 2 h idle or 12 h absolute$/,
-    says: {
-      nn: ['kryptert', '2 timar', '12 timar', 'namnet', 'e-postadressa', 'Feide-ID-en', 'loggar ut'],
-      nb: ['kryptert', '2 timer', '12 timer', 'navnet', 'e-postadressen', 'Feide-ID-en', 'logger ut'],
-      en: ['encrypted', '2 hours', '12 hours', 'name', 'e-mail address', 'Feide ID', 'log out'],
-    },
-  },
-  {
-    key: 'privacy.login2',
-    row: ['LtiIdToken', '`claims`'],
-    category: /^Learner PII$/,
-    retention: /^24 h\b/,
-    says: {
-      nn: ['Canvas-ID-en', '24 timar'],
-      nb: ['Canvas-ID-en', '24 timer'],
-      en: ['Canvas ID', '24 hours'],
-    },
-  },
-  {
-    key: 'privacy.login3',
-    row: ['GradeSyncJob', '`ltiSubEncrypted`'],
-    category: /^Learner PII \(encrypted\)$/,
-    // WHY: D-104 clears it 30 days after the job stopped, whether it succeeded, failed or was orphaned.
-    retention:
-      /^Set to null 30 days after `terminalAt`, whether the job succeeded, failed or was orphaned \(D-104\)$/,
-    says: {
-      nn: ['Canvas-ID-en', 'kryptert', '30 dagar'],
-      nb: ['Canvas-ID-en', 'kryptert', '30 dager'],
-      en: ['Canvas ID', 'encrypted', '30 days'],
-    },
-  },
-  {
-    key: 'privacy.login4',
-    row: ['AuthAuditEvent', '`ipHash`'],
-    category: /^Pseudonymous \(stable key\)$/,
-    retention: /^2 years$/,
-    says: {
-      nn: ['IP-adressa', 'misbruk', 'Mislukka', '2 år'],
-      nb: ['IP-adressen', 'misbruk', 'Mislykkede', '2 år'],
-      en: ['IP address', 'misuse', 'Failed', '2 years'],
-    },
-  },
-  {
-    key: 'privacy.login4',
-    row: ['AuthAuditEvent', '`actorUserId`'],
-    category: /learner rows: Pseudonymous \(stable key, by reference/,
-    retention: /^2 years$/,
-    says: { nn: ['nummer for kontoen'], nb: ['nummer for kontoen'], en: ['number for your account'] },
-  },
-  {
-    key: 'privacy.staff2',
-    row: ['AuthAuditEvent', '`actorUserId`'],
-    category: /^Staff PII \(by reference\)/,
-    retention: /^2 years$/,
-    says: {
-      nn: [
-        'Innloggingar og utloggingar',
-        'kontrollverdi av IP-adressa',
-        'lærar- eller forfattarrolle',
-        'nummeret for kontoen',
-        'utan IP-adressa',
-        '2 år',
-      ],
-      nb: [
-        'Innlogginger og utlogginger',
-        'kontrollverdi av IP-adressen',
-        'lærer- eller forfatterrolle',
-        'nummeret for kontoen',
-        'uten IP-adressen',
-        '2 år',
-      ],
-      en: [
-        'Logins and logouts',
-        'check value of your IP address',
-        'teacher or author role',
-        'account number',
-        'without your IP address',
-        '2 years',
-      ],
-    },
-  },
-  {
-    key: 'privacy.howLong2',
-    row: ['AuthAuditEvent', '`ipHash`'],
-    category: /stable key/,
-    retention: /^2 years$/,
-    says: {
-      nn: ['minst 5', 'innloggingsloggen', 'nøkkelen', '2 år'],
-      nb: ['minst 5', 'innloggingsloggen', 'nøkkelen', '2 år'],
-      en: ['at least 5', 'login log', 'key', '2 years'],
-    },
-  },
-  {
-    key: 'privacy.learners5',
-    row: ['Identity', '`subjectHash`'],
-    category: /^Pseudonymous \(stable key\)$/,
-    retention: /learner rows: yearly purge/,
-    says: {
-      nn: ['Feide-ID-en', 'Canvas-ID-en', 'hemmeleg nøkkel'],
-      nb: ['Feide-ID-en', 'Canvas-ID-en', 'hemmelig nøkkel'],
-      en: ['Feide ID', 'Canvas ID', 'secret key'],
-    },
-  },
-  {
-    key: 'privacy.learners3',
-    row: ['H5PUserData', '`data`'],
-    category: /^Pseudonymous$/,
-    retention: /^Yearly purge$/,
-    says: { nn: ['svara'], nb: ['svarene'], en: ['answers'] },
-  },
-  {
-    key: 'privacy.howLong1',
-    row: ['H5PUserData', '`learnerKey`'],
-    category: /^Pseudonymous$/,
-    retention: /^Yearly purge$/,
-    says: {
-      nn: ['31.\u00a0august', 'studieåret'],
-      nb: ['31.\u00a0august', 'studieåret'],
-      en: ['31\u00a0August', 'academic year'],
-    },
-  },
-];
 
 const LOCALES: readonly Locale[] = ['nn', 'nb', 'en'];
 const shown = new Set(PRIVACY_SECTIONS.flatMap((section) => section.texts));

@@ -1,7 +1,7 @@
 /**
- * Integration tests for a save, a publish and a delete whose write lease is lost before they change the activity
- * (D-179): the real Redis lock, with another holder taking the key as each one's work starts. Each is 409
- * `hvl:content-changed`, and the activity stays as it was.
+ * Integration tests for a save, a publish and a delete (which archives, D-181) whose write lease is lost before they
+ * change the activity (D-179): the real Redis lock, with another holder taking the key as each one's work starts.
+ * Each is 409 `hvl:content-changed`, and the activity stays as it was.
  *
  * Spec: PROD-003, H5P-006
  */
@@ -92,7 +92,7 @@ describeWithServices('[PROD-003] a save, a publish and a delete whose write leas
     expect(await audited(id, 'content.publish')).toEqual([]);
   });
 
-  it('[H5P-006] a delete is 409 hvl:content-changed, and the activity stays with no audit event', async () => {
+  it('[H5P-006] a delete, which archives, is 409 hvl:content-changed, and the activity stays live with no event', async () => {
     // Arrange
     const id = await tb.activity(author);
     // Act
@@ -101,7 +101,7 @@ describeWithServices('[PROD-003] a save, a publish and a delete whose write leas
       .set(...author.header);
     // Assert
     expect([deleted.status, deleted.body.errorCode]).toEqual([409, 'hvl:content-changed']);
-    expect(await stored(id)).toMatchObject({ id, ownerUserId: author.actor.accountId });
-    expect(await audited(id, 'content.delete')).toEqual([]);
+    expect(await stored(id)).toMatchObject({ id, ownerUserId: author.actor.accountId, archivedAt: null });
+    expect(await audited(id, 'content.archive')).toEqual([]);
   });
 });

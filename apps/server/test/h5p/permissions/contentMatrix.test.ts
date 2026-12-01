@@ -59,9 +59,11 @@ function expected(c: Cell): boolean {
       if (c.role === 'author') return ownerOrCoAuthor || (published && (visible || c.launched));
       return published && (visible || c.launched);
     case Edit:
-    case Delete:
     case Download:
       return account && (c.role === 'admin' || (c.role === 'author' && ownerOrCoAuthor));
+    case Delete:
+      // D-181: a delete archives, and only the owner or an admin may archive.
+      return account && (c.role === 'admin' || (c.role === 'author' && c.relation === 'owner'));
     default:
       return false;
   }

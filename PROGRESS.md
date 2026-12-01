@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–62, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-180; session log, steps 40–62) |
+| IM | Improvements after the audit: steps 40–64, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-182; session log, steps 40–64) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -28,11 +28,6 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
 has a plan, tests first, a check and a decision; the owner merges.
 
-- **63 and 64, one plan and one pull request with one full gate** (the owner's decision, 2026-12-01; their decision
-  records the deviation from D-160):
-  - **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin
-    only, with a warning about live Canvas links.
-  - **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones.
 - **65, on its own:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
   Innsikt's tiles and bars, the phone view. Headings in Georgia need ALU's and HVL's agreement (D-018).
 - **66–68, one plan, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
@@ -1006,7 +1001,7 @@ under the step that does it):
 | Q24 | Insight's freshness (D-106's amendment of 2026-11-04, the step-4 privacy review): every period now ends at the latest midnight in Oslo, so the **Innsikt** tab shows the data up to and including yesterday («Tal til og med i går») and two views on the same day are always the same; a teacher who wants to see what students did before a seminar the same morning sees it the next day. Views on two consecutive days still differ by one day's learners. Keep the daily view (the default), or show a new view only once *k* or more new learners have played since the last one, which closes the day-by-day difference too but can leave a small course without new numbers for days? | Owner, ALU | The pilot |
 | Q25 | Research export (the owner's idea of 2026-10-26, S6 step 5): researchers at ALU and Pedagogisk akademi would get *k*-suppressed packages (tiers A and B), or re-keyed event rows for one approved question (tier C), built and tested in TypeScript and analysed in Python or R (`docs/privacy/research-export.md`, design only). Research is a purpose of its own: the DPO decides the legal basis and whether tiers A and B are anonymous, and each export order needs the DPO's approval. Until then nothing is built, and giving a researcher the `hvli_analytics` role counts as research use too. Then the owner decides whether to build it (a decision and a requirement first) | HVL DPO, owner, ALU / Pedagogisk akademi | Any research use of learning data |
 | Q26 | ~~Audit records are kept 2 years (`DATA-007`), but nothing deletes them yet, and the app's database role may not (D-109's amendment of 2026-11-04). Decide how: a deletion job with its own role and grant (an amendment to D-109), or an operations step in a runbook (DPIA input R27)~~ Resolved 2026-11-29 by the owner (D-157): one database function with the 2-year limit fixed, which the app may run, called by an hourly job; nothing new for HVL IT | — | — |
-| Q27 | Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members' own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL's leaver list, and who handles the activities they own (DPIA input R22, R28) | HVL DPO, HVL IT | The pilot |
+| Q27 | Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members' own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL's leaver list, and who handles the activities they own (DPIA input R22, R28). Since steps 63 and 64 an admin can hand a leaver's activities to a colleague on `/admin`, or archive them (D-181, D-182, R45); the routine decides who does it and when | HVL DPO, HVL IT | The pilot |
 | Q28 | A learner may object to the processing (GDPR Art. 21, since the basis is Art. 6(1)(e)), but there is no way to stop capturing one person's statements while they use activities. Accept a manual routine (an erasure after the objection, repeated as needed), or ask for an opt-out feature (its own decision; it would store who objected) (DPIA input R34) | HVL DPO, owner | The pilot |
 | Q29 | Who may log in to the portal? The recommended Feide registration leaves «Restrict login to selected organizations» off (`docs/reference/feide-values.md`), so anyone with Feide, also from schools (pupils, possibly children), can log in as a learner and play activities shared with «anyone with Feide» (spec 02's role table, D-059), and their play is stored and counted. Restrict Feide's «Restrict login to selected organizations» to HVL (and named partners), or keep it open with the DPO's basis for those users and a line in `/personvern` (DPIA input R37) | Owner, HVL IT, HVL DPO | The pilot |
 | Q30 | Students as insight readers: insight and the grade-sync counts go to anyone with the author role in a context, so a Canvas TA, who at HVL can be a student assistant, sees a course's *k*-suppressed aggregates, and a student author (D-059) sees them for every course their activity is placed in. Accept with HVL's confidentiality terms for student assistants, or show insight only to staff by Feide affiliation and to Canvas instructors but not TAs (an `INS-007` change; DPIA input R36) | HVL DPO, owner | The pilot |
@@ -5417,4 +5412,153 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
   $ npm run a11y:report -- --check                     exit 0
   $ npx vitest run --project tools                     639 passed (84 files), 23 of them the new test's
+  ```
+- **2026-12-01 · Steps 63 and 64 (D-181, D-182): an activity is archived, not deleted; an admin page lists every
+  activity and hands one over** — the first group of «Planned next», in one pull request with one full gate, as the
+  owner decided (D-181 records the deviation from D-160).
+  - **GitHub's result for step 62** (pull request #59, head `5dc3d10`): «Session gate» passed in run 46678195037: the
+    quick checks 2 min 53 s, the first test half 23 min 17 s, the second 20 min 19 s, the end-to-end tests 13 min 28 s,
+    the accessibility suite 24 min 8 s. The image smoke test passed in 4 min 7 s (run 46678195146), and code scanning
+    passed. On `main` after #59 (`662cd41`), «Session gate» (run 46683927628) and the image smoke test (run
+    46683927128) passed. On `main` after #58, the end-to-end part passed when run once more (run 46668232166); the
+    image build there was not run again, and the one after #59 passed with the same image files.
+  - **The need.** A delete removed an activity at once, with its files, the learners' saved progress and results, its
+    insight figures and its Canvas placements, and nothing could undo it; a co-author could do it as well as the
+    owner. Nobody could see every activity in one place, and an activity could never change owner, so a teacher who
+    leaves HVL left their activities with nobody (Q27).
+  - **What changed: archiving (step 63, PROD-016, D-181).**
+    - A delete now archives: a new field, `H5PContent.archivedAt`, with its migration. The activity is hidden at once
+      from every list and every way in: the start page, the content bank, the Canvas picker, the planner, the mappe,
+      insight, the Canvas launch and the portal link («Ikkje tilgjengeleg»), the player, saved progress and results.
+      Pending scores for Canvas wait.
+    - Nothing is removed for 30 days, so a restore brings it back exactly as it was: a published activity is
+      published again, with its files, saved progress, results, co-authors and Canvas placements.
+    - Only the owner or an admin may archive or restore; co-authors may no longer delete (H5P-006). Archiving and
+      restoring take the activity's write lock (D-179) and keep its «last changed» date; they write `content.archive`
+      and `content.restore` with IDs and fixed words only (DATA-007).
+    - The **Deling** tab has «Arkiver» for the owner. Its question says the activity is hidden for everyone at once
+      and kept 30 days, and, when it is placed in Canvas, in how many courses, where students will see «Ikkje
+      tilgjengeleg» until it is restored. The start page lists the author's archived activities with the day each will
+      be removed and «Hent fram att».
+    - An hourly job, on one server at a time, removes activities archived 30 days or more ago, at most 100 a run, as
+      a delete did, and writes `content.delete` with no person as actor; it logs counts only.
+  - **What changed: the admin page (step 64, PROD-017, D-182).**
+    - `/admin`, for admins only (a Feide login in `ADMIN_FEIDE_IDS`; a Canvas launch never makes one), with a menu
+      item that only admins see. It lists every activity: title, owner's name, state with the removal day of an
+      archived one, last change; 50 a page, newest change first, searchable by title or owner's name.
+    - An admin archives, restores and hands an activity over. The new owner is picked with the colleague search from
+      «Deling» and must be findable HVL staff. The previous owner loses access, the new owner's co-authorship ends,
+      other co-authors stay, the bank listing ends (the new owner may list it again), and `content.owner.change`
+      records both user IDs. It runs under the write lock in one transaction.
+    - The privacy page's staff section says that an administrator can see which activities you own and hand them to a
+      colleague (nn, nb, en). Admins still see no learner's answers or results.
+  - **Tests first:** the new tests failed on the code before the change. Server: archiving, restoring and hiding (8 of
+    the first 9), the removal job (its file did not load), the grade claim (1), the admin list and hand-over (9 of
+    9), and 53 updated tests in the permission matrix, the delete race and the save tests, which
+    expected a co-author's delete and an immediate removal. Web: 5 failed in 4 files (the «Arkiver» section, the
+    «Arkivert» section, the admin view and the admin menu item). The contract's new schemas each have tests.
+  - **Reviews.** The security review found no vulnerability; it rated low that a file link given before an archive
+    opens the activity's files until it expires, which D-181 now says. The code review and an independent read-only
+    second read (repository files only) found:
+    - a refused restore on the start page was said only to screen readers;
+    - an owner's ID in upper case passed the hand-over's «already the owner» check;
+    - a removal that failed halfway left an activity that could be restored without its files, and removals that
+      kept failing could hold back every other one;
+    - the privacy-notice test was over 200 lines;
+    - on the admin page an old refusal stayed after a later success, an empty later page had no way back, and a
+      second press sent a second request; on the start page the «arkivert» notice came back on every reload and
+      focus was lost after a restore;
+    - a hand-over moved the activity's last-change date;
+    - weak tests: a restore checked two fields, the no-Canvas archive never archived, a title promised a learner,
+      the removal test reached other files' archived rows, audit actors were read without an order;
+    - documents: D-181 said a file link opens one file (it opens the activity's files); comparison row 16 did not
+      name the hand-over's files; row 17 understated the removal's delay; the inventory lacked the new lease and
+      gave the lock's old lifetime; the privacy sentence said «hidden from everyone» though admins see it.
+
+    Each is corrected in `3571310`: a restore past the 30 days is refused and leaves the owner's list; a removal run
+    tries an activity once, at most 100 removed and 1,000 tried; the hand-over uses the stored ID and keeps the date;
+    the pages guard against a second press, show refusals in words with ✗ and move focus. Each new test was shown to
+    fail without its fix. Two points are recorded instead of changed, in D-181: a score held through an archive
+    longer than D-104's 24-hour window gets one send after the restore, and a refusal fails it, so the teacher sends
+    it again from the grade status; and a sharing, co-author or bank-listing change whose check passed just before an
+    archive still lands. A follow-up read of those corrections found that `/admin` still offered «Hent fram att»
+    past the removal day, which the server now refuses; that a second press after the restore was answered, but
+    before the list came again, still went through; that the removal test left an archived row behind; and three
+    residuals the documents did not name (a «last changed» date set back by a sharing change that lands around an
+    archive, restore or hand-over; removal runs that overlap when one outlasts its hour; row 17's sharing race).
+    `c1470c1` corrects the first three, with tests shown to fail without each fix, and names the residuals in D-181,
+    the removal job's header and row 17.
+  - **Browser tests three ways** (Evaluator Guide §5.1), the new end-to-end test `archiveInCanvas.e2e.test.ts` (1 test) and the
+    new accessibility file `axeArchiveAdmin.a11y.test.ts` (13 tests): each passed as written (39 s and 57 s), with
+    every answer 1.5 s late (122 s and 195 s), and with every processor busy (69 s and 89 s).
+  - **Screenshots** of the «Arkiver» question, the «Arkivert» section, the admin page and the hand-over dialog in
+    `nn` at 1280 and 390 px were sent to the owner during the step.
+  - **Documents.** D-181 and D-182 (D-063's and D-117's notes point to them); spec 00 gains PROD-016 and PROD-017
+    and its admin role row names them; spec 01's H5P-006, spec 02's LTI-006 and spec 05's DATA-007 are amended;
+    `docs/privacy/DATA-INVENTORY.md` (`archivedAt`, the hand-over, the three audit actions, retention «until removed,
+    30 days after it is archived»); the DPIA input's new residual R45 (the admin page shows staff names and every
+    title in one place), R28's mitigation and the retention row; the DPO brief's theme table; Q27's note;
+    `docs/assurance/compared-with-h5p.md` row 16 and a new row 17 (H5P deletes at once; we archive and restore);
+    the runbook's leaver bullet; the status table, «Planned next», the README's status, the meeting brief and the
+    hand-off index; the API docs; `docs/TRACEABILITY.md`, `docs/site/index.html` and the conformance report
+    regenerated.
+  - **Check: the full gate** (D-160): the steps change the database, permissions and privacy, and the whole
+    accessibility suite ran (D-180). It ran on `3571310`, with the code review's and the second read's corrections.
+    It found three faults of the step's own, each corrected after it: two tests that call every route of the API
+    description did not know the admin routes yet (a sample `page`; the hand-over called as an author, which an
+    admin route refuses before it reads the ID), corrected in `31e4130`; and the Evaluator Guide's end-to-end row
+    did not name the new test, corrected in `9abfe59`. The follow-up read's corrections (`c1470c1`) came while it
+    ran; the checks after the gate output ran on the final tree. Nothing else failed that does not fail in this
+    container for every step. The commit after it records the accessibility run and changes `PROGRESS.md`, the
+    README and the meeting brief. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 294 s
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (129 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       808 passed (121 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     638 passed, 1 failed (84 files): the Evaluator Guide's e2e row
+      did not name archiveInCanvas.e2e.test.ts (corrected in 9abfe59)
+  $ npx vitest run --project design-tokens             265 passed (6 files)
+  $ npx vitest run --project hvl-h5p-theme             288 passed (25 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run a11y:report -- --run                       655 passed (25 files); recorded on 3571310
+  $ npm run a11y:report -- --check                     exit 0
+  $ npm run test:e2e                                   48 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+      privileged database, like DATA-010's tests)
+  $ npx vitest run --project server                    27350 passed, 35 skipped; 3 failed in 7 files: apiDocs and
+      publishGuards (the admin routes, corrected in 31e4130), a privileged database (four files) and the seccomp PDF
+      sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+
+  After the gate, on the final tree (`9abfe59`), the checks of what changed after its build:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (129 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run build                                      exit 0
+  $ npx vitest run --project web                       808 passed (121 files)
+  $ npx vitest run --project tools                     639 passed (84 files)
+  $ npx vitest run … archivedContentRemoval archiveRoutes adminRoutes adminHandOver apiDocs publishGuards   32 passed (6 files)
+  $ npx vitest run … a11y/axeArchiveAdmin.a11y.test.ts      13 passed
+  $ npx vitest run … e2e/archiveInCanvas.e2e.test.ts         1 passed
   ```

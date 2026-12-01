@@ -124,7 +124,14 @@
     "type": "Type: {{type}}",
     "role": "Role: {{role}}",
     "updated": "Last changed {{date}}",
-    "learner": "You are logged in as a student. Your activities are in Canvas."
+    "learner": "You are logged in as a student. Your activities are in Canvas.",
+    "archivedNotice": "The activity is archived. You will find it under “Archived” at the bottom of the page, and can restore it for 30 days.",
+    "archivedHeading": "Archived",
+    "archivedIntro": "Archived activities are hidden from everyone. You can restore each of them until the date shown next to it. After that it is deleted for good, together with saved progress and results.",
+    "removeAfter": "Deleted on {{date}}",
+    "restore": "Restore",
+    "restored": "“{{title}}” has been restored.",
+    "restoreFailed": "Could not restore “{{title}}”. Please try again."
   },
   "activity": {
     "tabsLabel": "The activity",
@@ -189,6 +196,7 @@
     "staff1": "We store your name, so co-authors can find you, and which activities you own or co-author. Your e-mail address is not kept with your account.",
     "staff2": "We remember which notices you have closed. Logins and logouts are logged as described above, with a check value of your IP address. Launches from Canvas in a teacher or author role (including when you choose activities to add), and links between your Canvas and Feide accounts, are logged with the time and your account number, but without your IP address. The log is deleted after 2 years.",
     "staff3": "Colleagues at HVL who create activities can see your name when they search for co-authors, on activities you have put in the content bank, and on copies of your activities. In the search they can find you for 13 months after you last logged in with Feide as staff. Students cannot search for you.",
+    "staff4": "An administrator can see which activities you own and hand them over to another staff member, for example when you leave HVL. An activity you archive is hidden from everyone but you and the administrators and deleted for good after 30 days, together with what students have saved in it.",
     "safetyHeading": "Storage and security",
     "safety1": "The service sends the data encrypted to the database and the storage it uses. HVL must store it encrypted in Norway or the EEA, backups included.",
     "safety2": "The pages load no scripts, fonts or tracking from other websites. The exception is video from a video service HVL has approved, such as Panopto, when a teacher has added such a video.",
@@ -286,6 +294,7 @@
     "navPlanner": "Planner",
     "navBank": "Content bank",
     "navMappe": "Portfolio",
+    "navAdmin": "Administration",
     "authorsOnly": "Only staff and students with an author role can use this page.",
     "pageTitle": "Learning design",
     "heading": "Student-active learning with “HVL læringsdesign”",
@@ -795,5 +804,45 @@
       "unavailable": "The findings of the check are only for people who may edit the activity.",
       "openCheck": "Open Check and publish"
     }
+  },
+  "archive": {
+    "heading": "Archive the activity",
+    "intro": "When you archive the activity, it is hidden from everyone at once. You can restore it from the start page for 30 days. After that it is deleted for good.",
+    "button": "Archive",
+    "question": "Archive “{{title}}”?",
+    "consequence": "The activity is hidden from everyone at once. You can restore it for 30 days. After that it is deleted for good, together with saved progress and results.",
+    "canvasOne": "It is placed in one Canvas course. Students there see “Not available” until you restore it.",
+    "canvasOther": "It is placed in {{count}} Canvas courses. Students there see “Not available” until you restore it.",
+    "canvasUnknown": "If it is placed in Canvas, students there see “Not available” until you restore it.",
+    "confirm": "Archive",
+    "failed": "Could not archive the activity. Please try again."
+  },
+  "admin": {
+    "pageTitle": "Administration",
+    "heading": "Administration",
+    "intro": "Here you see every activity in HVL Interaktiv, who owns it, and whether it is a draft, published or archived. You can archive an activity, restore it and hand it over to another staff member. You see no answers or results from students.",
+    "adminsOnly": "Only administrators can open this page.",
+    "searchLabel": "Search by title or owner",
+    "searchButton": "Search",
+    "tableCaption": "All activities ({{count}})",
+    "colTitle": "Title",
+    "colOwner": "Owner",
+    "colState": "Status",
+    "colUpdated": "Last changed",
+    "colActions": "Actions",
+    "ownerUnknown": "Unknown name",
+    "stateArchived": "Archived, deleted on {{date}}",
+    "handOver": "Hand over",
+    "archived": "“{{title}}” has been archived.",
+    "empty": "No activities match the search.",
+    "pagesLabel": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "handOverTitle": "Hand over “{{title}}”",
+    "handOverIntro": "Choose who will own the activity. The current owner loses access. If the new owner is a co-author, they become the owner instead. The activity is taken out of the content bank. Only HVL staff can be found.",
+    "giveTo": "Give to {{name}}",
+    "handOverFailed": "Could not hand over the activity. Please try again.",
+    "handedOver": "“{{title}}” has been handed over to {{name}}."
   }
 }

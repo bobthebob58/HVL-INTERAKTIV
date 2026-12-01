@@ -66,7 +66,7 @@ Roles in the system (used throughout the specs):
 |---|---|---|
 | `learner` | Students (Feide affiliation `student`, or LTI role `Learner`) | Play published activities; resume their own state. |
 | `author` | Staff and faculty (Feide `employee`/`faculty`/`staff`), LTI `Instructor`/`TeachingAssistant`/`ContentDeveloper`, plus allow-listed student-author courses (e.g. PPU) | Create, edit, share and publish activities; view aggregated insight for activities they own or co-own; export *pedagogisk mappe*. |
-| `admin` | Named platform administrators (allow-list in config, Feide login only) | Everything an author can do, plus: install and update H5P libraries, manage platforms, run data-subject requests, view audit log. **Never granted through an LTI launch.** |
+| `admin` | Named platform administrators (allow-list in config, Feide login only) | Everything an author can do, plus: install and update H5P libraries, manage platforms, run data-subject requests, view audit log, and archive, restore and hand over any activity (`PROD-017`). **Never granted through an LTI launch.** |
 
 ---
 
@@ -261,6 +261,36 @@ shown.
 - **Verify:** Unit tests of the text builder; component tests of the form and the footer; a browser test from a
   portal page and from a Canvas launch; the accessibility suites on `/hjelp/problem`.
 - **Added (D-156, 2026-11-28):** at the owner's request.
+
+#### PROD-016 · SHOULD · S6 · Archive and restore an activity
+Deleting an activity archives it. An archived activity is hidden at once from every list and every way in: the
+author's start page, the content bank, the Canvas picker, the planner, the mappe and insight, and a launch, a link or
+the player gives the friendly «not available» page. It takes no new results or saved progress, and its scores for
+Canvas wait. Nothing stored with it is removed for 30 days, and a restore in that time brings it back exactly as it
+was. After 30 days it is removed with everything stored with it, as a delete removed it before. Only its owner or an
+admin may archive or restore it. Before archiving, the person is told in how many Canvas courses the activity is
+placed, and that students there will see the «not available» page until it is restored.
+- **Acceptance:** A co-author, a learner and an LTI caller cannot archive or restore (403 or 401). An archive or a
+  restore holds the activity's write lock (`PROD-003`) and writes `content.archive` or `content.restore` with IDs and
+  fixed words only. The owner's start page lists their archived activities with the date each will be removed and a
+  way to restore it. No request removes an activity at once.
+- **Verify:** Integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
+  of the confirmation and the «Arkivert» section; a browser test from a Canvas launch; the accessibility suites.
+- **Added (D-181, 2026-12-01):** at the owner's request.
+
+#### PROD-017 · SHOULD · S6 · Administration of activities
+A page only admins can open lists every activity with its owner's name, its state (draft, published, or archived with
+the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. From it an
+admin archives or restores an activity (`PROD-016`), and hands an activity over to another HVL staff member who can be
+found as a co-author can (D-090). The previous owner then loses access, a co-author who becomes the
+owner stops being a co-author, other co-authors stay, and the activity leaves the content bank until the new owner
+lists it.
+- **Acceptance:** A learner, an author who is not an admin and an LTI caller get no list and no action (403 or 401).
+  A hand-over holds the activity's write lock, is one database transaction and writes `content.owner.change` with the
+  two user IDs. The page shows no learner's answer, result or count.
+- **Verify:** Integration tests of the list, the search, the paging and the hand-over; component tests of the page and
+  its dialogs; the accessibility suites on `/admin`.
+- **Added (D-182, 2026-12-01):** at the owner's request.
 
 ---
 

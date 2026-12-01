@@ -5,7 +5,7 @@
  *
  * Why: DOC-012 and D-077 list every `/api` route in the contract's registry; building the whole surface here lets a
  *      test walk exactly the routes Express mounts and compare them with the registry and the document.
- * Spec: DOC-012, PROD-003, PROD-011, PROD-006, PED-001, LTI-011, LTI-012, INS-007
+ * Spec: DOC-012, PROD-003, PROD-011, PROD-006, PROD-016, PROD-017, PED-001, LTI-011, LTI-012, INS-007
  * Auth: the authentication middleware runs before this router (../../server/createApp.ts); each route module states
  *   its own mode. `/docs` needs nobody signed in.
  * Errors: each route module lists its own; a path that matches no route is answered by createApp's 404.
@@ -14,7 +14,8 @@
  *   - Every answer is `Cache-Control: no-store`: it is about one signed-in person.
  *   - `/docs` exists only when `serveDocs` is true (NODE_ENV is not production).
  *   - The studio's routes (./studioRouter.ts) come after the S4 routes and before `/docs`, and share the publish flow's
- *     database and clock and the one activity-facts instance.
+ *     database and clock and the one activity-facts instance. The archive routes (./contentArchiveRoutes.ts) and the
+ *     admin page's (./adminRoutes.ts) follow them and hold the publish flow's write lock (D-181, D-182).
  *   - The grade bridge's routes, `POST /h5p/xapi` (../../xapi/xapiRoutes.ts) and the grade-sync status and retry
  *     (../../grades/status/gradeSyncRoutes.ts), are always mounted, as the contract's registry lists them
  *     (`GRADE_BRIDGE_ROUTES`); ../../server/gradeBridgeApi.ts builds their services for the app and the test beds.
@@ -22,12 +23,15 @@
  *     (`INSIGHT_ROUTES`), and share the publish flow's findings (INS-010); ../../insight/http/insightApi.ts builds
  *     their services. Until a caller passes `insight`, they fail with 500 after the sign-in and access checks.
  * Collaborators: ./meRoutes.ts, ./contentListRoutes.ts, ./publishRoutes.ts, ./contentSharingRoutes.ts,
+ *   ./contentArchiveRoutes.ts, ./adminRoutes.ts, ../../admin/ContentHandOver.ts,
  *   ./studioRouter.ts, ../../xapi/xapiRoutes.ts, ../../grades/status/gradeSyncRoutes.ts,
  *   ../../server/gradeBridgeApi.ts, ../../insight/http/insightRoutes.ts, ./apiDocsRoutes.ts,
  *   ../../content/ContentPublisher.ts, ../../server/createApp.ts, ../../server/studioServices.ts.
  * Tests: apps/server/test/http/api/apiDocs.int.test.ts, apps/server/test/http/api/studioPublicRoute.int.test.ts
  */
 import { Router } from 'express';
+import { ContentHandOver } from '../../admin/ContentHandOver.js';
+import { ContentArchiver } from '../../content/ContentArchiver.js';
 import { ContentPublisher } from '../../content/ContentPublisher.js';
 import type { PublishingDeps } from '../../content/publishingDeps.js';
 import type { ContentAccessRepository } from '../../h5p/permissions/ContentAccessRepository.js';
@@ -36,7 +40,9 @@ import type { StudioServices } from '../../server/studioServices.js';
 import { gradeSyncRoutes, type GradeSyncRouteDeps } from '../../grades/status/gradeSyncRoutes.js';
 import type { XapiIngest } from '../../xapi/XapiIngest.js';
 import { xapiRoutes } from '../../xapi/xapiRoutes.js';
+import { adminRoutes } from './adminRoutes.js';
 import { apiDocsRoutes } from './apiDocsRoutes.js';
+import { contentArchiveRoutes } from './contentArchiveRoutes.js';
 import { contentListRoutes } from './contentListRoutes.js';
 import { contentSharingRoutes } from './contentSharingRoutes.js';
 import { meRoutes } from './meRoutes.js';
@@ -78,6 +84,11 @@ export function apiRouter(deps: ApiRouterDeps): Router {
   router.use(publishRoutes({ access: deps.access, publisher }));
   router.use(contentSharingRoutes({ db, access: deps.access }));
   router.use(studioRouter({ db, clock, access: deps.access, studio: deps.studio }));
+  router.use(
+    contentArchiveRoutes({ db, clock, access: deps.access, archiver: new ContentArchiver(deps.publishing) }),
+  );
+  const handOver = new ContentHandOver(deps.publishing);
+  router.use(adminRoutes({ db, clock, handOver, people: deps.studio.peopleDirectory }));
   router.use(xapiRoutes({ ingest: deps.xapi }));
   router.use(gradeSyncRoutes({ db, access: deps.access, ...deps.gradeSync }));
   router.use(

@@ -24,6 +24,7 @@ import express, { type Express, type RequestHandler } from 'express';
 import request from 'supertest';
 import { createH5pRuntime, type H5pRuntime } from '../../src/h5p/createH5pRuntime.js';
 import { asAccountUser, type H5pRole, type HvlH5pActor } from '../../src/h5p/HvlH5pUser.js';
+import { ContentArchiver } from '../../src/content/ContentArchiver.js';
 import { createH5pRouter } from '../../src/http/createH5pRouter.js';
 import { h5pErrorHandler } from '../../src/http/h5pErrorHandler.js';
 import { grantedFileRoutes } from '../../src/http/filesOriginRouter.js';
@@ -116,7 +117,8 @@ export async function openHttpTestbed(
       .use('/h5p', grantedFiles, h5pErrorHandler(logger))
       .use(pageAssetRoutes())
       .use('/h5p', createH5pRouter(deps, authenticate));
-  const app = routerApp(runtime);
+  // WHY: as createApp does, a delete archives the activity (D-181); the process-wide lock serves the one test server.
+  const app = routerApp({ ...runtime, archiver: new ContentArchiver({ db, clock: () => new Date() }) });
   const userIds: string[] = [];
   return {
     app,

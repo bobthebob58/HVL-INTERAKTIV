@@ -26,6 +26,7 @@ import { describeWithServices } from '../../support/services.js';
 describeWithServices('[PROD-003] publish flow guards', () => {
   const tb = openApiTestbed();
   let author: TestPrincipal;
+  let admin: TestPrincipal;
   const api = (method: 'get' | 'post', path: string, who: TestPrincipal = author) =>
     contentApi(tb, method, path, who);
   const checked = (id: string) => checkedUpdatedAt(tb, id, author);
@@ -49,6 +50,7 @@ describeWithServices('[PROD-003] publish flow guards', () => {
 
   beforeAll(async () => {
     author = await tb.principal('author');
+    admin = await tb.principal('admin');
   });
   afterAll(() => tb.close());
 
@@ -161,6 +163,7 @@ describeWithServices('[PROD-003] publish flow guards', () => {
       unpublishContent: { updatedAt: new Date().toISOString() },
       changeSharing: { visibility: 'private' },
       retryGradeSync: { placementId: randomUUID() },
+      handOverContent: { userId: randomUUID() },
     };
     const routes = API_ROUTES.filter((route) => route.path.includes(':contentId'));
     const paths = buildOpenApiDocument().paths as Record<string, Record<string, { responses: object }>>;
@@ -171,10 +174,13 @@ describeWithServices('[PROD-003] publish flow guards', () => {
         const path = route.path.replace(':contentId', 'not-a-uuid').replace(/:\w+/g, randomUUID());
         const call = request(tb.app)[route.method](`/api${path}`);
         // WHY: as our pages ask; the insight routes answer anything else 403 before they look at the ID (D-146).
-        return call
-          .set(OWN_PAGE_FETCH)
-          .set(...author.header)
-          .send(bodies[route.operationId]);
+        return (
+          call
+            .set(OWN_PAGE_FETCH)
+            // WHY: an admin route answers anyone else 403 before it looks at the ID (D-182).
+            .set(...(route.auth === 'admin' ? admin : author).header)
+            .send(bodies[route.operationId])
+        );
       }),
     );
     // Assert

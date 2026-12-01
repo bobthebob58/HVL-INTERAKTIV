@@ -15,11 +15,14 @@
  *   ./guideNodes.ts, ./patterns.ts, ./learnerInfo.ts, ./learningDesign.ts, ./planner.ts, ./collaboration.ts,
  *   ./sourceAttribution.ts, ./mappe.ts, ./learningDesignErrors.ts, ./xapi.ts, ./xapiResponseCaps.ts, ./gradeSync.ts,
  *   ./insight.ts, ./insightReport.ts, ./insightContextList.ts, ./insightFindings.ts, ./apiRoutes.ts,
- *   ./apiRouteTypes.ts, ./apiSchemaNames.ts, ./openApi.ts, apps/server/src/http/api/, apps/web.
+ *   ./apiRouteTypes.ts, ./apiSchemaNames.ts, ./openApi.ts, ./archive.ts, ./admin.ts,
+ *   apps/server/src/http/api/, apps/web.
  * Tests: packages/api-contract/test/
  */
 export * from './apiRoutes.js';
+export * from './admin.js';
 export * from './apiRouteTypes.js';
+export * from './archive.js';
 export * from './collaboration.js';
 export * from './content.js';
 export * from './errors.js';

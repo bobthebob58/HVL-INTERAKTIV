@@ -183,6 +183,7 @@
       "learnerStateResetNeeded": "Endringa endrar oppbygginga av aktiviteten, og andre har lagra framgang i han. Stadfest at framgangen skal nullstillast, eller lagre endringa som ny versjon.",
       "ownerOnly": "Berre eigaren av aktiviteten kan gjere dette.",
       "coauthorNotEligible": "Denne personen kan ikkje leggjast til som medforfattar. Berre tilsette ved HVL kan vere medforfattarar.",
+      "ownerNotEligible": "Denne personen kan ikkje ta over aktiviteten. Vel ein annan tilsett ved HVL enn den som eig han no.",
       "coauthorLimit": "Aktiviteten har allereie så mange medforfattarar som er tillate.",
       "bankNotEligible": "Berre publiserte aktivitetar som er delte med heile HVL eller fleire, kan leggjast i innhaldsbanken.",
       "duplicateNotAllowed": "Du kan ikkje lage ein kopi av denne aktiviteten.",

@@ -263,6 +263,9 @@ audit log itself has no free-text personal data. It is kept for 2 years.
   function takes no input and deletes only rows past 2 years by the database's own clock. The app role may run it,
   and still may not change or delete an audit row itself. A run that deleted rows writes `audit.retention` with the
   three counts only.
+- **Amended (D-181, D-182, 2026-12-01):** archiving and restoring an activity write `content.archive` and
+  `content.restore`; the removal 30 days later writes `content.delete` with no actor; a hand-over writes
+  `content.owner.change` with the previous and the new owner's `User.id`. Each holds IDs and fixed words only.
 
 #### DATA-008 · MUST · S6 · Data-subject requests
 An admin-only tool takes a Feide ID or an `(iss, sub)` pair. It derives the learner keys for the

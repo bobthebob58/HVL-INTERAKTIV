@@ -1,18 +1,18 @@
 /**
  * SharingPanel — the **Deling** tab's content: who can find the activity, its co-authors, its place in the content
- * bank, and «Lag ein kopi».
+ * bank, «Lag ein kopi», and for the owner «Arkiver aktiviteten».
  *
  * Why: D-089 gathers an activity's sharing on one tab for people who may edit it: visibility (PROD-006, which until
  *      S5 had only an API), co-authors (D-090), the bank (D-091) and duplicating (D-092). Each part asks the server
  *      itself, which decides every right again.
- * Spec: PROD-007, PROD-006, UD-006
+ * Spec: PROD-007, PROD-006, PROD-016, UD-006
  * Invariants:
- *   - A11Y: one `h2` for the tab; the visibility is a fieldset with its legend, and the co-authors, the bank and the
- *     copy each a section named by its `h3`, in a fixed order (WCAG 1.3.1, 2.4.6).
+ *   - A11Y: one `h2` for the tab; the visibility is a fieldset with its legend, and the co-authors, the bank, the
+ *     copy and the owner's archive each a section named by its `h3`, in a fixed order (WCAG 1.3.1, 2.4.6).
  *   - The panel is shown only to people who may edit (`forEditors`); the parts that only the owner may change say so.
  * Collaborators: ../activity/tabs/SharingTab.tsx, ./VisibilityControl.tsx, ./CoAuthorSection.tsx,
- *   ./BankListingSection.tsx, ./DuplicateButton.tsx.
- * Tests: apps/web/test/features/SharingPanel.test.tsx
+ *   ./BankListingSection.tsx, ./DuplicateButton.tsx, ./ArchiveSection.tsx.
+ * Tests: apps/web/test/features/SharingPanel.test.tsx, apps/web/test/features/ArchiveSection.test.tsx
  */
 'use client';
 
@@ -20,6 +20,7 @@ import type { ContentDetail } from '@hvl-interaktiv/api-contract';
 import { useId } from 'react';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
+import { ArchiveSection } from './ArchiveSection';
 import { BankListingSection } from './BankListingSection';
 import { CoAuthorSection } from './CoAuthorSection';
 import { DuplicateButton } from './DuplicateButton';
@@ -59,6 +60,7 @@ export function SharingPanel({ detail, announce, reloadDetail, navigate }: Shari
         <p>{t('sharing.duplicateIntro', locale)}</p>
         <DuplicateButton contentId={detail.id} announce={announce} {...(navigate ? { navigate } : {})} />
       </section>
+      <ArchiveSection detail={detail} {...(navigate ? { navigate } : {})} />
     </>
   );
 }

@@ -1,8 +1,9 @@
 /**
- * Tests for the header's main menu: «Læringsdesign» for everyone, the author links for signed-in authors only, the
- * fixed order, the current page marked with `aria-current`, and the labels in each language.
+ * Tests for the header's main menu: «Læringsdesign» for everyone, the author links for signed-in authors only,
+ * «Administrasjon» for admins only, the fixed order, the current page marked with `aria-current`, and the labels in
+ * each language.
  *
- * Spec: UD-013, UD-006
+ * Spec: UD-013, UD-006, PROD-017
  */
 // @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -55,6 +56,26 @@ describe('[UD-013] the header’s main menu', () => {
       'Innhaldsbank → /laeringsdesign/innhaldsbank',
       'Mappe → /mappe',
     ]);
+  });
+
+  it('[PROD-017] an admin also gets «Administrasjon», last', async () => {
+    // Arrange
+    const requests = fakeFetch(me(['learner', 'admin']));
+    // Act
+    render(<StudioNav locale="nn" />);
+    // Assert
+    await screen.findByRole('link', { name: 'Administrasjon' });
+    expect((await menuLinks(requests)).at(-1)).toBe('Administrasjon → /admin');
+  });
+
+  it('[PROD-017] an author who is not an admin gets no «Administrasjon»', async () => {
+    // Arrange
+    const requests = fakeFetch(me(['author']));
+    // Act
+    render(<StudioNav locale="nn" />);
+    await screen.findByRole('link', { name: 'Planleggar' });
+    // Assert
+    expect(await menuLinks(requests)).not.toContain('Administrasjon → /admin');
   });
 
   it.each([

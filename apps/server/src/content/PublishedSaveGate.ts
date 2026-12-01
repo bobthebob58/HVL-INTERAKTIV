@@ -9,8 +9,8 @@
  *      (D-093 amends D-074's "every save"; D-137): a text-only edit keeps the learners' state and the version.
  * Spec: PROD-003, UD-022, PROD-013
  * Invariants:
- *   - An activity the gate cannot find is refused (404), never saved unchecked. The lock and the lookup use the
- *     ID in its stored, lower-case form, whatever the request wrote (the route does the same,
+ *   - An activity the gate cannot find, or finds archived (D-181), is refused (404), never saved unchecked. The lock
+ *     and the lookup use the ID in its stored, lower-case form, whatever the request wrote (the route does the same,
  *     ../http/routeParams.ts `contentIdParam`), so a save and a publish of one activity always meet at one lock.
  *   - Drafts pass without validation. A published activity is validated as the editor will store it (./savedForm.ts),
  *     never as the request says; a refused save writes nothing.
@@ -95,11 +95,11 @@ export class PublishedSaveGate implements ContentSaveGate {
     const { db, validator } = this.deps;
     const row = await db.h5PContent.findUnique({
       where: { id: contentId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, archivedAt: true },
     });
     // SECURITY: the caller found this activity a moment ago (its Edit check); a lookup that finds none is no
-    // reason to save unchecked, so the save stops here (D-131).
-    if (!row) throw authError('hvl:activity-unavailable');
+    // reason to save unchecked, so the save stops here (D-131). One archived while the save waited is gone too (D-181).
+    if (!row || row.archivedAt !== null) throw authError('hvl:activity-unavailable');
     if (row.status !== 'published') return;
     const saved = await this.savedForm(submitted);
     // WHY: the editor refuses this save before it writes anything, with its own answer.

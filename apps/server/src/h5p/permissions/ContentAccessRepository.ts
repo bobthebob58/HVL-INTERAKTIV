@@ -4,11 +4,13 @@
  * Why: the permission rules are pure functions; this is the one place that asks the database who owns an
  *      activity, who co-authors it, whether it is published, who may see it (H5P-006, PROD-006) and whether it is
  *      in the content bank now (PROD-007, D-091), which decides who may duplicate it (D-092).
- * Spec: H5P-006, PROD-004, PROD-006, PROD-007
+ * Spec: H5P-006, PROD-004, PROD-006, PROD-007, PROD-016
  * Invariants:
  *   - One query per lookup: owner, status, visibility, bank listing and co-authors come from a single `findUnique`.
  *   - A content ID that is not a UUID is unknown (`undefined`) and never reaches the database; a UUID is looked up in
  *     lower case, as PostgreSQL stores it, so look-ups Prisma batches find it in any spelling.
+ *   - An archived activity is unknown too, so every route that reads these facts (the launch, the player, saved
+ *     progress, results, insight, editing, copying) treats it as gone until it is restored (PROD-016, D-181).
  *   - Only co-authors with the `coauthor` role count; a future role grants nothing until the rules know it.
  *   - Facts carry account IDs and flags only, never names or e-mail addresses.
  *   - `bankListed` is the bank list's own rule (../../learningDesign/collaboration/bankEntries.ts): listed, and the
@@ -19,7 +21,8 @@
  *   ../../learningDesign/collaboration/staffEligibility.ts (`isFindableStaff`), ../../infra/prismaClient.ts.
  * Tests: apps/server/test/h5p/permissions/HvlPermissionSystem.int.test.ts,
  *   apps/server/test/h5p/permissions/contentFactsBatching.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/bankOwnerFindable.int.test.ts
+ *   apps/server/test/learningDesign/collaboration/bankOwnerFindable.int.test.ts,
+ *   apps/server/test/content/archivedHidden.int.test.ts
  */
 import type { Database } from '../../infra/prismaClient.js';
 import { isFindableStaff } from '../../learningDesign/collaboration/staffEligibility.js';
@@ -70,7 +73,7 @@ export class PrismaContentAccessRepository implements ContentAccessRepository {
   /**
    * Reads owner, co-authors, status, visibility and bank listing (with the owner's findability) in one query.
    * @param contentId - The ID Lumi asks about.
-   * @returns The facts, or `undefined` for an unknown or malformed ID.
+   * @returns The facts, or `undefined` for an unknown, malformed or archived ID.
    */
   async factsFor(contentId: string): Promise<ContentFacts | undefined> {
     // SECURITY: a malformed ID would make PostgreSQL raise an error; unknown is the fail-closed answer.
@@ -85,11 +88,13 @@ export class PrismaContentAccessRepository implements ContentAccessRepository {
         status: true,
         visibility: true,
         bankListedAt: true,
+        archivedAt: true,
         owner: { select: { kind: true, coAuthorSearchableAt: true } },
         collaborators: { where: { role: 'coauthor' }, select: { userId: true } },
       },
     });
-    if (!row) return undefined;
+    // SECURITY: an archived activity answers as unknown to every route that reads these facts (PROD-016, D-181).
+    if (!row || row.archivedAt !== null) return undefined;
     return Object.freeze({
       contentId: row.id,
       ownerUserId: row.ownerUserId,

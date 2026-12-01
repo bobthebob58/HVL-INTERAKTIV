@@ -6,10 +6,11 @@
  *      on another node skips them, and a node that dies mid-send leaves them due again when the lease ends. D-104's
  *      amendment of 2026-11-04 makes a job one learner's score in a placement, so a claim of 50 jobs is 50 learners,
  *      and a job that takes in a result during its send is due again at once rather than after the lease.
- * Spec: LTI-012
+ * Spec: LTI-012, PROD-016
  * Invariants:
  *   - Only `pending` jobs whose `nextAttemptAt` has come are claimed, oldest due first and at most the limit per
- *     claim, whatever plan PostgreSQL picks; rows another transaction holds are skipped, never waited for.
+ *     claim, whatever plan PostgreSQL picks; rows another transaction holds are skipped, never waited for. A job
+ *     whose activity is archived is not claimed: it waits as it is, its attempts and time unchanged (D-181).
  *   - A settlement is written only while the job is still exactly as claimed: `pending`, with the claim's
  *     `nextAttemptAt`, attempt, score and result time. A job the enqueuer changed meanwhile (./gradeJobUpsert.ts)
  *     stays pending and becomes due at once (or at its retry's time, the send counted), so the new result goes at
@@ -18,7 +19,8 @@
  *     `succeeded` also sets `succeededAt`. `lastError` holds a fixed reason code only (DATA-009).
  * Collaborators: ./gradeSyncRun.ts (the caller), ./gradeRetrySchedule.ts (the settlements), ./gradeJobUpsert.ts.
  * Tests: apps/server/test/grades/gradeSyncWorker.int.test.ts, apps/server/test/grades/gradeSyncWindow.int.test.ts,
- *   apps/server/test/grades/gradeSyncEdges.int.test.ts, apps/server/test/grades/gradeSyncFlood.int.test.ts
+ *   apps/server/test/grades/gradeSyncEdges.int.test.ts, apps/server/test/grades/gradeSyncFlood.int.test.ts,
+ *   apps/server/test/grades/gradeSyncArchived.int.test.ts
  */
 import { Prisma } from '../generated/prisma/client.js';
 import type { Database } from '../infra/prismaClient.js';
@@ -61,6 +63,8 @@ export async function claimDueGradeJobs(
   const only = options.placementIds
     ? Prisma.sql`AND "placementId" = ANY(${[...options.placementIds]}::uuid[])`
     : Prisma.empty;
+  // WHY: the score of an archived activity waits, untouched, until a restore; the removal job's cascade takes it with
+  // the placement after 30 days (PROD-016, D-181).
   // WHY: a materialized CTE runs the locking subquery once. As `WHERE "id" IN (…)` the planner may make it the inner
   // side of a nested-loop semi join and rescan it for every row; each rescan skips the rows this statement has just
   // updated and returns the next due one, so one claim took every due job whatever the limit (seen in
@@ -69,6 +73,10 @@ export async function claimDueGradeJobs(
     WITH due AS MATERIALIZED (
       SELECT "id" FROM "GradeSyncJob"
       WHERE "status" = 'pending' AND "nextAttemptAt" <= ${at(now)} ${only}
+        AND NOT EXISTS (
+          SELECT 1 FROM "LtiPlacement" AS placement
+          JOIN "H5PContent" AS content ON content."id" = placement."contentId"
+          WHERE placement."id" = "GradeSyncJob"."placementId" AND content."archivedAt" IS NOT NULL)
       ORDER BY "nextAttemptAt", "id"
       LIMIT ${options.limit}::int
       FOR UPDATE SKIP LOCKED)

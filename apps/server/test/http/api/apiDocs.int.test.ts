@@ -37,6 +37,7 @@ const SAMPLE_PARAMETERS: Readonly<Record<string, () => string>> = {
   locale: () => 'nn',
   courseCode: () => 'SYK110',
   q: () => 'Kari',
+  page: () => '1',
   format: () => 'md',
   period: () => '7d',
   context: () => 'portal',

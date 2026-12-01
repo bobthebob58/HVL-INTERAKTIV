@@ -11,12 +11,13 @@ activities that explain *why* an answer is wrong, work with screen readers and o
 be resumed where they left off.
 
 > **Status (2026-12-01): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06). A security
-> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 23 steps of
+> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 25 steps of
 > improvements came after (2026-11-28 to 2026-12-01): problem reporting, the privacy notice made true, Nynorsk and
 > Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
 > column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the
-> same person, an activity's write lock that lasts as long as its save, publish or delete, and hand-off documents
-> whose figures are tested. Steps 1–61 are on `main`; GitHub's check passed on their last pull request on
+> same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose
+> figures are tested, archiving instead of deleting, and an admin page that hands activities over. Steps 1–62 are on
+> `main`; GitHub's check passed on their last pull request on
 > 2026-12-01.** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
@@ -77,7 +78,7 @@ be resumed where they left off.
 
 ## How the specification is organised
 
-The specification has **127 numbered requirements** (e.g. `SEC-001`), each with a priority
+The specification has **129 numbered requirements** (e.g. `SEC-001`), each with a priority
 (MUST / SHOULD / COULD), the build session that delivers it, testable acceptance criteria, and a
 verification method. The code must quote these IDs in file headers and test titles. That lets
 anyone trace a requirement to its implementation and its tests:

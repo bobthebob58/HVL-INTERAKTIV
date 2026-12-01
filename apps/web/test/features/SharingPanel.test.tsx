@@ -46,6 +46,7 @@ describe('[PROD-007] the Deling tab', () => {
       'H3 Medforfattarar',
       'H3 Innhaldsbanken',
       'H3 Lag ein kopi',
+      'H3 Arkiver aktiviteten',
     ]);
     expect(screen.getByRole('group', { name: 'Kven kan finne aktiviteten' })).toBeTruthy();
   });
