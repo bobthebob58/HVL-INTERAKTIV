@@ -26,7 +26,7 @@ progress values outside AGS 2.0's lists.
   links, the count by our own rule, 401 without the scope.
 - **Feide:** the discovery document's endpoints and methods, and its key set.
 
-It runs only when asked (`npm run test:live`): with `LIVE_TARGET=mock` against the mocks (all 36 tests pass there,
+It runs only when asked (`npm run test:live`): with `LIVE_TARGET=mock` against the mocks (every test passes there,
 and CI runs it so), or with the `LIVE_CANVAS_*` and
 `LIVE_FEIDE_ISSUER` variables against the real services. With nothing set, every check is skipped. The README in that
 folder has the steps for ALU's test instance and the safety rules.

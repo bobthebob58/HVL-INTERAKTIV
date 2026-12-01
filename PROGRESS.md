@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–61, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-179; session log, steps 40–61) |
+| IM | Improvements after the audit: steps 40–62, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-180; session log, steps 40–62) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -25,19 +25,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 
 ## Planned next
 
-Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
-first, a check and a decision; the owner merges.
+Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
+has a plan, tests first, a check and a decision; the owner merges.
 
-- **62:** the hand-off documents brought up to date, with a check that keeps their counts true; the project's step
-  routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
-  dataviz skill for charts.
-- **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin only,
-  with a warning about live Canvas links (plan first).
-- **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones (plan
-  first).
-- **65:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
+- **63 and 64, one plan and one pull request with one full gate** (the owner's decision, 2026-12-01; their decision
+  records the deviation from D-160):
+  - **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin
+    only, with a warning about live Canvas links.
+  - **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones.
+- **65, on its own:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
   Innsikt's tiles and bars, the phone view. Headings in Georgia need ALU's and HVL's agreement (D-018).
-- **66–68, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
+- **66–68, one plan, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
   check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
   health report ([docs/ops/software-factory.md](docs/ops/software-factory.md)).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -5360,4 +5358,63 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project tools                     616 passed (83 files)
   $ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
   $ npm run a11y:report && npm run a11y:report -- --check   exit 0 (after GitHub's quick checks failed on it)
+  ```
+- **2026-12-01 · Step 62 (D-180): the hand-off documents made true again, with a test that keeps their figures true;
+  the step routine as a skill; the accessibility run follows the change** — the documents step of «Planned next», in
+  a pull request of its own, as the approved plan said.
+  - **GitHub's result for the catalogue fix** (pull request #58): the first run, on `047df79` (run 46662005653), failed
+    only on the conformance report's check, which the narrowed accessibility run had not regenerated. `fab0eae`
+    regenerated it, and «Session gate» then passed in run 46662950857: the quick checks 2 min 46 s, the first test half
+    16 min 53 s, the second 20 min 42 s, the end-to-end tests 12 min 45 s, the accessibility suite 23 min 37 s. The image
+    smoke test passed in 6 min 46 s (run 46662951027), and code scanning passed. On `main` after #57 the image smoke test
+    passed in 26 min 10 s (run 46657103553). On `main` after #58 (`29ba818`), the image build (run 46668232178) failed
+    twice, and the end-to-end part of run 46668232166 once: GitHub's runner could not reach Ubuntu's package servers
+    (`archive.ubuntu.com`, `security.ubuntu.com`: connection timed out) while installing Chromium's system packages,
+    before any test ran. #58 changed one web page and documents, no image file. Every other part passed; the
+    end-to-end part was run once more.
+  - **The fault.** A read of the README's status, the hand-off index and the meeting brief against the repository
+    found 14 statements no longer true and 7 vague ones. Examples: 126 requirements where there are 127; decisions to
+    D-116 where they run to D-179; a brief that described 26 November (31 steps, 27,137 server tests); one audit date
+    where an earlier one has come (2027-01-31, D-178); GitHub said not to have checked S6; work described as still to
+    do (the editor's English labels, the journey split); paths into the wrong folder. Nothing checked them.
+  - **What changed.** Each statement is corrected, and figures that change with every step are reworded where a
+    pointer does as well. `tools/doc-lint/test/handoffFacts.test.mjs` (rules in `handoffFacts.mjs`, `NFR-004`)
+    compares the figures with their sources: the requirement count, the step counts, dates and steps on `main`, the
+    decision, question and residual ranges, the verdict count, each audit exception's end date beside its package,
+    and every path the hand-off documents name. D-180 records it, and the owner's rule for the accessibility run here
+    (Evaluator Guide §5.2, CLAUDE.md): a change inside one page runs that page's accessibility files and still
+    regenerates the report; a shared change, a full-gate step or a change to the suite runs the whole suite. The step
+    routine is written as the project skill `.claude/skills/hvl-step/SKILL.md`, drafted with the skill-creator skill
+    (no benchmark runs), and CLAUDE.md names it and the review skills. «Planned next» groups steps 63 and 64 into one
+    pull request with one full gate, as the owner decided; their decision will record the deviation from D-160.
+  - **Test first:** the new test failed on the documents before the corrections, on 11 figures and 8 paths, and
+    passes after them; each rule fails on a changed copy of a real document. The test also caught its own step: when
+    D-180 was written, the index still said D-179. The tests added after the reviews each failed on the earlier rules.
+  - **Reviews.** The code review and an independent read-only second read (repository files only) found gaps in the
+    test (a cut-short name passing by its prefix, folders and bare file names unchecked, a later stale range, a summary
+    status left out, a crash on reworded rows, a removed exception bullet passing, the steps-on-`main` rule failing a
+    pull request of two steps), untrue sentences in the documents and D-180 (every step has tests, the translations'
+    decision range, a Lumi release ending every exception, both test halves), the index's new rows standing outside
+    its table, and in the skill a wrong test-length limit and two contradicting rules. Each is corrected; D-180 lists them. No security review: nothing that runs changes.
+  - **Browser tests:** none changed, so the three-way rule does not apply. No accessibility run: no page changes.
+  - **Documents.** D-180, and D-160's note that D-180 amends it; the Evaluator Guide §5.2; CLAUDE.md §4; the hand-off
+    index, the meeting brief and seven design notes in `docs/handoff/`; the README's status and requirement count;
+    `tools/doc-lint/README.md`; the status table's improvements row, «Planned next»; `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated.
+  - **Check: the targeted check** (D-160): documents, a new test file and a skill; no check script, npm script, test
+    configuration or workflow changes. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project tools                     639 passed (84 files), 23 of them the new test's
   ```

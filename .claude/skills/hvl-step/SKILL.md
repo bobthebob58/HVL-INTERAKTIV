@@ -1,0 +1,126 @@
+---
+name: hvl-step
+description: The routine for one step of work on HVL Interaktiv, from the owner's request to a merged pull request. Use it whenever you start, plan, check, review, commit, push or open a pull request for a numbered step, a repair or a fix in this repository, when a step's check or GitHub's «Session gate» has to be chosen or read, and when PROGRESS.md, DECISIONS.md or a pull request's text is written for a step, even if the request only says "continue", "next step" or "fix this test".
+---
+
+# One step on HVL Interaktiv
+
+The repository owner approves every plan and merges every pull request, and the plans, pull requests and reports
+are read by people who do not read code. Each step therefore has to be safe to approve from a short plain-English
+plan, and has to leave a record a reviewer can check without asking. The rules live in the repository; this skill puts them in order and points to them.
+Where this skill and a repository document differ, the document wins: [CLAUDE.md](../../../CLAUDE.md),
+[docs/EVALUATOR-GUIDE.md](../../../docs/EVALUATOR-GUIDE.md) §5, [docs/DOCUMENTATION-STANDARD.md](../../../docs/DOCUMENTATION-STANDARD.md).
+
+## 1. Find the step and read only what it needs
+
+- `PROGRESS.md`: the status table, «Planned next» and the last log entries say which step is next and what it
+  depends on. Read only the specs that step names (CLAUDE.md §4).
+- Check today's code before planning: the plan must describe what is there now, not what an older entry says.
+- Values marked *(verify)* in a spec are confirmed from `docs/reference/` or by the owner before anything depends on
+  them.
+
+## 2. Plan, and wait for approval
+
+Write the plan in plan mode and ask for approval with ExitPlanMode. Nothing changes before the owner approves.
+
+- Start with **Context**: the problem in plain words, why it matters to teachers or learners, and what changes.
+- Then the change, the tests that will fail first, the documents, the check (section 4) and whether the step shares
+  a pull request (D-160: related targeted-check steps two to four at a time; a full-gate step only with
+  documents-only steps, unless the owner asks otherwise and the step's decision records the deviation).
+- Keep to one step. Do not build what a later step plans.
+- When the owner must choose (a wording, a trade-off), ask with AskUserQuestion, one short question at a time.
+
+## 3. Build it: decision first, tests first
+
+1. **The decision entry first** when the step departs from a spec or settles a choice: `docs/DECISIONS.md`, the next
+   D-number, with context, decision, rejected options, consequences and the test. A spec amendment goes under the
+   requirement it changes, and code that deviates is tagged `SPEC-DEVIATION: D-nnn`.
+2. **Tests that fail before the change.** Run each new test on today's code and keep the failure as evidence; then
+   change the code until it passes. After a review asks for more, show that each added test fails with its fix
+   removed (a mutation check), because a test that passes either way proves nothing.
+3. **The code**, in small files: at most 200 lines, a module header (What, Why, Spec, Invariants, Collaborators,
+   Tests), TSDoc on every export, `WHY:` `SECURITY:` `PRIVACY:` `A11Y:` `PEDAGOGY:` `UPSTREAM:` tags where a line needs
+   its reason. Test titles start with `[REQ-ID]`; a test body over 10 lines marks `// Act` and `// Assert` (doc-lint checks it).
+4. **The fixed rules** in CLAUDE.md §1 hold for every step: the ten content types, SVG refused, pseudonyms only,
+   colours from the design tokens, feedback never by colour alone, UI text in `nn`, `nb` and `en`, exact pins.
+5. **Frontend work** starts with the modern-web-guidance skill. A page that looks different gets Playwright
+   screenshots in `nn` at 1280 and 390 px, sent to the owner during the step. Charts use the dataviz skill.
+
+## 4. Choose and run the check
+
+The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../../../docs/EVALUATOR-GUIDE.md) §5.2).
+
+- **The full gate** when the step changes security or privacy (a row of `docs/assurance/compared-with-h5p.md` or of
+  `docs/privacy/DPIA-INPUT.md` changes because the code does), the database, sign-in, the LTI launch or grades, the
+  image, the deploy files, a workflow or a check itself, takes a major update, or takes an update whose published
+  files change code the server or the browser runs (D-147). When in doubt, the full gate.
+- **Otherwise the targeted check:** the quick checks, the tests of each changed file and of the code it touches
+  (`npx vitest related --run <files>`), the `tools` tests when a document changes, `npm run build` when `apps/web` or
+  a package changes, and the pin, lock-file, licence, advisory and SBOM checks when a manifest or the lock file
+  changes.
+- **The accessibility suite (D-180):**
+  - A change inside one page or view: run the accessibility files that open that page and name them in `PROGRESS.md`.
+    Run `npm run a11y:report` anyway: the report lists the tests behind each requirement and goes stale when a test is
+    added.
+  - A change to anything shared (layout, shared components, tokens, the H5P theme, texts used on many pages), a
+    full-gate step or a change to the suite: the whole suite, recorded in the report.
+- **New or changed browser tests run three ways** before the first push: as written, with every answer about 1.5 s
+  late, and with every processor busy (§5.1). GitHub's runner is slower than this container.
+- **Failures this container always has** (a privileged database, the seccomp PDF sandbox) are named in the step's
+  entry; they pass on GitHub. Anything else that fails is the step's to explain.
+- **Two failed fixes for the same error:** stop, record the exact error in `PROGRESS.md` and try a different angle.
+
+## 5. Review before the push
+
+- **The code-review skill** on the step's diff, and **the security-review skill** whenever code that runs changes
+  (a step of documents and tests alone says so instead). Report and fix what they find, or say why not.
+- **An independent second read**: a read-only helper that gets the repository files and the plan, not your
+  conclusions, and reports what is wrong or untrue. Act on each point, then ask it to read the corrections once more.
+- A review finding that is fixed is listed in the step's decision entry or its `PROGRESS.md` entry.
+
+## 6. Record it
+
+- **`PROGRESS.md`**: a dated entry for the step:
+  - GitHub's result for the last pull request whose run has finished;
+  - the fault or the need, and what changed;
+  - the tests first and the reviews;
+  - the browser tests' three runs, or why the rule does not apply;
+  - the documents;
+  - the check, with its output pasted as the earlier entries show.
+
+  Update the status table, «Planned next» and the README's status in the same commit. The hand-off documents'
+  figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`), so a step that changes the status rows also
+  updates the README's status and the meeting brief, and a new decision, open question, DPIA residual or audit
+  exception's end date also goes into the hand-off index (`docs/handoff/README.md`).
+- Regenerate `docs/TRACEABILITY.md` (`npm run spec:trace`) and the spec site
+  (`node tools/spec-site/buildSpecSite.mjs`) after any document change.
+- A step that changes what the service does about security or privacy updates its row in
+  `docs/assurance/compared-with-h5p.md`; a new DPIA residual also goes into the DPO brief's theme table.
+
+## 7. Commit, push and open the pull request
+
+- **Commits**: Conventional Commits, a header of at most 100 characters; `feat` and `fix` carry a `Refs:` footer
+  with requirement IDs only (D-numbers go in the body); end with the attribution lines the session gives. Apart from
+  those lines, name no model in pushed text.
+- **Push** only to the step's working branch, and only after the check has passed.
+- **The pull request** follows `.github/pull_request_template.md`: «What and why» with a `Refs:` line, «How it was
+  verified» with its three boxes, the documentation checklist with its seven boxes. Tick a box for what ran, and
+  under a box whose command did not run here in full (the targeted check, a narrowed accessibility run) say what ran
+  instead and that GitHub runs the rest. Write it for a reader who does not read code: short sentences, one point per
+  bullet.
+- Open it when its last step is done: every push to an open pull request starts GitHub's run again.
+
+## 8. Watch it to green
+
+- Subscribe to the pull request and keep one check-in about 50 minutes after the last activity.
+- On a red run, find the root cause. A failure that is not the step's own (it fails on `main` too, or in code the
+  diff does not touch) gets one comment on the pull request saying what fails and why, and one re-run of the failed
+  job. Never skip, disable or quarantine a test to get green, and never push an empty commit to restart a run.
+- A real failure is fixed in the step's own commits and pushed after the same checks pass here.
+- When it is green and mergeable, tell the owner it is ready; the owner merges. After the merge, restart the
+  working branch from `main`, and write GitHub's result into the next step's entry.
+
+## 9. Report to the owner
+
+End with a short plain-English report: what was wrong, what changed, how it was checked, anything that failed and
+why, and what is next. When you suggest that the owner writes "continue", say in one line what it would start.

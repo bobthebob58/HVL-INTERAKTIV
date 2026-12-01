@@ -36,7 +36,7 @@ node's `subContentId`, the option's index as `result.response`), and fires its o
 
 ## Where it is
 
-- Browser: `packages/hvl-h5p-theme/src/xapiBranchingChoices.js`, the bridge's fifth player-only script, hands
+- Browser: `packages/hvl-h5p-theme/src/xapiBranchingChoices.js`, one of the bridge's player-only scripts, hands
   `xapiBridge.js` the kept statement's verb, object and context with the index alone (not the time spent at the
   decision), and the bridge cuts and queues it like a dispatched one (`SPEC-DEVIATION: D-154`, from `LTI-010`
   only). The server stores it with the schema, rules and table it had: no migration, no new column.
@@ -50,7 +50,7 @@ node's `subContentId`, the option's index as `result.response`), and fires its o
   bridge sends through a loop, the back button, a reload and a restart);
   `apps/server/test/insight/branchingChoices.test.ts`, `branchingDecisions.test.ts`,
   `branchingSuppression.property.test.ts` (the hand-calculated fixture
-  `fixtures/twentyDeciders.ts`, described in `fixtures/README.md`); `apps/server/e2e/branchingInsight.e2e.test.ts`;
+  `insight/fixtures/twentyDeciders.ts`, described in `insight/fixtures/README.md`); `apps/server/e2e/branchingInsight.e2e.test.ts`;
   `apps/server/a11y/axeInsightBranching.a11y.test.ts`; `apps/web/test/features/insight/InsightBranching.test.tsx`.
 
 ## What stays open

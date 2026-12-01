@@ -7517,6 +7517,8 @@ loading of one spec per session are kept.
   changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
   end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
   first shows in GitHub's run, about an hour after the push. Nothing the service does changes.
+- **Amended by D-180 (2026-12-01):** the accessibility run here follows what a change touches: a change inside one
+  page runs that page's accessibility files and regenerates the report; a shared change runs the whole suite.
 
 ### D-161 · Step 45: GitHub's check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)
 - **Context:** GitHub's check ran every command one after another in one job, «Session gate». On pull request #44 it
@@ -8189,3 +8191,82 @@ loading of one spec per session are kept.
   the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first error
   (it now counts renewals before the confirmation, and fails when they stop), that the windows above were given as
   a minute where 40 seconds can be enough, and that `maxHoldMs` was not checked; each is corrected.
+
+### D-180 · Step 62: the hand-off documents' figures are tested, and a change inside one page runs that page's accessibility files here (NFR-004)
+- **Context:** the README's status, the hand-off index and the meeting brief are what people outside the project read
+  first, and nothing checked their figures. A read against the repository on 2026-12-01 found 14 statements that were
+  no longer true and 7 vague ones. Examples: 126 requirements where there are 127, decisions D-001…D-116 where they run
+  to D-179, a brief that still described 26 November, one audit date named where an earlier one had come, and paths
+  that pointed to the wrong folder. Separately, the owner asked whether the whole accessibility suite (about 30 minutes
+  here) is needed for a fix inside one page. For the catalogue fix after step 61, only the three files that open the
+  guide page ran here, by the owner's choice. That run did not regenerate the conformance report, and GitHub's quick
+  checks then failed on the report.
+- **Decision:**
+  - A test compares the figures with their sources: `tools/doc-lint/test/handoffFacts.test.mjs`, with its rules in
+    `handoffFacts.mjs`. It checks:
+    - the README's requirement count, against `docs/TRACEABILITY.md`'s summary;
+    - the README's and the brief's step counts, dates and steps on `main`, against `PROGRESS.md`'s status rows «SR»
+      and «IM»;
+    - the brief's decision ranges;
+    - the index's highest decision, open question and residual, against `docs/DECISIONS.md`, `PROGRESS.md` and the
+      DPIA input's §12;
+    - the index's count of accessibility verdicts, against the report's criteria;
+    - each audit exception's end date, beside its package, in the index and the brief
+      (`tools/dependency-check/audit-exceptions.json`);
+    - the paths the hand-off documents name in code spans: those that start with a top folder, end in a file
+      extension or in `/`, and bare source-file names. Each must exist; only a number may stand for the start of a
+      file's name (`docs/specs/00`).
+
+    The test cannot see what is merged. It accepts «steps 1–N on `main`» when N is the last step or up to four
+    before it, the most one pull request carries (D-160). It runs with the `tools` tests, so in `npm test` here and in
+    one of GitHub's two test halves, which split the test files between them. It is a test, not a check: it changes no
+    check script, npm script, test configuration or workflow (D-160's list), so the step gets the targeted check.
+  - Figures that change with every step are not repeated in the hand-off documents where a pointer does as well: the
+    bridge's script count, the live seam's test count, and the index's row for the improvements.
+  - The step routine is written as a project skill, `.claude/skills/hvl-step/SKILL.md`. CLAUDE.md's «Skills» line
+    names it and the review skills: the code-review skill, the security-review skill whenever code that runs changes,
+    and an independent read-only second read.
+  - **The accessibility run here (the owner's decision, 2026-12-01; amends D-160 and the Evaluator Guide §5.2):**
+    - A change inside one page or view runs here only the accessibility files that open that page, named in the step's
+      `PROGRESS.md` entry, and still regenerates the conformance report (`npm run a11y:report`, a few seconds), whose
+      lists of tests come from the test files.
+    - A change to anything shared runs the whole suite here, as do a full-gate step and any change to the suite
+      itself. Shared means the layout, shared components, the design tokens, the H5P theme or texts used on many pages.
+    - The report's recorded run is refreshed when the whole suite runs. GitHub runs the whole suite on every pull
+      request before the owner merges.
+- **Rejected:** a doc-lint check (`tools/doc-lint/checks/`). It would change a check, so the full gate, and the «11
+  checks» several papers state, and it would guard nothing that a test does not. Keeping the whole suite here for
+  every page: about 30 minutes for pages the change cannot reach, while GitHub's run guards the merge anyway.
+- **Consequences:**
+  - A step that changes `PROGRESS.md`'s status rows updates the README's status and the brief's «After S6» and «On
+    `main`» rows in the same commit, or the `tools` tests fail.
+  - So does a new decision, open question, DPIA residual or audit exception's end date for the hand-off index. The
+    brief's «describes» date moves with the last step's date.
+  - A design note names a folder that is still to be built in words, not as a path.
+  - A fault on another page that a narrowed run misses first shows in GitHub's run, as D-160 already says of the
+    targeted check.
+- **The owner's other decisions of 2026-12-01:**
+  - Steps 63 and 64 (archiving an activity, the admin page) share one plan and one pull request with one full gate;
+    their decision entry records the deviation from D-160, as D-168 and D-169 did.
+  - Step 65 (the warmer look) stays on its own.
+  - Steps 66–68 (the software factory) get one plan.
+- **Test:** the new test failed on the documents before the corrections: 11 figures and 8 paths. It passes after them,
+  and each rule fails on a changed copy of a real document.
+- **Review:** the code review and an independent read-only second read (repository files only) found the following,
+  and each is corrected:
+  - In the test:
+    - a cut-short file name passed by its prefix;
+    - folder paths and bare file names were never checked;
+    - a stale decision range after the brief's first two passed;
+    - a summary status added later was left out of the requirement count;
+    - reworded status rows crashed the test;
+    - removing a whole exception bullet passed, because the date stood elsewhere in the index;
+    - the steps-on-`main` rule would have failed a correct pull request of two steps.
+  - In the documents:
+    - the new rows of the index's table stood outside it;
+    - the brief said every step has tests (some changed documents only);
+    - the translations were given as D-166 to D-171, which includes the image update D-167;
+    - a Lumi release was said to end every audit exception;
+    - this entry said the test runs in both of GitHub's test halves.
+  - In the skill: a test-length limit of 12 lines where doc-lint uses 10, and two rules on naming the model that
+    contradicted each other.

@@ -355,8 +355,14 @@ request, and the owner merges only when it is green (§5.1).
     (`npx vitest related --run <changed files>`); when a document or `content/` changes, `npx vitest run --project
     tools`, whose document checks read files rather than import them.
   - Each new or changed browser test three ways (§5.1).
-  - `npm run test:a11y` when a page, the theme or the accessibility suite changes, recorded in the conformance report
-    as [tools/a11y-report/README.md](../tools/a11y-report/README.md) says.
+  - The accessibility suite (the owner's decision, 2026-12-01; D-180):
+    - When a change stays inside one page or view, only the accessibility files that open that page run here,
+      named in the step's entry. `npm run a11y:report` still regenerates the conformance report, whose lists of
+      tests come from the test files.
+    - When the change touches anything shared (the layout, shared components, the design tokens, the H5P theme,
+      texts used on many pages) or the accessibility suite itself, the whole suite runs here (`npm run test:a11y`).
+      It is recorded in the conformance report as [tools/a11y-report/README.md](../tools/a11y-report/README.md) says.
+    - GitHub runs the whole suite on every pull request.
   - `npm run build` when `apps/web` or a package under `packages/` changes, so that the built files CI compares are
     current.
 

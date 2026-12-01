@@ -19,7 +19,7 @@ reading exercise, not a coding task.
 1. **A requirement and a decision first.** The owner adds a requirement to spec 05 and a decision to
    `docs/DECISIONS.md` that fixes which tiers are built (the design recommends tiers A and B first, which hold only
    *k*-suppressed aggregates; tier C, pseudonymous rows, only for a question A and B cannot answer).
-2. **Build the exporter in TypeScript,** in `apps/server/src/research/` beside the insight and purge code it reuses
+2. **Build the exporter in TypeScript,** in a new `research` folder under `apps/server/src/`, beside the insight and purge code it reuses
    (`src/insight/`, `src/privacy/purge/`), as §7 of the design describes: an operations command, never a web route; the same
    suppression core as insight, so a package can never show what the **Innsikt** tab hides; re-keyed pseudonyms for
    tier C, never the system's own `learnerKey`.
