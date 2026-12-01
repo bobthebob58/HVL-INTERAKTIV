@@ -124,6 +124,17 @@ const PINS: readonly Pin[] = [
     },
   },
   {
+    key: 'privacy.staff4',
+    row: ['H5PContent', '`archivedAt`'],
+    category: /^None$/,
+    retention: /^30 days after it is set/,
+    says: {
+      nn: ['administrator', 'overlate', 'arkiverer', '30 dagar'],
+      nb: ['administrator', 'overlate', 'arkiverer', '30 dager'],
+      en: ['administrator', 'hand them over', 'archive', '30 days'],
+    },
+  },
+  {
     key: 'privacy.howLong2',
     row: ['AuthAuditEvent', '`ipHash`'],
     category: /stable key/,

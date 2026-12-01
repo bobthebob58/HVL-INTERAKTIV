@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–62, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-180; session log, steps 40–62)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–64, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-182; session log, steps 40–64)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -819,7 +819,7 @@ portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/p
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-015">00 Product and pedagogy, PROD-015</a> · Product</p></div>
 </details>
-<details class="req" id="x-PROD-016" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="planned" data-text="prod-016 archive and restore an activity deleting an activity archives it. an archived activity is hidden at once from every list and every way in: the
+<details class="req" id="x-PROD-016" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-016 archive and restore an activity deleting an activity archives it. an archived activity is hidden at once from every list and every way in: the
 author's start page, the content bank, the canvas picker, the planner, the mappe and insight, and a launch, a link or
 the player gives the friendly «not available» page. it takes no new results or saved progress, and its scores for
 canvas wait. nothing stored with it is removed for 30 days, and a restore in that time brings it back exactly as it
@@ -833,7 +833,7 @@ placed, and that students there will see the «not available» page until it is 
 - **verify:** integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
   of the confirmation and the «arkivert» section; a browser test from a canvas launch; the accessibility suites.
 - **added (d-181, 2026-12-01):** at the owner's request.">
-<summary><span class="req-id">PROD-016</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Archive and restore an activity</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<summary><span class="req-id">PROD-016</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Archive and restore an activity</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Deleting an activity archives it. An archived activity is hidden at once from every list and every way in: the
 author&#39;s start page, the content bank, the Canvas picker, the planner, the mappe and insight, and a launch, a link or
 the player gives the friendly «not available» page. It takes no new results or saved progress, and its scores for
@@ -852,7 +852,7 @@ of the confirmation and the «Arkivert» section; a browser test from a Canvas l
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-016">00 Product and pedagogy, PROD-016</a> · Product</p></div>
 </details>
-<details class="req" id="x-PROD-017" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="planned" data-text="prod-017 administration of activities a page only admins can open lists every activity with its owner's name, its state (draft, published, or archived with
+<details class="req" id="x-PROD-017" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-017 administration of activities a page only admins can open lists every activity with its owner's name, its state (draft, published, or archived with
 the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. from it an
 admin archives or restores an activity (`prod-016`), and hands an activity over to another hvl staff member who can be
 found as a co-author can (d-090). the previous owner then loses access, a co-author who becomes the
@@ -864,7 +864,7 @@ lists it.
 - **verify:** integration tests of the list, the search, the paging and the hand-over; component tests of the page and
   its dialogs; the accessibility suites on `/admin`.
 - **added (d-182, 2026-12-01):** at the owner's request.">
-<summary><span class="req-id">PROD-017</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Administration of activities</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<summary><span class="req-id">PROD-017</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Administration of activities</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A page only admins can open lists every activity with its owner&#39;s name, its state (draft, published, or archived with
 the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. From it an
 admin archives or restores an activity (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>), and hands an activity over to another HVL staff member who can be
@@ -16466,7 +16466,10 @@ activities with the date each will be removed and «Hent fram att».</li>
 beside draft and published (a restore would have to remember the earlier status, and every status check would gain
 a case); keeping co-authors&#39; right to delete (the owner asked for the owner or an admin only).</li>
 <li><strong>Consequences:</strong> an archived activity&#39;s learner data is kept up to 30 days longer than a delete kept it; the DPIA
-input and the data inventory say so. Every new query over activities must leave archived ones out.</li>
+input and the data inventory say so. Every new query over activities must leave archived ones out. A file link the
+player was given before the archive still opens that one file until the link expires, 12 to 13 hours after it was
+given (D-058), as after any change of who may see the activity; nothing issues a new link to an archived activity,
+and its files stay stored until the removal.</li>
 <li><strong>Test:</strong> integration tests of each list and way in, of archive and restore and their rules, and of the removal job
 (after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.</li>
 </ul>
@@ -16526,7 +16529,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–62, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-180; session log, steps 40–62)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–64, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-182; session log, steps 40–64)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -16534,13 +16537,6 @@ what is done, what is verified, and what is blocked.</p>
 <p>Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
 has a plan, tests first, a check and a decision; the owner merges.</p>
 <ul>
-<li><strong>63 and 64, one plan and one pull request with one full gate</strong> (the owner&#39;s decision, 2026-12-01; their decision
-records the deviation from D-160):<ul>
-<li><strong>63:</strong> archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin
-only, with a warning about live Canvas links.</li>
-<li><strong>64:</strong> an admin page: every activity with its owner, handing an activity over, restoring archived ones.</li>
-</ul>
-</li>
 <li><strong>65, on its own:</strong> the warmer look from the owner&#39;s mock-ups: the start page&#39;s band and cards, the activity page&#39;s header,
 Innsikt&#39;s tiles and bars, the phone view. Headings in Georgia need ALU&#39;s and HVL&#39;s agreement (D-018).</li>
 <li><strong>66–68, one plan, alongside the pilot:</strong> the software factory, with a person approving every merge and deployment: a weekly
@@ -17638,7 +17634,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q26</td><td><del>Audit records are kept 2 years (<a class="req-ref" href="#r-DATA-007"><code>DATA-007</code></a>), but nothing deletes them yet, and the app&#39;s database role may not (D-109&#39;s amendment of 2026-11-04). Decide how: a deletion job with its own role and grant (an amendment to D-109), or an operations step in a runbook (DPIA input R27)</del> Resolved 2026-11-29 by the owner (D-157): one database function with the 2-year limit fixed, which the app may run, called by an hourly job; nothing new for HVL IT</td><td>—</td><td>—</td></tr>
 <tr>
-<td>Q27</td><td>Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members&#39; own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL&#39;s leaver list, and who handles the activities they own (DPIA input R22, R28)</td><td>HVL DPO, HVL IT</td><td>The pilot</td></tr>
+<td>Q27</td><td>Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members&#39; own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL&#39;s leaver list, and who handles the activities they own (DPIA input R22, R28). Since steps 63 and 64 an admin can hand a leaver&#39;s activities to a colleague on <code>/admin</code>, or archive them (D-181, D-182, R45); the routine decides who does it and when</td><td>HVL DPO, HVL IT</td><td>The pilot</td></tr>
 <tr>
 <td>Q28</td><td>A learner may object to the processing (GDPR Art. 21, since the basis is Art. 6(1)(e)), but there is no way to stop capturing one person&#39;s statements while they use activities. Accept a manual routine (an erasure after the objection, repeated as needed), or ask for an opt-out feature (its own decision; it would store who objected) (DPIA input R34)</td><td>HVL DPO, owner</td><td>The pilot</td></tr>
 <tr>

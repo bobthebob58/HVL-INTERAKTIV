@@ -62,7 +62,8 @@ DPIA-INPUT.md §13 has the nine questions in full. In short:
 2. May the service's cookies be set without consent, as strictly necessary?
 3. For each residual in §3 below: accept it, or choose one of the options the DPIA input gives.
 4. How audit rows, staff accounts and staff members' own requests are handled at erasure (R16, R22).
-5. The routine for an objection (R34) and for a staff member who leaves HVL (R28).
+5. The routine for an objection (R34) and for a staff member who leaves HVL (R28); an admin can now hand their
+   activities to a colleague (R45).
 6. Whether the privacy notice needs the changes listed in R32.
 7. What an anonymised research export would need. Nothing is built until then.
 8. Whether people from other Feide organisations may use the portal as learners (R37), and who the read-only
@@ -82,10 +83,11 @@ sorts them by risk.
 | Kept longer than needed | 7 | R5, R15–R18, R27, R28 | The ended year until the purge and until its secret is destroyed (a manual step); the encrypted Canvas user ID; audit records in backups for 30 days after their 2 years; staff accounts that are never deleted automatically; aggregate snapshots that outlive the year; small leftovers |
 | Around the application: hosting, logs and other systems | 7 | R23–R26, R35, R38, R39 | Where the data actually lives; the reverse proxy's own log; the analytics role; Panopto in the learner's browser; the virus scanner's log; build-machine details in H5P code |
 | Personal data where the design does not expect it | 7 | R29, R30, R31, R37, R40, R43, R44 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox |
+| Who can see and move staff's work | 1 | R45 | The admin page: every activity and its owner's name in one list, and hand-over of an activity to another staff member (added 2026-12-01) |
 | Rights and the erasure tool | 5 | R19–R22, R34 | Objection without a per-person opt-out; staff requests outside the tool; the operator's terminal; an erasure interrupted before its audit event; a rare race at login |
 | Figures that could mislead a teacher | 4 | R9, R11, R12, R13 | What "first answer" means; the completion rate's base; the hours around 1 August; how Canvas's test student is recognised |
 | What people are told | 2 | R32, R33 | The privacy notice against what was built; the audit log used for pilot measures |
-| **All** | **44** | R1–R44 | |
+| **All** | **45** | R1–R45 | |
 
 Who decides is named per row in DPIA-INPUT.md §12. The DPO decides most of them, alone or with the owner. HVL IT
 or HVL operations have a part in R15, R21, R23–R28, R35, R37 and R38, TeCopp (Canvas at HVL) in R11 and R13, and

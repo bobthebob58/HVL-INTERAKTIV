@@ -149,6 +149,10 @@ Both CLIs are the server's own scripts: run them from `apps/server`, with the se
 - **Data-subject requests** (`DATA-008`, D-108): access with `npm run --silent --logs-max=0 privacy:dsr -- export
   --operator <feide-id>`, erasure with `erase` (a dry run) and then `erase --confirm`, only on the DPO's case.
   All steps: [data-subject-requests.md](data-subject-requests.md).
+- **A staff member who leaves HVL** (Q27, R28): an admin opens `/admin`, finds their activities by their name, and
+  hands each to a colleague who will look after it, or archives it (`PROD-016`, `PROD-017`, D-181, D-182). The
+  previous owner loses the activity; an archived one is removed 30 days later. Who does this, and when, is HVL's
+  routine to decide.
 
 ## 6. Backups and the restore drill (`NFR-002`)
 

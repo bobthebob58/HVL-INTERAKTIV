@@ -76,25 +76,27 @@ notices, so no learner row is ever written. Deleted with the account (foreign ke
 
 ## H5PContent
 
-One H5P activity.
+One H5P activity. A delete archives it (PROD-016, D-181): it is hidden everywhere at once and can be restored for 30
+days, then the removal job deletes the row, its files and everything that belongs to it, as a delete did before.
 
 | Field | Purpose | Category | Legal basis | Retention | Location |
 |---|---|---|---|---|---|
-| `id` | Internal key | None | n/a | Until deleted by the author | PG |
-| `mainLibrary` | Content type, e.g. `H5P.MultiChoice` | None | n/a | Until deleted by the author | PG |
-| `title` | Shown in lists and Canvas | None | n/a | Until deleted by the author | PG |
-| `params` | The activity itself (questions, feedback texts) | None | n/a | Until deleted by the author | PG |
-| `metadata` | H5P metadata: licence, authors as entered by the author, dependencies | Staff PII (author names, if entered) | 6(1)(e) | Until deleted by the author | PG |
-| `status` | Draft or published | None | n/a | Until deleted by the author | PG |
-| `visibility` | Who may open it outside Canvas (PROD-006) | None | n/a | Until deleted by the author | PG |
-| `ownerUserId` | The author who owns it | Staff PII (by reference) | 6(1)(e) | Until deleted by the author | PG |
-| `version` | Increments on a structural save of the activity, which resets learners' saved progress (D-093, amending D-074); xAPI statements record it, so insight compares like with like; learner pages send it with each state write | None | n/a | Until deleted by the author | PG |
-| `sourceContentId` | The activity this one was copied from | None | n/a | Until deleted by the author | PG |
-| `createdAt` | Sorting and audit | None | n/a | Until deleted by the author | PG |
-| `updatedAt` | Sorting and audit; the publish flow checks it so a changed activity is never published unseen (D-074) | None | n/a | Until deleted by the author | PG |
-| `publishedAt` | When the activity was last published through the publish flow (PROD-003); empty while it is a draft | None | n/a | Until deleted by the author | PG |
+| `id` | Internal key | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `mainLibrary` | Content type, e.g. `H5P.MultiChoice` | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `title` | Shown in lists and Canvas | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `params` | The activity itself (questions, feedback texts) | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `metadata` | H5P metadata: licence, authors as entered by the author, dependencies | Staff PII (author names, if entered) | 6(1)(e) | Until removed, 30 days after it is archived (D-181) | PG |
+| `status` | Draft or published | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `visibility` | Who may open it outside Canvas (PROD-006) | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `ownerUserId` | The author who owns it; an admin may hand it over to another findable staff member, who then owns it (D-182) | Staff PII (by reference) | 6(1)(e) | Until removed, 30 days after it is archived (D-181) | PG |
+| `version` | Increments on a structural save of the activity, which resets learners' saved progress (D-093, amending D-074); xAPI statements record it, so insight compares like with like; learner pages send it with each state write | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `sourceContentId` | The activity this one was copied from | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `createdAt` | Sorting and audit | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `updatedAt` | Sorting and audit; the publish flow checks it so a changed activity is never published unseen (D-074) | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
+| `publishedAt` | When the activity was last published through the publish flow (PROD-003); empty while it is a draft | None | n/a | Until removed, 30 days after it is archived (D-181) | PG |
 | `bankListedAt` | When the owner listed the activity in the HVL content bank, where HVL staff authors (not student authors) see it and may copy it while the owner is findable staff (PROD-007, D-091 and D-092 as amended); empty when not listed | None | n/a | Until the owner withdraws the listing, makes the activity private or unpublishes it | PG |
 | `sourceAuthorUserId` | The owner of the source activity when this copy was made, so the copy credits them; their name is read when the copy is shown (PROD-007, D-092) | Staff PII (by reference) | 6(1)(e) | Until the copy is deleted; set to empty when the source author's account is deleted | PG |
+| `archivedAt` | When the owner or an admin archived the activity (PROD-016, D-181): hidden from every list and every way in, restorable exactly as it was until the removal job deletes the activity 30 days later; empty while live | None | n/a | 30 days after it is set, when the activity is removed; empty again after a restore | PG |
 
 ## H5PContentFile
 
@@ -354,11 +356,11 @@ Who did what to which object (DATA-007).
 |---|---|---|---|---|---|
 | `id` | Internal key | None | n/a | 2 years | PG |
 | `at` | When | None | n/a | 2 years | PG |
-| `actorUserId` | Who: the staff member who acted; for a data-subject request the HVL admin account of the operator who ran it (D-108); empty for scheduled jobs, the purge CLI and a refused data-subject request | Staff PII (by reference) | 6(1)(e) | 2 years | PG |
-| `action` | Action code, e.g. `insight.view`, `purge.run` (D-107), `dataSubject.export` or `dataSubject.erase` (D-108), `audit.retention` (D-157) | None | n/a | 2 years | PG |
+| `actorUserId` | Who: the staff member who acted; for a data-subject request the HVL admin account of the operator who ran it (D-108); empty for scheduled jobs (also the removal of an archived activity 30 days after it was archived, D-181), the purge CLI and a refused data-subject request | Staff PII (by reference) | 6(1)(e) | 2 years | PG |
+| `action` | Action code, e.g. `insight.view`, `purge.run` (D-107), `dataSubject.export` or `dataSubject.erase` (D-108), `audit.retention` (D-157), `content.archive` and `content.restore` (D-181), `content.owner.change` (D-182) | None | n/a | 2 years | PG |
 | `targetType` | Kind of object: `H5PContent`, `LtiPlacement` (a grade-sync retry), `AcademicYear`, `DataSubjectRequest`, `AuditLog` (`audit.retention`), or `learner` in the dormant event named below | None | n/a | 2 years | PG |
 | `targetId` | Which object: an activity (`content.*`, `insight.*`); a placement (`content.gradeSync.retry`); an academic year (`purge.run`, D-107); the day in UTC of a run that deleted audit rows past 2 years (`audit.retention`, D-157); or, for a data-subject request, a random request ID that only HVL's case record links to the person, never a Feide ID, `sub`, learner key or hash (D-108). The H5P permission system's audit of an admin's access to another learner's H5P state (`h5p.userData.dataSubjectAccess`, `H5P-006`) would name a `learnerKey`, but nothing gives an admin such a request (the data-subject CLI deletes through the storage without that check), so no such event is written today | None; Pseudonymous only in the dormant `h5p.userData.dataSubjectAccess` event | 6(1)(e) | 2 years | PG |
-| `details` | Structured details, never free text with personal data; `insight.view` and `insight.export` hold only the view (`beforeSession`), the period, the context (D-103's key or `portal`) and the content version, never a count, answer or learner (D-106); in `content.coauthor.add` and `content.coauthor.remove` it holds the co-author's `User.id` (D-090), and in `content.delete` the deleted activity's owner `User.id` and its status word (D-117), so a search for a person's audit events reads it as well as `actorUserId`; `purge.run` holds the trigger, dry run, outcome (`started`, `completed` or `failed`; D-144), years and row counts (D-107); `audit.retention` holds only the rows deleted per audit table (D-157); `dataSubject.*` holds the dry run, outcome, years, how many identifiers were given, counts, unreachable years and what remained after an erasure: numbers, years and fixed words, never an identifier, key or hash (D-108) | None; Staff PII (by reference) in `content.coauthor.*` and `content.delete` | 6(1)(e) | 2 years | PG |
+| `details` | Structured details, never free text with personal data; `insight.view` and `insight.export` hold only the view (`beforeSession`), the period, the context (D-103's key or `portal`) and the content version, never a count, answer or learner (D-106); in `content.coauthor.add` and `content.coauthor.remove` it holds the co-author's `User.id` (D-090), in `content.delete`, `content.archive` and `content.restore` the activity's owner `User.id` and its status word (D-117, D-181), in `content.owner.change` the previous and the new owner's `User.id` (`from`, `to`; D-182), and in `content.bank.unlist` the cause (`owner`, `unpublish`, `private` or `handover`), so a search for a person's audit events reads it as well as `actorUserId`; `purge.run` holds the trigger, dry run, outcome (`started`, `completed` or `failed`; D-144), years and row counts (D-107); `audit.retention` holds only the rows deleted per audit table (D-157); `dataSubject.*` holds the dry run, outcome, years, how many identifiers were given, counts, unreachable years and what remained after an erasure: numbers, years and fixed words, never an identifier, key or hash (D-108) | None; Staff PII (by reference) in `content.coauthor.*`, `content.delete`, `content.archive`, `content.restore` and `content.owner.change` | 6(1)(e) | 2 years | PG |
 
 ## Database views (schema `analytics`)
 

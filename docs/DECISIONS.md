@@ -8305,7 +8305,10 @@ loading of one spec per session are kept.
   beside draft and published (a restore would have to remember the earlier status, and every status check would gain
   a case); keeping co-authors' right to delete (the owner asked for the owner or an admin only).
 - **Consequences:** an archived activity's learner data is kept up to 30 days longer than a delete kept it; the DPIA
-  input and the data inventory say so. Every new query over activities must leave archived ones out.
+  input and the data inventory say so. Every new query over activities must leave archived ones out. A file link the
+  player was given before the archive still opens that one file until the link expires, 12 to 13 hours after it was
+  given (D-058), as after any change of who may see the activity; nothing issues a new link to an archived activity,
+  and its files stay stored until the removal.
 - **Test:** integration tests of each list and way in, of archive and restore and their rules, and of the removal job
   (after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.
 
