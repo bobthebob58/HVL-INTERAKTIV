@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–61, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-179; session log, steps 40–61) |
+| IM | Improvements after the audit: steps 40–62, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-180; session log, steps 40–62) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -25,19 +25,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 
 ## Planned next
 
-Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
-first, a check and a decision; the owner merges.
+Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
+has a plan, tests first, a check and a decision; the owner merges.
 
-- **62:** the hand-off documents brought up to date, with a check that keeps their counts true; the project's step
-  routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
-  dataviz skill for charts.
-- **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin only,
-  with a warning about live Canvas links (plan first).
-- **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones (plan
-  first).
-- **65:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
+- **63 and 64, one plan and one pull request with one full gate** (the owner's decision, 2026-12-01; their decision
+  records the deviation from D-160):
+  - **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin
+    only, with a warning about live Canvas links.
+  - **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones.
+- **65, on its own:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
   Innsikt's tiles and bars, the phone view. Headings in Georgia need ALU's and HVL's agreement (D-018).
-- **66–68, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
+- **66–68, one plan, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
   check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
   health report ([docs/ops/software-factory.md](docs/ops/software-factory.md)).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the

@@ -40,7 +40,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 |---|---|---|---|---|
 | B1 | As the teacher who owns the activity (or a co-author), open a module item that places it, published | `/app/play` in the Canvas frame with **Spel**, **Rediger**, **Innsikt** and **Poeng til Canvas**; a teacher who may not edit sees **Spel** only (the launch tells the page only `mayEdit`, D-106's amendment) | `canvasIdTokens.mjs` (roles, context, custom `contentId`) | `LTI-006` |
 | B2 | As a student, open the same item | The player only; no **Rediger** or **Innsikt** | `ltiVocabulary.mjs` (`CANVAS_USERS`) | `LTI-004` |
-| B3 | Repeat B2 in Safari, and in Chrome with third-party cookies blocked | The launch works through LTI Platform Storage; the answer is kept after a reload | `platformStorageFrame.mjs`, `canvasAuthorize.mjs` (`lti_storage_target`) | `LTI-003`, D-050 |
+| B3 | Repeat B2 in Safari, and in Chrome with third-party cookies blocked | The launch works through LTI Platform Storage; the answer is kept after a reload | `platformStorageFrame.mjs`, `mockCanvas.mjs` and `canvasPages.mjs` (`lti_storage_target`) | `LTI-003`, D-050 |
 | B4 | After a launch, look at the address bar and the browser's history | No `ltik` in either | — | `LTI-003` |
 | B5 | Open a link to an unpublished or deleted activity | A friendly page in the launch's language, no stack trace, no redirect loop | — | `LTI-006` |
 
@@ -91,7 +91,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 
 | Step | Do | Expect | Answers |
 |---|---|---|---|
-| H1 | `LIVE_TARGET=mock npm run test:live` on your machine | 36 passed: the checks work | — |
+| H1 | `LIVE_TARGET=mock npm run test:live` on your machine | Every test passes: the checks work | — |
 | H2 | Fill in `apps/server/live/.env` (the seam's README), then run the same command without `LIVE_TARGET` | Every check passes; each failure is a fact the mock got wrong | `LTI-005`, `LTI-008`, `LTI-012`, `LTI-013`, `AUTH-001` |
 | H3 | Paste the summary lines (not the whole output) into the results file | — | — |
 

@@ -80,7 +80,7 @@ to an unlinked Canvas account (D-090); the copy is rate-limited as in the portal
   a signed JWT with a `lineItem` (`LTI-005`); the bank shown only to a linked, eligible account and refused otherwise;
   a duplicate in a copied course (`LTI-007`).
 - The J1 end-to-end test's Canvas half in full Chromium (`apps/server/e2e/`, D-065). D-101 lets S6 split J1 while this
-  is missing, with a `SPEC-DEVIATION` for `LTI-005`'s "E2e in J1"; this test ends that deviation (check PROGRESS for
-  whether S6's integration step split it).
+  is missing, with a `SPEC-DEVIATION` for `LTI-005`'s "E2e in J1", and S6's integration step did split it (D-101's amendment of
+  2026-11-05; `tools/doc-lint/test/journeyDeviations.test.mjs` holds the split to it); this test ends that deviation.
 - The accessibility suite for every new view (`apps/server/a11y/`), in `nn`, `nb` and `en`.
 - The acceptance checklist's step C against ALU's test Canvas.

@@ -87,6 +87,13 @@ Operational rules:
   pull request, two to four at a time, as the approved plan names them; a step that needs the full gate shares one
   only with documents-only steps. Open the pull request when its last step is done (`docs/EVALUATOR-GUIDE.md` §5.2,
   D-160).
+- **Accessibility run (owner's decision, 2026-12-01, D-180):** a change inside one page or view runs here only the
+  accessibility files that open it, named in `PROGRESS.md`, and still regenerates the report (`npm run a11y:report`);
+  a change to anything shared, a full-gate step or a change to the suite runs the whole suite here
+  (`docs/EVALUATOR-GUIDE.md` §5.2).
+- **Skills:** each step follows the `hvl-step` skill (`.claude/skills/hvl-step/SKILL.md`). Reviews use the
+  security-review and code-review skills plus an independent read-only second read; frontend work starts with
+  modern-web-guidance, and charts use the dataviz skill.
 - **Two papers kept true (owner's request, 2026-11-28):** a step that changes what the service does about security
   or privacy updates the row it touches in `docs/assurance/compared-with-h5p.md`, or adds one, in the same pull
   request; a row states only what a named file or test shows. A new residual in `docs/privacy/DPIA-INPUT.md` §12

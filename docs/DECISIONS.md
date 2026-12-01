@@ -8189,3 +8189,52 @@ loading of one spec per session are kept.
   the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first error
   (it now counts renewals before the confirmation, and fails when they stop), that the windows above were given as
   a minute where 40 seconds can be enough, and that `maxHoldMs` was not checked; each is corrected.
+
+### D-180 · Step 62: the hand-off documents' figures are tested, and a change inside one page runs that page's accessibility files here (NFR-004)
+- **Context:** the README's status, the hand-off index and the meeting brief are what people outside the project read
+  first, and nothing checked their figures. A read against the repository on 2026-12-01 found 14 statements that were
+  no longer true and 7 vague ones. Examples: 126 requirements where there are 127, decisions D-001…D-116 where they run
+  to D-179, a brief that still described 26 November, one audit date named where an earlier one had come, and paths
+  that pointed to the wrong folder. Separately, the owner asked whether the whole accessibility suite (about 30 minutes
+  here) is needed for a fix inside one page. For the catalogue fix after step 61, only the three files that open the
+  guide page ran here, by the owner's choice. That run did not regenerate the conformance report, and GitHub's quick
+  checks then failed on the report.
+- **Decision:**
+  - A test compares the figures with their sources: `tools/doc-lint/test/handoffFacts.test.mjs`, with its rules in
+    `handoffFacts.mjs`. It checks:
+    - the README's requirement count, against `docs/TRACEABILITY.md`'s summary;
+    - the README's and the brief's step counts, dates and steps on `main`, against `PROGRESS.md`'s status rows «SR»
+      and «IM»;
+    - the brief's decision ranges;
+    - the index's highest decision, open question and residual, against `docs/DECISIONS.md`, `PROGRESS.md` and the
+      DPIA input's §12;
+    - the index's count of accessibility verdicts, against the report's criteria;
+    - every end date of `tools/dependency-check/audit-exceptions.json`;
+    - every file the hand-off documents name.
+
+    It runs with the `tools` tests, so in `npm test` and in both of GitHub's test halves. It is a test, not a check: it
+    changes no check script, npm script, test configuration or workflow (D-160's list), so the step gets the targeted
+    check.
+  - Figures that change with every step are not repeated in the hand-off documents where a pointer does as well: the
+    bridge's script count, the live seam's test count, and the index's row for the improvements.
+  - **The accessibility run here (the owner's decision, 2026-12-01; amends D-160 and the Evaluator Guide §5.2):**
+    - A change inside one page or view runs here only the accessibility files that open that page, named in the step's
+      `PROGRESS.md` entry, and still regenerates the conformance report (`npm run a11y:report`, a few seconds), whose
+      lists of tests come from the test files.
+    - A change to anything shared runs the whole suite here, as do a full-gate step and any change to the suite
+      itself. Shared means the layout, shared components, the design tokens, the H5P theme or texts used on many pages.
+    - The report's recorded run is refreshed when the whole suite runs. GitHub runs the whole suite on every pull
+      request before the owner merges.
+- **Rejected:** a doc-lint check (`tools/doc-lint/checks/`). It would change a check, so the full gate, and the «11
+  checks» several papers state, and it would guard nothing that a test does not. Keeping the whole suite here for
+  every page: about 30 minutes for pages the change cannot reach, while GitHub's run guards the merge anyway.
+- **Consequences:** a step that changes `PROGRESS.md`'s status rows updates the README's status and the brief's «After
+  S6» and «On `main`» rows in the same commit, or the `tools` tests fail. A fault on another page that a narrowed run
+  misses first shows in GitHub's run, as D-160 already says of the targeted check.
+- **The owner's other decisions of 2026-12-01:**
+  - Steps 63 and 64 (archiving an activity, the admin page) share one plan and one pull request with one full gate;
+    their decision entry records the deviation from D-160, as D-168 and D-169 did.
+  - Step 65 (the warmer look) stays on its own.
+  - Steps 66–68 (the software factory) get one plan.
+- **Test:** the new test failed on the documents before the corrections: 11 figures and 8 paths. It passes after them,
+  and each rule fails on a changed copy of a real document.

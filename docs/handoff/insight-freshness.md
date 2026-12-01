@@ -5,7 +5,7 @@
 | **Status** | Built as the default; the alternative is not built. Q24 is open for the owner and ALU |
 | **Requirements** | `INS-001`, `INS-006`, `PROD-010`, `MAPPE-003` |
 | **Decisions to read first** | D-106 and its amendments of 2026-11-04 and 2026-11-05 (periods end at the latest Oslo midnight; the mappe reads the same rows), D-107 (the academic year) |
-| **Code to read first** | `apps/server/src/insight/scope/insightPeriod.ts`, `insight/data/insightStatements.ts`, `learningDesign/mappe/storedActivityResults.ts`; tests `insightPeriodEnd.int.test.ts`, `storedResultsBeforeToday.int.test.ts` |
+| **Code to read first** | `apps/server/src/insight/scope/insightPeriod.ts`, `insight/data/insightStatements.ts`, `learningDesign/mappe/storedActivityResults.ts`; tests `apps/server/test/insight/insightPeriodEnd.int.test.ts`, `apps/server/test/learningDesign/mappe/storedResultsBeforeToday.int.test.ts` |
 | **Privacy input** | [docs/privacy/DPIA-INPUT.md](../privacy/DPIA-INPUT.md), residuals R3 and R8 |
 
 ## The problem

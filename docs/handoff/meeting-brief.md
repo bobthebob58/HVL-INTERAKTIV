@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **For** | An HVL developer and the person responsible for Canvas at HVL (TeCopp), before a first meeting with the repository owner |
-| **Written** | 2026-11-26, at the repository owner's request, by the same AI assistant (Claude) that wrote the code. Reviewed by nobody yet |
+| **Written** | 2026-11-26, at the repository owner's request, by the same AI assistant (Claude) that wrote the code, and brought up to date on 2026-12-01 (step 62). Reviewed by nobody yet |
 | **What it is** | A short way in. It asks for nothing new: every statement comes from the document it links to, and where the two differ, that document is right |
-| **Keep up to date** | [PROGRESS.md](../../PROGRESS.md) is the build's single source of truth; this brief describes 2026-11-26 |
+| **Keep up to date** | [PROGRESS.md](../../PROGRESS.md) is the build's single source of truth; this brief describes 2026-12-01, and a test keeps its step counts, decision ranges and dates true (`tools/doc-lint/test/handoffFacts.test.mjs`) |
 
 ## Samandrag på nynorsk
 
@@ -37,14 +37,14 @@ Three things to know before anything else ([docs/assurance/README.md](../assuran
   the real ones.
 - **Made-up data only**, so far and in a first test (`DATA-010`).
 
-## 2. Where it stands on 2026-11-26
+## 2. Where it stands on 2026-12-01
 
 | | |
 |---|---|
 | **Built** | Six build sessions, S1 to S6, each closed by a gate whose output is in PROGRESS.md. What each built: [hand-off index](README.md) §1 |
-| **After S6** | Security repairs in 31 steps (2026-11-20 to 2026-11-26). Each has tests, a gate run and a decision entry, D-117 to D-147 in [docs/DECISIONS.md](../DECISIONS.md) (PROGRESS.md: the status row «SR» and the session log, steps 1–31) |
-| **On `main`** | Steps 1–30, merged in pull request #25 on 2026-11-26. GitHub's two workflows passed on the pull request and on `main` after the merge (runs 45856531376 and 45856531373): «CI», which runs the session gate, and «Docker», which builds the image and smoke-tests the app stack. Step 31, a dependency update, followed in pull request #28 |
-| **Tests** | The last full local run is in PROGRESS.md, step 31: 27,137 server tests passed, with the web, tools, accessibility and end-to-end suites beside them. Read that number with care: the server suite has about 3,000 written test cases, and three tables that try every combination of who may do what (`userDataMatrix`, `contentMatrix` and `duplicateRules`) make up about 22,000 of the count. Five test files cannot run in the development container (they need a privileged database or the PDF sandbox); GitHub's «CI» runs them. The same AI wrote every test, so treat each as a claim, not as proof |
+| **After S6** | Security repairs, updates and follow-ups in 39 steps (2026-11-20 to 2026-11-28), then improvements in 23 steps (2026-11-28 to 2026-12-01): problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dark mode and more. Each step has tests, a gate run and a decision entry in [docs/DECISIONS.md](../DECISIONS.md): D-117 to D-155 for the repairs, D-156 to D-180 for the improvements (PROGRESS.md: the status rows «SR» and «IM» and the session log) |
+| **On `main`** | Steps 1–61 are on `main`; the last pull request, #58, was merged on 2026-12-01. GitHub's two workflows run on every pull request and again on `main` after each merge, and each step's entry in PROGRESS.md records their result: «CI», which runs the session gate, and «Docker», which builds the image and smoke-tests the app stack |
+| **Tests** | The last full local run is in PROGRESS.md, step 61 (2026-12-01): 27,323 server tests passed, with the web, tools, accessibility and end-to-end suites beside them. Read that number with care: on 2026-11-26 the server suite had about 3,000 written test cases, and three tables that try every combination of who may do what (`userDataMatrix`, `contentMatrix` and `duplicateRules`) made up about 22,000 of the count. Six test files cannot run in the development container: five server files need a privileged database or the PDF sandbox, and one end-to-end file the privileged database; GitHub's «CI» runs them. The same AI wrote every test, so treat each as a claim, not as proof |
 | **Not built** | `LTI-009` and the Canvas side of the studio; `PROD-014` was built on 2026-11-27, D-152, and `INS-004` on 2026-11-28, D-154 ([hand-off index](README.md) §1, §3) |
 | **Done by nobody yet** | A person's code review; a real Canvas and a real Feide; the manual accessibility test; the data protection officer's review; the load test and a restore drill on HVL's hardware ([docs/assurance/README.md](../assurance/README.md), «What people must review and test») |
 
@@ -132,7 +132,8 @@ is written out in full.
 5. **The image.** Who builds it and where, and whether it is signed (Q33).
 6. **An end date** for the test install. test-environment.md §4 proposes 2027-03-27 at the latest. On that day the
    `image-size` audit exceptions (renewed on 2026-11-27, D-148) expire, and CI fails until one of three choices is made
-   ([lumi-path.md](lumi-path.md)).
+   ([lumi-path.md](lumi-path.md)). An earlier date comes first: on 2027-01-31 the exception for `cross-spawn`'s
+   Windows-only advisory ends (D-178), and CI fails until the update is taken or the exception reviewed again.
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;
    human-review.md §4, §5).
 8. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan

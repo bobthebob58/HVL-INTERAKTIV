@@ -1,0 +1,171 @@
+/**
+ * handoffFacts — the figures the hand-off documents state, each compared with the file it comes from.
+ *
+ * Why: the README's status, the hand-off index and the meeting brief are what people outside the project read first.
+ *      Their figures (steps, decision, question and residual ranges, the requirement count, the dates the audit
+ *      exceptions end, the files they name) went stale with every step while nothing checked them (step 62, D-180).
+ *      Each rule returns the problems it finds, so a test can show that the real documents agree and that a changed
+ *      copy fails.
+ * Spec: NFR-004
+ * Invariants:
+ *   - The sources are files that are generated or checked themselves: `PROGRESS.md`'s status table and open
+ *     questions, `docs/DECISIONS.md`, `docs/TRACEABILITY.md`'s summary, the DPIA input's §12, the conformance
+ *     report's criteria and `tools/dependency-check/audit-exceptions.json`.
+ *   - The README's status is a quoted block; its line starts are removed before matching.
+ *   - A named path counts when it exists from the repository root, the document's folder or one of the folders the
+ *     documents write paths from, or when a file in its folder starts with it (`docs/specs/00`).
+ * Collaborators: ./handoffFacts.test.mjs, ../../privacy/checkDpiaInput.mjs (`sectionOf`),
+ *   ../../a11y-report/wcagCriteria.mjs (`CRITERIA`).
+ * Tests: tools/doc-lint/test/handoffFacts.test.mjs
+ */
+import { sectionOf } from '../../privacy/checkDpiaInput.mjs';
+
+/** The folders, besides the root and the document's own, that the hand-off documents write paths from. */
+export const PATH_BASES = ['apps/server', 'apps/server/src', 'apps/server/test', 'apps/web', 'apps/web/src'];
+
+const TOP_FOLDERS = ['apps', 'docs', 'tools', 'packages', 'content', 'deploy', '.github', '.claude'];
+const DATE = '(\\d{4}-\\d{2}-\\d{2})';
+const maxOf = (text, pattern) => Math.max(0, ...[...text.matchAll(pattern)].map((m) => Number(m[1])));
+const flat = (text) => text.replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');
+
+/**
+ * One phase of `PROGRESS.md`'s status table («SR» or «IM») from its status cell.
+ * @param {string} progress - `PROGRESS.md`.
+ * @param {string} name - The phase's first cell.
+ * @returns {{first: number, last: number, from: string, to: string, dFirst: string, dLast: string} | undefined}
+ */
+export function phaseOf(progress, name) {
+  const row = progress.split('\n').find((line) => line.startsWith(`| ${name} |`)) ?? '';
+  const m = row.match(
+    new RegExp(`${DATE} to ${DATE}; (D-\\d{3})…(D-\\d{3}); session log, steps (\\d+)–(\\d+)\\)`),
+  );
+  if (!m) return undefined;
+  return { from: m[1], to: m[2], dFirst: m[3], dLast: m[4], first: Number(m[5]), last: Number(m[6]) };
+}
+
+/**
+ * The number of requirements, from the summary table of `docs/TRACEABILITY.md`.
+ * @param {string} traceability - The generated matrix.
+ * @returns {number} The sum of the summary's «Total» column.
+ */
+export function requirementTotal(traceability) {
+  const rows = traceability.split('\n').filter((line) => /^\| (planned|in code|tested) \|/.test(line));
+  return rows.reduce((sum, row) => sum + Number(row.split('|').at(-2).trim()), 0);
+}
+
+/**
+ * The highest numbers the hand-off index ranges over.
+ * @param {{decisions: string, progress: string, dpia: string}} sources - The three source documents.
+ * @returns {{decision: number, question: number, residual: number}} The highest D, Q and R.
+ */
+export function highestNumbers({ decisions, progress, dpia }) {
+  return {
+    decision: maxOf(decisions, /^### D-(\d{3})\b/gm),
+    question: maxOf(progress, /^\| (?:~~)?Q(\d+)(?:~~)? \|/gm),
+    residual: maxOf(sectionOf(dpia, 12) ?? '', /^\| R(\d+) \|/gm),
+  };
+}
+
+/**
+ * Problems with the step counts, dates and the steps on `main` in a status text (the README's, the brief's).
+ * @param {string} text - The document.
+ * @param {{sr: object, im: object}} phases - The two phases from `phaseOf`.
+ * @returns {string[]} The problems; none when they agree.
+ */
+export function statusProblems(text, { sr, im }) {
+  const problems = [];
+  const said = [...flat(text).matchAll(new RegExp(`(\\d+) steps[^(]{0,40}\\(${DATE} to ${DATE}\\)`, 'g'))];
+  [sr, im].forEach((phase, i) => {
+    const want = `${phase.last - phase.first + 1} steps (${phase.from} to ${phase.to})`;
+    const got = said[i] ? `${said[i][1]} steps (${said[i][2]} to ${said[i][3]})` : 'nothing';
+    if (got !== want) problems.push(`step count ${i + 1}: says ${got}, PROGRESS gives ${want}`);
+  });
+  const onMain = flat(text).match(/Steps 1–(\d+) (?:are )?on `main`/);
+  const last = onMain ? Number(onMain[1]) : NaN;
+  if (last !== im.last && last !== im.last - 1) {
+    problems.push(`steps on main: says ${onMain?.[1] ?? 'nothing'}, PROGRESS's last step is ${im.last}`);
+  }
+  for (const m of flat(text).matchAll(new RegExp(`(?:Status \\(|describes |stands on )${DATE}`, 'g'))) {
+    if (m[1] !== im.to) problems.push(`dated ${m[1]}, PROGRESS's last step is of ${im.to}`);
+  }
+  return problems;
+}
+
+/**
+ * Problems with the two decision ranges in a status text: the repairs' first, then the improvements'.
+ * @param {string} text - The document.
+ * @param {{sr: object, im: object}} phases - The two phases from `phaseOf`.
+ * @returns {string[]} The problems.
+ */
+export function decisionRangeProblems(text, { sr, im }) {
+  const said = [...flat(text).matchAll(/(D-\d{3}) to (D-\d{3})/g)].map((m) => `${m[1]}…${m[2]}`);
+  const want = [`${sr.dFirst}…${sr.dLast}`, `${im.dFirst}…${im.dLast}`];
+  return want.flatMap((w, i) =>
+    said[i] === w ? [] : [`decision range ${i + 1}: says ${said[i] ?? 'nothing'}, want ${w}`],
+  );
+}
+
+/**
+ * Problems with the README's count of requirements.
+ * @param {string} readme - `README.md`.
+ * @param {number} total - From `requirementTotal`.
+ * @returns {string[]} The problems.
+ */
+export function requirementCountProblems(readme, total) {
+  const said = readme.match(/\*\*(\d+) numbered requirements\*\*/)?.[1];
+  return Number(said) === total
+    ? []
+    : [`README names ${said ?? 'no'} requirements, TRACEABILITY has ${total}`];
+}
+
+/**
+ * Problems with the hand-off index's ranges: every «D-001…D-n», «Q1–Qn», «R1–Rn» and «n verdicts» must end where its
+ * source ends, and each must be there.
+ * @param {string} index - `docs/handoff/README.md`.
+ * @param {{decision: number, question: number, residual: number, verdicts: number}} highest - The sources' figures.
+ * @returns {string[]} The problems.
+ */
+export function indexRangeProblems(index, { decision, question, residual, verdicts }) {
+  const pad = String(decision).padStart(3, '0');
+  const rules = [
+    [/D-001…D-(\d{3})/g, pad, 'decisions'],
+    [/Q1–Q(\d+)/g, String(question), 'open questions'],
+    [/R1–R(\d+)/g, String(residual), 'residuals'],
+    [/(\d+) verdicts/g, String(verdicts), 'accessibility verdicts'],
+  ];
+  return rules.flatMap(([pattern, want, what]) => {
+    const said = [...index.matchAll(pattern)].map((m) => m[1]);
+    if (said.length === 0) return [`the index names no range of ${what}`];
+    return said.filter((s) => s !== want).map((s) => `${what}: the index says ${s}, the source says ${want}`);
+  });
+}
+
+/**
+ * The dates the audit exceptions end that a document does not name.
+ * @param {string} text - The document.
+ * @param {string[]} dates - The `expires` dates of `audit-exceptions.json`.
+ * @returns {string[]} The problems.
+ */
+export const missingDateProblems = (text, dates) =>
+  dates.filter((date) => !text.includes(date)).map((date) => `names no audit exception ending on ${date}`);
+
+/**
+ * The paths a document names in code spans that do not exist.
+ * @param {string} file - The document's path from the root.
+ * @param {string} text - The document.
+ * @param {(path: string) => boolean} exists - Whether a path from the root exists (or a file starts with it).
+ * @returns {string[]} The problems, with line numbers.
+ */
+export function pathProblems(file, text, exists) {
+  const folder = file.split('/').slice(0, -1).join('/');
+  const problems = [];
+  for (const m of text.matchAll(/`([^`\s]+)`/g)) {
+    const path = m[1];
+    if (!path.includes('/') || /[<>*{}$@]|^https?:|^\/\//.test(path)) continue;
+    const named = TOP_FOLDERS.includes(path.split('/')[0]) || /\.[A-Za-z0-9]{1,6}\/?$/.test(path);
+    const found = ['', folder, ...PATH_BASES].some((base) => exists(base ? `${base}/${path}` : path));
+    if (named && !found)
+      problems.push(`${file}:${text.slice(0, m.index).split('\n').length}: ${path} does not exist`);
+  }
+  return problems;
+}

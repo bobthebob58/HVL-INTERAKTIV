@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Planned as S6's step 10 "if time allows; otherwise carried to the pilot list" (PROGRESS). Check PROGRESS: if S6 did it, this note is a description of what was done and what a second round would look at |
+| **Status** | Planned as S6's step 10 "if time allows; otherwise carried to the pilot list" (PROGRESS). S6 did not reach it: it is an open item of S6 in PROGRESS («Light simplification check before the pilot», unticked) |
 | **Owner decisions** | 2026-10-24 and 2026-10-25 (the S4+ pass and its method); PROGRESS, S6 step 10 |
 | **Precedent** | The S4+ pass: 59 changes, 569 lines shorter, every test kept, two independent skeptics per proposal, the S4 gate green again (PROGRESS, «S4+») |
 
