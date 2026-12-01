@@ -22,7 +22,7 @@ describeWithServices('[AUTH-003] logout and the portal session', () => {
   const csrfOf = async (cookie: string) =>
     String((await request(tb.app).get('/auth/session').set('Cookie', cookie)).body.csrfToken);
 
-  it('[AUTH-003] gives page scripts the CSRF token, roles and language of the session, never cached', async () => {
+  it('[AUTH-003] gives page scripts the CSRF token, roles, language and account of the session, never cached', async () => {
     // Arrange
     const { sessionCookie = '' } = await loginWithFeide(tb, 'student');
     // Act
@@ -35,6 +35,7 @@ describeWithServices('[AUTH-003] logout and the portal session', () => {
       hvlMember: true,
       studentAuthor: false,
       csrfToken: expect.stringMatching(/^[\w-]{43}$/),
+      account: expect.stringMatching(/^[\w-]{43}$/),
     });
     expect(res.headers['cache-control']).toBe('no-store');
     expect(anonymous.status).toBe(401);

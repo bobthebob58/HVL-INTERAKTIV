@@ -92,6 +92,7 @@ in the portal.
 | J1.11 | Open the short-video pattern (`/laeringsdesign/monster/fa-video`), read it, and under «Lag frå dette mønsteret» activate «Lag aktiviteten». | The page reads in order: what it is for, when it fits, why it works with its references (an English reference read with an English voice). The fields have labels and hints. The new draft opens on «Rediger» with the editor frame announced (`PROD-001`). |
 | J1.12 | In «Sjekk og publiser», read the errors and use «Gå til feltet» on one. | Each placeholder error says in text that the field still holds guidance from the pattern, quotes the guidance (without the marks) and asks the author to remove the marks «⟦» and «⟧» (V-PLACEHOLDER, D-086). «Gå til feltet» reaches the field, or says that the field cannot be opened. |
 | J1.13 | Open the published MultiChoice with a student's progress (§4), add an answer option in «Rediger» and activate «Lagre». | A dialog «Endringa nullstiller framgangen til studentane» opens with focus on «Avbryt»; Tab and Shift+Tab stay inside it; Escape cancels, and focus returns to «Lagre». Nothing of the page around the editor is read while it is open. «Lagre som ny versjon» opens the copy, whose page says «Kopi av …» (`PROD-013`, D-093). |
+| J1.14 | With the draft open in one tab, open a second tab of the same browser, sign out and sign in as another teacher; go back to the first tab and dismiss the formative notice («Ikkje vis meldinga igjen»). | The page says «✗ Ein annan brukar er no logga inn i denne nettlesaren.», read out at once as an alert, with «Det du gjorde sist, vart ikkje lagra.» and the button «Last inn sida på nytt». Nothing is saved for either teacher (D-177). |
 
 ### J2 — Study on a phone and resume (student; `UD-003`, `UD-006`, `UD-008`, `PROD-008`)
 
@@ -106,6 +107,7 @@ once per activity.
 | J2.4 | Retry and answer correctly. | «Riktig:» is announced; the earlier «Feil:» is gone. Scores are described as formative, never as a grade. |
 | J2.5 | Leave the activity halfway, close the browser tab, and open it again from Canvas. | The activity resumes where it was left (`PROD-008`), and the resumed state is announced or easy to find. |
 | J2.6 | Complete the activity with the keyboard only (KB) and with NVDA (AT-1). | No keyboard trap; focus is always visible with the two-tone ring and never hidden under the header (`UD-004`). |
+| J2.7 | On the phone, open another activity from Canvas, answer one item and check it, then switch at once to another app (or lock the screen) and close the browser from the phone's app switcher. | On the teacher's **Innsikt** for that activity, the answer is counted, once (D-177: results are sent when the page is hidden, not only when it is closed). |
 
 Per content type, additionally note: CoursePresentation slide navigation and its progress bar; InteractiveVideo
 play/pause, seeking with the keyboard, captions and the interaction pop-ups; DragText with the keyboard drag mode

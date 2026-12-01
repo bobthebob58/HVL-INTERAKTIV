@@ -8038,3 +8038,37 @@ loading of one spec per session are kept.
   colours, forced colours). The frame test and the class-pair test were shown to fail without their fix.
 - **A second, independent read** found no High point; its Medium points (the frame's transparent ground, the Canvas
   sentence, a test that could not fail) and its Low ones (a missing pairing, a comment, wording) are acted on above.
+
+### D-177 · Step 60: results go when a page is hidden; a refused save is repeated only for the same person (LTI-010, AUTH-003)
+- **Context:** the xAPI bridge (D-102, D-115) sent what it still held in one `keepalive` request on `pagehide` only.
+  A phone hides a page when its owner switches app or locks the screen and may later discard it without `pagehide`;
+  the results still in the page, and with them the score sent to Canvas (LTI-012), were then lost. Separately, a
+  page whose request is refused for its CSRF token asks `GET /auth/session` for the current one and repeats the
+  request (D-131). That was meant for one person who signed in again in another tab, but the page did not check that
+  the session behind the cookie was still that person's: after someone else signed in in the same browser, an open
+  page of the first person would repeat its request as the second.
+- **Decision — results go when the page is hidden (LTI-010, H5P-009).** The bridge makes the same flush on
+  `visibilitychange` to `hidden` as on `pagehide`: everything not acknowledged, the request in flight included, in one
+  `keepalive` request, oldest first, within the limits of D-115. A page shown again goes on sending every 2 s; a
+  `pagehide` after a hide finds an empty queue; a statement sent twice is stored once (D-115). Nothing goes to browser
+  storage (D-102).
+- **Decision — a refused request is repeated only for the same person (AUTH-003).** `GET /auth/session` also gives
+  `account`: a keyed hash of the internal user ID, made with the identity key ring (D-055) under a purpose of its own
+  (`session-account`), via `IdentityHasher`. It is the same for every session of one person and different for two;
+  the web app keeps the one its page opened with, in memory, against the page's token
+  (`apps/web/src/api/csrfRetry.ts`), and repeats a refused request only when the session's current `account` is the
+  same. Otherwise it repeats nothing and announces `hvl:session-changed`; `SessionChangedAlert` (in `PortalChrome`)
+  then says that someone else is signed in in this browser, that the last change was not saved, and offers to reload
+  the page (nn, nb, en; icon and text, `role="alert"`). The server's CSRF check is unchanged.
+- **PRIVACY:** `account` is no user ID, name, e-mail address or Feide ID, and its purpose key keeps it apart from the
+  stored identity hashes (`Identity.subjectHash`). It is computed for each answer, stored nowhere and logged nowhere;
+  the answer is `no-store` (D-131) and the page keeps it in memory only. A rotation of the identity key ring changes it,
+  so a page opened before a rotation repeats nothing after it and asks for a reload.
+- **Test:** `packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts` (a hide sends the queue in one `keepalive`
+  request, a page shown again goes on, a `pagehide` after a hide sends nothing twice);
+  `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real player, an answer reaches the server from
+  a page that is hidden and then frozen without `pagehide`); `apps/server/test/auth/feide/sessionAccount.int.test.ts`
+  (one person's two sessions give the same `account`, two people's differ, neither is the user ID);
+  `apps/web/test/api/csrfRetry.test.ts` and `SessionChangedAlert.test.tsx`; and the end-to-end
+  `apps/server/e2e/sessionChanged.e2e.test.ts` (a page opened by one teacher saves nothing after another signs in in
+  the same browser, and says so).

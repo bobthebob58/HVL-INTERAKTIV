@@ -15,7 +15,7 @@
  *   packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts, packages/hvl-h5p-theme/test/xapiStatements.test.ts,
  *   packages/hvl-h5p-theme/test/xapiBatching.test.ts, packages/hvl-h5p-theme/test/xapiSingleChoiceSet.test.ts,
  *   packages/hvl-h5p-theme/test/xapiBranchingChoices.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts
+ *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts, packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts
  */
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -71,7 +71,8 @@ export const portalConfig = (): Record<string, unknown> => ({
 /**
  * Opens a player document and runs the bridge.
  * @param options - Configuration, main library, framing.
- * @returns Controls: `dispatch` an H5P event, `tick` the timer, `pagehide`, `answer` a request, `settle` promises.
+ * @returns Controls: `dispatch` an H5P event, `tick` the timer, `pagehide`, `visibility`, `answer` a request,
+ *   `settle` promises.
  */
 export function openBridgeDocument(options: BridgeOptions = {}) {
   const config = options.config === undefined ? portalConfig() : options.config;
@@ -155,6 +156,11 @@ export function openBridgeDocument(options: BridgeOptions = {}) {
     tick: () => ticks.forEach((fn) => fn()),
     /** Raises `pagehide`. */
     pagehide: () => dom.window.dispatchEvent(new dom.window.Event('pagehide')),
+    /** Sets the document's visibility and raises `visibilitychange`, as a phone does when its owner switches app. */
+    visibility: (state: 'hidden' | 'visible') => {
+      Object.defineProperty(dom.window.document, 'visibilityState', { configurable: true, get: () => state });
+      dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'));
+    },
     /** Answers request `index` (null status: a network error), then lets the bridge settle it. */
     answer: async (index: number, status: number | null, retryAfter?: string) => {
       answers[index]?.({ status, ...(retryAfter === undefined ? {} : { retryAfter }) });

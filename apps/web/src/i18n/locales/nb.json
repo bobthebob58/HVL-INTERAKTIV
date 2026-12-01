@@ -110,6 +110,11 @@
     "action": "Logg inn med Feide",
     "logout": "Logg ut"
   },
+  "session": {
+    "changed": "En annen bruker er nå logget inn i denne nettleseren.",
+    "changedNote": "Det du gjorde sist, ble ikke lagret. Last inn siden på nytt for å fortsette.",
+    "reload": "Last inn siden på nytt"
+  },
   "home": {
     "intro": "Lag interaktive læringsaktiviteter med H5P, sjekk dem for universell utforming og bruk dem i Canvas.",
     "signedOut": "Logg inn med Feide for å lage og dele aktiviteter.",

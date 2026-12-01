@@ -14,7 +14,7 @@ describe('[AUTH-003] the portal session', () => {
     expect(await fetchPortalSession()).toEqual({ status: 'signedOut' });
   });
 
-  it('[DATA-002] keeps only roles, locale and the CSRF token', async () => {
+  it('[DATA-002] keeps only roles, locale and the CSRF token (the account stays with the retry, D-177)', async () => {
     // Arrange
     const answer = {
       roles: ['author'],
@@ -22,6 +22,7 @@ describe('[AUTH-003] the portal session', () => {
       hvlMember: true,
       studentAuthor: false,
       csrfToken: 'tok',
+      account: 'keyed-hash-of-the-person',
     };
     const requests = fakeFetch({ [`GET ${SESSION_PATH}`]: { status: 200, body: answer } });
     // Act

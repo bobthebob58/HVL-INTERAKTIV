@@ -65,6 +65,7 @@ export function portalFeideLoginRoutes(inputs: FeideLoginWiringInputs): Router {
     transactions: new LoginTransactions(redis),
     sessions,
     audit,
+    hasher,
     ceiling: feideLoginRequestCeiling({ redis, hasher, logger }),
     publicBaseUrl: base,
     logger,

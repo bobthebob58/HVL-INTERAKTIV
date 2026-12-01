@@ -2,11 +2,11 @@
  * xapiBatching — the xAPI bridge's batch rules: how much one request may carry, what the server's answer means for
  * the batch, and how long the bridge pauses before it tries again.
  *
- * Why: D-115 limits a batch to 50 items and 60 000 bytes of JSON, so that the `pagehide` flush fits the 64 KiB a
- *      browser lets `keepalive` requests carry, and the server refuses a larger body (413). It retries a batch only
- *      when the server did not take it for a reason that can pass (a network error, a 5xx, a 429 with `Retry-After`)
- *      and drops one refused for any other reason, which a retry would only repeat (D-115). These rules are pure, so
- *      they are tested apart from the bridge's timers.
+ * Why: D-115 limits a batch to 50 items and 60 000 bytes of JSON, so that the flush of a page hidden or left
+ *      (`pagehide`, D-177) fits the 64 KiB a browser lets `keepalive` requests carry, and the server refuses a larger
+ *      body (413). It retries a batch only when the server did not take it for a reason that can pass (a network error,
+ *      a 5xx, a 429 with `Retry-After`) and drops one refused for any other reason, which a retry would only repeat
+ *      (D-115). These rules are pure, so they are tested apart from the bridge's timers.
  * Spec: LTI-010
  * Invariants:
  *   - Sizes are the UTF-8 length of the JSON text, which is what the browser and the server count.

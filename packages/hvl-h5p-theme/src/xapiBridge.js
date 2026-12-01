@@ -2,10 +2,9 @@
  * xapiBridge — sends a learner's xAPI statements from the H5P player page to the server in small batches, each with
  * its own statement ID and attempt ID, without ever delaying the activity.
  *
- * Why: LTI-010 captures H5P's statements for the grade bridge (LTI-012) and insight (INS-*). D-102 runs the bridge in
- *      the player document that holds `H5PIntegration`, where H5P Core also relays the events of its own iframes, and
- *      only for learners; D-115 fixes how it finds that document, what it sends (./xapiStatements.js), the IDs it adds
- *      (H5P marks no attempts) and how it batches (./xapiBatching.js).
+ * Why: LTI-010 captures H5P's statements for the grade bridge (LTI-012) and insight (INS-*). D-102 runs it only for
+ *      learners, in the player document that holds `H5PIntegration` and gets the events of Core's iframes too; D-115
+ *      fixes how it finds that document, what it sends, the IDs it adds (H5P marks no attempts) and how it batches.
  * Spec: LTI-010, H5P-009
  * Invariants:
  *   - Starts once, while it is evaluated, and only in a document that is not one of Core's iframes (whose
@@ -17,8 +16,9 @@
  *     result whose `score.max` is above 0 (D-115). A Branching Scenario's choices, which H5P keeps and does not
  *     dispatch, are queued the same way; one handed on in the same turn as a root result has that result's `n` (D-154).
  *   - Every 2 s at most one batch and one request in flight; a batch the server did not take for a passing reason goes
- *     back to the head of the queue. On `pagehide` everything not acknowledged, the request in flight included, goes
- *     in one `keepalive` request, oldest first, within the same limits (D-102 accepts the loss of a larger tail).
+ *     back to the head of the queue. When the page is hidden or left (`pagehide`; a phone may discard a hidden page
+ *     without it, D-177) all that is not acknowledged, the request in flight included, goes in one `keepalive` request,
+ *     oldest first, within the same limits (D-102 accepts losing a larger tail).
  *   - SECURITY: the token goes only into a header of a same-origin request to the configured path: the ltik as
  *     `Authorization: Bearer` in Canvas, the CSRF token as `X-CSRF-Token` in the portal (LTI-003, D-057); never into
  *     a URL, a log or browser storage. The queue lives in page memory only.
@@ -30,8 +30,9 @@
  * Collaborators: ./xapiStatements.js, ./xapiBatching.js, ./xapiBranchingChoices.js, apps/server/src/h5p/h5pAssets.ts,
  *   apps/server/src/h5p/render/xapiBridgeConfig.ts (the configuration), `POST /api/h5p/xapi`.
  * Tests: packages/hvl-h5p-theme/test/xapiBridge.test.ts, packages/hvl-h5p-theme/test/xapiBridgeSending.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts, apps/server/test/h5p/xapiBridge.browser.int.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts
+ *   packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts, packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts,
+ *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts,
+ *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts
  */
 (function hvlXapiBridge() {
   'use strict';
@@ -157,12 +158,9 @@
   }
 
   function settle(entries, result) {
-    if (!result.retry) {
-      failures = 0;
-      return;
-    }
+    failures = result.retry ? failures + 1 : 0;
+    if (!result.retry) return;
     queue = entries.concat(queue);
-    failures += 1;
     pauseTicks = result.pause !== undefined ? result.pause : batching.backoff(failures);
   }
 
@@ -175,14 +173,15 @@
     var batch = queue.splice(0, batching.fitting(queue, envelopeBytes));
     inFlight = batch;
     post(batch, false).then((result) => {
-      // WHY: `pagehide` took this batch into its own request; the server stores a statement ID once (D-115).
+      // WHY: the flush took this batch into its own request; the server stores a statement ID once (D-115).
       if (inFlight !== batch) return;
       inFlight = null;
       settle(batch, result);
     });
   }
 
-  function onPageHide() {
+  function onLeave(event) {
+    if (event.type === 'visibilitychange' && document.visibilityState !== 'hidden') return;
     var pending = (inFlight || []).concat(queue);
     inFlight = null;
     var batch = pending.slice(0, batching.fitting(pending, envelopeBytes));
@@ -196,5 +195,6 @@
 
   dispatcher.on('xAPI', onXapi);
   window.setInterval(tick, batching.TICK_MS);
-  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pagehide', onLeave);
+  document.addEventListener('visibilitychange', onLeave);
 })();

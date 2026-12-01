@@ -1634,7 +1634,11 @@ server-side session only, encrypted at rest and deleted at logout or expiry (d-0
 
 - **amended (d-142, 2026-11-25):** a logout clears the session cookie only for the session it ended; a request
   without a live session changes no cookie. a cookie that names no live session is cleared only by an answer
-  marked `no-store` or `private`, never by a file that caches may keep.">
+  marked `no-store` or `private`, never by a file that caches may keep.
+- **amended (d-177, 2026-12-01):** `get /auth/session` also gives `account`, a keyed hash of the person's internal
+  id that is the same for every session of one person and is no id, name or feide id. a page repeats a request
+  refused for its csrf token (d-131) only when the session's `account` is still the one the page opened with;
+  otherwise it repeats nothing and says that someone else is signed in in this browser.">
 <summary><span class="req-id">AUTH-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Portal session</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The server keeps the session in Redis and gives the browser an opaque ID in a cookie
 (<code>__Host-hvli_sid</code>; <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>, <code>Path=/</code>). The session expires after
@@ -1654,6 +1658,11 @@ token asks <code>/auth/session</code> once for the current one and repeats the r
 <li><p><strong>Amended (D-142, 2026-11-25):</strong> a logout clears the session cookie only for the session it ended; a request
 without a live session changes no cookie. A cookie that names no live session is cleared only by an answer
 marked <code>no-store</code> or <code>private</code>, never by a file that caches may keep.</p>
+</li>
+<li><p><strong>Amended (D-177, 2026-12-01):</strong> <code>GET /auth/session</code> also gives <code>account</code>, a keyed hash of the person&#39;s internal
+ID that is the same for every session of one person and is no ID, name or Feide ID. A page repeats a request
+refused for its CSRF token (D-131) only when the session&#39;s <code>account</code> is still the one the page opened with;
+otherwise it repeats nothing and says that someone else is signed in in this browser.</p>
 </li>
 </ul>
 <p class="req-source">Defined in <a href="#r-AUTH-003">02 Feide, LTI and grades, AUTH-003</a> · Feide login</p></div>
@@ -2032,7 +2041,10 @@ in-memory queue. they never block or slow down the activity.
   own, and the `attemptid` of the attempt the choice was made in (a choice handed on in the same turn as the root
   result that ends its run takes that result's attempt). nothing is sent for a move that is no choice, for a resume, or
   for a kept entry the script cannot read as that choice. `lti-011` is not deviated: the server takes the
-  statement by the schema and the rules it had.">
+  statement by the schema and the rules it had.
+- **amended (d-177, 2026-12-01):** the flush made on `pagehide` is also made when the page becomes hidden
+  (`visibilitychange`), because a phone may discard a hidden page without `pagehide`: everything not yet
+  acknowledged goes in one `keepalive` request within the same limits. a page shown again goes on sending every 2 s.">
 <summary><span class="req-id">LTI-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Capture xAPI in the player</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The injected client script (<code>packages/hvl-h5p-theme/src/xapiBridge.ts</code>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>) subscribes with
 <code>H5P.externalDispatcher.on(&#39;xAPI&#39;, …)</code>. It POSTs each statement to <code>/api/h5p/xapi</code>, batched every
@@ -2076,6 +2088,9 @@ own, and the <code>attemptId</code> of the attempt the choice was made in (a cho
 result that ends its run takes that result&#39;s attempt). Nothing is sent for a move that is no choice, for a resume, or
 for a kept entry the script cannot read as that choice. <a class="req-ref" href="#r-LTI-011"><code>LTI-011</code></a> is not deviated: the server takes the
 statement by the schema and the rules it had.</li>
+<li><strong>Amended (D-177, 2026-12-01):</strong> the flush made on <code>pagehide</code> is also made when the page becomes hidden
+(<code>visibilitychange</code>), because a phone may discard a hidden page without <code>pagehide</code>: everything not yet
+acknowledged goes in one <code>keepalive</code> request within the same limits. A page shown again goes on sending every 2 s.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-010">02 Feide, LTI and grades, LTI-010</a> · Canvas LTI and grades</p></div>
 </details>
@@ -5005,6 +5020,11 @@ token asks <code>/auth/session</code> once for the current one and repeats the r
 without a live session changes no cookie. A cookie that names no live session is cleared only by an answer
 marked <code>no-store</code> or <code>private</code>, never by a file that caches may keep.</p>
 </li>
+<li><p><strong>Amended (D-177, 2026-12-01):</strong> <code>GET /auth/session</code> also gives <code>account</code>, a keyed hash of the person&#39;s internal
+ID that is the same for every session of one person and is no ID, name or Feide ID. A page repeats a request
+refused for its CSRF token (D-131) only when the session&#39;s <code>account</code> is still the one the page opened with;
+otherwise it repeats nothing and says that someone else is signed in in this browser.</p>
+</li>
 </ul>
 <h4 id="r-AUTH-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-AUTH-004">AUTH-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Data minimisation at login</span></h4>
 <p>Request only the scopes listed in <a class="req-ref" href="#r-AUTH-001"><code>AUTH-001</code></a>. <strong>Never</strong> request <code>userid-nin</code> or read the claim
@@ -5229,6 +5249,9 @@ own, and the <code>attemptId</code> of the attempt the choice was made in (a cho
 result that ends its run takes that result&#39;s attempt). Nothing is sent for a move that is no choice, for a resume, or
 for a kept entry the script cannot read as that choice. <a class="req-ref" href="#r-LTI-011"><code>LTI-011</code></a> is not deviated: the server takes the
 statement by the schema and the rules it had.</li>
+<li><strong>Amended (D-177, 2026-12-01):</strong> the flush made on <code>pagehide</code> is also made when the page becomes hidden
+(<code>visibilitychange</code>), because a phone may discard a hidden page without <code>pagehide</code>: everything not yet
+acknowledged goes in one <code>keepalive</code> request within the same limits. A page shown again goes on sending every 2 s.</li>
 </ul>
 <h4 id="r-LTI-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-011">LTI-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Validate and store statements</span></h4>
 <p><code>/api/h5p/xapi</code> validates statements with a zod schema. It accepts only verbs it uses
@@ -5412,7 +5435,7 @@ page → the error page. <code>server/main.ts</code> (<code>npm start</code>) sy
 <tr>
 <td><a class="req-ref" href="#r-AUTH-002"><code>AUTH-002</code></a></td><td><code>auth/feide/feideGroups.ts</code> (<code>GET &lt;FEIDE_GROUPS_API_URL&gt;/groups/me/groups</code>; any failure is a 503 page, D-054); <code>auth/feide/FeideRoleMapper.ts</code> (the role table as D-059 reads it); <code>auth/feide/feideClaims.ts</code> (the Feide ID); <code>auth/identity/feideId.ts</code> and <code>auth/identity/asciiText.ts</code> (the one Feide ID rule, ASCII folding only, D-142); <code>config/envParsers.ts</code> (<code>ALLOWED_FEIDE_ORGS</code>, <code>ADMIN_FEIDE_IDS</code>, <code>AUTHOR_COURSE_GROUPS</code>); <code>auth/Principal.ts</code></td><td><code>test/auth/feide/FeideRoleMapper.test.ts</code> (every row, including <code>student</code> with <code>employee</code>); <code>test/auth/feide/FeideRoleMapper.validity.test.ts</code>; <code>test/auth/feide/feideGroups.test.ts</code>; <code>test/auth/feide/feideClaims.test.ts</code>; <code>test/auth/feide/feideLogin.int.test.ts</code>; <code>test/auth/Principal.test.ts</code>; <code>test/config/envParsers.test.ts</code>; <code>test/auth/identity/feideId.test.ts</code>; <code>test/auth/identity/asciiText.test.ts</code></td><td>D-059: <code>admin</code> only for an HVL member; a course group matches exactly or as a prefix followed by <code>:</code>, and only while the membership is valid; student authors share <code>private</code> only (Q12). Realm <code>hvl.no</code> and HVL&#39;s FS groups still <em>(verify)</em>.</td></tr>
 <tr>
-<td><a class="req-ref" href="#r-AUTH-003"><code>AUTH-003</code></a></td><td><code>auth/session/SessionStore.ts</code> (Redis, 2 h idle, 12 h absolute, a new ID at every login, the ID token sealed with <code>DATA_ENCRYPTION_KEYS</code>); <code>auth/session/portalSessionRecord.ts</code>; <code>auth/session/portalSessionMiddleware.ts</code>; <code>auth/session/staleCookieClearing.ts</code> (a dead cookie is cleared only by an answer no cache keeps, D-142); <code>auth/session/sessionCookies.ts</code> (<code>__Host-hvli_sid</code>); <code>auth/session/csrfToken.ts</code>; <code>auth/session/opaqueIds.ts</code>; <code>auth/requestPrincipal.ts</code> (CSRF check on portal requests); <code>auth/returnTo.ts</code>; <code>auth/feide/feideLoginRoutes.ts</code> (<code>POST /auth/logout</code> to Feide&#39;s end-session endpoint with <code>id_token_hint</code> and <code>post_logout_redirect_uri</code> = <code>&lt;PUBLIC_BASE_URL&gt;/auth/logged-out</code>; <code>GET /auth/session</code> gives page scripts the CSRF token); <code>security/keys/DataEncryption.ts</code></td><td><code>test/auth/session/SessionStore.int.test.ts</code> (expiry with an injected clock); <code>test/auth/session/SessionStore.integrity.int.test.ts</code>; <code>test/auth/session/portalSessionMiddleware.int.test.ts</code>; <code>test/auth/session/staleCookieClearing.test.ts</code>; <code>test/web/webAppStaleCookie.int.test.ts</code>; <code>test/auth/session/sessionCookies.test.ts</code>; <code>test/auth/session/csrfToken.test.ts</code>; <code>test/auth/requestPrincipal.test.ts</code>; <code>test/auth/returnTo.test.ts</code>; <code>test/auth/feide/feideLogout.int.test.ts</code>; <code>test/http/h5pAuthenticate.int.test.ts</code>; <code>test/server/createApp.int.test.ts</code>; <code>test/logging/authRedaction.test.ts</code>; also exercised by <code>e2e/portalSharing.e2e.test.ts</code></td><td>D-057: own modules, no express-session or csurf; roles are computed at login only. Logout is a POST checked against the CSRF token; without a live session it changes no cookie (D-142).</td></tr>
+<td><a class="req-ref" href="#r-AUTH-003"><code>AUTH-003</code></a></td><td><code>auth/session/SessionStore.ts</code> (Redis, 2 h idle, 12 h absolute, a new ID at every login, the ID token sealed with <code>DATA_ENCRYPTION_KEYS</code>); <code>auth/session/portalSessionRecord.ts</code>; <code>auth/session/portalSessionMiddleware.ts</code>; <code>auth/session/staleCookieClearing.ts</code> (a dead cookie is cleared only by an answer no cache keeps, D-142); <code>auth/session/sessionCookies.ts</code> (<code>__Host-hvli_sid</code>); <code>auth/session/csrfToken.ts</code>; <code>auth/session/opaqueIds.ts</code>; <code>auth/requestPrincipal.ts</code> (CSRF check on portal requests); <code>auth/returnTo.ts</code>; <code>auth/feide/feideLoginRoutes.ts</code> (<code>POST /auth/logout</code> to Feide&#39;s end-session endpoint with <code>id_token_hint</code> and <code>post_logout_redirect_uri</code> = <code>&lt;PUBLIC_BASE_URL&gt;/auth/logged-out</code>; <code>GET /auth/session</code> gives page scripts the CSRF token and the session&#39;s <code>account</code>); <code>auth/session/sessionAccount.ts</code> (D-177); <code>security/keys/DataEncryption.ts</code></td><td><code>test/auth/session/SessionStore.int.test.ts</code> (expiry with an injected clock); <code>test/auth/session/SessionStore.integrity.int.test.ts</code>; <code>test/auth/session/portalSessionMiddleware.int.test.ts</code>; <code>test/auth/session/staleCookieClearing.test.ts</code>; <code>test/web/webAppStaleCookie.int.test.ts</code>; <code>test/auth/session/sessionCookies.test.ts</code>; <code>test/auth/session/csrfToken.test.ts</code>; <code>test/auth/requestPrincipal.test.ts</code>; <code>test/auth/returnTo.test.ts</code>; <code>test/auth/feide/feideLogout.int.test.ts</code>; <code>test/auth/feide/sessionAccount.int.test.ts</code>; <code>e2e/sessionChanged.e2e.test.ts</code>; <code>test/http/h5pAuthenticate.int.test.ts</code>; <code>test/server/createApp.int.test.ts</code>; <code>test/logging/authRedaction.test.ts</code>; also exercised by <code>e2e/portalSharing.e2e.test.ts</code></td><td>D-057: own modules, no express-session or csurf; roles are computed at login only. Logout is a POST checked against the CSRF token; without a live session it changes no cookie (D-142).</td></tr>
 <tr>
 <td><a class="req-ref" href="#r-AUTH-004"><code>AUTH-004</code></a></td><td><code>auth/feide/FeideClient.ts</code> (<code>FEIDE_SCOPE</code>); <code>auth/feide/feideClaims.ts</code> (reads only the two Feide ID claims; name and e-mail for authors and admins only; never the <code>nin</code> claim); <code>auth/identity/AccountResolver.ts</code> (a profile for staff only); <code>lti/launch/ltiAccount.ts</code> (LTI accounts carry no profile); the database <code>CHECK</code> on learner rows (first migration)</td><td><code>test/auth/feide/FeideClient.test.ts</code> (the exact scope string); <code>test/auth/feide/feideClaims.test.ts</code>; <code>test/auth/feide/feideLogin.int.test.ts</code> (a learner row has no name or e-mail; no <code>nin</code> value is stored in plaintext or logged; the session keeps Feide&#39;s ID token only encrypted, D-021); <code>test/auth/identity/AccountResolver.int.test.ts</code></td><td>Feide&#39;s <code>sub</code> is never stored; the Feide ID is the subject (D-054).</td></tr>
 <tr>
@@ -15994,6 +16017,41 @@ set to dark, the page dark, H5P&#39;s player and editor painting their own light
 colours, forced colours). The frame test and the class-pair test were shown to fail without their fix.</li>
 <li><strong>A second, independent read</strong> found no High point; its Medium points (the frame&#39;s transparent ground, the Canvas
 sentence, a test that could not fail) and its Low ones (a missing pairing, a comment, wording) are acted on above.</li>
+</ul>
+<h3 id="decisions--d-177--step-60-results-go-when-a-page-is-hidden-a-refused-save-is-repeated-only-for-the-same-person-lti-010-auth-003" tabindex="-1">D-177 · Step 60: results go when a page is hidden; a refused save is repeated only for the same person (LTI-010, AUTH-003)</h3>
+<ul>
+<li><strong>Context:</strong> the xAPI bridge (D-102, D-115) sent what it still held in one <code>keepalive</code> request on <code>pagehide</code> only.
+A phone hides a page when its owner switches app or locks the screen and may later discard it without <code>pagehide</code>;
+the results still in the page, and with them the score sent to Canvas (LTI-012), were then lost. Separately, a
+page whose request is refused for its CSRF token asks <code>GET /auth/session</code> for the current one and repeats the
+request (D-131). That was meant for one person who signed in again in another tab, but the page did not check that
+the session behind the cookie was still that person&#39;s: after someone else signed in in the same browser, an open
+page of the first person would repeat its request as the second.</li>
+<li><strong>Decision — results go when the page is hidden (LTI-010, H5P-009).</strong> The bridge makes the same flush on
+<code>visibilitychange</code> to <code>hidden</code> as on <code>pagehide</code>: everything not acknowledged, the request in flight included, in one
+<code>keepalive</code> request, oldest first, within the limits of D-115. A page shown again goes on sending every 2 s; a
+<code>pagehide</code> after a hide finds an empty queue; a statement sent twice is stored once (D-115). Nothing goes to browser
+storage (D-102).</li>
+<li><strong>Decision — a refused request is repeated only for the same person (AUTH-003).</strong> <code>GET /auth/session</code> also gives
+<code>account</code>: a keyed hash of the internal user ID, made with the identity key ring (D-055) under a purpose of its own
+(<code>session-account</code>), via <code>IdentityHasher</code>. It is the same for every session of one person and different for two;
+the web app keeps the one its page opened with, in memory, against the page&#39;s token
+(<code>apps/web/src/api/csrfRetry.ts</code>), and repeats a refused request only when the session&#39;s current <code>account</code> is the
+same. Otherwise it repeats nothing and announces <code>hvl:session-changed</code>; <code>SessionChangedAlert</code> (in <code>PortalChrome</code>)
+then says that someone else is signed in in this browser, that the last change was not saved, and offers to reload
+the page (nn, nb, en; icon and text, <code>role=&quot;alert&quot;</code>). The server&#39;s CSRF check is unchanged.</li>
+<li><strong>PRIVACY:</strong> <code>account</code> is no user ID, name, e-mail address or Feide ID, and its purpose key keeps it apart from the
+stored identity hashes (<code>Identity.subjectHash</code>). It is computed for each answer, stored nowhere and logged nowhere;
+the answer is <code>no-store</code> (D-131) and the page keeps it in memory only. A rotation of the identity key ring changes it,
+so a page opened before a rotation repeats nothing after it and asks for a reload.</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts</code> (a hide sends the queue in one <code>keepalive</code>
+request, a page shown again goes on, a <code>pagehide</code> after a hide sends nothing twice);
+<code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real player, an answer reaches the server from
+a page that is hidden and then frozen without <code>pagehide</code>); <code>apps/server/test/auth/feide/sessionAccount.int.test.ts</code>
+(one person&#39;s two sessions give the same <code>account</code>, two people&#39;s differ, neither is the user ID);
+<code>apps/web/test/api/csrfRetry.test.ts</code> and <code>SessionChangedAlert.test.tsx</code>; and the end-to-end
+<code>apps/server/e2e/sessionChanged.e2e.test.ts</code> (a page opened by one teacher saves nothing after another signs in in
+the same browser, and says so).</li>
 </ul>
 
 </section>

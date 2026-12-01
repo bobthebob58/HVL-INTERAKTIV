@@ -13,19 +13,21 @@
  *     is that login's; any other callback is refused and leaves the login in place. A callback without its
  *     transaction is refused.
  *   - The callback URL handed to openid-client is built on `PUBLIC_BASE_URL`, never on request headers.
- *   - Logout is a POST checked against the session's CSRF token; `/auth/session` gives the token to page scripts.
+ *   - Logout is a POST checked against the session's CSRF token; `/auth/session` gives the token to page scripts,
+ *     with the session's `account` (../session/sessionAccount.ts), so a page knows whether it is still its person's.
  *   - Errors are friendly pages (./../../http/pages/portalPages.ts), never JSON or stack traces.
  *   - The login and the callback, which answer anyone, run behind a ceiling per network address.
  * Collaborators: ./FeideClient.ts, ./loginTransactions.ts, ./loginNavigation.ts, ./completeFeideLogin.ts, ../session/,
  *   ./loginRequestCeiling.ts, ../audit/AuthAuditRecorder.ts.
  * Tests: apps/server/test/auth/feide/feideLogin.int.test.ts, apps/server/test/auth/feide/feideLogout.int.test.ts,
- *   apps/server/test/auth/feide/feideLoginCeiling.int.test.ts
+ *   apps/server/test/auth/feide/feideLoginCeiling.int.test.ts, apps/server/test/auth/feide/sessionAccount.int.test.ts
  */
 import express, { Router, type Request, type RequestHandler, type Response } from 'express';
 import type { Logger } from 'pino';
 import { authError } from '../../http/authErrors.js';
 import { sendPortalError, sendPortalPage } from '../../http/pages/portalPages.js';
 import { ownAnswerHeaders } from '../../http/securityHeaders.js';
+import type { IdentityHasher } from '../../security/keys/IdentityHasher.js';
 import type { AuthAuditRecorder } from '../audit/AuthAuditRecorder.js';
 import { safeReturnTo } from '../returnTo.js';
 import { assertCsrf } from '../session/csrfToken.js';
@@ -37,6 +39,7 @@ import {
   readCookie,
   setCookie,
 } from '../session/sessionCookies.js';
+import { sessionAccount } from '../session/sessionAccount.js';
 import type { SessionStore } from '../session/SessionStore.js';
 import { completeFeideLogin, type FeideLoginDeps } from './completeFeideLogin.js';
 import type { FeideClient } from './FeideClient.js';
@@ -50,6 +53,8 @@ export interface FeideRouteDeps {
   readonly sessions: SessionStore;
   readonly login: Omit<FeideLoginDeps, 'feide'>;
   readonly audit: Pick<AuthAuditRecorder, 'record'>;
+  /** The identity hasher, for the session answer's `account` (D-177). */
+  readonly hasher: Pick<IdentityHasher, 'hash'>;
   /** Refuses an address past its ceiling, ahead of the login and the callback (./loginRequestCeiling.ts). */
   readonly ceiling: RequestHandler;
   readonly publicBaseUrl: string;
@@ -152,8 +157,16 @@ export function feideLoginRoutes(deps: FeideRouteDeps): Router {
       res.status(401).json({ success: false, errorCode: 'hvl:unauthenticated', httpStatusCode: 401 });
       return;
     }
-    const { roles, locale, hvlMember, studentAuthor, csrfToken } = active.session;
-    res.json({ roles, locale, hvlMember, studentAuthor, csrfToken });
+    const { roles, locale, hvlMember, studentAuthor, csrfToken, userId } = active.session;
+    // PRIVACY: `account` is a keyed hash, never the user ID (D-177); the page compares it and keeps it in memory.
+    res.json({
+      roles,
+      locale,
+      hvlMember,
+      studentAuthor,
+      csrfToken,
+      account: sessionAccount(deps.hasher, userId),
+    });
   });
 
   router.get('/auth/logged-out', (_req, res) =>

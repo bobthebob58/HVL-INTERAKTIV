@@ -80,6 +80,7 @@ export async function openFeideTestbed(
     transactions: new LoginTransactions(redis),
     sessions,
     audit,
+    hasher,
     ceiling: feideLoginRequestCeiling({
       redis: ceiling.redis ?? redis,
       hasher,
