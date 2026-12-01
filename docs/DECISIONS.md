@@ -8361,11 +8361,24 @@ loading of one spec per session are kept.
   week, new answers since yesterday, activities per phase) wait for a step of their own, since they need server work
   and a privacy check.
 - **Decision:**
-  - A new token, `font.display`, holds the Georgia stack, and every page's `h1` uses it. Other headings, controls,
-    captions and body text keep D-018's stacks. Going back to Arial is a change of that one token.
-  - New tokens for corner radii (cards, pill buttons) and a soft card shadow mixed from `primary-dark`; colours stay
-    those of D-017. Sjøgrønn, Oransje and Mørk blå 1 appear only as decoration on the Mørk blå 2 welcome band, which
-    keeps its colour in dark mode (D-176), and each is recorded as a non-text pairing on it.
+  - A new token, `font.display`, holds the Georgia stack, and the `h1` of every page of the web app uses it. Other
+    headings, controls, captions and body text keep D-018's stacks, and so do the server's own pages (message pages,
+    the launch's error pages, the Canvas picker). Going back to Arial is a change of that one token.
+  - New tokens for corner radii (cards, pill buttons) and a soft card shadow mixed from the `backdrop` colour (the
+    ink, black in dark mode); colours stay those of D-017.
+  - Sjøgrønn, Blågrå lys and Oransje appear only as decoration on the Mørk blå 2 welcome band, which keeps its colour in
+    dark mode (D-176), and each is recorded as a non-text pairing on it (4.04, 7.22 and 3.42 : 1). Mørk blå 1, which
+    the mock-ups also drew there, is left out: on Mørk blå 2 it has only 2.71 : 1. Blågrå lys gets a token of its own
+    for this, `brand-blue-grey`, since `band` turns Mørk blå 2 in dark mode. The phase tiles also carry a short stripe
+    each (Sjøgrønn, Mørk blå 1, Oransje, Mørk blå 2) beside the phase's written name; the stripe is decoration and says
+    nothing the name does not.
+  - The learner's note under the player in Canvas says the points are for learning as one goes, not for an exam, as
+    the privacy page and CLAUDE.md's formative rule say. The mock-up's «poenga tel ikkje på karakteren» is not used:
+    a teacher may make the activity a graded Canvas assignment, and the gradebook then shows the points (LTI-012).
+    The note shows to everyone who may not edit: the launch tells only that, so a course's teacher who is not a
+    co-author sees it too, and its words hold for them.
+  - In H5P's player the larger answer rows and pill buttons stay out of Course Presentation, whose slides scale their
+    text to fit, and off navigation buttons, whose bars are sized for 24 px controls (D-080).
   - Every new mark keeps the fixed rules: an icon has its word beside it, a state is never colour alone, underlines
     only on links, no capitals, and decoration is hidden from screen readers.
   - **Deviation from D-018** until HVL's profile office (profil@hvl.no) and ALU agree (Q35); D-018 stands for every

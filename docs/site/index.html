@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–64, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-182; session log, steps 40–64)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-183; session log, steps 40–65)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -16535,11 +16535,24 @@ text. The owner chose Georgia for those headings now, and the look only: the moc
 week, new answers since yesterday, activities per phase) wait for a step of their own, since they need server work
 and a privacy check.</li>
 <li><strong>Decision:</strong><ul>
-<li>A new token, <code>font.display</code>, holds the Georgia stack, and every page&#39;s <code>h1</code> uses it. Other headings, controls,
-captions and body text keep D-018&#39;s stacks. Going back to Arial is a change of that one token.</li>
-<li>New tokens for corner radii (cards, pill buttons) and a soft card shadow mixed from <code>primary-dark</code>; colours stay
-those of D-017. Sjøgrønn, Oransje and Mørk blå 1 appear only as decoration on the Mørk blå 2 welcome band, which
-keeps its colour in dark mode (D-176), and each is recorded as a non-text pairing on it.</li>
+<li>A new token, <code>font.display</code>, holds the Georgia stack, and the <code>h1</code> of every page of the web app uses it. Other
+headings, controls, captions and body text keep D-018&#39;s stacks, and so do the server&#39;s own pages (message pages,
+the launch&#39;s error pages, the Canvas picker). Going back to Arial is a change of that one token.</li>
+<li>New tokens for corner radii (cards, pill buttons) and a soft card shadow mixed from the <code>backdrop</code> colour (the
+ink, black in dark mode); colours stay those of D-017.</li>
+<li>Sjøgrønn, Blågrå lys and Oransje appear only as decoration on the Mørk blå 2 welcome band, which keeps its colour in
+dark mode (D-176), and each is recorded as a non-text pairing on it (4.04, 7.22 and 3.42 : 1). Mørk blå 1, which
+the mock-ups also drew there, is left out: on Mørk blå 2 it has only 2.71 : 1. Blågrå lys gets a token of its own
+for this, <code>brand-blue-grey</code>, since <code>band</code> turns Mørk blå 2 in dark mode. The phase tiles also carry a short stripe
+each (Sjøgrønn, Mørk blå 1, Oransje, Mørk blå 2) beside the phase&#39;s written name; the stripe is decoration and says
+nothing the name does not.</li>
+<li>The learner&#39;s note under the player in Canvas says the points are for learning as one goes, not for an exam, as
+the privacy page and CLAUDE.md&#39;s formative rule say. The mock-up&#39;s «poenga tel ikkje på karakteren» is not used:
+a teacher may make the activity a graded Canvas assignment, and the gradebook then shows the points (LTI-012).
+The note shows to everyone who may not edit: the launch tells only that, so a course&#39;s teacher who is not a
+co-author sees it too, and its words hold for them.</li>
+<li>In H5P&#39;s player the larger answer rows and pill buttons stay out of Course Presentation, whose slides scale their
+text to fit, and off navigation buttons, whose bars are sized for 24 px controls (D-080).</li>
 <li>Every new mark keeps the fixed rules: an icon has its word beside it, a state is never colour alone, underlines
 only on links, no capitals, and decoration is hidden from screen readers.</li>
 <li><strong>Deviation from D-018</strong> until HVL&#39;s profile office (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>) and ALU agree (Q35); D-018 stands for every
@@ -16583,7 +16596,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–64, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-182; session log, steps 40–64)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-183; session log, steps 40–65)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -16591,13 +16604,13 @@ what is done, what is verified, and what is blocked.</p>
 <p>Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
 has a plan, tests first, a check and a decision; the owner merges.</p>
 <ul>
-<li><strong>65, on its own:</strong> the warmer look from the owner&#39;s mock-ups: the start page&#39;s band and cards, the activity page&#39;s header,
-Innsikt&#39;s tiles and bars, the phone view. Headings in Georgia need ALU&#39;s and HVL&#39;s agreement (D-018).</li>
 <li><strong>66–68, one plan, alongside the pilot:</strong> the software factory, with a person approving every merge and deployment: a weekly
 check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
 health report (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
-load test.</li>
+load test; the mock-ups&#39; new numbers (answers this week, new answers since yesterday, activities per phase), which
+need server work and a privacy check (D-183); HVL&#39;s answer on the headings in Georgia (Q35); «Gå til feltet» on a
+slow network, where H5P&#39;s own focus on its first field can win (found in step 65&#39;s slowed run).</li>
 </ul>
 <hr>
 <h3 id="progress--s0--specification" tabindex="-1">S0 — Specification ✅</h3>
@@ -17704,7 +17717,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q34</td><td>A secret scan of the repository. The owner switched on GitHub&#39;s secret scanning and push protection on 2026-11-27, with private vulnerability reporting, Dependabot alerts and code scanning (CodeQL, default setup; D-150) (the repository&#39;s Advanced Security settings; no check holds them); CI runs no scanner of its own (D-145). Open: name the scan HVL IT uses once the code lives with HVL</td><td>HVL IT</td><td>Nothing</td></tr>
 <tr>
-<td>Q35</td><td>HVL&#39;s profile (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose <code>#F5B5C0</code> for wrong answers among them? May Sjøgrønn, Oransje and Mørk blå 1 decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial</td><td>HVL (profil), ALU</td><td>Nothing; the pilot&#39;s look</td></tr>
+<td>Q35</td><td>HVL&#39;s profile (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose <code>#F5B5C0</code> for wrong answers among them? May Sjøgrønn, Blågrå lys and Oransje decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial</td><td>HVL (profil), ALU</td><td>Nothing; the pilot&#39;s look</td></tr>
 </tbody></table></div>
 <h3 id="progress--risk-register" tabindex="-1">Risk register</h3>
 <div class="table-wrap" role="region" aria-label="Table 4, Risk register" tabindex="0"><table><thead><tr>
@@ -22251,6 +22264,125 @@ $ npx vitest run --project tools                     639 passed (84 files)
 $ npx vitest run … archivedContentRemoval archiveRoutes adminRoutes adminHandOver apiDocs publishGuards   32 passed (6 files)
 $ npx vitest run … a11y/axeArchiveAdmin.a11y.test.ts      13 passed
 $ npx vitest run … e2e/archiveInCanvas.e2e.test.ts         1 passed</code></pre>
+</li>
+<li><p><strong>2026-12-01 · Step 65 (D-183): a warmer look from the owner&#39;s four mock-ups</strong> — the step of «Planned next» on its
+own, in one pull request, as the owner chose (look only; the new numbers wait for a step of their own).</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for steps 63 and 64</strong> (pull request #60, head <code>779bd85</code>): «Session gate» passed in run
+46714470896: the quick checks 2 min 55 s, the first test half 23 min 36 s, the second 16 min 54 s, the end-to-end
+tests 17 min 25 s, the accessibility suite 26 min 6 s. The image smoke test passed in 4 min 49 s (run
+46714471345), and code scanning passed. On <code>main</code> after #60 (<code>070bfc3</code>), «Session gate» (run 46721266264: the
+quick checks 3 min 54 s, the test halves 22 min 6 s and 24 min 13 s, the end-to-end tests 15 min 24 s, the
+accessibility suite 25 min 34 s), the image smoke test (run 46721266388, 4 min 37 s) and code scanning passed.</p>
+</li>
+<li><p><strong>The need.</strong> The pages worked and passed every accessibility check, but looked like a form. The owner drew four
+mock-ups on 2026-11-30 (the start page, an activity page, the <strong>Innsikt</strong> tab and a student on a phone in Canvas)
+and chose all four ideas on 2026-12-01, with the large headings in Georgia (D-183, a deviation from D-018 until
+HVL&#39;s profile office and ALU answer, Q35).</p>
+</li>
+<li><p><strong>What changed.</strong></p>
+<ul>
+<li><strong>Tokens:</strong> <code>font.display</code> (Georgia) for every web-app page&#39;s <code>h1</code>; corner radii for cards and pill buttons; a
+soft card shadow; <code>brand-blue-grey</code> (Blågrå lys); the welcome band&#39;s decoration recorded as non-text pairings
+on Mørk blå 2 in both modes (Sjøgrønn 4.04, Blågrå lys 7.22, Oransje 3.42 : 1; Mørk blå 1, at 2.71 : 1, is left
+out); Sjøgrønn and Oransje gain dark forms equal to their light ones.</li>
+<li><strong>Start page:</strong> a Mørk blå 2 welcome band with «Velkomen tilbake» and, for authors, the pill links «Lag ny
+aktivitet» and «Finn eit mønster»; decorative circles, hidden from screen readers and drawn only where they
+cannot lie behind text. Activities are rounded cards in a grid: the title link in the heading first in the
+reading order, then the type written beside its icon and the status, then role and last change. «Planlegg etter
+fasane» gives authors four tiles from <code>content/</code> (Forarbeid, Samling, Mellomarbeid, Etterarbeid), each phase
+opening the pattern catalogue filtered to it and Samling the guide; no counts.</li>
+<li><strong>Activity page:</strong> a breadcrumb «Aktivitetane dine › title» (<code>nav</code> «Her er du» with an ordered list, the page
+marked <code>aria-current</code>); the title in Georgia; a list «Om aktiviteten» with the status, the type beside its icon
+and, for editors, the phase; tabs 3 rem high.</li>
+<li><strong>Innsikt:</strong> the participation values as rounded tiles with a large number; bars 20 px thick (at most 24) with
+4 px rounded ends on a rounded track, lengths in percent, first attempt solid and latest striped; the tables
+stay.</li>
+<li><strong>Canvas, for those who may not edit:</strong> «Før du startar» as a rounded card, and a note under the player in nn,
+nb and en: «Til øving: poenga er for læring undervegs, ikkje for eksamen. Du kan halde fram der du slapp.» The
+mock-up&#39;s «poenga tel ikkje på karakteren» is not used, since a graded Canvas assignment does put the points in
+the gradebook (LTI-012, D-183).</li>
+<li><strong>H5P&#39;s player (theme CSS only):</strong> MultiChoice answer rows at least 3 rem high with a rounded ink-muted border;
+buttons at least 3 rem high and pill-shaped; Question Set&#39;s progress dots 1 rem, centres 24 px apart, the
+current one with a 3 px ring. Course Presentation&#39;s scaled slides and every navigation button keep H5P&#39;s sizes.</li>
+</ul>
+</li>
+<li><p><strong>Tests first:</strong> 19 web tests failed on the code before the change and 2 guards passed (a learner gets no band
+actions; a teacher no note), 5 theme tests and 1 heading test failed, and the 8 new token tests fail on <code>main</code>&#39;s
+<code>tokens.json</code>. Changed on purpose: the start page&#39;s «Ny aktivitet» is «Lag ny aktivitet» and the card writes the type
+without «Type:»; bar widths are percentages; the end-to-end publish test reads the status from the badge list.</p>
+</li>
+<li><p><strong>Reviews.</strong> The security review found no vulnerability. The code review and an independent read-only second read
+(repository files only) found, each corrected:</p>
+<ul>
+<li>the learner note promised that the points never count, which a graded assignment contradicts;</li>
+<li>without a viewBox each Innsikt bar took SVG&#39;s default 300 px width, so the tab scrolled sideways by 62 px on a
+390 px phone; the bars now fill their column and stay at most 24 px thick with larger text;</li>
+<li>the card grids&#39; fixed minimum column overflowed a phone at a larger text size;</li>
+<li>the band&#39;s circles could lie behind its text between 640 and 1,280 px;</li>
+<li>the band&#39;s pills had almost no visible focus ring, since the ring&#39;s outer tone is the band&#39;s colour; the two
+tones now swap on the band (white outside, Mørk blå 2 inside);</li>
+<li>the card put the status before the title in the reading order, and the type was not beside its icon;</li>
+<li>the 48 px button rule reached Course Presentation&#39;s and Interactive Book&#39;s footers, which are sized for 24 px
+controls, and the answer-row rule reached Course Presentation&#39;s scaled slides; and the button rule lost to the
+theme&#39;s 24 px rule (0,3,1) until it named the element;</li>
+<li>the progress dots could overlap at a large text size;</li>
+<li>the end-to-end publish test still looked for the removed «Status:» line;</li>
+<li>weak tests: the learner guard passed before the tiles could load, no test covered a non-editor&#39;s header, and
+the browser test did not check a page&#39;s width or the pills&#39; focus ring;</li>
+<li>found by the whole accessibility suite&#39;s text-spacing test (WCAG 1.4.12) on the start page: the band clipped
+its circles by hiding everything that overflowed it, so it could also have cut its own text; now only the
+circles&#39; own box clips them, and the band grows with its text;</li>
+<li>documents: D-183 said the shadow came from Mørk blå 2 and that the brand colours were drawn only on the band
+(the phase tiles&#39; stripes use them too), and that every page&#39;s <code>h1</code> is Georgia (the server&#39;s own pages keep
+Arial); the meeting brief&#39;s «On main» row lagged.</li>
+</ul>
+<p>The new browser checks (page width and focus ring) failed on the build from before the corrections, on the
+Innsikt tab at 390 px in all three colour modes and on the start page&#39;s ring in light mode, and pass after. The
+card-order, learner and non-editor tests each failed with their fix removed.</p>
+</li>
+<li><p><strong>Browser tests three ways</strong> (Evaluator Guide §5.1), the new accessibility file <code>axeWarmLook.a11y.test.ts</code> (25
+tests: the four screens in light, dark and forced colours at 1280 and 390 px, and the player&#39;s sizes on a phone)
+and the changed end-to-end test <code>publishWithReason.e2e.test.ts</code>. The accessibility file passed as written (72 s),
+with every answer 1.5 s late (344 s) and with every processor busy (117 s); an earlier version of it passed the
+same three ways before the review&#39;s corrections (80, 354 and 121 s). The end-to-end test passed as written (31 s)
+and with every processor busy (58 s). With every answer 1.5 s late it failed at «Gå til feltet», before the line
+this step changed: focus landed on the editor&#39;s title field, not on the image&#39;s alternative text. The same run
+on the code before this step (<code>c342efc</code>, rebuilt) fails at the same place in the same way, so it is not this
+step&#39;s: the page asks the editor to focus the field when the editor&#39;s frame has loaded, and on a slow network H5P
+builds its form and focuses its first field after that. It is listed in «Planned next» for a step of its own.</p>
+</li>
+<li><p><strong>Screenshots</strong> of the four screens in <code>nn</code> at 1280 and 390 px, before and after, light and dark, were sent to the
+owner during the step, with a draft e-mail to HVL&#39;s profile office for Q35 (not committed).</p>
+</li>
+<li><p><strong>Documents.</strong> D-183 (D-018&#39;s amendment note), spec 03&#39;s UD-002 note, Q35, the hand-off index (D-001…D-183,
+Q1–Q35, the ALU row), the status table&#39;s improvements row, «Planned next», the README&#39;s status and the meeting
+brief, the design-tokens README; <code>docs/TRACEABILITY.md</code>, <code>docs/site/index.html</code> and the conformance report
+regenerated.</p>
+</li>
+<li><p><strong>Check: the targeted check</strong> (D-160): the step changes pages, the design tokens and the H5P theme, not security,
+privacy, the database, sign-in, the launch or grades. Since tokens and the theme are shared, the whole
+accessibility suite ran (D-180), with the report, and so did the theme&#39;s browser tests. Output:</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 80, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (129 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run docs:api                                   exit 0
+$ npm run build                                      exit 0
+$ npx vitest run --project web                       824 passed (126 files)
+$ npx vitest run --project design-tokens             287 passed (7 files)
+$ npx vitest run --project hvl-h5p-theme             293 passed (26 files)
+$ npx vitest run --project tools                     639 passed (84 files)
+$ npx vitest run … hvlTheme hvlThemeIndicators (browser)   7 passed (2 files)
+$ npm run a11y:report -- --run                       680 passed (26 files); the run before the band's last
+    correction: 678 passed, 2 failed (the start page with the 1.4.12 text-spacing styles, corrected above)
+$ npm run a11y:report -- --check                     exit 0</code></pre>
 </li>
 </ul>
 
