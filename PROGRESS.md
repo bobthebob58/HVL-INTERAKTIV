@@ -5334,8 +5334,11 @@ Append one entry per session: date, session, what was done, gate output, and any
     address before the page's effects, which the keyboard journey guards) and one hard-to-read test line, now plain.
     No security review: the change moves focus only.
   - **Browser tests:** none changed, so the three-way rule does not apply.
-  - **Documents.** The page's header; the README's status (steps 1–61 on `main`). The conformance report stays as
-    step 61 recorded it, since the whole suite did not run here.
+  - **Documents.** The page's header; the README's status (steps 1–61 on `main`). The conformance report keeps step
+    61's recorded run, since the whole suite did not run here; it is regenerated from its sources, which count the
+    new test under UD-006. That was missed at first: GitHub's quick checks failed on the report
+    (`npm run a11y:report -- --check`), and the next commit regenerated it. A narrowed run must still regenerate the
+    report.
   - **Check: the targeted check** (D-160): a page changes, and nothing in security, privacy, the database, sign-in or
     the build. The accessibility suite ran here only in the three files that open the guide page, at the owner's
     choice (2026-12-01): the change moves focus on that page only, and GitHub runs the whole suite on the pull
@@ -5356,4 +5359,5 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest related --run GuideView.tsx CatalogueArrival.test.tsx   40 passed (5 files)
   $ npx vitest run --project tools                     616 passed (83 files)
   $ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
+  $ npm run a11y:report && npm run a11y:report -- --check   exit 0 (after GitHub's quick checks failed on it)
   ```
