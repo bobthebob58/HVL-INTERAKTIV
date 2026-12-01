@@ -30,6 +30,8 @@ export const LEARNING_DESIGN_ERROR_STATUS = {
   'hvl:owner-only': 403,
   /** The person cannot be added as a co-author: not findable HVL staff, e.g. a student author (D-090). */
   'hvl:coauthor-not-eligible': 400,
+  /** An admin's hand-over names someone who cannot own it: not findable HVL staff, or the owner already (D-182). */
+  'hvl:owner-not-eligible': 400,
   /** The activity already has the most co-authors allowed (D-090). */
   'hvl:coauthor-limit': 409,
   /**

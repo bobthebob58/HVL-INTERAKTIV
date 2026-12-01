@@ -28,8 +28,11 @@ export const BANK_LISTED_ACTION = 'content.bank.list';
 /** The audit action of a removed bank listing. */
 export const BANK_UNLISTED_ACTION = 'content.bank.unlist';
 
-/** Why a listing was removed: by the owner, or because the activity was unpublished or made private (D-091). */
-export type BankUnlistCause = 'owner' | 'unpublish' | 'private';
+/**
+ * Why a listing was removed: by the owner, because the activity was unpublished or made private (D-091), or because
+ * an admin handed it to a new owner, who did not choose the listing (D-182).
+ */
+export type BankUnlistCause = 'owner' | 'unpublish' | 'private' | 'handover';
 
 /** The part of the client (or a transaction) these writes use. */
 export type BankListingClient = Pick<Database, '$executeRaw' | 'auditEvent'>;
@@ -88,7 +91,7 @@ export async function listInBank(
  * Removes an activity's bank listing, if it has one, and audits it with the cause.
  * @param client - The database or the caller's transaction (the publish flow's or the sharing route's).
  * @param change - The activity and the person whose request removes the listing.
- * @param cause - The owner's unlisting, or the unpublish or change to private that ends it.
+ * @param cause - The owner's unlisting, the unpublish or change to private that ends it, or a hand-over.
  * @returns True when a listing was removed.
  * @spec PROD-007
  */

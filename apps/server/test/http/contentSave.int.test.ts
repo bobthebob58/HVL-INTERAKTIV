@@ -87,12 +87,12 @@ describeWithServices('H5P content over HTTP', () => {
     for (const res of await Promise.all(calls)) expect(res.status).toBe(403); // Assert
   });
 
-  it('[H5P-006] an unrelated colleague cannot delete; the owner can, and the activity is gone afterwards', async () => {
+  it('[H5P-006] an unrelated colleague cannot delete; the owner can, and the delete archives the activity', async () => {
     const id = await create(); // Arrange
-    // Act and assert: the colleague's delete is refused; the owner's succeeds and leaves nothing behind
+    // Act and assert: the colleague's delete is refused; the owner's archives it (D-181), so it cannot be opened
     expect((await requestAs(tb.app, colleague, 'delete', `/h5p/content/${id}`)).status).toBe(403);
     expect((await requestAs(tb.app, owner, 'delete', `/h5p/content/${id}`)).status).toBe(204);
-    expect(await tb.db.h5PContent.findUnique({ where: { id } })).toBeNull();
+    expect((await tb.db.h5PContent.findUnique({ where: { id } }))?.archivedAt).toBeInstanceOf(Date);
     expect((await requestAs(tb.app, owner, 'get', `/h5p/params/${id}`)).status).toBe(403);
   });
 

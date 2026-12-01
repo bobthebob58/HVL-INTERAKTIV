@@ -40,6 +40,9 @@ model H5PContent {
   /// The owner of `sourceContentId` when this copy was made (PROD-007, D-092), for attribution; the name is read
   /// when the copy is shown. Null for an original, and set to null when that account is deleted.
   sourceAuthorUserId String?           @db.Uuid
+  /// When the owner or an admin archived the activity (PROD-016, D-181); null while it is live. An archived activity
+  /// is hidden everywhere and can be restored; the removal job deletes it 30 days after this moment.
+  archivedAt         DateTime?
 
   owner            User                        @relation("ContentOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
   sourceAuthor     User?                       @relation("ContentSourceAuthor", fields: [sourceAuthorUserId], references: [id], onDelete: SetNull)
@@ -58,6 +61,8 @@ model H5PContent {
   @@index([mainLibrary])
   // WHY: the content bank page lists the bank-listed activities, newest listing first (D-091).
   @@index([bankListedAt])
+  // WHY: the removal job finds the activities archived 30 days ago, and the start page lists an owner's archive (D-181).
+  @@index([archivedAt])
 }
 
 /// A file used by an activity (image, video, audio). The bytes live in S3 under `s3Key`.

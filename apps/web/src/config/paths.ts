@@ -55,6 +55,12 @@ export const problemHref = (locale: Locale, from?: string | null): string =>
 
 /** The new-activity page. */
 export const NEW_ACTIVITY_PATH = '/aktivitet/ny';
+/** The start page's query that says an activity was just archived (PROD-016). */
+export const ARCHIVED_QUERY = 'arkivert';
+/** The start page after an archive: it says where the activity went (PROD-016). */
+export const ARCHIVED_HOME_PATH = `/?${ARCHIVED_QUERY}=1`;
+/** The admin page (PROD-017); admins only. */
+export const ADMIN_PATH = '/admin';
 /** Express's Feide login (apps/server/src/auth/feide/feideLoginRoutes.ts). */
 export const LOGIN_PATH = '/auth/feide/login';
 /** Express's logout, a POST with the CSRF token (D-057). */

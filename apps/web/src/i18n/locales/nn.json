@@ -124,7 +124,14 @@
     "type": "Type: {{type}}",
     "role": "Rolle: {{role}}",
     "updated": "Sist endra {{date}}",
-    "learner": "Du er logga inn som student. Aktivitetane dine finn du i Canvas."
+    "learner": "Du er logga inn som student. Aktivitetane dine finn du i Canvas.",
+    "archivedNotice": "Aktiviteten er arkivert. Du finn han under «Arkivert» nedst på sida, og kan hente han fram att i 30 dagar.",
+    "archivedHeading": "Arkivert",
+    "archivedIntro": "Arkiverte aktivitetar er gøymde for alle. Du kan hente kvar av dei fram att fram til datoen som står ved han. Etter det blir han sletta for godt, saman med lagra framgang og resultat.",
+    "removeAfter": "Blir sletta {{date}}",
+    "restore": "Hent fram att",
+    "restored": "«{{title}}» er henta fram att.",
+    "restoreFailed": "Klarte ikkje å hente fram att «{{title}}». Prøv igjen."
   },
   "activity": {
     "tabsLabel": "Aktiviteten",
@@ -189,6 +196,7 @@
     "staff1": "Vi lagrar namnet ditt, slik at medforfattarar kan finne deg, og kva aktivitetar du eig eller er medforfattar av. E-postadressa di blir ikkje lagra på kontoen din.",
     "staff2": "Vi hugsar kva meldingar du har lukka. Innloggingar og utloggingar blir logga slik det står ovanfor, med ein kontrollverdi av IP-adressa di. Opningar frå Canvas med ei lærar- eller forfattarrolle (også når du vel aktivitetar å leggje inn), og koplingar av Canvas- og Feide-kontoen din, blir logga med tidspunktet og nummeret for kontoen din, men utan IP-adressa. Loggen blir sletta etter 2 år.",
     "staff3": "Kollegaer ved HVL som lagar aktivitetar, kan sjå namnet ditt når dei søkjer etter medforfattarar, på aktivitetar du har lagt i innhaldsbanken, og på kopiar av aktivitetane dine. I søket kan dei finne deg i 13 månader etter at du sist logga inn med Feide som tilsett. Studentar kan ikkje søkje etter deg.",
+    "staff4": "Ein administrator kan sjå kva aktivitetar du eig, og overlate dei til ein annan tilsett, til dømes når du sluttar ved HVL. Ein aktivitet du arkiverer, er gøymd for alle og blir sletta for godt etter 30 dagar, saman med det studentane har lagra i han.",
     "safetyHeading": "Lagring og tryggleik",
     "safety1": "Tenesta sender opplysningane kryptert til databasen og lagringa ho bruker. HVL skal lagre dei kryptert i Noreg eller EØS, også reservekopiane.",
     "safety2": "Sidene hentar ikkje skript, skrifter eller sporing frå andre nettstader. Unntaket er video frå ei videoteneste HVL har godkjent, til dømes Panopto, når ein lærar har lagt inn ein slik video.",
@@ -286,6 +294,7 @@
     "navPlanner": "Planleggar",
     "navBank": "Innhaldsbank",
     "navMappe": "Mappe",
+    "navAdmin": "Administrasjon",
     "authorsOnly": "Berre tilsette og studentar med forfattarrolle har tilgang til denne sida.",
     "pageTitle": "Læringsdesign",
     "heading": "Studentaktiv læring med «HVL læringsdesign»",
@@ -795,5 +804,45 @@
       "unavailable": "Funna frå sjekken er berre for dei som kan redigere aktiviteten.",
       "openCheck": "Opne Sjekk og publiser"
     }
+  },
+  "archive": {
+    "heading": "Arkiver aktiviteten",
+    "intro": "Når du arkiverer aktiviteten, blir han gøymd for alle med ein gong. Du kan hente han fram att frå startsida i 30 dagar. Etter det blir han sletta for godt.",
+    "button": "Arkiver",
+    "question": "Arkivere «{{title}}»?",
+    "consequence": "Aktiviteten blir gøymd for alle med ein gong. Du kan hente han fram att i 30 dagar. Etter det blir han sletta for godt, saman med lagra framgang og resultat.",
+    "canvasOne": "Han er lagd inn i eitt emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "canvasOther": "Han er lagd inn i {{count}} emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "canvasUnknown": "Er han lagd inn i Canvas, ser studentane der «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "confirm": "Arkiver",
+    "failed": "Klarte ikkje å arkivere aktiviteten. Prøv igjen."
+  },
+  "admin": {
+    "pageTitle": "Administrasjon",
+    "heading": "Administrasjon",
+    "intro": "Her ser du alle aktivitetane i HVL Interaktiv, kven som eig dei, og om dei er utkast, publiserte eller arkiverte. Du kan arkivere ein aktivitet, hente han fram att og overlate han til ein annan tilsett. Du ser ingen svar eller resultat frå studentar.",
+    "adminsOnly": "Berre administratorar kan opne denne sida.",
+    "searchLabel": "Søk etter tittel eller eigar",
+    "searchButton": "Søk",
+    "tableCaption": "Alle aktivitetar ({{count}})",
+    "colTitle": "Tittel",
+    "colOwner": "Eigar",
+    "colState": "Status",
+    "colUpdated": "Sist endra",
+    "colActions": "Handlingar",
+    "ownerUnknown": "Ukjent namn",
+    "stateArchived": "Arkivert, blir sletta {{date}}",
+    "handOver": "Overlat",
+    "archived": "«{{title}}» er arkivert.",
+    "empty": "Ingen aktivitetar passar med søket.",
+    "pagesLabel": "Sider",
+    "previous": "Førre side",
+    "next": "Neste side",
+    "pageOf": "Side {{page}} av {{pages}}",
+    "handOverTitle": "Overlate «{{title}}»",
+    "handOverIntro": "Vel kven som skal eige aktiviteten. Den som eig han no, mistar tilgangen. Er den nye eigaren medforfattar, blir hen eigar i staden. Aktiviteten blir teken ut av innhaldsbanken. Berre tilsette ved HVL kan finnast.",
+    "giveTo": "Gi til {{name}}",
+    "handOverFailed": "Klarte ikkje å overlate aktiviteten. Prøv igjen.",
+    "handedOver": "«{{title}}» er overlaten til {{name}}."
   }
 }

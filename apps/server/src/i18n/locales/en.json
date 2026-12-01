@@ -183,6 +183,7 @@
       "learnerStateResetNeeded": "This change alters the structure of the activity, and others have saved progress in it. Confirm that their progress should be reset, or save the change as a new version.",
       "ownerOnly": "Only the owner of the activity can do this.",
       "coauthorNotEligible": "This person cannot be added as a co-author. Only HVL staff can be co-authors.",
+      "ownerNotEligible": "This person cannot take over the activity. Choose an HVL staff member other than the current owner.",
       "coauthorLimit": "The activity already has as many co-authors as allowed.",
       "bankNotEligible": "Only published activities shared with all of HVL or more widely can be added to the content bank.",
       "duplicateNotAllowed": "You cannot make a copy of this activity.",

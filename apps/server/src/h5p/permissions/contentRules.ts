@@ -3,7 +3,7 @@
  *
  * Why: the permission matrix must be provable cell by cell (H5P-006 "Verify"). Keeping the decisions free of
  *      I/O lets a table-driven test cover every combination of role, view, relation, status and visibility.
- * Spec: H5P-006, PROD-004, PROD-006, LTI-007
+ * Spec: H5P-006, PROD-004, PROD-006, PROD-016, LTI-007
  * Invariants:
  *   - Anything not listed in the matrix is denied, including unknown enum values and `ContentPermission.Embed`.
  *   - Decisions read the actor's explicit fields and the view, never `user.id` (D-036), so a wrong view fails
@@ -11,7 +11,9 @@
  *   - A draft is never visible to a learner, not even through an LTI launch (PROD-004).
  *   - An LTI launch reveals a published activity to the learner or author it was launched for (D-060); it never
  *     grants Edit, Delete or Download.
- *   - Unknown content (no facts) is denied for every per-activity permission.
+ *   - Unknown content (no facts) is denied for every per-activity permission; so is an archived one, whose facts the
+ *     repository does not give (D-181).
+ *   - Delete archives the activity (D-181): only its owner or an admin may; a co-author may edit but not delete.
  * Collaborators: ../HvlPermissionSystem.ts (the caller), ./ContentAccessRepository.ts (facts),
  *   ../HvlH5pUser.ts (actor and views), ./userDataRules.ts (uses `View` for own state).
  * Tests: apps/server/test/h5p/permissions/contentMatrix.test.ts,
@@ -122,12 +124,18 @@ export function decideContent(
       // WHY: either view may view; the player runs in the state view and the editor in the account view.
       return facts !== undefined && mayView(actor, facts);
     case ContentPermission.Edit:
-    case ContentPermission.Delete:
     case ContentPermission.Download:
       return (
         account &&
         facts !== undefined &&
         (actor.role === 'admin' || (actor.role === 'author' && isOwnerOrCoAuthor(actor, facts)))
+      );
+    case ContentPermission.Delete:
+      // SPEC-DEVIATION: D-181 — a delete archives the activity, which only its owner or an admin may do (PROD-016).
+      return (
+        account &&
+        facts !== undefined &&
+        (actor.role === 'admin' || (actor.role === 'author' && facts.ownerUserId === actor.accountId))
       );
     default:
       // SECURITY: Embed and unknown values are not in the matrix, so they are denied.

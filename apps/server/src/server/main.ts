@@ -34,7 +34,7 @@
  * Collaborators: ./createApp.ts, ./studioServices.ts, ../h5p/createH5pRuntime.ts, ../lti/platforms/syncLtiPlatforms.ts,
  *   ../lti/platforms/reencryptPlatformKeys.ts, ../lti/storage/LtiRecordCleanupJob.ts, ../grades/GradeJobEnqueuer.ts,
  *   ../grades/GradeSyncWorker.ts, ../grades/GradeSubjectCleanupJob.ts, ../privacy/purge/RetentionPurgeJob.ts,
- *   ../privacy/auditRetention/AuditRetentionJob.ts,
+ *   ../privacy/auditRetention/AuditRetentionJob.ts, ../content/ArchivedContentRemovalJob.ts,
  *   ../lti/nrps/nrpsServices.ts, ../config/env.ts, ../config/storageResidency.ts, ../config/validationContext.ts,
  *   ../validation/validateContent.ts, ../learningDesign/content/loadStudioContent.ts, ../web/nextWebApp.ts,
  *   ../web/webRoutes.ts (`webUpgrades`), ../learningDesign/mappe/pdf/pdfAvailability.ts, ./serverProcess.ts,
@@ -46,6 +46,7 @@ import type { Server } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import type { Env } from '../config/env.js';
 import { deploymentLocations } from '../config/storageResidency.js';
+import { serverArchiveRemovalJob } from '../content/ArchivedContentRemovalJob.js';
 import { loadValidationContext } from '../config/validationContext.js';
 import { GradeJobEnqueuer } from '../grades/GradeJobEnqueuer.js';
 import { GradeSubjectCleanupJob } from '../grades/GradeSubjectCleanupJob.js';
@@ -165,6 +166,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
     new GradeSubjectCleanupJob({ db, redis, logger }),
     new RetentionPurgeJob({ db, redis, logger, env }),
     new AuditRetentionJob({ db, redis, logger }),
+    serverArchiveRemovalJob({ db, redis, logger, storage: h5p.editor.contentStorage }),
     // WHY: a server that stood still for a second or more says so in its log (NFR-002, D-144).
     new EventLoopWatch(logger),
   ];

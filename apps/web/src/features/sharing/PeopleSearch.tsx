@@ -11,19 +11,21 @@
  *     is sent 300 ms after the last change, and only the latest answer is shown.
  *   - A11Y: the field has a visible label and a hint (WCAG 3.3.2); the number of results is announced politely in a
  *     status region (WCAG 4.1.3), focus stays in the field while typing.
- *   - People already on the list (`exclude`) are not offered again.
+ *   - People already on the list (`exclude`) are not offered again. The admin page's hand-over asks its own search
+ *     with the same rules and names each button «Gi til <namn>» (D-182).
  *   - A 429 is explained in words (wait a minute); any other refusal shows the server's message (e.g. a student
  *     author's `hvl:sharing-not-allowed`).
  *   - PRIVACY: the query lives only in the field and the request; it is never stored.
  * Collaborators: ../../api/collaborationApi.ts (`searchPeople`), ../../config/typedText.ts, ./CoAuthorSection.tsx,
- *   ./SharingFeedback.tsx.
+ *   ./SharingFeedback.tsx, ../admin/HandOverDialog.tsx (with the admin search, ../../api/adminApi.ts).
  * Tests: apps/web/test/features/PeopleSearch.test.tsx
  */
 'use client';
 
-import type { Person } from '@hvl-interaktiv/api-contract';
+import type { PeopleSearchResponse, Person } from '@hvl-interaktiv/api-contract';
 import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { useApiAuth } from '../../api/ApiAuthContext';
+import type { ApiAuth, ApiResult } from '../../api/apiRequest';
 import { searchPeople } from '../../api/collaborationApi';
 import { cleanOneLine } from '../../config/typedText';
 import { useLocale } from '../../i18n/LocaleContext';
@@ -45,6 +47,10 @@ export interface PeopleSearchProps {
   readonly exclude: ReadonlySet<string>;
   /** Adds a person; the search keeps focus in its field afterwards. */
   readonly onAdd: (person: Person) => void;
+  /** The search to ask; the co-author search by default, the admin page's own for a hand-over (D-182). */
+  readonly search?: (query: string, auth: ApiAuth) => Promise<ApiResult<PeopleSearchResponse>>;
+  /** Each result's button text; «Legg til <namn>» by default. */
+  readonly actionLabel?: (name: string) => string;
 }
 
 /**
@@ -60,7 +66,7 @@ type Found = { readonly people: readonly Person[] } | { readonly error: string }
 
 /** The search field and its results; the field's element is passed to `ref`, so a caller can focus it. */
 export const PeopleSearch = forwardRef<HTMLInputElement, PeopleSearchProps>(function PeopleSearch(
-  { exclude, onAdd },
+  { exclude, onAdd, search = searchPeople, actionLabel },
   ref,
 ) {
   const locale = useLocale();
@@ -80,7 +86,7 @@ export const PeopleSearch = forwardRef<HTMLInputElement, PeopleSearchProps>(func
       return;
     }
     const timer = window.setTimeout(() => {
-      void searchPeople(trimmed, auth).then((result) => {
+      void search(trimmed, auth).then((result) => {
         // WHY: a slower answer to an older query must not replace the answer to the current one.
         if (asked !== latest.current) return;
         if (result.ok) setFound({ people: result.data.people });
@@ -89,7 +95,7 @@ export const PeopleSearch = forwardRef<HTMLInputElement, PeopleSearchProps>(func
       });
     }, SEARCH_PAUSE_MS);
     return () => window.clearTimeout(timer);
-  }, [query, auth, locale]);
+  }, [query, auth, locale, search]);
 
   const people = found && 'people' in found ? found.people.filter((p) => !exclude.has(p.userId)) : undefined;
   const count =
@@ -125,7 +131,9 @@ export const PeopleSearch = forwardRef<HTMLInputElement, PeopleSearchProps>(func
           {people.map((person) => (
             <li key={person.userId} className="mt-2">
               <button type="button" className="button-secondary" onClick={() => onAdd(person)}>
-                {t('sharing.addPerson', locale, { name: shownName(person, locale) })}
+                {actionLabel
+                  ? actionLabel(shownName(person, locale))
+                  : t('sharing.addPerson', locale, { name: shownName(person, locale) })}
               </button>
             </li>
           ))}

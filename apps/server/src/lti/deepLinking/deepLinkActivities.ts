@@ -4,13 +4,13 @@
  * Why: LTI-005 lets an author pick existing activities to place in Canvas; these are their own and co-authored
  *      activities (D-061). Drafts are listed so the author sees them, but cannot be returned to Canvas (LTI-005
  *      acceptance, PROD-004).
- * Spec: LTI-005, PROD-005, PROD-004, LTI-012
+ * Spec: LTI-005, PROD-005, PROD-004, PROD-016, LTI-012
  * Invariants:
  *   - SPEC-DEVIATION: D-101 (amendment of 2026-11-05, S6 step 8) — LTI-005 is built only in part: no content bank in
  *     the list and no «Create new» from a pattern; both pass to HVL's bachelor students
  *     (docs/handoff/canvas-studio.md).
  *   - Only activities the author owns or co-authors are listed or accepted; anything else is "not available" (404),
- *     whether it exists or not.
+ *     whether it exists or not. An archived activity is neither listed nor accepted (PROD-016, D-181).
  *   - A chosen draft is refused with 409 `hvl:deep-link-draft`, before any JWT is signed.
  *   - The list is bounded and ordered by last change, newest first.
  *   - For a graded placement each activity that can never send Canvas a score carries the reason (D-115,
@@ -18,7 +18,7 @@
  * Collaborators: ./deepLinkRoutes.ts, ./deepLinkItems.ts, ./noScoreActivities.ts, ../../http/authErrors.ts,
  *   ../../h5p/contentIds.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinkActivities.int.test.ts,
- *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts
+ *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts
  */
 import { isContentUuid } from '../../h5p/contentIds.js';
 import { authError } from '../../http/authErrors.js';
@@ -42,7 +42,9 @@ export interface PickerActivity {
   readonly noScore?: NoScoreReason;
 }
 
+// WHY: an archived activity cannot be placed in Canvas, as it cannot be opened there (D-181).
 const ownOrCoAuthored = (userId: string) => ({
+  archivedAt: null,
   OR: [{ ownerUserId: userId }, { collaborators: { some: { userId } } }],
 });
 

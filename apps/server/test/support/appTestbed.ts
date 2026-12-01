@@ -13,7 +13,7 @@
  *     their content and audit rows, every activity `activity` saved (whoever owns it) and the S3 buckets. It never
  *     touches LTI, staff or run-author accounts of another testbed; the demo Feide subjects are the same in every
  *     process, so suites that sign in with them run one at a time (the e2e and a11y configs run files in turn).
- *   - With `runAuthor`, the mock Feide's `author` is new in this run (./runFeideAuthor.ts), so `close` removes it.
+ *   - `runAuthor` (`runAdmin`) makes the mock's `author` (`admin`, alone in `ADMIN_FEIDE_IDS`) new; close removes it.
  *   - Every log line is kept in `logs` so tests can prove that no token or personal value was logged.
  *   - The studio content is the repository's `content/`, loaded as main.ts loads it, unless a test passes its own
  *     (e.g. ./renamedPhaseLabels.ts); `close` closes the studio's services as main.ts's shutdown does.
@@ -45,7 +45,7 @@ import { capturedLogger } from './capturedLogger.js';
 import { gradeBridgeInputs } from './gradeBridgeInputs.js';
 import { scopedTo } from './issuerScopedPlatforms.js';
 import { uniqueName } from './services.js';
-import { accountOfFeideUser, feideSubjectHashes, giveRunAuthor } from './runFeideAuthor.js';
+import { accountOfFeideUser, feideSubjectHashes, giveRunPeople } from './runFeideAuthor.js';
 import { removeTestBucket } from './storageFixtures.js';
 import { syntheticLibraryDir, type SyntheticLibrary } from './syntheticLibraries.js';
 import { HTTP_TEST_LIBRARIES } from './tenTypeLibraries.js';
@@ -77,8 +77,8 @@ export interface AppTestbed extends App {
  * Starts the app, the mock Canvas and the mock Feide.
  * @param libraries - The installed H5P libraries (default: the HTTP test set).
  * @param options - `web`: a web app (a stub, or the built one from `loadWebApp`) mounted as main.ts mounts it;
- *   `runAuthor`: the mock Feide's `author` gets a Feide ID of this run (./runFeideAuthor.ts); `studioContent`: the
- *   studio content instead of the repository's `content/`; `nrps`: count each launched course's learners (LTI-008).
+ *   `runAuthor`/`runAdmin`: the mock Feide's `author`/`admin` gets a Feide ID of this run (./runFeideAuthor.ts);
+ *   `studioContent`: the studio content instead of the repository's `content/`; `nrps`: count launched learners.
  * @returns The testbed.
  */
 export async function openAppTestbed(
@@ -86,6 +86,7 @@ export async function openAppTestbed(
   options: {
     web?: Pick<WebApp, 'dev' | 'handle'>;
     runAuthor?: boolean;
+    runAdmin?: boolean;
     studioContent?: StudioContent;
     nrps?: boolean;
   } = {},
@@ -96,11 +97,12 @@ export async function openAppTestbed(
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const toolUrl = `http://localhost:${(server.address() as AddressInfo).port}`;
   const mock = await startMockPlatform({ toolUrl });
-  if (options.runAuthor) giveRunAuthor(mock.feide);
+  const people = giveRunPeople(mock.feide, options);
   const buckets = { content: uniqueName('content'), temporary: uniqueName('temporary') };
   const env = loadEnv({
     ...process.env,
     ...mock.env,
+    ...people,
     PUBLIC_BASE_URL: toolUrl,
     H5P_LIBRARY_DIR: syntheticLibraryDir(libraries),
     S3_CONTENT_BUCKET: buckets.content,

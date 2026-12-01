@@ -150,19 +150,20 @@ export class ContentPublisher {
    * @param by - Who unpublishes.
    * @param request - The checked `updatedAt`.
    * @returns The new status and `updatedAt`.
-   * @throws HttpError 409 `hvl:content-changed`; 404 `hvl:activity-unavailable` when it has disappeared.
+   * @throws HttpError 409 `hvl:content-changed`; 404 `hvl:activity-unavailable` when it is gone or archived.
    */
   async unpublish(contentId: string, by: Publisher, request: UnpublishRequest): Promise<UnpublishResponse> {
     const { db } = this.deps;
     const row = await db.h5PContent.findUnique({
-      where: { id: contentId },
+      where: { id: contentId, archivedAt: null },
       select: { id: true, status: true, updatedAt: true },
     });
     if (!row) throw authError('hvl:activity-unavailable');
     if (!sameMoment(row.updatedAt, request.updatedAt)) throw authError('hvl:content-changed');
     return db.$transaction(async (tx) => {
+      // WHY: an archive keeps `updatedAt`, so the archive is part of the condition: an archived activity stays as it is.
       const { count } = await tx.h5PContent.updateMany({
-        where: { id: row.id, updatedAt: row.updatedAt },
+        where: { id: row.id, updatedAt: row.updatedAt, archivedAt: null },
         data: { status: 'draft', publishedAt: null },
       });
       if (count === 0) throw authError('hvl:content-changed');

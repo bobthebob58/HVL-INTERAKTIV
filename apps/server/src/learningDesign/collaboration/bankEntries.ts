@@ -5,10 +5,11 @@
  * Why: PROD-007 lets colleagues find activities to copy and adapt. D-091 shows each with its title, type, phase,
  *      purpose, minutes, outcomes and the owner's name, to HVL staff authors only (as amended, never a student
  *      author, a learner or a Canvas launch).
- * Spec: PROD-007, PED-030, PED-032, DATA-002
+ * Spec: PROD-007, PROD-016, PED-030, PED-032, DATA-002
  * Invariants:
  *   - Only activities that are published, listed and shared with HVL or wider are read, and each passes the same
- *     View rule as every other route (`decideContent`), so the bank never shows what the reader could not open.
+ *     View rule as every other route (`decideContent`), so the bank never shows what the reader could not open. An
+ *     archived activity is not read; its listing shows again when it is restored (PROD-016, D-181).
  *   - PRIVACY: an entry never carries the rationale or the course code (the source author's own planning, D-092),
  *     nor any user ID, e-mail address or co-author; the owner's display name is read now, so a renamed owner shows
  *     their current name, and an empty one is null.
@@ -22,7 +23,8 @@
  * Collaborators: ./contentBank.ts (`BANK_VISIBILITIES`), ./staffEligibility.ts, ../../h5p/permissions/contentRules.ts,
  *   ../metadata/learnerInfoFields.ts, ../metadata/learningDesignRecord.ts, ../../validation/activityLanguage.ts,
  *   ../http/collaborationRoutes.ts.
- * Tests: apps/server/test/learningDesign/collaboration/bankList.int.test.ts
+ * Tests: apps/server/test/learningDesign/collaboration/bankList.int.test.ts,
+ *   apps/server/test/content/archivedHidden.int.test.ts
  */
 import { ContentPermission } from '@lumieducation/h5p-server';
 import type { BankEntry, BankList } from '@hvl-interaktiv/api-contract';
@@ -74,6 +76,8 @@ export async function readBank(db: Database, reader: Principal, now: Date = new 
   const rows = await db.h5PContent.findMany({
     where: {
       status: 'published',
+      // WHY: an archived activity leaves the bank at once and comes back with its listing when restored (D-181).
+      archivedAt: null,
       bankListedAt: { not: null },
       visibility: { in: [...BANK_VISIBILITIES] },
       owner: findableStaffWhere(now),

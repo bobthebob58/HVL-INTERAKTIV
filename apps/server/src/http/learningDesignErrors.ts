@@ -35,6 +35,7 @@ export const LEARNING_DESIGN_ERROR_KEYS = {
   'hvl:learner-state-reset-needed': 'learningDesign.error.learnerStateResetNeeded',
   'hvl:owner-only': 'learningDesign.error.ownerOnly',
   'hvl:coauthor-not-eligible': 'learningDesign.error.coauthorNotEligible',
+  'hvl:owner-not-eligible': 'learningDesign.error.ownerNotEligible',
   'hvl:coauthor-limit': 'learningDesign.error.coauthorLimit',
   'hvl:bank-not-eligible': 'learningDesign.error.bankNotEligible',
   'hvl:duplicate-not-allowed': 'learningDesign.error.duplicateNotAllowed',

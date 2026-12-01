@@ -1,6 +1,6 @@
 /**
- * runFeideAuthor — gives a test bed's mock Feide an author who exists only in this run, and finds the account a
- * mock Feide user signed in to.
+ * runFeideAuthor — gives a test bed's mock Feide an author, and when asked an admin, who exist only in this run, and
+ * finds the account a mock Feide user signed in to.
  *
  * Why: the mock Feide's demo users have the same Feide IDs in every process, so their accounts outlive the run that
  *      created them (an interrupted run, or a developer's own sign-in). ./appTestbed.ts removes only the Feide users
@@ -8,11 +8,12 @@
  *      stayed: 3 000+ activities on its start page, and its notice dismissals, which hid the formative-use notice
  *      from every later accessibility run. An author whose Feide ID and subject belong to one run is always new, so
  *      the test bed's close removes it with its content, its dismissals and its acknowledgements.
- * Spec: NFR-004, AUTH-002, DATA-002
+ * Spec: NFR-004, AUTH-002, DATA-002, PROD-017
  * Invariants:
  *   - The run author replaces the mock's `author` (so `nextLogin('author')` and the default login sign it in) and
  *     keeps the demo author's name, organisation, affiliations and groups, so the same roles apply (AUTH-002); only
- *     the Feide ID (`author.<random>@hvl.no`) and `sub` differ.
+ *     the Feide ID (`author.<random>@hvl.no`) and `sub` differ. The run admin (`admin.<random>@hvl.no`) is HVL staff
+ *     whose Feide ID the test bed puts in `ADMIN_FEIDE_IDS`, so only it signs in as admin (D-182).
  *   - Accounts are found by the keyed subject hash (D-055), never by name or e-mail; a test bed's cleanup takes only
  *     the Feide accounts whose subject is one of its own mock's users (`feideSubjectHashes`), so a test bed closing
  *     in another process never removes this run's author.
@@ -33,6 +34,41 @@ export const AUTHOR_KEY = 'author';
 
 /** A browser context's cookies and storage, as Playwright saves them. */
 export type BrowserStorage = Awaited<ReturnType<BrowserContext['storageState']>>;
+
+/** The mock Feide key of the admin a test bed adds when asked (`runAdmin`, D-182). */
+export const ADMIN_KEY = 'admin';
+
+/**
+ * Adds an HVL staff member whose Feide ID and subject are new, to be named in `ADMIN_FEIDE_IDS`.
+ * @param feide - The test bed's own mock Feide.
+ * @returns The run admin's Feide ID.
+ */
+export function giveRunAdmin(feide: MockFeide): string {
+  const feideId = `${ADMIN_KEY}.${randomBytes(6).toString('hex')}@hvl.no`;
+  feide.addUser({
+    key: ADMIN_KEY,
+    feideId,
+    name: 'Ada Administrator',
+    email: feideId,
+    realm: 'hvl.no',
+    affiliations: ['member', 'employee', 'staff'],
+  });
+  return feideId;
+}
+
+/**
+ * Gives the mock Feide this run's author and, when asked, this run's admin.
+ * @param feide - The test bed's own mock Feide.
+ * @param options - Which of the two the test bed asks for.
+ * @returns The environment the admin needs (`ADMIN_FEIDE_IDS`), or nothing.
+ */
+export function giveRunPeople(
+  feide: MockFeide,
+  options: { readonly runAuthor?: boolean; readonly runAdmin?: boolean },
+): { ADMIN_FEIDE_IDS?: string } {
+  if (options.runAuthor) giveRunAuthor(feide);
+  return options.runAdmin ? { ADMIN_FEIDE_IDS: giveRunAdmin(feide) } : {};
+}
 
 /**
  * Replaces the mock Feide's `author` with one whose Feide ID and subject are new.

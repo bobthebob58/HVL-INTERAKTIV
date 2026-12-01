@@ -7,10 +7,10 @@
  *      person's ID leaves the server (DATA-002). The activity's own language goes with its title, so the web app can
  *      mark the title with `lang` (WCAG 3.1.2, UD-010). Learners see the estimated minutes and the purpose before
  *      they start (PED-032), so a summary carries those two fields of the learning design (D-087).
- * Spec: PROD-003, PROD-006, DATA-002, UD-010, PED-032
+ * Spec: PROD-003, PROD-006, PROD-016, DATA-002, UD-010, PED-032
  * Invariants:
  *   - The list holds exactly the activities the account owns or co-authors with the `coauthor` role, newest change
- *     first (ties broken by ID, so the order is stable).
+ *     first (ties broken by ID, so the order is stable). An archived activity is not in it (PROD-016, D-181).
  *   - Dates are ISO strings in UTC; `publishedAt` is null while it was never published through the flow.
  *   - PRIVACY: of the stored metadata only the language tag leaves the server (`activityLanguage`), never its
  *     authors or other fields; `language` is absent when the activity states none.
@@ -19,7 +19,8 @@
  * Collaborators: ../http/api/contentListRoutes.ts, ./contentAccess.ts, ../validation/activityLanguage.ts,
  *   ../learningDesign/metadata/learnerInfoFields.ts.
  * Tests: apps/server/test/http/api/contentListRoutes.int.test.ts,
- *   apps/server/test/learningDesign/metadata/learnerInfo.int.test.ts
+ *   apps/server/test/learningDesign/metadata/learnerInfo.int.test.ts,
+ *   apps/server/test/content/archivedHidden.int.test.ts
  */
 import type { ContentSummary } from '@hvl-interaktiv/api-contract';
 import type { Database } from '../infra/prismaClient.js';
@@ -88,6 +89,8 @@ export const summaryFields = (row: SummaryRow): Omit<ContentSummary, 'role'> => 
 export async function authoredContent(db: Database, userId: string): Promise<ContentSummary[]> {
   const rows = await db.h5PContent.findMany({
     where: {
+      // WHY: an archived activity leaves the start page's list at once; its owner finds it under «Arkivert» (D-181).
+      archivedAt: null,
       OR: [{ ownerUserId: userId }, { collaborators: { some: { userId, role: 'coauthor' } } }],
     },
     select: SUMMARY_FIELDS,
