@@ -29,7 +29,7 @@ document answer "why is it like this?":
 | Question | Where |
 |---|---|
 | What must the system do? | `docs/specs/00`–`05`, each requirement with an ID such as `LTI-012`, a priority and the session that builds it |
-| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-180, each with context, decision, alternatives, consequences and dated amendments |
+| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-182, each with context, decision, alternatives, consequences and dated amendments |
 | Which code and which tests belong to a requirement? | [docs/TRACEABILITY.md](../TRACEABILITY.md) (generated), and the spec site `docs/site/index.html` (open it in a browser) |
 | How is a package laid out? | The module map in each README: [apps/server](../../apps/server/README.md), [apps/web](../../apps/web/README.md), `packages/*/README.md`, `tools/*/README.md`, [content/README.md](../../content/README.md) |
 | What is the state, and what did each gate prove? | [PROGRESS.md](../../PROGRESS.md): the checklist, the open questions Q1–Q34, the risk register and every gate's output |

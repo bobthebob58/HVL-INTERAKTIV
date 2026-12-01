@@ -281,6 +281,8 @@ get the player plus **Rediger** (edit, if owner or co-author) and **Innsikt** (i
 - **Verify:** Integration tests.
 - **Amended (D-130, 2026-11-21):** the tabs act on the launched activity only: **Rediger** reads and saves that
   activity, **Innsikt** and the score status show it for the launch's course (`LTI-003`).
+- **Amended (D-181, 2026-12-01):** an archived activity gives the same friendly page as an unknown one, and its
+  placement is kept, so a restore makes the link work again (`PROD-016`).
 
 #### LTI-007 · SHOULD · S3 · Works after Canvas course copy
 When a Canvas course is copied, its resource links keep `custom.contentId`. Instructors of the new

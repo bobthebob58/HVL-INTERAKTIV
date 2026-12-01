@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">127</a> <span class="sub">106 must · 18 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">129</a> <span class="sub">106 must · 20 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>9 <span class="sub">9 of 9 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -560,7 +560,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 127 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 129 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -818,6 +818,68 @@ portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/p
 <li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-015">00 Product and pedagogy, PROD-015</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-016" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="planned" data-text="prod-016 archive and restore an activity deleting an activity archives it. an archived activity is hidden at once from every list and every way in: the
+author's start page, the content bank, the canvas picker, the planner, the mappe and insight, and a launch, a link or
+the player gives the friendly «not available» page. it takes no new results or saved progress, and its scores for
+canvas wait. nothing stored with it is removed for 30 days, and a restore in that time brings it back exactly as it
+was. after 30 days it is removed with everything stored with it, as a delete removed it before. only its owner or an
+admin may archive or restore it. before archiving, the person is told in how many canvas courses the activity is
+placed, and that students there will see the «not available» page until it is restored.
+- **acceptance:** a co-author, a learner and an lti caller cannot archive or restore (403 or 401). an archive or a
+  restore holds the activity's write lock (`prod-003`) and writes `content.archive` or `content.restore` with ids and
+  fixed words only. the owner's start page lists their archived activities with the date each will be removed and a
+  way to restore it. no request removes an activity at once.
+- **verify:** integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
+  of the confirmation and the «arkivert» section; a browser test from a canvas launch; the accessibility suites.
+- **added (d-181, 2026-12-01):** at the owner's request.">
+<summary><span class="req-id">PROD-016</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Archive and restore an activity</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<div class="req-body"><p>Deleting an activity archives it. An archived activity is hidden at once from every list and every way in: the
+author&#39;s start page, the content bank, the Canvas picker, the planner, the mappe and insight, and a launch, a link or
+the player gives the friendly «not available» page. It takes no new results or saved progress, and its scores for
+Canvas wait. Nothing stored with it is removed for 30 days, and a restore in that time brings it back exactly as it
+was. After 30 days it is removed with everything stored with it, as a delete removed it before. Only its owner or an
+admin may archive or restore it. Before archiving, the person is told in how many Canvas courses the activity is
+placed, and that students there will see the «not available» page until it is restored.</p>
+<ul>
+<li><strong>Acceptance:</strong> A co-author, a learner and an LTI caller cannot archive or restore (403 or 401). An archive or a
+restore holds the activity&#39;s write lock (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>) and writes <code>content.archive</code> or <code>content.restore</code> with IDs and
+fixed words only. The owner&#39;s start page lists their archived activities with the date each will be removed and a
+way to restore it. No request removes an activity at once.</li>
+<li><strong>Verify:</strong> Integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
+of the confirmation and the «Arkivert» section; a browser test from a Canvas launch; the accessibility suites.</li>
+<li><strong>Added (D-181, 2026-12-01):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-016">00 Product and pedagogy, PROD-016</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-017" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="planned" data-text="prod-017 administration of activities a page only admins can open lists every activity with its owner's name, its state (draft, published, or archived with
+the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. from it an
+admin archives or restores an activity (`prod-016`), and hands an activity over to another hvl staff member who can be
+found as a co-author can (d-090). the previous owner then loses access, a co-author who becomes the
+owner stops being a co-author, other co-authors stay, and the activity leaves the content bank until the new owner
+lists it.
+- **acceptance:** a learner, an author who is not an admin and an lti caller get no list and no action (403 or 401).
+  a hand-over holds the activity's write lock, is one database transaction and writes `content.owner.change` with the
+  two user ids. the page shows no learner's answer, result or count.
+- **verify:** integration tests of the list, the search, the paging and the hand-over; component tests of the page and
+  its dialogs; the accessibility suites on `/admin`.
+- **added (d-182, 2026-12-01):** at the owner's request.">
+<summary><span class="req-id">PROD-017</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Administration of activities</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<div class="req-body"><p>A page only admins can open lists every activity with its owner&#39;s name, its state (draft, published, or archived with
+the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. From it an
+admin archives or restores an activity (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>), and hands an activity over to another HVL staff member who can be
+found as a co-author can (D-090). The previous owner then loses access, a co-author who becomes the
+owner stops being a co-author, other co-authors stay, and the activity leaves the content bank until the new owner
+lists it.</p>
+<ul>
+<li><strong>Acceptance:</strong> A learner, an author who is not an admin and an LTI caller get no list and no action (403 or 401).
+A hand-over holds the activity&#39;s write lock, is one database transaction and writes <code>content.owner.change</code> with the
+two user IDs. The page shows no learner&#39;s answer, result or count.</li>
+<li><strong>Verify:</strong> Integration tests of the list, the search, the paging and the hand-over; component tests of the page and
+its dialogs; the accessibility suites on <code>/admin</code>.</li>
+<li><strong>Added (D-182, 2026-12-01):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-017">00 Product and pedagogy, PROD-017</a> · Product</p></div>
 </details>
 <details class="req" id="x-NFR-001" data-area="NFR" data-priority="MUST" data-session="S6" data-status="tested" data-text="nfr-001 performance an activity page (player plus content) becomes interactive in ≤ 3 s at p95 on a simulated &quot;fast 4g&quot;
 profile with 200 concurrent learners on one application node. api p95 is ≤ 300 ms excluding file downloads.
@@ -1086,13 +1148,16 @@ different Canvas course (context) gets separate state.</li>
 | `generalpermission.createrestricted` | ✗ | ✗ | ✓ |
 | `contentpermission.create` / `list` | ✗ | ✓ | ✓ |
 | `contentpermission.view` | if published **and** visible to them (`prod-006`) or launched via lti | owner, co-author, visible, or published and launched by them via lti (course copy, d-060) | ✓ |
-| `contentpermission.edit` / `delete` / `download` | ✗ | owner or co-author | ✓ |
+| `contentpermission.edit` / `download` | ✗ | owner or co-author | ✓ |
+| `contentpermission.delete` (archives, `prod-016`) | ✗ | owner | ✓ |
 | `userdatapermission.*` on **own** data | ✓ | ✓ | ✓ |
 | `userdatapermission.*` on **someone else's** data | ✗ | ✗ (aggregates only via insight) | for data-subject requests only, audit-logged |
 | `temporaryfilepermission.*` | ✗ | own files | ✓ |
 
 leaving `permissionsystem` undefined (lumi's `laissezfairepermissionsystem`) is forbidden. a boot check enforces this.
-- **verify:** a table-driven unit test covers every cell above.">
+- **verify:** a table-driven unit test covers every cell above.
+- **amended (d-181, 2026-12-01):** `contentpermission.delete` is the owner's and an admin's only, no longer a
+  co-author's, and a delete archives the activity (`prod-016`); only the removal job removes it, 30 days later.">
 <summary><span class="req-id">H5P-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Permission system</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>HvlPermissionSystem</code> implements <code>IPermissionSystem</code> with this matrix. Anything not listed is denied.</p>
 <div class="table-wrap" role="region" aria-label="Table 1, H5P-006 Permission system" tabindex="0"><table><thead><tr>
@@ -1108,7 +1173,9 @@ leaving `permissionsystem` undefined (lumi's `laissezfairepermissionsystem`) is 
 <tr>
 <td><code>ContentPermission.View</code></td><td>if published <strong>and</strong> visible to them (<a class="req-ref" href="#r-PROD-006"><code>PROD-006</code></a>) or launched via LTI</td><td>owner, co-author, visible, or published and launched by them via LTI (course copy, D-060)</td><td>✓</td></tr>
 <tr>
-<td><code>ContentPermission.Edit</code> / <code>Delete</code> / <code>Download</code></td><td>✗</td><td>owner or co-author</td><td>✓</td></tr>
+<td><code>ContentPermission.Edit</code> / <code>Download</code></td><td>✗</td><td>owner or co-author</td><td>✓</td></tr>
+<tr>
+<td><code>ContentPermission.Delete</code> (archives, <a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>)</td><td>✗</td><td>owner</td><td>✓</td></tr>
 <tr>
 <td><code>UserDataPermission.*</code> on <strong>own</strong> data</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr>
@@ -1119,6 +1186,8 @@ leaving `permissionsystem` undefined (lumi's `laissezfairepermissionsystem`) is 
 <p>Leaving <code>permissionSystem</code> undefined (Lumi&#39;s <code>LaissezFairePermissionSystem</code>) is forbidden. A boot check enforces this.</p>
 <ul>
 <li><strong>Verify:</strong> A table-driven unit test covers every cell above.</li>
+<li><strong>Amended (D-181, 2026-12-01):</strong> <code>ContentPermission.Delete</code> is the owner&#39;s and an admin&#39;s only, no longer a
+co-author&#39;s, and a delete archives the activity (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>); only the removal job removes it, 30 days later.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-006">01 H5P engine and security, H5P-006</a> · H5P engine</p></div>
 </details>
@@ -1930,7 +1999,9 @@ get the player plus **rediger** (edit, if owner or co-author) and **innsikt** (i
 - **acceptance:** an unknown or draft `contentid` gives a friendly error page, not a stack trace or a redirect loop.
 - **verify:** integration tests.
 - **amended (d-130, 2026-11-21):** the tabs act on the launched activity only: **rediger** reads and saves that
-  activity, **innsikt** and the score status show it for the launch's course (`lti-003`).">
+  activity, **innsikt** and the score status show it for the launch's course (`lti-003`).
+- **amended (d-181, 2026-12-01):** an archived activity gives the same friendly page as an unknown one, and its
+  placement is kept, so a restore makes the link work again (`prod-016`).">
 <summary><span class="req-id">LTI-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Resource-link launch</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>onResourceLink</code> reads <code>contentId</code> from the custom claim. It records or updates an <code>LtiPlacement</code>
 <code>(platformId, contextId, resourceLinkId, contentId, lineItemUrl)</code>. Learners get the player. Authors
@@ -1940,6 +2011,8 @@ get the player plus <strong>Rediger</strong> (edit, if owner or co-author) and <
 <li><strong>Verify:</strong> Integration tests.</li>
 <li><strong>Amended (D-130, 2026-11-21):</strong> the tabs act on the launched activity only: <strong>Rediger</strong> reads and saves that
 activity, <strong>Innsikt</strong> and the score status show it for the launch&#39;s course (<a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>).</li>
+<li><strong>Amended (D-181, 2026-12-01):</strong> an archived activity gives the same friendly page as an unknown one, and its
+placement is kept, so a restore makes the link work again (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-006">02 Feide, LTI and grades, LTI-006</a> · Canvas LTI and grades</p></div>
 </details>
@@ -3501,7 +3574,10 @@ audit log itself has no free-text personal data. it is kept for 2 years.
 - **amended (d-157, 2026-11-29):** rows older than 2 years are deleted every hour, and a few minutes after each start, by one database function. the
   function takes no input and deletes only rows past 2 years by the database's own clock. the app role may run it,
   and still may not change or delete an audit row itself. a run that deleted rows writes `audit.retention` with the
-  three counts only.">
+  three counts only.
+- **amended (d-181, d-182, 2026-12-01):** archiving and restoring an activity write `content.archive` and
+  `content.restore`; the removal 30 days later writes `content.delete` with no actor; a hand-over writes
+  `content.owner.change` with the previous and the new owner's `user.id`. each holds ids and fixed words only.">
 <summary><span class="req-id">DATA-007</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Audit log</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>AuditEvent(at, actorUserId, action, targetType, targetId, details jsonb)</code> records: insight views,
 exports, library installs and updates, permission changes, data-subject actions and purge runs. The
@@ -3519,6 +3595,9 @@ the planned counts), <code>completed</code> or <code>failed</code>.</li>
 function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
 and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
 three counts only.</li>
+<li><strong>Amended (D-181, D-182, 2026-12-01):</strong> archiving and restoring an activity write <code>content.archive</code> and
+<code>content.restore</code>; the removal 30 days later writes <code>content.delete</code> with no actor; a hand-over writes
+<code>content.owner.change</code> with the previous and the new owner&#39;s <code>User.id</code>. Each holds IDs and fixed words only.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DATA-007">05 Insight and privacy, DATA-007</a> · Data protection</p></div>
 </details>
@@ -4061,7 +4140,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td><code>author</code></td><td>Staff and faculty (Feide <code>employee</code>/<code>faculty</code>/<code>staff</code>), LTI <code>Instructor</code>/<code>TeachingAssistant</code>/<code>ContentDeveloper</code>, plus allow-listed student-author courses (e.g. PPU)</td><td>Create, edit, share and publish activities; view aggregated insight for activities they own or co-own; export <em>pedagogisk mappe</em>.</td></tr>
 <tr>
-<td><code>admin</code></td><td>Named platform administrators (allow-list in config, Feide login only)</td><td>Everything an author can do, plus: install and update H5P libraries, manage platforms, run data-subject requests, view audit log. <strong>Never granted through an LTI launch.</strong></td></tr>
+<td><code>admin</code></td><td>Named platform administrators (allow-list in config, Feide login only)</td><td>Everything an author can do, plus: install and update H5P libraries, manage platforms, run data-subject requests, view audit log, and archive, restore and hand over any activity (<a class="req-ref" href="#r-PROD-017"><code>PROD-017</code></a>). <strong>Never granted through an LTI launch.</strong></td></tr>
 </tbody></table></div>
 <hr>
 <h3 id="spec-00--3-core-user-journeys" tabindex="-1">3. Core user journeys</h3>
@@ -4278,6 +4357,38 @@ and text.</li>
 <li><strong>Verify:</strong> Unit tests of the text builder; component tests of the form and the footer; a browser test from a
 portal page and from a Canvas launch; the accessibility suites on <code>/hjelp/problem</code>.</li>
 <li><strong>Added (D-156, 2026-11-28):</strong> at the owner&#39;s request.</li>
+</ul>
+<h4 id="r-PROD-016" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-016">PROD-016</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Archive and restore an activity</span></h4>
+<p>Deleting an activity archives it. An archived activity is hidden at once from every list and every way in: the
+author&#39;s start page, the content bank, the Canvas picker, the planner, the mappe and insight, and a launch, a link or
+the player gives the friendly «not available» page. It takes no new results or saved progress, and its scores for
+Canvas wait. Nothing stored with it is removed for 30 days, and a restore in that time brings it back exactly as it
+was. After 30 days it is removed with everything stored with it, as a delete removed it before. Only its owner or an
+admin may archive or restore it. Before archiving, the person is told in how many Canvas courses the activity is
+placed, and that students there will see the «not available» page until it is restored.</p>
+<ul>
+<li><strong>Acceptance:</strong> A co-author, a learner and an LTI caller cannot archive or restore (403 or 401). An archive or a
+restore holds the activity&#39;s write lock (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>) and writes <code>content.archive</code> or <code>content.restore</code> with IDs and
+fixed words only. The owner&#39;s start page lists their archived activities with the date each will be removed and a
+way to restore it. No request removes an activity at once.</li>
+<li><strong>Verify:</strong> Integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
+of the confirmation and the «Arkivert» section; a browser test from a Canvas launch; the accessibility suites.</li>
+<li><strong>Added (D-181, 2026-12-01):</strong> at the owner&#39;s request.</li>
+</ul>
+<h4 id="r-PROD-017" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-017">PROD-017</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Administration of activities</span></h4>
+<p>A page only admins can open lists every activity with its owner&#39;s name, its state (draft, published, or archived with
+the date it will be removed) and when it was last changed, 50 at a time, searchable by title or owner. From it an
+admin archives or restores an activity (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>), and hands an activity over to another HVL staff member who can be
+found as a co-author can (D-090). The previous owner then loses access, a co-author who becomes the
+owner stops being a co-author, other co-authors stay, and the activity leaves the content bank until the new owner
+lists it.</p>
+<ul>
+<li><strong>Acceptance:</strong> A learner, an author who is not an admin and an LTI caller get no list and no action (403 or 401).
+A hand-over holds the activity&#39;s write lock, is one database transaction and writes <code>content.owner.change</code> with the
+two user IDs. The page shows no learner&#39;s answer, result or count.</li>
+<li><strong>Verify:</strong> Integration tests of the list, the search, the paging and the hand-over; component tests of the page and
+its dialogs; the accessibility suites on <code>/admin</code>.</li>
+<li><strong>Added (D-182, 2026-12-01):</strong> at the owner&#39;s request.</li>
 </ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
@@ -4640,7 +4751,9 @@ different Canvas course (context) gets separate state.</li>
 <tr>
 <td><code>ContentPermission.View</code></td><td>if published <strong>and</strong> visible to them (<a class="req-ref" href="#r-PROD-006"><code>PROD-006</code></a>) or launched via LTI</td><td>owner, co-author, visible, or published and launched by them via LTI (course copy, D-060)</td><td>✓</td></tr>
 <tr>
-<td><code>ContentPermission.Edit</code> / <code>Delete</code> / <code>Download</code></td><td>✗</td><td>owner or co-author</td><td>✓</td></tr>
+<td><code>ContentPermission.Edit</code> / <code>Download</code></td><td>✗</td><td>owner or co-author</td><td>✓</td></tr>
+<tr>
+<td><code>ContentPermission.Delete</code> (archives, <a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>)</td><td>✗</td><td>owner</td><td>✓</td></tr>
 <tr>
 <td><code>UserDataPermission.*</code> on <strong>own</strong> data</td><td>✓</td><td>✓</td><td>✓</td></tr>
 <tr>
@@ -4651,6 +4764,8 @@ different Canvas course (context) gets separate state.</li>
 <p>Leaving <code>permissionSystem</code> undefined (Lumi&#39;s <code>LaissezFairePermissionSystem</code>) is forbidden. A boot check enforces this.</p>
 <ul>
 <li><strong>Verify:</strong> A table-driven unit test covers every cell above.</li>
+<li><strong>Amended (D-181, 2026-12-01):</strong> <code>ContentPermission.Delete</code> is the owner&#39;s and an admin&#39;s only, no longer a
+co-author&#39;s, and a delete archives the activity (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>); only the removal job removes it, 30 days later.</li>
 </ul>
 <h4 id="r-H5P-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-007">H5P-007</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Authenticated H5P AJAX in iframes</span></h4>
 <p><code>HvlUrlGenerator</code> extends Lumi&#39;s <code>UrlGenerator</code>. Every AJAX, user-data and set-finished URL carries the
@@ -5189,6 +5304,8 @@ get the player plus <strong>Rediger</strong> (edit, if owner or co-author) and <
 <li><strong>Verify:</strong> Integration tests.</li>
 <li><strong>Amended (D-130, 2026-11-21):</strong> the tabs act on the launched activity only: <strong>Rediger</strong> reads and saves that
 activity, <strong>Innsikt</strong> and the score status show it for the launch&#39;s course (<a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>).</li>
+<li><strong>Amended (D-181, 2026-12-01):</strong> an archived activity gives the same friendly page as an unknown one, and its
+placement is kept, so a restore makes the link work again (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>).</li>
 </ul>
 <h4 id="r-LTI-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-007">LTI-007</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Works after Canvas course copy</span></h4>
 <p>When a Canvas course is copied, its resource links keep <code>custom.contentId</code>. Instructors of the new
@@ -6380,6 +6497,9 @@ the planned counts), <code>completed</code> or <code>failed</code>.</li>
 function takes no input and deletes only rows past 2 years by the database&#39;s own clock. The app role may run it,
 and still may not change or delete an audit row itself. A run that deleted rows writes <code>audit.retention</code> with the
 three counts only.</li>
+<li><strong>Amended (D-181, D-182, 2026-12-01):</strong> archiving and restoring an activity write <code>content.archive</code> and
+<code>content.restore</code>; the removal 30 days later writes <code>content.delete</code> with no actor; a hand-over writes
+<code>content.owner.change</code> with the previous and the new owner&#39;s <code>User.id</code>. Each holds IDs and fixed words only.</li>
 </ul>
 <h4 id="r-DATA-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DATA-008">DATA-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Data-subject requests</span></h4>
 <p>An admin-only tool takes a Feide ID or an <code>(iss, sub)</code> pair. It derives the learner keys for the
@@ -8439,6 +8559,8 @@ first Deep Linking launch after their first Feide login; if their Canvas account
 libraries stay apart (<code>link.conflict</code>) until a &quot;Link with Feide&quot; step that proves both identities exists (the
 AUTH-005 fallback, not built in S3). A Canvas administrator who can set login IDs on a linked platform can still
 join a Canvas account to an existing HVL staff account; that trust in the platform is why the flag exists.</li>
+<li><strong>Amended (D-182, 2026-12-01):</strong> linking still never changes an owner. An admin can now hand an activity over on
+the admin page (<a class="req-ref" href="#r-PROD-017"><code>PROD-017</code></a>); that is the only way an owner changes, and it is audited as <code>content.owner.change</code>.</li>
 </ul>
 <h3 id="decisions--d-064--what-the-authentication-audit-records" tabindex="-1">D-064 · What the authentication audit records</h3>
 <ul>
@@ -12990,6 +13112,10 @@ holds its time to the header&#39;s length; the sentence on which callers pass an
 write); the data inventory names <code>content.delete</code> beside the co-author events as holding a staff <code>User.id</code>; and
 the wording of this entry, of <code>PROGRESS.md</code> and of the cookie parser&#39;s comments was brought in line with the
 publishing rule above.</li>
+<li><strong>Amended (D-181, D-182, 2026-12-01):</strong> a delete now archives the activity, and only the removal job removes it 30
+days later, under the same write lock and with the same <code>content.delete</code> event, without an actor (<a class="req-ref" href="#r-PROD-016"><code>PROD-016</code></a>).
+«A saved activity never changes owner» still holds for every save; an admin&#39;s hand-over on the admin page is the
+one way an owner changes (<a class="req-ref" href="#r-PROD-017"><code>PROD-017</code></a>).</li>
 </ul>
 <h3 id="decisions--d-118--security-repairs-step-2-how-uploaded-packages-and-files-are-read" tabindex="-1">D-118 · Security repairs, step 2: how uploaded packages and files are read</h3>
 <ul>
@@ -16308,6 +16434,68 @@ and each is corrected:<ul>
 contradicted each other.</li>
 </ul>
 </li>
+</ul>
+<h3 id="decisions--d-181--steps-63-and-64-deleting-an-activity-archives-it-it-can-be-restored-for-30-days-then-it-is-removed-prod-016" tabindex="-1">D-181 · Steps 63 and 64: deleting an activity archives it; it can be restored for 30 days, then it is removed (PROD-016)</h3>
+<ul>
+<li><strong>Context:</strong> an activity could only be deleted through the server, and that removed it at once with its files, the
+learners&#39; saved progress and results, its insight figures and its Canvas placements; nothing could be undone. A
+co-author could delete as well as the owner. The web app offered no way to delete at all. The owner asked for
+archiving instead: hidden at once, restorable for 30 days, then removed, by the owner or an admin only, with a
+warning when the activity is placed in Canvas (step 63).</li>
+<li><strong>Decision:</strong><ul>
+<li><code>H5PContent.archivedAt</code> marks an archived activity (a migration adds the column and an index). Every way to an
+activity treats an archived one as unknown: the access facts every route reads, the author&#39;s list, the content
+bank, the Canvas picker, the planner, the mappe, insight, the player, the launch, saved progress and new results.
+The grade worker leaves its scores waiting. Nothing stored with it is changed.</li>
+<li>Archiving and restoring are the owner&#39;s and an admin&#39;s (<code>ContentPermission.Delete</code>, H5P-006); a co-author may no
+longer delete. Both hold the activity&#39;s write lock (D-179) and write <code>content.archive</code> or <code>content.restore</code>. A
+restore clears <code>archivedAt</code> and nothing else, so the activity comes back exactly as it was, published or not (the
+owner&#39;s choice, 2026-12-01).</li>
+<li>The server&#39;s delete request archives. No request removes an activity at once.</li>
+<li>A job like the other clean-up jobs (once an hour, one server at a time under a Redis lease) removes activities
+archived more than 30 days ago, one at a time, as the delete did before: under the write lock, files first, then
+the row and everything that cascades from it, with <code>content.delete</code> and no actor.</li>
+<li>Before archiving, the confirmation names how many Canvas courses the activity is placed in, and says students
+there will see the «not available» page until it is restored. The owner&#39;s start page lists their archived
+activities with the date each will be removed and «Hent fram att».</li>
+<li><strong>Deviation from D-160:</strong> steps 63 and 64 share one pull request with one full gate, as the owner decided
+(D-180), as D-168 and D-169 did.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> removing at once with a stronger warning (no way back after a mistake); a separate «archived» status
+beside draft and published (a restore would have to remember the earlier status, and every status check would gain
+a case); keeping co-authors&#39; right to delete (the owner asked for the owner or an admin only).</li>
+<li><strong>Consequences:</strong> an archived activity&#39;s learner data is kept up to 30 days longer than a delete kept it; the DPIA
+input and the data inventory say so. Every new query over activities must leave archived ones out.</li>
+<li><strong>Test:</strong> integration tests of each list and way in, of archive and restore and their rules, and of the removal job
+(after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.</li>
+</ul>
+<h3 id="decisions--d-182--steps-63-and-64-an-admin-page-lists-every-activity-and-hands-one-over-to-another-owner-prod-017" tabindex="-1">D-182 · Steps 63 and 64: an admin page lists every activity and hands one over to another owner (PROD-017)</h3>
+<ul>
+<li><strong>Context:</strong> there was no admin page, an activity&#39;s owner could never change (D-063, D-117), and a teacher who leaves
+HVL keeps their activities (Q27, R28). The owner asked for an admin page that lists every activity with its owner,
+hands an activity over and restores archived ones (step 64).</li>
+<li><strong>Decision:</strong><ul>
+<li><code>/admin</code> is open only to an admin (a Feide login in <code>ADMIN_FEIDE_IDS</code>; an LTI launch never grants admin). Its list
+shows every activity&#39;s title, its owner&#39;s display name, its state and when it was last changed, 50 at a time,
+searchable by title or owner&#39;s name. It shows no learner&#39;s answer, result or count.</li>
+<li>An admin archives and restores there under D-181&#39;s rules.</li>
+<li>A hand-over names the new owner with the co-author search (D-090), so only findable HVL staff can receive an
+activity; an admin who is not an author may use that search for this. Under the activity&#39;s write lock and in one
+transaction it sets the new owner, removes the new owner&#39;s co-authorship if there was one, clears the bank
+listing (the new owner did not choose it) and writes <code>content.owner.change</code> with both <code>User.id</code>s. The previous
+owner loses access, as the owner chose (2026-12-01); other co-authors stay.</li>
+<li>The privacy page&#39;s staff section says that an administrator can see which activities you own and hand them over
+(nn, nb, en).</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> keeping the previous owner as a co-author (the owner chose that they lose access); a hand-over that
+the new owner must accept first (more steps, and a leaver cannot act); showing e-mail addresses or Feide IDs in the
+list (the name is enough to find the person).</li>
+<li><strong>Consequences:</strong> admins see the titles of all activities, private drafts included, and staff names in one place.
+They could already open every activity; the DPIA input names the list.</li>
+<li><strong>Test:</strong> integration tests of the list&#39;s guard, search and paging, and of the hand-over&#39;s rules and transaction;
+component tests of the page and its dialogs; the accessibility suites on <code>/admin</code>.</li>
 </ul>
 
 </section>

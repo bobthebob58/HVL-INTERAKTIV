@@ -77,7 +77,7 @@ be resumed where they left off.
 
 ## How the specification is organised
 
-The specification has **127 numbered requirements** (e.g. `SEC-001`), each with a priority
+The specification has **129 numbered requirements** (e.g. `SEC-001`), each with a priority
 (MUST / SHOULD / COULD), the build session that delivers it, testable acceptance criteria, and a
 verification method. The code must quote these IDs in file headers and test titles. That lets
 anyone trace a requirement to its implementation and its tests:

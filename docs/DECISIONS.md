@@ -884,6 +884,8 @@ loading of one spec per session are kept.
   libraries stay apart (`link.conflict`) until a "Link with Feide" step that proves both identities exists (the
   AUTH-005 fallback, not built in S3). A Canvas administrator who can set login IDs on a linked platform can still
   join a Canvas account to an existing HVL staff account; that trust in the platform is why the flag exists.
+- **Amended (D-182, 2026-12-01):** linking still never changes an owner. An admin can now hand an activity over on
+  the admin page (`PROD-017`); that is the only way an owner changes, and it is audited as `content.owner.change`.
 
 ### D-064 · What the authentication audit records
 - **Context:** spec 02 §7 defines `AuthAuditEvent(at, actorUserId?, event, ipHash)`.
@@ -5107,6 +5109,10 @@ loading of one spec per session are kept.
   write); the data inventory names `content.delete` beside the co-author events as holding a staff `User.id`; and
   the wording of this entry, of `PROGRESS.md` and of the cookie parser's comments was brought in line with the
   publishing rule above.
+- **Amended (D-181, D-182, 2026-12-01):** a delete now archives the activity, and only the removal job removes it 30
+  days later, under the same write lock and with the same `content.delete` event, without an actor (`PROD-016`).
+  «A saved activity never changes owner» still holds for every save; an admin's hand-over on the admin page is the
+  one way an owner changes (`PROD-017`).
 
 ### D-118 · Security repairs, step 2: how uploaded packages and files are read
 - **Context:** The second step of the repairs D-117 describes. It concerns the paths that take a file from an
@@ -8270,3 +8276,59 @@ loading of one spec per session are kept.
     - this entry said the test runs in both of GitHub's test halves.
   - In the skill: a test-length limit of 12 lines where doc-lint uses 10, and two rules on naming the model that
     contradicted each other.
+
+### D-181 · Steps 63 and 64: deleting an activity archives it; it can be restored for 30 days, then it is removed (PROD-016)
+- **Context:** an activity could only be deleted through the server, and that removed it at once with its files, the
+  learners' saved progress and results, its insight figures and its Canvas placements; nothing could be undone. A
+  co-author could delete as well as the owner. The web app offered no way to delete at all. The owner asked for
+  archiving instead: hidden at once, restorable for 30 days, then removed, by the owner or an admin only, with a
+  warning when the activity is placed in Canvas (step 63).
+- **Decision:**
+  - `H5PContent.archivedAt` marks an archived activity (a migration adds the column and an index). Every way to an
+    activity treats an archived one as unknown: the access facts every route reads, the author's list, the content
+    bank, the Canvas picker, the planner, the mappe, insight, the player, the launch, saved progress and new results.
+    The grade worker leaves its scores waiting. Nothing stored with it is changed.
+  - Archiving and restoring are the owner's and an admin's (`ContentPermission.Delete`, H5P-006); a co-author may no
+    longer delete. Both hold the activity's write lock (D-179) and write `content.archive` or `content.restore`. A
+    restore clears `archivedAt` and nothing else, so the activity comes back exactly as it was, published or not (the
+    owner's choice, 2026-12-01).
+  - The server's delete request archives. No request removes an activity at once.
+  - A job like the other clean-up jobs (once an hour, one server at a time under a Redis lease) removes activities
+    archived more than 30 days ago, one at a time, as the delete did before: under the write lock, files first, then
+    the row and everything that cascades from it, with `content.delete` and no actor.
+  - Before archiving, the confirmation names how many Canvas courses the activity is placed in, and says students
+    there will see the «not available» page until it is restored. The owner's start page lists their archived
+    activities with the date each will be removed and «Hent fram att».
+  - **Deviation from D-160:** steps 63 and 64 share one pull request with one full gate, as the owner decided
+    (D-180), as D-168 and D-169 did.
+- **Rejected:** removing at once with a stronger warning (no way back after a mistake); a separate «archived» status
+  beside draft and published (a restore would have to remember the earlier status, and every status check would gain
+  a case); keeping co-authors' right to delete (the owner asked for the owner or an admin only).
+- **Consequences:** an archived activity's learner data is kept up to 30 days longer than a delete kept it; the DPIA
+  input and the data inventory say so. Every new query over activities must leave archived ones out.
+- **Test:** integration tests of each list and way in, of archive and restore and their rules, and of the removal job
+  (after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.
+
+### D-182 · Steps 63 and 64: an admin page lists every activity and hands one over to another owner (PROD-017)
+- **Context:** there was no admin page, an activity's owner could never change (D-063, D-117), and a teacher who leaves
+  HVL keeps their activities (Q27, R28). The owner asked for an admin page that lists every activity with its owner,
+  hands an activity over and restores archived ones (step 64).
+- **Decision:**
+  - `/admin` is open only to an admin (a Feide login in `ADMIN_FEIDE_IDS`; an LTI launch never grants admin). Its list
+    shows every activity's title, its owner's display name, its state and when it was last changed, 50 at a time,
+    searchable by title or owner's name. It shows no learner's answer, result or count.
+  - An admin archives and restores there under D-181's rules.
+  - A hand-over names the new owner with the co-author search (D-090), so only findable HVL staff can receive an
+    activity; an admin who is not an author may use that search for this. Under the activity's write lock and in one
+    transaction it sets the new owner, removes the new owner's co-authorship if there was one, clears the bank
+    listing (the new owner did not choose it) and writes `content.owner.change` with both `User.id`s. The previous
+    owner loses access, as the owner chose (2026-12-01); other co-authors stay.
+  - The privacy page's staff section says that an administrator can see which activities you own and hand them over
+    (nn, nb, en).
+- **Rejected:** keeping the previous owner as a co-author (the owner chose that they lose access); a hand-over that
+  the new owner must accept first (more steps, and a leaver cannot act); showing e-mail addresses or Feide IDs in the
+  list (the name is enough to find the person).
+- **Consequences:** admins see the titles of all activities, private drafts included, and staff names in one place.
+  They could already open every activity; the DPIA input names the list.
+- **Test:** integration tests of the list's guard, search and paging, and of the hand-over's rules and transaction;
+  component tests of the page and its dialogs; the accessibility suites on `/admin`.
