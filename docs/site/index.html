@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–60, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-178; session log, steps 40–60)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–61, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-179; session log, steps 40–61)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -607,7 +607,11 @@ HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>).</li>
 - **verify:** unit tests for state transitions; e2e for j1 step 5.
 - **amended (d-131, 2026-11-21):** the gate on saves of a published activity (d-074) knows the activity by its
   id in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
-  activity.">
+  activity.
+- **amended (d-179, 2026-12-01):** the lock lasts as long as the save, publish or delete that holds it: its lease is
+  renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+  before it changes the activity; a lease that is no longer its own is 409 `hvl:content-changed`, and nothing is
+  written.">
 <summary><span class="req-id">PROD-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Check-and-publish quality gate</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Activities have the states <code>draft</code> and <code>published</code>. <em>Publish</em> runs the universal design validator
 (<a class="req-ref" href="#r-UD-020"><code>UD-020</code></a>) and the pedagogical hints (<a class="req-ref" href="#r-PED-020"><code>PED-020</code></a>). Findings are listed in plain language with a
@@ -621,6 +625,10 @@ insight and in the portfolio export, and are raised again on the next publish af
 <li><strong>Amended (D-131, 2026-11-21):</strong> the gate on saves of a published activity (D-074) knows the activity by its
 ID in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
 activity.</li>
+<li><strong>Amended (D-179, 2026-12-01):</strong> the lock lasts as long as the save, publish or delete that holds it: its lease is
+renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
+written.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-003">00 Product and pedagogy, PROD-003</a> · Product</p></div>
 </details>
@@ -4168,6 +4176,10 @@ insight and in the portfolio export, and are raised again on the next publish af
 <li><strong>Amended (D-131, 2026-11-21):</strong> the gate on saves of a published activity (D-074) knows the activity by its
 ID in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
 activity.</li>
+<li><strong>Amended (D-179, 2026-12-01):</strong> the lock lasts as long as the save, publish or delete that holds it: its lease is
+renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
+written.</li>
 </ul>
 <h4 id="r-PROD-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-004">PROD-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Learners only see published activities</span></h4>
 <ul>
@@ -16127,6 +16139,67 @@ update instead.</li>
 <li><strong>Test:</strong> <code>npm run check:audit</code> passes with the exception; <code>auditExceptionRules.mjs</code> (D-145) holds its fields, its
 date of at most 120 days and its package.</li>
 </ul>
+<h3 id="decisions--d-179--step-61-an-activitys-write-lock-lasts-as-long-as-the-save-publish-or-delete-that-holds-it-prod-003" tabindex="-1">D-179 · Step 61: an activity&#39;s write lock lasts as long as the save, publish or delete that holds it (PROD-003)</h3>
+<ul>
+<li><strong>Context:</strong> one save, one publish or one delete of an activity runs at a time on every node, under a Redis lease
+of 60 s (<code>apps/server/src/content/ContentWriteLock.ts</code>; D-074&#39;s amendment of 2026-10-24, D-131). The lease was
+never renewed. D-074 accepted that a save could outlast it, because only database reads and semantics walks lie
+between the gate&#39;s status read and the editor&#39;s first write of the parameters. The lock is held for longer than
+that, though: the editor&#39;s save writes the parameters, then copies the session&#39;s new files from temporary storage,
+may write the parameters again, and then deletes the files the new version no longer names, with no lock of its own
+(<code>node_modules/@lumieducation/h5p-server/build/src/ContentStorer.js:50-100</code>); and a delete removes the activity&#39;s
+files. A save with many large files, a large delete or a slow storage service can take longer than a minute. Once
+the lease has run out, a second save, a publish or a delete of the same activity can run alongside: a second save&#39;s
+parameters can be overwritten by the first save&#39;s second write, a file the second save names can be deleted as
+unused by the first, and a publish can commit between a save&#39;s check and its write.</li>
+<li><strong>Decision (PROD-003).</strong><ul>
+<li><strong>The lease is renewed while the work runs.</strong> <code>renewMs</code> (20 s, a third of the lease) after the previous renewal
+has answered, the holder sets the lease back to <code>leaseMs</code> (60 s), only while the key still holds its own random
+token: one Lua script compares and extends (<code>PEXPIRE</code>), as the release already compares and deletes. Renewals
+never pile up while Redis is slow. A node that stops stops renewing, so its lease ends by itself within a minute,
+as before. The timer is <code>unref</code>&#39;d and is cleared when the work ends. A timing whose <code>renewMs</code> is not between 0
+and <code>leaseMs</code> is refused when the lock is built.</li>
+<li><strong>A ceiling.</strong> Renewal stops after <code>maxHoldMs</code> (10 minutes) of work, so work that hangs (a storage call that
+never answers) blocks the activity for at most about 11 minutes, and a confirmation after the ceiling is refused,
+so such work cannot start its write on a lease nothing renews. Saves, publishes and deletes take seconds.</li>
+<li><strong>A check before the step that changes the activity.</strong> <code>hold</code> hands the work a lease whose <code>confirm()</code> asks
+Redis, with the same compare-and-extend script, whether the lease is still the holder&#39;s. The save gate confirms
+after its check and before the editor writes; a publish before its transaction; a delete before the editor
+removes the files and the row. A lease that is no longer the holder&#39;s is 409 <code>hvl:content-changed</code>, and nothing
+is written. This covers what renewal cannot: Redis losing the key (a restart without persistence), or a node that
+stood still for longer than the lease (D-144&#39;s health check marks such a node unhealthy within half a minute,
+though nothing stops it from going on with its work when it runs again).</li>
+<li><strong>Redis errors.</strong> An error answer during a renewal is ignored, and the next renewal tries again; one during
+<code>confirm()</code> refuses the write (fail closed), as one while taking the lock already does; one while freeing the
+lock stays ignored, because the lease ends by itself.</li>
+<li>Unchanged: the key and its lower-case ID, the 30-second wait and its 409, and the in-process lock used by tests
+and single-process tools, whose <code>confirm()</code> always passes.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> a lease as long as the longest possible save, which would keep a dead node&#39;s activities blocked for
+that long; fencing tokens checked by the database, which the editor library&#39;s own writes cannot carry.</li>
+<li><strong>Consequences:</strong> D-074&#39;s residual risk narrows. A holder can still lose its lease while its write runs, which for
+a save includes the editor&#39;s file copies and deletes after the confirmation: if Redis loses the key; if it answers
+the renewals with errors, or does not answer one at all, until the last renewed lease has run out, which can be as
+little as 40 seconds after the first failed renewal (a replica that became read-only after a failover; the client
+keeps no offline queue, D-144); or if the node stands still for a minute. Each needs a failure of Redis or of the
+node. A write still running when the last renewal&#39;s lease ends, 40 to 60 seconds after the ceiling, can also meet
+another holder; that needs only storage slow enough to make one write last ten minutes.</li>
+<li><strong>Test:</strong> <code>apps/server/test/content/ContentWriteLock.int.test.ts</code> and <code>writeLockRenewal.int.test.ts</code> (renewal,
+the ceiling and a confirmation after it, a lease taken over, a Redis error, the timing check, a stopped node&#39;s
+lease), and <code>lostWriteLease.int.test.ts</code> (a save, a publish and a delete of a lost lease).</li>
+<li><strong>Review:</strong> the code review found that a confirmation after the ceiling still passed, so a write could start on a
+lease nothing renews; it is refused now, with a test. It also found that renewals could pile up while Redis was
+slow, that no check kept <code>renewMs</code> below <code>leaseMs</code>, and tight test margins (the lease is now six renewals long);
+each is corrected. The security review found no vulnerability. An independent read found the same three points,
+and that this entry and the comparison paper put the remaining risk too narrowly (only between the confirmation
+and the write, only after a failure), the error notes of the save gate, the delete and the content route, the
+client&#39;s offline queue, which D-144 removed, still named in the lock&#39;s header, and the renewal file&#39;s name
+(DOC-007: <code>RenewedLease.ts</code>, as it exports a class); each is corrected. Its read of those corrections found that
+the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first error
+(it now counts renewals before the confirmation, and fails when they stop), that the windows above were given as
+a minute where 40 seconds can be enough, and that <code>maxHoldMs</code> was not checked; each is corrected.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -16156,16 +16229,14 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–60, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-178; session log, steps 40–60)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–61, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-179; session log, steps 40–61)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
 <h3 id="progress--planned-next" tabindex="-1">Planned next</h3>
 <p>Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
-first, a check and a decision; the owner merges. One of them hardens the service, and it is named in full only once it
-is done (D-117&#39;s rule for security work).</p>
+first, a check and a decision; the owner merges.</p>
 <ul>
-<li><strong>61:</strong> a hardening step for saving.</li>
 <li><strong>62:</strong> the hand-off documents brought up to date, with a check that keeps their counts true; the project&#39;s step
 routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
 dataviz skill for charts.</li>
@@ -21473,6 +21544,89 @@ $ npm run a11y:report -- --run                       642 passed (24 files); reco
 $ npm run test:e2e                                   47 passed, 1 skipped; 1 file failed: learnerDataRights
     (needs the privileged database, like DATA-010's tests)
 $ npx vitest run --project server                    27313 passed, 35 skipped; 1 failed in 5 files: a
+    privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
+</li>
+<li><p><strong>2026-12-01 · Step 61 (D-179): an activity&#39;s write lock lasts as long as the save, publish or delete that holds
+it</strong> — the hardening step for saving in «Planned next», in a pull request of its own as the approved plan said.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 60</strong> (pull request #56, head <code>15d67f4</code>): «Session gate» passed 23 min 26 s after the
+run started (run 46610707612). The parts: the quick checks 3 min 40 s, the first test half 16 min 53 s, the second
+16 min 33 s, the end-to-end tests 10 min 32 s, the accessibility suite 23 min 18 s (642 passed in 24 files). The
+image build and app stack smoke test passed in 6 min 24 s (run 46610707666); code scanning passed. On <code>main</code> after
+the merge (<code>6be958f</code>, run 46619924754) every part passed.</li>
+<li><strong>The lock (PROD-003).</strong> One save, one publish or one delete of an activity runs at a time on every server, under
+a 60-second lease in Redis (D-074, D-131). The lease was never renewed. The editor library&#39;s save writes the
+parameters, copies the editing session&#39;s new files, may write the parameters again and then deletes the files
+the new version no longer names, with no lock of its own; a delete removes files too. Work that took longer than
+a minute (many large files, slow storage) then ran alongside a second holder: a second save&#39;s parameters could be
+overwritten, its files deleted as unused, or a publish could commit between a save&#39;s check and its write.</li>
+<li><strong>What changed.</strong> The lease is renewed 20 seconds after the previous renewal has answered, for as long as the work
+runs and at most ten minutes, and only while the key still holds the holder&#39;s own random token
+(<code>apps/server/src/content/RenewedLease.ts</code>). The save gate, a publish and a delete confirm the lease just before
+they change the activity; a lease that is no longer theirs, or one held past the ten minutes, is 409
+<code>hvl:content-changed</code>, and nothing is written. A Redis error at that check refuses; one during a renewal is
+ignored, and the next renewal tries again. A server that stops still frees the activity within a minute. A
+timing whose renewal interval is not shorter than the lease is refused when the lock is built.</li>
+<li><strong>Tests first:</strong> the nine new tests (<code>writeLockRenewal.int.test.ts</code>, <code>lostWriteLease.int.test.ts</code>, the latter with
+the real Redis lock and another holder taking the key as each work starts) failed on the code before the change:
+a save answered 200 and a delete 204 on a lost lease, a publish was not refused, nothing renewed. The tests added
+after the reviews (a confirmation past the ceiling, the timing check) were each shown to fail with their fix
+removed. The old test «a lease ends by itself» became «a lease left by a stopped server ends by itself».</li>
+<li><strong>Reviews.</strong> The security review found no vulnerability. The code review and an independent read (read-only)
+found that a confirmation after the ceiling still passed, so a write could start on a lease nothing renews; that
+renewals could pile up while Redis was slow; that nothing kept the renewal interval below the lease; tight test
+margins; and that D-179 and the comparison paper put the remaining risk too narrowly, error notes that named only
+the wait, the lock&#39;s header still naming the offline queue D-144 removed, and the new file&#39;s name (DOC-007).
+Each is corrected; D-179 lists them. A follow-up read of those corrections found
+that the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first
+error; that the remaining windows were given as a minute where 40 seconds can be enough; and that the ceiling
+itself was not checked. Each is corrected in <code>0fe346c</code>; the Redis-error test now fails when renewal stops at the
+first error.</li>
+<li><strong>Browser tests:</strong> none changed, so the three-way rule does not apply.</li>
+<li><strong>Documents.</strong> D-179 (it narrows D-074&#39;s residual risk); spec 00&#39;s note under PROD-003;
+<code>docs/assurance/compared-with-h5p.md</code> row 16, on two changes to one activity at once; the headers of the lock,
+the save gate, the publish, the delete and the content route; the status table, «Planned next» and the README&#39;s
+status; <code>docs/TRACEABILITY.md</code> and <code>docs/site/index.html</code> regenerated; the conformance report from the recorded
+run.</li>
+<li><strong>Check: the full gate</strong> (D-160): the step changes saving. It ran on <code>018f675</code>.
+<code>0fe346c</code> came after it, with the follow-up read&#39;s corrections; the content tests (56 in 12 files), the type
+check, ESLint, Prettier, doc-lint, the traceability, site and DPIA checks passed on it. One end-to-end test that
+does not touch the lock, <code>insightInCanvas.e2e.test.ts</code>, failed in the gate because its player did not start within
+45 s while the server project ran beside it; run alone afterwards it passed in 39 s. Nothing else failed that does
+not fail in this container for every step. The commit after it records the accessibility run and changes
+<code>PROGRESS.md</code>, the README and the spec website. Gate output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 75, Session log"><code>$ npm run build                                      exit 0
+$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 248 s (core and editor files match their
+    hashes; the PDF printed in the app container with the sandbox seen in /proc; the standstill and restart checks passed)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+$ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0 (… H5P texts: 1800 in nn, 1003 in nb …, editor texts:
+    205 in nn, 4 in nb (draft), H5P server texts: 291 in nn, 172 in nb (draft))
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npm run a11y:report -- --check                     exit 0
+$ npx vitest run --project web                       782 passed (117 files)
+$ npx vitest run --project api-contract              124 passed (15 files)
+$ npx vitest run --project tools                     616 passed (83 files)
+$ npx vitest run --project design-tokens             265 passed (6 files)
+$ npx vitest run --project hvl-h5p-theme             288 passed (25 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run a11y:report -- --run                       642 passed (24 files); recorded on 018f675
+$ npm run test:e2e                                   46 passed, 1 skipped; 2 files failed: learnerDataRights
+    (needs the privileged database, like DATA-010's tests) and insightInCanvas (passed alone, 39 s)
+$ npx vitest run --project server                    27323 passed, 35 skipped; 1 failed in 5 files: a
     privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)</code></pre>
 </li>
 </ul>

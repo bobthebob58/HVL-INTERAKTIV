@@ -93,24 +93,16 @@ describeWithServices('[PROD-003] the activities’ write lock', () => {
     expect(ran).toBe(false);
   });
 
-  it('[PROD-003] a lease ends by itself, and a late holder never frees the lock of the one after it', async () => {
-    // Arrange
-    const shortLease = new RedisContentWriteLock(redis, { ...TIMING, leaseMs: 60 });
-    const longLease = new RedisContentWriteLock(redis, { ...TIMING, leaseMs: 2000, waitMs: 1000 });
+  it('[PROD-003] a lease left by a stopped server ends by itself, and the next holder gets in', async () => {
+    // Arrange: a key no holder renews, as a server that stopped leaves it (D-179)
+    const lock = new RedisContentWriteLock(redis, { ...TIMING, waitMs: 1000 });
     const id = activity();
-    let releaseSecond = (): void => undefined;
-    const secondHolds = new Promise<void>((resolve) => (releaseSecond = resolve));
+    await redis.set(WRITE_LOCK_PREFIX + id, 'a stopped server', { PX: 150 });
+    const started = Date.now();
     // Act
-    const slow = shortLease.hold(id, () => delay(200));
-    await delay(20);
-    const second = longLease.hold(id, () => secondHolds);
-    await slow;
-    await delay(20);
-    const stillHeld = await redis.exists(WRITE_LOCK_PREFIX + id);
-    releaseSecond();
-    await second;
+    const waited = await lock.hold(id, async () => Date.now() - started);
     // Assert
-    expect(stillHeld).toBe(1);
+    expect(waited).toBeGreaterThanOrEqual(100);
     expect(await redis.exists(WRITE_LOCK_PREFIX + id)).toBe(0);
   });
 

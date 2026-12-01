@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–60, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-178; session log, steps 40–60) |
+| IM | Improvements after the audit: steps 40–61, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete | The spec a step names | ✅ Done (2026-11-28 to 2026-12-01; D-156…D-179; session log, steps 40–61) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -26,10 +26,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 ## Planned next
 
 Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
-first, a check and a decision; the owner merges. One of them hardens the service, and it is named in full only once it
-is done (D-117's rule for security work).
+first, a check and a decision; the owner merges.
 
-- **61:** a hardening step for saving.
 - **62:** the hand-off documents brought up to date, with a check that keeps their counts true; the project's step
   routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
   dataviz skill for charts.
@@ -5223,5 +5221,88 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run test:e2e                                   47 passed, 1 skipped; 1 file failed: learnerDataRights
       (needs the privileged database, like DATA-010's tests)
   $ npx vitest run --project server                    27313 passed, 35 skipped; 1 failed in 5 files: a
+      privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
+  ```
+- **2026-12-01 · Step 61 (D-179): an activity's write lock lasts as long as the save, publish or delete that holds
+  it** — the hardening step for saving in «Planned next», in a pull request of its own as the approved plan said.
+  - **GitHub's result for step 60** (pull request #56, head `15d67f4`): «Session gate» passed 23 min 26 s after the
+    run started (run 46610707612). The parts: the quick checks 3 min 40 s, the first test half 16 min 53 s, the second
+    16 min 33 s, the end-to-end tests 10 min 32 s, the accessibility suite 23 min 18 s (642 passed in 24 files). The
+    image build and app stack smoke test passed in 6 min 24 s (run 46610707666); code scanning passed. On `main` after
+    the merge (`6be958f`, run 46619924754) every part passed.
+  - **The lock (PROD-003).** One save, one publish or one delete of an activity runs at a time on every server, under
+    a 60-second lease in Redis (D-074, D-131). The lease was never renewed. The editor library's save writes the
+    parameters, copies the editing session's new files, may write the parameters again and then deletes the files
+    the new version no longer names, with no lock of its own; a delete removes files too. Work that took longer than
+    a minute (many large files, slow storage) then ran alongside a second holder: a second save's parameters could be
+    overwritten, its files deleted as unused, or a publish could commit between a save's check and its write.
+  - **What changed.** The lease is renewed 20 seconds after the previous renewal has answered, for as long as the work
+    runs and at most ten minutes, and only while the key still holds the holder's own random token
+    (`apps/server/src/content/RenewedLease.ts`). The save gate, a publish and a delete confirm the lease just before
+    they change the activity; a lease that is no longer theirs, or one held past the ten minutes, is 409
+    `hvl:content-changed`, and nothing is written. A Redis error at that check refuses; one during a renewal is
+    ignored, and the next renewal tries again. A server that stops still frees the activity within a minute. A
+    timing whose renewal interval is not shorter than the lease is refused when the lock is built.
+  - **Tests first:** the nine new tests (`writeLockRenewal.int.test.ts`, `lostWriteLease.int.test.ts`, the latter with
+    the real Redis lock and another holder taking the key as each work starts) failed on the code before the change:
+    a save answered 200 and a delete 204 on a lost lease, a publish was not refused, nothing renewed. The tests added
+    after the reviews (a confirmation past the ceiling, the timing check) were each shown to fail with their fix
+    removed. The old test «a lease ends by itself» became «a lease left by a stopped server ends by itself».
+  - **Reviews.** The security review found no vulnerability. The code review and an independent read (read-only)
+    found that a confirmation after the ceiling still passed, so a write could start on a lease nothing renews; that
+    renewals could pile up while Redis was slow; that nothing kept the renewal interval below the lease; tight test
+    margins; and that D-179 and the comparison paper put the remaining risk too narrowly, error notes that named only
+    the wait, the lock's header still naming the offline queue D-144 removed, and the new file's name (DOC-007).
+    Each is corrected; D-179 lists them. A follow-up read of those corrections found
+    that the Redis-error test counted the confirmation as a renewal, so it passed even if renewal stopped at the first
+    error; that the remaining windows were given as a minute where 40 seconds can be enough; and that the ceiling
+    itself was not checked. Each is corrected in `0fe346c`; the Redis-error test now fails when renewal stops at the
+    first error.
+  - **Browser tests:** none changed, so the three-way rule does not apply.
+  - **Documents.** D-179 (it narrows D-074's residual risk); spec 00's note under PROD-003;
+    `docs/assurance/compared-with-h5p.md` row 16, on two changes to one activity at once; the headers of the lock,
+    the save gate, the publish, the delete and the content route; the status table, «Planned next» and the README's
+    status; `docs/TRACEABILITY.md` and `docs/site/index.html` regenerated; the conformance report from the recorded
+    run.
+  - **Check: the full gate** (D-160): the step changes saving. It ran on `018f675`.
+    `0fe346c` came after it, with the follow-up read's corrections; the content tests (56 in 12 files), the type
+    check, ESLint, Prettier, doc-lint, the traceability, site and DPIA checks passed on it. One end-to-end test that
+    does not touch the lock, `insightInCanvas.e2e.test.ts`, failed in the gate because its player did not start within
+    45 s while the server project ran beside it; run alone afterwards it passed in 39 s. Nothing else failed that does
+    not fail in this container for every step. The commit after it records the accessibility run and changes
+    `PROGRESS.md`, the README and the spec website. Gate output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 248 s (core and editor files match their
+      hashes; the PDF printed in the app container with the sandbox seen in /proc; the standstill and restart checks passed)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            3 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0 (… H5P texts: 1800 in nn, 1003 in nb …, editor texts:
+      205 in nn, 4 in nb (draft), H5P server texts: 291 in nn, 172 in nb (draft))
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       782 passed (117 files)
+  $ npx vitest run --project api-contract              124 passed (15 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project design-tokens             265 passed (6 files)
+  $ npx vitest run --project hvl-h5p-theme             288 passed (25 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run a11y:report -- --run                       642 passed (24 files); recorded on 018f675
+  $ npm run test:e2e                                   46 passed, 1 skipped; 2 files failed: learnerDataRights
+      (needs the privileged database, like DATA-010's tests) and insightInCanvas (passed alone, 39 s)
+  $ npx vitest run --project server                    27323 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```

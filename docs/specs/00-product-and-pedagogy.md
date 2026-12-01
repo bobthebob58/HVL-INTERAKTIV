@@ -168,6 +168,10 @@ Activities have the states `draft` and `published`. *Publish* runs the universal
 - **Amended (D-131, 2026-11-21):** the gate on saves of a published activity (D-074) knows the activity by its
   ID in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
   activity.
+- **Amended (D-179, 2026-12-01):** the lock lasts as long as the save, publish or delete that holds it: its lease is
+  renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+  before it changes the activity; a lease that is no longer its own is 409 `hvl:content-changed`, and nothing is
+  written.
 
 #### PROD-004 · MUST · S3 · Learners only see published activities
 - **Acceptance:** A learner request for a `draft` returns a friendly "not yet available" page
