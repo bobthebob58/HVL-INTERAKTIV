@@ -11,11 +11,12 @@ activities that explain *why* an answer is wrong, work with screen readers and o
 be resumed where they left off.
 
 > **Status (2026-12-01): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06). A security
-> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 21 steps of
+> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 22 steps of
 > improvements came after (2026-11-28 to 2026-12-01): problem reporting, the privacy notice made true, Nynorsk and
 > Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
-> column, dark mode, results that reach the server when a phone hides the page, and a refused save repeated only for
-> the same person. Steps 1–59 are on `main`; GitHub's check passed on their last pull request on 2026-12-01.** The server (`apps/server`) runs the H5P engine with the
+> column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the
+> same person, and an activity's write lock that lasts as long as its save, publish or delete. Steps 1–60 are on
+> `main`; GitHub's check passed on their last pull request on 2026-12-01.** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
 > theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the
