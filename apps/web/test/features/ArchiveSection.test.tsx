@@ -68,12 +68,18 @@ describe('[PROD-016] archiving from the Deling tab', () => {
 
   it('[PROD-016] an activity in no Canvas course is archived without the Canvas sentence', async () => {
     // Arrange
-    show({ [COUNT]: { status: 200, body: { count: 0 } }, [ARCHIVE]: { status: 204 } });
+    const { navigate, sent } = show({
+      [COUNT]: { status: 200, body: { count: 0 } },
+      [ARCHIVE]: { status: 204 },
+    });
     // Act
     fireEvent.click(screen.getByRole('button', { name: 'Arkiver' }));
-    const asked = await screen.findByRole('dialog');
+    const said = (await screen.findByRole('dialog')).textContent;
+    confirmQuestion('Arkiver');
     // Assert
-    expect(asked.textContent).not.toContain('Canvas');
+    expect(said).not.toContain('Canvas');
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/?arkivert=1'));
+    expect(sent(ARCHIVE)).toBe(1);
   });
 
   it('[UD-006] «Avbryt» sends nothing and stays on the page', async () => {

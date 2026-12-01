@@ -9,8 +9,9 @@
  *   - Removes only activities whose `archivedAt` is 30 days or more before the run's moment; a newer archive and a
  *     live activity stay. Each removal reads the activity again under its write lock (./ContentDeleter.ts), so one
  *     restored in the meantime stays too.
- *   - One activity at a time, oldest archive first, at most `ARCHIVE_REMOVAL_BATCH` per run; the next run takes the
- *     rest. A removal that fails is counted and left for the next run; the others go on.
+ *   - One activity at a time, oldest archive first, at most `ARCHIVE_REMOVAL_BATCH` removed per run and at most ten
+ *     times as many tried; the next run takes the rest. A removal that fails is counted and tried again the next run;
+ *     within a run an activity is tried once, so ones that keep failing do not hold back the others.
  *   - Each removal writes `content.delete` with no actor (./ContentDeleter.ts). The log line carries only the counts.
  * Collaborators: ./ContentDeleter.ts, ../h5p/storage/PrismaContentStorage.ts, ../jobs/LeasedIntervalJob.ts,
  *   ../server/main.ts.
@@ -49,32 +50,41 @@ export interface ArchiveRemovalCounts {
 }
 
 /**
- * Removes every activity archived 30 days or more before `now`, up to `ARCHIVE_REMOVAL_BATCH` of them.
+ * Removes every activity archived 30 days or more before `now`, up to `batch` of them.
  * @param deps - The database, the deleter and the storage's delete.
  * @param now - The run's moment.
+ * @param batch - The most removals of one run; at most ten times as many activities are tried.
  * @returns How many were removed and how many failed.
  * @spec PROD-016
  */
 export async function removeExpiredArchives(
   deps: ArchiveRemovalDeps,
   now: Date,
+  batch = ARCHIVE_REMOVAL_BATCH,
 ): Promise<ArchiveRemovalCounts> {
   const cutoff = new Date(now.getTime() - ARCHIVE_RETENTION_MS);
-  const due = await deps.db.h5PContent.findMany({
-    where: { archivedAt: { lte: cutoff } },
-    orderBy: { archivedAt: 'asc' },
-    take: ARCHIVE_REMOVAL_BATCH,
-    select: { id: true },
-  });
+  // WHY: one failure (a busy activity, a storage error) must not keep the others in the archive past 30 days, so an
+  // activity tried in this run is not asked for again, and failures do not use up the batch.
+  const tries = batch * 10;
+  const tried: string[] = [];
   let removed = 0;
   let failed = 0;
-  for (const { id } of due) {
-    // WHY: one failure (a busy activity, a storage error) must not keep the others in the archive past 30 days.
-    const outcome = await deps.deleter
-      .removeArchived(id, cutoff, () => deps.remove(id))
-      .catch(() => undefined);
-    if (outcome === undefined) failed += 1;
-    else if (outcome) removed += 1;
+  while (removed < batch && tried.length < tries) {
+    const due = await deps.db.h5PContent.findMany({
+      where: { archivedAt: { lte: cutoff }, id: { notIn: tried } },
+      orderBy: [{ archivedAt: 'asc' }, { id: 'asc' }],
+      take: Math.min(batch - removed, tries - tried.length),
+      select: { id: true },
+    });
+    if (due.length === 0) break;
+    for (const { id } of due) {
+      tried.push(id);
+      const outcome = await deps.deleter
+        .removeArchived(id, cutoff, () => deps.remove(id))
+        .catch(() => undefined);
+      if (outcome === undefined) failed += 1;
+      else if (outcome) removed += 1;
+    }
   }
   return { removed, failed };
 }

@@ -10,7 +10,10 @@
  *   - "Ny aktivitet" is offered only to authors and admins; the server checks the role again.
  *   - Nothing is shown about a person but their own activities (DATA-002).
  *   - Authors also get their archived activities with «Hent fram att» (./ArchivedList.tsx, D-181); a restore is said
- *     in the status region and reloads both lists. After an archive (`?arkivert=1`) the page says where it went.
+ *     in the status region and reloads both lists; a refused one is shown in words with ✗. After an archive
+ *     (`?arkivert=1`) the page says once where it went: the flag is taken off the address, so a reload does not repeat
+ *     it, and a restore ends it. A press while that restore is on its way sends nothing; after it, focus moves to
+ *     «Aktivitetane dine», since the pressed button has left the page (A11Y, WCAG 2.4.3).
  * Collaborators: ../../api/usePortalSession.ts, ../../api/contentApi.ts, ../../api/archiveApi.ts, ./ActivityList.tsx,
  *   ./ArchivedList.tsx,
  *   ../../components/LoginPrompt.tsx, ../../app/(portal)/page.tsx.
@@ -20,7 +23,7 @@
 
 import type { ArchivedContent, ContentSummary } from '@hvl-interaktiv/api-contract';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ApiAuth } from '../../api/apiRequest';
 import { listArchivedContent, restoreContent } from '../../api/archiveApi';
 import { listContent } from '../../api/contentApi';
@@ -31,6 +34,7 @@ import { useAnnouncement } from '../../components/useAnnouncement';
 import { ARCHIVED_QUERY, LOGOUT_PATH, NEW_ACTIVITY_PATH } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
+import { SharingProblem } from '../sharing/SharingFeedback';
 import { ActivityList } from './ActivityList';
 import { ArchivedList } from './ArchivedList';
 
@@ -69,6 +73,19 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
   const [archived, setArchived] = useState<readonly ArchivedContent[]>([]);
   const [revision, setRevision] = useState(0);
   const [announcement, announce] = useAnnouncement();
+  const [problem, setProblem] = useState<string>();
+  const [archivedNotice, setArchivedNotice] = useState(justArchived);
+  // WHY: a second press while a restore is on its way would be refused, and say «failed» after «restored».
+  const restoring = useRef(new Set<string>());
+  // A11Y: the pressed button leaves the page with the restored activity; focus goes to the list it went back to.
+  const activitiesHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // WHY: the notice is for the moment after an archive; a reload or a bookmark of the address must not repeat it.
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(ARCHIVED_QUERY)) return;
+    url.searchParams.delete(ARCHIVED_QUERY);
+    window.history.replaceState(window.history.state, '', url);
+  }, []);
   useEffect(() => {
     let active = true;
     void listContent(auth).then((result) => {
@@ -84,14 +101,23 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
       active = false;
     };
   }, [auth, author, revision]);
-  const restore = (item: ArchivedContent) =>
+  const restore = (item: ArchivedContent) => {
+    if (restoring.current.has(item.id)) return;
+    restoring.current.add(item.id);
+    setProblem(undefined);
     void restoreContent(item.id, auth).then((result) => {
-      announce(t(result.ok ? 'home.restored' : 'home.restoreFailed', locale, { title: item.title }));
-      if (result.ok) setRevision((value) => value + 1);
+      restoring.current.delete(item.id);
+      if (!result.ok)
+        return setProblem(result.error?.message ?? t('home.restoreFailed', locale, { title: item.title }));
+      setArchivedNotice(false);
+      activitiesHeading.current?.focus();
+      announce(t('home.restored', locale, { title: item.title }));
+      setRevision((value) => value + 1);
     });
+  };
   return (
     <>
-      {justArchived() ? <p className="font-bold">{t('home.archivedNotice', locale)}</p> : null}
+      {archivedNotice ? <p className="font-bold">{t('home.archivedNotice', locale)}</p> : null}
       <div className="mb-6 flex flex-wrap items-center gap-4">
         {author ? (
           <Link href={NEW_ACTIVITY_PATH} className="button-primary">
@@ -101,11 +127,14 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
         <LogoutForm session={session} />
       </div>
       {author ? null : <p>{t('home.learner', locale)}</p>}
-      <h2>{t('home.activities', locale)}</h2>
+      <h2 ref={activitiesHeading} tabIndex={-1}>
+        {t('home.activities', locale)}
+      </h2>
       {items === 'loading' ? <p role="status">{t('common.loading', locale)}</p> : null}
       {items === 'failed' ? <p role="alert">{t('common.loadFailed', locale)}</p> : null}
       {Array.isArray(items) ? <ActivityList items={items} /> : null}
       <ArchivedList items={archived} onRestore={restore} />
+      {problem ? <SharingProblem text={problem} /> : null}
       <p role="status" className="sr-only">
         {announcement}
       </p>

@@ -400,7 +400,8 @@ state is never in Redis: it lives in PostgreSQL (`H5PUserData`). Checked 2026-11
 | LTI cache `hvli:lti:cache:oidc:jwks:<url>` | A platform's public JWKS, for launch-token signatures (D-050) | None | n/a | 5 minutes | Redis |
 | mark `hvli:lti:cache:fresh:oidc:jwks:<url>` | The key set was fetched within the last minute, so it is not fetched again (D-141) | None | n/a | 1 minute | Redis |
 | lease `hvli:lti:record-cleanup` | A random node ID: one server runs the LTI record cleanup per interval | None | n/a | About 10 minutes | Redis |
-| lock `hvli:content:write-lock:<contentId>` (ID in lower case) | A random token: one save or publish of an activity at a time across servers (D-074) | None | n/a | Until the save or publish ends, at most 60 seconds | Redis |
+| lock `hvli:content:write-lock:<contentId>` (ID in lower case) | A random token: one save, publish, archive, restore, hand-over or removal of an activity at a time across servers (D-074, D-179, D-181, D-182) | None | n/a | Until that work ends: a 60-second lease, renewed for at most ten minutes | Redis |
+| lease `hvli:content:archive-removal` | A random node ID: one server removes activities archived 30 days or more ago per hour (`PROD-016`, D-181) | None | n/a | About 1 hour | Redis |
 | H5P key-value store `hvli:h5p:kv:*` | Lumi's settings and the Hub content-type cache (`RedisKeyValueStorage`) | None | n/a | Until replaced | Redis |
 | H5P locks `@simple-redis-mutex:lock-install-library:<library>` and `…:lock-install-from-directory:<library>` (Lumi's `RedisLockProvider`; no `hvli:` prefix) | Serialise library installs across servers | None | n/a | Seconds (while the install runs) | Redis |
 | `@simple-redis-mutex:fencing-tokens` | The lock library's fencing counter (an integer) | None | n/a | Never expires | Redis |

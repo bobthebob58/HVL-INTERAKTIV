@@ -8,7 +8,8 @@
  * Invariants:
  *   - Only the owner or an admin archives or restores. A co-author is 403 `hvl:owner-only`; anyone else is 404
  *     `hvl:activity-unavailable`, as for an unknown ID (D-066). Who may is read under the lock, from the row itself.
- *   - Archiving needs a live activity and restoring an archived one; the other way round is 404, as for an unknown ID.
+ *   - Archiving needs a live activity and restoring an archived one whose 30 days have not passed; otherwise 404, as
+ *     for an unknown ID. Past its 30 days an activity is the removal job's, which removes its files before its row.
  *   - Runs under the activity's ContentWriteLock (D-074) and confirms its lease just before it writes (D-179), so it
  *     never cuts into a save, a publish or the removal job.
  *   - Only `archivedAt` changes; `updatedAt` keeps its value, so a restored activity is exactly as it was.
@@ -22,6 +23,7 @@
 import { isContentUuid } from '../h5p/contentIds.js';
 import { authError } from '../http/authErrors.js';
 import { learningDesignError } from '../http/learningDesignErrors.js';
+import { ARCHIVE_RETENTION_MS } from './ArchivedContentRemovalJob.js';
 import { IN_PROCESS_WRITE_LOCK } from './ContentWriteLock.js';
 import type { PublishingDeps } from './publishingDeps.js';
 
@@ -88,7 +90,10 @@ export class ContentArchiver implements ContentArchiving {
       const owns = row !== null && (actor.admin || row.ownerUserId === actor.userId);
       // SECURITY: a co-author learns that only the owner may; anyone else learns nothing (D-066).
       if (row && !owns && row.collaborators.length > 0) throw learningDesignError('hvl:owner-only');
-      if (!row || !owns || (row.archivedAt !== null) !== (change === 'restore')) {
+      // WHY: past its 30 days the removal job may already have removed the files, so it cannot come back whole.
+      const expired =
+        row?.archivedAt && row.archivedAt.getTime() + ARCHIVE_RETENTION_MS <= this.deps.clock().getTime();
+      if (!row || !owns || (row.archivedAt !== null) !== (change === 'restore') || expired) {
         throw authError('hvl:activity-unavailable');
       }
       // SECURITY: the lease must still be this change's, or a save may be writing the activity (D-179).

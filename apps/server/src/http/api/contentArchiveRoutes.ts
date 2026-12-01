@@ -16,7 +16,8 @@
  *   - Who asks is checked before the activity: archive and the count need someone who may view it (404 otherwise)
  *     and who owns it or is an admin (403 `hvl:owner-only`); ./../../content/ContentArchiver.ts checks the same
  *     again under the write lock, and decides restore, whose activity no list shows.
- *   - The archived list is the person's own; the count is a number only (../../content/archivedContent.ts).
+ *   - The archived list is the person's own, within its 30 days; the count is a number only
+ *     (../../content/archivedContent.ts).
  *   - Registered with full paths below `/api`; the routes have no body. Every route here is listed in
  *     packages/api-contract/src/routes/archiveRoutes.ts (DOC-012).
  * Collaborators: ./apiRouter.ts (mounts it), ../../content/ContentArchiver.ts, ../../content/archivedContent.ts,
@@ -40,6 +41,8 @@ export interface ContentArchiveRouteDeps {
   readonly db: Database;
   readonly access: ContentAccessRepository;
   readonly archiver: ContentArchiving;
+  /** The time now, for the 30 days of the archived list. */
+  readonly clock: () => Date;
 }
 
 /** The archive's actor: the person, and whether they hold the admin role from a Feide login. */
@@ -50,7 +53,7 @@ const actorOf = (principal: Principal): ArchiveActor => ({
 
 /**
  * Builds the archive routes.
- * @param deps - The database, the activity facts and the archiver (the write lock of the publish flow).
+ * @param deps - The database, the activity facts, the archiver (the write lock of the publish flow) and the clock.
  * @returns A router to mount at `/api`.
  * @spec PROD-016
  */
@@ -68,7 +71,7 @@ export function contentArchiveRoutes(deps: ContentArchiveRouteDeps): Router {
 
   router.get('/archived-content', async (_req, res) => {
     const principal = requirePortalAuthor(res);
-    res.json(await archivedContentOf(deps.db, principal.userId));
+    res.json(await archivedContentOf(deps.db, principal.userId, deps.clock()));
   });
 
   router.get('/content/:contentId/canvas-courses', async (req, res) => {

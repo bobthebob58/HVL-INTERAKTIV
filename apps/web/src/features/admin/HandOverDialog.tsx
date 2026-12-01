@@ -8,8 +8,8 @@
  * Invariants:
  *   - Only findable HVL staff can be found (the admin people search, D-090); the server checks again and refuses the
  *     owner themselves, and its message is shown in words with ✗.
- *   - Each result is a «Gi til <namn>» button; nothing is sent before one is pressed. «Avbryt», «Lukk» and Escape
- *     close it and send nothing.
+ *   - Each result is a «Gi til <namn>» button; nothing is sent before one is pressed, and a press while a hand-over
+ *     is on its way sends nothing. «Avbryt», «Lukk» and Escape close it and send nothing.
  *   - A11Y: it is ../../components/Dialog.tsx: focus moves in, never reaches the page behind, and returns to the
  *     «Overlat» button that opened it.
  * Collaborators: ../../components/Dialog.tsx, ../sharing/PeopleSearch.tsx, ../../api/adminApi.ts, ./AdminWorkspace.tsx.
@@ -18,7 +18,7 @@
 'use client';
 
 import type { AdminContentItem, Person } from '@hvl-interaktiv/api-contract';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { handOverContent, searchPeopleAsAdmin } from '../../api/adminApi';
 import { useApiAuth } from '../../api/ApiAuthContext';
 import { Dialog } from '../../components/Dialog';
@@ -47,14 +47,19 @@ export function HandOverDialog({ target, onClose, onDone }: HandOverDialogProps)
   const locale = useLocale();
   const auth = useApiAuth();
   const [problem, setProblem] = useState<string>();
+  // WHY: a second press while the first hand-over is on its way would send it twice; the second is refused.
+  const busy = useRef(false);
   const close = () => {
     setProblem(undefined);
     onClose();
   };
   const give = async (person: Person) => {
-    if (!target) return;
+    if (!target || busy.current) return;
+    busy.current = true;
     setProblem(undefined);
-    const result = await handOverContent(target.id, person.userId, auth);
+    const result = await handOverContent(target.id, person.userId, auth).finally(
+      () => (busy.current = false),
+    );
     if (result.ok) onDone(target, result.data.ownerName ?? shownName(person, locale));
     else setProblem(result.error?.message ?? t('admin.handOverFailed', locale));
   };

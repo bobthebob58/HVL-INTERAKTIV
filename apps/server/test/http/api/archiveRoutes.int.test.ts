@@ -35,7 +35,7 @@ describeWithServices('[PROD-016] archiving and restoring an activity', () => {
     tb.db.auditEvent.findMany({
       where: { targetId: id },
       orderBy: { at: 'asc' },
-      select: { action: true, details: true },
+      select: { action: true, actorUserId: true, details: true },
     });
 
   /** A Canvas placement of the activity in one more course of a new platform. */
@@ -73,7 +73,14 @@ describeWithServices('[PROD-016] archiving and restoring an activity', () => {
 
   it('[PROD-016] the owner archives: it leaves their list and its page, and a restore brings it back as it was', async () => {
     // Arrange
-    const id = await tb.content(owner.principal.userId, { status: 'published', visibility: 'organisation' });
+    const id = await tb.content(owner.principal.userId, {
+      status: 'published',
+      visibility: 'organisation',
+      coAuthors: [coAuthor.principal.userId],
+    });
+    await tb.db.h5PContent.update({ where: { id }, data: { bankListedAt: new Date() } });
+    const row = () => tb.db.h5PContent.findUniqueOrThrow({ where: { id }, include: { collaborators: true } });
+    const before = await row();
     // Act
     const archivedAnswer = await archive(id, owner);
     const whileArchived = { list: await listed(owner), page: (await detail(id, owner)).status };
@@ -85,6 +92,7 @@ describeWithServices('[PROD-016] archiving and restoring an activity', () => {
     expect(whileArchived.page).toBe(404);
     expect(await listed(owner)).toContain(id);
     expect(restoredPage.body).toMatchObject({ id, status: 'published', visibility: 'organisation' });
+    expect(await row()).toEqual(before);
   });
 
   it('[PROD-016] the owner’s archived list names each archived activity and the date it will be removed', async () => {
@@ -154,15 +162,11 @@ describeWithServices('[PROD-016] archiving and restoring an activity', () => {
     await archive(id, owner);
     await restore(id, admin);
     // Assert
+    const details = { ownerUserId: owner.principal.userId, status: 'published' };
     expect(await events(id)).toEqual([
-      { action: 'content.archive', details: { ownerUserId: owner.principal.userId, status: 'published' } },
-      { action: 'content.restore', details: { ownerUserId: owner.principal.userId, status: 'published' } },
+      { action: 'content.archive', actorUserId: owner.principal.userId, details },
+      { action: 'content.restore', actorUserId: admin.principal.userId, details },
     ]);
-    const actors = await tb.db.auditEvent.findMany({
-      where: { targetId: id },
-      select: { actorUserId: true },
-    });
-    expect(actors.map((a) => a.actorUserId)).toEqual([owner.principal.userId, admin.principal.userId]);
   });
 
   it('[PROD-016] archiving an archived activity and restoring a live one are refused as unknown', async () => {
@@ -175,5 +179,19 @@ describeWithServices('[PROD-016] archiving and restoring an activity', () => {
     const restoreLive = await restore(live, owner);
     // Assert
     expect([again.status, restoreLive.status]).toEqual([404, 404]);
+  });
+
+  it('[PROD-016] past its 30 days an archived activity is left off the list and cannot be restored', async () => {
+    // Arrange: one archived 30 days and a minute ago, as if the removal job had not yet reached it
+    const id = await tb.content(owner.principal.userId);
+    const past = new Date(Date.now() - 30 * DAY_MS - 60_000);
+    await tb.db.h5PContent.update({ where: { id }, data: { archivedAt: past } });
+    // Act
+    const asked = await restore(id, admin);
+    const { items } = await archived(owner);
+    // Assert
+    expect(asked.status).toBe(404);
+    expect(items.map((i: { id: string }) => i.id)).not.toContain(id);
+    expect((await tb.db.h5PContent.findUnique({ where: { id } }))?.archivedAt).toEqual(past);
   });
 });

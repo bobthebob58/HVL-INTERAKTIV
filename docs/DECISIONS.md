@@ -8294,8 +8294,11 @@ loading of one spec per session are kept.
     owner's choice, 2026-12-01).
   - The server's delete request archives. No request removes an activity at once.
   - A job like the other clean-up jobs (once an hour, one server at a time under a Redis lease) removes activities
-    archived more than 30 days ago, one at a time, as the delete did before: under the write lock, files first, then
-    the row and everything that cascades from it, with `content.delete` and no actor.
+    archived 30 days or more ago, one at a time, as the delete did before: under the write lock, files first, then
+    the row and everything that cascades from it, with `content.delete` and no actor. A run removes at most 100 and
+    tries at most 1,000; one that fails is tried again the next hour, and within a run it is not tried twice, so
+    removals that keep failing do not hold back the rest. Once its 30 days have passed an activity can no longer be
+    restored and leaves the owner's «Arkivert» list, since the job may already have removed its files.
   - Before archiving, the confirmation names how many Canvas courses the activity is placed in, and says students
     there will see the «not available» page until it is restored. The owner's start page lists their archived
     activities with the date each will be removed and «Hent fram att».
@@ -8306,9 +8309,13 @@ loading of one spec per session are kept.
   a case); keeping co-authors' right to delete (the owner asked for the owner or an admin only).
 - **Consequences:** an archived activity's learner data is kept up to 30 days longer than a delete kept it; the DPIA
   input and the data inventory say so. Every new query over activities must leave archived ones out. A file link the
-  player was given before the archive still opens that one file until the link expires, 12 to 13 hours after it was
-  given (D-058), as after any change of who may see the activity; nothing issues a new link to an archived activity,
-  and its files stay stored until the removal.
+  player was given before the archive still opens the activity's files until it expires, 12 to 13 hours after it was
+  given (a link signs the activity and its expiry, D-058), as after any change of who may see the activity; nothing
+  issues a new link to an archived activity, and its files stay stored until the removal. A score held while the
+  activity is archived is sent at the next tick after the restore; when the archive outlasted the job's 24-hour
+  retry window (D-104), that send is its last try, and a refusal fails it, so the teacher sends it again from the
+  grade status, as after any long outage. A sharing, co-author or bank-listing change does not take the write lock:
+  one whose check passed just before the archive still lands, and a restore brings the activity back with it.
 - **Test:** integration tests of each list and way in, of archive and restore and their rules, and of the removal job
   (after 30 days, not before); component tests of the dialog and the «Arkivert» section; a browser test from Canvas.
 
@@ -8324,14 +8331,16 @@ loading of one spec per session are kept.
   - A hand-over names the new owner with the co-author search (D-090), so only findable HVL staff can receive an
     activity; an admin who is not an author may use that search for this. Under the activity's write lock and in one
     transaction it sets the new owner, removes the new owner's co-authorship if there was one, clears the bank
-    listing (the new owner did not choose it) and writes `content.owner.change` with both `User.id`s. The previous
-    owner loses access, as the owner chose (2026-12-01); other co-authors stay.
+    listing (the new owner did not choose it) and writes `content.owner.change` with both `User.id`s as stored. The
+    previous owner loses access, as the owner chose (2026-12-01); other co-authors stay. The activity's «last
+    changed» date stays, since its content did not change. An archived activity is handed over still archived.
   - The privacy page's staff section says that an administrator can see which activities you own and hand them over
     (nn, nb, en).
 - **Rejected:** keeping the previous owner as a co-author (the owner chose that they lose access); a hand-over that
   the new owner must accept first (more steps, and a leaver cannot act); showing e-mail addresses or Feide IDs in the
   list (the name is enough to find the person).
 - **Consequences:** admins see the titles of all activities, private drafts included, and staff names in one place.
-  They could already open every activity; the DPIA input names the list.
+  They could already open every activity; the DPIA input names the list. An editor page the previous owner already
+  had open keeps its file links until they expire, 12 to 13 hours (D-058); a save from it is refused.
 - **Test:** integration tests of the list's guard, search and paging, and of the hand-over's rules and transaction;
   component tests of the page and its dialogs; the accessibility suites on `/admin`.

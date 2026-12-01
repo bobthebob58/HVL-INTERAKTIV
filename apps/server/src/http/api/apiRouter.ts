@@ -85,7 +85,7 @@ export function apiRouter(deps: ApiRouterDeps): Router {
   router.use(contentSharingRoutes({ db, access: deps.access }));
   router.use(studioRouter({ db, clock, access: deps.access, studio: deps.studio }));
   router.use(
-    contentArchiveRoutes({ db, access: deps.access, archiver: new ContentArchiver(deps.publishing) }),
+    contentArchiveRoutes({ db, clock, access: deps.access, archiver: new ContentArchiver(deps.publishing) }),
   );
   const handOver = new ContentHandOver(deps.publishing);
   router.use(adminRoutes({ db, clock, handOver, people: deps.studio.peopleDirectory }));

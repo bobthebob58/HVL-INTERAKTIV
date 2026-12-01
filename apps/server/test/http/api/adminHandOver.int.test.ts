@@ -63,6 +63,7 @@ describeWithServices('[PROD-017] the admin page’s hand-over', () => {
       coAuthors: [colleague.principal.userId, coAuthor.principal.userId],
     });
     await tb.db.h5PContent.update({ where: { id }, data: { bankListedAt: new Date() } });
+    const { updatedAt } = await tb.db.h5PContent.findUniqueOrThrow({ where: { id } });
     // Act
     const res = await handOver(admin, id, colleague.principal.userId);
     const previous = await requestAs(tb.app, owner, 'get', `/api/content/${id}`);
@@ -71,8 +72,11 @@ describeWithServices('[PROD-017] the admin page’s hand-over', () => {
     // Assert
     expect([res.status, res.body]).toEqual([200, { ownerName: `Kari Kollega ${tag}` }]);
     expect(
-      await tb.db.h5PContent.findUnique({ where: { id }, select: { ownerUserId: true, bankListedAt: true } }),
-    ).toEqual({ ownerUserId: colleague.principal.userId, bankListedAt: null });
+      await tb.db.h5PContent.findUnique({
+        where: { id },
+        select: { ownerUserId: true, bankListedAt: true, updatedAt: true },
+      }),
+    ).toEqual({ ownerUserId: colleague.principal.userId, bankListedAt: null, updatedAt });
     const coAuthors = await tb.db.contentCollaborator.findMany({
       where: { contentId: id },
       select: { userId: true },
@@ -90,16 +94,22 @@ describeWithServices('[PROD-017] the admin page’s hand-over', () => {
     expect(await audited(id, 'content.bank.unlist')).toMatchObject([{ details: { cause: 'handover' } }]);
   });
 
-  it('[PROD-017] a private activity handed over is gone for its previous owner', async () => {
+  it('[PROD-017] a private activity handed over is gone for its previous owner; an archived one stays archived', async () => {
     // Arrange
     const id = await tb.content(owner.principal.userId);
+    const archivedId = await tb.content(owner.principal.userId);
+    await tb.db.h5PContent.update({ where: { id: archivedId }, data: { archivedAt: new Date() } });
     // Act
     await handOver(admin, id, colleague.principal.userId);
+    const archivedAnswer = await handOver(admin, archivedId, colleague.principal.userId);
+    const theirs = (await requestAs(tb.app, colleague, 'get', '/api/archived-content')).body.items;
     // Assert
     expect((await requestAs(tb.app, owner, 'get', `/api/content/${id}`)).status).toBe(404);
+    expect(archivedAnswer.status).toBe(200);
+    expect(theirs.map((item: { id: string }) => item.id)).toContain(archivedId);
   });
 
-  it('[PROD-017] a hand-over to someone who is not findable staff, or to the owner, is 400, and changes nothing', async () => {
+  it('[PROD-017] a hand-over to someone who is not findable staff, or to the owner in any spelling, is 400, and changes nothing', async () => {
     // Arrange
     const id = await tb.content(owner.principal.userId);
     const unfindable = await named('author', `Gamal Tilsett ${tag}`);
@@ -112,6 +122,7 @@ describeWithServices('[PROD-017] the admin page’s hand-over', () => {
       learner.principal.userId,
       unfindable.principal.userId,
       owner.principal.userId,
+      owner.principal.userId.toUpperCase(),
       randomUUID(),
     ];
     const answers = await Promise.all(targets.map((userId) => handOver(admin, id, userId)));

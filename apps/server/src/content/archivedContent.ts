@@ -7,8 +7,9 @@
  *      will show «Ikkje tilgjengeleg» until a restore, since archiving reaches into courses the teacher may forget.
  * Spec: PROD-016
  * Invariants:
- *   - The list holds only the person's own archived activities, the latest archived first, at most
- *     `ARCHIVED_LIST_MAX`; an admin's list is their own too (the admin page lists everyone's, D-182).
+ *   - The list holds only the person's own archived activities whose 30 days have not passed (no restore is possible
+ *     after, ./ContentArchiver.ts), the latest archived first, at most `ARCHIVED_LIST_MAX`; an admin's list is their
+ *     own too (the admin page lists everyone's, D-182).
  *   - `removeAfter` is `archivedAt` plus `ARCHIVE_RETENTION_MS`, the cutoff ./ArchivedContentRemovalJob.ts uses.
  *   - The count is of distinct courses (platform and course context), whatever the number of links in each.
  *   - PRIVACY: ID, title and dates only; the count is a number, never a course name or a learner.
@@ -26,15 +27,17 @@ export const ARCHIVED_LIST_MAX = 200;
  * A person's own archived activities.
  * @param db - The database.
  * @param ownerUserId - The person's `User.id`.
+ * @param now - The time now; an activity archived 30 days or more before it is left out.
  * @returns The list, the latest archived first, each with the earliest moment it is removed.
  * @spec PROD-016
  */
 export async function archivedContentOf(
   db: Pick<Database, 'h5PContent'>,
   ownerUserId: string,
+  now: Date,
 ): Promise<ArchivedContentList> {
   const rows = await db.h5PContent.findMany({
-    where: { ownerUserId, archivedAt: { not: null } },
+    where: { ownerUserId, archivedAt: { gt: new Date(now.getTime() - ARCHIVE_RETENTION_MS) } },
     select: { id: true, title: true, archivedAt: true },
     orderBy: [{ archivedAt: 'desc' }, { id: 'desc' }],
     take: ARCHIVED_LIST_MAX,

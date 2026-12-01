@@ -9,9 +9,11 @@
  *   - The search is a `<search>` landmark with a labelled field; it is sent on «Søk», cleaned of what nobody types
  *     and trimmed (D-142), and starts again from page 1.
  *   - «Førre side» shows from page 2 and «Neste side» while more pages follow; the page and the number of pages are
- *     said in words.
+ *     said in words. A later page that comes back empty (its last activity was removed or handed on) goes back to
+ *     the last page that has any.
  *   - Archiving asks first with the Canvas count (../sharing/useArchiveQuestion.tsx); a restore and a hand-over say
- *     what happened in the status region and reload the page; a refusal is shown in words with ✗.
+ *     what happened in the status region and reload the page; a refusal is shown in words with ✗ until the next
+ *     action, search or page. A press on «Hent fram att» while that restore is on its way sends nothing.
  * Collaborators: ../../api/adminApi.ts, ../../api/archiveApi.ts, ./AdminContentTable.tsx, ./HandOverDialog.tsx,
  *   ../sharing/useArchiveQuestion.tsx, ../../config/typedText.ts.
  * Tests: apps/web/test/features/AdminView.test.tsx
@@ -19,7 +21,7 @@
 'use client';
 
 import type { AdminContentItem, AdminContentPage } from '@hvl-interaktiv/api-contract';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ADMIN_PAGE_SIZE, listAllContent } from '../../api/adminApi';
 import { useApiAuth } from '../../api/ApiAuthContext';
 import { restoreContent } from '../../api/archiveApi';
@@ -48,11 +50,22 @@ export function AdminWorkspace() {
   const [problem, setProblem] = useState<string>();
   const [handingOver, setHandingOver] = useState<AdminContentItem>();
   const reload = () => setRevision((value) => value + 1);
+  // WHY: a second press while a restore is on its way would be refused, and say «failed» after «restored».
+  const restoring = useRef(new Set<string>());
+  /** Goes to a search or a page; an earlier refusal no longer applies. */
+  const go = (next: { q: string; page: number }) => {
+    setProblem(undefined);
+    setWanted(next);
+  };
 
   useEffect(() => {
     let active = true;
     void listAllContent(wanted.q, wanted.page, auth).then((result) => {
-      if (active) setData(result.ok ? result.data : 'failed');
+      if (!active) return;
+      const last = result.ok ? Math.max(1, Math.ceil(result.data.total / ADMIN_PAGE_SIZE)) : wanted.page;
+      if (result.ok && result.data.items.length === 0 && last < wanted.page)
+        return setWanted({ ...wanted, page: last });
+      setData(result.ok ? result.data : 'failed');
     });
     return () => {
       active = false;
@@ -66,13 +79,18 @@ export function AdminWorkspace() {
     },
     onFailed: setProblem,
   });
-  const restore = (item: AdminContentItem) =>
+  const restore = (item: AdminContentItem) => {
+    if (restoring.current.has(item.id)) return;
+    restoring.current.add(item.id);
+    setProblem(undefined);
     void restoreContent(item.id, auth).then((result) => {
+      restoring.current.delete(item.id);
       if (!result.ok)
         return setProblem(result.error?.message ?? t('home.restoreFailed', locale, { title: item.title }));
       announce(t('home.restored', locale, { title: item.title }));
       reload();
     });
+  };
   const pages = typeof data === 'object' ? Math.max(1, Math.ceil(data.total / ADMIN_PAGE_SIZE)) : 1;
 
   return (
@@ -81,7 +99,7 @@ export function AdminWorkspace() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            setWanted({ q: cleanOneLine(field), page: 1 });
+            go({ q: cleanOneLine(field), page: 1 });
           }}
         >
           <label htmlFor={fieldId} className="block font-bold">
@@ -120,7 +138,10 @@ export function AdminWorkspace() {
               items={data.items}
               total={data.total}
               actions={{
-                onHandOver: setHandingOver,
+                onHandOver: (item) => {
+                  setProblem(undefined);
+                  setHandingOver(item);
+                },
                 onArchive: (item) => {
                   setProblem(undefined);
                   void ask(item);
@@ -134,7 +155,7 @@ export function AdminWorkspace() {
               <button
                 type="button"
                 className="button-secondary"
-                onClick={() => setWanted({ ...wanted, page: data.page - 1 })}
+                onClick={() => go({ ...wanted, page: data.page - 1 })}
               >
                 {t('admin.previous', locale)}
               </button>
@@ -144,7 +165,7 @@ export function AdminWorkspace() {
               <button
                 type="button"
                 className="button-secondary"
-                onClick={() => setWanted({ ...wanted, page: data.page + 1 })}
+                onClick={() => go({ ...wanted, page: data.page + 1 })}
               >
                 {t('admin.next', locale)}
               </button>
