@@ -8048,27 +8048,55 @@ loading of one spec per session are kept.
   the session behind the cookie was still that person's: after someone else signed in in the same browser, an open
   page of the first person would repeat its request as the second.
 - **Decision — results go when the page is hidden (LTI-010, H5P-009).** The bridge makes the same flush on
-  `visibilitychange` to `hidden` as on `pagehide`: everything not acknowledged, the request in flight included, in one
-  `keepalive` request, oldest first, within the limits of D-115. A page shown again goes on sending every 2 s; a
-  `pagehide` after a hide finds an empty queue; a statement sent twice is stored once (D-115). Nothing goes to browser
-  storage (D-102).
-- **Decision — a refused request is repeated only for the same person (AUTH-003).** `GET /auth/session` also gives
-  `account`: a keyed hash of the internal user ID, made with the identity key ring (D-055) under a purpose of its own
-  (`session-account`), via `IdentityHasher`. It is the same for every session of one person and different for two;
-  the web app keeps the one its page opened with, in memory, against the page's token
-  (`apps/web/src/api/csrfRetry.ts`), and repeats a refused request only when the session's current `account` is the
-  same. Otherwise it repeats nothing and announces `hvl:session-changed`; `SessionChangedAlert` (in `PortalChrome`)
-  then says that someone else is signed in in this browser, that the last change was not saved, and offers to reload
-  the page (nn, nb, en; icon and text, `role="alert"`). The server's CSRF check is unchanged.
-- **PRIVACY:** `account` is no user ID, name, e-mail address or Feide ID, and its purpose key keeps it apart from the
-  stored identity hashes (`Identity.subjectHash`). It is computed for each answer, stored nowhere and logged nowhere;
-  the answer is `no-store` (D-131) and the page keeps it in memory only. A rotation of the identity key ring changes it,
-  so a page opened before a rotation repeats nothing after it and asks for a reload.
+  `visibilitychange` to `hidden` as on `pagehide`: everything not acknowledged, the batch in flight included, in one
+  `keepalive` request, oldest first, within the limits of D-115. The flush becomes the batch in flight, so the 2 s
+  timer sends nothing newer until it is answered, and the server stores results in the order they were made (the
+  `latest` and `mastery` scores of D-104 and D-115 read that order); a flush the server did not take goes back to the head of
+  the queue with the server's pause, like any batch. A hide while that pause lasts sends nothing; `pagehide`, the last
+  chance, still does. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102).
+- **Decision — a refused request is repeated only for the same person (AUTH-003).** Every answer of
+  `GET /auth/session` gives a new same-person proof, `personProof`: a random nonce and an HMAC of the nonce and the
+  internal user ID, under a purpose key of its own (`session-person`) of the identity key ring (D-055)
+  (`apps/server/src/auth/session/samePersonProof.ts`). The page keeps the proof it was given with its token, in
+  memory (`apps/web/src/api/csrfRetry.ts`). When a request is refused for its token, the page sends the proof back in
+  the header `x-hvli-person-proof`, and the server answers `samePerson`: whether the proof was made, under any key of
+  the ring, for the person of the session now. The page repeats the request only on `true`. On `false` it repeats
+  nothing and announces `hvl:session-changed`; `SessionChangedAlert` (in `PortalChrome`) then says that someone else
+  is signed in in this browser, that the last change was not saved, and offers to reload the page (nn, nb, en; icon
+  and text, `role="alert"`; said again for each refusal, scrolled into view, and gone on the next page). An answer
+  without `samePerson`, and a page that holds no proof, repeat nothing and say nothing. Two requests refused together
+  are both repeated: the page compares the new token with the one each request carried. The server's CSRF check is
+  unchanged.
+- **PRIVACY:** the page holds no value that names the person: each proof is new, two proofs of one person share
+  nothing a script could compare, and only the server, with the key, can tell. A first version gave the page a keyed
+  hash of the user ID that was the same for years on every device; the second read rated that a pseudonymous ID that
+  any script on our pages could read, and the proof replaces it. Proofs are stored and logged nowhere; the answer is
+  `no-store` (D-131). A key rotation keeps a person the same person while the old key is in the ring.
 - **Test:** `packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts` (a hide sends the queue in one `keepalive`
-  request, a page shown again goes on, a `pagehide` after a hide sends nothing twice);
-  `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real player, an answer reaches the server from
-  a page that is hidden and then frozen without `pagehide`); `apps/server/test/auth/feide/sessionAccount.int.test.ts`
-  (one person's two sessions give the same `account`, two people's differ, neither is the user ID);
-  `apps/web/test/api/csrfRetry.test.ts` and `SessionChangedAlert.test.tsx`; and the end-to-end
+  request; newer results wait until it is answered; a failed flush keeps the server's pause; a hide during a pause
+  sends nothing and `pagehide` still does); `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real
+  player, an answer reaches the server from a page that is hidden and then discarded without `pagehide`: the test
+  crashes the renderer); `apps/server/test/auth/session/samePersonProof.test.ts` (new for every answer, no user ID,
+  its own purpose key, every key of the ring) and `apps/server/test/auth/feide/samePersonProof.int.test.ts` (the same
+  person after a new login, not someone else); `apps/web/test/api/csrfRetry.test.ts` (same person, someone else, two
+  refusals together, an answer that says nothing) and `SessionChangedAlert.test.tsx`; and the end-to-end
   `apps/server/e2e/sessionChanged.e2e.test.ts` (a page opened by one teacher saves nothing after another signs in in
-  the same browser, and says so).
+  the same browser, and says so; it failed on the web app as it was, which saved the change under the second teacher).
+- **A second, independent read and two reviews** (security review: no finding) found the flush beside the timer
+  (results out of order) and its pause, the long-lived hash, two refusals together, the alert's wording after a key
+  rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
+  without the change; each is acted on above or in the papers.
+
+### D-178 · A reviewed exception for cross-spawn's Windows-only advisory, not a three-day-old update (SEC-007)
+- **Context:** GHSA-ghv9-86vm-4v8m, rated critical: cross-spawn 7.0.0 to 7.0.6 lets a command be injected when it
+  spawns a batch file on Windows. cross-spawn 7.0.6 comes in through eslint (development only) and prisma's
+  `@prisma/dev` (through `foreground-child`). The advisory check first found it on 2026-12-01, during step 60's full
+  gate; it had passed for pull request #55 that night, so every pull request and the daily run fail from that day
+  until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2 within nine hours.
+- **Decision:** a reviewed exception until 2027-01-31 in `tools/dependency-check/audit-exceptions.json`, not an update
+  now. The service, GitHub's runners and the development container run Linux only, where the batch-file path does
+  not exist, so nothing here can reach the flaw. Taking a three-day-old release that had three versions in nine hours
+  would trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
+  review once it has settled, before the exception expires. The owner can choose the update instead.
+- **Test:** `npm run check:audit` passes with the exception; `auditExceptionRules.mjs` (D-145) holds its fields, its
+  date of at most 120 days and its package.

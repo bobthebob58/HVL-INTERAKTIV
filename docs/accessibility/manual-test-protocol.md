@@ -107,7 +107,7 @@ once per activity.
 | J2.4 | Retry and answer correctly. | «Riktig:» is announced; the earlier «Feil:» is gone. Scores are described as formative, never as a grade. |
 | J2.5 | Leave the activity halfway, close the browser tab, and open it again from Canvas. | The activity resumes where it was left (`PROD-008`), and the resumed state is announced or easy to find. |
 | J2.6 | Complete the activity with the keyboard only (KB) and with NVDA (AT-1). | No keyboard trap; focus is always visible with the two-tone ring and never hidden under the header (`UD-004`). |
-| J2.7 | On the phone, open another activity from Canvas, answer one item and check it, then switch at once to another app (or lock the screen) and close the browser from the phone's app switcher. | On the teacher's **Innsikt** for that activity, the answer is counted, once (D-177: results are sent when the page is hidden, not only when it is closed). |
+| J2.7 | On the phone, open a graded activity from Canvas (an assignment with points), answer it and check it, then switch at once to another app (or lock the screen) and close the browser from the phone's app switcher. | Within a few minutes the formative score is in Canvas's gradebook for the test student (`LTI-012`; D-177: results are sent when the page is hidden, not only when it is closed). **Innsikt** cannot show it: it hides counts below five students. |
 
 Per content type, additionally note: CoursePresentation slide navigation and its progress bar; InteractiveVideo
 play/pause, seeking with the keyboard, captions and the interaction pop-ups; DragText with the keyboard drag mode

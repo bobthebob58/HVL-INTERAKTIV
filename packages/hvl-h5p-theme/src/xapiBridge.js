@@ -15,10 +15,10 @@
  *     with a `statementId` (`crypto.randomUUID()`) and an `attemptId` `<viewId>:<n>`; `n` goes up right after a root
  *     result whose `score.max` is above 0 (D-115). A Branching Scenario's choices, which H5P keeps and does not
  *     dispatch, are queued the same way; one handed on in the same turn as a root result has that result's `n` (D-154).
- *   - Every 2 s at most one batch and one request in flight; a batch the server did not take for a passing reason goes
- *     back to the head of the queue. When the page is hidden or left (`pagehide`; a phone may discard a hidden page
- *     without it, D-177) all that is not acknowledged, the request in flight included, goes in one `keepalive` request,
- *     oldest first, within the same limits (D-102 accepts losing a larger tail).
+ *   - One batch in flight, sent on the 2 s tick; one the server did not take for a passing reason goes back to the head
+ *     of the queue, with the server's pause. On `pagehide`, or a hide (a phone may discard a hidden page without
+ *     `pagehide`, D-177; not during a pause), all not acknowledged goes oldest first in one `keepalive` request within
+ *     the same limits, as the batch in flight, so newer results wait for it (D-102 accepts losing a larger tail).
  *   - SECURITY: the token goes only into a header of a same-origin request to the configured path: the ltik as
  *     `Authorization: Bearer` in Canvas, the CSRF token as `X-CSRF-Token` in the portal (LTI-003, D-057); never into
  *     a URL, a log or browser storage. The queue lives in page memory only.
@@ -69,7 +69,7 @@
   var rootAttemptedSent = false;
   var queue = [];
   var inFlight = null;
-  var pauseTicks = 0;
+  var pauseTicks = 0; // ticks the server's pause or the backoff still lasts
   var failures = 0;
   var envelopeBytes = batching.sized(envelope([])).bytes;
 
@@ -164,33 +164,33 @@
     pauseTicks = result.pause !== undefined ? result.pause : batching.backoff(failures);
   }
 
-  function tick() {
-    if (pauseTicks > 0) {
-      pauseTicks -= 1;
-      return;
-    }
-    if (inFlight || queue.length === 0) return;
-    var batch = queue.splice(0, batching.fitting(queue, envelopeBytes));
+  /** Sends a batch as the batch in flight; its answer settles it, unless a later flush has taken it over. */
+  function send(batch, keepalive) {
     inFlight = batch;
-    post(batch, false).then((result) => {
-      // WHY: the flush took this batch into its own request; the server stores a statement ID once (D-115).
+    post(batch, keepalive).then((result) => {
+      // WHY: a flush took this batch into its own request; the server stores a statement ID once (D-115).
       if (inFlight !== batch) return;
       inFlight = null;
       settle(batch, result);
     });
   }
 
+  function tick() {
+    if (pauseTicks > 0) {
+      pauseTicks -= 1;
+      return;
+    }
+    if (!inFlight && queue.length > 0) send(queue.splice(0, batching.fitting(queue, envelopeBytes)), false);
+  }
+
   function onLeave(event) {
-    if (event.type === 'visibilitychange' && document.visibilityState !== 'hidden') return;
+    if (event.type === 'visibilitychange' && (document.visibilityState !== 'hidden' || pauseTicks > 0))
+      return;
     var pending = (inFlight || []).concat(queue);
-    inFlight = null;
     var batch = pending.slice(0, batching.fitting(pending, envelopeBytes));
-    // WHY: a page restored from the back-forward cache sends the rest later; a page that unloads loses it (D-102).
+    // WHY: a page shown again or restored from the back-forward cache sends the rest later; one that unloads loses it.
     queue = pending.slice(batch.length);
-    if (batch.length > 0)
-      post(batch, true).then((result) => {
-        if (result.retry) queue = batch.concat(queue);
-      });
+    if (batch.length > 0) send(batch, true);
   }
 
   dispatcher.on('xAPI', onXapi);

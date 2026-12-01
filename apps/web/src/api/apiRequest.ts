@@ -121,11 +121,12 @@ const send = async (
   options: ApiRequestOptions,
   accept: string,
 ): Promise<Response | undefined> => {
+  const sent = auth.kind === 'portal' && auth.csrfToken ? currentCsrfToken(auth.csrfToken) : '';
   const response = await sendOnce(path, auth, options, accept);
   if (!response || auth.kind !== 'portal' || !auth.csrfToken || !(await isCsrfRefusal(response)))
     return response;
-  // WHY: the session was replaced while this page was open; its cookie still names a session of this browser.
-  const fresh = await fresherCsrfToken(auth.csrfToken);
+  // WHY: the session was replaced while this page was open; the server says whether it is still the same person's.
+  const fresh = await fresherCsrfToken(auth.csrfToken, sent);
   return fresh ? sendOnce(path, auth, options, accept) : response;
 };
 

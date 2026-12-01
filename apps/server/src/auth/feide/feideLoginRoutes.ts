@@ -14,14 +14,16 @@
  *     transaction is refused.
  *   - The callback URL handed to openid-client is built on `PUBLIC_BASE_URL`, never on request headers.
  *   - Logout is a POST checked against the session's CSRF token; `/auth/session` gives the token to page scripts,
- *     with the session's `account` (../session/sessionAccount.ts), so a page knows whether it is still its person's.
+ *     with a new same-person proof, and says whether a proof a page sends is the session's person's
+ *     (../session/samePersonProof.ts, D-177).
  *   - Errors are friendly pages (./../../http/pages/portalPages.ts), never JSON or stack traces.
  *   - The login and the callback, which answer anyone, run behind a ceiling per network address.
  * Collaborators: ./FeideClient.ts, ./loginTransactions.ts, ./loginNavigation.ts, ./completeFeideLogin.ts, ../session/,
  *   ./loginRequestCeiling.ts, ../audit/AuthAuditRecorder.ts.
  * Tests: apps/server/test/auth/feide/feideLogin.int.test.ts, apps/server/test/auth/feide/feideLogout.int.test.ts,
- *   apps/server/test/auth/feide/feideLoginCeiling.int.test.ts, apps/server/test/auth/feide/sessionAccount.int.test.ts
+ *   apps/server/test/auth/feide/feideLoginCeiling.int.test.ts, apps/server/test/auth/feide/samePersonProof.int.test.ts
  */
+import { PERSON_PROOF_HEADER_NAME } from '@hvl-interaktiv/api-contract';
 import express, { Router, type Request, type RequestHandler, type Response } from 'express';
 import type { Logger } from 'pino';
 import { authError } from '../../http/authErrors.js';
@@ -39,7 +41,7 @@ import {
   readCookie,
   setCookie,
 } from '../session/sessionCookies.js';
-import { sessionAccount } from '../session/sessionAccount.js';
+import { isSamePerson, personProof } from '../session/samePersonProof.js';
 import type { SessionStore } from '../session/SessionStore.js';
 import { completeFeideLogin, type FeideLoginDeps } from './completeFeideLogin.js';
 import type { FeideClient } from './FeideClient.js';
@@ -53,8 +55,8 @@ export interface FeideRouteDeps {
   readonly sessions: SessionStore;
   readonly login: Omit<FeideLoginDeps, 'feide'>;
   readonly audit: Pick<AuthAuditRecorder, 'record'>;
-  /** The identity hasher, for the session answer's `account` (D-177). */
-  readonly hasher: Pick<IdentityHasher, 'hash'>;
+  /** The identity hasher, for the session answer's same-person proof (D-177). */
+  readonly hasher: Pick<IdentityHasher, 'hash' | 'candidates'>;
   /** Refuses an address past its ceiling, ahead of the login and the callback (./loginRequestCeiling.ts). */
   readonly ceiling: RequestHandler;
   readonly publicBaseUrl: string;
@@ -151,22 +153,18 @@ export function feideLoginRoutes(deps: FeideRouteDeps): Router {
     }),
   );
 
-  router.get('/auth/session', ownAnswerHeaders, (_req, res) => {
+  router.get('/auth/session', ownAnswerHeaders, (req, res) => {
     const active = portalSessionOf(res);
     if (!active) {
       res.status(401).json({ success: false, errorCode: 'hvl:unauthenticated', httpStatusCode: 401 });
       return;
     }
     const { roles, locale, hvlMember, studentAuthor, csrfToken, userId } = active.session;
-    // PRIVACY: `account` is a keyed hash, never the user ID (D-177); the page compares it and keeps it in memory.
-    res.json({
-      roles,
-      locale,
-      hvlMember,
-      studentAuthor,
-      csrfToken,
-      account: sessionAccount(deps.hasher, userId),
-    });
+    const kept = req.get(PERSON_PROOF_HEADER_NAME);
+    // PRIVACY: a new proof in every answer, so the page holds no value that names the person (D-177).
+    const proof = personProof(deps.hasher, userId);
+    const samePerson = kept === undefined ? {} : { samePerson: isSamePerson(deps.hasher, userId, kept) };
+    res.json({ roles, locale, hvlMember, studentAuthor, csrfToken, personProof: proof, ...samePerson });
   });
 
   router.get('/auth/logged-out', (_req, res) =>

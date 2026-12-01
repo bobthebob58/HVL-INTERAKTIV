@@ -42,6 +42,11 @@ export const CSRF_HEADER_NAME = 'x-csrf-token';
 export const OWN_PAGE_HEADER_NAME = 'x-hvli-request';
 /** The value of `OWN_PAGE_HEADER_NAME`. */
 export const OWN_PAGE_HEADER_VALUE = 'fetch';
+/**
+ * The header in which a page sends `GET /auth/session` the same-person proof it was given, to hear whether the session
+ * is still its person's (`samePerson`; apps/server/src/auth/session/samePersonProof.ts, D-177).
+ */
+export const PERSON_PROOF_HEADER_NAME = 'x-hvli-person-proof';
 
 /** An OpenAPI 3.1 document as plain JSON. */
 export type OpenApiDocument = z.infer<typeof openApiDocumentSchema>;

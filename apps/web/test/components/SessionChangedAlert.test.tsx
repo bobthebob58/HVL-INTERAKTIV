@@ -1,26 +1,37 @@
 /**
  * Component tests for the alert a portal page shows when someone else has signed in in the same browser (D-177):
- * nothing until the page is told, then an alert with the icon and text in nn, nb and en, and a button that reloads.
+ * nothing until the page is told, then an alert with the icon and text in nn, nb and en and a button that reloads;
+ * said again when another request is refused, brought into view, and gone on the next page the person goes to.
  *
  * Spec: AUTH-003, UD-003, UD-013
  */
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_CHANGED_EVENT } from '../../src/api/csrfRetry';
 import { SessionChangedAlert } from '../../src/components/SessionChangedAlert';
 import { LocaleProvider } from '../../src/i18n/LocaleContext';
 import type { Locale } from '../../src/i18n/translate';
 
-const show = (locale: Locale = 'nn') =>
-  render(
-    <LocaleProvider locale={locale}>
-      <SessionChangedAlert />
-    </LocaleProvider>,
-  );
+const route = vi.hoisted(() => ({ path: '/aktivitet/1' }));
+vi.mock('next/navigation', () => ({ usePathname: () => route.path }));
+
+const page = (locale: Locale) => (
+  <LocaleProvider locale={locale}>
+    <SessionChangedAlert />
+  </LocaleProvider>
+);
+const show = (locale: Locale = 'nn') => render(page(locale));
 const tell = () => act(() => void window.dispatchEvent(new Event(SESSION_CHANGED_EVENT)));
+const message = () => screen.getByRole('alert').firstElementChild;
 
 describe('[AUTH-003] the alert that someone else is signed in', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    route.path = '/aktivitet/1';
+  });
+
   it('[AUTH-003] stays empty until the page is told, in a region that is in the page from the start', () => {
     // Act
     show();
@@ -54,6 +65,32 @@ describe('[AUTH-003] the alert that someone else is signed in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Last inn sida på nytt' }));
     // Assert
     expect(reload).toHaveBeenCalledOnce();
-    vi.unstubAllGlobals();
+  });
+
+  it('[UD-013] says it again, as a new message, when another request is refused, and brings it into view', () => {
+    // Arrange
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    show();
+    tell();
+    const first = message();
+    // Act
+    tell();
+    // Assert
+    expect(message()).not.toBe(first);
+    expect(first?.isConnected).toBe(false);
+    expect(scroll).toHaveBeenCalledTimes(2);
+    expect(scroll).toHaveBeenLastCalledWith({ block: 'nearest' });
+  });
+
+  it('[AUTH-003] is gone on the next page the person goes to, which has read the session anew', () => {
+    // Arrange
+    const view = show();
+    tell();
+    // Act
+    route.path = '/mappe';
+    view.rerender(page('nn'));
+    // Assert
+    expect(screen.getByRole('alert').textContent).toBe('');
   });
 });

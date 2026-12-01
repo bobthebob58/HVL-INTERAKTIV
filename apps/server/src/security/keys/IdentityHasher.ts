@@ -3,17 +3,17 @@
  *
  * Why: `Identity.subjectHash` must find the same account at every login for years (the learnerKey changes every
  *      academic year, D-011), and `AuthAuditEvent.ipHash` must group abuse by address without keeping the
- *      address (DATA-002, DATA-007). The session answer's `account` lets a page tell whether its session is still
- *      its person's without a user ID (D-177). All use the stable identity key ring (D-055), each with its own
- *      purpose key.
+ *      address (DATA-002, DATA-007). A page's same-person proof lets the server tell whether a session is still the
+ *      person's who opened the page, without a user ID in the page (D-177). All use the stable identity key ring
+ *      (D-055), each with its own purpose key.
  * Spec: DATA-002, AUTH-001, AUTH-003
  * Invariants:
- *   - hash = base64url(HMAC-SHA256(purposeKey(current), source)), stored with the current key's ID (`account` is
- *     stored nowhere).
+ *   - hash = base64url(HMAC-SHA256(purposeKey(current), source)), stored with the current key's ID (a same-person
+ *     proof is stored nowhere).
  *   - `candidates` lists the hash under every key of the ring, current first, so a lookup also finds rows made
  *     with an older key; the caller re-hashes such a row with the current key (D-055 rotation).
  * Collaborators: ./keyring.ts, ../../auth/identity/AccountResolver.ts, ../../auth/audit/AuthAuditRecorder.ts,
- *   ../../auth/session/sessionAccount.ts.
+ *   ../../auth/session/samePersonProof.ts.
  * Tests: apps/server/test/security/keys/IdentityHasher.test.ts
  */
 import { createHmac } from 'node:crypto';
@@ -22,7 +22,7 @@ import { purposeKey, type Keyring, type KeyPurpose } from './keyring.js';
 /** The purposes identity hashes are made for. */
 export type IdentityHashPurpose = Extract<
   KeyPurpose,
-  'identity-subject' | 'auth-audit-ip' | 'session-account'
+  'identity-subject' | 'auth-audit-ip' | 'session-person'
 >;
 
 /** A keyed hash and the ID of the key that made it. */
@@ -46,7 +46,7 @@ export class IdentityHasher {
     this.keys = new Map([
       ['identity-subject', derive('identity-subject')],
       ['auth-audit-ip', derive('auth-audit-ip')],
-      ['session-account', derive('session-account')],
+      ['session-person', derive('session-person')],
     ]);
   }
 

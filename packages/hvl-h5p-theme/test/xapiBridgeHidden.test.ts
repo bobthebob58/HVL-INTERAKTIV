@@ -1,7 +1,8 @@
 /**
  * Tests that the xAPI bridge sends what it holds when the page is hidden (jsdom, with its 2-second timer and the
  * server's answers driven by hand): a phone hides the page when its owner switches app or locks the screen, and may
- * then discard it without `pagehide` (D-177).
+ * then discard it without `pagehide` (D-177). The hide's flush is the batch in flight, so newer results wait for it,
+ * and it keeps the server's pause.
  *
  * Spec: LTI-010
  */
@@ -52,16 +53,63 @@ describe('[LTI-010] the bridge when the page is hidden', () => {
     expect(next?.body.statements).toHaveLength(4);
   });
 
-  it('[LTI-010] a pagehide after a hide sends nothing twice', async () => {
-    // Arrange
+  it('[LTI-010] a pagehide after an answered hide sends nothing twice', async () => {
+    // Arrange: the hide's flush went and was taken
     const page = pageWith(4);
     page.visibility('hidden');
+    const flushed = page.requests.map((r) => r.keepalive);
     await page.answer(0, 202);
     // Act
     page.pagehide();
     // Assert
+    expect(flushed).toEqual([true]);
     expect(page.requests).toHaveLength(1);
     expect(page.requests[0]?.body.statements).toHaveLength(4);
+  });
+
+  it('[LTI-010] a page shown again sends nothing newer until the hide’s flush is answered, so results stay in order', async () => {
+    // Arrange
+    const page = pageWith(3);
+    page.visibility('hidden');
+    page.visibility('visible');
+    page.dispatch(statement('answered'));
+    // Act
+    page.tick();
+    const whileWaiting = page.requests.length;
+    await page.answer(0, 202);
+    page.tick();
+    // Assert
+    expect(whileWaiting).toBe(1);
+    expect(page.requests.map((r) => r.body.statements.length)).toEqual([3, 1]);
+  });
+
+  it('[LTI-010] a failed flush waits as long as Retry-After says before it goes again, oldest first', async () => {
+    // Arrange
+    const page = pageWith(2);
+    page.visibility('hidden');
+    await page.answer(0, 429, '60');
+    page.visibility('visible');
+    // Act: 29 ticks are the 58 s of the pause, the 30th sends
+    for (let i = 0; i < 29; i += 1) page.tick();
+    const paused = page.requests.length;
+    page.tick();
+    // Assert
+    expect(paused).toBe(1);
+    expect(ids(page.requests[1])).toEqual(ids(page.requests[0]));
+  });
+
+  it('[LTI-010] a hide while the server asks for a pause sends nothing; pagehide still does', async () => {
+    // Arrange: the server answered 429 with Retry-After: 60
+    const page = pageWith(2);
+    page.tick();
+    await page.answer(0, 429, '60');
+    // Act
+    page.visibility('hidden');
+    const afterHide = page.requests.length;
+    page.pagehide();
+    // Assert
+    expect(afterHide).toBe(1);
+    expect(page.requests.map((r) => r.keepalive)).toEqual([false, true]);
   });
 
   it('[LTI-010] sends nothing for a hide with nothing waiting, or for a page that becomes visible', () => {
