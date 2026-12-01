@@ -10,7 +10,8 @@
  *   - Font sizes in rem; body text never below 1rem.
  *   - Tailwind scans only this app's sources (`source('..')`), so classes cannot come from elsewhere.
  *   - The page follows the device's light or dark mode, from the tokens' dark forms (D-176); print stays light.
- * Collaborators: ./layout.tsx, ../styles/components.css (skip link, header, buttons), ../components/*,
+ * Collaborators: ./layout.tsx, ../styles/components.css (skip link, header, buttons), ../styles/warmLook.css
+ *   (step 65's pills, breadcrumb, type icons, D-183), ../components/*,
  *   packages/design-tokens/dist/tailwind-theme.css.
  * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/web/test/styles/darkMode.test.ts,
  *   apps/server/a11y/darkMode.a11y.test.ts
@@ -20,6 +21,7 @@
 /* A11Y: D-176: on a dark device the tokens take their dark forms, each pairing contrast-tested; H5P's frames stay light. */
 @import '@hvl-interaktiv/design-tokens/tokens-dark.css';
 @import '../styles/components.css';
+@import '../styles/warmLook.css';
 
 @layer base {
   html {
@@ -48,8 +50,12 @@
     margin: 0 0 var(--hvl-space-s);
   }
 
+  /* SPEC-DEVIATION: D-183 (amends D-018, UD-002): the large page headings in the display face (Georgia), normal
+     weight, until HVL's profile office and ALU answer (Q35); going back to Arial is the token `font.display`. */
   h1 {
-    font-size: 1.75rem;
+    font-family: var(--hvl-font-display);
+    font-size: 2rem;
+    font-weight: 400;
   }
 
   h2 {

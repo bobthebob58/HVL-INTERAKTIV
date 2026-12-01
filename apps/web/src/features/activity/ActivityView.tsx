@@ -1,5 +1,5 @@
 /**
- * ActivityView — the activity page (`/aktivitet/[id]`): its title and status, and the tabs of the registry
+ * ActivityView — the activity page (`/aktivitet/[id]`): its header (./ActivityHeader.tsx), and the tabs of the registry
  * (./tabs/activityTabs.ts): **Spel**, **Rediger** (for those who may edit) and **Sjekk og publiser** (for those who
  * may publish), plus the tabs S5 adds.
  *
@@ -19,10 +19,11 @@
  *     the reason (D-066).
  *   - Once the activity has loaded, the document title names it ("<title> – HVL Interaktiv", WCAG 2.4.2), and every
  *     save is announced, also the second save with the same words (WCAG 4.1.3, ../../components/useAnnouncement.ts).
- *   - The heading carries the activity's own language when it differs from the page's (`lang`, UD-010).
+ *   - The heading carries the activity's own language when it differs from the page's (`lang`, UD-010, in the header).
  *   - After «Lagre som ny versjon» the page says it opens the new version, then goes to its Rediger tab; a copy's
  *     page shows where it came from to its editors (./SourceAttributionNote.tsx, PROD-007).
- * Collaborators: ./tabs/activityTabs.ts, ./tabs/activityTab.ts, ../../components/Tabs.tsx, ./useActivityEditor.ts
+ * Collaborators: ./ActivityHeader.tsx, ./tabs/activityTabs.ts, ./tabs/activityTab.ts, ../../components/Tabs.tsx,
+ *   ./useActivityEditor.ts
  *   (the editor frame's messages), ../../i18n/useLoadedPageTitle.ts (the document title).
  * Tests: apps/web/test/features/ActivityView.test.tsx, apps/web/test/features/activityTabs.test.tsx,
  *   apps/web/test/features/activityTabProps.test.tsx, apps/web/test/features/ActivitySaveChoice.test.tsx
@@ -38,14 +39,13 @@ import type { PortalSession } from '../../api/portalSession';
 import { usePortalSession } from '../../api/usePortalSession';
 import { ACTIVITY_TAB_QUERY, activityPath } from '../../config/paths';
 import { LoginPrompt } from '../../components/LoginPrompt';
-import { StatusBadge } from '../../components/StatusBadge';
 import { Tabs, type TabItem } from '../../components/Tabs';
 import { useAnnouncement } from '../../components/useAnnouncement';
 import { useLocale } from '../../i18n/LocaleContext';
 import { pageTitle } from '../../i18n/pageTitle';
-import { partLanguage } from '../../i18n/partLanguage';
 import { t } from '../../i18n/translate';
 import { useLoadedPageTitle } from '../../i18n/useLoadedPageTitle';
+import { ActivityHeader } from './ActivityHeader';
 import { SourceAttributionNote } from './SourceAttributionNote';
 import type { ActivityTabProps } from './tabs/activityTab';
 import { activityTabsFor, selectableTabId } from './tabs/activityTabs';
@@ -149,11 +149,7 @@ function Workspace({
 
   return (
     <ApiAuthProvider auth={auth}>
-      <h1 lang={partLanguage(detail.language, locale)}>{detail.title}</h1>
-      <p className="flex flex-wrap items-center gap-2">
-        {t('activity.statusLabel', locale)}
-        <StatusBadge status={detail.status} locale={locale} />
-      </p>
+      <ActivityHeader detail={detail} />
       {detail.status === 'published' && detail.mayEdit ? <p>{t('activity.publishedNote', locale)}</p> : null}
       <SourceAttributionNote detail={detail} />
       <p role="status" className="sr-only">

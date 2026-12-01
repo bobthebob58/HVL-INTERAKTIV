@@ -11,6 +11,8 @@
  *   - A11Y: a description list, so each number is read with its name (WCAG 1.3.1); no chart, so no table is needed.
  *   - A suppressed value shows «< k» (./CellValue.tsx); a null value «Ikkje tilgjengeleg» and, once, why.
  *   - The rate always names its base: the course (with its learner count) or those who started.
+ *   - Each value is a rounded white tile with its name above a large number (D-183; the dataviz guide's stat tile:
+ *     the name in sentence case, no colon).
  * Collaborators: ./CellValue.tsx, ./insightReportShape.ts, ./InsightReportView.tsx.
  * Tests: apps/web/test/features/insight/InsightPanel.test.tsx
  */
@@ -26,9 +28,9 @@ import type { ParticipationInsight } from './insightReportShape';
 /** One named value. */
 function Tile({ name, children }: { readonly name: string; readonly children: ReactNode }) {
   return (
-    <div className="border-l-4 border-hvl-accent bg-hvl-surface p-3">
+    <div className="flex flex-col gap-1 rounded-card bg-hvl-surface p-4 shadow-card">
       <dt>{name}</dt>
-      <dd className="m-0 text-2xl font-bold">{children}</dd>
+      <dd className="m-0 text-3xl font-bold sm:text-4xl">{children}</dd>
     </div>
   );
 }
@@ -61,7 +63,7 @@ export function ParticipationSection({
   return (
     <section aria-labelledby={headingId} className="mb-6">
       <h3 id={headingId}>{t('insight.participation.heading', locale)}</h3>
-      <dl className="m-0 mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="m-0 mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Tile name={t('insight.participation.started', locale)}>
           <CellValue cell={p.started} kind={KIND.count} k={k} />
         </Tile>

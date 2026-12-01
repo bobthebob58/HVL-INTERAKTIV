@@ -85,6 +85,7 @@ Colour classes exist for every colour token with any Tailwind colour utility (`b
 | `--hvl-accent` | `#008AAF` (Mørk blå 1) | `*-hvl-accent` | Non-text UI only: progress bars, selected-tab underline, input borders, chart marks. Never body text |
 | `--hvl-brand-sea-green` | `#00AFBA` (Sjøgrønn) | `*-hvl-brand-sea-green` | Decoration on light surfaces; non-text accents on primary-dark only |
 | `--hvl-brand-orange` | `#EB6851` (Oransje) | `*-hvl-brand-orange` | Decorative fills and badges with ink text. Never a state or focus indicator |
+| `--hvl-brand-blue-grey` | `#C9D5DA` (Blågrå lys) | `*-hvl-brand-blue-grey` | Decoration on the Mørk blå 2 welcome band only, in both modes (D-183) |
 | `--hvl-band` | `#C9D5DA` (Blågrå lys) | `*-hvl-band` | Section bands, table headers, secondary buttons, decorative strokes |
 | `--hvl-ink` | `#111111` (neutral) | `*-hvl-ink` | Body text; hover and active fill of primary buttons |
 | `--hvl-ink-muted` | `#4A5560` (neutral) | `*-hvl-ink-muted` | Secondary text, text-input borders |
@@ -107,12 +108,16 @@ Colour classes exist for every colour token with any Tailwind colour utility (`b
 | `--hvl-font-ui` | `Arial, 'Helvetica Neue', Helvetica, sans-serif` | `font-ui`, `font-sans` | Headings, UI controls, captions, H5P content (D-018) |
 | `--hvl-font-body` | `Georgia, 'Times New Roman', serif` | `font-body`, `font-serif` | Long-form body text (D-018) |
 | `--hvl-font-mono` | `ui-monospace, Menlo, Consolas, monospace` | `font-mono` | Code samples only |
+| `--hvl-font-display` | `Georgia, 'Times New Roman', serif` | `font-display` | Large page headings (`h1`) only, until HVL and ALU answer (D-183, Q35) |
 | `--hvl-line-height-body` | `1.5` | `leading-body` | Body text in the web app (`UD-002`) |
 | `--hvl-line-height-h5p` | `1.55` | — | Text inside H5P content (`UD-002`) |
 | `--hvl-font-size-min` | `1rem` | — | Smallest text size (`UD-002`) |
 | `--hvl-measure` | `70ch` | `max-w-measure` | Maximum width of a paragraph (`UD-002`) |
 | `--hvl-target-min` | `24px` | `min-h-target`, `min-w-target`, `size-target` | Smallest pointer target (`UD-005`, WCAG 2.5.8) |
 | `--hvl-feedback-border-width` | `4px` | — | Left border of a feedback state (`UD-003`) |
+| `--hvl-radius-card` | `0.75rem` | `rounded-card` | Corners of cards, tiles, answer rows and the welcome band (D-183) |
+| `--hvl-radius-pill` | `999px` | `rounded-pill` | Fully rounded ends of pill buttons and badges (D-183) |
+| `--hvl-shadow-card` | `0 0.125rem 0.5rem color-mix(in srgb, var(--hvl-backdrop) 12%, transparent)` | `shadow-card` | Soft lift under cards and tiles; a shade in both modes (D-183) |
 | `--hvl-focus-outline-width` | `3px` | — | Width of the outer focus ring (`UD-004`) |
 | `--hvl-focus-offset` | `2px` | — | Gap between element and outer ring, filled by the inner ring |
 | `--hvl-focus-inner-width` | `2px` | — | Width of the inner focus ring |
@@ -168,5 +173,4 @@ The focus ring in plain CSS (`UD-004`):
 | `feedback-info-bg` | `#0D3340` | neutral |
 | `focus-outer`, `header-text` | `#FFFFFF` | Hvit |
 | `backdrop` | `#000000` | neutral |
-
-`brand-sea-green` and `brand-orange` have no dark form: the web app does not draw them, and they keep their value.
+| `brand-sea-green`, `brand-orange`, `brand-blue-grey` | as in light | Sjøgrønn, Oransje, Blågrå lys: decoration on the welcome band, which keeps Mørk blå 2; Sjøgrønn and Oransje also as the phase tiles' stripes beside each name (D-183) |

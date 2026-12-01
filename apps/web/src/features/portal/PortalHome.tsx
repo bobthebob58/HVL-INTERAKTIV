@@ -1,13 +1,14 @@
 /**
- * PortalHome — the start page's content: the Feide login link when signed out; the person's activities, "Ny
- * aktivitet", their archived activities («Arkivert») and logout when signed in.
+ * PortalHome — the start page's content: a welcome band (D-183); the Feide login link when signed out; the person's
+ * activities, the ways to start and plan by phase, their archived activities («Arkivert») and logout when signed in.
  *
  * Why: Feide login returns to `/` and logout ends there (AUTH-001, AUTH-003). Authors start from their own and
  *      co-authored activities (`GET /api/content`), with each one's status (PROD-003); learners find theirs in Canvas.
  * Spec: AUTH-001, AUTH-003, PROD-003, PROD-016
  * Invariants:
  *   - Logout is a POST form to `/auth/logout` carrying the session's CSRF token in the field `csrf` (D-057).
- *   - "Ny aktivitet" is offered only to authors and admins; the server checks the role again.
+ *   - «Lag ny aktivitet», «Finn eit mønster» and «Planlegg etter fasane» are offered only to authors and admins; the
+ *     server checks the role again. The band's heading is the page's one `h1`: «Velkomen tilbake» once signed in.
  *   - Nothing is shown about a person but their own activities (DATA-002).
  *   - Authors also get their archived activities with «Hent fram att» (./ArchivedList.tsx, D-181); a restore is said
  *     in the status region and reloads both lists; a refused one is shown in words with ✗. After an archive
@@ -16,14 +17,14 @@
  *     is fetched again. After it, focus moves to «Aktivitetane dine», since the pressed button has left the page
  *     (A11Y, WCAG 2.4.3).
  * Collaborators: ../../api/usePortalSession.ts, ../../api/contentApi.ts, ../../api/archiveApi.ts, ./ActivityList.tsx,
- *   ./ArchivedList.tsx,
- *   ../../components/LoginPrompt.tsx, ../../app/(portal)/page.tsx.
- * Tests: apps/web/test/features/PortalHome.test.tsx, apps/web/test/features/ArchivedList.test.tsx
+ *   ./ArchivedList.tsx, ./WelcomeBand.tsx, ./PhaseTiles.tsx, ../../components/LoginPrompt.tsx,
+ *   ../../app/(portal)/page.tsx.
+ * Tests: apps/web/test/features/PortalHome.test.tsx, apps/web/test/features/ArchivedList.test.tsx,
+ *   apps/web/test/features/StartPageLook.test.tsx
  */
 'use client';
 
 import type { ArchivedContent, ContentSummary } from '@hvl-interaktiv/api-contract';
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ApiAuth } from '../../api/apiRequest';
 import { listArchivedContent, restoreContent } from '../../api/archiveApi';
@@ -32,12 +33,14 @@ import { isAuthor, type PortalSession } from '../../api/portalSession';
 import { usePortalSession } from '../../api/usePortalSession';
 import { LoginPrompt } from '../../components/LoginPrompt';
 import { useAnnouncement } from '../../components/useAnnouncement';
-import { ARCHIVED_QUERY, LOGOUT_PATH, NEW_ACTIVITY_PATH } from '../../config/paths';
+import { ARCHIVED_QUERY, LOGOUT_PATH } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
 import { SharingProblem } from '../sharing/SharingFeedback';
 import { ActivityList } from './ActivityList';
 import { ArchivedList } from './ArchivedList';
+import { PhaseTiles } from './PhaseTiles';
+import { StartActions, WelcomeBand } from './WelcomeBand';
 
 /** The CSRF form field of `/auth/logout` (apps/server/src/auth/session/csrfToken.ts, `CSRF_PARAM`). */
 export const LOGOUT_CSRF_FIELD = 'csrf';
@@ -124,11 +127,6 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
     <>
       {archivedNotice ? <p className="font-bold">{t('home.archivedNotice', locale)}</p> : null}
       <div className="mb-6 flex flex-wrap items-center gap-4">
-        {author ? (
-          <Link href={NEW_ACTIVITY_PATH} className="button-primary">
-            {t('home.new', locale)}
-          </Link>
-        ) : null}
         <LogoutForm session={session} />
       </div>
       {author ? null : <p>{t('home.learner', locale)}</p>}
@@ -138,6 +136,7 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
       {items === 'loading' ? <p role="status">{t('common.loading', locale)}</p> : null}
       {items === 'failed' ? <p role="alert">{t('common.loadFailed', locale)}</p> : null}
       {Array.isArray(items) ? <ActivityList items={items} /> : null}
+      {author ? <PhaseTiles /> : null}
       <ArchivedList items={archived} onRestore={restore} />
       {problem ? <SharingProblem text={problem} /> : null}
       <p role="status" className="sr-only">
@@ -154,16 +153,21 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
 export function PortalHome() {
   const locale = useLocale();
   const session = usePortalSession();
+  const signedIn = session.status === 'signedIn' ? session.session : undefined;
   return (
     <>
-      <h1>{t('site.name', locale)}</h1>
-      <p>{t('home.intro', locale)}</p>
+      <WelcomeBand
+        heading={t(signedIn ? 'home.welcomeBack' : 'site.name', locale)}
+        intro={t('home.intro', locale)}
+      >
+        {signedIn && isAuthor(signedIn) ? <StartActions /> : null}
+      </WelcomeBand>
       {session.status === 'loading' ? <p role="status">{t('common.loading', locale)}</p> : null}
       {session.status === 'error' ? <p role="alert">{t('common.loadFailed', locale)}</p> : null}
       {session.status === 'signedOut' ? (
         <LoginPrompt locale={locale} message={t('home.signedOut', locale)} />
       ) : null}
-      {session.status === 'signedIn' ? <SignedIn session={session.session} /> : null}
+      {signedIn ? <SignedIn session={signedIn} /> : null}
     </>
   );
 }

@@ -13,13 +13,15 @@
  *   - A suppressed value (INS-006) or one that is not available has no bar, only its text («< 5»).
  *   - Colours only from the tokens through Tailwind classes; no style attribute (D-072). Bars are SVG rectangles
  *     whose width is an attribute; under forced colours they are drawn in the system's text colour.
+ *   - The dataviz mark specs (D-183): a bar is 20 px thick (at most 24) with 4 px rounded ends, on a rounded track;
+ *     its length is a percentage of the track, so the drawing is never stretched and the rounding stays round.
  *   - A second series is told apart by its stripes and the legend, never by a second colour.
  *   - A row's label wraps within its column and is never truncated (UD-002, WCAG 1.4.12).
  *   - A label quoted from the activity (`authored`) carries its language (UD-010); the tab's own labels do not.
  * Collaborators: ./ItemDifficultySection.tsx, ./ChoiceQuestion.tsx, ./GapQuestion.tsx,
  *   ./VideoEngagementSection.tsx, ./authoredLanguage.tsx.
  * Tests: apps/web/test/features/insight/InsightCharts.test.tsx,
- *   apps/web/test/features/insight/InsightQuotedLanguage.test.tsx
+ *   apps/web/test/features/insight/InsightQuotedLanguage.test.tsx, apps/web/test/features/insight/InsightLook.test.tsx
  */
 'use client';
 
@@ -72,21 +74,36 @@ function Stripes({ id }: { readonly id: string }) {
   );
 }
 
-/** One bar in its outlined track. */
+/** The corner radius of bars and tracks, in px (the dataviz guide's rounded data-end). */
+const ROUND = '4';
+
+/**
+ * A bar's length as a percentage of its track, to a tenth.
+ * @param fraction - The value's share, from 0 to 1.
+ * @returns The width attribute, e.g. `40%`.
+ */
+const percentOf = (fraction: number): string =>
+  `${Math.round(Math.min(1, Math.max(0, fraction)) * 1000) / 10}%`;
+
+/** One bar in its outlined, rounded track. */
 function Bar({ bar, patternId }: { readonly bar: ChartBar; readonly patternId: string }) {
   const striped = bar.pattern === 'striped';
   return (
-    <svg viewBox="0 0 100 10" preserveAspectRatio="none" focusable="false" className="h-4 min-w-16 flex-1">
+    // WHY: no viewBox, so the track is not stretched and its corners stay round; `overflow-visible` keeps the
+    // outline's outer half, which the drawing's edge would otherwise cut. Without a viewBox an SVG's own width is
+    // 300 px, so `w-full` sizes it by its column instead, or a phone's page would scroll sideways (UD-008).
+    <svg focusable="false" className="h-5 max-h-[24px] w-full min-w-16 flex-1 overflow-visible">
       <rect
-        width="100"
-        height="10"
-        vectorEffect="non-scaling-stroke"
+        width="100%"
+        height="100%"
+        rx={ROUND}
         className="fill-hvl-surface stroke-hvl-ink-muted forced-colors:fill-[Canvas] forced-colors:stroke-[CanvasText]"
       />
       {bar.fraction === undefined ? null : (
         <rect
-          width={Math.min(1, Math.max(0, bar.fraction)) * 100}
-          height="10"
+          width={percentOf(bar.fraction)}
+          height="100%"
+          rx={ROUND}
           fill={striped ? `url(#${patternId})` : undefined}
           className={striped ? undefined : BAR_FILL}
         />
@@ -143,7 +160,10 @@ export function BarChart({
       ) : null}
       <ul className="m-0 list-none p-0">
         {rows.map((row) => (
-          <li key={row.key} className="mb-2 grid grid-cols-[minmax(4rem,10rem)_1fr] items-center gap-2">
+          <li
+            key={row.key}
+            className="mb-2 grid grid-cols-[minmax(4rem,10rem)_minmax(0,1fr)] items-center gap-2"
+          >
             {/* A11Y: the label wraps in its column, never cut off with an ellipsis: wider text spacing (WCAG
                 1.4.12) or zoom must not hide words of it (the body's overflow-wrap breaks a word too long). */}
             <span className="min-w-0" lang={row.authored ? lang : undefined}>

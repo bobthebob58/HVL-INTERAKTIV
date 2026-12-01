@@ -10,7 +10,8 @@
  *   - Nothing is shown when neither is set; the rationale, the course code and the outcomes are never passed here.
  *   - The purpose carries the activity's own language when it differs from the page's (`lang`, WCAG 3.1.2); the
  *     labels are in the page's language.
- *   - A description list in a labelled section, before the activity, so a screen reader reads it first.
+ *   - A description list in a labelled section, before the activity, so a screen reader reads it first; drawn as a
+ *     rounded white card (D-183).
  * Collaborators: ../features/activity/tabs/PlayTab.tsx, ../features/lti/LtiPlayView.tsx, ../i18n/partLanguage.ts.
  * Tests: apps/web/test/features/learnerInfoViews.test.tsx
  */
@@ -38,7 +39,7 @@ export function LearnerInfo({ estimatedStudentMinutes, learnerPurpose, language 
   return (
     <section
       aria-labelledby={headingId}
-      className="mb-4 border-l-4 border-hvl-primary-dark bg-hvl-surface-alt p-3"
+      className="mb-4 rounded-card border border-hvl-band bg-hvl-surface p-4 shadow-card"
     >
       <h2 id={headingId} className="m-0 text-lg">
         {t('learningDesign.infoLabel', locale)}

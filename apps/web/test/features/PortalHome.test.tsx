@@ -49,9 +49,9 @@ describe('[AUTH-003] the start page', () => {
     expect(link.getAttribute('href')).toBe(`/aktivitet/${ITEM.id}`);
     const item = link.closest('li') as HTMLElement;
     expect(within(item).getByText('Publisert', { exact: false })).toBeTruthy();
-    expect(within(item).getByText('Type: Fleirval')).toBeTruthy();
+    expect(within(item).getByText('Fleirval')).toBeTruthy();
     expect(within(item).getByText('Rolle: Medforfattar')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Ny aktivitet' }).getAttribute('href')).toBe('/aktivitet/ny');
+    expect(screen.getByRole('link', { name: 'Lag ny aktivitet' }).getAttribute('href')).toBe('/aktivitet/ny');
   });
 
   it('[UD-010] a title in another language than the page carries that lang', async () => {
@@ -92,14 +92,14 @@ describe('[AUTH-003] the start page', () => {
     expect(await screen.findByText('Du har ingen aktivitetar enno.')).toBeTruthy();
   });
 
-  it('[AUTH-003] a learner gets no "Ny aktivitet" and is pointed to Canvas', async () => {
+  it('[AUTH-003] a learner gets no "Lag ny aktivitet" and is pointed to Canvas', async () => {
     fakeFetch({
       'GET /auth/session': session(['learner']),
       'GET /api/content': { status: 200, body: { items: [] } },
     });
     render(<PortalHome />);
     expect(await screen.findByText(/logga inn som student/)).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Ny aktivitet' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Lag ny aktivitet' })).toBeNull();
   });
 
   it('[AUTH-003] a failed list says so in an alert', async () => {

@@ -1,0 +1,113 @@
+/*
+ * warmLook — the classes of step 65's warmer look (D-183): the welcome band's pill buttons, the breadcrumb's
+ * separators, the type icon's tile and the phase tiles' colour stripes.
+ *
+ * Why: the owner's mock-ups made the start page, the activity page, Innsikt and the phone view warmer with a Mørk blå 2
+ *      band, rounded cards and pill buttons. A few of those shapes need rules Tailwind classes cannot say well
+ *      (a separator hidden from screen readers, a forced-colours outline), so they live here once.
+ * Spec: UD-001, UD-003, UD-004, UD-005, UD-006, UD-012
+ * Invariants:
+ *   - No colour literal; system colours only under `forced-colors: active`. The band keeps Mørk blå 2 in both modes,
+ *     so its white pills and their Mørk blå 2 text hold in dark mode too (D-176).
+ *   - Pill buttons are at least 3 rem (48 px) high; underline stays for links in text only (UD-002).
+ *   - The breadcrumb's separator is CSS content with empty alternative text, so screen readers skip it.
+ *   - A phase stripe is decoration beside the phase's name; the name carries the meaning.
+ * Collaborators: ../app/globals.css (imports it), ../features/portal/WelcomeBand.tsx, ../features/portal/PhaseTiles.tsx,
+ *   ../features/activity/ActivityHeader.tsx, ../components/ContentTypeIcon.tsx.
+ * Tests: apps/web/test/features/StartPageLook.test.tsx, apps/web/test/features/ActivityHeaderLook.test.tsx,
+ *   apps/server/a11y/axeWarmLook.a11y.test.ts, apps/web/test/styles/darkMode.test.ts
+ */
+@layer components {
+  /* WHY: D-183: the band's two ways to start, white on Mørk blå 2 and outlined, as the owner's mock-up draws them. */
+  .button-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hvl-space-s);
+    min-height: 3rem;
+    padding: 0 var(--hvl-space-l);
+    border: 2px solid var(--hvl-header-text);
+    border-radius: var(--hvl-radius-pill);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .button-pill-light {
+    background-color: var(--hvl-header-text);
+    color: var(--hvl-header-bg);
+  }
+
+  .button-pill-outline {
+    color: var(--hvl-header-text);
+  }
+
+  .button-pill:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.15em;
+  }
+
+  /* A11Y: WCAG 2.4.7, 1.4.11 (D-007): on the band the ring's Mørk blå 2 outline would vanish into the band, so the
+     two tones swap: a white outline outside, a Mørk blå 2 ring between it and the pill. */
+  @media (forced-colors: none) {
+    .button-pill:focus-visible {
+      outline-color: var(--hvl-header-text);
+      box-shadow: 0 0 0 var(--hvl-focus-inner-width) var(--hvl-header-bg);
+    }
+  }
+
+  /* A11Y: UD-006: the trail reads as a path; the separator is decoration with empty alternative text. */
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--hvl-space-xs) var(--hvl-space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumb li + li::before {
+    content: '›' / '';
+    margin-inline-end: var(--hvl-space-s);
+    color: var(--hvl-ink-muted);
+  }
+
+  .breadcrumb a[aria-current='page'] {
+    font-weight: 700;
+  }
+
+  /* WHY: D-183: each content type's icon on a Blågrå lys tile; the type's name is always written beside it. */
+  .type-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--hvl-radius-card);
+    background-color: var(--hvl-band);
+    color: var(--hvl-primary-dark);
+  }
+
+  .type-icon-small {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .phase-stripe {
+    display: block;
+    width: 2.5rem;
+    height: 0.375rem;
+    border-radius: var(--hvl-radius-pill);
+  }
+
+  @media (forced-colors: active) {
+    /* A11Y: UD-012: forced colours remove fills; the pills and icon tiles keep an outline in the text colour. */
+    .button-pill,
+    .type-icon {
+      border: 2px solid ButtonText;
+    }
+
+    .phase-stripe {
+      background-color: CanvasText;
+    }
+  }
+}

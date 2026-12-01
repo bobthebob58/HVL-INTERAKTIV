@@ -15,6 +15,7 @@
   --color-hvl-accent: var(--hvl-accent);
   --color-hvl-brand-sea-green: var(--hvl-brand-sea-green);
   --color-hvl-brand-orange: var(--hvl-brand-orange);
+  --color-hvl-brand-blue-grey: var(--hvl-brand-blue-grey);
   --color-hvl-band: var(--hvl-band);
   --color-hvl-ink: var(--hvl-ink);
   --color-hvl-ink-muted: var(--hvl-ink-muted);
@@ -37,6 +38,10 @@
   --font-ui: var(--hvl-font-ui);
   --font-body: var(--hvl-font-body);
   --font-mono: var(--hvl-font-mono);
+  --font-display: var(--hvl-font-display);
+  --radius-card: var(--hvl-radius-card);
+  --radius-pill: var(--hvl-radius-pill);
+  --shadow-card: var(--hvl-shadow-card);
   --font-sans: var(--hvl-font-ui);
   --font-serif: var(--hvl-font-body);
   --leading-body: var(--hvl-line-height-body);

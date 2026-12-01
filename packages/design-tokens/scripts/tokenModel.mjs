@@ -26,6 +26,8 @@ export const GROUP_PREFIX = Object.freeze({
   font: 'font-',
   lineHeight: 'line-height-',
   size: '',
+  radius: 'radius-',
+  shadow: 'shadow-',
   focus: 'focus-',
   space: 'space-',
 });
