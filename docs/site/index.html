@@ -2049,7 +2049,8 @@ in-memory queue. they never block or slow down the activity.
   own pause (`retry-after`) lasts: everything not yet acknowledged goes in one `keepalive` request within the same
   limits. the flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
   back with the server's pause or the backoff. a leave while a flush is on its way sends it again only with newer
-  statements behind it. a page shown again goes on sending every 2 s (`xapisending.js`).">
+  statements that fit beside it in the 64 kib a browser lets `keepalive` bodies on their way carry together. a hidden
+  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapisending.js`).">
 <summary><span class="req-id">LTI-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Capture xAPI in the player</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The injected client script (<code>packages/hvl-h5p-theme/src/xapiBridge.ts</code>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>) subscribes with
 <code>H5P.externalDispatcher.on(&#39;xAPI&#39;, …)</code>. It POSTs each statement to <code>/api/h5p/xapi</code>, batched every
@@ -2098,7 +2099,8 @@ statement by the schema and the rules it had.</li>
 own pause (<code>Retry-After</code>) lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same
 limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
-statements behind it. A page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
+page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-010">02 Feide, LTI and grades, LTI-010</a> · Canvas LTI and grades</p></div>
 </details>
@@ -5263,7 +5265,8 @@ statement by the schema and the rules it had.</li>
 own pause (<code>Retry-After</code>) lasts: everything not yet acknowledged goes in one <code>keepalive</code> request within the same
 limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
-statements behind it. A page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
+page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
 </ul>
 <h4 id="r-LTI-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-011">LTI-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Validate and store statements</span></h4>
 <p><code>/api/h5p/xapi</code> validates statements with a zod schema. It accepts only verbs it uses
@@ -16046,9 +16049,12 @@ timer sends nothing newer until it is answered, and the server stores results in
 <code>latest</code> and <code>mastery</code> scores of D-104 and D-115 read that order); a flush the server did not take goes back to the
 head of the queue with the server&#39;s pause or the backoff, like any batch. A hide while the server&#39;s own pause (a 429
 with <code>Retry-After</code>) lasts sends nothing; the bridge&#39;s backoff after a failure does not hold a hide back, and
-<code>pagehide</code>, the last chance, always sends. While a flush is on its way, a hide or <code>pagehide</code> sends nothing more,
-unless newer results wait behind it; then the flush goes again with them, oldest first. A statement sent twice is
-stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of <code>xapiBridge.js</code> into
+<code>pagehide</code>, the last chance, always sends. A browser lets all <code>keepalive</code> bodies on their way carry 64 KiB together
+(the Fetch standard), and a flush on its way keeps its share: while one is on its way, a hide or <code>pagehide</code> sends it
+again, oldest first, only with newer results that fit beside it, and otherwise nothing. A flush of more than half
+the budget is therefore never followed by another; what waits behind it is sent if the page lives on. A batch that
+was on its way without <code>keepalive</code> goes again with it on a hide, and a hidden page sends on the tick with
+<code>keepalive</code>, so a page discarded later does not cancel it. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of <code>xapiBridge.js</code> into
 <code>xapiSending.js</code> (<code>window.hvliXapiSending</code>), loaded just before it, to keep both within DOC-007&#39;s 200 lines; the
 bridge still picks and cuts the statements (<code>XAPI_BRIDGE_FILES</code> lists six scripts).</li>
 <li><strong>Decision — a refused request is repeated only for the same person (AUTH-003).</strong> Every answer of
@@ -16074,7 +16080,9 @@ any script on our pages could read, and the proof replaces it. Proofs are stored
 <li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts</code> (a hide sends the queue in one <code>keepalive</code>
 request; newer results wait until it is answered; a failed flush keeps the server&#39;s pause; a hide during that pause
 sends nothing and <code>pagehide</code> still does; a hide during the backoff sends; a leave while a flush is on its way sends
-nothing twice, or the flush again with newer results); <code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real
+nothing twice, or the flush again with newer results) and <code>xapiBridgeKeepalive.test.ts</code> (a full flush is not sent
+twice; a flush sent again fits beside the first in 64 KiB; a plain batch goes again with <code>keepalive</code> on a hide; a
+hidden page&#39;s tick uses <code>keepalive</code>); <code>apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts</code> (in the real
 player, an answer reaches the server from a page that is hidden and then discarded without <code>pagehide</code>: the test
 crashes the renderer); <code>apps/server/test/auth/session/samePersonProof.test.ts</code> (new for every answer, no user ID,
 its own purpose key, every key of the ring) and <code>apps/server/test/auth/feide/samePersonProof.int.test.ts</code> (the same
@@ -16088,8 +16096,11 @@ the same browser, and says so; it failed on the web app as it was, which saved t
 rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
 without the change. A third round after those changes found a flush sent twice when the page was left while one was
 on its way, a hide held back by the backoff, the alert back on the way back to a page and left after the person&#39;s
-own session answered again, and a browser test that could end the page before the flush had left; each is acted on
-above, in the tests or in the papers.</li>
+own session answered again, and a browser test that could end the page before the flush had left. A fourth read of
+that round found a full flush still sent twice when more waited than fitted, a flush sent again that, with the one
+on its way, could exceed the browser&#39;s 64 KiB, a guard without a test, plain requests from a hidden page, the
+queue&#39;s limit worded too tightly, and D-178&#39;s words on eslint&#39;s commands. Each is acted on above, in the tests or in
+the papers.</li>
 </ul>
 <h3 id="decisions--d-178--a-reviewed-exception-for-cross-spawns-windows-only-advisory-not-a-three-day-old-update-sec-007" tabindex="-1">D-178 · A reviewed exception for cross-spawn&#39;s Windows-only advisory, not a three-day-old update (SEC-007)</h3>
 <ul>
@@ -16101,11 +16112,12 @@ during step 60&#39;s full gate; it had passed for pull request #55 that night, s
 fail from that day until it is handled. The fixed 7.1.0 was published on 2026-11-28, followed by 7.1.1 and 7.1.2
 within nine hours.</li>
 <li><strong>Decision:</strong> a reviewed exception until 2027-01-31 in <code>tools/dependency-check/audit-exceptions.json</code>, not an update
-now. No code here hands cross-spawn an argument from outside. eslint calls it only for <code>--inspect-config</code> (<code>npx @eslint/config-inspector@latest</code>) and <code>--env-info</code> (the versions of npm and Node), with fixed commands that no
-script of this repository runs. <code>@prisma/dev</code> loads only <code>foreground-child/proxy-signals</code>, not the part that calls
-cross-spawn, and starts its engine with Node&#39;s own <code>child_process</code>. The service, GitHub&#39;s runners and the
-development container also run Linux, where the batch-file path does not exist. A contributor on Windows is not
-reached either, for the same reason. Taking a three-day-old release that had three versions in nine hours would
+now. No code here hands cross-spawn an argument from outside. eslint calls it only for <code>--inspect-config</code> (<code>npx @eslint/config-inspector@latest</code> with the local configuration&#39;s own paths) and <code>--env-info</code> (the versions of npm and
+Node), which a developer types and no script of this repository runs. <code>@prisma/dev</code> loads only
+<code>foreground-child/proxy-signals</code>, not the part that calls cross-spawn, and starts its engine with Node&#39;s own
+<code>child_process</code>. The service, GitHub&#39;s runners and the development container also run Linux, where the batch-file
+path does not exist. On Windows, <code>npx</code> and <code>npm</code> are batch files, so a contributor there could reach that path, but
+only with eslint&#39;s own arguments and their own paths, which no attacker shapes. Taking a three-day-old release that had three versions in nine hours would
 trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
 review once it has settled, before the exception expires. The owner can choose the update instead.</li>
 <li><strong>Test:</strong> <code>npm run check:audit</code> passes with the exception; <code>auditExceptionRules.mjs</code> (D-145) holds its fields, its

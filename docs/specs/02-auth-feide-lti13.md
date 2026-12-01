@@ -370,7 +370,8 @@ in-memory queue. They never block or slow down the activity.
   own pause (`Retry-After`) lasts: everything not yet acknowledged goes in one `keepalive` request within the same
   limits. The flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
   back with the server's pause or the backoff. A leave while a flush is on its way sends it again only with newer
-  statements behind it. A page shown again goes on sending every 2 s (`xapiSending.js`).
+  statements that fit beside it in the 64 KiB a browser lets `keepalive` bodies on their way carry together. A hidden
+  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapiSending.js`).
 
 #### LTI-011 · MUST · S6 · Validate and store statements
 `/api/h5p/xapi` validates statements with a zod schema. It accepts only verbs it uses

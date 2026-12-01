@@ -12,16 +12,19 @@
  *     to the head of the queue, with the server's pause (a 429 with `Retry-After`) or the backoff (./xapiBatching.js).
  *   - On `pagehide`, or a hide (`visibilitychange`; not while the server's own pause lasts), all not acknowledged goes
  *     oldest first in one `keepalive` request within the same limits, as the batch in flight, so newer results wait
- *     for it. While such a flush is on its way, a leave sends nothing unless newer results wait behind it, and then
- *     the flush again with them. D-102 accepts losing a tail larger than one request.
- *   - At most 1 000 entries wait; an entry that alone overflows a batch is never queued.
+ *     for it. While such a flush is on its way, a leave sends it again only with newer results that fit beside it in
+ *     the 64 KiB a browser lets all `keepalive` bodies on their way carry together; else it sends nothing. A hidden
+ *     page sends on the tick with `keepalive` too. D-102 accepts losing a tail larger than one request.
+ *   - `push` queues at most 1 000 entries (a batch put back after a failure can add one batch more); an entry that
+ *     alone overflows a batch is never queued.
  *   - SECURITY: the token goes only into a header of a same-origin request to the path the bridge checked: the ltik as
  *     `Authorization: Bearer` in Canvas, the CSRF token as `X-CSRF-Token` in the portal (LTI-003, D-057); never into a
  *     URL, a log or browser storage. The queue lives in page memory only. Never throws into the page.
  * Collaborators: ./xapiBatching.js (loaded before it), ./xapiBridge.js (the only caller; loaded after it),
  *   apps/server/src/h5p/h5pAssets.ts, `POST /api/h5p/xapi`.
  * Tests: packages/hvl-h5p-theme/test/xapiBridgeSending.test.ts, packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts, apps/server/test/h5p/xapiBridge.browser.int.test.ts,
+ *   packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts, packages/hvl-h5p-theme/test/xapiBridgeKeepalive.test.ts,
+ *   apps/server/test/h5p/xapiBridge.browser.int.test.ts,
  *   apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts
  */
 (function hvlXapiSending() {
@@ -39,16 +42,19 @@
   function start(config, batching) {
     var queue = [];
     var inFlight = null;
-    var flushing = false; // the batch in flight went as a `keepalive` flush
+    var flushing = false; // the batch in flight went with `keepalive` (a flush, or a tick of a hidden page)
     var pauseTicks = 0;
     var serverPause = false; // the pause is the server's (`Retry-After`), not the backoff
     var failures = 0;
+    var keepaliveBytes = 0; // the bodies of this page's `keepalive` requests still on their way
     var envelope = (items) => ({
       contentId: config.contentId,
       contentVersion: config.contentVersion,
       statements: items,
     });
     var envelopeBytes = batching.sized(envelope([])).bytes;
+    var bodyBytes = (entries) => entries.reduce((sum, entry) => sum + entry.bytes + 1, envelopeBytes - 1);
+    var room = () => batching.KEEPALIVE_BYTES - keepaliveBytes;
 
     /** Posts entries; resolves with what ./xapiBatching.js makes of the answer. Never rejects. */
     function post(entries, keepalive) {
@@ -80,9 +86,12 @@
 
     /** Sends a batch as the batch in flight; its answer settles it, unless a later flush has taken it over. */
     function send(batch, keepalive) {
+      var bytes = keepalive ? bodyBytes(batch) : 0;
       inFlight = batch;
       flushing = keepalive;
+      keepaliveBytes += bytes;
       post(batch, keepalive).then((result) => {
+        keepaliveBytes -= bytes;
         // WHY: a flush took this batch into its own request; the server stores a statement ID once (D-115).
         if (inFlight !== batch) return;
         inFlight = null;
@@ -95,19 +104,24 @@
         pauseTicks -= 1;
         return;
       }
-      if (!inFlight && queue.length > 0) send(queue.splice(0, batching.fitting(queue, envelopeBytes)), false);
+      if (inFlight || queue.length === 0) return;
+      // WHY: a hidden page may be discarded without `pagehide`; a `keepalive` request outlives it (D-177).
+      var hidden = document.visibilityState === 'hidden';
+      var count = batching.fitting(queue, envelopeBytes, hidden ? room() : undefined);
+      if (count > 0) send(queue.splice(0, count), hidden);
     }
 
     function onLeave(event) {
       var hide = event.type === 'visibilitychange';
       if (hide && (document.visibilityState !== 'hidden' || (serverPause && pauseTicks > 0))) return;
-      // WHY: a flush on its way survives the page; sending it again only doubles it, unless newer results wait.
-      if (inFlight && flushing && queue.length === 0) return;
       var pending = (inFlight || []).concat(queue);
-      var batch = pending.slice(0, batching.fitting(pending, envelopeBytes));
+      var count = batching.fitting(pending, envelopeBytes, room());
+      // WHY: a flush on its way survives the page and holds its share of the budget; a request in its place repeats
+      //      it first, so it goes only when newer results fit beside it.
+      if (count === 0 || (inFlight && flushing && count <= inFlight.length)) return;
       // WHY: a page shown again or restored from the back-forward cache sends the rest later; one unloading loses it.
-      queue = pending.slice(batch.length);
-      if (batch.length > 0) send(batch, true);
+      queue = pending.slice(count);
+      send(pending.slice(0, count), true);
     }
 
     window.setInterval(tick, batching.TICK_MS);

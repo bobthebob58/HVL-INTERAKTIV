@@ -6,11 +6,14 @@
  *      (`pagehide`, D-177) fits the 64 KiB a browser lets `keepalive` requests carry, and the server refuses a larger
  *      body (413). It retries a batch only when the server did not take it for a reason that can pass (a network error,
  *      a 5xx, a 429 with `Retry-After`) and drops one refused for any other reason, which a retry would only repeat
- *      (D-115). These rules are pure, so they are tested apart from the bridge's timers.
+ *      (D-115). A browser counts every `keepalive` body still on its way against those 64 KiB together, so a request
+ *      sent beside one is given a smaller limit (D-177). These rules are pure, so they are tested apart from the
+ *      bridge's timers.
  * Spec: LTI-010
  * Invariants:
  *   - Sizes are the UTF-8 length of the JSON text, which is what the browser and the server count.
- *   - A batch is the longest head of the queue within both limits; an item that alone exceeds them never fits.
+ *   - A batch is the longest head of the queue within both limits, or within a smaller byte limit when one is given;
+ *     an item that alone exceeds them never fits.
  *   - The answer is read from the status (and `Retry-After`) alone, never from the body: Canvas-like 401s and the
  *     server's refusals say nothing a retry could change (trap (a) of step 3).
  *   - A pause is counted in ticks of 2 s, at most 30 ticks after failures and 150 after a `Retry-After`.
@@ -27,6 +30,7 @@
   var TICK_MS = 2000;
   var MAX_ITEMS = 50;
   var MAX_BYTES = 60000;
+  var KEEPALIVE_BYTES = 65536; // what a browser lets all `keepalive` bodies on their way carry together (Fetch)
   var MAX_BACKOFF_TICKS = 30;
   var MAX_PAUSE_TICKS = 150;
 
@@ -52,14 +56,16 @@
 
   /**
    * How many entries from the head of `entries` fit one batch whose envelope (with an empty list) has
-   * `envelopeBytes`: each item adds its own bytes and a comma after the first.
+   * `envelopeBytes`: each item adds its own bytes and a comma after the first. `maxBytes`, when given, lowers the
+   * byte limit for this batch.
    */
-  function fitting(entries, envelopeBytes) {
+  function fitting(entries, envelopeBytes, maxBytes) {
+    var limit = typeof maxBytes === 'number' ? Math.min(MAX_BYTES, maxBytes) : MAX_BYTES;
     var count = 0;
     var bytes = envelopeBytes;
     while (count < entries.length && count < MAX_ITEMS) {
       var next = bytes + entries[count].bytes + (count > 0 ? 1 : 0);
-      if (next > MAX_BYTES) break;
+      if (next > limit) break;
       bytes = next;
       count += 1;
     }
@@ -91,6 +97,7 @@
       TICK_MS: TICK_MS,
       MAX_ITEMS: MAX_ITEMS,
       MAX_BYTES: MAX_BYTES,
+      KEEPALIVE_BYTES: KEEPALIVE_BYTES,
       utf8Bytes: utf8Bytes,
       sized: sized,
       fitting: fitting,

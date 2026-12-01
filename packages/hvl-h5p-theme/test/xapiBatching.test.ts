@@ -1,7 +1,7 @@
 /**
  * Tests for the bridge's batch rules: sizes count UTF-8 bytes as the browser does, a batch is the longest head of the
- * queue within 50 items and 60 000 bytes (the contract's limits), the server's answer is read from its status alone,
- * and the pause after failures grows to about a minute.
+ * queue within 50 items and 60 000 bytes (the contract's limits) or a smaller byte limit, the server's answer is read
+ * from its status alone, and the pause after failures grows to about a minute.
  *
  * Spec: LTI-010
  */
@@ -15,7 +15,8 @@ interface Batching {
   MAX_BYTES: number;
   utf8Bytes(text: string): number;
   sized(value: unknown): { value: unknown; bytes: number };
-  fitting(entries: { bytes: number }[], envelopeBytes: number): number;
+  KEEPALIVE_BYTES: number;
+  fitting(entries: { bytes: number }[], envelopeBytes: number, maxBytes?: number): number;
   backoff(failures: number): number;
   outcome(status: number | null, retryAfter: string | null): { retry: boolean; pause?: number };
 }
@@ -48,6 +49,14 @@ describe('[LTI-010] the bridge’s batch rules', () => {
     expect(batching.fitting(entries(60, 1300), 100)).toBe(46);
     expect(batching.fitting([{ bytes: 60_001 }, { bytes: 1 }], 0)).toBe(0);
     expect(batching.fitting([], 100)).toBe(0);
+  });
+
+  it('[LTI-010] a smaller byte limit, such as the room left beside a keepalive request, lowers the batch', () => {
+    expect(batching.KEEPALIVE_BYTES).toBe(65_536);
+    // WHY: 100 + 3 × 1 000 + 2 commas = 3 102 bytes; a fourth item would need 1 001 more.
+    expect(batching.fitting(entries(10, 1000), 100, 4_000)).toBe(3);
+    expect(batching.fitting(entries(80, 10), 100, 100_000)).toBe(50);
+    expect(batching.fitting(entries(3, 10), 100, -5)).toBe(0);
   });
 
   it.each([

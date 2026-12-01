@@ -8054,9 +8054,12 @@ loading of one spec per session are kept.
   `latest` and `mastery` scores of D-104 and D-115 read that order); a flush the server did not take goes back to the
   head of the queue with the server's pause or the backoff, like any batch. A hide while the server's own pause (a 429
   with `Retry-After`) lasts sends nothing; the bridge's backoff after a failure does not hold a hide back, and
-  `pagehide`, the last chance, always sends. While a flush is on its way, a hide or `pagehide` sends nothing more,
-  unless newer results wait behind it; then the flush goes again with them, oldest first. A statement sent twice is
-  stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of `xapiBridge.js` into
+  `pagehide`, the last chance, always sends. A browser lets all `keepalive` bodies on their way carry 64 KiB together
+  (the Fetch standard), and a flush on its way keeps its share: while one is on its way, a hide or `pagehide` sends it
+  again, oldest first, only with newer results that fit beside it, and otherwise nothing. A flush of more than half
+  the budget is therefore never followed by another; what waits behind it is sent if the page lives on. A batch that
+  was on its way without `keepalive` goes again with it on a hide, and a hidden page sends on the tick with
+  `keepalive`, so a page discarded later does not cancel it. A statement sent twice is stored once (D-115). Nothing goes to browser storage (D-102). The sending moved out of `xapiBridge.js` into
   `xapiSending.js` (`window.hvliXapiSending`), loaded just before it, to keep both within DOC-007's 200 lines; the
   bridge still picks and cuts the statements (`XAPI_BRIDGE_FILES` lists six scripts).
 - **Decision — a refused request is repeated only for the same person (AUTH-003).** Every answer of
@@ -8082,7 +8085,9 @@ loading of one spec per session are kept.
 - **Test:** `packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts` (a hide sends the queue in one `keepalive`
   request; newer results wait until it is answered; a failed flush keeps the server's pause; a hide during that pause
   sends nothing and `pagehide` still does; a hide during the backoff sends; a leave while a flush is on its way sends
-  nothing twice, or the flush again with newer results); `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real
+  nothing twice, or the flush again with newer results) and `xapiBridgeKeepalive.test.ts` (a full flush is not sent
+  twice; a flush sent again fits beside the first in 64 KiB; a plain batch goes again with `keepalive` on a hide; a
+  hidden page's tick uses `keepalive`); `apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts` (in the real
   player, an answer reaches the server from a page that is hidden and then discarded without `pagehide`: the test
   crashes the renderer); `apps/server/test/auth/session/samePersonProof.test.ts` (new for every answer, no user ID,
   its own purpose key, every key of the ring) and `apps/server/test/auth/feide/samePersonProof.int.test.ts` (the same
@@ -8096,8 +8101,11 @@ loading of one spec per session are kept.
   rotation, its place, repetition and life across pages, a manual step that could not be seen, and tests that passed
   without the change. A third round after those changes found a flush sent twice when the page was left while one was
   on its way, a hide held back by the backoff, the alert back on the way back to a page and left after the person's
-  own session answered again, and a browser test that could end the page before the flush had left; each is acted on
-  above, in the tests or in the papers.
+  own session answered again, and a browser test that could end the page before the flush had left. A fourth read of
+  that round found a full flush still sent twice when more waited than fitted, a flush sent again that, with the one
+  on its way, could exceed the browser's 64 KiB, a guard without a test, plain requests from a hidden page, the
+  queue's limit worded too tightly, and D-178's words on eslint's commands. Each is acted on above, in the tests or in
+  the papers.
 
 ### D-178 · A reviewed exception for cross-spawn's Windows-only advisory, not a three-day-old update (SEC-007)
 - **Context:** GHSA-ghv9-86vm-4v8m, rated critical: cross-spawn 7.0.0 to 7.0.6 lets a command be injected when it
@@ -8109,11 +8117,12 @@ loading of one spec per session are kept.
   within nine hours.
 - **Decision:** a reviewed exception until 2027-01-31 in `tools/dependency-check/audit-exceptions.json`, not an update
   now. No code here hands cross-spawn an argument from outside. eslint calls it only for `--inspect-config` (`npx
-  @eslint/config-inspector@latest`) and `--env-info` (the versions of npm and Node), with fixed commands that no
-  script of this repository runs. `@prisma/dev` loads only `foreground-child/proxy-signals`, not the part that calls
-  cross-spawn, and starts its engine with Node's own `child_process`. The service, GitHub's runners and the
-  development container also run Linux, where the batch-file path does not exist. A contributor on Windows is not
-  reached either, for the same reason. Taking a three-day-old release that had three versions in nine hours would
+  @eslint/config-inspector@latest` with the local configuration's own paths) and `--env-info` (the versions of npm and
+  Node), which a developer types and no script of this repository runs. `@prisma/dev` loads only
+  `foreground-child/proxy-signals`, not the part that calls cross-spawn, and starts its engine with Node's own
+  `child_process`. The service, GitHub's runners and the development container also run Linux, where the batch-file
+  path does not exist. On Windows, `npx` and `npm` are batch files, so a contributor there could reach that path, but
+  only with eslint's own arguments and their own paths, which no attacker shapes. Taking a three-day-old release that had three versions in nine hours would
   trade a risk that cannot occur here for a supply-chain one. Dependabot offers 7.1.x; it is taken by its usual
   review once it has settled, before the exception expires. The owner can choose the update instead.
 - **Test:** `npm run check:audit` passes with the exception; `auditExceptionRules.mjs` (D-145) holds its fields, its
