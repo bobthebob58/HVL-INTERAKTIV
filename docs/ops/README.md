@@ -13,6 +13,7 @@ print counts, years and dates, never personal data or secrets (`DATA-009`).
 | [database-roles.md](database-roles.md) | Once per database, and at every deployment's migrate step: the database roles, encrypted connections and where the data lives | `DATA-010`, `DATA-004`, `DATA-007` |
 | [docker.md](docker.md) | Building the server image, running the app stack (with its own clamd and the files origin) and its smoke test, here and in CI; what staging changes | `NFR-007`, `MAPPE-004`, `SEC-004`, `SEC-006`, `H5P-003` |
 | [clamav.md](clamav.md) | Before upload scanning is turned on, and when clamd changes: the settings, clamd's own limits, signature updates and how to check that uploads are refused when they should be | `SEC-006`, `DATA-004`, `DATA-009`, `SEC-005` |
+| [software-factory.md](software-factory.md) | Planned, alongside the pilot: how the service is maintained with AI help and human approval, its weekly check and reports, problem tickets, its guardrails and its cyber security | `DATA-009` |
 
 The deployment checklist is the last section of [runbook.md](runbook.md) (D-110's backup amendment of 2026-11-05):
 with the TLS and EEA settings of database-roles.md, it also covers the reverse proxy's access log without the query
