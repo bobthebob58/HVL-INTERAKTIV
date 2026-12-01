@@ -5,10 +5,16 @@
  *
  * Spec: AUTH-003, LTI-003, DOC-012, DATA-007
  */
-import { CSRF_HEADER_NAME, OWN_PAGE_HEADER_NAME, OWN_PAGE_HEADER_VALUE } from '@hvl-interaktiv/api-contract';
+import {
+  CSRF_HEADER_NAME,
+  OWN_PAGE_HEADER_NAME,
+  OWN_PAGE_HEADER_VALUE,
+  PERSON_PROOF_HEADER_NAME,
+} from '@hvl-interaktiv/api-contract';
 import { describe, expect, it, vi } from 'vitest';
 import { apiHeaders, apiRequest, CSRF_HEADER, OWN_PAGE_HEADER } from '../../src/api/apiRequest';
 import { getContent, listContent, publishContent, unpublishContent } from '../../src/api/contentApi';
+import { PERSON_PROOF_HEADER } from '../../src/api/csrfRetry';
 import { errorBody, fakeFetch } from '../support/fakeFetch';
 
 const ID = '7d3c1a8e-5b2f-4c1d-9e8f-0a1b2c3d4e5f';
@@ -16,8 +22,9 @@ const ID = '7d3c1a8e-5b2f-4c1d-9e8f-0a1b2c3d4e5f';
 const BASE = { Accept: 'application/json', [OWN_PAGE_HEADER_NAME]: OWN_PAGE_HEADER_VALUE };
 
 describe('[AUTH-003] credentials on API requests', () => {
-  it('[AUTH-003] uses the contract’s CSRF header name', () => {
+  it('[AUTH-003] uses the contract’s CSRF and same-person proof header names', () => {
     expect(CSRF_HEADER).toBe(CSRF_HEADER_NAME);
+    expect(PERSON_PROOF_HEADER).toBe(PERSON_PROOF_HEADER_NAME);
   });
 
   it('[DATA-007] every request carries the contract’s own-page header, a GET and an LTI request too', () => {

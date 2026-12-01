@@ -25,6 +25,7 @@
     "./xapiBranchingChoices.js": "./src/xapiBranchingChoices.js",
     "./xapiStatements.js": "./src/xapiStatements.js",
     "./xapiBatching.js": "./src/xapiBatching.js",
+    "./xapiSending.js": "./src/xapiSending.js",
     "./xapiBridge.js": "./src/xapiBridge.js",
     "./locales/*": "./src/locales/*"
   },

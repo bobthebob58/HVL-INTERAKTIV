@@ -107,12 +107,13 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
 ];
 
-/** Served name → package export of the xAPI bridge's scripts, in load order: its rules, then the bridge (D-115). */
+/** Served name → package export of the xAPI bridge's scripts, in load order (rules, sender, bridge; D-115, D-177). */
 const XAPI_BRIDGE_SOURCES: readonly (readonly [string, string])[] = [
   ['xapiSingleChoiceSet.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSingleChoiceSet.js'],
   ['xapiBranchingChoices.js', '@hvl-interaktiv/hvl-h5p-theme/xapiBranchingChoices.js'],
   ['xapiStatements.js', '@hvl-interaktiv/hvl-h5p-theme/xapiStatements.js'],
   ['xapiBatching.js', '@hvl-interaktiv/hvl-h5p-theme/xapiBatching.js'],
+  ['xapiSending.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSending.js'],
   ['xapiBridge.js', '@hvl-interaktiv/hvl-h5p-theme/xapiBridge.js'],
 ];
 

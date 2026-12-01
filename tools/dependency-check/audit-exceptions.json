@@ -12,5 +12,12 @@
     "decision": "D-030",
     "expires": "2027-03-27",
     "mitigation": "ICNS parser loop. Same path and same mitigation as GHSA-5p2g-fcmc-qvqq. Read again 2026-11-27 (D-148)."
+  },
+  {
+    "advisory": "GHSA-ghv9-86vm-4v8m",
+    "package": "cross-spawn",
+    "decision": "D-178",
+    "expires": "2027-01-31",
+    "mitigation": "Command injection when a batch file is spawned on Windows with arguments an attacker shapes. No code here hands cross-spawn such an argument: eslint calls it only for --inspect-config (with the local configuration's paths) and --env-info, which a developer types and no script runs, and @prisma/dev loads only foreground-child's signal proxy, not its spawning. The service, CI and the development container also run Linux. The fixed 7.1.x is three days old (three releases in nine hours); taken through Dependabot once settled, before this date (D-178)."
   }
 ]

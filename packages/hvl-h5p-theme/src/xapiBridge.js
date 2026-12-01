@@ -1,11 +1,10 @@
 /**
- * xapiBridge — sends a learner's xAPI statements from the H5P player page to the server in small batches, each with
- * its own statement ID and attempt ID, without ever delaying the activity.
+ * xapiBridge — picks a learner's xAPI statements on the H5P player page, cuts them down and gives each its own
+ * statement ID and attempt ID, and hands them to the sender (./xapiSending.js), without ever delaying the activity.
  *
- * Why: LTI-010 captures H5P's statements for the grade bridge (LTI-012) and insight (INS-*). D-102 runs the bridge in
- *      the player document that holds `H5PIntegration`, where H5P Core also relays the events of its own iframes, and
- *      only for learners; D-115 fixes how it finds that document, what it sends (./xapiStatements.js), the IDs it adds
- *      (H5P marks no attempts) and how it batches (./xapiBatching.js).
+ * Why: LTI-010 captures H5P's statements for the grade bridge (LTI-012) and insight (INS-*). D-102 runs it only for
+ *      learners, in the player document that holds `H5PIntegration` and gets the events of Core's iframes too; D-115
+ *      fixes how it finds that document, what it sends and the IDs it adds (H5P marks no attempts); the sender batches.
  * Spec: LTI-010, H5P-009
  * Invariants:
  *   - Starts once, while it is evaluated, and only in a document that is not one of Core's iframes (whose
@@ -16,26 +15,24 @@
  *     with a `statementId` (`crypto.randomUUID()`) and an `attemptId` `<viewId>:<n>`; `n` goes up right after a root
  *     result whose `score.max` is above 0 (D-115). A Branching Scenario's choices, which H5P keeps and does not
  *     dispatch, are queued the same way; one handed on in the same turn as a root result has that result's `n` (D-154).
- *   - Every 2 s at most one batch and one request in flight; a batch the server did not take for a passing reason goes
- *     back to the head of the queue. On `pagehide` everything not acknowledged, the request in flight included, goes
- *     in one `keepalive` request, oldest first, within the same limits (D-102 accepts the loss of a larger tail).
- *   - SECURITY: the token goes only into a header of a same-origin request to the configured path: the ltik as
- *     `Authorization: Bearer` in Canvas, the CSRF token as `X-CSRF-Token` in the portal (LTI-003, D-057); never into
- *     a URL, a log or browser storage. The queue lives in page memory only.
+ *   - When and how statements go, a hide of the page included (D-177), is the sender's (./xapiSending.js).
+ *   - SECURITY: it hands the sender only a same-origin path (`[\w-]` segments) for its token's requests (LTI-003,
+ *     D-057); the token goes into no URL, log or browser storage.
  *   - PRIVACY: no actor, text or answer beyond D-115's cut leaves the page (DATA-012); the server takes the learner
  *     from the request (D-102). Silent for the learner: no UI, no console output, nothing it does throws into H5P.
  * SPEC-DEVIATION: D-102 — LTI-010's bridge is plain JavaScript in the player document, not inside H5P's iframe
  *   (H5P-009); D-115 — it sends only what the server stores, with its own statement and attempt IDs; D-154 — a
  *   scenario's choices come from the instance, not from the dispatcher.
- * Collaborators: ./xapiStatements.js, ./xapiBatching.js, ./xapiBranchingChoices.js, apps/server/src/h5p/h5pAssets.ts,
+ * Collaborators: ./xapiStatements.js, ./xapiBatching.js, ./xapiSending.js, ./xapiBranchingChoices.js,
+ *   apps/server/src/h5p/h5pAssets.ts,
  *   apps/server/src/h5p/render/xapiBridgeConfig.ts (the configuration), `POST /api/h5p/xapi`.
  * Tests: packages/hvl-h5p-theme/test/xapiBridge.test.ts, packages/hvl-h5p-theme/test/xapiBridgeSending.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts, apps/server/test/h5p/xapiBridge.browser.int.test.ts,
- *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts
+ *   packages/hvl-h5p-theme/test/xapiBridgeRecovery.test.ts, packages/hvl-h5p-theme/test/xapiBridgeHidden.test.ts,
+ *   packages/hvl-h5p-theme/test/xapiBranchingChoicesBridge.test.ts,
+ *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/xapiBridgeHidden.browser.int.test.ts
  */
 (function hvlXapiBridge() {
   'use strict';
-  var MAX_QUEUE = 1000;
   // SECURITY: `[\w-]` segments only: `/\t/host` would parse as `//host`, another origin that would get the token.
   var SAME_ORIGIN_PATH = /^(?:\/[\w-]+)+$/;
 
@@ -50,15 +47,18 @@
   if (window.hvliXapiBridgeStarted) return;
   var rules = window.hvliXapiStatements;
   var batching = window.hvliXapiBatching;
+  var sending = window.hvliXapiSending;
   var choices = window.hvliXapiBranchingChoices;
   var h5p = window.H5P;
   var dispatcher = h5p && h5p.externalDispatcher;
   var crypto = window.crypto;
   var config = readConfig();
-  if (!config || !rules || !batching || !dispatcher || typeof dispatcher.on !== 'function') return;
+  if (!config || !rules || !batching || !sending || !dispatcher || typeof dispatcher.on !== 'function')
+    return;
   // WHY: randomUUID exists in every secure context, which the player always is in production (HTTPS).
   if (!crypto || typeof crypto.randomUUID !== 'function') return;
   window.hvliXapiBridgeStarted = true;
+  var sender = sending.start(config, batching);
 
   var contents = (window.H5PIntegration || {}).contents || {};
   var mainLibrary = (contents['cid-' + config.contentId] || {}).library;
@@ -66,11 +66,6 @@
   var attempt = 1;
   var ended = 0; // the attempt a root result closed in this turn of the event loop, else 0
   var rootAttemptedSent = false;
-  var queue = [];
-  var inFlight = null;
-  var pauseTicks = 0;
-  var failures = 0;
-  var envelopeBytes = batching.sized(envelope([])).bytes;
 
   /** The configuration block, or null when it is missing, not the page's own, unreadable or names anything but a same-origin path. */
   function readConfig() {
@@ -90,10 +85,6 @@
     return typeof parsed.contentId === 'string' && versioned ? parsed : null;
   }
 
-  function envelope(items) {
-    return { contentId: config.contentId, contentVersion: config.contentVersion, statements: items };
-  }
-
   /** Whether the bridge sends this statement (D-115); remembers the page load's first root `attempted`. */
   function keep(statement) {
     var verb = rules.verbOf(statement);
@@ -110,9 +101,7 @@
     var item = rules.cut(statement, source);
     item.statementId = crypto.randomUUID();
     item.attemptId = viewId + ':' + (ofAttempt || attempt);
-    var entry = batching.sized(item);
-    // WHY: an item that alone overflows a batch can never be sent; a full queue means the server is away.
-    if (batching.fitting([entry], envelopeBytes) === 1 && queue.length < MAX_QUEUE) queue.push(entry);
+    sender.push(batching.sized(item));
   }
 
   function onXapi(event) {
@@ -136,65 +125,5 @@
     }
   }
 
-  /** Posts entries; resolves with what ./xapiBatching.js makes of the answer. Never rejects. */
-  function post(entries, keepalive) {
-    var headers = { 'Content-Type': 'application/json' };
-    var token = config.token;
-    // SECURITY: the request's own token, in a header of a same-origin request only (LTI-003, D-057, D-102).
-    if (token && token.name === 'ltik') headers.Authorization = 'Bearer ' + token.value;
-    if (token && token.name === 'csrf') headers['X-CSRF-Token'] = token.value;
-    var body = JSON.stringify(envelope(entries.map((entry) => entry.value)));
-    var init = { method: 'POST', headers, body, credentials: 'same-origin', keepalive };
-    try {
-      return window.fetch(config.endpoint, init).then(
-        (response) => batching.outcome(response.status, response.headers.get('Retry-After')),
-        () => batching.outcome(null, null),
-      );
-    } catch {
-      // WHY: a browser that cannot make the request at all (no fetch) would fail the same way again; drop it.
-      return Promise.resolve({ retry: false });
-    }
-  }
-
-  function settle(entries, result) {
-    if (!result.retry) {
-      failures = 0;
-      return;
-    }
-    queue = entries.concat(queue);
-    failures += 1;
-    pauseTicks = result.pause !== undefined ? result.pause : batching.backoff(failures);
-  }
-
-  function tick() {
-    if (pauseTicks > 0) {
-      pauseTicks -= 1;
-      return;
-    }
-    if (inFlight || queue.length === 0) return;
-    var batch = queue.splice(0, batching.fitting(queue, envelopeBytes));
-    inFlight = batch;
-    post(batch, false).then((result) => {
-      // WHY: `pagehide` took this batch into its own request; the server stores a statement ID once (D-115).
-      if (inFlight !== batch) return;
-      inFlight = null;
-      settle(batch, result);
-    });
-  }
-
-  function onPageHide() {
-    var pending = (inFlight || []).concat(queue);
-    inFlight = null;
-    var batch = pending.slice(0, batching.fitting(pending, envelopeBytes));
-    // WHY: a page restored from the back-forward cache sends the rest later; a page that unloads loses it (D-102).
-    queue = pending.slice(batch.length);
-    if (batch.length > 0)
-      post(batch, true).then((result) => {
-        if (result.retry) queue = batch.concat(queue);
-      });
-  }
-
   dispatcher.on('xAPI', onXapi);
-  window.setInterval(tick, batching.TICK_MS);
-  window.addEventListener('pagehide', onPageHide);
 })();

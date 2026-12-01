@@ -110,6 +110,11 @@
     "action": "Log in with Feide",
     "logout": "Log out"
   },
+  "session": {
+    "changed": "Someone else is now signed in in this browser.",
+    "changedNote": "Your last change was not saved. Reload the page to continue.",
+    "reload": "Reload the page"
+  },
   "home": {
     "intro": "Create interactive learning activities with H5P, check them for universal design and use them in Canvas.",
     "signedOut": "Log in with Feide to create and share activities.",

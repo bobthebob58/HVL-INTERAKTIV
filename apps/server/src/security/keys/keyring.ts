@@ -39,6 +39,7 @@ export interface Keyring {
 export type KeyPurpose =
   | 'identity-subject'
   | 'auth-audit-ip'
+  | 'session-person'
   | 'lti-private-key'
   | 'lti-access-token'
   | 'session-id-token'

@@ -22,6 +22,7 @@ const CID = '0192f0c4-0000-7000-8000-000000000042';
 const BRIDGE = [
   '/h5p/theme/xapiStatements.js?version=a',
   '/h5p/theme/xapiBatching.js?version=b',
+  '/h5p/theme/xapiSending.js?version=b',
   '/h5p/theme/xapiBridge.js?version=c',
 ];
 const THEME = '/h5p/theme/reducedMotion.js?version=d';

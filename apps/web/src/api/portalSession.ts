@@ -4,16 +4,21 @@
  * Why: the web app never sees the session cookie (D-068), so a portal page learns in the browser whether someone is
  *      signed in (`GET /auth/session`, AUTH-003). The answer carries the CSRF token that PUT, POST, PATCH and DELETE
  *      need, and the roles that decide what the page offers; it carries no name, e-mail address or ID (DATA-002).
+ *      Its `personProof`, new in every answer and naming no one, lets the server say later whether the session is still
+ *      the same person's (D-177).
  * Spec: AUTH-003, DATA-002
  * Invariants:
  *   - 401 means signed out; any other failure is an error, never a session.
- *   - Only the fields below are kept; anything else in the answer is dropped.
+ *   - Only the fields below are kept; anything else in the answer is dropped, except `personProof`, which goes with
+ *     the token to ./csrfRetry.ts (`rememberPersonProof`), in memory, so a refused request is repeated only for the
+ *     same person.
  * Collaborators: apps/server/src/auth/feide/feideLoginRoutes.ts (`/auth/session`), ./usePortalSession.ts,
  *   ../components/StudioNav.tsx (`hasAuthorRole` on the `/api/me` roles).
  * Tests: apps/web/test/api/portalSession.test.ts
  */
 import type { ApiLocale, ApiRole } from '@hvl-interaktiv/api-contract';
 import { apiRequest } from './apiRequest';
+import { rememberPersonProof } from './csrfRetry';
 
 /** What a page may know about the signed-in person. */
 export interface PortalSession {
@@ -52,11 +57,14 @@ export const isAuthor = (session: PortalSession): boolean => hasAuthorRole(sessi
  * @returns The session, signed out, or an error.
  */
 export async function fetchPortalSession(): Promise<PortalSessionResult> {
-  const result = await apiRequest<Partial<PortalSession>>(SESSION_PATH, { kind: 'portal' });
+  const result = await apiRequest<Partial<PortalSession> & { personProof?: unknown }>(SESSION_PATH, {
+    kind: 'portal',
+  });
   if (!result.ok) return result.status === 401 ? { status: 'signedOut' } : { status: 'error' };
-  const { roles, locale, csrfToken } = result.data ?? {};
+  const { roles, locale, csrfToken, personProof } = result.data ?? {};
   if (!Array.isArray(roles) || typeof csrfToken !== 'string' || typeof locale !== 'string') {
     return { status: 'error' };
   }
+  rememberPersonProof(csrfToken, personProof);
   return { status: 'signedIn', session: { roles, locale, csrfToken } };
 }
