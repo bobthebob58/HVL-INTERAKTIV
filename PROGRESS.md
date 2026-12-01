@@ -5306,3 +5306,54 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server                    27323 passed, 35 skipped; 1 failed in 5 files: a
       privileged database (four files) and the seccomp PDF sandbox, limits of this container (DATA-010, MAPPE-004)
   ```
+- **2026-12-01 · After step 61: the guide decides when it opens whether it was opened at the catalogue (PED-003,
+  UD-006)** — the fix for the web test of the pattern catalogue that failed on `main` after #55 and on #57, in a pull
+  request of its own as step 61's approved plan said (D-160: it needs only the targeted check).
+  - **GitHub's result for step 61** (pull request #57, head `87c910e`, run 46645327138): the first attempt failed one
+    part, the first test half, on that same web test; the other parts passed: the quick checks 2 min 44 s, the second
+    test half 17 min 23 s, the end-to-end tests 10 min 48 s (`insightInCanvas` among them), the accessibility suite
+    26 min 51 s. One comment on the pull request said why it was not step 61's, and the failed part, run once more,
+    passed in 17 min 7 s; «Session gate» then passed. The image build and app stack smoke test passed in 5 min 10 s
+    (run 46645326708); code scanning passed. On `main` after the merge (`10fd03c`, run 46657103192)
+    every part of «Session gate» passed, the pattern catalogue test among them; the image smoke test (run
+    46657103553) was still running when this entry was written, and the next entry records it.
+  - **The fault.** The guide page moves focus to the catalogue's heading when it was opened at `#monsterkatalog` (the
+    planner's «Lag frå mønster», a pattern page's way back), once its content has loaded. It read the address at that
+    later moment. The catalogue's filters write the same fragment into the address, so a filter used before that
+    first-load focus had run, such as «Vis alle mønstera», sent focus to the heading instead of keeping it on the
+    control. In the test, the first-load focus can run after the click on a busy runner; in a browser the window is
+    short, but the page did the wrong thing in it.
+  - **What changed.** `apps/web/src/features/studio/GuideView.tsx` reads the address once, when the page mounts, and
+    the first showing uses that answer. Next.js has written a new page's address by then (its router does it in the
+    commit, before the page's effects), so the planner's «Lag frå mønster» still lands on the heading: the keyboard
+    journey `keyboardStudioJourneys.a11y.test.ts` (6 tests) passed in a real browser.
+  - **Test first:** a new test in `CatalogueArrival.test.tsx` holds the content back, writes the fragment into the
+    address as the catalogue's filters do, and then lets the content load. It failed on the code before the change
+    (focus on the heading) and passes after.
+  - **Review.** The code review found no fault: one point to keep in mind (the read relies on Next.js writing the
+    address before the page's effects, which the keyboard journey guards) and one hard-to-read test line, now plain.
+    No security review: the change moves focus only.
+  - **Browser tests:** none changed, so the three-way rule does not apply.
+  - **Documents.** The page's header; the README's status (steps 1–61 on `main`). The conformance report stays as
+    step 61 recorded it, since the whole suite did not run here.
+  - **Check: the targeted check** (D-160): a page changes, and nothing in security, privacy, the database, sign-in or
+    the build. The accessibility suite ran here only in the three files that open the guide page, at the owner's
+    choice (2026-12-01): the change moves focus on that page only, and GitHub runs the whole suite on the pull
+    request. A first full run was stopped part-way for that; it left one test activity listed in the content bank of
+    this container's test database, which was taken off the list. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run build                                      exit 0
+  $ npx vitest related --run GuideView.tsx CatalogueArrival.test.tsx   40 passed (5 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
+  ```
