@@ -92,8 +92,8 @@ Operational rules:
   a change to anything shared, a full-gate step or a change to the suite runs the whole suite here
   (`docs/EVALUATOR-GUIDE.md` §5.2).
 - **Skills:** each step follows the `hvl-step` skill (`.claude/skills/hvl-step/SKILL.md`). Reviews use the
-  security-review and code-review skills plus an independent read-only second read; frontend work starts with
-  modern-web-guidance, and charts use the dataviz skill.
+  code-review skill, the security-review skill whenever code that runs changes, and an independent read-only second
+  read; frontend work starts with modern-web-guidance, and charts use the dataviz skill.
 - **Two papers kept true (owner's request, 2026-11-28):** a step that changes what the service does about security
   or privacy updates the row it touches in `docs/assurance/compared-with-h5p.md`, or adds one, in the same pull
   request; a row states only what a named file or test shows. A new residual in `docs/privacy/DPIA-INPUT.md` §12

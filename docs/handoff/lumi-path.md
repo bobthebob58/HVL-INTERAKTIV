@@ -13,7 +13,7 @@
 Lumi's newest npm release is 10.0.4 (2025-03-08). Its repository's `master` has moved on: it fixes the three Core 1.28
 adapters of spec 01 §1 (F1–F3), changes how SVG uploads are handled (which no longer matters to us: we refuse SVG
 and do not use Lumi's SVG sanitiser, D-155), and depends on `probe-image-size` instead of `image-size`, so a release
-from it would also end the audit exceptions. It still has the
+from it would also end the `image-size` audit exceptions (not the `cross-spawn` one, D-178). It still has the
 bugs our adapters work around (`deleteAllContentUserDataByUser` deleting the acting user's state, `alterLibraryLanguageFile`
 dropping `libraryStrings`) and the findings of the private report (D-112). CLAUDE.md names 10.0.4 as an
 invariant, and `check:pins` accepts registry versions only.

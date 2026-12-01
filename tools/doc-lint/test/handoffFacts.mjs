@@ -8,14 +8,13 @@
  *      copy fails.
  * Spec: NFR-004
  * Invariants:
- *   - The sources are files that are generated or checked themselves: `PROGRESS.md`'s status table and open
- *     questions, `docs/DECISIONS.md`, `docs/TRACEABILITY.md`'s summary, the DPIA input's §12, the conformance
- *     report's criteria and `tools/dependency-check/audit-exceptions.json`.
+ *   - The sources: `PROGRESS.md`'s status rows and open questions, `docs/DECISIONS.md`, the DPIA input's §12 and
+ *     `tools/dependency-check/audit-exceptions.json`, kept by hand and read as they stand; `docs/TRACEABILITY.md`'s
+ *     summary, generated and checked by `npm run spec:trace -- --check`; the conformance report's criteria.
+ *   - The rules cannot see what is merged: the steps on `main` may lag the last step by at most four, the most one pull
+ *     request carries (D-160).
  *   - The README's status is a quoted block; its line starts are removed before matching.
- *   - A named path counts when it exists from the repository root, the document's folder or one of the folders the
- *     documents write paths from, or when a file in its folder starts with it (`docs/specs/00`).
- * Collaborators: ./handoffFacts.test.mjs, ../../privacy/checkDpiaInput.mjs (`sectionOf`),
- *   ../../a11y-report/wcagCriteria.mjs (`CRITERIA`).
+ * Collaborators: ./handoffFacts.test.mjs, ../../privacy/checkDpiaInput.mjs (`sectionOf`).
  * Tests: tools/doc-lint/test/handoffFacts.test.mjs
  */
 import { sectionOf } from '../../privacy/checkDpiaInput.mjs';
@@ -89,7 +88,7 @@ export function statusProblems(text, { sr, im }) {
   });
   const onMain = flat(text).match(/Steps 1–(\d+) (?:are )?on `main`/);
   const last = onMain ? Number(onMain[1]) : NaN;
-  if (last !== im.last && last !== im.last - 1) {
+  if (!(last <= im.last && last >= im.last - 4)) {
     problems.push(`steps on main: says ${onMain?.[1] ?? 'nothing'}, PROGRESS's last step is ${im.last}`);
   }
   for (const m of flat(text).matchAll(new RegExp(`(?:Status \\(|describes |stands on )${DATE}`, 'g'))) {
@@ -154,13 +153,17 @@ export function indexRangeProblems(index, { decision, question, residual, verdic
 }
 
 /**
- * The dates the audit exceptions end that a document does not name.
+ * The audit exceptions a document does not name with their end date: the package and its date must stand in the
+ * same list item or paragraph.
  * @param {string} text - The document.
- * @param {string[]} dates - The `expires` dates of `audit-exceptions.json`.
+ * @param {{package: string, expires: string}[]} exceptions - The entries of `audit-exceptions.json`.
  * @returns {string[]} The problems.
  */
-export const missingDateProblems = (text, dates) =>
-  dates.filter((date) => !text.includes(date)).map((date) => `names no audit exception ending on ${date}`);
+export function exceptionDateProblems(text, exceptions) {
+  const blocks = text.split(/\n(?=\s*(?:[-*]|\d+\.) )|\n\s*\n/);
+  const named = (e) => blocks.some((block) => block.includes(e.package) && block.includes(e.expires));
+  return exceptions.filter((e) => !named(e)).map((e) => `names no end date ${e.expires} beside ${e.package}`);
+}
 
 /**
  * The files and folders a document names in code spans that do not exist. A path with a folder counts when it names

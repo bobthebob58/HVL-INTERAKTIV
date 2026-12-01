@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 import { CRITERIA } from '../../a11y-report/wcagCriteria.mjs';
 import {
   decisionRangeProblems,
+  exceptionDateProblems,
   highestNumbers,
   indexRangeProblems,
-  missingDateProblems,
   pathProblems,
   phaseOf,
   requirementCountProblems,
@@ -37,9 +37,7 @@ const highest = {
   }),
   verdicts: CRITERIA.length,
 };
-const exceptionDates = [
-  ...new Set(JSON.parse(read('tools/dependency-check/audit-exceptions.json')).map((e) => e.expires)),
-].sort();
+const exceptions = JSON.parse(read('tools/dependency-check/audit-exceptions.json'));
 const handoffFiles = readdirSync(join(root, 'docs/handoff'))
   .filter((name) => name.endsWith('.md'))
   .map((name) => `docs/handoff/${name}`);
@@ -50,12 +48,12 @@ const trackedNames = new Set(
     .map((path) => path.split('/').at(-1)),
 );
 
-/** Whether a path from the root exists; a name without an extension may also start a file's name (`docs/specs/00`). */
+/** Whether a path from the root exists; a number may also start a file's name (`docs/specs/00`). */
 function exists(path) {
   const full = join(root, path.replace(/\/$/, ''));
   if (existsSync(full)) return true;
   const folder = dirname(full);
-  const prefix = !basename(full).includes('.');
+  const prefix = /^\d+$/.test(basename(full));
   return prefix && existsSync(folder) && readdirSync(folder).some((name) => name.startsWith(basename(full)));
 }
 
@@ -67,8 +65,8 @@ function allProblems({ readme, index, brief }) {
     ...statusProblems(brief, phases).map((p) => `brief: ${p}`),
     ...decisionRangeProblems(brief, phases).map((p) => `brief: ${p}`),
     ...indexRangeProblems(index, highest),
-    ...missingDateProblems(index, exceptionDates).map((p) => `index: ${p}`),
-    ...missingDateProblems(brief, exceptionDates.slice(0, 1)).map((p) => `brief: ${p}`),
+    ...exceptionDateProblems(index, exceptions).map((p) => `index: ${p}`),
+    ...exceptionDateProblems(brief, exceptions).map((p) => `brief: ${p}`),
   ];
 }
 
@@ -108,7 +106,8 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     ['the index’s question range', 'index', /Q1–Q\d+/, 'Q1–Q3'],
     ['the index’s residual range', 'index', /R1–R\d+/, 'R1–R4'],
     ['the index’s verdict count', 'index', /\d+ verdicts/, '5 verdicts'],
-    ['an exception’s end date in the index', 'index', new RegExp(exceptionDates[0], 'g'), '2099-01-01'],
+    ['an exception’s end date in the index', 'index', /2027-01-31/g, '2099-01-01'],
+    ['the index’s bullet for the image-size date', 'index', /\n- \*\*2027-03-27\*\*[^\n]*\n[^\n]*\n/, '\n'],
     ['the brief’s first decision range', 'brief', /D-\d{3} to D-\d{3}/, 'D-117 to D-147'],
     ['the brief’s improvements step count', 'brief', /\d+ steps (?=\(2026-11-28)/, '9 steps '],
     ['a stale later decision range in the brief', 'brief', /\n## 7\./, '\nOnce D-156 to D-170.\n\n## 7.'],
@@ -134,6 +133,17 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     const problems = pathProblems('docs/handoff/README.md', text, exists, trackedNames);
     // Assert
     expect(problems).toEqual([expect.stringContaining(`${path} does not exist`)]);
+  });
+
+  it('[NFR-004] the steps on main may lag the last step by a pull request of up to four steps, no more', () => {
+    // Arrange
+    const ahead = (n) => ({ sr: phases.sr, im: { ...phases.im, last: phases.im.last + n } });
+    const readme = read('README.md');
+    // Act
+    const twoAhead = statusProblems(readme, ahead(2)).filter((p) => p.startsWith('steps on main'));
+    const fiveAhead = statusProblems(readme, ahead(5)).filter((p) => p.startsWith('steps on main'));
+    // Assert
+    expect([twoAhead.length, fiveAhead.length]).toEqual([0, 1]);
   });
 
   it('[NFR-004] the requirement count adds every row of the summary, so a status added later counts too', () => {

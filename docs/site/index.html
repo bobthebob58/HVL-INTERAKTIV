@@ -15506,6 +15506,8 @@ repeat either, and the ones under full processor load came from S5&#39;s runs; t
 changed browser tests stay. A targeted check leaves to GitHub every test that does not import the changed code: the
 end-to-end and accessibility tests of a change outside their own files, and the tests of other areas. A fault there
 first shows in GitHub&#39;s run, about an hour after the push. Nothing the service does changes.</li>
+<li><strong>Amended by D-180 (2026-12-01):</strong> the accessibility run here follows what a change touches: a change inside one
+page runs that page&#39;s accessibility files and regenerates the report; a shared change runs the whole suite.</li>
 </ul>
 <h3 id="decisions--d-161--step-45-githubs-check-runs-in-five-parallel-parts-and-session-gate-passes-only-when-all-of-them-passed-process-nfr-004" tabindex="-1">D-161 · Step 45: GitHub&#39;s check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)</h3>
 <ul>
@@ -16229,15 +16231,23 @@ and «IM»;</li>
 <li>the index&#39;s highest decision, open question and residual, against <code>docs/DECISIONS.md</code>, <code>PROGRESS.md</code> and the
 DPIA input&#39;s §12;</li>
 <li>the index&#39;s count of accessibility verdicts, against the report&#39;s criteria;</li>
-<li>every end date of <code>tools/dependency-check/audit-exceptions.json</code>;</li>
-<li>every file the hand-off documents name.</li>
+<li>each audit exception&#39;s end date, beside its package, in the index and the brief
+(<code>tools/dependency-check/audit-exceptions.json</code>);</li>
+<li>the paths the hand-off documents name in code spans: those that start with a top folder, end in a file
+extension or in <code>/</code>, and bare source-file names. Each must exist; only a number may stand for the start of a
+file&#39;s name (<code>docs/specs/00</code>).</li>
 </ul>
-<p>It runs with the <code>tools</code> tests, so in <code>npm test</code> and in both of GitHub&#39;s test halves. It is a test, not a check: it
-changes no check script, npm script, test configuration or workflow (D-160&#39;s list), so the step gets the targeted
-check.</p>
+<p>The test cannot see what is merged. It accepts «steps 1–N on <code>main</code>» when N is the last step or up to four
+before it, the most one pull request carries (D-160). It runs with the <code>tools</code> tests, so in <code>npm test</code> here and in
+one of GitHub&#39;s two test halves, which split the test files between them. It is a test, not a check: it changes no
+check script, npm script, test configuration or workflow (D-160&#39;s list), so the step gets the targeted check.</p>
 </li>
 <li><p>Figures that change with every step are not repeated in the hand-off documents where a pointer does as well: the
 bridge&#39;s script count, the live seam&#39;s test count, and the index&#39;s row for the improvements.</p>
+</li>
+<li><p>The step routine is written as a project skill, <code>.claude/skills/hvl-step/SKILL.md</code>. CLAUDE.md&#39;s «Skills» line
+names it and the review skills: the code-review skill, the security-review skill whenever code that runs changes,
+and an independent read-only second read.</p>
 </li>
 <li><p><strong>The accessibility run here (the owner&#39;s decision, 2026-12-01; amends D-160 and the Evaluator Guide §5.2):</strong></p>
 <ul>
@@ -16255,9 +16265,16 @@ request before the owner merges.</li>
 <li><strong>Rejected:</strong> a doc-lint check (<code>tools/doc-lint/checks/</code>). It would change a check, so the full gate, and the «11
 checks» several papers state, and it would guard nothing that a test does not. Keeping the whole suite here for
 every page: about 30 minutes for pages the change cannot reach, while GitHub&#39;s run guards the merge anyway.</li>
-<li><strong>Consequences:</strong> a step that changes <code>PROGRESS.md</code>&#39;s status rows updates the README&#39;s status and the brief&#39;s «After
-S6» and «On <code>main</code>» rows in the same commit, or the <code>tools</code> tests fail. A fault on another page that a narrowed run
-misses first shows in GitHub&#39;s run, as D-160 already says of the targeted check.</li>
+<li><strong>Consequences:</strong><ul>
+<li>A step that changes <code>PROGRESS.md</code>&#39;s status rows updates the README&#39;s status and the brief&#39;s «After S6» and «On
+<code>main</code>» rows in the same commit, or the <code>tools</code> tests fail.</li>
+<li>So does a new decision, open question, DPIA residual or audit exception&#39;s end date for the hand-off index. The
+brief&#39;s «describes» date moves with the last step&#39;s date.</li>
+<li>A design note names a folder that is still to be built in words, not as a path.</li>
+<li>A fault on another page that a narrowed run misses first shows in GitHub&#39;s run, as D-160 already says of the
+targeted check.</li>
+</ul>
+</li>
 <li><strong>The owner&#39;s other decisions of 2026-12-01:</strong><ul>
 <li>Steps 63 and 64 (archiving an activity, the admin page) share one plan and one pull request with one full gate;
 their decision entry records the deviation from D-160, as D-168 and D-169 did.</li>
@@ -16267,6 +16284,30 @@ their decision entry records the deviation from D-160, as D-168 and D-169 did.</
 </li>
 <li><strong>Test:</strong> the new test failed on the documents before the corrections: 11 figures and 8 paths. It passes after them,
 and each rule fails on a changed copy of a real document.</li>
+<li><strong>Review:</strong> the code review and an independent read-only second read (repository files only) found the following,
+and each is corrected:<ul>
+<li>In the test:<ul>
+<li>a cut-short file name passed by its prefix;</li>
+<li>folder paths and bare file names were never checked;</li>
+<li>a stale decision range after the brief&#39;s first two passed;</li>
+<li>a summary status added later was left out of the requirement count;</li>
+<li>reworded status rows crashed the test;</li>
+<li>removing a whole exception bullet passed, because the date stood elsewhere in the index;</li>
+<li>the steps-on-<code>main</code> rule would have failed a correct pull request of two steps.</li>
+</ul>
+</li>
+<li>In the documents:<ul>
+<li>the new rows of the index&#39;s table stood outside it;</li>
+<li>the brief said every step has tests (some changed documents only);</li>
+<li>the translations were given as D-166 to D-171, which includes the image update D-167;</li>
+<li>a Lumi release was said to end every audit exception;</li>
+<li>this entry said the test runs in both of GitHub&#39;s test halves.</li>
+</ul>
+</li>
+<li>In the skill: a test-length limit of 12 lines where doc-lint uses 10, and two rules on naming the model that
+contradicted each other.</li>
+</ul>
+</li>
 </ul>
 
 </section>
@@ -21751,6 +21792,65 @@ $ npx vitest related --run GuideView.tsx CatalogueArrival.test.tsx   40 passed (
 $ npx vitest run --project tools                     616 passed (83 files)
 $ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
 $ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0 (after GitHub's quick checks failed on it)</code></pre>
+</li>
+<li><p><strong>2026-12-01 · Step 62 (D-180): the hand-off documents made true again, with a test that keeps their figures true;
+the step routine as a skill; the accessibility run follows the change</strong> — the documents step of «Planned next», in
+a pull request of its own, as the approved plan said.</p>
+<ul>
+<li><strong>GitHub&#39;s result for the catalogue fix</strong> (pull request #58): the first run, on <code>047df79</code> (run 46662005653), failed
+only on the conformance report&#39;s check, which the narrowed accessibility run had not regenerated. <code>fab0eae</code>
+regenerated it, and «Session gate» then passed in run 46662950857: the quick checks 2 min 46 s, the first test half
+16 min 53 s, the second 20 min 42 s, the end-to-end tests 12 min 45 s, the accessibility suite 23 min 37 s. The image
+smoke test passed in 6 min 46 s (run 46662951027), and code scanning passed. On <code>main</code> after #57 the image smoke test
+passed in 26 min 10 s (run 46657103553). On <code>main</code> after #58 (<code>29ba818</code>), the image build (run 46668232178) failed
+twice, and the end-to-end part of run 46668232166 once: GitHub&#39;s runner could not reach Ubuntu&#39;s package servers
+(<code>archive.ubuntu.com</code>, <code>security.ubuntu.com</code>: connection timed out) while installing Chromium&#39;s system packages,
+before any test ran. #58 changed one web page and documents, no image file. Every other part passed; the
+end-to-end part was run once more.</li>
+<li><strong>The fault.</strong> A read of the README&#39;s status, the hand-off index and the meeting brief against the repository
+found 14 statements no longer true and 7 vague ones. Examples: 126 requirements where there are 127; decisions to
+D-116 where they run to D-179; a brief that described 26 November (31 steps, 27,137 server tests); one audit date
+where an earlier one has come (2027-01-31, D-178); GitHub said not to have checked S6; work described as still to
+do (the editor&#39;s English labels, the journey split); paths into the wrong folder. Nothing checked them.</li>
+<li><strong>What changed.</strong> Each statement is corrected, and figures that change with every step are reworded where a
+pointer does as well. <code>tools/doc-lint/test/handoffFacts.test.mjs</code> (rules in <code>handoffFacts.mjs</code>, <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a>)
+compares the figures with their sources: the requirement count, the step counts, dates and steps on <code>main</code>, the
+decision, question and residual ranges, the verdict count, each audit exception&#39;s end date beside its package,
+and every path the hand-off documents name. D-180 records it, and the owner&#39;s rule for the accessibility run here
+(Evaluator Guide §5.2, CLAUDE.md): a change inside one page runs that page&#39;s accessibility files and still
+regenerates the report; a shared change, a full-gate step or a change to the suite runs the whole suite. The step
+routine is written as the project skill <code>.claude/skills/hvl-step/SKILL.md</code>, drafted with the skill-creator skill
+(no benchmark runs), and CLAUDE.md names it and the review skills. «Planned next» groups steps 63 and 64 into one
+pull request with one full gate, as the owner decided; their decision will record the deviation from D-160.</li>
+<li><strong>Test first:</strong> the new test failed on the documents before the corrections, on 11 figures and 8 paths, and
+passes after them; each rule fails on a changed copy of a real document. The test also caught its own step: when
+D-180 was written, the index still said D-179. The tests added after the reviews each failed on the earlier rules.</li>
+<li><strong>Reviews.</strong> The code review and an independent read-only second read (repository files only) found gaps in the
+test (a cut-short name passing by its prefix, folders and bare file names unchecked, a later stale range, a summary
+status left out, a crash on reworded rows, a removed exception bullet passing, the steps-on-<code>main</code> rule failing a
+pull request of two steps), untrue sentences in the documents and D-180 (every step has tests, the translations&#39;
+decision range, a Lumi release ending every exception, both test halves), the index&#39;s new rows standing outside
+its table, and in the skill a wrong test-length limit and two contradicting rules. Each is corrected; D-180 lists them. No security review: nothing that runs changes.</li>
+<li><strong>Browser tests:</strong> none changed, so the three-way rule does not apply. No accessibility run: no page changes.</li>
+<li><strong>Documents.</strong> D-180, and D-160&#39;s note that D-180 amends it; the Evaluator Guide §5.2; CLAUDE.md §4; the hand-off
+index, the meeting brief and seven design notes in <code>docs/handoff/</code>; the README&#39;s status and requirement count;
+<code>tools/doc-lint/README.md</code>; the status table&#39;s improvements row, «Planned next»; <code>docs/TRACEABILITY.md</code> and
+<code>docs/site/index.html</code> regenerated.</li>
+<li><strong>Check: the targeted check</strong> (D-160): documents, a new test file and a skill; no check script, npm script, test
+configuration or workflow changes. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 77, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+$ npm run docs:api                                   exit 0
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run a11y:report -- --check                     exit 0
+$ npx vitest run --project tools                     639 passed (84 files), 23 of them the new test's</code></pre>
 </li>
 </ul>
 

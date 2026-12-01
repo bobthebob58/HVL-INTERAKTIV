@@ -5359,3 +5359,62 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run … axeStudioViews keyboardStudioJourneys language (a11y)   68 passed (3 files)
   $ npm run a11y:report && npm run a11y:report -- --check   exit 0 (after GitHub's quick checks failed on it)
   ```
+- **2026-12-01 · Step 62 (D-180): the hand-off documents made true again, with a test that keeps their figures true;
+  the step routine as a skill; the accessibility run follows the change** — the documents step of «Planned next», in
+  a pull request of its own, as the approved plan said.
+  - **GitHub's result for the catalogue fix** (pull request #58): the first run, on `047df79` (run 46662005653), failed
+    only on the conformance report's check, which the narrowed accessibility run had not regenerated. `fab0eae`
+    regenerated it, and «Session gate» then passed in run 46662950857: the quick checks 2 min 46 s, the first test half
+    16 min 53 s, the second 20 min 42 s, the end-to-end tests 12 min 45 s, the accessibility suite 23 min 37 s. The image
+    smoke test passed in 6 min 46 s (run 46662951027), and code scanning passed. On `main` after #57 the image smoke test
+    passed in 26 min 10 s (run 46657103553). On `main` after #58 (`29ba818`), the image build (run 46668232178) failed
+    twice, and the end-to-end part of run 46668232166 once: GitHub's runner could not reach Ubuntu's package servers
+    (`archive.ubuntu.com`, `security.ubuntu.com`: connection timed out) while installing Chromium's system packages,
+    before any test ran. #58 changed one web page and documents, no image file. Every other part passed; the
+    end-to-end part was run once more.
+  - **The fault.** A read of the README's status, the hand-off index and the meeting brief against the repository
+    found 14 statements no longer true and 7 vague ones. Examples: 126 requirements where there are 127; decisions to
+    D-116 where they run to D-179; a brief that described 26 November (31 steps, 27,137 server tests); one audit date
+    where an earlier one has come (2027-01-31, D-178); GitHub said not to have checked S6; work described as still to
+    do (the editor's English labels, the journey split); paths into the wrong folder. Nothing checked them.
+  - **What changed.** Each statement is corrected, and figures that change with every step are reworded where a
+    pointer does as well. `tools/doc-lint/test/handoffFacts.test.mjs` (rules in `handoffFacts.mjs`, `NFR-004`)
+    compares the figures with their sources: the requirement count, the step counts, dates and steps on `main`, the
+    decision, question and residual ranges, the verdict count, each audit exception's end date beside its package,
+    and every path the hand-off documents name. D-180 records it, and the owner's rule for the accessibility run here
+    (Evaluator Guide §5.2, CLAUDE.md): a change inside one page runs that page's accessibility files and still
+    regenerates the report; a shared change, a full-gate step or a change to the suite runs the whole suite. The step
+    routine is written as the project skill `.claude/skills/hvl-step/SKILL.md`, drafted with the skill-creator skill
+    (no benchmark runs), and CLAUDE.md names it and the review skills. «Planned next» groups steps 63 and 64 into one
+    pull request with one full gate, as the owner decided; their decision will record the deviation from D-160.
+  - **Test first:** the new test failed on the documents before the corrections, on 11 figures and 8 paths, and
+    passes after them; each rule fails on a changed copy of a real document. The test also caught its own step: when
+    D-180 was written, the index still said D-179. The tests added after the reviews each failed on the earlier rules.
+  - **Reviews.** The code review and an independent read-only second read (repository files only) found gaps in the
+    test (a cut-short name passing by its prefix, folders and bare file names unchecked, a later stale range, a summary
+    status left out, a crash on reworded rows, a removed exception bullet passing, the steps-on-`main` rule failing a
+    pull request of two steps), untrue sentences in the documents and D-180 (every step has tests, the translations'
+    decision range, a Lumi release ending every exception, both test halves), the index's new rows standing outside
+    its table, and in the skill a wrong test-length limit and two contradicting rules. Each is corrected; D-180 lists them. No security review: nothing that runs changes.
+  - **Browser tests:** none changed, so the three-way rule does not apply. No accessibility run: no page changes.
+  - **Documents.** D-180, and D-160's note that D-180 amends it; the Evaluator Guide §5.2; CLAUDE.md §4; the hand-off
+    index, the meeting brief and seven design notes in `docs/handoff/`; the README's status and requirement count;
+    `tools/doc-lint/README.md`; the status table's improvements row, «Planned next»; `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated.
+  - **Check: the targeted check** (D-160): documents, a new test file and a skill; no check script, npm script, test
+    configuration or workflow changes. Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project tools                     639 passed (84 files), 23 of them the new test's
+  ```
