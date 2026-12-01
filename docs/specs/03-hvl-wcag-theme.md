@@ -65,6 +65,15 @@ whether they may be used.
 > **2.07 : 1 on white**, failing WCAG 1.4.11; it is replaced by the two-tone ring (D-007). The plan
 > also overstated two feedback ratios (8.3 : 1 and 7.6 : 1; measured 7.21 : 1 and 7.08 : 1).
 
+> **Amendment (D-176): dark mode.** On a device set to dark, the web app (not H5P's frames, not print) uses each
+> token's dark form from `tokens.json`: Blågrå lys `#C9D5DA` for headings, links and primary buttons, Mørk blå 2
+> `#004357` for bands and the site header, Mørk blå 1 unchanged, neutral dark surfaces and light text. The focus ring
+> keeps `#004357` and `#FFFFFF` with the rings swapped (white outside, against the dark page). The pairings the web
+> app draws in dark mode are declared in `darkPairings` and their ratios tested like the table above (`UD-001`); a
+> test checks that each pair of colours drawn together in one class list is declared. The light rose `#F5B5C0` for
+> wrong-answer text is *neutral* and for HVL to confirm *(verify)*. H5P's documents declare the light scheme and
+> paint their own light ground.
+
 **Logo.** The official logo files (Norwegian, English, negative, square) are configured assets, not
 token-derived. They are never recoloured, cropped or animated, and the
 institution name and logo are configuration, because HVL has applied for university status under the

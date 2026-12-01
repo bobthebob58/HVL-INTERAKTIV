@@ -7,17 +7,26 @@
  *      tokens, and this file overrides selectors only where a property is not themeable. It brings HVL's
  *      typefaces and line height (UD-002, D-018), the two-tone focus ring (UD-004, D-007), 24 px targets (UD-005)
  *      and reduced motion (UD-009). Forced colours (UD-012) switch the tokens to system colours (tokens.css).
- * Spec: UD-002, UD-004, UD-005, UD-009, UD-011, UD-012
+ * Spec: UD-002, UD-004, UD-005, UD-009, UD-011, UD-012, UD-001
  * Invariants:
  *   - Loaded after H5P Core's styles and before the libraries' styles (apps/server/src/h5p/h5pAssets.ts): it beats
  *     Core by order and libraries by a `:root` prefix (one more class of specificity) or a commented !important.
  *   - No colour literal (Stylelint, UD-001); every !important names the H5P selector it beats in a WHY comment.
  *   - Font families are set on text elements only, never on pseudo-elements, so H5P's icon fonts keep working.
+ *   - Every H5P document is light, with a ground of its own, also inside a dark web page (D-176).
  * Collaborators: @hvl-interaktiv/design-tokens (tokens.css, h5p-daylight.css), ./hvl-h5p-targets.css (room for
  *   the 24 px targets where a library's layout leaves none), ./hvl-h5p-feedback.css, ./hvl-h5p-indicators.css,
  *   ../dist/hvl-feedback-prefixes.css, ./feedbackPrefixes.js, ./reducedMotion.js, apps/server/src/h5p/h5pAssets.ts.
- * Tests: packages/hvl-h5p-theme/test/themeStructure.test.ts, apps/server/test/h5p/hvlTheme.browser.int.test.ts
+ * Tests: packages/hvl-h5p-theme/test/themeStructure.test.ts, apps/server/test/h5p/hvlTheme.browser.int.test.ts,
+ *   apps/server/a11y/darkMode.a11y.test.ts
  */
+
+/* WHY: D-176: an H5P document stays light inside a web page set to dark: it declares the light scheme and paints
+   its own light ground, so no browser shows the dark page through it behind H5P's dark text. */
+:root {
+  color-scheme: light;
+  background-color: var(--hvl-surface);
+}
 
 /* Typography (UD-002, D-018): Arial for H5P's UI and texts, line height 1.55, left-aligned, never capitals. */
 html.h5p-iframe,

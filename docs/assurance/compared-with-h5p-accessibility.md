@@ -37,6 +37,7 @@
 | **Zoom, phones and motion** | Depends on each content type | No sideways scrolling at 320 px; text at 200 % and with wider spacing not cut off; no animation with reduced motion; tables scroll in their own region with their first column in view (D-175); on Android Chrome, the phone's text size followed (D-174) | `apps/server/a11y/reflowAndMotion.a11y.test.ts`, `textSpacingZoom.a11y.test.ts`, `stickyTableColumn.a11y.test.ts`; `apps/server/test/web/webPageHead.int.test.ts` |
 | **Target size** | Depends on each content type | Every pointer target at least 24 × 24 px or an allowed exception (`UD-005`) | `packages/hvl-h5p-theme/src/hvl-h5p-targets.css`; `apps/server/a11y/targetSize.a11y.test.ts` |
 | **Windows contrast themes** | Not tested by us | Every scan also runs with forced colours emulated (`UD-012`) | `apps/server/a11y/` (each axe suite) |
+| **Dark mode** | None: neither Core 1.28 nor the ten types has a dark rule (D-176) | The pages around H5P follow the device's dark mode, with HVL's blues and neutral greys, and the declared pairings contrast-tested; the focus ring keeps its two colours; H5P's frames and printouts stay light (D-176) | `packages/design-tokens/tokens.json` (`darkPairings`), `packages/design-tokens/test/darkTokens.test.ts`; `apps/server/a11y/darkMode.a11y.test.ts` |
 
 ## 3. What HVL Interaktiv does not do (yet)
 

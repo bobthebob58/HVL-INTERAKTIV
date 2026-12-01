@@ -4,17 +4,21 @@
  * Why: colours, fonts and sizes come only from packages/design-tokens (UD-001, D-072). HVL's reading rules
  *      (left-aligned text, line height 1.5, no capitals, underline only for links; UD-002), the two-tone focus ring
  *      (UD-004), forced colours (UD-012) and reduced motion (UD-009) apply to every page, so they live here once.
- * Spec: UD-001, UD-002, UD-004, UD-006, UD-008, UD-009, UD-012
+ * Spec: UD-001, UD-002, UD-004, UD-006, UD-008, UD-009, UD-012, UD-030
  * Invariants:
  *   - No colour literal: only `var(--hvl-*)` and the `hvl-*` Tailwind classes (Stylelint enforces it).
  *   - Font sizes in rem; body text never below 1rem.
  *   - Tailwind scans only this app's sources (`source('..')`), so classes cannot come from elsewhere.
+ *   - The page follows the device's light or dark mode, from the tokens' dark forms (D-176); print stays light.
  * Collaborators: ./layout.tsx, ../styles/components.css (skip link, header, buttons), ../components/*,
  *   packages/design-tokens/dist/tailwind-theme.css.
- * Tests: apps/server/test/web/webPages.browser.int.test.ts
+ * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/web/test/styles/darkMode.test.ts,
+ *   apps/server/a11y/darkMode.a11y.test.ts
  */
 @import 'tailwindcss' source('..');
 @import '@hvl-interaktiv/design-tokens/tailwind-theme.css';
+/* A11Y: D-176: on a dark device the tokens take their dark forms, each pairing contrast-tested; H5P's frames stay light. */
+@import '@hvl-interaktiv/design-tokens/tokens-dark.css';
 @import '../styles/components.css';
 
 @layer base {

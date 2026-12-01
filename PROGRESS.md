@@ -16,9 +16,36 @@ what is done, what is verified, and what is blocked.
 | S4+ | Whole-code-base simplification pass (owner decision, 2026-10-24) | — | ✅ Done (2026-10-25): 59 changes, 569 lines shorter, every test kept, S4 gate green again; a second round is the owner's call |
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
-| SR | Security repairs after the S6 gate: 58 steps, each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-30; D-117…D-175; session log, steps 1–58); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
+| IM | Improvements after the audit: steps 40–59, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode | The spec a step names | ✅ Done (2026-11-28 to 2026-11-30; D-156…D-176; session log, steps 40–59) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
+
+---
+
+## Planned next
+
+Agreed with the owner on 2026-11-30, and kept current by every step. Each is a step of its own, with a plan, tests
+first, a check and a decision; the owner merges. Two of them harden the service, and they are named in full only once
+they are done (D-117's rule for security work).
+
+- **60:** a learner's results are also sent when a page is hidden, so a phone that switches apps does not lose them;
+  and a hardening step for sign-in.
+- **61:** a hardening step for saving.
+- **62:** the hand-off documents brought up to date, with a check that keeps their counts true; the project's step
+  routine written as a Claude Code skill; the security-review and code-review skills in every second read, and the
+  dataviz skill for charts.
+- **63:** archiving an activity: hidden at once, restorable for 30 days, then removed; by its owner or an admin only,
+  with a warning about live Canvas links (plan first).
+- **64:** an admin page: every activity with its owner, handing an activity over, restoring archived ones (plan
+  first).
+- **65:** the warmer look from the owner's mock-ups: the start page's band and cards, the activity page's header,
+  Innsikt's tiles and bars, the phone view. Headings in Georgia need ALU's and HVL's agreement (D-018).
+- **66–68, alongside the pilot:** the software factory, with a person approving every merge and deployment: a weekly
+  check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
+  health report ([docs/ops/software-factory.md](docs/ops/software-factory.md)).
+- **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
+  load test.
 
 ---
 
@@ -1877,6 +1904,12 @@ Append one entry per session: date, session, what was done, gate output, and any
   `docs/assurance/sbom.cdx.json` is regenerated. Checked locally: `check:audit`, `check:pins`, `check:licences`,
   `npm run sbom -- --check`, the `tools/sbom` and `tools/dependency-check` tests (51), and the LTI test folder
   against the local services (58 files, 393 tests). No app code or test changed.
+- **Between S6's gate (2026-11-06) and the first repair (2026-11-20) · A security audit of the finished service
+  (D-117)** — After the last planned session's gate, a security audit ran in three sittings: the first read the code,
+  the second tested a running local copy, and the third, from 2026-11-20, repairs the findings as the steps below.
+  Its register of findings is private and stays so: public text, this log included, names a finding only once it is
+  repaired, as the rule the code then enforces and its requirement ID (D-117). This entry was added on 2026-11-30 at
+  the owner's request, so the gap in this log is explained.
 - **2026-11-20 · Security repairs, step 1 (D-117)** — First small step of the audit repairs, two fixes, each with a
   regression test that fails before the change and passes after:
   - Ownership and delete ordering (H5P-006, PROD-007, DATA-007): `PrismaContentStorage.addContent` is update-only
@@ -5014,5 +5047,77 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project web                       764 passed (115 files)
   $ npx vitest run --project tools                     616 passed (83 files)
   $ npm run a11y:report -- --run                       609 passed (22 files); recorded on 44c185b (clean)
+  $ npm run a11y:report -- --check                     exit 0
+  ```
+- **2026-11-30 · Step 59 (D-176): the web app follows the device's dark mode, from dark design tokens** — the fourth
+  improvement from the Modern Web Guidance review, in a pull request of its own as the approved plan said; the owner
+  asked for dark mode and chose dark colours over inverted ones.
+  - **GitHub's result for steps 56 to 58** (pull request #54, head `7a03a51`): «Session gate» passed 26 min 49 s after
+    the run started (run 46525435049). The parts: the quick checks 2 min 43 s, the first test half 16 min 47 s, the
+    second 17 min 21 s, the end-to-end tests 10 min 22 s, the accessibility suite 26 min 36 s. The image build and app
+    stack smoke test passed in 3 min 52 s (run 46525435180); code scanning passed.
+  - **What changed.** Each colour token in `tokens.json` has a dark form (`dark`, with its source), and the generator
+    writes `dist/tokens-dark.css`: the same `--hvl-*` names for the screen only, never under forced colours, with
+    `color-scheme: light dark` (light for print). Only the web app loads it, and every page's head says
+    `<meta name="color-scheme" content="light dark">`. Blågrå lys for headings, links and primary buttons; Mørk blå 2
+    for bands and table headers; Mørk blå 1 unchanged; neutral dark surfaces and light text; a light rose for
+    wrong-answer text, which HVL must confirm. The site header stays Mørk blå 2 with white text, and the focus ring
+    keeps its two colours with white outside (four new tokens: `header-bg`, `header-text`, `backdrop`, `dialog-edge`).
+    44 dark pairings are declared with their ratios. H5P's player and editor, the server's own pages, printing and the
+    mappe PDF stay light; HVL's H5P theme now declares the light scheme and paints each H5P document's own ground.
+  - **Tests first:** `darkTokens.test.ts`, `darkMode.test.ts` (web), `webPageHead.int.test.ts` (the `color-scheme`
+    line) and `darkMode.a11y.test.ts` failed on the code before the change (the page stayed light, the ring and print
+    unchanged). The forced-colours test passed before too, as it should: it guards that the dark forms never override
+    the system colours.
+  - **A second, independent read (read-only)** recomputed all 43 dark ratios and found no High point. Its Medium
+    points were true and are corrected: an H5P frame's own ground was transparent, so a browser that does not paint a
+    frame of another scheme light itself (only Chromium is tested) could show the dark page behind H5P's dark text,
+    now fixed in HVL's H5P theme, and the frame test checks the painted ground in the player and the editor (it fails
+    without the fix); D-176's sentence on Canvas frames was stated as tested, and is now an expectation the manual
+    protocol checks; and the web test only checked that each token appeared in some pairing, so a test now checks each
+    pair of colours drawn together in one class list (shown to fail when a pairing is removed). Its Low points too: a
+    missing pairing (the word count's green border on the page background), the backdrop comment, the report's ring
+    and views wording, the comparison paper's «HVL's palette», a guard that the server never serves the dark file to
+    H5P, and notes on native controls and a projected shortlist in D-176.
+  - **Browser tests run three ways before the first push:** `darkMode.a11y.test.ts` (31 tests, after the second read's
+    fixes): as written 81.7 s, with every answer 1.5 s late 393.2 s, with every processor busy 121.5 s. The first
+    round (30 tests) passed too: 74.4 s, 367.0 s, 103.3 s.
+  - **Screenshots** in `nn` at 1280 and 390 px, before (a dark device, the site light) and after (the start page, an
+    activity, the publish dialog, the planner and the Innsikt tab), went to the owner during the step; the light pages
+    match the earlier ones pixel for pixel (a retake ruled out a one-off rendering difference).
+  - **Documents.** D-176; spec 03 §2's amendment; the token README; the manual test protocol (dark mode in every
+    browser) and the browser matrix; `docs/assurance/compared-with-h5p-accessibility.md`; the conformance report's
+    map now places the dark-mode suite, and steps 56–58's two suites, under their criteria; the status table, now in
+    two rows (repairs, steps 1–39; improvements, steps 40–59), and the README's status; `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated; the conformance report from the recorded run.
+  - **At the owner's request, documents only:** a «Planned next» section under the status table, kept current by
+    every step (agreed with the owner on 2026-11-30, from an outside review of the code that was checked against it
+    first); a neutral entry on the security audit that ran between S6's gate and the first repair (its register stays
+    private, D-117); and `docs/ops/software-factory.md`, the plan for maintaining the service with AI help and human
+    approval alongside the pilot, with its guardrails and its cyber security (planned, not yet in effect).
+  - **Check: the targeted check** (D-160): the step changes pages and the design tokens, not security, privacy, data,
+    sign-in or a check. It ran on commit `dddf092`; the commit after it records the accessibility run and changes
+    `PROGRESS.md`, the README, the operations index, the new plan `docs/ops/software-factory.md` and the spec website.
+    The server's full suite runs in GitHub's check before the merge (the owner's choice; here, the related run grew to
+    most of the server's tests and was replaced by the server tests that touch what changed). Output:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (127 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 182 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run build                                      exit 0
+  $ npx vitest run --project design-tokens             265 passed (6 files)
+  $ npx vitest run --project web                       769 passed (116 files)
+  $ npx vitest run --project tools                     616 passed (83 files)
+  $ npx vitest run --project hvl-h5p-theme             272 passed (23 files)
+  $ npx vitest run --root apps/server <the tests that touch the tokens, the H5P theme and the web pages>
+                                                       186 passed (24 files)
+  $ npm run a11y:report -- --run                       640 passed (23 files); recorded on dddf092 (clean)
   $ npm run a11y:report -- --check                     exit 0
   ```

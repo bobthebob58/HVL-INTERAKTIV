@@ -24,7 +24,8 @@ Use the tokens from the web app (Tailwind v4, `apps/web`):
 @import '@hvl-interaktiv/design-tokens/tailwind-theme.css'; /* also brings tokens.css */
 ```
 
-Plain CSS can import `@hvl-interaktiv/design-tokens/tokens.css` alone. Inside H5P, the server serves `tokens.css` and
+The web app then imports `@hvl-interaktiv/design-tokens/tokens-dark.css`, so it follows the device's dark mode (D-176);
+H5P's frames never load it and stay light. Plain CSS can import `@hvl-interaktiv/design-tokens/tokens.css` alone. Inside H5P, the server serves `tokens.css` and
 `h5p-daylight.css` under `/h5p/theme/` (`apps/server/src/h5p/h5pAssets.ts`).
 
 ## Folder structure
@@ -35,11 +36,13 @@ Plain CSS can import `@hvl-interaktiv/design-tokens/tokens.css` alone. Inside H5
 | `scripts/buildTokens.mjs` | The command line: build, or `--check` for drift |
 | `scripts/siteIcon.mjs`, `scripts/buildSiteIcon.mjs` | The web app's browser-tab icon, drawn from `primary-dark` and `surface`: writes `apps/web/src/app/icon.svg` and `favicon.ico`, or `--check` for drift (D-151) |
 | `scripts/tokenModel.mjs` | Reads and validates tokens.json; flattens it into `--hvl-*` custom properties |
+| `scripts/darkTokens.mjs` | Resolves and checks each colour's dark form and writes `dist/tokens-dark.css` (D-176) |
 | `scripts/tokenCss.mjs` | Writes the text of the three generated files |
 | `scripts/contrast.mjs` | WCAG 2.x relative luminance and contrast ratio |
 | `dist/tokens.css` | Generated: the custom properties on `:root`, with system colours under `forced-colors: active` |
 | `dist/tailwind-theme.css` | Generated: Tailwind v4 `@theme` without Tailwind's palette and fonts, `hvl-*` aliases |
 | `dist/h5p-daylight.css` | Generated: H5P Daylight's `--h5p-theme-*` variables pointed at the tokens |
+| `dist/tokens-dark.css` | Generated: the dark forms (D-176) for the web app only: `color-scheme: light dark`, light for print, and the `--hvl-*` colours under `screen and (prefers-color-scheme: dark) and (forced-colors: none)` |
 | `test/` | Contrast (`UD-001`), generator, Tailwind theme and Stylelint/ESLint rule tests |
 | `.gitignore` | Re-includes `dist/` (the root ignores every `dist/`) |
 
@@ -97,6 +100,10 @@ Colour classes exist for every colour token with any Tailwind colour utility (`b
 | `--hvl-feedback-info-bg` | `#CFF4FC` | `*-hvl-feedback-info-bg` | Hint and notice background |
 | `--hvl-focus-outer` | `var(--hvl-primary-dark)`; `Highlight` in forced colours | `*-hvl-focus-outer` | Outer ring of the two-tone focus indicator |
 | `--hvl-focus-inner` | `var(--hvl-surface)`; `Canvas` in forced colours | `*-hvl-focus-inner` | Inner ring of the two-tone focus indicator |
+| `--hvl-header-bg` | `var(--hvl-primary-dark)` | `*-hvl-header-bg` | Site header background: Mørk blå 2 in both modes (D-176) |
+| `--hvl-header-text` | `var(--hvl-surface)` | `*-hvl-header-text` | Text and links in the site header |
+| `--hvl-backdrop` | `var(--hvl-ink)` | `*-hvl-backdrop` | Behind a modal dialog, at 60 % opacity (decoration) |
+| `--hvl-dialog-edge` | `var(--hvl-surface)` | `*-hvl-dialog-edge` | 1 px edge of a modal dialog: unseen on light, visible in dark mode |
 | `--hvl-font-ui` | `Arial, 'Helvetica Neue', Helvetica, sans-serif` | `font-ui`, `font-sans` | Headings, UI controls, captions, H5P content (D-018) |
 | `--hvl-font-body` | `Georgia, 'Times New Roman', serif` | `font-body`, `font-serif` | Long-form body text (D-018) |
 | `--hvl-font-mono` | `ui-monospace, Menlo, Consolas, monospace` | `font-mono` | Code samples only |
@@ -141,3 +148,25 @@ The focus ring in plain CSS (`UD-004`):
 - `UD-002` (typefaces, line heights, measure), `UD-004` (focus ring), `UD-005` (target size), `UD-012` (forced
   colours) — the values; `packages/hvl-h5p-theme` and `apps/web` apply them.
 - `UD-011` — `dist/h5p-daylight.css`, the Daylight mapping used inside H5P.
+- `UD-001`, `UD-004`, `UD-012` in dark mode (D-176) — each colour token's `dark` form in `tokens.json` (a value with
+  its source, or a token); `darkPairings` lists the pairings the web app draws in dark mode with their ratios, and
+  `test/darkTokens.test.ts` checks them, the focus ring's two colours (white outside, Mørk blå 2 inside) and that the
+  dark file is for the screen only, never under forced colours and never served to H5P. That each pair drawn
+  together in one class list is declared is checked in `apps/web/test/styles/darkMode.test.ts`.
+
+### Dark forms (D-176)
+
+| Token | Dark form | Source |
+|---|---|---|
+| `primary-dark` (and `feedback-info-fg`) | `#C9D5DA` | Blågrå lys |
+| `band`, `header-bg`, `focus-inner` | `#004357` | Mørk blå 2 |
+| `accent` | `#008AAF` | Mørk blå 1, as in light |
+| `surface` / `surface-alt` | `#1A2226` / `#101619` | neutral |
+| `ink` / `ink-muted` (and `dialog-edge`) | `#F1F4F5` / `#B4C1C7` | neutral |
+| `feedback-correct-fg` / `-bg` / `-border` | `#A3DDBE` / `#123222` / `#3DAA6E` | neutral |
+| `feedback-incorrect-fg` / `-bg` / `-border` | `#F5B5C0` / `#3E1C25` / `#E5606F` | neutral; the text colour is for HVL to confirm |
+| `feedback-info-bg` | `#0D3340` | neutral |
+| `focus-outer`, `header-text` | `#FFFFFF` | Hvit |
+| `backdrop` | `#000000` | neutral |
+
+`brand-sea-green` and `brand-orange` have no dark form: the web app does not draw them, and they keep their value.

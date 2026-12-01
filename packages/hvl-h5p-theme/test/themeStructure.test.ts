@@ -68,6 +68,13 @@ describe('the theme stylesheets', () => {
     expect(THEME).toContain('text-align: left !important;');
   });
 
+  it('[UD-001] keeps every H5P document light, with a ground of its own, inside a dark web page (D-176)', () => {
+    // WHY: a rule's prelude holds the comment above it; the selector is what follows the comment.
+    const root = rules(THEME).find(([prelude]) => prelude.split('*/').at(-1)?.trim() === ':root')?.[1] ?? '';
+    expect(root).toContain('color-scheme: light;');
+    expect(root).toContain('background-color: var(--hvl-surface);');
+  });
+
   it('[UD-004] draws the two-tone focus ring from the focus tokens on :focus-visible', () => {
     const focus = rules(THEME).find(([prelude]) => prelude.trim().endsWith(':focus-visible'))?.[1] ?? '';
     expect(focus).toContain('outline: var(--hvl-focus-outline) !important;');

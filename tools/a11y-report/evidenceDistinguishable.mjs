@@ -51,6 +51,17 @@ export const DISTINGUISHABLE = {
       testCheck(['UD-011'], 'H5P Core 1.28’s Daylight colours point at the HVL tokens and pass with them', {
         contains: 'Daylight',
       }),
+      testCheck(['UD-001'], 'Every pairing the web app draws in dark mode is computed (D-176)', {
+        path: 'darkTokens.test',
+        contains: 'in dark mode',
+      }),
+      suiteCheck(
+        'darkMode.a11y.test.ts',
+        ['UD-030'],
+        'With the device set to dark, every view is dark and has no serious or critical axe problem (D-176)',
+        'every web view as the author, the publish dialog, `/` and `/hjelp` signed out, with the device set to dark',
+        'is dark',
+      ),
     ],
     protocol: [],
   },
@@ -84,6 +95,20 @@ export const DISTINGUISHABLE = {
         WEB_AND_PLAYERS,
         'scroll sideways',
       ),
+      suiteCheck(
+        'stickyTableColumn.a11y.test.ts',
+        ['UD-008'],
+        'A table scrolled sideways keeps its caption and row headers in view (D-175)',
+        'the planner’s table and an insight table at 390 CSS px',
+        'stay in view',
+      ),
+      suiteCheck(
+        'dialogNative.a11y.test.ts',
+        ['UD-008'],
+        'At 400 % zoom the dialog keeps nearly the whole height and every control is reached (D-173)',
+        'the publish dialog at 320 × 256 CSS px',
+        '400 % zoom',
+      ),
     ],
     protocol: ['J2.1', 'J4.2'],
   },
@@ -92,11 +117,18 @@ export const DISTINGUISHABLE = {
       testCheck(['UD-001'], 'Non-text token pairings are at least 3 : 1', { path: 'contrast.test' }),
       testCheck(
         ['UD-004'],
-        'The two-tone focus ring (#004357 outside, white inside) in the web app and in H5P',
+        'The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P',
       ),
       testCheck(
         ['UD-012'],
         'Under forced colours, focus rings, tabs and feedback borders use system colours',
+      ),
+      suiteCheck(
+        'darkMode.a11y.test.ts',
+        ['UD-004'],
+        'In dark mode the focus ring is white outside and #004357 inside (D-176)',
+        'the start page with the device set to dark',
+        'focus ring',
       ),
     ],
     protocol: [],

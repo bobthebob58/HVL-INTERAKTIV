@@ -1,6 +1,6 @@
 /**
- * buildTokens — writes dist/tokens.css, dist/tailwind-theme.css and dist/h5p-daylight.css from tokens.json, or with
- * `--check` fails when the committed files differ from what it would write.
+ * buildTokens — writes dist/tokens.css, dist/tailwind-theme.css, dist/h5p-daylight.css and dist/tokens-dark.css from
+ * tokens.json, or with `--check` fails when the committed files differ from what it would write.
  *
  * Why: the generated files are committed so the server and the web app need no build step (D-072); `--check` in CI
  *      keeps them from drifting away from tokens.json. Plain Node with no dependencies, so it runs before

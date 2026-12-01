@@ -168,6 +168,7 @@ structure Chromium makes today, so a Chromium update that changes it fails that 
 | Forced colours | In a Windows contrast theme, focus rings and the feedback borders are visible; no information is lost. | 1.4.11, `UD-012` |
 | Greyscale (KB, Z400) | With the operating system's colour filter set to greyscale (Windows 11: Accessibility → Colour filters), a right and a wrong answer (J2.3, J2.4), the severity of each finding (J1.7) and the activity's status are told apart by icon and text alone. This is the greyscale check of `UD-003` (D-072). | 1.4.1, `UD-003` |
 | Reduced motion | With "show animations" off, nothing slides or flashes. | 2.3.3, `UD-009` |
+| Dark mode | With the device set to dark (Windows, macOS, iOS or Android), the web app's pages are dark from the first moment, without a white flash; all text is readable, the focus ring shows white outside, the site header stays dark blue, and the H5P activity and printouts stay light (D-176). In Firefox and Safari too; in Canvas, Chrome and Firefox may keep the page light like Canvas around it. | 1.4.3, 1.4.11, 2.4.7, `UD-001` |
 
 ## 8. Known H5P problems to expect
 

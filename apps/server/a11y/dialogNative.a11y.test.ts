@@ -25,13 +25,17 @@ interface Opened {
   readonly dialog: Locator;
 }
 
-/** Opens the activity's **Sjekk og publiser** tab on a phone-sized screen and opens the publish dialog. */
+/** Opens **Sjekk og publiser** on a phone-sized screen, then the publish dialog, and waits for its notice. */
 async function openPublishDialog(env: A11yEnv, viewport = PHONE): Promise<Opened> {
   const context = await env.browser.newContext({ storageState: env.app.authorStorage, viewport });
   const page = await openView(env.app, context, { kind: 'activity', tab: 'check' });
   await page.locator(OPENER).first().click();
   const dialog = page.getByRole('dialog', { name: 'Publiser aktiviteten' });
   await dialog.waitFor();
+  // WHY: the dialog fetches its learning-design notice when it opens (the test activity has none, so the notice
+  // comes). Arriving after the test has tabbed to «Publiser no», it pushed the button below a 256 px screen on
+  // GitHub's slower runner; the tests measure the dialog once it is complete, as a person reads it.
+  await dialog.getByRole('link', { name: 'Fyll ut læringsdesignet' }).waitFor();
   return { context, page, dialog };
 }
 

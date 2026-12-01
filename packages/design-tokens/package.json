@@ -11,6 +11,7 @@
     "./tokens.css": "./dist/tokens.css",
     "./tailwind-theme.css": "./dist/tailwind-theme.css",
     "./h5p-daylight.css": "./dist/h5p-daylight.css",
+    "./tokens-dark.css": "./dist/tokens-dark.css",
     "./tokens.json": "./tokens.json"
   },
   "files": [

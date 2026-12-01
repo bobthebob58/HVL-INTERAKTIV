@@ -5,10 +5,11 @@
  * Why: screen readers need the page language (WCAG 3.1.1, UD-010), and the language is Express's decision
  *      (./../i18n/requestLocale.ts). Reading it makes every page dynamic, so each response carries its own nonce (D-070).
  *      The skip link is the first thing on every page (UD-006); each page's chrome provides its `main#main` target.
- * Spec: UD-010, PROD-012, UD-006, UD-013, UD-008
+ * Spec: UD-010, PROD-012, UD-006, UD-013, UD-008, UD-001
  * Invariants:
  *   - `lang` is always one of `nn`, `nb`, `en`.
- *   - Every page opts into the operating system's text size (`<meta name="text-scale" content="scale">`, D-174).
+ *   - Every page opts into the operating system's text size (`<meta name="text-scale" content="scale">`, D-174) and
+ *     declares both colour schemes (`<meta name="color-scheme" content="light dark">`, D-176).
  *   - No inline script or style of our own; Next.js puts the request's nonce on its scripts.
  *   - The skip link is the first focusable element and targets `#main` (../components/PortalChrome.tsx `MAIN_ID`).
  *   - A page's title is "<page> – HVL Interaktiv" (WCAG 2.4.2, ../i18n/pageTitle.ts); a page without one of its own
@@ -52,6 +53,9 @@ export default async function RootLayout({ children }: { readonly children: Reac
         {/* A11Y: WCAG 1.4.4: a phone's own larger text applies here too; no stylesheet fixes the root size. Written
             here, not in the metadata, which Next.js may stream after the page has started to show (D-174). */}
         <meta name="text-scale" content="scale" />
+        {/* A11Y: D-176: the page supports a light and a dark scheme, so a dark device gets no white flash while it
+            loads; the stylesheet's tokens follow the device. */}
+        <meta name="color-scheme" content="light dark" />
       </head>
       <body className="flex min-h-screen flex-col">
         <a href={`#${MAIN_ID}`} className="skip-link">

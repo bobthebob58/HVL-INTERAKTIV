@@ -1,8 +1,10 @@
 /**
  * Tests the head of the built web app's pages: every page opts into the operating system's text size
- * (`<meta name="text-scale" content="scale">`), so a phone set to larger text shows larger text (D-174).
+ * (`<meta name="text-scale" content="scale">`), so a phone set to larger text shows larger text (D-174), and declares
+ * both colour schemes (`<meta name="color-scheme" content="light dark">`), so a dark device gets no white flash
+ * while the page loads (D-176).
  *
- * Spec: UD-008
+ * Spec: UD-008, UD-001
  */
 import { describe, expect, it } from 'vitest';
 import { ACTIVITY, FIXTURE_PATTERN_PATH, LTIK, serveBuiltWebApp, WEB_APP_BUILT } from './webTestServer.js';
@@ -33,6 +35,19 @@ const metasOf = (html: string): string[] =>
       const response = await fetch(`${base()}${path}`);
       const html = await response.text();
       if (!response.ok || !metasOf(html).includes('text-scale=scale'))
+        missing.push(`${path} ${response.status}`);
+    }
+    // Assert: in the head, on pages that load
+    expect(missing).toEqual([]);
+  });
+
+  it('[UD-001] declares the light and the dark scheme on every page, before the page shows (D-176)', async () => {
+    // Act
+    const missing: string[] = [];
+    for (const path of PAGES) {
+      const response = await fetch(`${base()}${path}`);
+      const html = await response.text();
+      if (!response.ok || !metasOf(html).includes('color-scheme=light dark'))
         missing.push(`${path} ${response.status}`);
     }
     // Assert: in the head, on pages that load

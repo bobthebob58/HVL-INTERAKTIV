@@ -79,6 +79,13 @@ export const OPERABLE = {
         'an activity page',
         'publish dialog',
       ),
+      suiteCheck(
+        'dialogNative.a11y.test.ts',
+        ['UD-006'],
+        'Tab in a modal dialog stays in it or goes to the browser’s own controls, never to the page behind (D-173)',
+        'the publish dialog on a 390 × 640 CSS px screen',
+        'Tab stays',
+      ),
     ],
     protocol: ['J1.8', 'J1.13', 'J2.6'],
   },

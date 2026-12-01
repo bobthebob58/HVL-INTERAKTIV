@@ -10,9 +10,11 @@ it in Canvas and, before the next seminar, sees which misconceptions to address.
 activities that explain *why* an answer is wrong, work with screen readers and on phones, and can
 be resumed where they left off.
 
-> **Status (2026-11-26): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06), and
-> security repairs in 31 steps followed (2026-11-20 to 2026-11-26); steps 1–30 are on `main`, where GitHub CI passed
-> on 2026-11-26.** The server (`apps/server`) runs the H5P engine with the
+> **Status (2026-11-30): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06). A security
+> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 20 steps of
+> improvements came after (2026-11-28 to 2026-11-30): problem reporting, the privacy notice made true, Nynorsk and
+> Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
+> column, and dark mode. Steps 1–58 are on `main`, where GitHub CI passed on 2026-11-30.** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
 > theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the

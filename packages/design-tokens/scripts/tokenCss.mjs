@@ -1,6 +1,6 @@
 /**
- * tokenCss — writes the text of the generated CSS files from tokens.json: custom properties, the Tailwind v4 theme
- * and the H5P Daylight mapping.
+ * tokenCss — writes the text of the generated CSS files from tokens.json: custom properties, the Tailwind v4 theme,
+ * the H5P Daylight mapping and the web app's dark forms (./darkTokens.mjs).
  *
  * Why: the web app (Tailwind v4, which configures themes in CSS, D-072) and the H5P theme (Core 1.28's Daylight
  *      custom properties, UD-011) must use the same values, so both are generated from one file. Forced colours get
@@ -12,13 +12,20 @@
  *     only `hvl-*` colour classes exist.
  *   - Strings use single quotes and hex colours lower case, as Prettier writes them, so formatting changes nothing.
  * SPEC-DEVIATION: D-072 — UD-001 asks for a Tailwind preset; Tailwind v4 themes are CSS, so it is tailwind-theme.css.
- * Collaborators: ./tokenModel.mjs, ./buildTokens.mjs.
- * Tests: packages/design-tokens/test/buildTokens.test.ts, packages/design-tokens/test/tailwindTheme.test.ts
+ * Collaborators: ./tokenModel.mjs, ./darkTokens.mjs, ./buildTokens.mjs.
+ * Tests: packages/design-tokens/test/buildTokens.test.ts, packages/design-tokens/test/tailwindTheme.test.ts,
+ *   packages/design-tokens/test/darkTokens.test.ts
  */
+import { tokensDarkCss } from './darkTokens.mjs';
 import { cssProperties } from './tokenModel.mjs';
 
 /** The generated files, by name under dist/. */
-export const OUTPUT_FILES = Object.freeze(['tokens.css', 'tailwind-theme.css', 'h5p-daylight.css']);
+export const OUTPUT_FILES = Object.freeze([
+  'tokens.css',
+  'tailwind-theme.css',
+  'h5p-daylight.css',
+  'tokens-dark.css',
+]);
 
 const header = (name, what) =>
   [
@@ -116,5 +123,6 @@ export function generateAll(tokens) {
     'tokens.css': tokensCss(tokens),
     'tailwind-theme.css': tailwindThemeCss(tokens),
     'h5p-daylight.css': h5pDaylightCss(tokens),
+    'tokens-dark.css': tokensDarkCss(tokens, header),
   };
 }

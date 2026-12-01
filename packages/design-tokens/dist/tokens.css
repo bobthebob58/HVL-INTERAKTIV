@@ -24,6 +24,10 @@
   --hvl-feedback-info-bg: #cff4fc;
   --hvl-focus-outer: var(--hvl-primary-dark);
   --hvl-focus-inner: var(--hvl-surface);
+  --hvl-header-bg: var(--hvl-primary-dark);
+  --hvl-header-text: var(--hvl-surface);
+  --hvl-backdrop: var(--hvl-ink);
+  --hvl-dialog-edge: var(--hvl-surface);
   --hvl-font-ui: Arial, 'Helvetica Neue', Helvetica, sans-serif;
   --hvl-font-body: Georgia, 'Times New Roman', serif;
   --hvl-font-mono: ui-monospace, Menlo, Consolas, monospace;
