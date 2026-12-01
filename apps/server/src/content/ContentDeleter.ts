@@ -6,14 +6,15 @@
  *      its co-authors alike, so the audit log says who deleted it and whose it was (DATA-007).
  * Spec: H5P-006, PROD-007, DATA-007
  * Invariants:
- *   - The delete holds the same ContentWriteLock as saves and publishes (D-074).
+ *   - The delete holds the same ContentWriteLock as saves and publishes (D-074), and confirms its lease just before
+ *     the editor removes anything; a lease no longer its own is 409 `hvl:content-changed` and nothing goes (D-179).
  *   - The editor's delete (`remove`) still decides who may delete and what "not found" is; this class adds no rule.
  *   - One `content.delete` audit event per deleted activity, written after the delete succeeded. Its target is the
  *     activity; its details are the owner's `User.id` and the status the activity had. No title and no other text.
  *   - An ID that is no UUID goes straight to the editor (not found), without a lock.
  * Collaborators: ./ContentWriteLock.ts, ./publishingDeps.ts, ../http/routes/contentRoutes.ts,
  *   ../server/createApp.ts.
- * Tests: apps/server/test/content/deleteRace.int.test.ts
+ * Tests: apps/server/test/content/deleteRace.int.test.ts, apps/server/test/content/lostWriteLease.int.test.ts
  */
 import { isContentUuid } from '../h5p/contentIds.js';
 import { IN_PROCESS_WRITE_LOCK } from './ContentWriteLock.js';
@@ -42,11 +43,13 @@ export class ContentDeleter implements ContentDeletion {
     if (!isContentUuid(contentId)) return remove();
     const { db } = this.deps;
     const lock = this.deps.writeLock ?? IN_PROCESS_WRITE_LOCK;
-    await lock.hold(contentId, async () => {
+    await lock.hold(contentId, async (lease) => {
       const row = await db.h5PContent.findUnique({
         where: { id: contentId },
         select: { id: true, ownerUserId: true, status: true },
       });
+      // SECURITY: the lease must still be this delete's, or a save may be writing the activity's files (D-179).
+      await lease.confirm();
       await remove();
       // WHY: without a row the editor has just answered "not found", so there is nothing to record.
       if (!row) return;

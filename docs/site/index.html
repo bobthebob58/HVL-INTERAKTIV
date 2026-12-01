@@ -607,7 +607,11 @@ HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>).</li>
 - **verify:** unit tests for state transitions; e2e for j1 step 5.
 - **amended (d-131, 2026-11-21):** the gate on saves of a published activity (d-074) knows the activity by its
   id in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
-  activity.">
+  activity.
+- **amended (d-179, 2026-12-01):** the lock lasts as long as the save, publish or delete that holds it: its lease is
+  renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+  before it changes the activity; a lease that is no longer its own is 409 `hvl:content-changed`, and nothing is
+  written.">
 <summary><span class="req-id">PROD-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Check-and-publish quality gate</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Activities have the states <code>draft</code> and <code>published</code>. <em>Publish</em> runs the universal design validator
 (<a class="req-ref" href="#r-UD-020"><code>UD-020</code></a>) and the pedagogical hints (<a class="req-ref" href="#r-PED-020"><code>PED-020</code></a>). Findings are listed in plain language with a
@@ -621,6 +625,10 @@ insight and in the portfolio export, and are raised again on the next publish af
 <li><strong>Amended (D-131, 2026-11-21):</strong> the gate on saves of a published activity (D-074) knows the activity by its
 ID in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
 activity.</li>
+<li><strong>Amended (D-179, 2026-12-01):</strong> the lock lasts as long as the save, publish or delete that holds it: its lease is
+renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
+written.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-003">00 Product and pedagogy, PROD-003</a> · Product</p></div>
 </details>
@@ -4168,6 +4176,10 @@ insight and in the portfolio export, and are raised again on the next publish af
 <li><strong>Amended (D-131, 2026-11-21):</strong> the gate on saves of a published activity (D-074) knows the activity by its
 ID in one spelling, so a save always waits on the lock a publish holds, and it refuses when it finds no
 activity.</li>
+<li><strong>Amended (D-179, 2026-12-01):</strong> the lock lasts as long as the save, publish or delete that holds it: its lease is
+renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
+before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
+written.</li>
 </ul>
 <h4 id="r-PROD-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-004">PROD-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Learners only see published activities</span></h4>
 <ul>
@@ -16126,6 +16138,49 @@ three versions in nine hours would trade a risk that cannot occur here for a sup
 update instead.</li>
 <li><strong>Test:</strong> <code>npm run check:audit</code> passes with the exception; <code>auditExceptionRules.mjs</code> (D-145) holds its fields, its
 date of at most 120 days and its package.</li>
+</ul>
+<h3 id="decisions--d-179--step-61-an-activitys-write-lock-lasts-as-long-as-the-save-publish-or-delete-that-holds-it-prod-003" tabindex="-1">D-179 · Step 61: an activity&#39;s write lock lasts as long as the save, publish or delete that holds it (PROD-003)</h3>
+<ul>
+<li><strong>Context:</strong> one save, one publish or one delete of an activity runs at a time on every node, under a Redis lease
+of 60 s (<code>apps/server/src/content/ContentWriteLock.ts</code>; D-074&#39;s amendment of 2026-10-24, D-131). The lease was
+never renewed. D-074 accepted that a save could outlast it, because only database reads and semantics walks lie
+between the gate&#39;s status read and the editor&#39;s first write of the parameters. The lock is held for longer than
+that, though: the editor&#39;s save writes the parameters, then copies the session&#39;s new files from temporary storage,
+may write the parameters again, and then deletes the files the new version no longer names, with no lock of its own
+(<code>node_modules/@lumieducation/h5p-server/build/src/ContentStorer.js:50-100</code>); and a delete removes the activity&#39;s
+files. A save with many large files, a large delete or a slow storage service can take longer than a minute. Once
+the lease has run out, a second save, a publish or a delete of the same activity can run alongside: a second save&#39;s
+parameters can be overwritten by the first save&#39;s second write, a file the second save names can be deleted as
+unused by the first, and a publish can commit between a save&#39;s check and its write.</li>
+<li><strong>Decision (PROD-003).</strong><ul>
+<li><strong>The lease is renewed while the work runs.</strong> Every <code>renewMs</code> (20 s, a third of the lease) the holder sets the
+lease back to <code>leaseMs</code> (60 s), only while the key still holds its own random token: one Lua script compares and
+extends (<code>PEXPIRE</code>), as the release already compares and deletes. A node that stops stops renewing, so its lease
+ends by itself within a minute, as before. The timer is <code>unref</code>&#39;d and is cleared when the work ends.</li>
+<li><strong>A ceiling.</strong> Renewal stops after <code>maxHoldMs</code> (10 minutes) of work, so work that hangs (a storage call that
+never answers) blocks the activity for at most about 11 minutes. Saves, publishes and deletes take seconds.</li>
+<li><strong>A check before the step that changes the activity.</strong> <code>hold</code> hands the work a lease whose <code>confirm()</code> asks
+Redis, with the same compare-and-extend script, whether the lease is still the holder&#39;s. The save gate confirms
+after its check and before the editor writes; a publish before its transaction; a delete before the editor
+removes the files and the row. A lease that is no longer the holder&#39;s is 409 <code>hvl:content-changed</code>, and nothing
+is written. This covers what renewal cannot: Redis losing the key (a restart without persistence), or a node that
+stood still for longer than the lease (D-144&#39;s standstill watch marks such a node unhealthy within half a
+minute).</li>
+<li><strong>Redis errors.</strong> An error answer during a renewal is ignored, and the next renewal tries again; one during
+<code>confirm()</code> refuses the write (fail closed), as one while taking the lock already does; one while freeing the
+lock stays ignored, because the lease ends by itself.</li>
+<li>Unchanged: the key and its lower-case ID, the 30-second wait and its 409, and the in-process lock used by tests
+and single-process tools, whose <code>confirm()</code> always passes.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> a lease as long as the longest possible save, which would keep a dead node&#39;s activities blocked for
+that long; fencing tokens checked by the database, which the editor library&#39;s own writes cannot carry.</li>
+<li><strong>Consequences:</strong> D-074&#39;s residual risk narrows. A holder can still lose its lease between its <code>confirm()</code> and the
+write that follows, if Redis loses the key or the node stands still for a minute in that moment, and work that
+runs past the ceiling can still meet another holder. Both need a failure of Redis or of the node, not just slow
+storage.</li>
+<li><strong>Test:</strong> <code>apps/server/test/content/ContentWriteLock.int.test.ts</code> and <code>writeLockRenewal.int.test.ts</code> (renewal,
+ceiling, a lease taken over, a stopped node&#39;s lease), and the save, publish and delete tests of a lost lease.</li>
 </ul>
 
 </section>

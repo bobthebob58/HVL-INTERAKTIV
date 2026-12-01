@@ -22,16 +22,17 @@
  *     add acknowledgements (that is the publish request's job).
  *   - The caller checks Edit permission first and calls `save` only for someone who may edit, so the findings, and
  *     the lock, reach only them.
- *   - Residual risk (D-074): if the gate's read and Lumi's write of the parameters were more than the lock's lease
- *     apart (a minute; only database reads and semantics walks lie between them, no file transfer), a publish could
- *     again commit in between. The saved form repeats the editor's cleaning steps; ./savedForm.ts says how a new
- *     step is caught.
+ *   - The lease is renewed while the save runs and confirmed after the gate, just before the editor writes; a lease
+ *     no longer this save's is 409 `hvl:content-changed` and nothing is written (D-179, which narrows D-074's
+ *     residual risk). The saved form repeats the editor's cleaning steps; ./savedForm.ts says how a new step is
+ *     caught.
  * Collaborators: ./savedForm.ts, ./ContentWriteLock.ts, ./storedContent.ts, ./acknowledgementCoverage.ts,
  *   ./PublishBlockedError.ts, ../http/routes/contentRoutes.ts, ../server/createApp.ts.
  * Tests: apps/server/test/content/publishedSave.int.test.ts, apps/server/test/content/saveRace.int.test.ts,
  *   apps/server/test/content/publishedSaveIdentity.int.test.ts,
  *   apps/server/test/content/publishedSaveRealTypes.int.test.ts,
- *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts
+ *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
+ *   apps/server/test/content/lostWriteLease.int.test.ts
  */
 import { isContentUuid } from '../h5p/contentIds.js';
 import { authError } from '../http/authErrors.js';
@@ -80,8 +81,10 @@ export class PublishedSaveGate implements ContentSaveGate {
     // SECURITY: one spelling of the ID, so this save waits on the same lock as a publish of the activity (D-131).
     const id = contentId.toLowerCase();
     const lock = this.deps.writeLock ?? IN_PROCESS_WRITE_LOCK;
-    return lock.hold(id, async () => {
+    return lock.hold(id, async (lease) => {
       await this.check(id, submitted);
+      // SECURITY: the lease must still be this save's, or a publish or another save may hold the activity (D-179).
+      await lease.confirm();
       return write();
     });
   }

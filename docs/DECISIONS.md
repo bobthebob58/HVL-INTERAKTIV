@@ -8131,3 +8131,42 @@ loading of one spec per session are kept.
   update instead.
 - **Test:** `npm run check:audit` passes with the exception; `auditExceptionRules.mjs` (D-145) holds its fields, its
   date of at most 120 days and its package.
+### D-179 · Step 61: an activity's write lock lasts as long as the save, publish or delete that holds it (PROD-003)
+- **Context:** one save, one publish or one delete of an activity runs at a time on every node, under a Redis lease
+  of 60 s (`apps/server/src/content/ContentWriteLock.ts`; D-074's amendment of 2026-10-24, D-131). The lease was
+  never renewed. D-074 accepted that a save could outlast it, because only database reads and semantics walks lie
+  between the gate's status read and the editor's first write of the parameters. The lock is held for longer than
+  that, though: the editor's save writes the parameters, then copies the session's new files from temporary storage,
+  may write the parameters again, and then deletes the files the new version no longer names, with no lock of its own
+  (`node_modules/@lumieducation/h5p-server/build/src/ContentStorer.js:50-100`); and a delete removes the activity's
+  files. A save with many large files, a large delete or a slow storage service can take longer than a minute. Once
+  the lease has run out, a second save, a publish or a delete of the same activity can run alongside: a second save's
+  parameters can be overwritten by the first save's second write, a file the second save names can be deleted as
+  unused by the first, and a publish can commit between a save's check and its write.
+- **Decision (PROD-003).**
+  - **The lease is renewed while the work runs.** Every `renewMs` (20 s, a third of the lease) the holder sets the
+    lease back to `leaseMs` (60 s), only while the key still holds its own random token: one Lua script compares and
+    extends (`PEXPIRE`), as the release already compares and deletes. A node that stops stops renewing, so its lease
+    ends by itself within a minute, as before. The timer is `unref`'d and is cleared when the work ends.
+  - **A ceiling.** Renewal stops after `maxHoldMs` (10 minutes) of work, so work that hangs (a storage call that
+    never answers) blocks the activity for at most about 11 minutes. Saves, publishes and deletes take seconds.
+  - **A check before the step that changes the activity.** `hold` hands the work a lease whose `confirm()` asks
+    Redis, with the same compare-and-extend script, whether the lease is still the holder's. The save gate confirms
+    after its check and before the editor writes; a publish before its transaction; a delete before the editor
+    removes the files and the row. A lease that is no longer the holder's is 409 `hvl:content-changed`, and nothing
+    is written. This covers what renewal cannot: Redis losing the key (a restart without persistence), or a node that
+    stood still for longer than the lease (D-144's standstill watch marks such a node unhealthy within half a
+    minute).
+  - **Redis errors.** An error answer during a renewal is ignored, and the next renewal tries again; one during
+    `confirm()` refuses the write (fail closed), as one while taking the lock already does; one while freeing the
+    lock stays ignored, because the lease ends by itself.
+  - Unchanged: the key and its lower-case ID, the 30-second wait and its 409, and the in-process lock used by tests
+    and single-process tools, whose `confirm()` always passes.
+- **Rejected:** a lease as long as the longest possible save, which would keep a dead node's activities blocked for
+  that long; fencing tokens checked by the database, which the editor library's own writes cannot carry.
+- **Consequences:** D-074's residual risk narrows. A holder can still lose its lease between its `confirm()` and the
+  write that follows, if Redis loses the key or the node stands still for a minute in that moment, and work that
+  runs past the ceiling can still meet another holder. Both need a failure of Redis or of the node, not just slow
+  storage.
+- **Test:** `apps/server/test/content/ContentWriteLock.int.test.ts` and `writeLockRenewal.int.test.ts` (renewal,
+  ceiling, a lease taken over, a stopped node's lease), and the save, publish and delete tests of a lost lease.

@@ -12,13 +12,14 @@
  *     and nothing is written.
  *   - A publish holds the activity's ContentWriteLock from its read to its commit, as a save does from the gate to
  *     Lumi's write (./PublishedSaveGate.ts), so a save never lands unvalidated on an activity the publish just made
- *     visible (D-074). Unpublishing needs no lock: hiding an activity never shows unvalidated content.
+ *     visible (D-074); it confirms its lease just before its transaction, and a lease no longer its own is 409
+ *     `hvl:content-changed` (D-179). Unpublishing needs no lock: hiding an activity never shows unvalidated content.
  *   - Audit details hold rule IDs, the previous status and the mode only, never a reason (DATA-007).
  *   - Unpublishing removes the content-bank listing in the same transaction, audited with its cause (D-091).
  * Collaborators: ./storedContent.ts, ./acknowledgementCoverage.ts, ./PublishBlockedError.ts, ./ContentWriteLock.ts,
  *   ../http/api/publishRoutes.ts, ../learningDesign/collaboration/bankListingWrites.ts.
  * Tests: apps/server/test/http/api/publishRoutes.int.test.ts, apps/server/test/http/api/publishGuards.int.test.ts,
- *   apps/server/test/content/saveRace.int.test.ts,
+ *   apps/server/test/content/saveRace.int.test.ts, apps/server/test/content/lostWriteLease.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/bankListingCleared.int.test.ts
  */
 import type {
@@ -33,7 +34,7 @@ import { authError } from '../http/authErrors.js';
 import { clearBankListing } from '../learningDesign/collaboration/bankListingWrites.js';
 import type { Locale } from '../i18n/translate.js';
 import { decidePublish, withAcknowledgements } from './acknowledgementCoverage.js';
-import { IN_PROCESS_WRITE_LOCK } from './ContentWriteLock.js';
+import { IN_PROCESS_WRITE_LOCK, type HeldLease } from './ContentWriteLock.js';
 import type { PublishingDeps } from './publishingDeps.js';
 import { PublishBlockedError } from './PublishBlockedError.js';
 import { recentAcknowledgements, validateStoredContent } from './storedContent.js';
@@ -80,13 +81,14 @@ export class ContentPublisher {
    */
   async publish(contentId: string, by: Publisher, request: PublishRequest): Promise<PublishResponse> {
     const lock = this.deps.writeLock ?? IN_PROCESS_WRITE_LOCK;
-    return lock.hold(contentId, () => this.publishLocked(contentId, by, request));
+    return lock.hold(contentId, (lease) => this.publishLocked(contentId, by, request, lease));
   }
 
   private async publishLocked(
     contentId: string,
     by: Publisher,
     request: PublishRequest,
+    lease: HeldLease,
   ): Promise<PublishResponse> {
     const { db } = this.deps;
     const now = this.deps.clock();
@@ -97,6 +99,8 @@ export class ContentPublisher {
     if (decision.kind === 'invalid') throw authError('hvl:acknowledgement-invalid');
     if (decision.kind === 'blocked') throw new PublishBlockedError(decision.findings);
     const { acknowledgements } = decision;
+    // SECURITY: the lease must still be this publish's, or a save may hold the activity (D-179).
+    await lease.confirm();
     return db.$transaction(async (tx) => {
       // WHY: the activity may have been saved after it was validated; publishing it then would publish unseen content.
       const { count } = await tx.h5PContent.updateMany({

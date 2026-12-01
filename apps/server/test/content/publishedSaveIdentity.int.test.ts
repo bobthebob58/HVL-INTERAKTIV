@@ -7,7 +7,9 @@
  */
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import type { HeldLease } from '../../src/content/ContentWriteLock.js';
 import { PublishedSaveGate } from '../../src/content/PublishedSaveGate.js';
+import { ALWAYS_HELD } from '../../src/content/writeLockRenewal.js';
 import { editorSavedForm } from '../../src/content/savedForm.js';
 import type { Finding, ValidationInput } from '../../src/validation/types.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
@@ -33,7 +35,12 @@ describeWithServices('[PROD-003] the save gate and the spelling of an activity I
         db: tb.db,
         validator: byQuestion,
         clock: () => new Date(),
-        writeLock: { hold: <T>(key: string, work: () => Promise<T>) => (held.push(key), work()) },
+        writeLock: {
+          hold: <T>(key: string, work: (lease: HeldLease) => Promise<T>) => (
+            held.push(key),
+            work(ALWAYS_HELD)
+          ),
+        },
       },
       editorSavedForm(tb.runtime.editor.libraryManager),
     );
