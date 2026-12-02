@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">129</a> <span class="sub">106 must · 20 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">130</a> <span class="sub">106 must · 21 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>9 <span class="sub">9 of 9 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-183; session log, steps 40–65)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; and a preview of the pages with sample data for Codespaces (step 66a, a development tool)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-184; session log, steps 40–65)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -560,7 +560,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 129 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 130 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -995,6 +995,35 @@ current default seccomp profile plus the one rule Chromium&#39;s sandbox needs
 files to all three, and the smoke test checks them on the running stack.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-007">00 Product and pedagogy, NFR-007</a> · Non-functional</p></div>
+</details>
+<details class="req" id="x-NFR-008" data-area="NFR" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="nfr-008 a preview of the web app for review the web app's pages can be looked at with fixed sample data, without the database, h5p, feide or canvas, so a
+reviewer can click through them in the browser version of github codespaces. the preview runs the web app's own code
+and answers every request the pages make itself: each route of the api list with a sample answer, a sample file, or a
+refusal that says nothing is saved. the reviewer chooses who they are (teacher, administrator, student, a student or
+teacher in canvas) and the language. it never changes the server's sign-in, and it is never part of a production
+build or image.
+- **acceptance:** every route of the api list is classified, and each sample answer passes its route's response
+  schema; the web app's own client reads the samples; a save is refused with a message, never stored; the preview
+  refuses to start in production and listens on the local address only; nothing in the apps or packages imports it,
+  and the image's build never sees it.
+- **verify:** the preview's own tests and one browser test on the built web app; the deploy files' ignore list.
+- **added (d-184, 2026-12-01):** at the owner's request.">
+<summary><span class="req-id">NFR-008</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A preview of the web app for review</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>The web app&#39;s pages can be looked at with fixed sample data, without the database, H5P, Feide or Canvas, so a
+reviewer can click through them in the browser version of GitHub Codespaces. The preview runs the web app&#39;s own code
+and answers every request the pages make itself: each route of the API list with a sample answer, a sample file, or a
+refusal that says nothing is saved. The reviewer chooses who they are (teacher, administrator, student, a student or
+teacher in Canvas) and the language. It never changes the server&#39;s sign-in, and it is never part of a production
+build or image.</p>
+<ul>
+<li><strong>Acceptance:</strong> every route of the API list is classified, and each sample answer passes its route&#39;s response
+schema; the web app&#39;s own client reads the samples; a save is refused with a message, never stored; the preview
+refuses to start in production and listens on the local address only; nothing in the apps or packages imports it,
+and the image&#39;s build never sees it.</li>
+<li><strong>Verify:</strong> the preview&#39;s own tests and one browser test on the built web app; the deploy files&#39; ignore list.</li>
+<li><strong>Added (D-184, 2026-12-01):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-NFR-008">00 Product and pedagogy, NFR-008</a> · Non-functional</p></div>
 </details>
 <details class="req" id="x-H5P-001" data-area="H5P" data-priority="MUST" data-session="S1" data-status="tested" data-text="h5p-001 target core api 1.28 and the new hub `h5pconfigfactory` sets `coreapiversion = { major: 1, minor: 28 }`,
 `hubcontenttypesendpoint = 'https://hub-api.h5p.org/v1/content-types/'` and
@@ -4457,6 +4486,21 @@ test stops the server process once and waits for it to answer again.</li>
 current default seccomp profile plus the one rule Chromium&#39;s sandbox needs
 (<code>deploy/seccomp/chromium-sandbox.seccomp</code>); and the app&#39;s health check is short. <code>tools/deploy-check</code> holds the
 files to all three, and the smoke test checks them on the running stack.</li>
+</ul>
+<h4 id="r-NFR-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-008">NFR-008</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A preview of the web app for review</span></h4>
+<p>The web app&#39;s pages can be looked at with fixed sample data, without the database, H5P, Feide or Canvas, so a
+reviewer can click through them in the browser version of GitHub Codespaces. The preview runs the web app&#39;s own code
+and answers every request the pages make itself: each route of the API list with a sample answer, a sample file, or a
+refusal that says nothing is saved. The reviewer chooses who they are (teacher, administrator, student, a student or
+teacher in Canvas) and the language. It never changes the server&#39;s sign-in, and it is never part of a production
+build or image.</p>
+<ul>
+<li><strong>Acceptance:</strong> every route of the API list is classified, and each sample answer passes its route&#39;s response
+schema; the web app&#39;s own client reads the samples; a save is refused with a message, never stored; the preview
+refuses to start in production and listens on the local address only; nothing in the apps or packages imports it,
+and the image&#39;s build never sees it.</li>
+<li><strong>Verify:</strong> the preview&#39;s own tests and one browser test on the built web app; the deploy files&#39; ignore list.</li>
+<li><strong>Added (D-184, 2026-12-01):</strong> at the owner&#39;s request.</li>
 </ul>
 <hr>
 <h3 id="spec-00--7-scope-boundaries" tabindex="-1">7. Scope boundaries</h3>
@@ -16567,6 +16611,60 @@ phase-and-week band on the phone (new functions or new data, not look).</li>
 header and the learner&#39;s note; theme tests of the player&#39;s answer rows, buttons and progress; an accessibility file
 that opens the four screens light, dark and in forced colours at desktop and phone width.</li>
 </ul>
+<h3 id="decisions--d-184--a-frontend-preview-with-sample-data-for-codespaces-nfr-008" tabindex="-1">D-184 · A frontend preview with sample data for Codespaces (NFR-008)</h3>
+<ul>
+<li><strong>Context:</strong> the owner wanted to click through the web app&#39;s pages in GitHub Codespaces without the mock Feide and
+the mock Canvas. The Codespaces setup in <code>.devcontainer/</code> runs the whole system (database, Redis, file storage,
+H5P with the ten content types, both mocks), takes 20–30 minutes on a 4-core machine, and signs in only when the
+codespace is opened from the VS Code app, because the mocks send the browser to <code>localhost</code>. In the browser version
+of Codespaces only the public pages work.</li>
+<li><strong>Decision:</strong><ul>
+<li>A development tool, <code>tools/web-preview</code>, runs the web app&#39;s own code through Next.js&#39;s custom-server API, as the
+server does (<code>apps/server/src/web/nextWebApp.ts</code>), and answers every request the pages make itself. It reuses the
+server&#39;s request contract (<code>webRequestContract.ts</code>: incoming <code>x-hvli-*</code> stripped, the locale and the page policy
+with its nonce set) and its launch header (<code>appLaunch.ts</code>), and reads the studio&#39;s texts from <code>content/</code> through
+the server&#39;s file-only loaders (<code>loadStudioContent.ts</code>, <code>studioContentAnswers.ts</code>).</li>
+<li>Every route of the API list (<code>API_ROUTES</code>) is classified once: a sample answer, a sample file (the insight CSV,
+the mappe&#39;s Markdown), an answer that changes nothing (<code>POST /api/mappe/preview</code>), or a refusal with its own code
+<code>hvl:preview-read-only</code> and a translated message that nothing is saved. Each route&#39;s sign-in rule is followed
+(401 signed out, 403 for a role it is not for), with the server&#39;s own token scope for a Canvas persona
+(<code>ltikScope.ts</code>) and the Innsikt routes&#39; own-page header, so pages show the same states as against the server.
+The Innsikt CSV is the server&#39;s own file (<code>insightCsvText.ts</code>) of the sample view. The mappe&#39;s PDF is refused with
+its own message.</li>
+<li>The reviewer chooses a persona (teacher, administrator, student in the portal, signed out) and a language on a
+chooser page, <code>/__preview</code>, which a page opened without a choice leads to. The Canvas personas (student, teacher)
+come through the page&#39;s address (<code>/app/play?ltik=preview-student.nn</code>), since Canvas requests carry no cookie. A
+page&#39;s next address is checked with the server&#39;s own return-address check (<code>returnTo.ts</code>).</li>
+<li>H5P&#39;s player and editor (<code>/h5p/*</code>, <code>/lti/play|edit</code>) are a placeholder page in a frame of the same address only.</li>
+<li>Next.js runs in development mode, so a code change shows on reload. Next 16 refuses its live reload from any
+address but <code>localhost</code> and its config&#39;s <code>allowedDevOrigins</code>, and a custom server cannot hand it that setting (it
+reads <code>apps/web/next.config.mjs</code>, which stays as it is), so the preview tells Next.js that a live-reload request
+from the codespace&#39;s own forwarded address comes from <code>localhost</code>; any other address still meets Next.js&#39;s check.</li>
+<li>It listens on <code>127.0.0.1</code>, reads no request bodies and logs nothing about a request itself (Next.js&#39;s
+development server prints each page&#39;s path and status, which hold only sample data). It uses made-up people with
+no e-mail address, Innsikt figures that keep the server&#39;s k = 5 rule (a group of 1 to 4 hidden, 0 shown), and
+refuses to start when <code>NODE_ENV</code> is <code>production</code>.</li>
+<li>Unlike the real portal, which is always in Nynorsk, a portal persona can be shown in Bokmål or English too; the
+chooser says so.</li>
+<li>A second Codespaces configuration, <code>.devcontainer/preview/devcontainer.json</code>, on the smallest machine, installs
+the packages and starts the preview; the first configuration stays as it is.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> a sign-in shortcut on the server, even one switched off in production (sign-in is the most sensitive
+part of the system, and the shortcut&#39;s absence is easier to hold than its being off); making the mocks work in the
+browser version of Codespaces (public ports and rewritten addresses, and the full setup still needed); a mock
+library in the browser (a new dependency, and code in the web app that production would carry).</li>
+<li><strong>Consequences:</strong> the preview shows how pages look and behave with fixed answers; it proves nothing about the
+server. A new API route must be classified in the preview&#39;s table, or its test fails. Nothing in <code>apps</code> or
+<code>packages</code> changes; the image&#39;s ignore list already leaves <code>tools/</code> and <code>.devcontainer/</code> out, and the image drops
+development packages.</li>
+<li><strong>Test:</strong> the preview&#39;s tests (the route table against <code>API_ROUTES</code> and each sample against its schema, for every
+activity and persona; the web app&#39;s own client against the running preview; the launch sample against the web app&#39;s
+parser; the chooser, the placeholders, the refusals and the production refusal; the server&#39;s own answers where they
+are fixed (live reload through Next.js&#39;s own check, the token scope, <code>HEAD</code>, the activity 404, the own-page header,
+the CSV); one owner per activity on every page; that nothing in the apps imports it and the image never sees it)
+and one browser test on the built web app.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -16596,7 +16694,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-183; session log, steps 40–65)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; and a preview of the pages with sample data for Codespaces (step 66a, a development tool)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-184; session log, steps 40–65)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -16604,6 +16702,8 @@ what is done, what is verified, and what is blocked.</p>
 <p>Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
 has a plan, tests first, a check and a decision; the owner merges.</p>
 <ul>
+<li><strong>The preview in a real codespace (step 66a):</strong> the owner opens «HVL Interaktiv – førehandsvising» once in the
+browser version of Codespaces, to confirm the start, the chooser and the live reload there; this container cannot.</li>
 <li><strong>66–68, one plan, alongside the pilot:</strong> the software factory, with a person approving every merge and deployment: a weekly
 check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
 health report (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</li>
@@ -22389,6 +22489,100 @@ $ npx vitest run … hvlTheme hvlThemeIndicators (browser)   7 passed (2 files)
 $ npm run a11y:report -- --run                       680 passed (26 files); the run before the band's last
     correction: 678 passed, 2 failed (the start page with the 1.4.12 text-spacing styles, corrected above)
 $ npm run a11y:report -- --check                     exit 0</code></pre>
+</li>
+<li><p><strong>2026-12-01 · Step 66a (D-184, NFR-008): a frontend preview for Codespaces, with sample data</strong> — the owner&#39;s
+request of 2026-12-01: test only the pages in Codespaces, without the mock Feide and the mock Canvas. A step of its
+own, in its own pull request after #61.</p>
+<ul>
+<li><strong>GitHub&#39;s result for step 65</strong> (pull request #61): on head <code>99d0422</code>, «CI» (run 166), «Docker» (run 92) and code
+scanning passed. A fix found by this step&#39;s code review went into #61 as <code>050cb51</code> (below); on it, «Session gate»
+passed in run 46765931276 (the quick checks 3 min 22 s, the test halves 17 min 15 s and 13 min 19 s, the
+end-to-end tests 14 min 25 s, the accessibility suite 24 min 36 s), the image smoke test in 4 min 28 s (run
+46765931434), and code scanning passed. The owner merged #61 on 2026-12-02 (<code>d030f7e</code>); the run on <code>main</code> after
+it had not finished when this entry was written, so the next entry records it.</li>
+<li><strong>The need.</strong> The full Codespaces setup takes 20–30 minutes on 4 cores and signs in only from the VS Code app,
+because the mocks send the browser to <code>localhost</code>; in the browser version of Codespaces only the public pages
+work.</li>
+<li><strong>What changed.</strong><ul>
+<li><code>tools/web-preview</code> (<code>npm run preview:web</code>) runs the real web app through Next.js&#39;s custom-server API, with the
+server&#39;s own loader, and answers every request the pages make from fixed samples. A table classifies all 45
+routes of <code>API_ROUTES</code> (sample, file, read-only, refused, not served); a save answers 409
+<code>hvl:preview-read-only</code> with «Dette er ei førehandsvising: ingenting blir lagra.» in the page&#39;s language.</li>
+<li>Where the server&#39;s answer is fixed by its own code, the preview uses that code: the request contract and page
+policy (<code>webRequestContract.ts</code>, <code>webPageCsp.ts</code>), the launch header (<code>appLaunch.ts</code>), the token scope
+(<code>ltikScope.ts</code>), the return-address check (<code>returnTo.ts</code>), the studio&#39;s loaders (<code>content/</code>), the error texts
+(<code>translate.ts</code>) and the Innsikt CSV builder (<code>insightCsvText.ts</code>). The Innsikt routes need the own-page
+header, <code>HEAD</code> reads as <code>GET</code>, one trailing slash is ignored, and an unknown activity is
+<code>hvl:activity-unavailable</code>, as on the server.</li>
+<li>A chooser, <code>/__preview</code>, in nn, nb and en: persona (teacher, administrator, student in the portal, signed out,
+student or teacher in Canvas), language and page; it lists what the preview cannot show and any error in
+<code>content/</code>. H5P&#39;s player and editor are a placeholder that only this address may frame.</li>
+<li>Next.js reads its settings from <code>apps/web/next.config.mjs</code> even when handed others, so <code>allowedDevOrigins</code>
+cannot reach it from a custom server. The preview instead tells Next.js that a live-reload request from the
+codespace&#39;s own forwarded address comes from <code>localhost</code>; any other address still meets Next.js&#39;s own check.</li>
+<li><code>.devcontainer/preview/</code> (Node 24, no Docker, 2 cores): installs the packages and starts the preview on attach,
+with a lock against a second start; <code>.devcontainer/README.md</code> offers «Berre sjå på sidene» and «Heile
+systemet», with a direct link.</li>
+<li>It listens on <code>127.0.0.1</code>, reads no request bodies, logs nothing itself and refuses <code>NODE_ENV=production</code>.
+Nothing in <code>apps</code> or <code>packages</code> changes; the image&#39;s ignore list leaves <code>tools/</code> and <code>.devcontainer/</code> out.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> The five first test files failed with «Cannot find module» before the tool existed. Corrected
+in them since: the people search sends three letters (the contract&#39;s minimum); the import scan skips
+<code>import type</code>, which TypeScript erases (the chain studio answers → <code>PatternCreator</code> → the database client is
+type-only), and fails when a value import of the database client is added; the browser test waits for the list
+and has 60 s per test. Every later test failed before its fix: 15 from the second read, 2 from the code review,
+2 from the security review.</li>
+<li><strong>Mutation checks:</strong> each of 12 safeguards removed in turn made a test fail (the production refusal, the local
+address, the database reach, forged headers, the student&#39;s 403, a missing route, the live-reload address and its
+rewrite, a cookie beside a token, the return-address check, the own-page header, one owner per activity). Two
+that first survived led to the cookie-and-token test and to the return-address check.</li>
+<li><strong>Reviews.</strong><ul>
+<li>The code review found, in step 65 (fixed in #61 as <code>050cb51</code>, its PROGRESS entry): the answer-row rule hid
+MultiChoice&#39;s chosen state. In the preview: the token scope (fixed, server&#39;s own), a reload of a Canvas page
+(kept: the server answers «open it again from Canvas»; the preview, its chooser), the start script&#39;s port
+(fixed). Not changed: a learning-design request made twice on the «Sjekk og publiser» tab (step 65; small, and a
+wider change than its cost), and the bare mode titles of the accessibility groups (the repository&#39;s convention,
+inside a group that carries the requirement).</li>
+<li>The security review (repository files only) found one: an address such as <code>/.//host</code> passed the chooser&#39;s
+check and led to another site. This step&#39;s own simplification had caused it; the chooser now uses the server&#39;s
+return-address check, and two such addresses are tested.</li>
+<li>The independent second read found: the live-reload setting never reached Next.js (the browser version of
+Codespaces would have reloaded every 40 seconds; fixed as above, checked against Next.js&#39;s own code and against a
+real development server); a chooser loop after a Canvas reload; a false «shortened period» note on Innsikt;
+owners that changed from page to page; a hidden 0 where the server shows 0; a CSV unlike the server&#39;s; Nynorsk
+left in other languages; the server&#39;s <code>HEAD</code>, slash, token, 404 and own-page answers; tests too weak to fail
+(a «&lt; 5» the privacy note also matched, schemas checked for one activity only, the command&#39;s own refusal and the
+PDF refusal untested); a race in the start script; «Ein aktivitet», «valsida»/«valgsiden», file names and
+language marks; and D-184 statements the code did not make true. Each is corrected; the real portal is always in
+Nynorsk, which the chooser now says.</li>
+</ul>
+</li>
+<li><strong>Browser test three ways</strong> (<code>webPreview.browser.int.test.mjs</code>): the first slowed run failed (the test counted
+the activity links before the list arrived) and the test now waits; then as written (2.7 s), with every answer
+1.5 s late (26.1 s) and with every processor busy (4.2 s). The accessibility file changed in #61 passed the same
+three ways (69, 338 and 109 s).</li>
+<li><strong>Screenshots</strong> of the chooser, the teacher&#39;s start page, the Innsikt tab and a student in Canvas (nn, 1280 and
+390 px) were sent to the owner during the step. No page of the app changed, so no accessibility run here (D-180).</li>
+<li><strong>Open:</strong> the owner opens the preview once in the browser version of Codespaces, to confirm the start, the
+chooser and the live reload there.</li>
+<li><strong>Documents.</strong> D-184, NFR-008 in spec 00, <code>tools/web-preview/README.md</code>, <code>.devcontainer/README.md</code>, the README&#39;s
+«Try it» row and requirement count (130), the hand-off index (D-001…D-184), the status row, «Planned next», the
+README&#39;s status and the meeting brief; <code>docs/TRACEABILITY.md</code> and <code>docs/site/index.html</code> regenerated.</li>
+<li><strong>Check: the targeted check</strong> (D-160): a development tool and documents; no app, server, dependency, check or
+workflow change. Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 81, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (130 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run check:pins &amp;&amp; npm run check:lockfile       6 manifests pinned; 947 packages, 4 reviewed install scripts
+$ npm run content:check                              exit 0
+$ npm run build                                      exit 0
+$ npx vitest run --project tools                     755 passed (91 files)
+$ npx vitest run --project tools tools/web-preview   116 passed (7 files, the browser test included)</code></pre>
 </li>
 </ul>
 
