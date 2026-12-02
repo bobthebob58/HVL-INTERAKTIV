@@ -11,8 +11,8 @@
  *   - The sources: `PROGRESS.md`'s status rows and open questions, `docs/DECISIONS.md`, the DPIA input's §12 and
  *     `tools/dependency-check/audit-exceptions.json`, kept by hand and read as they stand; `docs/TRACEABILITY.md`'s
  *     summary, generated and checked by `npm run spec:trace -- --check`; the conformance report's criteria.
- *   - The rules cannot see what is merged: the steps on `main` may lag the last step by at most four, the most one pull
- *     request carries (D-160).
+ *   - The rules cannot see what is merged: the steps on `main` may lag the last step by at most five, the most one
+ *     pull request has carried (D-160's four; five in steps 69–73, by the owner's decision, D-188).
  *   - The README's status is a quoted block; its line starts are removed before matching.
  * Collaborators: ./handoffFacts.test.mjs, ../../privacy/checkDpiaInput.mjs (`sectionOf`).
  * Tests: tools/doc-lint/test/handoffFacts.test.mjs
@@ -71,6 +71,9 @@ export function highestNumbers({ decisions, progress, dpia }) {
   };
 }
 
+/** How many steps a pull request not yet merged may hold, so how far `main` may lag the last step. */
+const MOST_STEPS_AHEAD = 5;
+
 /**
  * Problems with the step counts, dates and the steps on `main` in a status text (the README's, the brief's).
  * @param {string} text - The document.
@@ -88,7 +91,7 @@ export function statusProblems(text, { sr, im }) {
   });
   const onMain = flat(text).match(/Steps 1–(\d+) (?:are )?on `main`/);
   const last = onMain ? Number(onMain[1]) : NaN;
-  if (!(last <= im.last && last >= im.last - 4)) {
+  if (!(last <= im.last && last >= im.last - MOST_STEPS_AHEAD)) {
     problems.push(`steps on main: says ${onMain?.[1] ?? 'nothing'}, PROGRESS's last step is ${im.last}`);
   }
   for (const m of flat(text).matchAll(new RegExp(`(?:Status \\(|describes |stands on )${DATE}`, 'g'))) {
