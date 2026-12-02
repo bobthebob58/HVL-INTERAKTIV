@@ -5775,3 +5775,144 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project tools                     755 passed (91 files)
   $ npx vitest run --project tools tools/web-preview   116 passed (7 files, the browser test included)
   ```
+
+- **2026-12-02 · Step 66 (D-185, NFR-009): the software factory's weekly check** — the first part of steps 66–68 of
+  «Planned next», in the plan the owner approved on 2026-12-02 ([docs/ops/software-factory.md](docs/ops/software-factory.md)),
+  in a pull request of its own: it changes workflows and checks, so the full gate (D-160). Steps 67 and 68 (problem
+  tickets, the monthly report) follow in one pull request.
+  - **GitHub's results since the last entry:** pull request #62 (step 66a): «CI» 46823342981 and «Docker» 46823342959
+    passed; merged as `2dc8d1b` on 2026-12-02. On `main` after #61 (`d030f7e`): «CI» 46822400992 and «Docker»
+    46822401203 passed; after #62 (`2dc8d1b`): «CI» 46827511038 and «Docker» 46827510952 passed.
+  - **The need.** GitHub's checks ran only when something was pushed or a pull request opened (the advisory check once
+    a day). A build broken from outside showed only at the next change, and nothing listed newer releases of what the
+    code pins, or the dates that run out. Found on 2026-12-02: `main`'s ruleset requires a pull request and «Session
+    gate» but no approving review; the AI's pull requests are opened under the owner's GitHub account, so GitHub cannot
+    tell them apart and the owner cannot approve them; private vulnerability reporting has been on since 2026-11-27.
+  - **What changed.**
+    - `ci.yml` and `docker.yml` also run on `main` every Monday (03:47 and 04:07 UTC) and by hand; their concurrency
+      group names the event, so a weekly run and the run of a merge never cancel each other.
+    - A new workflow, «Weekly facts» (`factory.yml`, Mondays 05:17 UTC and by hand), with a token that only reads and
+      nothing installed: `tools/factory` lists in «Needs a decision», «Watch» and «All fine» newer releases than the
+      pins (h5p-server, ltijs, H5P Core with its `moodle-` tags, the editor's default branch, the 100 H5P libraries by
+      their newest pin within their major version, the Scorecard image), the advisory exceptions and the runbook's new
+      operations calendar (§4.1) by how soon they fall due, `main`'s rules («Session gate» from GitHub Actions), and the
+      upstream drafts not yet filed. What cannot be read is never «fine». The run fails when a decision is due.
+    - OpenSSF Scorecard in a second job, from its image by digest (v2.5.0); the result is a run file.
+    - `.github/CODEOWNERS` names the owner for the checks themselves; a test keeps every tool folder a workflow runs
+      covered, through `deploy/` too.
+    - NFR-009 in spec 00; D-185; Q36 for HVL IT; the step skill's line on code owners.
+  - **Tests first.** The eight first test files failed with «Cannot find module» or a missing `.github/CODEOWNERS`; with
+    the tool and CODEOWNERS in place, the three schedule tests failed until `ci.yml` and `docker.yml` had their weekly
+    runs. A library pinned at two versions was compared by its older pin until a test said otherwise. After the
+    reviews, 19 new or changed tests failed before their fixes (kept in the step's notes).
+  - **Reviews.**
+    - The code review found 7 points and the independent second read 13, several the same: CODEOWNERS missed
+      `tools/h5p-bundle/` (run by the image's build) and `tools/mock-platform/`; a merge on Monday morning and the
+      weekly run cancelled each other; a renamed calendar heading, an empty draft table, an unreadable pin or an
+      unreadable exception date read as «fine»; a yearly step dropped out of «Needs a decision» the day after it was
+      due; a stray H5P.Collage tag (`1.3.17` beside 0.3) showed as a release every week while Core's `moodle-1.28.2`
+      was missed; «Session gate» was accepted from any source; git ran with the token in its environment; up to 11 git
+      processes ran at once; two tests would have broken when the exception list changed; the command was untested;
+      the «Filed» status was undocumented; and documents disagreed (120 versus 100 libraries, the brief's dates, the
+      count of workflows). Each is corrected (`99dd8ae`), with D-185 recording them. The second read of the
+      corrections found three more, corrected in `ae9c91e`: a yearly step not done turned «fine» at New Year, two
+      tests still needed an exception in the committed list, and one message named the old date format. Two are
+      documented only: GitHub
+      switches off a public repository's scheduled runs after 60 quiet days, so the AI's weekly run checks the date
+      of the last «Weekly facts» run; and the Scorecard image, like every step of a job, receives the runner's own
+      token for caches, held by its pin.
+    - The security review (repository files only) found no vulnerability.
+  - **No page changed:** no screenshots, no browser test added or changed (the three-way rule does not apply); the whole
+    accessibility suite ran because this is a full-gate step (D-180).
+  - **The first weekly facts**, run here against the real sources on 2026-12-02 (4.7 s):
+
+  ```
+  # Weekly facts, 2026-12-02
+
+  ## Needs a decision
+
+  Nothing.
+
+  ## Watch
+
+  - **Advisory exceptions:** The audit exception GHSA-ghv9-86vm-4v8m (cross-spawn, D-178) ends on 2027-01-31, in 60 days.
+  - **Newer releases:** H5P Core moodle-1.28.2 is out (we pin 1.28.0): recheck the local fixes of D-022.
+  - **Newer releases:** OpenSSF Scorecard v2.6.0 is out (we pin v2.5.0): recheck the local fixes of D-185.
+  - **Newer releases:** The H5P editor’s default branch has moved past the pinned commit ab2daa18: recheck the local fixes of D-022.
+  - **Newer releases:** 14 of 100 H5P libraries have a newer release (D-078): H5P.Agamotto 1.6.13 → 1.7.0, H5P.Audio 1.5.29 → 1.5.30, H5P.BranchingScenario 1.10.1 → 1.11.2, H5P.CKEditor 1.0.23 → 1.0.25, H5P.Column 1.22.0 → newer commits, H5P.Components 1.0.99 → 1.0.102, H5P.Essay 1.5.20 → 1.6.2, H5P.InteractiveVideo 1.28.37 → 1.28.38, H5P.MemoryGame 1.3.51 → 1.3.53, H5P.Question 1.5.47 → 1.5.57, and 4 more.
+  - **Upstream drafts:** 29 upstream drafts are not filed yet: 23 ready, 6 waiting for your check (docs/upstream/README.md).
+
+  ## All fine
+
+  - **Advisory exceptions:** 2 more end later; the next on 2027-03-27.
+  - **Operations calendar:** 1 more date; the next on 2027-08-01.
+  - **Rules on main:** main still requires a pull request and the check «Session gate», and blocks force-pushes and deletion.
+  - **Newer releases:** No newer release of @lumieducation/h5p-server (10.0.4) or ltijs (7.0.7).
+  ```
+  - **The preview in a real codespace (step 66a):** the owner opened it in the browser version of Codespaces: it
+    started and showed its pages. On HVL's network the codespace's own editor answered «ERR_CONNECTION_RESET» and it
+    opened on mobile data; `.devcontainer/README.md` says so and Q37 asks HVL IT. The live reload is still to be tried.
+  - **Documents.** D-185; NFR-009 in spec 00; `docs/ops/software-factory.md` (in effect in part), the runbook's
+    operations calendar (§4.1), the operations index, `tools/factory/README.md`, `docs/upstream/README.md` (the
+    «Filed» status), `.devcontainer/README.md`; the supply-chain row of `docs/assurance/compared-with-h5p.md`; the
+    Evaluator Guide's table of the two machines; CLAUDE.md (the tools and the command) and the step skill (code
+    owners); Q36 and Q37; the status row, «Planned next», the README's status and requirement count (131), the
+    meeting brief and the hand-off index (D-001…D-185, Q1–Q37); `docs/TRACEABILITY.md` and `docs/site/index.html`
+    regenerated; the conformance report from the recorded accessibility run.
+  - **Check: the full gate** (D-160): the step changes workflows and checks. The first run stopped at once: the
+    container's database, file storage and Docker had stopped when the session's worker restarted; they were started
+    again and the gate ran on `99dd8ae`. The Docker smoke failed twice for this container, not the code: the gate's
+    script did not name the browser folder that `/opt/pw-browsers/chromium-1255` links to (`docs/ops/docker.md`),
+    then the disk allowance ran out while the stack started; with `HVLI_PW_BROWSERS` set and npm's cache and two old
+    scratch folders removed it passed. Failures this container always has: four server files that need a privileged
+    database and the seccomp PDF sandbox (`DATA-010`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the
+    same database); they pass on GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (131 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       824 passed (126 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     803 passed (100 files)
+  $ npx vitest run --project design-tokens             287 passed (7 files)
+  $ npx vitest run --project hvl-h5p-theme             293 passed (26 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             the report above; exit 0 (nothing needs a decision)
+  $ npm run a11y:report -- --run                       680 passed (26 files); recorded on 99dd8ae
+  $ npm run a11y:report -- --check                     exit 0
+  $ npm run test:e2e                                   48 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27352 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, MAPPE-004)
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 253 s
+  ```
+
+  After the gate, on the final tree (`080b172`), the checks of what changed after it (`ae9c91e`: `tools/factory` and
+  documents; `080b172`: documents):
+
+  ```
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (131 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project tools                     803 passed (100 files)
+  ```
