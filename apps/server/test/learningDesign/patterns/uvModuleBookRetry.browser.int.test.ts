@@ -1,11 +1,12 @@
 /**
- * Upstream pin of the book's own «Prøv igjen» in the `uv-module` pattern (Q20; D-115's amendments of 2026-11-04):
+ * Upstream pin of the book's own restart button in the `uv-module` pattern (Q20; D-115's amendments of 2026-11-04):
  * the pattern is an InteractiveBook 1.15 with a QuestionSet 1.21 check in each of its three chapters, and QuestionSet's
  * reset walks every `.h5p-progress-dot` in the document, not its own, so with several sets on the page it throws.
  * The test creates `uv-module` through the pattern route on the real content types, plays it as its author in
  * Chromium in Nynorsk, finishes the first chapter check (whose results page offers no «Prøv igjen», D-115's default)
- * and presses «Prøv igjen» on the book's summary page. It pins what happens: one `TypeError` (reading `classList`),
- * the book stays on its summary page, and the first check keeps its results, so a finished check cannot be retried.
+ * and presses «Start på nytt» on the book's summary page (the button's Nynorsk name since D-193; «Prøv igjen» before,
+ * as D-115 and Q20 call it). It pins what happens: one `TypeError` (reading `classList`), the book stays on its
+ * summary page, and the first check keeps its results, so a finished check cannot be retried.
  * An upstream fix, or a change of the pattern's retry switches, fails the pin, and Q20 and D-115 are looked at again;
  * whether the pattern turns the book's retry off stays the owner's call (Q20).
  *
@@ -51,7 +52,7 @@ describeWithServices('the uv-module pattern in the player', () => {
     afterAll(() => bench?.close(), 60_000);
 
     describeWithBrowser('[PROD-009] in Chromium, in Nynorsk', (browser) => {
-      it('upstream pin: QuestionSet 1.21 makes uv-module’s book «Prøv igjen» throw, and nothing is reset', async () => {
+      it('upstream pin: QuestionSet 1.21 makes uv-module’s book «Start på nytt» throw, and nothing is reset', async () => {
         // Arrange: the author plays the book; the first chapter check is finished
         const storage = await signInRunAuthor(browser(), bench.tb);
         const context = await browser().newContext({ storageState: storage });
@@ -69,12 +70,12 @@ describeWithServices('the uv-module pattern in the player', () => {
         const setRetries = await results.getByRole('button', { name: 'Prøv igjen' }).count();
         await page.getByRole('button', { name: 'Lag samandrag og send inn' }).first().click();
         await page.waitForFunction(() => location.hash.includes('chapter-summary'));
-        const bookRetry = page.getByRole('button', { name: 'Prøv igjen', exact: true });
+        const bookRetry = page.getByRole('button', { name: 'Start på nytt', exact: true });
         // WHY: the hash changes before the summary page is drawn; a pattern without the book's retry fails here.
         await bookRetry.first().waitFor({ timeout: 15_000 });
         const bookRetries = await bookRetry.count();
         const dotsOnSummary = await page.locator('.h5p-progress-dot').count();
-        // Act: the book's own «Prøv igjen» on its summary page
+        // Act: the book's own «Start på nytt» on its summary page
         await bookRetry.click();
         await expect.poll(() => pageErrors.length, { timeout: 10_000 }).toBeGreaterThan(0);
         await page.waitForTimeout(1_000);

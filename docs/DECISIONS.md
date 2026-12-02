@@ -8902,6 +8902,14 @@ loading of one spec per session are kept.
   editor's own words and new activities get the corrected ones.
 - **Test:** a test names each corrected and added entry with its text (52 rows), and failed on the files as they
   were; `npm run content:check` and the texts' coverage tests.
+- **Found by GitHub's run of the pull request (2026-12-02):** the upstream pin of the book's restart in the
+  `uv-module` pattern (`uvModuleBookRetry.browser.int.test.ts`; D-115, Q20) pressed the button by its old
+  Nynorsk name, «Prøv igjen», and waited for it in vain: a pattern created now stores «Start på nytt». The test
+  presses the new name; what it pins is unchanged (the reset throws, and nothing is reset). The targeted check
+  had run no browser test: it runs the tests «related» to each changed file, and a text file has none. For
+  the correction every browser, end-to-end and accessibility test was searched for each text this step
+  changed; no other test names one. D-115 keeps the name the button had when it was written, and the Q20
+  row says both.
 
 ### D-194 · Step 75: the papers' figures are corrected, and a test holds every pointer to a file and line (NFR-004)
 - **Context:** the review of steps 40–68 (D-188) read the assurance, privacy and operations papers against the

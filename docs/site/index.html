@@ -17296,6 +17296,14 @@ in several hundred texts, and an inconsistent draft shows them where a choice is
 editor&#39;s own words and new activities get the corrected ones.</li>
 <li><strong>Test:</strong> a test names each corrected and added entry with its text (52 rows), and failed on the files as they
 were; <code>npm run content:check</code> and the texts&#39; coverage tests.</li>
+<li><strong>Found by GitHub&#39;s run of the pull request (2026-12-02):</strong> the upstream pin of the book&#39;s restart in the
+<code>uv-module</code> pattern (<code>uvModuleBookRetry.browser.int.test.ts</code>; D-115, Q20) pressed the button by its old
+Nynorsk name, «Prøv igjen», and waited for it in vain: a pattern created now stores «Start på nytt». The test
+presses the new name; what it pins is unchanged (the reset throws, and nothing is reset). The targeted check
+had run no browser test: it runs the tests «related» to each changed file, and a text file has none. For
+the correction every browser, end-to-end and accessibility test was searched for each text this step
+changed; no other test names one. D-115 keeps the name the button had when it was written, and the Q20
+row says both.</li>
 </ul>
 <h3 id="decisions--d-194--step-75-the-papers-figures-are-corrected-and-a-test-holds-every-pointer-to-a-file-and-line-nfr-004" tabindex="-1">D-194 · Step 75: the papers&#39; figures are corrected, and a test holds every pointer to a file and line (NFR-004)</h3>
 <ul>
@@ -18522,7 +18530,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q19</td><td>Every ending of the <code>uv-case</code> pattern scores 10 of 10, as the pattern intends, so Canvas gets 100 for any completed case. Keep that as a completion mark (the default, D-115), score the choices (a pattern change ALU reviews), or give <code>uv-case</code> no Canvas score?</td><td>ALU</td><td>The pilot</td></tr>
 <tr>
-<td>Q20</td><td>In <code>uv-module</code>, a chapter check&#39;s «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question&#39;s own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. <strong>Default applied (2026-10-30, S6 step 3):</strong> the three chapter checks in <code>uv-module</code>&#39;s skeleton store <code>endGame.showRetryButton: false</code>, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU&#39;s review of the patterns (Q17). <strong>Found 2026-11-04:</strong> the book&#39;s own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book&#39;s retry off too, once the regression test pins it, which <code>PED-H07</code> and <a class="req-ref" href="#r-PROD-009"><code>PROD-009</code></a> must allow (D-115&#39;s 2026-11-04 amendment). <strong>Pinned 2026-11-04:</strong> <code>uvModuleBookRetry.browser.int.test.ts</code> (an upstream pin) finishes the first chapter check and presses the book&#39;s «Prøv igjen» on its summary page: one <code>TypeError</code> (reading <code>classList</code>, from QuestionSet&#39;s reset), the book stays on its summary page, and the check keeps its results (D-115&#39;s amendment of the same day). <strong>Open for the owner:</strong> turn the book&#39;s retry off in the pattern (<code>behaviour.enableRetry: false</code>, a <a class="req-ref" href="#r-PROD-009"><code>PROD-009</code></a> <code>SPEC-DEVIATION</code>), or keep it on with the fault for the pilot; until then it stays on</td><td>ALU, owner</td><td>The pilot</td></tr>
+<td>Q20</td><td>In <code>uv-module</code>, a chapter check&#39;s «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question&#39;s own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. <strong>Default applied (2026-10-30, S6 step 3):</strong> the three chapter checks in <code>uv-module</code>&#39;s skeleton store <code>endGame.showRetryButton: false</code>, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU&#39;s review of the patterns (Q17). <strong>Found 2026-11-04:</strong> the book&#39;s own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book&#39;s retry off too, once the regression test pins it, which <code>PED-H07</code> and <a class="req-ref" href="#r-PROD-009"><code>PROD-009</code></a> must allow (D-115&#39;s 2026-11-04 amendment). <strong>Pinned 2026-11-04:</strong> <code>uvModuleBookRetry.browser.int.test.ts</code> (an upstream pin) finishes the first chapter check and presses the book&#39;s «Prøv igjen» on its summary page: one <code>TypeError</code> (reading <code>classList</code>, from QuestionSet&#39;s reset), the book stays on its summary page, and the check keeps its results (D-115&#39;s amendment of the same day). <strong>2026-12-02:</strong> the book&#39;s button is named «Start på nytt» since D-193 (H5P&#39;s «Restart»; «Prøv igjen» was the draft&#39;s wrong word for it), and the pin presses that name; the fault is as before. <strong>Open for the owner:</strong> turn the book&#39;s retry off in the pattern (<code>behaviour.enableRetry: false</code>, a <a class="req-ref" href="#r-PROD-009"><code>PROD-009</code></a> <code>SPEC-DEVIATION</code>), or keep it on with the fault for the pilot; until then it stays on</td><td>ALU, owner</td><td>The pilot</td></tr>
 <tr>
 <td>Q21</td><td>Confirm that container builds here may use the bridge network&#39;s direct egress, outside the agent proxy, for apt, npm and Prisma&#39;s engines only, and never for GitHub repository content (D-110, probe P3); S6 proceeds on that rule</td><td>Repository owner</td><td>—</td></tr>
 <tr>
@@ -23755,8 +23763,9 @@ failed before its entries were written. The pointer test failed on the papers as
 the new unit tests were written before the code they hold, and every rule and repair was then shown to have a
 test that fails with it removed (54 mutation checks on the final tool; three first passed, and their tests
 were strengthened).</li>
-<li><strong>Browser tests, three ways:</strong> none is new or changed, so the rule does not apply. <strong>Screenshots:</strong> no page of
-<code>apps/web</code> looks different.</li>
+<li><strong>Browser tests, three ways:</strong> none was new or changed when the pull request was opened, so the rule did not
+apply then; the one corrected afterwards ran three ways (below). <strong>Screenshots:</strong> no page of <code>apps/web</code> looks
+different.</li>
 <li><strong>Reviews.</strong><ul>
 <li><em>The code-review skill</em> on the first version of the tool: six points, all fixed with a failing test first
 (a move onto lines a stale pointer names; a line the file does not have; a short path that names two files;
@@ -23819,7 +23828,16 @@ follow the corrected words; they are in step 74 above.</li>
 <li><strong>After the pull request was opened (#66):</strong> GitHub&#39;s code scanning failed its first run with three alerts of
 one kind in the new tool: <code>.replace(&#39;\n&#39;, …)</code> changes only the first line break of a text. The texts it is
 used on hold one line break at most (a range&#39;s first and last line), so nothing was shown wrongly; the three
-calls are <code>replaceAll</code> now, which says what is meant.</li>
+calls are <code>replaceAll</code> now, which says what is meant.
+Then «Gate part (tests-2)» failed in one test of 22,502: the upstream pin of the book&#39;s restart in
+<code>uv-module</code> (<code>uvModuleBookRetry.browser.int.test.ts</code>; D-115, Q20) waited for a button named «Prøv igjen»,
+which step 74 renamed «Start på nytt». The fault was this step&#39;s own: the targeted check runs the tests
+«related» to each changed file, a text file has none, and so no browser test had run. The test presses the
+new name, and what it pins is unchanged (the reset throws, and nothing is reset). Every browser, end-to-end
+and accessibility test was then searched for each text the step changed; no other test names one. The
+upstream draft for H5P says &quot;Restart&quot; where it said &quot;Retry&quot;, and the Q20 row says what the button is
+called now (D-193). The corrected test ran three ways before the push, 1 test, passed each time: as written
+27.4 s, with every answer 1.5 s late 31.1 s, with every processor busy 46.4 s.</li>
 <li><strong>Accessibility run (D-180):</strong> the register&#39;s sentence is inside one test&#39;s reach, so
 <code>a11y/upstreamRegister.a11y.test.ts</code> ran, and the report was regenerated.</li>
 <li><strong>Documents.</strong> D-193 and D-194 (D-194 rewritten after each reading); Q38; the hand-off index, the README&#39;s
