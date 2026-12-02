@@ -24,6 +24,11 @@ There are two ways, each a configuration in this folder:
 
 What the preview cannot show is listed on its first page and in [tools/web-preview/README.md](../tools/web-preview/README.md).
 
+**On HVL's network** a codespace does not open: the browser shows «ERR_CONNECTION_RESET» for its `*.github.dev`
+address (2026-12-02). Use another network, such as mobile data or a home network, until HVL IT allows GitHub's
+Codespaces addresses (open question Q37 in `PROGRESS.md`). The page that opens first is the editor; the preview is
+then at the address of port 3000 (the **Ports** tab, or Ctrl+click on the address the terminal prints).
+
 ## Heile systemet
 
 The configuration `devcontainer.json` in this folder sets up a development container: Node.js 24, Docker for the local PostgreSQL, Redis and S3 emulator

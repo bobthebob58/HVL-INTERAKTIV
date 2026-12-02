@@ -28,8 +28,9 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
 has a plan, tests first, a check and a decision; the owner merges.
 
-- **The preview in a real codespace (step 66a):** the owner opens «HVL Interaktiv – førehandsvising» once in the
-  browser version of Codespaces, to confirm the start, the chooser and the live reload there; this container cannot.
+- **The preview in a real codespace (step 66a):** the owner opened «HVL Interaktiv – førehandsvising» in the browser
+  version of Codespaces on 2026-12-02: it started and showed its pages. Still to try there: the live reload after a
+  change to a page's code. On HVL's network the codespace did not open at all (Q37).
 - **After step 66 is merged:** with the owner's go-ahead, the weekly run in the owner's Claude account that reads the
   weekly facts and sends the report by e-mail (D-185); a «run now» of «Weekly facts» and of CI on `main`.
 - **67 and 68, one pull request (the plan approved on 2026-12-02):** the rest of the software factory: problem reports
@@ -1016,6 +1017,7 @@ under the step that does it):
 | Q34 | A secret scan of the repository. The owner switched on GitHub's secret scanning and push protection on 2026-11-27, with private vulnerability reporting, Dependabot alerts and code scanning (CodeQL, default setup; D-150) (the repository's Advanced Security settings; no check holds them); CI runs no scanner of its own (D-145). Open: name the scan HVL IT uses once the code lives with HVL | HVL IT | Nothing |
 | Q35 | HVL's profile (profil@hvl.no): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose `#F5B5C0` for wrong answers among them? May Sjøgrønn, Blågrå lys and Oransje decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial | HVL (profil), ALU | Nothing; the pilot's look |
 | Q36 | The software factory (D-185, `docs/ops/software-factory.md`): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in `main`'s ruleset | HVL IT, owner | Nothing; the factory's weekly run |
+| Q37 | HVL's network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace's editor (`*.github.dev`) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow `github.dev`, `*.github.dev` and `*.app.github.dev`, or say which network staff and the bachelor students should use for the preview (`.devcontainer/README.md`) | HVL IT | Nothing in the code; trying the preview from HVL's network |
 
 ## Risk register
 
