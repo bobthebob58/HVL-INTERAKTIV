@@ -7,11 +7,11 @@
  *      (D-194). The record holds the text each pointer was read against, so a moved line is found and named.
  * Spec: NFR-004
  * Invariants:
- *   - Held: every `.md` file in `HELD_FOLDERS`. The dated logs (`PROGRESS.md`, `docs/DECISIONS.md`) say what was
+ *   - Held: every `.md` file directly in `HELD_FOLDERS` (not in their subfolders). The dated logs (`PROGRESS.md`, `docs/DECISIONS.md`) say what was
  *     true on their day and are not held; `docs/reference/` points into other projects' files.
  *   - A pointer is held when its path is a file of this repository: as written, or under one of `PATH_ROOTS` (the
  *     papers write `src/…` for `apps/server/src/…`). A path that is no file here (a package's or another project's
- *     file) is not held.
+ *     file) is not held. A short path that fits under two roots is a problem; `./x` names `x` at the root.
  *   - A pointer is written in backticks. `a.ts:24-30,113-115` is two pointers, and so is `a.ts:24, 113–115`; a
  *     range may be written with a hyphen or an en dash. The record's key is the file's path from the repository
  *     root and the lines (with a hyphen), its value the trimmed text of the first line.
@@ -37,7 +37,8 @@ export const PATH_ROOTS = ['', 'apps/server/', 'apps/server/src/', 'apps/web/', 
 export const RECORD_FILE = 'tools/doc-lint/pointerRecord.json';
 
 const CODE_SPAN = /`([^`\n]+)`/g;
-const POINTER = /([A-Za-z0-9_@.()[\]/-]+\.[A-Za-z0-9]+):(\d+(?:[-–]\d+)?(?:, ?\d+(?:[-–]\d+)?)*)/g;
+const POINTER =
+  /([A-Za-z0-9_@.()[\]/-]+\.[A-Za-z0-9]+):(\d+(?:[-–]\d+)?(?:, ?\d+(?:[-–]\d+)?(?! ?[A-Za-z]))*)/g;
 const RANGE = /(\d+)(?:([-–])(\d+))?/g;
 const isFile = (path) => existsSync(path) && statSync(path).isFile();
 
@@ -59,9 +60,18 @@ export function heldDocuments(root) {
  * @param {string} written - The path as the paper writes it.
  * @returns {string | undefined} The path from the root, or undefined when it is no file of this repository.
  */
-export function resolvePath(root, written) {
-  if (written.includes('node_modules/') || written.startsWith('/')) return undefined;
-  return PATH_ROOTS.map((prefix) => prefix + written).find((path) => isFile(join(root, path)));
+export const resolvePath = (root, written) => pathCandidates(root, written)[0];
+
+/**
+ * Every file a written path could name.
+ * @param {string} root - The repository's folder.
+ * @param {string} written - The path as the paper writes it; `./x` is `x` at the repository root and nothing else.
+ * @returns {string[]} Paths from the root; more than one when the short path fits under several roots.
+ */
+export function pathCandidates(root, written) {
+  if (written.includes('node_modules/') || written.startsWith('/')) return [];
+  const paths = written.startsWith('./') ? [written.slice(2)] : PATH_ROOTS.map((prefix) => prefix + written);
+  return paths.filter((path) => isFile(join(root, path)));
 }
 
 /**
@@ -77,7 +87,8 @@ export function pointersIn(root, document) {
   const found = [];
   for (const span of text.matchAll(CODE_SPAN)) {
     for (const match of span[1].matchAll(POINTER)) {
-      const file = resolvePath(root, match[1]);
+      const candidates = pathCandidates(root, match[1]);
+      const file = candidates[0];
       if (!file) continue;
       const list = span.index + 1 + match.index + match[1].length + 1;
       for (const range of match[2].matchAll(RANGE)) {
@@ -88,6 +99,8 @@ export function pointersIn(root, document) {
         found.push({
           document,
           file,
+          written: match[1],
+          candidates,
           from,
           to,
           key,
@@ -110,6 +123,8 @@ export function pointersIn(root, document) {
 export const trimmedLines = (root, file) => [
   '',
   ...readFileSync(join(root, file), 'utf8')
+    // WHY: the line end after the last line starts no line.
+    .replace(/\n$/, '')
     .split('\n')
     .map((line) => line.trim()),
 ];
@@ -138,9 +153,12 @@ export const linesWith = (lines, text) => lines.flatMap((line, at) => (at > 0 &&
  * @returns {string | undefined} The problem in words, or undefined.
  */
 export function pointerProblem(root, pointer, recorded) {
+  if (pointer.candidates.length > 1)
+    return `${pointer.document} writes ${pointer.written}, which is ${pointer.candidates.join(' and ')}: write the path from the repository root, with ./ for a file at the root`;
   const lines = trimmedLines(root, pointer.file);
   const at = `${pointer.document} points at ${pointer.key}`;
-  if (pointer.to < pointer.from || pointer.to >= lines.length) return `${at}, which the file does not have`;
+  if (pointer.from < 1 || pointer.to < pointer.from || pointer.to >= lines.length)
+    return `${at}, which the file does not have`;
   if (recorded === undefined)
     return `${at}, which is not in the record: read it, then run npm run pointers:record`;
   if (lines[pointer.from] === recorded) return undefined;
@@ -148,7 +166,7 @@ export function pointerProblem(root, pointer, recorded) {
   if (now.length === 1)
     return `${at}, but the text it was read against is on line ${now[0]} now: run npm run pointers:fix`;
   const where = now.length === 0 ? 'is gone from the file' : `is on ${now.length} lines`;
-  return `${at}, but the text it was read against («${recorded.slice(0, 60)}») ${where}: read the paper, re-point it, then run npm run pointers:record`;
+  return `${at}, but the text it was read against («${recorded.slice(0, 60)}») ${where}: try npm run pointers:fix; if it stays, read the paper, re-point it, then run npm run pointers:record`;
 }
 
 /**
