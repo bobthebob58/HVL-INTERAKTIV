@@ -150,7 +150,7 @@ const canBeMonth = (digits) => {
   return Number(digits) < 93 && month >= 1 && month <= 12;
 };
 
-/** Whether some groups in a row, in a shape a number is written in, make 11 digits that can start with a birth date. */
+/** Whether some groups in a row, in a shape a number is written in, start with a day and a month of birth. */
 function groupsHoldNumber(groups) {
   for (let first = 0; first < groups.length; first += 1) {
     for (const shape of SHAPES) {

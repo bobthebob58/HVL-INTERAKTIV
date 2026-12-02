@@ -10,8 +10,9 @@
  *   - Every dev container names an `image` that ends in `@sha256:<64 hex digits>`, and names no file to build from
  *     (`build`, `dockerFile`, `dockerComposeFile`), with or without an image: such a file would decide what the
  *     container starts from, and nothing here checks it.
- *   - A `//` comment ends at a line feed or a carriage return, as in the readers the dev container tools use, so a
- *     second `image` after a bare carriage return is read here too (the last key wins, in both).
+ *   - A `//` comment ends at any line end (line feed, carriage return, U+2028, U+2029): a reader that ends a comment
+ *     at one of them sees a second `image` after it, so this check never passes over one. After a carriage return
+ *     it is read (the last key wins); after U+2028 or U+2029 the file is refused as unreadable.
  *   - Every feature is named with an exact version (`:1.2.3`) or a digest. UPSTREAM: a feature's version is a tag in
  *     its registry, which its publisher can move; pinning features by digest waits for a tool that renews them.
  *   - A file that cannot be read as JSON with comments is a problem, never a pass.
@@ -24,6 +25,8 @@ import { join } from 'node:path';
 
 const DIGEST = /@sha256:[0-9a-f]{64}$/;
 const EXACT = /:\d+\.\d+\.\d+$/;
+/** The characters that end a line, and with it a `//` comment. */
+const LINE_END = new Set(['\n', '\r', '\u2028', '\u2029']);
 /** The keys that make a dev container start from a Dockerfile or a Compose file. */
 const BUILDS_FROM_A_FILE = ['build', 'dockerFile', 'dockerComposeFile'];
 
@@ -39,7 +42,7 @@ function withoutComments(text) {
       else if (text[at] === '"') inString = false;
     } else if (two === '//') {
       // SECURITY: a comment hides nothing past its line's end, whichever line end the file uses.
-      while (at < text.length && text[at] !== '\n' && text[at] !== '\r') at += 1;
+      while (at < text.length && !LINE_END.has(text[at])) at += 1;
       at -= 1;
     } else if (two === '/*') {
       const end = text.indexOf('*/', at + 2);

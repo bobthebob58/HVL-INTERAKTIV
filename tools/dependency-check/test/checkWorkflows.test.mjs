@@ -163,7 +163,7 @@ describe('[SEC-007] the workflows name exact versions of what they run', () => {
     // WHY: a reader that ends a comment at a carriage return sees the second image; this one must see it too.
     const hidden = devContainerProblems(
       'd.json',
-      `{ "image": "${image}", // a note\r"image": "evil:latest"\n}`,
+      `{ "image": "${image}" // a note\r, "image": "evil:latest"\n}`,
     );
     // Assert
     expect(built).toEqual([
@@ -176,5 +176,10 @@ describe('[SEC-007] the workflows name exact versions of what they run', () => {
       'd.json: dockerFile: a dev container starts from its pinned image, never from a file it builds',
     ]);
     expect(hidden).toEqual(['d.json: image evil:latest is not pinned by digest']);
+    // WHY: U+2028 and U+2029 end a line too, and are no JSON white space: the file is refused, not passed.
+    for (const lineEnd of ['\u2028', '\u2029'])
+      expect(
+        devContainerProblems('d.json', `{ "image": "${image}" // a${lineEnd}, "image": "evil:latest"\n}`),
+      ).toEqual(['d.json: cannot be read as JSON with comments']);
   });
 });
