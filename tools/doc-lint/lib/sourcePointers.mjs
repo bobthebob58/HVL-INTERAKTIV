@@ -11,11 +11,12 @@
  *   - The record holds, per paper and pointer key, the text read (./sourcePointerMentions.mjs `textAt`), and with
  *     it how many times the paper names those lines when that is more than once (`{ text, places: 2 }`).
  *   - A problem, in this order for each paper: lines named in words; a path that reads as a file of ours and
- *     names none; lines the paper names more or fewer times than the record holds (one of them was not read);
- *     then per pointer: a path that fits several files, lines the file lacks, a start on an empty line, a text
- *     that is in several places of its file (it could not be followed, and would pass on the wrong place), a
- *     pointer that is not recorded, and a text that has moved or gone. Last, what the record holds and no paper
- *     points at.
+ *     names none, and lines that follow a pointer unheld; then per pointer: a path that fits several files
+ *     (such a mention is counted for none of them); lines the paper names more or fewer times than the record
+ *     holds (one of them was not read); a start on an empty line; a text that is in several places of its file
+ *     (it could not be followed, and would pass on the wrong place); a pointer that is not recorded; a text
+ *     that has moved (also off the end of its file) or gone; and lines the file lacks. Last, what the record
+ *     holds and no paper points at.
  *   - Reads files only; ./sourcePointerFixes.mjs changes them.
  * Collaborators: ./sourcePointerMentions.mjs, ./sourcePointerPaths.mjs, ./sourcePointerForms.mjs,
  *   ./sourcePointerFixes.mjs, ../sourcePointersCli.mjs, ../pointerRecord.json.
@@ -84,16 +85,19 @@ export function pointerProblem(root, pointer, recorded) {
     return `${document} writes ${pointer.written}, which is ${pointer.candidates.slice(0, 3).join(' and ')}: write the path from the repository root, with ./ for a file at the root`;
   const lines = trimmedLines(root, pointer.file);
   const at = `${document} points at ${key}`;
-  if (from < 1 || to < from || to >= lines.length) return `${at}, which the file does not have`;
-  if (lines[from] === '')
+  const lacking = `${at}, which the file does not have: correct its lines in the paper`;
+  if (to < from) return lacking;
+  const there = from >= 1 && to < lines.length;
+  if (there && lines[from] === '')
     return `${at}, which starts on an empty line: start it on the line that holds the text`;
-  const here = textAt(lines, from, to);
-  const alike = placesOf(lines, here, to - from).length;
+  const here = there ? textAt(lines, from, to) : undefined;
+  const alike = there ? placesOf(lines, here, to - from).length : 0;
   if (alike > 1)
     return `${at}, whose text is in ${alike} places of the file: widen it until its first and last line are in one place only, then run npm run pointers:record`;
   if (recorded === undefined)
-    return `${at}, which is not in the record: read it, then run npm run pointers:record`;
+    return there ? `${at}, which is not in the record: read it, then run npm run pointers:record` : lacking;
   if (here === recorded) return undefined;
+  // WHY: a pointer whose lines the file lost is followed like any other, when its text is still in one place.
   const now = placesOf(lines, recorded, to - from);
   if (now.length === 1)
     return `${at}, but the text it was read against is on line ${now[0]} now: run npm run pointers:fix`;
@@ -109,17 +113,29 @@ function paperProblems(root, document, entries, seen) {
       `${document}:${line} names «${words}» in words: write the file, a colon and the lines`,
   );
   const mentions = mentionsIn(root, document);
-  for (const { written, lines, start } of mentions.filter((mention) => mention.candidates.length === 0))
-    if (readsAsOurFile(written))
+  for (const { written, lines, start, candidates, more } of mentions) {
+    const where = `${document}:${text.slice(0, start).split('\n').length} writes`;
+    if (candidates.length === 0 && readsAsOurFile(written))
       problems.push(
-        `${document}:${text.slice(0, start).split('\n').length} writes ${written}:${lines}, which is no file of this repository: correct the path (a package’s file is written from node_modules/)`,
+        `${where} ${written}:${lines}, which is no file of this repository: correct the path (a package’s file is written from node_modules/)`,
       );
+    if (candidates.length > 0 && more !== undefined)
+      problems.push(
+        `${where} more lines after ${written}:${lines} («${more}») that are not held: write them in one list (a.ts:1, 3-4, 9)`,
+      );
+  }
   const pointers = mentions.filter((mention) => mention.candidates.length > 0);
   const named = new Map();
-  for (const { key } of pointers) named.set(key, (named.get(key) ?? 0) + 1);
+  // WHY: a mention whose path fits several files is named by itself and counted for none of them.
+  for (const { key, candidates } of pointers)
+    if (candidates.length === 1) named.set(key, (named.get(key) ?? 0) + 1);
   for (const pointer of pointers) {
     const [entry, first] = [entries[pointer.key], !seen.has(`${document}|${pointer.key}`)];
     seen.add(`${document}|${pointer.key}`);
+    if (pointer.candidates.length > 1) {
+      problems.push(pointerProblem(root, pointer, undefined));
+      continue;
+    }
     // WHY: with a mention the record does not know among them, none can be judged: they share one key.
     if (entry !== undefined && named.get(pointer.key) !== recordedCount(entry)) {
       if (first)

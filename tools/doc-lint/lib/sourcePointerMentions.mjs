@@ -10,10 +10,13 @@
  *     `docs/DECISIONS.md`) say what was true on their day and are not held; `docs/reference/` points into other
  *     projects' files.
  *   - A mention is a path, a colon and lines, with or without backticks: `a.ts:24-30,113-115` is two mentions,
- *     and so is `a.ts:24, 113–115`. A mention whose path names a file here (./sourcePointerPaths.mjs) is a
- *     pointer; its key is that file's path from the repository root and the lines, with a hyphen.
- *   - What is compared for a pointer is the trimmed text of its line, and for a range of its first and its last
- *     line, so lines added to or taken from a range are found.
+ *     and so is `a.ts:24, 113–115`: every number after a comma is a line. Lines that follow in another way
+ *     («and 9», after a line break, after a long dash) are not held; a list's last mention carries them as
+ *     `more`. A mention whose path names a file here (./sourcePointerPaths.mjs) is a pointer; its key is that
+ *     file's path from the repository root and the lines, with a hyphen.
+ *   - What is compared for a pointer is the text of its line, and for a range of its first and its last line,
+ *     so lines added to or taken from a range are found. The indentation is part of the text (a block's
+ *     closing line is not the closing line of the block inside it); spaces at a line's end are not.
  *   - Reads files only.
  * Collaborators: ./sourcePointerPaths.mjs, ./sourcePointers.mjs, ./sourcePointerFixes.mjs.
  * Tests: tools/doc-lint/test/sourcePointers.test.mjs, tools/doc-lint/test/sourcePointerForms.test.mjs
@@ -32,8 +35,11 @@ export const HELD_FOLDERS = [
   'docs/accessibility',
 ];
 
-// WHY: a number after «, » is a line only when no digit, dash or word follows it («12, 3 tests» is one line).
-const MORE = /(?:, ?\d+(?:[-–]\d+)?(?![\d–-]| ?[A-Za-z]))*/.source;
+// WHY: every number after «, » is taken for a line: one that is none shows as a pointer nobody has read, which
+// is said aloud, where leaving it out would say nothing.
+const MORE = /(?:, ?\d+(?:[-–]\d+)?)*/.source;
+/** Lines that follow a list in a way that is not held. */
+const NOT_HELD = /^(?:\s+(?:and|or|og|to|til)\s+\d+|,\s*\d+|\s*—\s*\d+)/;
 const POINTER = new RegExp(`([A-Za-z0-9_@.()[\\]/-]+):(\\d+(?:[-–]\\d+)?${MORE})`, 'g');
 const RANGE = /(\d+)(?:([-–])(\d+))?/g;
 
@@ -54,9 +60,10 @@ export function heldDocuments(root) {
  * @param {string} root - The repository's folder.
  * @param {string} document - The paper, from the root.
  * @returns {{document: string, file: string | undefined, written: string, candidates: string[], from: number,
- *   to: number, lines: string, key: string, dash: string, start: number, end: number}[]} Each with the files its
- *   path fits (`file` is the first), the place of its line numbers in the paper's text (`start` to `end`) and
- *   the dash its range is written with.
+ *   to: number, lines: string, key: string, dash: string, start: number, end: number, more?: string}[]} Each
+ *   with the files its path fits (`file` is the first), the place of its line numbers in the paper's text
+ *   (`start` to `end`), the dash its range is written with, and on a list's last mention the lines that follow
+ *   it unheld (`more`).
  */
 export function mentionsIn(root, document) {
   const text = readFileSync(join(root, document), 'utf8');
@@ -84,6 +91,8 @@ export function mentionsIn(root, document) {
         end,
       });
     }
+    const more = NOT_HELD.exec(text.slice(match.index + match[0].length));
+    if (more) found.at(-1).more = more[0].replace(/\s+/g, ' ').trim();
   }
   return found;
 }
@@ -98,7 +107,7 @@ export const pointersIn = (root, document) =>
   mentionsIn(root, document).filter((mention) => mention.candidates.length > 0);
 
 /**
- * The lines of a file, trimmed, the first at index 1.
+ * The lines of a file without the spaces at their ends, the first at index 1.
  * @param {string} root - The repository's folder.
  * @param {string} file - The file, from the root.
  * @returns {string[]} The lines.
@@ -109,12 +118,12 @@ export const trimmedLines = (root, file) => [
     // WHY: the line end after the last line starts no line.
     .replace(/\n$/, '')
     .split('\n')
-    .map((line) => line.trim()),
+    .map((line) => line.trimEnd()),
 ];
 
 /**
  * What is compared for lines: the line's text, and for a range its first and last line.
- * @param {string[]} lines - The file's trimmed lines (`trimmedLines`).
+ * @param {string[]} lines - The file's lines (`trimmedLines`).
  * @param {number} from - The first line.
  * @param {number} to - The last line.
  * @returns {string} The text to record or compare.
@@ -123,7 +132,7 @@ export const textAt = (lines, from, to) => (to === from ? lines[from] : `${lines
 
 /**
  * Where a text is in a file.
- * @param {string[]} lines - The file's trimmed lines.
+ * @param {string[]} lines - The file's lines (`trimmedLines`).
  * @param {string} text - The text (`textAt`); an empty text is nowhere.
  * @param {number} length - How many lines the pointer spans beyond its first (0 for one line).
  * @returns {number[]} Every first line at which the file holds exactly that text.

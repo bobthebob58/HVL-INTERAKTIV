@@ -8921,31 +8921,37 @@ loading of one spec per session are kept.
     against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
     it short by a line or two. Each is corrected. About 60 further places named lines in words («`PROGRESS.md`,
     lines 492–493»), about 40 of them stale; they are written as pointers now. A further independent read of the
-    corrections found each of the 174 changed pointers on the lines its sentence means.
+    corrections found each of the 174 changed pointers on the lines its sentence means, and a third read, of the
+    tool alone, led to the last of the rules below.
   - Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch's token
     in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub's checks run (also
     weekly and by hand, D-185) and that its daily run has run.
   - **A record and a test keep them true.** `tools/doc-lint/pointerRecord.json` holds, for every pointer in the
-    living papers, the text it points at: the line, and for a range its first and its last line; and how many
-    times the paper names those lines, when more than once. A test fails when the pointed-at lines no longer hold
-    that text, and says where the text is now.
+    living papers, the text it points at: the line, and for a range its first and its last line, each with its
+    indentation; and how many times the paper names those lines, when more than once. A test fails when the
+    pointed-at lines no longer hold that text, and says where the text is now.
   - **What is held:** a pointer in a paper directly in `docs/assurance`, `docs/ops`, `docs/privacy`,
     `docs/handoff`, `docs/testing` or `docs/accessibility`, written as a path, a colon and lines, with or without
-    backticks. The path is from the repository root, or under `apps/server`, `apps/server/src`, `apps/web` or
-    `apps/web/src`, or a file's name that only one file has. The files are the ones git tracks or would track,
-    so a path means the same file on every machine, and none outside the repository. A path written as a
-    package's file (`node_modules/…`, `LUMI/…`, `CORE/…`) is not held.
+    backticks; every number after a comma is a line. The path is from the repository root, or under
+    `apps/server`, `apps/server/src`, `apps/web` or `apps/web/src`, or, when it is under none of those, a file's
+    name that only one file has. The files are the ones git tracks or would track, so a path means the same file
+    on every machine, and none outside the repository. A path written as a package's file (`node_modules/…`,
+    `LUMI/…`, `CORE/…`) is not held.
   - **What else fails the test,** so that a pointer cannot slip out of it:
     - a path that ends like a file and names none (mistyped, or its file renamed or removed);
-    - a name that fits two files;
-    - a pointer that starts on an empty line, or whose text is in several places of its file (it could not be
-      followed, and would pass on another place with the same text);
+    - a path that fits two files;
+    - a pointer that starts on an empty line, whose lines the file does not have, or whose text is in several
+      places of its file (it could not be followed, and would pass on another place with the same text);
     - lines the paper names more or fewer times than the record holds (one of the mentions was never read);
-    - lines named in words, in the forms `tools/doc-lint/README.md` lists.
+    - the word «line» or «lines» with a number, and lines that follow a pointer after «and», a line break or a
+      long dash.
   - `npm run pointers:fix` moves a pointer only when its text is in exactly one place of the file. It leaves
     lines whose number of mentions differs from the record, and never moves a pointer onto lines that a pointer
-    it leaves behind still names. A text that is gone is a reader's to place: `npm run pointers:list` shows the
-    text at each pointer, and `npm run pointers:record` records it after it has been read.
+    it leaves behind is recorded on with another text. A text that is gone is a reader's to place:
+    `npm run pointers:list` shows the text at each pointer, and `npm run pointers:record` records it after it
+    has been read. **The order is held by the commands:** `pointers:record` refuses while the text of any
+    pointer has moved, since it would record that pointer where it stands; and it keeps the entry of a pointer
+    it cannot judge, so its text can still be followed.
   - The dated logs' own pointers (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on
     its day. A held paper's pointer into a log is held.
 - **Rejected:**
@@ -8958,12 +8964,20 @@ loading of one spec per session are kept.
     problem instead, and needs no record.
   - Recording every line of a range: the record would hold whole functions. The first and last line find lines
     added to or taken from a range; a change between them that keeps both is not found.
+  - Comparing lines without their indentation. It was built first, to let re-indented code pass; the third read
+    showed a function's pointer passing after a line was added inside it, because the closing line of the block
+    inside it had the same text.
+  - Telling a count («its lines 30 days») from a place («line 28 sets the limit») by the words around it, and a
+    line from a count after a comma («12, 3 tests»). Both were built, and both let real line references through
+    unheld. Every «line N» fails instead, and every number after a comma is taken for a line, which shows as a
+    pointer nobody has read.
 - **Consequences:** a change that moves a pointed-at line fails the tools tests until `npm run pointers:fix` is
   run; the record's diff shows a reviewer what each pointer points at. Recording without reading would defeat the
   test, so the command prints what it records, and the README says when to use which. **The test holds a pointer
   to the text it was read against; it cannot tell whether that reading was right.** Not found: a path with none
   of the known file endings that names no file; lines named without the word «line»; a change inside a range
-  that keeps its first and last line.
-- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 30 unit
+  that keeps its first and last line; a pointer at a line of a paper that itself holds a pointer, when that one
+  is re-pointed (it has to be read again).
+- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 38 unit
   tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
-  repair made after the reviews has a test that fails with it removed (29 mutation checks).
+  repair made after the reviews has a test that fails with it removed (54 mutation checks).

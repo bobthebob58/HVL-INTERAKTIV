@@ -5,13 +5,12 @@
  *
  * Spec: NFR-004
  */
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { fixPointers, recordPointers } from '../lib/sourcePointerFixes.mjs';
+import { fixPointers } from '../lib/sourcePointerFixes.mjs';
 import { heldDocuments, pointersIn } from '../lib/sourcePointerMentions.mjs';
+import { recordPointers } from '../lib/sourcePointerRecording.mjs';
 import { RECORD_FILE, pointerProblems, readRecord } from '../lib/sourcePointers.mjs';
-import { main } from '../sourcePointersCli.mjs';
 import { CODE, PAPER, code, read, recorded, removePointerRepos, repo, write } from './pointerRepo.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -39,8 +38,26 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
 
   it('[NFR-004] a pointer at its recorded text is fine, and stays fine when lines are added below it', () => {
     const root = withCode('`src/a.ts:2`\n', ['one', 'two', 'three']);
-    write(root, CODE, code('one', '  two', 'three', 'four'));
+    write(root, CODE, code('one', 'two  ', 'three', 'four'));
     expect(pointerProblems(root)).toEqual([]);
+  });
+
+  it('[NFR-004] the indentation is part of the text: a block’s closing line is not taken for the one inside it', () => {
+    // Arrange: a function with a block in it; one paper points at the function, one at the block
+    const lines = ['function a() {', '  if (x) {', '    y();', '  }', '}', 'after();'];
+    const whole = withCode('The function `src/a.ts:1-5`.\n', lines);
+    const inner = withCode('The block `src/a.ts:2-4`.\n', lines);
+    // Act: a line is added inside the function, and a line is taken out of the block
+    write(whole, CODE, code('function a() {', '  log();', ...lines.slice(1)));
+    write(inner, CODE, code('function a() {', '  if (x) {', '  }', '}', 'after();'));
+    // Assert
+    expect(pointerProblems(whole)).toEqual([
+      expect.stringContaining(`${CODE}:1-5, but the text it was read against`),
+    ]);
+    expect(pointerProblems(inner)).toEqual([
+      expect.stringContaining(`${CODE}:2-4, but the text it was read against`),
+    ]);
+    expect(fixPointers(whole)).toEqual([]);
   });
 
   it('[NFR-004] a line added above is found, and the new line is named', () => {
@@ -55,18 +72,25 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
     // Arrange
     const root = withCode('`src/a.ts:2` `src/a.ts:3`\n', ['one', 'two', 'three']);
     write(root, CODE, code('three', 'zero', 'other', 'three'));
-    write(root, PAPER, '`src/a.ts:2` `src/a.ts:3` `src/a.ts:2-3` `src/a.ts:9` `src/a.ts:3-2` `src/a.ts:0`\n');
+    write(
+      root,
+      PAPER,
+      '`src/a.ts:2` `src/a.ts:3` `src/a.ts:2-3` `src/a.ts:9` `src/a.ts:3-2` `src/a.ts:0` `src/a.ts:5`\n',
+    );
     // Act
     const problems = pointerProblems(root);
     // Assert
-    expect(problems).toHaveLength(6);
+    expect(problems).toHaveLength(7);
     expect(problems[0]).toContain(
       `${CODE}:2, but the text it was read against («two») is gone from the file`,
     );
     expect(problems[1]).toContain(`${CODE}:3, but the text it was read against («three») is in 2 places`);
     expect(problems[2]).toContain(`${CODE}:2-3, which is not in the record`);
-    for (const lines of ['9', '3-2', '0'])
-      expect(problems).toContain(`${PAPER} points at ${CODE}:${lines}, which the file does not have`);
+    // WHY: the file has four lines; the line end after the fourth starts no fifth.
+    for (const lines of ['9', '3-2', '0', '5'])
+      expect(problems).toContain(
+        `${PAPER} points at ${CODE}:${lines}, which the file does not have: correct its lines in the paper`,
+      );
   });
 
   it('[NFR-004] the record may not hold what no paper points at', () => {
@@ -142,25 +166,6 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
     expect(readRecord(root)[PAPER]).toEqual({ [`${CODE}:1`]: 'uno', [`${CODE}:3`]: 'three' });
     expect(read(root, RECORD_FILE).endsWith('}\n')).toBe(true);
   });
-
-  it('[NFR-004] the command exits 1 while a pointer is wrong; --fix prints what it moved and what is left', () => {
-    // Arrange
-    const root = withCode('`src/a.ts:1` `src/a.ts:3`\n', ['one', 'two', 'three']);
-    write(root, CODE, code('zero', 'one', 'two', 'three, edited'));
-    const lines = [];
-    // Act
-    const check = main(['--check'], root, () => undefined);
-    const fix = main(['--fix'], root, (line) => lines.push(line));
-    // Assert
-    expect([check, fix]).toEqual([1, 1]);
-    expect(lines.slice(0, 2)).toEqual([`${PAPER}: ${CODE}:1 → ${CODE}:2`, 'Re-pointed: 1.']);
-    expect(lines[2]).toContain(
-      `✗ ${PAPER} points at ${CODE}:3, but the text it was read against («three») is gone`,
-    );
-    write(root, CODE, code('zero', 'one', 'two', 'three'));
-    expect(main(['--fix'], root, (line) => lines.push(line))).toBe(0);
-    expect(lines.at(-1)).toBe('✓ every pointer to a file and line points at its recorded text.');
-  });
 });
 
 describe('[NFR-004] this repository’s papers', () => {
@@ -171,19 +176,5 @@ describe('[NFR-004] this repository’s papers', () => {
     // WHY: a scan that finds nothing would pass; the papers held 539 pointers when this was written.
     expect(held.length).toBeGreaterThan(400);
     expect(pointerProblems(ROOT)).toEqual([]);
-  });
-
-  it('[NFR-004] the command writes all of a long list before it ends', () => {
-    // Arrange: every pointer of the repository, more than a pipe holds at once
-    const held = heldDocuments(ROOT).flatMap((document) => pointersIn(ROOT, document));
-    const cli = fileURLToPath(new URL('../sourcePointersCli.mjs', import.meta.url));
-    // Act
-    const listed = execFileSync(process.execPath, [cli, '--list'], {
-      encoding: 'utf8',
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    // Assert
-    expect(listed.length).toBeGreaterThan(64 * 1024);
-    expect(listed.trimEnd().split('\n')).toHaveLength(held.length);
   });
 });

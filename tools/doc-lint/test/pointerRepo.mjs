@@ -8,13 +8,13 @@
  *   - Every tree is `<a folder of its own under the OS temp directory>/repo`, so a test may write beside the
  *     repository without touching the shared temp folder; `removePointerRepos()` removes them all.
  *   - `recorded` writes the record of what the paper points at, before the test changes anything.
- * Collaborators: ../lib/sourcePointerFixes.mjs, the sourcePointer*.test.mjs files.
+ * Collaborators: ../lib/sourcePointerRecording.mjs, the sourcePointer*.test.mjs files.
  * Tests: this helper is exercised by every sourcePointer*.test.mjs file.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { recordPointers } from '../lib/sourcePointerFixes.mjs';
+import { recordPointers } from '../lib/sourcePointerRecording.mjs';
 
 /** The one paper of a tree, in a held folder. */
 export const PAPER = 'docs/assurance/paper.md';

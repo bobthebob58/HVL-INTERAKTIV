@@ -17318,33 +17318,39 @@ or without an extension (<code>deploy/Dockerfile:22</code>). So eight independen
 against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
 it short by a line or two. Each is corrected. About 60 further places named lines in words («<code>PROGRESS.md</code>,
 lines 492–493»), about 40 of them stale; they are written as pointers now. A further independent read of the
-corrections found each of the 174 changed pointers on the lines its sentence means.</li>
+corrections found each of the 174 changed pointers on the lines its sentence means, and a third read, of the
+tool alone, led to the last of the rules below.</li>
 <li>Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch&#39;s token
 in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub&#39;s checks run (also
 weekly and by hand, D-185) and that its daily run has run.</li>
 <li><strong>A record and a test keep them true.</strong> <code>tools/doc-lint/pointerRecord.json</code> holds, for every pointer in the
-living papers, the text it points at: the line, and for a range its first and its last line; and how many
-times the paper names those lines, when more than once. A test fails when the pointed-at lines no longer hold
-that text, and says where the text is now.</li>
+living papers, the text it points at: the line, and for a range its first and its last line, each with its
+indentation; and how many times the paper names those lines, when more than once. A test fails when the
+pointed-at lines no longer hold that text, and says where the text is now.</li>
 <li><strong>What is held:</strong> a pointer in a paper directly in <code>docs/assurance</code>, <code>docs/ops</code>, <code>docs/privacy</code>,
 <code>docs/handoff</code>, <code>docs/testing</code> or <code>docs/accessibility</code>, written as a path, a colon and lines, with or without
-backticks. The path is from the repository root, or under <code>apps/server</code>, <code>apps/server/src</code>, <code>apps/web</code> or
-<code>apps/web/src</code>, or a file&#39;s name that only one file has. The files are the ones git tracks or would track,
-so a path means the same file on every machine, and none outside the repository. A path written as a
-package&#39;s file (<code>node_modules/…</code>, <code>LUMI/…</code>, <code>CORE/…</code>) is not held.</li>
+backticks; every number after a comma is a line. The path is from the repository root, or under
+<code>apps/server</code>, <code>apps/server/src</code>, <code>apps/web</code> or <code>apps/web/src</code>, or, when it is under none of those, a file&#39;s
+name that only one file has. The files are the ones git tracks or would track, so a path means the same file
+on every machine, and none outside the repository. A path written as a package&#39;s file (<code>node_modules/…</code>,
+<code>LUMI/…</code>, <code>CORE/…</code>) is not held.</li>
 <li><strong>What else fails the test,</strong> so that a pointer cannot slip out of it:<ul>
 <li>a path that ends like a file and names none (mistyped, or its file renamed or removed);</li>
-<li>a name that fits two files;</li>
-<li>a pointer that starts on an empty line, or whose text is in several places of its file (it could not be
-followed, and would pass on another place with the same text);</li>
+<li>a path that fits two files;</li>
+<li>a pointer that starts on an empty line, whose lines the file does not have, or whose text is in several
+places of its file (it could not be followed, and would pass on another place with the same text);</li>
 <li>lines the paper names more or fewer times than the record holds (one of the mentions was never read);</li>
-<li>lines named in words, in the forms <code>tools/doc-lint/README.md</code> lists.</li>
+<li>the word «line» or «lines» with a number, and lines that follow a pointer after «and», a line break or a
+long dash.</li>
 </ul>
 </li>
 <li><code>npm run pointers:fix</code> moves a pointer only when its text is in exactly one place of the file. It leaves
 lines whose number of mentions differs from the record, and never moves a pointer onto lines that a pointer
-it leaves behind still names. A text that is gone is a reader&#39;s to place: <code>npm run pointers:list</code> shows the
-text at each pointer, and <code>npm run pointers:record</code> records it after it has been read.</li>
+it leaves behind is recorded on with another text. A text that is gone is a reader&#39;s to place:
+<code>npm run pointers:list</code> shows the text at each pointer, and <code>npm run pointers:record</code> records it after it
+has been read. <strong>The order is held by the commands:</strong> <code>pointers:record</code> refuses while the text of any
+pointer has moved, since it would record that pointer where it stands; and it keeps the entry of a pointer
+it cannot judge, so its text can still be followed.</li>
 <li>The dated logs&#39; own pointers (<code>PROGRESS.md</code>, <code>docs/DECISIONS.md</code>) are not held: an entry says what was true on
 its day. A held paper&#39;s pointer into a log is held.</li>
 </ul>
@@ -17359,6 +17365,13 @@ read of the corrections showed three ways to get stuck on it. The paper&#39;s ow
 problem instead, and needs no record.</li>
 <li>Recording every line of a range: the record would hold whole functions. The first and last line find lines
 added to or taken from a range; a change between them that keeps both is not found.</li>
+<li>Comparing lines without their indentation. It was built first, to let re-indented code pass; the third read
+showed a function&#39;s pointer passing after a line was added inside it, because the closing line of the block
+inside it had the same text.</li>
+<li>Telling a count («its lines 30 days») from a place («line 28 sets the limit») by the words around it, and a
+line from a count after a comma («12, 3 tests»). Both were built, and both let real line references through
+unheld. Every «line N» fails instead, and every number after a comma is taken for a line, which shows as a
+pointer nobody has read.</li>
 </ul>
 </li>
 <li><strong>Consequences:</strong> a change that moves a pointed-at line fails the tools tests until <code>npm run pointers:fix</code> is
@@ -17366,10 +17379,11 @@ run; the record&#39;s diff shows a reviewer what each pointer points at. Recordi
 test, so the command prints what it records, and the README says when to use which. <strong>The test holds a pointer
 to the text it was read against; it cannot tell whether that reading was right.</strong> Not found: a path with none
 of the known file endings that names no file; lines named without the word «line»; a change inside a range
-that keeps its first and last line.</li>
-<li><strong>Test:</strong> the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 30 unit
+that keeps its first and last line; a pointer at a line of a paper that itself holds a pointer, when that one
+is re-pointed (it has to be read again).</li>
+<li><strong>Test:</strong> the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 38 unit
 tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
-repair made after the reviews has a test that fails with it removed (29 mutation checks).</li>
+repair made after the reviews has a test that fails with it removed (54 mutation checks).</li>
 </ul>
 
 </section>
@@ -23723,21 +23737,24 @@ launch&#39;s token in an address (<code>docs/assurance/architecture.md</code>, T
 daily run has run (<code>docs/assurance/threat-model.md</code>, T-90 and T-92; <code>docs/assurance/how-it-was-built.md</code>
 §5.1; <code>docs/assurance/README.md</code>).</li>
 <li><em>The tool.</em> <code>tools/doc-lint/pointerRecord.json</code> holds the text each pointer was read against (a range: its
-first and last line) and how many times the paper names those lines, and a test fails when the pointed-at
-lines no longer hold it. It holds pointers written with or without backticks, from the root, from
-<code>apps/server</code> or <code>apps/web</code> (and their <code>src</code>), or by a file&#39;s name that only one file has; the files are the
-ones git tracks, on every machine. It also fails on a path that ends like a file and names none, a name that
-fits two files, a pointer on an empty line, a text that is in several places of its file, lines named more
-or fewer times than recorded, and lines named in words. <code>npm run pointers:fix</code> follows text that is in
-exactly one place and never moves a pointer onto lines that a pointer it leaves behind still names;
-<code>pointers:list</code> shows the text at each pointer; <code>pointers:record</code> records after reading. <strong>The test holds a
-pointer to the text it was read against; it cannot tell whether that reading was right.</strong></li>
+first and last line, with their indentation) and how many times the paper names those lines, and a test
+fails when the pointed-at lines no longer hold it. It holds pointers written with or without backticks, from
+the root, from <code>apps/server</code> or <code>apps/web</code> (and their <code>src</code>), or by a file&#39;s name that only one file has;
+the files are the ones git tracks, on every machine. It also fails on a path that ends like a file and names
+none, a path that fits two files, a pointer on an empty line or on lines the file lacks, a text that is in
+several places of its file, lines named more or fewer times than recorded, the word «line» with a number,
+and lines that follow a pointer unheld. <code>npm run pointers:fix</code> follows text that is in exactly one place and
+never moves a pointer onto lines that a pointer it leaves behind is recorded on with another text;
+<code>pointers:list</code> shows the text at each pointer; <code>pointers:record</code> records after reading, and refuses while
+the text of any pointer has moved. <strong>The test holds a pointer to the text it was read against; it cannot
+tell whether that reading was right.</strong></li>
 </ul>
 </li>
 <li><strong>Tests first.</strong> The texts&#39; test (52 rows now) failed on the files as they were, and each later group of rows
 failed before its entries were written. The pointer test failed on the papers as they were. After each review
 the new unit tests were written before the code they hold, and every rule and repair was then shown to have a
-test that fails with it removed (29 mutation checks on the final tool).</li>
+test that fails with it removed (54 mutation checks on the final tool; three first passed, and their tests
+were strengthened).</li>
 <li><strong>Browser tests, three ways:</strong> none is new or changed, so the rule does not apply. <strong>Screenshots:</strong> no page of
 <code>apps/web</code> looks different.</li>
 <li><strong>Reviews.</strong><ul>
@@ -23772,7 +23789,27 @@ pointers are widened;</li>
 <li>ten tests passed with their code removed (the git lookup among them);</li>
 <li>one test wrote beside its own folder.
 On the way, one more fault of the command was seen and fixed: it ended before a long list was written when
-its output went to a slowly read pipe (429 of 539 lines once, through <code>npm run</code>).
+its output went to a slowly read pipe (429 of 539 lines once, through <code>npm run</code>).</li>
+</ul>
+</li>
+<li><em>A third read, of the rebuilt tool alone,</em> nine points, all acted on with tests first except one stated as
+a limit:<ul>
+<li><strong>a silent pass:</strong> lines were compared without their indentation, so a function&#39;s pointer passed after a
+line was added inside it (the closing line of the block inside had the same text). The indentation is
+part of the text now; all 499 recorded texts were shown to be the same lines as before;</li>
+<li>following «gone … then run <code>pointers:record</code>» in the wrong order recorded a moved pointer where it
+stood: <code>pointers:record</code> refuses while any text has moved;</li>
+<li>the same lines named once by a clear path and once by a name that fits two files made the count message
+loop: such a mention is named by itself and counted for neither file;</li>
+<li><code>pointers:record</code> dropped the entry of a pointer whose lines the file had lost, and with it the text
+<code>pointers:fix</code> would have followed: it keeps what it cannot judge;</li>
+<li>«line 28 sets the limit» was not found as lines in words, and <code>a.ts:1, 3-4 and 2</code> held only its first
+number: every «line N» fails, every number after a comma is a line, and lines after «and», a line break
+or a long dash are named;</li>
+<li>the README&#39;s table lacked one message, and three of its statements were stricter than the code;</li>
+<li>thirteen rules had no test that failed without them: each has one now;</li>
+<li>stated as a limit: a pointer at a line of a paper that itself holds a pointer has to be read again when
+that pointer is re-pointed (none is today).
 The same read found three more editor labels that say «Tidsbruk», and two Nynorsk labels that did not
 follow the corrected words; they are in step 74 above.</li>
 </ul>
@@ -23801,10 +23838,10 @@ $ npm run check:lockfile &amp;&amp; npm run check:audit      947 packages from t
                                                      advisories, all covered by reviewed exceptions
 $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
 $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
-$ npx vitest run --project tools                     910 passed (116 files)
+$ npx vitest run --project tools                     918 passed (118 files)
 $ npx vitest run apps/server/test/learningDesign/content apps/server/test/h5p/contentTypeTitles.test.ts \
     apps/server/test/h5p/hvlServerTextResources.test.ts                  345 passed (34 files)
-$ npx vitest related --run &lt;the changed texts, the register and the tool's files&gt;   32 passed (3 files)
+$ npx vitest related --run &lt;the changed texts, the register and the tool's files&gt;   40 passed (5 files)
 $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/upstreamRegister.a11y.test.ts   5 passed
 $ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0</code></pre>
 </li>

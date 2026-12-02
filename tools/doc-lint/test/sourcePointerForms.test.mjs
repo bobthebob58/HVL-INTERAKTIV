@@ -6,12 +6,13 @@
  * Spec: NFR-004
  */
 import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { recordPointers } from '../lib/sourcePointerFixes.mjs';
+import { recordPointers } from '../lib/sourcePointerRecording.mjs';
 import { linesInWords } from '../lib/sourcePointerForms.mjs';
 import { pointersIn } from '../lib/sourcePointerMentions.mjs';
 import { pointerProblems, readRecord } from '../lib/sourcePointers.mjs';
-import { main } from '../sourcePointersCli.mjs';
 import { CODE, PAPER, recorded, removePointerRepos, repo, write } from './pointerRepo.mjs';
 
 afterAll(removePointerRepos);
@@ -56,18 +57,24 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
       'fetched/lib.js': 'theirs\n',
     });
     execFileSync('git', ['init', '-q'], { cwd: root });
-    // Act
+    // Act: git knows every file; then one it knows is taken off the disk
+    execFileSync('git', ['add', '-A'], { cwd: root });
+    rmSync(join(root, 'tools/doc-lint/keep.txt'));
     recordPointers(root);
+    write(root, PAPER, '`ci.yml:1`, `fetched/lib.js:1` and `tools/doc-lint/keep.txt:1`\n');
     // Assert
     expect(keys(root)).toEqual(['.github/workflows/ci.yml:1']);
     expect(readRecord(root)[PAPER]).toEqual({ '.github/workflows/ci.yml:1': 'name: CI' });
-    expect(pointerProblems(root)).toEqual([`${PAPER}:1 writes fetched/lib.js:1, ${NO_FILE}`]);
+    expect(pointerProblems(root)).toEqual([
+      `${PAPER}:1 writes fetched/lib.js:1, ${NO_FILE}`,
+      `${PAPER}:1 writes tools/doc-lint/keep.txt:1, ${NO_FILE}`,
+    ]);
   });
 
   it('[NFR-004] a path that names no file here is a problem, unless it is written as a package’s file', () => {
     // Arrange: a mistyped path, a Markdown link target, and three files of packages
     const paper =
-      '`src/aa.ts:1`, [code](src/a.ts:2), `node_modules/pkg/x.js:3`, `LUMI/H5PEditor.js:121`, `CORE/h5p.js:9`, 12:30, redis:7\n';
+      '`src/aa.ts:1`, [code](src/a.ts:2), `node_modules/pkg/x.js:3`, `LUMI/H5PEditor.js:121`, `CORE/h5p.js:9`, 12:30, redis:7, hvl.no:443\n';
     const root = recorded(paper, { [CODE]: 'one\ntwo\n', 'node_modules/pkg/x.js': '1\n2\n3\n' });
     // Act and assert
     expect(keys(root)).toEqual([]);
@@ -82,10 +89,10 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
     const root = recorded('`../outside.txt:1` and `src/../../../../outside.txt:1`\n', { [CODE]: 'one\n' });
     write(root, '../outside.txt', 'not for the record\n');
     // Act
-    const changes = main(['--record'], root, () => undefined);
+    const changes = recordPointers(root);
     // Assert
     expect(keys(root)).toEqual([]);
-    expect(changes).toBe(0);
+    expect(changes).toEqual([]);
     expect(readRecord(root)).toEqual({});
     expect(pointerProblems(root)).toHaveLength(2);
     expect(pointerProblems(root)[0]).toBe(`${PAPER}:1 writes ../outside.txt:1, ${NO_FILE}`);
@@ -104,35 +111,31 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
     ]);
   });
 
-  it('[NFR-004] ./ names the file at the root, and a number before a word is no line', () => {
-    // Arrange
+  it('[NFR-004] ./ names the file at the root; every number after a comma is a line, and lines after it are named', () => {
+    // Arrange: «and 2» after the third pointer, a line break in the fourth, a long dash in the fifth
     const paper =
-      '`./package.json:1`, `src/a.ts:1, 2 times`, `src/a.ts:1, 2`, src/a.ts:1, 25 times and src/a.ts:1, 12-14 x\n';
+      '`./package.json:1`, `src/a.ts:1, 2 times`, src/a.ts:1 and 2, `src/a.ts:1,\n2`, `src/a.ts:1—2` and `src/a.ts:1`, 3 parts.\n';
     const root = recorded(paper, {
       'package.json': '{}\n',
       'apps/server/package.json': '{ }\n',
       [CODE]: 'one\ntwo\n',
     });
+    const more = (line, words) =>
+      `${PAPER}:${line} writes more lines after src/a.ts:1 («${words}») that are not held: write them in one list (a.ts:1, 3-4, 9)`;
     // Act and assert
-    expect(keys(root)).toEqual([
-      'package.json:1',
-      `${CODE}:1`,
-      `${CODE}:1`,
-      `${CODE}:2`,
-      `${CODE}:1`,
-      `${CODE}:1`,
-    ]);
-    expect(readRecord(root)[PAPER][`${CODE}:1`]).toEqual({ text: 'one', places: 4 });
-    expect(pointerProblems(root)).toEqual([]);
+    expect(keys(root)).toEqual(['package.json:1', `${CODE}:1`, `${CODE}:2`, ...Array(4).fill(`${CODE}:1`)]);
+    expect(readRecord(root)[PAPER][`${CODE}:1`]).toEqual({ text: 'one', places: 5 });
+    expect(pointerProblems(root)).toEqual([more(1, 'and 2'), more(1, ', 2'), more(2, '—2')]);
   });
 
-  it('[NFR-004] lines named in words are found; a number that counts something is not', () => {
+  it('[NFR-004] every «line» or «lines» with a number is found, in either case', () => {
     // Arrange
     const text = [
       'The rule (lines 71–72) and `SECURITY.md` (lines 14, 44; line 12).',
       'See runbook.md, lines 12–14 and 42–44. Lines 59 to 64; Line 26; ci.yml#L28; lines',
       '7–9; line 12 of `ci.yml`; line 3 in docs/ops/runbook.md.',
-      'It keeps the lines 30 days, line 3 of the table, and the line-height 1.5.',
+      'It keeps the lines 30 days, line 3 of the table.',
+      'Not found: the lines for 30 days, a timeline 3, the line-height 1.5.',
     ].join('\n');
     // Act
     const found = linesInWords(text).map(({ line, words }) => `${line}: ${words}`);
@@ -148,6 +151,8 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
       '2: lines\n7–9',
       '3: line 12',
       '3: line 3',
+      '4: lines 30',
+      '4: line 3',
     ]);
   });
 
@@ -156,31 +161,5 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
     expect(pointerProblems(root)).toEqual([
       `${PAPER}:2 names «lines 1–2» in words: write the file, a colon and the lines`,
     ]);
-  });
-
-  it('[NFR-004] --list shows each pointer of a paper with the paper’s line and the text it points at now', () => {
-    // Arrange
-    const root = recorded('First.\nSee `src/a.ts:1-2` and\n`src/a.ts:2`, `src/a.ts:9`.\n', {
-      [CODE]: 'one\n  two\n',
-    });
-    const lines = [];
-    const print = (line) => lines.push(line);
-    // Act
-    const exits = [
-      main(['--list', PAPER], root, print),
-      main(['--list', `./${PAPER}`], root, () => undefined),
-    ];
-    const unknown = main(['--list', 'docs/assurance/other.md'], root, print);
-    // Assert
-    expect(exits).toEqual([0, 0]);
-    expect(lines.slice(0, 3)).toEqual([
-      `${PAPER}:2  ${CODE}:1-2  «one» … «two»`,
-      `${PAPER}:3  ${CODE}:2  «two»`,
-      `${PAPER}:3  ${CODE}:9  not in the file`,
-    ]);
-    expect(unknown).toBe(1);
-    expect(lines[3]).toBe(
-      '✗ docs/assurance/other.md is not a held paper: name one from the repository root, or none for all.',
-    );
   });
 });

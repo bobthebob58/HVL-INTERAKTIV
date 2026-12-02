@@ -6207,19 +6207,22 @@ Append one entry per session: date, session, what was done, gate output, and any
       daily run has run (`docs/assurance/threat-model.md`, T-90 and T-92; `docs/assurance/how-it-was-built.md`
       §5.1; `docs/assurance/README.md`).
     - *The tool.* `tools/doc-lint/pointerRecord.json` holds the text each pointer was read against (a range: its
-      first and last line) and how many times the paper names those lines, and a test fails when the pointed-at
-      lines no longer hold it. It holds pointers written with or without backticks, from the root, from
-      `apps/server` or `apps/web` (and their `src`), or by a file's name that only one file has; the files are the
-      ones git tracks, on every machine. It also fails on a path that ends like a file and names none, a name that
-      fits two files, a pointer on an empty line, a text that is in several places of its file, lines named more
-      or fewer times than recorded, and lines named in words. `npm run pointers:fix` follows text that is in
-      exactly one place and never moves a pointer onto lines that a pointer it leaves behind still names;
-      `pointers:list` shows the text at each pointer; `pointers:record` records after reading. **The test holds a
-      pointer to the text it was read against; it cannot tell whether that reading was right.**
+      first and last line, with their indentation) and how many times the paper names those lines, and a test
+      fails when the pointed-at lines no longer hold it. It holds pointers written with or without backticks, from
+      the root, from `apps/server` or `apps/web` (and their `src`), or by a file's name that only one file has;
+      the files are the ones git tracks, on every machine. It also fails on a path that ends like a file and names
+      none, a path that fits two files, a pointer on an empty line or on lines the file lacks, a text that is in
+      several places of its file, lines named more or fewer times than recorded, the word «line» with a number,
+      and lines that follow a pointer unheld. `npm run pointers:fix` follows text that is in exactly one place and
+      never moves a pointer onto lines that a pointer it leaves behind is recorded on with another text;
+      `pointers:list` shows the text at each pointer; `pointers:record` records after reading, and refuses while
+      the text of any pointer has moved. **The test holds a pointer to the text it was read against; it cannot
+      tell whether that reading was right.**
   - **Tests first.** The texts' test (52 rows now) failed on the files as they were, and each later group of rows
     failed before its entries were written. The pointer test failed on the papers as they were. After each review
     the new unit tests were written before the code they hold, and every rule and repair was then shown to have a
-    test that fails with it removed (29 mutation checks on the final tool).
+    test that fails with it removed (54 mutation checks on the final tool; three first passed, and their tests
+    were strengthened).
   - **Browser tests, three ways:** none is new or changed, so the rule does not apply. **Screenshots:** no page of
     `apps/web` looks different.
   - **Reviews.**
@@ -6255,6 +6258,24 @@ Append one entry per session: date, session, what was done, gate output, and any
       - one test wrote beside its own folder.
       On the way, one more fault of the command was seen and fixed: it ended before a long list was written when
       its output went to a slowly read pipe (429 of 539 lines once, through `npm run`).
+    - *A third read, of the rebuilt tool alone,* nine points, all acted on with tests first except one stated as
+      a limit:
+      - **a silent pass:** lines were compared without their indentation, so a function's pointer passed after a
+        line was added inside it (the closing line of the block inside had the same text). The indentation is
+        part of the text now; all 499 recorded texts were shown to be the same lines as before;
+      - following «gone … then run `pointers:record`» in the wrong order recorded a moved pointer where it
+        stood: `pointers:record` refuses while any text has moved;
+      - the same lines named once by a clear path and once by a name that fits two files made the count message
+        loop: such a mention is named by itself and counted for neither file;
+      - `pointers:record` dropped the entry of a pointer whose lines the file had lost, and with it the text
+        `pointers:fix` would have followed: it keeps what it cannot judge;
+      - «line 28 sets the limit» was not found as lines in words, and `a.ts:1, 3-4 and 2` held only its first
+        number: every «line N» fails, every number after a comma is a line, and lines after «and», a line break
+        or a long dash are named;
+      - the README's table lacked one message, and three of its statements were stricter than the code;
+      - thirteen rules had no test that failed without them: each has one now;
+      - stated as a limit: a pointer at a line of a paper that itself holds a pointer has to be read again when
+        that pointer is re-pointed (none is today).
       The same read found three more editor labels that say «Tidsbruk», and two Nynorsk labels that did not
       follow the corrected words; they are in step 74 above.
   - **Accessibility run (D-180):** the register's sentence is inside one test's reach, so
@@ -6280,10 +6301,10 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        advisories, all covered by reviewed exceptions
   $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
   $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
-  $ npx vitest run --project tools                     910 passed (116 files)
+  $ npx vitest run --project tools                     918 passed (118 files)
   $ npx vitest run apps/server/test/learningDesign/content apps/server/test/h5p/contentTypeTitles.test.ts \
       apps/server/test/h5p/hvlServerTextResources.test.ts                  345 passed (34 files)
-  $ npx vitest related --run <the changed texts, the register and the tool's files>   32 passed (3 files)
+  $ npx vitest related --run <the changed texts, the register and the tool's files>   40 passed (5 files)
   $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/upstreamRegister.a11y.test.ts   5 passed
   $ npm run a11y:report && npm run a11y:report -- --check   exit 0
   ```

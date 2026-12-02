@@ -6,12 +6,11 @@
  *
  * Spec: NFR-004
  */
-import { renameSync, statSync, utimesSync } from 'node:fs';
+import { statSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { fixPointers, recordPointers } from '../lib/sourcePointerFixes.mjs';
+import { fixPointers } from '../lib/sourcePointerFixes.mjs';
 import { RECORD_FILE, pointerProblems, readRecord } from '../lib/sourcePointers.mjs';
-import { main } from '../sourcePointersCli.mjs';
 import { CODE, PAPER, code, read, recorded, removePointerRepos, write } from './pointerRepo.mjs';
 
 afterAll(removePointerRepos);
@@ -81,26 +80,6 @@ describe('[NFR-004] edges of the papers’ pointers', () => {
     ]);
   });
 
-  it('[NFR-004] a pointed-at file that is renamed is a problem of the paper, and no command is stuck on it', () => {
-    // Arrange
-    const root = withCode('`src/a.ts:1`\n', ['one']);
-    renameSync(join(root, CODE), join(root, 'apps/server/src/moved.ts'));
-    const noFile = `${PAPER}:1 writes src/a.ts:1, which is no file of this repository: correct the path (a package’s file is written from node_modules/)`;
-    // Act
-    const before = pointerProblems(root);
-    const changes = recordPointers(root);
-    // Assert
-    expect(before).toEqual([
-      noFile,
-      `the record holds ${CODE}:1 for ${PAPER}, which no longer points there: run npm run pointers:record`,
-    ]);
-    expect(changes).toEqual([`${PAPER}: ${CODE}:1 dropped`]);
-    expect(pointerProblems(root)).toEqual([noFile]);
-    write(root, PAPER, '`src/moved.ts:1`\n');
-    recordPointers(root);
-    expect(pointerProblems(root)).toEqual([]);
-  });
-
   it('[NFR-004] a pointer may not start on an empty line, and its text must be in one place of the file', () => {
     // Arrange: line 2 is empty, and «}» is on lines 3 and 5
     const paper = '`src/a.ts:2` `src/a.ts:1-2` `src/a.ts:3` `src/a.ts:3-4`\n';
@@ -114,28 +93,15 @@ describe('[NFR-004] edges of the papers’ pointers', () => {
     ]);
   });
 
-  it('[NFR-004] a pointer past the file’s end is not recorded, so pointers:fix has no text to follow', () => {
-    const root = withCode('`src/a.ts:9`\n', ['one', '', 'three']);
-    expect(readRecord(root)).toEqual({});
-    expect(fixPointers(root)).toEqual([]);
-    expect(pointerProblems(root)).toEqual([`${PAPER} points at ${CODE}:9, which the file does not have`]);
-  });
-
-  it('[NFR-004] a record that cannot be read is named by the check and written anew by pointers:record', () => {
-    // Arrange: a merge left its marks in the record
-    const root = withCode('`src/a.ts:1`\n', ['one']);
-    write(root, RECORD_FILE, `<<<<<<< ours\n${read(root, RECORD_FILE)}`);
-    const lines = [];
+  it('[NFR-004] a pointer that moves onto lines another pointer holds with the same text joins it', () => {
+    // Arrange: «same» is on lines 1 and 3 when recorded; then the first one is edited away
+    const root = withCode('`src/a.ts:1` and `src/a.ts:3`\n', ['same', 'x', 'same']);
+    write(root, CODE, code('other', 'x', 'same'));
     // Act
-    const check = main(['--check'], root, (line) => lines.push(line));
-    const changes = recordPointers(root);
+    const moved = fixPointers(root);
     // Assert
-    expect(check).toBe(1);
-    expect(lines).toEqual([expect.stringContaining(`✗ ${RECORD_FILE} cannot be read`)]);
-    expect(changes).toEqual([
-      `${RECORD_FILE} could not be read and is written anew`,
-      `${PAPER}: ${CODE}:1 added: «one»`,
-    ]);
+    expect(moved).toEqual([`${PAPER}: ${CODE}:1 → ${CODE}:3`]);
+    expect(readRecord(root)[PAPER]).toEqual({ [`${CODE}:3`]: { text: 'same', places: 2 } });
     expect(pointerProblems(root)).toEqual([]);
   });
 

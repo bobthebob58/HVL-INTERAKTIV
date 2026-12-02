@@ -11,7 +11,7 @@
  *   - `--check` and `--list` change nothing; `--check` exits 1 when a pointer is wrong, and `--list` when the
  *     paper it is asked for is not a held one.
  *   - `--fix` and `--record` print every change they make; `--fix` then checks, and exits 1 when something is left
- *     for a person.
+ *     for a person. `--record` records nothing and exits 1 while the text of a pointer has moved: `--fix` first.
  *   - A record that cannot be read is said in one line, with exit code 1; `--record` writes it anew.
  * Usage:
  *   npm run pointers:check             which pointers are wrong
@@ -19,15 +19,16 @@
  *   npm run pointers:list -- <paper>   each pointer of a paper (or of all), with the text it points at now: the
  *                                      line, or a range's first and last line
  *   npm run pointers:record            record what every pointer points at now (after reading them)
- * Collaborators: ./lib/sourcePointers.mjs, ./lib/sourcePointerMentions.mjs, ./lib/sourcePointerFixes.mjs.
- * Tests: tools/doc-lint/test/sourcePointers.test.mjs, tools/doc-lint/test/sourcePointerForms.test.mjs,
- *   tools/doc-lint/test/sourcePointerEdges.test.mjs
+ * Collaborators: ./lib/sourcePointers.mjs, ./lib/sourcePointerMentions.mjs, ./lib/sourcePointerFixes.mjs,
+ *   ./lib/sourcePointerRecording.mjs.
+ * Tests: tools/doc-lint/test/sourcePointerCommands.test.mjs
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixPointers, recordPointers } from './lib/sourcePointerFixes.mjs';
+import { fixPointers, followable } from './lib/sourcePointerFixes.mjs';
 import { heldDocuments, pointersIn, textAt, trimmedLines } from './lib/sourcePointerMentions.mjs';
+import { recordPointers } from './lib/sourcePointerRecording.mjs';
 import { RECORD_FILE, pointerProblems } from './lib/sourcePointers.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -39,9 +40,11 @@ function listed(root, papers) {
     return pointersIn(root, document).map((pointer) => {
       const lines = trimmedLines(root, pointer.file);
       const there = pointer.from >= 1 && pointer.to < lines.length;
-      const now = there
+      const text = there
         ? `«${textAt(lines, pointer.from, pointer.to).replace('\n', '» … «')}»`
         : 'not in the file';
+      const now =
+        pointer.candidates.length > 1 ? `${text} (the path fits several files; this is the first)` : text;
       return `${document}:${paper.slice(0, pointer.start).split('\n').length}  ${pointer.key}  ${now}`;
     });
   });
@@ -59,15 +62,26 @@ function list(asked, root, print) {
   return 0;
 }
 
+/** Runs `--record`, unless the text of a pointer has moved: recorded then, it would pass where it stands. */
+function record(root, print) {
+  const moved = followable(root);
+  moved.forEach((line) => print(line));
+  if (moved.length > 0) {
+    print(
+      `✗ Not recorded: the text of ${moved.length} pointer${moved.length === 1 ? ' has' : 's have'} moved. Run npm run pointers:fix first; where it leaves one, correct the pointer that stands on its new lines and run it again.`,
+    );
+    return 1;
+  }
+  const changes = recordPointers(root);
+  changes.forEach((line) => print(line));
+  print(`Recorded: ${changes.length} entries added, changed or dropped.`);
+  return 0;
+}
+
 /** Runs one command; an unreadable record throws. */
 function run(argv, root, print) {
   if (argv.includes('--list')) return list(argv[argv.indexOf('--list') + 1], root, print);
-  if (argv.includes('--record')) {
-    const changes = recordPointers(root);
-    changes.forEach((line) => print(line));
-    print(`Recorded: ${changes.length} entries added, changed or dropped.`);
-    return 0;
-  }
+  if (argv.includes('--record')) return record(root, print);
   if (argv.includes('--fix')) {
     const moved = fixPointers(root);
     moved.forEach((line) => print(line));
