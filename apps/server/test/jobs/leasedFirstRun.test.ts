@@ -84,7 +84,7 @@ describe('[DATA-007] a leased job’s first run', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it('[DATA-007] the audit rows’ deletion runs five minutes after a start and then every hour, not every two', async () => {
+  it('[DATA-007] the audit rows’ deletion runs five minutes after a start and at every hourly tick, the first too', async () => {
     // Arrange
     vi.useFakeTimers({ now: new Date('2028-09-01T00:30:00Z') });
     const queryRaw = vi

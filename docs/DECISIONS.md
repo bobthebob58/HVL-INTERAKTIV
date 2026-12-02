@@ -8718,8 +8718,9 @@ loading of one spec per session are kept.
     on the lock of an activity they have no part in;
   - a failed removal of an archived activity left no reason in the log, only a count, and an audit row that failed
     after a removal left no trace;
-  - the audit-row deletion ran every two hours after a start, not hourly: its first run, five minutes in, took the
-    hour's lease, so the next hourly tick was skipped. The removal of archived activities had no early first run;
+  - the audit-row deletion skipped its first hourly tick after every start: its first run, five minutes in, took
+    the hour's lease, so the work ran after five minutes, next after two hours, and hourly from there. The removal
+    of archived activities had no early first run;
   - no test ran the removal job as the server wires it (the storage's delete under the Redis lock).
 - **Decision:**
   - **The question always names Canvas.** The count is of courses where the activity has been opened from Canvas,
@@ -8779,6 +8780,8 @@ loading of one spec per session are kept.
   was open by then; it now closes only its own. The «working» line stayed after a success and was missing when the
   dialog was opened again for an activity whose hand-over was still on its way; it now follows the hand-overs that
   are on their way, and a refusal shows only while the dialog is open for the activity it is about.
+- **After the second read (2026-12-02):** when the list could not be fetched after an action on `/admin`, the focus
+  still fell to the top of the page: the line that says so now lies in the focus region and takes the focus.
 - **Test:** 20 component tests that failed first (two presses with a slow count, a late count, the words in three
   languages; focus after an archive, a restore, a hand-over that empties the row and the last page, and on a
   refusal; the dialog's «working» line and a late refusal; a restore with another list arriving, on both pages; a
@@ -8840,3 +8843,17 @@ loading of one spec per session are kept.
 - **Test:** `tools/ticket-check`'s tests (the addresses and numbers above, and the false alarms that must still
   pass); a test that starts the built preview as the command does; the dependency check's test of a dev container by
   tag; the CODEOWNERS test.
+- **After the second read (2026-12-02):**
+  - **The Docker smoke script's verdict (NFR-007).** `deploy/smoke/dockerSmoke.sh` printed «✓ docker smoke passed»
+    and exited 0 when a TERM or an INT stopped it, since its clean-up then read a status of 0; it was seen when the
+    first full gate of these steps was stopped. A TERM now exits 143 and an INT 130, so an interrupted run says
+    «failed». Tested by the script's own trap lines around a wait, and by stopping a real run by hand.
+  - **A dev container starts from its pinned image only.** `build`, `dockerFile` and `dockerComposeFile` are
+    refused, with or without an image: the file they name would decide what the container starts from, and no
+    digest holds it. A `//` comment ends at a carriage return too, so an `image` after one cannot hide from the
+    check.
+  - **One more number shape:** the date with its year in full and then the five digits (`01.01.1990 12345`).
+  - **What the ticket check still misses, and over-refuses, is written down** in `tools/ticket-check/README.md`: an
+    address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses
+    some ordinary text (a date followed by five digits, a bank account number). A refused ticket goes back to
+    support; a missed one is what the accepter's reading is for (D-186).

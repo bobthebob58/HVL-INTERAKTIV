@@ -8,11 +8,12 @@
  *      a test calls `runOnce(now)` with any moment it names.
  * Spec: H5P-004, LTI-002, LTI-012, DATA-003
  * Invariants:
- *   - At most one run per interval cluster-wide: the lease lives slightly less than one interval.
+ *   - At most one run per regular tick cluster-wide: the lease lives slightly less than one interval. A first
+ *     run (next point) is one more run in its interval, on purpose.
  *   - A job may name a first run (`firstRunMs` after `start()`, shorter than the interval), so a server that restarts
  *     more often than the interval still runs it. Its lease lasts only until this node's next regular tick, so that
- *     tick runs too: with a full lease the tick after a first run was skipped, and the work ran every second
- *     interval (D-189). `stop()` cancels a first run that has not come.
+ *     tick runs too: with a full lease the first regular tick after every start was skipped (D-189). `stop()`
+ *     cancels a first run that has not come.
  *   - The work gets one moment per tick: `runOnce`'s argument, or the clock read once when the tick starts.
  *   - One instance never runs its work twice at once: a tick while its previous run is still going is skipped. A
  *     run longer than the interval can still meet another node's run once the lease has expired, so work that may

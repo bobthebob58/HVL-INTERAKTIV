@@ -17086,8 +17086,9 @@ Canvas;</li>
 on the lock of an activity they have no part in;</li>
 <li>a failed removal of an archived activity left no reason in the log, only a count, and an audit row that failed
 after a removal left no trace;</li>
-<li>the audit-row deletion ran every two hours after a start, not hourly: its first run, five minutes in, took the
-hour&#39;s lease, so the next hourly tick was skipped. The removal of archived activities had no early first run;</li>
+<li>the audit-row deletion skipped its first hourly tick after every start: its first run, five minutes in, took
+the hour&#39;s lease, so the work ran after five minutes, next after two hours, and hourly from there. The removal
+of archived activities had no early first run;</li>
 <li>no test ran the removal job as the server wires it (the storage&#39;s delete under the Redis lock).</li>
 </ul>
 </li>
@@ -17156,6 +17157,8 @@ request sent from the dialog is refused.</li>
 was open by then; it now closes only its own. The «working» line stayed after a success and was missing when the
 dialog was opened again for an activity whose hand-over was still on its way; it now follows the hand-overs that
 are on their way, and a refusal shows only while the dialog is open for the activity it is about.</li>
+<li><strong>After the second read (2026-12-02):</strong> when the list could not be fetched after an action on <code>/admin</code>, the focus
+still fell to the top of the page: the line that says so now lies in the focus region and takes the focus.</li>
 <li><strong>Test:</strong> 20 component tests that failed first (two presses with a slow count, a late count, the words in three
 languages; focus after an archive, a restore, a hand-over that empties the row and the last page, and on a
 refusal; the dialog&#39;s «working» line and a late refusal; a restore with another list arriving, on both pages; a
@@ -17227,6 +17230,22 @@ Next.js sets for a build does not. A start that fails exits 1.</li>
 <li><strong>Test:</strong> <code>tools/ticket-check</code>&#39;s tests (the addresses and numbers above, and the false alarms that must still
 pass); a test that starts the built preview as the command does; the dependency check&#39;s test of a dev container by
 tag; the CODEOWNERS test.</li>
+<li><strong>After the second read (2026-12-02):</strong><ul>
+<li><strong>The Docker smoke script&#39;s verdict (NFR-007).</strong> <code>deploy/smoke/dockerSmoke.sh</code> printed «✓ docker smoke passed»
+and exited 0 when a TERM or an INT stopped it, since its clean-up then read a status of 0; it was seen when the
+first full gate of these steps was stopped. A TERM now exits 143 and an INT 130, so an interrupted run says
+«failed». Tested by the script&#39;s own trap lines around a wait, and by stopping a real run by hand.</li>
+<li><strong>A dev container starts from its pinned image only.</strong> <code>build</code>, <code>dockerFile</code> and <code>dockerComposeFile</code> are
+refused, with or without an image: the file they name would decide what the container starts from, and no
+digest holds it. A <code>//</code> comment ends at a carriage return too, so an <code>image</code> after one cannot hide from the
+check.</li>
+<li><strong>One more number shape:</strong> the date with its year in full and then the five digits (<code>01.01.1990 12345</code>).</li>
+<li><strong>What the ticket check still misses, and over-refuses, is written down</strong> in <code>tools/ticket-check/README.md</code>: an
+address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses
+some ordinary text (a date followed by five digits, a bank account number). A refused ticket goes back to
+support; a missed one is what the accepter&#39;s reading is for (D-186).</li>
+</ul>
+</li>
 </ul>
 
 </section>
@@ -23408,9 +23427,10 @@ activity has been opened from Canvas, so it is a lower bound: the contract says 
 names Canvas (step 71). A restore is refused before the activity&#39;s write lock is taken and decided again under
 it. A failed removal of an archived activity is logged with the activity&#39;s ID and the error; a removal whose
 audit row cannot be written is logged and counts as removed. A leased job may name a first run whose lease ends
-before the first regular tick: the audit rows&#39; deletion ran every two hours after a start (its first run took
-the hour&#39;s lease), and runs hourly now; the removal of archived activities gets a first run after ten minutes. A
-test runs the removal job with the server&#39;s own wiring: the files, then the row, holding the Redis lock.</li>
+before the first regular tick: the audit rows&#39; deletion skipped its first hourly tick after every start (its first
+run took the hour&#39;s lease), and runs at every tick now; the removal of archived activities gets a first run
+after ten minutes. A test runs the removal job with the server&#39;s own wiring: the files, then the row, holding
+the Redis lock.</li>
 <li><strong>Step 71, the web app (D-190, PROD-016, PROD-017, AUTH-003, UD-006).</strong> The archive question opens at once for
 the activity that was pressed, says Canvas is being checked, and fills the count in only if it still asks about
 that activity; before, a press on a second activity replaced an open question, and «Arkiver» archived the second.
@@ -23423,8 +23443,8 @@ focus rule and the restore guard are files of their own.</li>
 <li><strong>Step 72, the H5P theme (D-191, UD-013, UD-005, LTI-010).</strong> In an editor field with several inputs and one
 message (the «From – To» of every Interactive Video interaction), each input points at the message and none is
 called invalid; before, the first input was, whichever was wrong. A button H5P shows as its icon alone beside
-the score bar on a phone is a 48 px circle (measured in Chromium: 36 × 48 px before). A send the server takes
-ends the pause after failures. The editor&#39;s announcement region is no longer made in a learner&#39;s player page.
+the score bar on a phone is a 48 px circle (measured in Chromium: 36 × 48 px before). An answer that settles a
+batch (taken, or refused for good) ends the backoff after failures; a pause the server asked for runs out. The editor&#39;s announcement region is no longer made in a learner&#39;s player page.
 The README lists all eight scripts, and a test holds its list to the server&#39;s.</li>
 <li><strong>Step 73, the tools (D-192, NFR-010, NFR-008, NFR-009).</strong> The ticket check&#39;s rule from the same day that a place
 starts with a letter let real addresses through (<code>ola@3t.no</code>), and numbers written <code>010190/12345</code> or

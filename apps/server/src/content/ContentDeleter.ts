@@ -77,7 +77,7 @@ export class ContentDeleter implements ContentDeletion {
           },
         });
       } catch (error) {
-        // WHY: the activity is gone and cannot be removed again; the log keeps what the audit table could not.
+        // WHY: the activity is gone and cannot be removed again; the log keeps its ID and the error, no more.
         this.deps.logger?.error(
           { contentId: row.id, err: error },
           'archived activity removed, but its content.delete audit row was not written',

@@ -6034,9 +6034,10 @@ Append one entry per session: date, session, what was done, gate output, and any
     names Canvas (step 71). A restore is refused before the activity's write lock is taken and decided again under
     it. A failed removal of an archived activity is logged with the activity's ID and the error; a removal whose
     audit row cannot be written is logged and counts as removed. A leased job may name a first run whose lease ends
-    before the first regular tick: the audit rows' deletion ran every two hours after a start (its first run took
-    the hour's lease), and runs hourly now; the removal of archived activities gets a first run after ten minutes. A
-    test runs the removal job with the server's own wiring: the files, then the row, holding the Redis lock.
+    before the first regular tick: the audit rows' deletion skipped its first hourly tick after every start (its first
+    run took the hour's lease), and runs at every tick now; the removal of archived activities gets a first run
+    after ten minutes. A test runs the removal job with the server's own wiring: the files, then the row, holding
+    the Redis lock.
   - **Step 71, the web app (D-190, PROD-016, PROD-017, AUTH-003, UD-006).** The archive question opens at once for
     the activity that was pressed, says Canvas is being checked, and fills the count in only if it still asks about
     that activity; before, a press on a second activity replaced an open question, and «Arkiver» archived the second.
@@ -6049,8 +6050,8 @@ Append one entry per session: date, session, what was done, gate output, and any
   - **Step 72, the H5P theme (D-191, UD-013, UD-005, LTI-010).** In an editor field with several inputs and one
     message (the «From – To» of every Interactive Video interaction), each input points at the message and none is
     called invalid; before, the first input was, whichever was wrong. A button H5P shows as its icon alone beside
-    the score bar on a phone is a 48 px circle (measured in Chromium: 36 × 48 px before). A send the server takes
-    ends the pause after failures. The editor's announcement region is no longer made in a learner's player page.
+    the score bar on a phone is a 48 px circle (measured in Chromium: 36 × 48 px before). An answer that settles a
+    batch (taken, or refused for good) ends the backoff after failures; a pause the server asked for runs out. The editor's announcement region is no longer made in a learner's player page.
     The README lists all eight scripts, and a test holds its list to the server's.
   - **Step 73, the tools (D-192, NFR-010, NFR-008, NFR-009).** The ticket check's rule from the same day that a place
     starts with a letter let real addresses through (`ola@3t.no`), and numbers written `010190/12345` or
