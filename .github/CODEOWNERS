@@ -34,6 +34,7 @@
 /tools/privacy/ @bobthebob58
 /tools/spec-site/ @bobthebob58
 /tools/spec-trace/ @bobthebob58
+/tools/ticket-check/ @bobthebob58
 
 # The image, the app stack and its smoke test
 /deploy/ @bobthebob58

@@ -1,0 +1,6 @@
+# The "New issue" chooser for the private ticket place (D-186, NFR-010). Copy it into that place's
+# .github/ISSUE_TEMPLATE/config.yml beside ticket-form.yml, so a ticket can only be filed with the form.
+# PRIVACY: GitHub enforces a form's required fields in public repositories only, so in the private place the form's
+# privacy tick is a reminder; blank issues off keeps every ticket on the form, and tools/ticket-check refuses the
+# personal data a check can recognise. Checked by tools/ticket-check/test/ticketForm.test.mjs.
+blank_issues_enabled: false

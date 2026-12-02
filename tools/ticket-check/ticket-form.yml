@@ -1,0 +1,51 @@
+# The form support files a problem ticket with in the private ticket place (D-186, NFR-010). Copy it into that
+# place's .github/ISSUE_TEMPLATE/, with ticket-chooser.yml as config.yml; it is never offered in this public
+# repository. It has no personal fields: the person's name and address stay in the support mailbox, and
+# tools/ticket-check refuses a ticket that holds them. GitHub enforces `required` in public repositories only, so in
+# the private place the privacy tick is a reminder.
+name: Sak frå brukarstøtta
+description: Ein problemrapport om HVL Interaktiv, utan personopplysningar.
+title: 'Sak: '
+labels: ['sak']
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Skriv berre om problemet. Namn, e-postadresser, Feide-ID og fødselsnummer skal ikkje stå her: dei blir
+        verande i e-posten hos brukarstøtta. Ein kontroll avviser saka om ho inneheld slike opplysningar, og då må ho
+        reinskast før nokon arbeider vidare med ho.
+  - type: textarea
+    id: kva-skjedde
+    attributes:
+      label: Kva skjedde, og kva venta personen?
+      description: Med dine eigne ord eller dei frå rapporten, utan namn.
+    validations:
+      required: true
+  - type: input
+    id: side
+    attributes:
+      label: Side
+      description: Stien frå «Tekniske opplysningar», til dømes /aktivitet/… eller /app/….
+  - type: input
+    id: nettlesar
+    attributes:
+      label: Nettlesar og eining
+      description: Til dømes Chrome på Windows, Safari på iPhone.
+  - type: textarea
+    id: steg
+    attributes:
+      label: Steg for å få det til å skje
+      description: Eitt steg per linje, så langt rapporten seier det.
+  - type: textarea
+    id: tekniske
+    attributes:
+      label: Tekniske opplysningar
+      description: Lim inn blokka «Tekniske opplysningar» frå e-posten, utan noko anna frå e-posten.
+      render: text
+  - type: checkboxes
+    id: personvern
+    attributes:
+      label: Personvern
+      options:
+        - label: Eg har fjerna namn, e-postadresser og andre personopplysningar.
+          required: true
