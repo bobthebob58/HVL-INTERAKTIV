@@ -139,6 +139,20 @@ change. A key ring is `id=base64,…` with the current key first; the three-step
 The LTI tool's key pair per Canvas is made and stored by the server (encrypted with `DATA_ENCRYPTION_KEYS`, D-056).
 Replacing the pair itself is not automated; if it may have leaked, treat it as an incident (section 7).
 
+### 4.1 The operations calendar
+
+The dates on which something falls due: a certificate, a Feide client secret or a Canvas key that runs out, and the
+yearly steps above. HVL IT keeps this table; the weekly facts read it every Monday (`NFR-009`, D-185) and list a date
+under «Needs a decision» when it has passed or is within 30 days, and under «Watch» within 60 days. Write a date as
+`YYYY-MM-DD`, or a yearly day as `yearly MM-DD, done YYYY`. **Dates and what falls due only, never a secret or a
+key.** When a one-off step is done, change its date to the next one; when a yearly step is done, change its `done` to
+the year it was done. A yearly step falls due on its day the year after its `done` year, and once that day has passed it
+stays under «Needs a decision», also after New Year, until its `done` names a later year.
+
+| Date | What falls due | Who |
+|---|---|---|
+| yearly 08-01, done 2026 | Next academic year's `PSEUDONYM_SECRETS` added (above); nothing to do in 2026, before the service is deployed | HVL IT |
+
 ## 5. The yearly purge and data-subject requests
 
 Both CLIs are the server's own scripts: run them from `apps/server`, with the server's environment.

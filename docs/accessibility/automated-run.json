@@ -1,9 +1,9 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2026-12-01",
-  "commit": "c342efc81ff1e5fef9b86d3d97c4af92e58b5775",
-  "worktree": "with uncommitted changes",
+  "date": "2026-12-02",
+  "commit": "080b172635a0ddf66abfbc46e3f3d612b4ff7ae9",
+  "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
     "files": 26,
@@ -172,7 +172,7 @@
       {"group":"[UD-030] axe on the læringsdesign studio › light","title":"[UD-030][PROD-014] signed in: Sjekk og publiser with the repetition suggestion has no serious or critical violation","status":"passed"}
     ],
     "axeWarmLook.a11y.test.ts": [
-      {"group":"[UD-030] axe and the sizes of the warmer look","title":"[UD-005] in the player on a phone, answer rows and buttons are 48 px high and the progress dots 24 px apart","status":"passed"},
+      {"group":"[UD-030] axe and the sizes of the warmer look","title":"[UD-005] on a phone, answer rows and buttons are 48 px, a chosen row stands out, dots are 24 px apart","status":"passed"},
       {"group":"[UD-030] axe and the sizes of the warmer look › dark","title":"[INS-008] the Innsikt tab with its tiles and rounded bars, desktop","status":"passed"},
       {"group":"[UD-030] axe and the sizes of the warmer look › dark","title":"[INS-008] the Innsikt tab with its tiles and rounded bars, phone","status":"passed"},
       {"group":"[UD-030] axe and the sizes of the warmer look › dark","title":"[LTI-012] a learner’s Canvas page with the note under the player, desktop","status":"passed"},
@@ -1021,7 +1021,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1885,"scans":186},
+      {"rule":"color-contrast","impact":"serious","elements":1885,"scans":187},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]

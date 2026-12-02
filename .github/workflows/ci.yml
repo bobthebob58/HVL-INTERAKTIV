@@ -1,5 +1,5 @@
-# CI: the Session gate from docs/EVALUATOR-GUIDE.md §5, on every push to main and every pull request, in five parallel
-# parts that one last job, «Session gate», decides as one (D-161).
+# CI: the Session gate from docs/EVALUATOR-GUIDE.md §5, on every push to main and every pull request, and on main every
+# Monday and by hand (D-185), in five parallel parts that one last job, «Session gate», decides as one (D-161).
 # Requirements: NFR-004 (typecheck, lint, tests, traceability), SEC-007 (pins, lock file, workflow pins, audit), NFR-005 (licences),
 # DATA-001 (data inventory), H5P-001 (verified H5P client files and the boot check), D-023 (services), SEC-006
 # (the fail-closed scanner and its settings probe against a strict and a lax clamd), UD-040 (the conformance report
@@ -12,12 +12,19 @@ on:
   push:
     branches: [main]
   pull_request:
+  # WHY: every Monday at 03:47 UTC on main too, whether or not anything was merged, so a build broken from outside
+  # (a pinned commit gone, an image or a download moved) shows within a week; and by hand (NFR-009, D-185).
+  schedule:
+    - cron: '47 3 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # WHY: the event in the group keeps a weekly or by-hand run on main and the run of a merge apart, so neither
+  # cancels the other; a newer push still cancels an older one (D-185).
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -1,0 +1,81 @@
+# Weekly facts: every Monday, after CI's and Docker's weekly runs, the facts for the weekly report (NFR-009, D-185).
+# A job gathers them with Node alone (tools/factory): newer releases than the code's pins, the advisory exceptions
+# and the operations calendar by how soon they end, main's rules, and the upstream drafts not yet filed. It writes
+# them to the run's summary and keeps them as a run file; the run fails when «Needs a decision» has an entry, and
+# GitHub sends its notice of a failed scheduled run to the account its notification settings name.
+# A second job scores the repository's supply-chain practices with OpenSSF Scorecard and keeps its result as a run
+# file. The AI's weekly run reads both files; it never changes this workflow's result.
+# SECURITY: no trigger runs this for a pull request, so no outside code runs here; the token only reads; nothing is
+# installed, so no dependency's code runs; nothing is published.
+name: Weekly facts
+
+on:
+  schedule:
+    # WHY: Mondays 05:17 UTC, after CI (03:47) and Docker (04:07) have finished their weekly runs, and away from the
+    # full hour, when many scheduled runs start at once.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# WHY: a run by hand waits for a scheduled one instead of cancelling it, so the weekly result is never lost.
+concurrency:
+  group: weekly-facts
+  cancel-in-progress: false
+
+jobs:
+  facts:
+    name: Facts for the weekly report
+    runs-on: ubuntu-24.04
+    # WHY: about a hundred tag listings, eight at a time, and two registry reads take a minute or two.
+    timeout-minutes: 15
+    steps:
+      # SECURITY: no step pushes or fetches with the job's token, so checkout leaves none on disk.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Gather the week's facts (NFR-009)
+        # SECURITY: the token reads main's rules; tools/factory sends it to api.github.com only.
+        run: node tools/factory/cli.mjs --out weekly-facts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Keep the facts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: weekly-facts
+          path: weekly-facts
+          if-no-files-found: ignore
+
+  scorecard:
+    name: OpenSSF Scorecard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # SECURITY: the Scorecard image by digest, not the published action, whose action.yaml names the image by a tag
+      # that can be moved (D-145, D-185). Nothing is published; the result stays a run file. The weekly facts list a
+      # newer release, since Dependabot does not update a docker:// reference.
+      - name: Score the repository's supply-chain practices
+        uses: docker://ghcr.io/ossf/scorecard-action@sha256:1e1481c65fc2407d3fd6ab18a23c741eb4d1c0d9359ebafc4b3ab13aa61d8627 # v2.5.0
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: false
+          repo_token: ${{ github.token }}
+      - name: Keep the score
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard
+          path: scorecard.json
+          if-no-files-found: ignore

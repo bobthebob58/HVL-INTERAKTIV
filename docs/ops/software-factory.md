@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **Planned, not yet in effect.** Agreed with the owner on 2026-11-30; built as steps 66–68, alongside the pilot, not instead of it. Its decision is written when step 66 builds it |
+| **Status** | **In effect in part.** Agreed with the owner on 2026-11-30; built as steps 66–68, alongside the pilot, not instead of it. Step 66 built the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. Steps 67 and 68, the tickets and the monthly report, follow (the plan the owner approved on 2026-12-02) |
 | **Owner** | The system's named owner at HVL: the project owner, for now. The owner approves every merge and every deployment, and forwards the reports to HVL IT |
 | **Who** | The owner; HVL IT (who deploy and run the service, [runbook.md](runbook.md)); HVL's support (who file problem reports); an AI assistant that proposes changes |
 | **Builds on** | The step routine in [PROGRESS.md](../../PROGRESS.md) (tests first, a check before every push, a second read); GitHub's checks ([ci.yml](../../.github/workflows/ci.yml), [docker.yml](../../.github/workflows/docker.yml), [audit.yml](../../.github/workflows/audit.yml)); Dependabot ([dependabot.yml](../../.github/dependabot.yml)); code scanning (D-150) |
@@ -16,21 +16,31 @@ merges, never deploys, and never sees a student's data.
 
 ## 2. What runs, and when
 
-### Weekly (step 66, before the pilot starts)
+### Weekly (step 66, before the pilot starts; in effect, D-185)
+
+**How:** `ci.yml` and `docker.yml` run on `main` every Monday as well as on every change, and «Weekly facts»
+([.github/workflows/factory.yml](../../.github/workflows/factory.yml), [tools/factory](../../tools/factory/README.md))
+runs after them: it gathers, with fixed and tested code, what the list below can take from files and public sources,
+and scores the repository with OpenSSF Scorecard. Its run fails when something needs a decision, so GitHub's own notice
+reaches the owner. The AI's weekly run starts from these files. GitHub switches off a public repository's scheduled
+runs after 60 days without activity, so the AI's weekly run also checks that «Weekly facts» ran this week.
 
 - **GitHub runs the fixed checks** on `main`: the full check of every pull request, the accessibility suite with its
   recorded report, the dependency and security advisory check, the image build and its smoke test, and the checks
   that catch drifted documents (doc-lint, the traceability file, the spec website, the conformance report).
 - **The AI then reads the results and looks for:**
-  - new releases of H5P Core and the editor, the 120 pinned content-type libraries, `@lumieducation/h5p-server` and
+  - new releases of H5P Core and the editor, the 100 H5P libraries the content types use (120 pins), `@lumieducation/h5p-server` and
     `ltijs`, and which of our local fixes each would need rechecked (D-003, D-005, D-022);
-  - documents that have drifted from the code (counts, decision numbers, file references);
+  - documents that have drifted from the code (counts, decision numbers, file references), which the weekly full check
+    catches;
   - accepted advisory exceptions that expire soon (at most 120 days, D-145) and the image-size exceptions
     (2027-03-27);
   - Dependabot pull requests that are waiting;
   - the drafts of the reports owed to H5P (`docs/upstream/`) and whether H5P has answered;
-  - dates in the operations calendar: the yearly pseudonym key rotation ([yearly-purge.md](yearly-purge.md)) and the
-    expiry of the Canvas and Feide keys and certificates, read from settings, never from the secrets themselves;
+  - dates in the operations calendar ([runbook.md](runbook.md) §4.1, kept by HVL IT): next year's pseudonym secret
+    ([yearly-purge.md](yearly-purge.md)) and the expiry of the Canvas and Feide keys and certificates, written there as
+    dates, never read from the settings or the secrets themselves;
+  - whether `main`'s rules still require a pull request and «Session gate» and block force-pushes and deletion;
   - once HVL provides a test Canvas, a weekly run of the live Canvas and Feide check (`npm run test:live`).
 - **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«All fine»**. It is short, in
   plain language, and goes by email to the owner, who forwards it to HVL IT.
@@ -74,15 +84,21 @@ merges, never deploys, and never sees a student's data.
 - A security finding goes to a private place: GitHub's private security advisories for this repository, or the
   owner's private register (D-117). Public text, reports and tickets name a finding only once it is repaired, as the
   rule the code then enforces.
-- Outsiders can report a weakness privately through GitHub's private vulnerability reporting (to be switched on in
-  step 66).
+- Outsiders can report a weakness privately through GitHub's private vulnerability reporting (on since 2026-11-27,
+  [SECURITY.md](../../SECURITY.md)).
 
 ### 3.3 A person approves every merge and every deployment
 
-- **`main` is protected:** a pull request needs the owner's approval and green checks before it can merge (a GitHub
-  setting the owner switches on). The AI can open pull requests; it cannot approve or merge them.
-- **Changes to the checks themselves** (`.github/`, the check scripts, `CLAUDE.md`) need the owner's explicit review,
-  named in the pull request (a `CODEOWNERS` file, step 66).
+- **`main` is protected:** a change needs a pull request and the green check «Session gate», and force-pushes and
+  deletion are blocked (GitHub's ruleset; the weekly facts check that it still holds, D-185).
+- **As found in step 66:** the AI works through the owner's GitHub connection, so its pull requests are opened under
+  the owner's account. GitHub cannot tell them from the owner's own, and it does not let an author approve their own
+  pull request, so no approving review is required yet. «The AI never merges» rests on the owner's click on «Merge»
+  and on the AI's standing rules (it never approves or merges). When a second person maintains the code, `main`'s
+  ruleset gains one approving review and review from code owners (Q36).
+- **Changes to the checks themselves** (`.github/`, the check tools, `deploy/`, `CLAUDE.md`, `.claude/`) name the owner
+  as code owner ([.github/CODEOWNERS](../../.github/CODEOWNERS)): GitHub asks the owner to review a change someone else
+  proposes, and a pull request that touches them says so.
 - **Deployments stay manual** and in HVL IT's hands. The AI has no deployment keys, no production secrets and no
   access to HVL's servers.
 
@@ -106,11 +122,10 @@ An AI that reads tickets and writes code is a new way in. These are the threats 
 | **Personal data reaches the AI** | §3.1: no access to production, tickets without personal fields and a check that refuses addresses and Feide IDs |
 | **No one notices that something went wrong** | Every AI action is a commit, a pull request or a comment with its attribution; the weekly report lists them; GitHub keeps the history |
 
-**Also planned in step 66:**
-- an OpenSSF Scorecard run, a weekly score of the repository's supply-chain practices;
-- private vulnerability reporting;
-- a short risk assessment of the factory with HVL IT, and a note to HVL's data protection officer that the AI
-  processes code and cleaned tickets only.
+**Done in step 66 (D-185):** an OpenSSF Scorecard run every Monday, a score of the repository's supply-chain practices
+kept as a run file and never published; private vulnerability reporting was already on (since 2026-11-27).
+**Still to do:** a short risk assessment of the factory with HVL IT (Q36), and a note to HVL's data protection officer
+that the AI processes code and cleaned tickets only (step 67).
 
 ## 5. What this document leaves out on purpose
 

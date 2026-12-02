@@ -1,0 +1,41 @@
+/**
+ * cli — `npm run factory:weekly`: one run of the weekly facts (D-185) from the command line, printed, with the run's
+ * exit code.
+ *
+ * Why: NFR-009's «Weekly facts» workflow runs this every Monday with Node alone; a person can run it the same way.
+ * Spec: NFR-009
+ * Invariants:
+ *   - Options: `--out <folder>` (default `weekly-facts`), `--repository <owner/repo>` (default `GITHUB_REPOSITORY`).
+ *   - The token is read from `GITHUB_TOKEN` and handed to ./factorySources.mjs, which sends it to GitHub's API only.
+ *   - Exit 1 when «Needs a decision» has an entry, after the files and the summary are written (./weeklyRun.mjs).
+ * Collaborators: ./weeklyRun.mjs, ./factorySources.mjs, .github/workflows/factory.yml.
+ * Tests: tools/factory/test/weeklyReport.test.mjs (./weeklyRun.mjs); the workflow's own run.
+ */
+import { parseArgs } from 'node:util';
+import { githubJson, gitHead, gitTags, npmLatest } from './factorySources.mjs';
+import { runWeekly } from './weeklyRun.mjs';
+
+const { values } = parseArgs({
+  options: { out: { type: 'string', default: 'weekly-facts' }, repository: { type: 'string' } },
+});
+const repository = values.repository ?? process.env.GITHUB_REPOSITORY;
+const token = process.env.GITHUB_TOKEN;
+
+const run = await runWeekly({
+  root: new URL('../../', import.meta.url),
+  today: new Date().toISOString().slice(0, 10),
+  out: values.out,
+  summaryFile: process.env.GITHUB_STEP_SUMMARY,
+  sources: {
+    npmLatest: (name) => npmLatest(name),
+    gitTags: (address) => gitTags(address),
+    gitHead: (address) => gitHead(address),
+    mainRules: () => {
+      if (!repository) throw new Error('no repository named');
+      return githubJson(`/repos/${repository}/rules/branches/main`, { token });
+    },
+  },
+});
+process.stdout.write(run.report);
+if (run.exitCode !== 0) console.error('A decision is due: see «Needs a decision» above.');
+process.exitCode = run.exitCode;

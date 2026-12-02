@@ -365,6 +365,17 @@ build or image.
 - **Verify:** the preview's own tests and one browser test on the built web app; the deploy files' ignore list.
 - **Added (D-184, 2026-12-01):** at the owner's request.
 
+#### NFR-009 · SHOULD · S6 · Maintenance with a weekly check and a person who decides
+The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
+and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
+out, and the main branch's rules. A person merges every pull request and HVL deploys every release; the AI that helps
+never merges, deploys or reads personal data ([docs/ops/software-factory.md](../ops/software-factory.md)).
+- **Acceptance:** the full check, the image build and the facts run on `main` every week; the facts sort each item
+  into «Needs a decision», «Watch» or «All fine»; a loosened rule on `main` or an exception that ends within 30 days is
+  a decision; the job that gathers the facts only reads, and installs nothing; the checks' own files name a code owner.
+- **Verify:** `tools/factory`'s tests; the workflows' schedules.
+- **Added (D-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
+
 ---
 
 ## 7. Scope boundaries

@@ -43,7 +43,7 @@
   `xapiBatching.js`, `xapiSending.js`, `xapiBridge.js`) runs only in the top player document, for learners (D-102).
 - `content/`: ALU-editable YAML/Markdown (phases, patterns, guide text, portfolio templates; D-083). No code.
 - `tools/`: `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy`, `h5p-core`, `seed`,
-  `mock-platform` (S3: mock OIDC + LTI platform for tests).
+  `mock-platform` (S3: mock OIDC + LTI platform for tests), `factory` (the weekly facts, D-185).
 - `docs/specs/`: 00 product/pedagogy · 01 H5P/security · 02 auth/LTI/AGS · 03 WCAG/validator ·
   04 læringsdesign/mappe · 05 insight/privacy. **Load ONLY the specs named for the active session in PROGRESS.md.**
 
@@ -58,6 +58,7 @@
 - H5P client files: `npm run h5p:fetch-core` · Real content types from GitHub (D-078): `npm run h5p:fetch-libraries` · H5P boot check: `npm run boot-check --workspace apps/server`
 - Studio and mappe content (`content/`): `npm run content:check` (from S5) · Seed content types (offline): `npm run seed:libraries` · Library folder build-secret check: `npm run libraries:check` · clamd settings check: `npm run clamd:check` · API docs: `npm run docs:api` · Hub probe (spike, on demand): `NODE_USE_ENV_PROXY=1 npm run hub:check`
 - Spec website: `node tools/spec-site/buildSpecSite.mjs` (regenerate after any doc change; `--check` in CI)
+- Weekly facts (newer releases, ending exceptions and dates, `main`'s rules; D-185): `NODE_USE_ENV_PROXY=1 npm run factory:weekly`
 - Local services: `docker compose up -d`
 
 ## 4. SESSION PROTOCOL
