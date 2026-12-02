@@ -8883,9 +8883,13 @@ loading of one spec per session are kept.
     restart, and «Kilden er kryptert.» for an encrypted video); the Bokmål file gets the same four entries.
     Documentation Tool's two step labels are written alike («Førre steg i dokumentasjonen», «Neste steg i
     dokumentasjonen»).
-  - **The editor names a field by the word the learner now meets.** In Bokmål H5P's own names of three of those
+  - **The editor names a field by the word the learner now meets.** In Bokmål H5P's own names of four of those
     fields still said «Prøv igjen» and «tidsbruk»; the Bokmål file gets four entries for them («Navn på «Start
-    på nytt»-knappen», «Tekst foran tidspunktet i videoen»). The Nynorsk file had such entries already.
+    på nytt»-knappen», «Tekst foran tidspunktet i videoen»). The Nynorsk file had entries for Interactive Book's
+    two; its two for the video's times («Namn på tida no», «Namn på samla tid») are rewritten to match («Tekst
+    framfor tidspunktet i videoen», «Tekst framfor lengda på videoen»). The three fields beside them, the words
+    for hours, minutes and seconds when a time is read out, were named «Tidsbruk oppgitt i timar …» by H5P in
+    both languages; both files get an entry for each («Ordet for timar når ei tid blir lesen opp»).
   - **One added entry does not reach a learner.** Interactive Video's end screen reads another key than its field
     for a scored row, so that row stays English whatever the field holds (registered in
     `apps/server/a11y/support/upstreamRegister.ts`). The entry corrects what the editor shows in the field and what
@@ -8896,7 +8900,7 @@ loading of one spec per session are kept.
   in several hundred texts, and an inconsistent draft shows them where a choice is needed.
 - **Consequences:** an activity saved before this keeps its texts, since H5P stores a text with the activity; the
   editor's own words and new activities get the corrected ones.
-- **Test:** a test names each corrected and added entry with its text (44 rows), and failed on the files as they
+- **Test:** a test names each corrected and added entry with its text (52 rows), and failed on the files as they
   were; `npm run content:check` and the texts' coverage tests.
 
 ### D-194 · Step 75: the papers' figures are corrected, and a test holds every pointer to a file and line (NFR-004)
@@ -8916,37 +8920,50 @@ loading of one spec per session are kept.
     or without an extension (`deploy/Dockerfile:22`). So eight independent read-only passes read all 471 pointers
     against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
     it short by a line or two. Each is corrected. About 60 further places named lines in words («`PROGRESS.md`,
-    lines 492–493»), about 40 of them stale; they are written as pointers now.
+    lines 492–493»), about 40 of them stale; they are written as pointers now. A further independent read of the
+    corrections found each of the 174 changed pointers on the lines its sentence means.
   - Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch's token
     in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub's checks run (also
-    weekly and by hand, D-185).
+    weekly and by hand, D-185) and that its daily run has run.
   - **A record and a test keep them true.** `tools/doc-lint/pointerRecord.json` holds, for every pointer in the
-    living papers, the text it points at: the line, and for a range its first and its last line. A test fails
-    when the pointed-at lines no longer hold that text, and says where the text is now.
+    living papers, the text it points at: the line, and for a range its first and its last line; and how many
+    times the paper names those lines, when more than once. A test fails when the pointed-at lines no longer hold
+    that text, and says where the text is now.
   - **What is held:** a pointer in a paper directly in `docs/assurance`, `docs/ops`, `docs/privacy`,
     `docs/handoff`, `docs/testing` or `docs/accessibility`, written as a path, a colon and lines, with or without
-    backticks; the path from the repository root, from `apps/server` or `apps/web`, or a file's name that only
-    one file git tracks has. A name that fits two files, a pointer that starts on an empty line, and lines named
-    in words (which nothing could hold) fail the test. A path that climbs out of the repository (`..`) names
-    nothing, so no file outside it is read or recorded.
-  - `npm run pointers:fix` moves a pointer only when its text is in exactly one place of the file, and never onto
-    lines that a pointer it leaves behind still names. A text that is gone or in several places is a reader's to
-    place: `npm run pointers:list` shows the text at each pointer, and `npm run pointers:record` records it after
-    it has been read.
+    backticks. The path is from the repository root, or under `apps/server`, `apps/server/src`, `apps/web` or
+    `apps/web/src`, or a file's name that only one file has. The files are the ones git tracks or would track,
+    so a path means the same file on every machine, and none outside the repository. A path written as a
+    package's file (`node_modules/…`, `LUMI/…`, `CORE/…`) is not held.
+  - **What else fails the test,** so that a pointer cannot slip out of it:
+    - a path that ends like a file and names none (mistyped, or its file renamed or removed);
+    - a name that fits two files;
+    - a pointer that starts on an empty line, or whose text is in several places of its file (it could not be
+      followed, and would pass on another place with the same text);
+    - lines the paper names more or fewer times than the record holds (one of the mentions was never read);
+    - lines named in words, in the forms `tools/doc-lint/README.md` lists.
+  - `npm run pointers:fix` moves a pointer only when its text is in exactly one place of the file. It leaves
+    lines whose number of mentions differs from the record, and never moves a pointer onto lines that a pointer
+    it leaves behind still names. A text that is gone is a reader's to place: `npm run pointers:list` shows the
+    text at each pointer, and `npm run pointers:record` records it after it has been read.
   - The dated logs' own pointers (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on
     its day. A held paper's pointer into a log is held.
 - **Rejected:**
   - Pointers without line numbers: an evaluator loses the place, which is what the papers are for.
   - A hash for each line: the record's diff then says nothing a reviewer can read.
   - Guessing where a repeated text went from the pointers around it. It was built first, and the second read
-    showed it choosing the wrong one of two lines.
+    showed it choosing the wrong one of two lines. A pointer's text must be in one place instead.
+  - Keeping the record's entry of a file that is gone until the paper is corrected. It was built second, and the
+    read of the corrections showed three ways to get stuck on it. The paper's own path, naming no file, is the
+    problem instead, and needs no record.
   - Recording every line of a range: the record would hold whole functions. The first and last line find lines
     added to or taken from a range; a change between them that keeps both is not found.
 - **Consequences:** a change that moves a pointed-at line fails the tools tests until `npm run pointers:fix` is
   run; the record's diff shows a reviewer what each pointer points at. Recording without reading would defeat the
   test, so the command prints what it records, and the README says when to use which. **The test holds a pointer
-  to the text it was read against; it cannot tell whether that reading was right.** A pointer into a package
-  (`node_modules/…`) is not held, and lines named without the word «line» are not found.
-- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 27 unit
-  tests of finding, fixing and recording on a temporary repository. Each repair made after the reviews was shown to
-  have a test that fails with the repair removed.
+  to the text it was read against; it cannot tell whether that reading was right.** Not found: a path with none
+  of the known file endings that names no file; lines named without the word «line»; a change inside a range
+  that keeps its first and last line.
+- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 30 unit
+  tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
+  repair made after the reviews has a test that fails with it removed (29 mutation checks).

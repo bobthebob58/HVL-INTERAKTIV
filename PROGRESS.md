@@ -6171,3 +6171,119 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project tools                     878 passed (113 files)
   $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 242 s
   ```
+- **2026-12-02 · Steps 74 and 75 (D-193, D-194; H5P-008, NFR-004): H5P's texts corrected, and every pointer in the
+  papers read and held by a test** — the second of the two pull requests of the plan approved on 2026-12-02.
+  - **GitHub's results since the last entry:** pull request #65 (steps 69 to 73): «CI» 46932248725 and «Docker»
+    46932248846 passed, and it was merged as `f2080a9`. On `main` after the merge «CI» 46935910769 and «Docker»
+    46935911014 passed. «Weekly facts», started by hand on `main` (run 46935803035), passed: all 122 pinned tags
+    and commits are upstream as pinned, nothing needs a decision, and the job printed the Scorecard score, 6.5 of
+    10 (Maintained 0, Code-Review 0, CII-Best-Practices 0, Branch-Protection 3, Vulnerabilities 3, Contributors 3,
+    Security-Policy 4; ten checks at 10).
+  - **Step 74, the H5P texts (D-193, H5P-008).** The review read all 3,483 Nynorsk and Bokmål texts in
+    `content/h5p-tekstar`. Eight said something else than their button or setting does and are corrected («Opasitet»
+    for opacity, which said the opposite; «Rett» and «Feil» where True/False's own buttons say so; «Hake» and
+    «Kryss» for Image Hotspots' icons; the years beside Edvard Munch in the Bokmål licence form; a video's current
+    time and length; Interactive Book's restart; «Neste side» in a list whose two other choices say «side»; the
+    colour of one hotspot). Five entries are added where H5P's own Norwegian is wrong or half English, and three
+    slips in the Nynorsk file are corrected. H5P's own Bokmål has four of the same faults and gets the same four
+    entries. The editor's names of the changed fields follow in both languages: Interactive Book's two in Bokmål,
+    the video's two time fields, and the three words for hours, minutes and seconds beside them, which H5P named
+    «Tidsbruk oppgitt i …». One added entry does not reach a learner: Interactive Video's end screen reads another
+    key for a scored row, which stays English (registered in `apps/server/a11y/support/upstreamRegister.ts`).
+    **No word is chosen** for about fifteen things that have two words in the files (a slide is «side»,
+    «lysbilete» and «skjermbilete»): they are open question Q38 for ALU and HVL's language advisers. The files
+    stay `status: draft`.
+  - **Step 75, the papers (D-194, NFR-004).**
+    - *Figures.* «R1 to R44» is R1 to R46 in three papers; the accessibility comparison says 682 tests and «12
+      rules, and 11 hints that only advise», and is brought up to step 72; the Nynorsk comparison says 747 texts.
+    - *Pointers.* A first pass looked up, in each paper's history, the text every `file:line` pointer was written
+      for, and moved 140. The independent second read then showed that this pass had put some on the wrong lines
+      and that the new check did not see about 65 pointers at all. So eight independent read-only passes read all
+      471 pointers of the seven assurance papers against the sentence each stands in: **106 were wrong** (74 on
+      other lines than the sentence means, 32 cutting it short by a line or two), and about 60 further places
+      named lines in words, about 40 of them stale. All are corrected and written as pointers; the papers hold
+      539 pointers now. Sentences are corrected where the pointed-at code had changed what they say: a
+      launch's token in an address (`docs/assurance/architecture.md`, TB2), when GitHub's checks run and that the
+      daily run has run (`docs/assurance/threat-model.md`, T-90 and T-92; `docs/assurance/how-it-was-built.md`
+      §5.1; `docs/assurance/README.md`).
+    - *The tool.* `tools/doc-lint/pointerRecord.json` holds the text each pointer was read against (a range: its
+      first and last line) and how many times the paper names those lines, and a test fails when the pointed-at
+      lines no longer hold it. It holds pointers written with or without backticks, from the root, from
+      `apps/server` or `apps/web` (and their `src`), or by a file's name that only one file has; the files are the
+      ones git tracks, on every machine. It also fails on a path that ends like a file and names none, a name that
+      fits two files, a pointer on an empty line, a text that is in several places of its file, lines named more
+      or fewer times than recorded, and lines named in words. `npm run pointers:fix` follows text that is in
+      exactly one place and never moves a pointer onto lines that a pointer it leaves behind still names;
+      `pointers:list` shows the text at each pointer; `pointers:record` records after reading. **The test holds a
+      pointer to the text it was read against; it cannot tell whether that reading was right.**
+  - **Tests first.** The texts' test (52 rows now) failed on the files as they were, and each later group of rows
+    failed before its entries were written. The pointer test failed on the papers as they were. After each review
+    the new unit tests were written before the code they hold, and every rule and repair was then shown to have a
+    test that fails with it removed (29 mutation checks on the final tool).
+  - **Browser tests, three ways:** none is new or changed, so the rule does not apply. **Screenshots:** no page of
+    `apps/web` looks different.
+  - **Reviews.**
+    - *The code-review skill* on the first version of the tool: six points, all fixed with a failing test first
+      (a move onto lines a stale pointer names; a line the file does not have; a short path that names two files;
+      a number before a word read as a line; `pointers:fix` rewrote unchanged files; the header overstated what
+      is held).
+    - *The independent second read*, ten points, all acted on: the reader of pointers missed several forms; four
+      runbook rows, nine `PROGRESS.md` lines and one checklist item were pointed at wrongly; `pointers:fix` could
+      still bless a stale pointer at one remove (the safe moves are sifted until none is left out now); the guess
+      from neighbouring pointers chose the wrong one of two lines (removed); a look-ahead let «1, 25 times» read
+      as lines 1 and 2; lines added inside a range and a renamed file passed; four Bokmål editor labels named the
+      old words; three statements of D-193 were inexact.
+    - *The security review* (tools and texts; no code of the service changes): a paper's path with `..` could
+      name a file outside the repository, whose first line `pointers:list` would print and `pointers:record` would
+      write into the record. A path is now only looked up in the list of the repository's own files.
+    - *The second read once more,* on the corrected papers and the rebuilt tool. **The papers:** all 174 changed
+      pointers and about 45 unchanged ones were read, and none is on wrong lines; one is widened (`PROGRESS.md`
+      192–195), and five leftover statements are corrected (T-90's «has not yet run», the «When» row of
+      how-it-was-built §5.1, its «Requirements» row, TB2's «just after the launch», and two cites of the
+      accessibility run's file). **The tool,** nine points, all acted on with tests first:
+      - a moved file whose corrected pointer kept its name and line left a record entry that no command cleared:
+        the entry of a gone file is no longer kept, and a path that names no file is a problem by itself;
+      - a new pointer that shared a stale pointer's lines was moved with it: the record holds how many times the
+        paper names a pointer, and `pointers:fix` leaves lines whose count differs;
+      - a text that is in two places could pass on the wrong one: a pointer's text must be in one place, and five
+        pointers are widened;
+      - a mistyped path was silently no pointer;
+      - lines in words were found in one form only (more forms now, and the limits stated);
+      - a path into a git-ignored file was held on one machine and «gone» on another;
+      - a pointer past a file's end was recorded as empty, and a record with merge marks made every command throw;
+      - ten tests passed with their code removed (the git lookup among them);
+      - one test wrote beside its own folder.
+      On the way, one more fault of the command was seen and fixed: it ended before a long list was written when
+      its output went to a slowly read pipe (429 of 539 lines once, through `npm run`).
+      The same read found three more editor labels that say «Tidsbruk», and two Nynorsk labels that did not
+      follow the corrected words; they are in step 74 above.
+  - **Accessibility run (D-180):** the register's sentence is inside one test's reach, so
+    `a11y/upstreamRegister.a11y.test.ts` ran, and the report was regenerated.
+  - **Documents.** D-193 and D-194 (D-194 rewritten after each reading); Q38; the hand-off index, the README's
+    status and the meeting brief; `tools/doc-lint/README.md` (what is held, what to do for each message, what the
+    test does not find); `content/h5p-tekstar/README.md` (counts); each of the seven assurance papers says that
+    its line references were read on 2026-12-02 and are held by a test.
+  - **Check: the targeted check** (D-160): the steps change texts, documents and a tool, none of the things that
+    call for the full gate. Output, on the final files:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check                              exit 0: H5P texts 1807 in nn, 1019 in nb; H5P server texts 291
+                                                       in nn, 174 in nb
+  $ npm run pointers:check                             every pointer to a file and line points at its recorded text
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile && npm run check:audit      947 packages from the registry with sha512; 3 high/critical
+                                                       advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npx vitest run --project tools                     910 passed (116 files)
+  $ npx vitest run apps/server/test/learningDesign/content apps/server/test/h5p/contentTypeTitles.test.ts \
+      apps/server/test/h5p/hvlServerTextResources.test.ts                  345 passed (34 files)
+  $ npx vitest related --run <the changed texts, the register and the tool's files>   32 passed (3 files)
+  $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/upstreamRegister.a11y.test.ts   5 passed
+  $ npm run a11y:report && npm run a11y:report -- --check   exit 0
+  ```
