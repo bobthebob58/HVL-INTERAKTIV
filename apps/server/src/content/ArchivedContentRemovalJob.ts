@@ -1,5 +1,6 @@
 /**
- * ArchivedContentRemovalJob — removes the activities archived 30 days or more ago, every hour, on one server node.
+ * ArchivedContentRemovalJob — removes the activities archived 30 days or more ago, ten minutes after the start and
+ * then every hour, on one server node.
  *
  * Why: an archived activity can be restored for 30 days (PROD-016, D-181); after that its files, saved progress,
  *      results and Canvas placements go, as a delete took them before. A Redis lease (../jobs/LeasedIntervalJob.ts)
@@ -14,10 +15,16 @@
  *     within a run an activity is tried once, so ones that keep failing do not hold back the others. A run that
  *     outlasts its lease (slow storage) can overlap the next node's run; each removal holds its activity's write
  *     lock and reads it again, so none is done twice.
- *   - Each removal writes `content.delete` with no actor (./ContentDeleter.ts). The log line carries only the counts.
+ *   - Each removal writes `content.delete` with no actor (./ContentDeleter.ts). The run's own log line carries only
+ *     the counts.
+ *   - A removal that fails is logged at error level with the activity's ID and the error, so the reason for a
+ *     `failed` count can be found (D-189). PRIVACY: an ID and an error, never a title or a person.
+ *   - The first run comes ten minutes after `start()`, so a server that restarts more often than hourly still removes
+ *     what is due (../jobs/LeasedIntervalJob.ts, D-189).
  * Collaborators: ./ContentDeleter.ts, ../h5p/storage/PrismaContentStorage.ts, ../jobs/LeasedIntervalJob.ts,
  *   ../server/main.ts.
- * Tests: apps/server/test/content/archivedContentRemoval.int.test.ts
+ * Tests: apps/server/test/content/archivedContentRemoval.int.test.ts,
+ *   apps/server/test/content/archiveRepairs.int.test.ts, apps/server/test/jobs/leasedFirstRun.test.ts
  */
 import type { Logger } from 'pino';
 import type { Database } from '../infra/prismaClient.js';
@@ -31,10 +38,13 @@ import { RedisContentWriteLock } from './ContentWriteLock.js';
 export const ARCHIVE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 /** Default interval: one hour. */
 export const ARCHIVE_REMOVAL_INTERVAL_MS = 60 * 60 * 1000;
+/** Time from `start()` to the first run: ten minutes. */
+export const ARCHIVE_REMOVAL_FIRST_RUN_MS = 10 * 60 * 1000;
 /** Redis key of the lease. */
 export const ARCHIVE_REMOVAL_LEASE_KEY = 'hvli:content:archive-removal';
 /** The most activities one run removes. */
 export const ARCHIVE_REMOVAL_BATCH = 100;
+const JOB_NAME = 'archived-content-removal';
 
 /** What the removal needs. */
 export interface ArchiveRemovalDeps {
@@ -43,6 +53,8 @@ export interface ArchiveRemovalDeps {
   readonly deleter: ContentDeletion;
   /** Removes an activity's files and row (the storage's delete). */
   readonly remove: (contentId: string) => Promise<void>;
+  /** Where a failed removal is logged with its reason; the job passes its own. */
+  readonly logger?: Pick<Logger, 'error'>;
 }
 
 /** What one run did. */
@@ -81,11 +93,16 @@ export async function removeExpiredArchives(
     if (due.length === 0) break;
     for (const { id } of due) {
       tried.push(id);
-      const outcome = await deps.deleter
-        .removeArchived(id, cutoff, () => deps.remove(id))
-        .catch(() => undefined);
-      if (outcome === undefined) failed += 1;
-      else if (outcome) removed += 1;
+      try {
+        if (await deps.deleter.removeArchived(id, cutoff, () => deps.remove(id))) removed += 1;
+      } catch (error) {
+        failed += 1;
+        // WHY: a count alone says nothing about why an activity stays past its 30 days (D-189).
+        deps.logger?.error(
+          { job: JOB_NAME, contentId: id, err: error },
+          'archived content removal failed for one activity',
+        );
+      }
     }
   }
   return { removed, failed };
@@ -107,10 +124,11 @@ export class ArchivedContentRemovalJob extends LeasedIntervalJob {
   /** @param options - Database, deleter, storage delete, Redis client, logger, and an optional interval and clock. */
   constructor(options: ArchivedContentRemovalOptions) {
     super({
-      name: 'archived-content-removal',
+      name: JOB_NAME,
       label: 'archived content removal',
       leaseKey: ARCHIVE_REMOVAL_LEASE_KEY,
       intervalMs: options.intervalMs ?? ARCHIVE_REMOVAL_INTERVAL_MS,
+      firstRunMs: ARCHIVE_REMOVAL_FIRST_RUN_MS,
       redis: options.redis,
       run: async (now) => ({ ...(await removeExpiredArchives(options, now)) }),
       logger: options.logger,
@@ -130,6 +148,7 @@ export function serverArchiveRemovalJob(deps: {
   readonly logger: Logger;
   readonly storage: { deleteContent(contentId: string): Promise<void> };
 }): ArchivedContentRemovalJob {
-  const deleter = new ContentDeleter({ db: deps.db, writeLock: new RedisContentWriteLock(deps.redis) });
+  const writeLock = new RedisContentWriteLock(deps.redis);
+  const deleter = new ContentDeleter({ db: deps.db, writeLock, logger: deps.logger });
   return new ArchivedContentRemovalJob({ ...deps, deleter, remove: (id) => deps.storage.deleteContent(id) });
 }

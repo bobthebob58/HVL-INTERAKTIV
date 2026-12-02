@@ -34,7 +34,10 @@ export const archivedContentListSchema = z.strictObject({ items: z.array(archive
 /** The answer of `GET /api/archived-content`. */
 export type ArchivedContentList = z.infer<typeof archivedContentListSchema>;
 
-/** `GET /api/content/:contentId/canvas-courses` → 200: in how many Canvas courses the activity is placed. */
+/**
+ * `GET /api/content/:contentId/canvas-courses` → 200: in how many Canvas courses the activity has been opened. A lower
+ * bound: a course where it is placed but not yet opened is not counted, so a page says «at least» (D-189).
+ */
 export const canvasCourseCountSchema = z.strictObject({ count: z.int().nonnegative() });
 /** The answer of `GET /api/content/:contentId/canvas-courses`. */
 export type CanvasCourseCount = z.infer<typeof canvasCourseCountSchema>;
