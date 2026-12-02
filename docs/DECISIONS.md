@@ -8702,6 +8702,8 @@ loading of one spec per session are kept.
   lookups could not be made there (the container reaches GitHub's API for this repository only) and first run on
   GitHub. The weekly tests now read a copy of the files with a fixed calendar, since on their quiet day
   (2000-01-01) the real row «yearly 08-01, done 2026» names a year still to come and is a decision.
+- **After the code review (2026-12-02):** H5P Core's tag was left out of the proof, and the line still said «all»,
+  when the commit beside it in the fetch script could not be read; such a pin now counts as not read.
 - **Test:** `tools/factory`'s tests: a pinned tag gone, a tag moved, a commit gone, an annotated tag read by the
   commit it points at, an unreadable calendar date as a decision, the rules line's words, the score's summary from a
   sample result and from a broken file; the workflow test: the print step exists, reads only, and runs after the
@@ -8770,7 +8772,13 @@ loading of one spec per session are kept.
     files of their own (`AdminSearch`, `AdminPager`, `useFocusAfterAction`, `restoreGuard`).
 - **Consequences:** every dialog now holds an alert region that is empty until the session notice is raised, so a
   test that looked for «the» alert in a dialog names the one it means. A refusal on `/admin` is an alert and takes
-  the focus, so some screen readers say it twice.
+  the focus, so some screen readers say it twice. A notice raised before a dialog opened stays on the page, where
+  it was shown and read out; the dialog's own copy shows one raised while the dialog is open, which is when a
+  request sent from the dialog is refused.
+- **After the code review (2026-12-02):** a hand-over answered after its dialog was closed closed whichever dialog
+  was open by then; it now closes only its own. The «working» line stayed after a success and was missing when the
+  dialog was opened again for an activity whose hand-over was still on its way; it now follows the hand-overs that
+  are on their way, and a refusal shows only while the dialog is open for the activity it is about.
 - **Test:** 20 component tests that failed first (two presses with a slow count, a late count, the words in three
   languages; focus after an archive, a restore, a hand-over that empties the row and the last page, and on a
   refusal; the dialog's «working» line and a late refusal; a restore with another list arriving, on both pages; a
@@ -8795,15 +8803,17 @@ loading of one spec per session are kept.
     marked invalid, since H5P does not say which input its message is about; the message itself starts with ✗ and
     «Feil:» (D-158). A field with one input is as D-165 made it.
   - **Icon-only buttons are 48 px circles**: the minimum height's width, no padding, a full radius.
-  - **A send that succeeds ends the pause.**
+  - **An answer that settles a batch ends the backoff after failures.** A pause the server itself asked for (429
+    with `Retry-After`) runs out: the code review found that the first version ended that pause too, on any answer
+    that was not a retry.
   - **The status region is made only in an editor document.**
   - The README lists every script, a test holds its list to the server's, and the comment says what the rules set.
 - **Consequences:** Blanks 1.14 and MultiChoice 1.16 still use JoubelUI's buttons, so the icon-only shape is what
   their learners meet beside the score bar on a phone; the types that use H5P's newer buttons never shorten them.
 - **Test:** unit tests with a two-input field (H5P's own `aria-invalid` on one input kept), the sender after three
   failures and a hide flush the server takes, a player document without the region, the README's script list; a
-  rule test and a measurement in Chromium of the icon-only button (36 × 48 px before, 48 × 48 px after); the
-  editor's browser tests and the whole accessibility suite.
+  rule test and a measurement in Chromium of the icon-only button (36 × 48 px before, 48 × 48 px after); a server
+  pause that a refused flush does not end; the editor's browser tests and the whole accessibility suite.
 
 ### D-192 · Step 73: tools repairs after the review (NFR-010, NFR-008, NFR-009; amends D-184 and D-186)
 - **Context:** the review of steps 40–68 (D-188) found in the tools:
@@ -8816,8 +8826,11 @@ loading of one spec per session are kept.
     decide what «Session gate» runs.
 - **Decision:**
   - **A place may start with a digit.** What makes a place is its last part, two or more letters. The one
-    exception is the image naming `@2x.png` (a digit, `x`, a dot and an image extension), which is no address. A
-    version (`ltijs@7.0.7`) has no such last part and passes as before.
+    exception is the image naming `@2x.png` or `@1.5x.png` (a scale, `x`, a dot and an image extension), which is
+    no address. A version (`ltijs@7.0.7`) has no such last part and passes as before, also when a sentence in small
+    letters follows it (`ltijs@7.0.7. den kom`): a dot with a space beside it counts only after a part that holds a
+    letter. The code review found that the first version refused such a sentence; a place of digits alone written
+    with a spaced dot (`@123 . no`) is the miss accepted for it.
   - **A slash also separates a number's parts**, and the date may be written as four digits and two
     (`0101 90 12345`).
   - **The preview's guard reads how it was started:** `NODE_ENV=production` at launch refuses, as before; the value

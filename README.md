@@ -11,7 +11,7 @@ activities that explain *why* an answer is wrong, work with screen readers and o
 be resumed where they left off.
 
 > **Status (2026-12-02): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06). A security
-> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 29 steps of
+> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 34 steps of
 > improvements came after (2026-11-28 to 2026-12-02): problem reporting, the privacy notice made true, Nynorsk and
 > Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
 > column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the
@@ -19,8 +19,9 @@ be resumed where they left off.
 > figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the
 > owner's mock-ups, a preview of the pages with sample data for Codespaces (step 66a), and the software factory: a
 > weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them
-> (step 67) and a monthly health report (step 68). Steps 1–66 are on `main`, with the preview; GitHub's check passed
-> on their last pull request, #63, on 2026-12-02.** The server (`apps/server`) runs the H5P engine with the
+> (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs (steps 69–73).
+> Steps 1–68 are on `main`, with the preview; GitHub's check passed on their last pull request, #64, on
+> 2026-12-02.** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
 > theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the

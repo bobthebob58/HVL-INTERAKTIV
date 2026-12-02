@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–68, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-187; session log, steps 40–68) |
+| IM | Improvements after the audit: steps 40–73, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-192; session log, steps 40–73) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -31,13 +31,21 @@ has a plan, tests first, a check and a decision; the owner merges.
 - **The preview in a real codespace (step 66a):** the owner opened «HVL Interaktiv – førehandsvising» in the browser
   version of Codespaces on 2026-12-02: it started and showed its pages. Still to try there: the live reload after a
   change to a page's code. On HVL's network the codespace did not open at all (Q37).
-- **After steps 67 and 68 are merged:** with the owner's go-ahead, the monthly report in the AI's run on the first
-  Monday of a month (D-187); the ticket run once the owner has made the private ticket place and named who may accept
-  tickets (D-186). Then a short update note for the owner's meeting with the programmer and the LMS contact.
-- **Step 69 (the full gate, a pull request of its own):** «Weekly facts» prints Scorecard's score in the run's log and
-  summary, since a cloud session cannot download a run file.
+- **After steps 67 and 68 (done 2026-12-02):** with the owner's go-ahead the monthly report joined the AI's Monday
+  run, on the first Monday of a month (D-187), and the update note for the owner's meeting with the programmer and
+  the LMS contact was written. Still waiting: the ticket run, once the owner has made the private ticket place and
+  named who may accept tickets (D-186).
+- **After steps 69–73 are merged:** a run by hand of «Weekly facts», to see Scorecard's score in the run and the four
+  commit lookups that this container cannot make (D-188); the owner looks at who may bypass `main`'s rules
+  (Settings → Rules), which the weekly facts cannot read.
+- **Steps 74 and 75 (the targeted check, one pull request):** the wrong and missing words the review found in H5P's
+  Nynorsk and Bokmål texts, with the words used two ways as an open question for ALU and the language advisers
+  (step 74); stale figures and about a hundred moved «file, line» pointers in the assurance papers, and a test that
+  keeps the pointers true (step 75).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
-  load test; the mock-ups' new numbers (answers this week, new answers since yesterday, activities per phase), which
+  load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
+  can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
+  D-189); the mock-ups' new numbers (answers this week, new answers since yesterday, activities per phase), which
   need server work and a privacy check (D-183); HVL's answer on the headings in Georgia (Q35); «Gå til feltet» on a
   slow network, where H5P's own focus on its first field can win (found in step 65's slowed run).
 
@@ -6000,3 +6008,66 @@ Append one entry per session: date, session, what was done, gate output, and any
   ## Waiting on HVL  33 open questions, under each one who answers (Owner 14, ALU 13, HVL IT 10, HVL DPO 8, …).
   ## Security        Security: see the private channel.
   ```
+- **2026-12-02 · Steps 69 to 73 (D-188 to D-192): a review of steps 40–68 and its repairs** — the first of two pull
+  requests (the plan approved on 2026-12-02); steps 74 and 75 (H5P's texts, the papers' figures and pointers) follow.
+  - **GitHub's results since the last entry:** pull request #64 (steps 67 and 68): «CI» 46867586717 and «Docker»
+    46867586935 passed, and it was merged as `97ebace`. On `main` after the merge «CI» 46874751308 and «Docker»
+    46874751240 passed.
+  - **The review.** The owner asked for everything built in steps 40–68 (192 commits, about 500 files, pull requests
+    #42 to #64) to be gone through. Five independent read-only reviewers each read one area (the server, the web
+    app, the H5P theme, the tools and workflows, the 3,483 Nynorsk and Bokmål texts); the privacy and operations
+    papers were read against the code, and each main finding was confirmed by reading or running the code. Nothing
+    serious: sign-in, the Canvas token, who may archive or hand over, hidden archived activities, the audit-row
+    deletion, the write lock and the result sender hold. Six medium points and about 25 small ones are repaired here;
+    the texts and the papers are steps 74 and 75.
+  - **Step 69, the weekly check (D-188, NFR-009).** GitHub's Monday runs restore saved copies of the 120 H5P library
+    pins, so they could not show a tag H5P deleted or moved. The weekly facts now ask each repository for its tags
+    with the commit each points at and compare every pin (and H5P Core's tag); the editor and the three libraries
+    pinned by commit alone are asked for through GitHub's API. A pin gone or moved is a decision, one not read is to
+    watch. Run here against the real repositories: all 118 pinned tags are upstream as pinned; the four commit
+    lookups could not be made from this container (it reaches GitHub's API for this repository only, 403) and first
+    run on GitHub. An unreadable calendar date is now a decision, as an exception's is. The «fine» line for `main`'s
+    rules says that who may bypass them is not read. The Scorecard job prints the overall score and each check's
+    score to the log, the summary and one notice. The workflow comments say what the Monday runs do and do not show.
+  - **Step 70, the server (D-189, PROD-016, DATA-007).** The archive question's count is of courses where the
+    activity has been opened from Canvas, so it is a lower bound: the contract says so, and the question now always
+    names Canvas (step 71). A restore is refused before the activity's write lock is taken and decided again under
+    it. A failed removal of an archived activity is logged with the activity's ID and the error; a removal whose
+    audit row cannot be written is logged and counts as removed. A leased job may name a first run whose lease ends
+    before the first regular tick: the audit rows' deletion ran every two hours after a start (its first run took
+    the hour's lease), and runs hourly now; the removal of archived activities gets a first run after ten minutes. A
+    test runs the removal job with the server's own wiring: the files, then the row, holding the Redis lock.
+  - **Step 71, the web app (D-190, PROD-016, PROD-017, AUTH-003, UD-006).** The archive question opens at once for
+    the activity that was pressed, says Canvas is being checked, and fills the count in only if it still asks about
+    that activity; before, a press on a second activity replaced an open question, and «Arkiver» archived the second.
+    On `/admin` the focus goes to the row's first button, or the table's caption, after an action removes the pressed
+    button, and a refusal takes the focus into view. The «someone else signed in» notice shows inside an open dialog
+    too. The hand-over dialog says that it is working and never shows a refusal from before it was closed. A restore
+    is sent once also when another list arrives meanwhile, and a failed list of archived activities says so. The
+    help page names «Lag ny aktivitet». `AdminWorkspace` reached the file-size limit, so the search, the pages, the
+    focus rule and the restore guard are files of their own.
+  - **Step 72, the H5P theme (D-191, UD-013, UD-005, LTI-010).** In an editor field with several inputs and one
+    message (the «From – To» of every Interactive Video interaction), each input points at the message and none is
+    called invalid; before, the first input was, whichever was wrong. A button H5P shows as its icon alone beside
+    the score bar on a phone is a 48 px circle (measured in Chromium: 36 × 48 px before). A send the server takes
+    ends the pause after failures. The editor's announcement region is no longer made in a learner's player page.
+    The README lists all eight scripts, and a test holds its list to the server's.
+  - **Step 73, the tools (D-192, NFR-010, NFR-008, NFR-009).** The ticket check's rule from the same day that a place
+    starts with a letter let real addresses through (`ola@3t.no`), and numbers written `010190/12345` or
+    `0101 90 12345` passed; both are refused now, and `bilete@2x.png` and `ltijs@7.0.7` still pass. The preview's
+    `--built` mode never started and exited 0; it starts, and a failed start exits 1. Both dev containers name their
+    image by digest, and `npm run check:workflows` holds them. `.github/CODEOWNERS` names each workspace's test
+    settings.
+  - **Tests first.** Each repair began with a test that failed on the code as it was; the failures are kept. Among
+    them: two presses on «Arkiver» with a slow count; the focus after each admin action; a two-input field; a pinned
+    tag gone, moved, and an annotated tag read by its commit; `ola@3t.no` and `010190/12345`; the audit job at +5,
+    +60, +120 and +180 minutes with a Redis that keeps its lease (three runs before, four after); a restore by a
+    stranger with the lock watched (held three times before, never after). One test that passed at once is a new
+    safeguard, not a repair: the removal job with the server's wiring.
+  - **Browser tests, three ways (as written, every answer 1.5 s late, every processor busy):** the changed
+    `a11y/axeArchiveAdmin.a11y.test.ts` (14 tests, with the new focus test after a restore), the new icon-only
+    button measurement in `a11y/targetSize.a11y.test.ts`, and the changed `e2e/archiveInCanvas.e2e.test.ts`, which
+    now waits for the count in the open question. All passed each way (65 s, 207 s and 90 s; 29 s, 51 s and 59 s;
+    36 s, 117 s and 72 s).
+  - **Screenshots** (nn, 1280 and 390 px) were sent to the owner during the work: the archive question while it
+    checks Canvas and with its count, the admin page with a refusal in focus, and the round buttons in the player.
