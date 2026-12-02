@@ -57,6 +57,7 @@
     "load:smoke": "node tools/load/runLoad.mjs --profile smoke",
     "load:full": "node tools/load/runLoad.mjs --profile full",
     "deploy:check": "node tools/deploy-check/checkDeployFiles.mjs",
+    "factory:weekly": "node tools/factory/cli.mjs",
     "docker:smoke": "bash deploy/smoke/dockerSmoke.sh"
   },
   "devDependencies": {

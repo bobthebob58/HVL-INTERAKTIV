@@ -103,6 +103,9 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   with requirement IDs only (D-numbers go in the body); end with the attribution lines the session gives. Apart from
   those lines, name no model in pushed text.
 - **Push** only to the step's working branch, and only after the check has passed.
+- **Code owners:** a pull request that changes a path in `.github/CODEOWNERS` (the checks themselves: the workflows,
+  the check tools, `deploy/`, `CLAUDE.md`, `.claude/`) says so in «What and why», so the owner reviews it as such
+  (D-185).
 - **The pull request** follows `.github/pull_request_template.md`: «What and why» with a `Refs:` line, «How it was
   verified» with its three boxes, the documentation checklist with its seven boxes. Tick a box for what ran, and
   under a box whose command did not run here in full (the targeted check, a narrowed accessibility run) say what ran

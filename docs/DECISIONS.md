@@ -8441,3 +8441,65 @@ loading of one spec per session are kept.
   are fixed (live reload through Next.js's own check, the token scope, `HEAD`, the activity 404, the own-page header,
   the CSV); one owner per activity on every page; that nothing in the apps imports it and the image never sees it)
   and one browser test on the built web app.
+
+### D-185 · Step 66: the software factory's weekly check; a person approves every merge (NFR-009)
+- **Context:** the plan for maintaining the service with AI help and human approval
+  ([docs/ops/software-factory.md](ops/software-factory.md), agreed with the owner on 2026-11-30) said its decision
+  would be written when step 66 builds it. GitHub's checks ran on a push or a pull request, and the advisory check
+  once a day (D-145). When nothing was merged, nothing else ran: a build broken from outside (a pinned commit gone, an
+  image digest pulled) showed only at the next change, and nothing listed newer releases of what the code pins, or
+  the dates that run out. Found on 2026-12-02:
+  - `main`'s ruleset requires a pull request and the check «Session gate», blocks force-pushes and deletion, allows
+    merge commits only, and requires no approving review;
+  - the AI's pull requests are opened under the owner's GitHub account, through the owner's GitHub connection, so
+    GitHub cannot tell them from the owner's own, and GitHub does not let the author of a pull request approve it;
+  - private vulnerability reporting has been on since 2026-11-27 (Q34).
+- **Decision:**
+  - `ci.yml` and `docker.yml` also run on `main` every Monday, and can be started by hand.
+  - A new workflow, «Weekly facts» (`.github/workflows/factory.yml`), runs every Monday after them, and by hand.
+    `tools/factory` gathers the week's facts with Node alone (no package is installed, so no dependency's code runs)
+    and writes them as a run file and the run's summary, in three sections: **«Needs a decision»**, **«Watch»** and
+    **«All fine»**:
+    - newer releases than the code's pins, each with the decision whose local fixes would need rechecking:
+      `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from npm; H5P Core's tags and the editor's default
+      branch (D-022); the content-type libraries' tags (D-078); the Scorecard image (below);
+    - the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch;
+    - `main`'s rules: a missing pull-request rule, «Session gate», force-push block or deletion block is a decision;
+      rules that cannot be read are to watch;
+    - upstream drafts not yet filed (`docs/upstream/README.md`);
+    - the operations calendar, a table of dates that HVL IT keeps in the runbook (§4.1): dates and what falls due,
+      never a secret.
+
+    The run fails when «Needs a decision» has an entry, so GitHub's notice of a failed scheduled run reaches the
+    owner even if no report does. SECURITY: the job's token only reads, and the tool sends it to `api.github.com`
+    only; the repository addresses it hands to git come from the library manifest and the core fetch script and must
+    be `https://github.com/<owner>/<repo>` first; git runs without a shell.
+  - **OpenSSF Scorecard** scores the repository's supply-chain practices in a second job, from the Scorecard image by
+    digest (`docker://ghcr.io/ossf/scorecard-action@sha256:…`, v2.5.0). The published action names its image by a tag,
+    which can be moved (D-145). Its JSON result is a run file; nothing is published, and no permission writes. The
+    weekly facts list a newer Scorecard release, since Dependabot does not update a `docker://` reference.
+  - **`.github/CODEOWNERS`** names the owner for the checks themselves: `.github/`, every tool folder a workflow runs,
+    `deploy/`, the root test and lint settings, `CLAUDE.md` and `.claude/`. A test keeps every tool folder a workflow
+    runs covered. GitHub then asks the owner to review a change to them that someone else proposes (Dependabot today,
+    HVL's developers later). The step routine adds that a pull request touching these paths says so.
+  - **The AI's weekly run** is a scheduled task in the owner's Claude account, made with the owner's go-ahead after
+    this step is merged. It reads the week's runs and facts, adds judgement (which local fixes a new release touches),
+    and sends the report to the owner by e-mail. It opens no pull request and changes nothing. Its instructions are
+    kept private (software-factory.md §5).
+  - **Approval:** while the AI works through the owner's GitHub connection, «a person approves every merge» rests on
+    the owner's click on «Merge» and on the AI's standing rules (it never approves or merges); no GitHub setting
+    enforces it. When a second person maintains the code, the ruleset gains one approving review and review from code
+    owners, and the author is then never the approver.
+- **Rejected:** writing the report into an issue (public text, and the AI takes no instructions from issues); a token
+  that writes, for the facts or the score (neither needs one); the Scorecard action as published (its image by tag);
+  requiring an approving review now (every merge would stop: the owner cannot approve their own pull request); a GitHub
+  account of the AI's own (the connection the AI uses is the owner's; the owner may revisit this).
+- **Consequences:** three more scheduled runs a week on GitHub, free for a public repository; a red «Weekly facts»
+  run when a decision falls due. Scorecard's code-review check scores low, since GitHub records no approval on the
+  owner's own pull requests. The live Canvas and Feide check (`npm run test:live`) joins the week once HVL provides a
+  test Canvas (Q3, Q4), with its secrets in GitHub's encrypted settings and the owner's approval.
+- **Test:** `tools/factory`'s tests: the exception dates, the upstream releases against the pins with their decisions
+  (fetching passed in, so the tests run offline), `main`'s rules, the drafts, the calendar, the report's order and
+  that it holds no e-mail address, the token sent to `api.github.com` only, the repository address check; the
+  workflows' weekly schedules and the facts workflow's read-only token and missing install; CODEOWNERS covering every
+  tool folder a workflow runs.

@@ -25,7 +25,7 @@ const ci = (text, replacement) => {
 describe('[SEC-007] the workflows name exact versions of what they run', () => {
   it('[SEC-007] the real workflows pass: actions by commit, service images by digest, a token that reads', () => {
     const files = readdirSync(FOLDER).filter((name) => /\.ya?ml$/.test(name));
-    expect(files.sort()).toEqual(['audit.yml', 'ci.yml', 'docker.yml']);
+    expect(files.sort()).toEqual(['audit.yml', 'ci.yml', 'docker.yml', 'factory.yml']);
     for (const name of files)
       expect(workflowProblems(name, readFileSync(`${FOLDER}${name}`, 'utf8'), STACK)).toEqual([]);
   });

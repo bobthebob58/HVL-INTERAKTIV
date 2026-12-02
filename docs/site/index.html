@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">130</a> <span class="sub">106 must · 21 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">131</a> <span class="sub">106 must · 22 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>9 <span class="sub">9 of 9 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; and a preview of the pages with sample data for Codespaces (step 66a, a development tool)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-184; session log, steps 40–65)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the first part of the software factory, a weekly check of what needs a decision (step 66)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-185; session log, steps 40–66)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -560,7 +560,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 130 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 131 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -1024,6 +1024,29 @@ and the image&#39;s build never sees it.</li>
 <li><strong>Added (D-184, 2026-12-01):</strong> at the owner&#39;s request.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-008">00 Product and pedagogy, NFR-008</a> · Non-functional</p></div>
+</details>
+<details class="req" id="x-NFR-009" data-area="NFR" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="nfr-009 maintenance with a weekly check and a person who decides the service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
+and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
+out, and the main branch's rules. a person merges every pull request and hvl deploys every release; the ai that helps
+never merges, deploys or reads personal data ([docs/ops/software-factory.md](../ops/software-factory.md)).
+- **acceptance:** the full check, the image build and the facts run on `main` every week; the facts sort each item
+  into «needs a decision», «watch» or «all fine»; a loosened rule on `main` or an exception that ends within 30 days is
+  a decision; the job that gathers the facts only reads, and installs nothing; the checks' own files name a code owner.
+- **verify:** `tools/factory`'s tests; the workflows' schedules.
+- **added (d-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).">
+<summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
+and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
+out, and the main branch&#39;s rules. A person merges every pull request and HVL deploys every release; the AI that helps
+never merges, deploys or reads personal data (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</p>
+<ul>
+<li><strong>Acceptance:</strong> the full check, the image build and the facts run on <code>main</code> every week; the facts sort each item
+into «Needs a decision», «Watch» or «All fine»; a loosened rule on <code>main</code> or an exception that ends within 30 days is
+a decision; the job that gathers the facts only reads, and installs nothing; the checks&#39; own files name a code owner.</li>
+<li><strong>Verify:</strong> <code>tools/factory</code>&#39;s tests; the workflows&#39; schedules.</li>
+<li><strong>Added (D-185, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
 </details>
 <details class="req" id="x-H5P-001" data-area="H5P" data-priority="MUST" data-session="S1" data-status="tested" data-text="h5p-001 target core api 1.28 and the new hub `h5pconfigfactory` sets `coreapiversion = { major: 1, minor: 28 }`,
 `hubcontenttypesendpoint = 'https://hub-api.h5p.org/v1/content-types/'` and
@@ -4502,6 +4525,18 @@ and the image&#39;s build never sees it.</li>
 <li><strong>Verify:</strong> the preview&#39;s own tests and one browser test on the built web app; the deploy files&#39; ignore list.</li>
 <li><strong>Added (D-184, 2026-12-01):</strong> at the owner&#39;s request.</li>
 </ul>
+<h4 id="r-NFR-009" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-009">NFR-009</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span></h4>
+<p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
+and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
+out, and the main branch&#39;s rules. A person merges every pull request and HVL deploys every release; the AI that helps
+never merges, deploys or reads personal data (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</p>
+<ul>
+<li><strong>Acceptance:</strong> the full check, the image build and the facts run on <code>main</code> every week; the facts sort each item
+into «Needs a decision», «Watch» or «All fine»; a loosened rule on <code>main</code> or an exception that ends within 30 days is
+a decision; the job that gathers the facts only reads, and installs nothing; the checks&#39; own files name a code owner.</li>
+<li><strong>Verify:</strong> <code>tools/factory</code>&#39;s tests; the workflows&#39; schedules.</li>
+<li><strong>Added (D-185, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
+</ul>
 <hr>
 <h3 id="spec-00--7-scope-boundaries" tabindex="-1">7. Scope boundaries</h3>
 <p><strong>In scope (v1):</strong> the ten H5P content types; Feide portal; Canvas LTI 1.3 (launch, Deep Linking,
@@ -7254,7 +7289,7 @@ the gate output lists them so (limitation 23).</p>
 <div class="table-wrap" role="region" aria-label="Table 5, 5.1 Two machines run the checks: the development container and GitHub" tabindex="0"><table><thead><tr>
 <th scope="col"></th><th scope="col">The development container</th><th scope="col">GitHub (<code>.github/workflows/</code>)</th></tr>
 </thead><tbody><tr>
-<td><strong>When</strong></td><td>Before a push, by the session that wrote the change</td><td>On every pull request and every push to <code>main</code> (<code>ci.yml</code>, <code>docker.yml</code>); the advisory check once a day (<code>audit.yml</code>)</td></tr>
+<td><strong>When</strong></td><td>Before a push, by the session that wrote the change</td><td>On every pull request and every push to <code>main</code>, and on <code>main</code> every Monday (<code>ci.yml</code>, <code>docker.yml</code>); the advisory check once a day (<code>audit.yml</code>); the weekly facts and OpenSSF Scorecard every Monday (<code>factory.yml</code>, D-185)</td></tr>
 <tr>
 <td><strong>What</strong></td><td>A milestone session&#39;s row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2)</td><td>Its own full check (the check «Session gate»: <code>npm test</code> and the other commands of <code>ci.yml</code>, in five parts at the same time since step 45, D-161), the image build with the app stack smoke test, and code scanning (CodeQL, D-150)</td></tr>
 <tr>
@@ -16665,6 +16700,80 @@ are fixed (live reload through Next.js&#39;s own check, the token scope, <code>H
 the CSV); one owner per activity on every page; that nothing in the apps imports it and the image never sees it)
 and one browser test on the built web app.</li>
 </ul>
+<h3 id="decisions--d-185--step-66-the-software-factorys-weekly-check-a-person-approves-every-merge-nfr-009" tabindex="-1">D-185 · Step 66: the software factory&#39;s weekly check; a person approves every merge (NFR-009)</h3>
+<ul>
+<li><strong>Context:</strong> the plan for maintaining the service with AI help and human approval
+(<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>, agreed with the owner on 2026-11-30) said its decision
+would be written when step 66 builds it. GitHub&#39;s checks ran on a push or a pull request, and the advisory check
+once a day (D-145). When nothing was merged, nothing else ran: a build broken from outside (a pinned commit gone, an
+image digest pulled) showed only at the next change, and nothing listed newer releases of what the code pins, or
+the dates that run out. Found on 2026-12-02:<ul>
+<li><code>main</code>&#39;s ruleset requires a pull request and the check «Session gate», blocks force-pushes and deletion, allows
+merge commits only, and requires no approving review;</li>
+<li>the AI&#39;s pull requests are opened under the owner&#39;s GitHub account, through the owner&#39;s GitHub connection, so
+GitHub cannot tell them from the owner&#39;s own, and GitHub does not let the author of a pull request approve it;</li>
+<li>private vulnerability reporting has been on since 2026-11-27 (Q34).</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li><p><code>ci.yml</code> and <code>docker.yml</code> also run on <code>main</code> every Monday, and can be started by hand.</p>
+</li>
+<li><p>A new workflow, «Weekly facts» (<code>.github/workflows/factory.yml</code>), runs every Monday after them, and by hand.
+<code>tools/factory</code> gathers the week&#39;s facts with Node alone (no package is installed, so no dependency&#39;s code runs)
+and writes them as a run file and the run&#39;s summary, in three sections: <strong>«Needs a decision»</strong>, <strong>«Watch»</strong> and
+<strong>«All fine»</strong>:</p>
+<ul>
+<li>newer releases than the code&#39;s pins, each with the decision whose local fixes would need rechecking:
+<code>@lumieducation/h5p-server</code> (D-003) and <code>ltijs</code> (D-005) from npm; H5P Core&#39;s tags and the editor&#39;s default
+branch (D-022); the content-type libraries&#39; tags (D-078); the Scorecard image (below);</li>
+<li>the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch;</li>
+<li><code>main</code>&#39;s rules: a missing pull-request rule, «Session gate», force-push block or deletion block is a decision;
+rules that cannot be read are to watch;</li>
+<li>upstream drafts not yet filed (<code>docs/upstream/README.md</code>);</li>
+<li>the operations calendar, a table of dates that HVL IT keeps in the runbook (§4.1): dates and what falls due,
+never a secret.</li>
+</ul>
+<p>The run fails when «Needs a decision» has an entry, so GitHub&#39;s notice of a failed scheduled run reaches the
+owner even if no report does. SECURITY: the job&#39;s token only reads, and the tool sends it to <code>api.github.com</code>
+only; the repository addresses it hands to git come from the library manifest and the core fetch script and must
+be <code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code> first; git runs without a shell.</p>
+</li>
+<li><p><strong>OpenSSF Scorecard</strong> scores the repository&#39;s supply-chain practices in a second job, from the Scorecard image by
+digest (<code>docker://ghcr.io/ossf/scorecard-action@sha256:…</code>, v2.5.0). The published action names its image by a tag,
+which can be moved (D-145). Its JSON result is a run file; nothing is published, and no permission writes. The
+weekly facts list a newer Scorecard release, since Dependabot does not update a <code>docker://</code> reference.</p>
+</li>
+<li><p><strong><code>.github/CODEOWNERS</code></strong> names the owner for the checks themselves: <code>.github/</code>, every tool folder a workflow runs,
+<code>deploy/</code>, the root test and lint settings, <code>CLAUDE.md</code> and <code>.claude/</code>. A test keeps every tool folder a workflow
+runs covered. GitHub then asks the owner to review a change to them that someone else proposes (Dependabot today,
+HVL&#39;s developers later). The step routine adds that a pull request touching these paths says so.</p>
+</li>
+<li><p><strong>The AI&#39;s weekly run</strong> is a scheduled task in the owner&#39;s Claude account, made with the owner&#39;s go-ahead after
+this step is merged. It reads the week&#39;s runs and facts, adds judgement (which local fixes a new release touches),
+and sends the report to the owner by e-mail. It opens no pull request and changes nothing. Its instructions are
+kept private (software-factory.md §5).</p>
+</li>
+<li><p><strong>Approval:</strong> while the AI works through the owner&#39;s GitHub connection, «a person approves every merge» rests on
+the owner&#39;s click on «Merge» and on the AI&#39;s standing rules (it never approves or merges); no GitHub setting
+enforces it. When a second person maintains the code, the ruleset gains one approving review and review from code
+owners, and the author is then never the approver.</p>
+</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> writing the report into an issue (public text, and the AI takes no instructions from issues); a token
+that writes, for the facts or the score (neither needs one); the Scorecard action as published (its image by tag);
+requiring an approving review now (every merge would stop: the owner cannot approve their own pull request); a GitHub
+account of the AI&#39;s own (the connection the AI uses is the owner&#39;s; the owner may revisit this).</li>
+<li><strong>Consequences:</strong> three more scheduled runs a week on GitHub, free for a public repository; a red «Weekly facts»
+run when a decision falls due. Scorecard&#39;s code-review check scores low, since GitHub records no approval on the
+owner&#39;s own pull requests. The live Canvas and Feide check (<code>npm run test:live</code>) joins the week once HVL provides a
+test Canvas (Q3, Q4), with its secrets in GitHub&#39;s encrypted settings and the owner&#39;s approval.</li>
+<li><strong>Test:</strong> <code>tools/factory</code>&#39;s tests: the exception dates, the upstream releases against the pins with their decisions
+(fetching passed in, so the tests run offline), <code>main</code>&#39;s rules, the drafts, the calendar, the report&#39;s order and
+that it holds no e-mail address, the token sent to <code>api.github.com</code> only, the repository address check; the
+workflows&#39; weekly schedules and the facts workflow&#39;s read-only token and missing install; CODEOWNERS covering every
+tool folder a workflow runs.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -16694,7 +16803,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; and a preview of the pages with sample data for Codespaces (step 66a, a development tool)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-01; D-156…D-184; session log, steps 40–65)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the first part of the software factory, a weekly check of what needs a decision (step 66)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-185; session log, steps 40–66)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -16704,9 +16813,12 @@ has a plan, tests first, a check and a decision; the owner merges.</p>
 <ul>
 <li><strong>The preview in a real codespace (step 66a):</strong> the owner opens «HVL Interaktiv – førehandsvising» once in the
 browser version of Codespaces, to confirm the start, the chooser and the live reload there; this container cannot.</li>
-<li><strong>66–68, one plan, alongside the pilot:</strong> the software factory, with a person approving every merge and deployment: a weekly
-check and report, problem reports as tickets that the AI reproduces and fixes in a pull request, and a monthly
-health report (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</li>
+<li><strong>After step 66 is merged:</strong> with the owner&#39;s go-ahead, the weekly run in the owner&#39;s Claude account that reads the
+weekly facts and sends the report by e-mail (D-185); a «run now» of «Weekly facts» and of CI on <code>main</code>.</li>
+<li><strong>67 and 68, one pull request (the plan approved on 2026-12-02):</strong> the rest of the software factory: problem reports
+as tickets in a private place that the AI reproduces and fixes in a pull request, and a monthly health report
+(<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>). Then a short update note for the owner&#39;s meeting
+with the programmer and the LMS contact.</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
 load test; the mock-ups&#39; new numbers (answers this week, new answers since yesterday, activities per phase), which
 need server work and a privacy check (D-183); HVL&#39;s answer on the headings in Georgia (Q35); «Gå til feltet» on a
@@ -17818,6 +17930,8 @@ log, «2026-11-06 · S6 gate»)</li>
 <td>Q34</td><td>A secret scan of the repository. The owner switched on GitHub&#39;s secret scanning and push protection on 2026-11-27, with private vulnerability reporting, Dependabot alerts and code scanning (CodeQL, default setup; D-150) (the repository&#39;s Advanced Security settings; no check holds them); CI runs no scanner of its own (D-145). Open: name the scan HVL IT uses once the code lives with HVL</td><td>HVL IT</td><td>Nothing</td></tr>
 <tr>
 <td>Q35</td><td>HVL&#39;s profile (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose <code>#F5B5C0</code> for wrong answers among them? May Sjøgrønn, Blågrå lys and Oransje decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial</td><td>HVL (profil), ALU</td><td>Nothing; the pilot&#39;s look</td></tr>
+<tr>
+<td>Q36</td><td>The software factory (D-185, <code>docs/ops/software-factory.md</code>): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in <code>main</code>&#39;s ruleset</td><td>HVL IT, owner</td><td>Nothing; the factory&#39;s weekly run</td></tr>
 </tbody></table></div>
 <h3 id="progress--risk-register" tabindex="-1">Risk register</h3>
 <div class="table-wrap" role="region" aria-label="Table 4, Risk register" tabindex="0"><table><thead><tr>

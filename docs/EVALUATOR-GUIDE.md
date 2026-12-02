@@ -295,7 +295,7 @@ Every step is checked on two machines, which differ on purpose. What each has ca
 
 | | The development container | GitHub (`.github/workflows/`) |
 |---|---|---|
-| **When** | Before a push, by the session that wrote the change | On every pull request and every push to `main` (`ci.yml`, `docker.yml`); the advisory check once a day (`audit.yml`) |
+| **When** | Before a push, by the session that wrote the change | On every pull request and every push to `main`, and on `main` every Monday (`ci.yml`, `docker.yml`); the advisory check once a day (`audit.yml`); the weekly facts and OpenSSF Scorecard every Monday (`factory.yml`, D-185) |
 | **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`, in five parts at the same time since step 45, D-161), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
 | **Where the result is** | Pasted into `PROGRESS.md` by the session; nobody else saw the run | On the pull request, for anyone with access: each check passed or failed |
 | **What it cannot run** | A few test files that need a privileged database or a kernel sandbox the container lacks; each step's gate output names them | Nothing is left out |

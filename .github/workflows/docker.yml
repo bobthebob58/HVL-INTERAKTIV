@@ -1,7 +1,8 @@
 # Docker: builds the server image and runs the app stack's smoke test (deploy/smoke/dockerSmoke.sh) on every pull
-# request and every push to main. Requirements: NFR-007 (images and a compose smoke test), MAPPE-004 (the mappe PDF
-# printed in the image with Chromium's sandbox), H5P-003 (the content types from the checked bundle). Design: D-110 and
-# its amendments of 2026-10-30 and 2026-11-05. A workflow of its own, so ci.yml's session gate stays as it is.
+# request, every push to main, and on main every Monday and by hand (D-185). Requirements: NFR-007 (images and a
+# compose smoke test), MAPPE-004 (the mappe PDF printed in the image with Chromium's sandbox), H5P-003 (the content
+# types from the checked bundle). Design: D-110 and its amendments of 2026-10-30 and 2026-11-05. A workflow of its
+# own, so ci.yml's session gate stays as it is.
 # On GitHub's runners Chromium comes from Playwright's download host and images from Docker Hub; the smoke script's
 # sandbox extras (HVLI_DOCKER_SANDBOX) are never set here.
 name: Docker
@@ -10,6 +11,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # WHY: every Monday at 04:07 UTC on main too, whether or not anything was merged, so a build broken from outside
+  # (a pinned commit gone, an image or a download moved) shows within a week; and by hand (NFR-009, D-185).
+  schedule:
+    - cron: '7 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
