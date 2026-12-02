@@ -103,6 +103,18 @@ describe('[NFR-004] edges of the papers’ pointers', () => {
     expect(pointerProblems(root)).toEqual([gone]);
   });
 
+  it('[NFR-004] a corrected paper lets the gone file’s entry go, also when the new pointer starts alike', () => {
+    // Arrange: the paper now points at line 12 of another file with the same name
+    const root = repo('`src/a.ts:1`\n', { [CODE]: 'one\n', 'tools/x/a.ts': 'x\n'.repeat(12) });
+    rmSync(join(root, CODE));
+    writeFileSync(join(root, PAPER), '`tools/x/a.ts:12`\n');
+    // Act
+    const changes = recordPointers(root);
+    // Assert
+    expect(changes).toEqual([`${PAPER}: tools/x/a.ts:12 added: «x»`, `${PAPER}: ${CODE}:1 dropped`]);
+    expect(pointerProblems(root)).toEqual([]);
+  });
+
   it('[NFR-004] a pointer may not start on an empty line', () => {
     const root = repo('`src/a.ts:2` `src/a.ts:1-2`\n', { [CODE]: 'one\n\nthree\n' });
     expect(pointerProblems(root)).toEqual([

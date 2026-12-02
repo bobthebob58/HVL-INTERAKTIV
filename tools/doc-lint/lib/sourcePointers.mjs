@@ -137,7 +137,9 @@ export const readRecord = (root) =>
 export function goneButNamed(root, document, key) {
   const [file, lines] = [key.slice(0, key.lastIndexOf(':')), key.slice(key.lastIndexOf(':') + 1)];
   if (isFile(join(root, file)) || !isFile(join(root, document))) return false;
-  return readFileSync(join(root, document), 'utf8').includes(`${basename(file)}:${lines.split('-')[0]}`);
+  // WHY: «a.ts:1» is not named by «a.ts:12»: the first line must end where the paper's number ends.
+  const name = basename(file).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`${name}:${lines.split('-')[0]}(?!\\d)`).test(readFileSync(join(root, document), 'utf8'));
 }
 
 /**

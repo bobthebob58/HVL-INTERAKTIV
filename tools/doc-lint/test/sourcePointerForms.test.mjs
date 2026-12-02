@@ -55,6 +55,20 @@ describe('[NFR-004] the forms of the papers’ pointers', () => {
     expect(pointerProblems(root)).toEqual([]);
   });
 
+  it('[NFR-004] a path that climbs out of the repository names nothing, so no file outside it is read', () => {
+    // Arrange: a file beside the throw-away repository, and a paper that points at it
+    const root = repo('`../outside.txt:1`, `src/../../../outside.txt:1` and `/etc/hostname:1`\n', {
+      [CODE]: 'one\n',
+    });
+    writeFileSync(join(root, '..', 'outside.txt'), 'not for the record\n');
+    made.push(join(root, '..', 'outside.txt'));
+    // Act
+    const changes = recordPointers(root);
+    // Assert
+    expect(keys(root)).toEqual([]);
+    expect(changes).toEqual([]);
+  });
+
   it('[NFR-004] a short path or a name that fits two files is named, not guessed', () => {
     const root = repo('`package.json:1`, `apps/server/package.json:1` and `ci.yml:1`\n', {
       'package.json': '{}\n',

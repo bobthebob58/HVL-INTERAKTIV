@@ -8,8 +8,8 @@
  * Invariants:
  *   - `./x` is `x` at the repository root and nothing else. Any other path is tried as written and under each of
  *     `PATH_ROOTS`. A name without a folder that is none of those is looked up among the repository's own files.
- *   - A path into `node_modules`, an absolute path, and a path that is no file here name nothing: they are another
- *     project's or a package's file, and are not held.
+ *   - A path into `node_modules`, an absolute path, a path with `..` and a path that is no file here name nothing:
+ *     they are another project's or a package's file, or lie outside the repository, and are not held or read.
  *   - The repository's own files are the ones git tracks or would track (not the ignored ones: fetched H5P files
  *     and built output differ from machine to machine, and a name must mean the same file everywhere). Outside a
  *     git checkout every file counts except those in `SKIPPED`. The list is read once per run (`forgetFiles`
@@ -79,7 +79,10 @@ function filesByName(root) {
  * @returns {string[]} Paths from the root: none when it is no file here, several when the path fits several files.
  */
 export function pathCandidates(root, written) {
-  if (written.includes('node_modules/') || written.startsWith('/')) return [];
+  // SECURITY: a path that climbs (`..`) or starts at the file system's root could name a file outside the
+  // repository, whose text `pointers:list` would print and `pointers:record` would write into the record.
+  if (written.includes('node_modules/') || written.startsWith('/') || written.split('/').includes('..'))
+    return [];
   if (written.startsWith('./')) return isFile(join(root, written.slice(2))) ? [written.slice(2)] : [];
   const rooted = PATH_ROOTS.map((prefix) => prefix + written).filter((path) => isFile(join(root, path)));
   if (rooted.length > 0 || written.includes('/')) return rooted;
