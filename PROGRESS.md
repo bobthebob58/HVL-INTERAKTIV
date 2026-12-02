@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–73, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-192; session log, steps 40–73) |
+| IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -35,13 +35,17 @@ has a plan, tests first, a check and a decision; the owner merges.
   run, on the first Monday of a month (D-187), and the update note for the owner's meeting with the programmer and
   the LMS contact was written. Still waiting: the ticket run, once the owner has made the private ticket place and
   named who may accept tickets (D-186).
-- **After steps 69–73 are merged:** a run by hand of «Weekly facts», to see Scorecard's score in the run and the four
-  commit lookups that this container cannot make (D-188); the owner looks at who may bypass `main`'s rules
-  (Settings → Rules), which the weekly facts cannot read.
-- **Steps 74 and 75 (the targeted check, one pull request):** the wrong and missing words the review found in H5P's
-  Nynorsk and Bokmål texts, with the words used two ways as an open question for ALU and the language advisers
-  (step 74); stale figures and about a hundred moved «file, line» pointers in the assurance papers, and a test that
-  keeps the pointers true (step 75).
+- **After steps 69–73 (merged 2026-12-02):** «Weekly facts» was run by hand on GitHub and passed: all 122 pinned
+  versions are upstream as pinned, and Scorecard gives 6.5 of 10 (D-188). Still for the owner: who may bypass
+  `main`'s rules (Settings → Rules), which the weekly facts cannot read.
+- **Asked for by the owner on 2026-12-02, to be planned next (one plan for approval):** the help page says which
+  type suits which purpose, with good-practice advice and click-by-click Canvas steps; small interaction touches
+  (off for reduced motion) and more colour from HVL's own palette, chosen from mock-ups; Memory Game and Timeline as
+  pieces, after accessibility tests; a list of what to look at again after finishing; and import of teachers'
+  activities from H5P.com: a file whose building blocks differ only in the last digit of a version is taken in
+  (content only), with a clear message when a video's source is one HVL does not allow. Two real files from
+  H5P.com were read: both would be refused today for that last digit alone. HVL's Panopto address is still needed
+  (Q17).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -1007,7 +1011,7 @@ under the step that does it):
 | Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
 | Q18 | Should InteractiveBook and InteractiveVideo send a score to Canvas? H5P sends none unless asked. Default until answered (D-115): InteractiveBook does, through H5P's own «Send inn rapport» on the summary page (`reportingIsEnabled`, set for learners only, so an author's preview never offers it; the library then says «Svara dine er sende inn til vurdering», which the language overlay can reword, D-111); an InteractiveVideo only when its author adds a submit screen, so the `fa-video` pattern sends none | ALU / owner | The pilot |
 | Q19 | Every ending of the `uv-case` pattern scores 10 of 10, as the pattern intends, so Canvas gets 100 for any completed case. Keep that as a completion mark (the default, D-115), score the choices (a pattern change ALU reviews), or give `uv-case` no Canvas score? | ALU | The pilot |
-| Q20 | In `uv-module`, a chapter check's «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question's own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. **Default applied (2026-10-30, S6 step 3):** the three chapter checks in `uv-module`'s skeleton store `endGame.showRetryButton: false`, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU's review of the patterns (Q17). **Found 2026-11-04:** the book's own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book's retry off too, once the regression test pins it, which `PED-H07` and `PROD-009` must allow (D-115's 2026-11-04 amendment). **Pinned 2026-11-04:** `uvModuleBookRetry.browser.int.test.ts` (an upstream pin) finishes the first chapter check and presses the book's «Prøv igjen» on its summary page: one `TypeError` (reading `classList`, from QuestionSet's reset), the book stays on its summary page, and the check keeps its results (D-115's amendment of the same day). **Open for the owner:** turn the book's retry off in the pattern (`behaviour.enableRetry: false`, a `PROD-009` `SPEC-DEVIATION`), or keep it on with the fault for the pilot; until then it stays on | ALU, owner | The pilot |
+| Q20 | In `uv-module`, a chapter check's «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question's own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. **Default applied (2026-10-30, S6 step 3):** the three chapter checks in `uv-module`'s skeleton store `endGame.showRetryButton: false`, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU's review of the patterns (Q17). **Found 2026-11-04:** the book's own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book's retry off too, once the regression test pins it, which `PED-H07` and `PROD-009` must allow (D-115's 2026-11-04 amendment). **Pinned 2026-11-04:** `uvModuleBookRetry.browser.int.test.ts` (an upstream pin) finishes the first chapter check and presses the book's «Prøv igjen» on its summary page: one `TypeError` (reading `classList`, from QuestionSet's reset), the book stays on its summary page, and the check keeps its results (D-115's amendment of the same day). **2026-12-02:** the book's button is named «Start på nytt» since D-193 (H5P's «Restart»; «Prøv igjen» was the draft's wrong word for it), and the pin presses that name; the fault is as before. **Open for the owner:** turn the book's retry off in the pattern (`behaviour.enableRetry: false`, a `PROD-009` `SPEC-DEVIATION`), or keep it on with the fault for the pilot; until then it stays on | ALU, owner | The pilot |
 | Q21 | Confirm that container builds here may use the bridge network's direct egress, outside the agent proxy, for apt, npm and Prisma's engines only, and never for GitHub repository content (D-110, probe P3); S6 proceeds on that rule | Repository owner | — |
 | Q22 | For the DPIA (`DATA-005`, D-106 residual): the grade-sync status counts (sent, pending, failed, orphaned; since D-104's amendment of 2026-11-04 one per learner and placement) are not *k*-suppressed (spec 05 §3). In `/app/play` a Canvas author sees only the launch's course; on the activity page the activity's owner and co-authors see the counts of every course it is placed in, also a colleague's course that placed it from the bank or copied it, where they are not teachers and Canvas's gradebook would not show them anything. A count there can be about one learner. Keep (the counts carry no learner, score or name), suppress below *k* for courses the viewer does not teach, or show a portal owner only the courses they launched as a teacher (`docs/privacy/DPIA-INPUT.md`) | HVL DPO, owner | The pilot |
 | Q23 | A statement names no Canvas link (`DATA-012`), so since D-104's amendment of 2026-11-04 a learner's score in a graded link counts their plays of the same activity in the same course through any other link too, an ungraded practice link included, whose newer results also reopen the graded job. Keep it, or store the resource link with each statement (a `DATA-012` change) so that each link counts its own plays? | Owner | The pilot |
@@ -1025,6 +1029,7 @@ under the step that does it):
 | Q35 | HVL's profile (profil@hvl.no): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose `#F5B5C0` for wrong answers among them? May Sjøgrønn, Blågrå lys and Oransje decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial | HVL (profil), ALU | Nothing; the pilot's look |
 | Q36 | The software factory (D-185, `docs/ops/software-factory.md`): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in `main`'s ruleset | HVL IT, owner | Nothing; the factory's weekly run |
 | Q37 | HVL's network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace's editor (`*.github.dev`) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow `github.dev`, `*.github.dev` and `*.app.github.dev`, or say which network staff and the bachelor students should use for the preview (`.devcontainer/README.md`) | HVL IT | Nothing in the code; trying the preview from HVL's network |
+| Q38 | One word for one thing in the H5P texts (`content/h5p-tekstar`, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field's «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row's column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set's text editor should be translated (its `:tip` and `:feedback` marks must stay) | ALU and HVL's language advisers, with Q2 and Q17 | Nothing in the code; the drafts stay drafts until they are read |
 
 ## Risk register
 
@@ -6165,4 +6170,155 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project web                       847 passed (130 files)
   $ npx vitest run --project tools                     878 passed (113 files)
   $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 242 s
+  ```
+- **2026-12-02 · Steps 74 and 75 (D-193, D-194; H5P-008, NFR-004): H5P's texts corrected, and every pointer in the
+  papers read and held by a test** — the second of the two pull requests of the plan approved on 2026-12-02.
+  - **GitHub's results since the last entry:** pull request #65 (steps 69 to 73): «CI» 46932248725 and «Docker»
+    46932248846 passed, and it was merged as `f2080a9`. On `main` after the merge «CI» 46935910769 and «Docker»
+    46935911014 passed. «Weekly facts», started by hand on `main` (run 46935803035), passed: all 122 pinned tags
+    and commits are upstream as pinned, nothing needs a decision, and the job printed the Scorecard score, 6.5 of
+    10 (Maintained 0, Code-Review 0, CII-Best-Practices 0, Branch-Protection 3, Vulnerabilities 3, Contributors 3,
+    Security-Policy 4; ten checks at 10).
+  - **Step 74, the H5P texts (D-193, H5P-008).** The review read all 3,483 Nynorsk and Bokmål texts in
+    `content/h5p-tekstar`. Eight said something else than their button or setting does and are corrected («Opasitet»
+    for opacity, which said the opposite; «Rett» and «Feil» where True/False's own buttons say so; «Hake» and
+    «Kryss» for Image Hotspots' icons; the years beside Edvard Munch in the Bokmål licence form; a video's current
+    time and length; Interactive Book's restart; «Neste side» in a list whose two other choices say «side»; the
+    colour of one hotspot). Five entries are added where H5P's own Norwegian is wrong or half English, and three
+    slips in the Nynorsk file are corrected. H5P's own Bokmål has four of the same faults and gets the same four
+    entries. The editor's names of the changed fields follow in both languages: Interactive Book's two in Bokmål,
+    the video's two time fields, and the three words for hours, minutes and seconds beside them, which H5P named
+    «Tidsbruk oppgitt i …». One added entry does not reach a learner: Interactive Video's end screen reads another
+    key for a scored row, which stays English (registered in `apps/server/a11y/support/upstreamRegister.ts`).
+    **No word is chosen** for about fifteen things that have two words in the files (a slide is «side»,
+    «lysbilete» and «skjermbilete»): they are open question Q38 for ALU and HVL's language advisers. The files
+    stay `status: draft`.
+  - **Step 75, the papers (D-194, NFR-004).**
+    - *Figures.* «R1 to R44» is R1 to R46 in three papers; the accessibility comparison says 682 tests and «12
+      rules, and 11 hints that only advise», and is brought up to step 72; the Nynorsk comparison says 747 texts.
+    - *Pointers.* A first pass looked up, in each paper's history, the text every `file:line` pointer was written
+      for, and moved 140. The independent second read then showed that this pass had put some on the wrong lines
+      and that the new check did not see about 65 pointers at all. So eight independent read-only passes read all
+      471 pointers of the seven assurance papers against the sentence each stands in: **106 were wrong** (74 on
+      other lines than the sentence means, 32 cutting it short by a line or two), and about 60 further places
+      named lines in words, about 40 of them stale. All are corrected and written as pointers; the papers hold
+      539 pointers now. Sentences are corrected where the pointed-at code had changed what they say: a
+      launch's token in an address (`docs/assurance/architecture.md`, TB2), when GitHub's checks run and that the
+      daily run has run (`docs/assurance/threat-model.md`, T-90 and T-92; `docs/assurance/how-it-was-built.md`
+      §5.1; `docs/assurance/README.md`).
+    - *The tool.* `tools/doc-lint/pointerRecord.json` holds the text each pointer was read against (a range: its
+      first and last line, with their indentation) and how many times the paper names those lines, and a test
+      fails when the pointed-at lines no longer hold it. It holds pointers written with or without backticks, from
+      the root, from `apps/server` or `apps/web` (and their `src`), or by a file's name that only one file has;
+      the files are the ones git tracks, on every machine. It also fails on a path that ends like a file and names
+      none, a path that fits two files, a pointer on an empty line or on lines the file lacks, a text that is in
+      several places of its file, lines named more or fewer times than recorded, the word «line» with a number,
+      and lines that follow a pointer unheld. `npm run pointers:fix` follows text that is in exactly one place and
+      never moves a pointer onto lines that a pointer it leaves behind is recorded on with another text;
+      `pointers:list` shows the text at each pointer; `pointers:record` records after reading, and refuses while
+      the text of any pointer has moved. **The test holds a pointer to the text it was read against; it cannot
+      tell whether that reading was right.**
+  - **Tests first.** The texts' test (52 rows now) failed on the files as they were, and each later group of rows
+    failed before its entries were written. The pointer test failed on the papers as they were. After each review
+    the new unit tests were written before the code they hold, and every rule and repair was then shown to have a
+    test that fails with it removed (54 mutation checks on the final tool; three first passed, and their tests
+    were strengthened).
+  - **Browser tests, three ways:** none was new or changed when the pull request was opened, so the rule did not
+    apply then; the one corrected afterwards ran three ways (below). **Screenshots:** no page of `apps/web` looks
+    different.
+  - **Reviews.**
+    - *The code-review skill* on the first version of the tool: six points, all fixed with a failing test first
+      (a move onto lines a stale pointer names; a line the file does not have; a short path that names two files;
+      a number before a word read as a line; `pointers:fix` rewrote unchanged files; the header overstated what
+      is held).
+    - *The independent second read*, ten points, all acted on: the reader of pointers missed several forms; four
+      runbook rows, nine `PROGRESS.md` lines and one checklist item were pointed at wrongly; `pointers:fix` could
+      still bless a stale pointer at one remove (the safe moves are sifted until none is left out now); the guess
+      from neighbouring pointers chose the wrong one of two lines (removed); a look-ahead let «1, 25 times» read
+      as lines 1 and 2; lines added inside a range and a renamed file passed; four Bokmål editor labels named the
+      old words; three statements of D-193 were inexact.
+    - *The security review* (tools and texts; no code of the service changes): a paper's path with `..` could
+      name a file outside the repository, whose first line `pointers:list` would print and `pointers:record` would
+      write into the record. A path is now only looked up in the list of the repository's own files.
+    - *The second read once more,* on the corrected papers and the rebuilt tool. **The papers:** all 174 changed
+      pointers and about 45 unchanged ones were read, and none is on wrong lines; one is widened (`PROGRESS.md`
+      192–195), and five leftover statements are corrected (T-90's «has not yet run», the «When» row of
+      how-it-was-built §5.1, its «Requirements» row, TB2's «just after the launch», and two cites of the
+      accessibility run's file). **The tool,** nine points, all acted on with tests first:
+      - a moved file whose corrected pointer kept its name and line left a record entry that no command cleared:
+        the entry of a gone file is no longer kept, and a path that names no file is a problem by itself;
+      - a new pointer that shared a stale pointer's lines was moved with it: the record holds how many times the
+        paper names a pointer, and `pointers:fix` leaves lines whose count differs;
+      - a text that is in two places could pass on the wrong one: a pointer's text must be in one place, and five
+        pointers are widened;
+      - a mistyped path was silently no pointer;
+      - lines in words were found in one form only (more forms now, and the limits stated);
+      - a path into a git-ignored file was held on one machine and «gone» on another;
+      - a pointer past a file's end was recorded as empty, and a record with merge marks made every command throw;
+      - ten tests passed with their code removed (the git lookup among them);
+      - one test wrote beside its own folder.
+      On the way, one more fault of the command was seen and fixed: it ended before a long list was written when
+      its output went to a slowly read pipe (429 of 539 lines once, through `npm run`).
+    - *A third read, of the rebuilt tool alone,* nine points, all acted on with tests first except one stated as
+      a limit:
+      - **a silent pass:** lines were compared without their indentation, so a function's pointer passed after a
+        line was added inside it (the closing line of the block inside had the same text). The indentation is
+        part of the text now; all 499 recorded texts were shown to be the same lines as before;
+      - following «gone … then run `pointers:record`» in the wrong order recorded a moved pointer where it
+        stood: `pointers:record` refuses while any text has moved;
+      - the same lines named once by a clear path and once by a name that fits two files made the count message
+        loop: such a mention is named by itself and counted for neither file;
+      - `pointers:record` dropped the entry of a pointer whose lines the file had lost, and with it the text
+        `pointers:fix` would have followed: it keeps what it cannot judge;
+      - «line 28 sets the limit» was not found as lines in words, and `a.ts:1, 3-4 and 2` held only its first
+        number: every «line N» fails, every number after a comma is a line, and lines after «and», a line break
+        or a long dash are named;
+      - the README's table lacked one message, and three of its statements were stricter than the code;
+      - thirteen rules had no test that failed without them: each has one now;
+      - stated as a limit: a pointer at a line of a paper that itself holds a pointer has to be read again when
+        that pointer is re-pointed (none is today).
+      The same read found three more editor labels that say «Tidsbruk», and two Nynorsk labels that did not
+      follow the corrected words; they are in step 74 above.
+  - **After the pull request was opened (#66):** GitHub's code scanning failed its first run with three alerts of
+    one kind in the new tool: `.replace('\n', …)` changes only the first line break of a text. The texts it is
+    used on hold one line break at most (a range's first and last line), so nothing was shown wrongly; the three
+    calls are `replaceAll` now, which says what is meant.
+    Then «Gate part (tests-2)» failed in one test of 22,502: the upstream pin of the book's restart in
+    `uv-module` (`uvModuleBookRetry.browser.int.test.ts`; D-115, Q20) waited for a button named «Prøv igjen»,
+    which step 74 renamed «Start på nytt». The fault was this step's own: the targeted check runs the tests
+    «related» to each changed file, a text file has none, and so no browser test had run. The test presses the
+    new name, and what it pins is unchanged (the reset throws, and nothing is reset). Every browser, end-to-end
+    and accessibility test was then searched for each text the step changed; no other test names one. The
+    upstream draft for H5P says "Restart" where it said "Retry", and the Q20 row says what the button is
+    called now (D-193). The corrected test ran three ways before the push, 1 test, passed each time: as written
+    27.4 s, with every answer 1.5 s late 31.1 s, with every processor busy 46.4 s.
+  - **Accessibility run (D-180):** the register's sentence is inside one test's reach, so
+    `a11y/upstreamRegister.a11y.test.ts` ran, and the report was regenerated.
+  - **Documents.** D-193 and D-194 (D-194 rewritten after each reading); Q38; the hand-off index, the README's
+    status and the meeting brief; `tools/doc-lint/README.md` (what is held, what to do for each message, what the
+    test does not find); `content/h5p-tekstar/README.md` (counts); each of the seven assurance papers says that
+    its line references were read on 2026-12-02 and are held by a test.
+  - **Check: the targeted check** (D-160): the steps change texts, documents and a tool, none of the things that
+    call for the full gate. Output, on the final files:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run content:check                              exit 0: H5P texts 1807 in nn, 1019 in nb; H5P server texts 291
+                                                       in nn, 174 in nb
+  $ npm run pointers:check                             every pointer to a file and line points at its recorded text
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile && npm run check:audit      947 packages from the registry with sha512; 3 high/critical
+                                                       advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npx vitest run --project tools                     918 passed (118 files)
+  $ npx vitest run apps/server/test/learningDesign/content apps/server/test/h5p/contentTypeTitles.test.ts \
+      apps/server/test/h5p/hvlServerTextResources.test.ts                  345 passed (34 files)
+  $ npx vitest related --run <the changed texts, the register and the tool's files>   40 passed (5 files)
+  $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/upstreamRegister.a11y.test.ts   5 passed
+  $ npm run a11y:report && npm run a11y:report -- --check   exit 0
   ```

@@ -237,7 +237,7 @@ libraries:
         nn: 'Stor'
       presentation.slides[].elements[].goToSlideType=next:
         en: 'Next slide'
-        nn: 'Neste lysbilete'
+        nn: 'Neste side'
       override.showSolutionButton=on:
         en: 'Enabled'
         nn: 'På'
@@ -258,6 +258,9 @@ libraries:
       l10n.endCardTableRowSummaryWithoutScore:
         en: 'You have answered the @question that appeared after @minutes minutes and @seconds seconds.'
         nn: 'Du har svart på @question, som kom etter @minutes minutt og @seconds sekund.'
+      l10n.endCardTableRowSummaryWithScore:
+        en: 'You got @score out of @total points for the @question that appeared after @minutes minutes and @seconds seconds.'
+        nn: 'Du fekk @score av @total poeng for @question, som kom etter @minutes minutt og @seconds sekund.'
       interactiveVideo.video.startScreenOptions.title:
         en: 'Interactive Video'
         nn: 'Interaktiv video'
@@ -311,10 +314,10 @@ libraries:
         nn: 'Tilbake'
       l10n.currentTime:
         en: 'Current time:'
-        nn: 'Tidsbruk så langt:'
+        nn: 'Tidspunkt i videoen:'
       l10n.totalTime:
         en: 'Total time:'
-        nn: 'Total tidsbruk:'
+        nn: 'Lengda på videoen:'
       l10n.singleInteractionAnnouncement:
         en: 'Interaction appeared:'
         nn: 'Interaktivt element har dukka opp:'
@@ -451,12 +454,21 @@ libraries:
       l10n.sndDisabled:
         en: 'Sound is disabled text'
         nn: 'Tekst når lyden er slått av'
+      l10n.hours:
+        en: 'Passed time hours'
+        nn: 'Ordet for timar når ei tid blir lesen opp'
+      l10n.minutes:
+        en: 'Passed time minutes'
+        nn: 'Ordet for minutt når ei tid blir lesen opp'
+      l10n.seconds:
+        en: 'Passed time seconds'
+        nn: 'Ordet for sekund når ei tid blir lesen opp'
       l10n.currentTime:
         en: 'Label for current time'
-        nn: 'Namn på tida no'
+        nn: 'Tekst framfor tidspunktet i videoen'
       l10n.totalTime:
         en: 'Label for total time'
-        nn: 'Namn på samla tid'
+        nn: 'Tekst framfor lengda på videoen'
       l10n.endcardTitle:
         en: 'Submit screen title'
         nn: 'Tittel på innsendingsbiletet'
@@ -750,7 +762,7 @@ libraries:
         nn: 'Send inn rapport'
       restartLabel:
         en: 'Restart'
-        nn: 'Prøv igjen'
+        nn: 'Start på nytt'
       scoreText:
         en: '@score / @maxscore'
         nn: '@score / @maxscore'
@@ -1323,7 +1335,7 @@ libraries:
         nn: 'Opplasta bilete'
       hotspots[].hotspotColor:
         en: 'Hotspot color'
-        nn: 'Farge på klikkpunkta'
+        nn: 'Farge på klikkpunktet'
       hotspots[].header:
         en: 'Header'
         nn: 'Overskrift'
@@ -1365,7 +1377,7 @@ libraries:
         nn: 'Minus'
       globalIcon=times:
         en: 'Times'
-        nn: 'Gonger'
+        nn: 'Kryss'
       globalIcon=check:
         en: 'Check'
         nn: 'Hake'
@@ -1395,7 +1407,7 @@ libraries:
         nn: 'Minus'
       hotspots[].hotspotIcon=times:
         en: 'Times'
-        nn: 'Gonger'
+        nn: 'Kryss'
       hotspots[].hotspotIcon=check:
         en: 'Check'
         nn: 'Hake'
@@ -1425,6 +1437,9 @@ libraries:
       branchingScenario.l10n.startScreenButtonText:
         en: 'Start the course'
         nn: 'Start kurset'
+      branchingScenario.l10n.backButtonText:
+        en: 'Back'
+        nn: 'Tilbake'
     labels:
       branchingScenario.content[].proceedButtonText:
         en: 'Text for the proceed button (max length: 50 characters)'
@@ -2118,6 +2133,9 @@ libraries:
         nn: 'Repetisjon'
   H5P.DocumentationTool 1.8:
     defaults:
+      i10n.previousLabel:
+        en: 'Previous documentation step'
+        nn: 'Førre steg i dokumentasjonen'
       i10n.previous:
         en: 'Previous'
         nn: 'Førre'
@@ -2872,6 +2890,9 @@ libraries:
         nn: 'Kinesisk (Kina)'
   H5P.GoalsAssessmentPage 1.4:
     defaults:
+      noGoalsText:
+        en: 'You have not chosen any goals yet.'
+        nn: 'Du har ikkje valt mål enno.'
       lowRating:
         en: 'Learned little'
         nn: 'Kan litt'
@@ -4467,7 +4488,7 @@ libraries:
         nn: 'Kreditering av mediet'
       timeline.asset.caption:
         en: 'Caption description goes here'
-        nn: 'Skriv bileteksten her'
+        nn: 'Skriv biletteksten her'
       timeline.date:
         en: 'Add some dates to your timeline!'
         nn: 'Legg til datoar på tidslinja!'
@@ -4753,10 +4774,10 @@ libraries:
         nn: 'Omsetjing av brukargrensesnittet i rett eller feil-spørsmål'
       l10n.trueText:
         en: 'Label for true button'
-        nn: 'Namn på «Sant»-knappen'
+        nn: 'Namn på «Rett»-knappen'
       l10n.falseText:
         en: 'Label for false button'
-        nn: 'Namn på «Usant»-knappen'
+        nn: 'Namn på «Feil»-knappen'
       l10n.submitAnswer:
         en: 'Text for "Submit" button'
         nn: 'Tekst på «Send inn»-knappen'
@@ -4821,7 +4842,7 @@ libraries:
     options:
       correct=true:
         en: 'True'
-        nn: 'Sant'
+        nn: 'Rett'
   H5P.Video 1.6:
     defaults:
       l10n.name:
@@ -4850,7 +4871,7 @@ libraries:
         nn: 'Videoformatet er ikkje støtta.'
       l10n.mediaEncrypted:
         en: 'Media encrypted.'
-        nn: 'Kilden er kryptert.'
+        nn: 'Mediet er kryptert.'
       l10n.unknownError:
         en: 'Unknown error.'
         nn: 'Ukjend feil.'
@@ -5086,7 +5107,7 @@ libraries:
         nn: 'Slett innhaldet'
       dropzone:
         en: 'Dropzone'
-        nn: 'Slippsone'
+        nn: 'Sleppsone'
       legendDropzone:
         en: 'It appears when you select or start dragging content'
         nn: 'Kjem fram når du vel eller byrjar å dra innhald'
@@ -5170,7 +5191,7 @@ libraries:
         nn: 'Det er ikkje lagt til noko innhald enno'
       dragIconFromMenu:
         en: 'To create content drag the icons from the left menu to the dropzone below'
-        nn: 'Dra ikona frå menyen til venstre ned i slippsona nedanfor for å lage innhald'
+        nn: 'Dra ikona frå menyen til venstre ned i sleppsona nedanfor for å lage innhald'
       startScreenButtonText:
         en: 'Start the course'
         nn: 'Start kurset'
@@ -5230,13 +5251,13 @@ libraries:
         nn: 'Førehandsvis frå starten'
       tooltipInfo:
         en: 'Create new content by dragging content below to dropzones on the right'
-        nn: 'Lag nytt innhald ved å dra det ned i slippsonene til høgre'
+        nn: 'Lag nytt innhald ved å dra det ned i sleppsonene til høgre'
       tooltipBranching:
         en: 'Create Branching Question to add a custom path in the Branching Scenario'
         nn: 'Lag eit forgreiningsspørsmål for å leggje til ein eigen veg i det forgreina scenarioet'
       tooltipReuse:
         en: 'Drag into a dropzone to insert content from the clipboard'
-        nn: 'Dra inn i ei slippsone for å setje inn innhald frå utklippstavla'
+        nn: 'Dra inn i ei sleppsone for å setje inn innhald frå utklippstavla'
       tooltipStartingScreen:
         en: 'Starting screen is an intro screen that should give a learner additional information about the course'
         nn: 'Startbiletet er eit innleiingsbilete som skal gi studenten meir informasjon om kurset'
@@ -5365,13 +5386,13 @@ libraries:
         nn: 'Slepp her for å lage eit nytt forgreiningsspørsmål.'
       newBQOnDropzone:
         en: 'Drop here to create a new Branching question. The existing structure below this dropzone will attach to the first alternative.'
-        nn: 'Slepp her for å lage eit nytt forgreiningsspørsmål. Det som ligg under denne slippsona, blir knytt til det første alternativet.'
+        nn: 'Slepp her for å lage eit nytt forgreiningsspørsmål. Det som ligg under denne sleppsona, blir knytt til det første alternativet.'
       newBQOnExisitingContent:
         en: 'Drop here to replace ":existingContentName" with a new Branching question. The existing structure below this content will attach to the first alternative.'
         nn: 'Slepp her for å byte ut «:existingContentName» med eit nytt forgreiningsspørsmål. Det som ligg under dette innhaldet, blir knytt til det første alternativet.'
       pastedBQOnDropzone:
         en: 'Drop here to paste ":newContentTypeName". The existing structure below this dropzone will attach to the first alternative.'
-        nn: 'Slepp her for å lime inn «:newContentTypeName». Det som ligg under denne slippsona, blir knytt til det første alternativet.'
+        nn: 'Slepp her for å lime inn «:newContentTypeName». Det som ligg under denne sleppsona, blir knytt til det første alternativet.'
       pastedBQOnExisitingContent:
         en: 'Drop here to replace ":existingContentName" with a ":newContentTypeName". The existing structure below this content will attach to the first alternative.'
         nn: 'Slepp her for å byte ut «:existingContentName» med «:newContentTypeName». Det som ligg under dette innhaldet, blir knytt til det første alternativet.'
@@ -5498,7 +5519,7 @@ libraries:
         nn: 'OK'
       opacity:
         en: 'Opacity'
-        nn: 'Gjennomsikt'
+        nn: 'Opasitet'
       expandBreadcrumbButtonLabel:
         en: 'Go back'
         nn: 'Gå tilbake'

@@ -1,19 +1,23 @@
 # content/h5p-tekstar/h5p-server-texts.nb.yaml: HVL’s Bokmål texts for the H5P server library we use (Lumi), laid over
 # its own nb files, which leave about a hundred core words English (H5P-008, D-170): the licence and metadata forms
 # (copyright-semantics, metadata-semantics), the player’s and editor’s core words (client), and the names of the
-# content types and pieces (titles, by machine name). Only texts the server library leaves English are here.
+# content types and pieces (titles, by machine name). Only texts the server library leaves English are here, and the
+# title of the forms’ example (its Bokmål says «Gioconda»), so that the example is one work (D-193).
 #
 # DRAFT, not reviewed by HVL’s language advisers or ALU (open questions Q2 and Q17).
 # How to edit: content/h5p-tekstar/README.md. Each entry gives `en`, the server library’s or content type’s English
 #   text, and `nb`, HVL’s text. Change only `nb`; `en` must stay as it is. Run `npm run content:check`.
 status: draft
 copyright-semantics:
+  title-placeholder:
+    en: 'La Gioconda'
+    nb: 'Skrik'
   author-placeholder:
     en: 'Leonardo da Vinci'
     nb: 'Edvard Munch'
   years-placeholder:
     en: '1503 - 1517'
-    nb: '1503 - 1517'
+    nb: '1893 - 1910'
   source-placeholder:
     en: 'http://en.wikipedia.org/wiki/Mona_Lisa'
     nb: 'https://no.wikipedia.org/wiki/Skrik'
@@ -36,6 +40,9 @@ copyright-semantics:
     en: 'CC0 1.0 Universal'
     nb: 'CC0 1.0 Universell'
 metadata-semantics:
+  title-placeholder:
+    en: 'La Gioconda'
+    nb: 'Skrik'
   creative-commons:
     en: 'Creative Commons'
     nb: 'Creative Commons'

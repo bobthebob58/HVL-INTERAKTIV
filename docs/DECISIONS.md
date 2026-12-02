@@ -8860,3 +8860,132 @@ loading of one spec per session are kept.
     address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses
     some ordinary text (a date followed by five digits, a bank account number). A refused ticket goes back to
     support; a missed one is what the accepter's reading is for (D-186).
+
+### D-193 · Step 74: corrections to the H5P texts after the review (H5P-008; amends D-111 and D-168 to D-170)
+- **Context:** the review of steps 40–68 (D-188) read every Nynorsk and Bokmål text in `content/h5p-tekstar`
+  (3,483 texts). It found no fault in placeholders or markup, and:
+  - eight texts that say something else than the button or setting does: «Gjennomsikt» for Course Presentation's
+    opacity (the opposite); «Sant» and «Usant» where True/False's own buttons say «Rett» and «Feil»; «Sjekk»,
+    «Ganger» and «Gonger» for Image Hotspots' check-mark and cross icons; the years 1503–1517 beside Edvard Munch
+    in the Bokmål licence form; «Tidsbruk så langt» and «Total tidsbruk» for a video's current time and length;
+    «Prøv igjen» for Interactive Book's restart; «Neste lysbilete» in a list whose two other choices say «side»;
+    and a plural for the colour of one hotspot;
+  - five places where H5P's own Norwegian is wrong or half English and the files had no entry: Branching
+    Scenario's Back button («Gå vidare»), Interactive Video's end-card line («… minutt and … sekund»), Blanks'
+    confirm label in Bokmål («Ferdig (bekreft?)»), Documentation Tool's previous-step label, and a Bokmål form
+    in Goals Assessment Page's Nynorsk («valgt»);
+  - three slips in the Nynorsk file (two Bokmål forms and one misspelling);
+  - about fifteen things that have two words in the files (a slide is «side», «lysbilete» and «skjermbilete»;
+    «Riktig», «Rett» and «korrekt»; «Erstatt» and «Byt ut»).
+- **Decision:**
+  - The eight are corrected and the five entries added, in the language files they belong to, and the Nynorsk
+    slips are corrected. H5P's own Bokmål has four of the same faults (the two video times, Interactive Book's
+    restart, and «Kilden er kryptert.» for an encrypted video); the Bokmål file gets the same four entries.
+    Documentation Tool's two step labels are written alike («Førre steg i dokumentasjonen», «Neste steg i
+    dokumentasjonen»).
+  - **The editor names a field by the word the learner now meets.** In Bokmål H5P's own names of four of those
+    fields still said «Prøv igjen» and «tidsbruk»; the Bokmål file gets four entries for them («Navn på «Start
+    på nytt»-knappen», «Tekst foran tidspunktet i videoen»). The Nynorsk file had entries for Interactive Book's
+    two; its two for the video's times («Namn på tida no», «Namn på samla tid») are rewritten to match («Tekst
+    framfor tidspunktet i videoen», «Tekst framfor lengda på videoen»). The three fields beside them, the words
+    for hours, minutes and seconds when a time is read out, were named «Tidsbruk oppgitt i timar …» by H5P in
+    both languages; both files get an entry for each («Ordet for timar når ei tid blir lesen opp»).
+  - **One added entry does not reach a learner.** Interactive Video's end screen reads another key than its field
+    for a scored row, so that row stays English whatever the field holds (registered in
+    `apps/server/a11y/support/upstreamRegister.ts`). The entry corrects what the editor shows in the field and what
+    a new activity stores.
+  - **No word is chosen for the fifteen.** They are listed in open question Q38 for ALU and HVL's language
+    advisers, who read the drafts anyway (Q2, Q17); the files stay `status: draft`.
+- **Rejected:** choosing the words here. A consistent choice that the advisers then change is two rounds of edits
+  in several hundred texts, and an inconsistent draft shows them where a choice is needed.
+- **Consequences:** an activity saved before this keeps its texts, since H5P stores a text with the activity; the
+  editor's own words and new activities get the corrected ones.
+- **Test:** a test names each corrected and added entry with its text (52 rows), and failed on the files as they
+  were; `npm run content:check` and the texts' coverage tests.
+- **Found by GitHub's run of the pull request (2026-12-02):** the upstream pin of the book's restart in the
+  `uv-module` pattern (`uvModuleBookRetry.browser.int.test.ts`; D-115, Q20) pressed the button by its old
+  Nynorsk name, «Prøv igjen», and waited for it in vain: a pattern created now stores «Start på nytt». The test
+  presses the new name; what it pins is unchanged (the reset throws, and nothing is reset). The targeted check
+  had run no browser test: it runs the tests «related» to each changed file, and a text file has none. For
+  the correction every browser, end-to-end and accessibility test was searched for each text this step
+  changed; no other test names one. D-115 keeps the name the button had when it was written, and the Q20
+  row says both.
+
+### D-194 · Step 75: the papers' figures are corrected, and a test holds every pointer to a file and line (NFR-004)
+- **Context:** the review of steps 40–68 (D-188) read the assurance, privacy and operations papers against the
+  code. Their statements held, and:
+  - figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
+    (682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
+    59; 690 texts in the Nynorsk comparison (747 now);
+  - **many pointers of the form `file:line` pointed at other text than their sentence means**, because lines had
+    been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.
+- **Decision:**
+  - The figures are corrected, and the accessibility comparison is brought up to today.
+  - **Every pointer was read against its sentence.** A first pass looked up, in the paper's history, the text each
+    pointer was written for, and moved 140 pointers. An independent second read then found that this pass had put
+    some on the wrong lines (a pointer string that the history holds several times misled it) and that the check
+    did not see about 65 pointers at all: those written without backticks, by a file's name alone (`ci.yml:28`)
+    or without an extension (`deploy/Dockerfile:22`). So eight independent read-only passes read all 471 pointers
+    against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
+    it short by a line or two. Each is corrected. About 60 further places named lines in words («`PROGRESS.md`,
+    lines 492–493»), about 40 of them stale; they are written as pointers now. A further independent read of the
+    corrections found each of the 174 changed pointers on the lines its sentence means, and a third read, of the
+    tool alone, led to the last of the rules below.
+  - Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch's token
+    in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub's checks run (also
+    weekly and by hand, D-185) and that its daily run has run.
+  - **A record and a test keep them true.** `tools/doc-lint/pointerRecord.json` holds, for every pointer in the
+    living papers, the text it points at: the line, and for a range its first and its last line, each with its
+    indentation; and how many times the paper names those lines, when more than once. A test fails when the
+    pointed-at lines no longer hold that text, and says where the text is now.
+  - **What is held:** a pointer in a paper directly in `docs/assurance`, `docs/ops`, `docs/privacy`,
+    `docs/handoff`, `docs/testing` or `docs/accessibility`, written as a path, a colon and lines, with or without
+    backticks; every number after a comma is a line. The path is from the repository root, or under
+    `apps/server`, `apps/server/src`, `apps/web` or `apps/web/src`, or, when it is under none of those, a file's
+    name that only one file has. The files are the ones git tracks or would track, so a path means the same file
+    on every machine, and none outside the repository. A path written as a package's file (`node_modules/…`,
+    `LUMI/…`, `CORE/…`) is not held.
+  - **What else fails the test,** so that a pointer cannot slip out of it:
+    - a path that ends like a file and names none (mistyped, or its file renamed or removed);
+    - a path that fits two files;
+    - a pointer that starts on an empty line, whose lines the file does not have, or whose text is in several
+      places of its file (it could not be followed, and would pass on another place with the same text);
+    - lines the paper names more or fewer times than the record holds (one of the mentions was never read);
+    - the word «line» or «lines» with a number, and lines that follow a pointer after «and», a line break or a
+      long dash.
+  - `npm run pointers:fix` moves a pointer only when its text is in exactly one place of the file. It leaves
+    lines whose number of mentions differs from the record, and never moves a pointer onto lines that a pointer
+    it leaves behind is recorded on with another text. A text that is gone is a reader's to place:
+    `npm run pointers:list` shows the text at each pointer, and `npm run pointers:record` records it after it
+    has been read. **The order is held by the commands:** `pointers:record` refuses while the text of any
+    pointer has moved, since it would record that pointer where it stands; and it keeps the entry of a pointer
+    it cannot judge, so its text can still be followed.
+  - The dated logs' own pointers (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on
+    its day. A held paper's pointer into a log is held.
+- **Rejected:**
+  - Pointers without line numbers: an evaluator loses the place, which is what the papers are for.
+  - A hash for each line: the record's diff then says nothing a reviewer can read.
+  - Guessing where a repeated text went from the pointers around it. It was built first, and the second read
+    showed it choosing the wrong one of two lines. A pointer's text must be in one place instead.
+  - Keeping the record's entry of a file that is gone until the paper is corrected. It was built second, and the
+    read of the corrections showed three ways to get stuck on it. The paper's own path, naming no file, is the
+    problem instead, and needs no record.
+  - Recording every line of a range: the record would hold whole functions. The first and last line find lines
+    added to or taken from a range; a change between them that keeps both is not found.
+  - Comparing lines without their indentation. It was built first, to let re-indented code pass; the third read
+    showed a function's pointer passing after a line was added inside it, because the closing line of the block
+    inside it had the same text.
+  - Telling a count («its lines 30 days») from a place («line 28 sets the limit») by the words around it, and a
+    line from a count after a comma («12, 3 tests»). Both were built, and both let real line references through
+    unheld. Every «line N» fails instead, and every number after a comma is taken for a line, which shows as a
+    pointer nobody has read.
+- **Consequences:** a change that moves a pointed-at line fails the tools tests until `npm run pointers:fix` is
+  run; the record's diff shows a reviewer what each pointer points at. Recording without reading would defeat the
+  test, so the command prints what it records, and the README says when to use which. **The test holds a pointer
+  to the text it was read against; it cannot tell whether that reading was right.** Not found: a path with none
+  of the known file endings that names no file; lines named without the word «line»; a change inside a range
+  that keeps its first and last line; a pointer at a line of a paper that itself holds a pointer, when that one
+  is re-pointed (it has to be read again).
+- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 38 unit
+  tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
+  repair made after the reviews has a test that fails with it removed (54 mutation checks).

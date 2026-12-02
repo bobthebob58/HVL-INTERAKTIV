@@ -26,7 +26,7 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 | A reverse proxy in front | TLS; an access log without the query string; `X-Request-Id`; compression of scripts and styles | section 9 |
 | A secret store and a CI/CD secret for every variable marked `Secret: yes` | Never in the image, the compose file or a log | `DATA-009` |
 | Backup storage outside the server, encrypted, in the EEA, kept 30 days | Daily copy of the backup folder | `NFR-002` |
-| A log store that keeps the server's lines 30 days and then deletes them, and monitoring of `/healthz` | 99.5 % monthly availability during the semester is about 3.6 hours of downtime; the privacy notice says the service's logs are deleted after 30 days | `NFR-002`, `NFR-006`, `DATA-009` |
+| A log store that keeps the server's log lines for 30 days and then deletes them, and monitoring of `/healthz` | 99.5 % monthly availability during the semester is about 3.6 hours of downtime; the privacy notice says the service's logs are deleted after 30 days | `NFR-002`, `NFR-006`, `DATA-009` |
 | A memory limit and a restart rule for the app container | At least 4 GiB while Node chooses its own heap (5 GiB in the app stack), with no swap beyond it; restart after the process ends ([docker.md](docker.md), «memory limit») | `NFR-002`, `NFR-007`, D-134 |
 | ClamAV (`clamd`), optional but recommended | `AlertExceedsMax yes` and `AlertEncrypted yes`; `StreamMaxLength` at least 50 MB; signature updates are HVL's ([clamav.md](clamav.md)) | `SEC-006` |
 | PostgreSQL 16's client tools (`pg_dump`, `pg_restore`, `psql`) on the host that runs backups | The same major version as the server | `NFR-002` |

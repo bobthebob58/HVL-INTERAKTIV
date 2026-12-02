@@ -129,6 +129,7 @@ export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
     why:
       'the library passes `l10n.endCardTableRowSummary`, a key its semantics do not have (the field is ' +
       '`endCardTableRowSummaryWithScore`), so the end screen keeps its English default; no language file or ' +
-      'author text reaches it, and the overlay translates only the summary without a score (D-111)',
+      'author text reaches it. The overlay translates the summary without a score; its text for the field with a ' +
+      'score is what the editor shows and stores, and the library never reads it (D-111, D-193)',
   },
 ];

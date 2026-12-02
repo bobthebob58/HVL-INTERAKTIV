@@ -37,7 +37,7 @@
    does not depend on it.)
 2. View the book. While it loads, the document holds the progress dots of two sets (six dots).
 3. In chapter 1, answer the three questions and press "Finish".
-4. Go to the book's summary page (nine dots in the document now) and press the book's "Retry".
+4. Go to the book's summary page (nine dots in the document now) and press the book's "Restart".
 
 ### Expected
 
@@ -77,7 +77,7 @@ Scope the selector to the set, `$('.h5p-progress-dot', $myDom)`, or loop over th
 
 Our "module" pattern (`content/laeringsdesign/patterns/uv-module/skeleton.json`) turns off each set's results-page
 "Retry" (`endGame.showRetryButton: false`) and keeps each question's own "Retry" on (`override.retryButton: "on"`),
-so learners can retry every question until the set is finished. The book's own "Retry" still fails as above; we
+so learners can retry every question until the set is finished. The book's own "Restart" still fails as above; we
 have not changed library behaviour at run time. Our test `uvModuleBookRetry.browser.int.test.ts` ("upstream pin:
-QuestionSet 1.21 makes uv-module’s book «Prøv igjen» throw, and nothing is reset") plays this case on the real
+QuestionSet 1.21 makes uv-module’s book «Start på nytt» throw, and nothing is reset") plays this case on the real
 libraries and fails once a pinned version fixes it.
