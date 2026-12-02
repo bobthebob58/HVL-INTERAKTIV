@@ -460,6 +460,15 @@ libraries:
       l10n.endcardQuestion:
         en: 'Submit screen question label'
         nb: 'Navn på spørsmål på innsendingsbildet'
+      l10n.hours:
+        en: 'Passed time hours'
+        nb: 'Ordet for timer når en tid leses opp'
+      l10n.minutes:
+        en: 'Passed time minutes'
+        nb: 'Ordet for minutter når en tid leses opp'
+      l10n.seconds:
+        en: 'Passed time seconds'
+        nb: 'Ordet for sekunder når en tid leses opp'
       l10n.currentTime:
         en: 'Label for current time'
         nb: 'Tekst foran tidspunktet i videoen'

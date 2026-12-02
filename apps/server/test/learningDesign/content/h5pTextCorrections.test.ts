@@ -39,9 +39,15 @@ const CORRECTED: Texts = {
       'options hotspots[].hotspotIcon=times': 'Kryss',
       'labels hotspots[].hotspotColor': 'Farge på klikkpunktet',
     },
+    // WHY: the editor names the time fields by what the learner meets: a place in the video, not «tidsbruk».
     'H5P.InteractiveVideo 1.28': {
       'defaults l10n.currentTime': 'Tidspunkt i videoen:',
       'defaults l10n.totalTime': 'Lengda på videoen:',
+      'labels l10n.currentTime': 'Tekst framfor tidspunktet i videoen',
+      'labels l10n.totalTime': 'Tekst framfor lengda på videoen',
+      'labels l10n.hours': 'Ordet for timar når ei tid blir lesen opp',
+      'labels l10n.minutes': 'Ordet for minutt når ei tid blir lesen opp',
+      'labels l10n.seconds': 'Ordet for sekund når ei tid blir lesen opp',
     },
     'H5P.InteractiveBook 1.15': { 'defaults restartLabel': 'Start på nytt' },
     'H5P.CoursePresentation 1.28': {
@@ -63,6 +69,9 @@ const CORRECTED: Texts = {
       'defaults l10n.totalTime': 'Lengden på videoen:',
       'labels l10n.currentTime': 'Tekst foran tidspunktet i videoen',
       'labels l10n.totalTime': 'Tekst foran lengden på videoen',
+      'labels l10n.hours': 'Ordet for timer når en tid leses opp',
+      'labels l10n.minutes': 'Ordet for minutter når en tid leses opp',
+      'labels l10n.seconds': 'Ordet for sekunder når en tid leses opp',
     },
     'H5P.InteractiveBook 1.15': {
       'defaults restartLabel': 'Start på nytt',
