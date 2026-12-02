@@ -351,6 +351,20 @@ PostgreSQL, Redis and S3-compatible storage. No runtime calls to third-party CDN
   (`deploy/seccomp/chromium-sandbox.seccomp`); and the app's health check is short. `tools/deploy-check` holds the
   files to all three, and the smoke test checks them on the running stack.
 
+#### NFR-008 · SHOULD · S6 · A preview of the web app for review
+The web app's pages can be looked at with fixed sample data, without the database, H5P, Feide or Canvas, so a
+reviewer can click through them in the browser version of GitHub Codespaces. The preview runs the web app's own code
+and answers every request the pages make itself: each route of the API list with a sample answer, a sample file, or a
+refusal that says nothing is saved. The reviewer chooses who they are (teacher, administrator, student, a student or
+teacher in Canvas) and the language. It never changes the server's sign-in, and it is never part of a production
+build or image.
+- **Acceptance:** every route of the API list is classified, and each sample answer passes its route's response
+  schema; the web app's own client reads the samples; a save is refused with a message, never stored; the preview
+  refuses to start in production and listens on the local address only; nothing in the apps or packages imports it,
+  and the image's build never sees it.
+- **Verify:** the preview's own tests and one browser test on the built web app; the deploy files' ignore list.
+- **Added (D-184, 2026-12-01):** at the owner's request.
+
 ---
 
 ## 7. Scope boundaries

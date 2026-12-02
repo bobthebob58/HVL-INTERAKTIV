@@ -8390,3 +8390,54 @@ loading of one spec per session are kept.
 - **Test:** token and contrast tests of the new tokens and pairings; component tests of the start page, the activity
   header and the learner's note; theme tests of the player's answer rows, buttons and progress; an accessibility file
   that opens the four screens light, dark and in forced colours at desktop and phone width.
+
+### D-184 · A frontend preview with sample data for Codespaces (NFR-008)
+- **Context:** the owner wanted to click through the web app's pages in GitHub Codespaces without the mock Feide and
+  the mock Canvas. The Codespaces setup in `.devcontainer/` runs the whole system (database, Redis, file storage,
+  H5P with the ten content types, both mocks), takes 20–30 minutes on a 4-core machine, and signs in only when the
+  codespace is opened from the VS Code app, because the mocks send the browser to `localhost`. In the browser version
+  of Codespaces only the public pages work.
+- **Decision:**
+  - A development tool, `tools/web-preview`, runs the web app's own code through Next.js's custom-server API, as the
+    server does (`apps/server/src/web/nextWebApp.ts`), and answers every request the pages make itself. It reuses the
+    server's request contract (`webRequestContract.ts`: incoming `x-hvli-*` stripped, the locale and the page policy
+    with its nonce set) and its launch header (`appLaunch.ts`), and reads the studio's texts from `content/` through
+    the server's file-only loaders (`loadStudioContent.ts`, `studioContentAnswers.ts`).
+  - Every route of the API list (`API_ROUTES`) is classified once: a sample answer, a sample file (the insight CSV,
+    the mappe's Markdown), an answer that changes nothing (`POST /api/mappe/preview`), or a refusal with its own code
+    `hvl:preview-read-only` and a translated message that nothing is saved. Each route's sign-in rule is followed
+    (401 signed out, 403 for a role it is not for), with the server's own token scope for a Canvas persona
+    (`ltikScope.ts`) and the Innsikt routes' own-page header, so pages show the same states as against the server.
+    The Innsikt CSV is the server's own file (`insightCsvText.ts`) of the sample view. The mappe's PDF is refused with
+    its own message.
+  - The reviewer chooses a persona (teacher, administrator, student in the portal, signed out) and a language on a
+    chooser page, `/__preview`, which a page opened without a choice leads to. The Canvas personas (student, teacher)
+    come through the page's address (`/app/play?ltik=preview-student.nn`), since Canvas requests carry no cookie. A
+    page's next address is checked with the server's own return-address check (`returnTo.ts`).
+  - H5P's player and editor (`/h5p/*`, `/lti/play|edit`) are a placeholder page in a frame of the same address only.
+  - Next.js runs in development mode, so a code change shows on reload. Next 16 refuses its live reload from any
+    address but `localhost` and its config's `allowedDevOrigins`, and a custom server cannot hand it that setting (it
+    reads `apps/web/next.config.mjs`, which stays as it is), so the preview tells Next.js that a live-reload request
+    from the codespace's own forwarded address comes from `localhost`; any other address still meets Next.js's check.
+  - It listens on `127.0.0.1`, reads no request bodies and logs nothing about a request itself (Next.js's
+    development server prints each page's path and status, which hold only sample data). It uses made-up people with
+    no e-mail address, Innsikt figures that keep the server's k = 5 rule (a group of 1 to 4 hidden, 0 shown), and
+    refuses to start when `NODE_ENV` is `production`.
+  - Unlike the real portal, which is always in Nynorsk, a portal persona can be shown in Bokmål or English too; the
+    chooser says so.
+  - A second Codespaces configuration, `.devcontainer/preview/devcontainer.json`, on the smallest machine, installs
+    the packages and starts the preview; the first configuration stays as it is.
+- **Rejected:** a sign-in shortcut on the server, even one switched off in production (sign-in is the most sensitive
+  part of the system, and the shortcut's absence is easier to hold than its being off); making the mocks work in the
+  browser version of Codespaces (public ports and rewritten addresses, and the full setup still needed); a mock
+  library in the browser (a new dependency, and code in the web app that production would carry).
+- **Consequences:** the preview shows how pages look and behave with fixed answers; it proves nothing about the
+  server. A new API route must be classified in the preview's table, or its test fails. Nothing in `apps` or
+  `packages` changes; the image's ignore list already leaves `tools/` and `.devcontainer/` out, and the image drops
+  development packages.
+- **Test:** the preview's tests (the route table against `API_ROUTES` and each sample against its schema, for every
+  activity and persona; the web app's own client against the running preview; the launch sample against the web app's
+  parser; the chooser, the placeholders, the refusals and the production refusal; the server's own answers where they
+  are fixed (live reload through Next.js's own check, the token scope, `HEAD`, the activity 404, the own-page header,
+  the CSV); one owner per activity on every page; that nothing in the apps imports it and the image never sees it)
+  and one browser test on the built web app.
