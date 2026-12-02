@@ -8845,13 +8845,16 @@ loading of one spec per session are kept.
   tag; the CODEOWNERS test.
 - **After the second read (2026-12-02):**
   - **The Docker smoke script's verdict (NFR-007).** `deploy/smoke/dockerSmoke.sh` printed «✓ docker smoke passed»
-    and exited 0 when a TERM or an INT stopped it, since its clean-up then read a status of 0; it was seen when the
-    first full gate of these steps was stopped. A TERM now exits 143 and an INT 130, so an interrupted run says
-    «failed». Tested by the script's own trap lines around a wait, and by stopping a real run by hand.
+    when a TERM stopped it, since its clean-up then read a status of 0; it was seen when the first full gate of
+    these steps was stopped. The script's exit status was still the signal's: the printed verdict, which a person
+    reading the log goes by, was what was wrong. A TERM now exits 143, an INT 130 and a hang-up 129, so an
+    interrupted run says «failed», and a signal during the clean-up neither ends it nor loses the verdict. Tested
+    by probes that run the script's own trap lines (a signal before a command, during one, and during the
+    clean-up), and by stopping a real run by hand («✗ docker smoke failed», status 143).
   - **A dev container starts from its pinned image only.** `build`, `dockerFile` and `dockerComposeFile` are
     refused, with or without an image: the file they name would decide what the container starts from, and no
-    digest holds it. A `//` comment ends at a carriage return too, so an `image` after one cannot hide from the
-    check.
+    digest holds it. A `//` comment ends at any line end (a carriage return, U+2028 and U+2029 as well as a line
+    feed), so an `image` after one cannot hide from the check.
   - **One more number shape:** the date with its year in full and then the five digits (`01.01.1990 12345`).
   - **What the ticket check still misses, and over-refuses, is written down** in `tools/ticket-check/README.md`: an
     address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses

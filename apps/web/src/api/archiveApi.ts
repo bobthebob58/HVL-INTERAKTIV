@@ -3,8 +3,8 @@
  * courses an activity has been opened in.
  *
  * Why: a delete archives instead (PROD-016, D-181): the activity is hidden at once and can be restored for 30 days.
- *      The «Arkiver» question names the Canvas courses that will show «Ikkje tilgjengeleg», and the start page lists
- *      the archive with «Hent fram att».
+ *      The «Arkiver» question says in how many Canvas courses, at least, students will see «Ikkje tilgjengeleg»,
+ *      and the start page lists the archive with «Hent fram att».
  * Spec: PROD-016
  * Invariants:
  *   - Portal requests only; the two POSTs carry the CSRF token (./apiRequest.ts). The server decides who may.

@@ -7,8 +7,9 @@
  *      would never fire on a server that restarts every day.
  * Spec: DATA-007, DATA-009
  * Invariants:
- *   - At most one run per hour cluster-wide (../../jobs/LeasedIntervalJob.ts); a row outlives its 2 years by about an
- *     hour, plus any time the server is down.
+ *   - At most one run per hourly tick cluster-wide, and one first run after each start
+ *     (../../jobs/LeasedIntervalJob.ts); a row outlives its 2 years by about an hour, plus any time the server is
+ *     down.
  *   - WHY: the first run comes `AUDIT_RETENTION_FIRST_RUN_MS` after `start()`, not a whole interval later, so servers
  *     that restart more often than hourly still run it; the shared lease keeps it to one node, and lasts only until
  *     the first hourly tick, which therefore runs too (../../jobs/LeasedIntervalJob.ts, D-189). `stop()` cancels it.
