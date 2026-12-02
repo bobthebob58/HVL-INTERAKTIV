@@ -50,6 +50,7 @@
     "content:check": "npm run content:check --workspace apps/server --",
     "start": "npm run start --workspace apps/server",
     "mock:platform": "node tools/mock-platform/cli.mjs --tool-url http://localhost:3000 --canvas-port 4100 --feide-port 4200",
+    "preview:web": "tsx tools/web-preview/cli.mjs",
     "ops:backup": "node --env-file-if-exists=apps/server/.env tools/ops/backupCli.mjs backup",
     "ops:backup-verify": "node tools/ops/backupCli.mjs verify",
     "ops:restore": "node --env-file-if-exists=apps/server/.env tools/ops/backupCli.mjs restore",
