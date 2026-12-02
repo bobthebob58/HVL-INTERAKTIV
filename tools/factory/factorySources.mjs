@@ -81,7 +81,7 @@ async function fetchJson(url, headers, fetchImpl) {
 export async function npmLatest(name, { fetchImpl = fetch } = {}) {
   if (!PACKAGE.test(name)) throw new Error(`${name} is not a package name`);
   const body = await fetchJson(
-    `https://registry.npmjs.org/${name.replace('/', '%2F')}/latest`,
+    `https://registry.npmjs.org/${name.replaceAll('/', '%2F')}/latest`,
     { accept: 'application/json' },
     fetchImpl,
   );
