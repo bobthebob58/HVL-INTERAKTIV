@@ -49,6 +49,16 @@ describe('[UD-005] the player on a phone', () => {
     expect(button).toMatch(/border-radius:\s*var\(--hvl-radius-pill\)/);
   });
 
+  it('[UD-005] a button H5P shows as its icon alone is a 3 rem circle, not a capsule (D-191)', () => {
+    // Act
+    const icon = declarationsFor('button.h5p-joubelui-button.truncated:not(.h5p-course-presentation *)');
+    // Assert
+    expect(icon).toMatch(/width:\s*3rem/);
+    expect(icon).toMatch(/height:\s*3rem/);
+    expect(icon).toMatch(/padding:\s*0\b/);
+    expect(icon).toMatch(/border-radius:\s*var\(--hvl-radius-pill\)/);
+  });
+
   it('[UD-003] Question Set’s progress dots are larger, and the current one has a thicker ring', () => {
     // Act
     const dot = declarationsFor('.h5p-progress-dot');

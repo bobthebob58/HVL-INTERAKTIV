@@ -11,8 +11,9 @@
  * Spec: UD-005, UD-008, UD-011
  * Invariants:
  *   - Every rule carries a `:root` prefix, so it beats the library rule of the same shape loaded after it.
- *   - The warmer look changes sizes and corners only, never `display` (a library hides its buttons with it) and never
- *     a state's colour: answered, current and open dots differ by fill and ring, not by colour alone (UD-003).
+ *   - The warmer look sets sizes, padding, corners, borders and the fill of a chosen answer row, from the design
+ *     tokens; never `display` (a library hides its buttons with it), and a state is never told by colour alone:
+ *     answered, current and open dots differ by fill and ring (UD-003).
  *   - No colour literal and no !important; each CoursePresentation rule says when it can be removed (UPSTREAM).
  *   - Full screen, which H5P fits to the screen, keeps H5P's own bar and footer sizes.
  * Collaborators: ./hvl-h5p-theme.css (the 24 px rule; loaded before this file), ./a11yRepairs.js (the bar as a list),
@@ -127,4 +128,16 @@
 
 :root .h5p-content .h5p-joubelui-button:not(.h5p-course-presentation *) {
   padding-block: max(0.5em, calc((3rem - 1.2em) / 2));
+}
+
+/* A11Y: UD-005: when its buttons do not fit beside the score bar (a phone), H5P.Question shows a JoubelUI button as
+   its icon alone: JoubelUI's `.truncated`, a circle 2.235em wide with no padding. The minimum height and the block
+   padding above made it a 36 × 48 px capsule; as a 3 rem circle it keeps its shape and the 48 px target (D-191).
+   UPSTREAM: https://github.com/h5p/h5p-joubel-ui/blob/master/css/joubel-ui.css (`.h5p-joubelui-button.truncated`). */
+:root .h5p-content button.h5p-joubelui-button.truncated:not(.h5p-course-presentation *),
+:root .h5p-content [role='button'].h5p-joubelui-button.truncated:not(.h5p-course-presentation *) {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: var(--hvl-radius-pill);
 }

@@ -1,6 +1,7 @@
 /**
  * editorErrorLinks — links each field of H5P's editor to its message while the message shows: the field's control
- * points at the field's message box (`aria-describedby`) and is marked `aria-invalid="true"`.
+ * points at the field's message box (`aria-describedby`) and is marked `aria-invalid="true"`; in a field with several
+ * inputs each input points at the box and none is marked.
  *
  * Why: D-165 (UD-013). H5P's editor writes what is wrong with a field into the field's `.h5p-errors` box, the last
  *      child of the field (`wrapFieldMarkup`), and points the control only at the field's description. ./editorErrors.js
@@ -14,6 +15,9 @@
  *     stopped), the old control loses the box's `id` and the `aria-invalid` this script set (`data-hvl-invalid`); a
  *     value H5P set itself is left. CKEditor's view removes every attribute it does not hold from its editable area
  *     whenever the area's own attributes change (focus), so the link is written again then too.
+ *   - A field with several inputs of its own and one box (H5PEditor.Duration's «From – To», Core's `dimensions` and
+ *     `coordinates`): H5P does not say which input its message is about, so every input points at the box and none
+ *     is marked invalid by this script; the message itself starts with ✗ and «Feil:» (D-158, D-191).
  *   - Only a field's own control is linked, never one of a field inside it. A box that is not a child of a `.field`
  *     is left: a list's (in its widget wrapper; the list itself takes no focus), the library selector's, the core
  *     editor's `.libwrap.errors` and InteractiveVideo's time conflict.
@@ -21,7 +25,8 @@
  *   - A static same-origin file with no inline code and no eval (D-070 strict policy); never throws into H5P.
  * Collaborators: apps/server/src/h5p/h5pAssets.ts (loads it into player and editor documents), ./editorErrors.js
  *   (the prefix and the status region), ./feedbackPrefixes.js (also watches `aria-describedby`).
- * Tests: packages/hvl-h5p-theme/test/editorErrorLinks.test.ts, apps/server/test/h5p/editorErrorLinks.browser.int.test.ts
+ * Tests: packages/hvl-h5p-theme/test/editorErrorLinks.test.ts, packages/hvl-h5p-theme/test/editorErrorLinksMulti.test.ts,
+ *   apps/server/test/h5p/editorErrorLinks.browser.int.test.ts
  */
 (function hvlEditorErrorLinks() {
   'use strict';
@@ -48,15 +53,22 @@
     return null;
   }
 
-  /** The control the author uses for the box's field: CKEditor's area while it runs, else what the label names. */
-  function controlOf(box) {
+  /**
+   * The controls the author uses for the box's field: CKEditor's area while it runs; else every input of the field's
+   * own when it has several; else what the label names, or the field's one control.
+   */
+  function controlsOf(box) {
     var field = box.parentElement;
     var editable = ownOf(field, '.ck-editor__editable');
-    if (editable) return editable;
+    if (editable) return [editable];
+    var own = Array.prototype.filter.call(field.querySelectorAll(CONTROLS), function mine(control) {
+      return control.closest('.field') === field;
+    });
+    if (own.length > 1) return own;
     var label = ownOf(field, 'label[for]');
     var named = label && document.getElementById(label.getAttribute('for'));
-    if (named && named.closest('.field') === field) return named;
-    return ownOf(field, CONTROLS);
+    if (named && named.closest('.field') === field) return [named];
+    return own;
   }
 
   function tokens(control) {
@@ -64,12 +76,22 @@
     return value ? value.split(/\s+/).filter(Boolean) : [];
   }
 
-  function link(control, box) {
+  /** Removes the `aria-invalid` this script set; a value H5P set itself is left. */
+  function unmark(control) {
+    if (!control.hasAttribute('data-hvl-invalid')) return;
+    set(control, 'aria-invalid', null);
+    set(control, 'data-hvl-invalid', null);
+  }
+
+  /** Points `control` at `box`; marks it invalid only when it is the field's one control (`alone`). */
+  function link(control, box, alone) {
     if (!box.id) box.id = 'hvl-editor-error-' + (lastId += 1);
     var ids = tokens(control).filter(function other(id) {
       return id !== box.id;
     });
     set(control, 'aria-describedby', ids.concat(box.id).join(' '));
+    // A11Y: with several inputs H5P does not say which one is wrong; calling the first invalid would mislead.
+    if (!alone) return unmark(control);
     if (!control.hasAttribute('aria-invalid')) set(control, 'data-hvl-invalid', '');
     if (control.hasAttribute('data-hvl-invalid')) set(control, 'aria-invalid', 'true');
   }
@@ -79,10 +101,7 @@
       return id !== box.id;
     });
     set(control, 'aria-describedby', ids.length ? ids.join(' ') : null);
-    if (control.hasAttribute('data-hvl-invalid')) {
-      set(control, 'aria-invalid', null);
-      set(control, 'data-hvl-invalid', null);
-    }
+    unmark(control);
   }
 
   function update() {
@@ -90,21 +109,24 @@
       var seen = new Set();
       Array.prototype.forEach.call(boxes, function check(box) {
         if (!box.parentElement || !box.parentElement.classList.contains('field')) return;
-        var before = linked.get(box);
-        if (!box.firstChild && !before) return;
+        var before = linked.get(box) || [];
+        if (!box.firstChild && before.length === 0) return;
         seen.add(box);
-        var control = box.textContent.trim() ? controlOf(box) : null;
-        if (before && before !== control) unlink(before, box);
-        if (control) {
-          link(control, box);
-          linked.set(box, control);
-        } else {
-          linked.delete(box);
-        }
+        var controls = box.textContent.trim() ? controlsOf(box) : [];
+        before.forEach(function left(control) {
+          if (controls.indexOf(control) === -1) unlink(control, box);
+        });
+        controls.forEach(function each(control) {
+          link(control, box, controls.length === 1);
+        });
+        if (controls.length > 0) linked.set(box, controls);
+        else linked.delete(box);
       });
-      linked.forEach(function gone(control, box) {
+      linked.forEach(function gone(controls, box) {
         if (seen.has(box)) return;
-        unlink(control, box);
+        controls.forEach(function each(control) {
+          unlink(control, box);
+        });
         linked.delete(box);
       });
     } catch {

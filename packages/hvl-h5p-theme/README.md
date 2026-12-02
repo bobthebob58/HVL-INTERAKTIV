@@ -26,8 +26,10 @@ cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # t
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
 `customization.global` (`apps/server/src/h5p/h5pAssets.ts`), in this order, after Core's own styles:
 `tokens.css`, `h5p-daylight.css` (both from `@hvl-interaktiv/design-tokens`), `hvl-h5p-theme.css`,
-`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the scripts
-`feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js` and `reducedMotion.js`. A learner's player page
+`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the eight
+scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`, `editorErrorLinks.js`,
+`editorTexts.js`, `playerTexts.js` and `reducedMotion.js` (`THEME_FILES`; `test/themeStructure.test.ts` holds this
+list to the server's). A learner's player page
 (never the editor, never an author's preview) then gets the xAPI bridge's six scripts last:
 `xapiSingleChoiceSet.js`, `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`, `xapiSending.js` and
 `xapiBridge.js` (`XAPI_BRIDGE_FILES`, D-102, D-115, D-151, D-154, D-177).
@@ -37,7 +39,7 @@ The server serves the files under `/h5p/theme/<name>?version=<content hash>` and
 | Path | What it holds |
 |---|---|
 | `src/hvl-h5p-theme.css` | Typography, colours of pre-Daylight libraries, focus ring, target sizes, reduced motion, forced colours |
-| `src/hvl-h5p-targets.css` | Room for 24 px targets where a library's layout leaves none: CoursePresentation's progress bar and footer (outside full screen; the footer above the bar in full screen), QuestionSet's progress-dot spacing |
+| `src/hvl-h5p-targets.css` | Room for 24 px targets where a library's layout leaves none: CoursePresentation's progress bar and footer (outside full screen; the footer above the bar in full screen), QuestionSet's progress-dot spacing; and the warmer look's larger targets (D-183): answer rows and buttons at least 3 rem high, a button H5P shows as its icon alone as a 3 rem circle (D-191), larger progress dots |
 | `src/hvl-h5p-feedback.css` | Correct/incorrect colours for MultiChoice, Blanks and ImageHotspotQuestion, the hidden and the shown label, and where labels outside the text flow sit |
 | `src/hvl-h5p-indicators.css` | DragText's empty drop-zone border and CoursePresentation's answered-task dots at 3 : 1, the dots also in forced colours |
 | `src/feedbackPrefixes.js` | Browser script: adds the prefix label to each answer state (hidden, or shown where the library uses the pseudo-elements) and puts it in front of an `aria-label` name |
@@ -45,12 +47,15 @@ The server serves the files under `/h5p/theme/<name>?version=<content hash>` and
 | `src/reducedMotion.js` | Browser script: turns H5P's jQuery animations off (`H5P.jQuery.fx.off`) while the reader asks for reduced motion |
 | `src/a11yRepairs.js` | Browser script: names, roles and levels the content types' own markup (what a learner sees) lacks (D-080; documented in its header) |
 | `src/a11yEditorRepairs.js` | Browser script: names, roles and labels H5P's editor, its widgets and the hub's list lack, and `inert` on the parts BranchingScenario's tour fades (D-080; documented in its header) |
-| `src/editorErrors.js` | Browser script: gives each message box of H5P's editor (`.h5p-errors`, `.libwrap.errors`, InteractiveVideo's time conflict) the interface language (`lang` of the page that holds the frame), and says each new message once, «Feil: …», in a visually hidden `role="status"` region of its own; it adds nothing inside H5P's boxes, since H5P judges a field valid by its empty box (D-158) |
+| `src/editorErrors.js` | Browser script: gives each message box of H5P's editor (`.h5p-errors`, `.libwrap.errors`, InteractiveVideo's time conflict) the interface language (`lang` of the page that holds the frame), and says each new message once, «Feil: …», in a visually hidden `role="status"` region of its own, made only in a document that holds H5P's editor (D-191); it adds nothing inside H5P's boxes, since H5P judges a field valid by its empty box (D-158) |
+| `src/editorErrorLinks.js` | Browser script: links each field of H5P's editor to its message while the message shows (`aria-describedby`, and `aria-invalid` when the field has one control; a field with several inputs gets the link on each and no `aria-invalid`, D-165, D-191) |
+| `src/editorTexts.js` | Browser script: gives H5P's editor HVL's texts for its own words in the author's interface language, from the integration object the editor page carries, and for two words the editor writes in its program code (D-166, D-171) |
+| `src/playerTexts.js` | Browser script: HVL's heading and button, in the learner's language, for the message H5P shows when an activity has changed (D-171) |
 | `src/xapiSingleChoiceSet.js` | Player-only browser script: the answer of a SingleChoiceSet's question as the set itself recorded it (the stored index of the chosen alternative), for the one statement the bridge does not send as the library wrote it (D-151; `window.hvliXapiSingleChoiceSet`) |
 | `src/xapiBranchingChoices.js` | Player-only browser script: hands the bridge the `answered` statement a BranchingScenario keeps for each choice at a decision and does not dispatch (D-154; `window.hvliXapiBranchingChoices`) |
 | `src/xapiStatements.js` | Player-only browser script: D-115's root and gradable-result tests and the cut of a statement to what the server stores (`window.hvliXapiStatements`) |
 | `src/xapiBatching.js` | Player-only browser script: batch sizes (50 items, 60 000 bytes), fitting, the answer's outcome by status, back-off (`window.hvliXapiBatching`) |
-| `src/xapiSending.js` | Player-only browser script: the bridge's sender. One batch at a time every 2 s with the Bearer ltik or the CSRF token, and a `keepalive` flush on `pagehide` or when the page is hidden, within the 64 KiB a browser lets `keepalive` bodies carry together (D-177); no storage, cookies or console (LTI-003, ESLint; `window.hvliXapiSending`) |
+| `src/xapiSending.js` | Player-only browser script: the bridge's sender. One batch at a time every 2 s with the Bearer ltik or the CSRF token, and a `keepalive` flush on `pagehide` or when the page is hidden, within the 64 KiB a browser lets `keepalive` bodies carry together (D-177); an answer that settles a batch ends the pause after failures (D-191); no storage, cookies or console (LTI-003, ESLint; `window.hvliXapiSending`) |
 | `src/xapiBridge.js` | Player-only browser script, last on the page: registers on H5P's dispatcher in the player document (not in Core's iframe), reads the inert `#hvl-xapi-bridge` configuration, picks and cuts the statements and hands them to the sender; no storage, cookies or console (LTI-003, ESLint) |
 | `src/locales/{nn,nb,en}.json` | `feedback.correctPrefix` and `feedback.incorrectPrefix` (`✓ Riktig:` / `✗ Feil:`, `✓ Correct:` / `✗ Incorrect:`), and `editor.errorPrefix` for the editor's messages (`✗ Feil:`, `✗ Error:`) |
 | `scripts/buildFeedbackPrefixes.mjs` | Generates `dist/hvl-feedback-prefixes.css` from the locales and targets; `--check` for drift |

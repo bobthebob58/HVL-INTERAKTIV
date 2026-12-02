@@ -10,6 +10,8 @@
  * Invariants:
  *   - One batch in flight at a time, sent on the tick; a batch the server did not take for a passing reason goes back
  *     to the head of the queue, with the server's pause (a 429 with `Retry-After`) or the backoff (./xapiBatching.js).
+ *     An answer that settles a batch ends the backoff after failures, whichever request it answers; a pause the
+ *     server asked for runs out (D-191).
  *   - On `pagehide`, or a hide (`visibilitychange`; not while the server's own pause lasts), all not acknowledged goes
  *     oldest first in one `keepalive` request within the same limits, as the batch in flight, so newer results wait
  *     for it. While such a flush is on its way, a leave sends it again only with newer results that fit beside it in
@@ -78,7 +80,13 @@
 
     function settle(entries, result) {
       failures = result.retry ? failures + 1 : 0;
-      if (!result.retry) return;
+      if (!result.retry) {
+        // WHY: the server answered, so the wait after failures is over: a flush on hide can be answered while that
+        // pause still runs, and new results would then wait up to a minute for nothing (D-191). A pause the server
+        // itself asked for (429) is its own to end: it runs out.
+        if (!serverPause) pauseTicks = 0;
+        return;
+      }
       queue = entries.concat(queue);
       serverPause = result.pause !== undefined;
       pauseTicks = serverPause ? result.pause : batching.backoff(failures);

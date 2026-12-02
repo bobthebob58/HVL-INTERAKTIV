@@ -150,6 +150,25 @@ describe('[UD-013] the script that marks the H5P editor’s message boxes and sa
     expect(heard()).toEqual(['Error: "Tekstfelt" er påkravd og må ha ein verdi.']);
   });
 
+  it('[UD-013] a document without H5P’s editor (a player) gets no status region, whatever changes in it', async () => {
+    // Arrange
+    const dom = new JSDOM(
+      '<!doctype html><html lang="nn"><body><div class="h5p-content"></div></body></html>',
+      {
+        runScripts: 'outside-only',
+        virtualConsole: new VirtualConsole(),
+      },
+    );
+    dom.window.eval(SCRIPT);
+    // Act: the player changes its own markup, as every activity does
+    dom.window.document.querySelector('.h5p-content')!.innerHTML = '<div class="h5p-question">Spørsmål</div>';
+    await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    // Assert
+    expect(dom.window.document.querySelector('.hvl-editor-announcer')).toBeNull();
+    expect(dom.window.document.body.children).toHaveLength(1);
+  });
+
   it('[UD-013] a second copy does nothing, and the code adds one node of its own, to the body', async () => {
     // Arrange
     const { frame, settle, document } = openFramedEditor('en');

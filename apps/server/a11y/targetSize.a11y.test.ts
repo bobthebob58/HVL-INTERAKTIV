@@ -5,7 +5,8 @@
  * (./support/views.ts `startAndAnswer`), and CoursePresentation's also at phone sizes (320 × 640, 390 × 844), where
  * it sizes its bar and footer as a share of the player. A smaller target passes only through
  * one of 2.5.8's exceptions (spacing, a link inside a sentence) or as a slider, and every such target is printed,
- * so the H5P exceptions are on record.
+ * so the H5P exceptions are on record. A button H5P shows as its icon alone on a phone is measured as a 48 px circle
+ * (D-191).
  *
  * Spec: UD-005, UD-011
  */
@@ -93,4 +94,27 @@ describeA11y('[UD-005] target size', (env) => {
       await context.close();
     },
   );
+
+  it('[UD-005] a button H5P shows as its icon alone is a 48 px circle on a phone, not a capsule (D-191)', async () => {
+    // Arrange: Blanks 1.14 still uses JoubelUI's buttons, which H5P.Question shortens beside the score bar
+    const { app, browser } = env();
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const contentId = app.ids.get('H5P.Blanks') ?? '';
+    const player = await playerFrame(await openView(app, context, { kind: 'canvas' }, { contentId }));
+    const button = player.locator('button.h5p-joubelui-button').filter({ visible: true }).first();
+    await button.waitFor({ timeout: 30_000 });
+    await waitForStillness(player);
+    // Act: what question.js `removeButtonLabels` does when the buttons do not fit
+    const box = await button.evaluate((element) => {
+      element.setAttribute('aria-label', element.textContent ?? '');
+      element.textContent = '';
+      element.classList.add('truncated');
+      const { width, height } = element.getBoundingClientRect();
+      return { width, height, radius: Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) };
+    });
+    // Assert
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([48, 48]);
+    expect(box.radius).toBeGreaterThanOrEqual(24);
+    await context.close();
+  });
 });

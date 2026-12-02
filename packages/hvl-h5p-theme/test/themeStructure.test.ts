@@ -5,7 +5,7 @@
  *
  * Spec: UD-001, UD-002, UD-004, UD-005, UD-009, UD-011, UD-012
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
@@ -119,5 +119,21 @@ describe('the theme stylesheets', () => {
       rules(forced).find(([, body]) => body.includes('-webkit-text-fill-color: ButtonText'))?.[0] ?? '';
     for (const button of ['.h5p-start-button', '.h5p-end-button', '.h5p-back-button', '.h5p-nav-button'])
       expect(rule).toContain(button);
+  });
+
+  it('[UD-011] the README names every script the server loads, and has a row for every script in src/ (D-191)', () => {
+    // Arrange
+    const assets = read('../../../apps/server/src/h5p/h5pAssets.ts');
+    const readme = read('../README.md');
+    // Act
+    const loaded = [...assets.matchAll(/\['([\w.-]+\.js)', '@hvl-interaktiv\/hvl-h5p-theme\//g)].map(
+      (m) => m[1],
+    );
+    const sources = readdirSync(new URL('../src/', import.meta.url)).filter((name) => name.endsWith('.js'));
+    // Assert
+    expect(loaded).toHaveLength(14);
+    expect([...sources].sort()).toEqual([...loaded].sort());
+    expect(loaded.filter((name) => !readme.includes(`\`${name}\``))).toEqual([]);
+    expect(sources.filter((name) => !readme.includes(`| \`src/${name}\` |`))).toEqual([]);
   });
 });
