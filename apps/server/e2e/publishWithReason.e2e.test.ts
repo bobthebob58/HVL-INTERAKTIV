@@ -123,8 +123,8 @@ describeWithRealWebApp('[PROD-003] publishing despite a validator error, with a 
       const response = await answer;
       await expect.poll(() => dialog.count(), { timeout: 15_000 }).toBe(0);
       await page.getByRole('status').getByText('Aktiviteten er publisert.', { exact: true }).waitFor();
-      const statusLine = page.getByRole('main').locator('p').filter({ hasText: 'Status:' });
-      await expect.poll(() => statusLine.textContent()).toBe('Status:✓ Publisert');
+      const statusBadge = page.getByRole('list', { name: 'Om aktiviteten' }).getByRole('listitem').first();
+      await expect.poll(() => statusBadge.textContent()).toBe('✓ Publisert');
       await page.getByText(`Grunngjeve: «${REASON}».`, { exact: false }).waitFor();
       const unpublishOffered = await page.getByRole('button', { name: 'Gjer om til utkast' }).count();
       return {

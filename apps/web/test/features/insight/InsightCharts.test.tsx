@@ -70,7 +70,7 @@ describe('[INS-008] the Innsikt tab’s charts', () => {
     const first = chart.querySelector('li');
     expect(plain(first?.textContent)).toBe('Spm. 140 %65 %');
     const bars = first?.querySelectorAll('svg rect:not([class*="stroke"])') ?? [];
-    expect([...bars].map((bar) => bar.getAttribute('width'))).toEqual(['40', '65']);
+    expect([...bars].map((bar) => bar.getAttribute('width'))).toEqual(['40%', '65%']);
     expect(bars[1]?.getAttribute('fill')).toBe(`url(#${stripes?.id})`);
     expect(plain(chart.querySelector('p')?.textContent)).toBe('Første forsøkSiste forsøk (stripete)');
   });
@@ -155,6 +155,6 @@ describe('[INS-008] the Innsikt tab’s charts', () => {
     const bars = [...document.querySelectorAll('[aria-hidden="true"] li')].map((row) =>
       [...row.querySelectorAll('svg rect:not([class*="stroke"])')].map((bar) => bar.getAttribute('width')),
     );
-    expect(bars).toEqual([['90'], ['40'], []]);
+    expect(bars).toEqual([['90%'], ['40%'], []]);
   });
 });

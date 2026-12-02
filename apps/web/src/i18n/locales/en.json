@@ -120,8 +120,7 @@
     "signedOut": "Log in with Feide to create and share activities.",
     "activities": "Your activities",
     "empty": "You have no activities yet.",
-    "new": "New activity",
-    "type": "Type: {{type}}",
+    "new": "Create an activity",
     "role": "Role: {{role}}",
     "updated": "Last changed {{date}}",
     "learner": "You are logged in as a student. Your activities are in Canvas.",
@@ -131,7 +130,11 @@
     "removeAfter": "Deleted on {{date}}",
     "restore": "Restore",
     "restored": "“{{title}}” has been restored.",
-    "restoreFailed": "Could not restore “{{title}}”. Please try again."
+    "restoreFailed": "Could not restore “{{title}}”. Please try again.",
+    "welcomeBack": "Welcome back",
+    "findPattern": "Find a pattern",
+    "phasesHeading": "Plan by the phases",
+    "phasesIntro": "Each activity belongs to a phase around the session. Choose a phase to see the patterns that fit."
   },
   "activity": {
     "tabsLabel": "The activity",
@@ -141,7 +144,6 @@
     "playFrame": "Play: {{title}}",
     "editFrame": "Edit: {{title}}",
     "unavailable": "The activity is not available. It does not exist, or you do not have access to it.",
-    "statusLabel": "Status:",
     "saved": "Your changes are saved. Check and publish is up to date.",
     "checking": "Checking the activity …",
     "checkFailed": "The activity could not be checked. Try again.",
@@ -152,7 +154,9 @@
     "unpublished": "The activity is a draft again. Students no longer see it.",
     "unpublishFailed": "The activity could not be returned to draft. Try again.",
     "publishedNote": "The activity is published. Changes you save are checked again before they are saved.",
-    "pageTitle": "Activity"
+    "pageTitle": "Activity",
+    "breadcrumbLabel": "You are here",
+    "badgesLabel": "About the activity"
   },
   "newActivity": {
     "title": "New activity",
@@ -163,7 +167,9 @@
   },
   "lti": {
     "noLaunchTitle": "Open the activity from Canvas",
-    "noLaunchBody": "This page works only when you open an activity from Canvas. Go back to the course in Canvas and open the activity again."
+    "noLaunchBody": "This page works only when you open an activity from Canvas. Go back to the course in Canvas and open the activity again.",
+    "practicePrefix": "For practice:",
+    "practiceNote": "the points are for learning as you go, not for an exam. You can carry on where you left off."
   },
   "privacy": {
     "title": "Privacy in HVL Interaktiv",
@@ -185,7 +191,7 @@
     "why2": "When an activity is a graded assignment in Canvas, we send the points to Canvas. The points are formative and not exam evidence.",
     "why3": "HVL processes the data because teaching is a task carried out in the public interest (GDPR Article 6(1)(e)).",
     "howLongHeading": "How long we store it",
-    "howLong1": "Your answers, the events, your code and the check value of your ID are deleted on 31\u00a0August after the academic year ends, or on a later day before the new year that HVL has chosen. After that, the people who run the service must destroy the key for that academic year. They do it by hand, and the service reminds them each time it starts, until it is done.",
+    "howLong1": "Your answers, the events, your code and the check value of your ID are deleted on 31 August after the academic year ends, or on a later day before the new year that HVL has chosen. After that, the people who run the service must destroy the key for that academic year. They do it by hand, and the service reminds them each time it starts, until it is done.",
     "howLong2": "After that we keep only combined numbers for groups of at least 5 students, and the login log. Your IP address is not in the log, but with its key HVL can check whether a given IP address is in it, until the log is deleted after 2 years.",
     "howLong3": "The service’s logs contain no personal data and are deleted after 30 days.",
     "whoHeading": "Who sees what",

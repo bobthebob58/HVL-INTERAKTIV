@@ -11,7 +11,8 @@
  *   - A panel mounts the first time its tab is selected and then stays mounted (hidden), so an editor keeps its
  *     unsaved work while another tab is shown.
  *   - The selected tab is shown by an underline and bold text, not by colour alone, also under forced colours (the
- *     `.tab` rules in ../styles/components.css, UD-012); every tab is at least 24 px high.
+ *     `.tab` rules in ../styles/components.css, UD-012); every tab is at least 3 rem (48 px) high, as the warmer look
+ *     draws them (D-183), well above the 24 px minimum.
  * Collaborators: ../features/activity/ActivityView.tsx, ../features/lti/LtiPlayView.tsx, ../styles/components.css.
  * Tests: apps/web/test/components/Tabs.test.tsx, apps/server/test/web/webChrome.browser.int.test.ts
  */
@@ -106,7 +107,7 @@ export function Tabs({ label, tabs, selectedId, onSelect, manualActivation = fal
               onFocus={() => setFocusIndex(index)}
               onClick={() => onSelect(tab.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`tab min-h-target cursor-pointer bg-transparent px-4 py-2 text-hvl-primary-dark ${
+              className={`tab min-h-[3rem] cursor-pointer bg-transparent px-5 py-2 text-lg text-hvl-primary-dark ${
                 selected ? 'font-bold' : ''
               }`}
             >

@@ -120,8 +120,7 @@
     "signedOut": "Logg inn med Feide for å lage og dele aktiviteter.",
     "activities": "Aktivitetene dine",
     "empty": "Du har ingen aktiviteter ennå.",
-    "new": "Ny aktivitet",
-    "type": "Type: {{type}}",
+    "new": "Lag ny aktivitet",
     "role": "Rolle: {{role}}",
     "updated": "Sist endret {{date}}",
     "learner": "Du er logget inn som student. Aktivitetene dine finner du i Canvas.",
@@ -131,7 +130,11 @@
     "removeAfter": "Blir slettet {{date}}",
     "restore": "Hent frem igjen",
     "restored": "«{{title}}» er hentet frem igjen.",
-    "restoreFailed": "Klarte ikke å hente frem igjen «{{title}}». Prøv igjen."
+    "restoreFailed": "Klarte ikke å hente frem igjen «{{title}}». Prøv igjen.",
+    "welcomeBack": "Velkommen tilbake",
+    "findPattern": "Finn et mønster",
+    "phasesHeading": "Planlegg etter fasene",
+    "phasesIntro": "Hver aktivitet hører til en fase rundt samlingen. Velg en fase for å se mønstre som passer."
   },
   "activity": {
     "tabsLabel": "Aktiviteten",
@@ -141,7 +144,6 @@
     "playFrame": "Spill: {{title}}",
     "editFrame": "Rediger: {{title}}",
     "unavailable": "Aktiviteten er ikke tilgjengelig. Den finnes ikke, eller du har ikke tilgang til den.",
-    "statusLabel": "Status:",
     "saved": "Endringene er lagret. Sjekk og publiser er oppdatert.",
     "checking": "Sjekker aktiviteten …",
     "checkFailed": "Klarte ikke å sjekke aktiviteten. Prøv igjen.",
@@ -152,7 +154,9 @@
     "unpublished": "Aktiviteten er et utkast igjen. Studenter ser den ikke lenger.",
     "unpublishFailed": "Klarte ikke å gjøre aktiviteten om til utkast. Prøv igjen.",
     "publishedNote": "Aktiviteten er publisert. Endringer du lagrer, blir sjekket på nytt før de blir lagret.",
-    "pageTitle": "Aktivitet"
+    "pageTitle": "Aktivitet",
+    "breadcrumbLabel": "Her er du",
+    "badgesLabel": "Om aktiviteten"
   },
   "newActivity": {
     "title": "Ny aktivitet",
@@ -163,7 +167,9 @@
   },
   "lti": {
     "noLaunchTitle": "Åpne aktiviteten fra Canvas",
-    "noLaunchBody": "Denne siden virker bare når du åpner en aktivitet fra Canvas. Gå tilbake til emnet i Canvas og åpne aktiviteten på nytt."
+    "noLaunchBody": "Denne siden virker bare når du åpner en aktivitet fra Canvas. Gå tilbake til emnet i Canvas og åpne aktiviteten på nytt.",
+    "practicePrefix": "Til øving:",
+    "practiceNote": "poengene er for læring underveis, ikke for eksamen. Du kan fortsette der du slapp."
   },
   "privacy": {
     "title": "Personvern i HVL Interaktiv",
@@ -185,7 +191,7 @@
     "why2": "Når en aktivitet er en oppgave med poeng i Canvas, sender vi poengene til Canvas. Poengene er formative og ikke eksamensgrunnlag.",
     "why3": "HVL behandler opplysningene fordi undervisning er en oppgave i allmennhetens interesse (personvernforordningen artikkel 6 nr. 1 bokstav e).",
     "howLongHeading": "Hvor lenge vi lagrer det",
-    "howLong1": "Svarene dine, hendelsene, koden din og kontrollverdien av ID-en din blir slettet 31.\u00a0august etter at studieåret er slutt, eller på en senere dag før nyttår som HVL har valgt. Etterpå skal de som drifter tjenesten, ødelegge nøkkelen for det studieåret. Det gjør de for hånd, og tjenesten minner dem på det hver gang den starter, til det er gjort.",
+    "howLong1": "Svarene dine, hendelsene, koden din og kontrollverdien av ID-en din blir slettet 31. august etter at studieåret er slutt, eller på en senere dag før nyttår som HVL har valgt. Etterpå skal de som drifter tjenesten, ødelegge nøkkelen for det studieåret. Det gjør de for hånd, og tjenesten minner dem på det hver gang den starter, til det er gjort.",
     "howLong2": "Etter det tar vi bare vare på samlede tall for grupper på minst 5 studenter, og innloggingsloggen. IP-adressen din står ikke i loggen, men HVL kan med nøkkelen sin sjekke om en bestemt IP-adresse finnes i den, til loggen blir slettet etter 2 år.",
     "howLong3": "Loggene til tjenesten inneholder ingen personopplysninger og blir slettet etter 30 dager.",
     "whoHeading": "Hvem ser hva",

@@ -17,11 +17,16 @@
  *     activity's texts on the Innsikt tab.
  *   - Before the player, the **Spel** tab shows the estimated time and the purpose from the launch (PED-032), which
  *     Express read after the View check (D-087); the purpose carries the activity's language.
+ *   - PEDAGOGY: a learner reads under the player that the points are for learning as they go, not for an exam, and that
+ *     they can carry on later (D-183; formative only, CLAUDE.md §1). It promises nothing about Canvas's gradebook,
+ *     where a graded assignment does show the points (LTI-012). Those who may edit do not get the note; a course's
+ *     teacher who may not edit does (the launch tells only `mayEdit`), and the words hold for them too.
  * Collaborators: ../../lti/launchHeader.ts (the launch facts), ./LtiChrome.tsx, ../../components/Tabs.tsx,
  *   ../../messaging/useEditorSaveChoice.ts, ../../components/LearnerInfo.tsx,
  *   ../../components/H5pFrame.tsx, ../../components/Notice.tsx, ../../api/ApiAuthContext.tsx,
  *   ../gradeSync/GradeSyncPanel.tsx, ../insight/InsightPanel.tsx.
- * Tests: apps/web/test/features/LtiPlayView.test.tsx, apps/web/test/features/learnerInfoViews.test.tsx
+ * Tests: apps/web/test/features/LtiPlayView.test.tsx, apps/web/test/features/learnerInfoViews.test.tsx,
+ *   apps/web/test/features/LearnerPracticeNote.test.tsx
  */
 'use client';
 
@@ -102,6 +107,11 @@ export function LtiPlayView({ launch }: { readonly launch: AppLaunch }) {
             title={t('activity.playFrame', locale, { title: launch.title })}
             frameRef={playerRef}
           />
+          {launch.mayEdit ? null : (
+            <p className="mt-4 max-w-measure">
+              <strong>{t('lti.practicePrefix', locale)}</strong> {t('lti.practiceNote', locale)}
+            </p>
+          )}
         </>
       ),
     },

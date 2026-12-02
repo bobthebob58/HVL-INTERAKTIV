@@ -9,6 +9,7 @@
   --hvl-accent: #008aaf;
   --hvl-brand-sea-green: #00afba;
   --hvl-brand-orange: #eb6851;
+  --hvl-brand-blue-grey: #c9d5da;
   --hvl-band: #c9d5da;
   --hvl-ink: #111111;
   --hvl-ink-muted: #4a5560;
@@ -31,12 +32,16 @@
   --hvl-font-ui: Arial, 'Helvetica Neue', Helvetica, sans-serif;
   --hvl-font-body: Georgia, 'Times New Roman', serif;
   --hvl-font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --hvl-font-display: Georgia, 'Times New Roman', serif;
   --hvl-line-height-body: 1.5;
   --hvl-line-height-h5p: 1.55;
   --hvl-font-size-min: 1rem;
   --hvl-measure: 70ch;
   --hvl-target-min: 24px;
   --hvl-feedback-border-width: 4px;
+  --hvl-radius-card: 0.75rem;
+  --hvl-radius-pill: 999px;
+  --hvl-shadow-card: 0 0.125rem 0.5rem color-mix(in srgb, var(--hvl-backdrop) 12%, transparent);
   --hvl-focus-outline-width: 3px;
   --hvl-focus-offset: 2px;
   --hvl-focus-inner-width: 2px;

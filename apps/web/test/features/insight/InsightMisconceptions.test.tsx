@@ -59,7 +59,7 @@ describe('[INS-003] misconceptions', () => {
     expect(within(question).getByText(/^Studentar som svarte første gong:/).textContent).toBe(
       'Studentar som svarte første gong: 20',
     );
-    expect(barWidths(question)).toEqual([['40'], ['45'], [], []]);
+    expect(barWidths(question)).toEqual([['40%'], ['45%'], [], []]);
   });
 
   it('[INS-003][INS-008] leaves out «Ingen av alternativa» when nobody gave such an answer, and draws bars against the largest shown count when the total is hidden', () => {
@@ -78,7 +78,7 @@ describe('[INS-003] misconceptions', () => {
         .getAllByRole('rowheader')
         .map((cell) => cell.textContent),
     ).toEqual(['Lagar energi', 'Lagrar arvestoff', 'Byggjer protein']);
-    expect(barWidths(region)).toEqual([[String((8 / 9) * 100)], ['100'], []]);
+    expect(barWidths(region)).toEqual([['88.9%'], ['100%'], []]);
   });
 
   it('[INS-003][INS-006] shows a gap’s accepted answers, the listed wrong answers, the other wrong answers hidden below k, and empty gaps', () => {

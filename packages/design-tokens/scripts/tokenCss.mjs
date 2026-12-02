@@ -73,6 +73,13 @@ export function tokensCss(tokens) {
 export function tailwindThemeCss(tokens) {
   const colours = Object.keys(tokens.color).map((name) => `--color-hvl-${name}: var(--hvl-${name});`);
   const fonts = Object.keys(tokens.font).map((name) => `--font-${name}: var(--hvl-font-${name});`);
+  // WHY: `rounded-card`, `rounded-pill` and `shadow-card` from the tokens, beside Tailwind's own (D-183).
+  const radii = Object.keys(tokens.radius ?? {}).map(
+    (name) => `--radius-${name}: var(--hvl-radius-${name});`,
+  );
+  const shadows = Object.keys(tokens.shadow ?? {}).map(
+    (name) => `--shadow-${name}: var(--hvl-shadow-${name});`,
+  );
   return [
     header(
       'tailwind-theme',
@@ -85,6 +92,8 @@ export function tailwindThemeCss(tokens) {
     block('@theme inline', [
       ...colours,
       ...fonts,
+      ...radii,
+      ...shadows,
       '--font-sans: var(--hvl-font-ui);',
       '--font-serif: var(--hvl-font-body);',
       '--leading-body: var(--hvl-line-height-body);',
