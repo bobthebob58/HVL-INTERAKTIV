@@ -52,6 +52,17 @@ describe('[NFR-009] the upstream drafts in the weekly facts', () => {
     ]);
   });
 
+  it('[NFR-009] a list with no draft rows is to watch, never «fine»', () => {
+    // Act and assert
+    expect(draftFacts('# Upstream reports\n\n| Draft | Status |\n|---|---|\n| a.md | Ready |\n')).toEqual([
+      {
+        section: 'watch',
+        topic: 'Upstream drafts',
+        text: 'No draft could be read in docs/upstream/README.md; has its table changed?',
+      },
+    ]);
+  });
+
   it('[NFR-009] the committed list has drafts not yet filed', () => {
     // Arrange
     const text = readFileSync(new URL('../../../docs/upstream/README.md', import.meta.url), 'utf8');

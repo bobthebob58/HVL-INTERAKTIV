@@ -6,6 +6,7 @@
  *      reach H5P or Lumi. NFR-009's weekly list keeps the count in front of the owner.
  * Spec: NFR-009
  * Invariants:
+ *   - No draft row at all is to watch (the table has changed), never «fine».
  *   - A draft is a table row whose first cell links to a `.md` file; the private security drafts, which have no file
  *     here, are left out.
  *   - A draft is filed when its last cell starts with «Filed»; «Needs the owner's check» waits for the owner; any
@@ -36,6 +37,10 @@ export function draftFacts(readme) {
         .at(-1)
         .trim(),
     );
+  if (statuses.length === 0) {
+    const text = 'No draft could be read in docs/upstream/README.md; has its table changed?';
+    return [{ section: 'watch', topic: TOPIC, text }];
+  }
   const filed = statuses.filter((status) => /^Filed\b/i.test(status)).length;
   const waiting = statuses.filter((status) => /^Needs the owner['’]s check/i.test(status)).length;
   const open = statuses.length - filed;

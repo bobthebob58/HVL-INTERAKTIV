@@ -9,6 +9,8 @@
  * Invariants:
  *   - SECURITY: the job's token is sent to `https://api.github.com` only, for a `/repos/<owner>/<repo>/…` path
  *     without a query, `..` or `//`; the registry and git get no token.
+ *   - SECURITY: git runs without the token in its environment and with no credential helper, so neither a helper nor
+ *     an answer from a host can get the job's token.
  *   - SECURITY: git is run without a shell, with the address as one argument, and only for a plain
  *     `https://github.com/<owner>/<repo>` address (a `.git` ending allowed), so an address in a manifest cannot become
  *     an option or a git transport.
@@ -32,6 +34,22 @@ const API_PATH = /^\/repos\/[A-Za-z0-9][\w.-]*\/[A-Za-z0-9][\w.-]*(\/[\w.-]+)+$/
 export const isGithubRepository = (address) =>
   typeof address === 'string' && REPOSITORY.test(address) && !address.split('/').includes('..');
 
+/** The variables that could hand git a credential. */
+const CREDENTIALS = new Set(['GITHUB_TOKEN', 'GH_TOKEN', 'GIT_ASKPASS', 'SSH_ASKPASS']);
+
+/**
+ * The environment git runs with: this process's, without any credential, and with prompts off.
+ * @param {Record<string, string | undefined>} env - The process's environment.
+ * @returns {Record<string, string>} The environment for git.
+ */
+export function gitEnvironment(env) {
+  const kept = Object.entries(env).filter(([name, value]) => value !== undefined && !CREDENTIALS.has(name));
+  return { ...Object.fromEntries(kept), GIT_TERMINAL_PROMPT: '0' };
+}
+
+/** WHY: an empty helper setting clears every credential helper git's own settings name. */
+const NO_HELPER = ['-c', 'credential.helper='];
+
 /** Runs a program without a shell and returns its standard output. */
 export const runProgram = (program, args) =>
   new Promise((resolve, reject) => {
@@ -41,7 +59,7 @@ export const runProgram = (program, args) =>
       {
         timeout: TIME_LIMIT_MS,
         maxBuffer: 8 * 1024 * 1024,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+        env: gitEnvironment(process.env),
       },
       (error, stdout) => (error ? reject(error) : resolve(stdout)),
     );
@@ -97,7 +115,7 @@ function checked(address) {
  * @returns {Promise<string[]>} The tag names.
  */
 export async function gitTags(address, { run = runProgram } = {}) {
-  const output = await run('git', ['ls-remote', '--tags', '--refs', checked(address)]);
+  const output = await run('git', [...NO_HELPER, 'ls-remote', '--tags', '--refs', checked(address)]);
   return output
     .split('\n')
     .map((line) => /^[0-9a-f]+\trefs\/tags\/(.+)$/.exec(line)?.[1])
@@ -111,6 +129,6 @@ export async function gitTags(address, { run = runProgram } = {}) {
  * @returns {Promise<string | undefined>} The commit, or none.
  */
 export async function gitHead(address, { run = runProgram } = {}) {
-  const output = await run('git', ['ls-remote', checked(address), 'HEAD']);
+  const output = await run('git', [...NO_HELPER, 'ls-remote', checked(address), 'HEAD']);
   return /^([0-9a-f]{40})\tHEAD$/m.exec(output)?.[1];
 }

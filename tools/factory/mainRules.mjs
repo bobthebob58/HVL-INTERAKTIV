@@ -8,6 +8,8 @@
  * Spec: NFR-009
  * Invariants:
  *   - Each missing rule is its own decision; with all four present there is one «fine» line.
+ *   - «Session gate» must come from GitHub Actions (its app ID), so a check of the same name from another app cannot
+ *     stand in for it.
  *   - Rules that could not be read are to watch, never «fine».
  *   - Pure: the rules are read elsewhere (./factorySources.mjs) and passed in.
  * Collaborators: ./factorySources.mjs (GitHub's «rules for a branch» answer), ./weeklyFacts.mjs.
@@ -16,17 +18,28 @@
 
 const TOPIC = 'Rules on main';
 const GATE = 'Session gate';
+/** GitHub Actions' app ID: «Session gate» counts only when the workflow `ci.yml` reports it. */
+const GITHUB_ACTIONS = 15368;
+
+/** The «Session gate» checks a set of rules requires. */
+const gateChecks = (rules) =>
+  rules
+    .filter((rule) => rule.type === 'required_status_checks')
+    .flatMap((rule) => rule.parameters?.required_status_checks ?? [])
+    .filter((check) => check.context === GATE);
 
 /** What each rule holds, and what the report says when it is gone. */
 const REQUIRED = [
-  ['pull_request', () => true, 'main no longer requires a pull request'],
+  [(rules) => rules.some((rule) => rule.type === 'pull_request'), 'main no longer requires a pull request'],
+  [(rules) => gateChecks(rules).length > 0, `main no longer requires the check «${GATE}»`],
   [
-    'required_status_checks',
-    (rule) => (rule.parameters?.required_status_checks ?? []).some((check) => check.context === GATE),
-    `main no longer requires the check «${GATE}»`,
+    (rules) =>
+      gateChecks(rules).length === 0 ||
+      gateChecks(rules).some((check) => check.integration_id === GITHUB_ACTIONS),
+    `main's rule accepts the check «${GATE}» from any source, not only from GitHub Actions`,
   ],
-  ['non_fast_forward', () => true, 'main no longer blocks force-pushes'],
-  ['deletion', () => true, 'main no longer blocks deletion'],
+  [(rules) => rules.some((rule) => rule.type === 'non_fast_forward'), 'main no longer blocks force-pushes'],
+  [(rules) => rules.some((rule) => rule.type === 'deletion'), 'main no longer blocks deletion'],
 ];
 
 /**
@@ -44,9 +57,7 @@ export function rulesFacts(rules) {
       },
     ];
   }
-  const missing = REQUIRED.filter(
-    ([type, holds]) => !rules.some((rule) => rule.type === type && holds(rule)),
-  );
+  const missing = REQUIRED.filter(([holds]) => !holds(rules));
   if (missing.length === 0) {
     return [
       {
@@ -56,7 +67,7 @@ export function rulesFacts(rules) {
       },
     ];
   }
-  return missing.map(([, , gone]) => ({
+  return missing.map(([, gone]) => ({
     section: 'decide',
     topic: TOPIC,
     text: `${gone}: put the rule back in Settings → Rules, or record why it was changed (D-185).`,

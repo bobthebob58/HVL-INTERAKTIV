@@ -4,11 +4,21 @@
  *
  * Spec: NFR-009
  */
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { renderReport } from '../factsReport.mjs';
 import { collectWeeklyFacts, decisionsDue } from '../weeklyFacts.mjs';
+import { runWeekly } from '../weeklyRun.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
+/**
+ * WHY: days on which the committed files give a known answer whatever they hold later: in 2000 every exception and
+ * date still lies far ahead; in 2099 every exception has ended, so a decision is due.
+ */
+const QUIET_DAY = '2000-01-01';
+const DUE_DAY = '2099-01-01';
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 
 /** Sources that answer as if nothing upstream had changed, and `main`'s rules as read on 2026-12-02. */
@@ -19,7 +29,10 @@ const quietSources = {
   mainRules: async () => [
     { type: 'deletion' },
     { type: 'non_fast_forward' },
-    { type: 'required_status_checks', parameters: { required_status_checks: [{ context: 'Session gate' }] } },
+    {
+      type: 'required_status_checks',
+      parameters: { required_status_checks: [{ context: 'Session gate', integration_id: 15368 }] },
+    },
     { type: 'pull_request', parameters: {} },
   ],
 };
@@ -57,8 +70,8 @@ describe('[NFR-009] the weekly facts as a whole', () => {
 
   it('[NFR-009] gathered from the repository, every topic is present and no e-mail address is written', async () => {
     // Act
-    const facts = await collectWeeklyFacts({ root: ROOT, today: '2026-12-02', sources: quietSources });
-    const report = renderReport(facts, '2026-12-02');
+    const facts = await collectWeeklyFacts({ root: ROOT, today: QUIET_DAY, sources: quietSources });
+    const report = renderReport(facts, QUIET_DAY);
     // Assert
     expect(new Set(facts.map((fact) => fact.topic))).toEqual(
       new Set([
@@ -82,12 +95,59 @@ describe('[NFR-009] the weekly facts as a whole', () => {
       },
     };
     // Act
-    const facts = await collectWeeklyFacts({ root: ROOT, today: '2027-01-15', sources: failing });
+    const facts = await collectWeeklyFacts({ root: ROOT, today: DUE_DAY, sources: failing });
     // Assert
     expect(facts).toContainEqual(expect.objectContaining({ section: 'watch', topic: 'Rules on main' }));
     expect(facts).toContainEqual(
       expect.objectContaining({ section: 'decide', topic: 'Advisory exceptions' }),
     );
     expect(decisionsDue(facts)).toBe(true);
+  });
+
+  it('[NFR-009] the run writes its two files and the summary, and its exit code says whether a decision is due', async () => {
+    // Arrange
+    const out = mkdtempSync(join(tmpdir(), 'factory-run-'));
+    const summary = join(out, 'summary.md');
+    writeFileSync(summary, 'before\n');
+    // Act
+    const due = await runWeekly({
+      root: ROOT,
+      today: DUE_DAY,
+      sources: quietSources,
+      out,
+      summaryFile: summary,
+    });
+    const quiet = await runWeekly({ root: ROOT, today: QUIET_DAY, sources: quietSources, out });
+    // Assert
+    expect(due.exitCode).toBe(1);
+    expect(quiet.exitCode).toBe(0);
+    const written = JSON.parse(readFileSync(join(out, 'facts.json'), 'utf8'));
+    expect(written.date).toBe(QUIET_DAY);
+    expect(readFileSync(join(out, 'facts.md'), 'utf8')).toBe(renderReport(written.facts, QUIET_DAY));
+    expect(readFileSync(summary, 'utf8')).toBe(`before\n${due.report}`);
+  });
+
+  it('[NFR-009] at most eight sources are asked at once, across every kind', async () => {
+    // Arrange
+    let open = 0;
+    let most = 0;
+    const counted = (answer) => async () => {
+      open += 1;
+      most = Math.max(most, open);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      open -= 1;
+      return answer;
+    };
+    const sources = {
+      ...quietSources,
+      gitTags: counted([]),
+      gitHead: counted(undefined),
+      npmLatest: counted('1.0.0'),
+    };
+    // Act
+    await collectWeeklyFacts({ root: ROOT, today: QUIET_DAY, sources });
+    // Assert
+    expect(most).toBeLessThanOrEqual(8);
+    expect(most).toBeGreaterThan(1);
   });
 });

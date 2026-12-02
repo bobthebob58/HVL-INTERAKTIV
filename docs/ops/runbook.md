@@ -144,12 +144,13 @@ Replacing the pair itself is not automated; if it may have leaked, treat it as a
 The dates on which something falls due: a certificate, a Feide client secret or a Canvas key that runs out, and the
 yearly steps above. HVL IT keeps this table; the weekly facts read it every Monday (`NFR-009`, D-185) and list a date
 under «Needs a decision» when it has passed or is within 30 days, and under «Watch» within 60 days. Write a date as
-`YYYY-MM-DD`, or a yearly day as `yearly MM-DD`. **Dates and what falls due only, never a secret or a key.** When a
-step is done, change its date to the next one.
+`YYYY-MM-DD`, or a yearly day as `yearly MM-DD, done YYYY`. **Dates and what falls due only, never a secret or a
+key.** When a one-off step is done, change its date to the next one; when a yearly step is done, change its `done` to
+this year. A yearly step whose day has passed stays under «Needs a decision» until its row says it is done this year.
 
 | Date | What falls due | Who |
 |---|---|---|
-| yearly 08-01 | Next academic year's `PSEUDONYM_SECRETS` added (above) | HVL IT |
+| yearly 08-01, done 2026 | Next academic year's `PSEUDONYM_SECRETS` added (above); nothing to do in 2026, before the service is deployed | HVL IT |
 
 ## 5. The yearly purge and data-subject requests
 

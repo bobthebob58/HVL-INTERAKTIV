@@ -60,16 +60,28 @@ describe('[NFR-009] the accepted advisory exceptions in the weekly facts', () =>
     ]);
   });
 
-  it('[NFR-009] the committed list puts cross-spawn under «Watch» on 2026-12-02', () => {
+  it('[NFR-009] an exception whose end date cannot be read needs a decision, never «fine»', () => {
+    // Act
+    const facts = exceptionFacts(
+      [entry('GHSA-gggg-gggg-gggg', '2027-02-30'), entry('GHSA-hhhh-hhhh-hhhh', undefined)],
+      TODAY,
+    );
+    // Assert
+    expect(texts(facts, 'decide')).toEqual([
+      'The audit exception GHSA-gggg-gggg-gggg (image-size, D-030) has no readable end date («2027-02-30»).',
+      'The audit exception GHSA-hhhh-hhhh-hhhh (image-size, D-030) has no readable end date («undefined»).',
+    ]);
+    expect(texts(facts, 'fine')).toEqual([]);
+  });
+
+  it('[NFR-009] every committed exception has a readable end date', () => {
     // Arrange
     const committed = JSON.parse(
       readFileSync(new URL('../../dependency-check/audit-exceptions.json', import.meta.url), 'utf8'),
     );
     // Act
-    const facts = exceptionFacts(committed, TODAY);
+    const facts = exceptionFacts(committed, '2000-01-01');
     // Assert
-    expect(texts(facts, 'watch')).toEqual([
-      expect.stringMatching(/\(cross-spawn, D-178\) ends on 2027-01-31/),
-    ]);
+    expect(facts.filter((fact) => /no readable end date/.test(fact.text))).toEqual([]);
   });
 });

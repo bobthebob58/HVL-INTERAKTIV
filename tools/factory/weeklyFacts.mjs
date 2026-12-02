@@ -7,7 +7,8 @@
  * Spec: NFR-009
  * Invariants:
  *   - A source that fails is caught and reads as «not read» (to watch); it never ends the run.
- *   - Repositories are asked at most eight at a time.
+ *   - At most eight sources are asked at once: the packages, the tags and the heads are read one kind after another,
+ *     each kind eight at a time.
  *   - Reads files under the repository's root only; writes nothing.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, ./mainRules.mjs, ./upstreamPins.mjs,
  *   ./upstreamReleases.mjs, ./upstreamDrafts.mjs, ./cli.mjs.
@@ -70,20 +71,18 @@ export async function collectWeeklyFacts({ root, today, sources }) {
       .map((library) => library.repository),
   ];
   const headed = [
-    pins.editor.repository,
+    ...(pins.editor ? [pins.editor.repository] : []),
     ...pins.libraries
       .filter((library) => !library.ref.startsWith('refs/tags/'))
       .map((library) => library.repository),
   ];
-  const [npm, tags, heads, rules] = await Promise.all([
-    readAll(
-      pins.npm.map((pin) => pin.name),
-      sources.npmLatest,
-    ),
-    readAll(tagged, sources.gitTags),
-    readAll(headed, sources.gitHead),
-    attempt(() => sources.mainRules()),
-  ]);
+  const npm = await readAll(
+    pins.npm.map((pin) => pin.name),
+    sources.npmLatest,
+  );
+  const tags = await readAll(tagged, sources.gitTags);
+  const heads = await readAll(headed, sources.gitHead);
+  const rules = await attempt(() => sources.mainRules());
   return [
     ...exceptionFacts(JSON.parse(read('tools/dependency-check/audit-exceptions.json')), today),
     ...calendarFacts(calendarRows(read('docs/ops/runbook.md')), today),

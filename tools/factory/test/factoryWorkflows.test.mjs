@@ -7,6 +7,8 @@
  * Spec: NFR-009
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
@@ -35,6 +37,15 @@ describe('[NFR-009] GitHub runs the checks on main every week', () => {
       expect(on).toHaveProperty('pull_request');
     },
   );
+
+  it('[NFR-009] a weekly or by-hand run never cancels the run of a merge, nor the other way round', () => {
+    // Act
+    const groups = ['ci.yml', 'docker.yml'].map((name) => workflow(name).concurrency);
+    const facts = workflow('factory.yml').concurrency;
+    // Assert
+    for (const group of groups) expect(group.group).toContain('${{ github.event_name }}');
+    expect(facts['cancel-in-progress']).toBe(false);
+  });
 
   it('[NFR-009] «Weekly facts» runs after both, on a schedule and by hand only', () => {
     // Act
@@ -68,7 +79,16 @@ describe('[NFR-009] GitHub runs the checks on main every week', () => {
   });
 });
 
-/** The tool folders and files a workflow runs, directly or through a root script. */
+/** Every file under a folder of the repository, as paths relative to it. */
+const filesUnder = (folder) =>
+  readdirSync(new URL(folder, ROOT), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(relative(fileURLToPath(ROOT), entry.parentPath), entry.name));
+
+/**
+ * The tool folders and files a workflow runs: directly, through a root script, or through the image's build and the
+ * smoke test under deploy/, which docker.yml runs.
+ */
 function checkedPaths() {
   const scripts = JSON.parse(read('package.json')).scripts;
   const commands = readdirSync(new URL('.github/workflows/', ROOT))
@@ -80,7 +100,8 @@ function checkedPaths() {
     .flatMap((run) => [
       run,
       ...[...run.matchAll(/\bnpm run ([\w:-]+)/g)].map((match) => scripts[match[1]] ?? ''),
-    ]);
+    ])
+    .concat(filesUnder('deploy/').map((path) => read(path)));
   return new Set(
     commands.flatMap((command) => [...command.matchAll(/\b(tools\/[\w-]+\/|deploy\/)/g)].map((m) => m[1])),
   );
@@ -122,11 +143,14 @@ describe('[NFR-009] CODEOWNERS names the owner for the checks themselves', () =>
       'stylelint.config.mjs',
       '.husky/',
       'tools/factory/',
+      // WHY: the server's tests, the end-to-end flows and the live-contract seam run against the mock Canvas and Feide.
+      'tools/mock-platform/',
     ];
     // Act
     const uncovered = required.filter((path) => !rules.some(([pattern]) => covers(pattern, path)));
     // Assert
     expect(checkedPaths()).toContain('tools/dependency-check/');
+    expect(checkedPaths()).toContain('tools/h5p-bundle/');
     expect(uncovered).toEqual([]);
   });
 });

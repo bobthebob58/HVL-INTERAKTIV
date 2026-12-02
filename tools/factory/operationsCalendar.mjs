@@ -8,13 +8,17 @@
  * Spec: NFR-009
  * Invariants:
  *   - Only the table under the heading «4.1 The operations calendar» is read, up to the next heading.
- *   - A row's date is `YYYY-MM-DD` or `yearly MM-DD`; anything else is to watch, so a typing error is seen.
+ *   - A row's date is `YYYY-MM-DD`, or `yearly MM-DD` with `, done YYYY` once the year's step is done; anything
+ *     else is to watch, so a typing error is seen. A yearly step whose day has passed stays due until its row says
+ *     it is done that year (./dueDates.mjs).
+ *   - A runbook without the calendar's heading is to watch, never «fine».
  *   - A passed date or one within 30 days needs a decision; within 60 days is to watch; the rest is one «fine» line.
  *   - The table holds dates and what falls due, never a secret; this module prints only what the table says.
  * Collaborators: docs/ops/runbook.md (§4.1), ./dueDates.mjs, ./weeklyFacts.mjs.
  * Tests: tools/factory/test/operationsCalendar.test.mjs
  */
-import { daysBetween, dueSection, isCalendarDate, laterLine, nextYearly } from './dueDates.mjs';
+import { daysBetween, isCalendarDate } from '../dependency-check/auditExceptionRules.mjs';
+import { dueSection, laterLine, yearlyDue } from './dueDates.mjs';
 
 const TOPIC = 'Operations calendar';
 const HEADING = /^#{2,4} 4\.1 The operations calendar\s*$/;
@@ -29,12 +33,13 @@ const cells = (line) =>
 /**
  * Reads the calendar's rows from the runbook.
  * @param {string} runbook - The text of docs/ops/runbook.md.
- * @returns {{ date: string, what: string, who: string }[]} The rows, as written.
+ * @returns {{ date: string, what: string, who: string }[] | undefined} The rows, as written, or none when the
+ *   runbook has no calendar.
  */
 export function calendarRows(runbook) {
   const lines = runbook.split('\n');
   const start = lines.findIndex((line) => HEADING.test(line));
-  if (start === -1) return [];
+  if (start === -1) return undefined;
   const rows = [];
   let header = true;
   for (const line of lines.slice(start + 1)) {
@@ -53,17 +58,23 @@ export function calendarRows(runbook) {
 /** The date a row falls due, or none when its date cannot be read. */
 function dueDate(written, today) {
   if (isCalendarDate(written)) return written;
-  const yearly = /^yearly (\d{2}-\d{2})$/.exec(written);
-  return yearly ? nextYearly(yearly[1], today) : undefined;
+  const yearly = /^yearly (\d{2}-\d{2})(?:, done (\d{4}))?$/.exec(written);
+  return yearly
+    ? yearlyDue(yearly[1], yearly[2] === undefined ? undefined : Number(yearly[2]), today)
+    : undefined;
 }
 
 /**
  * Sorts the calendar's rows into the weekly facts.
- * @param {{ date: string, what: string, who: string }[]} rows - The rows of `calendarRows`.
+ * @param {{ date: string, what: string, who: string }[] | undefined} rows - The rows of `calendarRows`.
  * @param {string} today - `YYYY-MM-DD`.
  * @returns {{ section: string, topic: string, text: string }[]} The facts, in the table's order.
  */
 export function calendarFacts(rows, today) {
+  if (rows === undefined) {
+    const text = `The runbook has no section «4.1 The operations calendar» (docs/ops/runbook.md); its dates were not read.`;
+    return [{ section: 'watch', topic: TOPIC, text }];
+  }
   const facts = [];
   const later = [];
   for (const row of rows) {

@@ -6,43 +6,45 @@
  *      while there is still time to act, and one rule for every date keeps the sections comparable.
  * Spec: NFR-009
  * Invariants:
- *   - Dates are calendar days in UTC (`YYYY-MM-DD`), counted with the audit check's own helpers.
- *   - A yearly day (`MM-DD`) falls due on its next occurrence on or after today.
+ *   - Dates are calendar days in UTC (`YYYY-MM-DD`), counted with the audit check's own helper.
+ *   - A count of days that is not a number (an unreadable date) is a decision, never «fine».
+ *   - A yearly step falls due on its day each year until its row says it was done that year; once the day has passed
+ *     without that, it stays due.
  *   - Pure: no clock is read; today is passed in.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, tools/dependency-check/auditExceptionRules.mjs.
  * Tests: tools/factory/test/exceptionDates.test.mjs, tools/factory/test/operationsCalendar.test.mjs
  */
-import { daysBetween, isCalendarDate } from '../dependency-check/auditExceptionRules.mjs';
+import { isCalendarDate } from '../dependency-check/auditExceptionRules.mjs';
 
 /** Days ahead within which a date needs a decision. */
 export const DECIDE_WITHIN_DAYS = 30;
 /** Days ahead within which a date is to watch. */
 export const WATCH_WITHIN_DAYS = 60;
 
-export { daysBetween, isCalendarDate };
-
 /**
  * The section a date belongs in.
  * @param {number} days - Days from today to the date; negative when it has passed.
- * @returns {'decide' | 'watch' | 'fine'} The section.
+ * @returns {'decide' | 'watch' | 'fine'} The section; `decide` when `days` is not a number.
  */
 export function dueSection(days) {
-  if (days <= DECIDE_WITHIN_DAYS) return 'decide';
+  if (!Number.isFinite(days) || days <= DECIDE_WITHIN_DAYS) return 'decide';
   return days <= WATCH_WITHIN_DAYS ? 'watch' : 'fine';
 }
 
 /**
- * The next occurrence of a yearly day on or after today.
+ * The date a yearly step falls due.
  * @param {string} monthDay - `MM-DD`.
+ * @param {number | undefined} doneYear - The year the row says the step was last done, if it says one.
  * @param {string} today - `YYYY-MM-DD`.
- * @returns {string | undefined} `YYYY-MM-DD`, or none when the day does not exist (29 February counts in
- *   leap years only).
+ * @returns {string | undefined} `YYYY-MM-DD` (this year's day, also when it has passed and the step is not done this
+ *   year; otherwise the next year's), or none when the day does not exist in the years looked at.
  */
-export function nextYearly(monthDay, today) {
+export function yearlyDue(monthDay, doneYear, today) {
   const year = Number(today.slice(0, 4));
-  for (const candidate of [year, year + 1, year + 2, year + 3, year + 4]) {
+  const first = doneYear !== undefined && doneYear >= year ? doneYear + 1 : year;
+  for (let candidate = first; candidate <= first + 4; candidate += 1) {
     const date = `${candidate}-${monthDay}`;
-    if (isCalendarDate(date) && daysBetween(today, date) >= 0) return date;
+    if (isCalendarDate(date)) return date;
   }
   return undefined;
 }
@@ -50,7 +52,7 @@ export function nextYearly(monthDay, today) {
 /**
  * The «fine» line for the dates that fall due later than the watch window.
  * @param {string[]} later - Their dates, `YYYY-MM-DD`.
- * @param {string} noun - What they are, in the singular and the plural (`['date', 'dates']`).
+ * @param {string[]} noun - What they are, in the singular and the plural (`['date', 'dates']`).
  * @returns {string} For example «2 more dates; the next on 2027-08-01.».
  */
 export function laterLine(later, [one, many]) {

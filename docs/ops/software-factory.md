@@ -22,13 +22,14 @@ merges, never deploys, and never sees a student's data.
 ([.github/workflows/factory.yml](../../.github/workflows/factory.yml), [tools/factory](../../tools/factory/README.md))
 runs after them: it gathers, with fixed and tested code, what the list below can take from files and public sources,
 and scores the repository with OpenSSF Scorecard. Its run fails when something needs a decision, so GitHub's own notice
-reaches the owner. The AI's weekly run starts from these files.
+reaches the owner. The AI's weekly run starts from these files. GitHub switches off a public repository's scheduled
+runs after 60 days without activity, so the AI's weekly run also checks that «Weekly facts» ran this week.
 
 - **GitHub runs the fixed checks** on `main`: the full check of every pull request, the accessibility suite with its
   recorded report, the dependency and security advisory check, the image build and its smoke test, and the checks
   that catch drifted documents (doc-lint, the traceability file, the spec website, the conformance report).
 - **The AI then reads the results and looks for:**
-  - new releases of H5P Core and the editor, the 120 pinned content-type libraries, `@lumieducation/h5p-server` and
+  - new releases of H5P Core and the editor, the 100 H5P libraries the content types use (120 pins), `@lumieducation/h5p-server` and
     `ltijs`, and which of our local fixes each would need rechecked (D-003, D-005, D-022);
   - documents that have drifted from the code (counts, decision numbers, file references), which the weekly full check
     catches;

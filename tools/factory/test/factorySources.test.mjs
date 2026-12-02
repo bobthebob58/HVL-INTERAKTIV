@@ -6,7 +6,14 @@
  * Spec: NFR-009
  */
 import { describe, expect, it, vi } from 'vitest';
-import { githubJson, gitHead, gitTags, isGithubRepository, npmLatest } from '../factorySources.mjs';
+import {
+  gitEnvironment,
+  githubJson,
+  gitHead,
+  gitTags,
+  isGithubRepository,
+  npmLatest,
+} from '../factorySources.mjs';
 
 const answer = (body) => ({ ok: true, status: 200, json: async () => body });
 
@@ -29,14 +36,14 @@ describe('[NFR-009] where the weekly facts look', () => {
     // Arrange
     const fetchImpl = vi.fn(async () => answer([{ type: 'deletion' }]));
     // Act
-    const rules = await githubJson('/repos/bobthebob58/HVL-INTERAKTIV/rules/branches/main', {
+    const rules = await githubJson('/repos/example-owner/example-repo/rules/branches/main', {
       token: 't0k',
       fetchImpl,
     });
     // Assert
     expect(rules).toEqual([{ type: 'deletion' }]);
     const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe('https://api.github.com/repos/bobthebob58/HVL-INTERAKTIV/rules/branches/main');
+    expect(url).toBe('https://api.github.com/repos/example-owner/example-repo/rules/branches/main');
     expect(init.headers.authorization).toBe('Bearer t0k');
     for (const path of [
       'https://evil.example/x',
@@ -58,6 +65,8 @@ describe('[NFR-009] where the weekly facts look', () => {
     // Assert
     expect(tags).toEqual(['1.0.0', 'v2.0.0']);
     expect(run).toHaveBeenCalledWith('git', [
+      '-c',
+      'credential.helper=',
       'ls-remote',
       '--tags',
       '--refs',
@@ -85,9 +94,24 @@ describe('[NFR-009] where the weekly facts look', () => {
       'a'.repeat(40),
     );
     expect(run).toHaveBeenCalledWith('git', [
+      '-c',
+      'credential.helper=',
       'ls-remote',
       'https://github.com/h5p/h5p-editor-php-library.git',
       'HEAD',
     ]);
+  });
+
+  it('[NFR-009] SECURITY: git runs without the token in its environment and without a credential helper', () => {
+    // Act
+    const env = gitEnvironment({
+      PATH: '/usr/bin',
+      HOME: '/home/runner',
+      GITHUB_TOKEN: 'ghs_secret',
+      GH_TOKEN: 'gho_secret',
+      GIT_ASKPASS: '/tmp/askpass',
+    });
+    // Assert
+    expect(env).toEqual({ PATH: '/usr/bin', HOME: '/home/runner', GIT_TERMINAL_PROMPT: '0' });
   });
 });

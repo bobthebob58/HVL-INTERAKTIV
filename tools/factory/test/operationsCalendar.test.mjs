@@ -36,13 +36,13 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     const rows = calendarRows(
       runbook([
         '| 2027-05-01 | The files address’s certificate | HVL IT |',
-        '| yearly 08-01 | Next year’s pseudonym secret | HVL IT |',
+        '| yearly 08-01, done 2026 | Next year’s pseudonym secret | HVL IT |',
       ]),
     );
     // Assert
     expect(rows).toEqual([
       { date: '2027-05-01', what: 'The files address’s certificate', who: 'HVL IT' },
-      { date: 'yearly 08-01', what: 'Next year’s pseudonym secret', who: 'HVL IT' },
+      { date: 'yearly 08-01, done 2026', what: 'Next year’s pseudonym secret', who: 'HVL IT' },
     ]);
   });
 
@@ -54,7 +54,7 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
         '| 2026-12-20 | Tool address certificate | HVL IT |',
         '| yearly 12-24 | A yearly step | HVL IT |',
         '| 2027-01-15 | Canvas developer key | TeCopp |',
-        '| yearly 08-01 | Next year’s pseudonym secret | HVL IT |',
+        '| yearly 08-01, done 2026 | Next year’s pseudonym secret | HVL IT |',
       ]),
     );
     // Act
@@ -73,16 +73,57 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     ]);
   });
 
+  it('[NFR-009] a yearly step stays a decision once its day has passed, until its row says it is done this year', () => {
+    // Arrange
+    const rows = calendarRows(
+      runbook([
+        '| yearly 11-01 | Not done | HVL IT |',
+        '| yearly 11-01, done 2026 | Done this year | HVL IT |',
+        '| yearly 12-20, done 2025 | Due again | HVL IT |',
+      ]),
+    );
+    // Act
+    const facts = calendarFacts(rows, TODAY);
+    // Assert
+    expect(sectionTexts(facts, 'decide')).toEqual([
+      'Not done (HVL IT): the date 2026-11-01 has passed; record what was done and the next date.',
+      'Due again (HVL IT): due on 2026-12-20, in 18 days.',
+    ]);
+    expect(sectionTexts(facts, 'fine')).toEqual([
+      expect.stringMatching(/1 more date; the next on 2027-11-01/),
+    ]);
+  });
+
+  it('[NFR-009] a runbook without the calendar is to watch, never «fine»', () => {
+    // Act
+    const facts = calendarFacts(calendarRows('## 4. Secrets\n\n### 4.2 Another table\n'), TODAY);
+    // Assert
+    expect(facts).toEqual([
+      {
+        section: 'watch',
+        topic: 'Operations calendar',
+        text: 'The runbook has no section «4.1 The operations calendar» (docs/ops/runbook.md); its dates were not read.',
+      },
+    ]);
+  });
+
   it('[NFR-009] a row whose date is not a date is to watch, so a typing error is seen', () => {
     // Act
     const facts = calendarFacts(
-      calendarRows(runbook(['| 2027-02-30 | A wrong date | HVL IT |', '| soon | Vague | HVL IT |'])),
+      calendarRows(
+        runbook([
+          '| 2027-02-30 | A wrong date | HVL IT |',
+          '| soon | Vague | HVL IT |',
+          '| yearly 08-01, done soon | Half | HVL IT |',
+        ]),
+      ),
       TODAY,
     );
     // Assert
     expect(sectionTexts(facts, 'watch')).toEqual([
       'A wrong date (HVL IT): «2027-02-30» is not a date (YYYY-MM-DD or yearly MM-DD).',
       'Vague (HVL IT): «soon» is not a date (YYYY-MM-DD or yearly MM-DD).',
+      'Half (HVL IT): «yearly 08-01, done soon» is not a date (YYYY-MM-DD or yearly MM-DD).',
     ]);
   });
 

@@ -21,7 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: docker-${{ github.ref }}
+  # WHY: as in ci.yml, a weekly or by-hand run on main never cancels the run of a merge, nor the other way round.
+  group: docker-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -19,9 +19,10 @@ on:
 permissions:
   contents: read
 
+# WHY: a run by hand waits for a scheduled one instead of cancelling it, so the weekly result is never lost.
 concurrency:
   group: weekly-facts
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   facts:

@@ -8455,37 +8455,49 @@ loading of one spec per session are kept.
     GitHub cannot tell them from the owner's own, and GitHub does not let the author of a pull request approve it;
   - private vulnerability reporting has been on since 2026-11-27 (Q34).
 - **Decision:**
-  - `ci.yml` and `docker.yml` also run on `main` every Monday, and can be started by hand.
+  - `ci.yml` and `docker.yml` also run on `main` every Monday, and can be started by hand. Their concurrency group
+    names the event, so a weekly or by-hand run on `main` and the run of a merge never cancel each other.
   - A new workflow, «Weekly facts» (`.github/workflows/factory.yml`), runs every Monday after them, and by hand.
     `tools/factory` gathers the week's facts with Node alone (no package is installed, so no dependency's code runs)
     and writes them as a run file and the run's summary, in three sections: **«Needs a decision»**, **«Watch»** and
     **«All fine»**:
     - newer releases than the code's pins, each with the decision whose local fixes would need rechecking:
-      `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from npm; H5P Core's tags and the editor's default
-      branch (D-022); the content-type libraries' tags (D-078); the Scorecard image (below);
-    - the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch;
-    - `main`'s rules: a missing pull-request rule, «Session gate», force-push block or deletion block is a decision;
-      rules that cannot be read are to watch;
-    - upstream drafts not yet filed (`docs/upstream/README.md`);
+      `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from npm; H5P Core's tags, its `moodle-` tags included
+      (D-022), and the editor's default branch (D-022); the 100 H5P libraries the content types use (120 pins), each by
+      its newest pin and within its major version, since a stray tag of another major is no release of it (D-078);
+      the Scorecard image (below). A pin that cannot be read from its file is to watch, never dropped;
+    - the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch; an end
+      date that cannot be read is a decision;
+    - `main`'s rules: a missing pull-request rule, «Session gate», force-push block or deletion block is a decision,
+      and so is «Session gate» accepted from any source rather than from GitHub Actions; rules that cannot be read are
+      to watch;
+    - upstream drafts not yet filed (`docs/upstream/README.md`: a draft is filed when its status starts with
+      «Filed»); a table with no draft row is to watch;
     - the operations calendar, a table of dates that HVL IT keeps in the runbook (§4.1): dates and what falls due,
-      never a secret.
+      never a secret. A yearly step whose day has passed stays a decision until its row says it is done that year
+      (`yearly 08-01, done 2027`); a runbook without the table is to watch.
 
     The run fails when «Needs a decision» has an entry, so GitHub's notice of a failed scheduled run reaches the
     owner even if no report does. SECURITY: the job's token only reads, and the tool sends it to `api.github.com`
     only; the repository addresses it hands to git come from the library manifest and the core fetch script and must
-    be `https://github.com/<owner>/<repo>` first; git runs without a shell.
+    be `https://github.com/<owner>/<repo>` first; git runs without a shell, without the token in its environment and
+    with no credential helper. At most eight sources are asked at once.
   - **OpenSSF Scorecard** scores the repository's supply-chain practices in a second job, from the Scorecard image by
     digest (`docker://ghcr.io/ossf/scorecard-action@sha256:…`, v2.5.0). The published action names its image by a tag,
-    which can be moved (D-145). Its JSON result is a run file; nothing is published, and no permission writes. The
-    weekly facts list a newer Scorecard release, since Dependabot does not update a `docker://` reference.
-  - **`.github/CODEOWNERS`** names the owner for the checks themselves: `.github/`, every tool folder a workflow runs,
-    `deploy/`, the root test and lint settings, `CLAUDE.md` and `.claude/`. A test keeps every tool folder a workflow
-    runs covered. GitHub then asks the owner to review a change to them that someone else proposes (Dependabot today,
+    which can be moved (D-145). Its JSON result is a run file; nothing is published, and its token only reads. Like
+    every step of a job, the image also receives the runner's own token for caches and run files; the pin by digest is
+    what holds it. Scorecard scores the default branch only, so a run by hand starts from `main`. The weekly facts list
+    a newer Scorecard release, since Dependabot does not update a `docker://` reference.
+  - **`.github/CODEOWNERS`** names the owner for the checks themselves: `.github/`, every tool folder a workflow runs
+    (also through the image's build and the smoke test under `deploy/`), the mock Canvas and Feide the tests run
+    against, `deploy/`, the root test and lint settings, `CLAUDE.md` and `.claude/`. A test keeps them covered. GitHub then asks the owner to review a change to them that someone else proposes (Dependabot today,
     HVL's developers later). The step routine adds that a pull request touching these paths says so.
   - **The AI's weekly run** is a scheduled task in the owner's Claude account, made with the owner's go-ahead after
     this step is merged. It reads the week's runs and facts, adds judgement (which local fixes a new release touches),
     and sends the report to the owner by e-mail. It opens no pull request and changes nothing. Its instructions are
-    kept private (software-factory.md §5).
+    kept private (software-factory.md §5). GitHub switches off a public repository's scheduled workflows after 60 days
+    without activity in it, so the weekly run also checks the date of the last «Weekly facts» run and says so when it
+    is older than a week.
   - **Approval:** while the AI works through the owner's GitHub connection, «a person approves every merge» rests on
     the owner's click on «Merge» and on the AI's standing rules (it never approves or merges); no GitHub setting
     enforces it. When a second person maintains the code, the ruleset gains one approving review and review from code
@@ -8498,8 +8510,15 @@ loading of one spec per session are kept.
   run when a decision falls due. Scorecard's code-review check scores low, since GitHub records no approval on the
   owner's own pull requests. The live Canvas and Feide check (`npm run test:live`) joins the week once HVL provides a
   test Canvas (Q3, Q4), with its secrets in GitHub's encrypted settings and the owner's approval.
-- **Test:** `tools/factory`'s tests: the exception dates, the upstream releases against the pins with their decisions
-  (fetching passed in, so the tests run offline), `main`'s rules, the drafts, the calendar, the report's order and
-  that it holds no e-mail address, the token sent to `api.github.com` only, the repository address check; the
-  workflows' weekly schedules and the facts workflow's read-only token and missing install; CODEOWNERS covering every
-  tool folder a workflow runs.
+- **Test:** `tools/factory`'s tests: the exception dates (an unreadable one a decision), the upstream releases against
+  the pins with their decisions (fetching passed in, so the tests run offline; Core's `moodle-` tags, libraries within
+  their major, an unreadable pin), `main`'s rules (the gate's source too), the drafts, the calendar (yearly steps, a
+  missing table), the report's order and that it holds no e-mail address, what a run writes and its exit code, at
+  most eight sources at once, the token sent to `api.github.com` only, git without the token or a credential helper,
+  the repository address check; the workflows' weekly schedules, their concurrency, the facts workflow's read-only
+  token and missing install; CODEOWNERS covering every tool folder a workflow runs, through `deploy/` too. Tests that
+  read the committed files use days on which the answer cannot change (2000-01-01, 2099-01-01).
+- **Reviews (2026-12-02):** the code review, the security review (no finding) and the second read found 20 points,
+  each corrected: the points above, CODEOWNERS missing `tools/h5p-bundle/` and `tools/mock-platform/`, runs on `main`
+  cancelling each other, failures that read as «fine», a stray library tag reported every week, newer Core releases
+  missed, tests that would break when the exception list changes, the CLI untested, and documents that disagreed.

@@ -7,11 +7,13 @@
  * Spec: NFR-009
  * Invariants:
  *   - Ended or ending within 30 days needs a decision; within 60 days is to watch; the rest is one «fine» line.
+ *   - An end date that cannot be read is a decision, never «fine».
  *   - Each line names the advisory, its package and its decision; never the mitigation text.
  * Collaborators: tools/dependency-check/audit-exceptions.json, ./dueDates.mjs, ./weeklyFacts.mjs.
  * Tests: tools/factory/test/exceptionDates.test.mjs
  */
-import { daysBetween, dueSection, laterLine } from './dueDates.mjs';
+import { daysBetween, isCalendarDate } from '../dependency-check/auditExceptionRules.mjs';
+import { dueSection, laterLine } from './dueDates.mjs';
 
 const TOPIC = 'Advisory exceptions';
 
@@ -24,10 +26,18 @@ const TOPIC = 'Advisory exceptions';
 export function exceptionFacts(exceptions, today) {
   if (exceptions.length === 0)
     return [{ section: 'fine', topic: TOPIC, text: 'No advisory exception is accepted.' }];
-  const sorted = [...exceptions].sort((a, b) => a.expires.localeCompare(b.expires));
   const facts = [];
   const later = [];
-  for (const entry of sorted) {
+  const readable = exceptions.filter((entry) => isCalendarDate(entry.expires));
+  for (const entry of exceptions.filter((item) => !readable.includes(item))) {
+    const name = `${entry.advisory} (${entry.package}, ${entry.decision})`;
+    facts.push({
+      section: 'decide',
+      topic: TOPIC,
+      text: `The audit exception ${name} has no readable end date («${entry.expires}»).`,
+    });
+  }
+  for (const entry of readable.sort((a, b) => a.expires.localeCompare(b.expires))) {
     const days = daysBetween(today, entry.expires);
     const section = dueSection(days);
     if (section === 'fine') {

@@ -117,7 +117,9 @@ Put the issue's link where the next reader looks for it; until then the code say
 | A Lumi issue | The `UPSTREAM:` tags of its workaround: `apps/server/src/privacy/dsr/subjectErasure.ts`; `apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts` (its `UPSTREAM:` tag names the bug: add the link there); `apps/server/src/h5p/H5pConfigFactory.ts` and `h5pAssets.ts`; the files named in the small-issues draft |
 | `clamscan` or ltijs | `apps/server/src/security/malware/clamdClient.ts`, `docs/ops/clamav.md`; `apps/server/src/lti/http/ExpressRouterHttpHandler.ts` |
 
-Then mark the draft here as filed, with the date and the link.
+Then mark the draft here as filed: its Status cell starts with «Filed», then the date and the link (for example
+«Filed 2026-12-10, https://github.com/…/issues/12»). The weekly facts count the drafts whose status does not start with
+«Filed» (`tools/factory`, D-185).
 
 ## Checking the facts again
 

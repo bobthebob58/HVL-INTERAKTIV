@@ -22,7 +22,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # WHY: the event in the group keeps a weekly or by-hand run on main and the run of a merge apart, so neither
+  # cancels the other; a newer push still cancels an older one (D-185).
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

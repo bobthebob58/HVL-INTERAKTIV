@@ -71,6 +71,21 @@ describe('[NFR-009] main’s rules in the weekly facts', () => {
     ]);
   });
 
+  it('[NFR-009] «Session gate» accepted from any source, not only from GitHub Actions, needs a decision', () => {
+    // Arrange
+    const rules = [
+      ...without('required_status_checks'),
+      {
+        type: 'required_status_checks',
+        parameters: { required_status_checks: [{ context: 'Session gate' }] },
+      },
+    ];
+    // Act and assert
+    expect(rulesFacts(rules).map((fact) => [fact.section, fact.text])).toEqual([
+      ['decide', expect.stringMatching(/accepts the check «Session gate» from any source/)],
+    ]);
+  });
+
   it('[NFR-009] rules that could not be read are to watch, never «fine»', () => {
     // Act and assert
     expect(rulesFacts(undefined)).toEqual([
