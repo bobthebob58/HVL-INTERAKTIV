@@ -17300,32 +17300,57 @@ code. Their statements held, and:<ul>
 <li>figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
 (682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
 59; 690 texts in the Nynorsk comparison (747 now);</li>
-<li><strong>about 100 of some 350 pointers of the form <code>file:line</code> pointed at other text than when they were written</strong>,
-because lines had been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.</li>
+<li><strong>many pointers of the form <code>file:line</code> pointed at other text than their sentence means</strong>, because lines had
+been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.</li>
 </ul>
 </li>
 <li><strong>Decision:</strong><ul>
 <li>The figures are corrected, and the accessibility comparison is brought up to today.</li>
-<li>Each stale pointer is re-pointed to the text it was written for, found from the paper&#39;s own history (the
-commit that last changed the pointer, and the file as it was then).</li>
+<li><strong>Every pointer was read against its sentence.</strong> A first pass looked up, in the paper&#39;s history, the text each
+pointer was written for, and moved 140 pointers. An independent second read then found that this pass had put
+some on the wrong lines (a pointer string that the history holds several times misled it) and that the check
+did not see about 65 pointers at all: those written without backticks, by a file&#39;s name alone (<code>ci.yml:28</code>)
+or without an extension (<code>deploy/Dockerfile:22</code>). So eight independent read-only passes read all 471 pointers
+against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
+it short by a line or two. Each is corrected. About 60 further places named lines in words («<code>PROGRESS.md</code>,
+lines 492–493»), about 40 of them stale; they are written as pointers now.</li>
+<li>Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch&#39;s token
+in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub&#39;s checks run (also
+weekly and by hand, D-185).</li>
 <li><strong>A record and a test keep them true.</strong> <code>tools/doc-lint/pointerRecord.json</code> holds, for every pointer in the
-living papers, the text of the line it points at. A test fails when a pointed-at line no longer holds that
-text, and says where the text is now. <code>npm run pointers:fix</code> re-points every pointer whose text is found
-exactly once in its file and records the new lines; a pointer whose text is gone or found twice is left for a
-person, and <code>npm run pointers:record</code> records it after it has been read.</li>
-<li>The dated logs (<code>PROGRESS.md</code>, <code>docs/DECISIONS.md</code>) are not held: an entry says what was true on its day.</li>
+living papers, the text it points at: the line, and for a range its first and its last line. A test fails
+when the pointed-at lines no longer hold that text, and says where the text is now.</li>
+<li><strong>What is held:</strong> a pointer in a paper directly in <code>docs/assurance</code>, <code>docs/ops</code>, <code>docs/privacy</code>,
+<code>docs/handoff</code>, <code>docs/testing</code> or <code>docs/accessibility</code>, written as a path, a colon and lines, with or without
+backticks; the path from the repository root, from <code>apps/server</code> or <code>apps/web</code>, or a file&#39;s name that only
+one file git tracks has. A name that fits two files, a pointer that starts on an empty line, and lines named
+in words (which nothing could hold) fail the test. A path that climbs out of the repository (<code>..</code>) names
+nothing, so no file outside it is read or recorded.</li>
+<li><code>npm run pointers:fix</code> moves a pointer only when its text is in exactly one place of the file, and never onto
+lines that a pointer it leaves behind still names. A text that is gone or in several places is a reader&#39;s to
+place: <code>npm run pointers:list</code> shows the text at each pointer, and <code>npm run pointers:record</code> records it after
+it has been read.</li>
+<li>The dated logs&#39; own pointers (<code>PROGRESS.md</code>, <code>docs/DECISIONS.md</code>) are not held: an entry says what was true on
+its day. A held paper&#39;s pointer into a log is held.</li>
 </ul>
 </li>
 <li><strong>Rejected:</strong><ul>
 <li>Pointers without line numbers: an evaluator loses the place, which is what the papers are for.</li>
 <li>A hash for each line: the record&#39;s diff then says nothing a reviewer can read.</li>
+<li>Guessing where a repeated text went from the pointers around it. It was built first, and the second read
+showed it choosing the wrong one of two lines.</li>
+<li>Recording every line of a range: the record would hold whole functions. The first and last line find lines
+added to or taken from a range; a change between them that keeps both is not found.</li>
 </ul>
 </li>
 <li><strong>Consequences:</strong> a change that moves a pointed-at line fails the tools tests until <code>npm run pointers:fix</code> is
 run; the record&#39;s diff shows a reviewer what each pointer points at. Recording without reading would defeat the
-test, so the command prints what it records, and the README says when to use which.</li>
-<li><strong>Test:</strong> the test itself, shown to fail on the papers as they were (the stale pointers) and when a pointed-at
-line is moved; unit tests of finding, fixing and recording on a temporary repository.</li>
+test, so the command prints what it records, and the README says when to use which. <strong>The test holds a pointer
+to the text it was read against; it cannot tell whether that reading was right.</strong> A pointer into a package
+(<code>node_modules/…</code>) is not held, and lines named without the word «line» are not found.</li>
+<li><strong>Test:</strong> the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 27 unit
+tests of finding, fixing and recording on a temporary repository. Each repair made after the reviews was shown to
+have a test that fails with the repair removed.</li>
 </ul>
 
 </section>

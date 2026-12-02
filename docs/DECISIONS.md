@@ -8905,23 +8905,48 @@ loading of one spec per session are kept.
   - figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
     (682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
     59; 690 texts in the Nynorsk comparison (747 now);
-  - **about 100 of some 350 pointers of the form `file:line` pointed at other text than when they were written**,
-    because lines had been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.
+  - **many pointers of the form `file:line` pointed at other text than their sentence means**, because lines had
+    been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.
 - **Decision:**
   - The figures are corrected, and the accessibility comparison is brought up to today.
-  - Each stale pointer is re-pointed to the text it was written for, found from the paper's own history (the
-    commit that last changed the pointer, and the file as it was then).
+  - **Every pointer was read against its sentence.** A first pass looked up, in the paper's history, the text each
+    pointer was written for, and moved 140 pointers. An independent second read then found that this pass had put
+    some on the wrong lines (a pointer string that the history holds several times misled it) and that the check
+    did not see about 65 pointers at all: those written without backticks, by a file's name alone (`ci.yml:28`)
+    or without an extension (`deploy/Dockerfile:22`). So eight independent read-only passes read all 471 pointers
+    against the sentence each stands in: 106 were wrong, 74 on other lines than the sentence means and 32 cutting
+    it short by a line or two. Each is corrected. About 60 further places named lines in words («`PROGRESS.md`,
+    lines 492–493»), about 40 of them stale; they are written as pointers now.
+  - Where the pointed-at code had changed what a sentence says, the sentence is corrected too: a launch's token
+    in an address (two H5P addresses and the pages a launch lands on, D-130), and when GitHub's checks run (also
+    weekly and by hand, D-185).
   - **A record and a test keep them true.** `tools/doc-lint/pointerRecord.json` holds, for every pointer in the
-    living papers, the text of the line it points at. A test fails when a pointed-at line no longer holds that
-    text, and says where the text is now. `npm run pointers:fix` re-points every pointer whose text is found
-    exactly once in its file and records the new lines; a pointer whose text is gone or found twice is left for a
-    person, and `npm run pointers:record` records it after it has been read.
-  - The dated logs (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on its day.
+    living papers, the text it points at: the line, and for a range its first and its last line. A test fails
+    when the pointed-at lines no longer hold that text, and says where the text is now.
+  - **What is held:** a pointer in a paper directly in `docs/assurance`, `docs/ops`, `docs/privacy`,
+    `docs/handoff`, `docs/testing` or `docs/accessibility`, written as a path, a colon and lines, with or without
+    backticks; the path from the repository root, from `apps/server` or `apps/web`, or a file's name that only
+    one file git tracks has. A name that fits two files, a pointer that starts on an empty line, and lines named
+    in words (which nothing could hold) fail the test. A path that climbs out of the repository (`..`) names
+    nothing, so no file outside it is read or recorded.
+  - `npm run pointers:fix` moves a pointer only when its text is in exactly one place of the file, and never onto
+    lines that a pointer it leaves behind still names. A text that is gone or in several places is a reader's to
+    place: `npm run pointers:list` shows the text at each pointer, and `npm run pointers:record` records it after
+    it has been read.
+  - The dated logs' own pointers (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on
+    its day. A held paper's pointer into a log is held.
 - **Rejected:**
   - Pointers without line numbers: an evaluator loses the place, which is what the papers are for.
   - A hash for each line: the record's diff then says nothing a reviewer can read.
+  - Guessing where a repeated text went from the pointers around it. It was built first, and the second read
+    showed it choosing the wrong one of two lines.
+  - Recording every line of a range: the record would hold whole functions. The first and last line find lines
+    added to or taken from a range; a change between them that keeps both is not found.
 - **Consequences:** a change that moves a pointed-at line fails the tools tests until `npm run pointers:fix` is
   run; the record's diff shows a reviewer what each pointer points at. Recording without reading would defeat the
-  test, so the command prints what it records, and the README says when to use which.
-- **Test:** the test itself, shown to fail on the papers as they were (the stale pointers) and when a pointed-at
-  line is moved; unit tests of finding, fixing and recording on a temporary repository.
+  test, so the command prints what it records, and the README says when to use which. **The test holds a pointer
+  to the text it was read against; it cannot tell whether that reading was right.** A pointer into a package
+  (`node_modules/…`) is not held, and lines named without the word «line» are not found.
+- **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 27 unit
+  tests of finding, fixing and recording on a temporary repository. Each repair made after the reviews was shown to
+  have a test that fails with the repair removed.
