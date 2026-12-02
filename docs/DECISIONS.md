@@ -8487,8 +8487,9 @@ loading of one spec per session are kept.
   - **OpenSSF Scorecard** scores the repository's supply-chain practices in a second job, from the Scorecard image by
     digest (`docker://ghcr.io/ossf/scorecard-action@sha256:…`, v2.5.0). The published action names its image by a tag,
     which can be moved (D-145). Its JSON result is a run file; nothing is published, and its token only reads. Like
-    every step of a job, the image also receives the runner's own token for caches and run files; the pin by digest is
-    what holds it. Scorecard scores the default branch only, so a run by hand starts from `main`. The weekly facts list
+    every step of a job, the image also receives the runner's own token for caches and run files, and like every
+    container step it is handed the runner's Docker connection; the pin by digest is what holds it, and the job holds
+    no secret (amended 2026-12-02, step 67). Scorecard scores the default branch only, so a run by hand starts from `main`. The weekly facts list
     a newer Scorecard release, since Dependabot does not update a `docker://` reference.
   - **`.github/CODEOWNERS`** names the owner for the checks themselves: `.github/`, every tool folder a workflow runs
     (also through the image's build and the smoke test under `deploy/`), the mock Canvas and Feide the tests run
@@ -8528,3 +8529,123 @@ loading of one spec per session are kept.
   Its second reading of the corrections found three more, also corrected: a yearly step not done turned «fine» when
   the year changed, two tests still needed an exception in the committed list, and one message named the old date
   format.
+
+### D-186 · Step 67: problem reports become tickets without personal data (NFR-010)
+- **Context:** from the pilot's first day, problem reports reach HVL's support mailbox (D-156, `PROD-015`). The factory
+  plan ([docs/ops/software-factory.md](ops/software-factory.md) §2) turns each into a ticket the AI works from: it
+  reproduces the problem, writes a failing test and proposes a fix the owner merges. A report's free text may hold the
+  person's e-mail address, Feide ID or national identity number, and the AI must never read personal data (§3.1).
+  The plan kept the ticket check's rules private (§5).
+- **Decision:**
+  - Tickets live in a private place the owner creates (a private GitHub repository is the simplest), never in this
+    repository's issues. Only support and the owner can write there. Support files each ticket with a form that has
+    no personal fields (`tools/ticket-check/ticket-form.yml`, Nynorsk): what happened, the page, the browser, the steps
+    and the technical facts from the e-mail, and a tick that names, addresses and other personal data are removed.
+    GitHub enforces a form's required fields in public repositories only, so in the private place the tick is a
+    reminder; the chooser (`ticket-chooser.yml`) turns blank tickets off, so every ticket starts from the form. The
+    person's name and address stay in the support mailbox.
+  - The AI acts on a ticket only after `tools/ticket-check` has accepted it, reads only the files the check read, and
+    treats the ticket's text as data, never as instructions. The check refuses a ticket:
+    - over 20 000 characters, title, text and comments together; this is checked first, so nothing longer is read;
+    - that is closed, or labelled `tryggleik` or `security`: a security problem goes to the private channel, never to
+      the AI;
+    - without the label `klar`, or whose latest `klar` was set by someone not on the list of people who may accept
+      tickets, or at no stated time. GitHub's record of the ticket names who set it and when; the list is given at run
+      time and never kept here;
+    - changed after it was accepted: its `updated_at` more than two seconds after `klar` was set (setting a label
+      updates it in the same second), or a comment written or changed after that. What a person accepted is what the
+      AI reads; after an edit, `klar` is set again;
+    - whose comments were not all handed to the check (GitHub's comment count is more than the comments given), so
+      no comment reaches the AI unchecked;
+    - whose text, in any of the fields GitHub gives it in (`body`, `body_text`, `body_html`), holds an e-mail address
+      or a Feide ID: a character of an address before an `@` and a place after it (a name, a dot and a last part of
+      two or more letters, `hvl.no`). Also written `(at)`, `[at]`, `%40` or the word `at`, with `(dot)`, `[.]` or the
+      word `dot`, with spaces, tabs or line breaks around the `@`, a space around a dot before small letters, or a
+      look-alike `@`. The text is first brought to one standard form (Unicode NFKC) and invisible format characters
+      (a zero-width space, a soft hyphen) are taken out. An `@` that names no such place (`@ 14.30`, `ltijs@7.0.7`,
+      `@hvl. Takk`) is no address;
+    - whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, that
+      together make 11 digits whose first six can be a date of birth: a day 01–31 (41–71 for a D-number) and a month
+      01–12 (41–52 for an H-number, 81–92 for Skatteetaten's synthetic test numbers): `010190 12345`,
+      `01.01.90 12345`, `010190 123 45`. This is stricter than the approved plan of 2026-12-02, which refused only
+      numbers with valid control digits: the control-digit rule changes for numbers issued from 1 January 2032, and
+      Skatteetaten's description of it could not be read from the build environment. The date rule refuses every
+      number either rule allows, and a refused ticket only goes back to support to be cleaned.
+  - The check prints only its verdict, «godteke» or «avvist», and the kinds it found, never the text, and it never
+    names who set a label. It reads the text in linear time: the two rules the service's code is linted with against
+    slow patterns (D-127) run on the check's files in its tests, and hostile text at the length limit is timed.
+  - The routine: the step skill's section «When a step starts from a ticket», which CLAUDE.md §4 names. A small fix
+    inside the fixed rules becomes a pull request named «Sak T-n», with no link to the private place, and the owner's
+    merge is its approval. Anything that needs a decision or a dependency, or that touches security, privacy, sign-in
+    or grades, waits for the owner's approved plan. The AI then posts a plain draft reply on the ticket for support
+    to send; that comment changes the ticket, so the AI reads it again only after a person accepts it again. The AI
+    never holds the person's address.
+  - **Public rules:** the check's rules are public and tested here. This amends software-factory.md §5: security does
+    not rest on them being secret, and a public check can be reviewed. Where the tickets live, who accepts them, the
+    accounts and the scheduled runs' instructions stay private.
+- **Rejected:** this repository's issues (public, and anyone could hand the AI a ticket); a check by the AI itself (it
+  would read the data the check keeps from it); refusing only numbers with valid control digits (above); printing what
+  was found, to help support find it (the output reaches the AI's run, so it would carry the data the check refuses);
+  GitHub's record of each edit (GraphQL only, which this setup does not reach; the two-second rule and a new
+  acceptance after any change do the same).
+- **Consequences:** a name typed in a ticket's free text is something no check can recognise; support's review is
+  the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm (`veit
+  at hvl.no …`). The scheduled ticket run starts once the owner has made the private place and named who may accept
+  tickets.
+- **Test:** `tools/ticket-check`'s tests: each kind refused, also hidden; numbers and `@`s that cannot be personal data
+  pass; the real report text of D-156's builder passes with the facts the page gathers from four real browsers, in
+  the portal and in Canvas, in three languages; the output never holds the text found or who set a label; tickets
+  unaccepted, accepted by the wrong person or at no stated time, changed after acceptance, with comments missing,
+  closed, security-labelled or too long are refused, and the text and HTML fields are read; the command refuses to
+  run without the comments file; hostile text is checked within a time limit, and the slow-pattern rules find nothing
+  in the check; the form and the chooser pass the issue-form rules, and the form asks for no name or address.
+- **Reviews (2026-12-02):**
+  - The code review found that comments could reach the AI unchecked (the comments file was optional), that a ticket
+    edited after acceptance stayed accepted, and spellings the check missed (a dash between the number's parts,
+    spaces around a dot, tabs or line breaks around `@`, `%40`). Each is fixed with a test that failed first.
+  - The security review rated one point medium: an edit within the minute then allowed after acceptance passed. The
+    minute became two seconds. It also noted that the events file keeps old titles (the routine now reads only the
+    ticket and comments files) and that a ticket fetched as text or HTML was read as empty (all three fields are read
+    now). Each fix has a test, shown to fail with the fix removed.
+  - The second read found more spellings missed (the word `at`, `[.]`, zero-width characters, `010190 123 45`,
+    `01.01.90 12345`) and false alarms (`@ 14.30`, `ltijs@7.0.7`, `@hvl. Takk`). It also found that the form's tick
+    is not enforced in a private repository, that the routine's shortcut needed CLAUDE.md, and that the draft reply's
+    place was unsettled. Each is fixed above, the code points with tests that failed first.
+
+### D-187 · Step 68: a monthly health report (NFR-009)
+- **Context:** the factory plan (software-factory.md §2) promised the owner and HVL a monthly page on the service's
+  health. The weekly facts (D-185) list what needs a decision this week; nothing summed up a month.
+- **Decision:** `npm run factory:monthly -- --month YYYY-MM` (`tools/factory`) writes one page in English, from
+  fixed and tested code, with these sections:
+  - **Fixes merged:** the pull requests merged into `main` that month, read from a list the run fetches from GitHub
+    and passes in; a title in which the ticket check finds personal data is left out, its number kept;
+  - **Tickets still open:** a number the run passes in from the private place (D-186), never a ticket's text;
+  - **Accessibility:** the automated run's date and results (`docs/accessibility/automated-run.json`) and the dated
+    manual result files in `docs/accessibility/results/` (`UD-031`);
+  - **Dependencies:** for the server, the web app, and the tools and packages: how many direct dependencies have a
+    newer release on npm, and how many months the one furthest behind has been behind (since the first newer
+    release came out, or since the pin's own release when that was later). GitHub's build steps and the image stay
+    with Dependabot's monthly pull requests;
+  - **Privacy risks:** the DPIA residuals (`docs/privacy/DPIA-INPUT.md` §12) and those added that month;
+  - **Waiting on HVL:** the open questions in `PROGRESS.md`, by who answers; resolved ones are struck through and
+    left out;
+  - **Security:** always the one line «see the private channel» (software-factory.md §3.2).
+
+  The report runs in the AI's weekly run on the first Monday of each month, after the owner's go-ahead, and goes to
+  the owner by e-mail with the weekly report. It runs in no workflow.
+- **Rejected:** a monthly workflow (the list of merged pull requests and the tickets' count need the AI's run anyway);
+  a separate scheduled task (two e-mails on the same morning); ages of GitHub's build steps and of the image (Dependabot
+  already proposes their updates monthly).
+- **Consequences:** npm is asked once a month for every direct dependency, eight at a time, for its full record (the
+  only one with each release's time); a package that cannot be read is named as such, never dropped. A version that
+  was unpublished keeps its time in that record and is not counted. The run's folder is in `.gitignore`.
+- **Reviews (2026-12-02):** the code review found unpublished versions counted as releases, an empty
+  `--open-tickets` read as 0, pull requests past the first page left out, and the run's folder not ignored; each is
+  fixed, the first two with a test that failed first. The first real run found the workspace's own packages listed
+  as «could not be read» and the open questions in twenty groups; both fixed with tests first. The full npm records
+  took about six seconds for all pins here. The second read found the age counted from a newer major line released
+  before the pin (`@types/node` «11 months» behind a pin three weeks old) and titles e-mailed unchecked; both fixed
+  with tests that failed first. The security review found nothing in the monthly code.
+- **Test:** `tools/factory`'s monthly tests: each section from fixture files with fixed dates, struck-through
+  questions skipped, the fixed security line, no e-mail address in the report, sources passed in so the tests run
+  offline.
