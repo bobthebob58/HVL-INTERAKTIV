@@ -8893,7 +8893,7 @@ loading of one spec per session are kept.
   code. Their statements held, and:
   - figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
     (682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
-    59; 690 texts in the Nynorsk comparison (744); «about 440» test files per half in D-161 and `ci.yml` (477);
+    59; 690 texts in the Nynorsk comparison (747 now);
   - **about 100 of some 350 pointers of the form `file:line` pointed at other text than when they were written**,
     because lines had been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.
 - **Decision:**
