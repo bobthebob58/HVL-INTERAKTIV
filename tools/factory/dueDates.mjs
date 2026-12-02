@@ -8,8 +8,8 @@
  * Invariants:
  *   - Dates are calendar days in UTC (`YYYY-MM-DD`), counted with the audit check's own helper.
  *   - A count of days that is not a number (an unreadable date) is a decision, never «fine».
- *   - A yearly step falls due on its day each year until its row says it was done that year; once the day has passed
- *     without that, it stays due.
+ *   - A yearly step falls due on its day in the year after the one its row says it was last done; once that day has
+ *     passed, it stays due, also across the new year, until the row names a later year.
  *   - Pure: no clock is read; today is passed in.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, tools/dependency-check/auditExceptionRules.mjs.
  * Tests: tools/factory/test/exceptionDates.test.mjs, tools/factory/test/operationsCalendar.test.mjs
@@ -34,14 +34,15 @@ export function dueSection(days) {
 /**
  * The date a yearly step falls due.
  * @param {string} monthDay - `MM-DD`.
- * @param {number | undefined} doneYear - The year the row says the step was last done, if it says one.
+ * @param {number} doneYear - The year the row says the step was last done.
  * @param {string} today - `YYYY-MM-DD`.
- * @returns {string | undefined} `YYYY-MM-DD` (this year's day, also when it has passed and the step is not done this
- *   year; otherwise the next year's), or none when the day does not exist in the years looked at.
+ * @returns {string | undefined} `YYYY-MM-DD`: the day in the year after `doneYear` (or the next year in which the day
+ *   exists, for 29 February), even when it has passed; none when `doneYear` lies after today's year, which is a
+ *   typing error.
  */
 export function yearlyDue(monthDay, doneYear, today) {
-  const year = Number(today.slice(0, 4));
-  const first = doneYear !== undefined && doneYear >= year ? doneYear + 1 : year;
+  if (doneYear > Number(today.slice(0, 4))) return undefined;
+  const first = doneYear + 1;
   for (let candidate = first; candidate <= first + 4; candidate += 1) {
     const date = `${candidate}-${monthDay}`;
     if (isCalendarDate(date)) return date;

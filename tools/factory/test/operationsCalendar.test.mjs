@@ -52,7 +52,7 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
       runbook([
         '| 2026-11-30 | Feide client secret | HVL IT |',
         '| 2026-12-20 | Tool address certificate | HVL IT |',
-        '| yearly 12-24 | A yearly step | HVL IT |',
+        '| yearly 12-24, done 2025 | A yearly step | HVL IT |',
         '| 2027-01-15 | Canvas developer key | TeCopp |',
         '| yearly 08-01, done 2026 | Next year’s pseudonym secret | HVL IT |',
       ]),
@@ -77,7 +77,7 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     // Arrange
     const rows = calendarRows(
       runbook([
-        '| yearly 11-01 | Not done | HVL IT |',
+        '| yearly 11-01, done 2025 | Not done | HVL IT |',
         '| yearly 11-01, done 2026 | Done this year | HVL IT |',
         '| yearly 12-20, done 2025 | Due again | HVL IT |',
       ]),
@@ -91,6 +91,18 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     ]);
     expect(sectionTexts(facts, 'fine')).toEqual([
       expect.stringMatching(/1 more date; the next on 2027-11-01/),
+    ]);
+  });
+
+  it('[NFR-009] a yearly step not done last year is still due when the new year starts', () => {
+    // Act
+    const facts = calendarFacts(
+      calendarRows(runbook(['| yearly 08-01, done 2025 | Missed | HVL IT |'])),
+      '2027-01-04',
+    );
+    // Assert
+    expect(sectionTexts(facts, 'decide')).toEqual([
+      'Missed (HVL IT): the date 2026-08-01 has passed; record what was done and the next date.',
     ]);
   });
 
@@ -115,15 +127,19 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
           '| 2027-02-30 | A wrong date | HVL IT |',
           '| soon | Vague | HVL IT |',
           '| yearly 08-01, done soon | Half | HVL IT |',
+          '| yearly 08-01 | No year done | HVL IT |',
+          '| yearly 08-01, done 2072 | Ahead | HVL IT |',
         ]),
       ),
       TODAY,
     );
     // Assert
     expect(sectionTexts(facts, 'watch')).toEqual([
-      'A wrong date (HVL IT): «2027-02-30» is not a date (YYYY-MM-DD or yearly MM-DD).',
-      'Vague (HVL IT): «soon» is not a date (YYYY-MM-DD or yearly MM-DD).',
-      'Half (HVL IT): «yearly 08-01, done soon» is not a date (YYYY-MM-DD or yearly MM-DD).',
+      'A wrong date (HVL IT): «2027-02-30» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
+      'Vague (HVL IT): «soon» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
+      'Half (HVL IT): «yearly 08-01, done soon» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
+      'No year done (HVL IT): «yearly 08-01» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
+      'Ahead (HVL IT): «yearly 08-01, done 2072» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
     ]);
   });
 
@@ -135,6 +151,6 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     const facts = calendarFacts(rows, TODAY);
     // Assert
     expect(rows.length).toBeGreaterThan(0);
-    expect(facts.filter((fact) => /is not a date/.test(fact.text))).toEqual([]);
+    expect(facts.filter((fact) => /cannot be read/.test(fact.text))).toEqual([]);
   });
 });

@@ -8474,8 +8474,10 @@ loading of one spec per session are kept.
     - upstream drafts not yet filed (`docs/upstream/README.md`: a draft is filed when its status starts with
       «Filed»); a table with no draft row is to watch;
     - the operations calendar, a table of dates that HVL IT keeps in the runbook (§4.1): dates and what falls due,
-      never a secret. A yearly step whose day has passed stays a decision until its row says it is done that year
-      (`yearly 08-01, done 2027`); a runbook without the table is to watch.
+      never a secret. A yearly row names the year its step was last done (`yearly 08-01, done 2026`); the step falls
+      due on its day the year after and stays a decision once that day has passed, also across the new year, until
+      the row names a later year. A yearly row without its year done, or with a year still to come, is to watch, and
+      so is a runbook without the table.
 
     The run fails when «Needs a decision» has an entry, so GitHub's notice of a failed scheduled run reaches the
     owner even if no report does. SECURITY: the job's token only reads, and the tool sends it to `api.github.com`
@@ -8517,8 +8519,12 @@ loading of one spec per session are kept.
   most eight sources at once, the token sent to `api.github.com` only, git without the token or a credential helper,
   the repository address check; the workflows' weekly schedules, their concurrency, the facts workflow's read-only
   token and missing install; CODEOWNERS covering every tool folder a workflow runs, through `deploy/` too. Tests that
-  read the committed files use days on which the answer cannot change (2000-01-01, 2099-01-01).
+  read the committed files do so on 2000-01-01, when nothing in them is due whatever they hold later; a decision in a
+  test comes from the sources passed in.
 - **Reviews (2026-12-02):** the code review, the security review (no finding) and the second read found 20 points,
   each corrected: the points above, CODEOWNERS missing `tools/h5p-bundle/` and `tools/mock-platform/`, runs on `main`
   cancelling each other, failures that read as «fine», a stray library tag reported every week, newer Core releases
   missed, tests that would break when the exception list changes, the CLI untested, and documents that disagreed.
+  Its second reading of the corrections found three more, also corrected: a yearly step not done turned «fine» when
+  the year changed, two tests still needed an exception in the committed list, and one message named the old date
+  format.

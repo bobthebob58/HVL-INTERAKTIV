@@ -14,11 +14,10 @@ import { runWeekly } from '../weeklyRun.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
 /**
- * WHY: days on which the committed files give a known answer whatever they hold later: in 2000 every exception and
- * date still lies far ahead; in 2099 every exception has ended, so a decision is due.
+ * WHY: a day on which nothing in the committed files is due, whatever they hold later: every exception and date then
+ * lies far ahead. A decision in these tests comes from the sources passed in, never from the committed files.
  */
 const QUIET_DAY = '2000-01-01';
-const DUE_DAY = '2099-01-01';
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 
 /** Sources that answer as if nothing upstream had changed, and `main`'s rules as read on 2026-12-02. */
@@ -88,18 +87,19 @@ describe('[NFR-009] the weekly facts as a whole', () => {
 
   it('[NFR-009] a source that fails is to watch, and a decision makes the run fail', async () => {
     // Arrange
-    const failing = {
+    const sources = {
       ...quietSources,
-      mainRules: async () => {
-        throw new Error('403');
+      npmLatest: async () => {
+        throw new Error('503');
       },
+      mainRules: async () => [],
     };
     // Act
-    const facts = await collectWeeklyFacts({ root: ROOT, today: DUE_DAY, sources: failing });
+    const facts = await collectWeeklyFacts({ root: ROOT, today: QUIET_DAY, sources });
     // Assert
-    expect(facts).toContainEqual(expect.objectContaining({ section: 'watch', topic: 'Rules on main' }));
-    expect(facts).toContainEqual(
-      expect.objectContaining({ section: 'decide', topic: 'Advisory exceptions' }),
+    expect(facts).toContainEqual(expect.objectContaining({ section: 'watch', topic: 'Newer releases' }));
+    expect(facts.filter((fact) => fact.section === 'decide').map((fact) => fact.topic)).toEqual(
+      Array(4).fill('Rules on main'),
     );
     expect(decisionsDue(facts)).toBe(true);
   });
@@ -112,8 +112,8 @@ describe('[NFR-009] the weekly facts as a whole', () => {
     // Act
     const due = await runWeekly({
       root: ROOT,
-      today: DUE_DAY,
-      sources: quietSources,
+      today: QUIET_DAY,
+      sources: { ...quietSources, mainRules: async () => [] },
       out,
       summaryFile: summary,
     });

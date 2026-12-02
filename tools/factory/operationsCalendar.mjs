@@ -8,9 +8,10 @@
  * Spec: NFR-009
  * Invariants:
  *   - Only the table under the heading «4.1 The operations calendar» is read, up to the next heading.
- *   - A row's date is `YYYY-MM-DD`, or `yearly MM-DD` with `, done YYYY` once the year's step is done; anything
- *     else is to watch, so a typing error is seen. A yearly step whose day has passed stays due until its row says
- *     it is done that year (./dueDates.mjs).
+ *   - A row's date is `YYYY-MM-DD`, or `yearly MM-DD, done YYYY` with the year the step was last done; anything else
+ *     (a yearly row without its year done, or with a year still to come) is to watch, so a typing error is seen. A
+ *     yearly step whose day has passed stays due, across the new year too, until its row names a later year
+ *     (./dueDates.mjs).
  *   - A runbook without the calendar's heading is to watch, never «fine».
  *   - A passed date or one within 30 days needs a decision; within 60 days is to watch; the rest is one «fine» line.
  *   - The table holds dates and what falls due, never a secret; this module prints only what the table says.
@@ -58,10 +59,8 @@ export function calendarRows(runbook) {
 /** The date a row falls due, or none when its date cannot be read. */
 function dueDate(written, today) {
   if (isCalendarDate(written)) return written;
-  const yearly = /^yearly (\d{2}-\d{2})(?:, done (\d{4}))?$/.exec(written);
-  return yearly
-    ? yearlyDue(yearly[1], yearly[2] === undefined ? undefined : Number(yearly[2]), today)
-    : undefined;
+  const yearly = /^yearly (\d{2}-\d{2}), done (\d{4})$/.exec(written);
+  return yearly ? yearlyDue(yearly[1], Number(yearly[2]), today) : undefined;
 }
 
 /**
@@ -84,7 +83,7 @@ export function calendarFacts(rows, today) {
       facts.push({
         section: 'watch',
         topic: TOPIC,
-        text: `${label}: «${row.date}» is not a date (YYYY-MM-DD or yearly MM-DD).`,
+        text: `${label}: «${row.date}» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).`,
       });
       continue;
     }

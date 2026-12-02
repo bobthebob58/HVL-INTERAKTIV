@@ -146,7 +146,8 @@ yearly steps above. HVL IT keeps this table; the weekly facts read it every Mond
 under «Needs a decision» when it has passed or is within 30 days, and under «Watch» within 60 days. Write a date as
 `YYYY-MM-DD`, or a yearly day as `yearly MM-DD, done YYYY`. **Dates and what falls due only, never a secret or a
 key.** When a one-off step is done, change its date to the next one; when a yearly step is done, change its `done` to
-this year. A yearly step whose day has passed stays under «Needs a decision» until its row says it is done this year.
+the year it was done. A yearly step falls due on its day the year after its `done` year, and once that day has passed it
+stays under «Needs a decision», also after New Year, until its `done` names a later year.
 
 | Date | What falls due | Who |
 |---|---|---|

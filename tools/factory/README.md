@@ -11,7 +11,7 @@ The facts come in three sections, in this order:
 
 | Section | What goes there |
 |---|---|
-| **Needs a decision** | An advisory exception or a date in the operations calendar that has passed or falls due within 30 days, or whose date cannot be read; a yearly step whose day has passed and whose row does not say it is done this year; a rule on `main` that is gone (a pull request, «Session gate» from GitHub Actions, no force-push, no deletion) |
+| **Needs a decision** | An advisory exception or a date in the operations calendar that has passed or falls due within 30 days, or whose date cannot be read; a yearly step whose day, in the year after its `done` year, has passed; a rule on `main` that is gone (a pull request, «Session gate» from GitHub Actions, no force-push, no deletion) |
 | **Watch** | The same dates within 60 days; a newer release than a pin, with the decision whose local fixes it would need rechecked; upstream drafts not yet filed (a draft is filed when its status starts with «Filed»); a source, a pin or a table that could not be read |
 | **All fine** | Everything else, one line per topic |
 
