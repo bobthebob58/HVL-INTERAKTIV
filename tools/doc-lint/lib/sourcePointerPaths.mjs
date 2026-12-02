@@ -8,14 +8,14 @@
  * Invariants:
  *   - `./x` is `x` at the repository root and nothing else. Any other path is tried as written and under each of
  *     `PATH_ROOTS`. A name without a folder that is none of those is looked up among the repository's own files.
- *   - A path into `node_modules`, an absolute path, a path with `..` and a path that is no file here name nothing:
- *     they are another project's or a package's file, or lie outside the repository, and are not held or read.
- *   - The repository's own files are the ones git tracks or would track (not the ignored ones: fetched H5P files
- *     and built output differ from machine to machine, and a name must mean the same file everywhere). Outside a
- *     git checkout every file counts except those in `SKIPPED`. The list is read once per run (`forgetFiles`
- *     starts a new run).
- * Collaborators: ./sourcePointers.mjs, ./sourcePointerFixes.mjs.
- * Tests: tools/doc-lint/test/sourcePointers.test.mjs, tools/doc-lint/test/sourcePointerEdges.test.mjs
+ *   - The repository's own files are the ones git tracks or would track, for every path: fetched H5P files and
+ *     built output differ from machine to machine, and a path must mean the same file everywhere. Outside a git
+ *     checkout every file counts except those in `SKIPPED`. The list is read once per run (`forgetFiles`).
+ *   - A path written as a package's or another project's file (`node_modules/…`, `LUMI/…`, `CORE/…`) names
+ *     nothing and is no problem. Any other path that ends like a file (`.ts`, `.md`, `.yml` …) and names no file
+ *     here reads as one of ours, mistyped or gone (`readsAsOurFile`).
+ * Collaborators: ./sourcePointerMentions.mjs, ./sourcePointers.mjs.
+ * Tests: tools/doc-lint/test/sourcePointerForms.test.mjs, tools/doc-lint/test/sourcePointerEdges.test.mjs
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
@@ -25,6 +25,8 @@ import { join } from 'node:path';
 export const PATH_ROOTS = ['', 'apps/server/', 'apps/server/src/', 'apps/web/', 'apps/web/src/'];
 /** Folders that are never searched outside a git checkout: their files are fetched, built or generated. */
 const SKIPPED = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'coverage', 'var', 'generated']);
+/** The endings of the files a paper points at; a host name with a port (`hvl.no:443`) has none of them. */
+const FILE_ENDING = /\.(?:[cm]?[jt]sx?|json|md|ya?ml|sh|css|sql|prisma|html|txt|toml)$/;
 const filesOfRoot = new Map();
 
 /**
@@ -59,18 +61,21 @@ const fromGit = (root) =>
     .split('\0')
     .filter((path) => path !== '' && isFile(join(root, path)));
 
-/** The repository's own files by name: name → paths from the root. */
-function filesByName(root) {
+/** The repository's own files: every path, and the paths by file name. */
+function ownFiles(root) {
   if (!filesOfRoot.has(root)) {
+    const paths = existsSync(join(root, '.git')) ? fromGit(root) : walked(root, '');
     const names = new Map();
-    for (const path of existsSync(join(root, '.git')) ? fromGit(root) : walked(root, '')) {
+    for (const path of paths) {
       const name = path.slice(path.lastIndexOf('/') + 1);
       names.set(name, [...(names.get(name) ?? []), path]);
     }
-    filesOfRoot.set(root, names);
+    filesOfRoot.set(root, { paths: new Set(paths), names });
   }
   return filesOfRoot.get(root);
 }
+
+const isPackaged = (written) => written.includes('node_modules/') || /^(?:LUMI|CORE)\//.test(written);
 
 /**
  * Every file a written path could name.
@@ -79,12 +84,20 @@ function filesByName(root) {
  * @returns {string[]} Paths from the root: none when it is no file here, several when the path fits several files.
  */
 export function pathCandidates(root, written) {
-  // SECURITY: a path that climbs (`..`) or starts at the file system's root could name a file outside the
-  // repository, whose text `pointers:list` would print and `pointers:record` would write into the record.
-  if (written.includes('node_modules/') || written.startsWith('/') || written.split('/').includes('..'))
-    return [];
-  if (written.startsWith('./')) return isFile(join(root, written.slice(2))) ? [written.slice(2)] : [];
-  const rooted = PATH_ROOTS.map((prefix) => prefix + written).filter((path) => isFile(join(root, path)));
+  if (isPackaged(written)) return [];
+  // SECURITY: a path is only ever looked up in the list of the repository's own files, never on disk, so a path
+  // that climbs (`../x`) or starts at the file system's root names nothing: no file outside the repository can
+  // be read, printed by `pointers:list` or written into the record.
+  const { paths, names } = ownFiles(root);
+  if (written.startsWith('./')) return paths.has(written.slice(2)) ? [written.slice(2)] : [];
+  const rooted = PATH_ROOTS.map((prefix) => prefix + written).filter((path) => paths.has(path));
   if (rooted.length > 0 || written.includes('/')) return rooted;
-  return filesByName(root).get(written) ?? [];
+  return names.get(written) ?? [];
 }
+
+/**
+ * Whether a written path that names no file here still reads as a file of this repository.
+ * @param {string} written - The path as the paper writes it.
+ * @returns {boolean} True when it ends like a file and is not written as a package's file.
+ */
+export const readsAsOurFile = (written) => !isPackaged(written) && FILE_ENDING.test(written);

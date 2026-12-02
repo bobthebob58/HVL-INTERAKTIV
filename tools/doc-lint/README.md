@@ -43,37 +43,48 @@ Output lines look like `✗ apps/server/src/x.ts:12 [DOC-002 export-docs] export
 
 ## The papers' pointers to a file and line
 
-The assurance, operations, privacy and hand-off papers send a reader to a line: a path, a colon and the line or
-lines (`src/config/env.ts:81`, `docs/ops/runbook.md:339-342`, `ci.yml:28, 96-99`). A line added above it would leave
-the pointer on other text, so `pointerRecord.json` holds the text each pointer was read against (for a range, its
-first and its last line), and a test fails when the pointed-at lines no longer hold it (D-194).
+The assurance papers send a reader to a line: a path, a colon and the line or lines (`src/config/env.ts:81`,
+`docs/ops/runbook.md:342-346`, `ci.yml:37, 95-102`). A line added above it would leave the pointer on other text, so
+`pointerRecord.json` holds the text each pointer was read against (for a range, its first and its last line), and a
+test fails when the pointed-at lines no longer hold it (D-194). The papers in `docs/ops`, `docs/privacy`,
+`docs/handoff`, `docs/testing` and `docs/accessibility` are checked too; they hold no pointer yet.
 
-**What is held.** Every pointer in a `.md` file directly in `docs/assurance`, `docs/ops`, `docs/privacy`,
-`docs/handoff`, `docs/testing` or `docs/accessibility` whose path is a file of this repository: written from the
-root, from `apps/server` or `apps/web` (`src/…`), or by the file's name alone when one file has that name. A path
-that fits two files is a problem: write it from the root (`./package.json` for the file at the root). A pointer into
-a package or another project (`node_modules/…`, `LUMI/…`) is not held. A held paper may not name lines in words
-(«`runbook.md`, lines 12–14»): nothing could hold them, so the test asks for `runbook.md:12-14`.
+**What is held.** Every pointer in a `.md` file directly in one of those six folders whose path is a file of this
+repository: written from the root, or under `apps/server`, `apps/server/src`, `apps/web` or `apps/web/src`
+(`src/…`, `config/…`), or by the file's name alone when one file has that name. The files are the ones git tracks or
+would track: a path into an ignored folder (fetched H5P files, build output) names nothing, on every machine. A
+path written as a package's file (`node_modules/…`, `LUMI/…`, `CORE/…`) is not held and is no problem.
 
 | When the test fails and says | Do this |
 |---|---|
 | «the text it was read against is on line N now» | `npm run pointers:fix`. It changes the papers and the record, and prints each move |
-| «is gone from the file» or «is in N places» | Read the paper's sentence and the file, correct the pointer by hand, then `npm run pointers:fix` once more and `npm run pointers:record` |
+| «is gone from the file» or «is in N places» | Read the paper's sentence and the file, correct the pointer by hand, then `npm run pointers:record` |
 | «is not in the record» (a new pointer) | Check that it points at what the sentence says (`npm run pointers:list -- <paper>` shows the text at each pointer), then `npm run pointers:record` |
+| «names X in N places and the record holds M» | A mention of those lines was added or removed since the record was written. Read each against its sentence; if one's text has moved, re-point it by hand; then `npm run pointers:record`. `pointers:fix` leaves such lines alone, because it cannot tell the new mention from the old |
+| «whose text is in N places of the file» | Widen the pointer (start or end it on a line that names the thing) until its first and last line are in one place only, then `npm run pointers:record` |
 | «starts on an empty line» | Start the pointer on the line that holds the text |
 | «names … in words» | Write the file, a colon and the lines |
-| «a file that is gone» | The file was renamed or removed: correct the path in the paper, then `npm run pointers:record` |
+| «writes X, which is no file of this repository» | The path is mistyped, or the file was renamed or removed: correct the path. A package's file is written from `node_modules/` |
 | «writes X, which is A and B» | Write the path from the repository root |
 | «the record holds … which no longer points there» | `npm run pointers:record` |
+| «pointerRecord.json cannot be read» | A merge left its marks: mend the file, or read the pointers and run `npm run pointers:record`, which writes it anew |
 
-Run `pointers:fix` first, and correct by hand only what it leaves: it moves a pointer only when its text is in
-exactly one place, and never onto lines that a pointer it leaves behind still names. A text that is in several
-places (a closing bracket, a repeated command) is a reader's to place.
+Run `pointers:fix` first, and correct by hand only what it leaves. It moves a pointer only when its text is in
+exactly one place, and never onto lines that a pointer it leaves behind still names; when it leaves a pointer whose
+text «is on line N now», correct the pointer that stands on those lines and run it again.
 
 `pointers:record` records whatever the pointers point at now, so it would make the test pass for a wrong pointer too:
 use it only after reading, and look at the record's diff, which shows the text behind every pointer that changed.
-The test finds a line that moved, and lines added to or taken from a range. It does not find a change inside a range
-that leaves its first and last line alone, and it cannot tell whether a pointer was right when it was recorded.
+**The test holds a pointer to the text it was read against; it cannot tell whether that reading was right.**
+
+What the test does not find:
+
+- a change inside a range that leaves its first and last line alone;
+- a mistyped path with none of the known file endings (`deploy/Dockerfil:3`);
+- lines named in words in other forms than these, in either case: «line 12», «lines 12–14», «lines 12 to 14»,
+  «lines 14, 44», «line 12 of `ci.yml`», and `ci.yml#L28`. A number that counts something («keeps its lines 30
+  days») is left alone; a paper that means something else by «line 1» has to say it another way.
+
 `PROGRESS.md` and `docs/DECISIONS.md` are dated logs: their own pointers are not held (an entry says what was true on
 its day), but a held paper's pointer into them is. `docs/reference/` points into other projects' files and is not
 held.
@@ -86,9 +97,9 @@ held.
 | `checks/*.mjs` | One rule each; every module exports `id`, `name` and `run(ctx)` |
 | `lib/repo.mjs` | Which files count as source, and which requirement IDs exist |
 | `checkCommitMessage.mjs` | Commit-message rule for the `commit-msg` hook |
-| `lib/sourcePointers.mjs`, `lib/sourcePointerPaths.mjs`, `lib/sourcePointerForms.mjs`, `lib/sourcePointerFixes.mjs`, `sourcePointersCli.mjs` | The papers' pointers to a file and line: finding them and what is wrong with them; which file a written path names; lines named in words; re-pointing and recording; the four commands (`NFR-004`, D-194) |
-| `pointerRecord.json` | The text each pointer was read against, per paper: the line, or a range's first and last line |
-| `test/sourcePointers.test.mjs`, `test/sourcePointerEdges.test.mjs`, `test/sourcePointerForms.test.mjs` | Check them on small example trees (finding, fixing, recording; the edges the reviews found; the forms a pointer may be written in), and that every pointer in this repository's papers points at its recorded text |
+| `lib/sourcePointerMentions.mjs`, `lib/sourcePointerPaths.mjs`, `lib/sourcePointerForms.mjs`, `lib/sourcePointers.mjs`, `lib/sourcePointerFixes.mjs`, `sourcePointersCli.mjs` | The papers' pointers to a file and line: finding every mention; which file a written path names; lines named in words; the record and what is wrong; re-pointing and recording; the four commands (`NFR-004`, D-194) |
+| `pointerRecord.json` | The text each pointer was read against, per paper: the line, or a range's first and last line; with the number of mentions when a paper names the lines more than once |
+| `test/sourcePointers.test.mjs`, `test/sourcePointerEdges.test.mjs`, `test/sourcePointerForms.test.mjs`, `test/pointerRepo.mjs` | Check them on small example trees (finding, fixing, recording; the edges the reviews found; the forms a pointer may be written in), and that every pointer in this repository's papers points at its recorded text; the helper builds the trees |
 | `test/tempRepo.mjs` | Builds the small example trees the tests lint |
 | `test/ciWorkflow.test.mjs` | Checks that CI runs every gate of `NFR-004`, and that its `--done-through` is the last session `PROGRESS.md` marks ✅ (`DOC-004`) |
 | `test/journeyDeviations.test.mjs` | Checks that the journeys S6 tests in part (J1's split, J5's promotion) are decided in D-101 and cited by their tests, the picker's code, spec 02's code map and the runbook (`DOC-010`), and that the Evaluator Guide's `npm run test:e2e` row names every end-to-end test file (`DOC-004`) |
