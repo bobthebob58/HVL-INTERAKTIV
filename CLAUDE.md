@@ -43,7 +43,8 @@
   `xapiBatching.js`, `xapiSending.js`, `xapiBridge.js`) runs only in the top player document, for learners (D-102).
 - `content/`: ALU-editable YAML/Markdown (phases, patterns, guide text, portfolio templates; D-083). No code.
 - `tools/`: `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy`, `h5p-core`, `seed`,
-  `mock-platform` (S3: mock OIDC + LTI platform for tests), `factory` (the weekly facts, D-185).
+  `mock-platform` (S3: mock OIDC + LTI platform for tests), `factory` (the weekly facts and the monthly report, D-185,
+  D-187), `ticket-check` (problem tickets checked for personal data before the AI reads them, D-186).
 - `docs/specs/`: 00 product/pedagogy · 01 H5P/security · 02 auth/LTI/AGS · 03 WCAG/validator ·
   04 læringsdesign/mappe · 05 insight/privacy. **Load ONLY the specs named for the active session in PROGRESS.md.**
 
@@ -59,6 +60,8 @@
 - Studio and mappe content (`content/`): `npm run content:check` (from S5) · Seed content types (offline): `npm run seed:libraries` · Library folder build-secret check: `npm run libraries:check` · clamd settings check: `npm run clamd:check` · API docs: `npm run docs:api` · Hub probe (spike, on demand): `NODE_USE_ENV_PROXY=1 npm run hub:check`
 - Spec website: `node tools/spec-site/buildSpecSite.mjs` (regenerate after any doc change; `--check` in CI)
 - Weekly facts (newer releases, ending exceptions and dates, `main`'s rules; D-185): `NODE_USE_ENV_PROXY=1 npm run factory:weekly`
+- Monthly health report (D-187): `NODE_USE_ENV_PROXY=1 npm run factory:monthly -- --month YYYY-MM` · Ticket check (D-186):
+  `npm run ticket:check -- --ticket <file> --events <file> --comments <file> --accepters <file>`
 - Local services: `docker compose up -d`
 
 ## 4. SESSION PROTOCOL
@@ -92,6 +95,9 @@ Operational rules:
   accessibility files that open it, named in `PROGRESS.md`, and still regenerates the report (`npm run a11y:report`);
   a change to anything shared, a full-gate step or a change to the suite runs the whole suite here
   (`docs/EVALUATOR-GUIDE.md` §5.2).
+- **Ticket fixes (owner's decision, 2026-12-02, D-186):** a step that starts from an accepted problem ticket follows
+  the step skill's «When a step starts from a ticket». A small fix inside the fixed rules goes straight to a pull request
+  named «Sak T-n» without plan mode, and the owner's merge approves it; anything else is planned as above.
 - **Skills:** each step follows the `hvl-step` skill (`.claude/skills/hvl-step/SKILL.md`). Reviews use the
   code-review skill, the security-review skill whenever code that runs changes, and an independent read-only second
   read; frontend work starts with modern-web-guidance, and charts use the dataviz skill.

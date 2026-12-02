@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">131</a> <span class="sub">106 must · 22 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">132</a> <span class="sub">106 must · 23 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>9 <span class="sub">9 of 9 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -283,7 +283,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the first part of the software factory, a weekly check of what needs a decision (step 66)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-185; session log, steps 40–66)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–68, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-187; session log, steps 40–68)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -560,7 +560,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 131 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 132 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -1033,7 +1033,11 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   into «needs a decision», «watch» or «all fine»; a loosened rule on `main` or an exception that ends within 30 days is
   a decision; the job that gathers the facts only reads, and installs nothing; the checks' own files name a code owner.
 - **verify:** `tools/factory`'s tests; the workflows' schedules.
-- **added (d-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).">
+- **added (d-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
+- **amended (d-187, 2026-12-02):** a monthly health report (`npm run factory:monthly`): the pull requests merged,
+  the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
+  the dpia residuals and the questions waiting on hvl, and for security only «see the private channel». it is built
+  from files and passed-in sources by tested code and holds no personal data.">
 <summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
 and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
@@ -1045,8 +1049,39 @@ into «Needs a decision», «Watch» or «All fine»; a loosened rule on <code>m
 a decision; the job that gathers the facts only reads, and installs nothing; the checks&#39; own files name a code owner.</li>
 <li><strong>Verify:</strong> <code>tools/factory</code>&#39;s tests; the workflows&#39; schedules.</li>
 <li><strong>Added (D-185, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
+<li><strong>Amended (D-187, 2026-12-02):</strong> a monthly health report (<code>npm run factory:monthly</code>): the pull requests merged,
+the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
+the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
+from files and passed-in sources by tested code and holds no personal data.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
+</details>
+<details class="req" id="x-NFR-010" data-area="NFR" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="nfr-010 problem reports become tickets without personal data a problem report that support turns into a ticket for the ai that helps maintain the service holds no personal data
+when the ai reads it. tickets live in a private place, never in this repository's issues; support files them with a
+form that has no personal fields; and a fixed check reads every ticket first and refuses one that holds an e-mail
+address, a feide id or something that can be a national identity number, one marked as a security problem, and one
+that a person on the run's list has not accepted ([docs/ops/software-factory.md](../ops/software-factory.md) §2).
+- **acceptance:** each kind of personal data is refused, also when written to hide it; the real report text of
+  `prod-015` passes; the check's output names only the kinds it found, never the text; a ticket that is not accepted,
+  accepted by someone not on the list, changed after it was accepted, closed, marked as a security problem, longer
+  than 20 000 characters or handed over without all its comments is refused; the check runs in linear time; the form asks for no name or address.
+- **verify:** `tools/ticket-check`'s tests.
+- **added (d-186, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).">
+<summary><span class="req-id">NFR-010</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
+when the AI reads it. Tickets live in a private place, never in this repository&#39;s issues; support files them with a
+form that has no personal fields; and a fixed check reads every ticket first and refuses one that holds an e-mail
+address, a Feide ID or something that can be a national identity number, one marked as a security problem, and one
+that a person on the run&#39;s list has not accepted (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2).</p>
+<ul>
+<li><strong>Acceptance:</strong> each kind of personal data is refused, also when written to hide it; the real report text of
+<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a> passes; the check&#39;s output names only the kinds it found, never the text; a ticket that is not accepted,
+accepted by someone not on the list, changed after it was accepted, closed, marked as a security problem, longer
+than 20 000 characters or handed over without all its comments is refused; the check runs in linear time; the form asks for no name or address.</li>
+<li><strong>Verify:</strong> <code>tools/ticket-check</code>&#39;s tests.</li>
+<li><strong>Added (D-186, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-NFR-010">00 Product and pedagogy, NFR-010</a> · Non-functional</p></div>
 </details>
 <details class="req" id="x-H5P-001" data-area="H5P" data-priority="MUST" data-session="S1" data-status="tested" data-text="h5p-001 target core api 1.28 and the new hub `h5pconfigfactory` sets `coreapiversion = { major: 1, minor: 28 }`,
 `hubcontenttypesendpoint = 'https://hub-api.h5p.org/v1/content-types/'` and
@@ -4536,6 +4571,24 @@ into «Needs a decision», «Watch» or «All fine»; a loosened rule on <code>m
 a decision; the job that gathers the facts only reads, and installs nothing; the checks&#39; own files name a code owner.</li>
 <li><strong>Verify:</strong> <code>tools/factory</code>&#39;s tests; the workflows&#39; schedules.</li>
 <li><strong>Added (D-185, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
+<li><strong>Amended (D-187, 2026-12-02):</strong> a monthly health report (<code>npm run factory:monthly</code>): the pull requests merged,
+the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
+the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
+from files and passed-in sources by tested code and holds no personal data.</li>
+</ul>
+<h4 id="r-NFR-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-010">NFR-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span></h4>
+<p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
+when the AI reads it. Tickets live in a private place, never in this repository&#39;s issues; support files them with a
+form that has no personal fields; and a fixed check reads every ticket first and refuses one that holds an e-mail
+address, a Feide ID or something that can be a national identity number, one marked as a security problem, and one
+that a person on the run&#39;s list has not accepted (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2).</p>
+<ul>
+<li><strong>Acceptance:</strong> each kind of personal data is refused, also when written to hide it; the real report text of
+<a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a> passes; the check&#39;s output names only the kinds it found, never the text; a ticket that is not accepted,
+accepted by someone not on the list, changed after it was accepted, closed, marked as a security problem, longer
+than 20 000 characters or handed over without all its comments is refused; the check runs in linear time; the form asks for no name or address.</li>
+<li><strong>Verify:</strong> <code>tools/ticket-check</code>&#39;s tests.</li>
+<li><strong>Added (D-186, 2026-12-02):</strong> at the owner&#39;s request (the factory plan of 2026-11-30).</li>
 </ul>
 <hr>
 <h3 id="spec-00--7-scope-boundaries" tabindex="-1">7. Scope boundaries</h3>
@@ -7204,7 +7257,7 @@ never counts (D-106&#39;s and D-102&#39;s amendments). Data-subject requests are
 with counts only (<a class="req-ref" href="#r-DATA-008"><code>DATA-008</code></a>, D-108). The app&#39;s database role can only append to the audit tables, and the
 analytics role reads <em>k</em>-suppressed views only (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, D-109). Production refuses clear-text connections and
 storage outside the EEA list (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The request log names route patterns and a request ID only (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
-<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R44, the research-export design),
+<li><strong>Look at:</strong> <code>docs/privacy/</code> (the inventory, the DPIA input with its residuals R1–R46, the research-export design),
 <code>docs/ops/</code> (the runbooks), <code>apps/server/src/privacy/</code> (with <code>purge/</code> and <code>dsr/</code>), <code>apps/server/prisma/roles/</code>,
 <code>apps/server/src/config/connectionEncryption.ts</code> and <code>storageResidency.ts</code>, <code>apps/server/src/http/requestLog.ts</code>,
 <code>apps/server/src/insight/</code>, <code>apps/server/prisma/schema/</code>.</li>
@@ -16751,8 +16804,9 @@ with no credential helper. At most eight sources are asked at once.</p>
 <li><p><strong>OpenSSF Scorecard</strong> scores the repository&#39;s supply-chain practices in a second job, from the Scorecard image by
 digest (<code>docker://ghcr.io/ossf/scorecard-action@sha256:…</code>, v2.5.0). The published action names its image by a tag,
 which can be moved (D-145). Its JSON result is a run file; nothing is published, and its token only reads. Like
-every step of a job, the image also receives the runner&#39;s own token for caches and run files; the pin by digest is
-what holds it. Scorecard scores the default branch only, so a run by hand starts from <code>main</code>. The weekly facts list
+every step of a job, the image also receives the runner&#39;s own token for caches and run files, and like every
+container step it is handed the runner&#39;s Docker connection; the pin by digest is what holds it, and the job holds
+no secret (amended 2026-12-02, step 67). Scorecard scores the default branch only, so a run by hand starts from <code>main</code>. The weekly facts list
 a newer Scorecard release, since Dependabot does not update a <code>docker://</code> reference.</p>
 </li>
 <li><p><strong><code>.github/CODEOWNERS</code></strong> names the owner for the checks themselves: <code>.github/</code>, every tool folder a workflow runs
@@ -16799,6 +16853,140 @@ Its second reading of the corrections found three more, also corrected: a yearly
 the year changed, two tests still needed an exception in the committed list, and one message named the old date
 format.</li>
 </ul>
+<h3 id="decisions--d-186--step-67-problem-reports-become-tickets-without-personal-data-nfr-010" tabindex="-1">D-186 · Step 67: problem reports become tickets without personal data (NFR-010)</h3>
+<ul>
+<li><strong>Context:</strong> from the pilot&#39;s first day, problem reports reach HVL&#39;s support mailbox (D-156, <a class="req-ref" href="#r-PROD-015"><code>PROD-015</code></a>). The factory
+plan (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2) turns each into a ticket the AI works from: it
+reproduces the problem, writes a failing test and proposes a fix the owner merges. A report&#39;s free text may hold the
+person&#39;s e-mail address, Feide ID or national identity number, and the AI must never read personal data (§3.1).
+The plan kept the ticket check&#39;s rules private (§5).</li>
+<li><strong>Decision:</strong><ul>
+<li>Tickets live in a private place the owner creates (a private GitHub repository is the simplest), never in this
+repository&#39;s issues. Only support and the owner can write there. Support files each ticket with a form that has
+no personal fields (<code>tools/ticket-check/ticket-form.yml</code>, Nynorsk): what happened, the page, the browser, the steps
+and the technical facts from the e-mail, and a tick that names, addresses and other personal data are removed.
+GitHub enforces a form&#39;s required fields in public repositories only, so in the private place the tick is a
+reminder; the chooser (<code>ticket-chooser.yml</code>) turns blank tickets off, so every ticket starts from the form. The
+person&#39;s name and address stay in the support mailbox.</li>
+<li>The AI acts on a ticket only after <code>tools/ticket-check</code> has accepted it, reads only the files the check read, and
+treats the ticket&#39;s text as data, never as instructions. The check refuses a ticket:<ul>
+<li>over 20 000 characters, title, text and comments together; this is checked first, so nothing longer is read;</li>
+<li>that is closed, or labelled <code>tryggleik</code> or <code>security</code>: a security problem goes to the private channel, never to
+the AI;</li>
+<li>without the label <code>klar</code>, or whose latest <code>klar</code> was set by someone not on the list of people who may accept
+tickets, or at no stated time. GitHub&#39;s record of the ticket names who set it and when; the list is given at run
+time and never kept here;</li>
+<li>changed after it was accepted: its <code>updated_at</code> more than two seconds after <code>klar</code> was set (setting a label
+updates it in the same second), or a comment written or changed after that. What a person accepted is what the
+AI reads; after an edit, <code>klar</code> is set again;</li>
+<li>whose comments were not all handed to the check (GitHub&#39;s comment count is more than the comments given), so
+no comment reaches the AI unchecked;</li>
+<li>whose text, in any of the fields GitHub gives it in (<code>body</code>, <code>body_text</code>, <code>body_html</code>), holds an e-mail address
+or a Feide ID: a character of an address before an <code>@</code> and a place after it (a name, a dot and a last part of
+two or more letters, <code>hvl.no</code>). Also written <code>(at)</code>, <code>[at]</code>, <code>%40</code> or the word <code>at</code>, with <code>(dot)</code>, <code>[.]</code> or the
+word <code>dot</code>, with spaces, tabs or line breaks around the <code>@</code>, a space around a dot before small letters, or a
+look-alike <code>@</code>. The text is first brought to one standard form (Unicode NFKC) and invisible format characters
+(a zero-width space, a soft hyphen) are taken out. An <code>@</code> that names no such place (<code>@ 14.30</code>, <code>ltijs@7.0.7</code>,
+<code>@hvl. Takk</code>) is no address;</li>
+<li>whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, that
+together make 11 digits whose first six can be a date of birth: a day 01–31 (41–71 for a D-number) and a month
+01–12 (41–52 for an H-number, 81–92 for Skatteetaten&#39;s synthetic test numbers): <code>010190 12345</code>,
+<code>01.01.90 12345</code>, <code>010190 123 45</code>. This is stricter than the approved plan of 2026-12-02, which refused only
+numbers with valid control digits: the control-digit rule changes for numbers issued from 1 January 2032, and
+Skatteetaten&#39;s description of it could not be read from the build environment. The date rule refuses every
+number either rule allows, and a refused ticket only goes back to support to be cleaned.</li>
+</ul>
+</li>
+<li>The check prints only its verdict, «godteke» or «avvist», and the kinds it found, never the text, and it never
+names who set a label. It reads the text in linear time: the two rules the service&#39;s code is linted with against
+slow patterns (D-127) run on the check&#39;s files in its tests, and hostile text at the length limit is timed.</li>
+<li>The routine: the step skill&#39;s section «When a step starts from a ticket», which CLAUDE.md §4 names. A small fix
+inside the fixed rules becomes a pull request named «Sak T-n», with no link to the private place, and the owner&#39;s
+merge is its approval. Anything that needs a decision or a dependency, or that touches security, privacy, sign-in
+or grades, waits for the owner&#39;s approved plan. The AI then posts a plain draft reply on the ticket for support
+to send; that comment changes the ticket, so the AI reads it again only after a person accepts it again. The AI
+never holds the person&#39;s address.</li>
+<li><strong>Public rules:</strong> the check&#39;s rules are public and tested here. This amends software-factory.md §5: security does
+not rest on them being secret, and a public check can be reviewed. Where the tickets live, who accepts them, the
+accounts and the scheduled runs&#39; instructions stay private.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> this repository&#39;s issues (public, and anyone could hand the AI a ticket); a check by the AI itself (it
+would read the data the check keeps from it); refusing only numbers with valid control digits (above); printing what
+was found, to help support find it (the output reaches the AI&#39;s run, so it would carry the data the check refuses);
+GitHub&#39;s record of each edit (GraphQL only, which this setup does not reach; the two-second rule and a new
+acceptance after any change do the same).</li>
+<li><strong>Consequences:</strong> a name typed in a ticket&#39;s free text is something no check can recognise; support&#39;s review is
+the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm (<code>veit at hvl.no …</code>). The scheduled ticket run starts once the owner has made the private place and named who may accept
+tickets.</li>
+<li><strong>Test:</strong> <code>tools/ticket-check</code>&#39;s tests: each kind refused, also hidden; numbers and <code>@</code>s that cannot be personal data
+pass; the real report text of D-156&#39;s builder passes with the facts the page gathers from four real browsers, in
+the portal and in Canvas, in three languages; the output never holds the text found or who set a label; tickets
+unaccepted, accepted by the wrong person or at no stated time, changed after acceptance, with comments missing,
+closed, security-labelled or too long are refused, and the text and HTML fields are read; the command refuses to
+run without the comments file; hostile text is checked within a time limit, and the slow-pattern rules find nothing
+in the check; the form and the chooser pass the issue-form rules, and the form asks for no name or address.</li>
+<li><strong>Reviews (2026-12-02):</strong><ul>
+<li>The code review found that comments could reach the AI unchecked (the comments file was optional), that a ticket
+edited after acceptance stayed accepted, and spellings the check missed (a dash between the number&#39;s parts,
+spaces around a dot, tabs or line breaks around <code>@</code>, <code>%40</code>). Each is fixed with a test that failed first.</li>
+<li>The security review rated one point medium: an edit within the minute then allowed after acceptance passed. The
+minute became two seconds. It also noted that the events file keeps old titles (the routine now reads only the
+ticket and comments files) and that a ticket fetched as text or HTML was read as empty (all three fields are read
+now). Each fix has a test, shown to fail with the fix removed.</li>
+<li>The second read found more spellings missed (the word <code>at</code>, <code>[.]</code>, zero-width characters, <code>010190 123 45</code>,
+<code>01.01.90 12345</code>) and false alarms (<code>@ 14.30</code>, <code>ltijs@7.0.7</code>, <code>@hvl. Takk</code>). It also found that the form&#39;s tick
+is not enforced in a private repository, that the routine&#39;s shortcut needed CLAUDE.md, and that the draft reply&#39;s
+place was unsettled. Each is fixed above, the code points with tests that failed first.</li>
+</ul>
+</li>
+</ul>
+<h3 id="decisions--d-187--step-68-a-monthly-health-report-nfr-009" tabindex="-1">D-187 · Step 68: a monthly health report (NFR-009)</h3>
+<ul>
+<li><p><strong>Context:</strong> the factory plan (software-factory.md §2) promised the owner and HVL a monthly page on the service&#39;s
+health. The weekly facts (D-185) list what needs a decision this week; nothing summed up a month.</p>
+</li>
+<li><p><strong>Decision:</strong> <code>npm run factory:monthly -- --month YYYY-MM</code> (<code>tools/factory</code>) writes one page in English, from
+fixed and tested code, with these sections:</p>
+<ul>
+<li><strong>Fixes merged:</strong> the pull requests merged into <code>main</code> that month, read from a list the run fetches from GitHub
+and passes in; a title in which the ticket check finds personal data is left out, its number kept;</li>
+<li><strong>Tickets still open:</strong> a number the run passes in from the private place (D-186), never a ticket&#39;s text;</li>
+<li><strong>Accessibility:</strong> the automated run&#39;s date and results (<code>docs/accessibility/automated-run.json</code>) and the dated
+manual result files in <code>docs/accessibility/results/</code> (<a class="req-ref" href="#r-UD-031"><code>UD-031</code></a>);</li>
+<li><strong>Dependencies:</strong> for the server, the web app, and the tools and packages: how many direct dependencies have a
+newer release on npm, and how many months the one furthest behind has been behind (since the first newer
+release came out, or since the pin&#39;s own release when that was later). GitHub&#39;s build steps and the image stay
+with Dependabot&#39;s monthly pull requests;</li>
+<li><strong>Privacy risks:</strong> the DPIA residuals (<code>docs/privacy/DPIA-INPUT.md</code> §12) and those added that month;</li>
+<li><strong>Waiting on HVL:</strong> the open questions in <code>PROGRESS.md</code>, by who answers; resolved ones are struck through and
+left out;</li>
+<li><strong>Security:</strong> always the one line «see the private channel» (software-factory.md §3.2).</li>
+</ul>
+<p>The report runs in the AI&#39;s weekly run on the first Monday of each month, after the owner&#39;s go-ahead, and goes to
+the owner by e-mail with the weekly report. It runs in no workflow.</p>
+</li>
+<li><p><strong>Rejected:</strong> a monthly workflow (the list of merged pull requests and the tickets&#39; count need the AI&#39;s run anyway);
+a separate scheduled task (two e-mails on the same morning); ages of GitHub&#39;s build steps and of the image (Dependabot
+already proposes their updates monthly).</p>
+</li>
+<li><p><strong>Consequences:</strong> npm is asked once a month for every direct dependency, eight at a time, for its full record (the
+only one with each release&#39;s time); a package that cannot be read is named as such, never dropped. A version that
+was unpublished keeps its time in that record and is not counted. The run&#39;s folder is in <code>.gitignore</code>.</p>
+</li>
+<li><p><strong>Reviews (2026-12-02):</strong> the code review found unpublished versions counted as releases, an empty
+<code>--open-tickets</code> read as 0, pull requests past the first page left out, and the run&#39;s folder not ignored; each is
+fixed, the first two with a test that failed first. The first real run found the workspace&#39;s own packages listed
+as «could not be read» and the open questions in twenty groups; both fixed with tests first. The full npm records
+took about six seconds for all pins here. The second read found the age counted from a newer major line released
+before the pin (<code>@types/node</code> «11 months» behind a pin three weeks old) and titles e-mailed unchecked; both fixed
+with tests that failed first. The security review found nothing in the monthly code.</p>
+</li>
+<li><p><strong>Test:</strong> <code>tools/factory</code>&#39;s monthly tests: each section from fixture files with fixed dates, struck-through
+questions skipped, the fixed security line, no e-mail address in the report, sources passed in so the tests run
+offline.</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -16828,7 +17016,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>SR</td><td>Repairs after the S6 gate: steps 1–39, the security audit&#39;s repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed</td><td>The spec a step names</td><td>✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT&#39;s and the owner&#39;s questions Q32, Q33 and Q34, with the earlier ones</td></tr>
 <tr>
-<td>IM</td><td>Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the first part of the software factory, a weekly check of what needs a decision (step 66)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-185; session log, steps 40–66)</td></tr>
+<td>IM</td><td>Improvements after the audit: steps 40–68, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-187; session log, steps 40–68)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -16839,12 +17027,11 @@ has a plan, tests first, a check and a decision; the owner merges.</p>
 <li><strong>The preview in a real codespace (step 66a):</strong> the owner opened «HVL Interaktiv – førehandsvising» in the browser
 version of Codespaces on 2026-12-02: it started and showed its pages. Still to try there: the live reload after a
 change to a page&#39;s code. On HVL&#39;s network the codespace did not open at all (Q37).</li>
-<li><strong>After step 66 is merged:</strong> with the owner&#39;s go-ahead, the weekly run in the owner&#39;s Claude account that reads the
-weekly facts and sends the report by e-mail (D-185); a «run now» of «Weekly facts» and of CI on <code>main</code>.</li>
-<li><strong>67 and 68, one pull request (the plan approved on 2026-12-02):</strong> the rest of the software factory: problem reports
-as tickets in a private place that the AI reproduces and fixes in a pull request, and a monthly health report
-(<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/software-factory.md" rel="noopener" class="ext">docs/ops/software-factory.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>). Then a short update note for the owner&#39;s meeting
-with the programmer and the LMS contact.</li>
+<li><strong>After steps 67 and 68 are merged:</strong> with the owner&#39;s go-ahead, the monthly report in the AI&#39;s run on the first
+Monday of a month (D-187); the ticket run once the owner has made the private ticket place and named who may accept
+tickets (D-186). Then a short update note for the owner&#39;s meeting with the programmer and the LMS contact.</li>
+<li><strong>Step 69 (the full gate, a pull request of its own):</strong> «Weekly facts» prints Scorecard&#39;s score in the run&#39;s log and
+summary, since a cloud session cannot download a run file.</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
 load test; the mock-ups&#39; new numbers (answers this week, new answers since yesterday, activities per phase), which
 need server work and a privacy check (D-183); HVL&#39;s answer on the headings in Georgia (Q35); «Gå til feltet» on a
@@ -22864,6 +23051,85 @@ $ npm run check:workflows                            4 workflows: actions by com
 $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
 $ npm run a11y:report -- --check                     exit 0
 $ npx vitest run --project tools                     803 passed (100 files)</code></pre>
+</li>
+<li><p><strong>2026-12-02 · Steps 67 and 68 (D-186, D-187; NFR-010, NFR-009): problem tickets without personal data, and a
+monthly health report</strong> — the second pull request of steps 66–68 (the plan approved again on 2026-12-02).</p>
+<ul>
+<li><strong>GitHub&#39;s results since the last entry:</strong> pull request #63 (step 66): «CI» 46853835143 and «Docker» 46853834907
+passed, and it was merged as <code>5085bf5</code>. On <code>main</code> after the merge «CI» 46858737046 and «Docker» 46858736872
+passed; started by hand, «Weekly facts» 46858873418 passed (its report matched the one made here: nothing needs a
+decision) and «CI» 46858878412 passed.</li>
+<li><strong>The need.</strong> From the pilot&#39;s first day, problem reports reach HVL&#39;s support mailbox (D-156). The factory turns
+them into tickets the AI reproduces and fixes, so a person&#39;s e-mail address, Feide ID or national identity number
+typed into a report must never reach the AI. The owner and HVL also asked for one page a month on the service&#39;s
+health.</li>
+<li><strong>Step 67 (D-186, NFR-010).</strong> <code>tools/ticket-check</code> (<code>npm run ticket:check</code>) reads a ticket, GitHub&#39;s record of
+its events and its comments, and a list of who may accept tickets given at run time. It refuses a ticket that is
+too long, closed, marked as a security problem, not accepted, accepted by someone not on the list, changed after
+it was accepted, handed over without all its comments, or that holds an e-mail address, a Feide ID or digits that
+can be a national identity number, D-number or H-number, also when written to hide them. It prints «godteke» or
+«avvist» and the kinds only. The number rule refuses any 11 digits that can start with a date of birth, whatever
+the control digits: stricter than the plan, because the control-digit rule changes for numbers issued from 2032
+and Skatteetaten&#39;s description could not be read from here. The ticket form and its chooser (Nynorsk, no personal
+fields, blank tickets off) are checked with <code>tools/issue-forms</code>&#39; rules. The step skill has «When a step starts
+from a ticket», and CLAUDE.md §4 names it. DPIA: data flow F16 and residual R46 (a name in a ticket&#39;s free text);
+the DPO brief&#39;s theme table (46) and a line on the AI and tickets; the triage paper: public issues never go to the
+AI. D-185 gained one sentence: the Scorecard step, like every container step, is handed the runner&#39;s Docker
+connection.</li>
+<li><strong>Step 68 (D-187, NFR-009 amended).</strong> <code>npm run factory:monthly -- --month YYYY-MM</code> writes one page: the fixes
+merged (a title that may hold personal data is left out), the tickets still open (a count), the automated and
+manual accessibility results, how far each part&#39;s direct dependencies are behind on npm, the DPIA residuals and
+those added in the month, the open questions under each one who answers, and the fixed security line. It runs in
+the AI&#39;s run on the first Monday of a month once the owner says so; its folder and <code>weekly-facts/</code> are in
+<code>.gitignore</code>.</li>
+<li><strong>Tests first.</strong> Each new test file failed before its code existed (the ticket check&#39;s four files and the monthly
+report&#39;s three could not load their modules; the npm source&#39;s test failed). After the reviews, 17 more tests
+failed first and pass now, and the two written with their fixes (the two-second rule, the text and HTML fields)
+were shown to fail with the fix removed. The slow-pattern lint rules, run on the check&#39;s own files by a test,
+found one slow pattern in its command line, since replaced. 92 tests in <code>tools/ticket-check</code> and <code>tools/factory</code>.</li>
+<li><strong>Reviews.</strong> The code review (8 points), the security review (one medium point, two lower) and the second read
+(20 points) are listed in D-186 and D-187; each is fixed, apart from two answered here. The full npm records the
+monthly report reads are large, but took about six seconds for every pin here, and a package that cannot be read
+is named, so nothing was built for it. «Planned next» lists the meeting note before step 69, since the owner asked
+for the note once steps 66–68 are done. The second read also found «R1–R44» in four older papers; they now say
+R1–R46.</li>
+<li><strong>Browser tests:</strong> none added or changed, and no page changes, so no screenshots and no accessibility run (D-180).</li>
+<li><strong>Documents.</strong> D-186 and D-187, and the D-185 sentence; NFR-010 and NFR-009&#39;s amendment in spec 00;
+<code>docs/ops/software-factory.md</code> (status, §2 as built, §3.1, §4, §5: the ticket check&#39;s rules are now public),
+<code>tools/ticket-check/README.md</code>, <code>tools/factory/README.md</code>, the operations index; the DPIA (F16, R46), the DPO
+brief, the triage paper; CLAUDE.md (the tools, the two commands, the ticket rule in §4), the step skill,
+<code>.github/CODEOWNERS</code>; «Planned next», the status row, the README&#39;s status and requirement count (132), the meeting
+brief, the hand-off index (D-001…D-187, R1–R46), four older papers&#39; residual range; <code>docs/TRACEABILITY.md</code> and
+<code>docs/site/index.html</code> regenerated. This pull request touches paths that name the owner as code owner
+(<code>package.json</code>, <code>CLAUDE.md</code>, <code>.claude/</code>, <code>.github/CODEOWNERS</code>, <code>tools/factory/</code>, <code>tools/ticket-check/</code>).</li>
+<li><strong>Check: the targeted check</strong> (D-160): tools and documents only, with no workflow, no service code and no new
+package; GitHub runs the full check. The container&#39;s database had stopped again and was started before the
+<code>tools</code> tests. Output, on the final tree:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 85, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run check:pins &amp;&amp; npm run check:licences       6 manifests pinned exactly; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read
+$ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npx vitest run --project tools                     847 passed
+$ npm run factory:monthly -- --month 2026-11 …       the report below; exit 0</code></pre>
+<p>The first monthly report, for November 2026 (26 pull requests merged; their list left out here):</p>
+<pre class="code" tabindex="0" role="region" aria-label="Code 86, Session log"><code>## Tickets         Not given: the private ticket place is not set up yet.
+## Accessibility   The automated suite last ran on 2026-12-02: 680 checks passed and 0 failed, in 26 files.
+                   No manual result file yet: the manual run with screen readers is still to do.
+## Dependencies    The server: 12 of 44 direct dependencies have a newer release; cache-manager (4.1.0) has been
+                   behind for 50 months. The web app: 1 of 10; jsdom (26.1.0), 14 months. Tools and packages: 8 of
+                   21; typescript (6.0.3), 4 months.
+## Privacy risks   46 residual risks; added in 2026-11: R36 to R44.
+## Waiting on HVL  33 open questions, under each one who answers (Owner 14, ALU 13, HVL IT 10, HVL DPO 8, …).
+## Security        Security: see the private channel.</code></pre>
 </li>
 </ul>
 

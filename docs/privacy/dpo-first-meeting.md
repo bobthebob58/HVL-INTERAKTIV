@@ -49,6 +49,11 @@ The longer account is in [DPIA-INPUT.md](DPIA-INPUT.md) §1–§10; every stored
 - **Problem reports.** When HVL sets a support address, every page of the web app links to a short form, «Har du problem med HVL
   Interaktiv?». The person sends the report from their own mail program to that address; the service sends and
   keeps nothing. The report is then an e-mail in HVL's mailbox (§5 F15, R44).
+- **Problem tickets and the AI.** Support may turn a report into a ticket, without the person's name or address, in a
+  private place. An AI assistant that helps maintain the code reads a ticket only after a person has accepted it and
+  a check has refused e-mail addresses, Feide IDs and anything that can be a national identity number. The AI works
+  on the code, test data and such tickets only; it never reads the service's own data (§5 F16, R46;
+  [docs/ops/software-factory.md](../ops/software-factory.md)).
 - **Where it stands.** Nothing has run against HVL's real Canvas, Feide or servers. Only made-up data and test
   users have been used. A pilot with real students needs the DPO's approval of the impact assessment and a human
   security review first ([docs/assurance/README.md](../assurance/README.md)).
@@ -82,16 +87,16 @@ sorts them by risk.
 | Working out one learner from group figures | 12 | R1–R4, R6–R8, R10, R14, R36, R41, R42 | Figures that are not hidden, or that can be combined: counts in a colleague's course, 0 % and 100 %, differences between two figures or two periods, students who read insight, learners who cooperate with the reader, a scenario's decisions |
 | Kept longer than needed | 7 | R5, R15–R18, R27, R28 | The ended year until the purge and until its secret is destroyed (a manual step); the encrypted Canvas user ID; audit records in backups for 30 days after their 2 years; staff accounts that are never deleted automatically; aggregate snapshots that outlive the year; small leftovers |
 | Around the application: hosting, logs and other systems | 7 | R23–R26, R35, R38, R39 | Where the data actually lives; the reverse proxy's own log; the analytics role; Panopto in the learner's browser; the virus scanner's log; build-machine details in H5P code |
-| Personal data where the design does not expect it | 7 | R29, R30, R31, R37, R40, R43, R44 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox |
+| Personal data where the design does not expect it | 8 | R29, R30, R31, R37, R40, R43, R44, R46 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox; names in a problem ticket's free text, which the AI could read (added 2026-12-02) |
 | Who can see and move staff's work | 1 | R45 | The admin page: every activity and its owner's name in one list, and hand-over of an activity to another staff member (added 2026-12-01) |
 | Rights and the erasure tool | 5 | R19–R22, R34 | Objection without a per-person opt-out; staff requests outside the tool; the operator's terminal; an erasure interrupted before its audit event; a rare race at login |
 | Figures that could mislead a teacher | 4 | R9, R11, R12, R13 | What "first answer" means; the completion rate's base; the hours around 1 August; how Canvas's test student is recognised |
 | What people are told | 2 | R32, R33 | The privacy notice against what was built; the audit log used for pilot measures |
-| **All** | **45** | R1–R45 | |
+| **All** | **46** | R1–R46 | |
 
 Who decides is named per row in DPIA-INPUT.md §12. The DPO decides most of them, alone or with the owner. HVL IT
-or HVL operations have a part in R15, R21, R23–R28, R35, R37 and R38, TeCopp (Canvas at HVL) in R11 and R13, and
-ALU in R3, R9, R30, R31 and R43.
+or HVL operations have a part in R15, R21, R23–R28, R35, R37 and R38, TeCopp (Canvas at HVL) in R11 and R13,
+ALU in R3, R9, R30, R31 and R43, and HVL's support in R46.
 
 ## 4. Suggested to look at first
 
