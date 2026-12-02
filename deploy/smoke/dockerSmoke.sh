@@ -67,6 +67,10 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+# WHY: a run that is interrupted must never read «passed»: without these, a TERM left the EXIT trap a status of 0,
+# and a stopped run printed «✓ docker smoke passed» and exited 0 (D-192).
+trap 'exit 143' TERM
+trap 'exit 130' INT
 
 step "preflight"
 disk "before"

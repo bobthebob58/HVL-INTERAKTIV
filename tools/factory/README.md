@@ -23,9 +23,9 @@ not hold that, so the line says «Who may bypass these rules is not read», and 
 
 **The pins are proven every week (D-188).** GitHub's Monday runs of CI and Docker restore the saved copies of the H5P
 libraries, so they do not show a tag that H5P deleted or moved. The facts therefore ask each repository for its tags
-with the commit each points at (an annotated tag by the commit it points at) and compare all 120 library pins and H5P
-Core's tag with the pinned commits; the editor and the three libraries pinned by commit alone are asked for through
-GitHub's API. The same tag listing serves the newer releases, so no repository is asked twice.
+with the commit each points at (an annotated tag by the commit it points at) and compare the 117 library pins that name a tag, and
+H5P Core's tag, with the pinned commits; the editor and the three library pins that name a commit alone are asked for
+through GitHub's API. The same tag listing serves the newer releases, so no repository is asked twice.
 
 **The Scorecard score is printed.** The second job runs OpenSSF Scorecard and then
 `node tools/factory/scorecardSummary.mjs scorecard.json`, which prints the overall score and each check's score to the

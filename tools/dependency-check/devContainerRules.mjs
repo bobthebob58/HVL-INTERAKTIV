@@ -7,8 +7,11 @@
  *      containers were not (SEC-007, D-192).
  * Spec: SEC-007
  * Invariants:
- *   - Every dev container names an `image` that ends in `@sha256:<64 hex digits>`. One that builds from a Dockerfile
- *     instead is refused: nothing here would check what it builds from.
+ *   - Every dev container names an `image` that ends in `@sha256:<64 hex digits>`, and names no file to build from
+ *     (`build`, `dockerFile`, `dockerComposeFile`), with or without an image: such a file would decide what the
+ *     container starts from, and nothing here checks it.
+ *   - A `//` comment ends at a line feed or a carriage return, as in the readers the dev container tools use, so a
+ *     second `image` after a bare carriage return is read here too (the last key wins, in both).
  *   - Every feature is named with an exact version (`:1.2.3`) or a digest. UPSTREAM: a feature's version is a tag in
  *     its registry, which its publisher can move; pinning features by digest waits for a tool that renews them.
  *   - A file that cannot be read as JSON with comments is a problem, never a pass.
@@ -21,6 +24,8 @@ import { join } from 'node:path';
 
 const DIGEST = /@sha256:[0-9a-f]{64}$/;
 const EXACT = /:\d+\.\d+\.\d+$/;
+/** The keys that make a dev container start from a Dockerfile or a Compose file. */
+const BUILDS_FROM_A_FILE = ['build', 'dockerFile', 'dockerComposeFile'];
 
 /** The text without `//` and block comments outside strings, read in one pass. */
 function withoutComments(text) {
@@ -33,8 +38,9 @@ function withoutComments(text) {
       if (text[at] === '\\') out += text[(at += 1)] ?? '';
       else if (text[at] === '"') inString = false;
     } else if (two === '//') {
-      const end = text.indexOf('\n', at);
-      at = end === -1 ? text.length : end - 1;
+      // SECURITY: a comment hides nothing past its line's end, whichever line end the file uses.
+      while (at < text.length && text[at] !== '\n' && text[at] !== '\r') at += 1;
+      at -= 1;
     } else if (two === '/*') {
       const end = text.indexOf('*/', at + 2);
       at = end === -1 ? text.length : end + 1;
@@ -80,6 +86,10 @@ export function devContainerProblems(file, text) {
   if (typeof doc?.image !== 'string')
     problems.push(`${file}: names no image; a dev container starts from an image pinned by digest`);
   else if (!DIGEST.test(doc.image)) problems.push(`${file}: image ${doc.image} is not pinned by digest`);
+  for (const key of BUILDS_FROM_A_FILE.filter((name) => doc?.[name] !== undefined))
+    problems.push(
+      `${file}: ${key}: a dev container starts from its pinned image, never from a file it builds`,
+    );
   for (const feature of Object.keys(doc?.features ?? {}))
     if (!DIGEST.test(feature) && !EXACT.test(feature))
       problems.push(`${file}: feature ${feature} names no exact version or digest`);

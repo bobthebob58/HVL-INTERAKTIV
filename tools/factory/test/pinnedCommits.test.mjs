@@ -144,5 +144,7 @@ describe('[NFR-009] the weekly facts prove the pins', () => {
       /^12 pinned tags are gone upstream: H5P\.L0 1\.0\.0, .*, and 2 more\. /,
     );
     expect(texts(facts, 'fine')).toEqual([]);
+    // WHY: the Scorecard pin has no commit line; compared, it would be listed here as not proven.
+    expect(texts(facts, 'watch')).toEqual([]);
   });
 });

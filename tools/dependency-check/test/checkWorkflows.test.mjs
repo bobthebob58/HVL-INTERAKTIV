@@ -139,8 +139,42 @@ describe('[SEC-007] the workflows name exact versions of what they run', () => {
     expect(feature).toEqual([
       'd.json: feature ghcr.io/x/docker-in-docker:4 names no exact version or digest',
     ]);
-    expect(none).toEqual(['d.json: names no image; a dev container starts from an image pinned by digest']);
+    expect(none).toEqual([
+      'd.json: names no image; a dev container starts from an image pinned by digest',
+      'd.json: build: a dev container starts from its pinned image, never from a file it builds',
+    ]);
     expect(broken).toEqual(['d.json: cannot be read as JSON with comments']);
     expect(devContainerProblems('d.json', container(`node:24${digest}`, `ghcr.io/x/f${digest}`))).toEqual([]);
+  });
+
+  it('[SEC-007] a dev container that also builds from a file, or hides an image behind a comment, is refused', () => {
+    // Arrange
+    const image = `node:24@sha256:${'a'.repeat(64)}`;
+    // Act
+    const built = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}", "build": { "dockerfile": "Dockerfile" } }`,
+    );
+    const composed = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}", "dockerComposeFile": "compose.yml" }`,
+    );
+    const old = devContainerProblems('d.json', `{ "image": "${image}", "dockerFile": "Dockerfile" }`);
+    // WHY: a reader that ends a comment at a carriage return sees the second image; this one must see it too.
+    const hidden = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}", // a note\r"image": "evil:latest"\n}`,
+    );
+    // Assert
+    expect(built).toEqual([
+      'd.json: build: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(composed).toEqual([
+      'd.json: dockerComposeFile: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(old).toEqual([
+      'd.json: dockerFile: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(hidden).toEqual(['d.json: image evil:latest is not pinned by digest']);
   });
 });

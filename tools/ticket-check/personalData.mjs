@@ -25,10 +25,13 @@
  *     control-digit rule changes for numbers issued from 2032; D-186): a day 01–31 or 41–71 (D-number), a month
  *     01–12, 41–52 (H-number) or 81–92 (synthetic test numbers). Digits written in groups with up to three spaces,
  *     dots, slashes, hyphens or dashes (U+2010 to U+2015) between them are read together, and groups in the shapes a
- *     number is written in make one: 11 together, or the six of the date (one group, four and two, or three of two)
- *     followed by the five (one group, or three and two, or two and three): `010190 12345`, `010190/12345`,
- *     `01.01.90 12345`, `0101 90 12345`, `010190 123 45`. WHY: other shapes are version numbers
- *     (`Edg/131.0.2903.112`), which every report's browser description holds.
+ *     number is written in make one: 11 together; the six of the date (one group, or three of two) followed by the
+ *     five (one group, or three and two, or two and three); the date as four and two, or with its year in full,
+ *     followed by the five as one group: `010190 12345`, `010190/12345`, `01.01.90 12345`, `010190 123 45`,
+ *     `0101 90 12345`, `01.01.1990 12345`. WHY: other shapes are version numbers (`Edg/131.0.2903.112`), which
+ *     every report's browser description holds. A Norwegian bank account number written `1503.26.12345` has the
+ *     four-two-five shape, and is refused when its first four digits can be a day and a month: it is personal data
+ *     too, and a refused ticket only goes back to support.
  *   - SECURITY: the text is read in linear time: each `@` looks only as far as the next one, each word `at` only at
  *     its neighbours, the digits are read in one pass with a few fixed shapes per start, and no pattern backtracks (tested with hostile text at the
  *     length limit, and with the slow-pattern lint rules).
@@ -63,6 +66,7 @@ const SHAPES = [
   [2, 2, 2, 5],
   [2, 2, 2, 3, 2],
   [2, 2, 2, 2, 3],
+  [2, 2, 4, 5],
 ];
 const AT_ALONE = /(?<=\s)at(?=\s)/giu;
 const LOCAL_SIGN = /[._\d]/u;
