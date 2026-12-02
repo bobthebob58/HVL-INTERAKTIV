@@ -91,7 +91,11 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     await portal.goto(`${app.base}/aktivitet/${contentId}?fane=sharing`);
     await portal.getByRole('button', { name: 'Arkiver' }).click({ timeout: 45_000 });
     const question = portal.getByRole('dialog', { name: /^Arkivere «/ });
-    const asked = (await question.textContent({ timeout: 15_000 })) ?? '';
+    // WHY: the question opens at once and says Canvas is being checked; the count fills in when it answers (D-190).
+    await expect
+      .poll(() => question.getByRole('status').textContent(), { timeout: 30_000 })
+      .toContain('emne');
+    const asked = (await question.textContent()) ?? '';
     await question.getByRole('button', { name: 'Arkiver' }).click();
     await portal.getByRole('region', { name: 'Arkivert' }).waitFor({ timeout: 30_000 });
     // Act: the student opens it again from Canvas
@@ -109,7 +113,7 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     await expect.poll(() => gapValues(resumedPlayer), { timeout: 30_000 }).toHaveLength(3);
     const resumed = await gapValues(resumedPlayer);
     // Assert
-    expect(asked).toContain('Han er lagd inn i eitt emne i Canvas.');
+    expect(asked).toContain('Han er i bruk i minst eitt emne i Canvas.');
     expect(resumed).toEqual([...WORDS, '']);
     expect(await state()).toHaveLength(1);
     expect(

@@ -22,6 +22,10 @@ import { PublishDialog, REASON_MAX, unexplainedErrors } from '../../src/componen
 import { errorBody, fakeFetch } from '../support/fakeFetch';
 
 const ID = '7d3c1a8e-5b2f-4c1d-9e8f-0a1b2c3d4e5f';
+/** The dialog's own alerts. WHY: every dialog also holds the session notice's region, empty until it is told (D-190). */
+const alerts = () => screen.queryAllByRole('alert').filter((region) => region.textContent !== '');
+/** The dialog's one alert, once it shows. */
+const findAlert = () => waitFor(() => (expect(alerts()).toHaveLength(1), alerts()[0]!));
 const PUBLISH = `POST /api/content/${ID}/publish`;
 const error = (ruleId: string, message: string, acknowledged = false): FindingWithAcknowledgement => ({
   ruleId,
@@ -78,7 +82,7 @@ describe('[PROD-003] the publish dialog', () => {
     // Act
     submit();
     // Assert
-    const summary = await screen.findByRole('alert');
+    const summary = await findAlert();
     expect(summary.querySelector('a')?.textContent).toBe('Skriv ei grunngjeving for feil 1.');
     const field = reasonField();
     expect(summary.querySelector('a')?.getAttribute('href')).toBe(`#${field.id}`);
@@ -94,7 +98,7 @@ describe('[PROD-003] the publish dialog', () => {
     show();
     fireEvent.change(reasonField(), { target: { value: 'x'.repeat(REASON_MAX + 1) } });
     submit();
-    expect((await screen.findByRole('alert')).textContent).toContain('feil 1 er for lang: 501 av 500 teikn.');
+    expect((await findAlert()).textContent).toContain('feil 1 er for lang: 501 av 500 teikn.');
   });
 
   it('[PROD-003] publishes with the findings’ updatedAt, the trimmed reason and the CSRF token', async () => {
@@ -131,9 +135,7 @@ describe('[PROD-003] the publish dialog', () => {
     fireEvent.change(reasonField(), { target: { value: 'Kjem.' } });
     submit();
     // Assert
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'Nokre feil manglar framleis grunngjeving.',
-    );
+    expect((await findAlert()).textContent).toContain('Nokre feil manglar framleis grunngjeving.');
     expect(onFindings).toHaveBeenCalledWith(current);
   });
 
@@ -146,9 +148,7 @@ describe('[PROD-003] the publish dialog', () => {
     fireEvent.change(reasonField(), { target: { value: 'Kjem.' } });
     submit();
     // Assert
-    expect((await screen.findByRole('alert')).textContent).toContain(
-      'Aktiviteten vart endra medan du sjekka han.',
-    );
+    expect((await findAlert()).textContent).toContain('Aktiviteten vart endra medan du sjekka han.');
     expect(onStale).toHaveBeenCalledOnce();
     expect(reasonField()).toHaveProperty('value', 'Kjem.');
   });
@@ -179,12 +179,12 @@ describe('[PROD-003] the publish dialog', () => {
     const long = 'x'.repeat(REASON_MAX + 1);
     fireEvent.change(reasonField(), { target: { value: long } });
     submit();
-    await screen.findByRole('alert');
+    await findAlert();
     // Act
     fireEvent.click(screen.getByRole('button', { name: 'Avbryt' }));
     fireEvent.click(screen.getByRole('button', { name: 'Opne' }));
     // Assert
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(alerts()).toEqual([]);
     expect(reasonField()).toHaveProperty('value', long);
   });
 
@@ -195,6 +195,6 @@ describe('[PROD-003] the publish dialog', () => {
     show();
     fireEvent.change(reasonField(), { target: { value: 'Kjem.' } });
     submit();
-    expect((await screen.findByRole('alert')).textContent).toContain('Økta di har gått ut.');
+    expect((await findAlert()).textContent).toContain('Økta di har gått ut.');
   });
 });

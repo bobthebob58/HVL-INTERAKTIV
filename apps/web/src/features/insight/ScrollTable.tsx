@@ -28,24 +28,31 @@ export { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL } from '../../componen
 /**
  * A captioned table in a scrolling region.
  * @param props - The caption (text, or a sentence whose quoted part carries the activity's language), the table's
- *   head and body, and `fit` for a table of two columns, which then is as wide as its place allows and no wider.
+ *   head and body, `fit` for a table of two columns, which then is as wide as its place allows and no wider, and
+ *   `focusableCaption` for a table whose caption takes the focus from code after its rows change (never by Tab).
  * @returns The region with the table.
  */
 export function ScrollTable({
   caption,
   children,
   fit = false,
+  focusableCaption = false,
 }: {
   readonly caption: ReactNode;
   readonly children: ReactNode;
   readonly fit?: boolean;
+  readonly focusableCaption?: boolean;
 }) {
   const captionId = useId();
   return (
     // WHY: `relative` makes the region the containing block of visually hidden texts in its cells, so it clips them.
     <div role="region" aria-labelledby={captionId} tabIndex={0} className={`${SCROLL_REGION} mb-4`}>
       <table className={`${fit ? 'w-full max-w-xl' : 'min-w-xl'} ${SCROLL_TABLE}`}>
-        <caption id={captionId} className="mb-2 text-left font-bold">
+        <caption
+          id={captionId}
+          className="mb-2 text-left font-bold"
+          {...(focusableCaption ? { tabIndex: -1 } : {})}
+        >
           <span className={CAPTION_TEXT}>{caption}</span>
         </caption>
         {children}

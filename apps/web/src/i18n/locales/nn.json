@@ -131,6 +131,7 @@
     "restore": "Hent fram att",
     "restored": "«{{title}}» er henta fram att.",
     "restoreFailed": "Klarte ikkje å hente fram att «{{title}}». Prøv igjen.",
+    "archivedFailed": "Klarte ikkje å hente dei arkiverte aktivitetane. Last sida på nytt.",
     "welcomeBack": "Velkomen tilbake",
     "findPattern": "Finn eit mønster",
     "phasesHeading": "Planlegg etter fasane",
@@ -216,7 +217,7 @@
     "intro": "Her finn du hjelp til å lage og bruke aktivitetar i HVL Interaktiv.",
     "createHeading": "Lage ein aktivitet",
     "create1": "Logg inn med Feide på startsida.",
-    "create2": "Vel «Ny aktivitet».",
+    "create2": "Vel «Lag ny aktivitet».",
     "create3": "Vel ein innhaldstype, til dømes Fleirval eller Interaktiv video, og fyll ut skjemaet.",
     "create4": "Vel «Lagre». Etter første lagring kjem du til sida for aktiviteten, der du kan spele han av og redigere vidare.",
     "checkHeading": "Sjekke og publisere",
@@ -817,9 +818,10 @@
     "button": "Arkiver",
     "question": "Arkivere «{{title}}»?",
     "consequence": "Aktiviteten blir gøymd for alle med ein gong. Du kan hente han fram att i 30 dagar. Etter det blir han sletta for godt, saman med lagra framgang og resultat.",
-    "canvasOne": "Han er lagd inn i eitt emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
-    "canvasOther": "Han er lagd inn i {{count}} emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "canvasOne": "Han er i bruk i minst eitt emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "canvasOther": "Han er i bruk i minst {{count}} emne i Canvas. Studentane der ser «Ikkje tilgjengeleg» til du hentar han fram att.",
     "canvasUnknown": "Er han lagd inn i Canvas, ser studentane der «Ikkje tilgjengeleg» til du hentar han fram att.",
+    "canvasChecking": "Sjekkar om han er i bruk i Canvas …",
     "confirm": "Arkiver",
     "failed": "Klarte ikkje å arkivere aktiviteten. Prøv igjen."
   },
@@ -849,6 +851,7 @@
     "handOverIntro": "Vel kven som skal eige aktiviteten. Den som eig han no, mistar tilgangen. Er den nye eigaren medforfattar, blir hen eigar i staden. Aktiviteten blir teken ut av innhaldsbanken. Berre tilsette ved HVL kan finnast.",
     "giveTo": "Gi til {{name}}",
     "handOverFailed": "Klarte ikkje å overlate aktiviteten. Prøv igjen.",
+    "handingOver": "Overlèt aktiviteten …",
     "handedOver": "«{{title}}» er overlaten til {{name}}."
   }
 }

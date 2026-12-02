@@ -11,9 +11,11 @@
  *   - A live activity offers «Overlat» and «Arkiver»; an archived one «Overlat», and «Hent fram att» until its
  *     removal day (after it the server refuses a restore, D-181). The owner's unknown name is said in words.
  *   - PRIVACY: no learner's answer, result or count is shown; the owner by display name only.
- * Collaborators: ./AdminWorkspace.tsx, ../insight/ScrollTable.tsx, ../../components/StatusBadge.tsx,
- *   ../../i18n/formatDate.ts.
- * Tests: apps/web/test/features/AdminView.test.tsx
+ *   - A11Y: each row names its activity (`data-content-id`) and the caption can take the focus from code, so the
+ *     focus has a place after an action removes the pressed button (./useFocusAfterAction.ts, D-190).
+ * Collaborators: ./AdminWorkspace.tsx, ./useFocusAfterAction.ts, ../insight/ScrollTable.tsx,
+ *   ../../components/StatusBadge.tsx, ../../i18n/formatDate.ts.
+ * Tests: apps/web/test/features/AdminView.test.tsx, apps/web/test/features/AdminFocus.test.tsx
  */
 'use client';
 
@@ -22,6 +24,7 @@ import { formatDateTime, formatLongDate } from '../../i18n/formatDate';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t, type MessageKey } from '../../i18n/translate';
 import { CORNER_CELL, DATA_CELL, HEAD_CELL, ROW_HEAD_CELL, ScrollTable } from '../insight/ScrollTable';
+import { ROW_ID_ATTRIBUTE } from './useFocusAfterAction';
 
 /** Whether an archived activity can still be restored: its removal day has not come (D-181). */
 const restorable = (item: AdminContentItem): boolean =>
@@ -70,7 +73,7 @@ export function AdminContentTable({
       ? t('admin.stateArchived', locale, { date: formatLongDate(item.removeAfter, locale) })
       : t(item.status === 'published' ? 'status.published' : 'status.draft', locale);
   return (
-    <ScrollTable caption={t('admin.tableCaption', locale, { count: total })}>
+    <ScrollTable caption={t('admin.tableCaption', locale, { count: total })} focusableCaption>
       <thead>
         <tr>
           <th scope="col" className={CORNER_CELL}>
@@ -85,7 +88,7 @@ export function AdminContentTable({
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr key={item.id}>
+          <tr key={item.id} {...{ [ROW_ID_ATTRIBUTE]: item.id }}>
             <th scope="row" className={ROW_HEAD_CELL}>
               {item.title}
             </th>

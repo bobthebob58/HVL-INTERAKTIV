@@ -103,7 +103,11 @@ describe('[AUTH-003] the start page', () => {
   });
 
   it('[AUTH-003] a failed list says so in an alert', async () => {
-    fakeFetch({ 'GET /auth/session': session(['author']), 'GET /api/content': { status: 500, body: {} } });
+    fakeFetch({
+      'GET /auth/session': session(['author']),
+      'GET /api/content': { status: 500, body: {} },
+      'GET /api/archived-content': { status: 200, body: { items: [] } },
+    });
     render(<PortalHome />);
     expect((await screen.findByRole('alert')).textContent).toContain('Klarte ikkje å hente innhaldet');
   });

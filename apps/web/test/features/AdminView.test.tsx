@@ -118,7 +118,7 @@ describe('[PROD-017] the admin page', () => {
     fireEvent.click(restoreButton);
     fireEvent.click(restoreButton);
     // Assert
-    expect(said).toContain('Han er lagd inn i 3 emne i Canvas.');
+    expect(said).toContain('Han er i bruk i minst 3 emne i Canvas.');
     expect(await screen.findByText('«Gamal quiz» er henta fram att.')).toBeTruthy();
     expect(requests.filter((r) => r.method === 'POST').map((r) => r.path)).toEqual([
       `/api/content/${ID}/archive`,

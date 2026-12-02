@@ -131,6 +131,7 @@
     "restore": "Hent frem igjen",
     "restored": "«{{title}}» er hentet frem igjen.",
     "restoreFailed": "Klarte ikke å hente frem igjen «{{title}}». Prøv igjen.",
+    "archivedFailed": "Klarte ikke å hente de arkiverte aktivitetene. Last siden på nytt.",
     "welcomeBack": "Velkommen tilbake",
     "findPattern": "Finn et mønster",
     "phasesHeading": "Planlegg etter fasene",
@@ -216,7 +217,7 @@
     "intro": "Her finner du hjelp til å lage og bruke aktiviteter i HVL Interaktiv.",
     "createHeading": "Lage en aktivitet",
     "create1": "Logg inn med Feide på startsiden.",
-    "create2": "Velg «Ny aktivitet».",
+    "create2": "Velg «Lag ny aktivitet».",
     "create3": "Velg en innholdstype, for eksempel Flervalg eller Interaktiv video, og fyll ut skjemaet.",
     "create4": "Velg «Lagre». Etter første lagring kommer du til siden for aktiviteten, der du kan spille den av og redigere videre.",
     "checkHeading": "Sjekke og publisere",
@@ -817,9 +818,10 @@
     "button": "Arkiver",
     "question": "Arkivere «{{title}}»?",
     "consequence": "Aktiviteten blir skjult for alle med en gang. Du kan hente den frem igjen i 30 dager. Etter det blir den slettet for godt, sammen med lagret fremgang og resultater.",
-    "canvasOne": "Den er lagt inn i ett emne i Canvas. Studentene der ser «Ikke tilgjengelig» til du henter den frem igjen.",
-    "canvasOther": "Den er lagt inn i {{count}} emner i Canvas. Studentene der ser «Ikke tilgjengelig» til du henter den frem igjen.",
+    "canvasOne": "Den er i bruk i minst ett emne i Canvas. Studentene der ser «Ikke tilgjengelig» til du henter den frem igjen.",
+    "canvasOther": "Den er i bruk i minst {{count}} emner i Canvas. Studentene der ser «Ikke tilgjengelig» til du henter den frem igjen.",
     "canvasUnknown": "Er den lagt inn i Canvas, ser studentene der «Ikke tilgjengelig» til du henter den frem igjen.",
+    "canvasChecking": "Sjekker om den er i bruk i Canvas …",
     "confirm": "Arkiver",
     "failed": "Klarte ikke å arkivere aktiviteten. Prøv igjen."
   },
@@ -849,6 +851,7 @@
     "handOverIntro": "Velg hvem som skal eie aktiviteten. Den som eier den nå, mister tilgangen. Er den nye eieren medforfatter, blir hen eier i stedet. Aktiviteten blir tatt ut av innholdsbanken. Bare ansatte ved HVL kan finnes.",
     "giveTo": "Gi til {{name}}",
     "handOverFailed": "Klarte ikke å overlate aktiviteten. Prøv igjen.",
+    "handingOver": "Overlater aktiviteten …",
     "handedOver": "«{{title}}» er overlatt til {{name}}."
   }
 }

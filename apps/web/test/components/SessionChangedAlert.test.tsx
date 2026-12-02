@@ -2,14 +2,17 @@
  * Component tests for the alert a portal page shows when someone else has signed in in the same browser (D-177):
  * nothing until the page is told, then an alert with the icon and text in nn, nb and en and a button that reloads;
  * said again when another request is refused, brought into view, gone on the next page the person goes to and not
- * back on the way back, and gone when a later request is repeated for the person's own session.
+ * back on the way back, and gone when a later request is repeated for the person's own session; and it shows inside
+ * an open dialog too (D-190).
  *
  * Spec: AUTH-003, UD-003, UD-013
  */
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import '../support/dialogShim';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SESSION_CHANGED_EVENT, SESSION_SAME_EVENT } from '../../src/api/csrfRetry';
+import { Dialog } from '../../src/components/Dialog';
 import { SessionChangedAlert } from '../../src/components/SessionChangedAlert';
 import { LocaleProvider } from '../../src/i18n/LocaleContext';
 import type { Locale } from '../../src/i18n/translate';
@@ -119,5 +122,25 @@ describe('[AUTH-003] the alert that someone else is signed in', () => {
     raise(SESSION_SAME_EVENT);
     // Assert
     expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
+  it('[AUTH-003] shows inside an open dialog too, since the page behind it cannot be reached (D-190)', () => {
+    // Arrange
+    render(
+      <LocaleProvider locale="nn">
+        <SessionChangedAlert />
+        <Dialog open title="Arkivere «Celler»?" onClose={() => undefined}>
+          <p>Innhald</p>
+        </Dialog>
+      </LocaleProvider>,
+    );
+    const inDialog = () => within(screen.getByRole('dialog')).getByRole('alert');
+    const before = inDialog().textContent;
+    // Act
+    tell();
+    // Assert
+    expect(before).toBe('');
+    expect(inDialog().textContent).toContain('Ein annan brukar er no logga inn i denne nettlesaren.');
+    expect(within(inDialog()).getByRole('button', { name: 'Last inn sida på nytt' })).toBeTruthy();
   });
 });

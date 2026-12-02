@@ -21,8 +21,10 @@
  *     is ignored.
  *   - The page behind does not scroll while it is open, where the browser supports `overscroll-behavior` on it
  *     (`.dialog` in ../styles/components.css; Safari may scroll it, D-173).
- * Collaborators: ./PublishDialog.tsx, ./ConfirmDialog.tsx, ../features/insight/InsightShortlist.tsx,
- *   ../i18n/LocaleContext.tsx, ../styles/components.css.
+ *   - The alert that someone else has signed in (./SessionChangedAlert.tsx) is inside every dialog too: the page's
+ *     own copy lies behind the dialog, where it can be neither seen nor read out (D-190).
+ * Collaborators: ./PublishDialog.tsx, ./ConfirmDialog.tsx, ./SessionChangedAlert.tsx,
+ *   ../features/insight/InsightShortlist.tsx, ../i18n/LocaleContext.tsx, ../styles/components.css.
  * Tests: apps/web/test/components/Dialog.test.tsx, apps/server/a11y/dialogNative.a11y.test.ts
  */
 'use client';
@@ -31,6 +33,7 @@ import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'r
 import { createPortal } from 'react-dom';
 import { useLocale } from '../i18n/LocaleContext';
 import { t } from '../i18n/translate';
+import { SessionChangedAlert } from './SessionChangedAlert';
 
 /** What the dialog needs. */
 export interface DialogProps {
@@ -94,6 +97,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
           {t('common.close', locale)}
         </button>
       </div>
+      <SessionChangedAlert />
       {children}
     </dialog>,
     document.body,
