@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–65, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the first part of the software factory, a weekly check of what needs a decision (step 66) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-185; session log, steps 40–66) |
+| IM | Improvements after the audit: steps 40–68, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-187; session log, steps 40–68) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -31,12 +31,11 @@ has a plan, tests first, a check and a decision; the owner merges.
 - **The preview in a real codespace (step 66a):** the owner opened «HVL Interaktiv – førehandsvising» in the browser
   version of Codespaces on 2026-12-02: it started and showed its pages. Still to try there: the live reload after a
   change to a page's code. On HVL's network the codespace did not open at all (Q37).
-- **After step 66 is merged:** with the owner's go-ahead, the weekly run in the owner's Claude account that reads the
-  weekly facts and sends the report by e-mail (D-185); a «run now» of «Weekly facts» and of CI on `main`.
-- **67 and 68, one pull request (the plan approved on 2026-12-02):** the rest of the software factory: problem reports
-  as tickets in a private place that the AI reproduces and fixes in a pull request, and a monthly health report
-  ([docs/ops/software-factory.md](docs/ops/software-factory.md)). Then a short update note for the owner's meeting
-  with the programmer and the LMS contact.
+- **After steps 67 and 68 are merged:** with the owner's go-ahead, the monthly report in the AI's run on the first
+  Monday of a month (D-187); the ticket run once the owner has made the private ticket place and named who may accept
+  tickets (D-186). Then a short update note for the owner's meeting with the programmer and the LMS contact.
+- **Step 69 (the full gate, a pull request of its own):** «Weekly facts» prints Scorecard's score in the run's log and
+  summary, since a cloud session cannot download a run file.
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; the mock-ups' new numbers (answers this week, new answers since yesterday, activities per phase), which
   need server work and a privacy check (D-183); HVL's answer on the headings in Georgia (Q35); «Gå til feltet» on a
@@ -996,7 +995,7 @@ under the step that does it):
 | Q4 | Paste `docs/reference/canvas-lti13-developer-key.json` into HVL's test Canvas; report client ID, deployment ID, which instance TeCopp uses (test/beta/production), and whether `feide_login` arrives under `privacy_level` anonymous and equals the Feide ID; only then set `"feideLinking": true` for that platform in `LTI_PLATFORMS` (AUTH-005, D-063) | TeCopp | S3 |
 | Q16 | ~~The repository has no `main` branch, and CI (`.github/workflows/ci.yml`) runs only on pushes to `main` and on pull requests, so GitHub has never run the gate: every session's gate ran locally only. Create `main` from `ccr-07f63266-6cere5` or open a pull request, and decide what to do with the open Dependabot update branches (pins stay exact). **Required before the pilot (owner, 2026-10-24).**~~ Resolved 2026-10-30 (D-101): GitHub CI runs on `main` and on pull requests. `main` is protected by a ruleset that requires a pull request and CI's «Session gate» check; that check passed on pull request #8 (run 41066236672, on `72e5516`), which was then merged (`47e235e`); Dependabot opens one grouped monthly pull request per ecosystem (S5 start). The push run on the merge (run 41075981429) was red: its end-to-end step failed in `appPlayEditor.e2e`, which pressed «Lagre» before the editor could save, a real slow-device fault. It is fixed in S6 step 0; GitHub's confirmation comes with that step's push | — | — |
 | Q5 | Hosting: HVL on-premises or Sikt, both in the EEA (`DATA-004`). The container runtime must allow Playwright's seccomp profile and `CAP_SYS_CHROOT` for the PDF export's sandbox (OpenShift's `restricted-v2` allows neither), a DNS name and certificate for the files host (`files.<host>`, or a separate registrable domain), and a clamd with daily signatures (D-110's step-6 amendments) | HVL IT | S6 |
-| Q6 | Data protection officer confirms the legal basis and reviews DPIA input (`DATA-005`). **Input complete 2026-11-05:** `docs/privacy/DPIA-INPUT.md` (purposes, operations, data flows with a diagram, the Canvas key's `privacy_level` and custom fields, recipients, retention, rights, security measures, residuals R1–R43, and the DPO's questions in its §13). A short way in for a first meeting: `docs/privacy/dpo-first-meeting.md` | HVL DPO | S6, pilot |
+| Q6 | Data protection officer confirms the legal basis and reviews DPIA input (`DATA-005`). **Input complete 2026-11-05:** `docs/privacy/DPIA-INPUT.md` (purposes, operations, data flows with a diagram, the Canvas key's `privacy_level` and custom fields, recipients, retention, rights, security measures, residuals R1–R46, and the DPO's questions in its §13). A short way in for a first meeting: `docs/privacy/dpo-first-meeting.md` | HVL DPO | S6, pilot |
 | Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
 | Q18 | Should InteractiveBook and InteractiveVideo send a score to Canvas? H5P sends none unless asked. Default until answered (D-115): InteractiveBook does, through H5P's own «Send inn rapport» on the summary page (`reportingIsEnabled`, set for learners only, so an author's preview never offers it; the library then says «Svara dine er sende inn til vurdering», which the language overlay can reword, D-111); an InteractiveVideo only when its author adds a submit screen, so the `fa-video` pattern sends none | ALU / owner | The pilot |
 | Q19 | Every ending of the `uv-case` pattern scores 10 of 10, as the pattern intends, so Canvas gets 100 for any completed case. Keep that as a completion mark (the default, D-115), score the choices (a pattern change ALU reviews), or give `uv-case` no Canvas score? | ALU | The pilot |
@@ -5915,4 +5914,89 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
   $ npm run a11y:report -- --check                     exit 0
   $ npx vitest run --project tools                     803 passed (100 files)
+  ```
+
+- **2026-12-02 · Steps 67 and 68 (D-186, D-187; NFR-010, NFR-009): problem tickets without personal data, and a
+  monthly health report** — the second pull request of steps 66–68 (the plan approved again on 2026-12-02).
+  - **GitHub's results since the last entry:** pull request #63 (step 66): «CI» 46853835143 and «Docker» 46853834907
+    passed, and it was merged as `5085bf5`. On `main` after the merge «CI» 46858737046 and «Docker» 46858736872
+    passed; started by hand, «Weekly facts» 46858873418 passed (its report matched the one made here: nothing needs a
+    decision) and «CI» 46858878412 passed.
+  - **The need.** From the pilot's first day, problem reports reach HVL's support mailbox (D-156). The factory turns
+    them into tickets the AI reproduces and fixes, so a person's e-mail address, Feide ID or national identity number
+    typed into a report must never reach the AI. The owner and HVL also asked for one page a month on the service's
+    health.
+  - **Step 67 (D-186, NFR-010).** `tools/ticket-check` (`npm run ticket:check`) reads a ticket, GitHub's record of
+    its events and its comments, and a list of who may accept tickets given at run time. It refuses a ticket that is
+    too long, closed, marked as a security problem, not accepted, accepted by someone not on the list, changed after
+    it was accepted, handed over without all its comments, or that holds an e-mail address, a Feide ID or digits that
+    can be a national identity number, D-number or H-number, also when written to hide them. It prints «godteke» or
+    «avvist» and the kinds only. The number rule refuses any 11 digits that can start with a date of birth, whatever
+    the control digits: stricter than the plan, because the control-digit rule changes for numbers issued from 2032
+    and Skatteetaten's description could not be read from here. The ticket form and its chooser (Nynorsk, no personal
+    fields, blank tickets off) are checked with `tools/issue-forms`' rules. The step skill has «When a step starts
+    from a ticket», and CLAUDE.md §4 names it. DPIA: data flow F16 and residual R46 (a name in a ticket's free text);
+    the DPO brief's theme table (46) and a line on the AI and tickets; the triage paper: public issues never go to the
+    AI. D-185 gained one sentence: the Scorecard step, like every container step, is handed the runner's Docker
+    connection.
+  - **Step 68 (D-187, NFR-009 amended).** `npm run factory:monthly -- --month YYYY-MM` writes one page: the fixes
+    merged (a title that may hold personal data is left out), the tickets still open (a count), the automated and
+    manual accessibility results, how far each part's direct dependencies are behind on npm, the DPIA residuals and
+    those added in the month, the open questions under each one who answers, and the fixed security line. It runs in
+    the AI's run on the first Monday of a month once the owner says so; its folder and `weekly-facts/` are in
+    `.gitignore`.
+  - **Tests first.** Each new test file failed before its code existed (the ticket check's four files and the monthly
+    report's three could not load their modules; the npm source's test failed). After the reviews, 20 more tests
+    failed first and pass now, and the two written with their fixes (the two-second rule, the text and HTML fields)
+    were shown to fail with the fix removed. The slow-pattern lint rules, run on the check's own files by a test,
+    found one slow pattern in its command line, since replaced. 93 tests in `tools/ticket-check` and `tools/factory`.
+  - **Reviews.** The code review (8 points), the security review (one medium point, two lower) and the second read
+    (20 points, then 6 more when it read the corrections) are listed in D-186 and D-187; each is fixed, apart from two
+    answered here. The full npm records the
+    monthly report reads are large, but took about six seconds for every pin here, and a package that cannot be read
+    is named, so nothing was built for it. «Planned next» lists the meeting note before step 69, since the owner asked
+    for the note once steps 66–68 are done. The second read also found «R1–R44» and «R1–R43» in older papers and in Q6;
+    they now say R1–R46.
+  - **Browser tests:** none added or changed, and no page changes, so no screenshots and no accessibility run (D-180).
+  - **Documents.** D-186 and D-187, and the D-185 sentence; NFR-010 and NFR-009's amendment in spec 00;
+    `docs/ops/software-factory.md` (status, §2 as built, §3.1, §4, §5: the ticket check's rules are now public),
+    `tools/ticket-check/README.md`, `tools/factory/README.md`, the operations index; the DPIA (F16, R46), the DPO
+    brief, the triage paper; CLAUDE.md (the tools, the two commands, the ticket rule in §4), the step skill,
+    `.github/CODEOWNERS`; «Planned next», the status row, the README's status and requirement count (132), the meeting
+    brief, the hand-off index (D-001…D-187, R1–R46), five older papers' residual range and Q6; `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated. This pull request touches paths that name the owner as code owner
+    (`package.json`, `CLAUDE.md`, `.claude/`, `.github/CODEOWNERS`, `tools/factory/`, `tools/ticket-check/`).
+  - **Check: the targeted check** (D-160): tools and documents only, with no workflow, no service code and no new
+    package; GitHub runs the full check. The container's database had stopped again and was started before the
+    `tools` tests. Output, on the final tree:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run check:pins && npm run check:licences       6 manifests pinned exactly; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npx vitest run --project tools                     848 passed
+  $ npm run factory:monthly -- --month 2026-11 …       the report below; exit 0
+  ```
+
+  The first monthly report, for November 2026 (26 pull requests merged; their list left out here):
+
+  ```
+  ## Tickets         Not given: the private ticket place is not set up yet.
+  ## Accessibility   The automated suite last ran on 2026-12-02: 680 checks passed and 0 failed, in 26 files.
+                     No manual result file yet: the manual run with screen readers is still to do.
+  ## Dependencies    The server: 12 of 44 direct dependencies have a newer release; cache-manager (4.1.0) has been
+                     behind for 50 months. The web app: 1 of 10; jsdom (26.1.0), 14 months. Tools and packages: 8 of
+                     21; typescript (6.0.3), 4 months.
+  ## Privacy risks   46 residual risks; added in 2026-11: R36 to R44.
+  ## Waiting on HVL  33 open questions, under each one who answers (Owner 14, ALU 13, HVL IT 10, HVL DPO 8, …).
+  ## Security        Security: see the private channel.
   ```

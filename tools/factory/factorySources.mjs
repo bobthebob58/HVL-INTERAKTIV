@@ -1,6 +1,7 @@
 /**
  * factorySources — where the weekly facts look (D-185): the npm registry for a package's newest version, git for a
- * GitHub repository's tags and head, and GitHub's API for `main`'s rules.
+ * GitHub repository's tags and head, and GitHub's API for `main`'s rules; and, for the monthly report (D-187), the
+ * registry for when each release of a package came out.
  *
  * Why: NFR-009's weekly list compares the pins with what is published, and holds `main`'s rules, which live in
  *      GitHub's settings. The workflow that runs it installs nothing, so this uses Node's own `fetch` and the
@@ -15,7 +16,7 @@
  *     `https://github.com/<owner>/<repo>` address (a `.git` ending allowed), so an address in a manifest cannot become
  *     an option or a git transport.
  *   - Every request has a time limit; an answer that is not 2xx is an error, which the caller treats as «not read».
- * Collaborators: ./weeklyFacts.mjs, ./cli.mjs.
+ * Collaborators: ./weeklyFacts.mjs, ./cli.mjs, ./monthlyCli.mjs (`npmTimes`, D-187).
  * Tests: tools/factory/test/factorySources.test.mjs
  */
 import { execFile } from 'node:child_process';
@@ -86,6 +87,27 @@ export async function npmLatest(name, { fetchImpl = fetch } = {}) {
     fetchImpl,
   );
   return body.version;
+}
+
+/**
+ * When each release of a package came out, and which version its `latest` tag names (the monthly report, D-187).
+ * @param {string} name - The package's name.
+ * @param {{ fetchImpl?: typeof fetch }} [options] - The fetch to use.
+ * @returns {Promise<{ latest: string | undefined, time: Record<string, string>, versions: string[] }>} The registry's
+ *   answer; `versions` are the versions it still lists, since `time` keeps those that were unpublished.
+ */
+export async function npmTimes(name, { fetchImpl = fetch } = {}) {
+  if (!PACKAGE.test(name)) throw new Error(`${name} is not a package name`);
+  const body = await fetchJson(
+    `https://registry.npmjs.org/${name.replaceAll('/', '%2F')}`,
+    { accept: 'application/json' },
+    fetchImpl,
+  );
+  return {
+    latest: body['dist-tags']?.latest,
+    time: body.time ?? {},
+    versions: Object.keys(body.versions ?? {}),
+  };
 }
 
 /**

@@ -375,6 +375,23 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   a decision; the job that gathers the facts only reads, and installs nothing; the checks' own files name a code owner.
 - **Verify:** `tools/factory`'s tests; the workflows' schedules.
 - **Added (D-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
+- **Amended (D-187, 2026-12-02):** a monthly health report (`npm run factory:monthly`): the pull requests merged,
+  the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
+  the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
+  from files and passed-in sources by tested code and holds no personal data.
+
+#### NFR-010 · SHOULD · S6 · Problem reports become tickets without personal data
+A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
+when the AI reads it. Tickets live in a private place, never in this repository's issues; support files them with a
+form that has no personal fields; and a fixed check reads every ticket first and refuses one that holds an e-mail
+address, a Feide ID or something that can be a national identity number, one marked as a security problem, and one
+that a person on the run's list has not accepted ([docs/ops/software-factory.md](../ops/software-factory.md) §2).
+- **Acceptance:** each kind of personal data is refused, also when written to hide it; the real report text of
+  `PROD-015` passes; the check's output names only the kinds it found, never the text; a ticket that is not accepted,
+  accepted by someone not on the list, changed after it was accepted, closed, marked as a security problem, longer
+  than 20 000 characters or handed over without all its comments is refused; the check runs in linear time; the form asks for no name or address.
+- **Verify:** `tools/ticket-check`'s tests.
+- **Added (D-186, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
 
 ---
 

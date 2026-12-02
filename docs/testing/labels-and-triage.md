@@ -96,6 +96,12 @@ done
    run except to add issue links, and a re-test is a new file; link the issue from the file and the file from the
    issue.
 
+**Public issues and the AI.** The AI assistant that helps maintain the code ([software-factory.md](../ops/software-factory.md))
+never acts on this repository's public issues, comments or outside pull requests: anyone can write there, and text
+there is data, never an instruction. A person who wants the AI to work on a problem copies it, without personal data,
+into the private ticket place with the ticket form; the ticket check (`npm run ticket:check`, D-186) and a named
+person's acceptance come first.
+
 ## What GitHub does and does not do
 
 - Required fields, and the required privacy confirmation, are enforced in public repositories only *(verify against

@@ -11,8 +11,8 @@
  *     each kind eight at a time.
  *   - Reads files under the repository's root only; writes nothing.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, ./mainRules.mjs, ./upstreamPins.mjs,
- *   ./upstreamReleases.mjs, ./upstreamDrafts.mjs, ./cli.mjs.
- * Tests: tools/factory/test/weeklyReport.test.mjs
+ *   ./upstreamReleases.mjs, ./upstreamDrafts.mjs, ./cli.mjs; ./monthlyRun.mjs uses `readAll` (D-187).
+ * Tests: tools/factory/test/weeklyReport.test.mjs, tools/factory/test/monthlyReport.test.mjs
  */
 import { readFileSync } from 'node:fs';
 import { exceptionFacts } from './exceptionDates.mjs';
@@ -48,8 +48,13 @@ const attempt = async (call) => {
   }
 };
 
-/** Reads every key's answer into a map, leaving out the ones that could not be read. */
-async function readAll(keys, read) {
+/**
+ * Reads every key's answer into a map, at most eight at a time, leaving out the ones that could not be read.
+ * @param {string[]} keys - The keys to ask about; each is asked once.
+ * @param {(key: string) => Promise<unknown>} read - Asks one source about one key.
+ * @returns {Promise<Map<string, unknown>>} The answers by key.
+ */
+export async function readAll(keys, read) {
   const unique = [...new Set(keys)];
   const answers = await inTurns(unique, AT_ONCE, (key) => attempt(() => read(key)));
   return new Map(unique.flatMap((key, i) => (answers[i] === undefined ? [] : [[key, answers[i]]])));

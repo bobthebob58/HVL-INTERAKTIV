@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **In effect in part.** Agreed with the owner on 2026-11-30; built as steps 66–68, alongside the pilot, not instead of it. Step 66 built the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. Steps 67 and 68, the tickets and the monthly report, follow (the plan the owner approved on 2026-12-02) |
+| **Status** | **In effect in part.** Agreed with the owner on 2026-11-30; built as steps 66–68, alongside the pilot, not instead of it. Step 66 built the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. Step 67 built the ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. Step 68 built the monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so |
 | **Owner** | The system's named owner at HVL: the project owner, for now. The owner approves every merge and every deployment, and forwards the reports to HVL IT |
 | **Who** | The owner; HVL IT (who deploy and run the service, [runbook.md](runbook.md)); HVL's support (who file problem reports); an AI assistant that proposes changes |
 | **Builds on** | The step routine in [PROGRESS.md](../../PROGRESS.md) (tests first, a check before every push, a second read); GitHub's checks ([ci.yml](../../.github/workflows/ci.yml), [docker.yml](../../.github/workflows/docker.yml), [audit.yml](../../.github/workflows/audit.yml)); Dependabot ([dependabot.yml](../../.github/dependabot.yml)); code scanning (D-150) |
@@ -45,28 +45,42 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
 - **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«All fine»**. It is short, in
   plain language, and goes by email to the owner, who forwards it to HVL IT.
 
-### Problem reports become tickets, then fixes (step 67, from the pilot's first day)
+### Problem reports become tickets, then fixes (step 67, built; in use from the pilot's first day, D-186)
 
 1. A person uses «Har du problem med HVL Interaktiv?», which opens an email to HVL's support address (D-156).
-2. **A support person files a ticket** with a form that has no personal fields: what happened, on which page, in
-   which browser, the steps, and the technical facts the page adds. The person's name and address stay in the
-   support mailbox. Tickets live in a **private** place that only support and the owner can write to, never in this
-   public repository's issues, so no outsider can hand the AI a ticket.
-3. **A check refuses ticket text** that holds an email address or a Feide ID, before the AI reads it, and the AI acts
-   only on a ticket a named person has accepted.
-4. **The AI reproduces the problem** with test data, writes a test that fails, and opens a pull request with the fix
-   and the ticket's number. The routine is the same as for any step: a check before the push and a second read.
+2. **A support person files a ticket** with a form that has no personal fields
+   ([tools/ticket-check/ticket-form.yml](../../tools/ticket-check/ticket-form.yml)): what happened, on which page, in
+   which browser, the steps, and the technical facts the page adds, and a tick that personal data is removed (a
+   reminder: GitHub enforces it in public repositories only); blank tickets are off. The person's name and address stay in the support mailbox. Tickets live in a **private** place that only
+   support and the owner can write to, never in this public repository's issues, so no outsider can hand the AI a
+   ticket.
+3. **A check reads every ticket before the AI does** (`npm run ticket:check`,
+   [tools/ticket-check](../../tools/ticket-check/README.md)). It refuses a ticket that holds an e-mail address, a
+   Feide ID or something that can be a national identity number, one marked as a security problem, and one that a
+   person on the run's list has not accepted. It prints only the kinds it found, never the text.
+4. **The AI reproduces the problem** with test data, writes a test that fails, and opens a pull request named «Sak
+   T-n», with no link to the private place. The routine is the same as for any step: a check before the push and a
+   second read ([the step skill](../../.claude/skills/hvl-step/SKILL.md), «When a step starts from a ticket»).
+   Anything that needs a decision or a dependency, or that touches security, privacy, sign-in or grades, waits for
+   the owner's approved plan.
 5. **The owner merges it**; HVL IT deploys it with the next release.
-6. **The reply:** the AI drafts a plain-language answer on the ticket (what was wrong, when the fix arrives);
-   support sends it from their mailbox. The AI never holds the person's address.
+6. **The reply:** the AI posts a plain-language draft answer on the ticket (what was wrong, when the fix arrives);
+   support sends it from their mailbox. The draft changes the ticket, so the AI reads it again only after a person
+   accepts it again. The AI never holds the person's address.
 
-### Monthly health report (step 68, after the first pilot month)
+### Monthly health report (step 68, built, D-187)
 
-- Fixes merged and tickets still open.
-- Accessibility: the conformance report's automated results and how far the manual protocol has come.
-- How old the dependencies are, by group, in months behind their newest release.
-- Risks: the data protection impact assessment's open items ([DPIA-INPUT.md](../privacy/DPIA-INPUT.md)).
-- Decisions waiting on HVL (the open questions in `PROGRESS.md` and `docs/DECISIONS.md`).
+`npm run factory:monthly` writes it from fixed and tested code ([tools/factory](../../tools/factory/README.md)); the
+AI's run on the first Monday of each month passes in the pull requests merged and the number of open tickets, and
+sends it with that week's report.
+
+- Fixes merged (a title that may hold personal data is left out) and tickets still open (a count).
+- Accessibility: the automated suite's last recorded run and the dated manual result files.
+- How far the direct dependencies are behind, by part (the server, the web app, the tools and packages): how many
+  have a newer release, and for how long the one furthest behind has been behind.
+- Risks: the data protection impact assessment's residuals, and those added that month
+  ([DPIA-INPUT.md](../privacy/DPIA-INPUT.md)).
+- Questions waiting on HVL and others (the open questions in `PROGRESS.md`, under each one who answers).
 - Security: only «see the private channel» (§3.2).
 
 ## 3. Guardrails
@@ -76,7 +90,9 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
 - The AI works only on the code, GitHub's check results and logs, test data, and cleaned tickets.
 - It never reads the production database, its backups, the server's logs, the insight data or Canvas. The cloud
   environment it works in cannot reach production hosts.
-- Tickets have no personal fields, and a check refuses text with an email address or a Feide ID (§2).
+- Tickets have no personal fields, and a check refuses a ticket with an e-mail address, a Feide ID or something that
+  can be a national identity number (§2). A name in a ticket's free text is something no check can recognise; the
+  support person's review is the safeguard (DPIA residual R46).
 - Reports carry counts and dates, never a person (`DATA-009`).
 
 ### 3.2 Security findings stay private until they are fixed
@@ -116,24 +132,26 @@ An AI that reads tickets and writes code is a new way in. These are the threats 
 | **Instructions hidden in a ticket, an issue, a pull request or a web page** (prompt injection): text asks the AI to weaken a check, leak something or change a setting | The AI takes tickets only from the private ticket place, and only ones a named person has accepted; it never acts on this repository's public issues, comments or outside pull requests. Everything it reads is treated as data, never as instructions. It may only propose a pull request; the owner reviews it; changes to checks need the owner's named review (§3.3) |
 | **A harmful change slips in** through an AI pull request | The same gates as any change: tests first, the full or targeted check (D-160), GitHub's checks, code scanning, a second read, and a human merge |
 | **A malicious or broken dependency** (supply chain) | Exact pins and a checked lock file; Dependabot; the daily advisory check; licence and install-script checks; the SBOM; a new dependency needs the owner's approval in its pull request |
-| **The AI's own access is misused** | Least privilege: it can read the repository and open pull requests, nothing more; no admin rights, no deployment keys, no production network. The owner can pause the scheduled tasks and revoke its access at any time |
+| **The AI's own access is misused** | Least privilege: it can read the repository and open pull requests, and in the private ticket place read tickets and post its draft replies, nothing more; no admin rights, no deployment keys, no production network. The owner can pause the scheduled tasks and revoke its access at any time |
 | **GitHub's build steps are tampered with** | Actions pinned by commit and services by checksum, with a check that holds it (D-145); the default token only reads; no workflow runs untrusted code with secrets |
 | **A secret reaches the repository** | Secrets live only in HVL's deployment and GitHub's encrypted settings; reports and tickets never carry them; the AI never needs them |
-| **Personal data reaches the AI** | §3.1: no access to production, tickets without personal fields and a check that refuses addresses and Feide IDs |
+| **Personal data reaches the AI** | §3.1: no access to production, tickets without personal fields and a check that refuses addresses, Feide IDs and national identity numbers (D-186) |
 | **No one notices that something went wrong** | Every AI action is a commit, a pull request or a comment with its attribution; the weekly report lists them; GitHub keeps the history |
 
 **Done in step 66 (D-185):** an OpenSSF Scorecard run every Monday, a score of the repository's supply-chain practices
 kept as a run file and never published; private vulnerability reporting was already on (since 2026-11-27).
-**Still to do:** a short risk assessment of the factory with HVL IT (Q36), and a note to HVL's data protection officer
-that the AI processes code and cleaned tickets only (step 67).
+**Done in step 67 (D-186):** the note to HVL's data protection officer that the AI processes code and cleaned tickets
+only ([dpo-first-meeting.md](../privacy/dpo-first-meeting.md), R46). **Still to do:** a short risk assessment of the
+factory with HVL IT (Q36).
 
 ## 5. What this document leaves out on purpose
 
 This repository is public, and so is this plan: what the factory may and may not do, and how it is guarded. The
 details an attacker could use stay private, with the owner and in HVL IT's own documentation: when the scheduled runs
-start, where the tickets live and who can accept them, the exact rules of the ticket check, the accounts and
-permissions the AI uses, and the instructions the scheduled runs are given. Security does not rest on these being
-secret; keeping them private only makes an attack harder to aim.
+start, where the tickets live and who can accept them, the accounts and permissions the AI uses, and the instructions
+the scheduled runs are given. Security does not rest on these being secret; keeping them private only makes an
+attack harder to aim. The ticket check's rules were on this list until step 67; they are now public and tested
+(D-186), because a check others can review is worth more than one kept out of sight.
 
 ## 6. What it does not do
 
