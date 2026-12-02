@@ -2,13 +2,13 @@
   "format": 2,
   "command": "npm run test:a11y",
   "date": "2026-12-02",
-  "commit": "080b172635a0ddf66abfbc46e3f3d612b4ff7ae9",
+  "commit": "a16e0ee0c3c9251c4b80abfad1bddf18b7ab1b4c",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
     "files": 26,
     "failedFiles": 0,
-    "passed": 680,
+    "passed": 682,
     "failed": 0,
     "skipped": 0
   },
@@ -21,6 +21,7 @@
     ],
     "axeArchiveAdmin.a11y.test.ts": [
       {"group":"[UD-030] axe and the keyboard on archiving and the admin page","title":"[PROD-017] an author who is not an admin is told the admin page is for admins, and gets no table","status":"passed"},
+      {"group":"[UD-030] axe and the keyboard on archiving and the admin page","title":"[UD-006] after a restore on the admin page, the focus is on that row’s first button","status":"passed"},
       {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] the «Arkiver» question on the Deling tab, desktop","status":"passed"},
       {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] the «Arkiver» question on the Deling tab, phone","status":"passed"},
       {"group":"[UD-030] axe and the keyboard on archiving and the admin page › forced colours","title":"[PROD-016] «Arkivert» on the start page, desktop","status":"passed"},
@@ -643,7 +644,8 @@
       {"group":"[UD-005] target size","title":"[UD-005] H5P.InteractiveBook: every target of the player is 24 × 24 px or excepted","status":"passed"},
       {"group":"[UD-005] target size","title":"[UD-005] H5P.InteractiveVideo: every target of the player is 24 × 24 px or excepted","status":"passed"},
       {"group":"[UD-005] target size","title":"[UD-005] H5P.MultiChoice: every target of the player is 24 × 24 px or excepted","status":"passed"},
-      {"group":"[UD-005] target size","title":"[UD-005] H5P.QuestionSet: every target of the player is 24 × 24 px or excepted","status":"passed"}
+      {"group":"[UD-005] target size","title":"[UD-005] H5P.QuestionSet: every target of the player is 24 × 24 px or excepted","status":"passed"},
+      {"group":"[UD-005] target size","title":"[UD-005] a button H5P shows as its icon alone is a 48 px circle on a phone, not a capsule (D-191)","status":"passed"}
     ],
     "textSpacingZoom.a11y.test.ts": [
       {"group":"[UD-002] text resizing and spacing","title":"[UD-002] control (200 % zoom): text pushed out of a box H5P already clips is reported (CoursePresentation footer)","status":"passed"},
@@ -1021,7 +1023,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1885,"scans":187},
+      {"rule":"color-contrast","impact":"serious","elements":1886,"scans":188},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]
