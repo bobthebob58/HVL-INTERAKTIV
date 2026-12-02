@@ -8860,3 +8860,57 @@ loading of one spec per session are kept.
     address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses
     some ordinary text (a date followed by five digits, a bank account number). A refused ticket goes back to
     support; a missed one is what the accepter's reading is for (D-186).
+
+### D-193 · Step 74: corrections to the H5P texts after the review (H5P-008; amends D-111 and D-168 to D-170)
+- **Context:** the review of steps 40–68 (D-188) read every Nynorsk and Bokmål text in `content/h5p-tekstar`
+  (3,483 texts). It found no fault in placeholders or markup, and:
+  - eight texts that say something else than the button or setting does: «Gjennomsikt» for Course Presentation's
+    opacity (the opposite); «Sant» and «Usant» where True/False's own buttons say «Rett» and «Feil»; «Sjekk»,
+    «Ganger» and «Gonger» for Image Hotspots' check-mark and cross icons; the years 1503–1517 beside Edvard Munch
+    in the Bokmål metadata form; «Tidsbruk så langt» and «Total tidsbruk» for a video's current time and length;
+    «Prøv igjen» for Interactive Book's restart; «Neste lysbilete» in a type whose other texts say «side»; and a
+    plural for the colour of one hotspot;
+  - four places where H5P's own Norwegian is wrong or half English and the files had no entry: Branching
+    Scenario's Back button («Gå vidare»), Interactive Video's end-card line («… minutt and … sekund»), Blanks'
+    confirm label in Bokmål («Ferdig (bekreft?)») and Documentation Tool's previous-step label;
+  - four slips in the Nynorsk file (Bokmål forms and one misspelling);
+  - about fifteen things that have two words in the files (a slide is «side», «lysbilete» and «skjermbilete»;
+    «Riktig», «Rett» and «korrekt»; «Erstatt» and «Byt ut»).
+- **Decision:**
+  - The eight are corrected and the four entries added, in the language files they belong to, and the Nynorsk
+    slips are corrected.
+  - **No word is chosen for the fifteen.** They are listed in open question Q38 for ALU and HVL's language
+    advisers, who read the drafts anyway (Q2, Q17); the files stay `status: draft`.
+- **Rejected:** choosing the words here. A consistent choice that the advisers then change is two rounds of edits
+  in several hundred texts, and an inconsistent draft shows them where a choice is needed.
+- **Consequences:** an activity saved before this keeps its texts, since H5P stores a text with the activity; the
+  editor's own words and new activities get the corrected ones.
+- **Test:** a test names each corrected and added entry with its text, and failed on the files as they were;
+  `npm run content:check` and the texts' coverage tests.
+
+### D-194 · Step 75: the papers' figures are corrected, and a test holds every pointer to a file and line (NFR-004)
+- **Context:** the review of steps 40–68 (D-188) read the assurance, privacy and operations papers against the
+  code. Their statements held, and:
+  - figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
+    (682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
+    59; 690 texts in the Nynorsk comparison (744); «about 440» test files per half in D-161 and `ci.yml` (477);
+  - **about 100 of some 350 pointers of the form `file:line` pointed at other text than when they were written**,
+    because lines had been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.
+- **Decision:**
+  - The figures are corrected, and the accessibility comparison is brought up to today.
+  - Each stale pointer is re-pointed to the text it was written for, found from the paper's own history (the
+    commit that last changed the pointer, and the file as it was then).
+  - **A record and a test keep them true.** `tools/doc-lint/pointerRecord.json` holds, for every pointer in the
+    living papers, the text of the line it points at. A test fails when a pointed-at line no longer holds that
+    text, and says where the text is now. `npm run pointers:fix` re-points every pointer whose text is found
+    exactly once in its file and records the new lines; a pointer whose text is gone or found twice is left for a
+    person, and `npm run pointers:record` records it after it has been read.
+  - The dated logs (`PROGRESS.md`, `docs/DECISIONS.md`) are not held: an entry says what was true on its day.
+- **Rejected:**
+  - Pointers without line numbers: an evaluator loses the place, which is what the papers are for.
+  - A hash for each line: the record's diff then says nothing a reviewer can read.
+- **Consequences:** a change that moves a pointed-at line fails the tools tests until `npm run pointers:fix` is
+  run; the record's diff shows a reviewer what each pointer points at. Recording without reading would defeat the
+  test, so the command prints what it records, and the README says when to use which.
+- **Test:** the test itself, shown to fail on the papers as they were (the stale pointers) and when a pointed-at
+  line is moved; unit tests of finding, fixing and recording on a temporary repository.

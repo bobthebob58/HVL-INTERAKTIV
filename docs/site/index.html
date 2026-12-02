@@ -17250,6 +17250,72 @@ support; a missed one is what the accepter&#39;s reading is for (D-186).</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-193--step-74-corrections-to-the-h5p-texts-after-the-review-h5p-008-amends-d-111-and-d-168-to-d-170" tabindex="-1">D-193 · Step 74: corrections to the H5P texts after the review (H5P-008; amends D-111 and D-168 to D-170)</h3>
+<ul>
+<li><strong>Context:</strong> the review of steps 40–68 (D-188) read every Nynorsk and Bokmål text in <code>content/h5p-tekstar</code>
+(3,483 texts). It found no fault in placeholders or markup, and:<ul>
+<li>eight texts that say something else than the button or setting does: «Gjennomsikt» for Course Presentation&#39;s
+opacity (the opposite); «Sant» and «Usant» where True/False&#39;s own buttons say «Rett» and «Feil»; «Sjekk»,
+«Ganger» and «Gonger» for Image Hotspots&#39; check-mark and cross icons; the years 1503–1517 beside Edvard Munch
+in the Bokmål metadata form; «Tidsbruk så langt» and «Total tidsbruk» for a video&#39;s current time and length;
+«Prøv igjen» for Interactive Book&#39;s restart; «Neste lysbilete» in a type whose other texts say «side»; and a
+plural for the colour of one hotspot;</li>
+<li>four places where H5P&#39;s own Norwegian is wrong or half English and the files had no entry: Branching
+Scenario&#39;s Back button («Gå vidare»), Interactive Video&#39;s end-card line («… minutt and … sekund»), Blanks&#39;
+confirm label in Bokmål («Ferdig (bekreft?)») and Documentation Tool&#39;s previous-step label;</li>
+<li>four slips in the Nynorsk file (Bokmål forms and one misspelling);</li>
+<li>about fifteen things that have two words in the files (a slide is «side», «lysbilete» and «skjermbilete»;
+«Riktig», «Rett» and «korrekt»; «Erstatt» and «Byt ut»).</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li>The eight are corrected and the four entries added, in the language files they belong to, and the Nynorsk
+slips are corrected.</li>
+<li><strong>No word is chosen for the fifteen.</strong> They are listed in open question Q38 for ALU and HVL&#39;s language
+advisers, who read the drafts anyway (Q2, Q17); the files stay <code>status: draft</code>.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> choosing the words here. A consistent choice that the advisers then change is two rounds of edits
+in several hundred texts, and an inconsistent draft shows them where a choice is needed.</li>
+<li><strong>Consequences:</strong> an activity saved before this keeps its texts, since H5P stores a text with the activity; the
+editor&#39;s own words and new activities get the corrected ones.</li>
+<li><strong>Test:</strong> a test names each corrected and added entry with its text, and failed on the files as they were;
+<code>npm run content:check</code> and the texts&#39; coverage tests.</li>
+</ul>
+<h3 id="decisions--d-194--step-75-the-papers-figures-are-corrected-and-a-test-holds-every-pointer-to-a-file-and-line-nfr-004" tabindex="-1">D-194 · Step 75: the papers&#39; figures are corrected, and a test holds every pointer to a file and line (NFR-004)</h3>
+<ul>
+<li><strong>Context:</strong> the review of steps 40–68 (D-188) read the assurance, privacy and operations papers against the
+code. Their statements held, and:<ul>
+<li>figures were behind: «R1 to R44» in three papers (the DPIA input lists R1 to R46); 601 accessibility tests
+(682 now) and «13 rules» (12 rules and 11 hints) in the accessibility comparison, which also stopped at step
+59; 690 texts in the Nynorsk comparison (744); «about 440» test files per half in D-161 and <code>ci.yml</code> (477);</li>
+<li><strong>about 100 of some 350 pointers of the form <code>file:line</code> pointed at other text than when they were written</strong>,
+because lines had been added above them. Nothing tested them; 9H-4 (D-146) re-pointed them by hand once.</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li>The figures are corrected, and the accessibility comparison is brought up to today.</li>
+<li>Each stale pointer is re-pointed to the text it was written for, found from the paper&#39;s own history (the
+commit that last changed the pointer, and the file as it was then).</li>
+<li><strong>A record and a test keep them true.</strong> <code>tools/doc-lint/pointerRecord.json</code> holds, for every pointer in the
+living papers, the text of the line it points at. A test fails when a pointed-at line no longer holds that
+text, and says where the text is now. <code>npm run pointers:fix</code> re-points every pointer whose text is found
+exactly once in its file and records the new lines; a pointer whose text is gone or found twice is left for a
+person, and <code>npm run pointers:record</code> records it after it has been read.</li>
+<li>The dated logs (<code>PROGRESS.md</code>, <code>docs/DECISIONS.md</code>) are not held: an entry says what was true on its day.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li>Pointers without line numbers: an evaluator loses the place, which is what the papers are for.</li>
+<li>A hash for each line: the record&#39;s diff then says nothing a reviewer can read.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> a change that moves a pointed-at line fails the tools tests until <code>npm run pointers:fix</code> is
+run; the record&#39;s diff shows a reviewer what each pointer points at. Recording without reading would defeat the
+test, so the command prints what it records, and the README says when to use which.</li>
+<li><strong>Test:</strong> the test itself, shown to fail on the papers as they were (the stale pointers) and when a pointed-at
+line is moved; unit tests of finding, fixing and recording on a temporary repository.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -18418,6 +18484,8 @@ log, «2026-11-06 · S6 gate»)</li>
 <td>Q36</td><td>The software factory (D-185, <code>docs/ops/software-factory.md</code>): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in <code>main</code>&#39;s ruleset</td><td>HVL IT, owner</td><td>Nothing; the factory&#39;s weekly run</td></tr>
 <tr>
 <td>Q37</td><td>HVL&#39;s network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace&#39;s editor (<code>*.github.dev</code>) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow <code>github.dev</code>, <code>*.github.dev</code> and <code>*.app.github.dev</code>, or say which network staff and the bachelor students should use for the preview (<code>.devcontainer/README.md</code>)</td><td>HVL IT</td><td>Nothing in the code; trying the preview from HVL&#39;s network</td></tr>
+<tr>
+<td>Q38</td><td>One word for one thing in the H5P texts (<code>content/h5p-tekstar</code>, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field&#39;s «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row&#39;s column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set&#39;s text editor should be translated (its <code>:tip</code> and <code>:feedback</code> marks must stay)</td><td>ALU and HVL&#39;s language advisers, with Q2 and Q17</td><td>Nothing in the code; the drafts stay drafts until they are read</td></tr>
 </tbody></table></div>
 <h3 id="progress--risk-register" tabindex="-1">Risk register</h3>
 <div class="table-wrap" role="region" aria-label="Table 4, Risk register" tabindex="0"><table><thead><tr>
