@@ -1,0 +1,22 @@
+// HVL Interaktiv – førehandsvising: the web app's pages with sample data, without Docker, a database, H5P, Feide or
+// Canvas (tools/web-preview, NFR-008, D-184). It works in the browser version of Codespaces and needs the smallest
+// machine. How to use it: ../README.md («Berre sjå på sidene»). Versions are exact, as everywhere in the repository.
+{
+  "name": "HVL Interaktiv – førehandsvising",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [3000],
+  // WHY: the preview needs no other service, so any forwarded address works, the browser editor's included.
+  "portsAttributes": {
+    "3000": { "label": "Førehandsvising", "onAutoForward": "openBrowser" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "bash .devcontainer/preview/startPreview.sh",
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/README.md"] },
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer"]
+    }
+  }
+}

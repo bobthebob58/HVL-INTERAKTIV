@@ -1,15 +1,41 @@
 # Trying HVL Interaktiv in GitHub Codespaces
 
-This folder sets up a development container: Node.js 24, Docker for the local PostgreSQL, Redis and S3 emulator
+There are two ways, each a configuration in this folder:
+
+| | **Berre sjå på sidene** (only look at the pages) | **Heile systemet** (the whole system) |
+|---|---|---|
+| What runs | The web app's pages with sample data (`tools/web-preview`, D-184) | The server, the database, H5P with ten content types, the mock Feide and the mock Canvas |
+| Logins | None: you choose who you are on a page | The mock Feide and the mock Canvas |
+| H5P | A placeholder in the player's place | The real player and editor |
+| Saving | Nothing is saved | Everything works |
+| Start | A few minutes, the smallest machine | 20–30 minutes, 4 cores |
+| Where it works | The browser version of Codespaces, and VS Code | VS Code on your own computer only |
+
+## Berre sjå på sidene
+
+1. Open [a new codespace with the preview](https://codespaces.new/bobthebob58/HVL-INTERAKTIV?devcontainer_path=.devcontainer/preview/devcontainer.json)
+   (or **Code → Codespaces → … → New with options**, and under **Dev container configuration** choose
+   **HVL Interaktiv – førehandsvising**). Choose the branch, then **Create codespace**.
+2. The codespace installs the packages (`npm ci`) and starts the preview in a terminal. When port 3000 is ready, a
+   browser tab opens on the preview; if it does not, open the **Ports** tab and the address of «Førehandsvising».
+3. The first page takes about a minute while the web app is compiled. Choose who you are, the language and the page.
+   A change to a page's code shows after a reload. To restart the preview: Ctrl+C in its terminal, then
+   `npm run preview:web`.
+
+What the preview cannot show is listed on its first page and in [tools/web-preview/README.md](../tools/web-preview/README.md).
+
+## Heile systemet
+
+The configuration `devcontainer.json` in this folder sets up a development container: Node.js 24, Docker for the local PostgreSQL, Redis and S3 emulator
 (`docker-compose.yml`), full Chromium, the H5P core and editor, the ten real content types and the built web app. The
 app then runs against the **mock Feide** and the **mock Canvas** (`tools/mock-platform`, D-049), with made-up users
 and no HVL accounts. It is for trying and reviewing the app, never for real data.
 
-## Start a codespace
+### Start a codespace
 
 1. On the repository's page on GitHub, choose **Code → Codespaces → … → New with options**.
-2. Choose the branch, and a machine with at least 4 cores (`hostRequirements` asks for it). Choose **Create
-   codespace**.
+2. Choose the branch, the dev container configuration **HVL Interaktiv**, and a machine with at least 4 cores
+   (`hostRequirements` asks for it). Choose **Create codespace**.
 3. The first start runs `setup.sh` for about 20–30 minutes. It downloads and builds the content types (about 2 GB),
    then builds the web app. Its last line is `Ready. Start the app with: bash .devcontainer/start.sh`. You can follow
    it in the creation log (Command Palette → **Codespaces: View Creation Log**). If a step fails, the log names the
@@ -38,7 +64,7 @@ and no HVL accounts. It is for trying and reviewing the app, never for real data
 Ports 3000, 4100 and 4200 must be free on your computer (`requireLocalPort`): the tool and the mocks address each
 other by these ports.
 
-## Check that it works
+### Check that it works
 
 - **Setup:** `setup.sh` ends with `Ready. Start the app with: bash .devcontainer/start.sh`. When a step fails, it
   ends with `setup.sh stopped at «<step>» (exit code <n>)` instead: fix the cause shown above that line, then run
@@ -52,7 +78,7 @@ other by these ports.
 - **In your browser:** after «Logg inn med Feide» on `http://localhost:3000/`, the page shows «Aktivitetane dine»
   and «Logg ut». On `http://127.0.0.1:4100/`, a launch opens the tool inside the mock Canvas course page.
 
-## What you can try, and its limits here
+### What you can try, and its limits here
 
 All six build sessions are done ([PROGRESS.md](../PROGRESS.md)). You can try activities with the ten content types,
 «Sjekk og publiser», the læringsdesign studio (guide, patterns, planner), sharing and the content bank, the
@@ -73,7 +99,7 @@ and the end-to-end test from an H5P answer to a score in the mock Canvas, which 
 The PDF download of the pedagogisk mappe needs Chromium's sandbox, which `services.sh` allows where the codespace's
 kernel lets it. If it says «PDF-fila kan ikkje lagast akkurat no», the Markdown download still works.
 
-## After a stop
+### After a stop
 
 A stopped codespace keeps its files. On the next start, `services.sh` starts the services again and creates the S3
 buckets again; start the app again with `bash .devcontainer/start.sh`. The database keeps your activities and users,
@@ -95,3 +121,5 @@ Delete the codespace when you are done; a stopped one is otherwise deleted after
 | `services.sh` | Starts PostgreSQL, Redis and the S3 emulator and creates its buckets (also on every later start) |
 | `createS3Buckets.mjs` | Creates the server's two buckets in the S3 emulator, which the server never does itself |
 | `start.sh` | Starts the mocks and the server in one terminal |
+| `preview/devcontainer.json` | «Berre sjå på sidene»: Node.js 24 without Docker on the smallest machine; installs the packages and starts the preview |
+| `preview/startPreview.sh` | Starts the preview each time the codespace is opened, unless it already runs |
