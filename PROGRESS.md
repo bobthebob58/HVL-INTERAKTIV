@@ -17,7 +17,7 @@ what is done, what is verified, and what is blocked.
 | S5 | Læringsdesign studio, patterns, planner, pedagogisk mappe export | 04; 00 S5 rows | ✅ Gate passed (2026-10-30); the ALU and pilot review (Q17), the bank consent text and the manual PDF check open; the Canvas side in S6 |
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
-| IM | Improvements after the audit: steps 40–73, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-192; session log, steps 40–73) |
+| IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -35,13 +35,17 @@ has a plan, tests first, a check and a decision; the owner merges.
   run, on the first Monday of a month (D-187), and the update note for the owner's meeting with the programmer and
   the LMS contact was written. Still waiting: the ticket run, once the owner has made the private ticket place and
   named who may accept tickets (D-186).
-- **After steps 69–73 are merged:** a run by hand of «Weekly facts», to see Scorecard's score in the run and the four
-  commit lookups that this container cannot make (D-188); the owner looks at who may bypass `main`'s rules
-  (Settings → Rules), which the weekly facts cannot read.
-- **Steps 74 and 75 (the targeted check, one pull request):** the wrong and missing words the review found in H5P's
-  Nynorsk and Bokmål texts, with the words used two ways as an open question for ALU and the language advisers
-  (step 74); stale figures and about a hundred moved «file, line» pointers in the assurance papers, and a test that
-  keeps the pointers true (step 75).
+- **After steps 69–73 (merged 2026-12-02):** «Weekly facts» was run by hand on GitHub and passed: all 122 pinned
+  versions are upstream as pinned, and Scorecard gives 6.5 of 10 (D-188). Still for the owner: who may bypass
+  `main`'s rules (Settings → Rules), which the weekly facts cannot read.
+- **Asked for by the owner on 2026-12-02, to be planned next (one plan for approval):** the help page says which
+  type suits which purpose, with good-practice advice and click-by-click Canvas steps; small interaction touches
+  (off for reduced motion) and more colour from HVL's own palette, chosen from mock-ups; Memory Game and Timeline as
+  pieces, after accessibility tests; a list of what to look at again after finishing; and import of teachers'
+  activities from H5P.com: a file whose building blocks differ only in the last digit of a version is taken in
+  (content only), with a clear message when a video's source is one HVL does not allow. Two real files from
+  H5P.com were read: both would be refused today for that last digit alone. HVL's Panopto address is still needed
+  (Q17).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,

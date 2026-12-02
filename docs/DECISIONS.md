@@ -8878,7 +8878,14 @@ loading of one spec per session are kept.
     «Riktig», «Rett» and «korrekt»; «Erstatt» and «Byt ut»).
 - **Decision:**
   - The eight are corrected and the four entries added, in the language files they belong to, and the Nynorsk
-    slips are corrected.
+    slips are corrected. H5P's own Bokmål has four of the same faults (the two video times, Interactive Book's
+    restart, and «Kilden er kryptert.» for an encrypted video); the Bokmål file gets the same four entries.
+    Documentation Tool's two step labels are written alike («Førre steg i dokumentasjonen», «Neste steg i
+    dokumentasjonen»).
+  - **One added entry does not reach a learner.** Interactive Video's end screen reads another key than its field
+    for a scored row, so that row stays English whatever the field holds (registered in
+    `apps/server/a11y/support/upstreamRegister.ts`). The entry corrects what the editor shows in the field and what
+    a new activity stores.
   - **No word is chosen for the fifteen.** They are listed in open question Q38 for ALU and HVL's language
     advisers, who read the drafts anyway (Q2, Q17); the files stay `status: draft`.
 - **Rejected:** choosing the words here. A consistent choice that the advisers then change is two rounds of edits
