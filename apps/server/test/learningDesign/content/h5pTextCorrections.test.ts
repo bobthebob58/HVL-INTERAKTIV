@@ -57,11 +57,18 @@ const CORRECTED: Texts = {
       'labels hotspots[].hotspotColor': 'Farge på klikkpunktet',
     },
     // WHY: H5P's own Bokmål has the same three faults as its Nynorsk, and one in the video player's messages.
+    // WHY: the editor names each of the three fields by the text the learner now meets, not by H5P's old word.
     'H5P.InteractiveVideo 1.28': {
       'defaults l10n.currentTime': 'Tidspunkt i videoen:',
       'defaults l10n.totalTime': 'Lengden på videoen:',
+      'labels l10n.currentTime': 'Tekst foran tidspunktet i videoen',
+      'labels l10n.totalTime': 'Tekst foran lengden på videoen',
     },
-    'H5P.InteractiveBook 1.15': { 'defaults restartLabel': 'Start på nytt' },
+    'H5P.InteractiveBook 1.15': {
+      'defaults restartLabel': 'Start på nytt',
+      'labels restartLabel': 'Navn på «Start på nytt»-knappen',
+      'labels behaviour.enableRetry': 'Slå på «Start på nytt»-knappen',
+    },
     'H5P.Video 1.6': { 'defaults l10n.mediaEncrypted': 'Mediet er kryptert.' },
   },
 };

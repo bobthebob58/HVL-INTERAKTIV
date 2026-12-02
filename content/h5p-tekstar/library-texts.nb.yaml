@@ -460,6 +460,12 @@ libraries:
       l10n.endcardQuestion:
         en: 'Submit screen question label'
         nb: 'Navn på spørsmål på innsendingsbildet'
+      l10n.currentTime:
+        en: 'Label for current time'
+        nb: 'Tekst foran tidspunktet i videoen'
+      l10n.totalTime:
+        en: 'Label for total time'
+        nb: 'Tekst foran lengden på videoen'
     descriptions:
       override.hasNoAutoPause:
         en: 'Prevents video from pausing automatically if video gets hidden.'
@@ -1287,6 +1293,12 @@ libraries:
       previousPage:
         en: 'Translation for "Previous page"'
         nb: 'Oversettelse av «Forrige side»'
+      restartLabel:
+        en: 'Label for "restart" button'
+        nb: 'Navn på «Start på nytt»-knappen'
+      behaviour.enableRetry:
+        en: 'Enable "Restart" button'
+        nb: 'Slå på «Start på nytt»-knappen'
   H5P.DragText 1.10:
     labels:
       media.type:

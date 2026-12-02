@@ -8867,21 +8867,25 @@ loading of one spec per session are kept.
   - eight texts that say something else than the button or setting does: «Gjennomsikt» for Course Presentation's
     opacity (the opposite); «Sant» and «Usant» where True/False's own buttons say «Rett» and «Feil»; «Sjekk»,
     «Ganger» and «Gonger» for Image Hotspots' check-mark and cross icons; the years 1503–1517 beside Edvard Munch
-    in the Bokmål metadata form; «Tidsbruk så langt» and «Total tidsbruk» for a video's current time and length;
-    «Prøv igjen» for Interactive Book's restart; «Neste lysbilete» in a type whose other texts say «side»; and a
-    plural for the colour of one hotspot;
-  - four places where H5P's own Norwegian is wrong or half English and the files had no entry: Branching
+    in the Bokmål licence form; «Tidsbruk så langt» and «Total tidsbruk» for a video's current time and length;
+    «Prøv igjen» for Interactive Book's restart; «Neste lysbilete» in a list whose two other choices say «side»;
+    and a plural for the colour of one hotspot;
+  - five places where H5P's own Norwegian is wrong or half English and the files had no entry: Branching
     Scenario's Back button («Gå vidare»), Interactive Video's end-card line («… minutt and … sekund»), Blanks'
-    confirm label in Bokmål («Ferdig (bekreft?)») and Documentation Tool's previous-step label;
-  - four slips in the Nynorsk file (Bokmål forms and one misspelling);
+    confirm label in Bokmål («Ferdig (bekreft?)»), Documentation Tool's previous-step label, and a Bokmål form
+    in Goals Assessment Page's Nynorsk («valgt»);
+  - three slips in the Nynorsk file (two Bokmål forms and one misspelling);
   - about fifteen things that have two words in the files (a slide is «side», «lysbilete» and «skjermbilete»;
     «Riktig», «Rett» and «korrekt»; «Erstatt» and «Byt ut»).
 - **Decision:**
-  - The eight are corrected and the four entries added, in the language files they belong to, and the Nynorsk
+  - The eight are corrected and the five entries added, in the language files they belong to, and the Nynorsk
     slips are corrected. H5P's own Bokmål has four of the same faults (the two video times, Interactive Book's
     restart, and «Kilden er kryptert.» for an encrypted video); the Bokmål file gets the same four entries.
     Documentation Tool's two step labels are written alike («Førre steg i dokumentasjonen», «Neste steg i
     dokumentasjonen»).
+  - **The editor names a field by the word the learner now meets.** In Bokmål H5P's own names of three of those
+    fields still said «Prøv igjen» and «tidsbruk»; the Bokmål file gets four entries for them («Navn på «Start
+    på nytt»-knappen», «Tekst foran tidspunktet i videoen»). The Nynorsk file had such entries already.
   - **One added entry does not reach a learner.** Interactive Video's end screen reads another key than its field
     for a scored row, so that row stays English whatever the field holds (registered in
     `apps/server/a11y/support/upstreamRegister.ts`). The entry corrects what the editor shows in the field and what
@@ -8892,8 +8896,8 @@ loading of one spec per session are kept.
   in several hundred texts, and an inconsistent draft shows them where a choice is needed.
 - **Consequences:** an activity saved before this keeps its texts, since H5P stores a text with the activity; the
   editor's own words and new activities get the corrected ones.
-- **Test:** a test names each corrected and added entry with its text, and failed on the files as they were;
-  `npm run content:check` and the texts' coverage tests.
+- **Test:** a test names each corrected and added entry with its text (44 rows), and failed on the files as they
+  were; `npm run content:check` and the texts' coverage tests.
 
 ### D-194 · Step 75: the papers' figures are corrected, and a test holds every pointer to a file and line (NFR-004)
 - **Context:** the review of steps 40–68 (D-188) read the assurance, privacy and operations papers against the
