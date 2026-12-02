@@ -277,6 +277,9 @@ placed, and that students there will see the «not available» page until it is 
 - **Verify:** Integration tests of archiving, restoring, the removal job, and of each list and way in; component tests
   of the confirmation and the «Arkivert» section; a browser test from a Canvas launch; the accessibility suites.
 - **Added (D-181, 2026-12-01):** at the owner's request.
+- **Amended (D-189, 2026-12-02):** the count is of courses where the activity has been opened from Canvas, so the
+  person is told «in at least N courses», and is told about Canvas also when no such course is known: a placement
+  nobody has opened yet is not counted.
 
 #### PROD-017 · SHOULD · S6 · Administration of activities
 A page only admins can open lists every activity with its owner's name, its state (draft, published, or archived with
@@ -375,6 +378,9 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   a decision; the job that gathers the facts only reads, and installs nothing; the checks' own files name a code owner.
 - **Verify:** `tools/factory`'s tests; the workflows' schedules.
 - **Added (D-185, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
+- **Amended (D-188, 2026-12-02):** the weekly facts also prove that each pinned H5P library tag and commit still
+  exists upstream and still is the pinned commit (a decision when not), an operations-calendar date that cannot be
+  read is a decision, and the Scorecard result's scores are printed in the run's log and summary.
 - **Amended (D-187, 2026-12-02):** a monthly health report (`npm run factory:monthly`): the pull requests merged,
   the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
   the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
@@ -392,6 +398,8 @@ that a person on the run's list has not accepted ([docs/ops/software-factory.md]
   than 20 000 characters or handed over without all its comments is refused; the check runs in linear time; the form asks for no name or address.
 - **Verify:** `tools/ticket-check`'s tests.
 - **Added (D-186, 2026-12-02):** at the owner's request (the factory plan of 2026-11-30).
+- **Amended (D-192, 2026-12-02):** an address whose domain starts with a digit is refused too, and a number whose
+  parts are separated by a slash; the image naming `@2x.png` and a version such as `ltijs@7.0.7` still pass.
 
 ---
 
