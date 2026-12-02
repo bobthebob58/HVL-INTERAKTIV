@@ -6278,6 +6278,10 @@ Append one entry per session: date, session, what was done, gate output, and any
         that pointer is re-pointed (none is today).
       The same read found three more editor labels that say «Tidsbruk», and two Nynorsk labels that did not
       follow the corrected words; they are in step 74 above.
+  - **After the pull request was opened (#66):** GitHub's code scanning failed its first run with three alerts of
+    one kind in the new tool: `.replace('\n', …)` changes only the first line break of a text. The texts it is
+    used on hold one line break at most (a range's first and last line), so nothing was shown wrongly; the three
+    calls are `replaceAll` now, which says what is meant.
   - **Accessibility run (D-180):** the register's sentence is inside one test's reach, so
     `a11y/upstreamRegister.a11y.test.ts` ran, and the report was regenerated.
   - **Documents.** D-193 and D-194 (D-194 rewritten after each reading); Q38; the hand-off index, the README's

@@ -65,7 +65,7 @@ export function recordPointers(root) {
       (after[document] ??= {})[pointer.key] = entryOf(text, count);
       const how = was === undefined ? 'added' : 'changed';
       if (recordedText(was) !== text)
-        changes.push(`${document}: ${pointer.key} ${how}: «${text.replace('\n', '» … «')}»`);
+        changes.push(`${document}: ${pointer.key} ${how}: «${text.replaceAll('\n', '» … «')}»`);
       else if (recordedCount(was) !== count)
         changes.push(`${document}: ${pointer.key} named in ${count} places now`);
     }

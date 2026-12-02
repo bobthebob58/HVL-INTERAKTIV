@@ -41,7 +41,7 @@ function listed(root, papers) {
       const lines = trimmedLines(root, pointer.file);
       const there = pointer.from >= 1 && pointer.to < lines.length;
       const text = there
-        ? `«${textAt(lines, pointer.from, pointer.to).replace('\n', '» … «')}»`
+        ? `«${textAt(lines, pointer.from, pointer.to).replaceAll('\n', '» … «')}»`
         : 'not in the file';
       const now =
         pointer.candidates.length > 1 ? `${text} (the path fits several files; this is the first)` : text;

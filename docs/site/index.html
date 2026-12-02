@@ -23816,6 +23816,10 @@ follow the corrected words; they are in step 74 above.</li>
 </li>
 </ul>
 </li>
+<li><strong>After the pull request was opened (#66):</strong> GitHub&#39;s code scanning failed its first run with three alerts of
+one kind in the new tool: <code>.replace(&#39;\n&#39;, …)</code> changes only the first line break of a text. The texts it is
+used on hold one line break at most (a range&#39;s first and last line), so nothing was shown wrongly; the three
+calls are <code>replaceAll</code> now, which says what is meant.</li>
 <li><strong>Accessibility run (D-180):</strong> the register&#39;s sentence is inside one test&#39;s reach, so
 <code>a11y/upstreamRegister.a11y.test.ts</code> ran, and the report was regenerated.</li>
 <li><strong>Documents.</strong> D-193 and D-194 (D-194 rewritten after each reading); Q38; the hand-off index, the README&#39;s

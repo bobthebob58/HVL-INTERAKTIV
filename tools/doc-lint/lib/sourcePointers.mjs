@@ -102,7 +102,7 @@ export function pointerProblem(root, pointer, recorded) {
   if (now.length === 1)
     return `${at}, but the text it was read against is on line ${now[0]} now: run npm run pointers:fix`;
   const where = now.length === 0 ? 'is gone from the file' : `is in ${now.length} places`;
-  return `${at}, but the text it was read against («${recorded.replace('\n', '» … «').slice(0, 80)}») ${where}: read the paper, re-point it, then run npm run pointers:record`;
+  return `${at}, but the text it was read against («${recorded.replaceAll('\n', '» … «').slice(0, 80)}») ${where}: read the paper, re-point it, then run npm run pointers:record`;
 }
 
 /** The problems of one paper; `seen` collects the keys it points at. */
