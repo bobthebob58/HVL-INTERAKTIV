@@ -147,7 +147,9 @@ under «Needs a decision» when it has passed or is within 30 days, and under «
 `YYYY-MM-DD`, or a yearly day as `yearly MM-DD, done YYYY`. **Dates and what falls due only, never a secret or a
 key.** When a one-off step is done, change its date to the next one; when a yearly step is done, change its `done` to
 the year it was done. A yearly step falls due on its day the year after its `done` year, and once that day has passed it
-stays under «Needs a decision», also after New Year, until its `done` names a later year.
+stays under «Needs a decision», also after New Year, until its `done` names a later year. A date the weekly facts
+cannot read (`15.12.2026`, a yearly row without its `done` year, a `done` year still to come) is also listed under
+«Needs a decision» until the row is corrected, so a typing error cannot hide a date (D-188).
 
 | Date | What falls due | Who |
 |---|---|---|

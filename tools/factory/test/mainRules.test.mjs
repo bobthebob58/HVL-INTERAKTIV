@@ -38,7 +38,7 @@ describe('[NFR-009] main’s rules in the weekly facts', () => {
       {
         section: 'fine',
         topic: 'Rules on main',
-        text: 'main still requires a pull request and the check «Session gate», and blocks force-pushes and deletion.',
+        text: 'main still requires a pull request and the check «Session gate», and blocks force-pushes and deletion. Who may bypass these rules is not read: look at Settings → Rules.',
       },
     ]);
   });

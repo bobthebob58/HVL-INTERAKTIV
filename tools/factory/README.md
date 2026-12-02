@@ -11,19 +11,33 @@ The facts come in three sections, in this order:
 
 | Section | What goes there |
 |---|---|
-| **Needs a decision** | An advisory exception or a date in the operations calendar that has passed or falls due within 30 days, or whose date cannot be read; a yearly step whose day, in the year after its `done` year, has passed; a rule on `main` that is gone (a pull request, «Session gate» from GitHub Actions, no force-push, no deletion) |
-| **Watch** | The same dates within 60 days; a newer release than a pin, with the decision whose local fixes it would need rechecked; upstream drafts not yet filed (a draft is filed when its status starts with «Filed»); a source, a pin or a table that could not be read |
+| **Needs a decision** | An advisory exception or a date in the operations calendar that has passed or falls due within 30 days, or whose date cannot be read; a yearly step whose day, in the year after its `done` year, has passed; a rule on `main` that is gone (a pull request, «Session gate» from GitHub Actions, no force-push, no deletion); a pinned H5P tag that is gone upstream or points at another commit than the pin's, or a pinned commit GitHub no longer has (D-188) |
+| **Watch** | The same dates within 60 days; a newer release than a pin, with the decision whose local fixes it would need rechecked; upstream drafts not yet filed (a draft is filed when its status starts with «Filed»); a source, a pin or a table that could not be read; a pin that could not be proven because its source was not read |
 | **All fine** | Everything else, one line per topic |
 
 The run fails when «Needs a decision» has an entry, so GitHub's notice of a failed scheduled run reaches the owner even
 if no report does.
+
+**What the «fine» line for `main`'s rules does not cover:** who may bypass the rules. GitHub's answer for a branch does
+not hold that, so the line says «Who may bypass these rules is not read», and the owner looks at Settings → Rules.
+
+**The pins are proven every week (D-188).** GitHub's Monday runs of CI and Docker restore the saved copies of the H5P
+libraries, so they do not show a tag that H5P deleted or moved. The facts therefore ask each repository for its tags
+with the commit each points at (an annotated tag by the commit it points at) and compare all 120 library pins and H5P
+Core's tag with the pinned commits; the editor and the three libraries pinned by commit alone are asked for through
+GitHub's API. The same tag listing serves the newer releases, so no repository is asked twice.
+
+**The Scorecard score is printed.** The second job runs OpenSSF Scorecard and then
+`node tools/factory/scorecardSummary.mjs scorecard.json`, which prints the overall score and each check's score to the
+log and the run's summary, and one notice (`::notice title=OpenSSF Scorecard::…`) that GitHub's API returns with the
+run's annotations. It prints check names and numbers only, never text from the result.
 
 What it compares, and where the pins are read:
 
 | Pin | Read from | Decision to recheck |
 |---|---|---|
 | `@lumieducation/h5p-server`, `ltijs` | `apps/server/package.json`; newest version from the npm registry | D-003, D-005 |
-| H5P Core's tag, the editor's commit | `tools/h5p-core/fetchCoreClients.sh`; Core's tags (also `moodle-1.28.2` and the like) and the editor's default branch from GitHub | D-022 |
+| H5P Core's tag and its commit, the editor's commit | `tools/h5p-core/fetchCoreClients.sh`; Core's tags (also `moodle-1.28.2` and the like) and the editor's default branch from GitHub | D-022 |
 | The 100 H5P libraries (120 pins) | `tools/h5p-libraries/libraries.manifest.json`, each by its newest pin and within its major version; tags from GitHub | D-078 |
 | The Scorecard image | the comment beside its digest in `.github/workflows/factory.yml` | D-185 |
 
@@ -37,6 +51,8 @@ npx vitest run --project tools tools/factory        # the tests, without network
 
 Behind a proxy that Node does not use by itself, set `NODE_USE_ENV_PROXY=1`. Without `GITHUB_TOKEN` GitHub's API is
 read without a token (enough for a public repository); without a repository named, `main`'s rules are «not read».
+Where GitHub's API cannot be reached for other repositories, the four commit pins read «could not be proven» (to
+watch); the tags are read with git and need no API.
 
 ## The monthly health report (D-187)
 
@@ -83,12 +99,14 @@ number, stops with exit code 2. The report folder (`monthly-report/`, like `week
 | `weeklyRun.mjs` | One run: gathers, writes the two files, adds to the run's summary, and says whether a decision is due |
 | `weeklyFacts.mjs` | Reads the repository's files and asks the sources, one kind after another, eight at a time |
 | `factsReport.mjs` | The Markdown report in its three sections |
-| `factorySources.mjs` | The npm registry, git and GitHub's API, with the address and token rules above |
+| `factorySources.mjs` | The npm registry, git (tags with their commits, heads) and GitHub's API (`main`'s rules, whether a commit exists), with the address and token rules above |
 | `exceptionDates.mjs`, `operationsCalendar.mjs`, `dueDates.mjs` | The advisory exceptions and the runbook's calendar (§4.1), by how soon they fall due |
 | `mainRules.mjs` | `main`'s rules |
 | `upstreamPins.mjs`, `upstreamReleases.mjs` | The pins, and newer releases than them (tests: `upstreamPins.test.mjs`, `upstreamReleases.test.mjs`) |
+| `pinnedCommits.mjs` | Whether upstream still holds each pinned tag and commit as pinned (tests: `pinnedCommits.test.mjs`, `weeklyPins.test.mjs`) |
+| `scorecardSummary.mjs` | Prints Scorecard's result in the second job (test: `scorecardSummary.test.mjs`) |
 | `upstreamDrafts.mjs` | The upstream drafts not yet filed (`docs/upstream/README.md`) |
 | `monthlyCli.mjs`, `monthlyRun.mjs` | `npm run factory:monthly`: the options, and one run that gathers, writes and returns the monthly report |
 | `monthlyReport.mjs` | The monthly report in Markdown, the tickets' count and the fixed security line |
 | `monthlyMerged.mjs`, `monthlyAccessibility.mjs`, `monthlyDependencies.mjs`, `monthlyPapers.mjs` | The monthly sections (tests: `monthlySections.test.mjs`, `monthlyDependencies.test.mjs`, `monthlyReport.test.mjs`) |
-| `test/` | A test file per part, `weeklyReport.test.mjs` for a whole run, and `factoryWorkflows.test.mjs` for the weekly schedules, the runs' concurrency, the facts workflow and `.github/CODEOWNERS` |
+| `test/` | A test file per part, `weeklyReport.test.mjs` and `weeklyPins.test.mjs` for a whole run (with `quietSources.mjs`, sources that answer as pinned and a copy of the files on which nothing is due), and `factoryWorkflows.test.mjs` for the weekly schedules, the runs' concurrency, the facts workflow and `.github/CODEOWNERS` |

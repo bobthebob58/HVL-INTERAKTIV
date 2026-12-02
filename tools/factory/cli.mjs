@@ -12,7 +12,7 @@
  * Tests: tools/factory/test/weeklyReport.test.mjs (./weeklyRun.mjs); the workflow's own run.
  */
 import { parseArgs } from 'node:util';
-import { githubJson, gitHead, gitTags, npmLatest } from './factorySources.mjs';
+import { commitExists, githubJson, gitHead, gitTagCommits, npmLatest } from './factorySources.mjs';
 import { runWeekly } from './weeklyRun.mjs';
 
 const { values } = parseArgs({
@@ -28,8 +28,9 @@ const run = await runWeekly({
   summaryFile: process.env.GITHUB_STEP_SUMMARY,
   sources: {
     npmLatest: (name) => npmLatest(name),
-    gitTags: (address) => gitTags(address),
+    gitTagCommits: (address) => gitTagCommits(address),
     gitHead: (address) => gitHead(address),
+    commitExists: (address, commit) => commitExists(address, commit, { token }),
     mainRules: () => {
       if (!repository) throw new Error('no repository named');
       return githubJson(`/repos/${repository}/rules/branches/main`, { token });

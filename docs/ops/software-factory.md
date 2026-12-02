@@ -21,8 +21,8 @@ merges, never deploys, and never sees a student's data.
 **How:** `ci.yml` and `docker.yml` run on `main` every Monday as well as on every change, and «Weekly facts»
 ([.github/workflows/factory.yml](../../.github/workflows/factory.yml), [tools/factory](../../tools/factory/README.md))
 runs after them: it gathers, with fixed and tested code, what the list below can take from files and public sources,
-and scores the repository with OpenSSF Scorecard. Its run fails when something needs a decision, so GitHub's own notice
-reaches the owner. The AI's weekly run starts from these files. GitHub switches off a public repository's scheduled
+and scores the repository with OpenSSF Scorecard, printing the score to the run's log and summary (D-188). Its run
+fails when something needs a decision, so GitHub's own notice reaches the owner. The AI's weekly run starts from these files. GitHub switches off a public repository's scheduled
 runs after 60 days without activity, so the AI's weekly run also checks that «Weekly facts» ran this week.
 
 - **GitHub runs the fixed checks** on `main`: the full check of every pull request, the accessibility suite with its
@@ -31,6 +31,8 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
 - **The AI then reads the results and looks for:**
   - new releases of H5P Core and the editor, the 100 H5P libraries the content types use (120 pins), `@lumieducation/h5p-server` and
     `ltijs`, and which of our local fixes each would need rechecked (D-003, D-005, D-022);
+  - whether H5P still holds each pinned tag and commit as pinned: a tag deleted or moved upstream needs a decision,
+    since the Monday builds use saved copies of the libraries and would not show it (D-188);
   - documents that have drifted from the code (counts, decision numbers, file references), which the weekly full check
     catches;
   - accepted advisory exceptions that expire soon (at most 120 days, D-145) and the image-size exceptions
@@ -40,7 +42,8 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
   - dates in the operations calendar ([runbook.md](runbook.md) §4.1, kept by HVL IT): next year's pseudonym secret
     ([yearly-purge.md](yearly-purge.md)) and the expiry of the Canvas and Feide keys and certificates, written there as
     dates, never read from the settings or the secrets themselves;
-  - whether `main`'s rules still require a pull request and «Session gate» and block force-pushes and deletion;
+  - whether `main`'s rules still require a pull request and «Session gate» and block force-pushes and deletion (who
+    may bypass the rules is not read; the owner looks at the repository's settings, D-188);
   - once HVL provides a test Canvas, a weekly run of the live Canvas and Feide check (`npm run test:live`).
 - **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«All fine»**. It is short, in
   plain language, and goes by email to the owner, who forwards it to HVL IT.
@@ -139,7 +142,8 @@ An AI that reads tickets and writes code is a new way in. These are the threats 
 | **No one notices that something went wrong** | Every AI action is a commit, a pull request or a comment with its attribution; the weekly report lists them; GitHub keeps the history |
 
 **Done in step 66 (D-185):** an OpenSSF Scorecard run every Monday, a score of the repository's supply-chain practices
-kept as a run file and never published; private vulnerability reporting was already on (since 2026-11-27).
+kept as a run file and never published, and printed in the run since step 69 (D-188); private vulnerability reporting
+was already on (since 2026-11-27).
 **Done in step 67 (D-186):** the note to HVL's data protection officer that the AI processes code and cleaned tickets
 only ([dpo-first-meeting.md](../privacy/dpo-first-meeting.md), R46). **Still to do:** a short risk assessment of the
 factory with HVL IT (Q36).

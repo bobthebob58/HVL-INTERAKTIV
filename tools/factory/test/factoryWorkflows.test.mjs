@@ -1,8 +1,8 @@
 /**
  * Tests the weekly runs and the checks' code owner (D-185): GitHub runs the full check and the image build on `main`
  * every Monday and by hand; «Weekly facts» runs after them with a token that only reads, installs nothing and takes
- * no outside pull request; and CODEOWNERS names the owner for every tool folder a workflow runs and the checks' own
- * files.
+ * no outside pull request; and CODEOWNERS names the owner for every tool folder a workflow runs, the checks' own
+ * files and each workspace's test settings (D-192).
  *
  * Spec: NFR-009
  */
@@ -76,6 +76,20 @@ describe('[NFR-009] GitHub runs the checks on main every week', () => {
     expect(runs).toContainEqual(expect.stringMatching(/^node tools\/factory\/cli\.mjs\b/));
     expect(scorecard.uses).toMatch(/^docker:\/\/ghcr\.io\/ossf\/scorecard-action@sha256:[0-9a-f]{64}$/);
     expect(scorecard.with.publish_results).toBe(false);
+  });
+
+  it('[NFR-009] the score is printed after Scorecard has run, by a step that gets no token (D-188)', () => {
+    // Act
+    const job = workflow('factory.yml').jobs.scorecard.steps;
+    const scored = job.findIndex((step) => String(step.uses).includes('scorecard-action'));
+    const printed = job.findIndex((step) => /scorecardSummary\.mjs/.test(step.run ?? ''));
+    // Assert
+    expect(scored).toBeGreaterThan(-1);
+    expect(printed).toBeGreaterThan(scored);
+    expect(job[printed].run).toBe('node tools/factory/scorecardSummary.mjs scorecard.json');
+    expect(job[printed].if).toBe('always()');
+    expect(job[printed].env).toBeUndefined();
+    expect(job.some((step) => String(step.uses).startsWith('actions/setup-node@'))).toBe(true);
   });
 });
 
@@ -152,5 +166,22 @@ describe('[NFR-009] CODEOWNERS names the owner for the checks themselves', () =>
     expect(checkedPaths()).toContain('tools/dependency-check/');
     expect(checkedPaths()).toContain('tools/h5p-bundle/');
     expect(uncovered).toEqual([]);
+  });
+
+  it('[NFR-009] every workspace’s test settings are covered: they decide what «Session gate» runs', () => {
+    // Arrange
+    const workspaces = ['apps', 'packages'].flatMap((folder) =>
+      readdirSync(new URL(`${folder}/`, ROOT)).map((name) => `${folder}/${name}`),
+    );
+    // Act
+    const settings = workspaces.flatMap((workspace) =>
+      readdirSync(new URL(`${workspace}/`, ROOT))
+        .filter((name) => /^vitest\.[\w.]*config\.\w+$/.test(name))
+        .map((name) => `${workspace}/${name}`),
+    );
+    // Assert
+    expect(settings).toContain('apps/server/vitest.a11y.config.ts');
+    expect(settings.length).toBeGreaterThanOrEqual(7);
+    expect(settings.filter((path) => !rules.some(([pattern]) => covers(pattern, path)))).toEqual([]);
   });
 });

@@ -1,16 +1,18 @@
 /**
  * Tests where the weekly facts look (D-185): the npm registry for a package's newest version, git for a GitHub
- * repository's tags and head, and GitHub's API for `main`'s rules. SECURITY: the job's token goes to `api.github.com`
+ * repository's tags (each with the commit it points at, D-188) and head, and GitHub's API for `main`'s rules and for a
+ * pinned commit. SECURITY: the job's token goes to `api.github.com`
  * only, git is handed only a plain `https://github.com/<owner>/<repo>` address, and nothing runs through a shell.
  *
  * Spec: NFR-009
  */
 import { describe, expect, it, vi } from 'vitest';
 import {
+  commitExists,
   gitEnvironment,
   githubJson,
   gitHead,
-  gitTags,
+  gitTagCommits,
   isGithubRepository,
   npmLatest,
   npmTimes,
@@ -75,15 +77,17 @@ describe('[NFR-009] where the weekly facts look', () => {
     // Arrange
     const run = vi.fn(async () => 'aaa\trefs/tags/1.0.0\nbbb\trefs/tags/v2.0.0\n');
     // Act
-    const tags = await gitTags('https://github.com/h5p/h5p-question', { run });
+    const tags = await gitTagCommits('https://github.com/h5p/h5p-question', { run });
     // Assert
-    expect(tags).toEqual(['1.0.0', 'v2.0.0']);
+    expect([...tags]).toEqual([
+      ['1.0.0', 'aaa'],
+      ['v2.0.0', 'bbb'],
+    ]);
     expect(run).toHaveBeenCalledWith('git', [
       '-c',
       'credential.helper=',
       'ls-remote',
       '--tags',
-      '--refs',
       'https://github.com/h5p/h5p-question',
     ]);
     for (const address of [
@@ -95,9 +99,56 @@ describe('[NFR-009] where the weekly facts look', () => {
       'http://github.com/h5p/x',
     ]) {
       expect(isGithubRepository(address)).toBe(false);
-      await expect(gitTags(address, { run })).rejects.toThrow(/GitHub repository/);
+      await expect(gitTagCommits(address, { run })).rejects.toThrow(/GitHub repository/);
     }
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('[NFR-009] an annotated tag is read by the commit it points at, whichever line comes first', async () => {
+    // Arrange
+    const lines = [
+      '111\trefs/tags/1.0.0',
+      '222\trefs/tags/1.0.0^{}',
+      '444\trefs/tags/2.0.0^{}',
+      '333\trefs/tags/2.0.0',
+    ];
+    const run = vi.fn(async () => `${lines.join('\n')}\nnot a line\n555\trefs/heads/main\n`);
+    // Act
+    const tags = await gitTagCommits('https://github.com/h5p/h5p-question', { run });
+    // Assert
+    expect([...tags]).toEqual([
+      ['1.0.0', '222'],
+      ['2.0.0', '444'],
+    ]);
+  });
+
+  it('[NFR-009] a pinned commit is asked for through GitHub’s API: there, gone, or not read', async () => {
+    // Arrange
+    const commit = 'a'.repeat(40);
+    const status = (code) => vi.fn(async () => ({ ok: code === 200, status: code, json: async () => ({}) }));
+    const there = status(200);
+    // Act
+    const found = await commitExists('https://github.com/h5p/h5p-column.git', commit, {
+      token: 't0k',
+      fetchImpl: there,
+    });
+    // Assert
+    expect(found).toBe(true);
+    expect(there.mock.calls[0][0]).toBe(`https://api.github.com/repos/h5p/h5p-column/commits/${commit}`);
+    for (const code of [404, 422])
+      await expect(
+        commitExists('https://github.com/h5p/h5p-column', commit, { fetchImpl: status(code) }),
+      ).resolves.toBe(false);
+    await expect(
+      commitExists('https://github.com/h5p/h5p-column', commit, { fetchImpl: status(503) }),
+    ).rejects.toThrow(/503/);
+    await expect(
+      commitExists('https://github.com/h5p/h5p-column', 'main', { fetchImpl: there }),
+    ).rejects.toThrow(/commit/);
+    await expect(commitExists('https://evil.example/h5p/x', commit, { fetchImpl: there })).rejects.toThrow(
+      /GitHub repository/,
+    );
+    expect(there).toHaveBeenCalledTimes(1);
   });
 
   it('[NFR-009] a repository’s head is the commit its HEAD names', async () => {

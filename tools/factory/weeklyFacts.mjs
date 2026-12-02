@@ -1,23 +1,27 @@
 /**
  * weeklyFacts — gathers the week's facts from the repository and the sources (D-185): the advisory exceptions, the
- * operations calendar, `main`'s rules, newer releases than the pins and the upstream drafts.
+ * operations calendar, `main`'s rules, newer releases than the pins, whether upstream still holds the pins (D-188)
+ * and the upstream drafts.
  *
  * Why: NFR-009's weekly report opens with what needs a decision. The facts are gathered by fixed code, so the AI's
  *      weekly run starts from the same list a person can rerun, and the list is tested.
  * Spec: NFR-009
  * Invariants:
  *   - A source that fails is caught and reads as «not read» (to watch); it never ends the run.
- *   - At most eight sources are asked at once: the packages, the tags and the heads are read one kind after another,
- *     each kind eight at a time.
+ *   - At most eight sources are asked at once: the packages, the tags, the heads and the pinned commits are read one
+ *     kind after another, each kind eight at a time.
+ *   - Each repository's tags are asked for once, and serve both the newer releases and the proof of the pins.
  *   - Reads files under the repository's root only; writes nothing.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, ./mainRules.mjs, ./upstreamPins.mjs,
- *   ./upstreamReleases.mjs, ./upstreamDrafts.mjs, ./cli.mjs; ./monthlyRun.mjs uses `readAll` (D-187).
+ *   ./upstreamReleases.mjs, ./pinnedCommits.mjs, ./upstreamDrafts.mjs, ./cli.mjs; ./monthlyRun.mjs uses `readAll`
+ *   (D-187).
  * Tests: tools/factory/test/weeklyReport.test.mjs, tools/factory/test/monthlyReport.test.mjs
  */
 import { readFileSync } from 'node:fs';
 import { exceptionFacts } from './exceptionDates.mjs';
 import { rulesFacts } from './mainRules.mjs';
 import { calendarFacts, calendarRows } from './operationsCalendar.mjs';
+import { commitKey, pinFacts, pinsToProve } from './pinnedCommits.mjs';
 import { draftFacts } from './upstreamDrafts.mjs';
 import { readPins } from './upstreamPins.mjs';
 import { upstreamFacts } from './upstreamReleases.mjs';
@@ -62,8 +66,9 @@ export async function readAll(keys, read) {
 
 /**
  * Gathers the week's facts.
- * @param {{ root: URL, today: string, sources: { npmLatest: Function, gitTags: Function, gitHead: Function,
- *   mainRules: Function } }} context - The repository's root, today (`YYYY-MM-DD`) and where to look.
+ * @param {{ root: URL, today: string, sources: { npmLatest: Function, gitTagCommits: Function, gitHead: Function,
+ *   commitExists: Function, mainRules: Function } }} context - The repository's root, today (`YYYY-MM-DD`) and where
+ *   to look.
  * @returns {Promise<{ section: string, topic: string, text: string }[]>} The facts, by topic.
  */
 export async function collectWeeklyFacts({ root, today, sources }) {
@@ -85,14 +90,20 @@ export async function collectWeeklyFacts({ root, today, sources }) {
     pins.npm.map((pin) => pin.name),
     sources.npmLatest,
   );
-  const tags = await readAll(tagged, sources.gitTags);
+  const tagCommits = await readAll(tagged, sources.gitTagCommits);
+  const tags = new Map([...tagCommits].map(([repository, commits]) => [repository, [...commits.keys()]]));
   const heads = await readAll(headed, sources.gitHead);
+  const byCommit = new Map(pinsToProve(pins).byCommit.map((pin) => [commitKey(pin), pin]));
+  const commits = await readAll([...byCommit.keys()], (key) =>
+    sources.commitExists(byCommit.get(key).repository, byCommit.get(key).commit),
+  );
   const rules = await attempt(() => sources.mainRules());
   return [
     ...exceptionFacts(JSON.parse(read('tools/dependency-check/audit-exceptions.json')), today),
     ...calendarFacts(calendarRows(read('docs/ops/runbook.md')), today),
     ...rulesFacts(rules),
     ...upstreamFacts(pins, { npm, tags, heads }),
+    ...pinFacts(pins, { tagCommits, commits }),
     ...draftFacts(read('docs/upstream/README.md')),
   ];
 }
