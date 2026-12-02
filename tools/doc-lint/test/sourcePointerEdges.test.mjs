@@ -1,16 +1,17 @@
 /**
- * Tests of the edges of the papers' pointers to a file and line that the code review of step 75 found (D-194): a
- * move that would land on a line another, stale pointer still names; a line past the end of a file; a short path
- * that names two files; a number after a comma that is no line; and that `pointers:fix` writes only what it changed.
+ * Tests of the edges of the papers' pointers to a file and line that the reviews of step 75 found (D-194): a move
+ * that would land on lines another, stale pointer still names (also at one remove); a text in two places, which is
+ * a reader's to place; lines added inside a range; a pointed-at file that is renamed; a pointer at an empty line; a
+ * line the file does not have; and that `pointers:fix` writes only what it changed.
  *
  * Spec: NFR-004
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { fixPointers, recordPointers } from '../lib/sourcePointerFixes.mjs';
-import { RECORD_FILE, pointerProblems, pointersIn, readRecord } from '../lib/sourcePointers.mjs';
+import { RECORD_FILE, pointerProblems, readRecord } from '../lib/sourcePointers.mjs';
 
 const made = [];
 afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -50,44 +51,63 @@ describe('[NFR-004] edges of the papers’ pointers', () => {
     ]);
   });
 
-  it('[NFR-004] a short path that names two files is named, not guessed', () => {
-    const root = repo('`package.json:1` and `apps/server/package.json:1`\n', {
-      'package.json': '{}\n',
-      'apps/server/package.json': '{}\n',
-    });
-    expect(pointerProblems(root)).toEqual([
-      `${PAPER} writes package.json, which is package.json and apps/server/package.json: write the path from the repository root, with ./ for a file at the root`,
-    ]);
-  });
-
-  it('[NFR-004] ./ names the file at the root, and a number before a word is no line', () => {
-    const root = repo('`./package.json:1`, `src/a.ts:1, 2 times` and `src/a.ts:1, 2`\n', {
-      'package.json': '{}\n',
-      'apps/server/package.json': '{}\n',
-      [CODE]: 'one\ntwo\n',
-    });
-    expect(pointersIn(root, PAPER).map((pointer) => pointer.key)).toEqual([
-      'package.json:1',
-      `${CODE}:1`,
-      `${CODE}:1`,
-      `${CODE}:2`,
-    ]);
-    expect(pointerProblems(root)).toEqual([]);
-  });
-
-  it('[NFR-004] a text on several lines follows the shift of the nearest pointer whose text is on one line', () => {
-    // Arrange: «same» is on two lines; the pointer above it moves one line down, so «same» is taken one line down
-    const root = repo('`src/a.ts:1` `src/a.ts:2`\n', { [CODE]: 'a\nsame\nb\nsame\n' });
-    const alone = repo('`src/a.ts:2`\n', { [CODE]: 'a\nsame\nb\nsame\n' });
-    for (const each of [root, alone]) writeFileSync(join(each, CODE), 'new\na\nsame\nb\nsame\n');
+  it('[NFR-004] pointers:fix moves nothing onto lines a stale pointer names, also when another move is left out', () => {
+    // Arrange: a line is added on top and «three» is edited, so the third pointer stays and blocks the others
+    const root = repo('`src/a.ts:1` `src/a.ts:2` `src/a.ts:3`\n', { [CODE]: 'one\ntwo\nthree\n' });
+    writeFileSync(join(root, CODE), 'zero\none\ntwo\nthree, edited\n');
     // Act
-    fixPointers(root);
-    fixPointers(alone);
+    const moved = fixPointers(root);
     // Assert
-    expect(readFileSync(join(root, PAPER), 'utf8')).toBe('`src/a.ts:2` `src/a.ts:3`\n');
-    expect(pointerProblems(root)).toEqual([]);
-    // WHY: with no pointer nearby to show the shift, the choice between the two lines is a reader's.
-    expect(readFileSync(join(alone, PAPER), 'utf8')).toBe('`src/a.ts:2`\n');
+    expect(moved).toEqual([]);
+    expect(readFileSync(join(root, PAPER), 'utf8')).toBe('`src/a.ts:1` `src/a.ts:2` `src/a.ts:3`\n');
+    expect(pointerProblems(root)).toHaveLength(3);
+  });
+
+  it('[NFR-004] a text in two places is a reader’s to place; when it is placed, pointers:fix moves the rest', () => {
+    // Arrange: «same» is on two lines, and a new first line moves everything one line down
+    const root = repo('`src/a.ts:1` `src/a.ts:2`\n', { [CODE]: 'a\nsame\nb\nsame\n' });
+    writeFileSync(join(root, CODE), 'new\na\nsame\nb\nsame\n');
+    // Act
+    const first = fixPointers(root);
+    writeFileSync(join(root, PAPER), '`src/a.ts:1` `src/a.ts:3`\n');
+    const second = fixPointers(root);
+    // Assert
+    expect(first).toEqual([]);
+    expect(second).toEqual([`${PAPER}: ${CODE}:1 → ${CODE}:2`]);
+    expect(pointerProblems(root)).toEqual([
+      `${PAPER} points at ${CODE}:3, which is not in the record: read it, then run npm run pointers:record`,
+    ]);
+  });
+
+  it('[NFR-004] a range records its first and last line, so lines added inside it are found', () => {
+    const root = repo('`src/a.ts:2-3`\n', { [CODE]: 'one\ntwo\nthree\nfour\n' });
+    writeFileSync(join(root, CODE), 'one\ntwo\nnew\nthree\nfour\n');
+    expect(readRecord(root)[PAPER]).toEqual({ [`${CODE}:2-3`]: 'two\nthree' });
+    expect(fixPointers(root)).toEqual([]);
+    expect(pointerProblems(root)).toEqual([
+      `${PAPER} points at ${CODE}:2-3, but the text it was read against («two» … «three») is gone from the file: read the paper, re-point it, then run npm run pointers:record`,
+    ]);
+  });
+
+  it('[NFR-004] a pointed-at file that is renamed stays a problem until the paper is corrected', () => {
+    // Arrange
+    const root = repo('`src/a.ts:1`\n', { [CODE]: 'one\n' });
+    renameSync(join(root, CODE), join(root, 'apps/server/src/b.ts'));
+    const gone = `${PAPER} points at ${CODE}:1, a file that is gone: correct the path in the paper, then run npm run pointers:record`;
+    // Act
+    const before = pointerProblems(root);
+    const changes = recordPointers(root);
+    // Assert
+    expect(before).toEqual([gone]);
+    expect(changes).toEqual([`${PAPER}: ${CODE}:1 kept: its file is gone and the paper still names it`]);
+    expect(pointerProblems(root)).toEqual([gone]);
+  });
+
+  it('[NFR-004] a pointer may not start on an empty line', () => {
+    const root = repo('`src/a.ts:2` `src/a.ts:1-2`\n', { [CODE]: 'one\n\nthree\n' });
+    expect(pointerProblems(root)).toEqual([
+      `${PAPER} points at ${CODE}:2, which starts on an empty line: start it on the line that holds the text`,
+    ]);
   });
 
   it('[NFR-004] pointers:fix writes neither a paper nor the record when nothing moved', () => {

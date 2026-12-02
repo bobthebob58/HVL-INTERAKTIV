@@ -31,6 +31,7 @@
     "check:filesize": "node tools/doc-lint/docLint.mjs --only=file-size",
     "pointers:check": "node tools/doc-lint/sourcePointersCli.mjs --check",
     "pointers:fix": "node tools/doc-lint/sourcePointersCli.mjs --fix",
+    "pointers:list": "node tools/doc-lint/sourcePointersCli.mjs --list",
     "pointers:record": "node tools/doc-lint/sourcePointersCli.mjs --record",
     "check:pins": "node tools/dependency-check/checkPins.mjs",
     "check:licences": "node tools/dependency-check/checkLicences.mjs",

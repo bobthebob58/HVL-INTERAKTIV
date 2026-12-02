@@ -44,8 +44,7 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
   it('[NFR-004] a pointer is held when its path is a file here; a range list is one pointer per range', () => {
     // Arrange
     const root = repo({
-      [PAPER]:
-        'See `src/a.ts:2`, `apps/server/src/a.ts:1-2,4`, `src/a.ts:1, 3–4` and `ltijs/x.js:9`; src/a.ts:3.\n',
+      [PAPER]: 'See `src/a.ts:2`, `apps/server/src/a.ts:1-2,4`, `src/a.ts:1, 3–4` and `ltijs/x.js:9`.\n',
       'docs/DECISIONS.md': 'On its day: `src/a.ts:3`.\n',
       'docs/reference/other.md': 'Upstream: `src/a.ts:3`.\n',
       [CODE]: code('one', 'two', 'three', 'four'),
@@ -83,7 +82,7 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
     expect(problems[0]).toContain(
       `${CODE}:2, but the text it was read against («two») is gone from the file`,
     );
-    expect(problems[1]).toContain(`${CODE}:3, but the text it was read against («three») is on 2 lines`);
+    expect(problems[1]).toContain(`${CODE}:3, but the text it was read against («three») is in 2 places`);
     expect(problems[2]).toContain(`${CODE}:1, which is not in the record`);
     expect(problems[3]).toContain(`${CODE}:9, which the file does not have`);
   });
@@ -112,7 +111,7 @@ describe('[NFR-004] the papers’ pointers to a file and line', () => {
     expect(paperOf(root)).toBe('First `src/a.ts:4–5, 7`, then `src/a.ts:3`.\n');
     expect(moved).toHaveLength(3);
     expect(readRecord(root)[PAPER]).toEqual({
-      [`${CODE}:4-5`]: 'two',
+      [`${CODE}:4-5`]: 'two\nthree',
       [`${CODE}:7`]: 'five',
       [`${CODE}:3`]: 'one',
     });
@@ -187,8 +186,8 @@ describe('[NFR-004] this repository’s papers', () => {
     // Act
     const held = heldDocuments(ROOT).flatMap((document) => pointersIn(ROOT, document));
     // Assert
-    // WHY: a scan that finds nothing would pass; the papers held some 350 pointers when this was written.
-    expect(held.length).toBeGreaterThan(250);
+    // WHY: a scan that finds nothing would pass; the papers held some 480 pointers when this was written.
+    expect(held.length).toBeGreaterThan(400);
     expect(pointerProblems(ROOT)).toEqual([]);
   });
 });
