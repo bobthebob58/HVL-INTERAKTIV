@@ -10,15 +10,15 @@ the ticket only after «godteke».
 
 | Refused («avvist») when | Words in the verdict |
 |---|---|
-| Title, text and comments together are over 20 000 characters (checked first, nothing longer is read) | for lang (over 20 000 teikn) |
+| Title, text and comments together are over 20 000 characters, each text counted once by the longest form GitHub gave it in (checked first, nothing longer is read) | for lang (over 20 000 teikn) |
 | The ticket is closed | lukka |
 | It has the label `tryggleik` or `security`: a security problem goes to the private channel, never to the AI | merkt som tryggleiksproblem (send til den private kanalen) |
 | It has no label `klar` | ikkje godteken |
 | The latest time `klar` was set, it was set by a login not on the list (an empty list accepts no one) | godteken av ein som ikkje står på lista |
 | The ticket changed after it was accepted: its `updated_at` is more than two seconds after `klar` was set (setting a label updates it in the same second), or a comment was written or changed after that | endra etter at ho vart godteken (set «klar» på nytt) |
 | GitHub's comment count is more than the comments handed over | ikkje alle kommentarane er med |
-| An e-mail address or a Feide ID in the title, the text (`body`, `body_text` or `body_html`) or a comment: an address character before an `@` and a place after it (a name, a dot and a last part of two or more letters); also `(at)`, `[at]`, `{at}`, `(krøllalfa)`, `%40`, the word `at`, `(dot)`, `[.]`, `(punktum)`, the word `dot`, spaces, tabs or line breaks around the `@`, a space around a dot before small letters, look-alike signs (Unicode NFKC) and invisible format characters. Not an address: `@ 14.30`, `ltijs@7.0.7`, `@hvl. Takk` | e-postadresse eller Feide-ID |
-| Digits in groups with up to three spaces, dots, hyphens or dashes between them that together make 11 digits whose first six can be a date of birth (day 01–31 or 41–71, month 01–12, 41–52 or 81–92), whatever the control digits: `010190 12345`, `01.01.90 12345`, `010190 123 45` | noko som kan vere eit fødselsnummer, D-nummer eller H-nummer |
+| An e-mail address or a Feide ID in the title, the text (`body`, `body_text` or `body_html`) or a comment: an address character before an `@` and a place after it (a name that starts with a letter, a dot and a last part of two or more letters); also `(at)`, `[at]`, `{at}`, `(krøllalfa)`, `%40`, `(dot)`, `[.]`, `(punktum)`, the word `dot`, spaces, tabs or line breaks around the `@`, a space around a dot before small letters, look-alike signs (Unicode NFKC) and invisible format characters; the word `at` when the word before holds a dot, an underscore or a digit, or `dot` follows the next word. Not an address: `@ 14.30`, `ltijs@7.0.7`, `bilete@2x.png`, `@hvl. Takk`, `veit at bilete.jpg` | e-postadresse eller Feide-ID |
+| Digits in groups with up to three spaces, dots, hyphens or dashes between them, in a shape a number is written in (11 together, or six as one group or three of two, then five as one group, three and two, or two and three), whose first six can be a date of birth (day 01–31 or 41–71, month 01–12, 41–52 or 81–92), whatever the control digits: `010190 12345`, `01.01.90 12345`, `010190 123 45` | noko som kan vere eit fødselsnummer, D-nummer eller H-nummer |
 
 The verdict names only these reasons. It never prints the text it found, and never says who set a label.
 
@@ -68,4 +68,4 @@ with `tools/issue-forms`' rules. Where the place is and who may accept tickets s
 | `ticketRules.mjs` | The rules above: length, state, labels, who accepted, and personal data; the verdict's words |
 | `personalData.mjs` | Finds an address or a possible national identity number, in linear time |
 | `ticket-form.yml`, `ticket-chooser.yml` | The ticket form, in Nynorsk, and the chooser that turns blank tickets off |
-| `test/` | `personalData.test.mjs`, `ticketRules.test.mjs`, `realReport.test.mjs` (D-156's real report text with the facts the page gathers, from four browsers, in the portal and Canvas, in three languages), `ticketCli.test.mjs`, `ticketForm.test.mjs`, and `linearPatterns.test.mjs`, which runs the slow-pattern lint rules of D-127 on the check's own files |
+| `test/` | `personalData.test.mjs`, `ticketRules.test.mjs`, `realReport.test.mjs` (D-156's real report text with the facts the page gathers, from seven browsers, in the portal and Canvas, in three languages), `ticketCli.test.mjs`, `ticketForm.test.mjs`, and `linearPatterns.test.mjs`, which runs the slow-pattern lint rules of D-127 on the check's own files |

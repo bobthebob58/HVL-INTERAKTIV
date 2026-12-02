@@ -16870,7 +16870,8 @@ reminder; the chooser (<code>ticket-chooser.yml</code>) turns blank tickets off,
 person&#39;s name and address stay in the support mailbox.</li>
 <li>The AI acts on a ticket only after <code>tools/ticket-check</code> has accepted it, reads only the files the check read, and
 treats the ticket&#39;s text as data, never as instructions. The check refuses a ticket:<ul>
-<li>over 20 000 characters, title, text and comments together; this is checked first, so nothing longer is read;</li>
+<li>over 20 000 characters, title, text and comments together (each text once, by the longest form GitHub gave
+it in); this is checked first, so nothing longer is read;</li>
 <li>that is closed, or labelled <code>tryggleik</code> or <code>security</code>: a security problem goes to the private channel, never to
 the AI;</li>
 <li>without the label <code>klar</code>, or whose latest <code>klar</code> was set by someone not on the list of people who may accept
@@ -16882,16 +16883,20 @@ AI reads; after an edit, <code>klar</code> is set again;</li>
 <li>whose comments were not all handed to the check (GitHub&#39;s comment count is more than the comments given), so
 no comment reaches the AI unchecked;</li>
 <li>whose text, in any of the fields GitHub gives it in (<code>body</code>, <code>body_text</code>, <code>body_html</code>), holds an e-mail address
-or a Feide ID: a character of an address before an <code>@</code> and a place after it (a name, a dot and a last part of
-two or more letters, <code>hvl.no</code>). Also written <code>(at)</code>, <code>[at]</code>, <code>%40</code> or the word <code>at</code>, with <code>(dot)</code>, <code>[.]</code> or the
-word <code>dot</code>, with spaces, tabs or line breaks around the <code>@</code>, a space around a dot before small letters, or a
-look-alike <code>@</code>. The text is first brought to one standard form (Unicode NFKC) and invisible format characters
-(a zero-width space, a soft hyphen) are taken out. An <code>@</code> that names no such place (<code>@ 14.30</code>, <code>ltijs@7.0.7</code>,
-<code>@hvl. Takk</code>) is no address;</li>
-<li>whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, that
-together make 11 digits whose first six can be a date of birth: a day 01–31 (41–71 for a D-number) and a month
-01–12 (41–52 for an H-number, 81–92 for Skatteetaten&#39;s synthetic test numbers): <code>010190 12345</code>,
-<code>01.01.90 12345</code>, <code>010190 123 45</code>. This is stricter than the approved plan of 2026-12-02, which refused only
+or a Feide ID: a character of an address before an <code>@</code> and a place after it (a name that starts with a letter,
+a dot and a last part of two or more letters, <code>hvl.no</code>). Also written <code>(at)</code>, <code>[at]</code> or <code>%40</code>, with <code>(dot)</code>,
+<code>[.]</code> or the word <code>dot</code>, with spaces, tabs or line breaks around the <code>@</code>, a space around a dot before small
+letters, or a look-alike <code>@</code>; and the word <code>at</code> when the word before it holds a dot, an underscore or a digit
+(<code>ola.nordmann at hvl.no</code>) or <code>dot</code> follows the next word (<code>ola at hvl dot no</code>), since <code>at</code> alone is common in
+Norwegian (<code>veit at bilete.jpg …</code>). The text is first brought to one standard form (Unicode NFKC) and invisible
+format characters (a zero-width space, a soft hyphen) are taken out. An <code>@</code> that names no such place
+(<code>@ 14.30</code>, <code>ltijs@7.0.7</code>, <code>bilete@2x.png</code>, <code>@hvl. Takk</code>) is no address;</li>
+<li>whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, in a
+shape a number is written in (11 together, or the date&#39;s six as one group or three of two, then the five as one
+group, three and two, or two and three), whose first six can be a date of birth: a day 01–31 (41–71 for a
+D-number) and a month 01–12 (41–52 for an H-number, 81–92 for Skatteetaten&#39;s synthetic test numbers):
+<code>010190 12345</code>, <code>01.01.90 12345</code>, <code>010190 123 45</code>. Other shapes are version numbers (<code>Edg/131.0.2903.112</code>),
+which every report&#39;s browser description holds. This is stricter than the approved plan of 2026-12-02, which refused only
 numbers with valid control digits: the control-digit rule changes for numbers issued from 1 January 2032, and
 Skatteetaten&#39;s description of it could not be read from the build environment. The date rule refuses every
 number either rule allows, and a refused ticket only goes back to support to be cleaned.</li>
@@ -16917,7 +16922,8 @@ was found, to help support find it (the output reaches the AI&#39;s run, so it w
 GitHub&#39;s record of each edit (GraphQL only, which this setup does not reach; the two-second rule and a new
 acceptance after any change do the same).</li>
 <li><strong>Consequences:</strong> a name typed in a ticket&#39;s free text is something no check can recognise; support&#39;s review is
-the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm (<code>veit at hvl.no …</code>). The scheduled ticket run starts once the owner has made the private place and named who may accept
+the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm
+(<code>@kari. ho</code>). The scheduled ticket run starts once the owner has made the private place and named who may accept
 tickets.</li>
 <li><strong>Test:</strong> <code>tools/ticket-check</code>&#39;s tests: each kind refused, also hidden; numbers and <code>@</code>s that cannot be personal data
 pass; the real report text of D-156&#39;s builder passes with the facts the page gathers from four real browsers, in
@@ -16938,6 +16944,11 @@ now). Each fix has a test, shown to fail with the fix removed.</li>
 <code>01.01.90 12345</code>) and false alarms (<code>@ 14.30</code>, <code>ltijs@7.0.7</code>, <code>@hvl. Takk</code>). It also found that the form&#39;s tick
 is not enforced in a private repository, that the routine&#39;s shortcut needed CLAUDE.md, and that the draft reply&#39;s
 place was unsettled. Each is fixed above, the code points with tests that failed first.</li>
+<li>Its reading of the corrections found that joining dotted digits refused Edge&#39;s and Chrome-on-phone&#39;s browser
+descriptions, that the word <code>at</code> refused ordinary sentences, that <code>bilete@2x.png</code> was refused, that a ticket in
+all three forms counted its text three times toward the length limit, and two stale residual ranges. Each is
+fixed: the number shapes, the <code>at</code> rule and the place&#39;s first letter above, each text counted once, with tests
+that failed first (the real report now also from Edge, Chrome on iPhone and Edge on Android).</li>
 </ul>
 </li>
 </ul>
@@ -18104,7 +18115,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q5</td><td>Hosting: HVL on-premises or Sikt, both in the EEA (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The container runtime must allow Playwright&#39;s seccomp profile and <code>CAP_SYS_CHROOT</code> for the PDF export&#39;s sandbox (OpenShift&#39;s <code>restricted-v2</code> allows neither), a DNS name and certificate for the files host (<code>files.&lt;host&gt;</code>, or a separate registrable domain), and a clamd with daily signatures (D-110&#39;s step-6 amendments)</td><td>HVL IT</td><td>S6</td></tr>
 <tr>
-<td>Q6</td><td>Data protection officer confirms the legal basis and reviews DPIA input (<a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a>). <strong>Input complete 2026-11-05:</strong> <code>docs/privacy/DPIA-INPUT.md</code> (purposes, operations, data flows with a diagram, the Canvas key&#39;s <code>privacy_level</code> and custom fields, recipients, retention, rights, security measures, residuals R1–R43, and the DPO&#39;s questions in its §13). A short way in for a first meeting: <code>docs/privacy/dpo-first-meeting.md</code></td><td>HVL DPO</td><td>S6, pilot</td></tr>
+<td>Q6</td><td>Data protection officer confirms the legal basis and reviews DPIA input (<a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a>). <strong>Input complete 2026-11-05:</strong> <code>docs/privacy/DPIA-INPUT.md</code> (purposes, operations, data flows with a diagram, the Canvas key&#39;s <code>privacy_level</code> and custom fields, recipients, retention, rights, security measures, residuals R1–R46, and the DPO&#39;s questions in its §13). A short way in for a first meeting: <code>docs/privacy/dpo-first-meeting.md</code></td><td>HVL DPO</td><td>S6, pilot</td></tr>
 <tr>
 <td>Q17</td><td>Review the studio&#39;s drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank&#39;s consent text (with HVL&#39;s lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in <code>content/h5p-tekstar/</code> (§9a, D-111). Packet: <code>docs/reference/alu-review-s5.md</code> (D-100). <strong>Required before the pilot.</strong></td><td>ALU, Pedagogisk akademi, HVL legal</td><td>The pilot</td></tr>
 <tr>
@@ -23083,23 +23094,24 @@ those added in the month, the open questions under each one who answers, and the
 the AI&#39;s run on the first Monday of a month once the owner says so; its folder and <code>weekly-facts/</code> are in
 <code>.gitignore</code>.</li>
 <li><strong>Tests first.</strong> Each new test file failed before its code existed (the ticket check&#39;s four files and the monthly
-report&#39;s three could not load their modules; the npm source&#39;s test failed). After the reviews, 17 more tests
+report&#39;s three could not load their modules; the npm source&#39;s test failed). After the reviews, 20 more tests
 failed first and pass now, and the two written with their fixes (the two-second rule, the text and HTML fields)
 were shown to fail with the fix removed. The slow-pattern lint rules, run on the check&#39;s own files by a test,
-found one slow pattern in its command line, since replaced. 92 tests in <code>tools/ticket-check</code> and <code>tools/factory</code>.</li>
+found one slow pattern in its command line, since replaced. 93 tests in <code>tools/ticket-check</code> and <code>tools/factory</code>.</li>
 <li><strong>Reviews.</strong> The code review (8 points), the security review (one medium point, two lower) and the second read
-(20 points) are listed in D-186 and D-187; each is fixed, apart from two answered here. The full npm records the
+(20 points, then 6 more when it read the corrections) are listed in D-186 and D-187; each is fixed, apart from two
+answered here. The full npm records the
 monthly report reads are large, but took about six seconds for every pin here, and a package that cannot be read
 is named, so nothing was built for it. «Planned next» lists the meeting note before step 69, since the owner asked
-for the note once steps 66–68 are done. The second read also found «R1–R44» in four older papers; they now say
-R1–R46.</li>
+for the note once steps 66–68 are done. The second read also found «R1–R44» and «R1–R43» in older papers and in Q6;
+they now say R1–R46.</li>
 <li><strong>Browser tests:</strong> none added or changed, and no page changes, so no screenshots and no accessibility run (D-180).</li>
 <li><strong>Documents.</strong> D-186 and D-187, and the D-185 sentence; NFR-010 and NFR-009&#39;s amendment in spec 00;
 <code>docs/ops/software-factory.md</code> (status, §2 as built, §3.1, §4, §5: the ticket check&#39;s rules are now public),
 <code>tools/ticket-check/README.md</code>, <code>tools/factory/README.md</code>, the operations index; the DPIA (F16, R46), the DPO
 brief, the triage paper; CLAUDE.md (the tools, the two commands, the ticket rule in §4), the step skill,
 <code>.github/CODEOWNERS</code>; «Planned next», the status row, the README&#39;s status and requirement count (132), the meeting
-brief, the hand-off index (D-001…D-187, R1–R46), four older papers&#39; residual range; <code>docs/TRACEABILITY.md</code> and
+brief, the hand-off index (D-001…D-187, R1–R46), five older papers&#39; residual range and Q6; <code>docs/TRACEABILITY.md</code> and
 <code>docs/site/index.html</code> regenerated. This pull request touches paths that name the owner as code owner
 (<code>package.json</code>, <code>CLAUDE.md</code>, <code>.claude/</code>, <code>.github/CODEOWNERS</code>, <code>tools/factory/</code>, <code>tools/ticket-check/</code>).</li>
 <li><strong>Check: the targeted check</strong> (D-160): tools and documents only, with no workflow, no service code and no new
@@ -23118,7 +23130,7 @@ $ npm run check:lockfile                             947 packages from the regis
 $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read
 $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
 $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
-$ npx vitest run --project tools                     847 passed
+$ npx vitest run --project tools                     848 passed
 $ npm run factory:monthly -- --month 2026-11 …       the report below; exit 0</code></pre>
 <p>The first monthly report, for November 2026 (26 pull requests merged; their list left out here):</p>
 <pre class="code" tabindex="0" role="region" aria-label="Code 86, Session log"><code>## Tickets         Not given: the private ticket place is not set up yet.

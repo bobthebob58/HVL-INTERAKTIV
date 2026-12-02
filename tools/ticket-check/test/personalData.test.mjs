@@ -31,6 +31,8 @@ describe('[NFR-010] e-mail addresses and Feide IDs in a ticket', () => {
       'ola\u200b@hvl.no',
       'ola@hvl\u00ad.no',
       'ola@hvl[.]no',
+      'ola at\nhvl dot no',
+      'olanor_2 at hvl.no',
       'ola   @   hvl.no',
     ];
     // Act and assert
@@ -50,6 +52,9 @@ describe('[NFR-010] e-mail addresses and Feide IDs in a ticket', () => {
       'Trykk på @ knappen. Så skjedde det',
       'Møte @ 14.30',
       'Versjonane ltijs@7.0.7 og h5p-server@10.0.4',
+      'Eg veit at bilete.jpg er for stort',
+      'Det står at H5P.InteractiveVideo ikkje lastar',
+      'Fila heiter bilete@2x.png',
     ];
     // Act and assert
     for (const text of plain) expect(personalDataKinds(text), text).toEqual([]);
@@ -96,6 +101,11 @@ describe('[NFR-010] national identity numbers in a ticket', () => {
       'Vindauge: 1280 × 720',
       'Linux; Android 14; SM-S918B Build/UP1A.231005.007',
       'Dato 2026-12-02, klokka 10.15.51',
+      'Edg/131.0.2903.112',
+      'Edg/141.0.3537.157',
+      'CriOS/131.0.6778.134 Mobile/15E148',
+      'Chrome/131.0.6778.135 Mobile Safari/537.36 EdgA/131.0.2903.87',
+      'IP 10.12.01.123',
     ];
     // Act and assert
     for (const text of numbers) expect(personalDataKinds(text), text).toEqual([]);

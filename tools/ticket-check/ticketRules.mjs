@@ -7,7 +7,8 @@
  *      run does not depend on the AI judging a ticket it has not yet read.
  * Spec: NFR-010
  * Invariants:
- *   - A ticket over `MAX_CHARACTERS` (title, text and comments together) is refused before any of its text is read.
+ *   - A ticket over `MAX_CHARACTERS` (title, text and comments together, each text counted once, by the longest of the
+ *     forms GitHub gave it in) is refused before any of its text is read.
  *   - A ticket is accepted when it carries the label `klar` and the latest time `klar` was set, in GitHub's record of
  *     the ticket, was by a login on the list (compared without case), at a time the record states. A list that is
  *     empty accepts no one.
@@ -95,11 +96,13 @@ export function checkTicket({ ticket, events, comments = [], accepters }) {
     throw new TypeError('the events, comments and logins must be lists');
   }
   // PRIVACY: every text field is read, whichever form GitHub answered in, so none reaches the AI unchecked.
-  const texts = [
-    ticket.title,
-    ...[ticket, ...comments].flatMap((item) => TEXT_FIELDS.map((field) => item?.[field])),
-  ].filter((text) => typeof text === 'string');
-  if (texts.reduce((sum, text) => sum + text.length, 0) > MAX_CHARACTERS) {
+  const fields = (item) =>
+    TEXT_FIELDS.map((field) => item?.[field]).filter((text) => typeof text === 'string');
+  const items = [ticket, ...comments].map(fields);
+  const texts = [ticket.title, ...items.flat()].filter((text) => typeof text === 'string');
+  // WHY: GitHub's full answer gives one text in three forms; each ticket or comment counts once, by its longest form.
+  const length = items.reduce((sum, forms) => sum + Math.max(0, ...forms.map((text) => text.length)), 0);
+  if (String(ticket.title ?? '').length + length > MAX_CHARACTERS) {
     return { accepted: false, reasons: ['tooLong'] };
   }
   const labels = (Array.isArray(ticket.labels) ? ticket.labels : []).map(labelName);

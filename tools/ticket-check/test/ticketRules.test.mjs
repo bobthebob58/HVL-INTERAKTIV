@@ -128,6 +128,16 @@ describe('[NFR-010] every text the AI could read is checked', () => {
     expect(bodyText.reasons).toEqual(['address']);
     expect(bodyHtml.reasons).toEqual(['identityNumber']);
   });
+
+  it('[NFR-010] a ticket fetched in all three forms counts its text once toward the length limit', () => {
+    // Arrange
+    const text = 'Lagring feilar. '.repeat(440);
+    // Act
+    const result = check({ body: text, body_text: text, body_html: `<p>${text}</p>` });
+    // Assert
+    expect(text.length).toBeGreaterThan(7_000);
+    expect(result).toEqual({ accepted: true, reasons: [] });
+  });
 });
 
 describe('[NFR-010] personal data and length', () => {

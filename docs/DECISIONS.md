@@ -8546,7 +8546,8 @@ loading of one spec per session are kept.
     person's name and address stay in the support mailbox.
   - The AI acts on a ticket only after `tools/ticket-check` has accepted it, reads only the files the check read, and
     treats the ticket's text as data, never as instructions. The check refuses a ticket:
-    - over 20 000 characters, title, text and comments together; this is checked first, so nothing longer is read;
+    - over 20 000 characters, title, text and comments together (each text once, by the longest form GitHub gave
+      it in); this is checked first, so nothing longer is read;
     - that is closed, or labelled `tryggleik` or `security`: a security problem goes to the private channel, never to
       the AI;
     - without the label `klar`, or whose latest `klar` was set by someone not on the list of people who may accept
@@ -8558,16 +8559,20 @@ loading of one spec per session are kept.
     - whose comments were not all handed to the check (GitHub's comment count is more than the comments given), so
       no comment reaches the AI unchecked;
     - whose text, in any of the fields GitHub gives it in (`body`, `body_text`, `body_html`), holds an e-mail address
-      or a Feide ID: a character of an address before an `@` and a place after it (a name, a dot and a last part of
-      two or more letters, `hvl.no`). Also written `(at)`, `[at]`, `%40` or the word `at`, with `(dot)`, `[.]` or the
-      word `dot`, with spaces, tabs or line breaks around the `@`, a space around a dot before small letters, or a
-      look-alike `@`. The text is first brought to one standard form (Unicode NFKC) and invisible format characters
-      (a zero-width space, a soft hyphen) are taken out. An `@` that names no such place (`@ 14.30`, `ltijs@7.0.7`,
-      `@hvl. Takk`) is no address;
-    - whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, that
-      together make 11 digits whose first six can be a date of birth: a day 01–31 (41–71 for a D-number) and a month
-      01–12 (41–52 for an H-number, 81–92 for Skatteetaten's synthetic test numbers): `010190 12345`,
-      `01.01.90 12345`, `010190 123 45`. This is stricter than the approved plan of 2026-12-02, which refused only
+      or a Feide ID: a character of an address before an `@` and a place after it (a name that starts with a letter,
+      a dot and a last part of two or more letters, `hvl.no`). Also written `(at)`, `[at]` or `%40`, with `(dot)`,
+      `[.]` or the word `dot`, with spaces, tabs or line breaks around the `@`, a space around a dot before small
+      letters, or a look-alike `@`; and the word `at` when the word before it holds a dot, an underscore or a digit
+      (`ola.nordmann at hvl.no`) or `dot` follows the next word (`ola at hvl dot no`), since `at` alone is common in
+      Norwegian (`veit at bilete.jpg …`). The text is first brought to one standard form (Unicode NFKC) and invisible
+      format characters (a zero-width space, a soft hyphen) are taken out. An `@` that names no such place
+      (`@ 14.30`, `ltijs@7.0.7`, `bilete@2x.png`, `@hvl. Takk`) is no address;
+    - whose text holds digits, written in groups with up to three spaces, dots, hyphens or dashes between them, in a
+      shape a number is written in (11 together, or the date's six as one group or three of two, then the five as one
+      group, three and two, or two and three), whose first six can be a date of birth: a day 01–31 (41–71 for a
+      D-number) and a month 01–12 (41–52 for an H-number, 81–92 for Skatteetaten's synthetic test numbers):
+      `010190 12345`, `01.01.90 12345`, `010190 123 45`. Other shapes are version numbers (`Edg/131.0.2903.112`),
+      which every report's browser description holds. This is stricter than the approved plan of 2026-12-02, which refused only
       numbers with valid control digits: the control-digit rule changes for numbers issued from 1 January 2032, and
       Skatteetaten's description of it could not be read from the build environment. The date rule refuses every
       number either rule allows, and a refused ticket only goes back to support to be cleaned.
@@ -8589,8 +8594,8 @@ loading of one spec per session are kept.
   GitHub's record of each edit (GraphQL only, which this setup does not reach; the two-second rule and a new
   acceptance after any change do the same).
 - **Consequences:** a name typed in a ticket's free text is something no check can recognise; support's review is
-  the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm (`veit
-  at hvl.no …`). The scheduled ticket run starts once the owner has made the private place and named who may accept
+  the safeguard (DPIA residual R46). A refused ticket costs support one more look, also for a rare false alarm
+  (`@kari. ho`). The scheduled ticket run starts once the owner has made the private place and named who may accept
   tickets.
 - **Test:** `tools/ticket-check`'s tests: each kind refused, also hidden; numbers and `@`s that cannot be personal data
   pass; the real report text of D-156's builder passes with the facts the page gathers from four real browsers, in
@@ -8611,6 +8616,11 @@ loading of one spec per session are kept.
     `01.01.90 12345`) and false alarms (`@ 14.30`, `ltijs@7.0.7`, `@hvl. Takk`). It also found that the form's tick
     is not enforced in a private repository, that the routine's shortcut needed CLAUDE.md, and that the draft reply's
     place was unsettled. Each is fixed above, the code points with tests that failed first.
+  - Its reading of the corrections found that joining dotted digits refused Edge's and Chrome-on-phone's browser
+    descriptions, that the word `at` refused ordinary sentences, that `bilete@2x.png` was refused, that a ticket in
+    all three forms counted its text three times toward the length limit, and two stale residual ranges. Each is
+    fixed: the number shapes, the `at` rule and the place's first letter above, each text counted once, with tests
+    that failed first (the real report now also from Edge, Chrome on iPhone and Edge on Android).
 
 ### D-187 · Step 68: a monthly health report (NFR-009)
 - **Context:** the factory plan (software-factory.md §2) promised the owner and HVL a monthly page on the service's
