@@ -6072,3 +6072,97 @@ Append one entry per session: date, session, what was done, gate output, and any
     36 s, 117 s and 72 s).
   - **Screenshots** (nn, 1280 and 390 px) were sent to the owner during the work: the archive question while it
     checks Canvas and with its count, the admin page with a refusal in focus, and the round buttons in the player.
+  - **Reviews.**
+    - The code review found 7 points, each corrected with a test that failed first: a hand-over answered after its
+      dialog was closed closed whichever dialog was open by then; the «working» line stayed after a success and was
+      missing when the dialog was opened again; the ticket check refused a sentence after a version
+      (`ltijs@7.0.7. den kom`) and the image naming `@1.5x.png`; a pause the server asked for (429) was ended by any
+      answer that was not a retry; H5P Core was left out of the pin proof when its commit line could not be read.
+      One is recorded as a limit in D-190: a notice raised before a dialog opened stays on the page.
+    - The security review (repository files only) found no vulnerability.
+    - The independent second read found 10 points. The largest: this entry, D-189 and the job's header said the
+      audit rows' deletion had run every two hours, which was untrue (the first hourly tick after each start was
+      skipped); the Docker smoke script printed «passed» for a run that a TERM stopped; a dev container could name a
+      file to build from beside its pinned image; the ticket check missed a date with its year in full before the five
+      digits; and when the list could not be fetched after an action on `/admin`, the focus fell to the top of the
+      page. The others were statements that said more than the code does (the session notice in a dialog, «placed
+      in» for the Canvas count, «all 120 library pins» by tag, what the log keeps, the sender's pause). Each is
+      corrected (`505c2c7`, `f2b17a6`, `abb3785`), with tests that failed first for the five faults.
+    - The second read of the corrections found 7 more, corrected in `0acb615` and `a16e0ee`: the note said the
+      interrupted smoke run had exited 0 (its status was the signal's; the printed verdict was what was wrong); a
+      hang-up still printed «passed»; a second signal during the clean-up lost the verdict; the test did not cover a
+      signal that arrives while a command runs; the audit job's header still said «at most one run per hour»; and two
+      small comments. A dev container's comment now ends at U+2028 and U+2029 too. Three of the new tests failed on
+      the script as it was, and one on the rule as it was.
+  - **The smoke script, stopped by hand:** a real run was sent TERM during its builder step: «✗ docker smoke failed»,
+    exit status 143, and the clean-up ran.
+  - **Documents.** D-188 to D-192, with what each review found; the amendments of PROD-016, NFR-009 and NFR-010 in
+    spec 00; the runbook's operations calendar (§4.1), `docs/ops/software-factory.md`, the READMEs of
+    `tools/factory`, `tools/ticket-check`, `tools/dependency-check`, `tools/web-preview`, `.devcontainer`, the server,
+    the web app and the H5P theme; row 17 of `docs/assurance/compared-with-h5p.md`; the status row, «Planned next»,
+    the README's status, the meeting brief and the hand-off index (D-001…D-192); `docs/TRACEABILITY.md` and
+    `docs/site/index.html` regenerated; the conformance report from the recorded accessibility run.
+  - **Check: the full gate** (D-160): step 69 changes a workflow, and steps 70 and 72 change archiving, the jobs and
+    the result sender. The gate began on `abb3785`. While its accessibility run was going, the corrections after the
+    second read of the corrections were committed (`0acb615`: the smoke script, two tools files and their tests;
+    `a16e0ee`: two comments and documents), so the accessibility run is recorded on `a16e0ee`, and the end-to-end
+    and server runs were on it. What those two commits touch was run again afterwards (the second block).
+    Failures this container always has: four server files that need a privileged database and the seccomp PDF
+    sandbox (`DATA-010`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the same database); they pass on
+    GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       847 passed (130 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     873 passed (113 files)
+  $ npx vitest run --project design-tokens             287 passed (7 files)
+  $ npx vitest run --project hvl-h5p-theme             302 passed (27 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container (it
+                                                       reaches GitHub's API for this repository only), to watch
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 286 s
+  $ npm run a11y:report -- --run                       682 passed (26 files); recorded on a16e0ee
+  $ npm run a11y:report -- --check                     exit 0
+  $ npm run test:e2e                                   48 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27361 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, MAPPE-004)
+  ```
+
+  After the gate, on the final code (`a16e0ee`), the checks of what `0acb615` and `a16e0ee` changed, and of this
+  entry:
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run a11y:report -- --check                     exit 0
+  $ npx vitest run --project web                       847 passed (130 files)
+  $ npx vitest run --project tools                     878 passed (113 files)
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 242 s
+  ```
