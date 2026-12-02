@@ -33,6 +33,12 @@ describe('[NFR-010] e-mail addresses and Feide IDs in a ticket', () => {
       'ola@hvl[.]no',
       'ola at\nhvl dot no',
       'olanor_2 at hvl.no',
+      'ola@3t.no',
+      'per.hansen@4service.no',
+      'kari@24sevenoffice.com',
+      'x@2x.no',
+      'x@123.no',
+      'ola@3t. no',
       'ola   @   hvl.no',
     ];
     // Act and assert
@@ -55,6 +61,11 @@ describe('[NFR-010] e-mail addresses and Feide IDs in a ticket', () => {
       'Eg veit at bilete.jpg er for stort',
       'Det står at H5P.InteractiveVideo ikkje lastar',
       'Fila heiter bilete@2x.png',
+      'logo@3x.jpg og ikon@2x.webp',
+      'next@16.4.6 og @types/node@24.19.4',
+      'Feilen kom med ltijs@7.0.7. den kom etter oppdateringa',
+      'møte @ 14.30. deretter feila det',
+      'ikon@1.5x.png og ikon@10x.png',
     ];
     // Act and assert
     for (const text of plain) expect(personalDataKinds(text), text).toEqual([]);
@@ -76,6 +87,9 @@ describe('[NFR-010] national identity numbers in a ticket', () => {
       '01.01.90 12345',
       '010190 - 12345',
       'nr. 12 010190 12345 99887766',
+      'fnr 010190/12345',
+      '01.01.90 / 12345',
+      '0101 90 12345',
       '41019012345',
       '01419012345',
       '01819012345',
@@ -106,6 +120,7 @@ describe('[NFR-010] national identity numbers in a ticket', () => {
       'CriOS/131.0.6778.134 Mobile/15E148',
       'Chrome/131.0.6778.135 Mobile Safari/537.36 EdgA/131.0.2903.87',
       'IP 10.12.01.123',
+      'Side 12/13, 2026/12/02',
     ];
     // Act and assert
     for (const text of numbers) expect(personalDataKinds(text), text).toEqual([]);

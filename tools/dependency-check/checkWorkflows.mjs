@@ -17,13 +17,15 @@
  *     `write`; every checkout step sets `persist-credentials: false`, so no later step finds the job's token on disk.
  *   - Pure checks of file contents: `workflowProblems` returns problems as text and an empty list when all is well.
  * Collaborators: .github/workflows/*.yml, deploy/compose.app.yml, .github/dependabot.yml (proposes new commits),
- *                yaml, CI (`npm run check:workflows`).
+ *                yaml, ./devContainerRules.mjs (the same run checks the dev containers, D-192), CI
+ *                (`npm run check:workflows`).
  * Tests: tools/dependency-check/test/checkWorkflows.test.mjs
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { devContainerFiles, devContainerProblems } from './devContainerRules.mjs';
 
 const ACTION = /^[\w.-]+\/[\w.-]+(\/[\w./-]+)?@[0-9a-f]{40}$/;
 const VERSION = /^v\d+\.\d+\.\d+$/;
@@ -107,12 +109,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const folder = join(root, '.github/workflows');
   const stack = stackDigests(readFileSync(join(root, 'deploy/compose.app.yml'), 'utf8'));
   const files = readdirSync(folder).filter((name) => /\.ya?ml$/.test(name));
-  const problems = files.flatMap((name) =>
-    workflowProblems(`.github/workflows/${name}`, readFileSync(join(folder, name), 'utf8'), stack),
-  );
+  const containers = devContainerFiles(root);
+  const problems = [
+    ...files.flatMap((name) =>
+      workflowProblems(`.github/workflows/${name}`, readFileSync(join(folder, name), 'utf8'), stack),
+    ),
+    ...containers.flatMap((file) => devContainerProblems(file, readFileSync(join(root, file), 'utf8'))),
+  ];
   for (const p of problems) console.error(`✗ ${p}`);
   if (problems.length > 0) process.exit(1);
   console.log(
-    `✓ check:workflows: ${files.length} workflows; actions by commit, service images by digest, tokens that only read.`,
+    `✓ check:workflows: ${files.length} workflows; actions by commit, service images by digest, tokens that only read; ${containers.length} dev containers by digest.`,
   );
 }

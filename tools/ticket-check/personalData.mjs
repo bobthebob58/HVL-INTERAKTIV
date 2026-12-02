@@ -11,21 +11,24 @@
  *     digits count as what they look like, and invisible format characters (a zero-width space, a soft hyphen) are
  *     taken out.
  *   - An address is a character of an address right before an `@` and a place right after it, with any spaces, tabs
- *     or line breaks between: a place is a name that starts with a letter, a dot and a last part of two or more
- *     letters (`hvl.no`), with at most one space on each side of a dot, and then only before a last part in small
- *     letters. `(at)`, `[at]`, `{at}`, `(krøllalfa)` and `%40` count as `@`, and so does the word `at` when the word
- *     before it holds a dot, an underscore or a digit (`ola.nordmann at hvl.no`) or `dot` follows the next word
- *     (`ola at hvl dot no`): the word is common in Norwegian sentences (`veit at bilete.jpg …`). `(dot)`, `[.]`,
- *     `(punktum)` and the word `dot` count as a dot. An `@` that names no such place (`@hvl`, `5 @ stk.`, `@ 14.30`,
- *     `ltijs@7.0.7`, `bilete@2x.png`, `@hvl. Takk`) is no address. WHY: a refused ticket only goes back to support,
- *     so a rare false alarm (`@kari. ho`) is accepted.
+ *     or line breaks between: a place is a name, a dot and a last part of two or more letters (`hvl.no`, `3t.no`),
+ *     with at most one space on each side of a dot, and then only before a last part in small letters. `(at)`, `[at]`,
+ *     `{at}`, `(krøllalfa)` and `%40` count as `@`, and so does the word `at` when the word before it holds a dot, an
+ *     underscore or a digit (`ola.nordmann at hvl.no`) or `dot` follows the next word (`ola at hvl dot no`): the word
+ *     is common in Norwegian sentences (`veit at bilete.jpg …`). `(dot)`, `[.]`, `(punktum)` and the word `dot` count
+ *     as a dot. An `@` that names no such place (`@hvl`, `5 @ stk.`, `@ 14.30`, `ltijs@7.0.7`, `@hvl. Takk`) is no
+ *     address, also when a sentence in small letters follows digits (`ltijs@7.0.7. den kom`): a spaced dot counts
+ *     only after a part that holds a letter. Neither is the image naming `@2x.png` or `@1.5x.png` (a scale, `x`, a
+ *     dot and an image extension; D-192). WHY: a refused ticket only goes back to support, so a rare false alarm
+ *     (`@kari. ho`) is accepted; a place of digits alone written with a spaced dot (`@123 . no`) is missed.
  *   - PRIVACY: a number is refused when its first six digits can be a date of birth, whatever its control digits (the
  *     control-digit rule changes for numbers issued from 2032; D-186): a day 01–31 or 41–71 (D-number), a month
  *     01–12, 41–52 (H-number) or 81–92 (synthetic test numbers). Digits written in groups with up to three spaces,
- *     dots, hyphens or dashes (U+2010 to U+2015) between them are read together, and groups in the shapes a number is
- *     written in make one: 11 together, or the six of the date (one group, or three of two) followed by the five (one
- *     group, or three and two, or two and three): `010190 12345`, `01.01.90 12345`, `010190 123 45`. WHY: other
- *     shapes are version numbers (`Edg/131.0.2903.112`), which every report's browser description holds.
+ *     dots, slashes, hyphens or dashes (U+2010 to U+2015) between them are read together, and groups in the shapes a
+ *     number is written in make one: 11 together, or the six of the date (one group, four and two, or three of two)
+ *     followed by the five (one group, or three and two, or two and three): `010190 12345`, `010190/12345`,
+ *     `01.01.90 12345`, `0101 90 12345`, `010190 123 45`. WHY: other shapes are version numbers
+ *     (`Edg/131.0.2903.112`), which every report's browser description holds.
  *   - SECURITY: the text is read in linear time: each `@` looks only as far as the next one, each word `at` only at
  *     its neighbours, the digits are read in one pass with a few fixed shapes per start, and no pattern backtracks (tested with hostile text at the
  *     length limit, and with the slow-pattern lint rules).
@@ -45,10 +48,22 @@ const NAME = /[\p{L}\p{N}-]+/uy;
 const DOT = /\s?\.\s?/y;
 const LAST_PART = /^\p{L}{2,}$/u;
 const WHITE = /\s/;
-const SEPARATORS = new Set([' ', '.', '-', '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015']);
+const SEPARATORS = new Set([' ', '.', '/', '-', '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015']);
+/** The image naming `@2x.png`: no place, though it follows an `@` (D-192). */
+const IMAGE_SCALE = /\d{1,2}(?:\.\d)?x\.(?:png|jpe?g|gif|webp|avif|svg)(?![\p{L}\p{N}])/iuy;
+const HAS_LETTER = /\p{L}/u;
 const MOST_SEPARATORS = 3;
 /** The shapes a national identity number is written in, as the lengths of its groups of digits. */
-const SHAPES = [[11], [6, 5], [6, 3, 2], [6, 2, 3], [2, 2, 2, 5], [2, 2, 2, 3, 2], [2, 2, 2, 2, 3]];
+const SHAPES = [
+  [11],
+  [6, 5],
+  [6, 3, 2],
+  [6, 2, 3],
+  [4, 2, 5],
+  [2, 2, 2, 5],
+  [2, 2, 2, 3, 2],
+  [2, 2, 2, 2, 3],
+];
 const AT_ALONE = /(?<=\s)at(?=\s)/giu;
 const LOCAL_SIGN = /[._\d]/u;
 const DOT_AFTER = /[\p{L}\p{N}-]+\s+dot\s/iuy;
@@ -88,8 +103,12 @@ function pastSpaces(text, index, step) {
 
 /** Whether a place starts at `start`: a name, then dotted parts, one of them a last part of two or more letters. */
 function placeAt(text, start) {
+  IMAGE_SCALE.lastIndex = start;
+  if (IMAGE_SCALE.test(text)) return false;
   NAME.lastIndex = start;
-  if (!/\p{L}/u.test(text[start] ?? '') || !NAME.test(text)) return false;
+  const first = NAME.exec(text)?.[0];
+  if (!first) return false;
+  let named = HAS_LETTER.test(first);
   for (let at = NAME.lastIndex; ; at = NAME.lastIndex) {
     DOT.lastIndex = at;
     const dot = DOT.exec(text);
@@ -97,9 +116,11 @@ function placeAt(text, start) {
     NAME.lastIndex = DOT.lastIndex;
     const part = NAME.exec(text)?.[0];
     if (!part) return false;
-    // WHY: «hvl . no» hides an address, «@hvl. Takk» ends a sentence; a spaced dot counts before small letters only.
+    // WHY: «hvl . no» hides an address, «@hvl. Takk» ends a sentence; a spaced dot counts before small letters only,
+    // and only after a part with a letter: «ltijs@7.0.7. den» and «@ 14.30. deretter» end a sentence after digits.
     const spaced = dot[0] !== '.';
-    if (LAST_PART.test(part) && (!spaced || part === part.toLowerCase())) return true;
+    if (LAST_PART.test(part) && (!spaced || (named && part === part.toLowerCase()))) return true;
+    named ||= HAS_LETTER.test(part);
   }
 }
 

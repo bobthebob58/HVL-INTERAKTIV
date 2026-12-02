@@ -4,7 +4,8 @@
 // need. How to use it: README.md in this folder. Versions are exact, as everywhere in the repository.
 {
   "name": "HVL Interaktiv",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm",
+  // SECURITY: the image by digest: its publisher can move a tag, never a digest (`npm run check:workflows`, D-192).
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm@sha256:1bc82e3350b0da52ca1a1b1b2e7527300bc6fdfd778287e0eed564203d66a68c",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {}
   },
