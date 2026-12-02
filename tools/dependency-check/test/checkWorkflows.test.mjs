@@ -1,7 +1,8 @@
 /**
  * Tests for the workflow check (D-145): the real workflows pass, and a copy with an action named by tag, branch or
  * short commit, a commit without its version, a service image without a digest or with another digest than the app
- * stack's, a token that may write, or a checkout that keeps the token is refused.
+ * stack's, a token that may write, or a checkout that keeps the token is refused. The dev containers are held to the
+ * same rule (D-192): an image by digest, a feature by exact version.
  *
  * Spec: SEC-007
  */
@@ -9,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { stackDigests, workflowProblems } from '../checkWorkflows.mjs';
+import { devContainerFiles, devContainerProblems } from '../devContainerRules.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const FOLDER = `${ROOT}.github/workflows/`;
@@ -113,5 +115,71 @@ describe('[SEC-007] the workflows name exact versions of what they run', () => {
     const problem = 'ci.yml: the checkout step must set persist-credentials: false';
     expect(kept).toEqual([problem]);
     expect(on).toEqual([problem]);
+  });
+
+  it('[SEC-007] a dev container names its image by digest and its features by exact version', () => {
+    // Arrange
+    const digest = `@sha256:${'a'.repeat(64)}`;
+    const container = (image, feature = 'ghcr.io/x/docker-in-docker:4.1.3') =>
+      `// "image": "in-a-comment"\n{ "image": "${image}", /* a note */ "features": { "${feature}": {} } }\n`;
+    // Act
+    const files = devContainerFiles(ROOT);
+    const real = files.flatMap((file) => devContainerProblems(file, readFileSync(`${ROOT}${file}`, 'utf8')));
+    const tag = devContainerProblems('d.json', container('mcr.example/node:24-bookworm'));
+    const feature = devContainerProblems(
+      'd.json',
+      container(`node:24${digest}`, 'ghcr.io/x/docker-in-docker:4'),
+    );
+    const none = devContainerProblems('d.json', '{ "build": { "dockerfile": "Dockerfile" } }');
+    const broken = devContainerProblems('d.json', '{ "image": ');
+    // Assert
+    expect(files).toEqual(['.devcontainer/devcontainer.json', '.devcontainer/preview/devcontainer.json']);
+    expect(real).toEqual([]);
+    expect(tag).toEqual(['d.json: image mcr.example/node:24-bookworm is not pinned by digest']);
+    expect(feature).toEqual([
+      'd.json: feature ghcr.io/x/docker-in-docker:4 names no exact version or digest',
+    ]);
+    expect(none).toEqual([
+      'd.json: names no image; a dev container starts from an image pinned by digest',
+      'd.json: build: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(broken).toEqual(['d.json: cannot be read as JSON with comments']);
+    expect(devContainerProblems('d.json', container(`node:24${digest}`, `ghcr.io/x/f${digest}`))).toEqual([]);
+  });
+
+  it('[SEC-007] a dev container that also builds from a file, or hides an image behind a comment, is refused', () => {
+    // Arrange
+    const image = `node:24@sha256:${'a'.repeat(64)}`;
+    // Act
+    const built = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}", "build": { "dockerfile": "Dockerfile" } }`,
+    );
+    const composed = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}", "dockerComposeFile": "compose.yml" }`,
+    );
+    const old = devContainerProblems('d.json', `{ "image": "${image}", "dockerFile": "Dockerfile" }`);
+    // WHY: a reader that ends a comment at a carriage return sees the second image; this one must see it too.
+    const hidden = devContainerProblems(
+      'd.json',
+      `{ "image": "${image}" // a note\r, "image": "evil:latest"\n}`,
+    );
+    // Assert
+    expect(built).toEqual([
+      'd.json: build: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(composed).toEqual([
+      'd.json: dockerComposeFile: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(old).toEqual([
+      'd.json: dockerFile: a dev container starts from its pinned image, never from a file it builds',
+    ]);
+    expect(hidden).toEqual(['d.json: image evil:latest is not pinned by digest']);
+    // WHY: U+2028 and U+2029 end a line too, and are no JSON white space: the file is refused, not passed.
+    for (const lineEnd of ['\u2028', '\u2029'])
+      expect(
+        devContainerProblems('d.json', `{ "image": "${image}" // a${lineEnd}, "image": "evil:latest"\n}`),
+      ).toEqual(['d.json: cannot be read as JSON with comments']);
   });
 });

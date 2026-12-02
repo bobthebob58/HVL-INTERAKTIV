@@ -13,7 +13,9 @@ on:
     branches: [main]
   pull_request:
   # WHY: every Monday at 03:47 UTC on main too, whether or not anything was merged, so a build broken from outside
-  # (a pinned commit gone, an image or a download moved) shows within a week; and by hand (NFR-009, D-185).
+  # (an image digest, a download or a registry package gone) shows within a week; and by hand (NFR-009, D-185).
+  # This run restores the saved copies of the H5P libraries, so it does not show a library tag deleted or moved
+  # upstream: «Weekly facts» proves each pinned tag and commit the same morning (D-188).
   schedule:
     - cron: '47 3 * * 1'
   workflow_dispatch:
@@ -200,7 +202,7 @@ jobs:
       - name: Data inventory (DATA-001)
         if: matrix.part == 'checks'
         run: npm run privacy:inventory-check
-      # WHY: the halves split the test files by count (vitest's --shard), about 440 each; each half has its own
+      # WHY: the halves split the test files by count (vitest's --shard), half of them each; each half has its own
       # services, so a test that needs another test to have run first fails here instead of passing by its order.
       - name: Tests (unit and integration), first half
         if: matrix.part == 'tests-1'

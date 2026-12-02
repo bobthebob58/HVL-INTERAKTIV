@@ -59,14 +59,14 @@ describe('[PROD-016] archiving from the Deling tab', () => {
     // Assert
     expect(said).toContain('Aktiviteten blir gøymd for alle med ein gong');
     expect(said).toContain('30 dagar');
-    expect(said).toContain('Han er lagd inn i 2 emne i Canvas.');
+    expect(said).toContain('Han er i bruk i minst 2 emne i Canvas.');
     expect(said).toContain('«Ikkje tilgjengeleg»');
     expect(before).toBe(0);
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/?arkivert=1'));
     expect(sent(ARCHIVE)).toBe(1);
   });
 
-  it('[PROD-016] an activity in no Canvas course is archived without the Canvas sentence', async () => {
+  it('[PROD-016] with no counted Canvas course the question still says what happens in Canvas (D-189)', async () => {
     // Arrange
     const { navigate, sent } = show({
       [COUNT]: { status: 200, body: { count: 0 } },
@@ -74,10 +74,13 @@ describe('[PROD-016] archiving from the Deling tab', () => {
     });
     // Act
     fireEvent.click(screen.getByRole('button', { name: 'Arkiver' }));
-    const said = (await screen.findByRole('dialog')).textContent;
+    const asked = await screen.findByRole('dialog');
+    await waitFor(() => expect(asked.textContent).not.toContain('Sjekkar'));
+    const said = asked.textContent;
     confirmQuestion('Arkiver');
     // Assert
-    expect(said).not.toContain('Canvas');
+    expect(said).toContain('Er han lagd inn i Canvas, ser studentane der «Ikkje tilgjengeleg»');
+    expect(said).not.toContain('minst');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/?arkivert=1'));
     expect(sent(ARCHIVE)).toBe(1);
   });
@@ -94,7 +97,7 @@ describe('[PROD-016] archiving from the Deling tab', () => {
     const said = asked.textContent ?? '';
     confirmQuestion('Avbryt');
     // Assert
-    expect(said).toContain('Han er lagd inn i eitt emne i Canvas.');
+    expect(said).toContain('Han er i bruk i minst eitt emne i Canvas.');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect([sent(ARCHIVE), navigate.mock.calls.length]).toEqual([0, 0]);
   });

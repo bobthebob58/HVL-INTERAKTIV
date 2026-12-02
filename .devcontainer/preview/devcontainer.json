@@ -3,7 +3,8 @@
 // machine. How to use it: ../README.md («Berre sjå på sidene»). Versions are exact, as everywhere in the repository.
 {
   "name": "HVL Interaktiv – førehandsvising",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm",
+  // SECURITY: the image by digest: its publisher can move a tag, never a digest (`npm run check:workflows`, D-192).
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.5-24-bookworm@sha256:1bc82e3350b0da52ca1a1b1b2e7527300bc6fdfd778287e0eed564203d66a68c",
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "forwardPorts": [3000],
   // WHY: the preview needs no other service, so any forwarded address works, the browser editor's included.

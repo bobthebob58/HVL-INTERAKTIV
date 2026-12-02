@@ -9,7 +9,8 @@
  * Invariants:
  *   - Only the table under the heading «4.1 The operations calendar» is read, up to the next heading.
  *   - A row's date is `YYYY-MM-DD`, or `yearly MM-DD, done YYYY` with the year the step was last done; anything else
- *     (a yearly row without its year done, or with a year still to come) is to watch, so a typing error is seen. A
+ *     (a yearly row without its year done, or with a year still to come) needs a decision, as an advisory exception's
+ *     unreadable date does (D-188), so a typing error cannot hide an expiry in a green run. A
  *     yearly step whose day has passed stays due, across the new year too, until its row names a later year
  *     (./dueDates.mjs).
  *   - A runbook without the calendar's heading is to watch, never «fine».
@@ -80,8 +81,9 @@ export function calendarFacts(rows, today) {
     const label = `${row.what} (${row.who})`;
     const date = dueDate(row.date, today);
     if (date === undefined) {
+      // WHY: a date that cannot be read may hide an expiry, so the run fails until the row is corrected (D-188).
       facts.push({
-        section: 'watch',
+        section: 'decide',
         topic: TOPIC,
         text: `${label}: «${row.date}» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).`,
       });

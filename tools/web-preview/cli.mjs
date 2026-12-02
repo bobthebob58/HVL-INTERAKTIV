@@ -5,7 +5,9 @@
  * Why: NFR-008 gives a reviewer one command, run by the preview's dev container in Codespaces when it opens.
  * Spec: NFR-008
  * Invariants:
- *   - Refuses to start with `NODE_ENV=production`, before Next.js loads.
+ *   - Refuses to start with `NODE_ENV=production`, before Next.js loads. Next.js sets that value itself when it loads
+ *     a build (`--built`), so the preview is told how the command was started, not what the value has become (D-192).
+ *   - A start that fails (a port in use, a missing build) prints its cause and exits 1.
  *   - The preview prints only the address and any problem in the studio's texts; Next.js's development server
  *     prints each page's path and status, which hold only sample data.
  *   - `--built` serves the web app's build (`npm run build` first) instead of the development server.
@@ -27,8 +29,17 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   process.exit(1);
 }
 
-const web = await loadPreviewWebApp({ dev: !process.argv.includes('--built') });
-const preview = await startPreview({ port, pages: web });
+// WHY: read before Next.js loads; with `--built` it sets NODE_ENV=production for itself.
+const startedAs = process.env.NODE_ENV ?? '';
+let web;
+let preview;
+try {
+  web = await loadPreviewWebApp({ dev: !process.argv.includes('--built') });
+  preview = await startPreview({ port, pages: web, nodeEnv: startedAs });
+} catch (error) {
+  console.error(`The web preview did not start: ${error instanceof Error ? error.message : 'unknown cause'}`);
+  process.exit(1);
+}
 console.log(`HVL Interaktiv – førehandsvising: http://localhost:${preview.port}${CHOOSER_PATH}`);
 if (preview.studioProblems.length > 0) {
   console.log(

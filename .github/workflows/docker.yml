@@ -12,7 +12,9 @@ on:
     branches: [main]
   pull_request:
   # WHY: every Monday at 04:07 UTC on main too, whether or not anything was merged, so a build broken from outside
-  # (a pinned commit gone, an image or a download moved) shows within a week; and by hand (NFR-009, D-185).
+  # (a base image digest, a download or a registry package gone) shows within a week; and by hand (NFR-009, D-185).
+  # As in ci.yml, the saved copies of the H5P libraries are restored, so a library tag deleted or moved upstream is
+  # shown by «Weekly facts» instead (D-188).
   schedule:
     - cron: '7 4 * * 1'
   workflow_dispatch:

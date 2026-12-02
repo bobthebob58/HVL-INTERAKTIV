@@ -15,7 +15,8 @@
  * Invariants:
  *   - H5P's boxes get `lang` from this script and nothing else (./editorErrorLinks.js gives a box an `id`, D-165): H5P
  *     decides that a field is valid when its box has no children or HTML. The one node the script adds is its own
- *     region, at the end of the frame's body, outside H5P's markup.
+ *     region, at the end of the frame's body, outside H5P's markup, and only in a document that holds H5P's editor
+ *     (`.h5peditor`): a learner's player document gets none (D-191).
  *   - `lang` is one of the interface languages (nn, nb, en), read once from the page that holds the frame (this page
  *     when it is not framed); when that page cannot be read (another origin) or has another language, it is left.
  *   - A box's message is said once: again only after the box was empty or hidden, or when its text changed.
@@ -53,10 +54,13 @@
     if (element.getAttribute(name) !== value) element.setAttribute(name, value);
   }
 
-  /** The status region, made once, before any message: a region made together with its text is often not read. */
+  /**
+   * The status region, made once, before any message: a region made together with its text is often not read. Only a
+   * document that holds H5P's editor gets one; the script is loaded into player documents too (D-191).
+   */
   function statusRegion() {
     if (region && region.isConnected) return region;
-    if (!document.body) return null;
+    if (!document.body || !document.querySelector('.h5peditor')) return null;
     region = document.createElement('div');
     region.className = 'hvl-editor-announcer';
     region.setAttribute('role', 'status');
@@ -138,8 +142,6 @@
     attributes: true,
     attributeFilter: ['class'],
   });
-  document.addEventListener('DOMContentLoaded', function ready() {
-    if (document.querySelector('.h5peditor')) statusRegion();
-  });
-  if (document.readyState !== 'loading' && document.querySelector('.h5peditor')) statusRegion();
+  document.addEventListener('DOMContentLoaded', statusRegion);
+  if (document.readyState !== 'loading') statusRegion();
 })();

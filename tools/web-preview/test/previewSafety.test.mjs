@@ -6,8 +6,9 @@
  *
  * Spec: NFR-008
  */
-import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -61,6 +62,20 @@ function reachable() {
   return { files: [...seen].map((file) => relative(ROOT, file)), bare: [...bare] };
 }
 
+const built = existsSync(join(ROOT, 'apps/web/.next/BUILD_ID'));
+if (!built && process.env.CI === 'true') throw new Error('CI must run the built preview: build the web app');
+const itBuilt = built ? it : it.skip;
+
+/** A port nothing listens on. */
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = createServer();
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+
 const savedEnv = process.env.NODE_ENV;
 afterEach(() => {
   process.env.NODE_ENV = savedEnv;
@@ -88,6 +103,41 @@ describe('[NFR-008] the preview stays a local development tool', () => {
     expect(run.status).toBe(1);
     expect(run.stderr).toMatch(/does not start with NODE_ENV=production/);
   }, 60_000);
+
+  // WHY: Next.js sets NODE_ENV=production itself when it loads a build; that is not a production start (D-192).
+  itBuilt(
+    '[NFR-008] the built preview starts as the command starts it, and a start that fails exits 1',
+    async () => {
+      // Arrange
+      const port = await freePort();
+      const env = { ...process.env, PREVIEW_PORT: String(port) };
+      delete env.NODE_ENV;
+      const args = ['--import', 'tsx', join(TOOL, 'cli.mjs'), '--built'];
+      // Act
+      const child = spawn(process.execPath, args, { env });
+      let output = '';
+      const started = await new Promise((resolve) => {
+        const read = (chunk) => {
+          output += chunk;
+          if (output.includes(`http://localhost:${port}`)) resolve(true);
+        };
+        child.stdout.on('data', read);
+        child.stderr.on('data', read);
+        child.on('exit', () => resolve(false));
+      });
+      // Assert
+      try {
+        expect(started, output).toBe(true);
+        expect((await fetch(`http://127.0.0.1:${port}/__preview`)).status).toBe(200);
+        // WHY: a second preview on the same port cannot listen; the command must say so by its exit code.
+        const second = spawnSync(process.execPath, args, { env, encoding: 'utf8', timeout: 90_000 });
+        expect(second.status).toBe(1);
+      } finally {
+        child.kill('SIGTERM');
+      }
+    },
+    180_000,
+  );
 
   it('[NFR-008] listens on the local address only', async () => {
     // Act

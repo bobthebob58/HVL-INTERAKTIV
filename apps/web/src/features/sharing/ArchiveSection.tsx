@@ -56,7 +56,7 @@ export function ArchiveSection({
         className="button-secondary"
         onClick={() => {
           setProblem(undefined);
-          void ask({ id: detail.id, title: detail.title });
+          ask({ id: detail.id, title: detail.title });
         }}
       >
         {t('archive.button', locale)}

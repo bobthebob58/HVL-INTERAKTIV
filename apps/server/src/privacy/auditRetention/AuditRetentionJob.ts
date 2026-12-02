@@ -7,14 +7,16 @@
  *      would never fire on a server that restarts every day.
  * Spec: DATA-007, DATA-009
  * Invariants:
- *   - At most one run per hour cluster-wide (../../jobs/LeasedIntervalJob.ts); a row outlives its 2 years by about an
- *     hour, plus any time the server is down.
+ *   - At most one run per hourly tick cluster-wide, and one first run after each start
+ *     (../../jobs/LeasedIntervalJob.ts); a row outlives its 2 years by about an hour, plus any time the server is
+ *     down.
  *   - WHY: the first run comes `AUDIT_RETENTION_FIRST_RUN_MS` after `start()`, not a whole interval later, so servers
- *     that restart more often than hourly still run it; the shared lease keeps it to one node. `stop()` cancels it.
+ *     that restart more often than hourly still run it; the shared lease keeps it to one node, and lasts only until
+ *     the first hourly tick, which therefore runs too (../../jobs/LeasedIntervalJob.ts, D-189). `stop()` cancels it.
  *   - Logs the counts per table and the number of calls only (DATA-009).
  * Collaborators: ./auditRetention.ts, ../../jobs/LeasedIntervalJob.ts, ../../server/main.ts (starts it).
  * Tests: apps/server/test/privacy/auditRetention/auditRetentionJob.int.test.ts,
- *   apps/server/test/privacy/auditRetention/auditRetentionJob.test.ts
+ *   apps/server/test/privacy/auditRetention/auditRetentionJob.test.ts, apps/server/test/jobs/leasedFirstRun.test.ts
  */
 import type { Logger } from 'pino';
 import type { Redis } from '../../infra/redisClient.js';
@@ -43,8 +45,6 @@ export interface AuditRetentionJobOptions {
 
 /** The hourly, cluster-wide deletion of audit rows past their 2 years. */
 export class AuditRetentionJob extends LeasedIntervalJob {
-  private firstRun: NodeJS.Timeout | undefined;
-
   /**
    * @param options - Database, Redis client, logger and an optional clock.
    */
@@ -54,23 +54,11 @@ export class AuditRetentionJob extends LeasedIntervalJob {
       label: 'audit retention',
       leaseKey: AUDIT_RETENTION_LEASE_KEY,
       intervalMs: AUDIT_RETENTION_INTERVAL_MS,
+      firstRunMs: AUDIT_RETENTION_FIRST_RUN_MS,
       redis: options.redis,
       logger: options.logger,
       clock: options.clock,
       run: async (now) => ({ ...(await deleteExpiredAuditRows(options.db, now)) }),
     });
-  }
-
-  /** Starts the hourly timer and the first run; neither keeps the process alive. Calling it twice changes nothing. */
-  override start(): void {
-    super.start();
-    this.firstRun ??= setTimeout(() => void this.runOnce(), AUDIT_RETENTION_FIRST_RUN_MS).unref();
-  }
-
-  /** Stops the timer and a first run that has not come yet. */
-  override stop(): void {
-    clearTimeout(this.firstRun);
-    this.firstRun = undefined;
-    super.stop();
   }
 }

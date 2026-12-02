@@ -8,8 +8,9 @@ code the server hosts) and answers every question the pages ask the server from 
 version of GitHub Codespaces, where the full setup's logins do not (`.devcontainer/README.md`).
 
 It is a development tool, never part of a production build: the image's build never sees `tools/` or `.devcontainer/`
-(`deploy/Dockerfile.dockerignore`), nothing in `apps/*/src` or `packages/` imports it, and it refuses to start with
-`NODE_ENV=production`. Tests hold all three (`test/previewSafety.test.mjs`).
+(`deploy/Dockerfile.dockerignore`), nothing in `apps/*/src` or `packages/` imports it, and it refuses to start when
+it is launched with `NODE_ENV=production`. Tests hold all three (`test/previewSafety.test.mjs`). A start that fails,
+for this or any other reason (a port in use, no build for `--built`), prints one line and exits 1 (D-192).
 
 What a reviewer chooses on the chooser page (`/__preview`): who they are (a teacher, an administrator, a student in
 the portal, signed out, or a student or teacher in Canvas), the language (`nn`, `nb`, `en`) and the page to open.
@@ -41,7 +42,8 @@ npm run preview:web         # then open http://localhost:3000/__preview
 
 - `PREVIEW_PORT=3300 npm run preview:web` uses another port.
 - `npm run preview:web -- --built` serves the web app's build (`npm run build` first) instead of the development
-  server; a change to a page's code then needs a new build.
+  server; a change to a page's code then needs a new build. Next.js sets `NODE_ENV=production` for itself when it
+  loads a build, so the guard above reads how the command was launched, not what Next.js set.
 - In Codespaces, the configuration «HVL Interaktiv – førehandsvising» (`.devcontainer/preview/devcontainer.json`)
   installs the packages and starts the preview by itself; see `.devcontainer/README.md`.
 - Tests: `npx vitest run --project tools tools/web-preview`. The browser test

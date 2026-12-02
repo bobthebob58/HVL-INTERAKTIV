@@ -1,7 +1,8 @@
 /**
  * factorySources — where the weekly facts look (D-185): the npm registry for a package's newest version, git for a
- * GitHub repository's tags and head, and GitHub's API for `main`'s rules; and, for the monthly report (D-187), the
- * registry for when each release of a package came out.
+ * GitHub repository's tags (each with the commit it points at, D-188) and head, and GitHub's API for `main`'s rules
+ * and for a pinned commit; and, for the monthly report (D-187), the registry for when each release of a package came
+ * out.
  *
  * Why: NFR-009's weekly list compares the pins with what is published, and holds `main`'s rules, which live in
  *      GitHub's settings. The workflow that runs it installs nothing, so this uses Node's own `fetch` and the
@@ -69,7 +70,8 @@ export const runProgram = (program, args) =>
 /** Fetches JSON and refuses an answer that is not 2xx. */
 async function fetchJson(url, headers, fetchImpl) {
   const answer = await fetchImpl(url, { headers, signal: AbortSignal.timeout(TIME_LIMIT_MS) });
-  if (!answer.ok) throw new Error(`${url} answered ${answer.status}`);
+  if (!answer.ok)
+    throw Object.assign(new Error(`${url} answered ${answer.status}`), { status: answer.status });
   return answer.json();
 }
 
@@ -131,17 +133,43 @@ function checked(address) {
 }
 
 /**
- * A repository's tags.
+ * A repository's tags, each with the commit it points at.
  * @param {string} address - The repository's address.
  * @param {{ run?: typeof runProgram }} [options] - How to run git.
- * @returns {Promise<string[]>} The tag names.
+ * @returns {Promise<Map<string, string>>} Tag name → commit.
  */
-export async function gitTags(address, { run = runProgram } = {}) {
-  const output = await run('git', [...NO_HELPER, 'ls-remote', '--tags', '--refs', checked(address)]);
-  return output
-    .split('\n')
-    .map((line) => /^[0-9a-f]+\trefs\/tags\/(.+)$/.exec(line)?.[1])
-    .filter(Boolean);
+export async function gitTagCommits(address, { run = runProgram } = {}) {
+  const output = await run('git', [...NO_HELPER, 'ls-remote', '--tags', checked(address)]);
+  const tags = new Map();
+  for (const line of output.split('\n')) {
+    const [commit, ref = ''] = line.split('\t');
+    if (!/^[0-9a-f]+$/.test(commit) || !ref.startsWith('refs/tags/')) continue;
+    // WHY: git lists an annotated tag twice: the tag itself, and with `^{}` the commit it points at, which a pin records.
+    const pointsAt = ref.endsWith('^{}');
+    const name = ref.slice('refs/tags/'.length, pointsAt ? -3 : undefined);
+    if (pointsAt || !tags.has(name)) tags.set(name, commit);
+  }
+  return tags;
+}
+
+/**
+ * Whether GitHub still has a commit of a repository (D-188).
+ * @param {string} address - The repository's address.
+ * @param {string} commit - The commit, 40 hex digits.
+ * @param {{ token?: string, fetchImpl?: typeof fetch }} [options] - The job's token, and the fetch to use.
+ * @returns {Promise<boolean>} False when GitHub answers that it has no such commit (or repository).
+ * @throws {Error} When the answer is anything else than «here» or «not here», which the caller treats as «not read».
+ */
+export async function commitExists(address, commit, options = {}) {
+  const [owner, name] = checked(address).slice('https://github.com/'.length).split('/');
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('not a commit');
+  try {
+    await githubJson(`/repos/${owner}/${name.replace(/\.git$/, '')}/commits/${commit}`, options);
+    return true;
+  } catch (error) {
+    if (error?.status === 404 || error?.status === 422) return false;
+    throw error;
+  }
 }
 
 /**

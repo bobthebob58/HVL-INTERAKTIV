@@ -121,7 +121,7 @@ Delete the codespace when you are done; a stopped one is otherwise deleted after
 
 | File | Role |
 |---|---|
-| `devcontainer.json` | The container: image, Docker, machine size, forwarded ports, the two scripts below |
+| `devcontainer.json` | The container: image (by digest, like the preview's; `npm run check:workflows` holds both, and a newer image is a change of the tag and the digest together), Docker, machine size, forwarded ports, the two scripts below |
 | `setup.sh` | Runs once at creation: the steps of `apps/server/README.md` "How to run", in CI's order |
 | `services.sh` | Starts PostgreSQL, Redis and the S3 emulator and creates its buckets (also on every later start) |
 | `createS3Buckets.mjs` | Creates the server's two buckets in the S3 emulator, which the server never does itself |

@@ -8,7 +8,12 @@
  *      a test calls `runOnce(now)` with any moment it names.
  * Spec: H5P-004, LTI-002, LTI-012, DATA-003
  * Invariants:
- *   - At most one run per interval cluster-wide: the lease lives slightly less than one interval.
+ *   - At most one run per regular tick cluster-wide: the lease lives slightly less than one interval. A first
+ *     run (next point) is one more run in its interval, on purpose.
+ *   - A job may name a first run (`firstRunMs` after `start()`, shorter than the interval), so a server that restarts
+ *     more often than the interval still runs it. Its lease lasts only until this node's next regular tick, so that
+ *     tick runs too: with a full lease the first regular tick after every start was skipped (D-189). `stop()`
+ *     cancels a first run that has not come.
  *   - The work gets one moment per tick: `runOnce`'s argument, or the clock read once when the tick starts.
  *   - One instance never runs its work twice at once: a tick while its previous run is still going is skipped. A
  *     run longer than the interval can still meet another node's run once the lease has expired, so work that may
@@ -19,7 +24,8 @@
  *   - The timer is `unref`'d, so a job never keeps the process alive on its own.
  * Collaborators: ./jobClock.ts, ../h5p/jobs/TemporaryFileCleanupJob.ts, ../lti/storage/LtiRecordCleanupJob.ts,
  *   ../infra/redisClient.ts.
- * Tests: apps/server/test/jobs/LeasedIntervalJob.test.ts, apps/server/test/h5p/cleanupJob.test.ts,
+ * Tests: apps/server/test/jobs/LeasedIntervalJob.test.ts, apps/server/test/jobs/leasedFirstRun.test.ts,
+ *   apps/server/test/h5p/cleanupJob.test.ts,
  *   apps/server/test/h5p/sharedState.int.test.ts, apps/server/test/lti/storage/LtiRecordCleanupJob.int.test.ts
  */
 import { randomUUID } from 'node:crypto';
@@ -48,6 +54,8 @@ export interface LeasedIntervalJobOptions {
   readonly logger: Logger;
   /** The clock read once per tick; tests pass a fixed one. Defaults to the system clock. */
   readonly clock?: JobClock;
+  /** Time from `start()` to a first run before the first regular tick; none when absent or not below the interval. */
+  readonly firstRunMs?: number;
 }
 
 /** What one tick did on this node. */
@@ -65,6 +73,7 @@ const numericCounts = (result: unknown): Record<string, number> =>
 /** A timer whose work runs on one node per interval, guarded by a Redis lease. */
 export class LeasedIntervalJob {
   private timer: NodeJS.Timeout | undefined;
+  private firstRun: NodeJS.Timeout | undefined;
   /** WHY: a random value per instance shows in Redis which node holds the lease. */
   private readonly nodeId = randomUUID();
   private readonly clock: JobClock;
@@ -85,23 +94,28 @@ export class LeasedIntervalJob {
    *   the lease, Redis could not be reached, or this instance's previous run has not ended. It never rejects.
    */
   async runOnce(now: Date = this.clock()): Promise<JobTickOutcome> {
+    return this.tick(now, this.job.intervalMs);
+  }
+
+  /** One tick whose lease is to last `untilNextTickMs`: the interval, or what is left of it after a first run. */
+  private async tick(now: Date, untilNextTickMs: number): Promise<JobTickOutcome> {
     if (this.running) return 'skipped';
     this.running = true;
     try {
-      return await this.leaseAndRun(now);
+      return await this.leaseAndRun(now, untilNextTickMs);
     } finally {
       this.running = false;
     }
   }
 
-  /** Takes the lease and runs the work; the body of `runOnce`. */
-  private async leaseAndRun(now: Date): Promise<JobTickOutcome> {
+  /** Takes the lease and runs the work; the body of a tick. */
+  private async leaseAndRun(now: Date, untilNextTickMs: number): Promise<JobTickOutcome> {
     const { name, label, logger } = this.job;
     try {
       // WHY: the lease expires 1 % before the next tick, so clock drift cannot skip a whole interval.
       const lease = await this.job.redis.set(this.job.leaseKey, this.nodeId, {
         NX: true,
-        PX: Math.max(1, Math.floor(this.job.intervalMs * 0.99)),
+        PX: Math.max(1, Math.floor(untilNextTickMs * 0.99)),
       });
       if (lease !== 'OK') return 'skipped';
     } catch (error) {
@@ -118,14 +132,26 @@ export class LeasedIntervalJob {
     return 'ran';
   }
 
-  /** Starts the timer; it does not keep the process alive on its own. Calling it twice changes nothing. */
+  /**
+   * Starts the timer, and the first run when the job names one; neither keeps the process alive on its own. Calling
+   * it twice changes nothing.
+   */
   start(): void {
-    this.timer ??= setInterval(() => void this.runOnce(), this.job.intervalMs).unref();
+    const { intervalMs, firstRunMs } = this.job;
+    this.timer ??= setInterval(() => void this.runOnce(), intervalMs).unref();
+    if (firstRunMs === undefined || !(firstRunMs >= 0 && firstRunMs < intervalMs)) return;
+    // WHY: the first run's lease ends before this node's first regular tick, so that tick is not skipped (D-189).
+    this.firstRun ??= setTimeout(
+      () => void this.tick(this.clock(), intervalMs - firstRunMs),
+      firstRunMs,
+    ).unref();
   }
 
-  /** Stops the timer. */
+  /** Stops the timer and a first run that has not come yet. */
   stop(): void {
     clearInterval(this.timer);
+    clearTimeout(this.firstRun);
     this.timer = undefined;
+    this.firstRun = undefined;
   }
 }

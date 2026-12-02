@@ -8,13 +8,15 @@
 # Why:   NFR-007's Verify is a compose smoke test, and MAPPE-004's PDF must print in the image with æ, ø and å
 #        (D-096). One script runs here and in GitHub CI (D-110 and its amendments of 2026-10-30 and 2026-11-05).
 # Spec:  NFR-007, MAPPE-004, H5P-003, SEC-006, SEC-004, NFR-002
-# Tests: it is the test: .github/workflows/docker.yml runs it; tools/deploy-check checks the files it uses first.
+# Tests: it is the test: .github/workflows/docker.yml runs it; tools/deploy-check checks the files it uses first,
+#        and tools/deploy-check/test/smokeScript.test.mjs its verdict when it is interrupted.
 # Invariants:
 #   - Starts no Docker daemon: it stops with an instruction when `docker info` does not answer.
 #   - The sandbox's extras (proxy CA, registry mirror for the builder, the host's Playwright browsers) are used only
 #     with HVLI_DOCKER_SANDBOX=1, never because a path exists, so CI cannot pick them up.
 #   - Whatever happens, it ends with `docker compose down -v`, removes its own image tag and its own builder with that
 #     builder's cache; it never prunes other images or caches (unless HVLI_KEEP=1 keeps them for inspection).
+#   - A run stopped by TERM, INT or a hang-up says «failed», never «passed», and still cleans up (D-192).
 # Usage: bash deploy/smoke/dockerSmoke.sh
 # Env:   HVLI_DOCKER_SANDBOX=1 (this development sandbox only), HVLI_H5P_PACKAGES_DIR (default
 #        apps/server/var/h5p-real/packages), HVLI_H5P_CORE_DIR (default apps/server/h5p), HVLI_APP_PORT (default
@@ -48,6 +50,8 @@ step() { echo "── $1 ($((SECONDS - STARTED)) s)"; }
 
 cleanup() {
   local status=$?
+  # WHY: a signal during the clean-up must not end it or lose the verdict (a cancelled run gets INT, then TERM).
+  trap ':' TERM INT HUP
   if [[ $status -ne 0 && -f "$WORK/stack.env" ]]; then
     echo "── the stack's last log lines (failure)" >&2
     "${COMPOSE[@]}" logs --no-color --tail 40 2>&1 | tail -n 120 >&2 || true
@@ -67,6 +71,11 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
+# WHY: a run that is interrupted must never read «passed»: without these, a TERM, an INT or a hang-up left the
+# EXIT trap a status of 0, and a stopped run printed «✓ docker smoke passed» (D-192).
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
 
 step "preflight"
 disk "before"

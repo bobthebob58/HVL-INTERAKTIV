@@ -135,15 +135,17 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     expect(problems).toEqual([expect.stringContaining(`${path} does not exist`)]);
   });
 
-  it('[NFR-004] the steps on main may lag the last step by a pull request of up to four steps, no more', () => {
+  it('[NFR-004] the steps on main may lag the last step by a pull request of up to five steps, no more', () => {
     // Arrange
-    const ahead = (n) => ({ sr: phases.sr, im: { ...phases.im, last: phases.im.last + n } });
-    const readme = read('README.md');
+    const said = /Steps 1–\d+ are on `main`/;
+    const lagging = (steps) =>
+      read('README.md').replace(said, `Steps 1–${phases.im.last - steps} are on \`main\``);
     // Act
-    const twoAhead = statusProblems(readme, ahead(2)).filter((p) => p.startsWith('steps on main'));
-    const fiveAhead = statusProblems(readme, ahead(5)).filter((p) => p.startsWith('steps on main'));
+    const problems = (steps) =>
+      statusProblems(lagging(steps), phases).filter((p) => p.startsWith('steps on main')).length;
     // Assert
-    expect([twoAhead.length, fiveAhead.length]).toEqual([0, 1]);
+    expect(read('README.md')).toMatch(said);
+    expect([problems(0), problems(5), problems(6), problems(-1)]).toEqual([0, 0, 1, 1]);
   });
 
   it('[NFR-004] the requirement count adds every row of the summary, so a status added later counts too', () => {

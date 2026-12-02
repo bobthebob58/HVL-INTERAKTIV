@@ -119,7 +119,7 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
     ]);
   });
 
-  it('[NFR-009] a row whose date is not a date is to watch, so a typing error is seen', () => {
+  it('[NFR-009] a row whose date is not a date needs a decision, so a typing error cannot hide an expiry', () => {
     // Act
     const facts = calendarFacts(
       calendarRows(
@@ -134,7 +134,8 @@ describe('[NFR-009] the operations calendar in the weekly facts', () => {
       TODAY,
     );
     // Assert
-    expect(sectionTexts(facts, 'watch')).toEqual([
+    expect(sectionTexts(facts, 'watch')).toEqual([]);
+    expect(sectionTexts(facts, 'decide')).toEqual([
       'A wrong date (HVL IT): «2027-02-30» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
       'Vague (HVL IT): «soon» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',
       'Half (HVL IT): «yearly 08-01, done soon» cannot be read (write YYYY-MM-DD, or yearly MM-DD, done YYYY).',

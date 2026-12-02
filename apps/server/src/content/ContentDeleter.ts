@@ -13,10 +13,14 @@
  *   - One `content.delete` audit event per removed activity, written after the removal succeeded, with no actor: the
  *     job removes it, not a person. Its target is the activity; its details are the owner's `User.id` and the status
  *     the activity had. No title and no other text (DATA-007).
+ *   - An audit row that cannot be written after the removal does not undo it: the activity is gone, so the removal
+ *     counts, and the missing row is logged at error level with the activity's ID and the error (D-189).
  * Collaborators: ./ContentWriteLock.ts, ./publishingDeps.ts, ./ArchivedContentRemovalJob.ts,
  *   ../h5p/storage/PrismaContentStorage.ts (its `deleteContent` removes the files and the row).
- * Tests: apps/server/test/content/archivedContentRemoval.int.test.ts
+ * Tests: apps/server/test/content/archivedContentRemoval.int.test.ts,
+ *   apps/server/test/content/archiveRepairs.int.test.ts
  */
+import type { Logger } from 'pino';
 import { IN_PROCESS_WRITE_LOCK } from './ContentWriteLock.js';
 import type { PublishingDeps } from './publishingDeps.js';
 
@@ -37,8 +41,15 @@ export interface ContentDeletion {
 
 /** The removal on PostgreSQL, with the write lock of the publish flow. */
 export class ContentDeleter implements ContentDeletion {
-  /** @param deps - The database and the write lock (the same lock as the publish API's and the save gate's). */
-  constructor(private readonly deps: Pick<PublishingDeps, 'db' | 'writeLock'>) {}
+  /**
+   * @param deps - The database, the write lock (the same lock as the publish API's and the save gate's), and where a
+   *   missing audit row is logged.
+   */
+  constructor(
+    private readonly deps: Pick<PublishingDeps, 'db' | 'writeLock'> & {
+      readonly logger?: Pick<Logger, 'error'>;
+    },
+  ) {}
 
   /** {@inheritDoc ContentDeletion.removeArchived} */
   async removeArchived(contentId: string, cutoff: Date, remove: () => Promise<void>): Promise<boolean> {
@@ -54,16 +65,24 @@ export class ContentDeleter implements ContentDeletion {
       // SECURITY: the lease must still be this removal's, or a restore or a save may be changing the activity.
       await lease.confirm();
       await remove();
-      await db.auditEvent.create({
-        data: {
-          actorUserId: null,
-          action: 'content.delete',
-          targetType: 'H5PContent',
-          targetId: row.id,
-          // PRIVACY: IDs and a status word only; the title is free text and is not kept (DATA-007).
-          details: { ownerUserId: row.ownerUserId, status: row.status },
-        },
-      });
+      try {
+        await db.auditEvent.create({
+          data: {
+            actorUserId: null,
+            action: 'content.delete',
+            targetType: 'H5PContent',
+            targetId: row.id,
+            // PRIVACY: IDs and a status word only; the title is free text and is not kept (DATA-007).
+            details: { ownerUserId: row.ownerUserId, status: row.status },
+          },
+        });
+      } catch (error) {
+        // WHY: the activity is gone and cannot be removed again; the log keeps its ID and the error, no more.
+        this.deps.logger?.error(
+          { contentId: row.id, err: error },
+          'archived activity removed, but its content.delete audit row was not written',
+        );
+      }
       return true;
     });
   }

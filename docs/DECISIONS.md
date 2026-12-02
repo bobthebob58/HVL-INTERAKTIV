@@ -8659,3 +8659,204 @@ loading of one spec per session are kept.
 - **Test:** `tools/factory`'s monthly tests: each section from fixture files with fixed dates, struck-through
   questions skipped, the fixed security line, no e-mail address in the report, sources passed in so the tests run
   offline.
+
+### D-188 · Step 69: the weekly check proves the library pins and shows the score; one full gate for steps 69–73 (NFR-009; amends D-185)
+- **Context:** on 2026-12-02 the owner asked for a review of everything built in steps 40–68 (2026-11-28 to
+  2026-12-02). Five independent read-only reviewers each read one area (the server, the web app, the H5P theme, the
+  tools and workflows, the Nynorsk and Bokmål texts), and the privacy and operations papers were read against the
+  code. Nothing serious was found; six medium points and about 25 small ones were, and steps 69–75 repair them
+  (D-188 to D-194). For the weekly check the review found:
+  - `ci.yml` and `docker.yml` say their Monday run shows «a pinned commit gone» within a week, but both restore the
+    cached checkouts of the 120 H5P library pins, and the fetch then only proves the cached copy; a tag deleted or
+    moved upstream stays unseen until a cold build. The weekly facts compared releases with the pins, not the pins
+    with what upstream still holds;
+  - the facts' «fine» line for `main`'s rules cannot see who may bypass them;
+  - an operations-calendar date that cannot be read was to «Watch», while an exception's unreadable date was a
+    decision and the README said both were;
+  - Scorecard's result was kept only as a run file, which a cloud session cannot download.
+- **Decision:**
+  - **The pins are proven every week.** The weekly facts ask each library repository for its tags with the commit
+    each points at. A pinned tag that is gone, or that points at another commit than the manifest's, is a decision
+    («Needs a decision»), since the next cold build would fail. H5P Core's tag is proven the same way, against the
+    commit beside it in the fetch script. The three libraries and the editor pinned by commit alone are asked for
+    through GitHub's API (`/repos/<owner>/<repo>/commits/<commit>`); a commit GitHub no longer has is a decision. A
+    pin whose source could not be read is to watch («could not be proven»), so silence never reads as proof. The workflows' comments now say what
+    the Monday runs show (a digest, a download or a registry package gone) and that the facts prove the library pins.
+  - **An unreadable calendar date is a decision**, as an exception's is: the run fails until the row is corrected,
+    so a certificate's date written `15.12.2026` cannot pass unseen. This amends D-185, which put it to watch.
+  - **The rules line says what it cannot see:** «who may bypass these rules is not read»; the owner checks that in
+    the repository's settings.
+  - **The score is printed.** After Scorecard runs, a step prints the overall score and each check's score from
+    `scorecard.json` to the log and the run's summary, and one notice that GitHub's API returns with the run's
+    annotations, with tested code (`tools/factory/scorecardSummary.mjs`) and Node alone. Only check names and
+    numbers are printed, never text from the result. The file stays a run file; nothing is published.
+  - **Deviation from D-160:** steps 69 to 73 share one pull request and one full gate, by the owner's decision of
+    2026-12-02 (the approved plan), as steps 63 and 64 did (D-181): step 69 changes a workflow, and the server and
+    theme repairs touch archiving, the jobs and the result sender.
+- **Rejected:** a cold fetch of every library each Monday in the five gate parts and the image build (about 2 GB
+  six times, for what one `git ls-remote` per repository shows); leaving the calendar's unreadable date to watch
+  (a typing error could hide an expiry in a green run).
+- **Consequences:** about 100 `git ls-remote` answers are compared each Monday (the same calls as before, read
+  further) and four API calls are added. A tag upstream re-points turns the weekly run red. On 2026-12-02 all 118
+  pinned tags were still upstream as pinned (`npm run factory:weekly` in the build container); the four commit
+  lookups could not be made there (the container reaches GitHub's API for this repository only) and first run on
+  GitHub. The weekly tests now read a copy of the files with a fixed calendar, since on their quiet day
+  (2000-01-01) the real row «yearly 08-01, done 2026» names a year still to come and is a decision.
+- **After the code review (2026-12-02):** H5P Core's tag was left out of the proof, and the line still said «all»,
+  when the commit beside it in the fetch script could not be read; such a pin now counts as not read.
+- **Test:** `tools/factory`'s tests: a pinned tag gone, a tag moved, a commit gone, an annotated tag read by the
+  commit it points at, an unreadable calendar date as a decision, the rules line's words, the score's summary from a
+  sample result and from a broken file; the workflow test: the print step exists, reads only, and runs after the
+  score.
+
+### D-189 · Step 70: server repairs after the review (PROD-016, DATA-007; amends D-157 and D-181)
+- **Context:** the review of steps 40–68 (D-188) found in the server:
+  - the archive question's count of Canvas courses reads `LtiPlacement`, which a launch writes, not Deep Linking: an
+    activity placed in a course but never opened there counts as none, and the person was then told nothing about
+    Canvas;
+  - a restore took the activity's write lock before it checked who asked, so any portal author could hold or queue
+    on the lock of an activity they have no part in;
+  - a failed removal of an archived activity left no reason in the log, only a count, and an audit row that failed
+    after a removal left no trace;
+  - the audit-row deletion skipped its first hourly tick after every start: its first run, five minutes in, took
+    the hour's lease, so the work ran after five minutes, next after two hours, and hourly from there. The removal
+    of archived activities had no early first run;
+  - no test ran the removal job as the server wires it (the storage's delete under the Redis lock).
+- **Decision:**
+  - **The question always names Canvas.** The count is of courses where the activity has been opened from Canvas,
+    so it is given as «at least»: «in use in at least N courses in Canvas». With no such course the question still
+    says that students see «not available» if the activity is placed in Canvas. `PROD-016` is amended. Counting
+    unopened placements would need a record written at Deep Linking and a schema change; it waits until the general
+    warning proves too weak.
+  - **A restore is refused before the lock.** It reads the activity first and refuses unless the person is its
+    owner or an admin (a co-author is told only the owner may, anyone else that it is unavailable), as archive and
+    delete do; under the lock it reads and decides again.
+  - **A failed removal says why.** The job logs each failure with the activity's ID and the error, at error level;
+    a removal whose audit row could not be written is logged as removed without its row, and counts as removed.
+  - **The jobs' first run** belongs to `LeasedIntervalJob`: a job may name a first run (`firstRunMs`), whose lease
+    lasts only until the node's next regular tick, so that tick runs. Audit retention keeps its five minutes; the
+    removal of archived activities gets ten.
+  - **A test runs the real removal job** with the server's own wiring: files first, then the row, under the lock.
+- **Consequences:** D-157's «about an hour» is true again. The archive question is a sentence longer when nothing
+  is known about Canvas.
+- **Test:** integration tests of a restore by a stranger or a co-author that never touches the lock and of the
+  second read under it, of the removal job's error line, of a removal without its audit row, and of the job with the
+  server's own wiring; unit tests of the first run and its lease, with a Redis that keeps a lease until its time is
+  up; the question's words are tested in the web app (D-190).
+
+### D-190 · Step 71: web app repairs after the review (PROD-016, PROD-017, AUTH-003, UD-006)
+- **Context:** the review of steps 40–68 (D-188) found in the web app:
+  - the archive question opened only after the Canvas count answered, with nothing shown meanwhile; a second press
+    on another activity then replaced the open question, and «Arkiver» archived the second activity;
+  - on `/admin`, an archive, a restore, a hand-over and the last page's paging removed the button that held the
+    keyboard focus, which fell to the top of the page (WCAG 2.4.3);
+  - a refusal on `/admin` showed above a 50-row table, out of view; the «someone else signed in» notice lay behind
+    an open dialog; a closed hand-over dialog showed a late refusal the next time it opened; a second press on «Hent
+    fram att» could send the restore twice, and a failed list of archived activities showed nothing;
+  - the help page named «Ny aktivitet», which has been «Lag ny aktivitet» since step 65.
+- **Decision:**
+  - **The archive question opens at once** for the activity that was pressed, with a line that Canvas is being
+    checked; the count fills in when it answers, and only if the question still asks about that activity. While a
+    question is open no other can be asked (it is a modal dialog).
+  - **Focus stays with the work.** After an action on `/admin` the focus goes to that row's first button when the
+    row is still listed, and to the table's caption when it is not or when a paging button has gone; a refusal
+    takes the focus to its message, which is also scrolled into view.
+  - **The session notice shows inside an open dialog too**, and is announced there.
+  - **The hand-over dialog** shows that it is working, forgets a refusal when it closes, and drops a refusal that
+    arrives after it closed. A hand-over that was sent cannot be recalled by closing the dialog: when it succeeds
+    after the close, the page still says so and shows the fresh list.
+  - **A restore is sent once:** the guard is lifted when that restore fails, or when a list arrives that no longer
+    offers it; a list fetched for another reason frees nothing. A failed list of archived activities says so.
+  - The help text names the start page's button by its own text in nn, nb and en («Lag ny aktivitet», «Create an
+    activity»).
+  - `AdminWorkspace` was at the file-size limit: the search, the pages, the focus rule and the restore guard are
+    files of their own (`AdminSearch`, `AdminPager`, `useFocusAfterAction`, `restoreGuard`).
+- **Consequences:** every dialog now holds an alert region that is empty until the session notice is raised, so a
+  test that looked for «the» alert in a dialog names the one it means. A refusal on `/admin` is an alert and takes
+  the focus, so some screen readers say it twice. A notice raised before a dialog opened stays on the page, where
+  it was shown and read out; the dialog's own copy shows one raised while the dialog is open, which is when a
+  request sent from the dialog is refused.
+- **After the code review (2026-12-02):** a hand-over answered after its dialog was closed closed whichever dialog
+  was open by then; it now closes only its own. The «working» line stayed after a success and was missing when the
+  dialog was opened again for an activity whose hand-over was still on its way; it now follows the hand-overs that
+  are on their way, and a refusal shows only while the dialog is open for the activity it is about.
+- **After the second read (2026-12-02):** when the list could not be fetched after an action on `/admin`, the focus
+  still fell to the top of the page: the line that says so now lies in the focus region and takes the focus.
+- **Test:** 20 component tests that failed first (two presses with a slow count, a late count, the words in three
+  languages; focus after an archive, a restore, a hand-over that empties the row and the last page, and on a
+  refusal; the dialog's «working» line and a late refusal; a restore with another list arriving, on both pages; a
+  failed archived list; the notice inside a dialog; the help text); in Chromium, the focus after a restore on
+  `/admin` (`axeArchiveAdmin.a11y.test.ts`) and the count in the archive question from Canvas
+  (`archiveInCanvas.e2e.test.ts`); screenshots.
+
+### D-191 · Step 72: H5P theme repairs after the review (UD-013, UD-005, LTI-010; amends D-165 and D-183)
+- **Context:** the review of steps 40–68 (D-188) found in the theme:
+  - in an editor field with two inputs and one message box (H5PEditor.Duration's «From – To» on every Interactive
+    Video interaction, Core's `dimensions` and `coordinates`), D-165 marked the first input invalid and tied the
+    message to it, whichever input was wrong;
+  - JoubelUI's icon-only buttons («Vis svar», «Prøv igjen» beside the score bar on a phone) became 36 × 48 px
+    capsules: D-183's minimum height reached them, their width did not;
+  - after failed sends, a hide flush that succeeded left the result sender's pause running, so new results waited
+    up to a minute;
+  - `editorErrors.js` made its status region in every player document too;
+  - the theme's README listed five of the eight scripts, and a comment said the warmer look changes sizes and
+    corners only.
+- **Decision:**
+  - **A field with several inputs:** each of its inputs points at the message (`aria-describedby`), and none is
+    marked invalid, since H5P does not say which input its message is about; the message itself starts with ✗ and
+    «Feil:» (D-158). A field with one input is as D-165 made it.
+  - **Icon-only buttons are 48 px circles**: the minimum height's width, no padding, a full radius.
+  - **An answer that settles a batch ends the backoff after failures.** A pause the server itself asked for (429
+    with `Retry-After`) runs out: the code review found that the first version ended that pause too, on any answer
+    that was not a retry.
+  - **The status region is made only in an editor document.**
+  - The README lists every script, a test holds its list to the server's, and the comment says what the rules set.
+- **Consequences:** Blanks 1.14 and MultiChoice 1.16 still use JoubelUI's buttons, so the icon-only shape is what
+  their learners meet beside the score bar on a phone; the types that use H5P's newer buttons never shorten them.
+- **Test:** unit tests with a two-input field (H5P's own `aria-invalid` on one input kept), the sender after three
+  failures and a hide flush the server takes, a player document without the region, the README's script list; a
+  rule test and a measurement in Chromium of the icon-only button (36 × 48 px before, 48 × 48 px after); a server
+  pause that a refused flush does not end; the editor's browser tests and the whole accessibility suite.
+
+### D-192 · Step 73: tools repairs after the review (NFR-010, NFR-008, NFR-009; amends D-184 and D-186)
+- **Context:** the review of steps 40–68 (D-188) found in the tools:
+  - the ticket check's rule that a place starts with a letter, added the same day to let `bilete@2x.png` and
+    `ltijs@7.0.7` pass, also let through real addresses whose domain starts with a digit (`ola@3t.no`,
+    `per.hansen@4service.no`); numbers written `010190/12345` or `0101 90 12345` passed too;
+  - `npm run preview:web -- --built` never started: Next.js sets `NODE_ENV=production` when it loads a build, and
+    the preview's own guard then refused; the failure exited 0;
+  - the preview's dev container named its image by tag; CODEOWNERS left out the workspaces' test settings, which
+    decide what «Session gate» runs.
+- **Decision:**
+  - **A place may start with a digit.** What makes a place is its last part, two or more letters. The one
+    exception is the image naming `@2x.png` or `@1.5x.png` (a scale, `x`, a dot and an image extension), which is
+    no address. A version (`ltijs@7.0.7`) has no such last part and passes as before, also when a sentence in small
+    letters follows it (`ltijs@7.0.7. den kom`): a dot with a space beside it counts only after a part that holds a
+    letter. The code review found that the first version refused such a sentence; a place of digits alone written
+    with a spaced dot (`@123 . no`) is the miss accepted for it.
+  - **A slash also separates a number's parts**, and the date may be written as four digits and two
+    (`0101 90 12345`).
+  - **The preview's guard reads how it was started:** `NODE_ENV=production` at launch refuses, as before; the value
+    Next.js sets for a build does not. A start that fails exits 1.
+  - The preview's image is named by digest, and the workflow check reads the dev containers too.
+  - CODEOWNERS names each workspace's test settings, and the test that keeps it covers them.
+- **Test:** `tools/ticket-check`'s tests (the addresses and numbers above, and the false alarms that must still
+  pass); a test that starts the built preview as the command does; the dependency check's test of a dev container by
+  tag; the CODEOWNERS test.
+- **After the second read (2026-12-02):**
+  - **The Docker smoke script's verdict (NFR-007).** `deploy/smoke/dockerSmoke.sh` printed «✓ docker smoke passed»
+    when a TERM stopped it, since its clean-up then read a status of 0; it was seen when the first full gate of
+    these steps was stopped. The script's exit status was still the signal's: the printed verdict, which a person
+    reading the log goes by, was what was wrong. A TERM now exits 143, an INT 130 and a hang-up 129, so an
+    interrupted run says «failed», and a signal during the clean-up neither ends it nor loses the verdict. Tested
+    by probes that run the script's own trap lines (a signal before a command, during one, and during the
+    clean-up), and by stopping a real run by hand («✗ docker smoke failed», status 143).
+  - **A dev container starts from its pinned image only.** `build`, `dockerFile` and `dockerComposeFile` are
+    refused, with or without an image: the file they name would decide what the container starts from, and no
+    digest holds it. A `//` comment ends at any line end (a carriage return, U+2028 and U+2029 as well as a line
+    feed), so an `image` after one cannot hide from the check.
+  - **One more number shape:** the date with its year in full and then the five digits (`01.01.1990 12345`).
+  - **What the ticket check still misses, and over-refuses, is written down** in `tools/ticket-check/README.md`: an
+    address written in a way it does not know, a number broken by words, a comma or a line break; and it refuses
+    some ordinary text (a date followed by five digits, a bank account number). A refused ticket goes back to
+    support; a missed one is what the accepter's reading is for (D-186).

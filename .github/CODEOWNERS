@@ -4,7 +4,8 @@
 # require the review yet: the AI's pull requests are opened under the owner's account, and GitHub does not let the
 # author approve. When a second person maintains the code, the ruleset gains «review from code owners».
 # tools/factory/test/factoryWorkflows.test.mjs keeps every tool folder a workflow runs covered, also through the files
-# under deploy/ (the image's build and the smoke test), and the mock Canvas and Feide that the tests run against.
+# under deploy/ (the image's build and the smoke test), the mock Canvas and Feide that the tests run against, and
+# each workspace's test settings.
 
 # The workflows, Dependabot, the issue forms, the pull request template and this file
 /.github/ @bobthebob58
@@ -19,6 +20,15 @@
 /eslint.config.mjs @bobthebob58
 /stylelint.config.mjs @bobthebob58
 /.husky/ @bobthebob58
+
+# Each workspace's test settings: they decide which tests «Session gate» runs, and how (D-192)
+/apps/server/vitest.config.ts @bobthebob58
+/apps/server/vitest.a11y.config.ts @bobthebob58
+/apps/server/vitest.e2e.config.ts @bobthebob58
+/apps/web/vitest.config.ts @bobthebob58
+/packages/api-contract/vitest.config.ts @bobthebob58
+/packages/design-tokens/vitest.config.ts @bobthebob58
+/packages/hvl-h5p-theme/vitest.config.ts @bobthebob58
 
 # The check tools
 /tools/a11y-report/ @bobthebob58

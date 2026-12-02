@@ -13,14 +13,15 @@
  *   - Authors also get their archived activities with «Hent fram att» (./ArchivedList.tsx, D-181); a restore is said
  *     in the status region and reloads both lists; a refused one is shown in words with ✗. After an archive
  *     (`?arkivert=1`) the page says once where it went: the flag is taken off the address, so a reload does not repeat
- *     it, and a restore ends it. A press sends nothing while that restore is on its way, nor after it until the list
- *     is fetched again. After it, focus moves to «Aktivitetane dine», since the pressed button has left the page
- *     (A11Y, WCAG 2.4.3).
+ *     it, and a restore ends it. A press sends nothing while that restore is on its way, nor after it until a list
+ *     arrives without it (../sharing/restoreGuard.ts). After it, focus moves to «Aktivitetane dine», since the
+ *     pressed button has left the page (A11Y, WCAG 2.4.3). A list of archived activities that could not be fetched
+ *     says so in words, as an alert (D-190).
  * Collaborators: ../../api/usePortalSession.ts, ../../api/contentApi.ts, ../../api/archiveApi.ts, ./ActivityList.tsx,
  *   ./ArchivedList.tsx, ./WelcomeBand.tsx, ./PhaseTiles.tsx, ../../components/LoginPrompt.tsx,
  *   ../../app/(portal)/page.tsx.
  * Tests: apps/web/test/features/PortalHome.test.tsx, apps/web/test/features/ArchivedList.test.tsx,
- *   apps/web/test/features/StartPageLook.test.tsx
+ *   apps/web/test/features/StartPageLook.test.tsx, apps/web/test/features/RestoreOnce.test.tsx
  */
 'use client';
 
@@ -36,6 +37,7 @@ import { useAnnouncement } from '../../components/useAnnouncement';
 import { ARCHIVED_QUERY, LOGOUT_PATH } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
+import { createRestoreGuard } from '../sharing/restoreGuard';
 import { SharingProblem } from '../sharing/SharingFeedback';
 import { ActivityList } from './ActivityList';
 import { ArchivedList } from './ArchivedList';
@@ -74,13 +76,13 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
     [session.csrfToken],
   );
   const [items, setItems] = useState<readonly ContentSummary[] | 'loading' | 'failed'>('loading');
-  const [archived, setArchived] = useState<readonly ArchivedContent[]>([]);
+  const [archived, setArchived] = useState<readonly ArchivedContent[] | 'failed'>([]);
   const [revision, setRevision] = useState(0);
   const [announcement, announce] = useAnnouncement();
   const [problem, setProblem] = useState<string>();
   const [archivedNotice, setArchivedNotice] = useState(justArchived);
   // WHY: a second press while a restore is on its way would be refused, and say «failed» after «restored».
-  const restoring = useRef(new Set<string>());
+  const [restoring] = useState(createRestoreGuard);
   // A11Y: the pressed button leaves the page with the restored activity; focus goes to the list it went back to.
   const activitiesHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -98,25 +100,26 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
     // PRIVACY: a learner has no activities of their own, so the archive is not asked for.
     if (author) {
       void listArchivedContent(auth).then((result) => {
-        if (!active || !result.ok) return;
-        // WHY: a restored activity's button stays until this fresh list arrives; until then it sends nothing.
-        restoring.current.clear();
+        if (!active) return;
+        if (!result.ok) return setArchived('failed');
+        // WHY: a restored activity's button sends nothing until a list arrives that no longer holds it.
+        restoring.listed(new Set(result.data.items.map((item) => item.id)));
         setArchived(result.data.items);
       });
     }
     return () => {
       active = false;
     };
-  }, [auth, author, revision]);
+  }, [auth, author, revision, restoring]);
   const restore = (item: ArchivedContent) => {
-    if (restoring.current.has(item.id)) return;
-    restoring.current.add(item.id);
+    if (!restoring.begin(item.id)) return;
     setProblem(undefined);
     void restoreContent(item.id, auth).then((result) => {
       if (!result.ok) {
-        restoring.current.delete(item.id);
+        restoring.failed(item.id);
         return setProblem(result.error?.message ?? t('home.restoreFailed', locale, { title: item.title }));
       }
+      restoring.sent(item.id);
       setArchivedNotice(false);
       activitiesHeading.current?.focus();
       announce(t('home.restored', locale, { title: item.title }));
@@ -137,7 +140,11 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
       {items === 'failed' ? <p role="alert">{t('common.loadFailed', locale)}</p> : null}
       {Array.isArray(items) ? <ActivityList items={items} /> : null}
       {author ? <PhaseTiles /> : null}
-      <ArchivedList items={archived} onRestore={restore} />
+      {archived === 'failed' ? (
+        <p role="alert">{t('home.archivedFailed', locale)}</p>
+      ) : (
+        <ArchivedList items={archived} onRestore={restore} />
+      )}
       {problem ? <SharingProblem text={problem} /> : null}
       <p role="status" className="sr-only">
         {announcement}

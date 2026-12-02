@@ -11,6 +11,8 @@
  *   - «Session gate» must come from GitHub Actions (its app ID), so a check of the same name from another app cannot
  *     stand in for it.
  *   - Rules that could not be read are to watch, never «fine».
+ *   - The «fine» line says that who may bypass the rules is not read: GitHub's answer for a branch does not hold it,
+ *     and the owner looks in the repository's settings (D-188).
  *   - Pure: the rules are read elsewhere (./factorySources.mjs) and passed in.
  * Collaborators: ./factorySources.mjs (GitHub's «rules for a branch» answer), ./weeklyFacts.mjs.
  * Tests: tools/factory/test/mainRules.test.mjs
@@ -63,7 +65,8 @@ export function rulesFacts(rules) {
       {
         section: 'fine',
         topic: TOPIC,
-        text: `main still requires a pull request and the check «${GATE}», and blocks force-pushes and deletion.`,
+        // WHY: GitHub does not show this token who may bypass the rules, so the line says what it did not read (D-188).
+        text: `main still requires a pull request and the check «${GATE}», and blocks force-pushes and deletion. Who may bypass these rules is not read: look at Settings → Rules.`,
       },
     ];
   }

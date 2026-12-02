@@ -1,6 +1,6 @@
 /**
  * archivedContent — what the archive pages read: a person's own archived activities with the date each will be
- * removed, and the number of Canvas courses an activity is placed in.
+ * removed, and the number of Canvas courses an activity has been opened in.
  *
  * Why: an archived activity leaves every list at once (D-181), so its owner needs one place to find it again and
  *      restore it within 30 days (PROD-016). Before archiving, the «Arkiver» question says how many Canvas courses
@@ -11,7 +11,10 @@
  *     after, ./ContentArchiver.ts), the latest archived first, at most `ARCHIVED_LIST_MAX`; an admin's list is their
  *     own too (the admin page lists everyone's, D-182).
  *   - `removeAfter` is `archivedAt` plus `ARCHIVE_RETENTION_MS`, the cutoff ./ArchivedContentRemovalJob.ts uses.
- *   - The count is of distinct courses (platform and course context), whatever the number of links in each.
+ *   - The count is of distinct courses (platform and course context), whatever the number of links in each. It is a
+ *     lower bound: a placement is recorded when the activity is first opened from a course, not when a teacher picks
+ *     it there (Deep Linking), so a course where nobody has opened it yet is not counted. The question therefore
+ *     says «at least», and names Canvas also when the count is 0 (D-189).
  *   - PRIVACY: ID, title and dates only; the count is a number, never a course name or a learner.
  * Collaborators: ./ArchivedContentRemovalJob.ts, ../http/api/contentArchiveRoutes.ts, @hvl-interaktiv/api-contract.
  * Tests: apps/server/test/http/api/archiveRoutes.int.test.ts
@@ -59,10 +62,10 @@ export async function archivedContentOf(
 }
 
 /**
- * In how many Canvas courses an activity is placed.
+ * In how many Canvas courses an activity has been opened: at least so many courses hold it.
  * @param db - The database.
  * @param contentId - The canonical activity ID.
- * @returns The number of distinct courses.
+ * @returns The number of distinct courses with a recorded placement; a lower bound (see the invariants).
  * @spec PROD-016
  */
 export async function canvasCourseCount(

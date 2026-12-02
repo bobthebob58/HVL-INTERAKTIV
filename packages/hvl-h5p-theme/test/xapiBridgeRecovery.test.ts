@@ -1,6 +1,6 @@
 /**
  * Tests for how the xAPI bridge recovers (jsdom, its timer and the server's answers driven by hand): a success ends the
- * pause after failures, a failed `pagehide` flush stays queued for a page restored from the back-forward cache, the
+ * pause after failures, also when it is a flush on hide (D-191), a failed `pagehide` flush stays queued for a page restored from the back-forward cache, the
  * queue holds at most 1 000 statements while the server is away, and a statement too large for any batch is never
  * queued, so it can never block the ones behind it.
  *
@@ -29,6 +29,45 @@ describe('[LTI-010] how the bridge recovers', () => {
     // Assert: a first failure pauses no tick (0, 1, 3 … counts failures in a row only)
     expect(page.requests).toHaveLength(4);
     expect(ids(page.requests[3])).toEqual(ids(page.requests[2]));
+  });
+
+  it('[LTI-010] a flush on hide that the server takes ends the pause after failures, so the next result goes at once', async () => {
+    // Arrange: three failures in a row; the third pauses three ticks
+    const page = openBridgeDocument();
+    page.dispatch(statement('answered'));
+    page.tick();
+    await page.answer(0, 500);
+    page.tick();
+    await page.answer(1, 500);
+    page.tick();
+    page.tick();
+    await page.answer(2, 500);
+    // Act: the page is hidden and its flush is taken; shown again, a new result waits for the next tick only
+    page.visibility('hidden');
+    await page.answer(3, 202);
+    page.visibility('visible');
+    page.dispatch(statement('answered'));
+    page.tick();
+    // Assert
+    expect(page.requests.map((r) => r.keepalive)).toEqual([false, false, false, true, false]);
+    expect(ids(page.requests[4])).toHaveLength(1);
+    expect(ids(page.requests[4])).not.toEqual(ids(page.requests[3]));
+  });
+
+  it('[LTI-010] a pause the server asked for runs out, also when a flush on leaving is refused meanwhile', async () => {
+    // Arrange: the server answers 429 and asks for 60 seconds
+    const page = openBridgeDocument();
+    page.dispatch(statement('answered'));
+    page.tick();
+    await page.answer(0, 429, '60');
+    // Act: the page is left (a flush goes even during the server's pause) and is refused for good; it is restored
+    page.pagehide();
+    await page.answer(1, 400);
+    page.dispatch(statement('answered'));
+    page.tick();
+    page.tick();
+    // Assert: nothing more is sent inside the minute the server asked for
+    expect(page.requests).toHaveLength(2);
   });
 
   it.each([503, null])(

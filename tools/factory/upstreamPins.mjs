@@ -7,8 +7,8 @@
  *      there means the list can never disagree with what is built.
  * Spec: NFR-009
  * Invariants:
- *   - `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from apps/server/package.json; H5P Core's tag and the
- *     editor's commit (D-022) from tools/h5p-core/fetchCoreClients.sh; the H5P libraries (D-078) from
+ *   - `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from apps/server/package.json; H5P Core's tag with its
+ *     commit, and the editor's commit (D-022), from tools/h5p-core/fetchCoreClients.sh; the H5P libraries (D-078) from
  *     tools/h5p-libraries/libraries.manifest.json; the Scorecard image's version (D-185) from the comment beside its
  *     digest in .github/workflows/factory.yml.
  *   - A pin that cannot be read is listed in `unreadable` with its file, never dropped and never a crash.
@@ -18,7 +18,7 @@
  *   - A library is compared within its pinned major version, since H5P names a library by major and minor version and
  *     a stray tag of another major (H5P.Collage's `1.3.17` beside its 0.3 line) is no release of it; a library pinned
  *     at several versions is asked about by its newest pin (`newestPins`).
- * Collaborators: ./upstreamReleases.mjs, ./weeklyFacts.mjs.
+ * Collaborators: ./upstreamReleases.mjs, ./pinnedCommits.mjs, ./weeklyFacts.mjs.
  * Tests: tools/factory/test/upstreamPins.test.mjs, tools/factory/test/upstreamReleases.test.mjs
  */
 import { readFileSync } from 'node:fs';
@@ -105,6 +105,8 @@ export function readPins(root) {
       label: 'H5P Core',
       repository,
       version: coreTag,
+      // WHY: the commit the tag must still point at, which the weekly facts prove (D-188).
+      commit: shellValue(core, 'CORE_COMMIT'),
       decision: 'D-022',
       tagPrefixes: ['moodle-'],
     });

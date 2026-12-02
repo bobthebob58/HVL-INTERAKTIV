@@ -1,6 +1,7 @@
 /**
  * Tests the weekly facts as a whole (D-185): gathered from the repository with the sources passed in, rendered in
- * three sections in a fixed order, with no e-mail address, and a run that fails when a decision is due.
+ * three sections in a fixed order, with no e-mail address, and a run that fails when a decision is due. The proof of
+ * the pins as a whole is in ./weeklyPins.test.mjs.
  *
  * Spec: NFR-009
  */
@@ -11,30 +12,10 @@ import { describe, expect, it } from 'vitest';
 import { renderReport } from '../factsReport.mjs';
 import { collectWeeklyFacts, decisionsDue } from '../weeklyFacts.mjs';
 import { runWeekly } from '../weeklyRun.mjs';
+import { QUIET_DAY, quietRoot, quietSources, ROOT } from './quietSources.mjs';
 
-const ROOT = new URL('../../../', import.meta.url);
-/**
- * WHY: a day on which nothing in the committed files is due, whatever they hold later: every exception and date then
- * lies far ahead. A decision in these tests comes from the sources passed in, never from the committed files.
- */
-const QUIET_DAY = '2000-01-01';
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
-
-/** Sources that answer as if nothing upstream had changed, and `main`'s rules as read on 2026-12-02. */
-const quietSources = {
-  npmLatest: async (name) => ({ '@lumieducation/h5p-server': '10.0.4', ltijs: '7.0.7' })[name],
-  gitTags: async () => [],
-  gitHead: async () => undefined,
-  mainRules: async () => [
-    { type: 'deletion' },
-    { type: 'non_fast_forward' },
-    {
-      type: 'required_status_checks',
-      parameters: { required_status_checks: [{ context: 'Session gate', integration_id: 15368 }] },
-    },
-    { type: 'pull_request', parameters: {} },
-  ],
-};
+const QUIET_ROOT = quietRoot();
 
 describe('[NFR-009] the weekly facts as a whole', () => {
   it('[NFR-009] the report has its three sections in order, and an empty one says so', () => {
@@ -79,10 +60,20 @@ describe('[NFR-009] the weekly facts as a whole', () => {
         'Rules on main',
         'Upstream drafts',
         'Newer releases',
+        'Pinned versions',
       ]),
     );
     expect(report).not.toMatch(EMAIL);
-    expect(decisionsDue(facts)).toBe(false);
+    // WHY: on the quiet day a real yearly row names a year still to come, which is a decision (D-188).
+    expect(facts.filter((fact) => fact.section === 'decide' && fact.topic !== 'Operations calendar')).toEqual(
+      [],
+    );
+    expect(facts.filter((fact) => fact.topic === 'Pinned versions')).toEqual([
+      expect.objectContaining({
+        section: 'fine',
+        text: expect.stringMatching(/^All 1\d\d pinned tags and commits /),
+      }),
+    ]);
   });
 
   it('[NFR-009] a source that fails is to watch, and a decision makes the run fail', async () => {
@@ -95,7 +86,7 @@ describe('[NFR-009] the weekly facts as a whole', () => {
       mainRules: async () => [],
     };
     // Act
-    const facts = await collectWeeklyFacts({ root: ROOT, today: QUIET_DAY, sources });
+    const facts = await collectWeeklyFacts({ root: QUIET_ROOT, today: QUIET_DAY, sources });
     // Assert
     expect(facts).toContainEqual(expect.objectContaining({ section: 'watch', topic: 'Newer releases' }));
     expect(facts.filter((fact) => fact.section === 'decide').map((fact) => fact.topic)).toEqual(
@@ -111,13 +102,13 @@ describe('[NFR-009] the weekly facts as a whole', () => {
     writeFileSync(summary, 'before\n');
     // Act
     const due = await runWeekly({
-      root: ROOT,
+      root: QUIET_ROOT,
       today: QUIET_DAY,
       sources: { ...quietSources, mainRules: async () => [] },
       out,
       summaryFile: summary,
     });
-    const quiet = await runWeekly({ root: ROOT, today: QUIET_DAY, sources: quietSources, out });
+    const quiet = await runWeekly({ root: QUIET_ROOT, today: QUIET_DAY, sources: quietSources, out });
     // Assert
     expect(due.exitCode).toBe(1);
     expect(quiet.exitCode).toBe(0);
@@ -140,8 +131,9 @@ describe('[NFR-009] the weekly facts as a whole', () => {
     };
     const sources = {
       ...quietSources,
-      gitTags: counted([]),
+      gitTagCommits: counted(new Map()),
       gitHead: counted(undefined),
+      commitExists: counted(true),
       npmLatest: counted('1.0.0'),
     };
     // Act

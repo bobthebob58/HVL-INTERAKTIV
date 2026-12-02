@@ -11,9 +11,11 @@
  *     it and do nothing else.
  *   - A11Y: it is ./Dialog.tsx: focus moves in, never reaches the page behind, and returns to the control that opened
  *     it; the question is the dialog's name, read first.
+ *   - A question may carry a status line that changes while it is open (the archive question's Canvas count); it is
+ *     a status region from the start, so the new text is read out (D-190).
  * Collaborators: ./Dialog.tsx, ../features/activity/CheckPanel.tsx, ../features/sharing/CoAuthorSection.tsx,
- *   ../features/sharing/BankUnlistButton.tsx.
- * Tests: apps/web/test/features/AskBeforeActing.test.tsx
+ *   ../features/sharing/BankUnlistButton.tsx, ../features/sharing/useArchiveQuestion.tsx.
+ * Tests: apps/web/test/features/AskBeforeActing.test.tsx, apps/web/test/features/ArchiveQuestion.test.tsx
  */
 'use client';
 
@@ -28,6 +30,8 @@ export interface ConfirmDialogProps {
   readonly question: string;
   /** What the action means for others. */
   readonly consequence: string;
+  /** A line that may change while the question is open (a count still being read); read out when it does. */
+  readonly status?: string;
   /** The text of the button that does it. */
   readonly confirmLabel: string;
   readonly onConfirm: () => void;
@@ -43,6 +47,7 @@ export function ConfirmDialog({
   open,
   question,
   consequence,
+  status,
   confirmLabel,
   onConfirm,
   onCancel,
@@ -51,6 +56,8 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} title={question} onClose={onCancel}>
       <p>{consequence}</p>
+      {/* A11Y: a status region from the start, so the text that replaces «checking» is read out (WCAG 4.1.3). */}
+      {status === undefined ? null : <p role="status">{status}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="button-primary" onClick={onConfirm}>
           {confirmLabel}

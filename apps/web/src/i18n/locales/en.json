@@ -131,6 +131,7 @@
     "restore": "Restore",
     "restored": "“{{title}}” has been restored.",
     "restoreFailed": "Could not restore “{{title}}”. Please try again.",
+    "archivedFailed": "Could not fetch the archived activities. Reload the page.",
     "welcomeBack": "Welcome back",
     "findPattern": "Find a pattern",
     "phasesHeading": "Plan by the phases",
@@ -216,7 +217,7 @@
     "intro": "Here you find help with creating and using activities in HVL Interaktiv.",
     "createHeading": "Create an activity",
     "create1": "Log in with Feide on the home page.",
-    "create2": "Choose “New activity”.",
+    "create2": "Choose “Create an activity”.",
     "create3": "Choose a content type, for example Multiple Choice or Interactive Video, and fill in the form.",
     "create4": "Choose “Save”. After the first save you go to the activity’s page, where you can play it and keep editing.",
     "checkHeading": "Check and publish",
@@ -817,9 +818,10 @@
     "button": "Archive",
     "question": "Archive “{{title}}”?",
     "consequence": "The activity is hidden from everyone at once. You can restore it for 30 days. After that it is deleted for good, together with saved progress and results.",
-    "canvasOne": "It is placed in one Canvas course. Students there see “Not available” until you restore it.",
-    "canvasOther": "It is placed in {{count}} Canvas courses. Students there see “Not available” until you restore it.",
+    "canvasOne": "It is in use in at least one Canvas course. Students there see “Not available” until you restore it.",
+    "canvasOther": "It is in use in at least {{count}} Canvas courses. Students there see “Not available” until you restore it.",
     "canvasUnknown": "If it is placed in Canvas, students there see “Not available” until you restore it.",
+    "canvasChecking": "Checking whether it is in use in Canvas …",
     "confirm": "Archive",
     "failed": "Could not archive the activity. Please try again."
   },
@@ -849,6 +851,7 @@
     "handOverIntro": "Choose who will own the activity. The current owner loses access. If the new owner is a co-author, they become the owner instead. The activity is taken out of the content bank. Only HVL staff can be found.",
     "giveTo": "Give to {{name}}",
     "handOverFailed": "Could not hand over the activity. Please try again.",
+    "handingOver": "Handing over the activity …",
     "handedOver": "“{{title}}” has been handed over to {{name}}."
   }
 }

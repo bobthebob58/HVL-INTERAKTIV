@@ -119,14 +119,22 @@ async function answer({ api, pages, studio }, req, res) {
 /**
  * Starts the preview.
  * @param {{ port?: number, pages: { dev: boolean, handle: Function, upgrade?: Function }, contentRoot?: string,
- *   env?: Record<string, string | undefined> }} options - The port (0 for a free one), the web app (./webApp.mjs), the
- *   studio content folder, and the environment that names a codespace (`process.env` by default).
+ *   env?: Record<string, string | undefined>, nodeEnv?: string }} options - The port (0 for a free one), the web app
+ *   (./webApp.mjs), the studio content folder, the environment that names a codespace (`process.env` by default), and
+ *   the `NODE_ENV` the command was started with (by default the value now; Next.js sets `production` itself when it
+ *   loads a build, which is no production start, D-192).
  * @returns {Promise<{ url: string, address: string, port: number, studioProblems: string[], close: () => Promise<void> }>}
  *   The running preview.
- * @throws Error when `NODE_ENV` is `production`.
+ * @throws Error when the command was started with `NODE_ENV=production`, or the port cannot be listened on.
  */
-export async function startPreview({ port = 3000, pages, contentRoot, env = process.env }) {
-  if (process.env.NODE_ENV === 'production') {
+export async function startPreview({
+  port = 3000,
+  pages,
+  contentRoot,
+  env = process.env,
+  nodeEnv = process.env.NODE_ENV,
+}) {
+  if (nodeEnv === 'production') {
     throw new Error('The web preview is a development tool and does not start with NODE_ENV=production.');
   }
   const studio = loadPreviewStudio(contentRoot);
