@@ -13,6 +13,7 @@ import {
   gitTags,
   isGithubRepository,
   npmLatest,
+  npmTimes,
 } from '../factorySources.mjs';
 
 const answer = (body) => ({ ok: true, status: 200, json: async () => body });
@@ -30,6 +31,19 @@ describe('[NFR-009] where the weekly facts look', () => {
       expect.anything(),
     );
     await expect(npmLatest('../evil', { fetchImpl })).rejects.toThrow(/package name/);
+  });
+
+  it('[NFR-009] the monthly report reads a package’s release times from the registry by its encoded name', async () => {
+    // Arrange
+    const time = { created: '2020-01-01T00:00:00Z', '7.0.7': '2026-03-01T00:00:00Z' };
+    const versions = { '7.0.7': { name: '@scope/name' } };
+    const fetchImpl = vi.fn(async () => answer({ 'dist-tags': { latest: '7.0.7' }, time, versions }));
+    // Act
+    const answered = await npmTimes('@scope/name', { fetchImpl });
+    // Assert
+    expect(answered).toEqual({ latest: '7.0.7', time, versions: ['7.0.7'] });
+    expect(fetchImpl).toHaveBeenCalledWith('https://registry.npmjs.org/@scope%2Fname', expect.anything());
+    await expect(npmTimes('../evil', { fetchImpl })).rejects.toThrow(/package name/);
   });
 
   it('[NFR-009] SECURITY: the token goes to api.github.com only, for a repository path only', async () => {

@@ -25,3 +25,8 @@ apps/server/var/
 # Next.js build output and its generated type references (rewritten by `next build`, `next dev` and `next typegen`)
 apps/web/.next/
 apps/web/next-env.d.ts
+
+# The software factory's run files (D-185, D-187): the weekly facts and the monthly report, written by
+# `npm run factory:weekly` and `npm run factory:monthly`, are read and sent, never committed
+weekly-facts/
+monthly-report/
