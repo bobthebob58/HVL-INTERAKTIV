@@ -125,8 +125,12 @@ export function AdminWorkspace() {
         </div>
       ) : null}
       {data === 'loading' ? <p role="status">{t('common.loading', locale)}</p> : null}
-      {data === 'failed' ? <p role="alert">{t('common.loadFailed', locale)}</p> : null}
       <div ref={region}>
+        {data === 'failed' ? (
+          <p role="alert" tabIndex={-1}>
+            {t('common.loadFailed', locale)}
+          </p>
+        ) : null}
         {typeof data === 'object' && data.items.length === 0 ? (
           <p tabIndex={-1}>{t('admin.empty', locale)}</p>
         ) : null}

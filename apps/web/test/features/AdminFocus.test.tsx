@@ -117,4 +117,19 @@ describe('[UD-006] focus on the admin page after an action', () => {
     await waitFor(() => expect(focused()).toBe(refusal.closest('[tabindex="-1"]')));
     expect(refusal.closest('[role="alert"]')).toBeTruthy();
   });
+
+  it('[UD-006] when the list cannot be fetched after an action, the focus is on the message that says so', async () => {
+    // Arrange
+    let restored = false;
+    openAdminPage({
+      'GET /api/admin/content': () => (restored ? { status: 500, body: {} } : page([GONE])),
+      [`POST /api/content/${OTHER}/restore`]: () => ((restored = true), { status: 204 }),
+    });
+    // Act
+    press(await screen.findByRole('button', { name: 'Hent fram att «Gamal quiz»' }));
+    const failed = await screen.findByText('Klarte ikkje å hente innhaldet. Last sida på nytt.');
+    // Assert
+    await waitFor(() => expect(focused()).toBe(failed));
+    expect(failed.getAttribute('role')).toBe('alert');
+  });
 });

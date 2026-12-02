@@ -10,7 +10,8 @@
  *   - Acts only when a fresh list has arrived after `after()` was called, and only if the focus is then on nothing
  *     (the document's body): a button that is still there keeps it.
  *   - The focus goes to the first button of the named row when that row is listed, else to the table's caption, else
- *     (no table) to the first element in the region marked `tabindex="-1"`. None of these enters the tab order.
+ *     (no table) to the first element in the region marked `tabindex="-1"`: the line that says nothing matches, or
+ *     that the list could not be fetched. None of these enters the tab order.
  * Collaborators: ./AdminWorkspace.tsx, ./AdminContentTable.tsx (rows carry `data-content-id`; the caption is
  *   focusable), ../insight/ScrollTable.tsx.
  * Tests: apps/web/test/features/AdminFocus.test.tsx
