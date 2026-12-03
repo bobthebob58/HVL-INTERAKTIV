@@ -17,9 +17,9 @@
  *     Lumi's save, whose first parameter write also resets the state and raises the version of a structural edit
  *     in one transaction (D-093 amendment 2026-10-29) → delete dropped files as the author. Both save methods take
  *     the author's `SaveChoice`; any other save keeps every state row, and a changed answer key raises the version.
- *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten; non-admins:
- *     every library installed in the same version and content its semantics can read (400, D-124); admins: the
- *     build-secret scan (400), the audit; then Lumi's import.
+ *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
+ *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
+ *     and content its semantics can read (400, D-124); admins: the build-secret scan (400), the audit; then Lumi's.
  *   - Hub install and Content Hub download are refused for everyone.
  * Collaborators: ./HvlTop10ContentTypeFilter.ts, ./editorSaveSteps.ts, ./permissionCheckedExporter.ts,
  *   ./libraries/*, ../security/zipEntryGuard.ts; built only by ./H5pEditorFactory.ts.
@@ -41,7 +41,7 @@ import type { PersonLimit } from '../learningDesign/collaboration/PersonRateLimi
 import type { SaveChoice } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { inspectZip } from '../security/zipEntryGuard.js';
 import { EditorSaveSteps, type SaveStepPolicy } from './editorSaveSteps.js';
-import { filterContentTypeCache, isAuthorableType } from './HvlTop10ContentTypeFilter.js';
+import { filterContentTypeCache } from './HvlTop10ContentTypeFilter.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
 import { auditBeforeInstall } from './libraries/auditBeforeInstall.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
@@ -49,6 +49,7 @@ import { disconnectFromHub } from './offlineContentTypeCache.js';
 import { assertReadableContent } from './libraries/packageContentCheck.js';
 import { assertContentFileTypes } from './libraries/packageContentFileTypes.js';
 import { assertPackageLibrariesInstalled } from './libraries/packageLibraryCheck.js';
+import { assertImportableMain } from './libraries/packageMainLibrary.js';
 import { readPackageManifest } from './libraries/packageManifest.js';
 import { assertNoLibrarySecrets } from './libraries/packageSecretScan.js';
 import { sha256File } from './libraries/sha256Sums.js';
@@ -160,16 +161,14 @@ export class HvlH5PEditor extends H5PEditor {
     await inspectZip(dataOrPath);
     await assertContentFileTypes(dataOrPath); // SECURITY: no SVG, no type outside the list (SEC-001, D-155)
     const manifest = await readPackageManifest(dataOrPath);
-    if (!isAuthorableType(manifest.mainLibrary)) {
-      throw new H5pError('hvl:content-type-not-allowed', { library: manifest.mainLibrary }, 403);
-    }
+    assertImportableMain(manifest); // one of the ten, listed with its version (H5P-002, D-195)
     const actor = user as HvlH5pUser;
     const mayInstall = await this.policy.permissionSystem.checkForGeneralAction(
       actor,
       GeneralPermission.UpdateAndInstallLibraries,
     );
     if (!mayInstall) {
-      await assertPackageLibrariesInstalled(manifest.libraries, this.libraryManager);
+      await assertPackageLibrariesInstalled(manifest, this.libraryManager);
       await assertReadableContent(manifest, this.libraryManager);
       return super.uploadPackage(dataOrPath, user);
     }

@@ -1,5 +1,6 @@
 /**
  * Tests for importing .h5p packages through the editor: content only for authors, audited installs for admins.
+ * What a package may name (pieces, text-form versions, its main library) is in ./HvlH5PEditor.uploadNames.test.ts.
  *
  * Spec: SEC-003, SEC-005, H5P-002, H5P-011
  */
@@ -25,6 +26,7 @@ const MC: SyntheticLibrary = {
   semantics: [{ name: 'question', type: 'text' }],
 };
 const MODIFIED_JS = { 'js/main.js': 'window.stolen = document.cookie;' };
+const MC_NAME = { machineName: 'H5P.MultiChoice', majorVersion: 1, minorVersion: 16 };
 const PARAMS = { question: 'Kva er rett?' };
 
 /** The installed library's main script, to prove it was not replaced. */
@@ -32,23 +34,22 @@ const installedScript = (libraryDir: string): string =>
   readFileSync(join(libraryDir, 'H5P.MultiChoice-1.16/js/main.js'), 'utf8');
 
 describe('[SEC-003] authors import content, never code', () => {
-  it('[SEC-003] refuses a package whose H5P.MultiChoice has another patch version; nothing is installed', async () => {
-    // Arrange
+  it('[SEC-003] imports the content of a package whose library has a newer or an older patch version; nothing is installed', async () => {
+    // Arrange: version 1.16.3 is installed
     const { editor, user, libraryDir } = await editorTestbed([MC]);
-    const path = await buildH5pPackage({
-      main: { ...MC, patchVersion: 4, files: MODIFIED_JS },
-      params: PARAMS,
-    });
-    // Act and assert: the author's upload is refused
-    await expect(editor.uploadPackage(path, user('author'))).rejects.toMatchObject({
-      errorId: 'hvl:package-library-version-mismatch',
-      httpStatusCode: 403,
-    });
-    // Assert: the installed library is unchanged
-    expect(installedScript(libraryDir)).toBe('/* H5P.MultiChoice */');
-    expect(
-      (await editor.libraryManager.getLibrary({ ...MC, majorVersion: 1, minorVersion: 16 })).patchVersion,
-    ).toBe(3);
+    for (const patchVersion of [4, 2]) {
+      const path = await buildH5pPackage({
+        main: { ...MC, patchVersion, files: MODIFIED_JS },
+        params: PARAMS,
+      });
+      // Act
+      const result = await editor.uploadPackage(path, user('author'));
+      // Assert: the content came in, and the installed library is as it was
+      expect(result.parameters, `patch ${patchVersion}`).toEqual(PARAMS);
+      expect(result.installedLibraries).toEqual([]);
+      expect(installedScript(libraryDir)).toBe('/* H5P.MultiChoice */');
+      expect((await editor.libraryManager.getLibrary(MC_NAME)).patchVersion).toBe(3);
+    }
   });
 
   it('[SEC-003] imports only the content when the package carries modified code under the same version', async () => {
@@ -60,6 +61,16 @@ describe('[SEC-003] authors import content, never code', () => {
     expect(installedScript(libraryDir)).toBe('/* H5P.MultiChoice */');
   });
 
+  it('[SEC-003] refuses a package whose library has another minor version, and names it', async () => {
+    const { editor, user } = await editorTestbed([MC]);
+    const path = await buildH5pPackage({ main: { ...MC, minorVersion: 17 }, params: PARAMS });
+    await expect(editor.uploadPackage(path, user('author'))).rejects.toMatchObject({
+      errorId: 'hvl:package-libraries-not-installed',
+      httpStatusCode: 403,
+      replacements: { libraries: 'H5P.MultiChoice 1.17' },
+    });
+  });
+
   it('[SEC-003] refuses a package that needs a library that is not installed, and names it', async () => {
     const { editor, user } = await editorTestbed([MC]);
     const path = await buildH5pPackage({
@@ -69,7 +80,7 @@ describe('[SEC-003] authors import content, never code', () => {
     });
     await expect(editor.uploadPackage(path, user('author'))).rejects.toMatchObject({
       errorId: 'hvl:package-libraries-not-installed',
-      replacements: { libraries: 'H5P.Evil 1.0.2' },
+      replacements: { libraries: 'H5P.Evil 1.0' },
     });
   });
 

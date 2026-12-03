@@ -1,6 +1,7 @@
 /**
  * Integration tests for importing an .h5p package through the editor (`ajax?action=library-upload`): authors
- * import content only, changed library code is refused, zip-slip is refused, admin installs are audited, and no
+ * import content only, whatever patch version and code a package's libraries have (D-195); a library or piece in
+ * a version that is not installed is refused by name; zip-slip is refused, admin installs are audited, and no
  * upload folder is left behind. The file types a package may hold are in ./packageImportFileTypes.int.test.ts.
  *
  * Spec: SEC-003, SEC-005, H5P-002, H5P-011, H5P-006
@@ -13,10 +14,11 @@ import { t } from '../../src/i18n/translate.js';
 import { buildH5pPackage, removeBuiltPackages } from '../support/h5pPackageBuilder.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { describeWithServices } from '../support/services.js';
-import { MULTI_CHOICE, NOT_AUTHORABLE } from '../support/tenTypeLibraries.js';
+import { MULTI_CHOICE, NOT_AUTHORABLE, QUESTION_SET } from '../support/tenTypeLibraries.js';
 import { requestAs } from '../support/requestAs.js';
 
 const PARAMS = { question: 'Importert?', answers: ['Ja'] };
+const MC_NAME = { machineName: 'H5P.MultiChoice', majorVersion: 1, minorVersion: 16 };
 const uploadFolders = () => readdirSync(tmpdir()).filter((name) => name.startsWith('hvli-upload-')).length;
 
 describeWithServices('H5P package import over HTTP', () => {
@@ -54,11 +56,73 @@ describeWithServices('H5P package import over HTTP', () => {
     expect(installed).not.toContain('replaced');
   });
 
-  it('[SEC-003] an author’s package with another patch version of a library is refused', async () => {
-    const path = await buildH5pPackage({ main: { ...MULTI_CHOICE, patchVersion: 3 }, params: PARAMS });
+  it('[SEC-003] a package whose library has another patch version and other code is imported, content only; the library store is as it was', async () => {
+    // Arrange: what the store holds for the type, file by file
+    const storage = tb.runtime.editor.libraryManager.libraryStorage;
+    const stored = async () => {
+      const files = (await storage.listFiles(MC_NAME)).sort();
+      const texts = await Promise.all(files.map((file) => storage.getFileAsString(MC_NAME, file)));
+      return { files, texts, installed: await storage.getLibrary(MC_NAME) };
+    };
+    const before = await stored();
+    const evil = { ...MULTI_CHOICE, patchVersion: 3, files: { 'js/main.js': 'alert(1)', 'js/new.js': 'x' } };
+    // Act
+    const res = await importAs(author, await buildH5pPackage({ main: evil, params: PARAMS }));
+    // Assert
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(JSON.stringify(res.body)).toContain('Importert?');
+    expect(await stored()).toEqual(before);
+    expect(before.installed.patchVersion).not.toBe(3);
+  });
+
+  it('[SEC-003] a package that needs a type in another minor version is refused with a message that names it', async () => {
+    const path = await buildH5pPackage({ main: { ...MULTI_CHOICE, minorVersion: 17 }, params: PARAMS });
     const res = await importAs(author, path);
     expect(res.status).toBe(403);
-    expect(res.body).toMatchObject({ errorCode: 'hvl:package-library-version-mismatch' });
+    expect(res.body).toMatchObject({
+      errorCode: 'hvl:package-libraries-not-installed',
+      message: t('upload.package.librariesNotInstalled', { libraries: 'H5P.MultiChoice 1.17' }, 'nn'),
+    });
+  });
+
+  it('[SEC-003] a set whose question is a piece that is not installed is refused by the piece’s name, not as «not found»', async () => {
+    const questions = [{ library: 'H5P.Ghost 1.0', params: {}, subContentId: 'a' }];
+    const path = await buildH5pPackage({ main: QUESTION_SET, omitMainFolder: true, params: { questions } });
+    const res = await importAs(author, path);
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({
+      errorCode: 'hvl:package-libraries-not-installed',
+      message: t('upload.package.librariesNotInstalled', { libraries: 'H5P.Ghost 1.0' }, 'nn'),
+    });
+  });
+
+  it('[SEC-003] a package that writes its versions as text is imported like any other, and its content is fitted', async () => {
+    const params = { ...PARAMS, unknown: 'x' };
+    const res = await importAs(
+      author,
+      await buildH5pPackage({ main: MULTI_CHOICE, params, textVersions: true }),
+    );
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect((res.body as { data: { content: unknown } }).data.content).toEqual(PARAMS);
+  });
+
+  it('[SEC-003] a package whose h5p.json does not list its main library is refused as no H5P package, not with a server fault', async () => {
+    const h5pJson = {
+      title: 'Pakke',
+      language: 'nn',
+      mainLibrary: 'H5P.MultiChoice',
+      embedTypes: ['iframe'],
+      preloadedDependencies: [{ machineName: 'H5P.QuestionSet', majorVersion: 1, minorVersion: 21 }],
+    };
+    const files = { 'h5p.json': JSON.stringify(h5pJson) };
+    const path = await buildH5pPackage({ main: MULTI_CHOICE, omitMainFolder: true, params: PARAMS, files });
+    for (const who of [author, admin]) {
+      // Act
+      const res = await importAs(who, path);
+      // Assert
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ message: t('upload.package.notH5p', {}, 'nn') });
+    }
   });
 
   it('[H5P-002] a package whose main library is not one of the ten is refused', async () => {
@@ -128,7 +192,7 @@ describeWithServices('H5P package import over HTTP', () => {
     await importAs(author, await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS }));
     await importAs(
       author,
-      await buildH5pPackage({ main: { ...MULTI_CHOICE, patchVersion: 9 }, params: PARAMS }),
+      await buildH5pPackage({ main: { ...MULTI_CHOICE, minorVersion: 99 }, params: PARAMS }),
     );
     expect(uploadFolders()).toBe(before);
   });

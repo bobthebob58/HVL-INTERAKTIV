@@ -147,7 +147,7 @@ export function loadEditorTextsContent(context: StudioContentContext): ContentLo
 /**
  * This section's part of the one-line `npm run content:check` summary.
  * @param content - The loaded editor texts.
- * @returns e.g. `editor texts: 205 in nn, 4 in nb (draft)`, with a note when the `en` texts could not be compared with
+ * @returns e.g. `editor texts: 205 in nn, 6 in nb (draft)`, with a note when the `en` texts could not be compared with
  *   the installed editor's, or undefined while there are none.
  * @spec H5P-008
  */

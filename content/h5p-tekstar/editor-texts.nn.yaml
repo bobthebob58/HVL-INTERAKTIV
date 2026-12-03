@@ -140,7 +140,7 @@ core:
     nn: 'Inga fil er vald'
   uploadInstructionsTitle:
     en: 'Upload an H5P file.'
-    nn: 'Last opp ei H5P-fil.'
+    nn: 'Last opp ei H5P-fil (.h5p) med ein av dei ti innhaldstypane, til dømes frå H5P.com.'
   uploadFileButtonLabel:
     en: 'Upload a file'
     nn: 'Last opp ei fil'
@@ -152,7 +152,7 @@ core:
     nn: 'Lastar opp...'
   uploadSuccess:
     en: ':title was successfully uploaded!'
-    nn: ':title vart lasta opp!'
+    nn: ':title vart lasta opp. Sjå over aktiviteten før du lagrar.'
   unableToInterpretError:
     en: 'Unable to interpret response.'
     nn: 'Kan ikkje tolke svaret.'

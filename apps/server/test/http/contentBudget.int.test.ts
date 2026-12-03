@@ -1,8 +1,8 @@
 /**
  * Integration tests that content past the limits for one activity (D-126) is refused at every door with 400
- * `hvl:content-too-large` and stores nothing: a new activity, an edit, a copy, an imported package, pasted
- * content and a stored row opened for editing; that a save request over 6 MB is refused by its size; and that
- * the largest content inside the limits is saved in good time.
+ * `hvl:content-too-large` and stores nothing: a new activity, an edit, a copy, an imported package, content sent
+ * back to be fitted to the installed type, and a stored row opened for editing; that a save request over 6 MB is
+ * refused by its size; and that the largest content inside the limits is saved in good time.
  *
  * Spec: SEC-005, PROD-012
  */
@@ -109,15 +109,15 @@ describeWithServices('[SEC-005] the limits for one activity at every door', () =
     expect(await count()).toBe(before);
   });
 
-  it('[SEC-005] pasted content past a limit is refused before it is cleaned; content inside the limits is answered', async () => {
-    // Arrange: what the editor sends when an author pastes
-    const paste = (params: object) =>
+  it('[SEC-005] content sent back to be fitted past a limit is refused; content inside the limits is answered', async () => {
+    // Arrange: what the editor sends after a package upload, as an urlencoded form
+    const fitted = (params: object) =>
       requestAs(tb.app, author, 'post', '/h5p/ajax?action=filter')
         .type('form')
         .send({ libraryParameters: JSON.stringify({ library: LIBRARY, params, metadata }) });
     // Act
-    const results = [await paste({ question: TOO_NESTED }), await paste({ question: TOO_LONG })];
-    const inside = await paste({ question: '<p>Kva er ei celle?</p>' });
+    const results = [await fitted({ question: TOO_NESTED }), await fitted({ question: TOO_LONG })];
+    const inside = await fitted({ question: '<p>Kva er ei celle?</p>' });
     // Assert
     expect(results.map((res) => res.body)).toMatchObject([REFUSED, REFUSED]);
     expect(inside.status).toBe(200);

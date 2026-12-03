@@ -43,6 +43,7 @@ import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import type { PersonLimit } from '../learningDesign/collaboration/PersonRateLimit.js';
 import type { LearnerStateStore } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { useCheckedPackageReading } from './libraries/checkedPackageReading.js';
+import { compareRequiredLibrariesByMinor } from './libraries/packageLibraryCheck.js';
 import { nameRefusedPackageFiles, recordingRefusals } from './libraries/packageFileRefusals.js';
 import { useEditorFormParams } from './editorFormReads.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
@@ -140,6 +141,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   editor.setRenderer((model) => model);
   // SECURITY: what the editor's form is handed, on opening and on import, is cleaned first (D-124).
   useEditorFormParams(editor);
+  // WHY: a package is bound to its libraries by major and minor version, in Lumi's own check too (D-195).
+  compareRequiredLibrariesByMinor(editor.libraryManager);
   nameRefusedPackageFiles(editor);
   // WHY: Lumi's content-type list keeps the libraries' English titles; the rest of the editor names them (D-168).
   localizeContentTypeTitles(editor, inputs.contentTypeNames ?? {});
