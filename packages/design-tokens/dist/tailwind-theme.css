@@ -16,8 +16,12 @@
   --color-hvl-brand-sea-green: var(--hvl-brand-sea-green);
   --color-hvl-brand-orange: var(--hvl-brand-orange);
   --color-hvl-brand-blue-grey: var(--hvl-brand-blue-grey);
+  --color-hvl-signal-light-blue: var(--hvl-signal-light-blue);
+  --color-hvl-signal-yellow: var(--hvl-signal-yellow);
+  --color-hvl-signal-green: var(--hvl-signal-green);
   --color-hvl-band: var(--hvl-band);
   --color-hvl-ink: var(--hvl-ink);
+  --color-hvl-ink-on-signal: var(--hvl-ink-on-signal);
   --color-hvl-ink-muted: var(--hvl-ink-muted);
   --color-hvl-surface: var(--hvl-surface);
   --color-hvl-surface-alt: var(--hvl-surface-alt);
@@ -42,6 +46,7 @@
   --radius-card: var(--hvl-radius-card);
   --radius-pill: var(--hvl-radius-pill);
   --shadow-card: var(--hvl-shadow-card);
+  --shadow-card-raised: var(--hvl-shadow-card-raised);
   --font-sans: var(--hvl-font-ui);
   --font-serif: var(--hvl-font-body);
   --leading-body: var(--hvl-line-height-body);

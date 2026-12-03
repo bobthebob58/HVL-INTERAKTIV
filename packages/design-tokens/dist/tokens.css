@@ -10,8 +10,12 @@
   --hvl-brand-sea-green: #00afba;
   --hvl-brand-orange: #eb6851;
   --hvl-brand-blue-grey: #c9d5da;
+  --hvl-signal-light-blue: #64d0df;
+  --hvl-signal-yellow: #f9de45;
+  --hvl-signal-green: #96de99;
   --hvl-band: #c9d5da;
   --hvl-ink: #111111;
+  --hvl-ink-on-signal: #111111;
   --hvl-ink-muted: #4a5560;
   --hvl-surface: #ffffff;
   --hvl-surface-alt: #f4f6f7;
@@ -42,6 +46,7 @@
   --hvl-radius-card: 0.75rem;
   --hvl-radius-pill: 999px;
   --hvl-shadow-card: 0 0.125rem 0.5rem color-mix(in srgb, var(--hvl-backdrop) 12%, transparent);
+  --hvl-shadow-card-raised: 0 0.375rem 1rem color-mix(in srgb, var(--hvl-backdrop) 20%, transparent);
   --hvl-focus-outline-width: 3px;
   --hvl-focus-offset: 2px;
   --hvl-focus-inner-width: 2px;

@@ -1,6 +1,6 @@
 /*
  * warmLook — the classes of step 65's warmer look (D-183): the welcome band's pill buttons, the breadcrumb's
- * separators, the type icon's tile and the phase tiles' colour stripes.
+ * separators and the type icon's tile, also inside a signal-coloured tag (D-199).
  *
  * Why: the owner's mock-ups made the start page, the activity page, Innsikt and the phone view warmer with a Mørk blå 2
  *      band, rounded cards and pill buttons. A few of those shapes need rules Tailwind classes cannot say well
@@ -11,8 +11,8 @@
  *     so its white pills and their Mørk blå 2 text hold in dark mode too (D-176).
  *   - Pill buttons are at least 3 rem (48 px) high; underline stays for links in text only (UD-002).
  *   - The breadcrumb's separator is CSS content with empty alternative text, so screen readers skip it.
- *   - A phase stripe is decoration beside the phase's name; the name carries the meaning.
- * Collaborators: ../app/globals.css (imports it), ../features/portal/WelcomeBand.tsx, ../features/portal/PhaseTiles.tsx,
+ *   - Inside a signal-coloured tag the icon's tile is see-through and its lines take the tag's near-black text.
+ * Collaborators: ../app/globals.css (imports it), ../features/portal/WelcomeBand.tsx,
  *   ../features/activity/ActivityHeader.tsx, ../components/ContentTypeIcon.tsx.
  * Tests: apps/web/test/features/StartPageLook.test.tsx, apps/web/test/features/ActivityHeaderLook.test.tsx,
  *   apps/server/a11y/axeWarmLook.a11y.test.ts, apps/web/test/styles/darkMode.test.ts
@@ -92,11 +92,10 @@
     height: 1.75rem;
   }
 
-  .phase-stripe {
-    display: block;
-    width: 2.5rem;
-    height: 0.375rem;
-    border-radius: var(--hvl-radius-pill);
+  /* WHY: D-199: in a type tag the tag's fill is the tile; the lines take its `ink-on-signal` text. */
+  .type-icon-on-signal {
+    background-color: transparent;
+    color: inherit;
   }
 
   @media (forced-colors: active) {
@@ -104,10 +103,6 @@
     .button-pill,
     .type-icon {
       border: 2px solid ButtonText;
-    }
-
-    .phase-stripe {
-      background-color: CanvasText;
     }
   }
 }

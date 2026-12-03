@@ -1,7 +1,7 @@
 /**
  * ActivityHeader — the top of the activity page in the warmer look (D-183): a breadcrumb back to «Aktivitetane dine»,
  * the activity's title as the page's one `h1`, and a row of badges: the status, the content type beside its icon, and
- * the phase when the author has set one.
+ * the phase when the author has set one. The type and the phase are tags in their signal colours (D-199).
  *
  * Why: the owner's mock-ups show where the page sits and what kind of activity it is at a glance (step 65). The
  *      status keeps its word and icon (UD-003); the type's icon helps the eye only, its name is written beside it.
@@ -12,9 +12,13 @@
  *   - The title and its breadcrumb item carry the activity's own language when it differs from the page's (UD-010).
  *   - The phase is read only for those who may edit (./../learningDesign/useActivityPhase.ts); its name comes from
  *     content through `getStudioOverview` (D-083), and it is left out until both have arrived.
+ *   - A tag's fill sits behind its written name in near-black (`ink-on-signal`), a declared text pairing in both
+ *     modes; a type outside the ten keeps the white badge (D-199).
  * Collaborators: ./ActivityView.tsx, ../../components/StatusBadge.tsx, ../../components/ContentTypeIcon.tsx,
- *   ../learningDesign/useActivityPhase.ts, ../../api/studioApi.ts, ../../styles/warmLook.css (`.breadcrumb`).
- * Tests: apps/web/test/features/ActivityHeaderLook.test.tsx, apps/web/test/features/ActivityView.test.tsx
+ *   ../learningDesign/useActivityPhase.ts, ../../api/studioApi.ts, ../../components/signalColours.ts,
+ *   ../../styles/warmLook.css (`.breadcrumb`, `.type-icon-on-signal`).
+ * Tests: apps/web/test/features/ActivityHeaderLook.test.tsx, apps/web/test/features/ActivityView.test.tsx,
+ *   apps/web/test/features/SignalColours.test.tsx
  */
 'use client';
 
@@ -24,6 +28,7 @@ import { useEffect, useState } from 'react';
 import { useApiAuth } from '../../api/ApiAuthContext';
 import { getStudioOverview } from '../../api/studioApi';
 import { ContentTypeIcon } from '../../components/ContentTypeIcon';
+import { phaseSignal, typeSignal } from '../../components/signalColours';
 import { StatusBadge } from '../../components/StatusBadge';
 import { activityPath, HOME_PATH } from '../../config/paths';
 import { contentTypeName } from '../../i18n/contentTypeName';
@@ -37,6 +42,16 @@ const CURRENT_PAGE = 'page';
 
 /** A badge's shape: a white pill with ink text (a declared pairing in both modes, D-176). */
 const BADGE = 'inline-flex items-center gap-2 rounded-pill bg-hvl-surface px-3 py-1 text-hvl-ink';
+
+/** A tag's shape; its fill and near-black text come from the type's family or the phase (D-199). */
+const TAG = 'inline-flex items-center gap-2 rounded-pill px-3 py-1 font-bold';
+
+/**
+ * A badge's classes: a tag in its signal colour, or the white badge when there is none.
+ * @param fill - The signal's fill classes, if any.
+ * @returns The class list.
+ */
+const tagClass = (fill: string | undefined): string => (fill ? `${TAG} ${fill}` : BADGE);
 
 /**
  * The name of the activity's phase, from content.
@@ -69,7 +84,9 @@ function usePhaseName(phase: PhaseKey | undefined): string | undefined {
 export function ActivityHeader({ detail }: { readonly detail: ContentDetail }) {
   const locale = useLocale();
   const lang = partLanguage(detail.language, locale);
-  const phaseName = usePhaseName(useActivityPhase(detail));
+  const phase = useActivityPhase(detail);
+  const phaseName = usePhaseName(phase);
+  const typeFill = typeSignal(detail.mainLibrary)?.fill;
   return (
     <header className="mb-6">
       <nav aria-label={t('activity.breadcrumbLabel', locale)} className="breadcrumb mb-3">
@@ -92,12 +109,12 @@ export function ActivityHeader({ detail }: { readonly detail: ContentDetail }) {
         <li>
           <StatusBadge status={detail.status} locale={locale} />
         </li>
-        <li className={BADGE}>
-          <ContentTypeIcon mainLibrary={detail.mainLibrary} small />
+        <li className={tagClass(typeFill)}>
+          <ContentTypeIcon mainLibrary={detail.mainLibrary} small onSignal={typeFill !== undefined} />
           <span>{contentTypeName(detail.mainLibrary, locale)}</span>
         </li>
         {phaseName ? (
-          <li className={BADGE}>
+          <li className={tagClass(phaseSignal(phase ?? '')?.fill)}>
             <span>{phaseName}</span>
           </li>
         ) : null}

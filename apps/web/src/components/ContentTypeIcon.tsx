@@ -11,6 +11,8 @@
  *     D-176) and forced colours apply.
  *   - One drawing per authorable type (`AUTHORABLE_TYPES`); any other machine name gets a plain square.
  *   - Inline SVG written here, never an uploaded file (SVG uploads stay refused, D-155).
+ *   - Inside a signal-coloured tag (`onSignal`, D-199) the tile is see-through and the lines take the tag's near-black
+ *     text colour.
  * Collaborators: ../features/portal/ActivityList.tsx, ../features/activity/ActivityHeader.tsx,
  *   ../styles/warmLook.css (`.type-icon`), ../i18n/contentTypeName.ts.
  * Tests: apps/web/test/features/StartPageLook.test.tsx, apps/web/test/features/ActivityHeaderLook.test.tsx
@@ -92,19 +94,25 @@ const DRAWINGS: Readonly<Record<string, ReactElement>> = {
 
 /**
  * The type's icon on its tile.
- * @param props - The activity's main library (machine name, with or without its version) and whether to draw it small.
+ * @param props - The activity's main library (machine name, with or without its version), whether to draw it small,
+ *   and whether it sits inside a signal-coloured tag.
  * @returns A decorative drawing, hidden from screen readers.
  */
 export function ContentTypeIcon({
   mainLibrary,
   small = false,
+  onSignal = false,
 }: {
   readonly mainLibrary: string;
   readonly small?: boolean;
+  readonly onSignal?: boolean;
 }) {
   const drawing = DRAWINGS[typeOf(mainLibrary)] ?? <rect x="5" y="5" width="14" height="14" rx="2" />;
+  const tile = ['type-icon', small ? 'type-icon-small' : '', onSignal ? 'type-icon-on-signal' : '']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <span aria-hidden="true" className={small ? 'type-icon type-icon-small' : 'type-icon'}>
+    <span aria-hidden="true" className={tile}>
       <svg
         aria-hidden="true"
         focusable="false"
