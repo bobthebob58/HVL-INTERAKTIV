@@ -15,14 +15,15 @@
  *     with 403 `hvl:package-libraries-not-installed`, which names each such library once; the walk does not
  *     go into it, and ends when more are found than a refusal names. A `library` value under a key no type
  *     describes is not looked at: the cleaning for the editor's form leaves it out.
- *   - A piece whose `library` value is set and is no name with a version (`H5P.Name 1.2`) is refused with 400
- *     `hvl:invalid-params`, which names its place and not the value. Lumi's importer refuses such a piece too, but
- *     quotes the value in its message, and nothing else refuses it in content the editor sends back.
+ *   - A piece whose `library` value is set and is not text that reads as a name with a version (`H5P.Name 1.2`)
+ *     is refused with 400 `hvl:invalid-params`, which names its place and not the value. Lumi's importer refuses
+ *     most such pieces too, but quotes the value in its message; a list of one name it reads as that name, and
+ *     the walks here do not go into it. Nothing else refuses either in content the editor sends back.
  *   - A piece HVL does not offer but has installed is no reason to refuse here: the save refuses it (D-124).
  * Collaborators: ./packageManifest.ts (the parsed content), ./packageLibraryCheck.ts (the refusal),
  *   ../semantics/paramsWalker.ts, ../HvlH5PEditor.ts (non-admin imports).
  * Tests: apps/server/test/h5p/semantics/editorFormParams.int.test.ts,
- *   apps/server/test/h5p/HvlH5PEditor.uploadNames.test.ts
+ *   apps/server/test/h5p/HvlH5PEditor.uploadNames.test.ts, apps/server/test/h5p/uploadedContentFit.test.ts
  */
 import { H5pError, LibraryName, type LibraryManager } from '@lumieducation/h5p-server';
 import { walkParams, type ParamsVisitor, type SemanticsLookup } from '../semantics/paramsWalker.js';
@@ -34,7 +35,9 @@ const readablePiece: ParamsVisitor = ({ semantics, value, path }) => {
   const library = semantics.type === 'library' ? (value as { library?: unknown } | null)?.library : undefined;
   if (library === undefined) return;
   try {
-    LibraryName.fromUberName(library as string, { useWhitespace: true });
+    // WHY: Lumi's reader turns a list into text first, so a list of one name would pass and be walked by no one.
+    if (typeof library !== 'string') throw new TypeError();
+    LibraryName.fromUberName(library, { useWhitespace: true });
   } catch {
     throw new H5pError('hvl:invalid-params', { path }, 400);
   }

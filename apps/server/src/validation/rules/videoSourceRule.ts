@@ -24,10 +24,12 @@
  *     alone: H5P plays YouTube through YouTube's own script, which no page of ours allows (D-070), and it reads
  *     the address without asking for a scheme (UPSTREAM: H5P.Video 1.6 `getId`,
  *     https://github.com/h5p/h5p-video/blob/1.6.80/scripts/youtube.js). YouTube is known by its host, and by
- *     what that `getId` takes for a YouTube link wherever it stands in the path (`youtu.be/` or `y2u.be/` and
- *     eleven ID characters; `youtube.com/` with `v/`, `embed/`, `watch/` or `v=` and eleven after it): H5P then
- *     uses its YouTube player, also for `https//www.youtube.com/…` and for a link inside another address. The
- *     reading here is never narrower than H5P's: a path H5P takes for YouTube always gets the YouTube finding.
+ *     what that `getId` takes for a YouTube link wherever it stands in the path: `youtu.be/` or `y2u.be/` and
+ *     eleven ID characters; `youtube.com/` and at once `v/`, `embed/` or `watch/` with an ID, or one of its
+ *     longer forms (`watch…v=`, `user/…`, `attribution_link?…`). H5P then uses its YouTube player, also for
+ *     `https//www.youtube.com/…` and for a link inside another address. The reading here is never narrower than
+ *     H5P's: a path H5P takes for YouTube always gets the YouTube finding. It is wider only for a longer form
+ *     whose ID H5P's pattern would not join to it (a space between them, say).
  *   - Severity error: publishing needs a fix or an acknowledgement (PROD-003). An acknowledgement does not make the
  *     video play, so every message says that students will not see it.
  * Collaborators: ../videoSources.ts; ../../http/h5pPageCsp.ts (the policy this rule mirrors; it knows Panopto's
@@ -47,24 +49,47 @@ const under = (hostname: string, domains: readonly string[]): boolean =>
 const isYouTube = (hostname: string): boolean =>
   YOUTUBE_DOMAINS.includes(hostname) || under(hostname, YOUTUBE_DOMAINS);
 
+// WHY: H5P's pattern leaves the dots of the three names unescaped, so any character stands for them here too.
+const SHORT_LINK = /(?:youtu.be|y2u.be)\/[\w-]{11}/i;
+const SITE = /youtube.com\//gi;
+/** What follows `youtube.com/` at once: the ID's own lead, or the start of a longer form. */
+const DIRECT = /(?:v\/|embed\/|watch\/)[\w-]{11}/iy;
+const LONGER = /(?:attribution_link\?|watch|user\/)/iy;
+/** Every place an ID stands with a lead before it. */
+const LED_ID = /(?=(?:v\/|embed\/|watch\/|v=)[\w-]{11})/gi;
+
+const startsAt = (pattern: RegExp, text: string, at: number): boolean => {
+  pattern.lastIndex = at;
+  return pattern.test(text);
+};
+
 /**
- * Whether H5P.Video takes a path for a YouTube link: every path its `getId` matches, and a few more, read in
- * linear time (see the header).
+ * Whether H5P.Video takes a path for a YouTube link: every path its `getId` matches, read in linear time (see the
+ * header for the few more this takes).
  */
 function h5pTakesForYouTube(file: string): boolean {
-  // WHY: H5P's pattern leaves the dots of the three names unescaped, so any character stands for them here too.
-  if (/(?:youtu.be|y2u.be)\/[\w-]{11}/i.test(file)) return true;
-  const at = file.search(/youtube.com\//i);
-  return at >= 0 && /(?:v\/|embed\/|watch\/|v=)[\w-]{11}/i.test(file.slice(at));
+  if (SHORT_LINK.test(file)) return true;
+  let lastId: number | undefined;
+  for (const site of file.matchAll(SITE)) {
+    const at = site.index + site[0].length;
+    if (startsAt(DIRECT, file, at)) return true;
+    if (!startsAt(LONGER, file, at)) continue;
+    if (lastId === undefined) {
+      lastId = -1;
+      for (const id of file.matchAll(LED_ID)) lastId = id.index;
+    }
+    if (lastId > at) return true;
+  }
+  return false;
 }
 
-/** The longest host a message shows. */
-const MAX_HOST = 80;
+/** The longest name of an address a message shows. */
+const MAX_NAME = 80;
 
 /** What an address is called in a message: its host, with the scheme when that is not https; a long one is cut. */
 function named(url: URL): string {
-  const host = url.host.length > MAX_HOST ? `${url.host.slice(0, MAX_HOST)}…` : url.host;
-  return url.protocol === 'https:' ? host : `${url.protocol}//${host}`;
+  const name = url.protocol === 'https:' ? url.host : `${url.protocol}//${url.host}`;
+  return name.length > MAX_NAME ? `${name.slice(0, MAX_NAME)}…` : name;
 }
 
 /** An address that cannot be read, as a message shows it: its start, with `?` for what no address holds. */

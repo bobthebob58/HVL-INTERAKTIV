@@ -15,6 +15,9 @@
  *     The main library's version is that of the first `preloadedDependencies` entry that names it (D-195).
  *   - Every library h5p.json lists (preloaded, editor and dynamic dependencies) has a name and a version that can
  *     be read, or the package is refused as "not an H5P package": what this reads is what Lumi goes by.
+ *   - `h5p.json` and `content/content.json` each hold a JSON object, and each of the three dependency lists is a
+ *     list when it is there (`editorDependencies: null` is none, as Lumi reads it), or the package is refused
+ *     the same way: Lumi reads both files again as they are.
  *   - A file reference in content.json that leaves `content/`, or that names a carried file in a spelling the
  *     storage would refuse, is refused (./contentFileReferences.ts), and so is
  *     content.json nested deeper than Lumi's recursive scanners can walk (../semantics/nestingDepth.ts).
@@ -22,6 +25,7 @@
  * Collaborators: ../../security/zipEntryGuard.ts (zip reader), ./contentFileReferences.ts,
  *   ./packageLibraryCheck.ts, ./packageMainLibrary.ts, ../HvlH5PEditor.ts, ./LibraryInstaller.ts.
  * Tests: apps/server/test/h5p/libraries/packageManifest.test.ts,
+ *   apps/server/test/h5p/libraries/packageManifestShape.test.ts,
  *   apps/server/test/http/packageImportOpenFiles.int.test.ts
  */
 import type yauzl from 'yauzl';
@@ -108,7 +112,8 @@ function toLibrary(json: unknown): PackageLibrary | undefined {
  * Reads h5p.json and the top-level library.json files of a package.
  * @param path - Path of the .h5p file.
  * @returns The main library, the libraries the package carries and its parsed content.json.
- * @throws ZipRejectedError `upload.package.notH5p` when h5p.json is missing or unreadable;
+ * @throws ZipRejectedError `upload.package.notH5p` when h5p.json is missing or unreadable, when it or
+ *   content.json is no JSON object, and when a dependency list is no list or holds an entry that cannot be read;
  *   `upload.archive.unsafePath` when content.json points at a file outside `content/`.
  */
 export async function readPackageManifest(path: string): Promise<PackageManifest> {
@@ -142,9 +147,11 @@ export async function readPackageManifest(path: string): Promise<PackageManifest
   const mainLibrary = h5pJson.mainLibrary;
   const listed = (key: string): unknown[] => {
     const list: unknown = h5pJson[key];
-    // WHY: Lumi joins the three lists as they are, and one that is no list ends its import with a TypeError.
-    if (list !== undefined && !Array.isArray(list)) throw notH5p();
-    return list ?? [];
+    // WHY: Lumi joins the three lists as they are. Its schema refuses the other two when they are no list; an
+    // `editorDependencies` that is no list ends its import with a TypeError, and only `null` there it reads as none.
+    if (list === undefined || (list === null && key === 'editorDependencies')) return [];
+    if (!Array.isArray(list)) throw notH5p();
+    return list;
   };
   const dependencies = ['preloadedDependencies', 'editorDependencies', 'dynamicDependencies']
     .flatMap(listed)

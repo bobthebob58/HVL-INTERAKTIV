@@ -55,6 +55,8 @@ describe('V-VID-SOURCE', () => {
     expect(withPort[0]?.values).toEqual({ address: 'video.example.org:8443' });
     const long = hitsAt(`https://${'a'.repeat(300)}.example.org/a.mp4`)[0]?.values?.address;
     expect(long).toBe(`${'a'.repeat(80)}…`);
+    const longScheme = hitsAt(`${'a'.repeat(300)}://example.org/a.mp4`)[0]?.values?.address;
+    expect(longScheme).toBe(`${'a'.repeat(80)}…`);
     expect(overHttp).toEqual([
       {
         path: 'interactiveVideo.video.files',

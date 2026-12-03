@@ -110,7 +110,8 @@ describe('[SEC-003] the content the editor sends back after an upload', () => {
 
   it('[SEC-003] a piece whose library value cannot be read is 400, as an upload of the same content is', async () => {
     const { editor } = await editorTestbed([MC, DECK]);
-    for (const library of ['H5P.MultiChoice', '<b>H5P.MultiChoice</b> 1.16', '', 5, null, {}]) {
+    const asList = ['H5P.MultiChoice 1.16'];
+    for (const library of ['H5P.MultiChoice', '<b>H5P.MultiChoice</b> 1.16', '', 5, null, {}, asList]) {
       const sent = deck(library as string);
       await expect(fitUploadedContent(editor, sent), JSON.stringify(library)).rejects.toMatchObject({
         errorId: 'hvl:invalid-params',

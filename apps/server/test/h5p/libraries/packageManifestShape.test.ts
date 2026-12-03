@@ -1,8 +1,10 @@
 /**
  * Tests that a package whose h5p.json or content.json has another shape than H5P writes is «not an H5P
- * package»: a dependency list that is not a list, and a content.json that is not an object. Lumi's importer reads
- * both again as they are and ends on them with a TypeError, which reaches the author as a server fault (D-195).
- * The entries of the lists and their versions are in ./packageManifest.test.ts.
+ * package»: a dependency list that is not a list, and a content.json that is not an object. Lumi reads both
+ * again as they are: an `editorDependencies` that is no list, and a content.json that holds `null`, end its
+ * import with a TypeError, which reaches the author as a server fault (D-195). `editorDependencies: null` it
+ * reads as none, and so does the reader. The entries of the lists and their versions are in
+ * ./packageManifest.test.ts.
  *
  * Spec: SEC-003, SEC-005
  */
@@ -31,11 +33,20 @@ const withManifest = (extra: Record<string, unknown>) => {
 describe('[SEC-003] the shape of a package’s h5p.json and content.json', () => {
   it('[SEC-005] a dependency list that is not a list is «not an H5P package»', async () => {
     for (const key of ['preloadedDependencies', 'editorDependencies', 'dynamicDependencies']) {
-      for (const value of [{}, 5, 'H5P.MultiChoice', null, true]) {
+      for (const value of [{}, 5, 'H5P.MultiChoice', true]) {
         const reading = readPackageManifest(await withManifest({ [key]: value }));
         await expect(reading, `${key}: ${JSON.stringify(value)}`).rejects.toMatchObject(NOT_H5P);
       }
     }
+    for (const key of ['preloadedDependencies', 'dynamicDependencies']) {
+      const reading = readPackageManifest(await withManifest({ [key]: null }));
+      await expect(reading, `${key}: null`).rejects.toMatchObject(NOT_H5P);
+    }
+  });
+
+  it('[SEC-003] `editorDependencies: null` is none, as Lumi and H5P read it', async () => {
+    const manifest = await readPackageManifest(await withManifest({ editorDependencies: null }));
+    expect(manifest.dependencies).toHaveLength(1);
   });
 
   it('[SEC-003] the three lists are read when they are lists, and one that is left out is none', async () => {
