@@ -8,8 +8,8 @@
  *      the key, instead of silently switching a hint off.
  * Spec: PED-020, UD-020, DATA-011
  * Invariants:
- *   - The validator gets the same `EXTERNAL_MEDIA_ORIGINS` the page policy is built from, so V-VID-SOURCE and the
- *     page cannot disagree about which outside video plays (D-196).
+ *   - The validator gets the same `EXTERNAL_MEDIA_ORIGINS` the page policy is built from: V-VID-SOURCE and the
+ *     page read one list of the places outside video may come from (D-196).
  *   - Every key in `HINT_THRESHOLD_KEYS` is required; unknown and repeated keys are refused, by name.
  *   - Values are range-checked; `minDecisionPoints` may not exceed `maxDecisionPoints`.
  *   - The returned context is frozen; the file is read once, synchronously, before the server listens.

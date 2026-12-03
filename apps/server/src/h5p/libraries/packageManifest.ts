@@ -65,14 +65,20 @@ function readText(zip: yauzl.ZipFile, entry: yauzl.Entry, maxBytes = MAX_MANIFES
   );
 }
 
-const parse = (text: string): Record<string, unknown> => {
+const parse = (text: string): unknown => {
   try {
-    const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ''));
-    return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
   } catch {
     throw notH5p();
   }
 };
+
+/** h5p.json or content.json as the object H5P writes; Lumi reads the file again as it is, whatever it holds. */
+function parseObject(text: string): Record<string, unknown> {
+  const value = parse(text);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw notH5p();
+  return value as Record<string, unknown>;
+}
 
 // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/schemas/library-name-schema.json
 // takes two forms: a number from 0 to 99999, or one to five digits as text, which H5P's PHP platforms write. Read
@@ -116,9 +122,9 @@ export async function readPackageManifest(path: string): Promise<PackageManifest
     for await (const entry of readEntries(zip)) {
       const name = entry.fileName.replace(/\\/g, '/');
       carried.add(name);
-      if (name === 'h5p.json') h5pJson = parse(await readText(zip, entry));
+      if (name === 'h5p.json') h5pJson = parseObject(await readText(zip, entry));
       else if (name === 'content/content.json') {
-        content = parse(await readText(zip, entry, MAX_FILE_SIZE));
+        content = parseObject(await readText(zip, entry, MAX_FILE_SIZE));
         assertNestingDepth(content);
         assertContentBudget(content);
         references = contentFilePaths(content);
@@ -134,7 +140,12 @@ export async function readPackageManifest(path: string): Promise<PackageManifest
   assertContentFilesInside(references, (entryName) => carried.has(entryName));
   if (!h5pJson || typeof h5pJson.mainLibrary !== 'string') throw notH5p();
   const mainLibrary = h5pJson.mainLibrary;
-  const listed = (key: string): unknown[] => (Array.isArray(h5pJson[key]) ? h5pJson[key] : []);
+  const listed = (key: string): unknown[] => {
+    const list: unknown = h5pJson[key];
+    // WHY: Lumi joins the three lists as they are, and one that is no list ends its import with a TypeError.
+    if (list !== undefined && !Array.isArray(list)) throw notH5p();
+    return list ?? [];
+  };
   const dependencies = ['preloadedDependencies', 'editorDependencies', 'dynamicDependencies']
     .flatMap(listed)
     .map(toLibrary);

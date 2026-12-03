@@ -134,7 +134,7 @@ D-196). The list is empty unless a fixture's `context` sets it.
 
 | Fixture | What it represents |
 |---|---|
-| `V-VID-SOURCE/negative-question-set-with-uploaded-end-videos.json` | A QuestionSet whose two end videos are uploaded files, and one without end videos set (H5P stores no list then). |
+| `V-VID-SOURCE/negative-question-set-with-uploaded-end-videos.json` | A QuestionSet whose two end videos are uploaded files, one without end videos set (H5P stores no list then), and one whose end videos lie on other sites but are switched off, so no learner is shown them. |
 | `V-VID-SOURCE/negative-uploaded-and-listed.json` | HVL’s Panopto is listed: an uploaded video, a link to the listed Panopto (also written with capital letters in the scheme and host), a video element with no source yet, a text that links to YouTube, and an uploaded video with a YouTube link and a file on another site after it (H5P plays the first file). No video the page would refuse. |
 | `V-VID-SOURCE/positive-end-videos-of-a-question-set.json` | A QuestionSet whose «passed» video is a file on another site and whose «failed» video is a YouTube link. |
 | `V-VID-SOURCE/positive-near-misses-of-a-listed-origin.json` | HVL’s Panopto is listed; four H5P.Video in a Column are not on it: a look-alike host, the listed host over http, the listed host on another port, and a video whose first file lies on another site with an uploaded file after it. |

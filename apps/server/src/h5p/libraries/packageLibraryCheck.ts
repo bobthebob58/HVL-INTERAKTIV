@@ -17,7 +17,10 @@
  *     name writer throws for one, which would reach the author as a server fault.
  *   - Lumi's own check of what a package's content needs compares by major and minor version too
  *     (`compareRequiredLibrariesByMinor`), so an h5p.json that states a patch version is read like any other.
- *   - Nothing of a package's library folders is read, compared or installed here.
+ *   - The check ends once more libraries are missing than a refusal names: an h5p.json can list thousands, and
+ *     the storage keeps every answer for a while.
+ *   - Of a package's library folders only the name and the version are compared (./packageManifest.ts reads them
+ *     from each `library.json`); nothing else in a folder is read here, and nothing is installed.
  * Collaborators: ./packageManifest.ts, ./packageContentCheck.ts (the pieces inside the content; the same refusal),
  *   ../HvlH5PEditor.ts (non-admin imports).
  * Tests: apps/server/test/h5p/libraries/packageLibraryCheck.test.ts,
@@ -95,6 +98,7 @@ export async function assertPackageLibrariesInstalled(
     if (checked.has(key)) continue;
     checked.add(key);
     if (!(await libraryInstalled(libraryManager, library))) missing.push(libraryLabel(library));
+    if (missing.length > MAX_NAMED) break;
   }
   if (missing.length > 0) throw librariesNotInstalled(missing);
 }

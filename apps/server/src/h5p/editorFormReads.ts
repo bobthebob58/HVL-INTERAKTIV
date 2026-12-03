@@ -15,10 +15,11 @@
  *   - `uploadPackage` resolves to the package's metadata and parameters after the same cleaning; a package whose
  *     content cannot be cleaned is refused with the cleaning's 400, after HvlH5PEditor's own checks have passed.
  *   - An upload that only installs libraries has no content and is handed on as it is.
- *   - `fitUploadedContent` answers what an upload of the same content answers: checked as an upload's content is
- *     (./libraries/packageContentCheck.ts: 400 for content that cannot be read as its type describes, 403 by name
- *     for a library or a piece that is not installed), held to the limits for one activity, then cleaned. What
- *     an upload answered therefore comes back unchanged, and a piece the save refuses is still there.
+ *   - `fitUploadedContent` answers what an upload of the same content answers: one of the ten types (403), checked
+ *     as an upload's content is (./libraries/packageContentCheck.ts: 400 for content that cannot be read as its
+ *     type describes, 403 by name for a library or a piece that is not installed), held to the limits for one
+ *     activity, then cleaned. What an upload answered therefore comes back unchanged, and a piece the save
+ *     refuses is still there. The file checks of an upload have nothing to read here.
  * Collaborators: ./semantics/editorFormParams.ts, ./libraries/packageContentCheck.ts, ./H5pEditorFactory.ts
  *   (installs it), ./HvlH5PEditor.ts (the upload's checks), ../http/routes/contentRoutes.ts and
  *   ../http/routes/ajaxRoutes.ts (the routes).
@@ -27,11 +28,13 @@
  *   apps/server/test/http/uploadedContentFilter.int.test.ts
  */
 import {
+  H5pError,
   LibraryName,
   type H5PEditor,
   type IContentMetadata,
   type ILibraryName,
 } from '@lumieducation/h5p-server';
+import { isAuthorableType } from './HvlTop10ContentTypeFilter.js';
 import { assertReadableContent } from './libraries/packageContentCheck.js';
 import { assertContentBudget } from './semantics/contentBudget.js';
 import { EditorFormParams } from './semantics/editorFormParams.js';
@@ -87,11 +90,15 @@ export interface UploadedContent {
  * @param sent - The library, parameters and metadata as sent; parameters and metadata are changed in place.
  * @returns The same three, as an upload answers them.
  * @throws H5pError 400 for a library name that cannot be read and for content `EditorFormParams.clean` refuses;
- *   403 `hvl:package-libraries-not-installed` for a library or a piece that is not installed.
+ *   403 `hvl:content-type-not-allowed` for a type outside the ten, and `hvl:package-libraries-not-installed` for
+ *   a library or a piece that is not installed.
  * @spec SEC-008
  */
 export async function fitUploadedContent(editor: H5PEditor, sent: UploadedContent): Promise<UploadedContent> {
   const main = LibraryName.fromUberName(sent.library, { useWhitespace: true });
+  if (!isAuthorableType(main.machineName)) {
+    throw new H5pError('hvl:content-type-not-allowed', { library: main.machineName }, 403);
+  }
   assertNestingDepth(sent.params);
   assertContentBudget(sent.params);
   // SECURITY: the upload's own check, so content the editor did not get from an upload is read no other way.

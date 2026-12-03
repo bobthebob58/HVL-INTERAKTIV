@@ -6,6 +6,7 @@
  * Spec: DATA-011, H5P-010
  */
 import { describe, expect, it } from 'vitest';
+import { isPanoptoOrigin } from '../../../src/http/h5pPageCsp.js';
 import { ruleScope } from '../../../src/validation/rule.js';
 import { videoSourceRule } from '../../../src/validation/rules/videoSourceRule.js';
 import { validateContent } from '../../../src/validation/validateContent.js';
@@ -52,6 +53,8 @@ describe('V-VID-SOURCE', () => {
       },
     ]);
     expect(withPort[0]?.values).toEqual({ address: 'video.example.org:8443' });
+    const long = hitsAt(`https://${'a'.repeat(300)}.example.org/a.mp4`)[0]?.values?.address;
+    expect(long).toBe(`${'a'.repeat(80)}…`);
     expect(overHttp).toEqual([
       {
         path: 'interactiveVideo.video.files',
@@ -62,7 +65,9 @@ describe('V-VID-SOURCE', () => {
   });
 
   it('[DATA-011] takes a host for Panopto’s as the page policy does: a subdomain of its two domains', () => {
+    // Act
     const messageFor = (address: string) => hitsAt(address).map((hit) => hit.message);
+    // Assert
     expect(messageFor('https://uni.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=1')).toEqual([
       'V-VID-SOURCE.panoptoNotListed',
     ]);
@@ -70,6 +75,11 @@ describe('V-VID-SOURCE', () => {
       'V-VID-SOURCE.otherHost',
     ]);
     expect(messageFor('ftp://hvl.cloud.panopto.eu/a.mp4')).toEqual(['V-VID-SOURCE.otherHost']);
+    // The rule and the policy keep one answer for every host
+    for (const host of ['hvl.cloud.panopto.eu', 'a.panopto.com', 'panopto.com', 'panopto.eu.example.org']) {
+      const asPanopto = messageFor(`https://${host}/a`)[0] === 'V-VID-SOURCE.panoptoNotListed';
+      expect(asPanopto, host).toBe(isPanoptoOrigin(`https://${host}`));
+    }
   });
 
   it('[DATA-011] reads YouTube from the address: its domains and their subdomains, and no look-alike', () => {
@@ -86,6 +96,15 @@ describe('V-VID-SOURCE', () => {
       'https://y2u.be/aqz-KE-bpKQ',
       'ftp://youtube.com/watch?v=aqz-KE-bpKQ',
       ' https://youtu.be/aqz-KE-bpKQ',
+      // H5P finds its YouTube pattern anywhere in the address and then uses its YouTube player
+      'https//www.youtube.com/watch?v=aqz-KE-bpKQ',
+      'https:/youtu.be/aqz-KE-bpKQ',
+      'https://video.example.org/r?to=https://www.youtube.com/embed/aqz-KE-bpKQ',
+      'videos/youtu.be/aqz-KE-bpKQ.mp4',
+      // and its pattern takes any character where the names have a dot
+      'https://video.example.org/youtu-be/aqz-KE-bpKQ',
+      'https://video.example.org/youtube_com/embed/aqz-KE-bpKQ',
+      'https://notyoutube.com/watch?v=aqz-KE-bpKQ',
     ])
       expect(
         hitsAt(address).map((hit) => hit.message),

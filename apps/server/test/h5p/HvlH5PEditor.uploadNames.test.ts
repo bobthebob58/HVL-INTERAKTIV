@@ -57,6 +57,39 @@ describe('[SEC-003] an author’s package names only what is installed', () => {
     });
   });
 
+  it('[SEC-003] refuses a piece whose library value cannot be read, and does not hand the value on', async () => {
+    // Arrange
+    const { editor, user } = await editorTestbed([MC, SET]);
+    const questions = [{ library: '<b>H5P.MultiChoice</b> 1.16', params: PARAMS, subContentId: 'a' }];
+    const path = await buildH5pPackage({ main: SET, omitMainFolder: true, params: { questions } });
+    // Act
+    const refusal: unknown = await editor
+      .uploadPackage(path, user('author'))
+      .catch((error: unknown) => error);
+    // Assert: our own refusal, which names the place; Lumi's would quote the value in its message
+    expect(refusal).toMatchObject({ errorId: 'hvl:invalid-params', httpStatusCode: 400 });
+    expect(JSON.stringify((refusal as { replacements?: unknown }).replacements)).not.toContain('<b>');
+  });
+
+  it('[SEC-005] the walk ends once more pieces are missing than a refusal names', async () => {
+    // Arrange
+    const { editor, user } = await editorTestbed([MC, SET]);
+    let asked = 0;
+    const exists = editor.libraryManager.libraryExists.bind(editor.libraryManager);
+    editor.libraryManager.libraryExists = (library) => {
+      asked += 1;
+      return exists(library);
+    };
+    const piece = (_: unknown, i: number) => ({ library: `H5P.Ghost${i} 1.0`, params: PARAMS });
+    const questions = Array.from({ length: 300 }, piece);
+    const path = await buildH5pPackage({ main: SET, omitMainFolder: true, params: { questions } });
+    // Act and assert
+    await expect(editor.uploadPackage(path, user('author'))).rejects.toMatchObject({
+      errorId: 'hvl:package-libraries-not-installed',
+    });
+    expect(asked).toBeLessThan(20);
+  });
+
   it('[SEC-003] a library named under a key the type does not describe is left out, not a reason to refuse', async () => {
     const { editor, user } = await editorTestbed([MC]);
     const stray = { library: 'H5P.Ghost 1.0', params: {} };

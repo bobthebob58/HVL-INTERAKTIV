@@ -51,6 +51,16 @@ describe('[H5P-008] HVL’s texts for H5P’s editor itself', () => {
     }
   });
 
+  it('[H5P-008] the upload tab says which files work, and the notice after an upload asks for a look, in Nynorsk and Bokmål', () => {
+    const texts = loadEditorTexts();
+    const look = { nn: 'Sjå over aktiviteten før du lagrar.', nb: 'Se over aktiviteten før du lagrer.' };
+    for (const language of ['nn', 'nb'] as const) {
+      expect(texts[language]?.uploadInstructionsTitle, language).toMatch(/\(\.h5p\).*H5P\.com\.$/);
+      expect(texts[language]?.uploadSuccess, language).toMatch(/^:title /);
+      expect(texts[language]?.uploadSuccess, language).toContain(look[language]);
+    }
+  });
+
   it('[H5P-008] no files is no texts, and one file alone names the missing one', () => {
     // Act
     const none = loadEditorTextsContent({ root: rootWith({}), phases: undefined, references: undefined });

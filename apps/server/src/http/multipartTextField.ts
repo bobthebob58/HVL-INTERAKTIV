@@ -81,7 +81,7 @@ export async function readMultipartField(
   try {
     const busboy = Busboy({
       headers: { ...req.headers, 'content-type': req.headers['content-type'] ?? '' },
-      // SECURITY: no file is ever read (`files: 0` skips a file part unread), and a second part ends the read.
+      // SECURITY: no file part is handed on (`files: 0` skips it), and a second part of any kind is refused below.
       limits: { files: 0, fields: 1, fieldSize: maxBytes, parts: 1 },
     });
     busboy.on('filesLimit', refuse).on('fieldsLimit', refuse).on('partsLimit', refuse);

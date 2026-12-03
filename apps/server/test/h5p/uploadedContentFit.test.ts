@@ -91,15 +91,40 @@ describe('[SEC-003] the content the editor sends back after an upload', () => {
   });
 
   it('[SEC-003] a library or a piece that is not installed is refused by name; a name that cannot be read is 400', async () => {
+    // Arrange
     const { editor } = await editorTestbed([MC, DECK]);
     const refused = { errorId: 'hvl:package-libraries-not-installed', httpStatusCode: 403 };
+    // Act and assert
     await expect(fitUploadedContent(editor, deck('H5P.Ghost 1.0'))).rejects.toMatchObject({
       ...refused,
       replacements: { libraries: 'H5P.Ghost 1.0' },
     });
-    const ghost = { library: 'H5P.Ghost 1.0', params: {}, metadata: metadata() };
-    await expect(fitUploadedContent(editor, ghost)).rejects.toMatchObject(refused);
+    const ghost = { library: 'H5P.MultiChoice 1.15', params: {}, metadata: metadata() };
+    await expect(fitUploadedContent(editor, ghost)).rejects.toMatchObject({
+      ...refused,
+      replacements: { libraries: 'H5P.MultiChoice 1.15' },
+    });
     const unreadable = { ...ghost, library: 'H5P.MultiChoice' };
     await expect(fitUploadedContent(editor, unreadable)).rejects.toMatchObject({ httpStatusCode: 400 });
+  });
+
+  it('[SEC-003] a piece whose library value cannot be read is 400, as an upload of the same content is', async () => {
+    const { editor } = await editorTestbed([MC, DECK]);
+    for (const library of ['H5P.MultiChoice', '<b>H5P.MultiChoice</b> 1.16', '', 5, null, {}]) {
+      const sent = deck(library as string);
+      await expect(fitUploadedContent(editor, sent), JSON.stringify(library)).rejects.toMatchObject({
+        errorId: 'hvl:invalid-params',
+        httpStatusCode: 400,
+      });
+    }
+  });
+
+  it('[H5P-002] a type outside the ten is refused, as an upload of it is', async () => {
+    const { editor } = await editorTestbed([MC, TRUE_FALSE]);
+    const sent = { library: 'H5P.TrueFalse 1.8', params: { q: 'Sant?' }, metadata: metadata() };
+    await expect(fitUploadedContent(editor, sent)).rejects.toMatchObject({
+      errorId: 'hvl:content-type-not-allowed',
+      httpStatusCode: 403,
+    });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "description": "A QuestionSet whose two end videos are uploaded files, and one without end videos set (H5P stores no list then).",
+  "description": "A QuestionSet whose two end videos are uploaded files, one without end videos set (H5P stores no list then), and one whose end videos lie on other sites but are switched off, so no learner is shown them.",
   "mainLibrary": "H5P.Column 1.18",
   "metadata": {
     "title": "Testaktivitet",
@@ -105,6 +105,65 @@
             }
           },
           "subContentId": "00000000-0000-4000-8000-000000000156",
+          "metadata": {
+            "contentType": "Question Set",
+            "license": "U",
+            "title": "Sett"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.QuestionSet 1.21",
+          "params": {
+            "introPage": {
+              "showIntroPage": false
+            },
+            "progressType": "dots",
+            "passPercentage": 50,
+            "questions": [
+              {
+                "library": "H5P.MultiChoice 1.16",
+                "params": {
+                  "question": "<p>Kva er H5P?</p>",
+                  "answers": [
+                    {
+                      "text": "<div>Eit verktøy</div>",
+                      "correct": true
+                    },
+                    {
+                      "text": "<div>Ein video</div>",
+                      "correct": false
+                    }
+                  ]
+                },
+                "subContentId": "00000000-0000-4000-8000-000000000155",
+                "metadata": {
+                  "contentType": "Multiple Choice",
+                  "license": "U",
+                  "title": "Spørsmål"
+                }
+              }
+            ],
+            "endGame": {
+              "showResultPage": true,
+              "showAnimations": false,
+              "successVideo": [
+                {
+                  "path": "https://video.example.org/bra.mp4",
+                  "mime": "video/mp4"
+                }
+              ],
+              "failVideo": [
+                {
+                  "path": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+                  "mime": "video/YouTube"
+                }
+              ]
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000158",
           "metadata": {
             "contentType": "Question Set",
             "license": "U",

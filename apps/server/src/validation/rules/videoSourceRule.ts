@@ -8,10 +8,11 @@
  * Spec: DATA-011, H5P-010
  * Invariants:
  *   - Reads every video field (../videoSources.ts `videoFieldsOf`): `H5P.InteractiveVideo` and `H5P.Video` at any
- *     depth, and the two end videos of an `H5P.QuestionSet`. At most one hit per field, on the field itself.
+ *     depth, and the two end videos of an `H5P.QuestionSet` that shows them. At most one hit per field, on the
+ *     field itself.
  *   - Reads a field's first file. H5P picks its player from that one (YouTube's, Panopto's or the browser's own),
  *     and the browser's own starts with it; a later file is another quality the learner may choose (UPSTREAM:
- *     https://github.com/h5p/h5p-video/blob/master/scripts/video.js, each player's `canPlay`). A video whose first
+ *     https://github.com/h5p/h5p-video/blob/1.6.80/scripts/video.js, each player's `canPlay`). A video whose first
  *     file is uploaded plays, whatever comes after it, and gets no hit.
  *   - Decides by the address, never by the type label beside it (`mime`): the author's file controls the label,
  *     and H5P's player picks its YouTube and Panopto players from the address.
@@ -22,7 +23,11 @@
  *   - A YouTube address gets a hit whatever the list holds, also when it is typed without `https://` or with `//`
  *     alone: H5P plays YouTube through YouTube's own script, which no page of ours allows (D-070), and it reads
  *     the address without asking for a scheme (UPSTREAM: H5P.Video 1.6 `getId`,
- *     https://github.com/h5p/h5p-video/blob/master/scripts/youtube.js). YouTube is known by its host.
+ *     https://github.com/h5p/h5p-video/blob/1.6.80/scripts/youtube.js). YouTube is known by its host, and by
+ *     what that `getId` takes for a YouTube link wherever it stands in the path (`youtu.be/` or `y2u.be/` and
+ *     eleven ID characters; `youtube.com/` with `v/`, `embed/`, `watch/` or `v=` and eleven after it): H5P then
+ *     uses its YouTube player, also for `https//www.youtube.com/…` and for a link inside another address. The
+ *     reading here is never narrower than H5P's: a path H5P takes for YouTube always gets the YouTube finding.
  *   - Severity error: publishing needs a fix or an acknowledgement (PROD-003). An acknowledgement does not make the
  *     video play, so every message says that students will not see it.
  * Collaborators: ../videoSources.ts; ../../http/h5pPageCsp.ts (the policy this rule mirrors; it knows Panopto's
@@ -42,8 +47,25 @@ const under = (hostname: string, domains: readonly string[]): boolean =>
 const isYouTube = (hostname: string): boolean =>
   YOUTUBE_DOMAINS.includes(hostname) || under(hostname, YOUTUBE_DOMAINS);
 
-/** What an address is called in a message: its host, with the scheme when that is not https. */
-const named = (url: URL): string => (url.protocol === 'https:' ? url.host : `${url.protocol}//${url.host}`);
+/**
+ * Whether H5P.Video takes a path for a YouTube link: every path its `getId` matches, and a few more, read in
+ * linear time (see the header).
+ */
+function h5pTakesForYouTube(file: string): boolean {
+  // WHY: H5P's pattern leaves the dots of the three names unescaped, so any character stands for them here too.
+  if (/(?:youtu.be|y2u.be)\/[\w-]{11}/i.test(file)) return true;
+  const at = file.search(/youtube.com\//i);
+  return at >= 0 && /(?:v\/|embed\/|watch\/|v=)[\w-]{11}/i.test(file.slice(at));
+}
+
+/** The longest host a message shows. */
+const MAX_HOST = 80;
+
+/** What an address is called in a message: its host, with the scheme when that is not https; a long one is cut. */
+function named(url: URL): string {
+  const host = url.host.length > MAX_HOST ? `${url.host.slice(0, MAX_HOST)}…` : url.host;
+  return url.protocol === 'https:' ? host : `${url.protocol}//${host}`;
+}
 
 /** An address that cannot be read, as a message shows it: its start, with `?` for what no address holds. */
 const shown = (text: string): string => text.slice(0, 60).replace(/[^\w.:/[\]-]/g, '?');
@@ -60,6 +82,7 @@ const typedHost = (text: string): string =>
  */
 function refusalOf(file: string, listed: ReadonlySet<string>): Omit<RuleHit, 'path'> | undefined {
   const youtube = { message: 'V-VID-SOURCE.youtube' } as const;
+  if (h5pTakesForYouTube(file)) return youtube;
   // UPSTREAM: https://github.com/h5p/h5p-php-library/blob/1.28.0/js/h5p.js (`H5P.getPath`) takes this for an address.
   if (!/^[a-z0-9]+:\/\//i.test(file)) return isYouTube(typedHost(file)) ? youtube : undefined;
   let url: URL;

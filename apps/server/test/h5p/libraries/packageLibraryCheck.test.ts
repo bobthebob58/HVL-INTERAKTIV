@@ -32,6 +32,23 @@ const manifest = (
 const GHOST = { machineName: 'H5P.Ghost', majorVersion: 1, minorVersion: 0, patchVersion: 0 };
 
 describe('[SEC-003] the libraries a package brings along', () => {
+  it('[SEC-005] stops asking once more libraries are missing than a refusal names', async () => {
+    // Arrange: a package that lists 500 libraries that are not installed
+    const libraryManager = manager();
+    let asked = 0;
+    const exists = libraryManager.libraryExists.bind(libraryManager);
+    libraryManager.libraryExists = (library) => {
+      asked += 1;
+      return exists(library);
+    };
+    const ghosts = Array.from({ length: 500 }, (_, i) => ({ ...GHOST, machineName: `H5P.Ghost${i}` }));
+    // Act
+    const refusal = assertPackageLibrariesInstalled(manifest([], MC, ghosts), libraryManager);
+    // Assert: the main library, and one more missing library than a refusal names
+    await expect(refusal).rejects.toMatchObject({ errorId: 'hvl:package-libraries-not-installed' });
+    expect(asked).toBe(12);
+  });
+
   it('[SEC-003] accepts a library installed in the same major and minor version, whatever its patch version', async () => {
     for (const patchVersion of [5, 6, 0]) {
       await expect(
