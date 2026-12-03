@@ -7492,6 +7492,10 @@ those two papers to say what the code already does.</p>
 <li>Each new or changed test file, and the tests that import the code the step changes
 (<code>npx vitest related --run &lt;changed files&gt;</code>); when a document or <code>content/</code> changes, <code>npx vitest run --project tools</code>, whose document checks read files rather than import them.</li>
 <li>Each new or changed browser test three ways (§5.1).</li>
+<li>When the step changes a text people see (a label, a message, a heading): a search of the browser tests
+(<code>*.browser.int.test.ts</code>, <code>apps/server/e2e/</code>, <code>apps/server/a11y/</code> and their support files) for the old text, and
+a run of every file that names it. A browser test is tied to a text by its words, not by an import, so
+<code>vitest related</code> does not find it. The step&#39;s entry names the files, or says that none names the text (D-197).</li>
 <li>The accessibility suite (the owner&#39;s decision, 2026-12-01; D-180):<ul>
 <li>When a change stays inside one page or view, only the accessibility files that open that page run here,
 named in the step&#39;s entry. <code>npm run a11y:report</code> still regenerates the conformance report, whose lists of

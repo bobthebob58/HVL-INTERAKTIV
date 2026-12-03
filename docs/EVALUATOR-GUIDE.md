@@ -355,6 +355,10 @@ request, and the owner merges only when it is green (§5.1).
     (`npx vitest related --run <changed files>`); when a document or `content/` changes, `npx vitest run --project
     tools`, whose document checks read files rather than import them.
   - Each new or changed browser test three ways (§5.1).
+  - When the step changes a text people see (a label, a message, a heading): a search of the browser tests
+    (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/` and their support files) for the old text, and
+    a run of every file that names it. A browser test is tied to a text by its words, not by an import, so
+    `vitest related` does not find it. The step's entry names the files, or says that none names the text (D-197).
   - The accessibility suite (the owner's decision, 2026-12-01; D-180):
     - When a change stays inside one page or view, only the accessibility files that open that page run here,
       named in the step's entry. `npm run a11y:report` still regenerates the conformance report, whose lists of

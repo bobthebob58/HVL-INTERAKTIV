@@ -84,6 +84,10 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
     full-gate step or a change to the suite: the whole suite, recorded in the report.
 - **New or changed browser tests run three ways** before the first push: as written, with every answer about 1.5 s
   late, and with every processor busy (§5.1). GitHub's runner is slower than this container.
+- **A step that changes a text people see** searches the browser tests (`*.browser.int.test.ts`, `apps/server/e2e/`,
+  `apps/server/a11y/` and their support files) for the old text and runs every file that names it: `vitest related`
+  follows imports, and a browser test is tied to a text by its words. Name the files in `PROGRESS.md`, or say that
+  none names the text (D-197).
 - **Failures this container always has** (a privileged database, the seccomp PDF sandbox) are named in the step's
   entry; they pass on GitHub. Anything else that fails is the step's to explain.
 - **Two failed fixes for the same error:** stop, record the exact error in `PROGRESS.md` and try a different angle.
