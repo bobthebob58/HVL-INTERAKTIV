@@ -69,8 +69,9 @@ const uploadTab = (locale: Locale): string =>
   editorOwnText(locale, 'uploadTabLabel');
 
 /**
- * The name of H5P's button under an activity, as the pinned server library's translations give it. HVL's own
- * Nynorsk name for it (D-168) is not what another H5P site shows.
+ * The name of H5P's button under an activity in a locale, as the pinned server library's translations give it.
+ * H5P.com shows it in English whatever the page's language (the owner, 2026-12-03), so the help page names the
+ * English one; HVL's own Nynorsk name for it (D-168) is not what H5P.com shows.
  */
 const reuseButton = (locale: Locale): string =>
   (loadH5pTranslationResources()[locale]?.client as Record<string, string> | undefined)?.reuse ?? '';
@@ -96,12 +97,13 @@ describe('[PROD-018] the help page names what the server shows by the server’s
   });
 
   it.each(LOCALES)(
-    '[PROD-018] in %s: the download step names the button by the server library’s texts for it',
+    '[PROD-018] in %s: the download step names the button as H5P.com shows it, in English',
     (locale) => {
       const step = helpTexts(locale).import1;
-      expect(reuseButton(locale)).not.toBe('');
+      expect(reuseButton('en')).not.toBe('');
       expect(step).toContain(quoted(reuseButton('en'), locale));
-      expect(step).toContain(quoted(reuseButton(locale), locale));
+      if (locale !== 'en') expect(step).not.toContain(reuseButton(locale));
+      expect(step).not.toMatch(/som regel|usually/);
     },
   );
 
