@@ -18,7 +18,7 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
-| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80, 81 and 82 planned, each in its own pull request) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -49,9 +49,9 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *Regrouped by the owner on 2026-12-03, after pull request 2 was opened:* the three steps left go in two pull
     requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
     are written, and the first of each pull request records the grouping.
-  - *Next, pull request 3 (the targeted check with the whole accessibility suite, run once):* step 80, more colour
-    and small interaction touches, from mock-up B (the owner's choice); and step 82, «Ting å sjå på att» after an
-    activity of several tasks, a picture to the owner first.
+  - *Built, pull request 3 (the targeted check with the whole accessibility suite, run once):* step 80, more colour
+    and small interaction touches, from mock-up B (the owner's choice, D-199); and step 82, «Ting å sjå på att» after
+    an activity of several tasks, after a picture to the owner (D-200, `PROD-019`).
   - *Then, pull request 4 (one full gate):* step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
     Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker's
     warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL's Panopto
@@ -71,6 +71,13 @@ has a plan, tests first, a check and a decision; the owner merges.
     the slide cannot be reached); the YouTube finding
     of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
     the rest of the Nynorsk).
+- **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
+  #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.
+- **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub
+  (the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
+  depend on timing.
+- **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
+  test container has only Chromium).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -6750,3 +6757,163 @@ Append one entry per session: date, session, what was done, gate output, and any
   server files 40, the eight accessibility files 498, the report up to date). A start at 15:05 was stopped when
   the local test database went down, and was run again from the start once it was back. No browser test names
   the download step's old text (D-197).
+
+- **2026-12-03 · Steps 80 and 82 (D-199, D-200; UD-001, UD-003, UD-005, UD-009, PROD-019): more colour with small
+  touches, and «Ting å sjå på att»** — the third of the pull requests of the plan the owner approved on 2026-12-03,
+  regrouped by the owner so that steps 80 and 82 share one pull request and one run of the whole accessibility suite
+  (D-199).
+  - **GitHub's results since the last entry:** pull request #68 (step 78): on its last commit `f325c3c` «CI»
+    47139496086 failed once, in the part `tests-2`: the browser test `editorBlockedSave.browser.int.test.ts`, which
+    the step did not touch, timed out pressing «Gå til feltet». The one re-run passed. «Docker» 47139496065 and code
+    scanning 47139476001 passed, and the owner merged it as `1536f97`. On `main` (`1536f97`) «CI» 47157583976,
+    «Docker» 47157583929 and code scanning 47157579889 passed. The failure is in «Planned next».
+  - **The need, step 80.** The owner chose mock-up B for more colour. Three of HVL's five signal colours were in no
+    token; a card was white with its type as plain text; a phase tile's stripe followed its place in the row, not its
+    phase; and of the controls only links, the dark buttons and the pills answered a pointer.
+  - **The change, step 80** (D-199):
+    - three new colour tokens (Lys blå, Gul, Grønn) and a near-black text colour for them, `ink-on-signal`, the
+      same in both modes; each text pair is declared and tested, the lowest Oransje at 5.96 : 1;
+    - an activity card has a band and its type in a tag, in its type's family colour; a phase tile has a head in its
+      phase's colour, by the phase's key; the activity page shows the type and the phase as tags; «Før du startar»
+      has a Sjøgrønn edge; the section headings have a short Sjøgrønn line;
+    - a grey button gets a dark edge under a pointer that can hover; a pressed button moves down a pixel; a card or a
+      tile rises 2 px with a deeper shadow; nothing moves where the device asks for less motion; the focus ring is
+      never animated;
+    - the whole card opens the activity: the title link's press area is stretched over it, the band included, and
+      it is still one link.
+  - **The need, step 82.** H5P's types end differently, and nothing gathered which tasks went wrong; our result
+    sender runs only for recorded learners and adds nothing to the page.
+  - **The change, step 82** (D-200, `PROD-019`): two theme scripts of their own, `taskReviewTasks.js` (the rules) and
+    `taskReview.js` (the list and its sentence), loaded in every player page. When a Kolonne, a Spørsmålssett, a
+    Kurspresentasjon, an Interaktiv bok or an Interaktiv video reports that it is finished, a short list under it
+    names the tasks that were not quite right, by their question as plain text, or says «Alt var rett denne gongen.»;
+    a status region says one sentence. Texts in nn, nb and en through the generated stylesheet. Nothing is sent or
+    stored.
+  - **Tests first,** each run on the code as it was and kept as evidence:
+    - step 80: the token tests (14 of 14 failed), the web tests (8 of 9 failed), the browser test of the touches (3
+      of 3 failed); after the second read, three more browser cases (a press on the band, a slow pointer at a
+      card's lower edge, a focused tile's rings) failed on the build as it was; after the code review, two more (a
+      press below a raised card, a focused tile's shadow under the pointer) failed; after the pull request's second
+      read, a press below a raised phase tile failed on the build as it was (`page.waitForURL` gave up after 30 s;
+      the file's other five tests passed);
+    - step 82: the theme's tests of the rules, the names, the texts and the sources could not run (no script, no
+      texts); the server's list of theme files failed; after the code review, a comment taken as a task's name,
+      words joined across a line break and across paragraphs, and a text with a line break let into the stylesheet
+      each failed first.
+  - **Reviews.**
+    - *Step 80, an independent second read* (read-only, repository files only), 17 points, each acted on: the band
+      did not open the activity (the press area now reaches over it); a card at its lower edge could bob (the rise
+      now follows the still list item); a grey button's edge stayed after a tap (only where a pointer can hover); a
+      focused phase tile lost the inner ring of its focus indicator (it draws both); seven guards that no test held
+      (each now has a test, and each test fails with its guard removed); a control run that could not see an
+      animated focus ring (the movement's control came then, the ring's only after the pull request's second read,
+      below); a dead assertion; and six untrue or stale sentences in the token file, its README, spec
+      03, D-199, a file header and a path. One point was not reproduced: a press on the top pixel row of a button
+      still submits in Chromium.
+    - *Step 80, the code review* (five points, all minor): a press on the strip a raised card leaves below opened
+      nothing (fixed, test first); a focused tile under the pointer kept the flat shadow (fixed, test first); a
+      disabled pill would move when pressed (guard added; no disabled pill exists); the signal colours' use text
+      forbade the band it allows (corrected); Firefox may draw a card's focus ring around the whole card (not
+      checked: the test container has only Chromium; in «Planned next»).
+    - *Step 82, the code review* (five points): words joined across a line break or paragraphs (fixed, tests
+      first); a line break in a locale text would break the stylesheet (the build refuses it, test first); after
+      «Prøv igjen» the earlier list stays until the next finish (kept: clearing it would empty a Kolonne's list when
+      one task is tried again; in D-200); in full screen the list is outside the part H5P shows (a limit, in D-200);
+      the shown state is set before drawing (no change: the stylesheet in the head is loaded before the scripts).
+      Before it, my own read found that a comment in a question could become the task's name (fixed, test first).
+    - *The security review:* step 80 changes styles and class names only, and adds no request, data or markup: no
+      finding. Step 82: no finding. The question is parsed in a document that runs and loads nothing, only text
+      reaches the page, attributes take only a language, nothing is sent or stored, and the patterns run in linear
+      time.
+    - *The pull request's independent second read* (read-only, repository files only), 11 points, each acted on:
+      - a press on the strip a raised phase tile leaves below opened nothing (the tile's link now reaches over it,
+        as a card's does; test first);
+      - the control run drew no focus ring, so it could not show that the ring is drawn at once (it now moves the
+        focus with the keyboard and reads the ring);
+      - a test title said more than its test held (renamed: a focused tile under the pointer gets the deeper shadow);
+      - the line under «Arkivert» and «Resultat av sjekken» had no test (one each, each failing with the class
+        removed);
+      - the heading stands over «Alt var rett denne gongen.», though the plan named one line (kept: the picture the
+        owner approved shows both; D-200 and `PROD-019` now say so);
+      - guards in the list's scripts that no test held: the scripts loaded twice, two activities on one page, an
+        answer worth no points, an answer of the activity itself or of another, the words of a `noscript` (each now
+        has a test that fails with its guard removed); a `template` guard could never act, since a template's words
+        are never part of a text (removed);
+      - no test of a wrong task in a Kurspresentasjon, an Interaktiv bok or an Interaktiv video (one each, from P1's
+        recordings; the video's end is built from another type's recorded end, since its recording stops first);
+      - nothing checked that the frame grows to show the list (the 320 px test now checks that the frame shows all
+        of it; that is the outcome, which H5P's own resize after a finish also gives, so the list's request to
+        resize stays held by a unit test, see the mutation checks);
+      - the request watch's header said it would catch more than it does (corrected: a request of a kind H5P's own
+        play makes would pass unseen; the source test holds that the scripts make none);
+      - the 320 px test was not traced to `PROD-019` (it now names it);
+      - this entry's list of documents was incomplete (completed).
+    - *Its read of the corrections:* all 11 points fixed, and five small slips, each acted on:
+      - the browser test's header still said the page asks for nothing besides H5P's own requests (corrected as the
+        request watch's header was);
+      - the header of the test of a wrong task in three types named the wrong score for the video's end (it is the
+        recorded end with its score set to 0 of its own maximum);
+      - the guards test still held a `template`, whose guard had been removed, so that half passed either way
+        (removed);
+      - the 320 px test read the list's lower edge in the frame's view, so a scrolled frame could have passed without
+        growing (it now reads the edge from the top of the frame's document);
+      - two web components did not name the new test of their heading lines (named).
+  - **Mutation checks** (each guard taken out again makes a test fail): step 80: the heading line on the activities
+    heading, the Sjøgrønn edge, the icon on a signal fill, the tile head's underline and the band's class (one test
+    failed each); step 82: a request from the list script (the browser test's request watch fails, after it was
+    rebuilt around an allow-list of H5P's own requests, since Chromium records a picture's address set from a timer
+    as started by «other»), and five network, store and markup calls put into the scripts (the source test fails).
+    After the pull request's second read: the line under «Arkivert» and under «Resultat av sjekken» (one test failed
+    each); the five guards of the list's scripts (a second load, two activities, an answer worth no points, an answer
+    of another activity, a `noscript`; one test failed each); a 300 ms transition put on the focus ring (the control
+    run failed, naming `transition outline-color` on a card's link); the list's request to resize (the unit test
+    failed; the 320 px browser check still passed, since H5P resizes the frame after a finish itself, so that test's
+    header now says it holds the outcome and names the unit test that holds the request).
+  - **Browser tests, three ways** before the push, on the final code:
+    - `test/h5p/taskReview.browser.int.test.ts` (new, 4 tests): as written 4 passed (25.4 s), with every answer
+      1.5 s late 4 passed (40.0 s), with every processor busy 4 passed (47.0 s);
+    - `a11y/taskReview.a11y.test.ts` (new, 5 tests): 5 passed (34.3 s), 5 passed (83.5 s), 5 passed (58.4 s);
+    - `a11y/pointerTouches.a11y.test.ts` (new, 6 tests): 6 passed (32.0 s), 6 passed (118.6 s), 6 passed (59.7 s);
+      after a typing fix in one test (the type check asked for it; what the test does is unchanged), once more: 6
+      passed (30.9 s), 6 passed (117.3 s), 6 passed (57.0 s).
+    - `a11y/taskReview.a11y.test.ts` once more after the 320 px test's correction (the second read's re-read): 5
+      passed (32.8 s), 5 passed (80.3 s), 5 passed (56.3 s).
+  - **Texts people see (D-197).** No text that existed was changed. Step 82 adds four texts in each language (the
+    heading, two lines and the sentence); step 80 adds none.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): step 82's
+    picture over a real Kolonne before it was built; step 80 before and after, light and dark (start page, activity
+    page, Canvas view); and step 82 as built, under the example «Kolonne» opened from Canvas, with one task wrong
+    and with all right.
+  - **Accessibility run (D-180):** tokens and the H5P theme are shared by every page, so the whole suite ran here
+    on the final code: 28 files, 693 tests passed (1,776 s). The only change after it is the 320 px test's reading of
+    the list's lower edge (the second read's re-read, above), and that file ran again three ways (below). The report
+    was regenerated (`npm run a11y:report`).
+  - **Documents.** D-199 and D-200, and the new requirement `PROD-019` (spec 00; 134 requirements now), each written
+    first and corrected after the reviews; spec 03 (§2 table, `UD-001`, `UD-003`, `UD-005`, `UD-009`, `UD-010`
+    notes); the glossary (*Signalfarge*, *Ting å sjå på att*); `docs/reference/hvl-visual-identity.md`; the token,
+    theme and web READMEs; the README's status and count, the meeting brief, the hand-off index, the status row «CO»
+    and «Planned next»; line pointers in four papers of `docs/assurance/` re-pointed by `npm run pointers:fix`. The
+    two papers kept true: nothing the service does about security or privacy changes (the list sends and stores
+    nothing), so no row of `docs/assurance/compared-with-h5p.md` and no DPIA residual changes.
+  - **Check: the targeted check** (D-160), with the whole accessibility suite: the steps change pages, the design
+    tokens and the H5P theme, and nothing in security, privacy, the database, sign-in, the LTI launch or a check.
+    Tokens and the theme are shared by every page, so the whole accessibility suite ran (above). Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run tokens:check                               exit 0 (4 token files, 2 site-icon files up to date)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (134 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run content:check                              exit 0
+  $ npx vitest run --project tools                     918 passed (118 files)
+  $ npx vitest run --project web                       902 passed (134 files)
+  $ npx vitest run --root packages/design-tokens       331 passed (8 files)
+  $ npx vitest run --root packages/hvl-h5p-theme       356 passed (34 files)
+  $ npx vitest related --run <the 21 changed source files>   1446 passed (240 files)
+  $ npx vitest run … hvlThemeAssets taskReview.browser.int (server)   11 passed (2 files)
+  $ npm run a11y:report && npm run a11y:report -- --check   exit 0
+  ```

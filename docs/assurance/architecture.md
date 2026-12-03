@@ -96,7 +96,7 @@ file does not list»).
 | Component | Version or pin | What it does here | Evidence |
 |---|---|---|---|
 | Base image | `ubuntu:24.04` by digest `sha256:562111b88caa…` | Every image stage | `deploy/Dockerfile:24`; D-110 (P3 amendment) |
-| Node.js | 24; the image copies it from `node:24-bookworm-slim` by digest `sha256:873f586f3794…` (v24.22.3, D-167) | Runtime; engines `>=24.0.0 <25` | `deploy/Dockerfile:22,25-29`; `package.json` `engines`; `docs/DECISIONS.md:3706-3710, 7743-7747` |
+| Node.js | 24; the image copies it from `node:24-bookworm-slim` by digest `sha256:873f586f3794…` (v24.22.3, D-167) | Runtime; engines `>=24.0.0 <25` | `deploy/Dockerfile:22,25-29`; `package.json` `engines`; `docs/DECISIONS.md:3709-3713, 7746-7750` |
 | tsx | 4.23.15 | Runs the server's TypeScript directly; there is no compile step | `deploy/Dockerfile:141`; `apps/server/package.json` |
 | Express | 5.3.0 | HTTP routing; `X-Powered-By` off | `apps/server/package.json`; `src/server/createApp.ts:159` |
 | Next.js, React | `next` 16.4.6, `react`/`react-dom` 19.3.1 | Web app, in the server process (`WEB_APP=prod`); image optimiser off | `apps/web/package.json`; `apps/web/next.config.mjs:23-24`; D-068, D-135 |
@@ -109,7 +109,7 @@ file does not list»).
 | openid-client | 6.9.1 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
 | Prisma, pg | `@prisma/client`, `@prisma/adapter-pg`, `prisma` 7.10.1; `pg` 8.23.1 | Database access and migrations | `apps/server/package.json`; `package-lock.json` |
 | Other server packages | `redis` 4.7.1, `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1178.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, S3, clamd client, logs, validation | `apps/server/package.json` |
-| playwright-core and Chromium | `playwright-core` 1.65.1; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3514-3515`; D-096, D-149 |
+| playwright-core and Chromium | `playwright-core` 1.65.1; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3521-3522`; D-096, D-149 |
 | tini, fonts, Chromium's system libraries | From Ubuntu's archive at build time, **versions not pinned** | PID 1; æ, ø and å in the PDF | `deploy/Dockerfile:107-112,140` |
 | Seccomp profile | Docker Engine 29.9.2's default profile (SHA-256 `785b24292643…`) with one rule added (D-144); the file's SHA-256 is `42127de905b5…` | Lets Chromium keep its sandbox as non-root | `deploy/seccomp/README.md`; `tools/deploy-check/seccompRules.mjs` |
 | Browser-side scripts | H5P core and content-type JavaScript, and our theme scripts including the xAPI bridge | Run in users' browsers, served from the app origin | `packages/hvl-h5p-theme/`; D-102; `src/http/h5pPageCsp.ts:91` |
@@ -185,7 +185,7 @@ the stage-1 server.
 **Egress when building, not on the server.** The image build fetches only from `archive.ubuntu.com`,
 `security.ubuntu.com`, `registry.npmjs.org` and `binaries.prisma.sh`, and in CI Playwright's download host for
 Chromium. It never fetches GitHub content: H5P core, editor and the content-type bundle come in as hash-checked build
-contexts (`docs/DECISIONS.md:3724-3732`; `deploy/Dockerfile:88-105`). The fetch tools that prepare those contexts need
+contexts (`docs/DECISIONS.md:3727-3735`; `deploy/Dockerfile:88-105`). The fetch tools that prepare those contexts need
 `github.com`, and the 23 library builds' `npm ci` needs `registry.npmjs.org` (`tools/h5p-libraries/README.md`;
 `docs/ops/docker.md:112-113`). Where HVL builds the image and which registry
 the server pulls it from: **(IT to fill in)**.
@@ -261,7 +261,7 @@ repository checks that it does **(IT to fill in)**.
 | Static checks | `tools/deploy-check` refuses privileged or unconfined services, host namespaces, unpinned images and any added capability but the app's one | `tools/deploy-check/deployRules.mjs:1-19` |
 | Start-up signal | The server logs `PDF export availability` with a reason code; without a working sandbox the PDF export answers 503 and the Markdown export still works | `src/learningDesign/mappe/pdf/pdfAvailability.ts:128-129`; `docs/ops/docker.md:89-104` |
 
-**What IT must check** (Q5, `PROGRESS.md:1034`):
+**What IT must check** (Q5, `PROGRESS.md:1041`):
 
 - **Does HVL's runtime allow a custom seccomp profile and `CAP_SYS_CHROOT`?** OpenShift's `restricted-v2` allows
   neither. If not, the PDF export needs a renderer container of its own (`docs/ops/docker.md:89-92`) **(IT to fill
@@ -269,21 +269,21 @@ repository checks that it does **(IT to fill in)**.
 - **The image is not byte-reproducible.** Ubuntu packages (Chromium's libraries, fonts, `tini`) are not version-pinned,
   and Chromium's version and SHA-256 are printed by the smoke test, not compared with a pinned value
   (`deploy/Dockerfile:107-112`; `deploy/smoke/smokeChecks.sh:147-150`). Two earlier builds show it: the same Chromium
-  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1561`) and
+  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1568`) and
   `85918a99…1a95` on GitHub's runner (logs of jobs 127722905949 and 127736690022).
 - **No image is published or signed.** No workflow pushes, signs or attests an image (searched `.github/` and
   `deploy/`; Q33). GitHub Actions are named by commit, with the version as a comment, and the gate's service images
   by digest; `npm run check:workflows` holds both (D-145). The image
   workflow `.github/workflows/docker.yml` first ran on GitHub in pull request #18 on 2026-11-06: run 42165369079 was
   cancelled by the next push, and runs 42166052745 (on `3eeea8d`) and 42170423045 (on `8d4eaf0`) passed. They ran the
-  smoke checks that had run only in the development sandbox before (`PROGRESS.md:806-807,1553-1561`), without the
+  smoke checks that had run only in the development sandbox before (`PROGRESS.md:813-814,1560-1568`), without the
   sandbox's proxy extras (the logs say `sandbox extras: off`): among them EICAR refused by clamd, the files origin's
   headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow is on `main` since pull request
   #18 was merged and passed there (run 42205391749 on `38b1743`, run 42266303382 on `43c6673`); it still builds an
   image only to test it.
-- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1554`) and 1 994 MB when built
+- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1561`) and 1 994 MB when built
   on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not record why they differ. A build needs
-  about 8 GB free disk at its peak (`docs/ops/docker.md:191-193`; the sandbox run's disk line, `PROGRESS.md:1561`).
+  about 8 GB free disk at its peak (`docs/ops/docker.md:191-193`; the sandbox run's disk line, `PROGRESS.md:1568`).
   clamd needs about 1 GB of memory (`docs/ops/clamav.md:205`).
 - **Never run the root `docker-compose.yml` on a server**: its PostgreSQL has a fixed development password and its
   Redis has none (`docs/ops/runbook.md:277-281`).
@@ -379,7 +379,7 @@ HVL facts this document needs **(IT to fill in)**:
   its TLS proxy.
 - The reverse proxy, the secret store, the log store, monitoring and the backup target.
 - Where the image is built and stored, and whether it should be signed.
-- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1028-1032`).
+- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1035-1039`).
 - Who at HVL is the system owner, who owns the test install, and who maintains the service (Q31; D-116).
 
 Known technical gaps from the repository, for the [threat model](threat-model.md) and the
