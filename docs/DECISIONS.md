@@ -9313,9 +9313,9 @@ loading of one spec per session are kept.
     Two names are not the app's own. In English the editor's list calls «Kolonne» by the library's own title,
     «Page», where the web app says «Column» (the list is Lumi's for an English author, D-168), so that type's
     purpose says so, and a test holds every type's name in the list against the page in each language. And the
-    button a teacher downloads a file with stands on another H5P site: it is named as the pinned server library's
-    translations name H5P's button («Reuse», in Norwegian «Gjenbruk»), not by HVL's Nynorsk name for it. What
-    H5P.com itself shows there could not be read from this environment, so the step says «som regel».
+    button a teacher downloads a file with stands on H5P.com, which shows it in English whatever the page's
+    language (the owner, 2026-12-03): the step names it «Reuse» in every language, as the pinned server library's
+    English text names H5P's button, and not by a Norwegian name for it.
   - **Canvas in general words.** The two ways in that teachers use are described as they work in the code: a
     module item is a link without points, and an assignment with the external tool as its submission type gets a
     gradebook column. Canvas's own menu names are not quoted, since those of HVL's Canvas are not confirmed (Q40).

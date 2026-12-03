@@ -17901,9 +17901,9 @@ theirs; tests hold each, and one renders the Canvas view and fails when it has a
 Two names are not the app&#39;s own. In English the editor&#39;s list calls «Kolonne» by the library&#39;s own title,
 «Page», where the web app says «Column» (the list is Lumi&#39;s for an English author, D-168), so that type&#39;s
 purpose says so, and a test holds every type&#39;s name in the list against the page in each language. And the
-button a teacher downloads a file with stands on another H5P site: it is named as the pinned server library&#39;s
-translations name H5P&#39;s button («Reuse», in Norwegian «Gjenbruk»), not by HVL&#39;s Nynorsk name for it. What
-H5P.com itself shows there could not be read from this environment, so the step says «som regel».</p>
+button a teacher downloads a file with stands on H5P.com, which shows it in English whatever the page&#39;s
+language (the owner, 2026-12-03): the step names it «Reuse» in every language, as the pinned server library&#39;s
+English text names H5P&#39;s button, and not by a Norwegian name for it.</p>
 </li>
 <li><p><strong>Canvas in general words.</strong> The two ways in that teachers use are described as they work in the code: a
 module item is a link without points, and an assignment with the external tool as its submission type gets a
@@ -18029,11 +18029,17 @@ publish check names a video the pages will not play, D-196).</li>
 <li><em>Done, pull request 2:</em> step 78, the help page: which type suits which purpose, how to put several tasks
 together, good practice, bringing in a file from H5P.com, and the two ways into Canvas (D-198, <a class="req-ref" href="#r-PROD-018"><code>PROD-018</code></a>).
 Its advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
-<li><em>Next:</em> step 80, more colour and small interaction touches, from the mock-up the owner picks (D-199).</li>
-<li><em>Then:</em> step 81, the pieces inside a «Kolonne»: a list of every piece, Memory Game, Timeline, Iframe Embedder
-and «Find the hotspot» tested, each kept or removed (D-200); step 82, «Ting å sjå på att» after an activity of
-several tasks, a picture to the owner first (D-201).</li>
-<li><em>Waiting on the owner or HVL:</em> the mock-up choice; HVL&#39;s Panopto address (Q39), without which no Panopto video
+<li><em>Regrouped by the owner on 2026-12-03, after pull request 2 was opened:</em> the three steps left go in two pull
+requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
+are written, and the first of each pull request records the grouping.</li>
+<li><em>Next, pull request 3 (the targeted check with the whole accessibility suite, run once):</em> step 80, more colour
+and small interaction touches, from mock-up B (the owner&#39;s choice); and step 82, «Ting å sjå på att» after an
+activity of several tasks, a picture to the owner first.</li>
+<li><em>Then, pull request 4 (one full gate):</em> step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
+Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker&#39;s
+warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL&#39;s Panopto
+address if it has come by then (Q39).</li>
+<li><em>Waiting on the owner or HVL:</em> HVL&#39;s Panopto address (Q39), without which no Panopto video
 plays and the publish check names each one; the menu names in HVL&#39;s Canvas (Q40); more test files from
 H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).</li>
 <li><em>Seen in step 76 and 77, proposed for a later step:</em> one English sentence left on the editor&#39;s «Last opp» tab
@@ -18047,7 +18053,7 @@ none either (the help page says so; the picker is grading code, so a step with t
 must not read that setting alone: a piece that exports answers keeps the slide, and in the active-surface mode
 the slide cannot be reached); the YouTube finding
 of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
-the rest of the Nynorsk); what H5P.com&#39;s download button reads today (asked of the owner).</li>
+the rest of the Nynorsk).</li>
 </ul>
 </li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -24865,8 +24871,10 @@ none is sent; found when the second reader asked whether a presentation without 
 that exports answers keeps the slide, so a warning must not read that setting alone); the server&#39;s YouTube
 finding of step 77 writes «undervisinga», where the rest of the app writes «undervisning» (the owner approved that sentence, so it goes
 to the language advisers with the rest of the Nynorsk); H5P.com cannot be read from here, so the download step
-names its button by H5P&#39;s own texts («Reuse» and, in Norwegian, «Gjenbruk») and says «som regel»; the owner
-is asked what the button reads on H5P.com today.</li>
+named its button by H5P&#39;s own texts («Reuse» and, in Norwegian, «Gjenbruk») and said «som regel»; the owner
+was asked what the button reads on H5P.com today. <em>Answered after the pull request was opened:</em> H5P.com
+always shows it in English, «Reuse»; the step now names «Reuse» in every language, without «som regel» (the
+test changed first and failed 3 times on the texts as they were).</li>
 <li><strong>Check: the targeted check</strong> (D-160): the step changes pages of <code>apps/web</code>, their texts and documents;
 nothing about security, privacy, the database, sign-in, the launch, grades, the image or a workflow. It ran
 on the final state. Output:</li>
@@ -24894,6 +24902,11 @@ Those rows were removed from the local test database, and the run above passed. 
 here, the traceability file and the spec site were regenerated, and <code>npm run doc:lint</code>, <code>npm run pointers:check</code>,
 <code>npm run spec:trace -- --check --done-through=S6</code>, <code>node tools/spec-site/buildSpecSite.mjs --check</code> and
 <code>npx vitest run --project tools</code> were run once more.</p>
+<p>After the owner&#39;s answer on the button, the same check ran again on the changed texts and test, from 15:09 to
+15:29 UTC: every command passed, with the same counts as above (tools 918, web 889, related 807, the four
+server files 40, the eight accessibility files 498, the report up to date). A start at 15:05 was stopped when
+the local test database went down, and was run again from the start once it was back. No browser test names
+the download step&#39;s old text (D-197).</p>
 </li>
 </ul>
 

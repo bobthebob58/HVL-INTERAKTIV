@@ -46,11 +46,17 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *Done, pull request 2:* step 78, the help page: which type suits which purpose, how to put several tasks
     together, good practice, bringing in a file from H5P.com, and the two ways into Canvas (D-198, `PROD-018`).
     Its advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
-  - *Next:* step 80, more colour and small interaction touches, from the mock-up the owner picks (D-199).
-  - *Then:* step 81, the pieces inside a «Kolonne»: a list of every piece, Memory Game, Timeline, Iframe Embedder
-    and «Find the hotspot» tested, each kept or removed (D-200); step 82, «Ting å sjå på att» after an activity of
-    several tasks, a picture to the owner first (D-201).
-  - *Waiting on the owner or HVL:* the mock-up choice; HVL's Panopto address (Q39), without which no Panopto video
+  - *Regrouped by the owner on 2026-12-03, after pull request 2 was opened:* the three steps left go in two pull
+    requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
+    are written, and the first of each pull request records the grouping.
+  - *Next, pull request 3 (the targeted check with the whole accessibility suite, run once):* step 80, more colour
+    and small interaction touches, from mock-up B (the owner's choice); and step 82, «Ting å sjå på att» after an
+    activity of several tasks, a picture to the owner first.
+  - *Then, pull request 4 (one full gate):* step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
+    Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker's
+    warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL's Panopto
+    address if it has come by then (Q39).
+  - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
     H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).
   - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
@@ -64,7 +70,7 @@ has a plan, tests first, a check and a decision; the owner merges.
     must not read that setting alone: a piece that exports answers keeps the slide, and in the active-surface mode
     the slide cannot be reached); the YouTube finding
     of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
-    the rest of the Nynorsk); what H5P.com's download button reads today (asked of the owner).
+    the rest of the Nynorsk).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -6704,8 +6710,10 @@ Append one entry per session: date, session, what was done, gate output, and any
     that exports answers keeps the slide, so a warning must not read that setting alone); the server's YouTube
     finding of step 77 writes «undervisinga», where the rest of the app writes «undervisning» (the owner approved that sentence, so it goes
     to the language advisers with the rest of the Nynorsk); H5P.com cannot be read from here, so the download step
-    names its button by H5P's own texts («Reuse» and, in Norwegian, «Gjenbruk») and says «som regel»; the owner
-    is asked what the button reads on H5P.com today.
+    named its button by H5P's own texts («Reuse» and, in Norwegian, «Gjenbruk») and said «som regel»; the owner
+    was asked what the button reads on H5P.com today. *Answered after the pull request was opened:* H5P.com
+    always shows it in English, «Reuse»; the step now names «Reuse» in every language, without «som regel» (the
+    test changed first and failed 3 times on the texts as they were).
   - **Check: the targeted check** (D-160): the step changes pages of `apps/web`, their texts and documents;
     nothing about security, privacy, the database, sign-in, the launch, grades, the image or a workflow. It ran
     on the final state. Output:
@@ -6736,3 +6744,9 @@ Append one entry per session: date, session, what was done, gate output, and any
   here, the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
   `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check` and
   `npx vitest run --project tools` were run once more.
+
+  After the owner's answer on the button, the same check ran again on the changed texts and test, from 15:09 to
+  15:29 UTC: every command passed, with the same counts as above (tools 918, web 889, related 807, the four
+  server files 40, the eight accessibility files 498, the report up to date). A start at 15:05 was stopped when
+  the local test database went down, and was run again from the start once it was back. No browser test names
+  the download step's old text (D-197).
