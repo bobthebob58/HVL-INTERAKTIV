@@ -312,6 +312,27 @@ page's sections at its top links to each. «Ny aktivitet» links to the section 
 - **Added (D-198, 2026-12-03):** at the owner's request. Canvas's own menu names are left out until HVL's are
   confirmed (Q40); the advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
 
+#### PROD-019 · SHOULD · S6 · «Ting å sjå på att» after an activity
+When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
+short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
+på att» with an icon and the words «Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:». When every task
+was right, the same heading stands over the one line «Alt var rett denne gongen.» instead. It is built afresh each
+time the activity is finished. It is
+worked out in the student's browser from what H5P reports on the page: nothing is sent or stored, and it shows no
+score or grade (`PROD-011`).
+- **Acceptance:** A task is named by its question as plain text: no markup or script in it takes effect, and it
+  carries the content's language. A task that holds other tasks is not listed; its own tasks are. A task answered
+  again in full leaves the list. Forgreina scenario, a type that is one task, and the editor show no list. The texts
+  are in `nn`, `nb` and `en`; the list shows an icon and words, never colour alone (`UD-003`). A screen reader hears
+  one short sentence when the list appears or changes. The list fits 320 px, works in forced colours and moves
+  nothing. The page makes no request of its own for it.
+- **Verify:** The theme's script tests on H5P's recorded statements of each of the five types, with a wrong task in
+  each (the video's end built from another type's recorded end, as no recording of it exists), and a test of the two
+  scripts' source (no request, no storage, no markup); a browser test that plays a real Kolonne as a learner and as an
+  author's preview and a real Spørsmålssett, and finds no request of a kind H5P's own play does not make; the
+  accessibility suite on the list, which also finds the frame grown to show it.
+- **Added (D-200, 2026-12-03):** at the owner's request.
+
 ---
 
 ## 6. Non-functional requirements

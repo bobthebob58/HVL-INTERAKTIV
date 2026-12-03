@@ -264,6 +264,9 @@ loading of one spec per session are kept.
 - **Consequences:** CLAUDE.md, `UD-004` and D-007 now name `#004357`. HVL (profil@hvl.no) must confirm the
   values, the four hex/RGB mismatches noted in the reference file, and whether derived shades are allowed.
 - **Re-check:** `python3 -I docs/reference/tools/contrast.py`.
+- **Amended (D-199, 2026-12-03):** the signal colours Lys blå, Gul, Grønn, Oransje and Sjøgrønn are also fills
+  behind near-black text (tags, tile heads), always beside the name they mark; on light surfaces they stay
+  decoration otherwise.
 
 ### D-018 · Typefaces: Arial and Georgia
 - **Context:** The plan specified Inter, Arial and Calibri. HVL's manual names NB Akademie Std (titles,
@@ -8387,6 +8390,8 @@ loading of one spec per session are kept.
   third-party requests, DATA-011); the mock-ups' «Legg inn i Canvas» button, «Om aktiviteten» side panel and the
   phase-and-week band on the phone (new functions or new data, not look).
 - **Consequences:** HVL may answer no; the token then goes back to Arial. The dark mode gains no new colour.
+  **Amended (D-199, 2026-12-03):** dark mode gains the three new signal colours and `ink-on-signal`, each with its
+  light value; the phase tiles' stripes give way to heads in each phase's colour.
 - **Test:** token and contrast tests of the new tokens and pairings; component tests of the start page, the activity
   header and the learner's note; theme tests of the player's answer rows, buttons and progress; an accessibility file
   that opens the four screens light, dark and in forced colours at desktop and phone width.
@@ -9375,3 +9380,153 @@ loading of one spec per session are kept.
   help page in a browser in `apps/server/test/web/helpPage.browser.int.test.ts` (a link in the list moves to its
   section, whose heading takes the focus clear of the header); the accessibility files that open `/hjelp` and
   `/aktivitet/ny`.
+
+### D-199 · Step 80: HVL's signal colours on the start page and the activity page, with hover and press touches (UD-001, UD-009; amends D-017 and D-183)
+- **Context:** the owner chose mock-up B on 2026-12-03 for more colour. Three of HVL's five signal colours (Lys blå,
+  Gul, Grønn) were in no token. An activity card was white with a grey icon tile and its type as plain text. Each
+  phase tile's stripe was chosen by the tile's place in the row, not by its phase. Of the controls, only links, the
+  Mørk blå 2 buttons and the pill buttons answered a pointer; the grey buttons and the cards showed nothing. D-017
+  keeps Sjøgrønn and Oransje for decoration, and D-183 says dark mode gains no new colour.
+- **Decision:**
+  - **Three new colour tokens**, from the manual's table (`docs/reference/hvl-visual-identity.md` §3):
+    `signal-light-blue` (Lys blå, PMS 3105 U, `#64D0DF`), `signal-yellow` (Gul, PMS 114 U, `#F9DE45`) and
+    `signal-green` (Grønn, PMS 2267 U, `#96DE99`, the printed hex). Each keeps its value in dark mode.
+  - **A text colour for signal fills**, `ink-on-signal` (`#111111` in both modes). `ink` turns light in dark mode,
+    and light text fails on every signal colour. Its pairings on the five signal fills are declared in both lists:
+    Lys blå 10.46, Gul 13.99, Grønn 11.87, Oransje 5.96 and Sjøgrønn 7.05 : 1.
+  - **Where the colours go**, each always next to the written name it marks (`UD-003`):
+    - an activity card has a band along its top and its type's name in a tag, both in the colour of the type's
+      family: Lys blå for the question types (Fleirval, Spørsmålssett, Fyll inn orda, Dra orda), Gul for
+      Interaktiv video, Grønn for the types that hold several parts (Interaktiv bok, Kolonne, Kurspresentasjon) and
+      Oransje for Bilete med klikkpunkt and Forgreina scenario;
+    - a phase tile has a head in its phase's colour, chosen by the phase's key, not its place: Forarbeid Lys blå,
+      Samling Gul, Mellomarbeid Oransje, Etterarbeid Grønn;
+    - the activity page's header shows the type and the phase as tags in those colours;
+    - «Før du startar» has a Sjøgrønn left edge. The mock-up drew it in the phase's colour, but a student in Canvas is
+      not told the phase (D-087), so the edge is the same for everyone;
+    - the section headings of the start page and the check panel's heading have a short Sjøgrønn line under them.
+  - **Fills and decoration.** A tag or a tile head is a fill behind near-black text. A band, an edge or a line is
+    decoration. On white, Lys blå, Gul and Grønn measure 1.81, 1.35 and 1.59 : 1, so they never mark anything on
+    their own. They are used in small amounts, as the manual says signal colours are («brukes i mindre mengder»);
+    large areas stay white or Mørk blå 2. In dark mode the tags keep their light fill and their near-black text,
+    and stand at least 5.10 : 1 against the dark surface.
+  - **Touches** (`UD-009`, the guidance's opt-in rule for motion):
+    - the grey buttons get an edge in the dark buttons' colour (`primary-dark`) under the pointer: Mørk blå 2 on a
+      light page, a light blue-grey on a dark one, where the grey button's own fill is Mørk blå 2. Only where the
+      pointer can hover, so a tap on a touch screen leaves no edge behind;
+    - a pressed button moves down one pixel;
+    - a phase tile or an activity card rises two pixels and gets a deeper shadow (a new token, `shadow.card-raised`).
+      Both follow the pointer on the card's list item, which does not move: on the card itself, a pointer at its
+      lower edge made it rise, leave the pointer, drop and rise again;
+    - a focused phase tile draws both rings of the focus indicator over its shadow, the deeper one under the pointer.
+      The tile's shadow had hidden the inner ring since step 65;
+    - movement happens only where the device does not ask for less (`prefers-reduced-motion: no-preference`). The
+      shadow and the edge change everywhere, since they do not move anything;
+    - only the movement is animated; the focus ring is never animated, so it shows at once.
+  - **The whole activity card opens the activity.** The title link's pointer area is stretched over the card
+    (`::after`), the band along its top included, and, while the card is raised, the strip it leaves below; it is still
+    one link, whose name is the title, so a screen reader hears what it heard before. A card that rises under the
+    pointer but cannot be clicked would promise what is not there. A phase tile is its link, and while it is raised
+    its link reaches over the strip it leaves below in the same way.
+  - **No smooth progress.** The plan's «progress moves smoothly» is dropped: the web app has no progress bar of its
+    own, and H5P's are H5P's.
+  - **H5P's frames are unchanged** by this step.
+  - **Grouping:** steps 80 and 82 share pull request 3 under the targeted check, as D-160 allows. Tokens and the
+    H5P theme are shared by every page, so the whole accessibility suite runs once for both (D-180).
+- **Rejected:** the phase's colour on «Før du startar» (students are not told the phase); the pale signal colours as
+  text, or as a line that carries meaning; darker shades of the signal colours for dark mode (not HVL's colours,
+  and D-017 leaves derived shades to HVL); mock-up C's filled tiles (the owner chose B); animating the shadow or the
+  outline (the focus ring is drawn with both, and must show at once); a link that wraps the whole card (its name would
+  be all the card's text).
+- **Consequences:** D-017's signal colours are now also fills behind near-black text. Dark mode gains the three new
+  signal colours and `ink-on-signal`, all with their light values (amends D-183). HVL's profile office (profil@hvl.no)
+  may be asked about the use with Q35. A type outside the ten has no family and keeps the plain look: no band, and its
+  name without a tag. The card's stretched link was checked in Chromium, the only browser in the test container; Firefox
+  may draw the title's focus ring around the whole card, which keeps both rings but is unchecked.
+- **Test:** `packages/design-tokens/test/signalColours.test.ts` (the printed values; the near-black text on each fill,
+  declared and passing in both modes; the raised shadow mixed from a colour token), with `contrast.test.ts` and
+  `darkTokens.test.ts` over the new pairings; `apps/web/test/features/SignalColours.test.tsx` (each type's and phase's
+  colour by its name, not its place; a type outside the ten plain; the card's band and its one stretched link, with no
+  other control; the header's tags; the heading lines and the Sjøgrønn edge); `apps/web/test/styles/darkMode.test.ts`
+  (each drawn pair declared or named decoration, one side's border included);
+  `apps/server/a11y/pointerTouches.a11y.test.ts` (under reduced motion, pointing at a card or a tile and pressing a
+  button moves nothing, while the edge and the shadows still change; without it, the card and the tile rise, the button
+  moves, and a tile reached with the keyboard shows its focus ring with nothing animated; a pointer moving slowly over a
+  card's lower edge does not make it jump; a press on a card's corner, on its band or below it while it is raised opens
+  the activity, and a press below a raised phase tile opens its page; a focused tile keeps both rings, also under the
+  pointer, where it gets the deeper shadow); `apps/web/test/features/SectionHeadingLines.test.tsx` (the line under
+  «Arkivert» and the check tab's heading).
+
+### D-200 · Step 82: «Ting å sjå på att» under an activity with several tasks, built in the browser from H5P's own reports (PROD-019; UD-003, UD-010)
+- **Context:** the owner approved step 82 with the plan of 2026-12-03, after a picture of the list over a real
+  «Kolonne». H5P's types end differently: a Kolonne has no ending of its own, and a Spørsmålssett or a
+  Kurspresentasjon ends with a score. Nothing gathers which tasks went wrong, so a student who wants to look again
+  has to find them. Our xAPI bridge sees each answer, but it runs only for learners whose play is recorded, and it adds
+  nothing to the page (D-102).
+- **Decision:**
+  - **Two theme scripts of their own**, loaded with the theme in every player page: the portal and Canvas, learners
+    and authors. `packages/hvl-h5p-theme/src/taskReviewTasks.js` holds the rules (when the activity ends, which answers
+    are tasks, a task's name, what the list shows); `src/taskReview.js` draws the list and speaks. They act only in
+    the top player document, never in a frame H5P makes and never in the editor.
+  - **Which activities:** a main type of Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video.
+    Not Forgreina scenario, whose choices are not right or wrong, and not a type that is one task, whose own feedback
+    sits by the task.
+  - **What counts:** H5P's own `xAPI` events on the page (`H5P.externalDispatcher`). For each task, its latest
+    `answered` of a piece of this activity, with a maximum above 0, counts. A score below the maximum is «ikkje heilt
+    rett»; answered again in full, the task
+    leaves the list. A task that holds other tasks (a Spørsmålssett inside a Kolonne) is not listed; its own tasks
+    are.
+  - **When:** each time the activity reports that it is finished (the root `completed`), the list under the activity
+    is built afresh:
+    - tasks not quite right: an icon and the heading «Ting å sjå på att», then «Desse oppgåvene var ikkje heilt
+      rette. Sjå på dei ein gong til:» and the tasks, each named;
+    - none, and the activity's score is full (or it has none and a task was answered): the same icon and heading,
+      then the one line «Alt var rett denne gongen.» (as in the picture the owner approved);
+    - otherwise nothing: for example a book sent in with tasks unanswered, or a presentation finished after a reload
+      with no task answered since and a score that is not full (H5P does not send the earlier answers again).
+  - **A task's name** is its question as H5P reports it (`definition.description`): the first part of it that holds text
+    (an element or text, never a comment), a line break or the end of a block read as a space, cut at 160 characters at
+    a space with «…». Without one, its title (`definition.name`); a task with neither is not listed. It is read as text
+    only: parsed in a document that runs and loads nothing, and put into the page as text, never as markup. It carries
+    the content's language (`lang`), the rest of the list the interface language.
+  - **Texts:** the heading, the two lines and a short announcement are in the theme's word files (`nn`, `nb`, `en`),
+    and reach the page through the generated stylesheet, as the editor's prefix does (D-158). The build refuses a
+    text with a quote, a backslash or a line break, any of which would break the stylesheet.
+  - **Where:** right after the activity's container (`.h5p-container`), inside the activity's element, with the
+    interface language of its own.
+  - **Announced once:** a status region, made when the page opens (or at the latest when it first speaks), says one
+    short sentence when the list appears or changes: that a list of tasks to look at again is under the activity, or
+    that everything was right.
+  - **No score and no grade**, and never colour alone: an icon and words (`UD-003`, `PROD-011`).
+  - **Nothing is sent or stored**, not even in the browser; the scripts make no request.
+  - After the list changes, the script asks H5P to resize, so the frame grows to show it.
+- **Rejected:** building it into the xAPI bridge (it runs only for recorded learners, and adds nothing to the page;
+  D-102); sending the list to the server or keeping it (nothing needs it, and the privacy papers would change); a score
+  in the list (the types show their own, and ours are formative); listing tasks never answered (H5P reports no such
+  task, and finding them would mean reading the content's parameters in the page); the list inside H5P's container
+  (`.h5p-container`), which H5P redraws; a list for Forgreina scenario.
+- **Consequences:** an Interaktiv bok shows the list when the student presses «Send inn rapport», which H5P offers only
+  where results are recorded, so an author's preview shows none. An Interaktiv video shows it only with a submit screen;
+  without one, H5P reports no ending. After a reload, a Kurspresentasjon lists only the tasks answered since. After
+  «Prøv igjen» on the whole activity (a Spørsmålssett, a Kurspresentasjon), the list from the last finish stays until
+  the next one, and a task skipped in the new round keeps its last answer: H5P reports no new attempt, and clearing the
+  record at the next answer would empty the list of a Kolonne when one task is tried again. In full screen the list sits
+  outside the part H5P shows, so it is seen when the student leaves full screen; the sentence is said at once.
+- **Test:** `packages/hvl-h5p-theme/test/taskReview.test.ts` (P1's recorded statements of each of the five types as
+  they were played: a Kolonne's and a Spørsmålssett's wrong tasks listed, a Kurspresentasjon all right, a book and a
+  video that show nothing; a nested task not listed twice; a task answered again in full leaves; nothing for
+  Forgreina scenario, a single task or the editor), `test/taskReviewWrongTasks.test.ts` (the same recordings of a
+  Kurspresentasjon, an Interaktiv bok, whose task sits in a chapter, and an Interaktiv video with the task wrong; the
+  video's end is the Kurspresentasjon's recorded end, as no recording of a video's end exists),
+  `test/taskReviewGuards.test.ts` (the scripts loaded twice, a page with two activities, an answer worth no points, an
+  answer of the activity itself or of another, the words of a `noscript`), `test/taskReviewRoot.test.ts` (the root as `xapiStatements.js` `isRoot` decides, over
+  every P1 fixture), `test/taskReviewNames.test.ts` (markup and a script in a question show as text only; a line break,
+  a block's end and a comment; the cut at 160; the title when there is no question; the content's language; the texts
+  and sentence in each language), `test/taskReviewCss.test.ts` (the texts per language and the build's refusal of a
+  quote, a backslash or a line break), `test/taskReviewSources.test.ts` (neither script holds a network call, an element
+  or attribute that loads a file, a browser store, markup or text run as code), `test/themeStructure.test.ts`;
+  `apps/server/test/h5p/taskReview.browser.int.test.ts` (a real Kolonne played with one wrong answer lists that task and
+  says one sentence, a Spørsmålssett lists its two wrong questions in order, an author's preview shows the list, all
+  right shows the one line, and the page makes no request of a kind H5P's own play does not make) and
+  `apps/server/a11y/taskReview.a11y.test.ts` (axe light and forced colours, the edge and icon in forced colours, 320 px
+  with the frame grown to show the list, reduced motion).
