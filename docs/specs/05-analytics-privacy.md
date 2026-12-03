@@ -307,11 +307,16 @@ author has explicitly added (e.g. a Panopto video). Fonts are self-hosted. A
 - **Verify:** Playwright test records all network requests on a seed activity and asserts first-party only.
 - **Amended (D-196, 2026-12-03):** the author is told before publishing. The publish check reads the list the page
   policy uses (`EXTERNAL_MEDIA_ORIGINS`), and a video whose address has an origin outside it is the error
-  `V-VID-SOURCE` (`PROD-003`): for YouTube a message that says HVL does not use YouTube in teaching, for any other
-  place a message that names the host; both say that learners will not see the video. It decides by the address,
-  not by the type label stored beside it. With an empty list every outside video is named, a Panopto one too
-  (open question Q39). The page policy is unchanged. Tests: `[DATA-011]` in
-  `test/validation/rules/videoSourceRule.test.ts` and `test/config/validationContext.test.ts`.
+  `V-VID-SOURCE` (`PROD-003`): for YouTube a message that says HVL does not use YouTube in teaching, for a Panopto
+  site that is not listed a message that names the host and says it is not set up, for any other place a message
+  that names the host; each says that learners will not see the video. It decides by the address of a field's
+  first file, the one H5P picks its player from, and not by the type label stored beside it; a YouTube address is
+  named whatever the list holds, also where H5P finds its YouTube pattern later in the path, and an address with
+  another scheme or one that cannot be read is named too. The end videos of a question set are read when it
+  shows them. With an empty list every outside
+  video is named, a Panopto one too (open question Q39). The page policy is unchanged. Tests: `[DATA-011]` in
+  `test/validation/rules/videoSourceRule.test.ts`, `test/validation/rules/videoSourceYouTubePattern.test.ts`
+  and `test/config/validationContext.test.ts`.
 
 #### DATA-012 · MUST · S6 · Minimal xAPI storage
 For each statement, store only: `contentId`, `subContentId?`, `contentVersion`, `contextId?`,
