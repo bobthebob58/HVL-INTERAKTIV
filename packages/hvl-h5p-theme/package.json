@@ -21,6 +21,8 @@
     "./editorTexts.js": "./src/editorTexts.js",
     "./playerTexts.js": "./src/playerTexts.js",
     "./reducedMotion.js": "./src/reducedMotion.js",
+    "./taskReviewTasks.js": "./src/taskReviewTasks.js",
+    "./taskReview.js": "./src/taskReview.js",
     "./xapiSingleChoiceSet.js": "./src/xapiSingleChoiceSet.js",
     "./xapiBranchingChoices.js": "./src/xapiBranchingChoices.js",
     "./xapiStatements.js": "./src/xapiStatements.js",
