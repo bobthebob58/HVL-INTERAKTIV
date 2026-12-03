@@ -1,0 +1,47 @@
+{
+  "description": "An InteractiveVideo whose video is a YouTube link, as H5P.com stores it.",
+  "mainLibrary": "H5P.InteractiveVideo 1.28",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "params": {
+    "interactiveVideo": {
+      "video": {
+        "files": [
+          {
+            "path": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+            "mime": "video/YouTube",
+            "copyright": {
+              "license": "U"
+            },
+            "aspectRatio": "16:9"
+          }
+        ],
+        "startScreenOptions": {
+          "title": "Video",
+          "hideStartTitle": false
+        },
+        "textTracks": {
+          "videoTrack": [],
+          "defaultTrackLabel": "Nynorsk"
+        }
+      },
+      "assets": {
+        "interactions": [],
+        "bookmarks": [],
+        "endscreens": []
+      }
+    },
+    "override": {
+      "showSolutionButton": "on",
+      "retryButton": "on"
+    }
+  },
+  "expected": [
+    {
+      "path": "interactiveVideo.video.files",
+      "message": "V-VID-SOURCE.youtube"
+    }
+  ]
+}

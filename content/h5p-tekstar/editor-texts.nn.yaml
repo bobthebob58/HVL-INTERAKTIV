@@ -86,10 +86,10 @@ core:
     nn: 'Lim inn ei lenkje eller ein annan URL til lyd'
   enterVideoTitle:
     en: 'Paste YouTube link or other video source URL'
-    nn: 'Lim inn ei YouTube-lenkje eller ein annan URL til video'
+    nn: 'Lim inn lenkja til videoen i Panopto'
   addVideoDescription:
     en: 'H5P supports all external video sources formatted as mp4, webm or ogv, like Vimeo Pro, and has support for YouTube and Panopto links.'
-    nn: 'H5P støttar alle eksterne videokjelder i formata mp4, webm og ogv, slik som Vimeo Pro, og har støtte for YouTube- og Panopto-lenkjer.'
+    nn: 'HVL bruker Panopto til video. HVL Interaktiv spelar ikkje av video frå YouTube eller andre nettstader.'
   insert:
     en: 'Insert'
     nn: 'Set inn'

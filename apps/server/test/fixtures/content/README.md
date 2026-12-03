@@ -1,11 +1,12 @@
 # Content fixtures for the pre-publish validator (apps/server)
 
 Whole H5P activities in the real parameter shape (content.json), one folder per rule, used by the per-rule tests
-in `test/validation/rules/` and by `test/validation/contentFixtures.test.ts` (`UD-021`, `PED-020`). The shapes follow
+in `test/validation/rules/` and by `test/validation/contentFixtures.test.ts` (`UD-021`, `PED-020`, `DATA-011`). The shapes follow
 the semantics of the real libraries (D-078) and the examples in `tools/h5p-libraries/examples/`.
 
-Each file has `description`, `mainLibrary`, `metadata`, optionally `context` (overrides such as captioned media
-origins), `params`, and `expected`: the exact hits (`path` from the params root and message key) the rule must give.
+Each file has `description`, `mainLibrary`, `metadata`, optionally `context` (overrides: the captioned media
+origins, and the origins the page plays outside media from), `params`, and `expected`: the exact hits (`path` from
+the params root and message key) the rule must give.
 
 - `positive-*.json`: the rule must fire, with exactly the hits in `expected`.
 - `negative-*.json`: the rule must stay silent (`expected` is empty); these are the near misses a rule must not flag.
@@ -125,6 +126,21 @@ Pattern guidance `⟦…⟧` left in an activity, and required media still missi
 | `V-PLACEHOLDER/positive-guidance-in-every-kind-of-field.json` | Guidance in the title, a sub-content title, rich text, a button label (`UI`) and a list item, raw and as decimal, hexadecimal and named references, plus a lone `⟧` an edit left; `extraTitle` is not reported again. |
 | `V-PLACEHOLDER/positive-interactive-video-without-video.json` | An interactive video whose one file entry has an empty path. |
 | `V-PLACEHOLDER/positive-missing-media-as-sub-content.json` | A Column with an interactive video without a video and image hotspots without a background image. |
+
+## V-VID-SOURCE
+
+A video at an address the page will not play: YouTube, or a place that is not in `EXTERNAL_MEDIA_ORIGINS` (`DATA-011`,
+D-196). The list is empty unless a fixture's `context` sets it.
+
+| Fixture | What it represents |
+|---|---|
+| `V-VID-SOURCE/negative-question-set-with-uploaded-end-videos.json` | A QuestionSet whose two end videos are uploaded files, and one without end videos set (H5P stores no list then). |
+| `V-VID-SOURCE/negative-uploaded-and-listed.json` | HVL’s Panopto is listed: an uploaded video, a link to the listed Panopto (also written with capital letters in the scheme and host), a video element with no source yet, a text that links to YouTube, and an uploaded video with a YouTube link and a file on another site after it (H5P plays the first file). No video the page would refuse. |
+| `V-VID-SOURCE/positive-end-videos-of-a-question-set.json` | A QuestionSet whose «passed» video is a file on another site and whose «failed» video is a YouTube link. |
+| `V-VID-SOURCE/positive-near-misses-of-a-listed-origin.json` | HVL’s Panopto is listed; four H5P.Video in a Column are not on it: a look-alike host, the listed host over http, the listed host on another port, and a video whose first file lies on another site with an uploaded file after it. |
+| `V-VID-SOURCE/positive-panopto-not-listed.json` | A Panopto link while EXTERNAL_MEDIA_ORIGINS is empty (the default): the page would not play it. |
+| `V-VID-SOURCE/positive-youtube-by-address-not-label.json` | Three H5P.Video in a Column that are on YouTube by their address while the type label says otherwise or nothing: a short link labelled mp4, a no-cookie embed with no label, and a link typed without https://. YouTube is listed as a media origin and is named all the same. |
+| `V-VID-SOURCE/positive-youtube-in-interactive-video.json` | An InteractiveVideo whose video is a YouTube link, as H5P.com stores it. |
 
 ## PED-H01
 

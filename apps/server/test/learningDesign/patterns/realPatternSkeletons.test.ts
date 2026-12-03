@@ -48,7 +48,9 @@ describeWithRealPackages(
     const libraries = new LibraryManager(
       withLanguageFallback(new fsImplementations.FileLibraryStorage(PINNED_LIBRARIES_DIR)),
     );
-    const validate = createContentValidator(loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] }));
+    const validate = createContentValidator(
+      loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] }),
+    );
     const buildAll = (): Promise<Built[]> =>
       Promise.all(
         loadStudioContent().patterns.patterns.flatMap((pattern) =>

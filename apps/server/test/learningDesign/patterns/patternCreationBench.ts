@@ -120,7 +120,9 @@ export function openRealPatternBench(): Promise<PatternCreationBench> {
   return openBench();
 }
 
-const validate = createContentValidator(loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] }));
+const validate = createContentValidator(
+  loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] }),
+);
 
 /**
  * The validator's findings on a stored activity, as the publish gate reads it.

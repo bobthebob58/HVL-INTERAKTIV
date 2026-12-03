@@ -4,12 +4,15 @@
  * on **Rediger** with the Interactive Video skeleton (three check questions at 150, 300 and 450 s and a summary
  * task); **Sjekk og publiser** reports the missing video as V-PLACEHOLDER and no V-VID-CAPTIONS yet; «Gå til feltet»
  * puts focus on H5P's «add video» control, the author pastes a Panopto link in H5P's own dialog, inserts and saves;
- * the stored parameters then hold the link, and the check reports V-VID-CAPTIONS (the Panopto site is not listed as
- * captioned) instead of the missing video. The pattern is chosen by its ID, its name read from `GET /api/studio`
- * (D-082). Every request off this machine is refused and recorded, so none reaches the internet. The whole server
- * with the built web app and the real content types (../test/support/realWebApp.ts).
+ * the stored parameters then hold the link, and the check reports, instead of the missing video, V-VID-CAPTIONS (the
+ * Panopto site is not listed as captioned) and V-VID-SOURCE: this server lists no outside media address
+ * (`EXTERNAL_MEDIA_ORIGINS` is empty, the default), so its pages would not play the video, and the finding names
+ * the Panopto host (D-196). «Gå til feltet» on that finding leads back to the video field. The pattern is chosen by
+ * its ID, its name read from `GET /api/studio` (D-082). Every request off this machine is refused and recorded, so
+ * none reaches the internet. The whole server with the built web app and the real content types
+ * (../test/support/realWebApp.ts).
  *
- * Spec: PROD-001, PROD-003, UD-021
+ * Spec: PROD-001, PROD-003, UD-021, DATA-011
  */
 import type { StudioOverview } from '@hvl-interaktiv/api-contract';
 import { chromium, type Browser } from 'playwright-core';
@@ -27,11 +30,13 @@ const COURSE = 'E2E101';
 const PANOPTO =
   'https://hvl.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=6b2a6a0c-0000-4000-8000-000000000001';
 /** A finding's first line as FindingsList writes it: icon, severity and message. */
-const ERROR = (key: Parameters<typeof validationMessage>[0]) =>
-  `${webText('severity.error')}: ${validationMessage(key)}`;
+const ERROR = (...message: Parameters<typeof validationMessage>) =>
+  `${webText('severity.error')}: ${validationMessage(...message)}`;
 const VIDEO_MISSING = ERROR('V-PLACEHOLDER.videoMissing');
 const NO_CAPTIONS = ERROR('V-VID-CAPTIONS.missing');
+const NOT_PLAYED = ERROR('V-VID-SOURCE.panoptoNotListed', { address: new URL(PANOPTO).host });
 const CAPTIONS_RULE = webText('findings.rule', { ruleId: 'V-VID-CAPTIONS' });
+const SOURCE_RULE = webText('findings.rule', { ruleId: 'V-VID-SOURCE' });
 const PLACEHOLDER_RULE = webText('findings.rule', { ruleId: 'V-PLACEHOLDER' });
 
 /** The parts of the stored Interactive Video this test reads. */
@@ -44,7 +49,7 @@ interface StoredVideo {
 }
 
 describeWithRealWebApp(
-  '[PROD-001] J1 in the portal: the video pattern, a Panopto link and the captions check',
+  '[PROD-001] J1 in the portal: the video pattern, a Panopto link, and the captions and video-address checks',
   () => {
     let browser: Browser;
     let app: RealWebApp;
@@ -57,7 +62,7 @@ describeWithRealWebApp(
       await browser?.close();
     });
 
-    it('[PROD-001][PROD-003][UD-021] create from the video pattern, paste a Panopto link, see the captions error', async () => {
+    it('[PROD-001][PROD-003][UD-021][DATA-011] create from the video pattern, paste a Panopto link, see the captions error and that the page will not play it', async () => {
       // Arrange: the pattern by its ID; a page that may not reach anything off this machine
       const overview = (await (await fetch(`${app.base}/api/studio`)).json()) as StudioOverview;
       const target = overview.patterns.find((p) => p.id === PATTERN_ID);
@@ -131,6 +136,14 @@ describeWithRealWebApp(
           })
           .toBe(true);
         const after = await errorItems();
+        // Act: «Gå til feltet» on the video-address finding
+        flow.step = 'go to the video field';
+        const sourceFinding = errorsRegion.getByRole('listitem').filter({ hasText: SOURCE_RULE });
+        await sourceFinding.getByRole('button', { name: webText('findings.goToField') }).click();
+        const again = await editorFrames(page, contentId);
+        const inVideoField = () =>
+          again.form.evaluate(() => document.activeElement?.closest('.field-name-files.video') !== null);
+        await expect.poll(inVideoField, { timeout: 45_000 }).toBe(true);
         return { contentId, ivEditors, wizardSteps, created, before, fileType, saved, after };
       }, facts);
       const { contentId, created, before, after } = seen;
@@ -168,7 +181,13 @@ describeWithRealWebApp(
       expect(captions).toHaveLength(1);
       expect(captions[0]).toContain(NO_CAPTIONS);
       expect(after.some((item) => item.includes(VIDEO_MISSING))).toBe(false);
-      expect(after).toHaveLength(before.length);
+      // Assert: the page plays outside media from no address here, and V-VID-SOURCE says so, naming the host
+      expect(app.tb.runtime.pageCsp.externalMediaOrigins).toEqual([]);
+      const source = after.filter((item) => item.includes(SOURCE_RULE));
+      expect(source).toHaveLength(1);
+      expect(source[0]).toContain(NOT_PLAYED);
+      expect(source[0]).toContain('hvl.cloud.panopto.eu');
+      expect(after).toHaveLength(before.length + 1);
       // Assert: nothing left the machine, and the flow saw no failed request or console error
       expect(offMachine).toEqual([]);
       expect(flow.failed).toEqual([]);

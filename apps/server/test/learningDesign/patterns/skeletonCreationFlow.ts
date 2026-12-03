@@ -79,7 +79,9 @@ export async function createFromSkeleton(
   return { skeleton, id, params };
 }
 
-const validate = createContentValidator(loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] }));
+const validate = createContentValidator(
+  loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] }),
+);
 
 /**
  * The validator's findings on the stored activity, without V-PLACEHOLDER.

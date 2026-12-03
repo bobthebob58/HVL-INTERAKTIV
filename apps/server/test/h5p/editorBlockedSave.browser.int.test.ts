@@ -32,7 +32,9 @@ describeWithServices('the editor page and a refused save', () => {
         published: true,
       });
       // WHY: as createApp does: the content routes run the publish gate with the real validator on saves.
-      const validator = createContentValidator(loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] }));
+      const validator = createContentValidator(
+        loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] }),
+      );
       const saveGate = new PublishedSaveGate(
         { db: tb.db, validator, clock: () => new Date() },
         editorSavedForm(tb.runtime.editor.libraryManager),

@@ -43,7 +43,9 @@ describeWithServices('[PROD-003] the save gate on a real ImageHotspots activity'
     beforeAll(async () => {
       tb = await openHttpTestbed([], { seedFrom: REAL_PACKAGES_DIR });
       author = await tb.actor('author');
-      const validator = createContentValidator(loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] }));
+      const validator = createContentValidator(
+        loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] }),
+      );
       savedForm = editorSavedForm(tb.runtime.editor.libraryManager);
       const gate = new PublishedSaveGate({ db: tb.db, validator, clock: () => new Date() }, savedForm);
       app = tb.appWith({ saveGate: gate });
