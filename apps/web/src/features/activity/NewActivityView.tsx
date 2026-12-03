@@ -5,12 +5,15 @@
  * Why: authors create activities in H5P's editor (H5P-002), framed from Express (`/h5p/new`, D-067). After the first
  *      save the editor reports the new activity's ID (`hvli:content-saved`), and the page moves to `/aktivitet/<id>`,
  *      where it can be checked and published (PROD-003). The formative-use notice is shown with the editor (PROD-011).
- * Spec: H5P-002, PROD-003, PROD-011, H5P-006
+ *      The first thing an author does here is to choose a type, so the page links to the help page's section on
+ *      which type suits what (PROD-018, D-198).
+ * Spec: H5P-002, PROD-003, PROD-011, H5P-006, PROD-018
  * Invariants:
  *   - Only authors and admins get the editor; the server refuses everyone else again (`requireRole`).
  *   - The page navigates only to an ID that came from its own editor frame and looks like an activity ID.
+ *   - The help link opens a new tab and says so: the editor below it holds work that is not saved yet.
  * Collaborators: ../../messaging/useEditorSaved.ts, ../../components/H5pFrame.tsx, ../../components/Notice.tsx,
- *   ../../api/usePortalSession.ts, ../../app/(portal)/aktivitet/ny/page.tsx.
+ *   ../../components/ExternalLink.tsx, ../../api/usePortalSession.ts, ../../app/(portal)/aktivitet/ny/page.tsx.
  * Tests: apps/web/test/features/NewActivityView.test.tsx
  */
 'use client';
@@ -20,7 +23,14 @@ import { ApiAuthProvider } from '../../api/ApiAuthContext';
 import type { ApiAuth } from '../../api/apiRequest';
 import { isAuthor, type PortalSession } from '../../api/portalSession';
 import { usePortalSession } from '../../api/usePortalSession';
-import { activityPath, NEW_ACTIVITY_PATH, NEW_EDITOR_PATH } from '../../config/paths';
+import {
+  activityPath,
+  HELP_TYPES_ID,
+  helpSectionHref,
+  NEW_ACTIVITY_PATH,
+  NEW_EDITOR_PATH,
+} from '../../config/paths';
+import { ExternalLink } from '../../components/ExternalLink';
 import { H5pFrame } from '../../components/H5pFrame';
 import { LoginPrompt } from '../../components/LoginPrompt';
 import { Notice } from '../../components/Notice';
@@ -80,7 +90,17 @@ export function NewActivityView({
       ) : null}
       {session.status === 'signedIn' && isAuthor(session.session) ? (
         <>
-          <p>{t('newActivity.intro', locale)}</p>
+          <p>
+            {t('newActivity.intro', locale)}{' '}
+            <ExternalLink
+              href={helpSectionHref(locale, HELP_TYPES_ID)}
+              locale={locale}
+              newTab
+              external={false}
+            >
+              {t('help.typesHeading', locale)}
+            </ExternalLink>
+          </p>
           <p role="status">{opening ? t('newActivity.opening', locale) : ''}</p>
           <Editor session={session.session} onSaved={onSaved} />
         </>

@@ -1,8 +1,9 @@
 /**
- * Tests for the new-activity page: authors get the editor frame with the formative notice; after the first save the
- * page goes to the new activity; learners and signed-out visitors get an explanation instead.
+ * Tests for the new-activity page: authors get the editor frame with the formative notice and a link to the help
+ * page's section on choosing a type (D-198); after the first save the page goes to the new activity; learners and
+ * signed-out visitors get an explanation instead.
  *
- * Spec: H5P-002, PROD-011, PROD-003
+ * Spec: H5P-002, PROD-011, PROD-003, PROD-018
  */
 // @vitest-environment jsdom
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -40,6 +41,20 @@ describe('[H5P-002] the new-activity page', () => {
     expect(frame.getAttribute('src')).toBe('/h5p/new');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(`/aktivitet/${ID}`));
     expect(screen.getByText('Opnar aktiviteten …')).toBeTruthy();
+  });
+
+  it('[PROD-018] links to the help page’s section on choosing a type, in a new tab', async () => {
+    // Arrange
+    fakeFetch({ 'GET /auth/session': session(['author']), 'GET /api/me': ME });
+    // Act
+    render(<NewActivityView navigate={vi.fn()} />);
+    // Assert: a new tab, since the editor below the link holds work that is not saved yet
+    const link = await screen.findByRole('link', { name: 'Kva type passar til kva? (opnar i ny fane)' });
+    expect([link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]).toEqual([
+      '/hjelp?lang=nn#typar',
+      '_blank',
+      'noopener noreferrer',
+    ]);
   });
 
   it('[H5P-002] a learner gets an explanation and no editor', async () => {

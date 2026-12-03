@@ -1,13 +1,14 @@
 /**
- * TextSections — long-form text in headed sections, as numbered steps or paragraphs, for the help and privacy pages.
+ * TextSections — long-form text in headed sections, as numbered steps or paragraphs, for the privacy page.
  *
- * Why: the help page (UD-013) and the privacy notice (DATA-006) are read rather than operated, so they use the body
- *      typeface, 70-character lines and line height 1.5 (UD-002), and steps are a numbered list so their order is
- *      announced. Their text comes from the locale files by key (DOC-009).
- * Spec: UD-002, UD-013, DATA-006
+ * Why: the privacy notice (DATA-006) is read rather than operated, so it uses the body typeface, 70-character lines
+ *      and line height 1.5 (UD-002), and steps are a numbered list so their order is announced. Its text comes from
+ *      the locale files by key (DOC-009). The help page, which also needs a list of its sections, terms and
+ *      sub-headings, has its own component (../features/info/HelpSections.tsx, D-198).
+ * Spec: UD-002, DATA-006
  * Invariants:
  *   - One `h2` per section; the page owns its `h1`.
- * Collaborators: ../app/(portal)/hjelp/page.tsx, ../app/(portal)/personvern/page.tsx, ../i18n/translate.ts.
+ * Collaborators: ../app/(portal)/personvern/page.tsx, ../i18n/translate.ts.
  * Tests: apps/web/test/components/TextSections.test.tsx
  */
 import { t, type Locale, type MessageKey } from '../i18n/translate';
