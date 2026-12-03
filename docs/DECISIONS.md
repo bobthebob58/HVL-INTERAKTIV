@@ -9290,3 +9290,88 @@ loading of one spec per session are kept.
 - **Consequences:** a renamed label costs one search. A test that builds the text from parts is not found by it;
   GitHub's run still is the last word.
 - **Test:** none of its own (a working rule); the two documents are read by `npm run doc:lint` and the tools tests.
+
+### D-198 · Step 78: the help page says which type suits what, how to put several tasks together, how to bring in H5P, and the way into Canvas (PROD-018)
+- **Context:** the help page had five short sections: creating an activity, checking and publishing, one paragraph
+  on Canvas, universal design, and whom to ask. It said nothing on which of the ten types suits which purpose, on
+  putting several tasks into one activity, or on bringing in an activity made on H5P.com, which D-195 made
+  possible. Its Canvas paragraph named two tabs where an author who opens an activity from Canvas sees four
+  (Spel, Rediger, Innsikt, Poeng til Canvas), and did not say that an activity placed as a module item sends no
+  points while one placed as an assignment does (`LTI-005`, D-061). The owner asked that it be easy to find how to
+  combine several activities.
+- **Decision:** a new requirement, **`PROD-018`** (spec 00), and a fuller help page in nn, nb and en:
+  - **Ten sections in a teacher's order:** creating; «Kva type passar til kva?» (the ten types, each with what
+    it is for); «Vil du setje saman fleire oppgåver?» (Interaktiv bok, Kolonne, Spørsmålssett and
+    Kurspresentasjon, and when to pick which); «Har du laga H5P før?» (bringing in an `.h5p` file, and which files
+    work); good practice; checking and publishing; Canvas; two terms (asynkron undervisning, formativ vurdering);
+    universal design; more help.
+  - **A list of the page's sections at the top**, each an in-page link, since the page grows from five sections to
+    ten. The page's own scroll padding keeps a section's heading clear of the sticky header (`UD-004`).
+  - **Names that cannot drift.** A type is named by the text the rest of the app uses for it (`contentType.*`).
+    The Canvas text names the four tabs by the tabs' own texts, and the upload tab and the buttons it mentions by
+    theirs; tests hold each, and one renders the Canvas view and fails when it has a tab the page does not name.
+    Two names are not the app's own. In English the editor's list calls «Kolonne» by the library's own title,
+    «Page», where the web app says «Column» (the list is Lumi's for an English author, D-168), so that type's
+    purpose says so, and a test holds every type's name in the list against the page in each language. And the
+    button a teacher downloads a file with stands on H5P.com, which shows it in English whatever the page's
+    language (the owner, 2026-12-03): the step names it «Reuse» in every language, as the pinned server library's
+    English text names H5P's button, and not by a Norwegian name for it.
+  - **Canvas in general words.** The two ways in that teachers use are described as they work in the code: a
+    module item is a link without points, and an assignment with the external tool as its submission type gets a
+    gradebook column. Canvas's own menu names are not quoted, since those of HVL's Canvas are not confirmed (Q40).
+  - **The page is written from the code, and promises nothing the code does not do:**
+    - a draft cannot be placed in Canvas;
+    - three kinds of activity never send a score, as the picker itself says for an assignment (D-115: «Bilete med
+      klikkpunkt», an «Interaktiv video» without a submit screen, a «Forgreina scenario» set up without scoring).
+      The page adds what the picker does not say: an activity without tasks sends none either (D-115's residual);
+      an «Interaktiv bok» sends its score only when the student hands in the report (Q18); and a
+      «Kurspresentasjon» sends its score only on its summary slide (D-115's table), so one whose summary slide is
+      turned off (`override.hideSummarySlide`, «Skjul samandrag») as a rule sends none. Not always: a piece that
+      exports answers keeps that slide, and in the active-surface mode the slide cannot be reached, so a warning in
+      the picker must not read that setting alone;
+    - a module step says «the activity», not «one or more»: whether Canvas lets a teacher place several at once is
+      not confirmed (Canvas's code and its documentation differ, `docs/reference/canvas-platform-values.md` §11;
+      acceptance check C4 is not run);
+    - an imported file must be one of the ten types, and the type and the parts it is built from must be installed
+      with the same first two numbers of the version as in the file (D-195). A refusal names a version by those
+      two numbers, so the page does not speak of «the last number» but shows versions that match (1.16.3 and
+      1.16.9) and versions that do not (1.16 and 1.17); only its content is taken in; it can be
+      up to 50 MB, the server's limit for one file (`SEC-005`);
+    - SVG pictures are refused (D-155); a piece of a kind HVL Interaktiv does not offer must be taken out before
+      saving (D-124);
+    - video from YouTube is not played (D-196). The page says to upload the file (up to 50 MB) or use Panopto,
+      that a Panopto link works only once HVL has set Panopto up (Q39), and that the publish check names a video
+      students will not see.
+
+    No test can hold that a sentence of prose is true. Tests hold the names, the size limit, the form of the
+    version, that every text of the help block is on the page, and that the sentences on what the service does not
+    do say so in each language; independent readers held the rest against the code in three rounds (the step's
+    entry in `PROGRESS.md` lists what they corrected).
+  - **The advice is a draft for ALU.** The purpose lines, the «when to pick which» lines, the two pieces of good
+    practice («Feil er læring», small tasks) and the two definitions are listed for ALU's review in
+    `docs/reference/alu-review-s5.md` §9b, with the files that hold them.
+  - **The help page gets its own section model and component** (`features/info/HelpSections.tsx`): it needs term
+    lists, sub-headings and anchors. The privacy page keeps `TextSections`, whose output does not change.
+  - **«Ny aktivitet» links to «Kva type passar til kva?»**, where the choice of type is made.
+- **Rejected:** folding sections that open on a press (the page is for reading and searching, and a heading inside
+  a `summary` loses its role as a heading in some browsers); one page per topic (more routes to keep accessible,
+  and `UD-013` wants help in one place); quoting Canvas's menu names from memory (they differ by language and
+  version); the old app's name for combining, «Fleire saman», in the text (the page uses its own words, which the
+  list of sections shows at the top); a purpose text inside H5P's own list of types (that list and its
+  descriptions are H5P's, D-166).
+- **Consequences:** 59 new texts in each of three languages to keep true (one old text goes); the tests name the
+  parts that can drift (type names, tab names, button names, the size limit, the section list). The Canvas steps
+  stay general until Q40 is answered. When Q39 is answered, the sentence on Panopto's set-up goes; when acceptance
+  check C4 is run, the module step may say «one or more». When step 81 keeps or removes a piece inside a
+  «Kolonne», the combining section gets a line. The number of requirements goes from 132 to 133.
+- **Test:** `[PROD-018]` in `apps/web/test/features/HelpSections.test.tsx` (the sections, the ten types, the
+  section list, the names), `apps/web/test/features/NewActivityView.test.tsx` (the link) and
+  `apps/web/test/features/LtiPlayView.test.tsx` (the tabs of the Canvas view);
+  `apps/web/test/features/HelpTextsShown.test.ts` (every text of the help block is on the page; the sentences on
+  what the service does not do);
+  `apps/server/test/web/helpPageNames.test.ts` (the upload tab and the two buttons by the server's own texts, the
+  download button by the server library's, the types' names in the editor's list, the size limit, the version as a
+  refusal writes it); the
+  help page in a browser in `apps/server/test/web/helpPage.browser.int.test.ts` (a link in the list moves to its
+  section, whose heading takes the focus clear of the header); the accessibility files that open `/hjelp` and
+  `/aktivitet/ny`.

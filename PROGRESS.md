@@ -18,7 +18,7 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
-| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77 and 79 done; 78, 80, 81 and 82 planned, each in its own pull request) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80, 81 and 82 planned, each in its own pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -43,13 +43,20 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *Done, pull request 1:* step 79 (a changed text is searched for in the browser tests, D-197), step 76 (a
     teacher's file from H5P.com comes in when its types have our major and minor versions, D-195) and step 77 (the
     publish check names a video the pages will not play, D-196).
-  - *Next:* step 78, the help page: which type suits which purpose, how to combine activities, good practice,
-    bringing in a file from H5P.com, Canvas click by click (D-198).
-  - *Then:* step 80, more colour and small interaction touches, from the mock-up the owner picks (D-199); step
-    81, the pieces inside a «Kolonne»: a list of every piece, Memory Game, Timeline, Iframe Embedder and «Find the
-    hotspot» tested, each kept or removed (D-200); step 82, «Ting å sjå på att» after an activity of several tasks,
-    a picture to the owner first (D-201).
-  - *Waiting on the owner or HVL:* the mock-up choice; HVL's Panopto address (Q39), without which no Panopto video
+  - *Done, pull request 2:* step 78, the help page: which type suits which purpose, how to put several tasks
+    together, good practice, bringing in a file from H5P.com, and the two ways into Canvas (D-198, `PROD-018`).
+    Its advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
+  - *Regrouped by the owner on 2026-12-03, after pull request 2 was opened:* the three steps left go in two pull
+    requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
+    are written, and the first of each pull request records the grouping.
+  - *Next, pull request 3 (the targeted check with the whole accessibility suite, run once):* step 80, more colour
+    and small interaction touches, from mock-up B (the owner's choice); and step 82, «Ting å sjå på att» after an
+    activity of several tasks, a picture to the owner first.
+  - *Then, pull request 4 (one full gate):* step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
+    Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker's
+    warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL's Panopto
+    address if it has come by then (Q39).
+  - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
     H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).
   - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
@@ -57,6 +64,13 @@ has a plan, tests first, a check and a decision; the owner merges.
     «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
     two missing sound files of Single Choice Set are asked for when an Interactive Video with one opens in the
     editor (404); a publish-check rule for an audio file at an outside address.
+  - *Seen in step 78, proposed for a later step:* the Canvas picker warns about three kinds of activity that never
+    send a score (D-115), but not about a «Kurspresentasjon» whose summary slide is turned off, which as a rule sends
+    none either (the help page says so; the picker is grading code, so a step with the full gate, and the warning
+    must not read that setting alone: a piece that exports answers keeps the slide, and in the active-surface mode
+    the slide cannot be reached); the YouTube finding
+    of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
+    the rest of the Nynorsk).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -1019,7 +1033,7 @@ under the step that does it):
 | Q16 | ~~The repository has no `main` branch, and CI (`.github/workflows/ci.yml`) runs only on pushes to `main` and on pull requests, so GitHub has never run the gate: every session's gate ran locally only. Create `main` from `ccr-07f63266-6cere5` or open a pull request, and decide what to do with the open Dependabot update branches (pins stay exact). **Required before the pilot (owner, 2026-10-24).**~~ Resolved 2026-10-30 (D-101): GitHub CI runs on `main` and on pull requests. `main` is protected by a ruleset that requires a pull request and CI's «Session gate» check; that check passed on pull request #8 (run 41066236672, on `72e5516`), which was then merged (`47e235e`); Dependabot opens one grouped monthly pull request per ecosystem (S5 start). The push run on the merge (run 41075981429) was red: its end-to-end step failed in `appPlayEditor.e2e`, which pressed «Lagre» before the editor could save, a real slow-device fault. It is fixed in S6 step 0; GitHub's confirmation comes with that step's push | — | — |
 | Q5 | Hosting: HVL on-premises or Sikt, both in the EEA (`DATA-004`). The container runtime must allow Playwright's seccomp profile and `CAP_SYS_CHROOT` for the PDF export's sandbox (OpenShift's `restricted-v2` allows neither), a DNS name and certificate for the files host (`files.<host>`, or a separate registrable domain), and a clamd with daily signatures (D-110's step-6 amendments) | HVL IT | S6 |
 | Q6 | Data protection officer confirms the legal basis and reviews DPIA input (`DATA-005`). **Input complete 2026-11-05:** `docs/privacy/DPIA-INPUT.md` (purposes, operations, data flows with a diagram, the Canvas key's `privacy_level` and custom fields, recipients, retention, rights, security measures, residuals R1–R46, and the DPO's questions in its §13). A short way in for a first meeting: `docs/privacy/dpo-first-meeting.md` | HVL DPO | S6, pilot |
-| Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
+| Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111); from step 78 the advice on the help page (§9b, D-198). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
 | Q18 | Should InteractiveBook and InteractiveVideo send a score to Canvas? H5P sends none unless asked. Default until answered (D-115): InteractiveBook does, through H5P's own «Send inn rapport» on the summary page (`reportingIsEnabled`, set for learners only, so an author's preview never offers it; the library then says «Svara dine er sende inn til vurdering», which the language overlay can reword, D-111); an InteractiveVideo only when its author adds a submit screen, so the `fa-video` pattern sends none | ALU / owner | The pilot |
 | Q19 | Every ending of the `uv-case` pattern scores 10 of 10, as the pattern intends, so Canvas gets 100 for any completed case. Keep that as a completion mark (the default, D-115), score the choices (a pattern change ALU reviews), or give `uv-case` no Canvas score? | ALU | The pilot |
 | Q20 | In `uv-module`, a chapter check's «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question's own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. **Default applied (2026-10-30, S6 step 3):** the three chapter checks in `uv-module`'s skeleton store `endGame.showRetryButton: false`, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU's review of the patterns (Q17). **Found 2026-11-04:** the book's own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book's retry off too, once the regression test pins it, which `PED-H07` and `PROD-009` must allow (D-115's 2026-11-04 amendment). **Pinned 2026-11-04:** `uvModuleBookRetry.browser.int.test.ts` (an upstream pin) finishes the first chapter check and presses the book's «Prøv igjen» on its summary page: one `TypeError` (reading `classList`, from QuestionSet's reset), the book stays on its summary page, and the check keeps its results (D-115's amendment of the same day). **2026-12-02:** the book's button is named «Start på nytt» since D-193 (H5P's «Restart»; «Prøv igjen» was the draft's wrong word for it), and the pin presses that name; the fault is as before. **Open for the owner:** turn the book's retry off in the pattern (`behaviour.enableRetry: false`, a `PROD-009` `SPEC-DEVIATION`), or keep it on with the fault for the pilot; until then it stays on | ALU, owner | The pilot |
@@ -6589,3 +6603,150 @@ Append one entry per session: date, session, what was done, gate output, and any
   `npm run pointers:check`, `npm run spec:trace -- --check --done-through=S6`,
   `node tools/spec-site/buildSpecSite.mjs --check`, `npm run format:check` and `npx vitest run --project tools`
   (918 passed) were run once more and passed.
+
+- **2026-12-03 · Step 78 (D-198; PROD-018): a fuller help page** — the second of the five pull requests of the
+  plan the owner approved on 2026-12-03 (steps 76–82).
+  - **GitHub's results since the last entry:** pull request #67 (steps 79, 76 and 77): on its last commit
+    `3f29003` «CI» 47109023862 (the «Session gate» and its five parts), «Docker» 47109023696 and code scanning
+    47109019624 passed, and the owner merged it as `cb11ae1`. After the merge, the run on `main` (`cb11ae1`) passed: «CI» 47115403445,
+    «Docker» 47115403172 and code scanning 47115400885.
+  - **The need.** The help page had five short sections. It said nothing on which of the ten types suits what, on
+    putting several tasks into one activity (the old app's «Fleire saman», which the owner asked to be easy to
+    find), or on bringing in a file from H5P.com, which step 76 made possible. Its Canvas paragraph named two tabs
+    where an author sees four.
+  - **The change.** The page has ten sections in a teacher's order, in nn, nb and en (59 new texts in each
+    language; one old text goes), with a list of the sections at the top that links to each:
+    - creating an activity; «Kva type passar til kva?» (the ten types, each with what it is for); «Vil du setje
+      saman fleire oppgåver?» (Interaktiv bok, Kolonne, Spørsmålssett and Kurspresentasjon, and when to pick
+      which); «Har du laga H5P før?» (bringing in an `.h5p` file, and which files work); good practice («Feil er
+      læring», small tasks); checking and publishing; Canvas (as a module item without points, as an assignment
+      with points, and what students see); two terms (asynkron undervisning, formativ vurdering); universal
+      design; more help.
+    - A type, a tab and a button are named by the text the app itself shows for them, and tests hold each, so a
+      renamed button cannot leave the help page behind.
+    - The Canvas steps describe the path in general words until Canvas's menu names at HVL are known (Q40).
+    - «Ny aktivitet» links to «Kva type passar til kva?», in a new tab so an unsaved form is not lost.
+    - The help page has its own component (`features/info/HelpSections.tsx`); the privacy page keeps the shared
+      text component, and what it shows is unchanged.
+  - **Tests first,** each run on the code as it was and kept as evidence: the component tests could not run (the
+    component did not exist) and the link on «Ny aktivitet» was not found; the three tests that hold the help
+    page's names to the server's own texts failed; the browser test's two cases timed out at 20 s (no list of
+    sections to press).
+  - **Reviews.**
+    - *The code review* (nine points), each fixed: the Canvas note named one of the three kinds of activity that
+      never send a score, not all three; the YouTube advice sent teachers to Panopto without saying that a Panopto
+      link plays only once HVL has set it up (Q39); a type added to the combining list without its text compiled;
+      a file's invariant said more than the code did; the test for a key left on the page could fail on ordinary
+      English; ALU's list said that no test holds the advice; the upload tab's label was read with a pattern over a
+      file that joins its strings with `+` (it is now run in a closed context, as the server reads it); «undervising»
+      stood beside the app's «undervisning»; and this entry was missing.
+    - *The security review:* no finding. Ten candidates were traced and dropped: the `lang` query reaching markup or
+      a link; the builder of in-page links; the locale texts as a way in for markup; the new link on «Ny aktivitet»
+      (a new tab, `noopener noreferrer`); a token in the address; the unsaved form or the session; focusable
+      headings; clobbering from the new IDs; the test that runs the editor's language file in a closed context (the
+      same trust as before; the files are in the checksum list); the comment-only change to `TextSections.tsx`.
+    - *An independent second read* (read-only, repository files only), three rounds:
+      - Ten points, each acted on with tests first (7 of 38 web tests and 4 of 15 server tests failed on the texts
+        as they were): the import rule (the type and every part in the same major and minor version); the YouTube
+        advice's two ways out (50 MB per file, now a point of its own held to the server's constant; Panopto not
+        yet set up); a test body without `// Act` and `// Assert`; a module step that promised «one or more»
+        (acceptance check C4 is not run); the Canvas note's list; D-198 and ALU's list said more than the tests
+        hold; English «Column» where the editor's list says «Page» (a sentence, and a test over the ten types in
+        three languages); weak tests (a purpose under its own type, the sentences per key and language, the Canvas
+        view's tabs against the page, the sticky header's premise in the browser test); two wrong requirement tags;
+        one Nynorsk pronoun. One more of my own: the download step quoted HVL's Nynorsk name for H5P's button; it
+        now names «Reuse» or «Gjenbruk», the pinned server library's text (2 tests failed first).
+      - Five points on those corrections: the import text said «only the last number may differ», but a refusal
+        names a version with two numbers, so it now says the first two must be the same, with «1.16»; D-198 still
+        said more than the tests held, so a new test holds every text of the help block to the page; ALU's list
+        still said «one name everywhere»; «Gjenbruk» is the server library's translation, not shown to be H5P.com's;
+        the web README's row lacked a test. Its «not checked» question found a real gap: a «Kurspresentasjon» sends
+        its score only from its summary slide (H5P calls `triggerXAPICompleted` there alone), so one whose summary
+        slide is turned off sends none; the Canvas note now says so. Tests first: 6 failed on the texts as they were.
+      - Seven points from a fresh reader (the first reader's model had reached its usage limit), each acted on:
+        D-198 and ALU's list said tests hold the sentences on what the service does not do, but a test held five of
+        them, so a table now holds seven more in nn, nb and en; a «Kurspresentasjon» without its summary slide sends
+        no score only as a rule (a piece that exports answers keeps the slide, and in the active-surface mode it
+        cannot be reached), so the page says «som regel» and «Planned next» says that a picker warning must not read
+        that setting alone (1 test failed first); D-198 pointed at this entry before it was written; the four texts
+        outside the sections were a list kept by hand, so the test now reads the page's two files for them; a
+        comment cited D-166 where HVL's Nynorsk name for the button is D-168; the web README's row lacked the
+        accessibility files; and three language points (a doubled «frå», «the same as what?», and an example that
+        could be read as the version required: the page now gives versions that match and versions that do not).
+        The same reader then read the corrections once more and found three small points, each acted on: ALU's list
+        said that no other wording is held by a test, but the purpose of «Bilete med klikkpunkt» now is; «Planned
+        next» named one of the two exceptions for a presentation without its summary slide; and «Passar ho ikkje»
+        after the version example could be read as a version, so it says «fila».
+    - *Mutation checks* (each repair or name taken out again makes a test fail): the scenario's name taken out of
+      the Canvas note; the video advice naming the tab otherwise; the create step naming a type otherwise
+      («Fleirsvar»); the import step naming the upload tab otherwise; the download step with HVL's own name for H5P's
+      button; a purpose under the next type's name (3 failed); a fifth tab in the Canvas view (2 failed); a help text
+      taken out of the page's list (3 failed); the page's introduction taken out of its file (1 failed); the
+      SVG sentence without its «ikkje» (1 failed). One first attempt («create step names a type by another name» with a
+      name that is also a word of the sentence) failed nothing and was replaced by the «Fleirsvar» mutant.
+  - **Browser tests, three ways** before the push, on the final texts and a fresh build:
+    `test/web/helpPage.browser.int.test.ts` (new, 2 tests): as written 2 passed (4.1 s), with every answer 1.5 s late 2 passed
+    (16.1 s), with every processor busy 2 passed (5.2 s).
+  - **Texts people see (D-197).** One text was removed (`help.canvas1`, the old Canvas paragraph); no other text
+    that existed was changed. The browser tests (`*.browser.int.test.ts`, `apps/server/e2e/`,
+    `apps/server/a11y/`) were searched for it and for the help page's headings in nn, nb and en. Three files open
+    the help page or name a help text, and ran as written: `test/web/webPages.browser.int.test.ts` 16 passed,
+    `test/web/webApp.browser.int.test.ts` 4 passed and `e2e/problemReport.e2e.test.ts` 3 passed.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): the help
+    page from top to bottom, the page after a press on a link in the list, and «Ny aktivitet» with its new link.
+    The page was photographed again on the final texts, after the reviews had changed some of them.
+  - **Accessibility run (D-180):** the change is inside two pages (`/hjelp` and `/aktivitet/ny`), so the
+    accessibility files that open them ran here, eight files: `axeWebRoutes`, `darkMode`, `firstParty`,
+    `keyboardFocus`, `language`, `reflowAndMotion`, `targetSize` and `textSpacingZoom` (all `*.a11y.test.ts` in
+    `apps/server/a11y/`). The report was regenerated (`npm run a11y:report`); GitHub runs the whole suite.
+  - **Documents.** D-198 and the new requirement `PROD-018` (spec 00; 133 requirements now), both written first;
+    the advice on the page listed for ALU in `docs/reference/alu-review-s5.md` §9b (Q17); the README's status and
+    count, `apps/web/README.md`, the hand-off index, the status row «CO» and «Planned next». The two papers kept
+    true: the step changes nothing the service does about security or privacy, so no row of
+    `docs/assurance/compared-with-h5p.md` and no DPIA residual changes.
+  - **Seen on the way, not changed here** (in «Planned next»): the Canvas picker does not warn about a
+    «Kurspresentasjon» whose summary slide is turned off (H5P sends its score only from that slide, so as a rule
+    none is sent; found when the second reader asked whether a presentation without a summary sends one; a piece
+    that exports answers keeps the slide, so a warning must not read that setting alone); the server's YouTube
+    finding of step 77 writes «undervisinga», where the rest of the app writes «undervisning» (the owner approved that sentence, so it goes
+    to the language advisers with the rest of the Nynorsk); H5P.com cannot be read from here, so the download step
+    named its button by H5P's own texts («Reuse» and, in Norwegian, «Gjenbruk») and said «som regel»; the owner
+    was asked what the button reads on H5P.com today. *Answered after the pull request was opened:* H5P.com
+    always shows it in English, «Reuse»; the step now names «Reuse» in every language, without «som regel» (the
+    test changed first and failed 3 times on the texts as they were).
+  - **Check: the targeted check** (D-160): the step changes pages of `apps/web`, their texts and documents;
+    nothing about security, privacy, the database, sign-in, the launch, grades, the image or a workflow. It ran
+    on the final state. Output:
+
+  ```
+  $ npm run build                                      exit 0 (the web app with the final texts)
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0; all matched files use Prettier code style
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    133 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run content:check                              exit 0
+  $ npx vitest run --project tools                     918 passed (118 files)
+  $ npx vitest run --project web                       889 passed (132 files)
+  $ npx vitest related --run <the nine changed files of apps/web>   807 passed (114 files)
+  $ npx vitest run --root apps/server test/web/helpPageNames.test.ts test/web/helpPage.browser.int.test.ts
+      test/web/webPages.browser.int.test.ts test/web/webApp.browser.int.test.ts      40 passed (4 files)
+  $ npx vitest run --root apps/server --config vitest.a11y.config.ts <the eight files above>   498 passed (8 files)
+  $ npm run a11y:report && npm run a11y:report -- --check                             exit 0
+  ```
+
+  The check ran from 14:23 to 14:44 UTC on the final texts and tests. An earlier run (13:59) came before the last
+  reviews; in it the tools tests and the accessibility files could not reach the test services, because the
+  container had restarted. Once the services were back, one accessibility test failed on the content bank, which
+  showed one English activity twice: a test run cut off at 13:22 had left its rows in the shared test database.
+  Those rows were removed from the local test database, and the run above passed. After the output was pasted
+  here, the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
+  `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check` and
+  `npx vitest run --project tools` were run once more.
+
+  After the owner's answer on the button, the same check ran again on the changed texts and test, from 15:09 to
+  15:29 UTC: every command passed, with the same counts as above (tools 918, web 889, related 807, the four
+  server files 40, the eight accessibility files 498, the report up to date). A start at 15:05 was stopped when
+  the local test database went down, and was run again from the start once it was back. No browser test names
+  the download step's old text (D-197).

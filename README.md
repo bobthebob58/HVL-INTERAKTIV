@@ -23,7 +23,8 @@ be resumed where they left off.
 > Steps 1–75 are on `main`, with the preview; GitHub's check passed on their last pull request, #66, on
 > 2026-12-02. Since 2026-12-03 the owner's requests after the old app was read again are being built (steps
 > 76–82, PROGRESS.md row «CO»): first, a teacher's `.h5p` file from H5P.com comes in when its content types have
-> our versions, and the publish check names a video the pages will not play (steps 76, 77 and 79).** The server (`apps/server`) runs the H5P engine with the
+> our versions, and the publish check names a video the pages will not play (steps 76, 77 and 79); then a fuller
+> help page, which says which content type suits what and how to use an activity in Canvas (step 78).** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
 > theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the
@@ -83,7 +84,7 @@ be resumed where they left off.
 
 ## How the specification is organised
 
-The specification has **132 numbered requirements** (e.g. `SEC-001`), each with a priority
+The specification has **133 numbered requirements** (e.g. `SEC-001`), each with a priority
 (MUST / SHOULD / COULD), the build session that delivers it, testable acceptance criteria, and a
 verification method. The code must quote these IDs in file headers and test titles. That lets
 anyone trace a requirement to its implementation and its tests:

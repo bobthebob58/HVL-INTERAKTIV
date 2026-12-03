@@ -5,7 +5,7 @@
  *      and keeps addresses out of the markup, where they would read as user-facing text (DOC-009 lint). The studio's
  *      pages (D-089) keep their state in the address, so a filtered catalogue or a planner view can be shared
  *      (PED-003) and a planner cell can open the catalogue for its phase and course (PED-031, D-088).
- * Spec: UD-013, DATA-006, AUTH-001, LTI-006, PED-003, PED-031, PROD-015
+ * Spec: UD-013, DATA-006, AUTH-001, LTI-006, PED-003, PED-031, PROD-015, PROD-018
  * Invariants:
  *   - Every path is same-origin; an activity ID, a pattern ID and every query value are percent-encoded.
  *   - The ltik goes only into the two LTI frame addresses, as Express accepts it there (D-069).
@@ -38,6 +38,18 @@ export const LANG_QUERY = 'lang';
  */
 export const infoHref = (path: typeof HELP_PATH | typeof PRIVACY_PATH, locale: Locale): string =>
   `${path}?${LANG_QUERY}=${locale}`;
+
+/** The help page's section on choosing a content type (PROD-018); its heading has this ID in every language. */
+export const HELP_TYPES_ID = 'typar';
+
+/**
+ * A link to one section of the help page in the language of the page that links to it.
+ * @param locale - The linking page's locale.
+ * @param sectionId - The ID of the section's heading, e.g. `HELP_TYPES_ID`.
+ * @returns e.g. `/hjelp?lang=nn#typar`.
+ */
+export const helpSectionHref = (locale: Locale, sectionId: string): string =>
+  `${infoHref(HELP_PATH, locale)}#${sectionId}`;
 
 /** The problem report page (PROD-015, D-156). */
 export const PROBLEM_PATH = '/hjelp/problem';

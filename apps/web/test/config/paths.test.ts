@@ -1,9 +1,9 @@
 /**
  * Tests for the addresses the web app links to and frames: same-origin paths, encoded activity IDs, the ltik only in
- * the two LTI frame addresses, the activity page's `?fane=`, and the studio's pages with their filters and course in
- * the query.
+ * the two LTI frame addresses, the activity page's `?fane=`, the studio's pages with their filters and course in
+ * the query, and a link to one section of the help page.
  *
- * Spec: UD-013, DATA-006, LTI-006, AUTH-001, PED-003, PED-031
+ * Spec: UD-013, DATA-006, LTI-006, AUTH-001, PED-003, PED-031, PROD-018
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -14,6 +14,8 @@ import {
   editorPath,
   GUIDE_PATH,
   HELP_PATH,
+  HELP_TYPES_ID,
+  helpSectionHref,
   infoHref,
   loginHref,
   ltiFramePath,
@@ -34,6 +36,10 @@ describe('[UD-013] web app addresses', () => {
   it('[DATA-006] help and privacy links name the linking page’s language', () => {
     expect(infoHref(PRIVACY_PATH, 'en')).toBe('/personvern?lang=en');
     expect(infoHref(HELP_PATH, 'nb')).toBe('/hjelp?lang=nb');
+  });
+
+  it('[PROD-018] a link to a section of the help page keeps the language before the fragment', () => {
+    expect(helpSectionHref('en', HELP_TYPES_ID)).toBe('/hjelp?lang=en#typar');
   });
 
   it('[LTI-006] activity, player and editor addresses encode the ID', () => {

@@ -295,6 +295,23 @@ lists it.
   its dialogs; the accessibility suites on `/admin`.
 - **Added (D-182, 2026-12-01):** at the owner's request.
 
+#### PROD-018 · SHOULD · S6 · Help that guides the choice
+The help page (`UD-013`) says, in nn, nb and en: which of the ten content types suits which purpose; which types
+put several tasks together, and when to pick which; how to bring in an activity made elsewhere as an `.h5p` file,
+and which files work (`SEC-003`); two pieces of good practice for writing tasks; what *asynkron undervisning* and
+*formativ vurdering* mean; and how an activity is placed in Canvas, as a module item without points or as an
+assignment with points, with what the teacher and the students then see (`LTI-005`, `LTI-012`). A list of the
+page's sections at its top links to each. «Ny aktivitet» links to the section on choosing a type.
+- **Acceptance:** Each of the ten types is named by the text the rest of the app uses for it, once, with a
+  purpose. The Canvas text names the tabs an author sees there by the tabs' own texts. The page promises nothing
+  the service does not do: it says that a draft cannot be placed in Canvas, that a module item sends no points,
+  which three kinds of activity send no points as an assignment either (`LTI-012`), that the points are formative
+  (`PROD-011`), and that video from YouTube is not played (`DATA-011`).
+- **Verify:** Component tests of the sections, the names and the section list in the three languages; a browser
+  test that an in-page link moves to its section; the accessibility suites on `/hjelp` and `/aktivitet/ny`.
+- **Added (D-198, 2026-12-03):** at the owner's request. Canvas's own menu names are left out until HVL's are
+  confirmed (Q40); the advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
+
 ---
 
 ## 6. Non-functional requirements

@@ -1,15 +1,14 @@
 /**
- * Component tests for the help page and the privacy notice: both exist in nn, nb and en, steps are numbered lists,
- * and the privacy notice says what is stored, what logging in and Canvas keep, why, how long and who sees what,
- * with the group size of 5.
+ * Component tests for the privacy notice: it exists in nn, nb and en and says what is stored, what logging in and
+ * Canvas keep, why, how long and who sees what, with the group size of 5; and the text component writes steps as a
+ * numbered list. The help page has its own sections (../features/HelpSections.test.tsx, D-198).
  *
- * Spec: DATA-006, UD-013, UD-002
+ * Spec: DATA-006, UD-002
  */
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TextSections } from '../../src/components/TextSections';
-import { HELP_SECTIONS } from '../../src/features/info/helpSections';
 import { PRIVACY_SECTIONS } from '../../src/features/info/privacySections';
 import { t, type Locale } from '../../src/i18n/translate';
 
@@ -38,16 +37,22 @@ describe('[DATA-006] the privacy notice', () => {
   });
 });
 
-describe('[UD-013] the help page', () => {
-  it.each(LOCALES)('[UD-013] in %s explains creating and checking as numbered steps', (locale) => {
+describe('[UD-002] the text component', () => {
+  it('[UD-002] writes steps as a numbered list and other text as paragraphs', () => {
     // Act
-    render(<TextSections sections={HELP_SECTIONS} locale={locale} />);
+    render(
+      <TextSections
+        locale="nn"
+        sections={[
+          { heading: 'help.createHeading', kind: 'steps', texts: ['help.create1', 'help.create2'] },
+          { heading: 'help.moreHeading', kind: 'paragraphs', texts: ['help.more1'] },
+        ]}
+      />,
+    );
     // Assert
     const lists = screen.getAllByRole('list');
-    expect(lists.map((list) => list.tagName)).toEqual(['OL', 'OL']);
-    expect(within(lists[0] as HTMLElement).getAllByRole('listitem')).toHaveLength(4);
-    for (const section of HELP_SECTIONS) {
-      for (const key of [section.heading, ...section.texts]) expect(t(key, locale)).not.toBe(key);
-    }
+    expect(lists.map((list) => list.tagName)).toEqual(['OL']);
+    expect(within(lists[0] as HTMLElement).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText(t('help.more1', 'nn')).tagName).toBe('P');
   });
 });

@@ -2,15 +2,16 @@
  * Tests for the Canvas page: the ltik is read from the address bar once and removed from it at once (also from
  * Next.js's router state), the title carries the activity's language, the frames carry
  * it, authors get **Rediger** with the formative notice (API calls with the Bearer ltik), and a page without an ltik
- * says to open the activity again from Canvas.
+ * says to open the activity again from Canvas. The help page names the tabs an author sees here (PROD-018).
  *
- * Spec: LTI-006, LTI-003, PROD-011
+ * Spec: LTI-006, LTI-003, PROD-011, PROD-018
  */
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LtiPlayView } from '../../src/features/lti/LtiPlayView';
 import { LocaleProvider } from '../../src/i18n/LocaleContext';
+import { t } from '../../src/i18n/translate';
 import { resetTakenLtikForTests, takeLtik, withoutLtik } from '../../src/features/lti/ltikFromAddress';
 import type { AppLaunch } from '../../src/lti/launchHeader';
 import { fakeFetch } from '../support/fakeFetch';
@@ -92,6 +93,17 @@ describe('[LTI-006] the Canvas page for an author', () => {
     ]);
     expect(screen.getByTitle('Spel: Celler og vev').getAttribute('src')).toBe('/lti/play?ltik=abc');
     expect(window.location.search).toBe('');
+  });
+
+  it('[PROD-018] the help page names every tab an author sees here, and no other', () => {
+    // Arrange
+    openAt('/app/play?ltik=abc');
+    fakeFetch({ 'GET /api/me': ME });
+    // Act
+    render(<LtiPlayView launch={LAUNCH} />);
+    // Assert
+    const tabs = screen.getAllByRole('tab').map((tab) => `«${tab.textContent}»`);
+    expect(t('help.canvasSee2', 'nn').match(/«[^»]*»/g)).toEqual(tabs);
   });
 
   it('[PROD-011] the editor tab has the notice, and its API calls carry the Bearer ltik', async () => {
