@@ -6886,8 +6886,9 @@ Append one entry per session: date, session, what was done, gate output, and any
     and with all right.
   - **Accessibility run (D-180):** tokens and the H5P theme are shared by every page, so the whole suite ran here
     on the final code: 28 files, 693 tests passed (1,776 s). The only change after it is the 320 px test's reading of
-    the list's lower edge (the second read's re-read, above), and that file ran again three ways (below). The report
-    was regenerated (`npm run a11y:report`).
+    the list's lower edge (the second read's re-read, above), and that file ran again three ways (below). After the
+    commits, the whole suite ran once more on the clean tree and the report records that run (`npm run a11y:report --
+    --run`: 28 files, 693 tests passed, 1,799 s, on 6118c0c).
   - **Documents.** D-199 and D-200, and the new requirement `PROD-019` (spec 00; 134 requirements now), each written
     first and corrected after the reviews; spec 03 (§2 table, `UD-001`, `UD-003`, `UD-005`, `UD-009`, `UD-010`
     notes); the glossary (*Signalfarge*, *Ting å sjå på att*); `docs/reference/hvl-visual-identity.md`; the token,
@@ -6916,4 +6917,6 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest related --run <the 21 changed source files>   1446 passed (240 files)
   $ npx vitest run … hvlThemeAssets taskReview.browser.int (server)   11 passed (2 files)
   $ npm run a11y:report && npm run a11y:report -- --check   exit 0
+  $ npm run a11y:report -- --run                       693 passed (28 files); recorded on 6118c0c (clean)
+  $ npm run a11y:report -- --check                     exit 0
   ```

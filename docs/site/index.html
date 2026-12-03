@@ -25349,8 +25349,8 @@ page, Canvas view); and step 82 as built, under the example «Kolonne» opened f
 and with all right.</li>
 <li><strong>Accessibility run (D-180):</strong> tokens and the H5P theme are shared by every page, so the whole suite ran here
 on the final code: 28 files, 693 tests passed (1,776 s). The only change after it is the 320 px test&#39;s reading of
-the list&#39;s lower edge (the second read&#39;s re-read, above), and that file ran again three ways (below). The report
-was regenerated (<code>npm run a11y:report</code>).</li>
+the list&#39;s lower edge (the second read&#39;s re-read, above), and that file ran again three ways (below). After the
+commits, the whole suite ran once more on the clean tree and the report records that run (<code>npm run a11y:report -- --run</code>: 28 files, 693 tests passed, 1,799 s, on 6118c0c).</li>
 <li><strong>Documents.</strong> D-199 and D-200, and the new requirement <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a> (spec 00; 134 requirements now), each written
 first and corrected after the reviews; spec 03 (§2 table, <a class="req-ref" href="#r-UD-001"><code>UD-001</code></a>, <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, <a class="req-ref" href="#r-UD-005"><code>UD-005</code></a>, <a class="req-ref" href="#r-UD-009"><code>UD-009</code></a>, <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a>
 notes); the glossary (<em>Signalfarge</em>, <em>Ting å sjå på att</em>); <code>docs/reference/hvl-visual-identity.md</code>; the token,
@@ -25377,7 +25377,9 @@ $ npx vitest run --root packages/design-tokens       331 passed (8 files)
 $ npx vitest run --root packages/hvl-h5p-theme       356 passed (34 files)
 $ npx vitest related --run &lt;the 21 changed source files&gt;   1446 passed (240 files)
 $ npx vitest run … hvlThemeAssets taskReview.browser.int (server)   11 passed (2 files)
-$ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0</code></pre>
+$ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0
+$ npm run a11y:report -- --run                       693 passed (28 files); recorded on 6118c0c (clean)
+$ npm run a11y:report -- --check                     exit 0</code></pre>
 </li>
 </ul>
 
