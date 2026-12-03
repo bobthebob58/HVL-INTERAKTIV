@@ -243,6 +243,9 @@ and plug into the same engine.
 
 - **Acceptance:** Each rule has positive and negative fixtures under `apps/server/test/fixtures/content/`.
 - **Verify:** Unit tests `[UD-021][V-IMG-ALT] …` etc.
+- **Note (D-196, 2026-12-03):** the validator also runs the error rule `V-VID-SOURCE` (a video whose address the page
+  will not play). It is not a universal-design rule and stands under `DATA-011` (spec 05), with fixtures in the
+  same folder.
 
 #### UD-022 · MUST · S4 · Acknowledgements are recorded
 When an author publishes despite an *error* (`PROD-003`), a `ValidationAcknowledgement`

@@ -8989,3 +8989,129 @@ loading of one spec per session are kept.
 - **Test:** the test itself, shown to fail on the papers as they were and when a pointed-at line is moved; 38 unit
   tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
   repair made after the reviews has a test that fails with it removed (54 mutation checks).
+
+### D-195 · Step 76: an author's package comes in when its libraries have our major and minor version (SEC-003; answers Q9)
+- **Context:** the owner asked (2026-12-02) for an easy way for teachers to bring in activities they have already
+  made on H5P.com; import only, no export. Two real files from H5P.com were tried here (they stay out of the
+  repository). Both were refused, for one reason: the package's copies of some libraries had another patch
+  version than the installed ones (5 of 11 libraries in the first file, 27 of 54 in the second, some newer and
+  some older). H5P.com updates its libraries all the time, so a file from there almost never matches every
+  patch, and Q9 had asked whether an older patch may be accepted.
+  - **What `SEC-003` protects never depended on that refusal.** For anyone without the right to install
+    libraries, Lumi does not unpack a package's library folders at all (`PackageImporter.processPackage` extracts
+    with `includeLibraries: installLibraries`), and no install runs. The refusal was there for its message.
+  - Two other things showed when the import was read again. A piece inside the content that is not installed
+    reached the author as Lumi's 404 «not found», because the walk over the content asks for its semantics. And a
+    package whose `h5p.json` writes its version numbers as text (`"1"`, which H5P's PHP platforms write and Lumi's
+    schema allows), or does not list its main library among its dependencies, skipped the check that the content
+    can be read (`packageContentCheck.ts`), since the manifest reader took whole numbers only.
+- **Decision:**
+  - **The rule.** A package from someone who may not install libraries is imported when every library it
+    brings along, and every piece its content names, is installed in the same major and minor version. The patch
+    version may differ, in either direction. H5P binds content to a library by name, major and minor version (the
+    `library` values, the dependencies of `h5p.json`, the folder names), and by H5P's convention a patch release
+    repairs faults and keeps the content format.
+  - **Only the content comes in, as before.** Lumi unpacks `content/` and `h5p.json`; the installed code is what
+    runs; nothing in the library store changes. The content is fitted to the installed version as every imported
+    content is (D-124): a key or value the installed semantics do not describe is removed before the editor's
+    form gets it, and the save holds every rule again.
+  - **Still refused,** each with a message that names what is wrong: a main library that is not one of the ten
+    (403); a library folder, or a piece the content names, whose major and minor version is not installed (403
+    `hvl:package-libraries-not-installed`; for a piece this replaces the 404); a file type outside the list, SVG
+    among them (`SEC-001`); and all the limits of `SEC-005`.
+  - **The manifest is read as H5P writes it.** A version number is a whole number or H5P's text form of one
+    (digits). A package whose `h5p.json` does not list its main library, with a version that can be read, among
+    its `preloadedDependencies` is refused as «not an H5P package», for everyone. So no accepted package skips the
+    readable-content check or the cleaning.
+  - **A dependency of `h5p.json` that states a patch version** (no H5P exporter writes one) is held to it by Lumi
+    (`InstalledLibrary.compareVersions`) and is refused with the same message when ours differs.
+  - **A piece HVL does not offer** (D-006, D-123) inside an imported activity: unchanged (D-124). The activity
+    opens so the author can take the piece out, and the save refuses it.
+  - `hvl:package-library-version-mismatch` and its text are removed. The upload tab's text says which files work,
+    and the notice after an upload asks the author to look the activity over before saving.
+  - An administrator's import is unchanged: the build-secret scan, the audit row, then Lumi's install.
+  - **Steps 76 and 77 share one pull request and one full gate,** with the documents-only step 79. D-160's working
+    rule keeps a full-gate step in a pull request of its own; the owner approved the sharing with the plan
+    (2026-12-03), since both steps are about what a teacher brings from H5P.com.
+- **Rejected:**
+  - Keeping the exact patch version: no real file passes, and it protects nothing.
+  - Accepting only an older patch (Q9 as it was asked): H5P.com runs ahead of our pinned set, so a newer patch is
+    as common, and no code comes in either way.
+  - Accepting another minor version and upgrading the content: H5P's upgrade scripts run in the editor's browser
+    and only upwards; it would be a design of its own.
+  - Installing a package's libraries for authors: `SEC-003`, and only `admin` holds `GeneralPermission.*`.
+  - Making Lumi ignore a patch version that a dependency states: no exporter writes one, and refusing is the safe
+    reading of a hand-made file.
+  - Refusing a package that brings changed library code under an installed version, as the old rule in effect
+    did: the server would have to compare code it otherwise never unpacks, to refuse something that cannot run.
+- **Consequences:** a teacher's file from H5P.com comes in when its types have our major and minor versions. When
+  H5P.com has moved a type to a higher minor version than ours, the file is refused with a message that names
+  the type, and the answer is a controlled update of the content types (`H5P-011`). Content made with a newer
+  patch can lose a setting the installed version does not know; the author is asked to look the activity over,
+  and is not told how many values were left out. Library code in a package is passed over without a message.
+- **Test:** `[SEC-003]` in `test/h5p/HvlH5PEditor.upload.test.ts`, `test/h5p/libraries/packageManifest.test.ts`,
+  `test/h5p/libraries/packageLibraryCheck.test.ts` and `test/http/packageImport.int.test.ts`: a package whose
+  libraries have a newer and an older patch comes in; the library store holds the same files afterwards, also
+  when the package's code differs; another minor version, and a piece that is not installed, are refused by
+  name; text-form versions are read; a main library missing from the dependencies is refused.
+
+### D-196 · Step 77: the publish check names a video whose address the page will not play (DATA-011, H5P-010)
+- **Context:** HVL uses Panopto, and YouTube may not be used in teaching because of its advertising (the owner,
+  2026-12-02). The pages that run H5P already load frames and media only from the addresses HVL lists
+  (`EXTERNAL_MEDIA_ORIGINS`, D-070, `DATA-011`), so a YouTube link, or a link to any other place, shows the learner
+  an empty player. **Nothing told the teacher:** the publish check was silent, and H5P's own dialog invites the
+  link («Paste YouTube link or other video source URL»). The second of the owner's real files from H5P.com has a
+  YouTube source.
+- **Decision:**
+  - **A new rule of the validator, `V-VID-SOURCE`,** severity *error*, requirement `DATA-011`. It reads every
+    video file of an `H5P.InteractiveVideo` and an `H5P.Video` at any depth, and the two end videos of an
+    `H5P.QuestionSet`. A file whose path is an absolute `http(s)` address with an origin outside the list gets a
+    finding on its files field. An uploaded file (a relative path) gets none.
+  - **It decides by the address,** as the player does, and not by the type label H5P stores beside it
+    (`video/YouTube`), which the author's file controls.
+  - **The list is the page policy's own.** `loadValidationContext` passes `EXTERNAL_MEDIA_ORIGINS` to the validator
+    as `externalMediaOrigins` (the validator stays pure, D-073), so the check and the page cannot disagree.
+  - **Two messages** in nn, nb and en. For YouTube (`youtube.com`, `youtu.be`, `youtube-nocookie.com` and their
+    subdomains): the video is on YouTube, HVL does not use YouTube in teaching, HVL Interaktiv does not play it,
+    put the video in Panopto and paste its link. For any other place: the message names the host and says the
+    same. Both say that learners will not see the video.
+  - **An error can be acknowledged with a reason** (`PROD-003`), as every error can. The reason does not make the
+    video play, and the message says so.
+  - **With an empty list, which is the default, a Panopto link gets the finding too.** That is what the page
+    would do. HVL's Panopto address is open question Q39.
+  - **H5P's dialog** («Legg til video») no longer invites a YouTube link: the editor's Nynorsk and Bokmål texts
+    name Panopto (`content/h5p-tekstar`).
+  - Not changed: the page policy, and saving a draft with such a link (the author must be able to open, repair and
+    save an imported activity).
+- **Rejected:**
+  - Refusing the save: an imported activity with a YouTube source could then not be kept while it is repaired.
+  - Severity *warning*: a warning never blocks, and the learner would meet an empty player.
+  - Reading the type label: the player ignores it.
+  - A list of its own for the validator: two lists drift apart.
+  - A finding for YouTube only: any place outside the list fails in the same way.
+  - Counting it under `UD-021`: it is not a universal-design rule, and the rule exists because of `DATA-011`'s
+    page policy.
+- **Consequences:** the validator has 24 rules: the eleven of `UD-021`, `V-PLACEHOLDER`, `V-VID-SOURCE` and the
+  eleven hints. A published activity with an outside video that is not on the list is held at its next save
+  until the video is replaced or the finding acknowledged (D-074). Until Q39 is answered and the address is set
+  on the server, no outside video plays and every one is named.
+- **Test:** `[DATA-011]` in `test/validation/rules/videoSourceRule.test.ts` with fixtures under
+  `test/fixtures/content/V-VID-SOURCE/`, `test/validation/validateContent.test.ts` (the rule list),
+  `test/config/validationContext.test.ts` (one list for the page and the check) and the video journey in
+  `e2e/journeyVideoPattern.e2e.test.ts`; `[H5P-010]` for the dialog's texts.
+
+### D-197 · Step 79: a step that changes a text people see searches the browser tests for the old text (process; amends D-160)
+- **Context:** pull request #66 was red once on GitHub. Step 74 had renamed a button of the editor, and a browser
+  test elsewhere still looked for the old name. The targeted check (D-160) runs the tests of the changed files and
+  of the code they touch (`vitest related`), and a browser test is tied to a text by its words, not by an import,
+  so the check here passed.
+- **Decision:** one more line in the targeted check (`docs/EVALUATOR-GUIDE.md` §5.2) and in the step routine
+  (`.claude/skills/hvl-step/SKILL.md`): **a step that changes a text people see searches the browser tests
+  (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/`, and their support files) for the old text and
+  runs every file that names it**, before the push. The step's entry in `PROGRESS.md` names the files, or says
+  that none names the text.
+- **Rejected:** the full gate for every text change (most change one label); generating the tests' texts from the
+  locale files everywhere (many tests do; the ones that read H5P's own texts cannot).
+- **Consequences:** a renamed label costs one search. A test that builds the text from parts is not found by it;
+  GitHub's run still is the last word.
+- **Test:** none of its own (a working rule); the two documents are read by `npm run doc:lint` and the tools tests.

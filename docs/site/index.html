@@ -1453,7 +1453,11 @@ track, and allows direct `.mp4` uploads only up to 50 mb (enforced in `sec-005`)
   `content/h5p-tekstar/video-guidance.yaml` (nn, nb), a draft until hvl and alu review it (q2, q17).
   `content:check` refuses guidance on a field that is not a video field. tests: `[h5p-010]` in
   `test/h5p/semantics/videoguidance.test.ts`, `test/h5p/languageoverlay/languageoverlay.int.test.ts` and
-  `test/learningdesign/content/h5ptexts*.test.ts`.">
+  `test/learningdesign/content/h5ptexts*.test.ts`.
+- **amended (d-196, 2026-12-03):** h5p's own dialog for adding a video named youtube first; its nynorsk and bokmål
+  texts now name panopto (`content/h5p-tekstar/editor-texts.*.yaml`). the publish check names a video the page
+  will not play (`data-011` as amended, rule `v-vid-source`). hvl's panopto address is open question q39; until it
+  is set on the server (`external_media_origins`), no panopto video plays either, and the check says so.">
 <summary><span class="req-id">H5P-010</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Panopto-first video guidance</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use <code>alterLibrarySemantics</code> on <code>H5P.InteractiveVideo</code> and <code>H5P.Video</code> to replace the upload field&#39;s
 description with nn/nb/en guidance. It recommends HVL&#39;s Panopto streaming URL with a <code>.vtt</code> caption
@@ -1471,6 +1475,10 @@ on <code>H5P.InteractiveVideo 1.28</code> <code>interactiveVideo.video.files</co
 <code>content:check</code> refuses guidance on a field that is not a video field. Tests: <code>[H5P-010]</code> in
 <code>test/h5p/semantics/videoGuidance.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
 <code>test/learningDesign/content/h5pTexts*.test.ts</code>.</li>
+<li><strong>Amended (D-196, 2026-12-03):</strong> H5P&#39;s own dialog for adding a video named YouTube first; its Nynorsk and Bokmål
+texts now name Panopto (<code>content/h5p-tekstar/editor-texts.*.yaml</code>). The publish check names a video the page
+will not play (<a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a> as amended, rule <code>V-VID-SOURCE</code>). HVL&#39;s Panopto address is open question Q39; until it
+is set on the server (<code>EXTERNAL_MEDIA_ORIGINS</code>), no Panopto video plays either, and the check says so.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-010">01 H5P engine and security, H5P-010</a> · H5P engine</p></div>
 </details>
@@ -1546,13 +1554,29 @@ type; the files Lumi never unpacks (a name that starts with <code>.</code> or <c
 <details class="req" id="x-SEC-003" data-area="SEC" data-priority="MUST" data-session="S2" data-status="tested" data-text="sec-003 uploaded packages never install code for non-admins when an author imports a `.h5p` file, the server installs **only the content**. a library in the
 package that is not already installed, or that has a different patch version, is rejected with a
 clear message. admins can install it after review.
-- **verify:** integration test with a package that contains a modified `h5p.multichoice`.">
+- **verify:** integration test with a package that contains a modified `h5p.multichoice`.
+- **amended (d-195, 2026-12-03; answers q9):** a package is taken in when every library it brings along, and every
+  piece its content names, is installed in the same major and minor version. the patch version may differ, in
+  either direction. still **only the content** is installed: for anyone without the right to install libraries the
+  package's library folders are never unpacked, and the library store is the same afterwards. a library or a
+  piece whose major and minor version is not installed is refused with a message that names it, and so is a
+  package whose `h5p.json` does not list its main library with a version that can be read. tests: `[sec-003]` in
+  `test/h5p/hvlh5peditor.upload.test.ts`, `test/h5p/libraries/packagemanifest.test.ts`,
+  `test/h5p/libraries/packagelibrarycheck.test.ts` and `test/http/packageimport.int.test.ts`.">
 <summary><span class="req-id">SEC-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Uploaded packages never install code for non-admins</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When an author imports a <code>.h5p</code> file, the server installs <strong>only the content</strong>. A library in the
 package that is not already installed, or that has a different patch version, is rejected with a
 clear message. Admins can install it after review.</p>
 <ul>
 <li><strong>Verify:</strong> Integration test with a package that contains a modified <code>H5P.MultiChoice</code>.</li>
+<li><strong>Amended (D-195, 2026-12-03; answers Q9):</strong> a package is taken in when every library it brings along, and every
+piece its content names, is installed in the same major and minor version. The patch version may differ, in
+either direction. Still <strong>only the content</strong> is installed: for anyone without the right to install libraries the
+package&#39;s library folders are never unpacked, and the library store is the same afterwards. A library or a
+piece whose major and minor version is not installed is refused with a message that names it, and so is a
+package whose <code>h5p.json</code> does not list its main library with a version that can be read. Tests: <code>[SEC-003]</code> in
+<code>test/h5p/HvlH5PEditor.upload.test.ts</code>, <code>test/h5p/libraries/packageManifest.test.ts</code>,
+<code>test/h5p/libraries/packageLibraryCheck.test.ts</code> and <code>test/http/packageImport.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-003">01 H5P engine and security, SEC-003</a> · Upload security</p></div>
 </details>
@@ -2855,7 +2879,10 @@ validation run parses each distinct text once.</li>
 | `v-branch-colour` | a branchingscenario choice relies on colour coding without text. | warning |
 
 - **acceptance:** each rule has positive and negative fixtures under `apps/server/test/fixtures/content/`.
-- **verify:** unit tests `[ud-021][v-img-alt] …` etc.">
+- **verify:** unit tests `[ud-021][v-img-alt] …` etc.
+- **note (d-196, 2026-12-03):** the validator also runs the error rule `v-vid-source` (a video whose address the page
+  will not play). it is not a universal-design rule and stands under `data-011` (spec 05), with fixtures in the
+  same folder.">
 <summary><span class="req-id">UD-021</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Rule set (universal design)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, UD-021 Rule set (universal design)" tabindex="0"><table><thead><tr>
 <th scope="col">Rule ID</th><th scope="col">Checks</th><th scope="col">Severity</th></tr>
@@ -2885,6 +2912,9 @@ validation run parses each distinct text once.</li>
 <ul>
 <li><strong>Acceptance:</strong> Each rule has positive and negative fixtures under <code>apps/server/test/fixtures/content/</code>.</li>
 <li><strong>Verify:</strong> Unit tests <code>[UD-021][V-IMG-ALT] …</code> etc.</li>
+<li><strong>Note (D-196, 2026-12-03):</strong> the validator also runs the error rule <code>V-VID-SOURCE</code> (a video whose address the page
+will not play). It is not a universal-design rule and stands under <a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a> (spec 05), with fixtures in the
+same folder.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-021">03 Universal design, UD-021</a> · Universal design</p></div>
 </details>
@@ -3782,13 +3812,27 @@ HVL&#39;s checklist in the DPIA input §11 (<a class="req-ref" href="#r-DATA-005
 <details class="req" id="x-DATA-011" data-area="DATA" data-priority="MUST" data-session="S4" data-status="tested" data-text="data-011 no third-party tracking or cdns student-facing pages load no third-party scripts, fonts, analytics or embeds other than ones the
 author has explicitly added (e.g. a panopto video). fonts are self-hosted. a
 `content-security-policy` enforces this.
-- **verify:** playwright test records all network requests on a seed activity and asserts first-party only.">
+- **verify:** playwright test records all network requests on a seed activity and asserts first-party only.
+- **amended (d-196, 2026-12-03):** the author is told before publishing. the publish check reads the list the page
+  policy uses (`external_media_origins`), and a video whose address has an origin outside it is the error
+  `v-vid-source` (`prod-003`): for youtube a message that says hvl does not use youtube in teaching, for any other
+  place a message that names the host; both say that learners will not see the video. it decides by the address,
+  not by the type label stored beside it. with an empty list every outside video is named, a panopto one too
+  (open question q39). the page policy is unchanged. tests: `[data-011]` in
+  `test/validation/rules/videosourcerule.test.ts` and `test/config/validationcontext.test.ts`.">
 <summary><span class="req-id">DATA-011</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">No third-party tracking or CDNs</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Student-facing pages load no third-party scripts, fonts, analytics or embeds other than ones the
 author has explicitly added (e.g. a Panopto video). Fonts are self-hosted. A
 <code>Content-Security-Policy</code> enforces this.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright test records all network requests on a seed activity and asserts first-party only.</li>
+<li><strong>Amended (D-196, 2026-12-03):</strong> the author is told before publishing. The publish check reads the list the page
+policy uses (<code>EXTERNAL_MEDIA_ORIGINS</code>), and a video whose address has an origin outside it is the error
+<code>V-VID-SOURCE</code> (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>): for YouTube a message that says HVL does not use YouTube in teaching, for any other
+place a message that names the host; both say that learners will not see the video. It decides by the address,
+not by the type label stored beside it. With an empty list every outside video is named, a Panopto one too
+(open question Q39). The page policy is unchanged. Tests: <code>[DATA-011]</code> in
+<code>test/validation/rules/videoSourceRule.test.ts</code> and <code>test/config/validationContext.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DATA-011">05 Insight and privacy, DATA-011</a> · Data protection</p></div>
 </details>
@@ -5020,6 +5064,10 @@ on <code>H5P.InteractiveVideo 1.28</code> <code>interactiveVideo.video.files</co
 <code>content:check</code> refuses guidance on a field that is not a video field. Tests: <code>[H5P-010]</code> in
 <code>test/h5p/semantics/videoGuidance.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
 <code>test/learningDesign/content/h5pTexts*.test.ts</code>.</li>
+<li><strong>Amended (D-196, 2026-12-03):</strong> H5P&#39;s own dialog for adding a video named YouTube first; its Nynorsk and Bokmål
+texts now name Panopto (<code>content/h5p-tekstar/editor-texts.*.yaml</code>). The publish check names a video the page
+will not play (<a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a> as amended, rule <code>V-VID-SOURCE</code>). HVL&#39;s Panopto address is open question Q39; until it
+is set on the server (<code>EXTERNAL_MEDIA_ORIGINS</code>), no Panopto video plays either, and the check says so.</li>
 </ul>
 <h4 id="r-H5P-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-011">H5P-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Controlled library updates</span></h4>
 <p>Libraries are installed or updated only by admins, through the seed script or the admin UI. Each
@@ -5065,6 +5113,14 @@ package that is not already installed, or that has a different patch version, is
 clear message. Admins can install it after review.</p>
 <ul>
 <li><strong>Verify:</strong> Integration test with a package that contains a modified <code>H5P.MultiChoice</code>.</li>
+<li><strong>Amended (D-195, 2026-12-03; answers Q9):</strong> a package is taken in when every library it brings along, and every
+piece its content names, is installed in the same major and minor version. The patch version may differ, in
+either direction. Still <strong>only the content</strong> is installed: for anyone without the right to install libraries the
+package&#39;s library folders are never unpacked, and the library store is the same afterwards. A library or a
+piece whose major and minor version is not installed is refused with a message that names it, and so is a
+package whose <code>h5p.json</code> does not list its main library with a version that can be read. Tests: <code>[SEC-003]</code> in
+<code>test/h5p/HvlH5PEditor.upload.test.ts</code>, <code>test/h5p/libraries/packageManifest.test.ts</code>,
+<code>test/h5p/libraries/packageLibraryCheck.test.ts</code> and <code>test/http/packageImport.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-SEC-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-004">SEC-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Serve user content defensively</span></h4>
 <p>Content files are served with <code>X-Content-Type-Options: nosniff</code>. SVG and document files are served
@@ -6040,6 +6096,9 @@ validation run parses each distinct text once.</li>
 <ul>
 <li><strong>Acceptance:</strong> Each rule has positive and negative fixtures under <code>apps/server/test/fixtures/content/</code>.</li>
 <li><strong>Verify:</strong> Unit tests <code>[UD-021][V-IMG-ALT] …</code> etc.</li>
+<li><strong>Note (D-196, 2026-12-03):</strong> the validator also runs the error rule <code>V-VID-SOURCE</code> (a video whose address the page
+will not play). It is not a universal-design rule and stands under <a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a> (spec 05), with fixtures in the
+same folder.</li>
 </ul>
 <h4 id="r-UD-022" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-022">UD-022</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Acknowledgements are recorded</span></h4>
 <p>When an author publishes despite an <em>error</em> (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>), a <code>ValidationAcknowledgement</code>
@@ -6708,6 +6767,13 @@ author has explicitly added (e.g. a Panopto video). Fonts are self-hosted. A
 <code>Content-Security-Policy</code> enforces this.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright test records all network requests on a seed activity and asserts first-party only.</li>
+<li><strong>Amended (D-196, 2026-12-03):</strong> the author is told before publishing. The publish check reads the list the page
+policy uses (<code>EXTERNAL_MEDIA_ORIGINS</code>), and a video whose address has an origin outside it is the error
+<code>V-VID-SOURCE</code> (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>): for YouTube a message that says HVL does not use YouTube in teaching, for any other
+place a message that names the host; both say that learners will not see the video. It decides by the address,
+not by the type label stored beside it. With an empty list every outside video is named, a Panopto one too
+(open question Q39). The page policy is unchanged. Tests: <code>[DATA-011]</code> in
+<code>test/validation/rules/videoSourceRule.test.ts</code> and <code>test/config/validationContext.test.ts</code>.</li>
 </ul>
 <h4 id="r-DATA-012" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DATA-012">DATA-012</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Minimal xAPI storage</span></h4>
 <p>For each statement, store only: <code>contentId</code>, <code>subContentId?</code>, <code>contentVersion</code>, <code>contextId?</code>,
@@ -17393,6 +17459,145 @@ is re-pointed (it has to be read again).</li>
 tests of finding, fixing and recording on temporary repositories, one of them a git checkout. Each rule and each
 repair made after the reviews has a test that fails with it removed (54 mutation checks).</li>
 </ul>
+<h3 id="decisions--d-195--step-76-an-authors-package-comes-in-when-its-libraries-have-our-major-and-minor-version-sec-003-answers-q9" tabindex="-1">D-195 · Step 76: an author&#39;s package comes in when its libraries have our major and minor version (SEC-003; answers Q9)</h3>
+<ul>
+<li><strong>Context:</strong> the owner asked (2026-12-02) for an easy way for teachers to bring in activities they have already
+made on H5P.com; import only, no export. Two real files from H5P.com were tried here (they stay out of the
+repository). Both were refused, for one reason: the package&#39;s copies of some libraries had another patch
+version than the installed ones (5 of 11 libraries in the first file, 27 of 54 in the second, some newer and
+some older). H5P.com updates its libraries all the time, so a file from there almost never matches every
+patch, and Q9 had asked whether an older patch may be accepted.<ul>
+<li><strong>What <a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a> protects never depended on that refusal.</strong> For anyone without the right to install
+libraries, Lumi does not unpack a package&#39;s library folders at all (<code>PackageImporter.processPackage</code> extracts
+with <code>includeLibraries: installLibraries</code>), and no install runs. The refusal was there for its message.</li>
+<li>Two other things showed when the import was read again. A piece inside the content that is not installed
+reached the author as Lumi&#39;s 404 «not found», because the walk over the content asks for its semantics. And a
+package whose <code>h5p.json</code> writes its version numbers as text (<code>&quot;1&quot;</code>, which H5P&#39;s PHP platforms write and Lumi&#39;s
+schema allows), or does not list its main library among its dependencies, skipped the check that the content
+can be read (<code>packageContentCheck.ts</code>), since the manifest reader took whole numbers only.</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>The rule.</strong> A package from someone who may not install libraries is imported when every library it
+brings along, and every piece its content names, is installed in the same major and minor version. The patch
+version may differ, in either direction. H5P binds content to a library by name, major and minor version (the
+<code>library</code> values, the dependencies of <code>h5p.json</code>, the folder names), and by H5P&#39;s convention a patch release
+repairs faults and keeps the content format.</li>
+<li><strong>Only the content comes in, as before.</strong> Lumi unpacks <code>content/</code> and <code>h5p.json</code>; the installed code is what
+runs; nothing in the library store changes. The content is fitted to the installed version as every imported
+content is (D-124): a key or value the installed semantics do not describe is removed before the editor&#39;s
+form gets it, and the save holds every rule again.</li>
+<li><strong>Still refused,</strong> each with a message that names what is wrong: a main library that is not one of the ten
+(403); a library folder, or a piece the content names, whose major and minor version is not installed (403
+<code>hvl:package-libraries-not-installed</code>; for a piece this replaces the 404); a file type outside the list, SVG
+among them (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>); and all the limits of <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>.</li>
+<li><strong>The manifest is read as H5P writes it.</strong> A version number is a whole number or H5P&#39;s text form of one
+(digits). A package whose <code>h5p.json</code> does not list its main library, with a version that can be read, among
+its <code>preloadedDependencies</code> is refused as «not an H5P package», for everyone. So no accepted package skips the
+readable-content check or the cleaning.</li>
+<li><strong>A dependency of <code>h5p.json</code> that states a patch version</strong> (no H5P exporter writes one) is held to it by Lumi
+(<code>InstalledLibrary.compareVersions</code>) and is refused with the same message when ours differs.</li>
+<li><strong>A piece HVL does not offer</strong> (D-006, D-123) inside an imported activity: unchanged (D-124). The activity
+opens so the author can take the piece out, and the save refuses it.</li>
+<li><code>hvl:package-library-version-mismatch</code> and its text are removed. The upload tab&#39;s text says which files work,
+and the notice after an upload asks the author to look the activity over before saving.</li>
+<li>An administrator&#39;s import is unchanged: the build-secret scan, the audit row, then Lumi&#39;s install.</li>
+<li><strong>Steps 76 and 77 share one pull request and one full gate,</strong> with the documents-only step 79. D-160&#39;s working
+rule keeps a full-gate step in a pull request of its own; the owner approved the sharing with the plan
+(2026-12-03), since both steps are about what a teacher brings from H5P.com.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li>Keeping the exact patch version: no real file passes, and it protects nothing.</li>
+<li>Accepting only an older patch (Q9 as it was asked): H5P.com runs ahead of our pinned set, so a newer patch is
+as common, and no code comes in either way.</li>
+<li>Accepting another minor version and upgrading the content: H5P&#39;s upgrade scripts run in the editor&#39;s browser
+and only upwards; it would be a design of its own.</li>
+<li>Installing a package&#39;s libraries for authors: <a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a>, and only <code>admin</code> holds <code>GeneralPermission.*</code>.</li>
+<li>Making Lumi ignore a patch version that a dependency states: no exporter writes one, and refusing is the safe
+reading of a hand-made file.</li>
+<li>Refusing a package that brings changed library code under an installed version, as the old rule in effect
+did: the server would have to compare code it otherwise never unpacks, to refuse something that cannot run.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> a teacher&#39;s file from H5P.com comes in when its types have our major and minor versions. When
+H5P.com has moved a type to a higher minor version than ours, the file is refused with a message that names
+the type, and the answer is a controlled update of the content types (<a class="req-ref" href="#r-H5P-011"><code>H5P-011</code></a>). Content made with a newer
+patch can lose a setting the installed version does not know; the author is asked to look the activity over,
+and is not told how many values were left out. Library code in a package is passed over without a message.</li>
+<li><strong>Test:</strong> <code>[SEC-003]</code> in <code>test/h5p/HvlH5PEditor.upload.test.ts</code>, <code>test/h5p/libraries/packageManifest.test.ts</code>,
+<code>test/h5p/libraries/packageLibraryCheck.test.ts</code> and <code>test/http/packageImport.int.test.ts</code>: a package whose
+libraries have a newer and an older patch comes in; the library store holds the same files afterwards, also
+when the package&#39;s code differs; another minor version, and a piece that is not installed, are refused by
+name; text-form versions are read; a main library missing from the dependencies is refused.</li>
+</ul>
+<h3 id="decisions--d-196--step-77-the-publish-check-names-a-video-whose-address-the-page-will-not-play-data-011-h5p-010" tabindex="-1">D-196 · Step 77: the publish check names a video whose address the page will not play (DATA-011, H5P-010)</h3>
+<ul>
+<li><strong>Context:</strong> HVL uses Panopto, and YouTube may not be used in teaching because of its advertising (the owner,
+2026-12-02). The pages that run H5P already load frames and media only from the addresses HVL lists
+(<code>EXTERNAL_MEDIA_ORIGINS</code>, D-070, <a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a>), so a YouTube link, or a link to any other place, shows the learner
+an empty player. <strong>Nothing told the teacher:</strong> the publish check was silent, and H5P&#39;s own dialog invites the
+link («Paste YouTube link or other video source URL»). The second of the owner&#39;s real files from H5P.com has a
+YouTube source.</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>A new rule of the validator, <code>V-VID-SOURCE</code>,</strong> severity <em>error</em>, requirement <a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a>. It reads every
+video file of an <code>H5P.InteractiveVideo</code> and an <code>H5P.Video</code> at any depth, and the two end videos of an
+<code>H5P.QuestionSet</code>. A file whose path is an absolute <code>http(s)</code> address with an origin outside the list gets a
+finding on its files field. An uploaded file (a relative path) gets none.</li>
+<li><strong>It decides by the address,</strong> as the player does, and not by the type label H5P stores beside it
+(<code>video/YouTube</code>), which the author&#39;s file controls.</li>
+<li><strong>The list is the page policy&#39;s own.</strong> <code>loadValidationContext</code> passes <code>EXTERNAL_MEDIA_ORIGINS</code> to the validator
+as <code>externalMediaOrigins</code> (the validator stays pure, D-073), so the check and the page cannot disagree.</li>
+<li><strong>Two messages</strong> in nn, nb and en. For YouTube (<code>youtube.com</code>, <code>youtu.be</code>, <code>youtube-nocookie.com</code> and their
+subdomains): the video is on YouTube, HVL does not use YouTube in teaching, HVL Interaktiv does not play it,
+put the video in Panopto and paste its link. For any other place: the message names the host and says the
+same. Both say that learners will not see the video.</li>
+<li><strong>An error can be acknowledged with a reason</strong> (<a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>), as every error can. The reason does not make the
+video play, and the message says so.</li>
+<li><strong>With an empty list, which is the default, a Panopto link gets the finding too.</strong> That is what the page
+would do. HVL&#39;s Panopto address is open question Q39.</li>
+<li><strong>H5P&#39;s dialog</strong> («Legg til video») no longer invites a YouTube link: the editor&#39;s Nynorsk and Bokmål texts
+name Panopto (<code>content/h5p-tekstar</code>).</li>
+<li>Not changed: the page policy, and saving a draft with such a link (the author must be able to open, repair and
+save an imported activity).</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li>Refusing the save: an imported activity with a YouTube source could then not be kept while it is repaired.</li>
+<li>Severity <em>warning</em>: a warning never blocks, and the learner would meet an empty player.</li>
+<li>Reading the type label: the player ignores it.</li>
+<li>A list of its own for the validator: two lists drift apart.</li>
+<li>A finding for YouTube only: any place outside the list fails in the same way.</li>
+<li>Counting it under <a class="req-ref" href="#r-UD-021"><code>UD-021</code></a>: it is not a universal-design rule, and the rule exists because of <a class="req-ref" href="#r-DATA-011"><code>DATA-011</code></a>&#39;s
+page policy.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> the validator has 24 rules: the eleven of <a class="req-ref" href="#r-UD-021"><code>UD-021</code></a>, <code>V-PLACEHOLDER</code>, <code>V-VID-SOURCE</code> and the
+eleven hints. A published activity with an outside video that is not on the list is held at its next save
+until the video is replaced or the finding acknowledged (D-074). Until Q39 is answered and the address is set
+on the server, no outside video plays and every one is named.</li>
+<li><strong>Test:</strong> <code>[DATA-011]</code> in <code>test/validation/rules/videoSourceRule.test.ts</code> with fixtures under
+<code>test/fixtures/content/V-VID-SOURCE/</code>, <code>test/validation/validateContent.test.ts</code> (the rule list),
+<code>test/config/validationContext.test.ts</code> (one list for the page and the check) and the video journey in
+<code>e2e/journeyVideoPattern.e2e.test.ts</code>; <code>[H5P-010]</code> for the dialog&#39;s texts.</li>
+</ul>
+<h3 id="decisions--d-197--step-79-a-step-that-changes-a-text-people-see-searches-the-browser-tests-for-the-old-text-process-amends-d-160" tabindex="-1">D-197 · Step 79: a step that changes a text people see searches the browser tests for the old text (process; amends D-160)</h3>
+<ul>
+<li><strong>Context:</strong> pull request #66 was red once on GitHub. Step 74 had renamed a button of the editor, and a browser
+test elsewhere still looked for the old name. The targeted check (D-160) runs the tests of the changed files and
+of the code they touch (<code>vitest related</code>), and a browser test is tied to a text by its words, not by an import,
+so the check here passed.</li>
+<li><strong>Decision:</strong> one more line in the targeted check (<code>docs/EVALUATOR-GUIDE.md</code> §5.2) and in the step routine
+(<code>.claude/skills/hvl-step/SKILL.md</code>): <strong>a step that changes a text people see searches the browser tests
+(<code>*.browser.int.test.ts</code>, <code>apps/server/e2e/</code>, <code>apps/server/a11y/</code>, and their support files) for the old text and
+runs every file that names it</strong>, before the push. The step&#39;s entry in <code>PROGRESS.md</code> names the files, or says
+that none names the text.</li>
+<li><strong>Rejected:</strong> the full gate for every text change (most change one label); generating the tests&#39; texts from the
+locale files everywhere (many tests do; the ones that read H5P&#39;s own texts cannot).</li>
+<li><strong>Consequences:</strong> a renamed label costs one search. A test that builds the text from parts is not found by it;
+GitHub&#39;s run still is the last word.</li>
+<li><strong>Test:</strong> none of its own (a working rule); the two documents are read by <code>npm run doc:lint</code> and the tools tests.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -17447,7 +17652,7 @@ pieces, after accessibility tests; a list of what to look at again after finishi
 activities from H5P.com: a file whose building blocks differ only in the last digit of a version is taken in
 (content only), with a clear message when a video&#39;s source is one HVL does not allow. Two real files from
 H5P.com were read: both would be refused today for that last digit alone. HVL&#39;s Panopto address is still needed
-(Q17).</li>
+(Q39).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
 load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
 can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -18502,7 +18707,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q8</td><td>Decide whether &quot;(formativ)&quot; may appear in Canvas assignment names (<a class="req-ref" href="#r-LTI-013"><code>LTI-013</code></a>)</td><td>HVL / ALU</td><td>S6</td></tr>
 <tr>
-<td>Q9</td><td><a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a> refuses a package whose library has a different patch version. Most <code>.h5p</code> files exported elsewhere differ in patch version. May an <em>older</em> patch be accepted for a content-only import? S2 follows the spec strictly</td><td>HVL / ALU</td><td>Pilot</td></tr>
+<td>Q9</td><td><del><a class="req-ref" href="#r-SEC-003"><code>SEC-003</code></a> refuses a package whose library has a different patch version. Most <code>.h5p</code> files exported elsewhere differ in patch version. May an <em>older</em> patch be accepted for a content-only import? S2 follows the spec strictly</del> Resolved 2026-12-03 by the owner, who leads ALU (D-195): yes, and a newer patch too. A package is taken in when its libraries have our major and minor version; only the content is installed, as before, and it is fitted to the installed version</td><td>—</td><td>—</td></tr>
 <tr>
 <td>Q10</td><td>Confirm that the ten seed packages may be committed to the repository (D-042 size rule; H5P libraries are mostly MIT)</td><td>Repository owner</td><td>S2</td></tr>
 <tr>
@@ -18567,6 +18772,10 @@ log, «2026-11-06 · S6 gate»)</li>
 <td>Q37</td><td>HVL&#39;s network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace&#39;s editor (<code>*.github.dev</code>) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow <code>github.dev</code>, <code>*.github.dev</code> and <code>*.app.github.dev</code>, or say which network staff and the bachelor students should use for the preview (<code>.devcontainer/README.md</code>)</td><td>HVL IT</td><td>Nothing in the code; trying the preview from HVL&#39;s network</td></tr>
 <tr>
 <td>Q38</td><td>One word for one thing in the H5P texts (<code>content/h5p-tekstar</code>, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field&#39;s «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row&#39;s column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set&#39;s text editor should be translated (its <code>:tip</code> and <code>:feedback</code> marks must stay)</td><td>ALU and HVL&#39;s language advisers, with Q2 and Q17</td><td>Nothing in the code; the drafts stay drafts until they are read</td></tr>
+<tr>
+<td>Q39</td><td>HVL&#39;s Panopto address (for example <code>hvl.cloud.panopto.eu</code>; the owner, 2026-12-02: HVL uses Panopto, and YouTube may not be used in teaching). Until it is set on the server (<code>EXTERNAL_MEDIA_ORIGINS</code>, and <code>CAPTIONED_MEDIA_ORIGINS</code> if every video there is captioned), no Panopto video plays, and the publish check names each one (<code>V-VID-SOURCE</code>, D-196). Also needed: one real Panopto link to try an Interactive Video with, and whether a Panopto video can be shared so that it plays without the student signing in to Panopto inside the frame</td><td>The owner, HVL IT</td><td>Panopto in Interactive Video</td></tr>
+<tr>
+<td>Q40</td><td>The names of the menus in HVL&#39;s Canvas for the help page&#39;s click-by-click steps (step 78): two screenshots are enough, of «add an item to a module» with the external tool, and of an assignment with «external tool» as its submission type. Until then the help page describes the path in general words</td><td>The owner</td><td>Nothing in the code; the help page&#39;s wording</td></tr>
 </tbody></table></div>
 <h3 id="progress--risk-register" tabindex="-1">Risk register</h3>
 <div class="table-wrap" role="region" aria-label="Table 4, Risk register" tabindex="0"><table><thead><tr>

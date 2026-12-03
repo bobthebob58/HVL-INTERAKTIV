@@ -305,6 +305,13 @@ Student-facing pages load no third-party scripts, fonts, analytics or embeds oth
 author has explicitly added (e.g. a Panopto video). Fonts are self-hosted. A
 `Content-Security-Policy` enforces this.
 - **Verify:** Playwright test records all network requests on a seed activity and asserts first-party only.
+- **Amended (D-196, 2026-12-03):** the author is told before publishing. The publish check reads the list the page
+  policy uses (`EXTERNAL_MEDIA_ORIGINS`), and a video whose address has an origin outside it is the error
+  `V-VID-SOURCE` (`PROD-003`): for YouTube a message that says HVL does not use YouTube in teaching, for any other
+  place a message that names the host; both say that learners will not see the video. It decides by the address,
+  not by the type label stored beside it. With an empty list every outside video is named, a Panopto one too
+  (open question Q39). The page policy is unchanged. Tests: `[DATA-011]` in
+  `test/validation/rules/videoSourceRule.test.ts` and `test/config/validationContext.test.ts`.
 
 #### DATA-012 · MUST · S6 · Minimal xAPI storage
 For each statement, store only: `contentId`, `subContentId?`, `contentVersion`, `contextId?`,
