@@ -17,7 +17,7 @@ not from ALU's own documents, which have not arrived yet (Q2). Nobody at ALU has
 has tried the patterns. Until then the studio pages show a banner saying that the texts are proposals ALU has not
 approved.
 
-We ask ALU to **confirm, correct or reject** each item in §3–§9, and pilot teachers to **try the patterns** (§6.3).
+We ask ALU to **confirm, correct or reject** each item in §3–§9b, and pilot teachers to **try the patterns** (§6.3).
 Every item says where the text lives and how to change it. Most of it is in `content/`, which ALU edits without
 code (D-082); a few texts are in the web app's language files and need a developer (§8, §9).
 
@@ -316,6 +316,36 @@ drafts (`status: draft`) for **HVL's language advisers** and ALU (Q2, Q17); how 
 Texts must stay plain: no `<`, `>` or straight `"` (use «»); `npm run content:check` says which line breaks a rule.
 Once reviewed, the texts can also go to H5P's own language files, so every H5P user gets them (D-112).
 
+## 9b. Added in step 78: the advice on the help page (`/hjelp`)
+
+Added on 2026-12-03 (step 78, D-198, `PROD-018`). The help page now says which content type suits what, how to put
+several tasks into one activity, and gives two pieces of advice and two definitions. The facts on the page (what
+Canvas does, which files can be brought in) were written from the code and read against it by independent readers in
+three rounds; tests hold the names the page quotes, the size limit it gives, the form of a version, that every text is on
+the page and that the sentences on what the service does not do are there, not that each sentence is true. **The advice below is a draft for ALU to confirm, correct or reject.**
+
+| Text on the page (Nynorsk heading) | Keys | Questions |
+|---|---|---|
+| «Kva type passar til kva?»: one or two sentences per content type, on what it is and what it suits («Passar til …») | `help.typesIntro`, `help.type.*` (ten texts) | Is each purpose right for teaching at HVL? Is the order right (from one task to many)? Is «Interaktiv video … passar til forarbeid» too narrow? |
+| «Vil du setje saman fleire oppgåver?»: when to pick Interaktiv bok, Kolonne, Spørsmålssett or Kurspresentasjon | `help.combineIntro`, `help.combine.*` (four texts), `help.combineMore` | Is the rule of thumb right (much material: Interaktiv bok; little: Kolonne; questions only: Spørsmålssett; slides: Kurspresentasjon)? |
+| «Gode råd når du lagar oppgåver»: «Feil er læring» (answer options that show common misunderstandings, feedback on each option) and «Hald oppgåvene små» | `help.adviceHeading`, `help.advice.*` | Are these the two pieces of advice ALU wants first? Is the wording ALU's own? Should a source be named? |
+| «To omgrep»: «Asynkron undervisning» and «Formativ vurdering (undervegsvurdering)» | `help.termsHeading`, `help.term.*` | Are the definitions the ones ALU uses? Should «formativ vurdering» or «undervegsvurdering» stand first? |
+
+**Where:** `apps/web/src/i18n/locales/{nn,nb,en}.json`, under `help`. The names of the content types come from
+`contentType.*` in the same files, so a type has one name in the web app (H5P's editor may name it otherwise:
+in English its list calls «Kolonne» «Page», and the purpose text says so).
+
+**How:** as in §8, a developer changes the three files together. The tests in
+`apps/web/test/features/HelpSections.test.tsx` hold the names and the page's order. Of the advice they hold five
+things: each type's purpose is a text of its own of at least 40 characters, under its own type; the sentence after
+the four combining types names «Interaktiv video» and «Forgreina scenario» by the app's names; a purpose names its
+type as the editor's list does where that name differs (in English, «Page» for Kolonne;
+`apps/server/test/web/helpPageNames.test.ts`); the purpose of «Bilete med klikkpunkt» keeps that the type gives no
+points (`apps/web/test/features/HelpTextsShown.test.ts`); and two headings are quoted by other tests in Nynorsk, «Kva type
+passar til kva?» (`apps/web/test/features/NewActivityView.test.tsx`) and «Vil du setje saman fleire oppgåver?»
+(`apps/server/test/web/helpPage.browser.int.test.ts`), so a new wording of either changes that test too. Any other
+change of wording needs no change of test.
+
 ## 10. Checklist and outcome
 
 Fill in one row per item as the review goes. Outcome: *Approved*, *Approved with changes*, *Not approved* (say what
@@ -340,6 +370,7 @@ is needed) or *Not reviewed*.
 | 15 | H5P texts, nn (§9a), with HVL's language advisers | | | | | |
 | 16 | H5P texts, nb (§9a), with HVL's language advisers | | | | | |
 | 17 | Video guidance, nn, nb and en, and the Panopto address (§9a) | | | | | |
+| 18 | The advice on the help page, nn, nb and en (§9b) | | | | | |
 
 When the review is complete:
 1. Merge the pull requests listed above.
