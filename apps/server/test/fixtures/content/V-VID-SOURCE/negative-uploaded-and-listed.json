@@ -1,0 +1,174 @@
+{
+  "description": "HVL’s Panopto is listed: an uploaded video, a link to the listed Panopto (also written with capital letters in the scheme and host), a video element with no source yet, a text that links to YouTube, and an uploaded video with a YouTube link and a file on another site after it (H5P plays the first file). No video the page would refuse.",
+  "mainLibrary": "H5P.Column 1.18",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "context": {
+    "externalMediaOrigins": ["https://hvl.cloud.panopto.eu"]
+  },
+  "params": {
+    "content": [
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "videos/klipp-1a2b.mp4",
+                "mime": "video/mp4"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000148",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://hvl.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=8f0c2b1e-0000-4000-8000-000000000000",
+                "mime": "video/Panopto"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000149",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "HTTPS://HVL.Cloud.Panopto.eu/Panopto/Pages/Viewer.aspx?id=2",
+                "mime": "video/Panopto"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000150",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000151",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.AdvancedText 1.1",
+          "params": {
+            "text": "<p>Sjå òg <a href=\"https://www.youtube.com/watch?v=aqz-KE-bpKQ\">filmen om H5P på YouTube</a>.</p>"
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000152",
+          "metadata": {
+            "contentType": "Text",
+            "license": "U",
+            "title": "Tekst"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "videos/klipp-1a2b.mp4",
+                "mime": "video/mp4"
+              },
+              {
+                "path": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+                "mime": "video/YouTube"
+              },
+              {
+                "path": "https://cdn.example.org/klipp-hd.mp4",
+                "mime": "video/mp4"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000153",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      }
+    ]
+  },
+  "expected": []
+}

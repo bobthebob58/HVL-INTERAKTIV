@@ -1,0 +1,112 @@
+{
+  "description": "Three H5P.Video in a Column that are on YouTube by their address while the type label says otherwise or nothing: a short link labelled mp4, a no-cookie embed with no label, and a link typed without https://. YouTube is listed as a media origin and is named all the same.",
+  "mainLibrary": "H5P.Column 1.18",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "context": {
+    "externalMediaOrigins": ["https://www.youtube.com", "https://youtu.be"]
+  },
+  "params": {
+    "content": [
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://youtu.be/aqz-KE-bpKQ",
+                "mime": "video/mp4"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000140",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000141",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "WWW.YouTube.com/watch?v=aqz-KE-bpKQ",
+                "mime": "video/unknown"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000142",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "path": "content[0].content.params.sources",
+      "message": "V-VID-SOURCE.youtube"
+    },
+    {
+      "path": "content[1].content.params.sources",
+      "message": "V-VID-SOURCE.youtube"
+    },
+    {
+      "path": "content[2].content.params.sources",
+      "message": "V-VID-SOURCE.youtube"
+    }
+  ]
+}

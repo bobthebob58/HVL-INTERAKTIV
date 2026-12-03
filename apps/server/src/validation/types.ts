@@ -3,7 +3,7 @@
  * given.
  *
  * Why: the validator is pure (UD-020, D-073), and the publish API, the findings API and the tests all depend on the
- *      same shapes. Configuration (hint thresholds, captioned media origins) is loaded once at start-up outside
+ *      same shapes. Configuration (hint thresholds, the two lists of media origins) is loaded once at start-up outside
  *      this folder and passed in, so the function itself never reads a file or the environment.
  * Spec: UD-020, UD-021, PED-020
  * Invariants:
@@ -11,7 +11,7 @@
  *     `questions[2].params.answers[1].tipsAndFeedback.chosenFeedback`; the empty string means the activity as a
  *     whole, and `metadata.<field>` points into the metadata instead.
  *   - `requirement` is `UD-021` for the `V-*` rules of UD-021, `PROD-001` for V-PLACEHOLDER (pattern guidance,
- *     D-086) and `PED-020` for `PED-H*` rules.
+ *     D-086), `DATA-011` for V-VID-SOURCE (a video the page will not play, D-196) and `PED-020` for `PED-H*` rules.
  *   - `message` is plain language in the requested locale and says what to do.
  * Collaborators: ./validateContent.ts, ../http/api (findings and publish), ../config/validationContext.ts.
  * Tests: types only, checked by the compiler wherever they are used.
@@ -26,7 +26,8 @@ export interface Finding {
   readonly ruleId: string;
   readonly severity: FindingSeverity;
   /**
-   * The spec ID the rule implements: `UD-021`, `PED-020` or `PROD-001` (V-PLACEHOLDER); `SEC-005` for `V-SIZE`,
+   * The spec ID the rule implements: `UD-021`, `PED-020`, `PROD-001` (V-PLACEHOLDER) or `DATA-011` (V-VID-SOURCE);
+   * `SEC-005` for `V-SIZE`,
    * which the guard in front of the validator gives (../content/boundedValidator.ts).
    */
   readonly requirement: string;
@@ -62,6 +63,11 @@ export interface ValidationContext {
   readonly thresholds: HintThresholds;
   /** Origins whose videos count as captioned (`CAPTIONED_MEDIA_ORIGINS`), e.g. `https://hvl.cloud.panopto.eu`. */
   readonly captionedMediaOrigins: readonly string[];
+  /**
+   * Origins the pages that run H5P play outside media from (`EXTERNAL_MEDIA_ORIGINS`, the page policy's own list,
+   * D-196); empty by default.
+   */
+  readonly externalMediaOrigins: readonly string[];
 }
 
 /** The validator as its callers see it (the publish and findings APIs take it as a dependency). */

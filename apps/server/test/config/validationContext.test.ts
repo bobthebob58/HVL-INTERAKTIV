@@ -1,8 +1,8 @@
 /**
  * Tests for loading the validator's configuration: the hint thresholds from content/laeringsdesign/hint-thresholds.yaml
- * and the captioned media origins from the environment.
+ * and, from the environment, the captioned media origins and the origins the page plays outside media from.
  *
- * Spec: PED-020, UD-020
+ * Spec: PED-020, UD-020, DATA-011
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +14,9 @@ import {
   loadValidationContext,
   parseHintThresholds,
 } from '../../src/config/validationContext.js';
+import { h5pPageCsp } from '../../src/http/h5pPageCsp.js';
 import { HINT_THRESHOLD_KEYS } from '../../src/validation/hintThresholds.js';
+import { validateContent } from '../../src/validation/validateContent.js';
 
 const VALID = [
   'maxVideoMinutes: 15',
@@ -37,22 +39,54 @@ const problemsOf = (yaml: string): readonly string[] => {
   }
 };
 
+const MEDIA_KEYS = ['CAPTIONED_MEDIA_ORIGINS', 'EXTERNAL_MEDIA_ORIGINS'] as const;
+const PANOPTO = 'https://hvl.cloud.panopto.eu';
+const isSourceFinding = (finding: { ruleId: string }): boolean => finding.ruleId === 'V-VID-SOURCE';
+
 const scratch = mkdtempSync(join(tmpdir(), 'hvli-thresholds-'));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
 describe('[PED-020] validation context', () => {
   it('[PED-020] loads the repository file with every threshold and the captioned origins from the environment', () => {
     // Arrange
-    const env = loadEnvPart(['CAPTIONED_MEDIA_ORIGINS'], {
-      CAPTIONED_MEDIA_ORIGINS: 'https://hvl.cloud.panopto.eu',
-    });
+    const env = loadEnvPart(MEDIA_KEYS, { CAPTIONED_MEDIA_ORIGINS: 'https://hvl.cloud.panopto.eu' });
     // Act
     const context = loadValidationContext(env);
     // Assert
     expect(Object.keys(context.thresholds).sort()).toEqual([...HINT_THRESHOLD_KEYS].sort());
     expect(context.thresholds.maxVideoMinutes).toBeGreaterThan(0);
     expect(context.captionedMediaOrigins).toEqual(['https://hvl.cloud.panopto.eu']);
+    expect(context.externalMediaOrigins).toEqual([]);
     expect(Object.isFrozen(context)).toBe(true);
+  });
+
+  it('[DATA-011] hands the validator the list the page policy is built from, so the check and the page agree', () => {
+    // Arrange: one environment, read once, as main.ts hands it to the page policy and to the validator
+    const video = {
+      mainLibrary: 'H5P.InteractiveVideo 1.28',
+      params: {
+        interactiveVideo: { video: { files: [{ path: `${PANOPTO}/Panopto/Pages/Viewer.aspx?id=1` }] } },
+      },
+      metadata: { title: 'T', defaultLanguage: 'nn' },
+      locale: 'nn' as const,
+    };
+    const sourceFindings = (source: NodeJS.ProcessEnv) => {
+      const env = loadEnvPart(MEDIA_KEYS, source);
+      const policy = h5pPageCsp({ externalMediaOrigins: env.EXTERNAL_MEDIA_ORIGINS }, ["'self'"], {
+        player: true,
+      });
+      const findings = validateContent(video, loadValidationContext(env));
+      return { frames: policy.includes(`frame-src ${PANOPTO};`), named: findings.some(isSourceFinding) };
+    };
+    // Act and assert: listed, the page frames it and the check is silent; not listed, neither
+    expect(sourceFindings({ EXTERNAL_MEDIA_ORIGINS: PANOPTO })).toEqual({ frames: true, named: false });
+    expect(sourceFindings({})).toEqual({ frames: false, named: true });
+    expect(loadValidationContext(loadEnvPart(MEDIA_KEYS, { EXTERNAL_MEDIA_ORIGINS: PANOPTO }))).toMatchObject(
+      {
+        externalMediaOrigins: [PANOPTO],
+        captionedMediaOrigins: [],
+      },
+    );
   });
 
   it('[PED-020] accepts comments and decimal minutes', () => {
@@ -103,7 +137,7 @@ describe('[PED-020] validation context', () => {
     // Arrange
     const bad = join(scratch, 'bad.yaml');
     writeFileSync(bad, VALID.replace('maxVideoMinutes: 15', 'maxVideoMinutes: -1'));
-    const env = { CAPTIONED_MEDIA_ORIGINS: [] };
+    const env = { CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] };
     // Act and assert
     expect(() => loadValidationContext(env, join(scratch, 'missing.yaml'))).toThrow(
       /missing\.yaml[\s\S]*ENOENT/,

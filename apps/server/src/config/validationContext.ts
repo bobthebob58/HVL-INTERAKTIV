@@ -1,18 +1,20 @@
 /**
  * validationContext — loads the pre-publish validator's configuration once at start-up: the pedagogical hint
- * thresholds from `content/laeringsdesign/hint-thresholds.yaml`, checked with zod, and the captioned media origins
- * from `CAPTIONED_MEDIA_ORIGINS`.
+ * thresholds from `content/laeringsdesign/hint-thresholds.yaml`, checked with zod, the captioned media origins
+ * from `CAPTIONED_MEDIA_ORIGINS`, and the origins the page plays outside media from (`EXTERNAL_MEDIA_ORIGINS`).
  *
  * Why: the validator is pure and takes its configuration as an argument (D-073). ALU edits the thresholds without
  *      code (spec 04 §5), so a typo or an impossible value must stop the server at boot with a message that names
  *      the key, instead of silently switching a hint off.
- * Spec: PED-020, UD-020
+ * Spec: PED-020, UD-020, DATA-011
  * Invariants:
+ *   - The validator gets the same `EXTERNAL_MEDIA_ORIGINS` the page policy is built from: V-VID-SOURCE and the
+ *     page read one list of the places outside video may come from (D-196).
  *   - Every key in `HINT_THRESHOLD_KEYS` is required; unknown and repeated keys are refused, by name.
  *   - Values are range-checked; `minDecisionPoints` may not exceed `maxDecisionPoints`.
  *   - The returned context is frozen; the file is read once, synchronously, before the server listens.
  * Collaborators: ../validation/hintThresholds.ts (the keys), ../validation/types.ts (`ValidationContext`),
- *   ./env.ts (`CAPTIONED_MEDIA_ORIGINS`), ../learningDesign/content/yamlContentFile.ts (the YAML reading and
+ *   ./env.ts (the two origin lists), ../learningDesign/content/yamlContentFile.ts (the YAML reading and
  *   problem reporting shared with the studio content, D-082), content/laeringsdesign/README.md (the guide for ALU).
  * Tests: apps/server/test/config/validationContext.test.ts
  */
@@ -95,18 +97,21 @@ export function parseHintThresholds(source: string, file: string = DISPLAY_NAME)
 
 /**
  * Loads the validator's configuration.
- * @param env - The parsed environment (only `CAPTIONED_MEDIA_ORIGINS` is read).
+ * @param env - The parsed environment: `CAPTIONED_MEDIA_ORIGINS`, and `EXTERNAL_MEDIA_ORIGINS`, the list the page
+ *   policy is built from (../h5p/createH5pRuntime.ts), so V-VID-SOURCE names exactly what the page refuses (D-196).
  * @param file - The thresholds file; defaults to the repository's `content/laeringsdesign/hint-thresholds.yaml`.
  * @returns The context for `validateContent` / `createContentValidator`.
  * @throws InvalidValidationContextError when the file is missing, unreadable or invalid.
  * @spec PED-020
+ * @spec DATA-011
  */
 export function loadValidationContext(
-  env: Pick<Env, 'CAPTIONED_MEDIA_ORIGINS'>,
+  env: Pick<Env, 'CAPTIONED_MEDIA_ORIGINS' | 'EXTERNAL_MEDIA_ORIGINS'>,
   file: string = HINT_THRESHOLDS_FILE,
 ): ValidationContext {
   return Object.freeze({
     thresholds: thresholdsOrThrow(readYamlContentFile(file, hintThresholdsSchema), contentDisplayPath(file)),
     captionedMediaOrigins: Object.freeze([...env.CAPTIONED_MEDIA_ORIGINS]),
+    externalMediaOrigins: Object.freeze([...env.EXTERNAL_MEDIA_ORIGINS]),
   });
 }

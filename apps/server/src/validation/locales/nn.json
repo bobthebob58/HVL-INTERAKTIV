@@ -44,6 +44,11 @@
     "videoMissing": "Den interaktive videoen har ingen video enno. Legg til ein video. Utan han ser studentane berre ei feilmelding på engelsk.",
     "backgroundImageMissing": "«Bilete med klikkpunkt» har ikkje noko bakgrunnsbilete enno. Legg til eit bilete. Utan det ser studentane berre ei feilmelding på engelsk."
   },
+  "V-VID-SOURCE": {
+    "youtube": "Videoen ligg på YouTube. HVL bruker ikkje YouTube i undervisinga, og HVL Interaktiv spelar ikkje av video derifrå. Studentane får ikkje sjå videoen. Legg videoen i Panopto og lim inn lenkja.",
+    "panoptoNotListed": "Videoen ligg i Panopto på {{address}}, men den adressa er ikkje sett opp i HVL Interaktiv. Studentane får ikkje sjå videoen. Be ein administrator om å leggje til adressa, eller last opp videofila her.",
+    "otherHost": "Videoen ligg på {{address}}, og HVL Interaktiv spelar ikkje av video derifrå. Studentane får ikkje sjå videoen. Legg videoen i Panopto og lim inn lenkja, eller last opp videofila her."
+  },
   "PED-H01": {
     "tooLong": "Videoen er minst {{minutes}} minutt lang (tilrådd høgst {{max}}). Del han i bolkar på 6–9 minutt, slik at studentane held på merksemda (Guo, Kim & Rubin 2014)."
   },

@@ -185,9 +185,10 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 #### A2. Uploads and the files origin (about 2,800 lines; estimate 4 days)
 
 **Paths:** `security/` (`FileTypeSniffer.ts`, `sniff/`, `zipEntryGuard.ts`,
-`ContentFileHeaders.ts`, `malware/`), `http/multipartUpload.ts`, `http/filesOriginRouter.ts`,
+`ContentFileHeaders.ts`, `malware/`), `http/multipartUpload.ts`, `http/multipartTextField.ts`, `http/filesOriginRouter.ts`,
 `http/routes/signedFileRoutes.ts`, `http/routes/signedUploadRoutes.ts`, `h5p/HvlUrlGenerator.ts`, `h5p/contentFileGrants.ts`,
-`h5p/libraries/packageLibraryCheck.ts`, `h5p/libraries/packageContentFileTypes.ts`, `config/filesOrigin.ts`.
+`h5p/libraries/packageLibraryCheck.ts`, `h5p/libraries/packageMainLibrary.ts`, `h5p/libraries/packageContentFileTypes.ts`,
+`config/filesOrigin.ts`.
 
 **Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi 10.0.4, so this code is the defence (D-003).
 
@@ -202,7 +203,7 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
       `sandbox` policy (`security/ContentFileHeaders.ts`).
 - [ ] A file whose bytes do not match its extension is refused (`SEC-002`).
 - [ ] Zip-slip, absolute paths, links, duplicate names and size bombs are refused before extraction (`SEC-005`).
-- [ ] An author's package cannot install or change library code (`SEC-003`).
+- [ ] An author's package cannot install or change library code, whatever version it carries (`SEC-003`, D-195).
 - [ ] The files host serves only `GET` and `HEAD` with a signed grant of the path's own kind (player, editor, upload;
       and the CORS preflight), reads no cookie, session, ltik or `Authorization` header, and answers 404 to everything
       else; the app host answers 404 on those paths (`SEC-004`; `http/filesOriginRouter.ts`, `http/createH5pRouter.ts`).

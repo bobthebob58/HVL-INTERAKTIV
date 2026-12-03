@@ -1,0 +1,43 @@
+{
+  "description": "A Panopto link while EXTERNAL_MEDIA_ORIGINS is empty (the default): the page would not play it.",
+  "mainLibrary": "H5P.InteractiveVideo 1.28",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "params": {
+    "interactiveVideo": {
+      "video": {
+        "files": [
+          {
+            "path": "https://hvl.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=8f0c2b1e-0000-4000-8000-000000000000",
+            "mime": "video/Panopto"
+          }
+        ],
+        "startScreenOptions": {
+          "title": "Video",
+          "hideStartTitle": false
+        },
+        "textTracks": {
+          "videoTrack": [],
+          "defaultTrackLabel": "Nynorsk"
+        }
+      },
+      "assets": {
+        "interactions": [],
+        "bookmarks": [],
+        "endscreens": []
+      }
+    },
+    "override": {
+      "showSolutionButton": "on",
+      "retryButton": "on"
+    }
+  },
+  "expected": [
+    {
+      "path": "interactiveVideo.video.files",
+      "message": "V-VID-SOURCE.panoptoNotListed"
+    }
+  ]
+}

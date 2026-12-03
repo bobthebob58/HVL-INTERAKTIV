@@ -15,7 +15,7 @@ import { validateContent } from '../../src/validation/validateContent.js';
 import { describeWithRealPackages, packageExamples } from '../support/realPackages.js';
 
 const EXAMPLES_DIR = fileURLToPath(new URL('../../../../tools/h5p-libraries/examples', import.meta.url));
-const context = loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [] });
+const context = loadValidationContext({ CAPTIONED_MEDIA_ORIGINS: [], EXTERNAL_MEDIA_ORIGINS: [] });
 
 interface Example {
   readonly mainLibrary: string;

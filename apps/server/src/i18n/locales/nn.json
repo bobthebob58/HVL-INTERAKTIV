@@ -40,8 +40,7 @@
     },
     "package": {
       "notH5p": "Fila er ikkje ei H5P-pakke (.h5p).",
-      "librariesNotInstalled": "Pakka treng innhaldstypar som ikkje er installerte: {{libraries}}. Be ein administrator om å installere dei.",
-      "libraryVersionMismatch": "Pakka inneheld ein annan versjon av {{libraries}} enn den som er installert. Be ein administrator om å sjå på pakka.",
+      "librariesNotInstalled": "Pakka treng innhaldstypar som HVL Interaktiv ikkje har i den versjonen: {{libraries}}. Ingenting vart importert. Be ein administrator om å sjå på det, eller lag aktiviteten på nytt her.",
       "svgNotAccepted": "Pakka inneheld SVG-biletet «{{entry}}». SVG-filer kan ikkje brukast i HVL Interaktiv, så ingenting vart importert. Byt ut biletet med ei PNG-fil i aktiviteten pakka kjem frå, og importer pakka på nytt.",
       "fileNotAllowed": "Pakka inneheld fila «{{entry}}». Filtypen «.{{extension}}» er ikkje tillaten, så ingenting vart importert.",
       "fileWithoutType": "Pakka inneheld fila «{{entry}}», som ikkje har nokon filtype. Slike filer er ikkje tillatne, så ingenting vart importert.",

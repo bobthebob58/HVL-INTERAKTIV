@@ -4,7 +4,7 @@
  *
  * Why: UD-020 puts each rule in its own file under ./rules/; one interface lets the engine run them all the same
  *      way and lets the tests check, for every rule, its fixtures and that its messages exist in nn, nb and en.
- * Spec: UD-020, UD-021, PED-020, PROD-001
+ * Spec: UD-020, UD-021, PED-020, PROD-001, DATA-011
  * Invariants:
  *   - A rule's `check` is pure: it reads the scope and returns hits, nothing else.
  *   - Every hit's `message` is one of the rule's `messages`.
@@ -42,8 +42,11 @@ export interface RuleHit {
 export interface ValidationRule {
   /** e.g. `V-IMG-ALT` or `PED-H05`. */
   readonly id: string;
-  /** The requirement the rule implements: `UD-021`, `PED-020`, or `PROD-001` for V-PLACEHOLDER (D-086). */
-  readonly requirement: 'UD-021' | 'PED-020' | 'PROD-001';
+  /**
+   * The requirement the rule implements: `UD-021`, `PED-020`, `PROD-001` for V-PLACEHOLDER (D-086), or `DATA-011`
+   * for V-VID-SOURCE (D-196).
+   */
+  readonly requirement: 'UD-021' | 'PED-020' | 'PROD-001' | 'DATA-011';
   readonly severity: FindingSeverity;
   /** Every message key the rule may report. */
   readonly messages: readonly ValidationMessageKey[];
@@ -67,7 +70,7 @@ export const nodesOf = (scope: RuleScope, ...machineNames: readonly string[]): r
 /**
  * Builds what the rules see of one activity.
  * @param input - The activity: main library, parameters and metadata.
- * @param context - Hint thresholds and captioned media origins.
+ * @param context - Hint thresholds and the two lists of media origins.
  * @param read - The run's text reader; a new one unless a test passes its own.
  * @returns The scope, with the walked nodes.
  * @spec UD-020

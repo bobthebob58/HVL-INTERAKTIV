@@ -39,6 +39,7 @@ export const TEST_CONTEXT: ValidationContext = {
     maxChapterWordsWithoutInteraction: 1500,
   },
   captionedMediaOrigins: [],
+  externalMediaOrigins: [],
 };
 
 /** An expected hit: where, and which message key. */
@@ -54,8 +55,11 @@ export interface RuleFixture {
   readonly description: string;
   readonly mainLibrary: string;
   readonly metadata: ValidationMetadata;
-  /** Overrides of TEST_CONTEXT, e.g. captioned origins. */
-  readonly context?: { readonly captionedMediaOrigins?: readonly string[] };
+  /** Overrides of TEST_CONTEXT: the origins counted as captioned, and the origins the page plays media from. */
+  readonly context?: {
+    readonly captionedMediaOrigins?: readonly string[];
+    readonly externalMediaOrigins?: readonly string[];
+  };
   readonly params: unknown;
   readonly expected: readonly ExpectedHit[];
 }
@@ -101,6 +105,7 @@ export function fixturesOf(ruleId: string): RuleFixture[] {
 export const contextOf = (fixture: RuleFixture): ValidationContext => ({
   ...TEST_CONTEXT,
   captionedMediaOrigins: fixture.context?.captionedMediaOrigins ?? TEST_CONTEXT.captionedMediaOrigins,
+  externalMediaOrigins: fixture.context?.externalMediaOrigins ?? TEST_CONTEXT.externalMediaOrigins,
 });
 
 /**

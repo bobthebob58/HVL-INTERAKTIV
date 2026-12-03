@@ -1,0 +1,65 @@
+{
+  "description": "A QuestionSet whose «passed» video is a file on another site and whose «failed» video is a YouTube link.",
+  "mainLibrary": "H5P.QuestionSet 1.21",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "params": {
+    "introPage": {
+      "showIntroPage": false
+    },
+    "progressType": "dots",
+    "passPercentage": 50,
+    "questions": [
+      {
+        "library": "H5P.MultiChoice 1.16",
+        "params": {
+          "question": "<p>Kva er H5P?</p>",
+          "answers": [
+            {
+              "text": "<div>Eit verktøy</div>",
+              "correct": true
+            },
+            {
+              "text": "<div>Ein video</div>",
+              "correct": false
+            }
+          ]
+        },
+        "subContentId": "00000000-0000-4000-8000-000000000143",
+        "metadata": {
+          "contentType": "Multiple Choice",
+          "license": "U",
+          "title": "Spørsmål"
+        }
+      }
+    ],
+    "endGame": {
+      "showResultPage": true,
+      "showAnimations": true,
+      "successVideo": [
+        {
+          "path": "https://video.example.org/bra.mp4",
+          "mime": "video/mp4"
+        }
+      ],
+      "failVideo": [
+        {
+          "path": "https://m.youtube.com/watch?v=aqz-KE-bpKQ",
+          "mime": "video/YouTube"
+        }
+      ]
+    }
+  },
+  "expected": [
+    {
+      "path": "endGame.failVideo",
+      "message": "V-VID-SOURCE.youtube"
+    },
+    {
+      "path": "endGame.successVideo",
+      "message": "V-VID-SOURCE.otherHost"
+    }
+  ]
+}

@@ -12,19 +12,24 @@
  *   - Every temporary upload folder is removed after the request, whatever happens.
  *   - An author's file uploads and package imports are counted before the body is read; past a limit the answer is
  *     429 `hvl:rate-limited` with `Retry-After` (../h5pRouteLimits.ts, D-120).
- *   - Pasted content (`action=filter`) past the limits for one activity is 400 before Lumi reads it
- *     (./contentSaveBodies.ts, D-126).
+ *   - `action=filter` is the editor's second request after a package upload: it sends the uploaded content back
+ *     to be fitted, as multipart form data with the one field `libraryParameters` (../multipartTextField.ts,
+ *     D-195); an urlencoded form is read too. It is the one action Lumi's endpoint does not answer: the content
+ *     is checked, held to the limits for one activity and cleaned as an upload's is, and answered in Lumi's
+ *     form (./contentSaveBodies.ts, ../../h5p/editorFormReads.ts; D-124, D-126).
  *   - A request names exactly one action that Lumi's endpoint knows for its method; any other is 400 before a
  *     body is read. Lumi answers an unknown POST action with status 500, which a signed-in author could raise,
  *     and have logged as a server fault, at will (D-142).
  *   - An upload is handled inside `scanningFor(accountId, …)`, so the malware scan knows whose files it scans and
  *     hands its turns out person by person (../../security/malware/scanOwner.ts, D-143).
- * Collaborators: ../multipartUpload.ts, ../requestBodies.ts, ../h5pLocals.ts, ../h5pRouteLimits.ts,
- *   ./contentSaveBodies.ts, ../../security/malware/scanOwner.ts, Lumi's H5PAjaxEndpoint.
+ * Collaborators: ../multipartUpload.ts, ../multipartTextField.ts, ../requestBodies.ts, ../h5pLocals.ts,
+ *   ../h5pRouteLimits.ts, ./contentSaveBodies.ts, ../../security/malware/scanOwner.ts, Lumi's H5PAjaxEndpoint.
  * Tests: apps/server/test/http/ajax.int.test.ts, apps/server/test/http/editorUpload.int.test.ts,
- *   apps/server/test/http/uploadLimits.int.test.ts, apps/server/test/http/contentBudget.int.test.ts
+ *   apps/server/test/http/uploadLimits.int.test.ts, apps/server/test/http/contentBudget.int.test.ts,
+ *   apps/server/test/http/uploadedContentFilter.int.test.ts, apps/server/e2e/importPackage.e2e.test.ts
  */
 import { Router, type Request, type RequestHandler, type Response } from 'express';
+import { fitUploadedContent } from '../../h5p/editorFormReads.js';
 import { MAX_FILE_SIZE } from '../../h5p/H5pConfigFactory.js';
 import { asAccountUser } from '../../h5p/HvlH5pUser.js';
 import { isLocale, t, type Locale } from '../../i18n/translate.js';
@@ -33,9 +38,10 @@ import { HttpError } from '../HttpError.js';
 import { requireActor, requireRole } from '../h5pLocals.js';
 import type { H5pRouteDeps } from '../h5pRouteDeps.js';
 import { refuseWhenLimited } from '../h5pRouteLimits.js';
+import { isMultipartForm, readMultipartField } from '../multipartTextField.js';
 import { readMultipart } from '../multipartUpload.js';
 import { formBody } from '../requestBodies.js';
-import { assertPasteWithinLimits } from './contentSaveBodies.js';
+import { filterRequest } from './contentSaveBodies.js';
 
 const editorLanguage = (req: Request, res: Response): Locale => {
   const asked = typeof req.query.language === 'string' ? req.query.language : '';
@@ -43,6 +49,15 @@ const editorLanguage = (req: Request, res: Response): Locale => {
 };
 
 const queryString = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
+
+/** The largest `libraryParameters` field of `action=filter`, in bytes: the limit of the urlencoded form too. */
+const FILTER_FIELD_BYTES = 20 * 1024 * 1024;
+
+/** The body of `action=filter`: the form data H5P's editor sends after an upload, or an urlencoded form. */
+const filterBody = async (req: Request): Promise<unknown> =>
+  isMultipartForm(req)
+    ? { libraryParameters: await readMultipartField(req, 'libraryParameters', FILTER_FIELD_BYTES) }
+    : req.body;
 
 /** The actions Lumi's H5PAjaxEndpoint knows (`getAjax`, `postAjax`), by method. */
 const KNOWN_ACTIONS: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -122,19 +137,16 @@ export function ajaxRoutes(deps: H5pRouteDeps): Router {
     const action = queryString(req.query.action) ?? '';
     const user = asAccountUser(requireActor(res));
     const language = editorLanguage(req, res);
+    if (action === 'filter') {
+      // SECURITY: the editor builds its form from this answer. Lumi's own reads the content unchecked; ours gives
+      // it the checks and the cleaning of an upload (D-195, D-124).
+      const sent = filterRequest(await filterBody(req));
+      res.json({ success: true, data: await fitUploadedContent(deps.editor, sent) });
+      return;
+    }
     if (!isUpload(req)) {
-      // SECURITY: Lumi cleans pasted content as it comes; it is held to the limits for one activity first (D-126).
-      if (action === 'filter') assertPasteWithinLimits(req.body);
-      res.json(
-        await deps.ajax.postAjax(
-          action,
-          req.body as never,
-          language,
-          user,
-          undefined,
-          queryString(req.query.id),
-        ),
-      );
+      const id = queryString(req.query.id);
+      res.json(await deps.ajax.postAjax(action, req.body as never, language, user, undefined, id));
       return;
     }
     const isFile = action === 'files';

@@ -56,7 +56,6 @@ const BY_ERROR_ID: Record<string, MessageKey> = {
   'hvl:activity-files-over-limit': 'h5p.activityFilesOverLimit',
   'hvl:hub-install-disabled': 'h5p.hubInstallDisabled',
   'hvl:package-libraries-not-installed': 'upload.package.librariesNotInstalled',
-  'hvl:package-library-version-mismatch': 'upload.package.libraryVersionMismatch',
   'install-missing-libraries': 'upload.package.librariesNotInstalled',
   'missing-h5p-extension': 'upload.package.notH5p',
   'unable-to-unzip': 'upload.archive.unreadable',

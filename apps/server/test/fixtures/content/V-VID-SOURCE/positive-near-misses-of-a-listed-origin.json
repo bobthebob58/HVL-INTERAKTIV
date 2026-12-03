@@ -1,0 +1,149 @@
+{
+  "description": "HVL’s Panopto is listed; four H5P.Video in a Column are not on it: a look-alike host, the listed host over http, the listed host on another port, and a video whose first file lies on another site with an uploaded file after it.",
+  "mainLibrary": "H5P.Column 1.18",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "context": {
+    "externalMediaOrigins": ["https://hvl.cloud.panopto.eu"]
+  },
+  "params": {
+    "content": [
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://hvl.cloud.panopto.eu.example.org/Panopto/Pages/Viewer.aspx?id=1",
+                "mime": "video/Panopto"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000144",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "http://hvl.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=1",
+                "mime": "video/Panopto"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000145",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://hvl.cloud.panopto.eu:8443/Panopto/Pages/Viewer.aspx?id=1",
+                "mime": "video/Panopto"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000146",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      },
+      {
+        "content": {
+          "library": "H5P.Video 1.6",
+          "params": {
+            "sources": [
+              {
+                "path": "https://cdn.example.org/klipp-hd.mp4",
+                "mime": "video/mp4"
+              },
+              {
+                "path": "videos/klipp-1a2b.mp4",
+                "mime": "video/mp4"
+              }
+            ],
+            "visuals": {
+              "fit": true,
+              "controls": true
+            },
+            "playback": {
+              "autoplay": false,
+              "loop": false
+            }
+          },
+          "subContentId": "00000000-0000-4000-8000-000000000147",
+          "metadata": {
+            "contentType": "Video",
+            "license": "U",
+            "title": "Video"
+          }
+        },
+        "useSeparator": "auto"
+      }
+    ]
+  },
+  "expected": [
+    {
+      "path": "content[0].content.params.sources",
+      "message": "V-VID-SOURCE.otherHost"
+    },
+    {
+      "path": "content[1].content.params.sources",
+      "message": "V-VID-SOURCE.panoptoNotListed"
+    },
+    {
+      "path": "content[2].content.params.sources",
+      "message": "V-VID-SOURCE.panoptoNotListed"
+    },
+    {
+      "path": "content[3].content.params.sources",
+      "message": "V-VID-SOURCE.otherHost"
+    }
+  ]
+}

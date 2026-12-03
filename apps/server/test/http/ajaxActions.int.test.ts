@@ -1,9 +1,10 @@
 /**
  * Integration tests of which actions the editor's AJAX endpoint takes (D-142): a request that names no action,
  * names one twice or names one Lumi does not know for its method is a 400 that logs no fault, for GET and POST
- * alike; a learner is refused before the action is read; and every action Lumi knows still reaches it.
+ * alike; a learner is refused before the action is read; and every action Lumi knows is still answered: by Lumi,
+ * and `filter` by our own code (D-195), which refuses a request with nothing to fit with a 400 of its own.
  *
- * Spec: H5P-002, H5P-006
+ * Spec: H5P-002, H5P-006, SEC-005
  */
 import type { Express } from 'express';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -13,6 +14,14 @@ import { requestAs } from '../support/requestAs.js';
 import { describeWithServices } from '../support/services.js';
 
 const PINO_ERROR = 50;
+/** The form the editor sends to have content fitted: one field holding JSON, here of an installed type. */
+const FITTABLE = {
+  libraryParameters: JSON.stringify({
+    library: 'H5P.MultiChoice 1.16',
+    params: { question: 'Kva er ei celle?' },
+    metadata: { title: 'Celler', license: 'U' },
+  }),
+};
 /** What no caller should be able to name, with the method it is sent by. */
 const REFUSED: readonly (readonly ['get' | 'post', string, string])[] = [
   ['post', 'an action Lumi does not know', '?action=no-such-action'],
@@ -74,21 +83,39 @@ describeWithServices('[H5P-002] the actions of the editor’s AJAX endpoint', ()
     expect([unknown.status, known.status]).toEqual([403, 403]);
   });
 
-  it('[H5P-002] every action Lumi knows still reaches it', async () => {
+  it('[H5P-002] every action Lumi knows is still answered: by Lumi, and `filter` by our own code', async () => {
     // Act: each is answered by Lumi (its own 200, or its own refusal of a body that lacks what the action needs)
     const answers: Record<string, number> = {};
     for (const action of ['content-type-cache', 'content-hub-metadata-cache', 'libraries']) {
       answers[`GET ${action}`] = (await requestAs(app, author, 'get', `/h5p/ajax?action=${action}`)).status;
     }
-    for (const action of ['libraries', 'translations', 'filter', 'library-install', 'get-content']) {
+    for (const action of ['libraries', 'translations', 'library-install', 'get-content']) {
       const res = await requestAs(app, author, 'post', `/h5p/ajax?action=${action}`).type('form').send('');
       answers[`POST ${action}`] = res.status;
       // WHY: `error.badRequest` is this route's own refusal of an unknown action; Lumi's refusals have its codes.
       expect(res.body.errorCode ?? '').not.toBe('error.badRequest');
     }
+    // WHY: our own code answers `filter` (D-195), and its refusal of an empty body has the unknown action's code.
+    // Content that is fitted shows that the action was read.
+    const filter = await requestAs(app, author, 'post', '/h5p/ajax?action=filter')
+      .type('form')
+      .send(FITTABLE);
     // Assert
+    expect([filter.status, (filter.body as { success?: boolean }).success]).toEqual([200, true]);
     expect(answers).toMatchObject({ 'GET content-type-cache': 200, 'GET content-hub-metadata-cache': 200 });
     expect(Object.values(answers).filter((status) => status >= 500)).toEqual([]);
+    expect(errorLines()).toEqual([]);
+  });
+
+  it('[SEC-005] `filter` with nothing to fit is a 400 of our own and logs no fault', async () => {
+    // Act: an empty form, and a field that is no JSON
+    const empty = await requestAs(app, author, 'post', '/h5p/ajax?action=filter').type('form').send('');
+    const noJson = await requestAs(app, author, 'post', '/h5p/ajax?action=filter')
+      .type('form')
+      .send({ libraryParameters: '{"library":' });
+    // Assert
+    expect([empty.status, empty.body.errorCode]).toEqual([400, 'error.badRequest']);
+    expect([noJson.status, noJson.body.errorCode]).toEqual([400, 'error.badRequest']);
     expect(errorLines()).toEqual([]);
   });
 });

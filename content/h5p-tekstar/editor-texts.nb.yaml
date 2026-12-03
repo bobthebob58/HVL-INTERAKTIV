@@ -1,5 +1,6 @@
 # content/h5p-tekstar/editor-texts.nb.yaml: HVL's Bokmål texts for H5P's editor itself, laid over the editor's own
-# language/nb.js, where a few are still English (H5P-008, D-166).
+# language/nb.js, where a few are still English (H5P-008, D-166) or say something HVL Interaktiv does differently:
+# which files can be uploaded (D-195), and Panopto, not YouTube, in the «add video» dialog (H5P-010, D-196).
 #
 # DRAFT, not reviewed by HVL's language advisers or ALU (open questions Q2 and Q17).
 # Source: the English text of each key (`en`, as `npm run content:check` reads it from the installed editor's
@@ -21,6 +22,18 @@ core:
   openInNewTab:
     en: 'Open in a new tab'
     nb: 'Åpne i en ny fane'
+  uploadInstructionsTitle:
+    en: 'Upload an H5P file.'
+    nb: 'Last opp en H5P-fil (.h5p) med en av de ti innholdstypene, for eksempel fra H5P.com.'
+  uploadSuccess:
+    en: ':title was successfully uploaded!'
+    nb: ':title ble lastet opp. Se over aktiviteten før du lagrer.'
+  enterVideoTitle:
+    en: 'Paste YouTube link or other video source URL'
+    nb: 'Lim inn lenken til videoen i Panopto'
+  addVideoDescription:
+    en: 'H5P supports all external video sources formatted as mp4, webm or ogv, like Vimeo Pro, and has support for YouTube and Panopto links.'
+    nb: 'HVL bruker Panopto til video. HVL Interaktiv spiller ikke av video fra YouTube eller andre nettsteder.'
 # Words H5P writes in its program code, not in a language file (D-171): the type list's search field, the last
 # group of the metadata form, and the heading and button of the message a learner gets when an activity has changed.
 programTexts:

@@ -29,15 +29,22 @@ export interface PackageSpec {
   files?: Record<string, string | Buffer>;
   /** Leave h5p.json out (not a valid package). */
   omitH5pJson?: boolean;
+  /** Write every version number as text (`"1"`), as H5P's PHP platforms do (D-195). */
+  textVersions?: boolean;
 }
 
 const created: string[] = [];
 
 type Entries = Map<string, Buffer>;
 
-function addLibrary(entries: Entries, lib: SyntheticLibrary): void {
+/** A JSON replacer that writes the version numbers as text. */
+const versionsAsText = (key: string, value: unknown): unknown =>
+  /^(major|minor|patch)Version$/.test(key) ? String(value) : value;
+
+function addLibrary(entries: Entries, lib: SyntheticLibrary, asText: boolean): void {
   const folder = libraryFolder(lib);
-  entries.set(`${folder}/library.json`, Buffer.from(JSON.stringify(libraryJson(lib))));
+  const json = JSON.stringify(libraryJson(lib), asText ? versionsAsText : undefined);
+  entries.set(`${folder}/library.json`, Buffer.from(json));
   entries.set(`${folder}/semantics.json`, Buffer.from(JSON.stringify(lib.semantics ?? [])));
   entries.set(`${folder}/js/main.js`, Buffer.from(`/* ${lib.machineName} */`));
   for (const [path, content] of Object.entries(lib.files ?? {}))
@@ -69,11 +76,12 @@ export async function buildH5pPackage(spec: PackageSpec, fileName = 'content.h5p
       license: 'U',
       preloadedDependencies: deps,
     };
-    entries.set('h5p.json', Buffer.from(JSON.stringify(h5pJson)));
+    const json = JSON.stringify(h5pJson, spec.textVersions ? versionsAsText : undefined);
+    entries.set('h5p.json', Buffer.from(json));
   }
   entries.set('content/content.json', Buffer.from(JSON.stringify(spec.params ?? {})));
-  if (!spec.omitMainFolder) addLibrary(entries, main);
-  for (const lib of spec.libraries ?? []) addLibrary(entries, lib);
+  if (!spec.omitMainFolder) addLibrary(entries, main, spec.textVersions === true);
+  for (const lib of spec.libraries ?? []) addLibrary(entries, lib, spec.textVersions === true);
   for (const [path, content] of Object.entries(spec.files ?? {})) {
     entries.set(path, Buffer.isBuffer(content) ? content : Buffer.from(content));
   }

@@ -44,6 +44,11 @@
     "videoMissing": "The interactive video has no video yet. Add a video. Without one, students see only an error message in English.",
     "backgroundImageMissing": "The “Image Hotspots” activity has no background image yet. Add an image. Without one, students see only an error message in English."
   },
+  "V-VID-SOURCE": {
+    "youtube": "The video is on YouTube. HVL does not use YouTube in teaching, and HVL Interaktiv does not play video from there. Students will not see the video. Put the video in Panopto and paste its link.",
+    "panoptoNotListed": "The video is in Panopto at {{address}}, but that address is not set up in HVL Interaktiv. Students will not see the video. Ask an administrator to add the address, or upload the video file here.",
+    "otherHost": "The video is at {{address}}, and HVL Interaktiv does not play video from there. Students will not see the video. Put the video in Panopto and paste its link, or upload the video file here."
+  },
   "PED-H01": {
     "tooLong": "The video is at least {{minutes}} minutes long (recommended at most {{max}}). Split it into segments of 6–9 minutes so students stay engaged (Guo, Kim & Rubin 2014)."
   },

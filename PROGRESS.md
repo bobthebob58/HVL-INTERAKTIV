@@ -18,6 +18,7 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77 and 79 done; 78, 80, 81 and 82 planned, each in its own pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -38,14 +39,24 @@ has a plan, tests first, a check and a decision; the owner merges.
 - **After steps 69–73 (merged 2026-12-02):** «Weekly facts» was run by hand on GitHub and passed: all 122 pinned
   versions are upstream as pinned, and Scorecard gives 6.5 of 10 (D-188). Still for the owner: who may bypass
   `main`'s rules (Settings → Rules), which the weekly facts cannot read.
-- **Asked for by the owner on 2026-12-02, to be planned next (one plan for approval):** the help page says which
-  type suits which purpose, with good-practice advice and click-by-click Canvas steps; small interaction touches
-  (off for reduced motion) and more colour from HVL's own palette, chosen from mock-ups; Memory Game and Timeline as
-  pieces, after accessibility tests; a list of what to look at again after finishing; and import of teachers'
-  activities from H5P.com: a file whose building blocks differ only in the last digit of a version is taken in
-  (content only), with a clear message when a video's source is one HVL does not allow. Two real files from
-  H5P.com were read: both would be refused today for that last digit alone. HVL's Panopto address is still needed
-  (Q17).
+- **The plan of 2026-12-03 (steps 76–82, approved by the owner), in five pull requests:**
+  - *Done, pull request 1:* step 79 (a changed text is searched for in the browser tests, D-197), step 76 (a
+    teacher's file from H5P.com comes in when its types have our major and minor versions, D-195) and step 77 (the
+    publish check names a video the pages will not play, D-196).
+  - *Next:* step 78, the help page: which type suits which purpose, how to combine activities, good practice,
+    bringing in a file from H5P.com, Canvas click by click (D-198).
+  - *Then:* step 80, more colour and small interaction touches, from the mock-up the owner picks (D-199); step
+    81, the pieces inside a «Kolonne»: a list of every piece, Memory Game, Timeline, Iframe Embedder and «Find the
+    hotspot» tested, each kept or removed (D-200); step 82, «Ting å sjå på att» after an activity of several tasks,
+    a picture to the owner first (D-201).
+  - *Waiting on the owner or HVL:* the mock-up choice; HVL's Panopto address (Q39), without which no Panopto video
+    plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
+    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).
+  - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
+    («You may start with examples from H5P.org.»); the close button of the editor's upload messages has the name
+    «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
+    two missing sound files of Single Choice Set are asked for when an Interactive Video with one opens in the
+    editor (404); a publish-check rule for an audio file at an outside address.
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
   load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -997,7 +1008,7 @@ under the step that does it):
 | Q2 | Confirm or replace the derived reference inputs 1–6, and supply the originals (logo files, ALU model document, mappe guidance) (`docs/reference/README.md`). From S6 also HVL's language advisers' review of the Nynorsk and Bokmål texts for the H5P content types and the Panopto guidance in `content/h5p-tekstar/` (D-111; ALU review packet §9a) | HVL / ALU / TeCopp | S2–S5 as listed |
 | Q7 | Allow `hub-api.h5p.org` (and ideally `www.hvl.no`, `auth.dataporten.no`, `docs.feide.no`, `*.instructure.com`) in the environment's network settings, or run `tools/seed/fetch-seed-packages.sh` elsewhere | Repository owner | S2 |
 | Q8 | Decide whether "(formativ)" may appear in Canvas assignment names (`LTI-013`) | HVL / ALU | S6 |
-| Q9 | `SEC-003` refuses a package whose library has a different patch version. Most `.h5p` files exported elsewhere differ in patch version. May an *older* patch be accepted for a content-only import? S2 follows the spec strictly | HVL / ALU | Pilot |
+| Q9 | ~~`SEC-003` refuses a package whose library has a different patch version. Most `.h5p` files exported elsewhere differ in patch version. May an *older* patch be accepted for a content-only import? S2 follows the spec strictly~~ Resolved 2026-12-03 by the owner, who leads ALU (D-195): yes, and a newer patch too. A package is taken in when its libraries have our major and minor version; only the content is installed, as before, and it is fitted to the installed version | — | — |
 | Q10 | Confirm that the ten seed packages may be committed to the repository (D-042 size rule; H5P libraries are mostly MIT) | Repository owner | S2 |
 | Q12 | Student authors (`AUTHOR_COURSE_GROUPS`) may share only `private` until a course visibility exists, and Feide users without a Feide ID cannot log in (D-059, D-054) | HVL / ALU | Pilot |
 | Q13 | Confirm `"hvl_placement": "<placement>"` in each placement's `custom_fields` (now in `docs/reference/canvas-lti13-developer-key.json`), so the graded placement is recognised (D-061) | TeCopp | S3 pilot |
@@ -1030,6 +1041,8 @@ under the step that does it):
 | Q36 | The software factory (D-185, `docs/ops/software-factory.md`): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in `main`'s ruleset | HVL IT, owner | Nothing; the factory's weekly run |
 | Q37 | HVL's network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace's editor (`*.github.dev`) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow `github.dev`, `*.github.dev` and `*.app.github.dev`, or say which network staff and the bachelor students should use for the preview (`.devcontainer/README.md`) | HVL IT | Nothing in the code; trying the preview from HVL's network |
 | Q38 | One word for one thing in the H5P texts (`content/h5p-tekstar`, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field's «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row's column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set's text editor should be translated (its `:tip` and `:feedback` marks must stay) | ALU and HVL's language advisers, with Q2 and Q17 | Nothing in the code; the drafts stay drafts until they are read |
+| Q39 | HVL's Panopto address (for example `hvl.cloud.panopto.eu`; the owner, 2026-12-02: HVL uses Panopto, and YouTube may not be used in teaching). Until it is set on the server (`EXTERNAL_MEDIA_ORIGINS`, and `CAPTIONED_MEDIA_ORIGINS` if every video there is captioned), no Panopto video plays, and the publish check names each one (`V-VID-SOURCE`, D-196). Also needed: one real Panopto link to try an Interactive Video with, and whether a Panopto video can be shared so that it plays without the student signing in to Panopto inside the frame | The owner, HVL IT | Panopto in Interactive Video |
+| Q40 | The names of the menus in HVL's Canvas for the help page's click-by-click steps (step 78): two screenshots are enough, of «add an item to a module» with the external tool, and of an assignment with «external tool» as its submission type. Until then the help page describes the path in general words | The owner | Nothing in the code; the help page's wording |
 
 ## Risk register
 
@@ -6322,3 +6335,257 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/upstreamRegister.a11y.test.ts   5 passed
   $ npm run a11y:report && npm run a11y:report -- --check   exit 0
   ```
+
+- **2026-12-03 · Steps 79, 76 and 77 (D-197, D-195, D-196; SEC-003, DATA-011, H5P-010): a teacher's file from
+  H5P.com comes in, and the publish check names a video the pages will not play** — the first of the five pull
+  requests of the plan the owner approved on 2026-12-03 (steps 76–82).
+  - **GitHub's results since the last entry:** pull request #66 (steps 74 and 75): on its last commit `e173ede`
+    «CI» 46969594511 (the «Session gate» and its five parts), «Docker» 46969594891 and code scanning 46969585310
+    passed, and it was merged as `aadc9f3`. On `main` after the merge «CI» 46975426345, «Docker» 46975426214 and
+    code scanning 46975424204 passed, and the daily advisory run of 2026-12-03 (47032261618) passed.
+  - **The plan and its numbers.** The decisions are numbered in the order they were written: D-195 (step 76),
+    D-196 (step 77), D-197 (step 79); the plan's text has 197 and 198 the other way round. Steps 76 and 77 both
+    need the full gate and share this pull request and one gate with the documents-only step 79, which the owner
+    approved with the plan (recorded in D-195).
+  - **Step 79 (D-197), documents only:** a step that changes a text people see searches the browser tests for the
+    old text and runs those that name it (`docs/EVALUATOR-GUIDE.md` §5.2 and the step routine). **Applied to this
+    pull request:** all 51 `*.browser.int.test.ts` files, `apps/server/e2e/` and `apps/server/a11y/` were searched
+    for each text that steps 76 and 77 changed or removed, in nn, nb and en and by key: the two import refusals,
+    the upload tab's heading, the notice after an upload, and the two texts of the «add video» dialog with H5P's
+    English originals. No existing browser test names one. The three browser tests this pull request adds or
+    changes ran three ways (below).
+  - **Step 76 (D-195, SEC-003; answers Q9): import from H5P.com.**
+    - *The need.* The owner asked for an easy way to bring in activities teachers have made on H5P.com (import
+      only). Two real files from H5P.com were both refused, because the copies of some libraries inside them had
+      another last digit (patch version) than ours: 5 of 11 libraries in the first file, 27 of 54 in the second,
+      some newer and some older. The files stay out of the repository.
+    - *The change.* An author's package comes in when its main library, every library its `h5p.json` lists, every
+      library folder it brings and every piece in its content is installed in the same major and minor version;
+      the patch may differ either way. Only the content comes in, as before: for anyone but an administrator the
+      package's library folders are never unpacked, and the library store is the same afterwards. A library or
+      piece that is not installed in that version is refused by name (ten names at most, each cut at 80
+      characters), where a piece used to end in «not found». The «other version» message is retired, and the
+      refusal says that nothing was imported and what to do (nn, nb, en). Version numbers written as text are
+      read; text with a leading zero, a listed library that cannot be read, and an `h5p.json` that does not list
+      its main library are refused as «not an H5P package», which also ends two server faults.
+    - *An old fault, found when the files were tried in the browser.* The tests of import called the routes and
+      passed, but in the browser an uploaded file never opened: H5P's editor sends the uploaded content back to
+      be fitted (`ajax?action=filter`, as form data) and builds its form from that answer, and our route read
+      only another body format and answered 400. So «Last opp» showed its notice and nothing more, on `main`
+      too. The request is now read (one text field of at most 20 MB, nothing on disk, the whole body capped) and
+      answered by our own code with the checks and the cleaning of an upload; Lumi's own answer is not used
+      (D-195 says why). A browser test walks the whole way from the file to the saved draft.
+    - *What the teacher sees.* The «Last opp» tab says which files work, and the notice after an upload asks the
+      teacher to look the activity over before saving (Nynorsk and Bokmål; in English the editor keeps H5P's own
+      texts, D-166).
+    - *The owner's two real files,* through the routes on the final code (a temporary test, not kept): both are
+      imported, the editor's second request answers with content equal to the upload's answer, both are saved
+      and open in the player, and the library store is unchanged. In the browser, tried before the reviews'
+      corrections, both open in the form and are saved as drafts.
+  - **Step 77 (D-196, DATA-011, H5P-010): the publish check names a video the pages will not play.**
+    - *The need.* HVL uses Panopto, and YouTube may not be used in teaching. The pages already play outside
+      media only from the addresses HVL lists, so a YouTube link shows the learner an empty player; nothing told
+      the teacher, and H5P's own dialog invites a YouTube link.
+    - *The change.* A new rule of the validator, `V-VID-SOURCE` (error, under `DATA-011`; 24 rules now), reads
+      the first file of every video field (Interactive Video, Video at any depth, the two end videos of a
+      Question Set when it shows them) and names an address the page does not list, with three messages in nn,
+      nb and en: YouTube; a Panopto site that is not set up; any other place. Each says that students will not
+      see the video. It reads the list the page policy itself is built from. H5P's «add video» dialog names
+      Panopto in Nynorsk and Bokmål.
+    - *Three messages where the plan had two:* «put the video in Panopto» is no advice to a teacher whose video
+      is in Panopto already, on a site that is not set up.
+    - *Until HVL's Panopto address is set on the server (Q39), a Panopto link gets the finding too,* which is
+      what the page would do.
+    - *The owner's second real file* (Interactive Video with a YouTube source) gets the YouTube finding:
+      «Videoen ligg på YouTube. HVL bruker ikkje YouTube i undervisinga, og HVL Interaktiv spelar ikkje av video
+      derifrå. Studentane får ikkje sjå videoen. Legg videoen i Panopto og lim inn lenkja.»
+  - **Tests first,** each run on the code as it was and kept as evidence:
+    - import, unit: 6 of 14 tests of `HvlH5PEditor.upload.test.ts` failed (a newer and an older patch, another
+      minor version named, a missing library named, a missing piece named once, text-form versions, a main
+      library not listed);
+    - import, through the routes: 4 of 13 in `packageImport.int.test.ts` failed (among them a server fault for a
+      main library that is not listed);
+    - the editor's second request: 3 of 5 in `uploadedContentFilter.int.test.ts` failed (400 for the form data),
+      and the browser test failed at «accepted upload» with that 400;
+    - the video rule: the rule list, the context, the fixture folders and the message files failed in four test
+      files, and the video journey in the browser failed, before the rule existed.
+  - **Reviews.**
+    - *The code-review skill:* eight points. Seven are fixed with a failing test first: a finding for a video
+      that plays (an uploaded first file with a YouTube link after it); no finding for a YouTube address written
+      with `//` alone or on `y2u.be`; a server fault or «not found» from `action=filter` for content of the wrong
+      shape or with a piece that is not installed; a server fault for a library name Lumi cannot write; a text
+      version with a leading zero; the whole request body read whatever its size; a library that only
+      `h5p.json` lists refused without being named. One is not changed and is written down under «Not covered»
+      in D-196: an `http://` link to a listed Panopto site gets the «not set up» message (Panopto's own script
+      lies outside what this environment may fetch, so what its player does with such a link could not be read).
+    - *The independent second read:* eight groups of points, all acted on. Beyond the ones above: Lumi's answer
+      to the editor's second request silently deleted a piece its field does not offer, so a piece HVL does not
+      offer would have been gone before the author saw it and the save would have passed (the opposite of
+      D-124; the request is answered with the upload's own cleaning now, and a test keeps the piece); a
+      5,000-character library name came back whole in the refusal; an address with another scheme (`ftp://`) or
+      one that cannot be read got no finding; the rule counted the apex `panopto.com` as a Panopto site where
+      the page policy does not; five tests passed with their fix or text removed (strengthened or replaced);
+      D-195, `SEC-003`, the comparison's row 3 and threat T-31 said that every refusal names the library, which
+      two cases did not (both are named now; a piece whose name cannot be read is still refused without a name,
+      and the papers say so); D-196 said «the message says so» of something the messages do not say.
+    - *The re-read of the corrections* (the same independent reader, on the corrected files): ten points, all
+      acted on, tests first (9 of 56 tests in five files failed on the code as it was).
+      - Two faults. A piece whose `library` value cannot be read passed the editor's second request, though the
+        papers said an upload's refusals hold there; our own check refuses it now on both ways in, with 400 and
+        without repeating the value. And two packages still ended in a server fault: an `editorDependencies`
+        in `h5p.json` that is no list, and a `content.json` that holds `null`. Both are «not an H5P package» now,
+        and a `content.json` that holds a list no longer skips the content check.
+      - One gap in the video rule. A YouTube link that does not stand at the host's place
+        (`https//www.youtube.com/…` with the colon left out, or a link inside another address) got no finding,
+        though H5P plays it as YouTube. The rule reads H5P's own pattern anywhere in the path now, and never
+        more narrowly than H5P does (H5P's pattern takes any character where the names have a dot).
+      - Smaller. The editor's second request did not ask whether the type is one of the ten (it does now, 403).
+        The check of the listed libraries had no early end (it stops after eleven missing). A long host was
+        handed on uncut (80 characters now). The end videos of a question set got the finding also when the set
+        does not show them (they are read only when shown now).
+      - Three behaviours had no test and have one now: the content walk's early end, the upload tab's texts in
+        nn and nb, and that the rule and the page policy take the same hosts for Panopto's.
+      - Five sentences in code comments and papers said more than the code did, «the check and the page cannot
+        disagree» among them: they read one list, but a listed site whose player comes as a script from that
+        site (Vimeo) would still not play. That is under «Not covered» in D-196.
+      - Not changed, and written down under «Not covered» in D-195: a piece that names an installed library
+        without a form ends in Lumi's 404.
+      - The commit message of step 76 was unqualified in two sentences («no library code is unpacked» holds for
+        anyone but an administrator; «a version that cannot be read» is about `h5p.json`). It was reworded
+        before anything was pushed.
+    - *A last read of those corrections* (an independent reader, on the files as they stood after the
+      re-read): nine points, all looked into, tests first. 4 of 27 tests in four files failed on the code as it
+      was; a fifth, the guard that holds the rule to H5P's pattern, passes on that code, as a guard should.
+      - One fault. A piece whose `library` value is a list of one name passed the new check, because Lumi's
+        reader turns a list into text first. No walk of ours goes into such a piece, so its content would have
+        come in unread and uncleaned. The check asks for text now.
+      - `editorDependencies: null` was newly refused, though Lumi reads it as none and such a file came in
+        before. It reads as none again.
+      - The video rule, three points. A long scheme was handed on uncut where a long host was cut (the whole
+        name is cut at 80 characters now). The rule was wider than H5P: an address on a listed origin that
+        holds `youtube.com/` and, anywhere after it, an ID behind `v/` got the YouTube finding though H5P plays
+        it as a file; the rule follows H5P's pattern at `youtube.com/` now, still in linear time. And «never
+        narrower than H5P» was held by tests for some forms only: a new test holds the rule against a copy of
+        H5P's own pattern over 6,400 built addresses (2,168 of them YouTube to H5P, none missed), with five
+        addresses H5P plays as files that get no YouTube finding. Tried besides, not kept: 400,000 random
+        addresses built from the pattern's parts (H5P's pattern took 28,055; the rule missed none and took 904
+        more, all in the longer forms, which D-196 names under «Not covered»), and seven addresses of about
+        200,000 characters, each read in 3 ms or less.
+      - Two sentences in D-195 said more than was so. Only an `editorDependencies` that is no list ended in a
+        server fault (Lumi's schema refuses the other two lists with a 400 of its own), and an `h5p.json` that
+        is no object was refused already. Both are corrected, with two file headers.
+      - Not changed: the library check counts every missing name towards its early end, also names that read
+        the same once they are cut for the message, so eleven such names are named once and without «…».
+        Counting distinct names would let a file with thousands of look-alike names keep the check going,
+        which the early end is there to stop. D-195 says so now.
+      - The links to H5P's code at fixed versions were checked: both tags exist.
+      - These last corrections were not read once more by a helper. The test against H5P's own pattern, the
+        random comparison and the mutation checks below stand in that reading's place.
+    - *The security-review skill* (code that runs changes in both steps): no finding. Ten candidates were traced
+      through the code and dropped: a library installed by someone who is not an administrator; Lumi's version
+      comparison made to go by major and minor version; the manifest and Lumi disagreeing about the main
+      library; a library name coming back as markup; a `library` value that cannot be read; the editor's second
+      request trusting the `library` the browser sends; folder climbing through a name; the form-data reader
+      and its route; a video address coming back in a message; and a second cleaning pass. One hardening note
+      was taken up with the re-read's first point: Lumi's own refusal of a piece whose `library` value cannot be
+      read quotes the value, so our check refuses it first and names only its place.
+    - *Mutation checks.* Each repair made after the reviews was taken out in turn and its tests run: 65 checks
+      (16 of them for the re-read's repairs and its three untested behaviours, 26 for the last read's, of which
+      22 make the video rule narrower or wider than H5P's pattern in one place each), and each makes a test
+      fail. Three first passed: «only the first `youtube.com/` of an address is read» (no built address had
+      two; one has now), the guard for a library name Lumi cannot write (the unit
+      tests ran on Lumi's plain file storage, which answers «not installed» by itself; the server's own storage
+      has a cache that writes the name first and throws, so the test runs on the server's storage now), and the
+      closed connection after a 413 (the test's client closed the connection anyway; it asks to keep it now, as
+      a browser does). Before the reviews, four checks of the form-data reader; one first passed («a second part
+      is allowed») and its test was strengthened.
+  - **Browser tests, three ways** before the push, on the final code (`43f8492`), 1 test each, passed each time:
+    - `e2e/importPackage.e2e.test.ts` (new): as written 30.3 s, with every answer 1.5 s late 64.6 s, with every
+      processor busy 54.6 s;
+    - `e2e/journeyVideoPattern.e2e.test.ts` (changed): 32.5 s, 77.6 s, 62.3 s;
+    - `test/h5p/editorBlockedSave.browser.int.test.ts` (its set-up changed): 26.0 s, 51.8 s, 41.1 s.
+
+    They had run three ways before the reviews' corrections too, and passed then as well; the tests themselves
+    have not changed since.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (ten pictures; none
+    committed): the «Last opp» tab, a refused file, an uploaded file open in the form, the publish check with the
+    YouTube finding, and the «Legg til video» dialog. No page of `apps/web` is changed; the pictures show H5P's
+    editor and the existing «Sjekk og publiser» tab with the new texts.
+  - **Seen on the way, not changed here** (in «Planned next»): one English sentence on the upload tab; the close
+    button of the editor's upload messages is named «Key not found in dictionary: Close»; two sound files of
+    Single Choice Set are asked for and missing (404) when an Interactive Video with one opens in the editor.
+  - **Accessibility run (D-180):** a full-gate step, so the whole suite ran here (below), and the report was
+    regenerated.
+  - **Documents.** D-195, D-196 and D-197; the amendments of `SEC-003` (spec 01), `H5P-010` (spec 01), `DATA-011`
+    (spec 05) and the note under `UD-021` (spec 03); Q9 answered, Q39 and Q40 opened; a new status row «CO» for
+    steps 76–82, with the README's status, the hand-off index and the meeting brief;
+    `docs/assurance/compared-with-h5p.md` rows 3 and 5 (the two papers kept true: no DPIA residual is new),
+    `docs/assurance/threat-model.md` T-31 and T-33, `architecture.md`, `human-review.md`, the rule count in
+    `compared-with-h5p-accessibility.md`; `apps/server/README.md`; the fixtures' README;
+    `content/h5p-tekstar/README.md`; the end-to-end row of `docs/EVALUATOR-GUIDE.md` §3, which names the new
+    browser test (a document test failed until it did).
+  - **Check: the full gate** (D-160): both steps change what the service does about security (rows 3 and 5 of
+    the comparison). It ran on the final code (`f0cadb2`). Two things in it did not go as planned:
+    - *The accessibility suite ran twice.* The first run had one failure, in `a11y/language.a11y.test.ts`: the
+      content bank showed two cards where the test expects one. The second card was left in this container's
+      test database by a gate run of this step that was stopped midway earlier in the day, so its clean-up
+      never ran. It is not this step's code, and GitHub starts from an empty database. That run's rows were
+      removed as the suite's own clean-up removes them, the file passed alone (41 passed), and the whole suite
+      was run again: that is the run below, and the one the report records.
+    - *The server run found one failure of this step's own.* `test/http/ajaxActions.int.test.ts` (D-142's test
+      of the editor's actions) still expected Lumi's own refusal of an empty `filter` request, which D-195 made
+      our own code answer. The related tests run before the gate did not hold that file. The code does what
+      D-195 decides, so the test was corrected (`43f8492`, that test file alone): `filter` is still a known
+      action, answered by our own code, and a request with nothing to fit is a 400 of our own that logs no
+      fault. Both tests fail when the behaviour is broken on purpose (`filter` left out of the known actions; a
+      plain error thrown instead of the 400): two mutation checks besides the 65 above. The whole server
+      project was then run again on `43f8492`: that is the run below.
+
+    Failures this container always has: four server files that need a privileged database and the seccomp PDF
+    sandbox (`DATA-010`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the same database); they pass
+    on GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (132 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                3 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       847 passed (130 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     918 passed (118 files)
+  $ npx vitest run --project design-tokens             287 passed (7 files)
+  $ npx vitest run --project hvl-h5p-theme             302 passed (27 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container (it
+                                                       reaches GitHub's API for this repository only), to watch
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 240 s
+  $ npm run a11y:report -- --run                       682 passed (26 files); recorded on f0cadb2
+  $ npm run a11y:report -- --check                     exit 0
+  $ npm run test:e2e                                   49 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27496 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, MAPPE-004); on 43f8492
+  ```
+
+  The checks that read the documents ran last, on `43f8492` with the documents of this entry. After the output
+  was pasted here, the traceability file and the spec site were regenerated, and `npm run doc:lint`,
+  `npm run pointers:check`, `npm run spec:trace -- --check --done-through=S6`,
+  `node tools/spec-site/buildSpecSite.mjs --check`, `npm run format:check` and `npx vitest run --project tools`
+  (918 passed) were run once more and passed.

@@ -3,9 +3,10 @@
  * files load into the texts the editor page carries, and the Nynorsk one keeps a button's visible word in its name
  * (WCAG 2.5.3); no files is no texts and one file alone is a problem; and a text that holds markup, `&`, a quotation
  * mark, a backtick or the wrong placeholders, an `en` with markup and a key that would reach a prototype are refused
- * with their file, line and key. Against the installed editor: ./editorTextsInstalled.test.ts.
+ * with their file, line and key; the «add video» dialog names Panopto and invites no YouTube link (D-196). Against
+ * the installed editor: ./editorTextsInstalled.test.ts.
  *
- * Spec: H5P-008
+ * Spec: H5P-008, H5P-010
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -32,6 +33,32 @@ describe('[H5P-008] HVL’s texts for H5P’s editor itself', () => {
     const { nn } = loadEditorTexts();
     // Assert: WCAG 2.5.3, the button shows `hide` and is named by `hideImportantInstructions` (h5peditor.js).
     expect(nn?.hideImportantInstructions?.startsWith(`${nn?.hide} `)).toBe(true);
+  });
+
+  it('[H5P-010] the «add video» dialog names Panopto and says that YouTube is not played, in Nynorsk and Bokmål', () => {
+    // Act
+    const texts = loadEditorTexts();
+    // Assert: H5P's own texts invite a YouTube link («Paste YouTube link or other video source URL»)
+    const notPlayed = { nn: 'spelar ikkje av video frå YouTube', nb: 'spiller ikke av video fra YouTube' };
+    for (const language of ['nn', 'nb'] as const) {
+      const title = texts[language]?.enterVideoTitle ?? '';
+      const description = texts[language]?.addVideoDescription ?? '';
+      expect(title, language).toContain('Panopto');
+      expect(title, language).not.toMatch(/YouTube|Vimeo/i);
+      expect(description, language).toMatch(/^HVL bruker Panopto til video\./);
+      expect(description, language).toContain(notPlayed[language]);
+      expect(description, language).not.toMatch(/støtt|Vimeo/i);
+    }
+  });
+
+  it('[H5P-008] the upload tab says which files work, and the notice after an upload asks for a look, in Nynorsk and Bokmål', () => {
+    const texts = loadEditorTexts();
+    const look = { nn: 'Sjå over aktiviteten før du lagrar.', nb: 'Se over aktiviteten før du lagrer.' };
+    for (const language of ['nn', 'nb'] as const) {
+      expect(texts[language]?.uploadInstructionsTitle, language).toMatch(/\(\.h5p\).*H5P\.com\.$/);
+      expect(texts[language]?.uploadSuccess, language).toMatch(/^:title /);
+      expect(texts[language]?.uploadSuccess, language).toContain(look[language]);
+    }
   });
 
   it('[H5P-008] no files is no texts, and one file alone names the missing one', () => {

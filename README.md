@@ -20,8 +20,10 @@ be resumed where they left off.
 > owner's mock-ups, a preview of the pages with sample data for Codespaces (step 66a), and the software factory: a
 > weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them
 > (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs (steps 69–75).
-> Steps 1–73 are on `main`, with the preview; GitHub's check passed on their last pull request, #65, on
-> 2026-12-02.** The server (`apps/server`) runs the H5P engine with the
+> Steps 1–75 are on `main`, with the preview; GitHub's check passed on their last pull request, #66, on
+> 2026-12-02. Since 2026-12-03 the owner's requests after the old app was read again are being built (steps
+> 76–82, PROGRESS.md row «CO»): first, a teacher's `.h5p` file from H5P.com comes in when its content types have
+> our versions, and the publish check names a video the pages will not play (steps 76, 77 and 79).** The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
 > theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the
