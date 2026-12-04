@@ -1,9 +1,10 @@
 /**
  * Tests that the journeys of spec 00 §3 which S6 tests only in part are decided where their tests and code point:
- * J1 is split because the picker lacks the content bank and «Create new» from a pattern, and J5's staging-to-production
+ * J1 was split because the picker lacked the content bank and «Create new» from a pattern, and J5's staging-to-production
  * promotion is an operations procedure. D-101 promised an amendment for each; its amendment of 2026-11-05 (S6 step 8)
- * holds them, the J1 test, the picker's code and spec 02's code map cite it, and the runbook holds the procedure the J5
- * test cites. A `SPEC-DEVIATION: D-101` whose decision only promises the amendment passes the deviations check, so
+ * holds them, and the runbook holds the procedure the J5 test cites. D-201 (step 83) builds «Create new» as a new tab,
+ * so J1 runs whole from the picker: its amendments name that test, and the picker's code and spec 02's code map keep
+ * D-101's deviation for the content bank alone. A `SPEC-DEVIATION: D-101` whose decision only promises the amendment passes the deviations check, so
  * these read the records themselves. The Evaluator Guide's `npm run test:e2e` row, where an evaluator looks up which
  * flow proves a requirement, names every end-to-end test file and does not promise the journeys whole.
  *
@@ -66,15 +67,45 @@ describe('[DOC-010] the journeys S6 tests in part are decided where they are tra
       expect(verify).toMatch(/\*\*Amended \(D-101, 2026-11-05, S6 step 8\):\*\* `SPEC-DEVIATION`/);
   });
 
-  it('[DOC-010] the J1 test cites that amendment, and the picker’s code marks what it lacks', () => {
+  it('[DOC-010] D-201 ends J1’s split: the amendments name the picker’s «Lag ny aktivitet» test, which exists', () => {
+    // Arrange
+    const whole = 'pickerCreateNew.e2e';
+    const block = (path, id, next) => {
+      const text = read(path);
+      return text.slice(text.indexOf(`#### ${id} `), text.indexOf(`#### ${next} `));
+    };
+    const spec00 = read('docs/specs/00-product-and-pedagogy.md');
     // Act
-    const test = read('apps/server/e2e/journeyPlaceInCanvas.e2e.test.ts');
+    const journey = spec00.slice(spec00.indexOf('**J1 — '), spec00.indexOf('**J2 — '));
+    const amended = [
+      journey,
+      block('docs/specs/00-product-and-pedagogy.md', 'PROD-001', 'PROD-002'),
+      block('docs/specs/02-auth-feide-lti13.md', 'LTI-005', 'LTI-006'),
+    ];
+    // Assert
+    expect(existsSync(server(`e2e/${whole}.test.ts`))).toBe(true);
+    for (const text of amended) {
+      expect(text).toMatch(/\*\*Amended \(D-201, 2026-12-04, step 83\):\*\*/);
+      expect(text).toContain(whole);
+    }
+    expect(read('docs/DECISIONS.md')).toContain('### D-201 ');
+  });
+
+  it('[DOC-010] the picker’s code and the J1 tests keep D-101’s deviation for the content bank alone', () => {
+    // Act
+    const tests = ['journeyPlaceInCanvas', 'pickerCreateNew'].map((name) =>
+      read(`apps/server/e2e/${name}.e2e.test.ts`),
+    );
     const picker = ['deepLinkActivities.ts', 'deepLinkRoutes.ts'].map((file) =>
       read(`apps/server/src/lti/deepLinking/${file}`),
     );
     // Assert
-    expect(test).toContain('SPEC-DEVIATION: D-101 (amendment of 2026-11-05, S6 step 8)');
-    for (const code of picker) expect(code).toMatch(/SPEC-DEVIATION: D-101\b.*content bank/);
+    for (const code of picker) {
+      expect(code).toMatch(/SPEC-DEVIATION: D-101\b.*content bank/);
+      expect(code).not.toMatch(/«Create new»/);
+    }
+    for (const test of tests) expect(test).not.toContain('offers no «Create new»');
+    expect(tests[1]).toContain('D-201');
   });
 
   it('[DOC-010] spec 02’s code map says LTI-005’s and LTI-007’s Canvas parts pass to the students, not to S6', () => {
@@ -86,6 +117,8 @@ describe('[DOC-010] the journeys S6 tests in part are decided where they are tra
       expect(row).toContain('`docs/handoff/canvas-studio.md`');
       expect(row).not.toMatch(/comes? in S6/);
     }
+    expect(rows[0]).toContain('(D-201)');
+    expect(rows[0]).not.toContain('"new from a pattern" pass');
   });
 
   it('[DOC-010] D-101 records J5’s coverage, and the runbook holds the promotion the J5 test cites', () => {
