@@ -19,7 +19,7 @@
  *     says so in words, as an alert (D-190).
  * Collaborators: ../../api/usePortalSession.ts, ../../api/contentApi.ts, ../../api/archiveApi.ts, ./ActivityList.tsx,
  *   ./ArchivedList.tsx, ./WelcomeBand.tsx, ./PhaseTiles.tsx, ../../components/LoginPrompt.tsx,
- *   ../../app/(portal)/page.tsx.
+ *   ../../app/(portal)/page.tsx, ../../styles/pointerTouches.css (`.section-heading`).
  * Tests: apps/web/test/features/PortalHome.test.tsx, apps/web/test/features/ArchivedList.test.tsx,
  *   apps/web/test/features/StartPageLook.test.tsx, apps/web/test/features/RestoreOnce.test.tsx
  */
@@ -133,7 +133,7 @@ function SignedIn({ session }: { readonly session: PortalSession }) {
         <LogoutForm session={session} />
       </div>
       {author ? null : <p>{t('home.learner', locale)}</p>}
-      <h2 ref={activitiesHeading} tabIndex={-1}>
+      <h2 ref={activitiesHeading} tabIndex={-1} className="section-heading">
         {t('home.activities', locale)}
       </h2>
       {items === 'loading' ? <p role="status">{t('common.loading', locale)}</p> : null}

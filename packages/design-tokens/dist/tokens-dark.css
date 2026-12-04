@@ -21,8 +21,12 @@
     --hvl-brand-sea-green: #00afba;
     --hvl-brand-orange: #eb6851;
     --hvl-brand-blue-grey: #c9d5da;
+    --hvl-signal-light-blue: #64d0df;
+    --hvl-signal-yellow: #f9de45;
+    --hvl-signal-green: #96de99;
     --hvl-band: #004357;
     --hvl-ink: #f1f4f5;
+    --hvl-ink-on-signal: #111111;
     --hvl-ink-muted: #b4c1c7;
     --hvl-surface: #1a2226;
     --hvl-surface-alt: #101619;

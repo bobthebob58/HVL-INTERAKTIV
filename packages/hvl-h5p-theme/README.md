@@ -10,7 +10,9 @@ H5P's jQuery animations (`UD-009`) and forced colours (`UD-012`), and shows ever
 icon and a text prefix, not by colour alone (`UD-003`), also in the question types the containers offer. In H5P's
 editor, each message H5P writes about a field starts with «✗ Feil:» («✗ Error:» in English), in the interface
 language, and a new message is said once by a status region of the theme (`UD-013`, D-158). It also repairs, at run
-time, H5P markup barriers that an attribute-only change can remove (`UD-030`, D-080).
+time, H5P markup barriers that an attribute-only change can remove (`UD-030`, D-080). Under a finished activity of
+several tasks it shows «Ting å sjå på att», the tasks the student did not get quite right, or that all were right
+(`PROD-019`, D-200).
 
 ## How to run
 
@@ -26,10 +28,10 @@ cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # t
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
 `customization.global` (`apps/server/src/h5p/h5pAssets.ts`), in this order, after Core's own styles:
 `tokens.css`, `h5p-daylight.css` (both from `@hvl-interaktiv/design-tokens`), `hvl-h5p-theme.css`,
-`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the eight
+`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the ten
 scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`, `editorErrorLinks.js`,
-`editorTexts.js`, `playerTexts.js` and `reducedMotion.js` (`THEME_FILES`; `test/themeStructure.test.ts` holds this
-list to the server's). A learner's player page
+`editorTexts.js`, `playerTexts.js`, `reducedMotion.js`, `taskReviewTasks.js` and `taskReview.js` (`THEME_FILES`;
+`test/themeStructure.test.ts` holds this list to the server's). A learner's player page
 (never the editor, never an author's preview) then gets the xAPI bridge's six scripts last:
 `xapiSingleChoiceSet.js`, `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`, `xapiSending.js` and
 `xapiBridge.js` (`XAPI_BRIDGE_FILES`, D-102, D-115, D-151, D-154, D-177).
@@ -51,18 +53,21 @@ list to the server's). A learner's player page
 | `src/editorErrorLinks.js` | Browser script: links each field of H5P's editor to its message while the message shows (`aria-describedby`, and `aria-invalid` when the field has one control; a field with several inputs gets the link on each and no `aria-invalid`, D-165, D-191) |
 | `src/editorTexts.js` | Browser script: gives H5P's editor HVL's texts for its own words in the author's interface language, from the integration object the editor page carries, and for two words the editor writes in its program code (D-166, D-171) |
 | `src/playerTexts.js` | Browser script: HVL's heading and button, in the learner's language, for the message H5P shows when an activity has changed (D-171) |
+| `src/taskReviewTasks.js` | Browser script: the rules of «Ting å sjå på att» (D-200): the activity's own end (the bridge's root test, repeated), which answers are tasks, a task's name from its question as plain text, and what the list shows (`window.hvlTaskReviewTasks`) |
+| `src/taskReview.js` | Browser script, for every viewer of a Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video, in the player document only (not in Core's iframes or the editor): draws the list «Ting å sjå på att» under the finished activity, its words in the interface language and the task names in the content's, and says one sentence in a `role="status"` region; sends and stores nothing (`PROD-019`) |
 | `src/xapiSingleChoiceSet.js` | Player-only browser script: the answer of a SingleChoiceSet's question as the set itself recorded it (the stored index of the chosen alternative), for the one statement the bridge does not send as the library wrote it (D-151; `window.hvliXapiSingleChoiceSet`) |
 | `src/xapiBranchingChoices.js` | Player-only browser script: hands the bridge the `answered` statement a BranchingScenario keeps for each choice at a decision and does not dispatch (D-154; `window.hvliXapiBranchingChoices`) |
 | `src/xapiStatements.js` | Player-only browser script: D-115's root and gradable-result tests and the cut of a statement to what the server stores (`window.hvliXapiStatements`) |
 | `src/xapiBatching.js` | Player-only browser script: batch sizes (50 items, 60 000 bytes), fitting, the answer's outcome by status, back-off (`window.hvliXapiBatching`) |
 | `src/xapiSending.js` | Player-only browser script: the bridge's sender. One batch at a time every 2 s with the Bearer ltik or the CSRF token, and a `keepalive` flush on `pagehide` or when the page is hidden, within the 64 KiB a browser lets `keepalive` bodies carry together (D-177); an answer that settles a batch ends the pause after failures (D-191); no storage, cookies or console (LTI-003, ESLint; `window.hvliXapiSending`) |
 | `src/xapiBridge.js` | Player-only browser script, last on the page: registers on H5P's dispatcher in the player document (not in Core's iframe), reads the inert `#hvl-xapi-bridge` configuration, picks and cuts the statements and hands them to the sender; no storage, cookies or console (LTI-003, ESLint) |
-| `src/locales/{nn,nb,en}.json` | `feedback.correctPrefix` and `feedback.incorrectPrefix` (`✓ Riktig:` / `✗ Feil:`, `✓ Correct:` / `✗ Incorrect:`), and `editor.errorPrefix` for the editor's messages (`✗ Feil:`, `✗ Error:`) |
+| `src/locales/{nn,nb,en}.json` | `feedback.correctPrefix` and `feedback.incorrectPrefix` (`✓ Riktig:` / `✗ Feil:`, `✓ Correct:` / `✗ Incorrect:`), `editor.errorPrefix` for the editor's messages (`✗ Feil:`, `✗ Error:`), and `taskReview` for the four texts of «Ting å sjå på att» (D-200) |
 | `scripts/buildFeedbackPrefixes.mjs` | Generates `dist/hvl-feedback-prefixes.css` from the locales and targets; `--check` for drift |
 | `scripts/feedbackTargetList.mjs` | Reads and checks `src/feedbackTargets.json` for the generator |
 | `scripts/editorErrorPrefix.mjs` | The generator's part for the editor's messages: the prefix and label per language, one `::before` rule for each place H5P writes a message, and the status region's hidden style (D-158) |
-| `dist/hvl-feedback-prefixes.css` | Generated: `:lang()` prefix texts, the target lists for the script, the `::before` and `::after` prefixes, and the editor messages' prefix |
-| `test/` | Generator, theme structure and script (jsdom) tests; `test/support/` opens the jsdom documents (`prefixDocument.ts` for the prefixes, `repairDocument.ts` for both repair scripts, `bridgeDocument.ts` for the xAPI bridge with P1's fixtures) |
+| `scripts/taskReviewTexts.mjs` | The generator's part for «Ting å sjå på att»: its four texts per language as custom properties, the box's look from the design tokens, and its status region's hidden style (D-200) |
+| `dist/hvl-feedback-prefixes.css` | Generated: `:lang()` prefix texts, the target lists for the script, the `::before` and `::after` prefixes, the editor messages' prefix, and the texts and look of «Ting å sjå på att» |
+| `test/` | Generator, theme structure and script (jsdom) tests; `test/support/` opens the jsdom documents (`prefixDocument.ts` for the prefixes, `repairDocument.ts` for both repair scripts, `bridgeDocument.ts` for the xAPI bridge with P1's fixtures, `reviewDocument.ts` for «Ting å sjå på att») |
 | `.gitignore` | Re-includes `dist/` (the root ignores every `dist/`) |
 
 ## Key flows

@@ -131,6 +131,13 @@ their fills against the table above.
 | `#64D0DF` | 5.99 : 1 | AA |
 | `#00AFBA` | 4.04 : 1 | Large text and non-text only |
 
+**How the web app uses the signal colours (D-199).** Following the manual's «i mindre mengder», the five signal
+colours appear only in small areas, and never as text: as a fill behind `#111111` text (a type's tag on an activity
+card and on the activity page, a phase tile's head), measured in the `vs #111111` column above, and as decoration (a
+card's band along its top, the left edge of «Før du startar», a short line under a section heading). The name each
+colour marks is always written beside it. In dark mode a tag keeps its light fill and its `#111111` text. Large
+areas stay white or Mørk blå 2.
+
 ## 4. Are the spec 03 §2 tokens HVL colours?
 
 | Spec token | Value | Plan's name | Found in an HVL source? | Nearest official colour | Contrast vs `#FFFFFF` / `#111111` / `#F4F6F7` |

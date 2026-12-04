@@ -46,8 +46,10 @@ whether they may be used.
 |---|---|---|---|---|
 | `--hvl-primary-dark` | `#004357` (Mørk blå 2) | Headings, navigation, primary buttons (white text), links | 10.82 : 1 on `#FFFFFF`; 9.98 : 1 on `#F4F6F7` | Text AAA |
 | `--hvl-accent` | `#008AAF` (Mørk blå 1) | Non-text UI only: progress bars, selected-tab underline, chart marks | 4.00 : 1 on `#FFFFFF`; 3.69 : 1 on `#F4F6F7` | Non-text 3 : 1. **Never body text** |
-| `--hvl-brand-sea-green` | `#00AFBA` (Sjøgrønn) | Decorative only on light surfaces; non-text accents on `#004357` | 2.68 : 1 on `#FFFFFF` (fails); 4.04 : 1 on `#004357` | Decorative; non-text 3 : 1 on dark only |
-| `--hvl-brand-orange` | `#EB6851` (Oransje) | Decorative fills and badges with `#111111` text | `#111111` on it 5.96 : 1; 3.17 : 1 on `#FFFFFF` | Never a state or focus indicator |
+| `--hvl-brand-sea-green` | `#00AFBA` (Sjøgrønn) | Decorative only on light surfaces (heading lines, the «Før du startar» edge); non-text accents on `#004357`; a fill only behind `#111111` text (none drawn yet) | 2.68 : 1 on `#FFFFFF` (fails); 4.04 : 1 on `#004357`; `#111111` on it 7.05 : 1 | Decorative; non-text 3 : 1 on dark only |
+| `--hvl-brand-orange` | `#EB6851` (Oransje) | Decorative fills, tags and tile heads with `#111111` text | `#111111` on it 5.96 : 1; 3.17 : 1 on `#FFFFFF` | Never a state or focus indicator |
+| `--hvl-signal-light-blue` / `--hvl-signal-yellow` / `--hvl-signal-green` | `#64D0DF` (Lys blå) / `#F9DE45` (Gul) / `#96DE99` (Grønn) | Tags and tile heads with `#111111` text; a card's band (decoration). The same in dark mode (D-199) | `#111111` on them 10.46 / 13.99 / 11.87 : 1; 1.81 / 1.35 / 1.59 : 1 on `#FFFFFF` | Text AAA on the fill; never text, and never a mark on its own |
+| `--hvl-ink-on-signal` | `#111111` (neutral) | Text on any signal fill, in both modes (`--hvl-ink` turns light in dark mode) | 5.96 : 1 or more on the five signal fills | AA (AAA on all but Oransje) |
 | `--hvl-band` | `#C9D5DA` (Blågrå lys) | Section bands, table headers | `#111111` on it 12.60 : 1; `#004357` on it 7.22 : 1 | AAA |
 | `--hvl-ink` | `#111111` (neutral) | Body text (the HVL palette has no near-black) | 18.88 : 1 on `#FFFFFF`; 17.42 : 1 on `#F4F6F7` | AAA |
 | `--hvl-ink-muted` | `#4A5560` (neutral) | Secondary text. HVL's own greys fail for text (Blågrå mørk 4.37 : 1, Grå mørk 3.43 : 1) | 7.61 : 1 on `#FFFFFF` | AAA |
@@ -73,6 +75,14 @@ whether they may be used.
 > test checks that each pair of colours drawn together in one class list is declared. The light rose `#F5B5C0` for
 > wrong-answer text is *neutral* and for HVL to confirm *(verify)*. H5P's documents declare the light scheme and
 > paint their own light ground.
+
+> **Amendment (D-199): signal colours.** HVL's signal colours Lys blå, Gul and Grønn join Oransje and Sjøgrønn as
+> tokens. In small areas only, they fill a tag or a tile's head behind `--hvl-ink-on-signal` (`#111111`, the same in
+> both modes) and mark a card's band, an edge or a short line as decoration. The name each colour marks is always
+> written beside it (`UD-003`); on white the pale three measure 1.35–1.81 : 1, so they never mark anything on their
+> own. In dark mode the tags keep their light fills, at least 5.10 : 1 against the dark surface. Each text pair is
+> declared in `pairings` and `darkPairings`, the fills against the dark surface in `darkPairings`, and all are tested
+> (`UD-001`).
 
 **Logo.** The official logo files (Norwegian, English, negative, square) are configured assets, not
 token-derived. They are never recoloured, cropped or animated, and the
@@ -117,6 +127,9 @@ readers announce them consistently. Icons are `aria-hidden="true"`.
 - **Amended (D-102, 2026-10-30):** the visually hidden text node comes from the theme's `feedbackPrefixes.js` (D-072
   amendment (a)), never from the xAPI bridge. The bridge runs only in the top player document, for learners, and adds
   no text and no status to the page (`LTI-010` as amended); a second prefix from it would be announced twice.
+- **Amended (D-200, 2026-12-03):** the list «Ting å sjå på att» under a finished activity (`PROD-019`) comes from
+  theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading's words, names
+  each task in text, and uses no colour to say right or wrong.
 
 #### UD-004 · MUST · S4 · Visible, unobscured focus (2.4.7, 2.4.11, 1.4.11)
 `:focus-visible { outline: 3px solid var(--hvl-focus-outer); outline-offset: 2px; box-shadow: 0 0 0 2px var(--hvl-focus-inner); }`.
@@ -130,6 +143,10 @@ Every pointer target in the web app meets 2.5.8. Every drag interaction has a si
 alternative. In H5P, DragText's keyboard and click mode counts as that alternative. DragQuestion is
 excluded for this reason (`H5P-002`).
 - **Verify:** Playwright measurement script over interactive elements.
+- **Amended (D-199, 2026-12-03):** an activity card on the start page is one target: its title link's pointer area
+  is stretched over the card, so a press anywhere on it opens the activity. It stays one link named by the title, and
+  the card holds no other control. A card or a phase tile raised under the pointer leaves a 2 px strip of its place
+  below it; its link reaches over that strip, so a press there opens its page too.
 
 #### UD-006 · MUST · S4 · Fully keyboard operable
 There is a skip link to `<main>`. Focus order is logical. There are no keyboard traps, including
@@ -151,11 +168,20 @@ such as images with hotspots, which may pan. Works in both orientations.
 #### UD-009 · MUST · S4 · Motion and media
 Respect `prefers-reduced-motion`. No autoplay with sound. Nothing flashes more than 3 times per second.
 - **Verify:** CSS review; Playwright with reduced motion emulated.
+- **Amended (D-199, 2026-12-03):** the web app's small movements are opted into: a card or phase tile rises 2 px
+  under the pointer and a pressed button moves down 1 px only under `prefers-reduced-motion: no-preference`. What
+  moves nothing (a deeper shadow, a grey button's edge in the dark buttons' colour) shows everywhere. A card or tile
+  follows the pointer on its list item, which does not move, so a pointer at its lower edge does not make it jump.
+  Only `translate` is animated, never the focus ring. `apps/server/a11y/pointerTouches.a11y.test.ts` checks both
+  settings, with a control run that must see the movement, and a focus ring drawn from the keyboard with nothing
+  animated.
 
 #### UD-010 · MUST · S4 · Language of page and parts
 `<html lang>` follows the UI locale (`nn`, `nb`, `en`). Each H5P content item carries its own
 `metadata.defaultLanguage`, and the player sets `lang` on the content container.
 - **Verify:** Playwright assertions.
+- **Amended (D-200, 2026-12-03):** the list «Ting å sjå på att» under an activity (`PROD-019`) is in the interface
+  language; each task it quotes carries the content's language, as the content container does.
 
 #### UD-011 · MUST · S4 · HVL theme inside H5P iframes
 `packages/hvl-h5p-theme/src/hvl-h5p-theme.css` is layered **on top of** H5P Core 1.28's Daylight

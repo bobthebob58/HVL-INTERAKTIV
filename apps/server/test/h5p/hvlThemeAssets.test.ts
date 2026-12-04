@@ -41,8 +41,8 @@ const STYLE_ORDER = [
   'hvl-feedback-prefixes.css',
 ];
 /** The answer prefixes (UD-003), the content and editor markup repairs (D-080), the editor's message boxes (D-158)
- * and their links to the fields (D-165), HVL's texts for the editor (D-166) and the player (D-171), and the jQuery
- * half of reduced motion (UD-009). */
+ * and their links to the fields (D-165), HVL's texts for the editor (D-166) and the player (D-171), the jQuery
+ * half of reduced motion (UD-009), and the list «Ting å sjå på att» with its rules first (D-200). */
 const SCRIPT_ORDER = [
   'feedbackPrefixes.js',
   'a11yRepairs.js',
@@ -52,6 +52,8 @@ const SCRIPT_ORDER = [
   'editorTexts.js',
   'playerTexts.js',
   'reducedMotion.js',
+  'taskReviewTasks.js',
+  'taskReview.js',
 ];
 /** The xAPI bridge: its rules, its batch rules and the bridge, after every theme script, in the player only. */
 const BRIDGE_ORDER = [

@@ -1,0 +1,103 @@
+/*
+ * pointerTouches — step 80's small answers to the pointer, and the line under a section heading (D-199): a grey
+ * button's edge in `primary-dark` (Mørk blå 2 on a light page, a light blue-grey on a dark one), a pressed button's
+ * one-pixel move, an activity card's band, the stretched link that makes a whole activity card one press target, and a
+ * short Sjøgrønn line under the start page's and the check panel's section headings.
+ *
+ * Why: of the controls, only links, the Mørk blå 2 buttons and the pills answered a pointer; the grey buttons and the
+ *      cards showed nothing (step 80, the owner's choice of mock-up B). The guidance asks each state to look
+ *      different, and movement to be opted into where the device does not ask for less.
+ * Spec: UD-003, UD-004, UD-005, UD-009, UD-012
+ * Invariants:
+ *   - Movement only under `prefers-reduced-motion: no-preference`; the edge, the shadow and the line move nothing and
+ *     show everywhere (UD-009).
+ *   - Only `translate` is transitioned, never `outline` or `box-shadow`: they draw the focus ring, which shows at once
+ *     (UD-004). The cards' and tiles' rise is Tailwind's `motion-safe:` in ../features/portal/*.tsx.
+ *   - The stretched link covers its card from inside its one link, the band along its top and, while the card is
+ *     raised, the strip it leaves below included; no `z-index` on the card, and the card holds no other control
+ *     (UD-005). The focus ring stays on the title link, where the two-tone ring is drawn and tested. A raised phase
+ *     tile's link reaches over the strip it leaves below in the same way.
+ *   - The grey button's edge answers only a pointer that can hover, so it does not stay after a tap on a touch screen.
+ *   - No colour literal; a system colour only under `forced-colors: active`.
+ * Collaborators: ../app/globals.css (imports it), ./components.css (`.button-primary`, `.button-secondary`),
+ *   ./warmLook.css (`.button-pill`), ../features/portal/ActivityList.tsx (`.card-link`),
+ *   ../features/portal/PhaseTiles.tsx (`.tile-link`), ../features/portal/PortalHome.tsx,
+ *   ../features/portal/ArchivedList.tsx, ../features/activity/CheckPanel.tsx (`.section-heading`).
+ * Tests: apps/server/a11y/pointerTouches.a11y.test.ts, apps/web/test/features/SignalColours.test.tsx,
+ *   apps/web/test/features/SectionHeadingLines.test.tsx
+ */
+@layer components {
+  /* A11Y: UD-005 (D-199): the title link's pointer area covers its card (`relative`); it is still one link, named by
+     the title, so a screen reader hears what it heard before. */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--hvl-card-band, 0px)) 0 0;
+  }
+
+  /* WHY: D-199: a card or a phase tile rises 2 px under the pointer (Tailwind's `-translate-y-0.5`), but its list
+     item, which the pointer is on, does not move; the link reaches down over the strip it leaves, so a press there
+     still opens its page. A tile is its link (`relative`), so its strip is a box of its own below it. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover .card-link::after {
+      bottom: -0.125rem;
+    }
+
+    .group:hover .tile-link::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      height: 0.125rem;
+    }
+  }
+
+  /* WHY: D-199: an activity card's band, decoration beside its written type. Its width is a property, so the stretched
+     link above reaches over it: an absolute box fills only the card's inside, not its border. */
+  .card-band {
+    --hvl-card-band: 8px;
+    border-top: var(--hvl-card-band) solid;
+  }
+
+  /* WHY: D-199: a short Sjøgrønn line under a section heading, decoration below the written heading. */
+  .section-heading::after {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 0.25rem;
+    margin-top: var(--hvl-space-xs);
+    border-radius: var(--hvl-radius-pill);
+    background-color: var(--hvl-brand-sea-green);
+  }
+
+  /* A11Y: UD-003: the grey button's edge takes the dark buttons' fill colour under the pointer; its words and shape
+     do not change. Only where the pointer can hover, so a tap on a touch screen leaves no edge behind. */
+  @media (hover: hover) {
+    .button-secondary:hover:not(:disabled, [aria-disabled='true']) {
+      border-color: var(--hvl-primary-dark);
+    }
+  }
+
+  /* A11Y: UD-009: a pressed button moves down one pixel, only where the device does not ask for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .button-primary,
+    .button-secondary,
+    .button-pill {
+      transition: translate 150ms ease-out;
+    }
+
+    .button-primary:active:not(:disabled, [aria-disabled='true']),
+    .button-secondary:active:not(:disabled, [aria-disabled='true']),
+    .button-pill:active:not(:disabled, [aria-disabled='true']) {
+      translate: 0 1px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* A11Y: UD-012: forced colours remove fills; the line keeps the text colour. */
+    .section-heading::after {
+      background-color: CanvasText;
+    }
+  }
+}

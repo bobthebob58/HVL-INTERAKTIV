@@ -8,8 +8,9 @@
  *      element, which is the content language inside H5P's documents (UD-010). The same file carries the target
  *      selectors and the plain labels for ./src/feedbackPrefixes.js, so the visible and the announced prefix
  *      cannot drift apart. The prefix of the H5P editor's messages (D-158, ./editorErrorPrefix.mjs) is generated here
- *      too, from the same locale files.
- * Spec: UD-003, UD-010, UD-013
+ *      too, from the same locale files, and so are the words and the look of the list «Ting å sjå på att» under an
+ *      activity (D-200, ./taskReviewTexts.mjs).
+ * Spec: UD-003, UD-010, UD-013, PROD-019
  * Invariants:
  *   - Deterministic; `nn` is the default (`:root`, D-009), `nb` also answers to `no`, then `en`.
  *   - A prefix must start with its icon (✓ correct, ✗ incorrect) followed by a space; the label is the rest.
@@ -21,15 +22,16 @@
  *   - Targets with `prefixOn: "label"` get no pseudo-element; they are listed in `--hvl-feedback-*-shown`, and the
  *     script shows their label as text, which is then both the visible and the announced prefix. Every other
  *     visible prefix is a `::before`, or an `::after` where the entry names `prefixPseudo: "after"`.
- * Collaborators: ./feedbackTargetList.mjs, ./editorErrorPrefix.mjs, ../src/locales/*.json, ../src/feedbackTargets.json,
- *   ../src/feedbackPrefixes.js.
+ * Collaborators: ./feedbackTargetList.mjs, ./editorErrorPrefix.mjs, ./taskReviewTexts.mjs, ../src/locales/*.json,
+ *   ../src/feedbackTargets.json, ../src/feedbackPrefixes.js.
  * Tests: packages/hvl-h5p-theme/test/feedbackPrefixesCss.test.ts,
- *   packages/hvl-h5p-theme/test/editorErrorPrefixCss.test.ts
+ *   packages/hvl-h5p-theme/test/editorErrorPrefixCss.test.ts, packages/hvl-h5p-theme/test/taskReviewCss.test.ts
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { editorErrorDeclarations, editorErrorRule } from './editorErrorPrefix.mjs';
+import { taskReviewDeclarations, taskReviewRule } from './taskReviewTexts.mjs';
 import {
   prefixSelectors,
   STATES,
@@ -52,8 +54,8 @@ const ICONS = Object.freeze({ correct: '✓', incorrect: '✗' });
 /**
  * Reads the inputs of the stylesheet.
  * @param {string} [dir] - The package directory (tests pass a copy).
- * @returns {{locales: Record<string, {feedback: Record<string, string>, editor?: Record<string, string>}>,
- *   targets: {targets: object[]}}}
+ * @returns {{locales: Record<string, {feedback: Record<string, string>, editor?: Record<string, string>,
+ *   taskReview?: Record<string, string>}>, targets: {targets: object[]}}}
  */
 export function readInputs(dir = PACKAGE_DIR) {
   const json = (path) => JSON.parse(readFileSync(join(dir, path), 'utf8'));
@@ -86,8 +88,8 @@ const block = (selector, lines) => [`${selector} {`, ...lines.map((l) => `  ${l}
  * The text of dist/hvl-feedback-prefixes.css.
  * @param {ReturnType<typeof readInputs>} inputs - Locales and targets.
  * @returns {string} The stylesheet.
- * @throws {Error} When a locale lacks a prefix (also the editor's), a prefix lacks its icon or a selector is empty
- *   or unsafe.
+ * @throws {Error} When a locale lacks a prefix (also the editor's) or a text of the list (D-200), a prefix lacks its
+ *   icon, or a selector is empty or unsafe.
  */
 export function prefixCss({ locales, targets }) {
   const entries = targetEntries(targets);
@@ -98,7 +100,11 @@ export function prefixCss({ locales, targets }) {
       const label = labelOf(prefix, state);
       return [`--hvl-feedback-${state}-prefix: '${prefix}';`, `--hvl-feedback-${state}-label: '${label}';`];
     });
-    return block(selector, [...lines, ...editorErrorDeclarations(locales[locale], locale)]);
+    return block(selector, [
+      ...lines,
+      ...editorErrorDeclarations(locales[locale], locale),
+      ...taskReviewDeclarations(locales[locale], locale),
+    ]);
   });
   const drawn = (state, ownIcon) => prefixSelectors(entries, state, ownIcon);
   // A11Y: the visible prefix has empty alternative text; the script's hidden label is what is announced (UD-003).
@@ -116,7 +122,8 @@ export function prefixCss({ locales, targets }) {
     ' * Where the library draws its own ✓/✗ icon, the prefix is the label alone, so no icon appears twice.',
     ' * Where two entries match one element, the label rule comes later and wins over the icon-and-label rule.',
     ' * `--hvl-feedback-*-shown`: the targets whose label src/feedbackPrefixes.js shows as text (no pseudo-element).',
-    " * Last: the prefix of the H5P editor's messages (D-158), in the language of their box.",
+    " * Then: the prefix of the H5P editor's messages (D-158), in the language of their box.",
+    ' * Last: the list «Ting å sjå på att» under an activity (D-200), its words in the language of its box.',
     ' */',
     '',
     block(':root', [
@@ -139,6 +146,8 @@ export function prefixCss({ locales, targets }) {
     ]),
     '',
     editorErrorRule(),
+    '',
+    taskReviewRule(),
     '',
   ].join('\n');
 }

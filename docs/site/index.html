@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">133</a> <span class="sub">106 must · 24 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">134</a> <span class="sub">106 must · 25 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>10 <span class="sub">9 of 10 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -285,7 +285,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80, 81 and 82 planned, each in its own pull request)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -562,7 +562,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 133 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 134 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -923,6 +923,49 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-018">00 Product and pedagogy, PROD-018</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-019" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-019 «ting å sjå på att» after an activity when a student finishes a kolonne, a spørsmålssett, a kurspresentasjon, an interaktiv bok or an interaktiv video, a
+short list under the activity names the tasks whose latest answer was not quite right, under the heading «ting å sjå
+på att» with an icon and the words «desse oppgåvene var ikkje heilt rette. sjå på dei ein gong til:». when every task
+was right, the same heading stands over the one line «alt var rett denne gongen.» instead. it is built afresh each
+time the activity is finished. it is
+worked out in the student's browser from what h5p reports on the page: nothing is sent or stored, and it shows no
+score or grade (`prod-011`).
+- **acceptance:** a task is named by its question as plain text: no markup or script in it takes effect, and it
+  carries the content's language. a task that holds other tasks is not listed; its own tasks are. a task answered
+  again in full leaves the list. forgreina scenario, a type that is one task, and the editor show no list. the texts
+  are in `nn`, `nb` and `en`; the list shows an icon and words, never colour alone (`ud-003`). a screen reader hears
+  one short sentence when the list appears or changes. the list fits 320 px, works in forced colours and moves
+  nothing. the page makes no request of its own for it.
+- **verify:** the theme's script tests on h5p's recorded statements of each of the five types, with a wrong task in
+  each (the video's end built from another type's recorded end, as no recording of it exists), and a test of the two
+  scripts' source (no request, no storage, no markup); a browser test that plays a real kolonne as a learner and as an
+  author's preview and a real spørsmålssett, and finds no request of a kind h5p's own play does not make; the
+  accessibility suite on the list, which also finds the frame grown to show it.
+- **added (d-200, 2026-12-03):** at the owner's request.">
+<summary><span class="req-id">PROD-019</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
+short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
+på att» with an icon and the words «Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:». When every task
+was right, the same heading stands over the one line «Alt var rett denne gongen.» instead. It is built afresh each
+time the activity is finished. It is
+worked out in the student&#39;s browser from what H5P reports on the page: nothing is sent or stored, and it shows no
+score or grade (<a class="req-ref" href="#r-PROD-011"><code>PROD-011</code></a>).</p>
+<ul>
+<li><strong>Acceptance:</strong> A task is named by its question as plain text: no markup or script in it takes effect, and it
+carries the content&#39;s language. A task that holds other tasks is not listed; its own tasks are. A task answered
+again in full leaves the list. Forgreina scenario, a type that is one task, and the editor show no list. The texts
+are in <code>nn</code>, <code>nb</code> and <code>en</code>; the list shows an icon and words, never colour alone (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>). A screen reader hears
+one short sentence when the list appears or changes. The list fits 320 px, works in forced colours and moves
+nothing. The page makes no request of its own for it.</li>
+<li><strong>Verify:</strong> The theme&#39;s script tests on H5P&#39;s recorded statements of each of the five types, with a wrong task in
+each (the video&#39;s end built from another type&#39;s recorded end, as no recording of it exists), and a test of the two
+scripts&#39; source (no request, no storage, no markup); a browser test that plays a real Kolonne as a learner and as an
+author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
+accessibility suite on the list, which also finds the frame grown to show it.</li>
+<li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-019">00 Product and pedagogy, PROD-019</a> · Product</p></div>
 </details>
 <details class="req" id="x-NFR-001" data-area="NFR" data-priority="MUST" data-session="S6" data-status="tested" data-text="nfr-001 performance an activity page (player plus content) becomes interactive in ≤ 3 s at p95 on a simulated &quot;fast 4g&quot;
 profile with 200 concurrent learners on one application node. api p95 is ≤ 300 ms excluding file downloads.
@@ -2681,7 +2724,10 @@ readers announce them consistently. icons are `aria-hidden=&quot;true&quot;`.
   §7); no automated test renders greyscale screenshots. the browser tests assert the drawn and the announced prefix.
 - **amended (d-102, 2026-10-30):** the visually hidden text node comes from the theme's `feedbackprefixes.js` (d-072
   amendment (a)), never from the xapi bridge. the bridge runs only in the top player document, for learners, and adds
-  no text and no status to the page (`lti-010` as amended); a second prefix from it would be announced twice.">
+  no text and no status to the page (`lti-010` as amended); a second prefix from it would be announced twice.
+- **amended (d-200, 2026-12-03):** the list «ting å sjå på att» under a finished activity (`prod-019`) comes from
+  theme scripts of its own, not the bridge. it marks the tasks to look at again with an icon and its heading's words, names
+  each task in text, and uses no colour to say right or wrong.">
 <summary><span class="req-id">UD-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Feedback never relies on colour alone (WCAG 1.4.1)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Every correct or incorrect state shows an icon <strong>and</strong> a text prefix as well as colour:
 <strong>✓ Riktig:</strong> / <strong>✗ Feil:</strong> (<code>nn</code>, <code>nb</code>), <strong>✓ Correct:</strong> / <strong>✗ Incorrect:</strong> (<code>en</code>). Prefixes are i18n
@@ -2697,6 +2743,9 @@ containers. Checked in greyscale screenshots.</li>
 <li><strong>Amended (D-102, 2026-10-30):</strong> the visually hidden text node comes from the theme&#39;s <code>feedbackPrefixes.js</code> (D-072
 amendment (a)), never from the xAPI bridge. The bridge runs only in the top player document, for learners, and adds
 no text and no status to the page (<a class="req-ref" href="#r-LTI-010"><code>LTI-010</code></a> as amended); a second prefix from it would be announced twice.</li>
+<li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under a finished activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) comes from
+theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading&#39;s words, names
+each task in text, and uses no colour to say right or wrong.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-003">03 Universal design, UD-003</a> · Universal design</p></div>
 </details>
@@ -2718,13 +2767,21 @@ the viewport and not covered (by <code>elementFromPoint</code>).</li>
 <details class="req" id="x-UD-005" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-005 target size ≥ 24 × 24 css px (2.5.8) and no drag-only actions (2.5.7) every pointer target in the web app meets 2.5.8. every drag interaction has a single-pointer
 alternative. in h5p, dragtext's keyboard and click mode counts as that alternative. dragquestion is
 excluded for this reason (`h5p-002`).
-- **verify:** playwright measurement script over interactive elements.">
+- **verify:** playwright measurement script over interactive elements.
+- **amended (d-199, 2026-12-03):** an activity card on the start page is one target: its title link's pointer area
+  is stretched over the card, so a press anywhere on it opens the activity. it stays one link named by the title, and
+  the card holds no other control. a card or a phase tile raised under the pointer leaves a 2 px strip of its place
+  below it; its link reaches over that strip, so a press there opens its page too.">
 <summary><span class="req-id">UD-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Target size ≥ 24 × 24 CSS px (2.5.8) and no drag-only actions (2.5.7)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Every pointer target in the web app meets 2.5.8. Every drag interaction has a single-pointer
 alternative. In H5P, DragText&#39;s keyboard and click mode counts as that alternative. DragQuestion is
 excluded for this reason (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</p>
 <ul>
 <li><strong>Verify:</strong> Playwright measurement script over interactive elements.</li>
+<li><strong>Amended (D-199, 2026-12-03):</strong> an activity card on the start page is one target: its title link&#39;s pointer area
+is stretched over the card, so a press anywhere on it opens the activity. It stays one link named by the title, and
+the card holds no other control. A card or a phase tile raised under the pointer leaves a 2 px strip of its place
+below it; its link reaches over that strip, so a press there opens its page too.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-005">03 Universal design, UD-005</a> · Universal design</p></div>
 </details>
@@ -2766,22 +2823,40 @@ such as images with hotspots, which may pan. Works in both orientations.</p>
 <p class="req-source">Defined in <a href="#r-UD-008">03 Universal design, UD-008</a> · Universal design</p></div>
 </details>
 <details class="req" id="x-UD-009" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-009 motion and media respect `prefers-reduced-motion`. no autoplay with sound. nothing flashes more than 3 times per second.
-- **verify:** css review; playwright with reduced motion emulated.">
+- **verify:** css review; playwright with reduced motion emulated.
+- **amended (d-199, 2026-12-03):** the web app's small movements are opted into: a card or phase tile rises 2 px
+  under the pointer and a pressed button moves down 1 px only under `prefers-reduced-motion: no-preference`. what
+  moves nothing (a deeper shadow, a grey button's edge in the dark buttons' colour) shows everywhere. a card or tile
+  follows the pointer on its list item, which does not move, so a pointer at its lower edge does not make it jump.
+  only `translate` is animated, never the focus ring. `apps/server/a11y/pointertouches.a11y.test.ts` checks both
+  settings, with a control run that must see the movement, and a focus ring drawn from the keyboard with nothing
+  animated.">
 <summary><span class="req-id">UD-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Motion and media</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Respect <code>prefers-reduced-motion</code>. No autoplay with sound. Nothing flashes more than 3 times per second.</p>
 <ul>
 <li><strong>Verify:</strong> CSS review; Playwright with reduced motion emulated.</li>
+<li><strong>Amended (D-199, 2026-12-03):</strong> the web app&#39;s small movements are opted into: a card or phase tile rises 2 px
+under the pointer and a pressed button moves down 1 px only under <code>prefers-reduced-motion: no-preference</code>. What
+moves nothing (a deeper shadow, a grey button&#39;s edge in the dark buttons&#39; colour) shows everywhere. A card or tile
+follows the pointer on its list item, which does not move, so a pointer at its lower edge does not make it jump.
+Only <code>translate</code> is animated, never the focus ring. <code>apps/server/a11y/pointerTouches.a11y.test.ts</code> checks both
+settings, with a control run that must see the movement, and a focus ring drawn from the keyboard with nothing
+animated.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-009">03 Universal design, UD-009</a> · Universal design</p></div>
 </details>
 <details class="req" id="x-UD-010" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-010 language of page and parts `&lt;html lang&gt;` follows the ui locale (`nn`, `nb`, `en`). each h5p content item carries its own
 `metadata.defaultlanguage`, and the player sets `lang` on the content container.
-- **verify:** playwright assertions.">
+- **verify:** playwright assertions.
+- **amended (d-200, 2026-12-03):** the list «ting å sjå på att» under an activity (`prod-019`) is in the interface
+  language; each task it quotes carries the content's language, as the content container does.">
 <summary><span class="req-id">UD-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Language of page and parts</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>&lt;html lang&gt;</code> follows the UI locale (<code>nn</code>, <code>nb</code>, <code>en</code>). Each H5P content item carries its own
 <code>metadata.defaultLanguage</code>, and the player sets <code>lang</code> on the content container.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright assertions.</li>
+<li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under an activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) is in the interface
+language; each task it quotes carries the content&#39;s language, as the content container does.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-010">03 Universal design, UD-010</a> · Universal design</p></div>
 </details>
@@ -4623,6 +4698,28 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 <li><strong>Added (D-198, 2026-12-03):</strong> at the owner&#39;s request. Canvas&#39;s own menu names are left out until HVL&#39;s are
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 </ul>
+<h4 id="r-PROD-019" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-019">PROD-019</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span></h4>
+<p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
+short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
+på att» with an icon and the words «Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:». When every task
+was right, the same heading stands over the one line «Alt var rett denne gongen.» instead. It is built afresh each
+time the activity is finished. It is
+worked out in the student&#39;s browser from what H5P reports on the page: nothing is sent or stored, and it shows no
+score or grade (<a class="req-ref" href="#r-PROD-011"><code>PROD-011</code></a>).</p>
+<ul>
+<li><strong>Acceptance:</strong> A task is named by its question as plain text: no markup or script in it takes effect, and it
+carries the content&#39;s language. A task that holds other tasks is not listed; its own tasks are. A task answered
+again in full leaves the list. Forgreina scenario, a type that is one task, and the editor show no list. The texts
+are in <code>nn</code>, <code>nb</code> and <code>en</code>; the list shows an icon and words, never colour alone (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>). A screen reader hears
+one short sentence when the list appears or changes. The list fits 320 px, works in forced colours and moves
+nothing. The page makes no request of its own for it.</li>
+<li><strong>Verify:</strong> The theme&#39;s script tests on H5P&#39;s recorded statements of each of the five types, with a wrong task in
+each (the video&#39;s end built from another type&#39;s recorded end, as no recording of it exists), and a test of the two
+scripts&#39; source (no request, no storage, no markup); a browser test that plays a real Kolonne as a learner and as an
+author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
+accessibility suite on the list, which also finds the frame grown to show it.</li>
+<li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+</ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
 <h4 id="r-NFR-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-001">NFR-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Performance</span></h4>
@@ -5953,9 +6050,13 @@ whether they may be used.</p>
 <tr>
 <td><code>--hvl-accent</code></td><td><code>#008AAF</code> (Mørk blå 1)</td><td>Non-text UI only: progress bars, selected-tab underline, chart marks</td><td>4.00 : 1 on <code>#FFFFFF</code>; 3.69 : 1 on <code>#F4F6F7</code></td><td>Non-text 3 : 1. <strong>Never body text</strong></td></tr>
 <tr>
-<td><code>--hvl-brand-sea-green</code></td><td><code>#00AFBA</code> (Sjøgrønn)</td><td>Decorative only on light surfaces; non-text accents on <code>#004357</code></td><td>2.68 : 1 on <code>#FFFFFF</code> (fails); 4.04 : 1 on <code>#004357</code></td><td>Decorative; non-text 3 : 1 on dark only</td></tr>
+<td><code>--hvl-brand-sea-green</code></td><td><code>#00AFBA</code> (Sjøgrønn)</td><td>Decorative only on light surfaces (heading lines, the «Før du startar» edge); non-text accents on <code>#004357</code>; a fill only behind <code>#111111</code> text (none drawn yet)</td><td>2.68 : 1 on <code>#FFFFFF</code> (fails); 4.04 : 1 on <code>#004357</code>; <code>#111111</code> on it 7.05 : 1</td><td>Decorative; non-text 3 : 1 on dark only</td></tr>
 <tr>
-<td><code>--hvl-brand-orange</code></td><td><code>#EB6851</code> (Oransje)</td><td>Decorative fills and badges with <code>#111111</code> text</td><td><code>#111111</code> on it 5.96 : 1; 3.17 : 1 on <code>#FFFFFF</code></td><td>Never a state or focus indicator</td></tr>
+<td><code>--hvl-brand-orange</code></td><td><code>#EB6851</code> (Oransje)</td><td>Decorative fills, tags and tile heads with <code>#111111</code> text</td><td><code>#111111</code> on it 5.96 : 1; 3.17 : 1 on <code>#FFFFFF</code></td><td>Never a state or focus indicator</td></tr>
+<tr>
+<td><code>--hvl-signal-light-blue</code> / <code>--hvl-signal-yellow</code> / <code>--hvl-signal-green</code></td><td><code>#64D0DF</code> (Lys blå) / <code>#F9DE45</code> (Gul) / <code>#96DE99</code> (Grønn)</td><td>Tags and tile heads with <code>#111111</code> text; a card&#39;s band (decoration). The same in dark mode (D-199)</td><td><code>#111111</code> on them 10.46 / 13.99 / 11.87 : 1; 1.81 / 1.35 / 1.59 : 1 on <code>#FFFFFF</code></td><td>Text AAA on the fill; never text, and never a mark on its own</td></tr>
+<tr>
+<td><code>--hvl-ink-on-signal</code></td><td><code>#111111</code> (neutral)</td><td>Text on any signal fill, in both modes (<code>--hvl-ink</code> turns light in dark mode)</td><td>5.96 : 1 or more on the five signal fills</td><td>AA (AAA on all but Oransje)</td></tr>
 <tr>
 <td><code>--hvl-band</code></td><td><code>#C9D5DA</code> (Blågrå lys)</td><td>Section bands, table headers</td><td><code>#111111</code> on it 12.60 : 1; <code>#004357</code> on it 7.22 : 1</td><td>AAA</td></tr>
 <tr>
@@ -5993,6 +6094,15 @@ app draws in dark mode are declared in <code>darkPairings</code> and their ratio
 test checks that each pair of colours drawn together in one class list is declared. The light rose <code>#F5B5C0</code> for
 wrong-answer text is <em>neutral</em> and for HVL to confirm <em>(verify)</em>. H5P&#39;s documents declare the light scheme and
 paint their own light ground.</p>
+</blockquote>
+<blockquote>
+<p><strong>Amendment (D-199): signal colours.</strong> HVL&#39;s signal colours Lys blå, Gul and Grønn join Oransje and Sjøgrønn as
+tokens. In small areas only, they fill a tag or a tile&#39;s head behind <code>--hvl-ink-on-signal</code> (<code>#111111</code>, the same in
+both modes) and mark a card&#39;s band, an edge or a short line as decoration. The name each colour marks is always
+written beside it (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>); on white the pale three measure 1.35–1.81 : 1, so they never mark anything on their
+own. In dark mode the tags keep their light fills, at least 5.10 : 1 against the dark surface. Each text pair is
+declared in <code>pairings</code> and <code>darkPairings</code>, the fills against the dark surface in <code>darkPairings</code>, and all are tested
+(<a class="req-ref" href="#r-UD-001"><code>UD-001</code></a>).</p>
 </blockquote>
 <p><strong>Logo.</strong> The official logo files (Norwegian, English, negative, square) are configured assets, not
 token-derived. They are never recoloured, cropped or animated, and the
@@ -6037,6 +6147,9 @@ containers. Checked in greyscale screenshots.</li>
 <li><strong>Amended (D-102, 2026-10-30):</strong> the visually hidden text node comes from the theme&#39;s <code>feedbackPrefixes.js</code> (D-072
 amendment (a)), never from the xAPI bridge. The bridge runs only in the top player document, for learners, and adds
 no text and no status to the page (<a class="req-ref" href="#r-LTI-010"><code>LTI-010</code></a> as amended); a second prefix from it would be announced twice.</li>
+<li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under a finished activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) comes from
+theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading&#39;s words, names
+each task in text, and uses no colour to say right or wrong.</li>
 </ul>
 <h4 id="r-UD-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-004">UD-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Visible, unobscured focus (2.4.7, 2.4.11, 1.4.11)</span></h4>
 <p><code>:focus-visible { outline: 3px solid var(--hvl-focus-outer); outline-offset: 2px; box-shadow: 0 0 0 2px var(--hvl-focus-inner); }</code>.
@@ -6052,6 +6165,10 @@ alternative. In H5P, DragText&#39;s keyboard and click mode counts as that alter
 excluded for this reason (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</p>
 <ul>
 <li><strong>Verify:</strong> Playwright measurement script over interactive elements.</li>
+<li><strong>Amended (D-199, 2026-12-03):</strong> an activity card on the start page is one target: its title link&#39;s pointer area
+is stretched over the card, so a press anywhere on it opens the activity. It stays one link named by the title, and
+the card holds no other control. A card or a phase tile raised under the pointer leaves a 2 px strip of its place
+below it; its link reaches over that strip, so a press there opens its page too.</li>
 </ul>
 <h4 id="r-UD-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-006">UD-006</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Fully keyboard operable</span></h4>
 <p>There is a skip link to <code>&lt;main&gt;</code>. Focus order is logical. There are no keyboard traps, including
@@ -6077,12 +6194,21 @@ such as images with hotspots, which may pan. Works in both orientations.</p>
 <p>Respect <code>prefers-reduced-motion</code>. No autoplay with sound. Nothing flashes more than 3 times per second.</p>
 <ul>
 <li><strong>Verify:</strong> CSS review; Playwright with reduced motion emulated.</li>
+<li><strong>Amended (D-199, 2026-12-03):</strong> the web app&#39;s small movements are opted into: a card or phase tile rises 2 px
+under the pointer and a pressed button moves down 1 px only under <code>prefers-reduced-motion: no-preference</code>. What
+moves nothing (a deeper shadow, a grey button&#39;s edge in the dark buttons&#39; colour) shows everywhere. A card or tile
+follows the pointer on its list item, which does not move, so a pointer at its lower edge does not make it jump.
+Only <code>translate</code> is animated, never the focus ring. <code>apps/server/a11y/pointerTouches.a11y.test.ts</code> checks both
+settings, with a control run that must see the movement, and a focus ring drawn from the keyboard with nothing
+animated.</li>
 </ul>
 <h4 id="r-UD-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-010">UD-010</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Language of page and parts</span></h4>
 <p><code>&lt;html lang&gt;</code> follows the UI locale (<code>nn</code>, <code>nb</code>, <code>en</code>). Each H5P content item carries its own
 <code>metadata.defaultLanguage</code>, and the player sets <code>lang</code> on the content container.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright assertions.</li>
+<li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under an activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) is in the interface
+language; each task it quotes carries the content&#39;s language, as the content container does.</li>
 </ul>
 <h4 id="r-UD-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-011">UD-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">HVL theme inside H5P iframes</span></h4>
 <p><code>packages/hvl-h5p-theme/src/hvl-h5p-theme.css</code> is layered <strong>on top of</strong> H5P Core 1.28&#39;s Daylight
@@ -8201,6 +8327,9 @@ greys fail 4.5 : 1. Neutral tokens are labelled as such.</li>
 <li><strong>Consequences:</strong> CLAUDE.md, <a class="req-ref" href="#r-UD-004"><code>UD-004</code></a> and D-007 now name <code>#004357</code>. HVL (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>) must confirm the
 values, the four hex/RGB mismatches noted in the reference file, and whether derived shades are allowed.</li>
 <li><strong>Re-check:</strong> <code>python3 -I docs/reference/tools/contrast.py</code>.</li>
+<li><strong>Amended (D-199, 2026-12-03):</strong> the signal colours Lys blå, Gul, Grønn, Oransje and Sjøgrønn are also fills
+behind near-black text (tags, tile heads), always beside the name they mark; on light surfaces they stay
+decoration otherwise.</li>
 </ul>
 <h3 id="decisions--d-018--typefaces-arial-and-georgia" tabindex="-1">D-018 · Typefaces: Arial and Georgia</h3>
 <ul>
@@ -16878,7 +17007,9 @@ other heading.</li>
 <li><strong>Rejected:</strong> Georgia on every heading (less legible at small sizes, and a wider deviation); a web font (licences and
 third-party requests, DATA-011); the mock-ups&#39; «Legg inn i Canvas» button, «Om aktiviteten» side panel and the
 phase-and-week band on the phone (new functions or new data, not look).</li>
-<li><strong>Consequences:</strong> HVL may answer no; the token then goes back to Arial. The dark mode gains no new colour.</li>
+<li><strong>Consequences:</strong> HVL may answer no; the token then goes back to Arial. The dark mode gains no new colour.
+<strong>Amended (D-199, 2026-12-03):</strong> dark mode gains the three new signal colours and <code>ink-on-signal</code>, each with its
+light value; the phase tiles&#39; stripes give way to heads in each phase&#39;s colour.</li>
 <li><strong>Test:</strong> token and contrast tests of the new tokens and pairings; component tests of the start page, the activity
 header and the learner&#39;s note; theme tests of the player&#39;s answer rows, buttons and progress; an accessibility file
 that opens the four screens light, dark and in forced colours at desktop and phone width.</li>
@@ -17973,6 +18104,168 @@ help page in a browser in <code>apps/server/test/web/helpPage.browser.int.test.t
 section, whose heading takes the focus clear of the header); the accessibility files that open <code>/hjelp</code> and
 <code>/aktivitet/ny</code>.</li>
 </ul>
+<h3 id="decisions--d-199--step-80-hvls-signal-colours-on-the-start-page-and-the-activity-page-with-hover-and-press-touches-ud-001-ud-009-amends-d-017-and-d-183" tabindex="-1">D-199 · Step 80: HVL&#39;s signal colours on the start page and the activity page, with hover and press touches (UD-001, UD-009; amends D-017 and D-183)</h3>
+<ul>
+<li><strong>Context:</strong> the owner chose mock-up B on 2026-12-03 for more colour. Three of HVL&#39;s five signal colours (Lys blå,
+Gul, Grønn) were in no token. An activity card was white with a grey icon tile and its type as plain text. Each
+phase tile&#39;s stripe was chosen by the tile&#39;s place in the row, not by its phase. Of the controls, only links, the
+Mørk blå 2 buttons and the pill buttons answered a pointer; the grey buttons and the cards showed nothing. D-017
+keeps Sjøgrønn and Oransje for decoration, and D-183 says dark mode gains no new colour.</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>Three new colour tokens</strong>, from the manual&#39;s table (<code>docs/reference/hvl-visual-identity.md</code> §3):
+<code>signal-light-blue</code> (Lys blå, PMS 3105 U, <code>#64D0DF</code>), <code>signal-yellow</code> (Gul, PMS 114 U, <code>#F9DE45</code>) and
+<code>signal-green</code> (Grønn, PMS 2267 U, <code>#96DE99</code>, the printed hex). Each keeps its value in dark mode.</li>
+<li><strong>A text colour for signal fills</strong>, <code>ink-on-signal</code> (<code>#111111</code> in both modes). <code>ink</code> turns light in dark mode,
+and light text fails on every signal colour. Its pairings on the five signal fills are declared in both lists:
+Lys blå 10.46, Gul 13.99, Grønn 11.87, Oransje 5.96 and Sjøgrønn 7.05 : 1.</li>
+<li><strong>Where the colours go</strong>, each always next to the written name it marks (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>):<ul>
+<li>an activity card has a band along its top and its type&#39;s name in a tag, both in the colour of the type&#39;s
+family: Lys blå for the question types (Fleirval, Spørsmålssett, Fyll inn orda, Dra orda), Gul for
+Interaktiv video, Grønn for the types that hold several parts (Interaktiv bok, Kolonne, Kurspresentasjon) and
+Oransje for Bilete med klikkpunkt and Forgreina scenario;</li>
+<li>a phase tile has a head in its phase&#39;s colour, chosen by the phase&#39;s key, not its place: Forarbeid Lys blå,
+Samling Gul, Mellomarbeid Oransje, Etterarbeid Grønn;</li>
+<li>the activity page&#39;s header shows the type and the phase as tags in those colours;</li>
+<li>«Før du startar» has a Sjøgrønn left edge. The mock-up drew it in the phase&#39;s colour, but a student in Canvas is
+not told the phase (D-087), so the edge is the same for everyone;</li>
+<li>the section headings of the start page and the check panel&#39;s heading have a short Sjøgrønn line under them.</li>
+</ul>
+</li>
+<li><strong>Fills and decoration.</strong> A tag or a tile head is a fill behind near-black text. A band, an edge or a line is
+decoration. On white, Lys blå, Gul and Grønn measure 1.81, 1.35 and 1.59 : 1, so they never mark anything on
+their own. They are used in small amounts, as the manual says signal colours are («brukes i mindre mengder»);
+large areas stay white or Mørk blå 2. In dark mode the tags keep their light fill and their near-black text,
+and stand at least 5.10 : 1 against the dark surface.</li>
+<li><strong>Touches</strong> (<a class="req-ref" href="#r-UD-009"><code>UD-009</code></a>, the guidance&#39;s opt-in rule for motion):<ul>
+<li>the grey buttons get an edge in the dark buttons&#39; colour (<code>primary-dark</code>) under the pointer: Mørk blå 2 on a
+light page, a light blue-grey on a dark one, where the grey button&#39;s own fill is Mørk blå 2. Only where the
+pointer can hover, so a tap on a touch screen leaves no edge behind;</li>
+<li>a pressed button moves down one pixel;</li>
+<li>a phase tile or an activity card rises two pixels and gets a deeper shadow (a new token, <code>shadow.card-raised</code>).
+Both follow the pointer on the card&#39;s list item, which does not move: on the card itself, a pointer at its
+lower edge made it rise, leave the pointer, drop and rise again;</li>
+<li>a focused phase tile draws both rings of the focus indicator over its shadow, the deeper one under the pointer.
+The tile&#39;s shadow had hidden the inner ring since step 65;</li>
+<li>movement happens only where the device does not ask for less (<code>prefers-reduced-motion: no-preference</code>). The
+shadow and the edge change everywhere, since they do not move anything;</li>
+<li>only the movement is animated; the focus ring is never animated, so it shows at once.</li>
+</ul>
+</li>
+<li><strong>The whole activity card opens the activity.</strong> The title link&#39;s pointer area is stretched over the card
+(<code>::after</code>), the band along its top included, and, while the card is raised, the strip it leaves below; it is still
+one link, whose name is the title, so a screen reader hears what it heard before. A card that rises under the
+pointer but cannot be clicked would promise what is not there. A phase tile is its link, and while it is raised
+its link reaches over the strip it leaves below in the same way.</li>
+<li><strong>No smooth progress.</strong> The plan&#39;s «progress moves smoothly» is dropped: the web app has no progress bar of its
+own, and H5P&#39;s are H5P&#39;s.</li>
+<li><strong>H5P&#39;s frames are unchanged</strong> by this step.</li>
+<li><strong>Grouping:</strong> steps 80 and 82 share pull request 3 under the targeted check, as D-160 allows. Tokens and the
+H5P theme are shared by every page, so the whole accessibility suite runs once for both (D-180).</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> the phase&#39;s colour on «Før du startar» (students are not told the phase); the pale signal colours as
+text, or as a line that carries meaning; darker shades of the signal colours for dark mode (not HVL&#39;s colours,
+and D-017 leaves derived shades to HVL); mock-up C&#39;s filled tiles (the owner chose B); animating the shadow or the
+outline (the focus ring is drawn with both, and must show at once); a link that wraps the whole card (its name would
+be all the card&#39;s text).</li>
+<li><strong>Consequences:</strong> D-017&#39;s signal colours are now also fills behind near-black text. Dark mode gains the three new
+signal colours and <code>ink-on-signal</code>, all with their light values (amends D-183). HVL&#39;s profile office (<a href="mailto:profil@hvl.no" rel="noopener" class="ext">profil@hvl.no<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>)
+may be asked about the use with Q35. A type outside the ten has no family and keeps the plain look: no band, and its
+name without a tag. The card&#39;s stretched link was checked in Chromium, the only browser in the test container; Firefox
+may draw the title&#39;s focus ring around the whole card, which keeps both rings but is unchecked.</li>
+<li><strong>Test:</strong> <code>packages/design-tokens/test/signalColours.test.ts</code> (the printed values; the near-black text on each fill,
+declared and passing in both modes; the raised shadow mixed from a colour token), with <code>contrast.test.ts</code> and
+<code>darkTokens.test.ts</code> over the new pairings; <code>apps/web/test/features/SignalColours.test.tsx</code> (each type&#39;s and phase&#39;s
+colour by its name, not its place; a type outside the ten plain; the card&#39;s band and its one stretched link, with no
+other control; the header&#39;s tags; the heading lines and the Sjøgrønn edge); <code>apps/web/test/styles/darkMode.test.ts</code>
+(each drawn pair declared or named decoration, one side&#39;s border included);
+<code>apps/server/a11y/pointerTouches.a11y.test.ts</code> (under reduced motion, pointing at a card or a tile and pressing a
+button moves nothing, while the edge and the shadows still change; without it, the card and the tile rise, the button
+moves, and a tile reached with the keyboard shows its focus ring with nothing animated; a pointer moving slowly over a
+card&#39;s lower edge does not make it jump; a press on a card&#39;s corner, on its band or below it while it is raised opens
+the activity, and a press below a raised phase tile opens its page; a focused tile keeps both rings, also under the
+pointer, where it gets the deeper shadow); <code>apps/web/test/features/SectionHeadingLines.test.tsx</code> (the line under
+«Arkivert» and the check tab&#39;s heading).</li>
+</ul>
+<h3 id="decisions--d-200--step-82-ting-a-sja-pa-att-under-an-activity-with-several-tasks-built-in-the-browser-from-h5ps-own-reports-prod-019-ud-003-ud-010" tabindex="-1">D-200 · Step 82: «Ting å sjå på att» under an activity with several tasks, built in the browser from H5P&#39;s own reports (PROD-019; UD-003, UD-010)</h3>
+<ul>
+<li><strong>Context:</strong> the owner approved step 82 with the plan of 2026-12-03, after a picture of the list over a real
+«Kolonne». H5P&#39;s types end differently: a Kolonne has no ending of its own, and a Spørsmålssett or a
+Kurspresentasjon ends with a score. Nothing gathers which tasks went wrong, so a student who wants to look again
+has to find them. Our xAPI bridge sees each answer, but it runs only for learners whose play is recorded, and it adds
+nothing to the page (D-102).</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>Two theme scripts of their own</strong>, loaded with the theme in every player page: the portal and Canvas, learners
+and authors. <code>packages/hvl-h5p-theme/src/taskReviewTasks.js</code> holds the rules (when the activity ends, which answers
+are tasks, a task&#39;s name, what the list shows); <code>src/taskReview.js</code> draws the list and speaks. They act only in
+the top player document, never in a frame H5P makes and never in the editor.</li>
+<li><strong>Which activities:</strong> a main type of Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video.
+Not Forgreina scenario, whose choices are not right or wrong, and not a type that is one task, whose own feedback
+sits by the task.</li>
+<li><strong>What counts:</strong> H5P&#39;s own <code>xAPI</code> events on the page (<code>H5P.externalDispatcher</code>). For each task, its latest
+<code>answered</code> of a piece of this activity, with a maximum above 0, counts. A score below the maximum is «ikkje heilt
+rett»; answered again in full, the task
+leaves the list. A task that holds other tasks (a Spørsmålssett inside a Kolonne) is not listed; its own tasks
+are.</li>
+<li><strong>When:</strong> each time the activity reports that it is finished (the root <code>completed</code>), the list under the activity
+is built afresh:<ul>
+<li>tasks not quite right: an icon and the heading «Ting å sjå på att», then «Desse oppgåvene var ikkje heilt
+rette. Sjå på dei ein gong til:» and the tasks, each named;</li>
+<li>none, and the activity&#39;s score is full (or it has none and a task was answered): the same icon and heading,
+then the one line «Alt var rett denne gongen.» (as in the picture the owner approved);</li>
+<li>otherwise nothing: for example a book sent in with tasks unanswered, or a presentation finished after a reload
+with no task answered since and a score that is not full (H5P does not send the earlier answers again).</li>
+</ul>
+</li>
+<li><strong>A task&#39;s name</strong> is its question as H5P reports it (<code>definition.description</code>): the first part of it that holds text
+(an element or text, never a comment), a line break or the end of a block read as a space, cut at 160 characters at
+a space with «…». Without one, its title (<code>definition.name</code>); a task with neither is not listed. It is read as text
+only: parsed in a document that runs and loads nothing, and put into the page as text, never as markup. It carries
+the content&#39;s language (<code>lang</code>), the rest of the list the interface language.</li>
+<li><strong>Texts:</strong> the heading, the two lines and a short announcement are in the theme&#39;s word files (<code>nn</code>, <code>nb</code>, <code>en</code>),
+and reach the page through the generated stylesheet, as the editor&#39;s prefix does (D-158). The build refuses a
+text with a quote, a backslash or a line break, any of which would break the stylesheet.</li>
+<li><strong>Where:</strong> right after the activity&#39;s container (<code>.h5p-container</code>), inside the activity&#39;s element, with the
+interface language of its own.</li>
+<li><strong>Announced once:</strong> a status region, made when the page opens (or at the latest when it first speaks), says one
+short sentence when the list appears or changes: that a list of tasks to look at again is under the activity, or
+that everything was right.</li>
+<li><strong>No score and no grade</strong>, and never colour alone: an icon and words (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, <a class="req-ref" href="#r-PROD-011"><code>PROD-011</code></a>).</li>
+<li><strong>Nothing is sent or stored</strong>, not even in the browser; the scripts make no request.</li>
+<li>After the list changes, the script asks H5P to resize, so the frame grows to show it.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> building it into the xAPI bridge (it runs only for recorded learners, and adds nothing to the page;
+D-102); sending the list to the server or keeping it (nothing needs it, and the privacy papers would change); a score
+in the list (the types show their own, and ours are formative); listing tasks never answered (H5P reports no such
+task, and finding them would mean reading the content&#39;s parameters in the page); the list inside H5P&#39;s container
+(<code>.h5p-container</code>), which H5P redraws; a list for Forgreina scenario.</li>
+<li><strong>Consequences:</strong> an Interaktiv bok shows the list when the student presses «Send inn rapport», which H5P offers only
+where results are recorded, so an author&#39;s preview shows none. An Interaktiv video shows it only with a submit screen;
+without one, H5P reports no ending. After a reload, a Kurspresentasjon lists only the tasks answered since. After
+«Prøv igjen» on the whole activity (a Spørsmålssett, a Kurspresentasjon), the list from the last finish stays until
+the next one, and a task skipped in the new round keeps its last answer: H5P reports no new attempt, and clearing the
+record at the next answer would empty the list of a Kolonne when one task is tried again. In full screen the list sits
+outside the part H5P shows, so it is seen when the student leaves full screen; the sentence is said at once.</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/taskReview.test.ts</code> (P1&#39;s recorded statements of each of the five types as
+they were played: a Kolonne&#39;s and a Spørsmålssett&#39;s wrong tasks listed, a Kurspresentasjon all right, a book and a
+video that show nothing; a nested task not listed twice; a task answered again in full leaves; nothing for
+Forgreina scenario, a single task or the editor), <code>test/taskReviewWrongTasks.test.ts</code> (the same recordings of a
+Kurspresentasjon, an Interaktiv bok, whose task sits in a chapter, and an Interaktiv video with the task wrong; the
+video&#39;s end is the Kurspresentasjon&#39;s recorded end, as no recording of a video&#39;s end exists),
+<code>test/taskReviewGuards.test.ts</code> (the scripts loaded twice, a page with two activities, an answer worth no points, an
+answer of the activity itself or of another, the words of a <code>noscript</code>), <code>test/taskReviewRoot.test.ts</code> (the root as <code>xapiStatements.js</code> <code>isRoot</code> decides, over
+every P1 fixture), <code>test/taskReviewNames.test.ts</code> (markup and a script in a question show as text only; a line break,
+a block&#39;s end and a comment; the cut at 160; the title when there is no question; the content&#39;s language; the texts
+and sentence in each language), <code>test/taskReviewCss.test.ts</code> (the texts per language and the build&#39;s refusal of a
+quote, a backslash or a line break), <code>test/taskReviewSources.test.ts</code> (neither script holds a network call, an element
+or attribute that loads a file, a browser store, markup or text run as code), <code>test/themeStructure.test.ts</code>;
+<code>apps/server/test/h5p/taskReview.browser.int.test.ts</code> (a real Kolonne played with one wrong answer lists that task and
+says one sentence, a Spørsmålssett lists its two wrong questions in order, an author&#39;s preview shows the list, all
+right shows the one line, and the page makes no request of a kind H5P&#39;s own play does not make) and
+<code>apps/server/a11y/taskReview.a11y.test.ts</code> (axe light and forced colours, the edge and icon in forced colours, 320 px
+with the frame grown to show the list, reduced motion).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -18004,7 +18297,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80, 81 and 82 planned, each in its own pull request)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -18032,9 +18325,9 @@ Its advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code
 <li><em>Regrouped by the owner on 2026-12-03, after pull request 2 was opened:</em> the three steps left go in two pull
 requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
 are written, and the first of each pull request records the grouping.</li>
-<li><em>Next, pull request 3 (the targeted check with the whole accessibility suite, run once):</em> step 80, more colour
-and small interaction touches, from mock-up B (the owner&#39;s choice); and step 82, «Ting å sjå på att» after an
-activity of several tasks, a picture to the owner first.</li>
+<li><em>Built, pull request 3 (the targeted check with the whole accessibility suite, run once):</em> step 80, more colour
+and small interaction touches, from mock-up B (the owner&#39;s choice, D-199); and step 82, «Ting å sjå på att» after
+an activity of several tasks, after a picture to the owner (D-200, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>).</li>
 <li><em>Then, pull request 4 (one full gate):</em> step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
 Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker&#39;s
 warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL&#39;s Panopto
@@ -18056,6 +18349,13 @@ of step 77 writes «undervisinga» where the rest of the app writes «undervisni
 the rest of the Nynorsk).</li>
 </ul>
 </li>
+<li><strong>Asked for by the owner on 2026-12-03:</strong> from 2026-12-09, a fresh review of the code written since pull request
+#67 was merged (<code>cb11ae1</code>), and a review of the test suites: whether every test is needed, and where more are.</li>
+<li><strong>Seen in pull request #68&#39;s GitHub run:</strong> the editor&#39;s browser test <code>editorBlockedSave</code> failed once on GitHub
+(the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
+depend on timing.</li>
+<li><strong>Seen in step 80, not checked here:</strong> Firefox may draw an activity card&#39;s focus ring around the whole card (the
+test container has only Chromium).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
 load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
 can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
@@ -24908,6 +25208,179 @@ server files 40, the eight accessibility files 498, the report up to date). A st
 the local test database went down, and was run again from the start once it was back. No browser test names
 the download step&#39;s old text (D-197).</p>
 </li>
+<li><p><strong>2026-12-03 · Steps 80 and 82 (D-199, D-200; UD-001, UD-003, UD-005, UD-009, PROD-019): more colour with small
+touches, and «Ting å sjå på att»</strong> — the third of the pull requests of the plan the owner approved on 2026-12-03,
+regrouped by the owner so that steps 80 and 82 share one pull request and one run of the whole accessibility suite
+(D-199).</p>
+<ul>
+<li><strong>GitHub&#39;s results since the last entry:</strong> pull request #68 (step 78): on its last commit <code>f325c3c</code> «CI»
+47139496086 failed once, in the part <code>tests-2</code>: the browser test <code>editorBlockedSave.browser.int.test.ts</code>, which
+the step did not touch, timed out pressing «Gå til feltet». The one re-run passed. «Docker» 47139496065 and code
+scanning 47139476001 passed, and the owner merged it as <code>1536f97</code>. On <code>main</code> (<code>1536f97</code>) «CI» 47157583976,
+«Docker» 47157583929 and code scanning 47157579889 passed. The failure is in «Planned next».</li>
+<li><strong>The need, step 80.</strong> The owner chose mock-up B for more colour. Three of HVL&#39;s five signal colours were in no
+token; a card was white with its type as plain text; a phase tile&#39;s stripe followed its place in the row, not its
+phase; and of the controls only links, the dark buttons and the pills answered a pointer.</li>
+<li><strong>The change, step 80</strong> (D-199):<ul>
+<li>three new colour tokens (Lys blå, Gul, Grønn) and a near-black text colour for them, <code>ink-on-signal</code>, the
+same in both modes; each text pair is declared and tested, the lowest Oransje at 5.96 : 1;</li>
+<li>an activity card has a band and its type in a tag, in its type&#39;s family colour; a phase tile has a head in its
+phase&#39;s colour, by the phase&#39;s key; the activity page shows the type and the phase as tags; «Før du startar»
+has a Sjøgrønn edge; the section headings have a short Sjøgrønn line;</li>
+<li>a grey button gets a dark edge under a pointer that can hover; a pressed button moves down a pixel; a card or a
+tile rises 2 px with a deeper shadow; nothing moves where the device asks for less motion; the focus ring is
+never animated;</li>
+<li>the whole card opens the activity: the title link&#39;s press area is stretched over it, the band included, and
+it is still one link.</li>
+</ul>
+</li>
+<li><strong>The need, step 82.</strong> H5P&#39;s types end differently, and nothing gathered which tasks went wrong; our result
+sender runs only for recorded learners and adds nothing to the page.</li>
+<li><strong>The change, step 82</strong> (D-200, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>): two theme scripts of their own, <code>taskReviewTasks.js</code> (the rules) and
+<code>taskReview.js</code> (the list and its sentence), loaded in every player page. When a Kolonne, a Spørsmålssett, a
+Kurspresentasjon, an Interaktiv bok or an Interaktiv video reports that it is finished, a short list under it
+names the tasks that were not quite right, by their question as plain text, or says «Alt var rett denne gongen.»;
+a status region says one sentence. Texts in nn, nb and en through the generated stylesheet. Nothing is sent or
+stored.</li>
+<li><strong>Tests first,</strong> each run on the code as it was and kept as evidence:<ul>
+<li>step 80: the token tests (14 of 14 failed), the web tests (8 of 9 failed), the browser test of the touches (3
+of 3 failed); after the second read, three more browser cases (a press on the band, a slow pointer at a
+card&#39;s lower edge, a focused tile&#39;s rings) failed on the build as it was; after the code review, two more (a
+press below a raised card, a focused tile&#39;s shadow under the pointer) failed; after the pull request&#39;s second
+read, a press below a raised phase tile failed on the build as it was (<code>page.waitForURL</code> gave up after 30 s;
+the file&#39;s other five tests passed);</li>
+<li>step 82: the theme&#39;s tests of the rules, the names, the texts and the sources could not run (no script, no
+texts); the server&#39;s list of theme files failed; after the code review, a comment taken as a task&#39;s name,
+words joined across a line break and across paragraphs, and a text with a line break let into the stylesheet
+each failed first.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong><ul>
+<li><em>Step 80, an independent second read</em> (read-only, repository files only), 17 points, each acted on: the band
+did not open the activity (the press area now reaches over it); a card at its lower edge could bob (the rise
+now follows the still list item); a grey button&#39;s edge stayed after a tap (only where a pointer can hover); a
+focused phase tile lost the inner ring of its focus indicator (it draws both); seven guards that no test held
+(each now has a test, and each test fails with its guard removed); a control run that could not see an
+animated focus ring (the movement&#39;s control came then, the ring&#39;s only after the pull request&#39;s second read,
+below); a dead assertion; and six untrue or stale sentences in the token file, its README, spec
+03, D-199, a file header and a path. One point was not reproduced: a press on the top pixel row of a button
+still submits in Chromium.</li>
+<li><em>Step 80, the code review</em> (five points, all minor): a press on the strip a raised card leaves below opened
+nothing (fixed, test first); a focused tile under the pointer kept the flat shadow (fixed, test first); a
+disabled pill would move when pressed (guard added; no disabled pill exists); the signal colours&#39; use text
+forbade the band it allows (corrected); Firefox may draw a card&#39;s focus ring around the whole card (not
+checked: the test container has only Chromium; in «Planned next»).</li>
+<li><em>Step 82, the code review</em> (five points): words joined across a line break or paragraphs (fixed, tests
+first); a line break in a locale text would break the stylesheet (the build refuses it, test first); after
+«Prøv igjen» the earlier list stays until the next finish (kept: clearing it would empty a Kolonne&#39;s list when
+one task is tried again; in D-200); in full screen the list is outside the part H5P shows (a limit, in D-200);
+the shown state is set before drawing (no change: the stylesheet in the head is loaded before the scripts).
+Before it, my own read found that a comment in a question could become the task&#39;s name (fixed, test first).</li>
+<li><em>The security review:</em> step 80 changes styles and class names only, and adds no request, data or markup: no
+finding. Step 82: no finding. The question is parsed in a document that runs and loads nothing, only text
+reaches the page, attributes take only a language, nothing is sent or stored, and the patterns run in linear
+time.</li>
+<li><em>The pull request&#39;s independent second read</em> (read-only, repository files only), 11 points, each acted on:<ul>
+<li>a press on the strip a raised phase tile leaves below opened nothing (the tile&#39;s link now reaches over it,
+as a card&#39;s does; test first);</li>
+<li>the control run drew no focus ring, so it could not show that the ring is drawn at once (it now moves the
+focus with the keyboard and reads the ring);</li>
+<li>a test title said more than its test held (renamed: a focused tile under the pointer gets the deeper shadow);</li>
+<li>the line under «Arkivert» and «Resultat av sjekken» had no test (one each, each failing with the class
+removed);</li>
+<li>the heading stands over «Alt var rett denne gongen.», though the plan named one line (kept: the picture the
+owner approved shows both; D-200 and <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a> now say so);</li>
+<li>guards in the list&#39;s scripts that no test held: the scripts loaded twice, two activities on one page, an
+answer worth no points, an answer of the activity itself or of another, the words of a <code>noscript</code> (each now
+has a test that fails with its guard removed); a <code>template</code> guard could never act, since a template&#39;s words
+are never part of a text (removed);</li>
+<li>no test of a wrong task in a Kurspresentasjon, an Interaktiv bok or an Interaktiv video (one each, from P1&#39;s
+recordings; the video&#39;s end is built from another type&#39;s recorded end, since its recording stops first);</li>
+<li>nothing checked that the frame grows to show the list (the 320 px test now checks that the frame shows all
+of it; that is the outcome, which H5P&#39;s own resize after a finish also gives, so the list&#39;s request to
+resize stays held by a unit test, see the mutation checks);</li>
+<li>the request watch&#39;s header said it would catch more than it does (corrected: a request of a kind H5P&#39;s own
+play makes would pass unseen; the source test holds that the scripts make none);</li>
+<li>the 320 px test was not traced to <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a> (it now names it);</li>
+<li>this entry&#39;s list of documents was incomplete (completed).</li>
+</ul>
+</li>
+<li><em>Its read of the corrections:</em> all 11 points fixed, and five small slips, each acted on:<ul>
+<li>the browser test&#39;s header still said the page asks for nothing besides H5P&#39;s own requests (corrected as the
+request watch&#39;s header was);</li>
+<li>the header of the test of a wrong task in three types named the wrong score for the video&#39;s end (it is the
+recorded end with its score set to 0 of its own maximum);</li>
+<li>the guards test still held a <code>template</code>, whose guard had been removed, so that half passed either way
+(removed);</li>
+<li>the 320 px test read the list&#39;s lower edge in the frame&#39;s view, so a scrolled frame could have passed without
+growing (it now reads the edge from the top of the frame&#39;s document);</li>
+<li>two web components did not name the new test of their heading lines (named).</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Mutation checks</strong> (each guard taken out again makes a test fail): step 80: the heading line on the activities
+heading, the Sjøgrønn edge, the icon on a signal fill, the tile head&#39;s underline and the band&#39;s class (one test
+failed each); step 82: a request from the list script (the browser test&#39;s request watch fails, after it was
+rebuilt around an allow-list of H5P&#39;s own requests, since Chromium records a picture&#39;s address set from a timer
+as started by «other»), and five network, store and markup calls put into the scripts (the source test fails).
+After the pull request&#39;s second read: the line under «Arkivert» and under «Resultat av sjekken» (one test failed
+each); the five guards of the list&#39;s scripts (a second load, two activities, an answer worth no points, an answer
+of another activity, a <code>noscript</code>; one test failed each); a 300 ms transition put on the focus ring (the control
+run failed, naming <code>transition outline-color</code> on a card&#39;s link); the list&#39;s request to resize (the unit test
+failed; the 320 px browser check still passed, since H5P resizes the frame after a finish itself, so that test&#39;s
+header now says it holds the outcome and names the unit test that holds the request).</li>
+<li><strong>Browser tests, three ways</strong> before the push, on the final code:<ul>
+<li><code>test/h5p/taskReview.browser.int.test.ts</code> (new, 4 tests): as written 4 passed (25.4 s), with every answer
+1.5 s late 4 passed (40.0 s), with every processor busy 4 passed (47.0 s);</li>
+<li><code>a11y/taskReview.a11y.test.ts</code> (new, 5 tests): 5 passed (34.3 s), 5 passed (83.5 s), 5 passed (58.4 s);</li>
+<li><code>a11y/pointerTouches.a11y.test.ts</code> (new, 6 tests): 6 passed (32.0 s), 6 passed (118.6 s), 6 passed (59.7 s);
+after a typing fix in one test (the type check asked for it; what the test does is unchanged), once more: 6
+passed (30.9 s), 6 passed (117.3 s), 6 passed (57.0 s).</li>
+<li><code>a11y/taskReview.a11y.test.ts</code> once more after the 320 px test&#39;s correction (the second read&#39;s re-read): 5
+passed (32.8 s), 5 passed (80.3 s), 5 passed (56.3 s).</li>
+</ul>
+</li>
+<li><strong>Texts people see (D-197).</strong> No text that existed was changed. Step 82 adds four texts in each language (the
+heading, two lines and the sentence); step 80 adds none.</li>
+<li><strong>Screenshots</strong> sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): step 82&#39;s
+picture over a real Kolonne before it was built; step 80 before and after, light and dark (start page, activity
+page, Canvas view); and step 82 as built, under the example «Kolonne» opened from Canvas, with one task wrong
+and with all right.</li>
+<li><strong>Accessibility run (D-180):</strong> tokens and the H5P theme are shared by every page, so the whole suite ran here
+on the final code: 28 files, 693 tests passed (1,776 s). The only change after it is the 320 px test&#39;s reading of
+the list&#39;s lower edge (the second read&#39;s re-read, above), and that file ran again three ways (below). After the
+commits, the whole suite ran once more on the clean tree and the report records that run (<code>npm run a11y:report -- --run</code>: 28 files, 693 tests passed, 1,799 s, on 6118c0c).</li>
+<li><strong>Documents.</strong> D-199 and D-200, and the new requirement <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a> (spec 00; 134 requirements now), each written
+first and corrected after the reviews; spec 03 (§2 table, <a class="req-ref" href="#r-UD-001"><code>UD-001</code></a>, <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, <a class="req-ref" href="#r-UD-005"><code>UD-005</code></a>, <a class="req-ref" href="#r-UD-009"><code>UD-009</code></a>, <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a>
+notes); the glossary (<em>Signalfarge</em>, <em>Ting å sjå på att</em>); <code>docs/reference/hvl-visual-identity.md</code>; the token,
+theme and web READMEs; the README&#39;s status and count, the meeting brief, the hand-off index, the status row «CO»
+and «Planned next»; line pointers in four papers of <code>docs/assurance/</code> re-pointed by <code>npm run pointers:fix</code>. The
+two papers kept true: nothing the service does about security or privacy changes (the list sends and stores
+nothing), so no row of <code>docs/assurance/compared-with-h5p.md</code> and no DPIA residual changes.</li>
+<li><strong>Check: the targeted check</strong> (D-160), with the whole accessibility suite: the steps change pages, the design
+tokens and the H5P theme, and nothing in security, privacy, the database, sign-in, the LTI launch or a check.
+Tokens and the theme are shared by every page, so the whole accessibility suite ran (above). Output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 92, Session log"><code>$ npm run build                                      exit 0
+$ npm run tokens:check                               exit 0 (4 token files, 2 site-icon files up to date)
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (134 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run content:check                              exit 0
+$ npx vitest run --project tools                     918 passed (118 files)
+$ npx vitest run --project web                       902 passed (134 files)
+$ npx vitest run --root packages/design-tokens       331 passed (8 files)
+$ npx vitest run --root packages/hvl-h5p-theme       356 passed (34 files)
+$ npx vitest related --run &lt;the 21 changed source files&gt;   1446 passed (240 files)
+$ npx vitest run … hvlThemeAssets taskReview.browser.int (server)   11 passed (2 files)
+$ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0
+$ npm run a11y:report -- --run                       693 passed (28 files); recorded on 6118c0c (clean)
+$ npm run a11y:report -- --check                     exit 0</code></pre>
+</li>
 </ul>
 
 </section>
@@ -25073,6 +25546,8 @@ uses the key in <code>monospace</code> (<a class="req-ref" href="#r-DOC-009"><co
 <td><strong>ROS-analyse</strong>, <em>risiko- og sårbarheitsanalyse</em> (nb: <em>sårbarhetsanalyse</em>)</td><td>—</td><td>Risk and vulnerability analysis: the risks of a system scored by likelihood and consequence, with measures and an owner for each. HVL IT does its own in HVL&#39;s template; <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/ros-analyse.md" rel="noopener" class="ext">assurance/ros-analyse.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> is a draft for IT to correct, with <code>ROS-nn</code> IDs (D-116).</td></tr>
 <tr>
 <td><em>Nynorsk</em> (<code>nn</code>) / <em>Bokmål</em> (<code>nb</code>)</td><td><code>nn</code>, <code>nb</code></td><td>The two written standards of Norwegian. HVL uses Nynorsk as its main administrative language.</td></tr>
+<tr>
+<td><em>Signalfarge</em> (plural <em>signalfargar</em>, nb: <em>signalfarger</em>)</td><td><code>signal-light-blue</code>, <code>signal-yellow</code>, <code>signal-green</code>, <code>brand-orange</code>, <code>brand-sea-green</code>; <code>ink-on-signal</code></td><td><strong>Signal colour</strong>: HVL&#39;s profile colours Lys blå, Gul, Grønn, Oransje and Sjøgrønn, which the design manual says are used «i mindre mengder». In the web app they fill a type&#39;s tag and a phase tile&#39;s head behind near-black text (<code>ink-on-signal</code>), and mark a card&#39;s band, an edge or a short line as decoration; the name they mark is always written beside them (<a class="req-ref" href="#r-UD-003"><code>UD-003</code></a>, D-199).</td></tr>
 </tbody></table></div>
 <h3 id="glossary--ui-words-used-in-hvl-interaktiv" tabindex="-1">UI words used in HVL Interaktiv</h3>
 <div class="table-wrap" role="region" aria-label="Table 2, UI words used in HVL Interaktiv" tabindex="0"><table><thead><tr>
@@ -25117,6 +25592,8 @@ uses the key in <code>monospace</code> (<a class="req-ref" href="#r-DOC-009"><co
 <td><em>Rediger</em></td><td>Edit</td></tr>
 <tr>
 <td><em>Riktig / Feil</em></td><td>Correct / Incorrect (feedback prefixes)</td></tr>
+<tr>
+<td><em>Ting å sjå på att</em> / <em>Alt var rett denne gongen.</em> (nb: <em>Ting å se på igjen</em> / <em>Alt var riktig denne gangen.</em>)</td><td>&quot;Things to look at again&quot; / &quot;Everything was right this time.&quot;: the short list under a finished Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video that names the tasks not quite right, by their questions; a study aid with no score, worked out in the student&#39;s browser (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, D-200)</td></tr>
 <tr>
 <td><em>Hjelp</em></td><td>Help</td></tr>
 <tr>

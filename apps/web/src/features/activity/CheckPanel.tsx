@@ -24,9 +24,9 @@
  *   - Outcomes are announced in a polite status region; failures in an alert.
  * Collaborators: ../../components/FindingsList.tsx, ../../components/PublishDialog.tsx, ../../api/contentApi.ts,
  *   ../../components/ConfirmDialog.tsx, ./useUnpublish.ts, ../../components/useAnnouncement.ts,
- *   ./useMainActionFocus.ts, ./tabs/CheckTab.tsx, ./ActivityView.tsx.
+ *   ./useMainActionFocus.ts, ./tabs/CheckTab.tsx, ./ActivityView.tsx, ../../styles/pointerTouches.css.
  * Tests: apps/web/test/features/CheckPanel.test.tsx, apps/web/test/features/CheckPanelTransitions.test.tsx,
- *   apps/web/test/features/CheckPanelFocus.test.tsx
+ *   apps/web/test/features/CheckPanelFocus.test.tsx, apps/web/test/features/SectionHeadingLines.test.tsx
  */
 'use client';
 
@@ -134,7 +134,7 @@ export function CheckPanel({
 
   return (
     <div>
-      <h2 id={CHECK_HEADING_ID} tabIndex={-1}>
+      <h2 id={CHECK_HEADING_ID} tabIndex={-1} className="section-heading">
         {t('findings.heading', locale)}
       </h2>
       <p role="status">{status}</p>

@@ -11,8 +11,9 @@
  *   - A11Y: a region named by its heading; each «Hent fram att» button names its activity (visible text first, the
  *     title for screen readers), so the buttons can be told apart (WCAG 2.4.6, 2.5.3). A restore does not take
  *     anything away, so it does not ask first; its result is said in the page's status region.
- * Collaborators: ./PortalHome.tsx, ../../api/archiveApi.ts, ../../i18n/formatDate.ts.
- * Tests: apps/web/test/features/ArchivedList.test.tsx
+ * Collaborators: ./PortalHome.tsx, ../../api/archiveApi.ts, ../../i18n/formatDate.ts,
+ *   ../../styles/pointerTouches.css (`.section-heading`).
+ * Tests: apps/web/test/features/ArchivedList.test.tsx, apps/web/test/features/SectionHeadingLines.test.tsx
  */
 'use client';
 
@@ -40,7 +41,9 @@ export function ArchivedList({ items, onRestore }: ArchivedListProps) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby={headingId} className="mt-8">
-      <h2 id={headingId}>{t('home.archivedHeading', locale)}</h2>
+      <h2 id={headingId} className="section-heading">
+        {t('home.archivedHeading', locale)}
+      </h2>
       <p>{t('home.archivedIntro', locale)}</p>
       <ul className="m-0 grid list-none gap-3 p-0">
         {items.map((item) => (

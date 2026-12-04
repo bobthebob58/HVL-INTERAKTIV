@@ -41,6 +41,7 @@ uses the key in `monospace` (`DOC-009`).
 | **Feide** | — | The national login federation for Norwegian education, operated by **Sikt**. |
 | **ROS-analyse**, *risiko- og sårbarheitsanalyse* (nb: *sårbarhetsanalyse*) | — | Risk and vulnerability analysis: the risks of a system scored by likelihood and consequence, with measures and an owner for each. HVL IT does its own in HVL's template; [assurance/ros-analyse.md](assurance/ros-analyse.md) is a draft for IT to correct, with `ROS-nn` IDs (D-116). |
 | *Nynorsk* (`nn`) / *Bokmål* (`nb`) | `nn`, `nb` | The two written standards of Norwegian. HVL uses Nynorsk as its main administrative language. |
+| *Signalfarge* (plural *signalfargar*, nb: *signalfarger*) | `signal-light-blue`, `signal-yellow`, `signal-green`, `brand-orange`, `brand-sea-green`; `ink-on-signal` | **Signal colour**: HVL's profile colours Lys blå, Gul, Grønn, Oransje and Sjøgrønn, which the design manual says are used «i mindre mengder». In the web app they fill a type's tag and a phase tile's head behind near-black text (`ink-on-signal`), and mark a card's band, an edge or a short line as decoration; the name they mark is always written beside them (`UD-003`, D-199). |
 
 ## UI words used in HVL Interaktiv
 
@@ -66,6 +67,7 @@ uses the key in `monospace` (`DOC-009`).
 | *(formativ)* | The suffix on a graded activity's assignment name in Canvas, «Tittel (formativ)», the same in every language, so the scores read as formative (`LTI-013`, `AGS_LABEL_MODE=suffix`, D-105; whether HVL allows it is Q8) |
 | *Rediger* | Edit |
 | *Riktig / Feil* | Correct / Incorrect (feedback prefixes) |
+| *Ting å sjå på att* / *Alt var rett denne gongen.* (nb: *Ting å se på igjen* / *Alt var riktig denne gangen.*) | "Things to look at again" / "Everything was right this time.": the short list under a finished Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video that names the tasks not quite right, by their questions; a study aid with no score, worked out in the student's browser (`PROD-019`, D-200) |
 | *Hjelp* | Help |
 | *Personvern* | Privacy (the footer link to the privacy page, `DATA-006`) |
 | *Utkast* / *Publisert* | Draft / Published: an activity's two states. Learners and Deep Linking see published activities only (`PROD-003`, `PROD-004`) |

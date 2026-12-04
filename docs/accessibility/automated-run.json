@@ -2,13 +2,13 @@
   "format": 2,
   "command": "npm run test:a11y",
   "date": "2026-12-03",
-  "commit": "f0cadb2600631f4b13037be4db7c0110eadbb452",
-  "worktree": "with uncommitted changes",
+  "commit": "6118c0ca5ed25cb683d873d7782217e57c6bbbcc",
+  "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 26,
+    "files": 28,
     "failedFiles": 0,
-    "passed": 682,
+    "passed": 693,
     "failed": 0,
     "skipped": 0
   },
@@ -468,6 +468,14 @@
       {"group":"[UD-010] language of page and parts","title":"[UD-010][PED-032] a learner purpose carries the activity’s language where the page has another","status":"passed"},
       {"group":"[UD-010] language of page and parts","title":"[UD-010][PROD-007] a copy’s attribution sign marks the English source’s title with lang=\"en\"","status":"passed"}
     ],
+    "pointerTouches.a11y.test.ts": [
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-004] a phase tile reached from the keyboard keeps both rings of its focus indicator, also under the pointer, where it gets the deeper shadow","status":"passed"},
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-005] a press anywhere on an activity card, away from its title, on its band or below it raised, opens the activity","status":"passed"},
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-005] a press on the strip a raised phase tile leaves below opens its page","status":"passed"},
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-009] a pointer moved slowly up into a card’s lower edge does not make the card bob","status":"passed"},
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-009] control: without the preference, the card and the tile rise, a pressed button moves down, and the focus ring shows at once","status":"passed"},
+      {"group":"[UD-009] the start page’s pointer touches","title":"[UD-009] with reduced motion, pointing at a card or a tile and pressing a button moves nothing","status":"passed"}
+    ],
     "reflowAndMotion.a11y.test.ts": [
       {"group":"[UD-008] reflow and [UD-009] reduced motion","title":"[UD-008][UD-005] at 320 × 640 in full screen, a pointer can press all of every footer control of H5P.CoursePresentation","status":"passed"},
       {"group":"[UD-008] reflow and [UD-009] reduced motion","title":"[UD-008][UD-005] at 320 × 640 in the page, a pointer can press all of every footer control of H5P.CoursePresentation","status":"passed"},
@@ -647,6 +655,13 @@
       {"group":"[UD-005] target size","title":"[UD-005] H5P.QuestionSet: every target of the player is 24 × 24 px or excepted","status":"passed"},
       {"group":"[UD-005] target size","title":"[UD-005] a button H5P shows as its icon alone is a 48 px circle on a phone, not a capsule (D-191)","status":"passed"}
     ],
+    "taskReview.a11y.test.ts": [
+      {"group":"[PROD-019] «Ting å sjå på att» under a finished «Kolonne»","title":"[UD-008][PROD-019] at 320 × 640 CSS px the list fits: nothing scrolls sideways, and the frame shows all of it","status":"passed"},
+      {"group":"[PROD-019] «Ting å sjå på att» under a finished «Kolonne»","title":"[UD-009] with reduced motion, nothing moves when the list appears","status":"passed"},
+      {"group":"[PROD-019] «Ting å sjå på att» under a finished «Kolonne»","title":"[UD-012] with forced colours, the list keeps its edge and its icon takes the text’s colour","status":"passed"},
+      {"group":"[PROD-019] «Ting å sjå på att» under a finished «Kolonne» › forced colours","title":"[UD-030] the list and its status region have no axe finding; the player only its recorded ones","status":"passed"},
+      {"group":"[PROD-019] «Ting å sjå på att» under a finished «Kolonne» › light","title":"[UD-030] the list and its status region have no axe finding; the player only its recorded ones","status":"passed"}
+    ],
     "textSpacingZoom.a11y.test.ts": [
       {"group":"[UD-002] text resizing and spacing","title":"[UD-002] control (200 % zoom): text pushed out of a box H5P already clips is reported (CoursePresentation footer)","status":"passed"},
       {"group":"[UD-002] text resizing and spacing","title":"[UD-002] control (text spacing): text pushed out of a box H5P already clips is reported (CoursePresentation footer)","status":"passed"},
@@ -750,7 +765,7 @@
     ]
   },
   "axe": {
-    "scans": 261,
+    "scans": 265,
     "labels": [
       {"label":"dark, desktop: a learner's Canvas page","scans":1},
       {"label":"dark, desktop: an activity page","scans":1},
@@ -795,8 +810,9 @@
       {"label":"forced colours, H5P.Blanks started or answered","scans":1},
       {"label":"forced colours, H5P.BranchingScenario fresh","scans":1},
       {"label":"forced colours, H5P.BranchingScenario started or answered","scans":1},
-      {"label":"forced colours, H5P.Column fresh","scans":1},
+      {"label":"forced colours, H5P.Column fresh","scans":2},
       {"label":"forced colours, H5P.Column started or answered","scans":1},
+      {"label":"forced colours, H5P.Column with the list","scans":1},
       {"label":"forced colours, H5P.CoursePresentation fresh","scans":1},
       {"label":"forced colours, H5P.CoursePresentation started or answered","scans":1},
       {"label":"forced colours, H5P.DragText fresh","scans":1},
@@ -907,8 +923,9 @@
       {"label":"light, H5P.Blanks started or answered","scans":1},
       {"label":"light, H5P.BranchingScenario fresh","scans":1},
       {"label":"light, H5P.BranchingScenario started or answered","scans":1},
-      {"label":"light, H5P.Column fresh","scans":1},
+      {"label":"light, H5P.Column fresh","scans":2},
       {"label":"light, H5P.Column started or answered","scans":1},
+      {"label":"light, H5P.Column with the list","scans":1},
       {"label":"light, H5P.CoursePresentation fresh","scans":1},
       {"label":"light, H5P.CoursePresentation started or answered","scans":1},
       {"label":"light, H5P.DragText fresh","scans":1},
@@ -1023,7 +1040,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1888,"scans":188},
+      {"rule":"color-contrast","impact":"serious","elements":1890,"scans":187},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]

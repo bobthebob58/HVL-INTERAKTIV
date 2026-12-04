@@ -83,11 +83,15 @@ Colour classes exist for every colour token with any Tailwind colour utility (`b
 |---|---|---|---|
 | `--hvl-primary-dark` | `#004357` (Mørk blå 2) | `*-hvl-primary-dark` | Headings, navigation, primary buttons (white text), links |
 | `--hvl-accent` | `#008AAF` (Mørk blå 1) | `*-hvl-accent` | Non-text UI only: progress bars, selected-tab underline, input borders, chart marks. Never body text |
-| `--hvl-brand-sea-green` | `#00AFBA` (Sjøgrønn) | `*-hvl-brand-sea-green` | Decoration on light surfaces; non-text accents on primary-dark only |
-| `--hvl-brand-orange` | `#EB6851` (Oransje) | `*-hvl-brand-orange` | Decorative fills and badges with ink text. Never a state or focus indicator |
+| `--hvl-brand-sea-green` | `#00AFBA` (Sjøgrønn) | `*-hvl-brand-sea-green` | Decoration on light surfaces (heading lines, an edge); non-text accents on primary-dark; a fill only behind `ink-on-signal` text |
+| `--hvl-brand-orange` | `#EB6851` (Oransje) | `*-hvl-brand-orange` | A fill behind `ink-on-signal` text (badges, tags, a phase tile's head) and decoration. Never a state or focus indicator |
 | `--hvl-brand-blue-grey` | `#C9D5DA` (Blågrå lys) | `*-hvl-brand-blue-grey` | Decoration on the Mørk blå 2 welcome band only, in both modes (D-183) |
+| `--hvl-signal-light-blue` | `#64D0DF` (Lys blå) | `*-hvl-signal-light-blue` | A fill behind `ink-on-signal` text (a type or phase tag, a phase tile's head) and a card's band, as decoration beside the written type. Never text, never the only sign of anything on a light surface (D-199) |
+| `--hvl-signal-yellow` | `#F9DE45` (Gul) | `*-hvl-signal-yellow` | A fill behind `ink-on-signal` text (a type or phase tag, a phase tile's head) and a card's band, as decoration beside the written type. Never text, never the only sign of anything on a light surface (D-199) |
+| `--hvl-signal-green` | `#96DE99` (Grønn) | `*-hvl-signal-green` | A fill behind `ink-on-signal` text (a type or phase tag, a phase tile's head) and a card's band, as decoration beside the written type. Never text, never the only sign of anything on a light surface (D-199) |
 | `--hvl-band` | `#C9D5DA` (Blågrå lys) | `*-hvl-band` | Section bands, table headers, secondary buttons, decorative strokes |
 | `--hvl-ink` | `#111111` (neutral) | `*-hvl-ink` | Body text; hover and active fill of primary buttons |
+| `--hvl-ink-on-signal` | `#111111` (neutral) | `*-hvl-ink-on-signal` | Text on a signal fill (Lys blå, Gul, Grønn, Oransje, Sjøgrønn), near-black in both modes (D-199) |
 | `--hvl-ink-muted` | `#4A5560` (neutral) | `*-hvl-ink-muted` | Secondary text, text-input borders |
 | `--hvl-surface` | `#FFFFFF` (Hvit) | `*-hvl-surface` | Cards, H5P content background, text on dark fills |
 | `--hvl-surface-alt` | `#F4F6F7` (neutral) | `*-hvl-surface-alt` | Page background, light panels, hover fills |
@@ -118,6 +122,7 @@ Colour classes exist for every colour token with any Tailwind colour utility (`b
 | `--hvl-radius-card` | `0.75rem` | `rounded-card` | Corners of cards, tiles, answer rows and the welcome band (D-183) |
 | `--hvl-radius-pill` | `999px` | `rounded-pill` | Fully rounded ends of pill buttons and badges (D-183) |
 | `--hvl-shadow-card` | `0 0.125rem 0.5rem color-mix(in srgb, var(--hvl-backdrop) 12%, transparent)` | `shadow-card` | Soft lift under cards and tiles; a shade in both modes (D-183) |
+| `--hvl-shadow-card-raised` | `0 0.375rem 1rem color-mix(in srgb, var(--hvl-backdrop) 20%, transparent)` | `shadow-card-raised` | A deeper lift under a card or tile the pointer is on (D-199) |
 | `--hvl-focus-outline-width` | `3px` | — | Width of the outer focus ring (`UD-004`) |
 | `--hvl-focus-offset` | `2px` | — | Gap between element and outer ring, filled by the inner ring |
 | `--hvl-focus-inner-width` | `2px` | — | Width of the inner focus ring |
@@ -173,4 +178,5 @@ The focus ring in plain CSS (`UD-004`):
 | `feedback-info-bg` | `#0D3340` | neutral |
 | `focus-outer`, `header-text` | `#FFFFFF` | Hvit |
 | `backdrop` | `#000000` | neutral |
-| `brand-sea-green`, `brand-orange`, `brand-blue-grey` | as in light | Sjøgrønn, Oransje, Blågrå lys: decoration on the welcome band, which keeps Mørk blå 2; Sjøgrønn and Oransje also as the phase tiles' stripes beside each name (D-183) |
+| `brand-sea-green`, `brand-orange`, `brand-blue-grey` | as in light | Sjøgrønn, Oransje, Blågrå lys: decoration on the welcome band, which keeps Mørk blå 2 (D-183); Oransje also as a signal fill, Sjøgrønn as heading lines and an edge (D-199) |
+| `signal-light-blue`, `signal-yellow`, `signal-green`, `ink-on-signal` | as in light | Lys blå, Gul, Grønn and near-black: a tag keeps its fill and its near-black text on the dark page, at least 8.94 : 1 against the dark card (Oransje's 5.10 : 1 is the lowest of all five; D-199) |

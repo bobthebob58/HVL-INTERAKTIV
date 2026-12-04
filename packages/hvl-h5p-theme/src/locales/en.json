@@ -5,5 +5,11 @@
   },
   "editor": {
     "errorPrefix": "✗ Error:"
+  },
+  "taskReview": {
+    "heading": "Things to look at again",
+    "intro": "These tasks were not quite right. Have another look at them:",
+    "allRight": "Everything was right this time.",
+    "listShown": "Below the activity there is now a list of tasks to look at again."
   }
 }

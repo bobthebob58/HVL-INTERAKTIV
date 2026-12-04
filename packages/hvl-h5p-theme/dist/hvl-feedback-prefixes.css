@@ -5,7 +5,8 @@
  * Where the library draws its own ✓/✗ icon, the prefix is the label alone, so no icon appears twice.
  * Where two entries match one element, the label rule comes later and wins over the icon-and-label rule.
  * `--hvl-feedback-*-shown`: the targets whose label src/feedbackPrefixes.js shows as text (no pseudo-element).
- * Last: the prefix of the H5P editor's messages (D-158), in the language of their box.
+ * Then: the prefix of the H5P editor's messages (D-158), in the language of their box.
+ * Last: the list «Ting å sjå på att» under an activity (D-200), its words in the language of its box.
  */
 
 :root {
@@ -23,6 +24,10 @@
   --hvl-feedback-incorrect-label: 'Feil:';
   --hvl-editor-error-prefix: '✗ Feil:';
   --hvl-editor-error-label: 'Feil:';
+  --hvl-review-heading: 'Ting å sjå på att';
+  --hvl-review-intro: 'Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:';
+  --hvl-review-all-right: 'Alt var rett denne gongen.';
+  --hvl-review-list-shown: 'Under aktiviteten står no ei liste over oppgåver å sjå på att.';
 }
 
 :lang(nb),
@@ -33,6 +38,10 @@
   --hvl-feedback-incorrect-label: 'Feil:';
   --hvl-editor-error-prefix: '✗ Feil:';
   --hvl-editor-error-label: 'Feil:';
+  --hvl-review-heading: 'Ting å se på igjen';
+  --hvl-review-intro: 'Disse oppgavene var ikke helt riktige. Se på dem en gang til:';
+  --hvl-review-all-right: 'Alt var riktig denne gangen.';
+  --hvl-review-list-shown: 'Under aktiviteten står det nå en liste over oppgaver å se på igjen.';
 }
 
 :lang(en) {
@@ -42,6 +51,10 @@
   --hvl-feedback-incorrect-label: 'Incorrect:';
   --hvl-editor-error-prefix: '✗ Error:';
   --hvl-editor-error-label: 'Error:';
+  --hvl-review-heading: 'Things to look at again';
+  --hvl-review-intro: 'These tasks were not quite right. Have another look at them:';
+  --hvl-review-all-right: 'Everything was right this time.';
+  --hvl-review-list-shown: 'Below the activity there is now a list of tasks to look at again.';
 }
 
 .h5p-multichoice .h5p-answer.h5p-should .h5p-alternative-inner::before,
@@ -135,6 +148,65 @@
 }
 
 .hvl-editor-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hvl-review {
+  margin: 1.5rem 0 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--hvl-brand-blue-grey);
+  border-inline-start: 0.5rem solid var(--hvl-primary-dark);
+  border-radius: var(--hvl-radius-card);
+  background: var(--hvl-surface);
+  color: var(--hvl-ink);
+  font-family: var(--hvl-font-ui);
+  font-size: 1rem;
+  line-height: var(--hvl-line-height-h5p);
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+.hvl-review[hidden] {
+  display: none;
+}
+
+.hvl-review h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 0.25rem;
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: bold;
+  line-height: inherit;
+  color: var(--hvl-primary-dark);
+}
+
+.hvl-review svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.hvl-review p {
+  margin: 0;
+}
+
+.hvl-review ul {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.5rem;
+}
+
+.hvl-review li {
+  margin: 0.25rem 0;
+}
+
+.hvl-review-announcer {
   position: absolute;
   width: 1px;
   height: 1px;

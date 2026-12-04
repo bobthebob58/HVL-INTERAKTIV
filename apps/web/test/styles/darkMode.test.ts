@@ -38,7 +38,8 @@ const sourcesUnder = (dir: string): string[] =>
         : [],
   );
 
-/** The colour tokens a text draws: Tailwind's `hvl-*` colour classes and `var(--hvl-*)`, through the focus tokens. */
+/** The colour tokens a text draws: Tailwind's `hvl-*` colour classes, one side's border too, and `var(--hvl-*)`, through
+ * the focus tokens. */
 function coloursDrawnIn(text: string): Set<string> {
   const names = new Set<string>();
   const add = (name: string) => {
@@ -47,7 +48,7 @@ function coloursDrawnIn(text: string): Set<string> {
     for (const [, inner] of focus?.value.matchAll(/var\(--hvl-([\w-]+)\)/g) ?? []) add(inner ?? '');
   };
   for (const [, name] of text.matchAll(
-    /\b(?:bg|text|border|fill|stroke|outline|decoration)-hvl-([a-z-]+)/g,
+    /\b(?:bg|text|border(?:-[trblxyse])?|fill|stroke|outline|decoration)-hvl-([a-z-]+)/g,
   )) {
     add(name ?? '');
   }
@@ -94,9 +95,9 @@ describe('[UD-001] the web app in dark mode', () => {
     const drawnPairs = sourcesUnder(WEB_SRC).flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(/['"`]([^'"`]*\bbg-hvl-[^'"`]*)['"`]/g)].flatMap(([, list]) => {
         const bgs = [...(list ?? '').matchAll(/(?<![\w:-])bg-hvl-([a-z-]+)/g)].map(([, name]) => name);
-        const fgs = [...(list ?? '').matchAll(/(?<![\w:-])(?:text|border|fill|stroke)-hvl-([a-z-]+)/g)].map(
-          ([, name]) => name,
-        );
+        const fgs = [
+          ...(list ?? '').matchAll(/(?<![\w:-])(?:text|border(?:-[trblxyse])?|fill|stroke)-hvl-([a-z-]+)/g),
+        ].map(([, name]) => name);
         return bgs.flatMap((bg) => fgs.filter((fg) => fg !== bg).map((fg) => `${fg} on ${bg}`));
       }),
     );

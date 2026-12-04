@@ -5,5 +5,11 @@
   },
   "editor": {
     "errorPrefix": "✗ Feil:"
+  },
+  "taskReview": {
+    "heading": "Ting å se på igjen",
+    "intro": "Disse oppgavene var ikke helt riktige. Se på dem en gang til:",
+    "allRight": "Alt var riktig denne gangen.",
+    "listShown": "Under aktiviteten står det nå en liste over oppgaver å se på igjen."
   }
 }
