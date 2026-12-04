@@ -1,0 +1,85 @@
+/**
+ * Tests of how the comment-only proof tool meets what git cannot give it: a file name that is not UTF-8, a failure
+ * of git itself, and a file whose bytes are not UTF-8 text. Each ends in a line that starts with ✗ and exit code 1,
+ * never in a stack trace or a pass.
+ *
+ * Spec: DOC-016
+ */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { main } from '../commentOnly.mjs';
+import { commit, git, removeCommentOnlyRepos, repository } from './commentOnlyRepo.mjs';
+
+afterAll(removeCommentOnlyRepos);
+
+/** Runs the command and gives its exit code and the lines it printed. */
+function run(root, ...args) {
+  const lines = [];
+  const code = main(args, root, (line) => lines.push(line));
+  return { code, lines };
+}
+
+/** A path made of bytes, for a file name that is not UTF-8. */
+const bytePath = (root, ...parts) =>
+  Buffer.concat([Buffer.from(`${root}/`), ...parts.map((part) => Buffer.from(part, 'latin1'))]);
+
+describe('[DOC-016] the comment-only proof meets what git cannot give it', () => {
+  it('[DOC-016] a file name that is not UTF-8 ends in one ✗ line and exit 1, not a stack trace', () => {
+    // Arrange: src/lær.ts written with a Latin-1 æ, committed as the base, then its comment reworded
+    const { root } = repository();
+    writeFileSync(bytePath(root, 'src/l\xe6r.ts'), '// note\nexport const Y = 1;\n');
+    const base = commit(root);
+    writeFileSync(bytePath(root, 'src/l\xe6r.ts'), '// a reworded note\nexport const Y = 1;\n');
+    commit(root);
+    // Act
+    const result = run(root, '--base', base);
+    // Assert
+    expect(result.code).toBe(1);
+    expect(result.lines).toEqual([
+      '✗ a file name git gives is not valid UTF-8 (src/l\\xe6r.ts): rename the file, then run the proof again',
+    ]);
+  });
+
+  it('[DOC-016] a failure of git ends in one ✗ line that names the git command, and exit 1', () => {
+    // Arrange: the base's copy of a changed file is missing from the repository's objects
+    const { root, base } = repository();
+    const blob = git(root, 'rev-parse', `${base}:src/page.css`);
+    rmSync(join(root, '.git/objects', blob.slice(0, 2), blob.slice(2)));
+    writeFileSync(join(root, 'src/page.css'), '/* The page, reworded. */\n.page { color: black; }\n');
+    commit(root);
+    // Act
+    const result = run(root, '--base', base);
+    // Assert
+    expect(result.code).toBe(1);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]).toMatch(/^✗ git cat-file failed: /);
+  });
+
+  it('[DOC-016] a folder that is not a git repository is a failure of git (exit 1), not a wrong base (exit 2)', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'comment-only-none-'));
+    const result = run(folder, '--base', 'main');
+    rmSync(folder, { recursive: true, force: true });
+    expect(result.code).toBe(1);
+    expect(result.lines).toEqual([
+      expect.stringMatching(/^✗ git rev-parse failed: fatal: not a git repository/),
+    ]);
+  });
+
+  it('[DOC-016] a source file whose bytes are not UTF-8 text is not proven to be comments only', () => {
+    // Arrange: one Latin-1 byte in a string becomes another; read as UTF-8, both are the same replacement mark
+    const { root } = repository();
+    writeFileSync(join(root, 'src/text.ts'), Buffer.from("export const S = '\xe6';\n", 'latin1'));
+    const base = commit(root);
+    writeFileSync(join(root, 'src/text.ts'), Buffer.from("export const S = '\xf8';\n", 'latin1'));
+    commit(root);
+    // Act
+    const result = run(root, '--base', base);
+    // Assert
+    expect(result).toEqual({
+      code: 1,
+      lines: ['✗ src/text.ts: not valid UTF-8 text: not proven to be comments only'],
+    });
+  });
+});

@@ -1,98 +1,96 @@
 /**
- * gitChanges — what git says changed in a repository since a base commit: each changed file with its status and
- * its file mode before and after, and the file's text at the base.
+ * gitChanges — what git says changed between a base commit and the last commit (HEAD), read from git's objects:
+ * each changed file with its status, its file modes and the ids of its contents.
  *
- * Why: the comment-only proof compares each changed file with its text at a base commit. It must see every change
- *      git sees, committed or not, tracked or not, and also a change that leaves the text alone, such as a file
- *      that becomes executable (D-206).
+ * Why: the comment-only proof speaks for the commit that will be pushed. Reading the working tree instead would let
+ *      a change that is staged or committed, but no longer in the working tree, pass unseen, and git's own view of
+ *      the working tree can be told to look away (assume-unchanged, skip-worktree, a trusted file time). Comparing
+ *      two commits from git's objects avoids all of that (D-206).
  * Spec: DOC-016
  * Invariants:
- *   - The changes are those of `git diff --raw -z <base>` (the base against the working tree, so committed and
- *     uncommitted changes both count) and the untracked files git does not ignore, which count as added.
- *   - git is run with its arguments as an array, never through a shell, without the location variables a calling
- *     hook sets, and a base must name a commit; a base that starts with a dash is refused before git sees it.
- * Collaborators: git; ../commentOnly.mjs (the only caller).
- * Tests: tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs
+ *   - The changes are those of `git diff --raw -z --no-abbrev --no-renames --ignore-submodules=none <base> HEAD`: a
+ *     rename is a deletion and an addition, and a moved submodule pointer is listed whatever .gitmodules or the
+ *     settings say. Untracked files are not part of a commit and are not listed.
+ *   - `refuseUncommitted` refuses while a tracked file has changes that are not committed, staged or not, so a
+ *     person never takes the result for the working tree they see. A staged rename is named by its new name.
+ *   - A file name that is not valid UTF-8 is a `GitRefusal`, as is any failure of git (./gitRun.mjs). A base that
+ *     names no commit is an `ArgumentError`.
+ *   - SECURITY: a base that starts with a dash is refused before git sees it, so it cannot reach git as an option.
+ * Collaborators: ./gitRun.mjs (running git); ../commentOnly.mjs (the only caller).
+ * Tests: tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
+ *   tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs
  */
-import { execFileSync } from 'node:child_process';
-
-/** The variables that tell git where a repository is; a calling hook sets them for its own repository. */
-const LOCATION = [
-  'GIT_DIR',
-  'GIT_WORK_TREE',
-  'GIT_INDEX_FILE',
-  'GIT_COMMON_DIR',
-  'GIT_OBJECT_DIRECTORY',
-  'GIT_PREFIX',
-];
-
-// WHY: the repository is the one at `root`; a location that git inherits from a calling hook would point elsewhere.
-const gitEnv = () =>
-  Object.fromEntries(Object.entries(process.env).filter(([name]) => !LOCATION.includes(name)));
+import { ArgumentError, GitRefusal, git, shownName, splitFields, utf8Text } from './gitRun.mjs';
 
 /**
- * Runs git in a repository and gives its output.
+ * The full name of the commit a name gives.
  * @param {string} root - The repository's folder.
- * @param {string[]} args - git's arguments.
- * @returns {string} What git printed.
- */
-export const git = (root, args) =>
-  execFileSync('git', args, {
-    cwd: root,
-    encoding: 'utf8',
-    env: gitEnv(),
-    maxBuffer: 1 << 28,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
-/**
- * The full name of the commit a base names.
- * @param {string} root - The repository's folder.
- * @param {string} base - A commit, branch or tag.
+ * @param {string} name - A commit, branch or tag.
  * @returns {string} The commit's full hash.
- * @throws {Error} When the base names no commit.
+ * @throws {ArgumentError} When the name gives no commit.
+ * @throws {GitRefusal} When git fails for another reason, such as a folder that is no repository.
  */
-export function resolveBase(root, base) {
-  const refused = new Error(`✗ --base ${base} does not name a commit`);
+export function resolveCommit(root, name) {
+  const refused = new ArgumentError(`✗ --base ${name} does not name a commit`);
   // SECURITY: a value that starts with a dash would reach git as an option, not as a name.
-  if (typeof base !== 'string' || base === '' || base.startsWith('-')) throw refused;
+  if (typeof name !== 'string' || name === '' || name.startsWith('-')) throw refused;
   try {
-    return git(root, ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]).trim();
-  } catch {
-    throw refused;
+    return git(root, ['rev-parse', '--verify', '--quiet', `${name}^{commit}`])
+      .toString('utf8')
+      .trim();
+  } catch (error) {
+    // WHY: with --verify --quiet, git exits 1 and says nothing when the name gives no commit.
+    if (error.status === 1) throw refused;
+    throw error;
   }
 }
 
 /**
- * The files changed since a commit, sorted by path.
+ * Refuses to go on while a tracked file has changes that are not committed, staged or not.
+ * @param {string} root - The repository's folder.
+ * @returns {void}
+ * @throws {GitRefusal} Naming up to three such files.
+ */
+export function refuseUncommitted(root) {
+  const args = ['status', '--porcelain=v1', '-z', '--untracked-files=no', '--ignore-submodules=none'];
+  const fields = splitFields(git(root, args));
+  const names = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    names.push(shownName(fields[index].subarray(3)));
+    // WHY: a rename or copy is followed by the name it came from, which is not a change of its own.
+    if (/[RC]/.test(fields[index].subarray(0, 2).toString('latin1'))) index += 1;
+  }
+  if (names.length === 0) return;
+  const more = names.length > 3 ? ` and ${names.length - 3} more` : '';
+  throw new GitRefusal(
+    `✗ uncommitted changes in ${names.slice(0, 3).join(', ')}${more}: the proof compares the base with the last ` +
+      'commit, so commit them or set them aside, then run it again',
+  );
+}
+
+/**
+ * The files changed between a commit and HEAD, sorted by path.
  * @param {string} root - The repository's folder.
  * @param {string} commit - The base commit's full hash.
- * @returns {{status: string, path: string, from?: string, oldMode?: string, newMode?: string}[]} One entry per
- *   change: git's status letter, the path, the old path of a rename or copy, and the modes before and after (none
- *   for an untracked file).
+ * @returns {{status: string, path: string, oldMode: string, newMode: string, oldId: string, newId: string}[]} One
+ *   entry per change: git's status letter (A, D, M or T), the path, and the mode and content id on each side
+ *   (`000000` and a zero id on the side where the file is absent).
+ * @throws {GitRefusal} When git fails or gives a name that is not valid UTF-8.
  */
 export function changedFiles(root, commit) {
-  const fields = git(root, ['diff', '--raw', '-z', '--no-abbrev', commit]).split('\0');
+  const args = ['diff', '--raw', '-z', '--no-abbrev', '--no-renames', '--no-relative', '--no-ext-diff'];
+  const fields = splitFields(git(root, [...args, '--ignore-submodules=none', commit, 'HEAD']));
   const changes = [];
-  for (let index = 0; index + 1 < fields.length;) {
-    const [oldMode, newMode, , , status] = fields[index].slice(1).split(' ');
-    const twoPaths = /^[RC]/.test(status);
-    const paths = twoPaths
-      ? { from: fields[index + 1], path: fields[index + 2] }
-      : { path: fields[index + 1] };
-    changes.push({ status: status[0], oldMode, newMode, ...paths });
-    index += twoPaths ? 3 : 2;
+  for (let index = 0; index + 1 < fields.length; index += 2) {
+    const [oldMode, newMode, oldId, newId, status] = fields[index].toString('latin1').slice(1).split(' ');
+    const path = utf8Text(fields[index + 1]);
+    if (path === undefined) {
+      throw new GitRefusal(
+        `✗ a file name git gives is not valid UTF-8 (${shownName(fields[index + 1])}): rename the file, then ` +
+          'run the proof again',
+      );
+    }
+    changes.push({ status: status[0], path, oldMode, newMode, oldId, newId });
   }
-  const untracked = git(root, ['ls-files', '--others', '--exclude-standard', '-z']).split('\0');
-  untracked.filter(Boolean).forEach((path) => changes.push({ status: 'A', path }));
   return changes.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
-
-/**
- * A file's text at a commit.
- * @param {string} root - The repository's folder.
- * @param {string} commit - The commit's full hash.
- * @param {string} path - The file, from the repository's root.
- * @returns {string} Its text.
- */
-export const textAt = (root, commit, path) => git(root, ['show', `${commit}:${path}`]);

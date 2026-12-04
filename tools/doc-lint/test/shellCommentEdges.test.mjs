@@ -1,0 +1,73 @@
+/**
+ * Tests of the shell reader against the ways bash reads a `#`: inside a string over several lines, in backticks and
+ * `$'…'`, after an escaped space, and in the here-documents of every form; and of what stays code byte for byte.
+ *
+ * Spec: DOC-016
+ */
+import { describe, expect, it } from 'vitest';
+import { codeTokensOf } from '../lib/sourceComments.mjs';
+
+/** Whether two shell scripts reduce to the same code. */
+const same = (before, after) =>
+  JSON.stringify(codeTokensOf('deploy/a.sh', before)) === JSON.stringify(codeTokensOf('deploy/a.sh', after));
+
+describe('[DOC-016] a # that bash reads as code', () => {
+  it("[DOC-016] a # inside quotes over two lines, in backticks or in $'…' is code, with what follows it", () => {
+    // Arrange
+    const pairs = [
+      ['MSG="first line\n #" ; echo safe\n', 'MSG="first line\n #" ; touch pwned\n'],
+      ["echo 'a\n # b' && echo safe\n", "echo 'a\n # b' && touch pwned\n"],
+      ['x=`echo a #`; echo safe\n', 'x=`echo a #`; touch pwned\n'],
+      ["echo $'it\\'s # 1'\n", "echo $'it\\'s # 2'; touch pwned\n"],
+      ['echo a\\ #b\n', 'echo a\\ #c\n'],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same(before, after));
+    // Assert
+    expect(passing).toEqual([]);
+  });
+
+  it('[DOC-016] the body of every here-document form is code, its whitespace included', () => {
+    // Arrange
+    const pairs = [
+      ['cat <<\\EOF > out.conf\n# setting = 1\nEOF\n', 'cat <<\\EOF > out.conf\n# setting = 2\nEOF\n'],
+      ["cat <<'EOF' > out.yaml\na:\n  b: 1\nEOF\n", "cat <<'EOF' > out.yaml\na:\nb: 1\nEOF\n"],
+      ['cat <<"EOF"\n  # x  y\nEOF\n', 'cat <<"EOF"\n  # x y\nEOF\n'],
+      ['cat <<-EOF\n\t# one\n\tEOF\n', 'cat <<-EOF\n\t# two\n\tEOF\n'],
+      ['cat <<EOF\nbody\n\tEOF\n# note 1\nEOF\n', 'cat <<EOF\nbody\n\tEOF\n# note 2\nEOF\n'],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same(before, after));
+    // Assert
+    expect(passing).toEqual([]);
+  });
+
+  it('[DOC-016] line endings are code: a script turned to CRLF changes the code', () => {
+    expect(same('set -eu\n# a note\necho a\n', 'set -eu\r\n# a note\r\necho a\r\n')).toBe(false);
+  });
+});
+
+describe('[DOC-016] the comments a shell reword may change', () => {
+  it('[DOC-016] a whole-line comment at the top level may be reworded or removed with its blank line', () => {
+    // Arrange
+    const before = '#!/usr/bin/env bash\n# One.\n\nset -eu\nif true; then\n  # Two.\n  echo a\nfi\n';
+    // Act
+    const reworded = before.replace('# One.', '# The first.').replace('# Two.', '# The second, longer.');
+    const removed = '#!/usr/bin/env bash\nset -eu\nif true; then\n  echo a\nfi\n';
+    // Assert
+    expect(same(before, reworded)).toBe(true);
+    expect(same(before, removed)).toBe(true);
+  });
+
+  it('[DOC-016] a comment after code, or right after a continued line, is code', () => {
+    expect(same('echo a # one\n', 'echo a # two\n')).toBe(false);
+    expect(
+      same('docker run \\\n  # the image\n  node:24\n', 'docker run \\\n  # which image\n  node:24\n'),
+    ).toBe(false);
+  });
+
+  it('[DOC-016] a script the scanner cannot follow is one piece', () => {
+    const open = 'echo "never closed\n# a note\n';
+    expect(codeTokensOf('a.sh', open)).toEqual([open]);
+  });
+});

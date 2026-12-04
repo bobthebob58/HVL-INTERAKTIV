@@ -8,8 +8,8 @@
 import { describe, expect, it } from 'vitest';
 import { codeTokensOf, commentsOf } from '../lib/sourceComments.mjs';
 
-/** A comment entry as `commentsOf` gives it. */
-const entry = (line, text, directive = false) => ({ line, text, directive });
+/** A comment entry as `commentsOf` gives it; `code` for one the proof keeps as code. */
+const entry = (line, text, code = false) => ({ line, text, directive: false, code });
 /** Whether two texts of one kind reduce to the same code. */
 const sameCode = (path, before, after) =>
   JSON.stringify(codeTokensOf(path, before)) === JSON.stringify(codeTokensOf(path, after));
@@ -53,7 +53,7 @@ describe('[DOC-016] YAML', () => {
 });
 
 describe('[DOC-016] shell', () => {
-  it('[DOC-016] a # inside ${…} is code even after a space; a # right after an operator is read as code', () => {
+  it('[DOC-016] a # inside ${…} or right after $(…) is code; a comment after code on its line is kept as code', () => {
     // Arrange: bash prints «a #b» for the first line, and «a-b» for the second
     const script = [
       'echo ${x:-a #b} # one',
@@ -62,17 +62,20 @@ describe('[DOC-016] shell', () => {
       'echo a;# read as code',
     ].join('\n');
     // Act and assert
-    expect(commentsOf('deploy/a.sh', script)).toEqual([entry(1, '# one')]);
+    expect(commentsOf('deploy/a.sh', script)).toEqual([
+      entry(1, '# one', true),
+      entry(4, '# read as code', true),
+    ]);
     expect(codeTokensOf('deploy/a.sh', script)).toContain('#b}');
   });
 
-  it('[DOC-016] a comment line inside a continued command ends the command, so removing it changes the code', () => {
+  it('[DOC-016] a comment line inside a continued command ends the command, so it is kept as code', () => {
     // Arrange
     const before = 'docker run \\\n  # the image\n  node:24\n';
     const after = 'docker run \\\n  node:24\n';
     // Act and assert
     expect(sameCode('deploy/run.sh', before, after)).toBe(false);
-    expect(sameCode('deploy/run.sh', before, 'docker run \\\n  # which image\n  node:24\n')).toBe(true);
+    expect(sameCode('deploy/run.sh', before, 'docker run \\\n  # which image\n  node:24\n')).toBe(false);
   });
 
   it('[DOC-016] two commands joined on one line change the code; a comment line between them does not', () => {
@@ -85,11 +88,13 @@ describe('[DOC-016] shell', () => {
 });
 
 describe('[DOC-016] Dockerfile', () => {
-  it('[DOC-016] Docker drops a comment line inside a continued instruction; a joined line changes the code', () => {
+  it('[DOC-016] a comment line inside a continued Docker instruction is kept as code; a joined line changes it', () => {
     // Arrange
     const before = 'FROM node:24\nRUN apt-get install \\\n  # the compiler\n  gcc\n';
     // Act and assert
-    expect(sameCode('deploy/Dockerfile', before, 'FROM node:24\nRUN apt-get install \\\n  gcc\n')).toBe(true);
+    expect(sameCode('deploy/Dockerfile', before, 'FROM node:24\nRUN apt-get install \\\n  gcc\n')).toBe(
+      false,
+    );
     expect(sameCode('deploy/Dockerfile', before, before.replace('node:24\nRUN', 'node:24 RUN'))).toBe(false);
   });
 });

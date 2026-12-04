@@ -75,7 +75,9 @@ describe('[DOC-016] a regular expression whose text holds a comment marker', () 
     // Assert
     expect(file).toContain('//]');
     expect(file).toContain('/*x');
-    expect(comments).toEqual([1, 2, 3].map((line) => ({ line, text: '// note', directive: false })));
+    expect(comments).toEqual(
+      [1, 2, 3].map((line) => ({ line, text: '// note', directive: false, code: false })),
+    );
     expect(code).toEqual([
       ...['const', 'r', '=', '/[//]/g', ';'],
       ...['\nconst', 's', '=', '/\\/*x/', ';'],

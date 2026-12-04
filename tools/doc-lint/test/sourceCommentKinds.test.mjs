@@ -1,14 +1,17 @@
 /**
  * Tests of the comment reader for the file kinds other than TypeScript: CSS, shell, YAML, Dockerfiles and Prisma
- * schemas, read line by line, and the JavaScript and module variants of the script kinds.
+ * schemas, each read by a reader of its own, and the JavaScript and module variants of the script kinds.
  *
  * Spec: DOC-016
  */
 import { describe, expect, it } from 'vitest';
 import { codeTokensOf, commentsOf } from '../lib/sourceComments.mjs';
 
-/** A comment entry as `commentsOf` gives it. */
-const entry = (line, text, directive = false) => ({ line, text, directive });
+/** A comment entry as `commentsOf` gives it; a directive is code. */
+const entry = (line, text, directive = false, code = directive) => ({ line, text, directive, code });
+
+/** The view of a file read by line, its pieces joined: the lines that stay, without the prose comments. */
+const viewText = (path, text) => codeTokensOf(path, text).join('');
 
 describe('[DOC-016] CSS', () => {
   const css = [
@@ -27,12 +30,19 @@ describe('[DOC-016] CSS', () => {
     ]);
   });
 
-  it('[DOC-016] the code is the text without comments, split on whitespace; a quoted string stays whole', () => {
-    expect(codeTokensOf('src/page.css', css)).toEqual([
-      ...['.a::before', '{', 'content:', '"/* not a comment */";', '}', '.b', '{', 'color:', 'red;', '}'],
-      '/* stylelint-disable-next-line declaration-no-important */',
-      ...['.c', '{', 'color:', 'blue', '!important;', '}'],
-    ]);
+  it('[DOC-016] the code is the text without its prose comments, in words; a quoted string stays as written', () => {
+    // Act
+    const view = viewText('src/page.css', css);
+    // Assert
+    expect(view).toBe(
+      [
+        '.a::before { content: "/* not a comment */"; }',
+        '.b { color: red; }',
+        '/* stylelint-disable-next-line declaration-no-important */',
+        '.c { color: blue !important; }',
+      ].join('\n'),
+    );
+    expect(codeTokensOf('src/page.css', css)).toContain('red;');
     expect(codeTokensOf('src/page.css', css.replace('The page.', 'The whole page.'))).toEqual(
       codeTokensOf('src/page.css', css),
     );
@@ -54,21 +64,17 @@ describe('[DOC-016] shell', () => {
     '. lib.sh',
   ].join('\n');
 
-  it('[DOC-016] a # after whitespace and outside quotes starts a comment; the shebang and a here-document are code', () => {
+  it('[DOC-016] a # where a word starts is a comment; one after code, the shebang and a here-document are code', () => {
     // Act
     const comments = commentsOf('deploy/build.sh', shell);
-    const tokens = codeTokensOf('deploy/build.sh', shell);
+    const view = viewText('deploy/build.sh', shell);
     // Assert
     expect(comments).toEqual([
       entry(2, '# Builds the image.\n# Second line.'),
-      entry(5, '# but this is'),
+      entry(5, '# but this is', false, true),
       entry(10, '# shellcheck source=lib.sh', true),
     ]);
-    expect(tokens).toEqual([
-      ...['#!/usr/bin/env', 'bash', '\nset', '-euo', 'pipefail', '\necho', '"a # not a comment"'],
-      ...['\ncount=${#items[@]}', '\ncat', "<<'TEXT'", '\n#', 'inside', 'a', 'here-document', '\nTEXT'],
-      ...['# shellcheck source=lib.sh', '\n.', 'lib.sh'],
-    ]);
+    expect(view).toBe(shell.replace('# Builds the image.\n# Second line.\n', ''));
   });
 });
 
@@ -107,7 +113,7 @@ describe('[DOC-016] YAML', () => {
     ].map(tokens);
     // Assert
     expect(tokens(reworded)).toEqual(tokens(yaml));
-    expect(tokens(yaml)).toContain("'a # b'");
+    expect(viewText('.github/workflows/ci.yml', yaml)).toContain("with: { note: 'a # b' }");
     expect(changed.filter((list) => JSON.stringify(list) === JSON.stringify(tokens(yaml)))).toEqual([]);
   });
 });
@@ -125,19 +131,18 @@ describe('[DOC-016] Dockerfile', () => {
     ].join('\n');
     // Act
     const comments = commentsOf('deploy/Dockerfile', docker);
-    const tokens = codeTokensOf('deploy/Dockerfile', docker);
+    const view = viewText('deploy/Dockerfile', docker);
     // Assert
     expect(comments).toEqual([
       entry(1, '# syntax=docker/dockerfile:1', true),
       entry(2, '# The server image.'),
     ]);
-    expect(tokens).toContain("'#tsx, #tsx *'");
-    expect(tokens.slice(-7)).toEqual(['\nENV', 'A=b', '#', 'part', 'of', 'the', 'value']);
+    expect(view).toBe(docker.replace('# The server image.\n', ''));
   });
 });
 
 describe('[DOC-016] Prisma', () => {
-  it('[DOC-016] // and /// are comments; a string that holds // is code; a line break ends a field', () => {
+  it('[DOC-016] // and /// are prose comments; a string that holds // is code; a line break counts', () => {
     // Arrange
     const prisma = [
       '/// A learner, by pseudonym.',
@@ -151,12 +156,9 @@ describe('[DOC-016] Prisma', () => {
       entry(1, '/// A learner, by pseudonym.'),
       entry(3, '// the keyed pseudonym'),
     ]);
-    expect(codeTokensOf('apps/server/prisma/schema.prisma', prisma)).toEqual([
-      ...['model', 'Learner', '{'],
-      ...['\nkey', 'String', '@id'],
-      ...['\nnote', 'String', '@default("// not a comment")'],
-      '\n}',
-    ]);
+    expect(viewText('apps/server/prisma/schema.prisma', prisma)).toBe(
+      prisma.replace('/// A learner, by pseudonym.\n', '').replace(' // the keyed pseudonym', ''),
+    );
     expect(codeTokensOf('a.prisma', 'a String\nb Int')).not.toEqual(
       codeTokensOf('a.prisma', 'a String b Int'),
     );

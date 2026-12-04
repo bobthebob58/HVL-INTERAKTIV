@@ -6,12 +6,15 @@
  * Spec: DOC-016
  * Invariants:
  *   - Every repository lives in a folder of its own under the OS temp directory, holds FILES in one commit, which
- *     is the base, and is removed by `removeCommentOnlyRepos()`.
+ *     is the base, and is removed by `removeCommentOnlyRepos()`. The proof compares the base with the last commit,
+ *     so a test commits each change it wants compared.
  *   - git runs without the location variables a calling hook sets, so the test's repository is never mistaken for
  *     the one the tests run in; the repository reads file modes, so a change of mode shows as one.
  * Collaborators: git; the commentOnly*.test.mjs files.
- * Tests: this helper is exercised by tools/doc-lint/test/commentOnly.test.mjs and
- *   tools/doc-lint/test/commentOnlyEdges.test.mjs.
+ * Tests: this helper is exercised by every test of the proof tool: tools/doc-lint/test/commentOnly.test.mjs,
+ *   commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs, commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
+ *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs and
+ *   commentOnlyReadDocs.test.mjs, all in tools/doc-lint/test/.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -71,12 +74,13 @@ export function write(root, path, text) {
 }
 
 /**
- * Commits everything in the working tree.
+ * Commits the named files, or everything in the working tree when none is named.
  * @param {string} root - The repository's folder.
+ * @param {...string} paths - The files to commit, from the root; none commits everything.
  * @returns {string} The new commit's hash.
  */
-export function commit(root) {
-  git(root, 'add', '--all');
+export function commit(root, ...paths) {
+  git(root, 'add', ...(paths.length > 0 ? ['--', ...paths] : ['--all']));
   git(root, 'commit', '--quiet', '--no-verify', '--message', 'change');
   return git(root, 'rev-parse', 'HEAD');
 }

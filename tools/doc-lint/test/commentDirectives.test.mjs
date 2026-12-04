@@ -41,6 +41,8 @@ describe('[DOC-016] comments that steer a tool', () => {
     '/** @jsxImportSource preact */',
     '/// <reference types="node" />',
     '/* webpackChunkName: "editor" */',
+    '/* turbopackIgnore: true */',
+    '/* turbopackOptional: true */',
     '/* @vite-ignore */',
     '/* stylelint-disable-next-line declaration-no-important */',
     '/* stylelint-enable */',

@@ -42,7 +42,7 @@ describe('[DOC-016] build history in code comments', () => {
     const root = makeRepo({ 'apps/server/src/w.ts': code });
     expect(check(root)).toEqual([
       `apps/server/src/w.ts:8 has 1 comments that hold only a decision number, ${OVER}; on lines 8`,
-      `apps/server/src/w.ts:9 has 1 links to a private claude.ai artifact, ${OVER}; on lines 9`,
+      `apps/server/src/w.ts:9 has 1 links to a claude.ai artifact, session, chat, share or project, ${OVER}; on lines 9`,
     ]);
   });
 
@@ -76,7 +76,7 @@ describe('[DOC-015] build history in documents', () => {
       'PROGRESS.md',
       'docs/assurance/how-it-was-built.md',
       'docs/TRACEABILITY.md',
-      'docs/specs/01.md',
+      'docs/site/a.md',
     ];
     const root = makeRepo(Object.fromEntries(files.map((file) => [file, text])));
     expect(check(root)).toEqual([]);

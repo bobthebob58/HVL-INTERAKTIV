@@ -1,82 +1,145 @@
 /**
- * delimitedComments — reads the comments and the code words of CSS files and Prisma schemas, without a parser.
+ * delimitedComments — finds the comments of CSS files and Prisma schemas, and the parts of their text where a line
+ * break or a blank line is part of a value.
  *
- * Why: these kinds mark a comment with a fixed opening and an end (`/* … *\/`, or `//` to the end of the line) and
- *      have only simple strings, so a careful scan finds the comments; the code is then the words that are left.
- *      The proof that a change touched comments only compares those words before and after (D-206).
+ * Why: these kinds mark a comment with a fixed opening (`/*` … `*\/`, or `//` to the end of the line), so a scanner
+ *      that knows their strings and CSS's unquoted `url(…)` finds every comment exactly. The comment-only proof then
+ *      compares the text without them (./exactView.mjs, D-206).
  * Spec: DOC-016
  * Invariants:
- *   - CSS: `/* … *\/` outside a quoted string. Prisma: `//` (and `///`) to the end of the line, outside a string.
- *   - Code words are split on whitespace, but a quoted string stays one word with its spaces.
- *   - In Prisma a line break ends a field, so a word that follows one starts with `\n` (the first word excepted);
- *     a `//` comment runs to the end of its line and so can never add or remove one. CSS gives a line break no
- *     meaning, and its words carry no mark.
- * Collaborators: ./sourceComments.mjs (the only caller).
- * Tests: tools/doc-lint/test/sourceCommentKinds.test.mjs
+ *   - CSS: `/*` opens a comment outside a string, outside an unquoted `url(…)` (where `/*` is part of the address)
+ *     and not after a backslash, which escapes it; an unclosed comment runs to the end, as CSS reads it. A string
+ *     ends at its quote or at a line break, but a backslash escapes the next character, a line break included, so
+ *     `"a\` at the end of a line continues the string. An identifier with a backslash right before `(` could spell
+ *     `url` in escapes; the scanner does not decode it, and the file is one piece.
+ *   - CSS has no meaning for a comment as whitespace: `.a/* x *\/.b` is one compound selector. A removed comment
+ *     touched by no whitespace leaves nothing when one side is punctuation that ends a token (`{ } ( ) [ ] ; , :
+ *     >`, a quote after it) or a letter meets `.` or `#`, and an empty comment otherwise, so two tokens never merge.
+ *   - Prisma: `//` outside a string is a comment to the end of its line, and so is a `///` doc comment. The schema's
+ *     one generator, `prisma-client`, copies a doc comment into the type comments of the client it writes, and puts
+ *     the whole schema text, `//` comments included, into the client as one string; neither changes a query or a
+ *     table, so both kinds are prose. A doc comment whose text opens with `@`, `[` or `![` has the form other
+ *     generators read as an annotation (`/// @zod…`, `/// [Type]`), and the proof keeps it as code. A string open at
+ *     the end of its line makes the file one piece.
+ * Collaborators: ./codeView.mjs (the only caller).
+ * Tests: tools/doc-lint/test/cssCommentEdges.test.mjs, tools/doc-lint/test/dockerCommentEdges.test.mjs,
+ *   tools/doc-lint/test/sourceCommentKinds.test.mjs
  */
 
-const SPACE = /\s/;
-
-/** The end of a comment that starts at `index`, or -1 when none starts there. */
-function commentEnd(text, index, syntax) {
-  if (syntax.block && text.startsWith('/*', index)) {
-    const close = text.indexOf('*/', index + 2);
-    return close < 0 ? text.length : close + 2;
+/** The end of a CSS string that opens at `start`: after its closing quote, or at the line break that ends it. */
+function cssStringEnd(text, start) {
+  const quote = text[start];
+  for (let at = start + 1; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === quote) return at + 1;
+    if (char === '\\') at += text.startsWith('\r\n', at + 1) ? 2 : 1;
+    else if (char === '\n' || char === '\r' || char === '\f') return at;
   }
-  if (!syntax.line || !text.startsWith('//', index)) return -1;
-  const lineEnd = text.indexOf('\n', index);
-  const end = lineEnd < 0 ? text.length : lineEnd;
-  return text[end - 1] === '\r' ? end - 1 : end;
+  return text.length;
 }
 
-/** Reads a text whose comments are delimited: comments outside strings, and the words of the rest. */
-function readDelimited(text, syntax) {
-  const comments = [];
-  const tokens = [];
-  let word = null;
-  let quote = null;
-  let broken = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    if (quote !== null && char !== '\n') {
-      word.text += char;
-      if (char === '\\' && index + 1 < text.length && text[index + 1] !== '\n') word.text += text[++index];
-      else if (char === quote) quote = null;
-      continue;
-    }
-    quote = null;
-    const end = commentEnd(text, index, syntax);
-    if (end > index) {
-      comments.push({ pos: index, end, single: !syntax.block });
-      word = null;
-      index = end - 1;
-    } else if (SPACE.test(char)) {
-      word = null;
-      broken ||= char === '\n';
-    } else {
-      const mark = syntax.lines && broken && tokens.length > 0 ? '\n' : '';
-      if (word === null) tokens.push((word = { pos: index, text: mark }));
-      broken = false;
-      word.text += char;
-      if (syntax.quotes.includes(char)) quote = char;
-    }
+/** The end of an unquoted `url(` whose bracket is at `open`, or -1 when a quote follows and it is a function. */
+function urlEnd(text, open) {
+  let at = open + 1;
+  while (/[ \t\n\r\f]/.test(text[at] ?? '')) at += 1;
+  if (text[at] === '"' || text[at] === "'") return -1;
+  for (; at < text.length; at += 1) {
+    if (text[at] === ')') return at + 1;
+    if (text[at] === '\\' && text[at + 1] !== '\n') at += 1;
   }
-  return { comments, tokens };
+  return text.length;
 }
 
 /**
  * Reads a CSS file.
  * @param {string} text - The file's text.
- * @returns {{comments: {pos: number, end: number, single: boolean}[], tokens: {pos: number, text: string}[]}}
- *   The block comments and the code words, each with its offset, in file order.
+ * @returns {{comments: {pos: number, end: number, single: boolean}[], ranges: [number, number][],
+ *   unsure: boolean}} The block comments, the ranges where a line start is inside a string or an address, and
+ *   whether the scanner met something it cannot read for certain.
  */
-export const readCssComments = (text) => readDelimited(text, { block: true, quotes: '"\'' });
+export function readCss(text) {
+  const comments = [];
+  const ranges = [];
+  let unsure = false;
+  let name = -1;
+  for (let at = 0; at < text.length;) {
+    const char = text[at];
+    if (char === '/' && text[at + 1] === '*') {
+      const close = text.indexOf('*/', at + 2);
+      const end = close < 0 ? text.length : close + 2;
+      comments.push({ pos: at, end, single: false });
+      [at, name] = [end, -1];
+    } else if (char === '"' || char === "'") {
+      const end = cssStringEnd(text, at);
+      ranges.push([at + 1, end]);
+      [at, name] = [end, -1];
+    } else if (char === '\\') {
+      if (name < 0) name = at;
+      at += text[at + 1] === '\n' ? 1 : 2;
+    } else if (/[\w\-\u0080-\uFFFF]/.test(char)) {
+      if (name < 0) name = at;
+      at += 1;
+    } else {
+      const word = name < 0 ? '' : text.slice(name, at);
+      const end = char === '(' && word.toLowerCase() === 'url' ? urlEnd(text, at) : -1;
+      if (char === '(' && word.includes('\\')) unsure = true;
+      if (end > 0) ranges.push([at + 1, end]);
+      [at, name] = [end > 0 ? end : at + 1, -1];
+    }
+  }
+  return { comments, ranges, unsure };
+}
+
+const ENDS_TOKEN_BEFORE = '{}()[];,:>';
+const ENDS_TOKEN_AFTER = '{})];,:"\'';
+
+/**
+ * What a CSS comment touched by no whitespace leaves between the characters on either side of it.
+ * @param {string | undefined} before - The character before the comment, if any.
+ * @param {string | undefined} after - The character after it, if any.
+ * @returns {string} Nothing where the two sides cannot merge into one token, an empty comment otherwise.
+ */
+export function cssJoin(before, after) {
+  if (before === undefined || after === undefined) return '';
+  if (ENDS_TOKEN_BEFORE.includes(before) || ENDS_TOKEN_AFTER.includes(after)) return '';
+  if (/[A-Za-z_\u0080-\uFFFF]/.test(before) && (after === '.' || after === '#')) return '';
+  return '/**/';
+}
+
+/** A doc comment in the form a Prisma generator reads as an annotation: `/// @…`, `/// […]` or `/// ![…]`. */
+const ANNOTATION = /^\/\/\/[ \t]*(?:@|!?\[)/;
 
 /**
  * Reads a Prisma schema.
  * @param {string} text - The file's text.
- * @returns {{comments: {pos: number, end: number, single: boolean}[], tokens: {pos: number, text: string}[]}}
- *   The line comments and the code words, each with its offset, in file order; a word after a line break starts
- *   with `\n`.
+ * @returns {{comments: {pos: number, end: number, single: boolean, keep: boolean}[], ranges: [number, number][],
+ *   unsure: boolean}} The line comments (`keep` for a doc comment that holds a generator's annotation, which is
+ *   code), no ranges, and whether a string was left open at the end of a line.
  */
-export const readPrismaComments = (text) => readDelimited(text, { line: true, lines: true, quotes: '"' });
+export function readPrisma(text) {
+  const comments = [];
+  let unsure = false;
+  let lineStart = 0;
+  for (const line of text.split('\n')) {
+    let quoted = false;
+    for (let at = 0; at < line.length; at += 1) {
+      if (quoted) {
+        if (line[at] === '\\') at += 1;
+        else if (line[at] === '"') quoted = false;
+      } else if (line[at] === '"') quoted = true;
+      else if (line.startsWith('//', at)) {
+        const end = line.endsWith('\r') ? line.length - 1 : line.length;
+        comments.push({
+          pos: lineStart + at,
+          end: lineStart + end,
+          single: true,
+          keep: ANNOTATION.test(line.slice(at)),
+        });
+        break;
+      }
+    }
+    unsure ||= quoted;
+    lineStart += line.length + 1;
+  }
+  return { comments, ranges: [], unsure };
+}

@@ -1,7 +1,7 @@
 /**
  * Tests of the forms of build history that the buildHistory check counts (D-206): what each form finds in a code
  * comment and in a document, what each lets pass, the comment that holds only a decision number, and the links to a
- * private claude.ai artifact.
+ * claude.ai artifact.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -38,7 +38,6 @@ const CAUGHT_IN_COMMENTS = [
   ['// S1–S3 used the old route.', 'session', ['S1–S3']],
   ['// Kept for the evaluator (S3).', 'session', ['S3']],
   ['// S3 step 2 wrote this.', 'session', ['S3']],
-  ['// S3: mock OIDC and LTI platform', 'session', ['S3']],
   ['// run in the S6 gate', 'session', ['S6']],
   ['// Added in step 62.', 'step', ['step 62']],
   ['// steps 69–73 moved it', 'step', ['steps 69–73']],
@@ -68,7 +67,7 @@ const PASSING_IN_COMMENTS = [
   '// the file is written in S3 first; encryption at rest for the database, Redis or S3: the checklist asks',
   '// PKCE with S256, tokens signed with ES256, AES-GCM, key S1A2B3 and the class .stack-S2',
   '// the s5 and s3 sizes',
-  '// a session (`S4`), e.g. "TODO(S4)" or «S5 gate»',
+  '// a session (`S4`), e.g. "TODO(S4)" or `S5 gate`',
   '// step 2 of the launch checks the nonce; step 2 of 3',
   '// journey J1, step 3: the teacher publishes; journey J1, step 13: the teacher shares',
   '// the third step reads it',
@@ -101,7 +100,7 @@ const CAUGHT_IN_DOCUMENTS = [
 const PASSING_IN_DOCUMENTS = [
   '#### SEC-001 · MUST · S1 · SVG is refused',
   '## Install\n\nStep 1: install Node.\n\nStep 12: start the server.',
-  'The audit exception was checked 2026-11-29.',
+  'The audit exception ends 2027-01-31.',
   'Files are kept in S3 (`S3_BUCKET`).',
   'See [the check](#the-check) and the colour `#004357`.',
   '| Who | Repository owner, until a maintainer is named |',
@@ -177,7 +176,7 @@ describe('[DOC-016] a comment that holds only a decision number', () => {
   });
 });
 
-describe('[DOC-015] links to a private claude.ai artifact', () => {
+describe('[DOC-015] links to a claude.ai artifact', () => {
   it.each([
     [`see https://${HOST}${ARTIFACT}abc-123 for the plan`, [`https://${HOST}${ARTIFACT}abc-123`]],
     [`(${HOST}code/${ARTIFACT}0f9e)`, [`${HOST}code/${ARTIFACT}0f9e`]],

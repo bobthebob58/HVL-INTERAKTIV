@@ -1,7 +1,8 @@
 /**
  * Tests of the edges of the build-history forms that real files showed (D-206): a quotation or code span that wraps
  * onto the next line, a pull request number after a comma or a bracket, a small step number followed by «review», a
- * decision credited to the owner without a possessive, and an allowance entry edited by hand.
+ * decision credited to the owner without a possessive, the storage service S3 beside a colon or its providers, and an
+ * allowance entry edited by hand.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -27,8 +28,8 @@ describe('[DOC-015] a quotation or code span that wraps onto the next line', () 
 
   it.each([
     ['a sample "Session 4" in quotes', 'document'],
-    ['`--done-through=S1` and «S5 gate» are samples', 'document'],
-    ['// e.g. "TODO(S4)" or «S5 gate»', 'comment'],
+    ['`--done-through=S1` and "S5 gate" are samples', 'document'],
+    ['// e.g. "TODO(S4)" or `S5 gate`', 'comment'],
   ])('[DOC-015] still lets a quote closed on its line pass: %j', (text, kind) => {
     expect(historyIn(text, kind)).toEqual([]);
   });
@@ -59,6 +60,24 @@ describe('[DOC-016] small step numbers and owner decisions', () => {
 
   it('[DOC-016] a step of a described procedure still passes', () => {
     expect(historyIn('// step 4 validates the nonce; step 2 of 3', 'comment')).toEqual([]);
+  });
+});
+
+describe('[DOC-016] the storage service S3', () => {
+  it.each([
+    ['# S3: the moto server emulates the S3 API in one container', 'comment'],
+    ['// Writes go to MinIO or AWS (S3).', 'comment'],
+    ['## S3: object storage\n\nThe bucket is made at start.', 'document'],
+  ])('[DOC-016] lets %j pass', (text, kind) => {
+    expect(historyIn(text, kind)).toEqual([]);
+  });
+
+  it('[DOC-016] the third session beside its marks still counts', () => {
+    expect(words('// Kept for the evaluator (S3); S3 step 2 wrote it.', 'comment')).toEqual([
+      'session:S3',
+      'session:S3',
+      'step:step 2',
+    ]);
   });
 });
 

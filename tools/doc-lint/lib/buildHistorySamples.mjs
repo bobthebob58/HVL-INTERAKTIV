@@ -10,6 +10,8 @@
  *   - Inline: an offset is a sample when an odd number of backticks or double quotes stands before it on its line and
  *     another one after it on the same line, or when a guillemet or a curly double quote opened before it on its line
  *     closes after it on that line. A quote that wraps onto the next line is not a sample there.
+ *   - A guillemet quote that opens with a session label or a date names an entry of the build's log, the way the
+ *     log's own headings do, rather than quoting a sample, and is read.
  *   - Fenced: a fenced code block runs from the line that opens it with three or more backticks or tildes to the line
  *     that closes it with at least as many of the same mark and nothing after them, or to the end of the text. The
  *     fence may stand after indentation, a quote mark or comment markers, so a fence in a JSDoc example counts too. A
@@ -25,6 +27,8 @@
 const FENCE = /^[\t />*#]*(`{3,}|~{3,})(.*)$/;
 const CODE_COMMENT = /(?:^|\s)(?:#|\/\/)(?=\s|$)/;
 const LEAD = { comment: /^[\t ]*(?:\/\/+|\*+(?!\/)|#+)?/, document: /^/ };
+// WHY: the build's log names its entries by a session label or a day, so a quote that opens so points into it.
+const LOG_ENTRY = /^(?:S\d|20\d\d-[01]\d-[0-3]\d)/;
 
 /**
  * The parts of the fenced code blocks of a text that are samples: the fence lines, and the code of each line
@@ -69,7 +73,8 @@ function insideQuotes(text, index) {
   const open = (mark) => before.split(mark).length % 2 === 0 && after.includes(mark);
   const pair = (opening, closing) =>
     before.lastIndexOf(opening) > before.lastIndexOf(closing) && after.includes(closing);
-  return open('`') || open('"') || pair('«', '»') || pair('“', '”');
+  const logEntry = LOG_ENTRY.test(before.slice(before.lastIndexOf('«') + 1) + after);
+  return open('`') || open('"') || (pair('«', '»') && !logEntry) || pair('“', '”');
 }
 
 /**

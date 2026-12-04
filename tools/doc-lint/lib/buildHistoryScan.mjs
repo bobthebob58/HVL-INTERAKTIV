@@ -7,15 +7,21 @@
  * Invariants:
  *   - Code: every file under CODE_ROOTS (and the root's own files) whose kind has a comment reader, except test
  *     fixtures; only its comments are read, each as one text, so a string or a regular expression never counts.
- *     A comment that steers a tool is code, not prose, and is skipped.
+ *     A comment that steers a tool is code, not prose, and is skipped. The YAML files in content/ are code here.
  *   - Documents: every Markdown file under DOCUMENT_ROOTS and at the root, except the history documents
- *     (HISTORY_DOCUMENTS), whose purpose is the build's history, and generated folders.
- *   - A private claude.ai link counts anywhere in a scanned file, in its code as well as its comments.
+ *     (HISTORY_DOCUMENTS), whose purpose is the build's history, and the generated ones. The specs are read, except
+ *     their «Load in sessions» row, which names the build sessions that load each section.
+ *   - The repository's own name is read from the `origin` remote, so that a link to one of its pull requests
+ *     counts; without a GitHub remote, no pull request link counts.
+ *   - A link to a claude.ai artifact, session, chat, share or project counts anywhere in a scanned file, in its code
+ *     as well as its comments.
  *   - Each match keeps its 1-based line, so a message can point at it.
  * Collaborators: ./buildHistoryForms.mjs (the forms), ./sourceComments.mjs (the comments), ./repo.mjs (the walk);
  *   callers: ../checks/buildHistory.mjs and ../historyAllowance.mjs.
- * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryScan.test.mjs,
+ *   tools/doc-lint/test/buildHistoryDocuments.test.mjs
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { historyIn, isBareDecisionComment, privateLinksIn } from './buildHistoryForms.mjs';
@@ -38,13 +44,19 @@ export const HISTORY_DOCUMENTS = [
   'docs/DECISIONS.md',
   'docs/TRACEABILITY.md',
   'docs/assurance/how-it-was-built.md',
-  'docs/specs/',
+  // WHY: the report's generator (tools/a11y-report, whose sources are scanned) writes its run date and commit again on
+  // every run, and the dates of its manual status lines say when each verdict was set, which a conformance report needs.
+  'docs/accessibility/WCAG-CONFORMANCE-REPORT.md',
   'docs/site/',
   'docs/api/',
 ];
 
-const CODE_ROOTS = ['apps', 'packages', 'tools', 'deploy', '.github', '.devcontainer'];
-const DOCUMENT_ROOTS = [...CODE_ROOTS, 'docs', 'content', '.claude/skills'];
+const CODE_ROOTS = ['apps', 'packages', 'tools', 'deploy', '.github', '.devcontainer', 'content'];
+const DOCUMENT_ROOTS = [...CODE_ROOTS, 'docs', '.claude/skills'];
+// WHY: the specs' opening table names the build sessions that load each section; that row is history by design.
+const LOAD_ROW = /^\|\s*\*\*Load in sessions\*\*\s*\|.*$/gm;
+// WHY: a hook may set GIT_DIR for the repository it runs in; the remote must be the scanned tree's own.
+const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
 
 const isHistoryDocument = (file) =>
   HISTORY_DOCUMENTS.some((path) => (path.endsWith('/') ? file.startsWith(path) : file === path));
@@ -73,15 +85,37 @@ export function historyFiles(root) {
   return { code: [...new Set(code)].sort(), documents: [...new Set(documents)].sort() };
 }
 
+/**
+ * The name of the scanned tree's repository on GitHub, from its `origin` remote.
+ * @param {string} root - Absolute repository root.
+ * @returns {string | null} The repository's name, or null when the tree has no GitHub remote.
+ */
+export function repositoryName(root) {
+  try {
+    const url = execFileSync('git', ['-C', root, 'config', '--get', 'remote.origin.url'], {
+      encoding: 'utf8',
+      env: GIT_ENV,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return /github\.com[:/][\w.-]+\/([\w.-]+?)(?:\.git)?\/?\s*$/.exec(url)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** A document's text as the scan reads it: a spec without its «Load in sessions» row, the lines kept. */
+const readable = (file, text) =>
+  file.startsWith('docs/specs/') ? text.replace(LOAD_ROW, (row) => ' '.repeat(row.length)) : text;
+
 /** The 1-based line of an offset in a text, counted from a first line. */
 const lineAt = (text, offset, first = 1) => first + (text.slice(0, offset).match(/\n/g)?.length ?? 0);
 
 /** Every match in one code file: the forms in each comment, bare decisions, and private links anywhere. */
-function codeMatches(file, text) {
+function codeMatches(file, text, repository) {
   const matches = privateLinksIn(text).map((m) => ({ form: 'private-link', line: lineAt(text, m.index) }));
   for (const comment of commentsOf(file, text) ?? []) {
     if (comment.directive) continue;
-    for (const m of historyIn(comment.text, 'comment')) {
+    for (const m of historyIn(comment.text, 'comment', { repository })) {
       matches.push({ form: m.form, line: lineAt(comment.text, m.index, comment.line) });
     }
     if (isBareDecisionComment(comment.text)) matches.push({ form: 'bare-decision', line: comment.line });
@@ -90,8 +124,8 @@ function codeMatches(file, text) {
 }
 
 /** Every match in one document: the forms, and private links. */
-const documentMatches = (text) => [
-  ...historyIn(text, 'document').map((m) => ({ form: m.form, line: lineAt(text, m.index) })),
+const documentMatches = (text, repository) => [
+  ...historyIn(text, 'document', { repository }).map((m) => ({ form: m.form, line: lineAt(text, m.index) })),
   ...privateLinksIn(text).map((m) => ({ form: 'private-link', line: lineAt(text, m.index) })),
 ];
 
@@ -103,6 +137,7 @@ const documentMatches = (text) => [
  */
 export function historyCounts(root) {
   const { code, documents } = historyFiles(root);
+  const repository = repositoryName(root);
   const found = new Map();
   const scan = (file, matches) => {
     if (matches.length === 0) return;
@@ -113,7 +148,7 @@ export function historyCounts(root) {
     }
     found.set(file, entry);
   };
-  for (const file of code) scan(file, codeMatches(file, read(root, file)));
-  for (const file of documents) scan(file, documentMatches(read(root, file)));
+  for (const file of code) scan(file, codeMatches(file, read(root, file), repository));
+  for (const file of documents) scan(file, documentMatches(readable(file, read(root, file)), repository));
   return found;
 }

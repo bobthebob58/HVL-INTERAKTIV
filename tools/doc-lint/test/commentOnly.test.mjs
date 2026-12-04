@@ -1,6 +1,6 @@
 /**
- * Tests of the comment-only proof tool: in a small git repository of its own, a change of comments passes, and a
- * change of code, of a comment that steers a tool, or of the files themselves fails.
+ * Tests of the comment-only proof tool: in a small git repository of its own, a committed change of comments passes,
+ * and a committed change of code, of a comment that steers a tool, or of the files themselves fails.
  *
  * Spec: DOC-016
  */
@@ -21,8 +21,8 @@ import {
 afterAll(removeCommentOnlyRepos);
 
 describe('[DOC-016] the comment-only proof tool', () => {
-  it('[DOC-016] a change of comments only passes, committed or not, and a changed document is listed', () => {
-    // Arrange: one change committed, the rest left in the working tree
+  it('[DOC-016] a change of comments only passes over several commits, and a changed document is listed', () => {
+    // Arrange: one change in a commit of its own, the rest in the commit after it
     const { root, base } = repository();
     write(root, 'src/page.css', '/* The page every view shares. */\n.page { color: black; }\n');
     commit(root);
@@ -32,6 +32,7 @@ describe('[DOC-016] the comment-only proof tool', () => {
     ).replace('// bytes', '// in bytes, the size of one block');
     write(root, 'src/limit.ts', reworded);
     write(root, 'README.md', '# Readme\n\nMore.\n');
+    commit(root);
     // Act
     const result = commentOnlyProblems({ root, base });
     // Assert
@@ -53,8 +54,10 @@ describe('[DOC-016] the comment-only proof tool', () => {
     // Arrange
     const first = repository();
     write(first.root, 'src/limit.ts', CODE.replace('// @ts-expect-error the old library has no types\n', ''));
+    commit(first.root);
     const second = repository();
     write(second.root, 'src/limit.ts', CODE.replace(' -- the command line prints', ''));
+    commit(second.root);
     // Act
     const removed = commentOnlyProblems(first).problems;
     const changed = commentOnlyProblems(second).problems;
@@ -75,12 +78,13 @@ describe('[DOC-016] the comment-only proof tool', () => {
     ]);
   });
 
-  it('[DOC-016] an added file and a renamed file are not proven to be comments only', () => {
+  it('[DOC-016] an added file and a renamed file are not proven to be comments only: a rename is a delete and an add', () => {
     // Arrange
     const { root, base } = repository();
     write(root, 'src/new.ts', '// A new file.\n');
     git(root, 'mv', 'src/page.css', 'src/site.css');
     renameSync(join(root, 'data/extra.json'), join(root, 'data/moved.json'));
+    commit(root);
     // Act
     const { problems } = commentOnlyProblems({ root, base });
     // Assert
@@ -88,7 +92,8 @@ describe('[DOC-016] the comment-only proof tool', () => {
       { file: 'data/extra.json', problem: 'deleted: not proven to be comments only' },
       { file: 'data/moved.json', problem: 'added: not proven to be comments only' },
       { file: 'src/new.ts', problem: 'added: not proven to be comments only' },
-      { file: 'src/site.css', problem: 'renamed from src/page.css: not proven to be comments only' },
+      { file: 'src/page.css', problem: 'deleted: not proven to be comments only' },
+      { file: 'src/site.css', problem: 'added: not proven to be comments only' },
     ]);
   });
 
@@ -97,6 +102,7 @@ describe('[DOC-016] the comment-only proof tool', () => {
     const { root, base } = repository();
     write(root, ALLOWANCE, '{ "src/limit.ts": { "date": 1 } }\n');
     write(root, 'data/extra.json', '{ "more": true }\n');
+    commit(root);
     // Act
     const named = commentOnlyProblems({ root, base, allowedData: ['data/extra.json'] });
     const unnamed = commentOnlyProblems({ root, base });
@@ -106,6 +112,7 @@ describe('[DOC-016] the comment-only proof tool', () => {
       documents: [],
       compared: 0,
       allowed: ['data/extra.json', ALLOWANCE],
+      unmatched: [],
     });
     expect(unnamed.problems).toEqual([
       { file: 'data/extra.json', problem: 'modified: not proven to be comments only' },
@@ -116,6 +123,7 @@ describe('[DOC-016] the comment-only proof tool', () => {
     // Arrange
     const { root, base } = repository();
     write(root, 'README.md', '# Readme, reworded\n');
+    commit(root);
     const lines = [];
     const print = (line) => lines.push(line);
     // Act
@@ -127,7 +135,10 @@ describe('[DOC-016] the comment-only proof tool', () => {
     ];
     // Assert
     expect(codes).toEqual([0, 2, 2, 2]);
-    expect(lines[0]).toBe('✓ comment-only: 0 source files compared, 1 documents changed');
+    expect(lines.slice(0, 2)).toEqual([
+      '  documents changed: README.md',
+      '✓ comment-only: 0 source files compared, 1 documents changed',
+    ]);
     expect(lines.filter((line) => line.startsWith('usage:'))).toHaveLength(3);
     expect(lines.filter((line) => line.includes('does not name a commit'))).toHaveLength(2);
   });
@@ -135,6 +146,7 @@ describe('[DOC-016] the comment-only proof tool', () => {
   it('[DOC-016] the command lists each problem and exits 1', () => {
     const { root, base } = repository();
     write(root, 'src/page.css', '/* The page. */\n.page { color: white; }\n');
+    commit(root);
     const lines = [];
     expect(main([`--base=${base}`], root, (line) => lines.push(line))).toBe(1);
     expect(lines[0]).toBe('✗ src/page.css: the code differs near line 2: «black;» became «white;»');

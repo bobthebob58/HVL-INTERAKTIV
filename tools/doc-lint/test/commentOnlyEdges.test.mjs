@@ -17,6 +17,7 @@ describe('[DOC-016] the edges of the comment-only proof tool', () => {
   it('[DOC-016] a change of file mode is not proven to be comments only, though the text is the same', () => {
     const { root, base } = repository();
     chmodSync(join(root, 'src/limit.ts'), 0o755);
+    commit(root);
     expect(commentOnlyProblems({ root, base }).problems).toEqual([
       {
         file: 'src/limit.ts',
@@ -32,13 +33,14 @@ describe('[DOC-016] the edges of the comment-only proof tool', () => {
     const base = commit(root);
     unlinkSync(join(root, 'src/current.ts'));
     symlinkSync('missing.ts', join(root, 'src/current.ts'));
+    commit(root);
     // Act
     const { problems } = commentOnlyProblems({ root, base });
     // Assert
     expect(problems).toEqual([
       {
         file: 'src/current.ts',
-        problem: 'not a regular file (mode 120000): not proven to be comments only',
+        problem: 'a symbolic link (mode 120000): not proven to be comments only',
       },
     ]);
   });
@@ -46,6 +48,7 @@ describe('[DOC-016] the edges of the comment-only proof tool', () => {
   it('[DOC-016] a comment that adds a line break between two tokens is named in the problem', () => {
     const { root, base } = repository();
     write(root, 'src/limit.ts', CODE.replace('LIMIT = 1024; // bytes', 'LIMIT = /* in\n bytes */ 1024;'));
+    commit(root);
     expect(commentOnlyProblems({ root, base }).problems).toEqual([
       { file: 'src/limit.ts', problem: 'the code differs near line 5: a line break was added before «1024»' },
     ]);
@@ -56,6 +59,7 @@ describe('[DOC-016] the edges of the comment-only proof tool', () => {
     const { root, base } = repository();
     write(root, 'data/extra.json', '{ "line": "// a reworded comment" }\n');
     write(root, 'docs/site/index.html', '<p>regenerated</p>\n');
+    commit(root);
     const lines = [];
     const print = (line) => lines.push(line);
     // Act

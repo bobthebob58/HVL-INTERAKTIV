@@ -13,8 +13,8 @@ import { codeTokensOf, commentsOf } from '../lib/sourceComments.mjs';
 // samples build it from two parts and this file keeps running in Node.
 const ENVIRONMENT = '@vitest' + '-environment';
 
-/** A comment entry as `commentsOf` gives it. */
-const entry = (line, text, directive = false) => ({ line, text, directive });
+/** A comment entry as `commentsOf` gives it; a directive is code unless only some of its lines are. */
+const entry = (line, text, directive = false, code = directive) => ({ line, text, directive, code });
 
 describe('[DOC-016] the comments of a TypeScript file', () => {
   it('[DOC-016] each comment is found on the line it starts, and adjacent line comments are one', () => {
@@ -51,7 +51,7 @@ describe('[DOC-016] the comments of a TypeScript file', () => {
       '\n',
     );
     expect(commentsOf('test/page.test.ts', file)).toEqual([
-      entry(1, `// ${ENVIRONMENT} jsdom`, true),
+      entry(1, `// ${ENVIRONMENT} jsdom`, true, false),
       entry(2, '// The page needs a document.'),
     ]);
   });
@@ -87,7 +87,7 @@ describe('[DOC-016] the comments of a TypeScript file', () => {
       ...['\nconst', 'text', '=', "'// not /* a comment */'", ';'],
       ...['\nconst', 'tpl', '=', '`// not ${', 'pattern', '} either`', ';'],
       ...['\nexport', 'const', 'View', '=', '(', ')', '=>', '(', '\n<', 'p', 'className', '=', '"x"', '>'],
-      ...['// shown as text', '{', '}', '<', '/', 'p', '>', ')', ';'],
+      ...['\n    // shown as text\n    ', '<', '/', 'p', '>', ')', ';'],
     ]);
   });
 
@@ -116,10 +116,29 @@ describe('[DOC-016] the comments of a TypeScript file', () => {
     ]);
   });
 
-  it('[DOC-016] JSX text is kept with its spaces collapsed; a line break of spaces alone is dropped', () => {
+  it('[DOC-016] JSX text is kept as written; a line break of spaces alone is dropped', () => {
+    // Arrange
     const file = 'const a = (\n  <b>\n    one   two\n    three\n  </b>\n);\nconst c = <i>x</i>;\n';
-    expect(codeTokensOf('src/a.tsx', file)).toEqual([
-      ...['const', 'a', '=', '(', '\n<', 'b', '>', 'one two three', '<', '/', 'b', '>', ')', ';'],
+    // Act
+    const pieces = codeTokensOf('src/a.tsx', file);
+    // Assert
+    expect(pieces).toEqual([
+      ...[
+        'const',
+        'a',
+        '=',
+        '(',
+        '\n<',
+        'b',
+        '>',
+        '\n    one   two\n    three\n  ',
+        '<',
+        '/',
+        'b',
+        '>',
+        ')',
+        ';',
+      ],
       ...['\nconst', 'c', '=', '<', 'i', '>', 'x', '<', '/', 'i', '>', ';'],
     ]);
   });
@@ -151,8 +170,8 @@ describe('[DOC-016] the code a file reduces to', () => {
       before.replace('no-console -- the command line prints', 'no-console'),
     ].map((text) => codeTokensOf('src/a.ts', text));
     // Assert
-    expect(base).toContain('// @ts-expect-error the old library has no types');
-    expect(base).toContain('// eslint-disable-next-line no-console -- the command line prints');
+    expect(base).toContain('\n// @ts-expect-error the old library has no types');
+    expect(base).toContain('\n// eslint-disable-next-line no-console -- the command line prints');
     expect(changed.filter((tokens) => JSON.stringify(tokens) === JSON.stringify(base))).toEqual([]);
   });
 
