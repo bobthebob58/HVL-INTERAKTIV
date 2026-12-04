@@ -88,6 +88,8 @@ export interface PageInput {
   readonly main: SafeHtml;
   /** Same-origin paths of static scripts, loaded with `defer` at the end of the body. */
   readonly scripts?: readonly string[];
+  /** The page's own stylesheets in ./assets, linked after the shared ones (./pageAssetRoutes.ts). */
+  readonly stylesheets?: readonly string[] | undefined;
   /** Attributes for `<body>` (data attributes for page scripts), as name → value. */
   readonly bodyData?: Readonly<Record<string, string>>;
   /** The Hjelp link of the header (./helpLink.ts); without it the page has no header. */
@@ -134,6 +136,12 @@ export function htmlPage(input: PageInput, siteName: string): string {
       throw new Error(`invalid script path: ${src}`);
     return markup`<script src="${src}" defer></script>`;
   });
+  const sheets = (input.stylesheets ?? []).map((href) => {
+    // SECURITY: only a file of ./assets (D-048: style-src 'self'), never a URL from input.
+    if (!/^\/static\/pages\/[a-zA-Z0-9_-]+\.css$/.test(href))
+      throw new Error(`invalid stylesheet path: ${href}`);
+    return markup`<link rel="stylesheet" href="${href}">\n`;
+  });
   const chrome = input.help && {
     style: markup`<link rel="stylesheet" href="${SERVER_CHROME_STYLESHEET}">\n`,
     header: siteHeader(input.locale, siteName, input.help),
@@ -147,7 +155,7 @@ export function htmlPage(input: PageInput, siteName: string): string {
 <title>${input.title} – ${siteName}</title>
 <link rel="stylesheet" href="${TOKENS_STYLESHEET}">
 <link rel="stylesheet" href="${SERVER_PAGES_STYLESHEET}">
-${chrome?.style}</head>
+${chrome?.style}${sheets}</head>
 <body${data}>
 ${chrome?.header}<main id="main">
 ${input.main}

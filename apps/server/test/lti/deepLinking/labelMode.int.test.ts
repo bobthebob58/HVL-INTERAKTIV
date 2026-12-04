@@ -66,6 +66,7 @@ describeWithServices('[LTI-013] the formative label in the signed Deep Linking a
         canvasOrigins: [tb.mock.canvas.origin],
         publicBaseUrl: tb.toolUrl,
         labelMode: 'preserve',
+        linksFeide: () => false,
       }),
     );
     // Act

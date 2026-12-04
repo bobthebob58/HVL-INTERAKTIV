@@ -9530,3 +9530,199 @@ loading of one spec per session are kept.
   right shows the one line, and the page makes no request of a kind H5P's own play does not make) and
   `apps/server/a11y/taskReview.a11y.test.ts` (axe light and forced colours, the edge and icon in forced colours, 320 px
   with the frame grown to show the list, reduced motion).
+
+### D-201 · Step 83: «Lag ny aktivitet» in the Canvas picker opens the portal's making route in a new tab, and the list updates itself (LTI-005, PROD-001; amends D-101)
+- **Context:** the owner asked on 2026-12-03 for a teacher to make a new activity without leaving Canvas, and chose,
+  from mock-ups, the route where every step happens in a new tab. The picker (`/lti/deeplink`) lists only the
+  teacher's own and co-authored activities; D-101 left «Create new» from a pattern (`LTI-005` (b)) and the content bank
+  (`LTI-005` (a)) to HVL's bachelor students, with an in-frame design (`docs/handoff/canvas-studio.md` Part 2). The
+  portal already has the whole making route: the pattern catalogue, a pattern's page, «Lag aktivitet», «Rediger» and
+  «Sjekk og publiser». Inside Canvas's frame it cannot run: browsers block the Feide login's cookie there (D-065), and
+  the editor needs the room. Two accounts matter (D-063): what a teacher makes in the portal belongs to their Feide
+  account, and the picker lists the Canvas account's activities. They become one only at a Deep Linking launch on a
+  platform with `feideLinking: true`, when `custom.feide_login` names an HVL Feide account that exists; `feide_login`
+  is not kept after the launch (`minimiseIdTokenClaims`), so a later request cannot join them.
+- **Decision:**
+  - **The box.** Above the list, also when it is empty, the picker shows «Vil du lage ein ny aktivitet?» and a link
+    styled as a button, «Lag ny aktivitet», to `/laeringsdesign?lang=<locale>&kjelde=canvas`. It opens a new tab
+    (`target="_blank" rel="noopener noreferrer"`) with the hidden words «(opnar i ny fane)», as the Hjelp link does
+    (`helpLink.ts`). The address carries no ltik.
+  - **Only where it can work.** The box shows when the launch's platform links Feide (`platformLinksFeide`, the same
+    check as the linking itself) and the web app runs (`helpLinkFor(res, 'canvas')` is defined). When the launch's
+    account has no Feide identity yet, a line under the button says that the first time, the teacher closes the window
+    after publishing and opens it again; the new launch joins the accounts, and the activity is in the list.
+  - **The list updates itself.** A new route, `GET /lti/deeplink/list`, answers the list region of the page as
+    `{ "html": … }`. It takes the ltik only as a Bearer token (a query ltik is refused, as on the response API), makes
+    the page's own checks (a Deep Linking launch by an author, an http(s) return URL), reads the list the same way, and
+    is `no-store`. The page and the route render the region with one function, so a draft, a no-score note and a
+    checkbox or radio come out the same, and each input's ID is made from its activity's ID, so the same activity
+    keeps the same ID in every answer. Two small scripts load before the picker's own, and only with the box:
+    `deepLinkRefresh.js` asks for the region when the page becomes visible again or gets focus after the box's link
+    was used (a click or a middle click), and when the teacher presses «Oppdater lista»; `deepLinkListMerge.js` parses
+    the answer with `DOMParser` (nothing in it runs) and takes it only when it is that one region. It merges the
+    answer into the page by activity, as the dynamic-sort guidance asks: an unchanged item stays the same element and
+    is moved (`moveBefore` where the browser has it), a changed one is rebuilt with its choice kept, and a gone one is
+    removed, so focus and choices stay. A gone one the teacher has chosen stays, last and still chosen: the list holds
+    the newest 200, so a new activity can push the oldest out, and the server checks every choice again when it is
+    placed. Activities not listed when the page opened are marked with the word «Ny»,
+    read with their input; if nothing was chosen, the newest new activity that just became choosable is chosen. A
+    status line of its own, in the box under «Oppdater lista», says once what changed: the activity chosen, that new
+    ones are marked, that the list changed, or, after a press of the button only, that nothing is new. An automatic
+    update that finds nothing leaves it as it was, so the message naming the chosen activity stays; a press empties
+    it at once and is always answered, by the update already running if there is one; the same message again is
+    emptied first and written a moment later, so it is read out again, and a newer message or a press cancels that
+    write. One request at a time, and none while a choice is sent.
+    The ltik reaches the update script only through a frozen `start(ltik)` that the picker's script calls once.
+  - **The form is always there.** The empty list is inside the region too, the error summary is always rendered
+    (hidden), the picker's own status line stays outside the region by «Legg inn i Canvas», and the submit script
+    finds the form when it is used, so a list that was empty can be chosen from after an update. The box's look is a
+    small stylesheet of its own (`deepLinkCreate.css`), linked only with the box.
+  - **The tab knows it came from Canvas.** The portal reads `kjelde=canvas` and keeps a fixed marker
+    (`hvli-fra-canvas`) in `sessionStorage`: the tab's own memory, gone when the tab closes, with nothing personal in
+    it. While it is set, every portal page in that tab shows a line at the top of the main area: «Du kom hit frå
+    Canvas. Lag og publiser aktiviteten her. Gå så tilbake til Canvas-fana og vel han i lista der.» When an activity
+    is published on its page in that tab, the line says «Aktiviteten er publisert. Gå tilbake til Canvas-fana. Der står
+    han øvst i lista, klar til å leggjast inn.», and a polite live region says it once. The line and its region are
+    in that tab only; any other tab gets nothing, so a portal page keeps its one status region. The activity page
+    tells the frame of a publish only when its activity turns from a draft to published while it is open. A browser
+    that refuses the memory shows the line from the first page for as long as the page frame stays, and says the
+    publish; the next full page load (the Feide login's return is one) ends it. The parameter is left in the address
+    (Next's router writes the start-up address back; it is gone at the first navigation). ESLint forbids browser storage in `apps/web/src`
+    except in the one module that keeps the marker, and the web app's structure test names that module as the only
+    one; the DPIA's browser-storage row and the privacy page (`privacy.staff5`) say what it keeps. The help page's
+    Canvas section gets the four steps and the first-time note, naming the box by the server's own texts.
+  - **The owner's order and grouping:** this step comes before pull request 4, and shares one pull request with step
+    84 (D-202) under one full gate. `SPEC-DEVIATION` from D-160, which lets a full-gate step share a pull request only
+    with documents: the owner's choice on 2026-12-04, so the whole accessibility suite and the full gate run once.
+- **Rejected:** the in-frame design of `canvas-studio.md` Part 2 (the Feide login and an editor do not work in
+  Canvas's cookie-less frame, and a Canvas-only account would own drafts nobody can find in the portal); carrying the
+  ltik into the tab (it would sit in an address and act outside its launch, against `LTI-003`); a list built in the
+  browser from data (the draft, no-score and choice rules would be written twice and drift); keeping the parameter
+  through every link and the Feide login's return path instead of the marker (many places to keep in step, and the
+  login's return path drops it); a «close this tab» button (a page cannot reliably close a tab it did not open by
+  script); polling the list while the tab is hidden.
+- **Consequences:** `LTI-005` (b) is built, as a new tab; the content bank (a) stays with the students under D-101.
+  J1 runs whole from the picker. Nobody sees the box in production until HVL's Canvas has `feideLinking: true`, which
+  waits on the test launch of Q4, and until it is confirmed that a link in Canvas's tool frame opens an ordinary tab.
+  A teacher's very first time needs one reopening of the picker. The tab is in Nynorsk after its first page, as every
+  portal page is (`webRoutes.ts`). If linking is refused (an organisation outside `ALLOWED_FEIDE_ORGS`, or a Canvas
+  account that already owns activities, D-063), the first-time line stays and the activity does not appear.
+  Two points from the independent second read are kept as they are, with the reason:
+  - the published wording says the activity is «øvst i lista» in Canvas. For a first-time teacher it is there only
+    after the reopening; the picker's first-time line, read before the tab opens, says to reopen, and the wording
+    is the one the owner approved. Whether that case should read otherwise waits on the owner (`PROGRESS.md`,
+    «Planned next»);
+  - after a publish in the tab, a screen reader can hear two messages: the activity page's own «publisert» status,
+    and then the Canvas line's new wording, which comes after the activity has been read again, one network answer
+    later. Both say something the teacher needs; the activity page's status component is at the 200-line limit, and
+    no person has yet tried the two with a screen reader (the manual accessibility test).
+- **Test:** `apps/server/test/lti/pages/deepLinkPickerPage.test.ts` and `deepLinkCreateBox.test.ts` (the box and its
+  link, the hidden new-tab words, the first-time line, the update's status line, the scripts and stylesheet only with
+  the box, the form and summary on an empty list), `test/lti/deepLinking/deepLinkCreateOffer.test.ts` (no box without
+  `feideLinking` or without the web app, and then no database read), `test/lti/deepLinking/deepLinkList.int.test.ts`
+  (401 without a Bearer ltik or with one in the query, 403 for a resource-link or learner launch, `no-store`, a JSON
+  answer, an activity published after the launch listed, no box or script without the web app),
+  `test/lti/deepLinking/deepLinkCreateOffer.int.test.ts` (the first-time line before the accounts are joined and gone
+  after the next launch), `test/lti/pages/deepLinkRefresh.browser.test.ts` (the merge: «Ny», the pre-choice, choices
+  and focus kept, a removed item sending focus to the heading, a title with markup as text, what the status
+  line says, a title with `$&` in it named as written), `test/lti/pages/deepLinkRefreshChoice.browser.test.ts` (a
+  chosen activity the list no longer holds stays chosen, and nothing else is chosen; the error summary's link still
+  reaches the first choice after an update rebuilt it, or the first that can be chosen when it is gone; a chosen
+  activity kept, with its form, when the answer holds none), `test/lti/pages/deepLinkRefreshStatus.browser.test.ts`
+  (coming back to an unchanged list leaves the message that names the chosen activity; a press during an automatic
+  update is answered by it, with one request; the same message twice is emptied first, so it is read out again; that
+  repeat never overwrites a newer message, nor shows again after a press),
+  `test/lti/pages/deepLinkRefreshTriggers.browser.test.ts`
+  (asking only after the link was used, also by
+  a middle click, once at a time; the ltik as a Bearer token only; three wrong answers refused; choosing after an
+  empty list), `apps/web/test/features/canvasReturn.test.tsx`
+  (the marker, the two wordings; a refusing browser keeps the line while the page frame stays, and after a full page
+  load without the address shows nothing), `apps/server/e2e/pickerCreateNew.e2e.test.ts` (a joined
+  teacher, picker → new tab → Feide login → pattern → publish → back → the list updates → placed, the mock Canvas
+  verifies the JWT; a first-time teacher who reopens once), `apps/server/a11y/axePickerCreate.a11y.test.ts` and
+  `apps/server/a11y/keyboardPickerCreate.a11y.test.ts` (axe and the keyboard on the picker with the box after an
+  update found a new activity: «Ny», the choice and the status, the link's name with its new tab, focus kept on
+  «Oppdater lista»), and the catalogue with the Canvas line in the accessibility suite's routes
+  (`apps/server/a11y/support/catalogue.ts`).
+
+### D-202 · Step 84: the pattern's guidance beside the editor on «Rediger» (PED-012)
+- **Context:** in the owner's mock-up t2b of 2026-12-03 the editor has a panel with the pattern's advice beside it.
+  Today an activity made from a pattern carries its advice only as `⟦…⟧` placeholders in the skeleton (D-086); the
+  pattern's own texts (when to use it, an example, why it works, with sources) are on the pattern page alone
+  (`/laeringsdesign/monster/<id>`). The activity's learning design keeps `patternId` (`GET
+  /api/content/:id/learning-design`), and the pattern's texts are public (`GET /api/studio/patterns/:id`).
+- **Decision:**
+  - On the **Rediger** tab, when the activity's learning design names a pattern, a panel «Rettleiing for mønsteret»
+    shows the pattern's name and three parts under their own headings: «Når passar mønsteret?» (`whenToUse`),
+    «Døme» (`example`) and «Kvifor det verkar» (`whyItWorks`, with its numbered citations and the reference list,
+    whose heading is one level below the panel's). It is shown to every editor, in the portal and in Canvas's
+    **Rediger**.
+  - It is a disclosure (`<details>`): open at first on a screen at least 1280 px wide (`min-width: 80rem`), where it
+    stands in a column beside the editor (`22rem`); folded at first on a narrower screen, where it stands above the
+    editor. Folded, the editor has the whole width.
+  - The editor's frame keeps its place in the page, so neither the panel's arrival nor folding it reloads the editor
+    (which would lose unsaved work).
+  - No pattern, or a pattern or learning design that cannot be read: no panel, and nothing else changes.
+  - The reference list's anchors stay unique on the page (`kjelde-<key>`); the texts come from the content files in
+    the page's language (`PED-011`).
+  - A link in the pattern's text (to another page of the site, or to another website) opens a new tab and says so
+    («(opnar i ny fane)»): followed in place it would unload the editor with its unsaved work, and in Canvas the
+    frame with its launch. On the pattern page itself the links stay as they are.
+  - **In Canvas** the learning design cannot be read: its route is for portal sign-ins, and a Canvas login gets 401.
+    So `/app/play`'s launch names the pattern (`patternId`) when the launch may edit the activity, read after the
+    View and Edit decisions (`apps/server/src/lti/play/appLaunchRoutes.ts`). A learner's launch never reads or
+    carries it, since the pattern is the author's part of the learning design (D-087). A stored value outside the
+    pattern-ID form is left out. The web app's strict launch reader refuses a `patternId` that comes with
+    `mayEdit: false` or has another form. The pattern's texts are public, so the panel fetches them without the
+    Canvas login.
+- **Rejected:** a side column on every width (the H5P editor of a Kurspresentasjon or an Interaktiv video needs more
+  than the 650 px it would leave); two copies of the panel for wide and narrow screens (the reference anchors would be
+  doubled); a panel only in Canvas (the advice helps in the portal too); an `aside` (a landmark inside `main` that
+  is not top-level).
+- **Consequences:** the mock-up's side column shows from 1280 px; between 1024 and 1279 px the panel is folded above
+  the editor.
+- **Test:** `apps/web/test/features/PatternGuidePanel.test.tsx` (the name, three parts, numbered citations and the
+  list with unique anchors; a link in the text opening a new tab and saying so; nothing without a pattern or on a failed read; open when wide, folded when narrow; the
+  editor's frame is the same element after the panel loads and after folding),
+  `apps/web/test/features/PatternGuideWiring.test.tsx` (the portal and Canvas; a learning design that cannot be read
+  shows no panel and leaves the editor; for someone who may not edit it is not asked for), the `ReferenceList` heading-level
+  test (`apps/web/test/features/ReferenceList.test.tsx`), the launch tests
+  (`apps/server/test/lti/appLaunchPattern.int.test.ts`, `apps/server/test/lti/appLaunchLearnerInfoWiring.int.test.ts`,
+  `apps/web/test/lti/launchHeader.test.ts`), the accessibility suite's edit view, whose activity is made from a
+  pattern (`apps/server/a11y/support/studioSeed.ts`), `apps/server/a11y/axePickerCreate.a11y.test.ts` (axe on
+  «Rediger» with the guidance open and folded in the portal, and on Canvas's page) and
+  `apps/server/a11y/keyboardPickerCreate.a11y.test.ts` (the summary reached before the editor's frame; Enter folds and
+  unfolds it; the editor's page is not loaded again), and the Canvas step of
+  `apps/server/e2e/pickerCreateNew.e2e.test.ts`.
+
+### D-203 · Two advisories of 2026-12-04: mongoose taken to 9.12.3 inside ltijs's range, and cross-spawn's second Windows-only advisory accepted as in D-178 (SEC-007)
+- **Context:** the advisory check failed on `main` after pull request #69 was merged on 2026-12-04 (run 47278231780,
+  the part «checks»), on two advisories rated high that were not there when the pull request's own run passed, so
+  every pull request fails it until they are handled. GHSA-xfcm-rmv3-crmq: mongoose 9.0.0 to 9.12.1 lets
+  `sanitizeProjection` be bypassed, so a query can include fields deselected with `select: false`. mongoose 9.12.1
+  comes in through ltijs 7.0.7 (`"mongoose": "^9.11.0"`), which loads it but never connects it (D-050). GHSA-m6qr-m48x-3xhh:
+  cross-spawn 7.0.4 to 7.0.6 lets an argument be injected on Windows through backslashes before a double quote; it is
+  the same cross-spawn 7.0.6 as D-178's, through eslint (development only) and prisma's `@prisma/dev` (by
+  `foreground-child`). Neither package is touched by steps 83 and 84, but their pull request cannot pass its gate
+  without this, so it is handled there, as step 60's pull request handled D-178.
+- **Decision (SEC-007):**
+  - **mongoose is updated to 9.12.3** in the lock file. The fix came in 9.12.2 (2026-11-16); 9.12.3 (2026-11-20) is
+    14 days old, past the 7-day wait for a new release (D-163), a patch release inside ltijs's own range, with the
+    same dependencies as 9.12.1. It also ends the moderate GHSA-25v4-hrwm-qj9f, which the check does not block on.
+    No code here calls mongoose. `npm update mongoose` would take 9.13.2 (2026-12-02, inside the wait, with a newer
+    `mongodb`), so npm writes 9.12.3 into the lock file alone: `npm install mongoose@9.12.3 --save-exact --workspace
+    apps/server --package-lock-only`, then `npm uninstall mongoose --workspace apps/server --package-lock-only`, which
+    leaves ltijs's copy at 9.12.3. Three lines of the lock file change (the version, its address and its checksum),
+    no manifest does, a following `npm install --package-lock-only` keeps it, and `npm ci` installs it.
+  - **cross-spawn's new advisory gets D-178's exception**, to the same date, 2027-01-31: it is the same Windows-only
+    command line D-178 reviewed, no code here hands cross-spawn an argument from outside, and the service, GitHub's
+    runners and the development container run Linux. The fixed 7.1.2 (2026-11-29) is 5 days old, inside the 7-day
+    wait; Dependabot offers 7.1.x after it, and it is taken by its usual review before the exceptions end. R-11 in
+    `PROGRESS.md` covers both advisories.
+- **Rejected:** an exception for mongoose too (a fix older than the wait exists inside ltijs's range); cross-spawn
+  7.1.2 now (inside the wait, D-163); an `overrides` entry in `package.json` (not needed: both fixes are inside the
+  ranges their parents ask for).
+- **Consequences:** the runtime image carries mongoose 9.12.3, and the SBOM says so. The decisions of pull request 4
+  are numbered from D-204.
+- **Test:** `npm run check:audit` passes; `check:pins`, `check:lockfile` and `check:licences` pass on the new lock
+  file, and `npm run sbom -- --check` on the regenerated SBOM; ltijs's launch tests run in the full gate.

@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:4d6d5fdb-1139-5eab-80df-4992ac01d8c2",
+  "serialNumber": "urn:uuid:8497c402-d901-57a9-9bb5-2aee64b31280",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -10703,19 +10703,19 @@
       ]
     },
     {
-      "bom-ref": "mongoose@9.12.1",
+      "bom-ref": "mongoose@9.12.3",
       "type": "library",
       "name": "mongoose",
-      "version": "9.12.1",
+      "version": "9.12.3",
       "scope": "required",
       "author": "Guillermo Rauch <guillermo@learnboost.com>",
       "description": "Mongoose MongoDB ODM",
-      "purl": "pkg:npm/mongoose@9.12.1",
+      "purl": "pkg:npm/mongoose@9.12.3",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/mongoose/-/mongoose-9.12.1.tgz"
+          "url": "https://registry.npmjs.org/mongoose/-/mongoose-9.12.3.tgz"
         },
         {
           "type": "vcs",
@@ -10733,7 +10733,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c0fc3534abab4c34a14fe92bfc926f85dc0f288264c4526fe4611bbfef906a137cb273d1f45a7f04583a9d06db0b2507041f037b1c30942416e927c10fdf500a"
+          "content": "6fde1d4e81d97c04cb9193ec26a8eaee1e1776b1aadbdf9a3471c0c73c0612700c8f8a617637783eb4745dfcbe2c93662ae47b9ae933116b2e282fb8aab8ddba"
         }
       ],
       "licenses": [
@@ -18474,7 +18474,7 @@
         "helmet@8.3.0",
         "ioredis@5.11.1",
         "jsonwebtoken@9.0.3",
-        "mongoose@9.12.1",
+        "mongoose@9.12.3",
         "parse-link-header@2.0.0",
         "sprightly@2.0.1",
         "zod@4.6.7"
@@ -18547,7 +18547,7 @@
       ]
     },
     {
-      "ref": "mongoose@9.12.1",
+      "ref": "mongoose@9.12.3",
       "dependsOn": [
         "@standard-schema/spec@1.1.0",
         "kareem@3.4.1",

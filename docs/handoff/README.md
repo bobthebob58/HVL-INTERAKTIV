@@ -29,7 +29,7 @@ document answer "why is it like this?":
 | Question | Where |
 |---|---|
 | What must the system do? | `docs/specs/00`–`05`, each requirement with an ID such as `LTI-012`, a priority and the session that builds it |
-| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-200, each with context, decision, alternatives, consequences and dated amendments |
+| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-203, each with context, decision, alternatives, consequences and dated amendments |
 | Which code and which tests belong to a requirement? | [docs/TRACEABILITY.md](../TRACEABILITY.md) (generated), and the spec site `docs/site/index.html` (open it in a browser) |
 | How is a package laid out? | The module map in each README: [apps/server](../../apps/server/README.md), [apps/web](../../apps/web/README.md), `packages/*/README.md`, `tools/*/README.md`, [content/README.md](../../content/README.md) |
 | What is the state, and what did each gate prove? | [PROGRESS.md](../../PROGRESS.md): the checklist, the open questions Q1–Q40, the risk register and every gate's output |
@@ -83,8 +83,8 @@ has had no human review and where a review should start, and the SBOM, all draft
 | **HVL, by hand** | The manual accessibility run with screen readers and browsers, and the 56 verdicts of the conformance report; the 200-learner load test on HVL's hardware; the restore drill; during the pilot, the server's log lines for problems seen only in HVL's Canvas or Feide (HVL IT), a re-test of each issue labelled `treng HVL-test` before it closes, and the review and merge of every fix's pull request | `UD-031`, `NFR-003`, `UD-040`, `NFR-001`, `NFR-002`; [docs/accessibility/manual-test-protocol.md](../accessibility/manual-test-protocol.md), `npm run load:full`, [docs/ops/runbook.md](../ops/runbook.md) |
 
 Two dates matter to everyone, both reviewed audit exceptions in `tools/dependency-check/audit-exceptions.json`:
-- **2027-01-31**: the exception for `cross-spawn`'s Windows-only advisory ends (D-178, R-11). Before then, take the
-  update the exception names or review it again.
+- **2027-01-31**: the exceptions for `cross-spawn`'s two Windows-only advisories end (D-178, D-203, R-11). Before
+  then, take the update the exceptions name or review them again.
 - **2027-03-27**: the `image-size` exceptions (D-030, R-08) end (renewed on 2026-11-27, D-148), during your term. Then
   one of D-112's three choices must be made ([lumi-path.md](lumi-path.md)).
 
@@ -102,7 +102,7 @@ what the product does.
 | Item | Note | Priority and why it is yours |
 |---|---|---|
 | **The live-contract seam and the Canvas acceptance checklist**: confirm what the mocks assume against ALU's test Canvas and real Feide | [live-contract-seam.md](live-contract-seam.md), [canvas-acceptance.md](canvas-acceptance.md), [apps/server/live/README.md](../../apps/server/live/README.md) | First. Every Canvas test so far ran against the mock; this is "finish the Canvas integration" |
-| **The Canvas side of the studio** (D-098): the content bank and "new from a pattern" in the Deep Linking picker, and the `LTI-007` duplicate in `/app/play` | [canvas-studio.md](canvas-studio.md) | `LTI-005` (MUST) names both picker parts; J1's Canvas half waits for them |
+| **The Canvas side of the studio** (D-098): the content bank in the Deep Linking picker and the `LTI-007` duplicate in `/app/play`; "new from a pattern" was built as a new tab of the portal (step 83, D-201), with the pattern's guidance on **Rediger** (step 84, D-202) | [canvas-studio.md](canvas-studio.md) | `LTI-005` (MUST) names the bank; «Lag ny aktivitet» shows in HVL's Canvas only once `feideLinking` is on, after Q4 and acceptance step C6 |
 | **LTI Dynamic Registration** (`LTI-009`, COULD) | [dynamic-registration.md](dynamic-registration.md) | Needs a Canvas administrator to try; a security-sensitive endpoint |
 | **Branching paths** (`INS-004`, SHOULD), built on 2026-11-28 (D-154) | [branching-paths.md](branching-paths.md) | What stays open: the DPO's residuals R42 and R43, and the upstream report on the statement H5P keeps but does not send |
 | **Insight's freshness** (Q24) | [insight-freshness.md](insight-freshness.md) | Only if the owner and ALU choose the alternative |

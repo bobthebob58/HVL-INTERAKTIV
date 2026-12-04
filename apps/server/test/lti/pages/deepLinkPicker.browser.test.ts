@@ -85,11 +85,11 @@ describeWithBrowser('[UD-013] Deep Linking picker errors in Chromium', (browser)
       visible: true,
       focused: 'deep-link-errors',
       text: t('deepLink.noneChosen', {}, 'nn'),
-      link: '#activity-1',
+      link: '#activity-a1',
       invalid: 'true',
       describedBy: 'deep-link-error',
     });
-    expect(await page.evaluate(() => document.activeElement?.id)).toBe('activity-1');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('activity-a1');
   }, 30_000);
 
   it('[UD-013] a failed send is reported in the summary too, without a field link, and clears the field state', async () => {
@@ -97,7 +97,7 @@ describeWithBrowser('[UD-013] Deep Linking picker errors in Chromium', (browser)
     const page = await openPicker();
     await page.click('button[type="submit"]');
     // Act
-    await page.check('#activity-1');
+    await page.check('#activity-a1');
     await page.click('button[type="submit"]');
     await page.waitForFunction(() => document.getElementById('deep-link-error')?.textContent !== '');
     // Assert

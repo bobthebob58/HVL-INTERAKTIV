@@ -90,6 +90,12 @@ Each step names the requirements it exercises.
   content bank; both pass to HVL's bachelor students (`docs/handoff/canvas-studio.md`). J1 is tested in two halves:
   steps 2–5 in the portal (`patternToPublish.e2e`, `publishWithReason.e2e`) and steps 1 and 6 in Canvas with an
   activity made in the portal (`journeyPlaceInCanvas.e2e`).
+- **Amended (D-201, 2026-12-04, step 83):** step 2's *Create new* is «Lag ny aktivitet» in the picker, which opens the
+  portal's pattern catalogue in a new tab; steps 2–5 happen there with the teacher's Feide login, and back in the
+  picker the list shows the new activity, chosen, for step 6. J1 runs whole in `pickerCreateNew.e2e`, from the
+  picker to the signed answer the mock Canvas verifies. Step 5's findings stay proved in `patternToPublish.e2e` and
+  `publishWithReason.e2e`, and a learner's score reaching the gradebook in `journeyPlaceInCanvas.e2e`. The content
+  bank stays with HVL's bachelor students.
 
 **J2 — Study asynchronously on a phone and resume (Amina, Jonas).**
 1. Amina opens the activity from Canvas on a phone. It loads in under 3 s (`NFR-001`) and reflows
@@ -150,6 +156,8 @@ and then a pattern. The H5P editor opens pre-filled with a pedagogically sound s
 - **Amended (D-101, 2026-11-05, S6 step 8):** `SPEC-DEVIATION`: "e2e for J1" is J1's portal half
   (`patternToPublish.e2e`, `publishWithReason.e2e`); creating from a pattern in Canvas's Deep Linking picker passes to
   HVL's bachelor students (`docs/handoff/canvas-studio.md`).
+- **Amended (D-201, 2026-12-04, step 83):** creating from a pattern is reached from Canvas's picker too: «Lag ny
+  aktivitet» opens this route in a new tab, and "e2e for J1" is `pickerCreateNew.e2e` with the portal-half tests.
 
 #### PROD-002 · MUST · S2 · Exactly ten authorable content types
 Authors can create only the ten content types in [01 §3](01-h5p-core128.md#3-the-ten-content-types).
@@ -311,6 +319,8 @@ page's sections at its top links to each. «Ny aktivitet» links to the section 
   test that an in-page link moves to its section; the accessibility suites on `/hjelp` and `/aktivitet/ny`.
 - **Added (D-198, 2026-12-03):** at the owner's request. Canvas's own menu names are left out until HVL's are
   confirmed (Q40); the advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
+- **Amended (D-201, 2026-12-04, step 83):** the Canvas text also says that the picker's «Lag ny aktivitet» opens
+  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.
 
 #### PROD-019 · SHOULD · S6 · «Ting å sjå på att» after an activity
 When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a

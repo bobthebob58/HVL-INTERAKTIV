@@ -1,30 +1,34 @@
 /**
- * deepLinkRoutes — the Deep Linking picker (`GET /lti/deeplink`) and the API that signs the answer for Canvas
- * (`POST /lti/deeplink/response`).
+ * deepLinkRoutes — the Deep Linking picker (`GET /lti/deeplink`), its list route (`GET /lti/deeplink/list`, D-201)
+ * and the API that signs the answer for Canvas (`POST /lti/deeplink/response`).
  *
  * Why: LTI-005 and PROD-005: after a Deep Linking launch the teacher picks own or co-authored activities, and the
  *      tool returns a signed `LtiDeepLinkingResponse` to `deep_link_return_url`. ltijs signs it with the platform's
- *      key (`createDeepLinkingMessage`); this module decides what may be signed (D-061).
- * Spec: LTI-005, PROD-005, LTI-003, LTI-004, PROD-012, LTI-013
+ *      key (`createDeepLinkingMessage`); this module decides what may be signed (D-061). Where Feide linking makes it
+ *      work, the picker also offers «Lag ny aktivitet» in a new tab of the portal (D-201).
+ * Spec: LTI-005, PROD-005, LTI-003, LTI-004, PROD-012, LTI-013, PROD-001
  * Invariants:
- *   - SPEC-DEVIATION: D-101 — the picker offers no content bank and no «Create new» from a pattern
- *     (./deepLinkActivities.ts).
- *   - Both routes need the ltik of a Deep Linking launch by an author; any other ltik is 403
- *     `hvl:deep-link-not-allowed`. The page takes it from the query (D-058), the API only as a Bearer token.
+ *   - SPEC-DEVIATION: D-101 — the picker offers no content bank (./deepLinkActivities.ts); «Lag ny aktivitet» is a
+ *     new tab of the portal's making route, not a view in the picker (D-201).
+ *   - Every route needs the ltik of a Deep Linking launch by an author (./deepLinkRequest.ts); any other ltik is 403
+ *     `hvl:deep-link-not-allowed`. The page takes it from the query (D-058), the APIs only as a Bearer token.
  *   - Only own or co-authored published activities are signed (404 for anything else, 409 for a draft).
  *   - The return URL must be absolute http(s); the page's CSP lets forms go only to it and to us.
  *   - Responses are `no-store` with `Referrer-Policy: no-referrer`, framed only by `CANVAS_ORIGINS`.
  *   - Graded items say their points are formative as `AGS_LABEL_MODE` chooses (D-105, `suffix` unless the app
  *     passes another mode); in `preserve` mode the description is in the launch's language.
  *   - On a graded placement the picker says which activities can never send Canvas a score (D-115).
- * Collaborators: ./deepLinkActivities.ts, ./deepLinkItems.ts, ./formativeLabel.ts, ../pages/deepLinkPickerPage.ts,
- *   ../ltikPrincipal.ts, ../http/ltiPageHeaders.ts, ../ltiRoutes.ts.
+ *   - The «Lag ny aktivitet» box shows only where the platform links Feide accounts and the web app runs
+ *     (./deepLinkCreateOffer.ts).
+ * Collaborators: ./deepLinkActivities.ts, ./deepLinkItems.ts, ./deepLinkRequest.ts, ./deepLinkListRoute.ts,
+ *   ./deepLinkCreateOffer.ts, ./formativeLabel.ts, ../pages/deepLinkPickerPage.ts, ../ltikPrincipal.ts,
+ *   ../http/ltiPageHeaders.ts, ../ltiRoutes.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinking.int.test.ts, apps/server/test/lti/deepLinking/labelMode.int.test.ts,
- *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts
+ *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/lti/deepLinking/deepLinkList.int.test.ts,
+ *   apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts
  */
 import { NOTICE_VERSIONS } from '@hvl-interaktiv/api-contract';
-import express, { Router, type Request } from 'express';
-import { canAuthor } from '../../auth/Principal.js';
+import express, { Router } from 'express';
 import { authError } from '../../http/authErrors.js';
 import { HttpError } from '../../http/HttpError.js';
 import type { Database } from '../../infra/prismaClient.js';
@@ -37,18 +41,11 @@ import { DEEP_LINK_RESPONSE_PATH, deepLinkPickerPage } from '../pages/deepLinkPi
 import { helpLinkFor } from '../../http/pages/helpLink.js';
 import { t, type Locale } from '../../i18n/translate.js';
 import { chosenActivities, listPickerActivities, PICKER_LIMIT } from './deepLinkActivities.js';
-import {
-  buildDeepLinkItems,
-  DeepLinkItemsError,
-  isAllowedReturnUrl,
-  placementOf,
-  type DeepLinkPlacement,
-  type DeepLinkSettings,
-} from './deepLinkItems.js';
+import { createOfferFor } from './deepLinkCreateOffer.js';
+import { buildDeepLinkItems, DeepLinkItemsError } from './deepLinkItems.js';
+import { deepLinkListRoute } from './deepLinkListRoute.js';
+import { bearerOf, deepLinkRequestOf, isObject } from './deepLinkRequest.js';
 import { DEFAULT_AGS_LABEL_MODE, type AgsLabelMode, type LineItemLabelling } from './formativeLabel.js';
-
-const DEEP_LINKING_SETTINGS_CLAIM = 'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings';
-const DEEP_LINKING_REQUEST = 'LtiDeepLinkingRequest';
 
 /** What the Deep Linking routes need. */
 export interface DeepLinkRouteDeps {
@@ -60,33 +57,8 @@ export interface DeepLinkRouteDeps {
   readonly publicBaseUrl: string;
   /** `AGS_LABEL_MODE` (D-105); `suffix` when left out. */
   readonly labelMode?: AgsLabelMode;
-}
-
-/** The Deep Linking request a resolved ltik continues. */
-interface DeepLinkRequest {
-  readonly returnUrl: string;
-  readonly settings: DeepLinkSettings;
-  readonly placement: DeepLinkPlacement;
-}
-
-const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function deepLinkRequestOf(resolved: ResolvedLtik): DeepLinkRequest {
-  const { principal, context, facts } = resolved;
-  // SECURITY: a resource-link ltik or a learner's ltik can neither open the picker nor get anything signed (LTI-004).
-  if (facts.messageType !== DEEP_LINKING_REQUEST || !canAuthor(principal)) {
-    throw authError('hvl:deep-link-not-allowed');
-  }
-  const settings = context.rawIdToken[DEEP_LINKING_SETTINGS_CLAIM];
-  if (!isObject(settings) || !isAllowedReturnUrl(settings.deep_link_return_url)) {
-    throw authError('hvl:deep-link-not-allowed');
-  }
-  return {
-    returnUrl: settings.deep_link_return_url as string,
-    settings,
-    placement: placementOf(context.rawIdToken),
-  };
+  /** Whether a platform links Feide accounts (../linkingPlatforms.ts), for the «Lag ny aktivitet» box (D-201). */
+  readonly linksFeide: (issuer: string, clientId: string) => boolean;
 }
 
 /** The formative-use notice's current version, unless this teacher dismissed it (PROD-011, D-075). */
@@ -105,9 +77,6 @@ const labellingFor = (mode: AgsLabelMode, locale: Locale): LineItemLabelling =>
     ? { mode, description: t('deepLinkGrading.formativeDescription', {}, locale) }
     : { mode };
 
-const bearerOf = (req: Request): string | undefined =>
-  /^Bearer ([\w.~+/=-]+)$/i.exec(req.headers.authorization ?? '')?.[1];
-
 function contentIdsOf(body: unknown): string[] {
   const ids = isObject(body) ? body.contentIds : undefined;
   if (!Array.isArray(ids) || ids.length > PICKER_LIMIT || !ids.every((id) => typeof id === 'string')) {
@@ -118,7 +87,7 @@ function contentIdsOf(body: unknown): string[] {
 
 /**
  * Builds the picker page and the response API.
- * @param deps - Database, ltik resolver, Canvas origins and `PUBLIC_BASE_URL`.
+ * @param deps - Database, ltik resolver, Canvas origins, `PUBLIC_BASE_URL` and the Feide linking check.
  * @returns A router to mount at `/`.
  */
 export function deepLinkRoutes(deps: DeepLinkRouteDeps): Router {
@@ -131,6 +100,11 @@ export function deepLinkRoutes(deps: DeepLinkRouteDeps): Router {
     const graded = request.placement === 'assignment_selection';
     const activities = await listPickerActivities(deps.db, resolved.principal.userId, { graded });
     const noticeVersion = await formativeNoticeVersion(deps.db, resolved.principal.userId);
+    const help = helpLinkFor(res, 'canvas');
+    const create = await createOfferFor(
+      { db: deps.db, linksFeide: deps.linksFeide, webAppRuns: !!help },
+      resolved,
+    );
     // SECURITY: the page's forms may go only to us and to the platform's return URL (D-061).
     const formAction = `form-action 'self' ${new URL(request.returnUrl).origin}`;
     setLtiPageHeaders(res, ltiPageCsp(deps.canvasOrigins, [formAction]));
@@ -140,11 +114,13 @@ export function deepLinkRoutes(deps: DeepLinkRouteDeps): Router {
         activities,
         multiple: request.settings.accept_multiple === true,
         graded,
-        help: helpLinkFor(res, 'canvas'),
+        help,
+        create,
         ...(noticeVersion === undefined ? {} : { noticeVersion }),
       }),
     );
   });
+  router.use(deepLinkListRoute(deps));
   router.post(DEEP_LINK_RESPONSE_PATH, express.json({ limit: '16kb' }), async (req, res) => {
     // SECURITY: the API takes the ltik only as a header (LTI-003 step 3); a query copy would end up in logs.
     if (req.query.ltik !== undefined) throw authError('hvl:ltik-invalid');

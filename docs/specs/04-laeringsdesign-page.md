@@ -137,6 +137,17 @@ Adding or editing a pattern needs only YAML, MDX and a JSON skeleton, with no Ty
   `content/laeringsdesign/patterns/<id>/`.
 - **Verify:** A test adds a fixture pattern directory and asserts it appears.
 
+#### PED-012 · SHOULD · S6 · The pattern's guidance beside the editor
+On an activity's **Rediger** tab, when the activity was made from a pattern, a panel «Rettleiing for mønsteret» shows
+the pattern's name, «Når passar mønsteret?» (`whenToUse`), «Døme» (`example`) and «Kvifor det verkar» (`whyItWorks`,
+with its numbered citations and reference list), in the page's language.
+- **Acceptance:** It is a disclosure, open at first on a screen at least 1280 px wide, where it stands beside the
+  editor, and folded above the editor on a narrower one. Neither its arrival nor folding it reloads the editor. An
+  activity without a pattern, or a pattern that cannot be read, shows no panel. Its headings sit under the page's
+  own, and its reference anchors are unique on the page.
+- **Verify:** Component tests of the panel; the accessibility suite's edit view on an activity made from a pattern.
+- **Added (D-202, 2026-12-04):** at the owner's request, from mock-up t2b.
+
 ---
 
 ## 5. Pedagogical hint rules

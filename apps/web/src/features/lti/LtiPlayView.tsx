@@ -6,7 +6,7 @@
  * Why: LTI-006 gives learners the player and authors the player plus **Rediger** (D-062, D-067). The ltik arrives in
  *      the address bar once (D-069): the page reads it, keeps it in memory only, removes it from the address bar at
  *      once, and passes it to the framed H5P pages in their query and to the API as `Authorization: Bearer`.
- * Spec: LTI-006, LTI-003, PROD-011, UD-010, PROD-013, PED-032, LTI-012, PROD-010
+ * Spec: LTI-006, LTI-003, PROD-011, UD-010, PROD-013, PED-032, LTI-012, PROD-010, PED-012
  * Invariants:
  *   - The ltik is never written to storage, a cookie or a log; it is read from the address bar exactly once.
  *   - Without an ltik the page says to open the activity again from Canvas.
@@ -21,12 +21,13 @@
  *     they can carry on later (D-183; formative only, CLAUDE.md §1). It promises nothing about Canvas's gradebook,
  *     where a graded assignment does show the points (LTI-012). Those who may edit do not get the note; a course's
  *     teacher who may not edit does (the launch tells only `mayEdit`), and the words hold for them too.
+ *   - **Rediger** has the pattern's guidance beside the editor when the launch names a pattern (PED-012, D-202).
  * Collaborators: ../../lti/launchHeader.ts (the launch facts), ./LtiChrome.tsx, ../../components/Tabs.tsx,
  *   ../../messaging/useEditorSaveChoice.ts, ../../components/LearnerInfo.tsx,
  *   ../../components/H5pFrame.tsx, ../../components/Notice.tsx, ../../api/ApiAuthContext.tsx,
- *   ../gradeSync/GradeSyncPanel.tsx, ../insight/InsightPanel.tsx.
+ *   ../gradeSync/GradeSyncPanel.tsx, ../insight/InsightPanel.tsx, ../activity/patternGuide/EditorWithPatternGuide.tsx.
  * Tests: apps/web/test/features/LtiPlayView.test.tsx, apps/web/test/features/learnerInfoViews.test.tsx,
- *   apps/web/test/features/LearnerPracticeNote.test.tsx
+ *   apps/web/test/features/LearnerPracticeNote.test.tsx, apps/web/test/features/PatternGuideWiring.test.tsx
  */
 'use client';
 
@@ -44,6 +45,7 @@ import { t } from '../../i18n/translate';
 import type { AppLaunch } from '../../lti/launchHeader';
 import { useEditorSaved } from '../../messaging/useEditorSaved';
 import { useEditorSaveChoice } from '../../messaging/useEditorSaveChoice';
+import { EditorWithPatternGuide } from '../activity/patternGuide/EditorWithPatternGuide';
 import { GradeSyncPanel } from '../gradeSync/GradeSyncPanel';
 import { InsightPanel } from '../insight/InsightPanel';
 import { takeLtik } from './ltikFromAddress';
@@ -123,12 +125,15 @@ export function LtiPlayView({ launch }: { readonly launch: AppLaunch }) {
       panel: (
         <>
           <Notice />
-          <H5pFrame
-            editor
-            src={ltiFramePath(EDIT_TAB, ltik)}
-            title={t('activity.editFrame', locale, { title: launch.title })}
-            frameRef={editorRef}
-          />
+          {/* PED-012: the launch names the pattern, since a Canvas login may not read the learning design (D-202). */}
+          <EditorWithPatternGuide patternId={launch.patternId}>
+            <H5pFrame
+              editor
+              src={ltiFramePath(EDIT_TAB, ltik)}
+              title={t('activity.editFrame', locale, { title: launch.title })}
+              frameRef={editorRef}
+            />
+          </EditorWithPatternGuide>
         </>
       ),
     });

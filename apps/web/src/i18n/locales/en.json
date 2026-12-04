@@ -204,6 +204,7 @@
     "staff2": "We remember which notices you have closed. Logins and logouts are logged as described above, with a check value of your IP address. Launches from Canvas in a teacher or author role (including when you choose activities to add), and links between your Canvas and Feide accounts, are logged with the time and your account number, but without your IP address. The log is deleted after 2 years.",
     "staff3": "Colleagues at HVL who create activities can see your name when they search for co-authors, on activities you have put in the content bank, and on copies of your activities. In the search they can find you for 13 months after you last logged in with Feide as staff. Students cannot search for you.",
     "staff4": "An administrator can see which activities you own and hand them over to another staff member, for example when you leave HVL. An activity you archive is hidden from everyone but you and the administrators and deleted for good after 30 days, together with what students have saved in it.",
+    "staff5": "When you open HVL Interaktiv from “Create a new activity” in Canvas, the tab remembers that you came from Canvas, so the pages can show the way back. It is a fixed marker in the browser, in that tab only. It says nothing about you, and it is gone when you close the tab.",
     "safetyHeading": "Storage and security",
     "safety1": "The service sends the data encrypted to the database and the storage it uses. HVL must store it encrypted in Norway or the EEA, backups included.",
     "safety2": "The pages load no scripts, fonts or tracking from other websites. The exception is video from a video service HVL has approved, such as Panopto, when a teacher has added such a video.",
@@ -283,6 +284,12 @@
     "canvasAssignment3": "Choose one activity, and choose “Add to Canvas”.",
     "canvasAssignment4": "Save and publish the assignment in Canvas.",
     "canvasAssignmentNote": "Canvas makes a column in the gradebook, and HVL Interaktiv sends the points there when students have done the activity. These three never send points: Image Hotspots, an Interactive Video without a submit screen, and a Branching Scenario that is set up without scoring. The list of activities says so. An activity without tasks, for example a Column with text only, sends no points either. An Interactive Book sends points only when the student submits the report on the book’s summary page. A Course Presentation sends points only when the student reaches the summary slide, and as a rule none if that slide is turned off.",
+    "canvasCreateHeading": "Creating a new activity from Canvas",
+    "canvasCreate1": "Open the list of your activities in Canvas, as above, and choose “Create a new activity”. HVL Interaktiv opens in a new tab.",
+    "canvasCreate2": "Log in with Feide if you are asked to. Choose a pattern, create the activity and publish it. A line at the top of the page reminds you where to go next.",
+    "canvasCreate3": "Go back to the Canvas tab. The list updates itself, and the new activity is at the top, marked “New”. If it does not, choose “Update the list”.",
+    "canvasCreate4": "Choose the activity if it is not chosen already, and choose “Add to Canvas”.",
+    "canvasCreateNote": "The first time, the activity is not in the list straight away. Once you have published it, close the window with the list in Canvas and open it again. Your Canvas account is then joined to your Feide account, and after that new activities come straight into the list.",
     "canvasSeeHeading": "What you and the students see",
     "canvasSee1": "Students open the activity inside Canvas and do not need to log in again. They see only the activity.",
     "canvasSee2": "When you open the activity from Canvas and may edit it, you see the tabs “Play”, “Edit”, “Insight” and “Scores to Canvas”. Insight and scores then cover this course.",
@@ -405,6 +412,9 @@
     "aboutMinutes": "about {{minutes}} minutes",
     "unavailable": "Not available now: a content type the pattern needs is not installed.",
     "blankActivity": "Or create a blank activity without a pattern"
+  },
+  "patternGuide": {
+    "summary": "Guidance for the pattern"
   },
   "patterns": {
     "pageTitle": "Pattern",
@@ -919,5 +929,9 @@
     "handOverFailed": "Could not hand over the activity. Please try again.",
     "handingOver": "Handing over the activity …",
     "handedOver": "“{{title}}” has been handed over to {{name}}."
+  },
+  "canvasReturn": {
+    "line": "You came here from Canvas. Create and publish the activity here. Then go back to the Canvas tab and choose it in the list there.",
+    "published": "The activity is published. Go back to the Canvas tab. It is at the top of the list there, ready to be added."
   }
 }

@@ -1,6 +1,7 @@
 /**
- * Tests that the help page (apps/web) names three things the server shows by the texts the server shows them
- * with (D-198): the «Last opp» tab of H5P's editor, the editor page's save button and the Canvas picker's button.
+ * Tests that the help page (apps/web) names what the server shows by the texts the server shows it with (D-198):
+ * the «Last opp» tab of H5P's editor, the editor page's save button, the Canvas picker's button and its «Lag ny
+ * aktivitet» box (D-201).
  * A help text that names a button by an old name sends the reader looking for something that is not there.
  * The button a teacher downloads a file with stands on another H5P site, so it is named as the pinned server
  * library's translations name H5P's button. A type the editor's list names otherwise than the web app is named that
@@ -95,6 +96,21 @@ describe('[PROD-018] the help page names what the server shows by the server’s
     expect(help.canvasModule4).toContain(place);
     expect(help.canvasAssignment3).toContain(place);
   });
+
+  it.each(LOCALES)(
+    '[PROD-018] in %s: making an activity from Canvas names the picker’s box by its texts',
+    (locale) => {
+      // WHY: the box is the server's (D-201); a step that names it otherwise sends the teacher looking for nothing.
+      // Act
+      const help = helpTexts(locale);
+      const named = (key: Parameters<typeof t>[0]) => quoted(t(key, {}, locale), locale);
+      // Assert
+      expect(help.canvasCreate1).toContain(named('deepLink.create.link'));
+      expect(help.canvasCreate3).toContain(named('deepLink.newTag'));
+      expect(help.canvasCreate3).toContain(named('deepLink.create.refresh'));
+      expect(help.canvasCreate4).toContain(named('deepLink.submit'));
+    },
+  );
 
   it.each(LOCALES)(
     '[PROD-018] in %s: the download step names the button as H5P.com shows it, in English',

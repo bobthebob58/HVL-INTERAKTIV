@@ -9,7 +9,8 @@
  * Spec: PED-032, PED-030
  * Invariants:
  *   - PRIVACY and pedagogy: only `estimatedStudentMinutes` and `learnerPurpose` are selected; never the rationale,
- *     the course code, the outcomes or the pattern, which are the author's (D-087).
+ *     the course code, the outcomes or the pattern, which are the author's (D-087); an editor's launch reads the
+ *     pattern apart (./activityPatternId.ts, D-202).
  *   - A stored value outside the contract's limits (1–600 whole minutes; 1–200 characters without a line break or
  *     any other control character) is left out, never passed on; an absent value is left out, never `null`.
  *   - The control-character rule is the contract's own (`learnerPurposeSchema`, D-087 amendment 2026-10-29), so a

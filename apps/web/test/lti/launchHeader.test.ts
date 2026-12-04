@@ -1,9 +1,9 @@
 /**
  * Tests for reading the launch Express passes to `/app/play`: the encoded JSON with exactly the expected types (the
- * activity's language, minutes and purpose optional) is a launch; anything missing, unknown, malformed, out of
- * bounds or of another type is no launch.
+ * activity's language, minutes and purpose optional, and an editor's pattern) is a launch; anything missing, unknown,
+ * malformed, out of bounds or of another type is no launch.
  *
- * Spec: LTI-006, LTI-003, UD-010, PED-032
+ * Spec: LTI-006, LTI-003, UD-010, PED-032, PED-012
  */
 import { LEARNER_PURPOSE_MAX_LENGTH, MAX_STUDENT_MINUTES } from '@hvl-interaktiv/api-contract';
 import { describe, expect, it } from 'vitest';
@@ -55,8 +55,21 @@ describe('[LTI-006] the launch header', () => {
     ['a purpose on two lines', encode({ ...launch, learnerPurpose: 'Ein\nTo' })],
     ['a purpose with a control character', encode({ ...launch, learnerPurpose: 'Ein\u0007' })],
     ['a purpose that is not text', encode({ ...launch, learnerPurpose: ['Ein'] })],
+    ['a pattern ID that is not in the pattern-ID form', encode({ ...launch, patternId: '../x' })],
+    ['a pattern ID that is not text', encode({ ...launch, patternId: 7 })],
+    [
+      'a pattern ID for someone who may not edit',
+      encode({ ...launch, mayEdit: false, patternId: 'fa-video' }),
+    ],
   ])('[LTI-003] treats %s as no launch', (_case, value) => {
     expect(parseLaunch(value)).toBeUndefined();
+  });
+
+  it('[PED-012] reads the pattern an editor’s activity was made from', () => {
+    expect(parseLaunch(encode({ ...launch, patternId: 'fa-video' }))).toEqual({
+      ...launch,
+      patternId: 'fa-video',
+    });
   });
 });
 

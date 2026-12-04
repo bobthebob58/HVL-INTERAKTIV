@@ -10,6 +10,7 @@
  *   - Loaded after /h5p/theme/tokens.css; the pages need no inline style (`style-src 'self'`, D-048).
  *   - The error summary looks like the web app's (apps/web/src/components/ErrorSummary.tsx): problems with an icon
  *     and text, not by colour alone (UD-003); the header with Hjelp is in ./serverChrome.css.
+ *   - `.hvl-visually-hidden` is here, not in the header's sheet: a new-tab link can stand outside the header (D-201).
  *   - The editor's `main` keeps the full width: H5P's editors need it; only its own save button and status use these
  *     rules.
  * Collaborators: ../htmlPage.ts, ../pageAssetRoutes.ts, ./serverChrome.css, ../../../h5p/render/editorPage.ts,
@@ -133,6 +134,16 @@ form > button {
   outline: var(--hvl-focus-outline);
   outline-offset: var(--hvl-focus-offset);
   box-shadow: var(--hvl-focus-shadow);
+}
+
+/* A11Y: words only a screen reader needs, such as «(opens in a new tab)» after a new-tab link (UD-007). */
+.hvl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .hvl-notice {

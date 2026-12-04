@@ -226,8 +226,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">134</a> <span class="sub">106 must · 25 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>10 <span class="sub">9 of 10 done; specification complete</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">135</a> <span class="sub">106 must · 26 should · 3 could</span></dd></div>
+<div><dt>Build sessions</dt><dd>11 <span class="sub">10 of 11 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -285,7 +285,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 planned for pull request 4, after row CA)</td></tr>
+<tr>
+<td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -562,7 +564,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 134 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 135 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -572,7 +574,9 @@ and then a pattern. the h5p editor opens pre-filled with a pedagogically sound s
 - **verify:** integration test that creates each pattern; e2e for j1.
 - **amended (d-101, 2026-11-05, s6 step 8):** `spec-deviation`: &quot;e2e for j1&quot; is j1's portal half
   (`patterntopublish.e2e`, `publishwithreason.e2e`); creating from a pattern in canvas's deep linking picker passes to
-  hvl's bachelor students (`docs/handoff/canvas-studio.md`).">
+  hvl's bachelor students (`docs/handoff/canvas-studio.md`).
+- **amended (d-201, 2026-12-04, step 83):** creating from a pattern is reached from canvas's picker too: «lag ny
+  aktivitet» opens this route in a new tab, and &quot;e2e for j1&quot; is `pickercreatenew.e2e` with the portal-half tests.">
 <summary><span class="req-id">PROD-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 5">S5</span> <span class="req-title">Create an activity from a learning-design pattern</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>An author can create a new activity by choosing a phase (<em>Forarbeid</em>, <em>Mellomarbeid</em>, <em>Etterarbeid</em>)
 and then a pattern. The H5P editor opens pre-filled with a pedagogically sound skeleton and guidance.</p>
@@ -585,6 +589,8 @@ activity</em> is still possible.</li>
 <li><strong>Amended (D-101, 2026-11-05, S6 step 8):</strong> <code>SPEC-DEVIATION</code>: &quot;e2e for J1&quot; is J1&#39;s portal half
 (<code>patternToPublish.e2e</code>, <code>publishWithReason.e2e</code>); creating from a pattern in Canvas&#39;s Deep Linking picker passes to
 HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>).</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> creating from a pattern is reached from Canvas&#39;s picker too: «Lag ny
+aktivitet» opens this route in a new tab, and &quot;e2e for J1&quot; is <code>pickerCreateNew.e2e</code> with the portal-half tests.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-001">00 Product and pedagogy, PROD-001</a> · Product</p></div>
 </details>
@@ -903,7 +909,9 @@ page's sections at its top links to each. «ny aktivitet» links to the section 
 - **verify:** component tests of the sections, the names and the section list in the three languages; a browser
   test that an in-page link moves to its section; the accessibility suites on `/hjelp` and `/aktivitet/ny`.
 - **added (d-198, 2026-12-03):** at the owner's request. canvas's own menu names are left out until hvl's are
-  confirmed (q40); the advice texts are drafts for alu (`docs/reference/alu-review-s5.md` §9b).">
+  confirmed (q40); the advice texts are drafts for alu (`docs/reference/alu-review-s5.md` §9b).
+- **amended (d-201, 2026-12-04, step 83):** the canvas text also says that the picker's «lag ny aktivitet» opens
+  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.">
 <summary><span class="req-id">PROD-018</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Help that guides the choice</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The help page (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>) says, in nn, nb and en: which of the ten content types suits which purpose; which types
 put several tasks together, and when to pick which; how to bring in an activity made elsewhere as an <code>.h5p</code> file,
@@ -921,6 +929,8 @@ which three kinds of activity send no points as an assignment either (<a class="
 test that an in-page link moves to its section; the accessibility suites on <code>/hjelp</code> and <code>/aktivitet/ny</code>.</li>
 <li><strong>Added (D-198, 2026-12-03):</strong> at the owner&#39;s request. Canvas&#39;s own menu names are left out until HVL&#39;s are
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
+the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-018">00 Product and pedagogy, PROD-018</a> · Product</p></div>
 </details>
@@ -2192,7 +2202,15 @@ for `assignment_selection`). returned resource links always point to `https://in
 - **amended (d-101, 2026-11-05, s6 step 8):** `spec-deviation`: (a) lists own and co-authored activities only, and
   (b) is not built; the content bank and *create new* pass to hvl's bachelor students
   (`docs/handoff/canvas-studio.md`). &quot;e2e in j1&quot; is j1 split in two: its canvas half is
-  `e2e/journeyplaceincanvas.e2e.test.ts`, which places an activity made in the portal.">
+  `e2e/journeyplaceincanvas.e2e.test.ts`, which places an activity made in the portal.
+- **amended (d-201, 2026-12-04, step 83):** (b) is built as a new tab. where the platform links feide (`auth-005`) and
+  the web app runs, the picker offers «lag ny aktivitet», which opens the portal's pattern catalogue in a new tab with
+  no ltik in its address; the teacher makes and publishes the activity there with their feide login. back in the
+  picker, the list updates itself (`get /lti/deeplink/list`, the ltik as a bearer token only, the page's own checks,
+  `no-store`), marks the new activities «ny» and chooses the newest published one if nothing was chosen. a teacher
+  whose canvas account is not yet joined to feide reopens the picker once. &quot;e2e in j1&quot; is
+  `e2e/pickercreatenew.e2e.test.ts`, from the picker to the signed answer. (a), the content bank, stays with the
+  students under d-101.">
 <summary><span class="req-id">LTI-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Deep Linking 2.0 picker</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>onDeepLinking</code> redirects to <code>/app/deeplink</code>. There the author can (a) choose existing activities
 (own, co-authored or from the content bank), or (b) create a new one from a pattern (<a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>) and
@@ -2209,6 +2227,14 @@ for <code>assignment_selection</code>). Returned resource links always point to 
 (b) is not built; the content bank and <em>Create new</em> pass to HVL&#39;s bachelor students
 (<code>docs/handoff/canvas-studio.md</code>). &quot;E2e in J1&quot; is J1 split in two: its Canvas half is
 <code>e2e/journeyPlaceInCanvas.e2e.test.ts</code>, which places an activity made in the portal.</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> (b) is built as a new tab. Where the platform links Feide (<a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>) and
+the web app runs, the picker offers «Lag ny aktivitet», which opens the portal&#39;s pattern catalogue in a new tab with
+no ltik in its address; the teacher makes and publishes the activity there with their Feide login. Back in the
+picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik as a Bearer token only, the page&#39;s own checks,
+<code>no-store</code>), marks the new activities «Ny» and chooses the newest published one if nothing was chosen. A teacher
+whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
+<code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
+students under D-101.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-005">02 Feide, LTI and grades, LTI-005</a> · Canvas LTI and grades</p></div>
 </details>
@@ -3190,6 +3216,29 @@ from a closed node tree without HTML; the phase matrix and the catalogue are pla
 <li><strong>Verify:</strong> A test adds a fixture pattern directory and asserts it appears.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PED-011">04 Læringsdesign studio, PED-011</a> · Læringsdesign</p></div>
+</details>
+<details class="req" id="x-PED-012" data-area="PED" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="ped-012 the pattern's guidance beside the editor on an activity's **rediger** tab, when the activity was made from a pattern, a panel «rettleiing for mønsteret» shows
+the pattern's name, «når passar mønsteret?» (`whentouse`), «døme» (`example`) and «kvifor det verkar» (`whyitworks`,
+with its numbered citations and reference list), in the page's language.
+- **acceptance:** it is a disclosure, open at first on a screen at least 1280 px wide, where it stands beside the
+  editor, and folded above the editor on a narrower one. neither its arrival nor folding it reloads the editor. an
+  activity without a pattern, or a pattern that cannot be read, shows no panel. its headings sit under the page's
+  own, and its reference anchors are unique on the page.
+- **verify:** component tests of the panel; the accessibility suite's edit view on an activity made from a pattern.
+- **added (d-202, 2026-12-04):** at the owner's request, from mock-up t2b.">
+<summary><span class="req-id">PED-012</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">The pattern's guidance beside the editor</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>On an activity&#39;s <strong>Rediger</strong> tab, when the activity was made from a pattern, a panel «Rettleiing for mønsteret» shows
+the pattern&#39;s name, «Når passar mønsteret?» (<code>whenToUse</code>), «Døme» (<code>example</code>) and «Kvifor det verkar» (<code>whyItWorks</code>,
+with its numbered citations and reference list), in the page&#39;s language.</p>
+<ul>
+<li><strong>Acceptance:</strong> It is a disclosure, open at first on a screen at least 1280 px wide, where it stands beside the
+editor, and folded above the editor on a narrower one. Neither its arrival nor folding it reloads the editor. An
+activity without a pattern, or a pattern that cannot be read, shows no panel. Its headings sit under the page&#39;s
+own, and its reference anchors are unique on the page.</li>
+<li><strong>Verify:</strong> Component tests of the panel; the accessibility suite&#39;s edit view on an activity made from a pattern.</li>
+<li><strong>Added (D-202, 2026-12-04):</strong> at the owner&#39;s request, from mock-up t2b.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PED-012">04 Læringsdesign studio, PED-012</a> · Læringsdesign</p></div>
 </details>
 <details class="req" id="x-PED-020" data-area="PED" data-priority="MUST" data-session="S4" data-status="tested" data-text="ped-020 implement the hint rules - **acceptance:** each rule is one file with positive and negative fixtures. messages exist in `nn`, `nb` and `en`, and each names its reference.
 - **verify:** unit tests `[ped-020][ped-h05] …`.">
@@ -4450,6 +4499,12 @@ one hint, that question 3 has no feedback for option C (<a class="req-ref" href=
 content bank; both pass to HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>). J1 is tested in two halves:
 steps 2–5 in the portal (<code>patternToPublish.e2e</code>, <code>publishWithReason.e2e</code>) and steps 1 and 6 in Canvas with an
 activity made in the portal (<code>journeyPlaceInCanvas.e2e</code>).</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> step 2&#39;s <em>Create new</em> is «Lag ny aktivitet» in the picker, which opens the
+portal&#39;s pattern catalogue in a new tab; steps 2–5 happen there with the teacher&#39;s Feide login, and back in the
+picker the list shows the new activity, chosen, for step 6. J1 runs whole in <code>pickerCreateNew.e2e</code>, from the
+picker to the signed answer the mock Canvas verifies. Step 5&#39;s findings stay proved in <code>patternToPublish.e2e</code> and
+<code>publishWithReason.e2e</code>, and a learner&#39;s score reaching the gradebook in <code>journeyPlaceInCanvas.e2e</code>. The content
+bank stays with HVL&#39;s bachelor students.</li>
 </ul>
 <p><strong>J2 — Study asynchronously on a phone and resume (Amina, Jonas).</strong></p>
 <ol>
@@ -4522,6 +4577,8 @@ activity</em> is still possible.</li>
 <li><strong>Amended (D-101, 2026-11-05, S6 step 8):</strong> <code>SPEC-DEVIATION</code>: &quot;e2e for J1&quot; is J1&#39;s portal half
 (<code>patternToPublish.e2e</code>, <code>publishWithReason.e2e</code>); creating from a pattern in Canvas&#39;s Deep Linking picker passes to
 HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>).</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> creating from a pattern is reached from Canvas&#39;s picker too: «Lag ny
+aktivitet» opens this route in a new tab, and &quot;e2e for J1&quot; is <code>pickerCreateNew.e2e</code> with the portal-half tests.</li>
 </ul>
 <h4 id="r-PROD-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-002">PROD-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Exactly ten authorable content types</span></h4>
 <p>Authors can create only the ten content types in <a href="#spec-01--3-the-ten-content-types">01 §3</a>.</p>
@@ -4697,6 +4754,8 @@ which three kinds of activity send no points as an assignment either (<a class="
 test that an in-page link moves to its section; the accessibility suites on <code>/hjelp</code> and <code>/aktivitet/ny</code>.</li>
 <li><strong>Added (D-198, 2026-12-03):</strong> at the owner&#39;s request. Canvas&#39;s own menu names are left out until HVL&#39;s are
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
+the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
 </ul>
 <h4 id="r-PROD-019" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-019">PROD-019</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span></h4>
 <p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
@@ -5692,6 +5751,14 @@ for <code>assignment_selection</code>). Returned resource links always point to 
 (b) is not built; the content bank and <em>Create new</em> pass to HVL&#39;s bachelor students
 (<code>docs/handoff/canvas-studio.md</code>). &quot;E2e in J1&quot; is J1 split in two: its Canvas half is
 <code>e2e/journeyPlaceInCanvas.e2e.test.ts</code>, which places an activity made in the portal.</li>
+<li><strong>Amended (D-201, 2026-12-04, step 83):</strong> (b) is built as a new tab. Where the platform links Feide (<a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>) and
+the web app runs, the picker offers «Lag ny aktivitet», which opens the portal&#39;s pattern catalogue in a new tab with
+no ltik in its address; the teacher makes and publishes the activity there with their Feide login. Back in the
+picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik as a Bearer token only, the page&#39;s own checks,
+<code>no-store</code>), marks the new activities «Ny» and chooses the newest published one if nothing was chosen. A teacher
+whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
+<code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
+students under D-101.</li>
 </ul>
 <h4 id="r-LTI-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-006">LTI-006</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Resource-link launch</span></h4>
 <p><code>onResourceLink</code> reads <code>contentId</code> from the custom claim. It records or updates an <code>LtiPlacement</code>
@@ -5991,7 +6058,7 @@ page → the error page. <code>server/main.ts</code> (<code>npm start</code>) sy
 <tr>
 <td><a class="req-ref" href="#r-LTI-004"><code>LTI-004</code></a></td><td><code>lti/LtiRoleMapper.ts</code> (an allowlist that yields only <code>learner</code> or <code>author</code>; <code>TestUser</code> gives <code>learner</code>, D-059); <code>auth/Principal.ts</code> (<code>sealPrincipal</code> refuses an LTI <code>admin</code>); <code>lti/ltikPrincipal.ts</code>; <code>lti/launch/ltiAccount.ts</code>; <code>lti/launch/onDeepLinking.ts</code> (a learner&#39;s Deep Linking launch is refused with 403)</td><td><code>test/lti/LtiRoleMapper.test.ts</code> (the table and forged <code>Administrator</code> sets); <code>test/auth/Principal.test.ts</code>; <code>test/lti/ltikPrincipal.int.test.ts</code>; <code>test/lti/launch/ltiAccount.int.test.ts</code>; <code>test/lti/deepLinking/deepLinking.int.test.ts</code></td><td>D-059: unknown roles give <code>learner</code>.</td></tr>
 <tr>
-<td><a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a></td><td><code>lti/launch/onDeepLinking.ts</code> (redirect to <code>/lti/deeplink</code>); <code>lti/deepLinking/deepLinkRoutes.ts</code> (<code>GET /lti/deeplink</code>, <code>POST /lti/deeplink/response</code> with the ltik as Bearer only); <code>lti/deepLinking/deepLinkActivities.ts</code> (own and co-authored activities; drafts listed, refused with 409); <code>lti/deepLinking/deepLinkItems.ts</code> (items; <code>lineItem</code> only for <code>assignment_selection</code>; several items only when <code>accept_multiple</code> is <code>true</code>; http(s) return URL only); <code>lti/pages/deepLinkPickerPage.ts</code>; <code>lti/pages/client/deepLinkPicker.js</code></td><td><code>test/lti/deepLinking/deepLinking.int.test.ts</code> (the mock Canvas verifies the returned JWT); <code>test/lti/deepLinking/deepLinkItems.test.ts</code>; <code>test/lti/deepLinking/deepLinkActivities.int.test.ts</code>; <code>test/lti/pages/deepLinkPickerPage.test.ts</code>; <code>e2e/deepLinking.e2e.test.ts</code>; also <code>test/lti/storage/ltijsResumedLaunch.int.test.ts</code> (titled <a class="req-ref" href="#r-LTI-002"><code>LTI-002</code></a>: a resumed launch signs a Deep Linking response from the stored settings)</td><td><code>SPEC-DEVIATION</code> D-048: <code>/lti/deeplink</code>, not <code>/app/deeplink</code>. <code>SPEC-DEVIATION</code> D-101 (amending D-061 and D-098): the picker lists own and co-authored activities only; the content bank and &quot;new from a pattern&quot; pass to HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>); ltijs&#39;s <code>createDeepLinkingMessage</code> with our own form replaces <code>createDeepLinkingForm</code>; the placement comes from Canvas&#39;s <code>https://www.instructure.com/placement</code> claim <em>(verify)</em>, else the custom field <code>hvl_placement</code> (Q13).</td></tr>
+<td><a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a></td><td><code>lti/launch/onDeepLinking.ts</code> (redirect to <code>/lti/deeplink</code>); <code>lti/deepLinking/deepLinkRoutes.ts</code> (<code>GET /lti/deeplink</code>, <code>POST /lti/deeplink/response</code> with the ltik as Bearer only); <code>lti/deepLinking/deepLinkActivities.ts</code> (own and co-authored activities; drafts listed, refused with 409); <code>lti/deepLinking/deepLinkItems.ts</code> (items; <code>lineItem</code> only for <code>assignment_selection</code>; several items only when <code>accept_multiple</code> is <code>true</code>; http(s) return URL only); <code>lti/pages/deepLinkPickerPage.ts</code>; <code>lti/pages/client/deepLinkPicker.js</code>; D-201: <code>lti/deepLinking/deepLinkCreateOffer.ts</code> and <code>lti/pages/deepLinkCreateBox.ts</code> («Lag ny aktivitet»), <code>lti/deepLinking/deepLinkListRoute.ts</code> (<code>GET /lti/deeplink/list</code>), <code>lti/pages/deepLinkPickerList.ts</code> (one renderer of the list), <code>lti/pages/client/deepLinkRefresh.js</code> (when to ask) and <code>lti/pages/client/deepLinkListMerge.js</code> (the merge by activity), <code>http/pages/assets/deepLinkCreate.css</code>; <code>apps/web/src/features/canvasReturn/</code> (the line in the tab)</td><td><code>test/lti/deepLinking/deepLinking.int.test.ts</code> (the mock Canvas verifies the returned JWT); <code>test/lti/deepLinking/deepLinkList.int.test.ts</code>; <code>test/lti/deepLinking/deepLinkCreateOffer.int.test.ts</code> and <code>deepLinkCreateOffer.test.ts</code>; <code>test/lti/pages/deepLinkCreateBox.test.ts</code>; <code>test/lti/pages/deepLinkRefresh.browser.test.ts</code> and <code>deepLinkRefreshTriggers.browser.test.ts</code>; <code>e2e/pickerCreateNew.e2e.test.ts</code> (J1 from the picker); <code>test/lti/deepLinking/deepLinkItems.test.ts</code>; <code>test/lti/deepLinking/deepLinkActivities.int.test.ts</code>; <code>test/lti/pages/deepLinkPickerPage.test.ts</code>; <code>e2e/deepLinking.e2e.test.ts</code>; also <code>test/lti/storage/ltijsResumedLaunch.int.test.ts</code> (titled <a class="req-ref" href="#r-LTI-002"><code>LTI-002</code></a>: a resumed launch signs a Deep Linking response from the stored settings)</td><td><code>SPEC-DEVIATION</code> D-048: <code>/lti/deeplink</code>, not <code>/app/deeplink</code>. <code>SPEC-DEVIATION</code> D-101 (amending D-061 and D-098): the picker has no content bank, which passes to HVL&#39;s bachelor students (<code>docs/handoff/canvas-studio.md</code>); &quot;new from a pattern&quot; is a new tab of the portal (D-201); ltijs&#39;s <code>createDeepLinkingMessage</code> with our own form replaces <code>createDeepLinkingForm</code>; the placement comes from Canvas&#39;s <code>https://www.instructure.com/placement</code> claim <em>(verify)</em>, else the custom field <code>hvl_placement</code> (Q13).</td></tr>
 <tr>
 <td><a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a></td><td><code>lti/launch/onResourceLink.ts</code> (reads <code>custom.contentId</code>, runs the View check, records the placement, redirects to <code>/lti/play</code>); <code>lti/launchFacts.ts</code>; <code>lti/placements/LtiPlacementRecorder.ts</code>; <code>lti/play/ltiPlayRoutes.ts</code>; <code>lti/http/ltiErrorPages.ts</code></td><td><code>test/lti/ltiLaunch.int.test.ts</code> (the placement is recorded; an unknown or draft activity, or none, gets one 404 page); <code>test/lti/placements/LtiPlacementRecorder.int.test.ts</code>; <code>test/lti/launchFacts.test.ts</code></td><td><code>SPEC-DEVIATION</code> D-062: both roles get the player in S3; <strong>Rediger</strong> comes with the editor page (S4) and <strong>Innsikt</strong> with insight (S6). The owner may preview their own draft (<a class="req-ref" href="#r-PROD-004"><code>PROD-004</code></a>).</td></tr>
 <tr>
@@ -6503,6 +6570,18 @@ berre kjenne det att&quot; (&quot;Write a question that makes the student use th
 <li><strong>Amended (D-083, D-084, 2026-10-28):</strong> YAML, Markdown and a JSON skeleton, all in
 <code>content/laeringsdesign/patterns/&lt;id&gt;/</code>.</li>
 <li><strong>Verify:</strong> A test adds a fixture pattern directory and asserts it appears.</li>
+</ul>
+<h4 id="r-PED-012" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PED-012">PED-012</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">The pattern's guidance beside the editor</span></h4>
+<p>On an activity&#39;s <strong>Rediger</strong> tab, when the activity was made from a pattern, a panel «Rettleiing for mønsteret» shows
+the pattern&#39;s name, «Når passar mønsteret?» (<code>whenToUse</code>), «Døme» (<code>example</code>) and «Kvifor det verkar» (<code>whyItWorks</code>,
+with its numbered citations and reference list), in the page&#39;s language.</p>
+<ul>
+<li><strong>Acceptance:</strong> It is a disclosure, open at first on a screen at least 1280 px wide, where it stands beside the
+editor, and folded above the editor on a narrower one. Neither its arrival nor folding it reloads the editor. An
+activity without a pattern, or a pattern that cannot be read, shows no panel. Its headings sit under the page&#39;s
+own, and its reference anchors are unique on the page.</li>
+<li><strong>Verify:</strong> Component tests of the panel; the accessibility suite&#39;s edit view on an activity made from a pattern.</li>
+<li><strong>Added (D-202, 2026-12-04):</strong> at the owner&#39;s request, from mock-up t2b.</li>
 </ul>
 <hr>
 <h3 id="spec-04--5-pedagogical-hint-rules" tabindex="-1">5. Pedagogical hint rules</h3>
@@ -7431,7 +7510,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npm start</code> <em>(from S3)</em></td><td>The server starts: tsx runs <code>apps/server/src/server/main.ts</code> (no build step), which syncs <code>LTI_PLATFORMS</code>, re-encrypts platform keys, starts the cleanup jobs and listens on <code>PORT</code>. With <code>npm run mock:platform</code> running, <code>curl http://localhost:3000/healthz</code> answers <code>{&quot;status&quot;:&quot;ok&quot;}</code> and <code>/lti/keys</code> the tool&#39;s public keys. Needs the setup of <code>npm test</code> plus <code>npm run h5p:fetch-core</code>; a bad configuration exits with code 1 and names the variables, never their values (<a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>)</td></tr>
 <tr>
-<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook, without «new from a pattern», which passes to the students (limitation 20; the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). From step 40 (D-156): «Har du problem med HVL Interaktiv?» from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015). From step 60 (D-177): a page left open by one teacher saves nothing after another teacher signs in in the same browser, and says so (<code>sessionChanged.e2e.test.ts</code>, AUTH-003). From steps 63 and 64 (D-181): a student&#39;s saved progress in an activity placed in Canvas; the teacher archives it on <strong>Deling</strong>, where the question names the one Canvas course; the student then sees «Ikkje tilgjengeleg»; the teacher restores it from «Arkivert», and the student is back with the saved answers (<code>archiveInCanvas.e2e.test.ts</code>, PROD-016, LTI-006). From step 76 (D-195): on «Last opp» in H5P&#39;s editor a package that needs another minor version is refused by name in Nynorsk, and one that fits opens in the form, is saved as the author&#39;s draft and installs nothing (<code>importPackage.e2e.test.ts</code>, SEC-003). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
+<td><code>npm run test:e2e</code> <em>(from S3)</em></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too: from S3, launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>). These play a synthetic content type (limitation 3). From S4: the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>); on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); and the teacher&#39;s Canvas page <code>/app/play</code> with Spel and Rediger, where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003). A failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). From S5, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). From S6: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); and the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>); and the journeys of spec 00 §3, in part (D-101&#39;s amendment of 2026-11-05, S6 step 8): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook (the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>; J1 whole from the picker came with step 83, below) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not step 2&#39;s share (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); and J5&#39;s step 1 only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its step 2 being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2). From the security repairs: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp, and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146). From S6 step 35 (D-151): J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>); and five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003). From step 36 (D-152): an Etterarbeid draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi», pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014). From step 37 (D-153): «Rediger bilete» turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004); and the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004). From step 38 (D-154): five Canvas learners play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010). From step 40 (D-156): «Har du problem med HVL Interaktiv?» from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015). From step 60 (D-177): a page left open by one teacher saves nothing after another teacher signs in in the same browser, and says so (<code>sessionChanged.e2e.test.ts</code>, AUTH-003). From steps 63 and 64 (D-181): a student&#39;s saved progress in an activity placed in Canvas; the teacher archives it on <strong>Deling</strong>, where the question names the one Canvas course; the student then sees «Ikkje tilgjengeleg»; the teacher restores it from «Arkivert», and the student is back with the saved answers (<code>archiveInCanvas.e2e.test.ts</code>, PROD-016, LTI-006). From step 76 (D-195): on «Last opp» in H5P&#39;s editor a package that needs another minor version is refused by name in Nynorsk, and one that fits opens in the form, is saved as the author&#39;s draft and installs nothing (<code>importPackage.e2e.test.ts</code>, SEC-003). From steps 83 and 84 (D-201, D-202): J1 whole from the Canvas picker, in full Chromium with third-party cookies blocked. «Lag ny aktivitet» opens the portal&#39;s catalogue in a new tab without the ltik, marked as from Canvas; the teacher signs in with Feide, makes an activity from a pattern, finds the pattern&#39;s guidance on <strong>Rediger</strong> and publishes. Back in the Canvas tab the list updates itself, marks the activity «Ny» and chooses it; the teacher places it, the mock Canvas accepts the signed answer, and Canvas&#39;s <strong>Rediger</strong> shows the guidance too. A teacher whose Canvas account is not yet joined to Feide is told so; an update then finds nothing, and opening the picker again once joins the accounts and lists the activity (<code>pickerCreateNew.e2e.test.ts</code>, LTI-005, PED-012). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
 <tr>
 <td><code>npm run test:a11y</code> <em>(from S4)</em></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). From S5 every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>). From S6 also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). From step 38 (D-154) a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab, in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
 <tr>
@@ -7869,10 +7948,11 @@ No period limits it: every stored row counts until the purge deletes it on <code
 default, at the latest 31 December), so an export made after 1 August and before that day still holds the ended
 year&#39;s groups. It does not read the purge&#39;s <em>k</em>-suppressed snapshots yet, so after the purge an ended year&#39;s
 results leave the mappe (open in <a href="#progress">PROGRESS.md</a>, S6 step 5).</li>
-<li><strong>The Canvas side of the studio passes to the students</strong> (D-098, D-101). S6 did not reach the content bank and
-&quot;new from a pattern&quot; in the Deep Linking picker or the <a class="req-ref" href="#r-LTI-007"><code>LTI-007</code></a> duplicate in <code>/app/play</code>; they pass to HVL&#39;s
-bachelor students with a design note (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/canvas-studio.md" rel="noopener" class="ext">handoff/canvas-studio.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>), and the
-<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> lists everything else that does. In Canvas the editor&#39;s save choice offers
+<li><strong>The Canvas side of the studio passes to the students</strong> (D-098, D-101). S6 did not reach the content bank in
+the Deep Linking picker or the <a class="req-ref" href="#r-LTI-007"><code>LTI-007</code></a> duplicate in <code>/app/play</code>; they pass to HVL&#39;s bachelor students with a
+design note (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/canvas-studio.md" rel="noopener" class="ext">handoff/canvas-studio.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>), and the <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>
+lists everything else that does. A new activity from the picker came with step 83 (D-201): «Lag ny aktivitet»
+opens the portal in a new tab, and it shows only where the platform links Feide accounts (in HVL&#39;s Canvas once Q4 is answered) and the web app runs. In Canvas the editor&#39;s save choice offers
 only resetting the students&#39; progress or cancelling, with a pointer to the portal for saving a new version.</li>
 <li><strong>Known limits of collaboration and copies, accepted for now</strong> (D-091, D-092, D-093). The content bank shows
 the 200 newest listings without paging, and a listing only while its owner is findable HVL staff (an eligible
@@ -18266,6 +18346,211 @@ right shows the one line, and the page makes no request of a kind H5P&#39;s own 
 <code>apps/server/a11y/taskReview.a11y.test.ts</code> (axe light and forced colours, the edge and icon in forced colours, 320 px
 with the frame grown to show the list, reduced motion).</li>
 </ul>
+<h3 id="decisions--d-201--step-83-lag-ny-aktivitet-in-the-canvas-picker-opens-the-portals-making-route-in-a-new-tab-and-the-list-updates-itself-lti-005-prod-001-amends-d-101" tabindex="-1">D-201 · Step 83: «Lag ny aktivitet» in the Canvas picker opens the portal&#39;s making route in a new tab, and the list updates itself (LTI-005, PROD-001; amends D-101)</h3>
+<ul>
+<li><strong>Context:</strong> the owner asked on 2026-12-03 for a teacher to make a new activity without leaving Canvas, and chose,
+from mock-ups, the route where every step happens in a new tab. The picker (<code>/lti/deeplink</code>) lists only the
+teacher&#39;s own and co-authored activities; D-101 left «Create new» from a pattern (<a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a> (b)) and the content bank
+(<a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a> (a)) to HVL&#39;s bachelor students, with an in-frame design (<code>docs/handoff/canvas-studio.md</code> Part 2). The
+portal already has the whole making route: the pattern catalogue, a pattern&#39;s page, «Lag aktivitet», «Rediger» and
+«Sjekk og publiser». Inside Canvas&#39;s frame it cannot run: browsers block the Feide login&#39;s cookie there (D-065), and
+the editor needs the room. Two accounts matter (D-063): what a teacher makes in the portal belongs to their Feide
+account, and the picker lists the Canvas account&#39;s activities. They become one only at a Deep Linking launch on a
+platform with <code>feideLinking: true</code>, when <code>custom.feide_login</code> names an HVL Feide account that exists; <code>feide_login</code>
+is not kept after the launch (<code>minimiseIdTokenClaims</code>), so a later request cannot join them.</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>The box.</strong> Above the list, also when it is empty, the picker shows «Vil du lage ein ny aktivitet?» and a link
+styled as a button, «Lag ny aktivitet», to <code>/laeringsdesign?lang=&lt;locale&gt;&amp;kjelde=canvas</code>. It opens a new tab
+(<code>target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;</code>) with the hidden words «(opnar i ny fane)», as the Hjelp link does
+(<code>helpLink.ts</code>). The address carries no ltik.</li>
+<li><strong>Only where it can work.</strong> The box shows when the launch&#39;s platform links Feide (<code>platformLinksFeide</code>, the same
+check as the linking itself) and the web app runs (<code>helpLinkFor(res, &#39;canvas&#39;)</code> is defined). When the launch&#39;s
+account has no Feide identity yet, a line under the button says that the first time, the teacher closes the window
+after publishing and opens it again; the new launch joins the accounts, and the activity is in the list.</li>
+<li><strong>The list updates itself.</strong> A new route, <code>GET /lti/deeplink/list</code>, answers the list region of the page as
+<code>{ &quot;html&quot;: … }</code>. It takes the ltik only as a Bearer token (a query ltik is refused, as on the response API), makes
+the page&#39;s own checks (a Deep Linking launch by an author, an http(s) return URL), reads the list the same way, and
+is <code>no-store</code>. The page and the route render the region with one function, so a draft, a no-score note and a
+checkbox or radio come out the same, and each input&#39;s ID is made from its activity&#39;s ID, so the same activity
+keeps the same ID in every answer. Two small scripts load before the picker&#39;s own, and only with the box:
+<code>deepLinkRefresh.js</code> asks for the region when the page becomes visible again or gets focus after the box&#39;s link
+was used (a click or a middle click), and when the teacher presses «Oppdater lista»; <code>deepLinkListMerge.js</code> parses
+the answer with <code>DOMParser</code> (nothing in it runs) and takes it only when it is that one region. It merges the
+answer into the page by activity, as the dynamic-sort guidance asks: an unchanged item stays the same element and
+is moved (<code>moveBefore</code> where the browser has it), a changed one is rebuilt with its choice kept, and a gone one is
+removed, so focus and choices stay. A gone one the teacher has chosen stays, last and still chosen: the list holds
+the newest 200, so a new activity can push the oldest out, and the server checks every choice again when it is
+placed. Activities not listed when the page opened are marked with the word «Ny»,
+read with their input; if nothing was chosen, the newest new activity that just became choosable is chosen. A
+status line of its own, in the box under «Oppdater lista», says once what changed: the activity chosen, that new
+ones are marked, that the list changed, or, after a press of the button only, that nothing is new. An automatic
+update that finds nothing leaves it as it was, so the message naming the chosen activity stays; a press empties
+it at once and is always answered, by the update already running if there is one; the same message again is
+emptied first and written a moment later, so it is read out again, and a newer message or a press cancels that
+write. One request at a time, and none while a choice is sent.
+The ltik reaches the update script only through a frozen <code>start(ltik)</code> that the picker&#39;s script calls once.</li>
+<li><strong>The form is always there.</strong> The empty list is inside the region too, the error summary is always rendered
+(hidden), the picker&#39;s own status line stays outside the region by «Legg inn i Canvas», and the submit script
+finds the form when it is used, so a list that was empty can be chosen from after an update. The box&#39;s look is a
+small stylesheet of its own (<code>deepLinkCreate.css</code>), linked only with the box.</li>
+<li><strong>The tab knows it came from Canvas.</strong> The portal reads <code>kjelde=canvas</code> and keeps a fixed marker
+(<code>hvli-fra-canvas</code>) in <code>sessionStorage</code>: the tab&#39;s own memory, gone when the tab closes, with nothing personal in
+it. While it is set, every portal page in that tab shows a line at the top of the main area: «Du kom hit frå
+Canvas. Lag og publiser aktiviteten her. Gå så tilbake til Canvas-fana og vel han i lista der.» When an activity
+is published on its page in that tab, the line says «Aktiviteten er publisert. Gå tilbake til Canvas-fana. Der står
+han øvst i lista, klar til å leggjast inn.», and a polite live region says it once. The line and its region are
+in that tab only; any other tab gets nothing, so a portal page keeps its one status region. The activity page
+tells the frame of a publish only when its activity turns from a draft to published while it is open. A browser
+that refuses the memory shows the line from the first page for as long as the page frame stays, and says the
+publish; the next full page load (the Feide login&#39;s return is one) ends it. The parameter is left in the address
+(Next&#39;s router writes the start-up address back; it is gone at the first navigation). ESLint forbids browser storage in <code>apps/web/src</code>
+except in the one module that keeps the marker, and the web app&#39;s structure test names that module as the only
+one; the DPIA&#39;s browser-storage row and the privacy page (<code>privacy.staff5</code>) say what it keeps. The help page&#39;s
+Canvas section gets the four steps and the first-time note, naming the box by the server&#39;s own texts.</li>
+<li><strong>The owner&#39;s order and grouping:</strong> this step comes before pull request 4, and shares one pull request with step
+84 (D-202) under one full gate. <code>SPEC-DEVIATION</code> from D-160, which lets a full-gate step share a pull request only
+with documents: the owner&#39;s choice on 2026-12-04, so the whole accessibility suite and the full gate run once.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> the in-frame design of <code>canvas-studio.md</code> Part 2 (the Feide login and an editor do not work in
+Canvas&#39;s cookie-less frame, and a Canvas-only account would own drafts nobody can find in the portal); carrying the
+ltik into the tab (it would sit in an address and act outside its launch, against <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>); a list built in the
+browser from data (the draft, no-score and choice rules would be written twice and drift); keeping the parameter
+through every link and the Feide login&#39;s return path instead of the marker (many places to keep in step, and the
+login&#39;s return path drops it); a «close this tab» button (a page cannot reliably close a tab it did not open by
+script); polling the list while the tab is hidden.</li>
+<li><strong>Consequences:</strong> <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a> (b) is built, as a new tab; the content bank (a) stays with the students under D-101.
+J1 runs whole from the picker. Nobody sees the box in production until HVL&#39;s Canvas has <code>feideLinking: true</code>, which
+waits on the test launch of Q4, and until it is confirmed that a link in Canvas&#39;s tool frame opens an ordinary tab.
+A teacher&#39;s very first time needs one reopening of the picker. The tab is in Nynorsk after its first page, as every
+portal page is (<code>webRoutes.ts</code>). If linking is refused (an organisation outside <code>ALLOWED_FEIDE_ORGS</code>, or a Canvas
+account that already owns activities, D-063), the first-time line stays and the activity does not appear.
+Two points from the independent second read are kept as they are, with the reason:<ul>
+<li>the published wording says the activity is «øvst i lista» in Canvas. For a first-time teacher it is there only
+after the reopening; the picker&#39;s first-time line, read before the tab opens, says to reopen, and the wording
+is the one the owner approved. Whether that case should read otherwise waits on the owner (<code>PROGRESS.md</code>,
+«Planned next»);</li>
+<li>after a publish in the tab, a screen reader can hear two messages: the activity page&#39;s own «publisert» status,
+and then the Canvas line&#39;s new wording, which comes after the activity has been read again, one network answer
+later. Both say something the teacher needs; the activity page&#39;s status component is at the 200-line limit, and
+no person has yet tried the two with a screen reader (the manual accessibility test).</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/lti/pages/deepLinkPickerPage.test.ts</code> and <code>deepLinkCreateBox.test.ts</code> (the box and its
+link, the hidden new-tab words, the first-time line, the update&#39;s status line, the scripts and stylesheet only with
+the box, the form and summary on an empty list), <code>test/lti/deepLinking/deepLinkCreateOffer.test.ts</code> (no box without
+<code>feideLinking</code> or without the web app, and then no database read), <code>test/lti/deepLinking/deepLinkList.int.test.ts</code>
+(401 without a Bearer ltik or with one in the query, 403 for a resource-link or learner launch, <code>no-store</code>, a JSON
+answer, an activity published after the launch listed, no box or script without the web app),
+<code>test/lti/deepLinking/deepLinkCreateOffer.int.test.ts</code> (the first-time line before the accounts are joined and gone
+after the next launch), <code>test/lti/pages/deepLinkRefresh.browser.test.ts</code> (the merge: «Ny», the pre-choice, choices
+and focus kept, a removed item sending focus to the heading, a title with markup as text, what the status
+line says, a title with <code>$&amp;</code> in it named as written), <code>test/lti/pages/deepLinkRefreshChoice.browser.test.ts</code> (a
+chosen activity the list no longer holds stays chosen, and nothing else is chosen; the error summary&#39;s link still
+reaches the first choice after an update rebuilt it, or the first that can be chosen when it is gone; a chosen
+activity kept, with its form, when the answer holds none), <code>test/lti/pages/deepLinkRefreshStatus.browser.test.ts</code>
+(coming back to an unchanged list leaves the message that names the chosen activity; a press during an automatic
+update is answered by it, with one request; the same message twice is emptied first, so it is read out again; that
+repeat never overwrites a newer message, nor shows again after a press),
+<code>test/lti/pages/deepLinkRefreshTriggers.browser.test.ts</code>
+(asking only after the link was used, also by
+a middle click, once at a time; the ltik as a Bearer token only; three wrong answers refused; choosing after an
+empty list), <code>apps/web/test/features/canvasReturn.test.tsx</code>
+(the marker, the two wordings; a refusing browser keeps the line while the page frame stays, and after a full page
+load without the address shows nothing), <code>apps/server/e2e/pickerCreateNew.e2e.test.ts</code> (a joined
+teacher, picker → new tab → Feide login → pattern → publish → back → the list updates → placed, the mock Canvas
+verifies the JWT; a first-time teacher who reopens once), <code>apps/server/a11y/axePickerCreate.a11y.test.ts</code> and
+<code>apps/server/a11y/keyboardPickerCreate.a11y.test.ts</code> (axe and the keyboard on the picker with the box after an
+update found a new activity: «Ny», the choice and the status, the link&#39;s name with its new tab, focus kept on
+«Oppdater lista»), and the catalogue with the Canvas line in the accessibility suite&#39;s routes
+(<code>apps/server/a11y/support/catalogue.ts</code>).</li>
+</ul>
+<h3 id="decisions--d-202--step-84-the-patterns-guidance-beside-the-editor-on-rediger-ped-012" tabindex="-1">D-202 · Step 84: the pattern&#39;s guidance beside the editor on «Rediger» (PED-012)</h3>
+<ul>
+<li><strong>Context:</strong> in the owner&#39;s mock-up t2b of 2026-12-03 the editor has a panel with the pattern&#39;s advice beside it.
+Today an activity made from a pattern carries its advice only as <code>⟦…⟧</code> placeholders in the skeleton (D-086); the
+pattern&#39;s own texts (when to use it, an example, why it works, with sources) are on the pattern page alone
+(<code>/laeringsdesign/monster/&lt;id&gt;</code>). The activity&#39;s learning design keeps <code>patternId</code> (<code>GET /api/content/:id/learning-design</code>), and the pattern&#39;s texts are public (<code>GET /api/studio/patterns/:id</code>).</li>
+<li><strong>Decision:</strong><ul>
+<li>On the <strong>Rediger</strong> tab, when the activity&#39;s learning design names a pattern, a panel «Rettleiing for mønsteret»
+shows the pattern&#39;s name and three parts under their own headings: «Når passar mønsteret?» (<code>whenToUse</code>),
+«Døme» (<code>example</code>) and «Kvifor det verkar» (<code>whyItWorks</code>, with its numbered citations and the reference list,
+whose heading is one level below the panel&#39;s). It is shown to every editor, in the portal and in Canvas&#39;s
+<strong>Rediger</strong>.</li>
+<li>It is a disclosure (<code>&lt;details&gt;</code>): open at first on a screen at least 1280 px wide (<code>min-width: 80rem</code>), where it
+stands in a column beside the editor (<code>22rem</code>); folded at first on a narrower screen, where it stands above the
+editor. Folded, the editor has the whole width.</li>
+<li>The editor&#39;s frame keeps its place in the page, so neither the panel&#39;s arrival nor folding it reloads the editor
+(which would lose unsaved work).</li>
+<li>No pattern, or a pattern or learning design that cannot be read: no panel, and nothing else changes.</li>
+<li>The reference list&#39;s anchors stay unique on the page (<code>kjelde-&lt;key&gt;</code>); the texts come from the content files in
+the page&#39;s language (<a class="req-ref" href="#r-PED-011"><code>PED-011</code></a>).</li>
+<li>A link in the pattern&#39;s text (to another page of the site, or to another website) opens a new tab and says so
+(«(opnar i ny fane)»): followed in place it would unload the editor with its unsaved work, and in Canvas the
+frame with its launch. On the pattern page itself the links stay as they are.</li>
+<li><strong>In Canvas</strong> the learning design cannot be read: its route is for portal sign-ins, and a Canvas login gets 401.
+So <code>/app/play</code>&#39;s launch names the pattern (<code>patternId</code>) when the launch may edit the activity, read after the
+View and Edit decisions (<code>apps/server/src/lti/play/appLaunchRoutes.ts</code>). A learner&#39;s launch never reads or
+carries it, since the pattern is the author&#39;s part of the learning design (D-087). A stored value outside the
+pattern-ID form is left out. The web app&#39;s strict launch reader refuses a <code>patternId</code> that comes with
+<code>mayEdit: false</code> or has another form. The pattern&#39;s texts are public, so the panel fetches them without the
+Canvas login.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> a side column on every width (the H5P editor of a Kurspresentasjon or an Interaktiv video needs more
+than the 650 px it would leave); two copies of the panel for wide and narrow screens (the reference anchors would be
+doubled); a panel only in Canvas (the advice helps in the portal too); an <code>aside</code> (a landmark inside <code>main</code> that
+is not top-level).</li>
+<li><strong>Consequences:</strong> the mock-up&#39;s side column shows from 1280 px; between 1024 and 1279 px the panel is folded above
+the editor.</li>
+<li><strong>Test:</strong> <code>apps/web/test/features/PatternGuidePanel.test.tsx</code> (the name, three parts, numbered citations and the
+list with unique anchors; a link in the text opening a new tab and saying so; nothing without a pattern or on a failed read; open when wide, folded when narrow; the
+editor&#39;s frame is the same element after the panel loads and after folding),
+<code>apps/web/test/features/PatternGuideWiring.test.tsx</code> (the portal and Canvas; a learning design that cannot be read
+shows no panel and leaves the editor; for someone who may not edit it is not asked for), the <code>ReferenceList</code> heading-level
+test (<code>apps/web/test/features/ReferenceList.test.tsx</code>), the launch tests
+(<code>apps/server/test/lti/appLaunchPattern.int.test.ts</code>, <code>apps/server/test/lti/appLaunchLearnerInfoWiring.int.test.ts</code>,
+<code>apps/web/test/lti/launchHeader.test.ts</code>), the accessibility suite&#39;s edit view, whose activity is made from a
+pattern (<code>apps/server/a11y/support/studioSeed.ts</code>), <code>apps/server/a11y/axePickerCreate.a11y.test.ts</code> (axe on
+«Rediger» with the guidance open and folded in the portal, and on Canvas&#39;s page) and
+<code>apps/server/a11y/keyboardPickerCreate.a11y.test.ts</code> (the summary reached before the editor&#39;s frame; Enter folds and
+unfolds it; the editor&#39;s page is not loaded again), and the Canvas step of
+<code>apps/server/e2e/pickerCreateNew.e2e.test.ts</code>.</li>
+</ul>
+<h3 id="decisions--d-203--two-advisories-of-2026-12-04-mongoose-taken-to-9123-inside-ltijss-range-and-cross-spawns-second-windows-only-advisory-accepted-as-in-d-178-sec-007" tabindex="-1">D-203 · Two advisories of 2026-12-04: mongoose taken to 9.12.3 inside ltijs&#39;s range, and cross-spawn&#39;s second Windows-only advisory accepted as in D-178 (SEC-007)</h3>
+<ul>
+<li><strong>Context:</strong> the advisory check failed on <code>main</code> after pull request #69 was merged on 2026-12-04 (run 47278231780,
+the part «checks»), on two advisories rated high that were not there when the pull request&#39;s own run passed, so
+every pull request fails it until they are handled. GHSA-xfcm-rmv3-crmq: mongoose 9.0.0 to 9.12.1 lets
+<code>sanitizeProjection</code> be bypassed, so a query can include fields deselected with <code>select: false</code>. mongoose 9.12.1
+comes in through ltijs 7.0.7 (<code>&quot;mongoose&quot;: &quot;^9.11.0&quot;</code>), which loads it but never connects it (D-050). GHSA-m6qr-m48x-3xhh:
+cross-spawn 7.0.4 to 7.0.6 lets an argument be injected on Windows through backslashes before a double quote; it is
+the same cross-spawn 7.0.6 as D-178&#39;s, through eslint (development only) and prisma&#39;s <code>@prisma/dev</code> (by
+<code>foreground-child</code>). Neither package is touched by steps 83 and 84, but their pull request cannot pass its gate
+without this, so it is handled there, as step 60&#39;s pull request handled D-178.</li>
+<li><strong>Decision (SEC-007):</strong><ul>
+<li><strong>mongoose is updated to 9.12.3</strong> in the lock file. The fix came in 9.12.2 (2026-11-16); 9.12.3 (2026-11-20) is
+14 days old, past the 7-day wait for a new release (D-163), a patch release inside ltijs&#39;s own range, with the
+same dependencies as 9.12.1. It also ends the moderate GHSA-25v4-hrwm-qj9f, which the check does not block on.
+No code here calls mongoose. <code>npm update mongoose</code> would take 9.13.2 (2026-12-02, inside the wait, with a newer
+<code>mongodb</code>), so npm writes 9.12.3 into the lock file alone: <code>npm install mongoose@9.12.3 --save-exact --workspace apps/server --package-lock-only</code>, then <code>npm uninstall mongoose --workspace apps/server --package-lock-only</code>, which
+leaves ltijs&#39;s copy at 9.12.3. Three lines of the lock file change (the version, its address and its checksum),
+no manifest does, a following <code>npm install --package-lock-only</code> keeps it, and <code>npm ci</code> installs it.</li>
+<li><strong>cross-spawn&#39;s new advisory gets D-178&#39;s exception</strong>, to the same date, 2027-01-31: it is the same Windows-only
+command line D-178 reviewed, no code here hands cross-spawn an argument from outside, and the service, GitHub&#39;s
+runners and the development container run Linux. The fixed 7.1.2 (2026-11-29) is 5 days old, inside the 7-day
+wait; Dependabot offers 7.1.x after it, and it is taken by its usual review before the exceptions end. R-11 in
+<code>PROGRESS.md</code> covers both advisories.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong> an exception for mongoose too (a fix older than the wait exists inside ltijs&#39;s range); cross-spawn
+7.1.2 now (inside the wait, D-163); an <code>overrides</code> entry in <code>package.json</code> (not needed: both fixes are inside the
+ranges their parents ask for).</li>
+<li><strong>Consequences:</strong> the runtime image carries mongoose 9.12.3, and the SBOM says so. The decisions of pull request 4
+are numbered from D-204.</li>
+<li><strong>Test:</strong> <code>npm run check:audit</code> passes; <code>check:pins</code>, <code>check:lockfile</code> and <code>check:licences</code> pass on the new lock
+file, and <code>npm run sbom -- --check</code> on the regenerated SBOM; ltijs&#39;s launch tests run in the full gate.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -18297,7 +18582,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 planned for pull request 4, after row CA)</td></tr>
+<tr>
+<td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -18325,16 +18612,24 @@ Its advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code
 <li><em>Regrouped by the owner on 2026-12-03, after pull request 2 was opened:</em> the three steps left go in two pull
 requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
 are written, and the first of each pull request records the grouping.</li>
-<li><em>Built, pull request 3 (the targeted check with the whole accessibility suite, run once):</em> step 80, more colour
-and small interaction touches, from mock-up B (the owner&#39;s choice, D-199); and step 82, «Ting å sjå på att» after
-an activity of several tasks, after a picture to the owner (D-200, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>).</li>
-<li><em>Then, pull request 4 (one full gate):</em> step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
-Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker&#39;s
-warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL&#39;s Panopto
-address if it has come by then (Q39).</li>
+<li><em>Done, pull request 3 (the targeted check with the whole accessibility suite, run once; #69, merged on
+2026-12-04):</em> step 80, more colour and small interaction touches, from mock-up B (the owner&#39;s choice, D-199); and
+step 82, «Ting å sjå på att» after an activity of several tasks, after a picture to the owner (D-200, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>).</li>
+<li><em>Asked for by the owner on 2026-12-03 and approved on 2026-12-04, before pull request 4 (pull request 5, one
+full gate, row CA):</em> step 83, «Lag ny aktivitet» in the Canvas picker, which opens the portal in a new tab and
+brings the new activity back to the picker&#39;s list (D-201); and step 84, the pattern&#39;s guidance beside the editor
+(D-202). The button shows in HVL&#39;s Canvas only once <code>feideLinking</code> is turned on, after Q4&#39;s test launch and the
+acceptance checklist&#39;s step C6 (<code>docs/handoff/canvas-studio.md</code>). The same pull request handles the two
+advisories that turned <code>main</code> red on 2026-12-04 (D-203).</li>
+<li><em>Then, pull request 4 (one full gate, decisions from D-204):</em> step 81, the pieces inside a «Kolonne»: a list of
+every piece, Memory Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the
+Canvas picker&#39;s warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and
+HVL&#39;s Panopto address if it has come by then (Q39).</li>
 <li><em>Waiting on the owner or HVL:</em> HVL&#39;s Panopto address (Q39), without which no Panopto video
 plays and the publish check names each one; the menu names in HVL&#39;s Canvas (Q40); more test files from
-H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).</li>
+H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline);
+whether the tab&#39;s published line («Aktiviteten er publisert. … Der står han øvst i lista …») should read
+otherwise for a teacher&#39;s very first time, when the activity appears only after the picker is reopened (D-201).</li>
 <li><em>Seen in step 76 and 77, proposed for a later step:</em> one English sentence left on the editor&#39;s «Last opp» tab
 («You may start with examples from H5P.org.»); the close button of the editor&#39;s upload messages has the name
 «Key not found in dictionary: Close» (H5P&#39;s hub client asks for a key its language file spells differently);
@@ -19504,7 +19799,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
-<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows; accepted until 2027-01-31 (D-178)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
+<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, and a high one for arguments on Windows (2026-12-04); both accepted until 2027-01-31 (D-178, D-203)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
 </tbody></table></div>
 <h3 id="progress--session-log" tabindex="-1">Session log</h3>
 <p>Append one entry per session: date, session, what was done, gate output, and any decisions added.</p>
@@ -25381,6 +25676,223 @@ $ npm run a11y:report &amp;&amp; npm run a11y:report -- --check   exit 0
 $ npm run a11y:report -- --run                       693 passed (28 files); recorded on 6118c0c (clean)
 $ npm run a11y:report -- --check                     exit 0</code></pre>
 </li>
+<li><p><strong>2026-12-04 · Steps 83 and 84 (D-201, D-202, D-203; LTI-005, PROD-001, AUTH-005, PED-012): «Lag ny aktivitet»
+from the Canvas picker, and the pattern&#39;s guidance beside the editor</strong> — pull request 5 of the plan the owner
+approved on 2026-12-04, built before pull request 4 and as one pull request with one full gate, by the owner&#39;s
+choice (D-201).</p>
+<ul>
+<li><p><strong>GitHub&#39;s results since the last entry:</strong> pull request #69 (steps 80 and 82): on its last commit <code>fa2fac7</code>
+«CI» 47210440286 and «Docker» 47210440035 passed, and the owner merged it as <code>3de2c57</code>. On <code>main</code> (<code>3de2c57</code>)
+«Docker» 47278231923 and code scanning 47278231031 passed; «CI» 47278231780 failed in the part «checks» (and so
+«Session gate»), and the daily «Advisories» run 47273592125 on <code>1536f97</code> failed too: two advisories rated high,
+published after pull request #69&#39;s own run had passed (mongoose and cross-spawn). They are handled in this pull
+request (D-203), since no pull request can pass the gate until they are.</p>
+</li>
+<li><p><strong>The need, step 83.</strong> A teacher in Canvas could only choose an activity that already existed; D-101 had left
+«Lag ny» to a later project, with an in-frame design that cannot work (the Feide login&#39;s cookie is blocked in
+Canvas&#39;s frame, and the editor needs the room). The owner chose, from mock-ups, the route where every step
+happens in a new tab.</p>
+</li>
+<li><p><strong>The change, step 83</strong> (D-201, <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a> amended, J1 and <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a> in spec 00):</p>
+<ul>
+<li>in the picker, a box above the list, also when it is empty: «Vil du lage ein ny aktivitet?» and a link styled
+as a button, «Lag ny aktivitet», which opens the pattern catalogue in a new tab and says so to a screen
+reader; the address carries no Canvas token. It shows only where the platform joins Feide accounts and the
+web app runs. Before the accounts are joined, a line says to close the window and open it again after
+publishing, the first time;</li>
+<li>a new route, <code>GET /lti/deeplink/list</code>, answers the list region as JSON: the Canvas token only in a header,
+the page&#39;s own checks (a «place an activity» launch by an author), never kept by a cache. The page and the
+route render the list with one function;</li>
+<li>two small scripts in the picker ask for the list again when the teacher comes back after using the link, or
+presses «Oppdater lista». The answer is parsed so that nothing in it runs and merged by activity, so choices
+and focus stay; new activities say «Ny»; if nothing was chosen, the newest new one is chosen; a status line
+says once what changed;</li>
+<li>in the new tab, every portal page shows a line that the teacher came from Canvas, kept in the tab&#39;s own
+short-lived memory (a fixed marker, nothing personal); after publishing it says to go back to Canvas, where the
+activity is at the top of the list. A lint rule allows browser memory in that one file only; the DPIA&#39;s
+browser-storage row and the privacy page (<code>privacy.staff5</code>, nn, nb, en) say what it keeps;</li>
+<li>the help page&#39;s Canvas section has the four steps and the first-time note, naming the box by the server&#39;s own
+texts.</li>
+</ul>
+</li>
+<li><p><strong>The need, step 84.</strong> On «Rediger», only the grey ⟦…⟧ placeholders guided the teacher; the pattern&#39;s own advice
+was on the pattern page alone.</p>
+</li>
+<li><p><strong>The change, step 84</strong> (D-202, <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a>, spec 04, 135 requirements now): a panel «Rettleiing for mønsteret»
+on «Rediger», in the portal and in Canvas, with the pattern&#39;s name, «Når passar mønsteret?», «Døme» and «Kvifor
+det verkar» with its sources. Open beside the editor from 1280 px, folded above it on narrower screens; folding it
+never reloads the editor. A link in its text opens a new tab and says so. In Canvas the launch names the pattern
+for an editor only; a learner&#39;s launch never reads it.</p>
+</li>
+<li><p><strong>The advisories</strong> (D-203, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>): mongoose (through ltijs, never connected) goes from 9.12.1 to 9.12.3, a
+patch inside ltijs&#39;s range and past the 7-day wait; three lines of the lock file change and no manifest. The
+second Windows-only cross-spawn advisory gets D-178&#39;s exception, to the same date, 2027-01-31; R-11 names both.</p>
+</li>
+<li><p><strong>Tests first,</strong> each run on the code as it was and kept as evidence:</p>
+<ul>
+<li>step 83, server: 11 of 18 tests in 9 files failed (the box, the list route&#39;s refusals, its answer and an
+activity published after the picker opened, the error summary, the first-time line and the joined accounts);
+the list route&#39;s cache test failed on its own first; <code>journeyDeviations.test.mjs</code> failed 2 of 6; the help
+page&#39;s names test failed 3 of 3, the help sections 7;</li>
+<li>step 83, web: the Canvas line&#39;s test could not run (no module); the publish signal failed 1 of 2; the privacy
+notice&#39;s tab-memory test failed 4 of 4; the lint rule&#39;s test failed 4 of 4;</li>
+<li>step 84: the launch&#39;s pattern failed (server, 1 of 6); the launch header, the panel&#39;s heading level and the
+wiring in the portal and in Canvas failed (web, 4), and the panel&#39;s test could not run (no module);</li>
+<li>after the code review: a link in the guidance opening a new tab (1 failed), a title with a dollar sign in the
+status (1 failed), a chosen activity the list no longer holds, and the summary&#39;s link after an update (2 of 2
+failed).</li>
+</ul>
+</li>
+<li><p><strong>Mutation checks</strong> (each guard taken out makes a test fail): the scripts&#39; come-back listeners and the launch&#39;s
+pattern (the end-to-end journey failed each time; the Canvas «Rediger» axe case failed in both colour modes for
+the second); the web launch reader&#39;s refusal of a pattern without the right to edit (1 failed); the server&#39;s
+refusal to read the pattern for a learner (1 failed); the «only after the link was used» flag, against the
+rewritten test that counts the requests (1 failed).</p>
+</li>
+<li><p><strong>Reviews.</strong></p>
+<ul>
+<li><em>The code review</em> (five points), each fixed with a test first: a link in the guidance would unload the editor,
+or Canvas&#39;s frame, when followed in place (it opens a new tab and says so); a title with <code>$&amp;</code> or <code>$&#39;</code> was
+changed in the status line (a function writes it as it is); the error summary&#39;s link kept an input that an
+update can rebuild (it finds the input when pressed); a chosen activity pushed out of the server&#39;s newest 200
+was removed with its choice (it stays, last and chosen; the server checks every choice when it is placed); and
+waits that relied on timing (every poll waits up to 15 s, and a fixed 300 ms wait became a request count).</li>
+<li><em>The security review:</em> no finding. The list route takes the token only in a header, makes the page&#39;s checks and
+is never cached; the answer is parsed in a document that runs nothing and taken only when it is the one region;
+the token never leaves the picker&#39;s scripts; the new tab&#39;s address has no token; the tab&#39;s memory holds a fixed
+marker; a learner&#39;s launch never carries the pattern.</li>
+<li><em>The independent second read</em> (read-only, repository files only): twelve points, each acted on:<ul>
+<li>fixed in code, each with a test that failed first: the update status was emptied when the teacher came back
+to an unchanged list, so the message naming the chosen activity was gone (an automatic update that finds
+nothing now leaves it; a press is still answered; the same message twice is emptied first, so it is read out
+again); an answer with no activities at all dropped a chosen one with the form (it stays, with its form); the
+error summary&#39;s link could fall back to a draft that cannot be chosen (it takes the first that can); and a
+browser that refuses the tab&#39;s memory lost the Canvas line at the first navigation (it stays while the page
+frame does, until the next full page load);</li>
+<li>tests tightened: the focus test now focuses the item that moves and records every focus change; a test title
+that claimed more than it checked was renamed; two tests for the guidance&#39;s untested branches (a learning
+design that cannot be read; someone who may not edit); the end-to-end check of the Canvas line after the Feide
+login now waits for it;</li>
+<li>documents corrected: D-201 and <code>apps/web/README.md</code> (the refusing browser), the reviewer&#39;s guide (where the box
+shows), the meeting brief («Not built»), the server README&#39;s module map (the new files and the list route),
+the glossary (the second use of <em>kjelde</em>, and the new texts);</li>
+<li>kept, with the reason in D-201: the published wording for a first-time teacher (the picker&#39;s first-time line
+says to reopen; whether it should read otherwise waits on the owner), and two messages a screen reader can hear after
+a publish, one network answer apart (no person has tried them with a screen reader yet);</li>
+<li>one half of a point did not reproduce: a press while an automatic update runs was already answered by that
+update, with one request; a test now holds it.
+First failures: the status test 1 of 3, the choice tests 2 of 4, the Canvas line&#39;s test 1 of 13. Mutation
+checks: the equal-message emptying, the moved item&#39;s focus kept by <code>moveBefore</code>, and the guidance hook&#39;s
+refusal without the right to edit (1 failed each time).
+Its reread of the corrections found six more points, each acted on: D-201 still described the old status line
+(rewritten); the repeat written a moment later could overwrite a newer message, or show again after a press (it
+is cancelled at each new message and at a press: two tests, which failed first, 2 of 12, and each failed again
+with its cancel taken out); two tests relied on a fixed delay (the stub now holds the answer until the test lets
+it go); the question about the first-time wording was not recorded (it is under «Planned next»); the server
+README&#39;s requirement map and a test header lacked the new files and test.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>Browser tests, three ways</strong> before the push (as written, every answer about 1.5 s late, every processor busy),
+on the final code: the five picker files (<code>deepLinkRefresh</code>, <code>…Triggers</code>, <code>…Choice</code>, <code>…Status</code>,
+<code>deepLinkPicker</code>), 27 tests; <code>axePickerCreate</code> and <code>keyboardPickerCreate</code>, 8; the end-to-end files
+<code>pickerCreateNew</code> and <code>journeyPlaceInCanvas</code>, 3. All passed each time (the slowest: 238 s for the end-to-end
+files with every answer late). An earlier round on the code before the second read passed the same way.</p>
+</li>
+<li><p><strong>Texts people see (D-197).</strong> No text that existed was changed; the steps add texts in nn, nb and en.</p>
+</li>
+<li><p><strong>Screenshots</strong> sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): the picker
+and «Rediger» before; after, the picker with the box, with the first-time line, with the link focused and after
+an update found a new activity; the tab&#39;s catalogue with the Canvas line; the activity page after publishing with
+its wording; «Rediger» with the guidance open and folded.</p>
+</li>
+<li><p><strong>Accessibility run (D-180):</strong> the tab&#39;s line is in the layout every portal page shares, so the whole suite ran,
+with the two new files (<code>axePickerCreate</code>, <code>keyboardPickerCreate</code>): 721 passed in 30 files, recorded in the
+report on <code>fe64a59</code> with a clean tree.</p>
+</li>
+<li><p><strong>Documents.</strong> D-201, D-202 and D-203, each written first; spec 02 (<a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>), spec 00 (J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>, a
+<a class="req-ref" href="#r-PROD-018"><code>PROD-018</code></a> note), spec 04 (<a class="req-ref" href="#r-PED-012"><code>PED-012</code></a>); the DPIA&#39;s browser-storage row; <code>docs/assurance/compared-with-h5p.md</code> rows
+12 and 14; <code>docs/handoff/canvas-studio.md</code> (its in-frame plan replaced), <code>canvas-acceptance.md</code> (check step C6),
+the hand-off index, the meeting brief and <code>lumi-path.md</code>; <code>docs/EVALUATOR-GUIDE.md</code>; <code>docs/GLOSSARY.md</code>; the
+README&#39;s status and count, the server README&#39;s module and requirement maps, <code>apps/web/README.md</code>, the status row
+«CA», «Planned next» (with the owner&#39;s question on the first-time wording) and R-11; the advisory exceptions and
+the SBOM; the count in <code>docs/assurance/how-it-was-built.md</code>; line pointers in five papers of <code>docs/assurance/</code>
+re-pointed by <code>npm run pointers:fix</code>.</p>
+</li>
+<li><p><strong>Check: the full gate</strong> (D-160): the new list route belongs to the Canvas launch, and the privacy papers change.
+The long runs ran on the committed code (<code>fe64a59</code>) in two parts, since one run of every part would come close to
+this container&#39;s two-hour limit for a command. Two things in it did not go as planned:</p>
+<ul>
+<li><em><code>npm run docs:api</code> stopped on one warning:</em> a type in <code>deepLinkCreateOffer.ts</code> that describes the one database
+read the box needs had no comment on its two members. Two comment lines were added (no code changed); then
+<code>npm run docs:api</code>, <code>npm run typecheck</code>, <code>npm run lint &amp;&amp; npm run format:check</code>, <code>npm run doc:lint</code>,
+<code>npm run check:filesize</code>, <code>npm run pointers:check</code> and the tests related to that file (317 passed in 68
+files) passed.</li>
+<li><em>One server test this pull request does not touch timed out:</em> in
+<code>test/lti/storage/PrismaLtiDatabaseManager.int.test.ts</code>, one test waited more than 20 s on the database during
+the whole server run, and the file&#39;s clean-up then waited more than 10 s. The file passed alone (13 passed in
+2 s), and again with every file of <code>test/lti</code> and <code>test/db</code> run together (627 passed in 84 files; the three
+files of the privileged database failed as always). Neither the file, its test bed nor the storage code
+changed in this pull request. The cause of the wait was not found; GitHub runs the file again.</li>
+</ul>
+<p>Failures this container always has: four server files that need a privileged database and the seccomp PDF
+sandbox (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, <a class="req-ref" href="#r-DATA-007"><code>DATA-007</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a>), and the end-to-end file <code>learnerDataRights</code> (the same database);
+they pass on GitHub. Output:</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 93, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         11 checks passed; file-size passed
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (135 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                     2 dev containers by digest
+$ npm run check:audit                                4 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0 (after the two comment lines above)
+$ npx vitest run --project web                       941 passed (140 files)
+$ npx vitest run --project api-contract              131 passed (17 files)
+$ npx vitest run --project tools                     919 passed (118 files) (after this entry, see below)
+$ npx vitest run --project design-tokens             331 passed (8 files)
+$ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                     upstream as pinned; 4 pins not proven from this container (it
+                                                     reaches GitHub's API for this repository only), to watch
+$ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 276 s
+$ npm run a11y:report -- --run                       721 passed (30 files); recorded on fe64a59 (clean)
+$ npm run a11y:report -- --check                     exit 0
+$ npm run test:e2e                                   51 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                     privileged database; passes on GitHub)
+$ npx vitest run --project server                    27591 passed, 35 skipped; 2 failed in 6 files: a privileged
+                                                     database (four files) and the seccomp PDF sandbox, limits of
+                                                     this container (DATA-010, DATA-007, MAPPE-004), and the timed-out
+                                                     LTI storage test above (LTI-002), which passed when run again</code></pre>
+<p>The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+the traceability file and the spec site were regenerated, and <code>npm run doc:lint</code>, <code>npm run pointers:check</code>,
+<code>npm run spec:trace -- --check --done-through=S6</code>, <code>node tools/spec-site/buildSpecSite.mjs --check</code>,
+<code>npm run format:check</code> and <code>npx vitest run --project tools</code> were run once more and passed.</p>
+<ul>
+<li><strong>After the pull request was opened (#70):</strong> GitHub&#39;s code scanning failed its first run with four alerts of
+one kind, «Missing rate limiting», all in the test server the picker&#39;s browser tests start
+(<code>apps/server/test/support/pickerRefreshStub.ts</code>): four routes read a script or the tokens stylesheet from disk
+at each request. The server listens on this machine only, for one test file. The routes now send each file as
+read once when the test server starts, so no route reads a file. The four browser files that use it ran three
+ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
+busy 10.4 s. <code>npm run typecheck</code>, <code>npm run lint &amp;&amp; npm run format:check</code>, <code>npm run doc:lint</code>,
+<code>npm run check:filesize</code> and <code>npm run pointers:check</code> passed.</li>
+</ul>
+</li>
 </ul>
 
 </section>
@@ -25589,6 +26101,12 @@ uses the key in <code>monospace</code> (<a class="req-ref" href="#r-DOC-009"><co
 <tr>
 <td><em>(formativ)</em></td><td>The suffix on a graded activity&#39;s assignment name in Canvas, «Tittel (formativ)», the same in every language, so the scores read as formative (<a class="req-ref" href="#r-LTI-013"><code>LTI-013</code></a>, <code>AGS_LABEL_MODE=suffix</code>, D-105; whether HVL allows it is Q8)</td></tr>
 <tr>
+<td><em>Lag ny aktivitet</em> / <em>Oppdater lista</em> (nb: <em>Lag ny aktivitet</em> / <em>Oppdater listen</em>)</td><td>&quot;Create a new activity&quot; / &quot;Update the list&quot;: in the Deep Linking picker&#39;s box «Vil du lage ein ny aktivitet?» (nb: «Vil du lage en ny aktivitet?»), a link that opens the portal&#39;s pattern catalogue in a new tab, and a button that asks for the list again. The list also updates itself when the teacher comes back to the Canvas tab after using the link (<a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, D-201)</td></tr>
+<tr>
+<td><em>Ny</em> (nb: same)</td><td>&quot;New&quot;: the word, as text, beside an activity that came into the picker&#39;s list at an update; if nothing was chosen, the newest published one is chosen (<a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, D-201)</td></tr>
+<tr>
+<td><em>Rettleiing for mønsteret</em> (nb: <em>Veiledning for mønsteret</em>)</td><td>&quot;Guidance for the pattern&quot;: the panel on <strong>Rediger</strong> for an activity made from a pattern, in the portal and in Canvas, with the pattern&#39;s name, «Når passar mønsteret?», «Døme» and «Kvifor det verkar» with its sources; beside the editor on wide screens, folded above it on narrow ones (<a class="req-ref" href="#r-PED-012"><code>PED-012</code></a>, D-202)</td></tr>
+<tr>
 <td><em>Rediger</em></td><td>Edit</td></tr>
 <tr>
 <td><em>Riktig / Feil</em></td><td>Correct / Incorrect (feedback prefixes)</td></tr>
@@ -25641,7 +26159,7 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <tr>
 <td><em>Innhaldsbank</em> (nb: <em>innholdsbank</em>)</td><td><code>/laeringsdesign/innhaldsbank</code>; <code>H5PContent.bankListedAt</code></td><td><strong>Content bank</strong>: published activities, shared with HVL or wider, that their owners have listed so that colleagues can copy and adapt them (<a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, D-091). Listing needs the owner&#39;s consent to a text that is a draft for ALU and HVL&#39;s lawyers (Q17); unpublishing the activity or making it private takes it out. Only HVL staff authors see it, list in it and copy from it, because it shows colleagues&#39; names.</td></tr>
 <tr>
-<td><em>Kopi</em> / <em>kjelde</em> (nb: <em>kopi</em> / <em>kilde</em>)</td><td><code>sourceContentId</code>, <code>sourceAuthorUserId</code></td><td><strong>Copy</strong> / <strong>source</strong>: «Lag ein kopi» (nb: «Lag en kopi», en &quot;Make a copy&quot;, on the <strong>Deling</strong> tab and in the content bank) and «Lagre som ny versjon» make a private draft that remembers the activity it came from and that activity&#39;s author. The copy&#39;s page shows «Kopi av «tittel» av namn» (en: Copy of “title” by name) to the people who may edit it: the source attribution (D-092). Learner data, co-authors, placements and the bank listing are never copied.</td></tr>
+<td><em>Kopi</em> / <em>kjelde</em> (nb: <em>kopi</em> / <em>kilde</em>)</td><td><code>sourceContentId</code>, <code>sourceAuthorUserId</code></td><td><strong>Copy</strong> / <strong>source</strong>: «Lag ein kopi» (nb: «Lag en kopi», en &quot;Make a copy&quot;, on the <strong>Deling</strong> tab and in the content bank) and «Lagre som ny versjon» make a private draft that remembers the activity it came from and that activity&#39;s author. The copy&#39;s page shows «Kopi av «tittel» av namn» (en: Copy of “title” by name) to the people who may edit it: the source attribution (D-092). Learner data, co-authors, placements and the bank listing are never copied. <em>Kjelde</em> has a second use: <code>?kjelde=canvas</code> in a portal address marks a tab opened from the Canvas picker&#39;s «Lag ny aktivitet» (D-201).</td></tr>
 <tr>
 <td><em>Lesarrettleiing</em> (nb: <em>leserveiledning</em>)</td><td><code>{{lesarrettleiing}}</code></td><td><strong>Reader&#39;s guide</strong> at the start of the pedagogisk mappe: a table of every criterion of the chosen criteria set, where in the portfolio it is answered and which attachment documents it. The server builds it from the criteria file, not from the template, and its words do not count in Del 1 (<a class="req-ref" href="#r-MAPPE-002"><code>MAPPE-002</code></a>, D-094).</td></tr>
 <tr>

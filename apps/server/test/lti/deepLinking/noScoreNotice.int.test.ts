@@ -67,7 +67,7 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
       ['scenario', 'noScoring'],
     ] as const) {
       const noteId = describedBy(res.text, ids[key] ?? '');
-      expect(noteId).toMatch(/^activity-\d+-no-score$/);
+      expect(noteId).toBe(`activity-${ids[key] ?? ''}-no-score`);
       expect(res.text).toContain(
         `<span id="${noteId}">${t(`deepLinkGrading.noScore.${reason}`, {}, 'nn')}</span>`,
       );

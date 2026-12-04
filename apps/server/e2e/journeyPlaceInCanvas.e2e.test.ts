@@ -9,10 +9,9 @@
  * (LTI-005, LTI-013), and creates the assignment's line item. A student opens the placed link and answers right
  * through the player's bridge; the grade worker's `runOnce(now)` sends 100 of 100 to that line item (LTI-012). The
  * teacher opens the same link and has **Rediger**, **Innsikt** and **Poeng til Canvas** (1 sent).
- * SPEC-DEVIATION: D-101 (amendment of 2026-11-05, S6 step 8) — J1 step 2's picker offers no «Create new» from a
- * pattern and no content bank: the Canvas side of the studio (D-098) passes to HVL's bachelor students
- * (docs/handoff/canvas-studio.md, parts 1 and 2); this test is J1's Canvas half, and the pattern part runs in the
- * portal.
+ * SPEC-DEVIATION: D-101 (amendment of 2026-11-05, S6 step 8) — the picker offers no content bank, which passes to
+ * HVL's bachelor students (docs/handoff/canvas-studio.md, part 1). This test starts from activities made in the
+ * portal; ./pickerCreateNew.e2e.test.ts runs J1 whole from the picker's «Lag ny aktivitet» (D-201).
  * The whole server with the built web app and the real content types (../test/support/realWebApp.ts).
  *
  * Spec: LTI-005, AUTH-005, LTI-012, LTI-013, LTI-006, LTI-010

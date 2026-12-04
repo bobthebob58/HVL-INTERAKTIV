@@ -18,7 +18,8 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
-| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76, 77, 78 and 79 done; 80 and 82 share pull request 3; 81 planned for pull request 4) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on `main` since pull requests #67, #68 and #69; 81 planned for pull request 4, after row CA) |
+| CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -49,16 +50,24 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *Regrouped by the owner on 2026-12-03, after pull request 2 was opened:* the three steps left go in two pull
     requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
     are written, and the first of each pull request records the grouping.
-  - *Built, pull request 3 (the targeted check with the whole accessibility suite, run once):* step 80, more colour
-    and small interaction touches, from mock-up B (the owner's choice, D-199); and step 82, «Ting å sjå på att» after
-    an activity of several tasks, after a picture to the owner (D-200, `PROD-019`).
-  - *Then, pull request 4 (one full gate):* step 81, the pieces inside a «Kolonne»: a list of every piece, Memory
-    Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the Canvas picker's
-    warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and HVL's Panopto
-    address if it has come by then (Q39).
+  - *Done, pull request 3 (the targeted check with the whole accessibility suite, run once; #69, merged on
+    2026-12-04):* step 80, more colour and small interaction touches, from mock-up B (the owner's choice, D-199); and
+    step 82, «Ting å sjå på att» after an activity of several tasks, after a picture to the owner (D-200, `PROD-019`).
+  - *Asked for by the owner on 2026-12-03 and approved on 2026-12-04, before pull request 4 (pull request 5, one
+    full gate, row CA):* step 83, «Lag ny aktivitet» in the Canvas picker, which opens the portal in a new tab and
+    brings the new activity back to the picker's list (D-201); and step 84, the pattern's guidance beside the editor
+    (D-202). The button shows in HVL's Canvas only once `feideLinking` is turned on, after Q4's test launch and the
+    acceptance checklist's step C6 (`docs/handoff/canvas-studio.md`). The same pull request handles the two
+    advisories that turned `main` red on 2026-12-04 (D-203).
+  - *Then, pull request 4 (one full gate, decisions from D-204):* step 81, the pieces inside a «Kolonne»: a list of
+    every piece, Memory Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the
+    Canvas picker's warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and
+    HVL's Panopto address if it has come by then (Q39).
   - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
-    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline).
+    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline);
+    whether the tab's published line («Aktiviteten er publisert. … Der står han øvst i lista …») should read
+    otherwise for a teacher's very first time, when the activity appears only after the picker is reopened (D-201).
   - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
     («You may start with examples from H5P.org.»); the close button of the editor's upload messages has the name
     «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
@@ -1079,7 +1088,7 @@ under the step that does it):
 | R-08 | `image-size` (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Medium | Only reachable through authenticated uploads; `SEC-002` sniffing in S2; `check:audit` fails at expiry |
 | R-09 | Lumi's npm releases lag its repository: none since 10.0.4 (2025-03-08), while `master` carries file-security work we would want (D-081) | High | Medium | Our own file security (D-003) and adapters in our code; S6 asks for a release or pins a reviewed commit (D-081); the revisit triggers in D-081. The release request is drafted for the owner to file (`docs/upstream/lumi-release-request.md`, D-112); the choice before 2027-03-27 is in `docs/handoff/lumi-path.md` |
 | R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest |
-| R-11 | `cross-spawn` 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows; accepted until 2027-01-31 (D-178) | Low | Low | No code here hands it an outside argument, and everything runs on Linux; Dependabot's 7.1.x is taken once settled, before the date |
+| R-11 | `cross-spawn` 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, and a high one for arguments on Windows (2026-12-04); both accepted until 2027-01-31 (D-178, D-203) | Low | Low | No code here hands it an outside argument, and everything runs on Linux; Dependabot's 7.1.x is taken once settled, before the date |
 
 ## Session log
 
@@ -6920,3 +6929,196 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run a11y:report -- --run                       693 passed (28 files); recorded on 6118c0c (clean)
   $ npm run a11y:report -- --check                     exit 0
   ```
+
+- **2026-12-04 · Steps 83 and 84 (D-201, D-202, D-203; LTI-005, PROD-001, AUTH-005, PED-012): «Lag ny aktivitet»
+  from the Canvas picker, and the pattern's guidance beside the editor** — pull request 5 of the plan the owner
+  approved on 2026-12-04, built before pull request 4 and as one pull request with one full gate, by the owner's
+  choice (D-201).
+  - **GitHub's results since the last entry:** pull request #69 (steps 80 and 82): on its last commit `fa2fac7`
+    «CI» 47210440286 and «Docker» 47210440035 passed, and the owner merged it as `3de2c57`. On `main` (`3de2c57`)
+    «Docker» 47278231923 and code scanning 47278231031 passed; «CI» 47278231780 failed in the part «checks» (and so
+    «Session gate»), and the daily «Advisories» run 47273592125 on `1536f97` failed too: two advisories rated high,
+    published after pull request #69's own run had passed (mongoose and cross-spawn). They are handled in this pull
+    request (D-203), since no pull request can pass the gate until they are.
+  - **The need, step 83.** A teacher in Canvas could only choose an activity that already existed; D-101 had left
+    «Lag ny» to a later project, with an in-frame design that cannot work (the Feide login's cookie is blocked in
+    Canvas's frame, and the editor needs the room). The owner chose, from mock-ups, the route where every step
+    happens in a new tab.
+  - **The change, step 83** (D-201, `LTI-005` amended, J1 and `PROD-001` in spec 00):
+    - in the picker, a box above the list, also when it is empty: «Vil du lage ein ny aktivitet?» and a link styled
+      as a button, «Lag ny aktivitet», which opens the pattern catalogue in a new tab and says so to a screen
+      reader; the address carries no Canvas token. It shows only where the platform joins Feide accounts and the
+      web app runs. Before the accounts are joined, a line says to close the window and open it again after
+      publishing, the first time;
+    - a new route, `GET /lti/deeplink/list`, answers the list region as JSON: the Canvas token only in a header,
+      the page's own checks (a «place an activity» launch by an author), never kept by a cache. The page and the
+      route render the list with one function;
+    - two small scripts in the picker ask for the list again when the teacher comes back after using the link, or
+      presses «Oppdater lista». The answer is parsed so that nothing in it runs and merged by activity, so choices
+      and focus stay; new activities say «Ny»; if nothing was chosen, the newest new one is chosen; a status line
+      says once what changed;
+    - in the new tab, every portal page shows a line that the teacher came from Canvas, kept in the tab's own
+      short-lived memory (a fixed marker, nothing personal); after publishing it says to go back to Canvas, where the
+      activity is at the top of the list. A lint rule allows browser memory in that one file only; the DPIA's
+      browser-storage row and the privacy page (`privacy.staff5`, nn, nb, en) say what it keeps;
+    - the help page's Canvas section has the four steps and the first-time note, naming the box by the server's own
+      texts.
+  - **The need, step 84.** On «Rediger», only the grey ⟦…⟧ placeholders guided the teacher; the pattern's own advice
+    was on the pattern page alone.
+  - **The change, step 84** (D-202, `PED-012`, spec 04, 135 requirements now): a panel «Rettleiing for mønsteret»
+    on «Rediger», in the portal and in Canvas, with the pattern's name, «Når passar mønsteret?», «Døme» and «Kvifor
+    det verkar» with its sources. Open beside the editor from 1280 px, folded above it on narrower screens; folding it
+    never reloads the editor. A link in its text opens a new tab and says so. In Canvas the launch names the pattern
+    for an editor only; a learner's launch never reads it.
+  - **The advisories** (D-203, `SEC-007`): mongoose (through ltijs, never connected) goes from 9.12.1 to 9.12.3, a
+    patch inside ltijs's range and past the 7-day wait; three lines of the lock file change and no manifest. The
+    second Windows-only cross-spawn advisory gets D-178's exception, to the same date, 2027-01-31; R-11 names both.
+  - **Tests first,** each run on the code as it was and kept as evidence:
+    - step 83, server: 11 of 18 tests in 9 files failed (the box, the list route's refusals, its answer and an
+      activity published after the picker opened, the error summary, the first-time line and the joined accounts);
+      the list route's cache test failed on its own first; `journeyDeviations.test.mjs` failed 2 of 6; the help
+      page's names test failed 3 of 3, the help sections 7;
+    - step 83, web: the Canvas line's test could not run (no module); the publish signal failed 1 of 2; the privacy
+      notice's tab-memory test failed 4 of 4; the lint rule's test failed 4 of 4;
+    - step 84: the launch's pattern failed (server, 1 of 6); the launch header, the panel's heading level and the
+      wiring in the portal and in Canvas failed (web, 4), and the panel's test could not run (no module);
+    - after the code review: a link in the guidance opening a new tab (1 failed), a title with a dollar sign in the
+      status (1 failed), a chosen activity the list no longer holds, and the summary's link after an update (2 of 2
+      failed).
+  - **Mutation checks** (each guard taken out makes a test fail): the scripts' come-back listeners and the launch's
+    pattern (the end-to-end journey failed each time; the Canvas «Rediger» axe case failed in both colour modes for
+    the second); the web launch reader's refusal of a pattern without the right to edit (1 failed); the server's
+    refusal to read the pattern for a learner (1 failed); the «only after the link was used» flag, against the
+    rewritten test that counts the requests (1 failed).
+  - **Reviews.**
+    - *The code review* (five points), each fixed with a test first: a link in the guidance would unload the editor,
+      or Canvas's frame, when followed in place (it opens a new tab and says so); a title with `$&` or `$'` was
+      changed in the status line (a function writes it as it is); the error summary's link kept an input that an
+      update can rebuild (it finds the input when pressed); a chosen activity pushed out of the server's newest 200
+      was removed with its choice (it stays, last and chosen; the server checks every choice when it is placed); and
+      waits that relied on timing (every poll waits up to 15 s, and a fixed 300 ms wait became a request count).
+    - *The security review:* no finding. The list route takes the token only in a header, makes the page's checks and
+      is never cached; the answer is parsed in a document that runs nothing and taken only when it is the one region;
+      the token never leaves the picker's scripts; the new tab's address has no token; the tab's memory holds a fixed
+      marker; a learner's launch never carries the pattern.
+    - *The independent second read* (read-only, repository files only): twelve points, each acted on:
+      - fixed in code, each with a test that failed first: the update status was emptied when the teacher came back
+        to an unchanged list, so the message naming the chosen activity was gone (an automatic update that finds
+        nothing now leaves it; a press is still answered; the same message twice is emptied first, so it is read out
+        again); an answer with no activities at all dropped a chosen one with the form (it stays, with its form); the
+        error summary's link could fall back to a draft that cannot be chosen (it takes the first that can); and a
+        browser that refuses the tab's memory lost the Canvas line at the first navigation (it stays while the page
+        frame does, until the next full page load);
+      - tests tightened: the focus test now focuses the item that moves and records every focus change; a test title
+        that claimed more than it checked was renamed; two tests for the guidance's untested branches (a learning
+        design that cannot be read; someone who may not edit); the end-to-end check of the Canvas line after the Feide
+        login now waits for it;
+      - documents corrected: D-201 and `apps/web/README.md` (the refusing browser), the reviewer's guide (where the box
+        shows), the meeting brief («Not built»), the server README's module map (the new files and the list route),
+        the glossary (the second use of *kjelde*, and the new texts);
+      - kept, with the reason in D-201: the published wording for a first-time teacher (the picker's first-time line
+        says to reopen; whether it should read otherwise waits on the owner), and two messages a screen reader can hear after
+        a publish, one network answer apart (no person has tried them with a screen reader yet);
+      - one half of a point did not reproduce: a press while an automatic update runs was already answered by that
+        update, with one request; a test now holds it.
+      First failures: the status test 1 of 3, the choice tests 2 of 4, the Canvas line's test 1 of 13. Mutation
+      checks: the equal-message emptying, the moved item's focus kept by `moveBefore`, and the guidance hook's
+      refusal without the right to edit (1 failed each time).
+      Its reread of the corrections found six more points, each acted on: D-201 still described the old status line
+      (rewritten); the repeat written a moment later could overwrite a newer message, or show again after a press (it
+      is cancelled at each new message and at a press: two tests, which failed first, 2 of 12, and each failed again
+      with its cancel taken out); two tests relied on a fixed delay (the stub now holds the answer until the test lets
+      it go); the question about the first-time wording was not recorded (it is under «Planned next»); the server
+      README's requirement map and a test header lacked the new files and test.
+  - **Browser tests, three ways** before the push (as written, every answer about 1.5 s late, every processor busy),
+    on the final code: the five picker files (`deepLinkRefresh`, `…Triggers`, `…Choice`, `…Status`,
+    `deepLinkPicker`), 27 tests; `axePickerCreate` and `keyboardPickerCreate`, 8; the end-to-end files
+    `pickerCreateNew` and `journeyPlaceInCanvas`, 3. All passed each time (the slowest: 238 s for the end-to-end
+    files with every answer late). An earlier round on the code before the second read passed the same way.
+  - **Texts people see (D-197).** No text that existed was changed; the steps add texts in nn, nb and en.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): the picker
+    and «Rediger» before; after, the picker with the box, with the first-time line, with the link focused and after
+    an update found a new activity; the tab's catalogue with the Canvas line; the activity page after publishing with
+    its wording; «Rediger» with the guidance open and folded.
+  - **Accessibility run (D-180):** the tab's line is in the layout every portal page shares, so the whole suite ran,
+    with the two new files (`axePickerCreate`, `keyboardPickerCreate`): 721 passed in 30 files, recorded in the
+    report on `fe64a59` with a clean tree.
+  - **Documents.** D-201, D-202 and D-203, each written first; spec 02 (`LTI-005`), spec 00 (J1, `PROD-001`, a
+    `PROD-018` note), spec 04 (`PED-012`); the DPIA's browser-storage row; `docs/assurance/compared-with-h5p.md` rows
+    12 and 14; `docs/handoff/canvas-studio.md` (its in-frame plan replaced), `canvas-acceptance.md` (check step C6),
+    the hand-off index, the meeting brief and `lumi-path.md`; `docs/EVALUATOR-GUIDE.md`; `docs/GLOSSARY.md`; the
+    README's status and count, the server README's module and requirement maps, `apps/web/README.md`, the status row
+    «CA», «Planned next» (with the owner's question on the first-time wording) and R-11; the advisory exceptions and
+    the SBOM; the count in `docs/assurance/how-it-was-built.md`; line pointers in five papers of `docs/assurance/`
+    re-pointed by `npm run pointers:fix`.
+  - **Check: the full gate** (D-160): the new list route belongs to the Canvas launch, and the privacy papers change.
+    The long runs ran on the committed code (`fe64a59`) in two parts, since one run of every part would come close to
+    this container's two-hour limit for a command. Two things in it did not go as planned:
+    - *`npm run docs:api` stopped on one warning:* a type in `deepLinkCreateOffer.ts` that describes the one database
+      read the box needs had no comment on its two members. Two comment lines were added (no code changed); then
+      `npm run docs:api`, `npm run typecheck`, `npm run lint && npm run format:check`, `npm run doc:lint`,
+      `npm run check:filesize`, `npm run pointers:check` and the tests related to that file (317 passed in 68
+      files) passed.
+    - *One server test this pull request does not touch timed out:* in
+      `test/lti/storage/PrismaLtiDatabaseManager.int.test.ts`, one test waited more than 20 s on the database during
+      the whole server run, and the file's clean-up then waited more than 10 s. The file passed alone (13 passed in
+      2 s), and again with every file of `test/lti` and `test/db` run together (627 passed in 84 files; the three
+      files of the privileged database failed as always). Neither the file, its test bed nor the storage code
+      changed in this pull request. The cause of the wait was not found; GitHub runs the file again.
+
+    Failures this container always has: four server files that need a privileged database and the seccomp PDF
+    sandbox (`DATA-010`, `DATA-007`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the same database);
+    they pass on GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (135 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                4 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0 (after the two comment lines above)
+  $ npx vitest run --project web                       941 passed (140 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     919 passed (118 files) (after this entry, see below)
+  $ npx vitest run --project design-tokens             331 passed (8 files)
+  $ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container (it
+                                                       reaches GitHub's API for this repository only), to watch
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 276 s
+  $ npm run a11y:report -- --run                       721 passed (30 files); recorded on fe64a59 (clean)
+  $ npm run a11y:report -- --check                     exit 0
+  $ npm run test:e2e                                   51 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27591 passed, 35 skipped; 2 failed in 6 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, DATA-007, MAPPE-004), and the timed-out
+                                                       LTI storage test above (LTI-002), which passed when run again
+  ```
+
+  The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+  the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
+  `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check`,
+  `npm run format:check` and `npx vitest run --project tools` were run once more and passed.
+  - **After the pull request was opened (#70):** GitHub's code scanning failed its first run with four alerts of
+    one kind, «Missing rate limiting», all in the test server the picker's browser tests start
+    (`apps/server/test/support/pickerRefreshStub.ts`): four routes read a script or the tokens stylesheet from disk
+    at each request. The server listens on this machine only, for one test file. The routes now send each file as
+    read once when the test server starts, so no route reads a file. The four browser files that use it ran three
+    ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
+    busy 10.4 s. `npm run typecheck`, `npm run lint && npm run format:check`, `npm run doc:lint`,
+    `npm run check:filesize` and `npm run pointers:check` passed.

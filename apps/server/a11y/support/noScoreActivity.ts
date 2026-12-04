@@ -10,9 +10,12 @@
  *   - The activity is the real ImageHotspots example, imported as the teacher whose launch made the ltik, so the
  *     picker lists it among the teacher's own; `remove` deletes it, so the picker's other scans list the teacher's
  *     two activities only, and ../../test/support/appTestbed.ts's cleanup would remove it with the teacher anyway.
- * Collaborators: ../axeServerPages.a11y.test.ts, ../../test/support/realWebApp.ts (`deepLink`, `tb.lti`),
+ *   - The same activity, imported after the picker opened, is the one «Oppdater lista» finds as new (D-201).
+ * Collaborators: ../axeServerPages.a11y.test.ts, ../axePickerCreate.a11y.test.ts,
+ *   ../keyboardPickerCreate.a11y.test.ts, ../../test/support/realWebApp.ts (`deepLink`, `tb.lti`),
  *   ../../test/support/realPackages.ts.
- * Tests: apps/server/a11y/axeServerPages.a11y.test.ts
+ * Tests: apps/server/a11y/axeServerPages.a11y.test.ts, apps/server/a11y/axePickerCreate.a11y.test.ts,
+ *   apps/server/a11y/keyboardPickerCreate.a11y.test.ts
  */
 import { join } from 'node:path';
 import { asAccountUser } from '../../src/h5p/HvlH5pUser.js';

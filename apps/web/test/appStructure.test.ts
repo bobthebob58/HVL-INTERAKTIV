@@ -1,8 +1,8 @@
 /**
  * Tests that the web app stays a rendering layer: no route handlers, server actions, middleware or API routes, so
  * every data request goes through Express's checks (D-068); no inline script or style, no third-party address and no
- * browser storage in its sources (D-070, DATA-011, LTI-003); and every page S4 and S5 promise exists (S5: the studio's
- * pages, D-089).
+ * browser storage in its sources but the tab's fixed «came from Canvas» marker (D-070, DATA-011, LTI-003, D-201); and
+ * every page S4 and S5 promise exists (S5: the studio's pages, D-089).
  *
  * Spec: AUTH-003, LTI-003, DATA-011, UD-006
  */
@@ -81,8 +81,11 @@ describe('[DATA-011] the web app’s sources stay first-party and nonce-safe', (
     expect(matching(/<script\b|dangerouslySetInnerHTML|\bstyle=\{/)).toEqual([]);
   });
 
-  it('[LTI-003] never touches browser storage or cookies, where an ltik could be kept', () => {
-    expect(matching(/\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/)).toEqual([]);
+  it('[LTI-003] touches browser storage only to keep the fixed «came from Canvas» marker, never an ltik', () => {
+    // WHY: that file keeps one fixed value in the tab's memory (D-201, ./features/canvasReturn.test.tsx).
+    expect(matching(/\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/)).toEqual([
+      'src/features/canvasReturn/canvasReturnFlag.ts',
+    ]);
   });
 
   it('[UD-006] frames H5P pages only through the titled H5pFrame component', () => {

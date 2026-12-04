@@ -65,7 +65,7 @@ export const PRIVACY_SECTIONS: readonly TextSection[] = [
     kind: 'paragraphs',
     // PRIVACY: staff names are visible to colleagues through co-author search and the bank (D-090, D-091, DATA-006), and
     // to admins on the admin page, who may hand activities over; an archived activity goes after 30 days (D-181, D-182).
-    texts: ['privacy.staff1', 'privacy.staff2', 'privacy.staff3', 'privacy.staff4'],
+    texts: ['privacy.staff1', 'privacy.staff2', 'privacy.staff3', 'privacy.staff4', 'privacy.staff5'],
   },
   { heading: 'privacy.safetyHeading', kind: 'paragraphs', texts: ['privacy.safety1', 'privacy.safety2'] },
   { heading: 'privacy.problemHeading', kind: 'paragraphs', texts: ['privacy.problem1'] },
