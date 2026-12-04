@@ -24,11 +24,14 @@ be resumed where they left off.
 > 2026-12-02. Since 2026-12-03 the owner's requests after the old app was read again are being built (steps
 > 76–82, PROGRESS.md row «CO»): first, a teacher's `.h5p` file from H5P.com comes in when its content types have
 > our versions, and the publish check names a video the pages will not play (steps 76, 77 and 79); then a fuller
-> help page, which says which content type suits what and how to use an activity in Canvas (step 78); both are on
-> `main` (pull requests #67 and #68, merged on 2026-12-03). Next, in one pull request: HVL's signal colours on the
-> start page and the activity page, with small answers to the pointer that move nothing on a device that asks for
-> less motion (step 80); and «Ting å sjå på att», a short list under a finished activity of the tasks that were not
-> quite right, built in the student's own browser from what H5P reports, with nothing sent or stored (step 82).**
+> help page, which says which content type suits what and how to use an activity in Canvas (step 78); then HVL's
+> signal colours on the start page and the activity page, with small answers to the pointer that move nothing on a
+> device that asks for less motion (step 80), and «Ting å sjå på att», a short list under a finished activity of the
+> tasks that were not quite right, built in the student's own browser from what H5P reports, with nothing sent or
+> stored (step 82). All are on `main` (pull requests #67 and #68 of 2026-12-03, and #69 of 2026-12-04). Now, in one
+> pull request before step 81: «Lag ny aktivitet» in Canvas's picker, which opens the portal in a new tab to make an
+> activity from a pattern, after which the picker's list shows it, ready to place (step 83); and the pattern's
+> guidance beside the editor on **Rediger** (step 84).**
 > The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
@@ -89,7 +92,7 @@ be resumed where they left off.
 
 ## How the specification is organised
 
-The specification has **134 numbered requirements** (e.g. `SEC-001`), each with a priority
+The specification has **135 numbered requirements** (e.g. `SEC-001`), each with a priority
 (MUST / SHOULD / COULD), the build session that delivers it, testable acceptance criteria, and a
 verification method. The code must quote these IDs in file headers and test titles. That lets
 anyone trace a requirement to its implementation and its tests:

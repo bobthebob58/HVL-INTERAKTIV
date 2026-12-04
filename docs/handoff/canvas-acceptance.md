@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **For** | HVL's bachelor students and TeCopp, against ALU's Canvas test instance; never a course with real students |
-| **Decisions** | D-101 and its amendment of 2026-11-05; the facts it confirms come from D-049 (the mocks), D-050, D-051, D-061, D-063, D-102, D-104, D-105 |
+| **Decisions** | D-101 and its amendment of 2026-11-05; the facts it confirms come from D-049 (the mocks), D-050, D-051, D-061, D-063, D-102, D-104, D-105, D-201 |
 | **Reference** | [docs/reference/canvas-platform-values.md](../reference/canvas-platform-values.md) (the values and their sources; §10 lists what only TeCopp can tell) |
 | **Automated half** | [apps/server/live/](../../apps/server/live/README.md), run in step H |
 | **Questions it answers** | Q3, Q4, Q8, Q13; the *(verify)* marks of spec 02 and of `tools/mock-platform` |
@@ -53,6 +53,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 | C3 | In C2's picker, look at an activity that never sends a score (an ImageHotspots, say) | The picker's no-score notice shows; that proves the server saw the graded placement | `canvasIdTokens.mjs` (`https://www.instructure.com/placement`, else `hvl_placement`) | Q13 |
 | C4 | In `link_selection`, try to pick two activities | Canvas's claim decides: several items only when `accept_multiple` is `true` (the code says true, the documentation says one, canvas-platform-values.md §11) | `ltiVocabulary.mjs`, `canvasIdTokens.mjs` | `LTI-005` |
 | C5 | As an admin, the rich content editor's button (`editor_button`, visible to admins only) | The picker opens; the inserted link launches | `ltiVocabulary.mjs` (`acceptedItemTypes`) | `LTI-005` |
+| C6 | After G1, with `"feideLinking": true` on the **test** platform: in C2's picker, use «Lag ny aktivitet»; in the new tab, sign in with Feide, make an activity from a pattern and publish it; go back to the Canvas tab | The link opens an ordinary new tab on the pattern catalogue, whose address holds no ltik, with the line «Du kom hit frå Canvas»; back in Canvas the list updates itself, marks the activity «Ny» and chooses it; placing it gives C2's column. If the link does not open a tab, or the activity does not appear, set `feideLinking` back to false and report it | `pickerCreateFlow.ts` (the new tab), `canvasIdTokens.mjs` (`$Canvas.user.loginId`) | `LTI-005`, Q4, D-201 |
 
 ## D. Grades
 
@@ -118,6 +119,7 @@ The steps are in [dynamic-registration.md](dynamic-registration.md), "Tests it n
 | C3 | | | |
 | C4 | | | |
 | C5 | | | |
+| C6 | | | |
 | D1 | | | |
 | D2 | | | |
 | D3 | | | |
