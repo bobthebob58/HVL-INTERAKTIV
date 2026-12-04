@@ -91,7 +91,7 @@ export const UPSTREAM_FINDINGS: readonly UpstreamFinding[] = [
       'unstyles them and dropping the link drops Enter; a content type is a role="button" <li> (Space uses it) ' +
       'holding its own "Details" button, and no attribute separates the two without removing one control',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-memory-game/blob/8f3591a2df181d71e4b6c5ca1a606134204e489f/src/scripts/memory-game.js#L574-L577 (1.3.51). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
+  // UPSTREAM: https://github.com/h5p/h5p-memory-game/blob/8f3591a2df181d71e4b6c5ca1a606134204e489f/src/scripts/memory-game.js (1.3.51, the block under its comment «Add status bar»). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
   {
     ruleId: 'definition-list',
     html: /^<dl class="h5p-status">/,

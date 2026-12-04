@@ -7126,3 +7126,142 @@ Append one entry per session: date, session, what was done, gate output, and any
     ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
     busy 10.4 s. `npm run typecheck`, `npm run lint && npm run format:check`, `npm run doc:lint`,
     `npm run check:filesize` and `npm run pointers:check` passed.
+
+- **2026-12-04 · Step 81 and the picker's warning (D-204, D-205; H5P-002, LTI-012, PROD-018, UD-030): the pieces
+  inside a «Kolonne» listed and tested, Memory Game offered, three pieces refused by name, and a note for a
+  «Kurspresentasjon» that sends no score** — pull request 4 of the plan of 2026-12-03.
+  - **GitHub's result for the last pull request (#70, steps 83 and 84):** on its last commit `211e7f9`, «Session
+    gate» (CI), the Docker check and the pull request's own run all passed; the owner merged it as `11dad85`.
+  - **The need.** The plan of 2026-12-03 said that Memory Game and Timeline could already be put inside a «Kolonne».
+    Read again in the code, they could not: the editor offers only installed pieces, and none of the ten seed
+    packages holds them. No list said which piece each container offers, and a refused save named the piece by its
+    code name («H5P.DragQuestion»). The Canvas picker warned about three kinds of activity that send no score, but
+    not about a «Kurspresentasjon» whose summary slide is hidden, or one in active-surface mode, which never sends
+    a score.
+  - **What changed.**
+    - *A test round first.* Memory Game, Timeline, Iframe Embedder and «Finn klikkpunktet» were each played inside
+      a «Kolonne» with six checks (keyboard, names and axe, 320 px, reduced motion, other origins, what it reports).
+      The owner saw the table and pictures and chose: Memory Game offered; the other three refused (D-204's
+      amendment holds the table).
+    - *Memory Game is offered.* The «Kolonne» seed package installs it with Timer and the sound recorder's editor
+      part, read from a new register, `tools/h5p-libraries/piece-register.json`, which lists every piece the six
+      containers name with one status (tested, untested, not installed, refused). A server test holds the register
+      equal to the seed packages and the refusal list.
+    - *No sound recording in the editor.* The editor's semantics hook removes H5P's «record audio» tab from every
+      field; a teacher can upload a sound, not record one.
+    - *Three more pieces refused,* also after an administrator installs them: Timeline, Iframe Embedder and «Finn
+      klikkpunktet» join `EXCLUDED_SUB_CONTENT`. A refused save or copy now names the piece as the editor's list
+      does («Tidslinje», «Timeline»), in nn, nb and en, on every route that can refuse it.
+    - *The picker's note.* A «Kurspresentasjon» placed with points gets a note when «Skjul samandrag» is on and no
+      slide holds a «Tekstfelt som kan eksporterast», or when it is in active-surface mode. The picker fetches only
+      the settings that decide a reason, not the whole activity. The help page's Canvas note says the same.
+  - **Tests first** (each run on the code before the change, then passing after):
+    - the refusals, the named message and the recorder: 9 failed, 21 passed, in 5 files;
+    - the register and the package builder: the register's module did not exist, and 2 of the builder's 4 tests
+      failed;
+    - the picker's note: 6 failed, 18 passed (the rule, the notice in three languages, the five texts);
+    - a browser probe played four presentations in full Chromium: «Skjul samandrag» sends no root score; with a
+      «Tekstfelt som kan eksporterast» the summary slide comes back and sends it; in active-surface mode the
+      summary slide is not reached, and with a «Gå til lysbilete» link it is reached and still sends nothing;
+    - Memory Game's permanent tests (`memoryGame.browser.int.test.ts`, `a11y/memoryGame.a11y.test.ts`) and the
+      editor's list in the real editor (`columnPieceList.browser.int.test.ts`).
+  - **Reviews.**
+    - *Code review* (4 findings, all fixed): a refused piece was named only on the H5P router, not on the app's
+      `/api` and `/h5p` handlers (a copy of an older activity named «H5P.Timeline»); the picker read every
+      presentation's whole content to decide its note; the probe waited a fixed second between slides; two comments
+      read like a diary.
+    - *Security review:* nothing found. The piece name is only looked up in HVL's own texts and leaves the server in
+      a JSON body; the picker's query binds its values and reads only the requesting teacher's own activities.
+    - *Independent second read* (10 points, all acted on, then 5 more on its re-read): the notes' wording now names
+      «oppsummeringslysbiletet» as the editor does and says active-surface mode «aldri» sends a score; the help
+      page's note gained that sentence; D-204's licence paragraph and a «not by colour alone» paragraph; D-205's
+      reason for active surface, with the upstream code lines; spec 01's refused list, `H5P-002` and `H5P-003`; spec
+      02's `LTI-012`; a test that an older installed version offers no piece the newest does not; the builder's test
+      of an added piece's own dependencies; and one test that relied on the order rows come back.
+  - **Browser tests, three ways** before the push (as written, every answer about 1.5 s late, every processor
+    busy), on the final code: `memoryGame.browser.int.test.ts` (2 tests), `columnPieceList.browser.int.test.ts` (2),
+    `hvlFeedbackHotspot.browser.int.test.ts` (2), `coursePresentationSummary.browser.int.test.ts` (4) and
+    `a11y/memoryGame.a11y.test.ts` (5). All passed each time; the slowest was the accessibility file with every
+    answer late, 92 s. One run found a fault first: with every answer late, the editor's piece list was read while
+    H5P still showed its one «Loading...» option. The test now waits until the list holds a piece with a version,
+    and then passed all three ways (24 s, 51 s and 45 s).
+  - **Texts people see (D-197).** The refusal message names the piece by its title; no browser, end-to-end or
+    accessibility test reads that text. The picker's two new notes and the help sentence are new texts.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): each of the
+    four pieces in the test round; the editor's piece list before and after; the picker with the new note.
+  - **Accessibility run (D-180):** the «Kolonne» seed package changes what every «Kolonne» loads, so the whole suite
+    ran, with the new file `memoryGame.a11y.test.ts`: 726 passed in 31 files, recorded in the report on `c1739f0`
+    with a clean tree. The report now lists the game's status bar (a list of two values without their names, 6 scans)
+    under the known H5P problems, as the register records it.
+  - **Documents.** D-204 and D-205, each written first, with their amendments; spec 01 (`H5P-002`, `H5P-003`, the
+    refused list) and spec 02 (`LTI-012`); `docs/assurance/compared-with-h5p.md` row 4; the runbook's review of a
+    library before it is installed; the glossary; the README's status, the meeting brief and the hand-off index;
+    the status row «CO» and «Planned next»; line pointers in two papers re-pointed.
+  - **Check: the full gate** (D-160): the picker belongs to the grade path, the seed packages change what the player
+    runs, and the refused-pieces row in the security paper changes. The long runs ran on the committed code
+    (`c1739f0`) in two parts, since one run of every part would come close to this container's two-hour limit for a
+    command. `npm run a11y:report -- --check` failed in the short checks, as it should: the new accessibility file
+    changes what the report lists, and the report is written by the whole suite's run, which came later. After that
+    run it passed. Then `npm run pointers:check` failed on the rebuilt report: the register's new entry linked to
+    the game's code with a line anchor (`#L574-L577`), which the check reads as lines named in words. The link now
+    names the file at the pinned commit and the place by the code's own comment («Add status bar»), as the other
+    entries do. The report was rebuilt from the recorded run (`npm run a11y:report`); `npm run pointers:check`,
+    `npm run a11y:report -- --check`, `npm run doc:lint`, ESLint and Prettier on the register file, and the two
+    accessibility files that read the register and the documents (8 passed) passed.
+
+    One server test this pull request does not touch timed out: in
+    `test/auth/identity/accountLinking.int.test.ts`, the test that `feide_login` is never stored with the launch
+    waited more than 20 s during the whole server run. The file passed alone (7 passed in 4 s), and again with every
+    file of `test/auth`, `test/lti` and `test/db` run together (1086 passed in 125 files; the three files of the
+    privileged database failed as always). Neither the file, its test bed nor the sign-in code changed in this pull
+    request. As with the LTI storage test in the entry before, the cause of the wait was not found; GitHub runs the
+    file again.
+
+    Failures this container always has: four server files that need a privileged database and the seccomp PDF
+    sandbox (`DATA-010`, `DATA-007`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the same database);
+    they pass on GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer points at its recorded text (after the fix above)
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (135 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                4 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       942 passed (140 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     924 passed (119 files) (after this entry, see below)
+  $ npx vitest run --project design-tokens             331 passed (8 files)
+  $ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container; new
+                                                       to watch: @lumieducation/h5p-server 11.0.4 is out (we pin 10.0.4)
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 265 s
+  $ npm run a11y:report -- --run                       726 passed (31 files); recorded on c1739f0 (clean)
+  $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  $ npm run test:e2e                                   51 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27634 passed, 35 skipped; 2 failed in 6 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, DATA-007, MAPPE-004), and the timed-out
+                                                       account-linking test above (AUTH-005), which passed when run again
+  ```
+
+  The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+  the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
+  `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check`,
+  `npm run format:check` and `npx vitest run --project tools` were run once more and passed.
