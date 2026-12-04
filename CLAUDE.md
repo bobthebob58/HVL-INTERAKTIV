@@ -30,6 +30,8 @@
   `WHY:` `SECURITY:` `PRIVACY:` `A11Y:` `PEDAGOGY:` `UPSTREAM:` `SPEC-DEVIATION:`; test titles start with `[REQ-ID]`.
 - **File size:** ≤ 200 lines per source file, one responsibility, explicit names (no `utils.ts`).
 - **Deviation:** if you must deviate from a spec, add a `docs/DECISIONS.md` entry first, then mark the code.
+- **Writing for a first-time reader (DOC-015, DOC-016):** documents and comments describe the present and give
+  reasons in words; the build's history goes only in `PROGRESS.md` and `docs/DECISIONS.md` (§7).
 
 ## 2. TECH STACK AND MONOREPO MAP
 
@@ -135,3 +137,23 @@ Operational rules:
 - How to document code: `docs/DOCUMENTATION-STANDARD.md` · How reviewers check it: `docs/EVALUATOR-GUIDE.md`
 - Requirement → code → test: `docs/TRACEABILITY.md` (generated; never edit by hand)
 - HVL inputs (brand, læringsdesign model, mappe criteria, Feide, Canvas, seed packages): `docs/reference/`
+
+## 7. WRITING FOR A FIRST-TIME READER
+
+The documents and the code are read by people who did not follow the build: an HVL developer, an IT security
+reviewer, a Canvas administrator, the students who take the project on (DOC-015, DOC-016, D-206).
+
+- **The present, not the history.** Documents and comments say what is there now and why. Who asked for something,
+  when, and in which step or pull request it came goes only in `PROGRESS.md` and `docs/DECISIONS.md`. The README and
+  the hand-off pages are edited in place, and only when what the service does, or what HVL must do, changes.
+- **Plain, direct English.** Keep a standard technical term where avoiding it would make the sentence longer or
+  vaguer; write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM); explain a Norwegian term or screen
+  label in English on first use, as `docs/GLOSSARY.md` does.
+- **Say how a thing runs.** For a feature, a check or an automated job: who sets it up or starts it, when it runs and
+  what happens when it fails.
+- **Reasons in words.** A decision or requirement number follows a plain statement of what it says, never replaces
+  it. No link a reader outside the project cannot open.
+- **Checked against the code.** Every claim in a document or comment is true of the code as it stands.
+- **The check.** `npm run doc:lint` (`buildHistory`) refuses build history and private links in the entry pages and
+  holds every other file to its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink. A
+  change of comments only is proved with `npm run check:comment-only -- --base <commit>`.

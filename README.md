@@ -3,103 +3,174 @@
 **Short, accessible, interactive learning activities for asynchronous study at Høgskulen på
 Vestlandet (HVL), with feedback to teachers before the next class.**
 
-HVL Interaktiv is an open-source service built on H5P, in development. A teacher takes one learning outcome,
-picks a research-based *pattern* (for example "an 8-minute video with three retrieval checks" or "a
-clinical dilemma with three decisions"), and builds it in under 30 minutes. The teacher then places
-it in Canvas and, before the next seminar, sees which misconceptions to address. Students get short
-activities that explain *why* an answer is wrong, work with screen readers and on phones, and can
+HVL Interaktiv is an open-source service, in development, built on H5P (an open format for interactive learning
+content). A teacher takes one learning outcome, picks a research-based *pattern* (for example "an 8-minute video with
+three retrieval checks" or "a clinical dilemma with three decisions") and builds the activity from it, aiming for
+under 30 minutes. The teacher places it in Canvas and, before the next seminar, sees which misconceptions to address.
+Students get short activities that explain *why* an answer is wrong, work with screen readers and on phones, and can
 be resumed where they left off.
 
-> **Status (2026-12-02): Sessions 1–6 passed their gates (Session 6, the last planned one, on 2026-11-06). A security
-> audit followed; its repairs, updates and follow-ups took 39 steps (2026-11-20 to 2026-11-28), and 36 steps of
-> improvements came after (2026-11-28 to 2026-12-02): problem reporting, the privacy notice made true, Nynorsk and
-> Bokmål in H5P's editor and player, the browser's own dialogs, the phone's text size, tables that keep their first
-> column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the
-> same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose
-> figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the
-> owner's mock-ups, a preview of the pages with sample data for Codespaces (step 66a), and the software factory: a
-> weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them
-> (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs (steps 69–75).
-> Steps 1–75 are on `main`, with the preview; GitHub's check passed on their last pull request, #66, on
-> 2026-12-02. Since 2026-12-03 the owner's requests after the old app was read again are being built (steps
-> 76–82, PROGRESS.md row «CO»): first, a teacher's `.h5p` file from H5P.com comes in when its content types have
-> our versions, and the publish check names a video the pages will not play (steps 76, 77 and 79); then a fuller
-> help page, which says which content type suits what and how to use an activity in Canvas (step 78); then HVL's
-> signal colours on the start page and the activity page, with small answers to the pointer that move nothing on a
-> device that asks for less motion (step 80), and «Ting å sjå på att», a short list under a finished activity of the
-> tasks that were not quite right, built in the student's own browser from what H5P reports, with nothing sent or
-> stored (step 82). All are on `main` (pull requests #67 and #68 of 2026-12-03, and #69 of 2026-12-04), with two
-> steps asked for on 2026-12-04: «Lag ny aktivitet» in Canvas's picker, which opens the portal in a new tab to make
-> an activity from a pattern, after which the picker's list shows it, ready to place (step 83), and the pattern's
-> guidance beside the editor on **Rediger** (step 84; pull request #70). Now, in one pull request: after a test
-> round, «Minnespel» (Memory Game) can be put inside a «Kolonne», while «Tidslinje», «Innbygging med iframe» and
-> «Finn klikkpunktet» are refused, by the name the editor shows; a register lists every piece the six types that
-> hold pieces offer, and a test holds it (step 81); and Canvas's picker warns when a «Kurspresentasjon» will send no
-> score.**
-> The server (`apps/server`) runs the H5P engine with the
-> ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
-> app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P
-> theme, and (S5) the læringsdesign studio: the guide, the patterns, the planner, sharing with co-authors and the
-> content bank, and the pedagogisk mappe export. Session 6 added the xAPI → Canvas grade bridge, teacher insight as
-> an **Innsikt** tab with groups of fewer than five learners hidden, the privacy jobs (the yearly purge,
-> data-subject requests), deployment and operations (Docker images, a separate origin for user files, virus
-> scanning, backups, the runbook), the conformance report, HVL's Nynorsk and Bokmål texts for H5P's own buttons,
-> problem reporting for the pilot, the drafts of the reports owed upstream, and end-to-end tests of the five user
-> journeys and accessibility tests of every new view. Canvas and Feide are tested against mocks only, and HVL must
-> still verify what needs its own Canvas, Feide, servers or people: the 200-learner load test, the restore drill,
-> the manual assistive-technology run and the data protection officer's review. The **[hand-off
-> index](docs/handoff/README.md)** lists that, and what Session 6 does not reach, for HVL's bachelor students in
-> programming (spring 2027), who take the project on (D-101). For a first meeting about a test Canvas and a test
-> server, the **[meeting brief](docs/handoff/meeting-brief.md)** is the short way in. Build progress, what is open
-> and every gate's output are in [PROGRESS.md](PROGRESS.md); the [Evaluator Guide](docs/EVALUATOR-GUIDE.md) says how
-> to check it, and its limitations say what is not verified yet.
+## Quick start
 
----
+To look at the pages with sample data, with nothing else running (Node.js 24):
+
+```bash
+npm ci
+npm run preview:web    # then open http://localhost:3000/__preview
+```
+
+To run the whole system against a mock Feide and a mock Canvas with made-up users, follow «How to run» in
+[apps/server/README.md](apps/server/README.md) (Node.js 24 and Docker), or open it in GitHub Codespaces
+([.devcontainer/README.md](.devcontainer/README.md)).
+
+## Current status
+
+- **Built:** the H5P engine with ten content types, sign-in with Feide (the Norwegian education sector's login),
+  Canvas launches and Canvas's activity picker (LTI 1.3), the check before publishing, the learning-design studio,
+  teacher insight, formative scores sent to Canvas, the privacy jobs, and the files to deploy and run it. The
+  [hand-off index](docs/handoff/README.md) §1 says what each area does and where to start reading.
+- **Not built:** installing the tool in Canvas from one address (`LTI-009`, designed only), and the Canvas side of the
+  studio: the content bank and a copy of an activity inside Canvas's picker ([hand-off index](docs/handoff/README.md)
+  §3).
+- **Tested against mocks only:** no test has yet run against a real Canvas or a real Feide; the tests use mocks,
+  mostly the mock platform in `tools/mock-platform`. A test installation at HVL would be the first contact with the
+  real ones.
+- **Made-up data only.** A pilot with real students waits, among other things, for the data protection officer's
+  approval, a security review by a person, the *ROS-analyse* (HVL's risk and vulnerability analysis), an operations
+  agreement and ALU's review of the studio's draft texts.
+- **No person has reviewed the code.** An AI assistant (Claude) wrote the code, the tests and every review, so treat
+  each test as a claim to check. [human-review.md](docs/assurance/human-review.md) is the plan for people's review.
+- **HVL must still verify** what needs its own Canvas, Feide, servers or people, such as a load test with 200
+  learners, a restore drill, a manual test with assistive technology, and the data protection officer's review.
+- **Scores are formative only.** H5P calculates them in the learner's browser, so they are never exam evidence. By
+  default the Canvas assignment's name ends in «(formativ)» (formative).
+- **Who takes it on:** HVL's bachelor students in programming, in spring 2027.
 
 ## What it does for teachers and students
 
 | For teachers | For students |
 |---|---|
-| Start from **nine learning-design patterns** for *forarbeid*, *mellomarbeid* and *etterarbeid*, not a blank editor | Short, focused activities with **explanatory feedback** |
-| Use **ten curated H5P content types**, chosen for pedagogical value and accessibility | **Resume** on any device; unlimited retries in practice activities |
-| A **pre-publish check** catches missing alt text and captions, and nudges towards good design | Works with **keyboard, screen readers and 320 px phones** (WCAG 2.2 AA) |
-| **Before-the-seminar insight**: hardest questions, most common wrong answers, anonymised | **Nynorsk** by default, plus Bokmål and English |
-| Place activities in **Canvas** with one click (LTI 1.3 Deep Linking); optional formative grades | **Privacy**: pseudonymous; teachers never see individual answers |
-| **Pedagogisk mappe export** documents designs and their reasoning for merit and promotion applications | |
+| Start from **nine learning-design patterns**, sorted by phase: *forarbeid* (pre-work before a session), *mellomarbeid* (work between sessions) and *etterarbeid* (follow-up after a session), instead of a blank editor | Short, focused activities with **feedback that explains** the answer |
+| Use **ten H5P content types**, chosen for their teaching value and accessibility | **Continue where they left off**, on another device too when they come in the same way (the same Canvas course, or the portal) |
+| A **check before publishing** stops a missing alternative text or missing captions until fixed or explained, and suggests better design without blocking | Works with a **keyboard, screen readers and phones 320 px wide**; the aim is WCAG 2.2 AA |
+| **Insight before the seminar**: the hardest questions and the most common wrong answers, with no names, and numbers about one to four learners hidden | **Nynorsk** by default, plus Bokmål and English |
+| Place activities in **Canvas** from its activity picker, with optional formative scores in Canvas's gradebook | **Privacy**: stored under a pseudonym; teachers never see one student's answers |
+| Export a **pedagogisk mappe** (teaching portfolio) that documents designs and their reasoning, for merit and promotion applications | **«Ting å sjå på att»** («Things to look at again»): under a finished activity, the tasks that were not quite right, built in the browser and never sent |
+
+## How some things work
+
+**Privacy, insight and scores.** A learner's answers, saved progress and grade jobs are stored under a pseudonym: a
+keyed hash (HMAC-SHA256) of their Feide ID or Canvas user ID, made with a secret that changes each academic year. No
+learner's name, e-mail address or Feide ID is stored. Insight shows teachers only totals per question and per answer,
+never one learner's row: a count of one to four learners, or a rate about fewer than five, is hidden (shown as «< 5»;
+five is the default group size), and so is any other number that would let a hidden one be worked out. Scores are
+separate. When a teacher adds an activity as a Canvas assignment, the server reads each learner's results by the same
+pseudonym and sends that learner's current score to Canvas's own gradebook, again after each new result, where the
+course's teachers already see each student. To address it, the server keeps the learner's Canvas user ID encrypted in
+the grade queue, and clears it 30 days after the score is sent. Canvas gets the score, never the answers. Once a year
+a purge deletes the answers, saved progress and grade jobs of past academic years, and HVL then destroys that year's
+secret, so what is left of that year's pseudonymous data can no longer be linked to a person.
+
+**What the check before publishing blocks.** The «Sjekk og publiser» tab («Check and publish») sorts its findings
+into errors, warnings and hints, each marked by an icon and a word, never by colour alone. Five kinds are errors: an
+image without a real alternative text, a video without captions, pattern guidance left in ⟦…⟧ brackets (or an empty
+required video or image), a video at an address the player will not load, and an activity too large to check. An
+error blocks publishing until it is fixed, or until the teacher writes a reason for it; a reason covers that one
+error for 14 days. Warnings and hints never block: the accessibility warnings (vague link text, skipped heading
+levels and similar) and the eleven learning-design hints (a video over 15 minutes, more than 15 questions in a set
+and similar) only advise. The server checks the stored activity again on every publish and never trusts the
+browser's findings.
+
+**Administrators, archiving and handing over.** A person is an administrator when their Feide ID is listed in the
+server setting `ADMIN_FEIDE_IDS` and they sign in with Feide as an HVL member; a launch from Canvas never makes anyone
+an administrator. On the admin page (`/admin`) an administrator sees every activity with its owner, and can archive,
+restore and hand over any of them; only an administrator may install or update H5P content types. The role by itself
+gives no access to learners' answers or to insight. Handing over makes another HVL staff member the owner, and the
+activity's Canvas links keep working. Deleting an activity archives it: it is hidden at once (only its owner's list of
+archived activities, «Arkivert», and the admin page still show it), its owner or an administrator can restore it for
+30 days, and then an hourly job removes it with its saved progress and results.
+
+**The software factory.** A few automated jobs keep the project's facts in view
+([software-factory.md](docs/ops/software-factory.md)). Every Monday GitHub's «Weekly facts» workflow lists newer
+releases of the pinned packages, dates that are due (security exceptions, certificates, keys) and whether `main`'s
+protection rules still hold; when something needs a decision the run fails, so GitHub sends its notice of a failed
+run. A monthly health report is written with the same tools. A problem report from the pilot reaches HVL's support by
+e-mail; support files a ticket without the reporter's name or address, and a fixed check (`tools/ticket-check`)
+refuses any ticket that still holds personal data before an AI assistant reads it to reproduce the problem and
+propose a fix as a pull request.
+
+**Reports owed upstream.** [docs/upstream/](docs/upstream/README.md) holds drafts of the bug and accessibility reports
+this project owes the projects it builds on: Lumi's H5P server and H5P's content types. A person files them; security
+reports are kept out of this public repository until the vendor has a fix.
 
 ## Documentation map
 
+**Getting started**
+
 | If you want to… | Read |
 |---|---|
-| **Read everything in a browser**, with a searchable list of requirements | `docs/site/index.html`, generated by `node tools/spec-site/buildSpecSite.mjs`. A published copy is at https://claude.ai/artifact/1E9eCZdTZ1RKU98fH9fNDf (private until its owner shares it) |
-| **Try it in GitHub Codespaces**: only the pages with sample data (works in the browser), or the whole system against the mock Feide and Canvas | [.devcontainer/README.md](.devcontainer/README.md); the preview alone: `npm run preview:web` ([tools/web-preview](tools/web-preview/README.md)) |
-| Understand the product, users and pedagogy | [docs/specs/00-product-and-pedagogy.md](docs/specs/00-product-and-pedagogy.md) |
-| Review the H5P engine and upload security | [docs/specs/01-h5p-core128.md](docs/specs/01-h5p-core128.md) |
-| Review Feide login, Canvas LTI 1.3 and grade sync | [docs/specs/02-auth-feide-lti13.md](docs/specs/02-auth-feide-lti13.md) |
-| Review accessibility, theme and the validator | [docs/specs/03-hvl-wcag-theme.md](docs/specs/03-hvl-wcag-theme.md) |
-| Review the learning-design studio and portfolio export | [docs/specs/04-laeringsdesign-page.md](docs/specs/04-laeringsdesign-page.md) |
-| Review teacher insight and data protection | [docs/specs/05-analytics-privacy.md](docs/specs/05-analytics-privacy.md) |
-| **Evaluate the code** against the specs | [docs/EVALUATOR-GUIDE.md](docs/EVALUATOR-GUIDE.md) |
-| Know how code must be documented | [docs/DOCUMENTATION-STANDARD.md](docs/DOCUMENTATION-STANDARD.md) |
-| See which requirements are planned, in code or tested | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) |
-| See why things were decided, including corrections to the original plan | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Read every document in a browser, with a searchable list of requirements | `docs/site/index.html`, built by `node tools/spec-site/buildSpecSite.mjs` |
+| Try the pages, or the whole system, in GitHub Codespaces | [.devcontainer/README.md](.devcontainer/README.md); the preview alone: [tools/web-preview](tools/web-preview/README.md) |
 | Look up a Norwegian term | [docs/GLOSSARY.md](docs/GLOSSARY.md) |
-| Supply HVL reference material | [docs/reference/README.md](docs/reference/README.md) |
-| **Take over the project** (HVL's bachelor students, spring 2027): what is done, what needs HVL, what passes to you | [docs/handoff/README.md](docs/handoff/README.md) |
-| **Prepare a first meeting** about a test Canvas and a test server (an HVL developer, the Canvas team): where it stands, what each is asked for, what to decide | [docs/handoff/meeting-brief.md](docs/handoff/meeting-brief.md) |
-| **Decide whether to host it** (HVL IT): the staged request, architecture, threat model, a draft ROS-analyse, what has had no human review, and the SBOM; drafts for IT to correct | [docs/assurance/README.md](docs/assurance/README.md) |
-| Run it in production: image, deployment checklist, backups, ClamAV, the yearly purge | [docs/ops/README.md](docs/ops/README.md) |
-| Report a problem found in the pilot (testers, in Nynorsk) | [docs/testing/rapportere-problem.md](docs/testing/rapportere-problem.md); maintainers: [docs/testing/labels-and-triage.md](docs/testing/labels-and-triage.md) |
+
+**Teachers and ALU** (HVL's unit for the development of learning and teaching)
+
+| If you want to… | Read |
+|---|---|
+| Understand the product, its users and its pedagogy | [docs/specs/00-product-and-pedagogy.md](docs/specs/00-product-and-pedagogy.md) |
+| Review the learning-design studio and the portfolio export | [docs/specs/04-laeringsdesign-page.md](docs/specs/04-laeringsdesign-page.md) |
+| Edit the patterns, phases and guide texts (no code) | [content/README.md](content/README.md) |
+
+**Developers and reviewers**
+
+| If you want to… | Read |
+|---|---|
+| Evaluate the code against the specification | [docs/EVALUATOR-GUIDE.md](docs/EVALUATOR-GUIDE.md) |
+| Review the H5P engine and upload security | [docs/specs/01-h5p-core128.md](docs/specs/01-h5p-core128.md) |
+| Review Feide sign-in, Canvas LTI 1.3 and the scores sent to Canvas | [docs/specs/02-auth-feide-lti13.md](docs/specs/02-auth-feide-lti13.md) |
+| Review accessibility, the theme and the check before publishing | [docs/specs/03-hvl-wcag-theme.md](docs/specs/03-hvl-wcag-theme.md) |
+| Review teacher insight and data protection | [docs/specs/05-analytics-privacy.md](docs/specs/05-analytics-privacy.md) |
+| See which requirements are in code and tested | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) |
+| See why things were decided, including departures from the original plan | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Know how code is documented | [docs/DOCUMENTATION-STANDARD.md](docs/DOCUMENTATION-STANDARD.md) |
+| Know the rules every change follows, and what is open | [CLAUDE.md](CLAUDE.md) (written for the AI assistant, binding for everyone) and [PROGRESS.md](PROGRESS.md) |
+
+**HVL IT, security and operations**
+
+| If you want to… | Read |
+|---|---|
+| Decide whether to host it: the staged request, architecture, threat model, a draft ROS-analyse (risk and vulnerability analysis) and the SBOM (software bill of materials) | [docs/assurance/README.md](docs/assurance/README.md) |
+| Run it: the image, the deployment checklist, backups, the virus scanner, the yearly purge | [docs/ops/README.md](docs/ops/README.md) |
+| See what the automated weekly and monthly checks do | [docs/ops/software-factory.md](docs/ops/software-factory.md) |
 | Report a security problem (privately, never as an issue) | [SECURITY.md](SECURITY.md) |
-| See what we owe upstream (Lumi, H5P): drafts for the owner to file | [docs/upstream/README.md](docs/upstream/README.md) |
-| Build it with Claude Code | [CLAUDE.md](CLAUDE.md) and [PROGRESS.md](PROGRESS.md) |
+
+**Canvas and Feide administrators**
+
+| If you want to… | Read |
+|---|---|
+| Prepare a first meeting about a test Canvas and a test server | [docs/handoff/meeting-brief.md](docs/handoff/meeting-brief.md) |
+| Set up and accept the tool in a test Canvas | [docs/handoff/canvas-acceptance.md](docs/handoff/canvas-acceptance.md) and [canvas-platform-values.md](docs/reference/canvas-platform-values.md) |
+| Register the tool with Feide | [docs/reference/feide-values.md](docs/reference/feide-values.md) |
+
+**Taking over the project**
+
+| If you want to… | Read |
+|---|---|
+| Know what is done, what needs HVL and what passes to you | [docs/handoff/README.md](docs/handoff/README.md) |
+| File the reports owed upstream | [docs/upstream/README.md](docs/upstream/README.md) |
+| Supply or read HVL's reference material | [docs/reference/README.md](docs/reference/README.md) |
+
+**Pilot testers**
+
+| If you want to… | Read |
+|---|---|
+| Report a problem found in the pilot (in Nynorsk) | [docs/testing/rapportere-problem.md](docs/testing/rapportere-problem.md); maintainers: [docs/testing/labels-and-triage.md](docs/testing/labels-and-triage.md) |
 
 ## How the specification is organised
 
-The specification has **135 numbered requirements** (e.g. `SEC-001`), each with a priority
-(MUST / SHOULD / COULD), the build session that delivers it, testable acceptance criteria, and a
-verification method. The code must quote these IDs in file headers and test titles. That lets
-anyone trace a requirement to its implementation and its tests:
+The specification has **137 numbered requirements** (for example `SEC-001`), each with a priority (MUST, SHOULD or
+COULD), testable acceptance criteria and a way to verify it. The code quotes these IDs in file headers and test
+titles, so anyone can trace a requirement to its code and its tests:
 
 ```bash
 node tools/spec-trace/specTrace.mjs --check   # needs only Node; fails on unknown IDs or a stale matrix
@@ -118,9 +189,14 @@ node tools/spec-trace/specTrace.mjs           # regenerates docs/TRACEABILITY.md
  PostgreSQL · Redis · S3-compatible storage (EEA)
 ```
 
-Stack: Node.js 24 LTS, TypeScript, Express 5, Next.js, Prisma/PostgreSQL, Redis, Vitest,
-Playwright and axe-core. See [DECISIONS.md](docs/DECISIONS.md) for why it differs from the original
-plan in places (Node 24, ltijs 7, the CVE-2025-7062 mitigation, the focus-ring colour).
+OIDC is OpenID Connect, the sign-in protocol Feide uses. LTI (Learning Tools Interoperability) is the standard Canvas
+uses to open the tool; Deep Linking is its activity picker, and AGS (Assignment and Grade Services) sends scores to
+Canvas's gradebook. xAPI (Experience API) is the format H5P uses to report what a learner answered. The validator is the check before
+publishing. EEA is the European Economic Area.
+
+Stack: Node.js 24 LTS, TypeScript, Express 5, Next.js, Prisma/PostgreSQL, Redis, Vitest, Playwright and axe-core.
+[DECISIONS.md](docs/DECISIONS.md) says why it differs from the original plan in places (Node 24, ltijs 7, the
+mitigation of the CVE-2025-7062 vulnerability, the focus-ring colour).
 
 ## Licence
 

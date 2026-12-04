@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>11 <span class="sub">10 of 11 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>12 <span class="sub">11 of 12 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -235,17 +235,17 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="table-wrap" role="region" aria-label="Table 1, What it does" tabindex="0"><table><thead><tr>
 <th scope="col">For teachers</th><th scope="col">For students</th></tr>
 </thead><tbody><tr>
-<td>Start from <strong>nine learning-design patterns</strong> for <em>forarbeid</em>, <em>mellomarbeid</em> and <em>etterarbeid</em>, not a blank editor</td><td>Short, focused activities with <strong>explanatory feedback</strong></td></tr>
+<td>Start from <strong>nine learning-design patterns</strong>, sorted by phase: <em>forarbeid</em> (pre-work before a session), <em>mellomarbeid</em> (work between sessions) and <em>etterarbeid</em> (follow-up after a session), instead of a blank editor</td><td>Short, focused activities with <strong>feedback that explains</strong> the answer</td></tr>
 <tr>
-<td>Use <strong>ten curated H5P content types</strong>, chosen for pedagogical value and accessibility</td><td><strong>Resume</strong> on any device; unlimited retries in practice activities</td></tr>
+<td>Use <strong>ten H5P content types</strong>, chosen for their teaching value and accessibility</td><td><strong>Continue where they left off</strong>, on another device too when they come in the same way (the same Canvas course, or the portal)</td></tr>
 <tr>
-<td>A <strong>pre-publish check</strong> catches missing alt text and captions, and nudges towards good design</td><td>Works with <strong>keyboard, screen readers and 320 px phones</strong> (WCAG 2.2 AA)</td></tr>
+<td>A <strong>check before publishing</strong> stops a missing alternative text or missing captions until fixed or explained, and suggests better design without blocking</td><td>Works with a <strong>keyboard, screen readers and phones 320 px wide</strong>; the aim is WCAG 2.2 AA</td></tr>
 <tr>
-<td><strong>Before-the-seminar insight</strong>: hardest questions, most common wrong answers, anonymised</td><td><strong>Nynorsk</strong> by default, plus Bokmål and English</td></tr>
+<td><strong>Insight before the seminar</strong>: the hardest questions and the most common wrong answers, with no names, and numbers about one to four learners hidden</td><td><strong>Nynorsk</strong> by default, plus Bokmål and English</td></tr>
 <tr>
-<td>Place activities in <strong>Canvas</strong> with one click (LTI 1.3 Deep Linking); optional formative grades</td><td><strong>Privacy</strong>: pseudonymous; teachers never see individual answers</td></tr>
+<td>Place activities in <strong>Canvas</strong> from its activity picker, with optional formative scores in Canvas&#39;s gradebook</td><td><strong>Privacy</strong>: stored under a pseudonym; teachers never see one student&#39;s answers</td></tr>
 <tr>
-<td><strong>Pedagogisk mappe export</strong> documents designs and their reasoning for merit and promotion applications</td><td></td></tr>
+<td>Export a <strong>pedagogisk mappe</strong> (teaching portfolio) that documents designs and their reasoning, for merit and promotion applications</td><td><strong>«Ting å sjå på att»</strong> («Things to look at again»): under a finished activity, the tasks that were not quite right, built in the browser and never sent</td></tr>
 </tbody></table></div>
 
 <h3 id="overview--phases" tabindex="-1">How asynchronous work fits around the seminar</h3>
@@ -285,9 +285,11 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker&#39;s warning of D-205)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on <code>main</code> since pull requests #67, #68, #69 and #71)</td></tr>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
+<tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; step 85 in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -4456,7 +4458,7 @@ portfolio templates. it includes an example and states which tests will catch mi
 portfolio templates. It includes an example and states which tests will catch mistakes.</p>
 <p class="req-source">Defined in <a href="#r-DOC-014">Documentation standard, DOC-014</a> · Documentation</p></div>
 </details>
-<details class="req" id="x-DOC-015" data-area="DOC" data-priority="MUST" data-session="S6" data-status="planned" data-text="doc-015 public documents are written for a first-time reader every document outside the history documents is read by people who did not follow the build: an hvl developer, an it
+<details class="req" id="x-DOC-015" data-area="DOC" data-priority="MUST" data-session="S6" data-status="tested" data-text="doc-015 public documents are written for a first-time reader every document outside the history documents is read by people who did not follow the build: an hvl developer, an it
 security reviewer, a canvas administrator, the students who take the project on.
 - describe what is there now. the history (who asked for something, when, in which step or pull request) goes only in
   `progress.md` and [decisions.md](decisions.md). the history documents are those two,
@@ -4473,7 +4475,7 @@ security reviewer, a canvas administrator, the students who take the project on.
 *checked by:* review, and `npm run doc:lint` (`buildhistory`): the readme, the hand-off index, the meeting brief, the
 it pack's index and the server's and web app's readmes hold no build history and no private link; every other
 document stays within its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206).">
-<summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
 security reviewer, a Canvas administrator, the students who take the project on.</p>
 <ul>
@@ -4494,7 +4496,7 @@ IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build
 document stays within its count on <code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206).</p>
 <p class="req-source">Defined in <a href="#r-DOC-015">Documentation standard, DOC-015</a> · Documentation</p></div>
 </details>
-<details class="req" id="x-DOC-016" data-area="DOC" data-priority="MUST" data-session="S6" data-status="planned" data-text="doc-016 a comment gives its reason in words, not the build's history - a comment says why in words. a decision number may follow the reason as a pointer to the full record
+<details class="req" id="x-DOC-016" data-area="DOC" data-priority="MUST" data-session="S6" data-status="tested" data-text="doc-016 a comment gives its reason in words, not the build's history - a comment says why in words. a decision number may follow the reason as a pointer to the full record
   (`// why: &lt;the reason in words&gt; (d-nnn).`), but never stands in its place.
 - a comment carries no build history: not who asked for or decided something, not the build session, step or pull
   request it came from, not the date it was decided, written or checked. that history is in `progress.md` and
@@ -4503,7 +4505,7 @@ document stays within its count on <code>tools/doc-lint/build-history-allowance.
 
 *checked by:* `npm run doc:lint` (`buildhistory`), with the remaining cases on
 `tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206); review for the reason in words.">
-<summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
 (<code>// WHY: &lt;the reason in words&gt; (D-nnn).</code>), but never stands in its place.</li>
@@ -7543,43 +7545,32 @@ request it came from, not the date it was decided, written or checked. That hist
 </section>
 <section class="view doc" id="evaluator-guide" aria-labelledby="evaluator-guide-h">
 <h2 id="evaluator-guide-h" tabindex="-1">Evaluator Guide</h2>
-<p>This guide is for people who review HVL Interaktiv without having built it: ALU learning
-designers, TeCopp administrators, security and privacy reviewers, examiners and external code
-reviewers. It explains how to check, efficiently and independently, that the code does what the
-specifications promise.</p>
-<p><strong>Current state (2026-11-05):</strong> Sessions 1–3 passed their gates on 2026-10-23, Session 4 (universal design) on
-2026-10-24 and Session 5 (the læringsdesign studio) on 2026-10-30. Session 6 (the grade bridge, insight, the privacy
-operations and deployment) started on 2026-10-30 (D-101) and is built, integrated and documented; its review and its
-gate (§5) have not run yet. What it does not reach, and what only HVL can verify (limitation 23), passes to HVL&#39;s
-bachelor students through the <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>. Session 1 built the monorepo, <code>apps/server</code>
-foundations and the tools <code>spec-trace</code>, <code>spec-site</code>, <code>doc-lint</code>, <code>dependency-check</code>, <code>privacy</code> and <code>h5p-core</code>.
-Session 2 added the H5P engine with the ten types, the permission system, learner state, upload security, seeding
-and our own H5P routes. Session 3 made the server a running service (<code>npm start</code>): Feide login for the portal,
-Canvas LTI 1.3 launches through ltijs 7, Deep Linking, Canvas–Feide account linking and the sharing API behind one
-<code>Principal</code>, tested against the mock Feide and mock Canvas in <code>tools/mock-platform</code> (limitation 5). Session 4
-brought the ten real content types from GitHub at pinned commits (D-078, R-01 settled in D-047), strict script
-policies on every page type (D-070), the web app <code>apps/web</code> (Next.js inside Express, D-067, D-068) with the activity
-pages, the publish flow and the Canvas chrome page <code>/app/play</code>, the design tokens and the HVL H5P theme, the
-pre-publish validator (22 rules), and the accessibility suite <code>npm run test:a11y</code> (D-079, D-080). Session 5 added
-the læringsdesign studio of spec 04, in the portal only (its Canvas side passed to the students in S6, limitation
-20): the public guide and pattern catalogue on <code>/laeringsdesign</code> with ALU&#39;s texts loaded from <code>content/</code> and checked
-by <code>npm run content:check</code> (D-082, D-083); nine patterns that create a draft activity with marked guidance (<code>⟦…⟧</code>,
-rule V-PLACEHOLDER; D-084–D-086); the <strong>Læringsdesign</strong> tab with outcomes, rationale, time and purpose, and the
-alignment planner (D-087, D-088); co-authors, the content bank and copies on the <strong>Deling</strong> tab (D-090–D-092); a
-save choice in the editor so that a structural change does not silently reset students&#39; progress (D-093); and the
-pedagogisk mappe export as Markdown and as a tagged PDF printed by Chromium on the server (D-094–D-096). Its texts
-are drafts for ALU (Q17, limitation 16). Session 6 added the xAPI bridge in the learner&#39;s player page and the grade
-passback to Canvas through our own AGS client in a durable worker (D-102–D-105, D-115), teacher insight as an
-<strong>Innsikt</strong> tab with <em>k</em>-suppression and fixed periods (D-106), the yearly purge, data-subject requests, database
-roles and the production checks (D-107–D-109), the Docker image with a separate files origin and ClamAV, backups and
-the load harness (D-110, D-114), the conformance report (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>), HVL&#39;s Nynorsk and Bokmål texts for H5P&#39;s own
-buttons (D-111), problem reporting for the pilot and the drafts owed upstream (D-112), and end-to-end tests of the
-five user journeys. Build progress is tracked in <a href="#progress">PROGRESS.md</a>. Commands marked <em>(from S<n>)</em> below
-arrive with that session.</p>
+<p>This guide is for people who review HVL Interaktiv without having built it: ALU&#39;s learning designers (ALU is HVL&#39;s
+unit for the development of learning and teaching), TeCopp&#39;s Canvas administrators, security and privacy reviewers,
+examiners and external code reviewers. It explains how to check, efficiently and independently, that the code does
+what the specifications promise.</p>
+<p><strong>What there is to check.</strong> The server (<code>apps/server</code>) runs the H5P engine with the ten content types, the permission
+system, learners&#39; saved progress and the upload checks behind its own routes. Teachers sign in to the portal with
+Feide; Canvas opens the tool through LTI 1.3 launches and Deep Linking (Canvas&#39;s activity picker) with ltijs 7, and
+both kinds of visitor become one <code>Principal</code>. Canvas and Feide are tested only against the mock platform in
+<code>tools/mock-platform</code> (limitation 5). The web app (<code>apps/web</code>, Next.js served inside Express) has the activity pages,
+the publish flow with the check before publishing, the Canvas page <code>/app/play</code>, the design tokens and the HVL H5P
+theme. The læringsdesign studio (spec 04) has the public guide and pattern catalogue on <code>/laeringsdesign</code>, with ALU&#39;s
+texts loaded from <code>content/</code> and checked by <code>npm run content:check</code>; nine patterns that create a draft activity with
+marked guidance (<code>⟦…⟧</code>, rule V-PLACEHOLDER); the <strong>Læringsdesign</strong> tab with outcomes, rationale, time and purpose, and
+the alignment planner; co-authors, the content bank and copies on the <strong>Deling</strong> («Sharing») tab; and the pedagogisk
+mappe (teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
+limitation 16), and its Canvas side is not built (limitation 20). A learner&#39;s results travel from the player page
+through the xAPI bridge to the server, and formative scores go to Canvas through the project&#39;s own AGS (Assignment and
+Grade Services) client in a durable worker. Teachers see insight on an <strong>Innsikt</strong> tab, with groups under five hidden.
+The yearly purge, data-subject requests, database roles, the Docker image with a separate files origin and ClamAV,
+backups and the load harness complete the service. What only HVL can verify (limitation 23) is listed in the
+<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>; what changed when, with each check&#39;s output, is in <a href="#progress">PROGRESS.md</a>.</p>
 <hr>
 <h3 id="evaluator-guide--1-orientation-in-20-minutes" tabindex="-1">1. Orientation in 20 minutes</h3>
 <p>Prefer a browser? <code>docs/site/index.html</code> holds the same documents as one searchable page, with a
-requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSite.mjs</code>.</p>
+requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSite.mjs</code>. To look at the pages with sample
+data before reading anything, run <code>npm run preview:web</code> (the README&#39;s «Quick start»).</p>
 <div class="table-wrap" role="region" aria-label="Table 1, 1. Orientation in 20 minutes" tabindex="0"><table><thead><tr>
 <th scope="col">Minutes</th><th scope="col">Read</th><th scope="col">You will know</th></tr>
 </thead><tbody><tr>
@@ -7593,11 +7584,11 @@ requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSit
 <tr>
 <td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/apps/server/README.md" rel="noopener" class="ext">apps/server README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>How to run the server against the mock platform, what each folder does, and the start-up, Feide login, LTI launch and Deep Linking flows</td></tr>
 <tr>
-<td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/content/README.md" rel="noopener" class="ext">content/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> <em>(from S5)</em></td><td>What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how <code>npm run content:check</code> catches mistakes; the review packet for ALU is <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td></tr>
+<td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/content/README.md" rel="noopener" class="ext">content/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how <code>npm run content:check</code> catches mistakes; the review packet for ALU is <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td></tr>
 <tr>
 <td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/TRACEABILITY.md" rel="noopener" class="ext">TRACEABILITY<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>Which requirements are planned, in code or tested</td></tr>
 </tbody></table></div>
-<p><strong>To see it run</strong> <em>(from S3; the web app and the real content types from S4)</em>: set up the services, the H5P files
+<p><strong>To see it run</strong>: set up the services, the H5P files
 and <code>apps/server/.env</code> as for <code>npm start</code> (§3; <code>.env.example</code> already holds the mock&#39;s values and <code>WEB_APP=dev</code>),
 start <code>npm run mock:platform</code> in one terminal and run <code>npm start</code> in another. The mock Canvas home page
 (<code>http://127.0.0.1:4100/</code>) offers demo launches into the tool, and the start page (<code>http://localhost:3000/</code>)
@@ -7608,7 +7599,7 @@ publish it from <strong>Sjekk og publiser</strong>; the mock Canvas can then lau
 (<code>/aktivitet/&lt;id&gt;</code>) or place it through Deep Linking. With <code>WEB_APP=prod</code>, run <code>npm run build</code> first. The e2e tests
 (<code>npm run test:e2e</code>) create their own activities and show the whole flows in a browser. Details:
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/mock-platform/README.md" rel="noopener" class="ext">tools/mock-platform/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>.</p>
-<p><strong>The studio</strong> <em>(from S5)</em>: with the server running as above, <code>/laeringsdesign</code> shows the guide, the phase matrix and
+<p><strong>The studio</strong>: with the server running as above, <code>/laeringsdesign</code> shows the guide, the phase matrix and
 the pattern catalogue to anyone, signed in or not, and each pattern has a page <code>/laeringsdesign/monster/&lt;id&gt;</code> (for
 example <code>fa-video</code>). Signed in as the mock <code>author</code> (HVL staff), «Lag frå dette mønsteret» creates a draft and opens
 its <strong>Rediger</strong> tab; the activity page also has the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs. Give a few activities a
@@ -7967,6 +7958,14 @@ It is recorded in the conformance report as <a href="https://github.com/bobthebo
 <li><code>npm run build</code> when <code>apps/web</code> or a package under <code>packages/</code> changes, so that the built files CI compares are
 current.</li>
 </ul>
+</li>
+<li><p><strong>A change of comments only</strong> (D-206). When a step changes comments and documents and nothing else, the proof tool
+shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
+code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
+<code>prettier-ignore</code>, <code>@vitest-environment</code> and the like) as code, and fails on any difference or on a changed file
+that is neither source code, a document nor the build-history allowance list. Such a step gets the quick checks, the
+proof tool, <code>npx vitest run --project tools</code> and <code>npm run build</code>; the test suites are not run again here, since the
+code they run is unchanged. GitHub runs everything on its pull request.</p>
 </li>
 </ul>
 <p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
@@ -19063,9 +19062,11 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker&#39;s warning of D-205)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on <code>main</code> since pull requests #67, #68, #69 and #71)</td></tr>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
+<tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; step 85 in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19103,11 +19104,11 @@ brings the new activity back to the picker&#39;s list (D-201); and step 84, the 
 acceptance checklist&#39;s step C6 (<code>docs/handoff/canvas-studio.md</code>). The same pull request handles the two
 advisories that turned <code>main</code> red on 2026-12-04 (D-203).</li>
 <li><em>Pull request 5 is done (#70, merged on 2026-12-04).</em></li>
-<li><em>Now, pull request 4 (one full gate, D-204 and D-205):</em> step 81, the pieces inside a «Kolonne»: a register of
-every piece the six types that hold pieces offer, held by a test; Memory Game, Timeline, Iframe Embedder and
-«Finn klikkpunktet» tested in a round; by the owner&#39;s choice, «Minnespel» offered and the other three refused,
-named as the editor names them. With it, the Canvas picker&#39;s warning for a «Kurspresentasjon» that sends no
-score (seen in step 78). HVL&#39;s Panopto address had not come (Q39), so Panopto waits.</li>
+<li><em>Pull request 4 is done (#71, merged on 2026-12-04; D-204 and D-205):</em> step 81, the pieces inside a «Kolonne»: a
+register of every piece the six types that hold pieces offer, held by a test; by the owner&#39;s choice after a test
+round, «Minnespel» offered and Timeline, Iframe Embedder and «Finn klikkpunktet» refused, named as the editor
+names them; and the Canvas picker&#39;s warning for a «Kurspresentasjon» that sends no score. HVL&#39;s Panopto address
+had not come (Q39), so Panopto waits.</li>
 <li><em>After pull request 4, proposed for a later step:</em> the pieces the register marks <code>untested</code> (offered, never
 tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt&#39;s rule,
 which counts every «Kurspresentasjon» as able to send a result
@@ -19127,6 +19128,19 @@ editor (404); a publish-check rule for an audio file at an outside address.</li>
 <li><em>Seen in step 78, proposed for a later step:</em> the YouTube finding of step 77 writes «undervisinga» where the rest
 of the app writes «undervisning» (for the language advisers with the rest of the Nynorsk). (The picker&#39;s warning
 for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-205.)</li>
+</ul>
+</li>
+<li><strong>Documents for a first-time reader (approved by the owner on 2026-12-04, D-206, row DO):</strong><ul>
+<li><em>Now, step 85, one pull request with the full gate:</em> the README, the hand-off index, the meeting brief, the IT
+pack&#39;s index, the server and web READMEs and the Evaluator Guide&#39;s introduction rewritten to describe the
+present; the rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> in the documentation standard, CLAUDE.md §7 and the step routine; the
+document check «build-history» with its allowance list; <code>npm run check:comment-only</code>; the hand-off figures test
+reduced to what the pages still state.</li>
+<li><em>After step 85 is merged, the comment clean-up, comments and wording only:</em> steps 86–89 (the server&#39;s code) in
+one pull request, then steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
+documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
+the tools tests and the build; GitHub runs everything.</li>
+<li><em>Step 94, the renames,</em> starts with a list of names for the owner to choose from.</li>
 </ul>
 </li>
 <li><strong>Asked for by the owner on 2026-12-03:</strong> from 2026-12-09, a fresh review of the code written since pull request

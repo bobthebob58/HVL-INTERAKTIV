@@ -1,46 +1,35 @@
 # Evaluator Guide
 
-This guide is for people who review HVL Interaktiv without having built it: ALU learning
-designers, TeCopp administrators, security and privacy reviewers, examiners and external code
-reviewers. It explains how to check, efficiently and independently, that the code does what the
-specifications promise.
+This guide is for people who review HVL Interaktiv without having built it: ALU's learning designers (ALU is HVL's
+unit for the development of learning and teaching), TeCopp's Canvas administrators, security and privacy reviewers,
+examiners and external code reviewers. It explains how to check, efficiently and independently, that the code does
+what the specifications promise.
 
-**Current state (2026-11-05):** Sessions 1–3 passed their gates on 2026-10-23, Session 4 (universal design) on
-2026-10-24 and Session 5 (the læringsdesign studio) on 2026-10-30. Session 6 (the grade bridge, insight, the privacy
-operations and deployment) started on 2026-10-30 (D-101) and is built, integrated and documented; its review and its
-gate (§5) have not run yet. What it does not reach, and what only HVL can verify (limitation 23), passes to HVL's
-bachelor students through the [hand-off index](handoff/README.md). Session 1 built the monorepo, `apps/server`
-foundations and the tools `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy` and `h5p-core`.
-Session 2 added the H5P engine with the ten types, the permission system, learner state, upload security, seeding
-and our own H5P routes. Session 3 made the server a running service (`npm start`): Feide login for the portal,
-Canvas LTI 1.3 launches through ltijs 7, Deep Linking, Canvas–Feide account linking and the sharing API behind one
-`Principal`, tested against the mock Feide and mock Canvas in `tools/mock-platform` (limitation 5). Session 4
-brought the ten real content types from GitHub at pinned commits (D-078, R-01 settled in D-047), strict script
-policies on every page type (D-070), the web app `apps/web` (Next.js inside Express, D-067, D-068) with the activity
-pages, the publish flow and the Canvas chrome page `/app/play`, the design tokens and the HVL H5P theme, the
-pre-publish validator (22 rules), and the accessibility suite `npm run test:a11y` (D-079, D-080). Session 5 added
-the læringsdesign studio of spec 04, in the portal only (its Canvas side passed to the students in S6, limitation
-20): the public guide and pattern catalogue on `/laeringsdesign` with ALU's texts loaded from `content/` and checked
-by `npm run content:check` (D-082, D-083); nine patterns that create a draft activity with marked guidance (`⟦…⟧`,
-rule V-PLACEHOLDER; D-084–D-086); the **Læringsdesign** tab with outcomes, rationale, time and purpose, and the
-alignment planner (D-087, D-088); co-authors, the content bank and copies on the **Deling** tab (D-090–D-092); a
-save choice in the editor so that a structural change does not silently reset students' progress (D-093); and the
-pedagogisk mappe export as Markdown and as a tagged PDF printed by Chromium on the server (D-094–D-096). Its texts
-are drafts for ALU (Q17, limitation 16). Session 6 added the xAPI bridge in the learner's player page and the grade
-passback to Canvas through our own AGS client in a durable worker (D-102–D-105, D-115), teacher insight as an
-**Innsikt** tab with *k*-suppression and fixed periods (D-106), the yearly purge, data-subject requests, database
-roles and the production checks (D-107–D-109), the Docker image with a separate files origin and ClamAV, backups and
-the load harness (D-110, D-114), the conformance report (`UD-040`), HVL's Nynorsk and Bokmål texts for H5P's own
-buttons (D-111), problem reporting for the pilot and the drafts owed upstream (D-112), and end-to-end tests of the
-five user journeys. Build progress is tracked in [PROGRESS.md](../PROGRESS.md). Commands marked *(from S<n>)* below
-arrive with that session.
+**What there is to check.** The server (`apps/server`) runs the H5P engine with the ten content types, the permission
+system, learners' saved progress and the upload checks behind its own routes. Teachers sign in to the portal with
+Feide; Canvas opens the tool through LTI 1.3 launches and Deep Linking (Canvas's activity picker) with ltijs 7, and
+both kinds of visitor become one `Principal`. Canvas and Feide are tested only against the mock platform in
+`tools/mock-platform` (limitation 5). The web app (`apps/web`, Next.js served inside Express) has the activity pages,
+the publish flow with the check before publishing, the Canvas page `/app/play`, the design tokens and the HVL H5P
+theme. The læringsdesign studio (spec 04) has the public guide and pattern catalogue on `/laeringsdesign`, with ALU's
+texts loaded from `content/` and checked by `npm run content:check`; nine patterns that create a draft activity with
+marked guidance (`⟦…⟧`, rule V-PLACEHOLDER); the **Læringsdesign** tab with outcomes, rationale, time and purpose, and
+the alignment planner; co-authors, the content bank and copies on the **Deling** («Sharing») tab; and the pedagogisk
+mappe (teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
+limitation 16), and its Canvas side is not built (limitation 20). A learner's results travel from the player page
+through the xAPI bridge to the server, and formative scores go to Canvas through the project's own AGS (Assignment and
+Grade Services) client in a durable worker. Teachers see insight on an **Innsikt** tab, with groups under five hidden.
+The yearly purge, data-subject requests, database roles, the Docker image with a separate files origin and ClamAV,
+backups and the load harness complete the service. What only HVL can verify (limitation 23) is listed in the
+[hand-off index](handoff/README.md); what changed when, with each check's output, is in [PROGRESS.md](../PROGRESS.md).
 
 ---
 
 ## 1. Orientation in 20 minutes
 
 Prefer a browser? `docs/site/index.html` holds the same documents as one searchable page, with a
-requirement explorer. Regenerate it with `node tools/spec-site/buildSpecSite.mjs`.
+requirement explorer. Regenerate it with `node tools/spec-site/buildSpecSite.mjs`. To look at the pages with sample
+data before reading anything, run `npm run preview:web` (the README's «Quick start»).
 
 | Minutes | Read | You will know |
 |---|---|---|
@@ -49,10 +38,10 @@ requirement explorer. Regenerate it with `node tools/spec-site/buildSpecSite.mjs
 | 2 | [GLOSSARY](GLOSSARY.md) | The Norwegian terms used in code and UI (*forarbeid*, *læringsutbytte*, …) |
 | 4 | [DECISIONS](DECISIONS.md) | What was decided, including where the build deliberately departs from the original plan, and why |
 | 3 | [apps/server README](../apps/server/README.md) | How to run the server against the mock platform, what each folder does, and the start-up, Feide login, LTI launch and Deep Linking flows |
-| 2 | [content/README.md](../content/README.md) *(from S5)* | What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how `npm run content:check` catches mistakes; the review packet for ALU is [reference/alu-review-s5.md](reference/alu-review-s5.md) |
+| 2 | [content/README.md](../content/README.md) | What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how `npm run content:check` catches mistakes; the review packet for ALU is [reference/alu-review-s5.md](reference/alu-review-s5.md) |
 | 2 | [TRACEABILITY](TRACEABILITY.md) | Which requirements are planned, in code or tested |
 
-**To see it run** *(from S3; the web app and the real content types from S4)*: set up the services, the H5P files
+**To see it run**: set up the services, the H5P files
 and `apps/server/.env` as for `npm start` (§3; `.env.example` already holds the mock's values and `WEB_APP=dev`),
 start `npm run mock:platform` in one terminal and run `npm start` in another. The mock Canvas home page
 (`http://127.0.0.1:4100/`) offers demo launches into the tool, and the start page (`http://localhost:3000/`)
@@ -64,7 +53,7 @@ publish it from **Sjekk og publiser**; the mock Canvas can then launch it by the
 (`npm run test:e2e`) create their own activities and show the whole flows in a browser. Details:
 [tools/mock-platform/README.md](../tools/mock-platform/README.md).
 
-**The studio** *(from S5)*: with the server running as above, `/laeringsdesign` shows the guide, the phase matrix and
+**The studio**: with the server running as above, `/laeringsdesign` shows the guide, the phase matrix and
 the pattern catalogue to anyone, signed in or not, and each pattern has a page `/laeringsdesign/monster/<id>` (for
 example `fa-video`). Signed in as the mock `author` (HVL staff), «Lag frå dette mønsteret» creates a draft and opens
 its **Rediger** tab; the activity page also has the **Læringsdesign** and **Deling** tabs. Give a few activities a
@@ -369,6 +358,13 @@ request, and the owner merges only when it is green (§5.1).
     - GitHub runs the whole suite on every pull request.
   - `npm run build` when `apps/web` or a package under `packages/` changes, so that the built files CI compares are
     current.
+- **A change of comments only** (D-206). When a step changes comments and documents and nothing else, the proof tool
+  shows it: `npm run check:comment-only -- --base <the branch's base commit>` reduces each changed source file to its
+  code before and after, keeping the comments that steer a tool (`@ts-expect-error`, `eslint-disable`,
+  `prettier-ignore`, `@vitest-environment` and the like) as code, and fails on any difference or on a changed file
+  that is neither source code, a document nor the build-history allowance list. Such a step gets the quick checks, the
+  proof tool, `npx vitest run --project tools` and `npm run build`; the test suites are not run again here, since the
+  code they run is unchanged. GitHub runs everything on its pull request.
 
 The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after

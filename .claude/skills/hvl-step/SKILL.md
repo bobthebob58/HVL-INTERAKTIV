@@ -1,6 +1,6 @@
 ---
 name: hvl-step
-description: The routine for one step of work on HVL Interaktiv, from the owner's request to a merged pull request. Use it whenever you start, plan, check, review, commit, push or open a pull request for a numbered step, a repair or a fix in this repository, when a step's check or GitHub's «Session gate» has to be chosen or read, and when PROGRESS.md, DECISIONS.md or a pull request's text is written for a step, even if the request only says "continue", "next step" or "fix this test".
+description: The routine for one step of work on HVL Interaktiv, from a request to a merged pull request. Use it whenever you start, plan, check, review, commit, push or open a pull request for a numbered step, a repair or a fix in this repository, when a step's check or GitHub's «Session gate» has to be chosen or read, and when PROGRESS.md, DECISIONS.md or a pull request's text is written for a step, even if the request only says "continue", "next step" or "fix this test".
 ---
 
 # One step on HVL Interaktiv
@@ -76,6 +76,10 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   (`npx vitest related --run <files>`), the `tools` tests when a document changes, `npm run build` when `apps/web` or
   a package changes, and the pin, lock-file, licence, advisory and SBOM checks when a manifest or the lock file
   changes.
+- **A change of comments only** (a clean-up of comments, D-206): the quick checks, the proof that nothing but
+  comments changed (`npm run check:comment-only -- --base <the branch's base commit>`), the `tools` tests and
+  `npm run build` for the web app and the packages. The test suites are not run again here, since the code they run
+  is unchanged; GitHub runs everything.
 - **The accessibility suite (D-180):**
   - A change inside one page or view: run the accessibility files that open that page and name them in `PROGRESS.md`.
     Run `npm run a11y:report` anyway: the report lists the tests behind each requirement and goes stale when a test is
@@ -110,10 +114,16 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   - the documents;
   - the check, with its output pasted as the earlier entries show.
 
-  Update the status table, «Planned next» and the README's status in the same commit. The hand-off documents'
-  figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`), so a step that changes the status rows also
-  updates the README's status and the meeting brief, and a new decision, open question, DPIA residual or audit
-  exception's end date also goes into the hand-off index (`docs/handoff/README.md`).
+  Update the status table and «Planned next» in the same commit. The step's history (its number, its date, who
+  asked for it) goes only into `PROGRESS.md` and `docs/DECISIONS.md` (DOC-015, DOC-016, D-206).
+- **The README and the hand-off pages** (`docs/handoff/README.md`, `docs/handoff/meeting-brief.md`) describe the
+  service as it is now. Edit them in place, and only when what the service does or what HVL must do changes: a
+  sentence is corrected or replaced, never a step's news added. Write for a first-time reader (CLAUDE.md §7). Their
+  figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`): a new decision, open question, DPIA residual or
+  audit exception's end date also goes into the hand-off index's ranges, and a new requirement into the README's count.
+- **Comments and documents carry no build history.** `npm run doc:lint` (`buildHistory`) refuses it in the entry
+  pages and holds every other file to its count on `tools/doc-lint/build-history-allowance.json`. A step that removes
+  history lowers that list in the same commit (`npm run doc:history-allowance`); the list never rises.
 - Regenerate `docs/TRACEABILITY.md` (`npm run spec:trace`) and the spec site
   (`node tools/spec-site/buildSpecSite.mjs`) after any document change.
 - A step that changes what the service does about security or privacy updates its row in
@@ -129,7 +139,7 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   the check tools, `deploy/`, `CLAUDE.md`, `.claude/`) says so in «What and why», so the owner reviews it as such
   (D-185).
 - **The pull request** follows `.github/pull_request_template.md`: «What and why» with a `Refs:` line, «How it was
-  verified» with its three boxes, the documentation checklist with its seven boxes. Tick a box for what ran, and
+  verified» with its three boxes, the documentation checklist with its nine boxes. Tick a box for what ran, and
   under a box whose command did not run here in full (the targeted check, a narrowed accessibility run) say what ran
   instead and that GitHub runs the rest. Write it for a reader who does not read code: short sentences, one point per
   bullet.
