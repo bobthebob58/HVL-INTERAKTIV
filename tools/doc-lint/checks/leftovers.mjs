@@ -5,8 +5,8 @@
  *      whether it still matters. Both erode trust in the documentation.
  * Spec: DOC-013
  * Invariants:
- *   - `TODO`/`FIXME` must carry a reference in parentheses: a session (`S4`), a requirement
- *     (`UD-012`) or a URL, e.g. `TODO(S4, UD-012): …`.
+ *   - `TODO`/`FIXME` must carry a reference in parentheses: a requirement (`UD-012`) or a URL,
+ *     e.g. `TODO(UD-012): …`. A build session is not a reference: it says when, not what (D-206).
  *   - Line comments that look like statements (`// const x = …;`, `// await foo();`) are rejected.
  * Collaborators: ../lib/repo.mjs.
  * Tests: tools/doc-lint/test/docLint.code.test.mjs
@@ -19,7 +19,7 @@ export const name = 'leftovers';
 
 // A marker is TODO/FIXME/XXX followed by an optional (reference) and a colon; prose mentions are ignored.
 const MARKER = /\b(TODO|FIXME|XXX)(\([^)]*\))?:/;
-const REFERENCE = /^\((S\d|[A-Z][A-Z0-9]*-\d{3}|https?:\/\/)/;
+const REFERENCE = /^\(([A-Z][A-Z0-9]*-\d{3}|https?:\/\/)/;
 const CODE_IN_COMMENT =
   /^\s*\/\/\s*(const|let|var|return|if\s*\(|for\s*\(|import\s|export\s|await\s|console\.)|^\s*\/\/.*[;{]\s*$/;
 
@@ -41,7 +41,7 @@ export function run({ root, files }) {
           problems.push({
             file,
             line: i + 1,
-            message: 'TODO without a reference, e.g. "TODO(S4, UD-012): …"',
+            message: 'TODO without a reference, e.g. "TODO(UD-012): …"',
           });
         }
         if (js && CODE_IN_COMMENT.test(line)) {

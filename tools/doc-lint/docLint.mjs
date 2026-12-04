@@ -25,6 +25,7 @@ import * as localeParity from './checks/localeParity.mjs';
 import * as deviations from './checks/deviations.mjs';
 import * as leftovers from './checks/leftovers.mjs';
 import * as contentGuides from './checks/contentGuides.mjs';
+import * as buildHistory from './checks/buildHistory.mjs';
 
 /** Every check, in the order of the Documentation Standard. */
 export const CHECKS = [
@@ -39,6 +40,7 @@ export const CHECKS = [
   deviations,
   leftovers,
   contentGuides,
+  buildHistory,
 ];
 
 /**

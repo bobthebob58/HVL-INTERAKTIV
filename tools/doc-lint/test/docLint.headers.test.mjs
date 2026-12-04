@@ -83,10 +83,11 @@ describe('[DOC-001] module headers', () => {
     expect(problems(root, 'module-header')).toEqual([]);
   });
 
+  // WHY: this runs every doc-lint check over the whole repository, which takes several seconds on a busy machine.
   it('[DOC-001] passes on this repository', () => {
     const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
     expect(lint(repoRoot).map((p) => `${p.file}:${p.line} [${p.check}] ${p.message}`)).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('[DOC-002] TSDoc on exports', () => {

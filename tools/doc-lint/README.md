@@ -17,8 +17,9 @@ tagged with the requirement it enforces.
 | `env-documented` | DOC-008 | a variable in `apps/*/src/config/env.ts` that `.env.example` does not explain, or the reverse |
 | `locale-parity` | DOC-009 | `nn.json`, `nb.json` and `en.json` in a `locales/` folder with different keys |
 | `deviations` | DOC-010 | a `SPEC-DEVIATION:` naming a decision that `docs/DECISIONS.md` does not have |
-| `leftovers` | DOC-013 | a `TODO:` without `(S4)`, `(UD-012)` or a URL; commented-out code |
+| `leftovers` | DOC-013 | a `TODO:` without a requirement such as `(UD-012)` or a URL (a build session is not a reference); commented-out code |
 | `content-guides` | DOC-014 | a folder in `content/` without a README |
+| `build-history` | DOC-015, DOC-016 | build history (who asked, a session, step or pull request number, the day something was decided) or a private link in an entry page, or more of it in another file than its allowance; an allowance left higher than the file's count |
 
 `checkCommitMessage.mjs` (DOC-011) runs from the `commit-msg` hook: Conventional Commit header, and a
 `Refs:` footer with known IDs on `feat` and `fix` commits.
@@ -37,9 +38,42 @@ npm run pointers:check                             # the papers' pointers to a f
 npm run pointers:fix                               # re-point every pointer whose text has moved
 npm run pointers:list -- docs/ops/runbook.md       # each pointer of a paper, with the text it points at now
 npm run pointers:record                            # record what the pointers point at, after reading them
+npm run doc:history-allowance                      # lower the build-history allowance list to today's counts
+npm run check:comment-only -- --base <commit>      # prove that a change since <commit> touched only comments
 ```
 
 Output lines look like `✗ apps/server/src/x.ts:12 [DOC-002 export-docs] exported function "y" has no TSDoc comment`.
+
+## Build history and the comment-only proof
+
+**What the check refuses.** Documents and comments are read by people who did not follow the build, so they say
+what the code does now and why, in words (`DOC-015`, `DOC-016`). The `build-history` check counts five forms in code
+comments and in Markdown documents: a decision credited to the owner, a build session label, a build step number, a
+pull request number and, in code comments, a date that says when something was decided or built. It also counts a
+comment that holds only a decision number, and a private claude.ai link anywhere. Quoted or code-formatted samples,
+an activity's owner, «S3» the storage service, the numbered steps of a described flow and a date the code needs (a
+deadline, an example) do not count. `PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the
+specs and the generated files are history documents and are not read.
+
+**The allowance list.** The entry pages (the README files a newcomer opens first, the hand-off index and the meeting
+brief) may hold none. Every other file may hold at most the count per form that
+`tools/doc-lint/build-history-allowance.json` gives it; the list was written from the counts the day the check came,
+and the comment clean-up lowers it folder by folder until it is empty.
+
+| When the check says | Do this |
+|---|---|
+| «has N …, its allowance is M» | Write the reason in words instead of the history; the message names the lines |
+| «fewer than its allowance M» | `npm run doc:history-allowance`, which lowers the list to today's counts and never raises it |
+| «is an entry page and may not have an allowance» | Remove the page from the list; an entry page is held to none |
+| «no longer exists» | Remove the file from the list (`npm run doc:history-allowance` does it) |
+
+**The comment-only proof.** `npm run check:comment-only -- --base <commit>` compares each source file changed since
+the base commit with its version there, after removing the comments, and fails when anything but a comment changed.
+A comment that steers a tool (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the
+like) counts as code. Changed Markdown files are listed as documents; the allowance list, and a file named with
+`--allow`, is allowed without comparing; anything else (an added, removed or renamed file, a changed file mode, JSON,
+an image) fails. A change it passes needs no new run of the test suites here, because the code they run is the same;
+GitHub still runs everything on the pull request (D-206).
 
 ## The papers' pointers to a file and line
 
@@ -112,5 +146,11 @@ held.
 | `test/sourcePointers.test.mjs`, `test/sourcePointerEdges.test.mjs`, `test/sourcePointerRecording.test.mjs`, `test/sourcePointerForms.test.mjs`, `test/sourcePointerCommands.test.mjs`, `test/pointerRepo.mjs` | Check them on small example trees (finding and fixing; the edges the reviews found; what is recorded, kept and dropped; the forms a pointer may be written in; the commands), and that every pointer in this repository's papers points at its recorded text; the helper builds the trees |
 | `test/tempRepo.mjs` | Builds the small example trees the tests lint |
 | `test/ciWorkflow.test.mjs` | Checks that CI runs every gate of `NFR-004`, and that its `--done-through` is the last session `PROGRESS.md` marks ✅ (`DOC-004`) |
-| `test/journeyDeviations.test.mjs` | Checks that the journeys S6 tests in part (J1's split, J5's promotion) are decided in D-101 and cited by their tests, the picker's code, spec 02's code map and the runbook (`DOC-010`), and that the Evaluator Guide's `npm run test:e2e` row names every end-to-end test file (`DOC-004`) |
-| `test/handoffFacts.test.mjs`, `test/handoffFacts.mjs` | Checks that the README's status, the hand-off index and the meeting brief state what their sources say (steps, decision, question and residual ranges, the requirement count, the audit exceptions' end dates), and that every file the hand-off documents name exists (`NFR-004`, D-180) |
+| `test/journeyDeviations.test.mjs` | Checks that the journeys the end-to-end tests cover only in part (J1's split, J5's promotion) are decided in D-101 and cited by their tests, the picker's code, spec 02's code map and the runbook (`DOC-010`), and that the Evaluator Guide's `npm run test:e2e` row names every end-to-end test file (`DOC-004`) |
+| `checks/buildHistory.mjs`, `lib/buildHistoryScan.mjs`, `lib/buildHistoryForms.mjs`, `lib/buildHistorySamples.mjs`, `lib/buildHistoryDates.mjs`, `lib/buildHistoryAllowance.mjs` | The build-history check: the files it reads; the forms it counts; the quoted and code-formatted samples it skips; the dates in a comment that say when; the allowance list's rules (`DOC-015`, `DOC-016`, D-206) |
+| `historyAllowance.mjs`, `build-history-allowance.json` | `npm run doc:history-allowance`, which lowers the list to today's counts; and the list, per file and form |
+| `commentOnly.mjs`, `lib/gitChanges.mjs` | `npm run check:comment-only`: what git says changed since the base, and the comparison of each file's code |
+| `lib/sourceComments.mjs`, `lib/scriptComments.mjs`, `lib/delimitedComments.mjs`, `lib/hashComments.mjs`, `lib/commentDirectives.mjs` | The comment readers both tools share: TypeScript and JavaScript with TypeScript's own parser; CSS and Prisma; shell, YAML and Dockerfiles; and which comments steer a tool |
+| `test/buildHistoryForms.test.mjs`, `test/buildHistoryDates.test.mjs`, `test/buildHistoryAllowance.test.mjs`, `test/buildHistoryEdges.test.mjs`, `test/buildHistoryCheck.test.mjs` | Check the forms and what they let pass, the dates, the allowance rules, the edges the reviews found, and the check on small example trees and on this repository |
+| `test/commentOnly.test.mjs`, `test/commentOnlyEdges.test.mjs`, `test/commentOnlyRepo.mjs`, `test/sourceComments.test.mjs`, `test/sourceCommentKinds.test.mjs`, `test/scriptCommentEdges.test.mjs`, `test/hashCommentEdges.test.mjs`, `test/commentDirectives.test.mjs` | Check the proof on small git repositories (the helper builds them) and the comment readers on each kind of file |
+| `test/handoffFacts.test.mjs`, `test/handoffFacts.mjs` | Checks that the README's count of requirements, the hand-off index's ranges of decisions, questions, residuals and accessibility verdicts, and the audit exceptions' end dates in the index and the meeting brief match their sources, and that every file the hand-off documents name exists (`NFR-004`, D-180, D-206) |
