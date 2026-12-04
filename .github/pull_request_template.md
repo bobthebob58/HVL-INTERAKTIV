@@ -20,4 +20,6 @@ Refs: <!-- requirement IDs, e.g. SEC-001, H5P-006 -->
 - [ ] Tests are named with requirement IDs and readable on their own (DOC-006)
 - [ ] Any deviation from a spec is in docs/DECISIONS.md and marked `SPEC-DEVIATION:` in code (DOC-010)
 - [ ] UI strings exist in nn, nb and en (DOC-009)
+- [ ] Documents describe what is there now, for a reader new to the project (DOC-015)
+- [ ] Comments give their reason in words and carry no build history (DOC-016)
 - [ ] PROGRESS.md updated if a session checklist item is done

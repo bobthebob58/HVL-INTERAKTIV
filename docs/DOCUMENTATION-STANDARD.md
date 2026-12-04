@@ -191,13 +191,43 @@ either, or admin) and its error responses in the module header.
 
 #### DOC-013 · MUST · S1 · No silent leftovers
 - No commented-out code.
-- No `TODO` without an owner and a reference: `TODO(S4, UD-012): …` or an issue URL.
+- No `TODO` without an owner and a reference: `TODO(UD-012): …` or an issue URL.
 - No comment that contradicts the code. If you change behaviour, update the header, the TSDoc and
   the spec in the same commit.
 
 #### DOC-014 · MUST · S1 · Content that non-developers edit has its own guide
 `content/**/README.md` explains, for ALU staff, how to edit patterns, guide text, phase labels and
 portfolio templates. It includes an example and states which tests will catch mistakes.
+
+#### DOC-015 · MUST · S6 · Public documents are written for a first-time reader
+Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
+security reviewer, a Canvas administrator, the students who take the project on.
+- Describe what is there now. The history (who asked for something, when, in which step or pull request) goes only in
+  `PROGRESS.md` and [DECISIONS.md](DECISIONS.md). The history documents are those two,
+  `assurance/how-it-was-built.md`, the specs' column of delivery sessions and the generated `TRACEABILITY.md`.
+- Write plain, direct English. Keep a standard technical term where avoiding it would make the sentence longer or
+  vaguer, and write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM).
+- Explain a Norwegian term or screen label in English on first use, as [GLOSSARY.md](GLOSSARY.md) does.
+- For a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+  fails.
+- A decision or requirement number follows a plain statement of what it says; it never stands alone. Link nothing a
+  reader outside the project cannot open.
+- Check every claim against the code before writing it.
+
+*Checked by:* review, and `npm run doc:lint` (`buildHistory`): the README, the hand-off index, the meeting brief, the
+IT pack's index and the server's and web app's READMEs hold no build history and no private link; every other
+document stays within its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink (D-206).
+
+#### DOC-016 · MUST · S6 · A comment gives its reason in words, not the build's history
+- A comment says why in words. A decision number may follow the reason as a pointer to the full record
+  (`// WHY: <the reason in words> (D-nnn).`), but never stands in its place.
+- A comment carries no build history: not who asked for or decided something, not the build session, step or pull
+  request it came from, not the date it was decided, written or checked. That history is in `PROGRESS.md` and
+  [DECISIONS.md](DECISIONS.md). A date the code needs, such as a deadline, stays.
+- A Norwegian screen label in a comment gets its English meaning beside it.
+
+*Checked by:* `npm run doc:lint` (`buildHistory`), with the remaining cases on
+`tools/doc-lint/build-history-allowance.json`, which may only shrink (D-206); review for the reason in words.
 
 ---
 
@@ -210,3 +240,5 @@ portfolio templates. It includes an example and states which tests will catch mi
 - [ ] `docs/TRACEABILITY.md` is regenerated and `--check` passes.
 - [ ] Any deviation is in `DECISIONS.md` and marked in code (`DOC-010`).
 - [ ] UI strings exist in `nn`, `nb` and `en` (`DOC-009`).
+- [ ] Documents describe what is there now, for a reader new to the project; terms are explained (`DOC-015`).
+- [ ] Comments give their reason in words and carry no build history (`DOC-016`).

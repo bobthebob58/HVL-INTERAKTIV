@@ -9908,3 +9908,91 @@ loading of one spec per session are kept.
   the editor names it; active surface never sends), `noScoreNotice.int.test.ts` again (the picker fetches only the
   deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
   and the probe `apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts`.
+
+### D-206 · Step 85: documents a first-time reader can follow, comments that give their reason instead of the build's history, and a check whose allowance list only shrinks (DOC-015, DOC-016; amends D-160, D-180)
+- **Context:** On 2026-12-04 the owner passed on an outside review of the documentation and agreed to an adjusted
+  version of it. The readers it has in mind did not follow the build: an HVL developer, an IT security reviewer, a
+  Canvas administrator, the bachelor students who take the project on. What the repository showed them:
+  - the README's status was a 40-line build diary of step, session and pull request numbers and dates, with
+    roundabout phrases («results that reach the server when a phone hides the page»). The routine caused it: the step
+    skill told each step to update «the README's status», and D-180's test held the README and the meeting brief to
+    step counts, dates and «Steps 1–n are on `main`», so each step added a sentence;
+  - the README linked to a private page that nobody outside the project can open;
+  - the hand-off index and the meeting brief carried the same diary (when and in which step they were written, and a
+    list of pull requests);
+  - code comments carried the build's history. In the comments of about 2,500 source files there were about 24
+    mentions of who asked for or decided something, about 210 session labels, about 110 build step numbers and about
+    360 dates;
+  - the comments also held about 4,900 decision numbers. Many follow a reason, which is fine; too often the number is
+    the reason, and a newcomer would have to search a log of 9,900 lines for it;
+  - some file names have outlived their job: `removeDragQuestion.ts` now refuses seven kinds of piece.
+- **Decision:**
+  - **Two rules** in `docs/DOCUMENTATION-STANDARD.md`:
+    - `DOC-015`: public documents are written for a first-time reader. They describe what is there now; terms,
+      abbreviations and Norwegian words are explained on first use; a decision or requirement number follows a plain
+      statement and never stands alone; no link a reader outside the project cannot open; every claim is checked
+      against the code. Dated history goes only in `PROGRESS.md` and this log.
+    - `DOC-016`: a code comment gives its reason in words. A decision number may follow the reason as a pointer to the
+      full record, never replace it. A comment carries no build history: not who asked for or decided something, not
+      the build session, step or pull request it came from, not the date it was decided or written. A date the code
+      needs, such as a deadline, stays.
+    - `DOC-013`'s example of a TODO's reference no longer names a session, and the leftovers check no longer accepts a
+      session label as a TODO's reference.
+  - **The entry pages rewritten** for that reader: the README, the hand-off index, the meeting brief, the IT pack's
+    index, the server's and the web app's READMEs, and the reviewers' guide's opening and orientation. The history
+    documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs (whose
+    session column says when a requirement was delivered) and the generated `docs/TRACEABILITY.md`.
+  - **A twelfth document check, `buildHistory`** (part of `npm run doc:lint`). It counts, in code comments and in
+    documents:
+    - wording that a request, decision or choice was the repository owner's (the owner of an activity is a different
+      thing and does not count);
+    - build session labels (the storage service S3 does not count, and neither does the session column of a
+      requirement's heading);
+    - build step numbers (a numbered step of a described flow, such as a journey's or a login's, does not count);
+    - pull request numbers;
+    - in code comments, a date that says when something was decided, written or checked (a deadline or an expiry does
+      not count);
+    - a comment that holds nothing but a decision number;
+    - anywhere, a link to a private `claude.ai` artifact.
+
+    The entry pages above must have none. Every other file starts on `tools/doc-lint/build-history-allowance.json`
+    with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
+    fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
+    done. The history documents above are outside the check.
+  - **D-180's test reduced** (`tools/doc-lint/test/handoffFacts.test.mjs`). The README's and the brief's step counts,
+    their dates, «Steps 1–n are on `main`» and the brief's decision ranges are no longer written, so their rules go.
+    Still tested: the README's count of requirements; the hand-off index's ranges of decisions, open questions and DPIA
+    residuals and its count of accessibility verdicts; the audit exceptions' end dates; every file the hand-off pages
+    name.
+  - **The routine** (`.claude/skills/hvl-step/SKILL.md`, and a CLAUDE.md section «Writing for a first-time reader»):
+    a step's history goes only into `PROGRESS.md` and this log. The README and the hand-off pages are edited in place,
+    and only when what the service does, or what HVL must do, changes.
+  - **A proof tool for comment-only changes**, `npm run check:comment-only -- --base <commit>`. Each changed source
+    file is reduced to its code before and after: comments are removed, except those that steer a tool
+    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the like), which count as code.
+    It fails when the code differs, and when a changed file is neither source code, a document nor the allowance list.
+  - **The clean-up, steps 86–94.** Steps 86–93 rewrite the comments folder by folder, then the documents still on the
+    list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
+    Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
+    request, steps 90–93 the next, and step 94 goes alone.
+  - **The check for a comment-only step (amends D-160 and the reviewers' guide §5.2).** A step whose source changes
+    the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests and `npm run build`
+    for the web app and the packages. The test suites are not run again here: the code they run is unchanged. GitHub
+    runs everything on each pull request, as before.
+  - **How the work is done (the owner's approval, 2026-12-04).** Helpers work in parallel; each helper that changes
+    files works in its own git worktree on its own files, and the results are brought together and checked as a whole
+    before a commit. Facts for the new pages are checked in the code before they are written, and a panel of readers
+    new to the project and skeptics of each claim reviews the result.
+- **Rejected:**
+  - banning decision numbers in comments: most follow a reason and lead to the full record;
+  - rewriting every comment by hand in this step: too large to review in one pull request, so it is split by folder;
+  - a check without an allowance list: it would fail on hundreds of places at once;
+  - keeping D-180's rules for the README: they are what made it a diary;
+  - leaving the tests out of the clean-up: a test's comments are read by the next developer too.
+- **Consequences:** `npm run doc:lint` runs 12 checks; the specification has 137 requirements; each clean-up step
+  lowers the allowance list; the README changes only when the service or HVL's tasks change. A step's history written
+  into the README, an entry page or a new code comment now fails the check.
+- **Test:** `[DOC-015]` and `[DOC-016]` in the `buildHistory` tests under `tools/doc-lint/test/` (each form found in a
+  sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
+  `tools/doc-lint/test/commentOnly.test.mjs` (a change of comments only passes; a changed line of code and a removed
+  `@ts-expect-error` fail); `tools/doc-lint/test/handoffFacts.test.mjs` as reduced.

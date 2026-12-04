@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">135</a> <span class="sub">106 must · 26 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>11 <span class="sub">10 of 11 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -564,7 +564,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 135 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 137 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -4437,13 +4437,13 @@ either, or admin) and its error responses in the module header.</p>
 <p class="req-source">Defined in <a href="#r-DOC-012">Documentation standard, DOC-012</a> · Documentation</p></div>
 </details>
 <details class="req" id="x-DOC-013" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-013 no silent leftovers - no commented-out code.
-- no `todo` without an owner and a reference: `todo(s4, ud-012): …` or an issue url.
+- no `todo` without an owner and a reference: `todo(ud-012): …` or an issue url.
 - no comment that contradicts the code. if you change behaviour, update the header, the tsdoc and
   the spec in the same commit.">
 <summary><span class="req-id">DOC-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">No silent leftovers</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>No commented-out code.</li>
-<li>No <code>TODO</code> without an owner and a reference: <code>TODO(S4, UD-012): …</code> or an issue URL.</li>
+<li>No <code>TODO</code> without an owner and a reference: <code>TODO(UD-012): …</code> or an issue URL.</li>
 <li>No comment that contradicts the code. If you change behaviour, update the header, the TSDoc and
 the spec in the same commit.</li>
 </ul>
@@ -4455,6 +4455,66 @@ portfolio templates. it includes an example and states which tests will catch mi
 <div class="req-body"><p><code>content/**/README.md</code> explains, for ALU staff, how to edit patterns, guide text, phase labels and
 portfolio templates. It includes an example and states which tests will catch mistakes.</p>
 <p class="req-source">Defined in <a href="#r-DOC-014">Documentation standard, DOC-014</a> · Documentation</p></div>
+</details>
+<details class="req" id="x-DOC-015" data-area="DOC" data-priority="MUST" data-session="S6" data-status="planned" data-text="doc-015 public documents are written for a first-time reader every document outside the history documents is read by people who did not follow the build: an hvl developer, an it
+security reviewer, a canvas administrator, the students who take the project on.
+- describe what is there now. the history (who asked for something, when, in which step or pull request) goes only in
+  `progress.md` and [decisions.md](decisions.md). the history documents are those two,
+  `assurance/how-it-was-built.md`, the specs' column of delivery sessions and the generated `traceability.md`.
+- write plain, direct english. keep a standard technical term where avoiding it would make the sentence longer or
+  vaguer, and write an abbreviation out on first use (lti, ags, oidc, xapi, sbom).
+- explain a norwegian term or screen label in english on first use, as [glossary.md](glossary.md) does.
+- for a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+  fails.
+- a decision or requirement number follows a plain statement of what it says; it never stands alone. link nothing a
+  reader outside the project cannot open.
+- check every claim against the code before writing it.
+
+*checked by:* review, and `npm run doc:lint` (`buildhistory`): the readme, the hand-off index, the meeting brief, the
+it pack's index and the server's and web app's readmes hold no build history and no private link; every other
+document stays within its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206).">
+<summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<div class="req-body"><p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
+security reviewer, a Canvas administrator, the students who take the project on.</p>
+<ul>
+<li>Describe what is there now. The history (who asked for something, when, in which step or pull request) goes only in
+<code>PROGRESS.md</code> and <a href="#decisions">DECISIONS.md</a>. The history documents are those two,
+<code>assurance/how-it-was-built.md</code>, the specs&#39; column of delivery sessions and the generated <code>TRACEABILITY.md</code>.</li>
+<li>Write plain, direct English. Keep a standard technical term where avoiding it would make the sentence longer or
+vaguer, and write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM).</li>
+<li>Explain a Norwegian term or screen label in English on first use, as <a href="#glossary">GLOSSARY.md</a> does.</li>
+<li>For a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+fails.</li>
+<li>A decision or requirement number follows a plain statement of what it says; it never stands alone. Link nothing a
+reader outside the project cannot open.</li>
+<li>Check every claim against the code before writing it.</li>
+</ul>
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
+IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
+document stays within its count on <code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206).</p>
+<p class="req-source">Defined in <a href="#r-DOC-015">Documentation standard, DOC-015</a> · Documentation</p></div>
+</details>
+<details class="req" id="x-DOC-016" data-area="DOC" data-priority="MUST" data-session="S6" data-status="planned" data-text="doc-016 a comment gives its reason in words, not the build's history - a comment says why in words. a decision number may follow the reason as a pointer to the full record
+  (`// why: &lt;the reason in words&gt; (d-nnn).`), but never stands in its place.
+- a comment carries no build history: not who asked for or decided something, not the build session, step or pull
+  request it came from, not the date it was decided, written or checked. that history is in `progress.md` and
+  [decisions.md](decisions.md). a date the code needs, such as a deadline, stays.
+- a norwegian screen label in a comment gets its english meaning beside it.
+
+*checked by:* `npm run doc:lint` (`buildhistory`), with the remaining cases on
+`tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206); review for the reason in words.">
+<summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="planned">○ Planned</span></summary>
+<div class="req-body"><ul>
+<li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
+(<code>// WHY: &lt;the reason in words&gt; (D-nnn).</code>), but never stands in its place.</li>
+<li>A comment carries no build history: not who asked for or decided something, not the build session, step or pull
+request it came from, not the date it was decided, written or checked. That history is in <code>PROGRESS.md</code> and
+<a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
+<li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
+</ul>
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
+<code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206); review for the reason in words.</p>
+<p class="req-source">Defined in <a href="#r-DOC-016">Documentation standard, DOC-016</a> · Documentation</p></div>
 </details></div>
 </section>
 <section class="view doc" id="spec-00" aria-labelledby="spec-00-h">
@@ -7429,13 +7489,43 @@ either, or admin) and its error responses in the module header.</p>
 <h4 id="r-DOC-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-013">DOC-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">No silent leftovers</span></h4>
 <ul>
 <li>No commented-out code.</li>
-<li>No <code>TODO</code> without an owner and a reference: <code>TODO(S4, UD-012): …</code> or an issue URL.</li>
+<li>No <code>TODO</code> without an owner and a reference: <code>TODO(UD-012): …</code> or an issue URL.</li>
 <li>No comment that contradicts the code. If you change behaviour, update the header, the TSDoc and
 the spec in the same commit.</li>
 </ul>
 <h4 id="r-DOC-014" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-014">DOC-014</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Content that non-developers edit has its own guide</span></h4>
 <p><code>content/**/README.md</code> explains, for ALU staff, how to edit patterns, guide text, phase labels and
 portfolio templates. It includes an example and states which tests will catch mistakes.</p>
+<h4 id="r-DOC-015" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-015">DOC-015</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span></h4>
+<p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
+security reviewer, a Canvas administrator, the students who take the project on.</p>
+<ul>
+<li>Describe what is there now. The history (who asked for something, when, in which step or pull request) goes only in
+<code>PROGRESS.md</code> and <a href="#decisions">DECISIONS.md</a>. The history documents are those two,
+<code>assurance/how-it-was-built.md</code>, the specs&#39; column of delivery sessions and the generated <code>TRACEABILITY.md</code>.</li>
+<li>Write plain, direct English. Keep a standard technical term where avoiding it would make the sentence longer or
+vaguer, and write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM).</li>
+<li>Explain a Norwegian term or screen label in English on first use, as <a href="#glossary">GLOSSARY.md</a> does.</li>
+<li>For a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+fails.</li>
+<li>A decision or requirement number follows a plain statement of what it says; it never stands alone. Link nothing a
+reader outside the project cannot open.</li>
+<li>Check every claim against the code before writing it.</li>
+</ul>
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
+IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
+document stays within its count on <code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206).</p>
+<h4 id="r-DOC-016" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-016">DOC-016</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span></h4>
+<ul>
+<li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
+(<code>// WHY: &lt;the reason in words&gt; (D-nnn).</code>), but never stands in its place.</li>
+<li>A comment carries no build history: not who asked for or decided something, not the build session, step or pull
+request it came from, not the date it was decided, written or checked. That history is in <code>PROGRESS.md</code> and
+<a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
+<li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
+</ul>
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
+<code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206); review for the reason in words.</p>
 <hr>
 <h3 id="doc-standard--reviewer-checklist-also-in-githubpull_request_templatemd" tabindex="-1">Reviewer checklist (also in <code>.github/pull_request_template.md</code>)</h3>
 <ul>
@@ -7446,6 +7536,8 @@ portfolio templates. It includes an example and states which tests will catch mi
 <li><span class="task">○ To do:</span> <code>docs/TRACEABILITY.md</code> is regenerated and <code>--check</code> passes.</li>
 <li><span class="task">○ To do:</span> Any deviation is in <code>DECISIONS.md</code> and marked in code (<a class="req-ref" href="#r-DOC-010"><code>DOC-010</code></a>).</li>
 <li><span class="task">○ To do:</span> UI strings exist in <code>nn</code>, <code>nb</code> and <code>en</code> (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</li>
+<li><span class="task">○ To do:</span> Documents describe what is there now, for a reader new to the project; terms are explained (<a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>).</li>
+<li><span class="task">○ To do:</span> Comments give their reason in words and carry no build history (<a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>).</li>
 </ul>
 
 </section>
@@ -18832,6 +18924,113 @@ presentation gets no note), <code>noScoreNotice.int.test.ts</code> (the picker, 
 the editor names it; active surface never sends), <code>noScoreNotice.int.test.ts</code> again (the picker fetches only the
 deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
 and the probe <code>apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts</code>.</li>
+</ul>
+<h3 id="decisions--d-206--step-85-documents-a-first-time-reader-can-follow-comments-that-give-their-reason-instead-of-the-builds-history-and-a-check-whose-allowance-list-only-shrinks-doc-015-doc-016-amends-d-160-d-180" tabindex="-1">D-206 · Step 85: documents a first-time reader can follow, comments that give their reason instead of the build&#39;s history, and a check whose allowance list only shrinks (DOC-015, DOC-016; amends D-160, D-180)</h3>
+<ul>
+<li><strong>Context:</strong> On 2026-12-04 the owner passed on an outside review of the documentation and agreed to an adjusted
+version of it. The readers it has in mind did not follow the build: an HVL developer, an IT security reviewer, a
+Canvas administrator, the bachelor students who take the project on. What the repository showed them:<ul>
+<li>the README&#39;s status was a 40-line build diary of step, session and pull request numbers and dates, with
+roundabout phrases («results that reach the server when a phone hides the page»). The routine caused it: the step
+skill told each step to update «the README&#39;s status», and D-180&#39;s test held the README and the meeting brief to
+step counts, dates and «Steps 1–n are on <code>main</code>», so each step added a sentence;</li>
+<li>the README linked to a private page that nobody outside the project can open;</li>
+<li>the hand-off index and the meeting brief carried the same diary (when and in which step they were written, and a
+list of pull requests);</li>
+<li>code comments carried the build&#39;s history. In the comments of about 2,500 source files there were about 24
+mentions of who asked for or decided something, about 210 session labels, about 110 build step numbers and about
+360 dates;</li>
+<li>the comments also held about 4,900 decision numbers. Many follow a reason, which is fine; too often the number is
+the reason, and a newcomer would have to search a log of 9,900 lines for it;</li>
+<li>some file names have outlived their job: <code>removeDragQuestion.ts</code> now refuses seven kinds of piece.</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li><p><strong>Two rules</strong> in <code>docs/DOCUMENTATION-STANDARD.md</code>:</p>
+<ul>
+<li><a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>: public documents are written for a first-time reader. They describe what is there now; terms,
+abbreviations and Norwegian words are explained on first use; a decision or requirement number follows a plain
+statement and never stands alone; no link a reader outside the project cannot open; every claim is checked
+against the code. Dated history goes only in <code>PROGRESS.md</code> and this log.</li>
+<li><a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>: a code comment gives its reason in words. A decision number may follow the reason as a pointer to the
+full record, never replace it. A comment carries no build history: not who asked for or decided something, not
+the build session, step or pull request it came from, not the date it was decided or written. A date the code
+needs, such as a deadline, stays.</li>
+<li><a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s example of a TODO&#39;s reference no longer names a session, and the leftovers check no longer accepts a
+session label as a TODO&#39;s reference.</li>
+</ul>
+</li>
+<li><p><strong>The entry pages rewritten</strong> for that reader: the README, the hand-off index, the meeting brief, the IT pack&#39;s
+index, the server&#39;s and the web app&#39;s READMEs, and the reviewers&#39; guide&#39;s opening and orientation. The history
+documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs (whose
+session column says when a requirement was delivered) and the generated <code>docs/TRACEABILITY.md</code>.</p>
+</li>
+<li><p><strong>A twelfth document check, <code>buildHistory</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
+documents:</p>
+<ul>
+<li>wording that a request, decision or choice was the repository owner&#39;s (the owner of an activity is a different
+thing and does not count);</li>
+<li>build session labels (the storage service S3 does not count, and neither does the session column of a
+requirement&#39;s heading);</li>
+<li>build step numbers (a numbered step of a described flow, such as a journey&#39;s or a login&#39;s, does not count);</li>
+<li>pull request numbers;</li>
+<li>in code comments, a date that says when something was decided, written or checked (a deadline or an expiry does
+not count);</li>
+<li>a comment that holds nothing but a decision number;</li>
+<li>anywhere, a link to a private <code>claude.ai</code> artifact.</li>
+</ul>
+<p>The entry pages above must have none. Every other file starts on <code>tools/doc-lint/build-history-allowance.json</code>
+with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
+fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
+done. The history documents above are outside the check.</p>
+</li>
+<li><p><strong>D-180&#39;s test reduced</strong> (<code>tools/doc-lint/test/handoffFacts.test.mjs</code>). The README&#39;s and the brief&#39;s step counts,
+their dates, «Steps 1–n are on <code>main</code>» and the brief&#39;s decision ranges are no longer written, so their rules go.
+Still tested: the README&#39;s count of requirements; the hand-off index&#39;s ranges of decisions, open questions and DPIA
+residuals and its count of accessibility verdicts; the audit exceptions&#39; end dates; every file the hand-off pages
+name.</p>
+</li>
+<li><p><strong>The routine</strong> (<code>.claude/skills/hvl-step/SKILL.md</code>, and a CLAUDE.md section «Writing for a first-time reader»):
+a step&#39;s history goes only into <code>PROGRESS.md</code> and this log. The README and the hand-off pages are edited in place,
+and only when what the service does, or what HVL must do, changes.</p>
+</li>
+<li><p><strong>A proof tool for comment-only changes</strong>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>. Each changed source
+file is reduced to its code before and after: comments are removed, except those that steer a tool
+(<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code>, <code>@vitest-environment</code> and the like), which count as code.
+It fails when the code differs, and when a changed file is neither source code, a document nor the allowance list.</p>
+</li>
+<li><p><strong>The clean-up, steps 86–94.</strong> Steps 86–93 rewrite the comments folder by folder, then the documents still on the
+list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
+Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
+request, steps 90–93 the next, and step 94 goes alone.</p>
+</li>
+<li><p><strong>The check for a comment-only step (amends D-160 and the reviewers&#39; guide §5.2).</strong> A step whose source changes
+the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests and <code>npm run build</code>
+for the web app and the packages. The test suites are not run again here: the code they run is unchanged. GitHub
+runs everything on each pull request, as before.</p>
+</li>
+<li><p><strong>How the work is done (the owner&#39;s approval, 2026-12-04).</strong> Helpers work in parallel; each helper that changes
+files works in its own git worktree on its own files, and the results are brought together and checked as a whole
+before a commit. Facts for the new pages are checked in the code before they are written, and a panel of readers
+new to the project and skeptics of each claim reviews the result.</p>
+</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li>banning decision numbers in comments: most follow a reason and lead to the full record;</li>
+<li>rewriting every comment by hand in this step: too large to review in one pull request, so it is split by folder;</li>
+<li>a check without an allowance list: it would fail on hundreds of places at once;</li>
+<li>keeping D-180&#39;s rules for the README: they are what made it a diary;</li>
+<li>leaving the tests out of the clean-up: a test&#39;s comments are read by the next developer too.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> <code>npm run doc:lint</code> runs 12 checks; the specification has 137 requirements; each clean-up step
+lowers the allowance list; the README changes only when the service or HVL&#39;s tasks change. A step&#39;s history written
+into the README, an entry page or a new code comment now fails the check.</li>
+<li><strong>Test:</strong> <code>[DOC-015]</code> and <code>[DOC-016]</code> in the <code>buildHistory</code> tests under <code>tools/doc-lint/test/</code> (each form found in a
+sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
+<code>tools/doc-lint/test/commentOnly.test.mjs</code> (a change of comments only passes; a changed line of code and a removed
+<code>@ts-expect-error</code> fail); <code>tools/doc-lint/test/handoffFacts.test.mjs</code> as reduced.</li>
 </ul>
 
 </section>
