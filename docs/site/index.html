@@ -237,11 +237,11 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </thead><tbody><tr>
 <td>Start from <strong>nine learning-design patterns</strong>, sorted by phase: <em>forarbeid</em> (pre-work before a session), <em>mellomarbeid</em> (work between sessions) and <em>etterarbeid</em> (follow-up after a session), instead of a blank editor</td><td>Short, focused activities with <strong>feedback that explains</strong> the answer</td></tr>
 <tr>
-<td>Use <strong>ten H5P content types</strong>, chosen for their teaching value and accessibility</td><td><strong>Continue where they left off</strong>, on another device too when they come in the same way (the same Canvas course, or the portal)</td></tr>
+<td>Use <strong>ten H5P content types</strong>, chosen for their teaching value and accessibility</td><td><strong>Continue where they left off</strong>, on another device too when they come in the same way (the same Canvas course, or the portal: HVL Interaktiv&#39;s own pages outside Canvas, with Feide sign-in)</td></tr>
 <tr>
-<td>A <strong>check before publishing</strong> stops a missing alternative text or missing captions until fixed or explained, and suggests better design without blocking</td><td>Works with a <strong>keyboard, screen readers and phones 320 px wide</strong>; the aim is WCAG 2.2 AA</td></tr>
+<td>A <strong>check before publishing</strong> stops a missing alternative text or missing captions until fixed or explained, and suggests better design without blocking</td><td>Works with a <strong>keyboard, screen readers and phones 320 px wide</strong>; the aim is WCAG 2.2 AA (Web Content Accessibility Guidelines, level AA)</td></tr>
 <tr>
-<td><strong>Insight before the seminar</strong>: the hardest questions and the most common wrong answers, with no names, and numbers about one to four learners hidden</td><td><strong>Nynorsk</strong> by default, plus Bokmål and English</td></tr>
+<td><strong>Insight before the seminar</strong>: the hardest questions and the most common wrong answers, with no names, and counts of one to four learners hidden</td><td><strong>Nynorsk</strong> (the written form of Norwegian that HVL uses) by default, plus Bokmål (the other written form) and English</td></tr>
 <tr>
 <td>Place activities in <strong>Canvas</strong> from its activity picker, with optional formative scores in Canvas&#39;s gradebook</td><td><strong>Privacy</strong>: stored under a pseudonym; teachers never see one student&#39;s answers</td></tr>
 <tr>
@@ -4474,7 +4474,9 @@ security reviewer, a canvas administrator, the students who take the project on.
 
 *checked by:* review, and `npm run doc:lint` (`buildhistory`): the readme, the hand-off index, the meeting brief, the
 it pack's index and the server's and web app's readmes hold no build history and no private link; every other
-document stays within its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206).">
+document holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (d-206).">
 <summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
 security reviewer, a Canvas administrator, the students who take the project on.</p>
@@ -4493,7 +4495,9 @@ reader outside the project cannot open.</li>
 </ul>
 <p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
-document stays within its count on <code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206).</p>
+document holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (D-206).</p>
 <p class="req-source">Defined in <a href="#r-DOC-015">Documentation standard, DOC-015</a> · Documentation</p></div>
 </details>
 <details class="req" id="x-DOC-016" data-area="DOC" data-priority="MUST" data-session="S6" data-status="tested" data-text="doc-016 a comment gives its reason in words, not the build's history - a comment says why in words. a decision number may follow the reason as a pointer to the full record
@@ -4504,7 +4508,8 @@ document stays within its count on <code>tools/doc-lint/build-history-allowance.
 - a norwegian screen label in a comment gets its english meaning beside it.
 
 *checked by:* `npm run doc:lint` (`buildhistory`), with the remaining cases on
-`tools/doc-lint/build-history-allowance.json`, which may only shrink (d-206); review for the reason in words.">
+`tools/doc-lint/build-history-allowance.json` (d-206); review for the reason in words and for an allowance raised by
+hand together with new history.">
 <summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
@@ -4515,7 +4520,8 @@ request it came from, not the date it was decided, written or checked. That hist
 <li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
 </ul>
 <p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
-<code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206); review for the reason in words.</p>
+<code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
+hand together with new history.</p>
 <p class="req-source">Defined in <a href="#r-DOC-016">Documentation standard, DOC-016</a> · Documentation</p></div>
 </details></div>
 </section>
@@ -7516,7 +7522,9 @@ reader outside the project cannot open.</li>
 </ul>
 <p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
-document stays within its count on <code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206).</p>
+document holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (D-206).</p>
 <h4 id="r-DOC-016" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-016">DOC-016</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span></h4>
 <ul>
 <li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
@@ -7527,7 +7535,8 @@ request it came from, not the date it was decided, written or checked. That hist
 <li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
 </ul>
 <p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
-<code>tools/doc-lint/build-history-allowance.json</code>, which may only shrink (D-206); review for the reason in words.</p>
+<code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
+hand together with new history.</p>
 <hr>
 <h3 id="doc-standard--reviewer-checklist-also-in-githubpull_request_templatemd" tabindex="-1">Reviewer checklist (also in <code>.github/pull_request_template.md</code>)</h3>
 <ul>
@@ -7546,32 +7555,46 @@ request it came from, not the date it was decided, written or checked. That hist
 <section class="view doc" id="evaluator-guide" aria-labelledby="evaluator-guide-h">
 <h2 id="evaluator-guide-h" tabindex="-1">Evaluator Guide</h2>
 <p>This guide is for people who review HVL Interaktiv without having built it: ALU&#39;s learning designers (ALU is HVL&#39;s
-unit for the development of learning and teaching), TeCopp&#39;s Canvas administrators, security and privacy reviewers,
-examiners and external code reviewers. It explains how to check, efficiently and independently, that the code does
-what the specifications promise.</p>
+unit for the development of learning and teaching), the Canvas administrators of TeCopp (HVL&#39;s Canvas team), security
+and privacy reviewers, examiners and external code reviewers. It explains how to check, efficiently and independently,
+that the code does what the specifications promise. The <a href="#glossary">GLOSSARY</a> explains the terms and abbreviations;
+a Q number (such as Q17) is an open question in <a href="#progress">PROGRESS.md</a>, and a limitation number is an item of
+the numbered list in §6.</p>
 <p><strong>What there is to check.</strong> The server (<code>apps/server</code>) runs the H5P engine with the ten content types, the permission
 system, learners&#39; saved progress and the upload checks behind its own routes. Teachers sign in to the portal with
-Feide; Canvas opens the tool through LTI 1.3 launches and Deep Linking (Canvas&#39;s activity picker) with ltijs 7, and
-both kinds of visitor become one <code>Principal</code>. Canvas and Feide are tested only against the mock platform in
-<code>tools/mock-platform</code> (limitation 5). The web app (<code>apps/web</code>, Next.js served inside Express) has the activity pages,
-the publish flow with the check before publishing, the Canvas page <code>/app/play</code>, the design tokens and the HVL H5P
-theme. The læringsdesign studio (spec 04) has the public guide and pattern catalogue on <code>/laeringsdesign</code>, with ALU&#39;s
-texts loaded from <code>content/</code> and checked by <code>npm run content:check</code>; nine patterns that create a draft activity with
-marked guidance (<code>⟦…⟧</code>, rule V-PLACEHOLDER); the <strong>Læringsdesign</strong> tab with outcomes, rationale, time and purpose, and
-the alignment planner; co-authors, the content bank and copies on the <strong>Deling</strong> («Sharing») tab; and the pedagogisk
-mappe (teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
-limitation 16), and its Canvas side is not built (limitation 20). A learner&#39;s results travel from the player page
-through the xAPI bridge to the server, and formative scores go to Canvas through the project&#39;s own AGS (Assignment and
-Grade Services) client in a durable worker. Teachers see insight on an <strong>Innsikt</strong> tab, with groups under five hidden.
+Feide (the national login service for Norwegian education); Canvas opens the tool through LTI 1.3 (Learning Tools
+Interoperability) launches and Deep Linking (Canvas&#39;s activity picker) with the ltijs 7 library, and both kinds of
+visitor become one <code>Principal</code> (the server&#39;s record of who a request acts for). Canvas and Feide are tested only
+against the mock platform in <code>tools/mock-platform</code> (limitation 5). The web app (<code>apps/web</code>, Next.js served inside
+Express) has the activity pages, the publish flow with the check before publishing and the Canvas page <code>/app/play</code>,
+styled with HVL&#39;s design tokens (<code>packages/design-tokens</code>); the server injects the HVL H5P theme
+(<code>packages/hvl-h5p-theme</code>) into the H5P player and editor pages. The læringsdesign (learning design) studio (spec 04)
+has the public guide and pattern catalogue on <code>/laeringsdesign</code>, with ALU&#39;s texts loaded from <code>content/</code> and checked
+by <code>npm run content:check</code>; nine patterns that create a draft activity with marked guidance (<code>⟦…⟧</code>, rule
+V-PLACEHOLDER); the <strong>Læringsdesign</strong> («Learning design») tab with outcomes, rationale, time and purpose, and the
+alignment planner; co-authors, the content bank and copies on the <strong>Deling</strong> («Sharing») tab; and the pedagogisk mappe
+(teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
+limitation 16). Its Canvas side is built in part: «Lag ny aktivitet» («Create a new activity») in Canvas&#39;s activity
+picker opens the studio in the portal in a new tab. The link is offered only where the server&#39;s settings let that
+Canvas link its accounts to Feide accounts and the web app runs; in HVL&#39;s Canvas that waits for a test launch to
+confirm that the launch field <code>feide_login</code> carries the teacher&#39;s Feide user ID (Q4, D-201). The content bank in the picker and copying an activity in <code>/app/play</code> are not built (limitation 20). A learner&#39;s results travel from the
+player page through the xAPI bridge to the server, and formative scores go to Canvas through the project&#39;s own AGS
+(Assignment and Grade Services) client: a background worker sends the scores waiting in PostgreSQL about every 15
+seconds. When Canvas asks it to slow down, answers with a server error or cannot be reached, the worker tries again
+later, at most eight attempts within 24 hours; a score Canvas refuses for another reason, or one that runs out of
+attempts, is marked failed, and an author can send it again from the <strong>Poeng til Canvas</strong> («Scores to Canvas») tab
+for up to 30 days, while its encrypted Canvas user ID is kept. A score whose grade column was deleted in Canvas is
+marked as such and is not sent again.
+Teachers see insight on an <strong>Innsikt</strong> tab, with groups under five hidden.
 The yearly purge, data-subject requests, database roles, the Docker image with a separate files origin and ClamAV,
 backups and the load harness complete the service. What only HVL can verify (limitation 23) is listed in the
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>; what changed when, with each check&#39;s output, is in <a href="#progress">PROGRESS.md</a>.</p>
 <hr>
-<h3 id="evaluator-guide--1-orientation-in-20-minutes" tabindex="-1">1. Orientation in 20 minutes</h3>
+<h3 id="evaluator-guide--1-orientation-in-25-minutes" tabindex="-1">1. Orientation in 25 minutes</h3>
 <p>Prefer a browser? <code>docs/site/index.html</code> holds the same documents as one searchable page, with a
 requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSite.mjs</code>. To look at the pages with sample
 data before reading anything, run <code>npm run preview:web</code> (the README&#39;s «Quick start»).</p>
-<div class="table-wrap" role="region" aria-label="Table 1, 1. Orientation in 20 minutes" tabindex="0"><table><thead><tr>
+<div class="table-wrap" role="region" aria-label="Table 1, 1. Orientation in 25 minutes" tabindex="0"><table><thead><tr>
 <th scope="col">Minutes</th><th scope="col">Read</th><th scope="col">You will know</th></tr>
 </thead><tbody><tr>
 <td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/README.md" rel="noopener" class="ext">README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>What the service is and how the repository is organised</td></tr>
@@ -7580,32 +7603,36 @@ data before reading anything, run <code>npm run preview:web</code> (the README&#
 <tr>
 <td>2</td><td><a href="#glossary">GLOSSARY</a></td><td>The Norwegian terms used in code and UI (<em>forarbeid</em>, <em>læringsutbytte</em>, …)</td></tr>
 <tr>
-<td>4</td><td><a href="#decisions">DECISIONS</a></td><td>What was decided, including where the build deliberately departs from the original plan, and why</td></tr>
+<td>4</td><td><a href="#decisions">DECISIONS</a>: D-001 to D-007</td><td>The first seven decisions, which much of the code rests on: Node.js 24; the pinned H5P server; defences against that server&#39;s unpatched flaw with uploaded files (SVG, Scalable Vector Graphics, images are now refused, D-155); library installation kept to admins; ltijs 7; Branching Scenario in place of Drag and Drop; and the two-tone focus ring. Search the log for any other decision number a page cites</td></tr>
 <tr>
-<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/apps/server/README.md" rel="noopener" class="ext">apps/server README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>How to run the server against the mock platform, what each folder does, and the start-up, Feide login, LTI launch and Deep Linking flows</td></tr>
+<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/apps/server/README.md" rel="noopener" class="ext">apps/server README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: «Purpose» and «How to run»</td><td>What the server does and how to run it against the mock platform; its «Key flows» diagrams (start-up, Feide login, LTI launch, Deep Linking) are there when you need them</td></tr>
+<tr>
+<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/README.md" rel="noopener" class="ext">assurance/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>For security and privacy reviewers: what HVL IT is asked to allow, what no person has reviewed yet, and where the threat model and the data protection impact assessment (DPIA) input are</td></tr>
 <tr>
 <td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/content/README.md" rel="noopener" class="ext">content/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how <code>npm run content:check</code> catches mistakes; the review packet for ALU is <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td></tr>
 <tr>
 <td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/TRACEABILITY.md" rel="noopener" class="ext">TRACEABILITY<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>Which requirements are planned, in code or tested</td></tr>
 </tbody></table></div>
-<p><strong>To see it run</strong>: set up the services, the H5P files
-and <code>apps/server/.env</code> as for <code>npm start</code> (§3; <code>.env.example</code> already holds the mock&#39;s values and <code>WEB_APP=dev</code>),
-start <code>npm run mock:platform</code> in one terminal and run <code>npm start</code> in another. The mock Canvas home page
-(<code>http://127.0.0.1:4100/</code>) offers demo launches into the tool, and the start page (<code>http://localhost:3000/</code>)
-offers Feide login against the mock Feide. The Hub&#39;s seed packages are not in the repository (Q7, Q10), so install
-the real content types first: <code>npm run h5p:fetch-libraries</code>, then <code>npm run seed:libraries -- var/h5p-real/packages</code>
-(D-078). Then sign in (the mock Feide signs in its <code>author</code>), create an activity at <code>/aktivitet/ny</code>, save it and
-publish it from <strong>Sjekk og publiser</strong>; the mock Canvas can then launch it by the ID in its address
-(<code>/aktivitet/&lt;id&gt;</code>) or place it through Deep Linking. With <code>WEB_APP=prod</code>, run <code>npm run build</code> first. The e2e tests
-(<code>npm run test:e2e</code>) create their own activities and show the whole flows in a browser. Details:
+<p><strong>To see it run</strong>: set up the services, the H5P files and <code>apps/server/.env</code> as for <code>npm start</code> (§3; <code>.env.example</code>
+already holds the mock&#39;s values and <code>WEB_APP=dev</code>). The content-type packages from the H5P Hub (H5P&#39;s online registry
+of content types) are not in the repository (Q10), so install the ten real content types first:
+<code>npm run h5p:fetch-libraries</code> fetches them, and the libraries they need, from GitHub at the commits the project pins
+(mostly H5P&#39;s own repositories), then
+<code>npm run seed:libraries -- var/h5p-real/packages</code> installs them (D-078). Then start <code>npm run mock:platform</code> in one
+terminal and run <code>npm start</code> in another. The mock Canvas home page (<code>http://127.0.0.1:4100/</code>) offers demo
+launches into the tool, and the start page (<code>http://localhost:3000/</code>) offers Feide login against the mock Feide. Sign in (the mock Feide signs in
+its <code>author</code>), create an activity at <code>/aktivitet/ny</code>, save it and publish it from <strong>Sjekk og publiser</strong> («Check and
+publish»); the mock Canvas can then launch it by the ID in its address (<code>/aktivitet/&lt;id&gt;</code>) or place it through Deep
+Linking. With <code>WEB_APP=prod</code>, run <code>npm run build</code> first. The e2e tests (<code>npm run test:e2e</code>) create their own
+activities and show the whole flows in a browser. Details:
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/mock-platform/README.md" rel="noopener" class="ext">tools/mock-platform/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>.</p>
 <p><strong>The studio</strong>: with the server running as above, <code>/laeringsdesign</code> shows the guide, the phase matrix and
 the pattern catalogue to anyone, signed in or not, and each pattern has a page <code>/laeringsdesign/monster/&lt;id&gt;</code> (for
-example <code>fa-video</code>). Signed in as the mock <code>author</code> (HVL staff), «Lag frå dette mønsteret» creates a draft and opens
-its <strong>Rediger</strong> tab; the activity page also has the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs. Give a few activities a
-course code, a phase and outcomes, then open <code>/laeringsdesign/planlegg</code> (the planner), list a published activity
-shared with HVL in the bank from its <strong>Deling</strong> tab and open <code>/laeringsdesign/innhaldsbank</code>, and choose activities
-on <code>/mappe</code> to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
+example <code>fa-video</code>). Signed in as the mock <code>author</code> (HVL staff), «Lag frå dette mønsteret» («Create from this
+pattern») creates a draft and opens its <strong>Rediger</strong> («Edit») tab; the activity page also has the <strong>Læringsdesign</strong>
+and <strong>Deling</strong> tabs. Give a few activities a course code, a phase and outcomes, then open <code>/laeringsdesign/planlegg</code>
+(the planner), list a published activity shared with HVL in the bank from its <strong>Deling</strong> tab and open
+<code>/laeringsdesign/innhaldsbank</code>, and choose activities on <code>/mappe</code> to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
 <code>npx playwright-core install chromium</code> (or <code>PDF_BROWSER_EXECUTABLE</code>), and, in a container that runs as root, the
 development-only <code>PDF_ALLOW_NO_SANDBOX=true</code> in <code>apps/server/.env</code> (D-096); without it the PDF button answers that the
 PDF is unavailable and points to the Markdown file, which always works. A banner on the studio pages says their
@@ -26635,9 +26662,12 @@ licence. Its <code>README.md</code> (source, licence, changes, checksum) must st
 
 </section>
 <section class="view doc" id="glossary" aria-labelledby="glossary-h">
-<h2 id="glossary-h" tabindex="-1">Glossary</h2>
-<p>Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in brackets where it differs. Code
-uses the key in <code>monospace</code> (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</p>
+<h2 id="glossary-h" tabindex="-1">Glossary: Norwegian words, screen labels and technical terms</h2>
+<p>This glossary explains the words a reader new to HVL Interaktiv meets in its pages, code and documents: Norwegian
+terms from HVL and Norwegian higher education, the service&#39;s own screen labels, and the English technical terms of
+H5P, Canvas and LTI, sign-in, security and privacy. Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in
+brackets where it differs, and with their meaning in English. Where code names a thing by a Norwegian term, the key is
+shown in <code>monospace</code>: code keeps Norwegian domain terms in their Norwegian form (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</p>
 <h3 id="glossary--hvl-and-norwegian-higher-education" tabindex="-1">HVL and Norwegian higher education</h3>
 <div class="table-wrap" role="region" aria-label="Table 1, HVL and Norwegian higher education" tabindex="0"><table><thead><tr>
 <th scope="col">Term</th><th scope="col">Code key</th><th scope="col">Meaning</th></tr>
@@ -26840,7 +26870,9 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <tr>
 <td><strong>xAPI statement</strong></td><td>An &quot;actor – verb – object – result&quot; record emitted by H5P when a learner interacts.</td></tr>
 <tr>
-<td><strong>LTI 1.3 / LTI Advantage</strong></td><td>1EdTech standard for launching tools from an LMS. <em>Advantage</em> adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning.</td></tr>
+<td><strong>Canvas</strong></td><td>HVL&#39;s learning platform, or learning management system (LMS), made by Instructure: where courses, modules, assignments and the gradebook live.</td></tr>
+<tr>
+<td><strong>LTI 1.3 / LTI Advantage</strong></td><td>Learning Tools Interoperability: the 1EdTech consortium&#39;s standard by which a learning platform such as Canvas opens an outside tool (a <em>launch</em>) and tells it who the user is. <em>Advantage</em> adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning.</td></tr>
 <tr>
 <td><strong>Platform / Tool</strong></td><td>In LTI, Canvas is the <em>platform</em> and HVL Interaktiv is the <em>tool</em>.</td></tr>
 <tr>
@@ -26871,6 +26903,8 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <td><strong>Groups API (Feide)</strong></td><td>Feide&#39;s API for a user&#39;s groups: <code>GET https://groups-api.dataporten.no/groups/me/groups</code> with the user&#39;s access token. The organisation group <code>fc:org:&lt;realm&gt;</code> carries <code>membership.affiliation</code> (e.g. <code>employee</code>, <code>student</code>); FS course groups look like <code>fc:fs:fs:emne:&lt;realm&gt;:&lt;code&gt;:&lt;version&gt;</code>. Roles are computed from it at login; if the call fails, the login fails (<a class="req-ref" href="#r-AUTH-002"><code>AUTH-002</code></a>, D-054).</td></tr>
 <tr>
 <td><strong>Login transaction</strong></td><td>One Feide login in progress: its <code>state</code>, <code>nonce</code>, PKCE verifier and checked return path, kept in Redis for at most 10 minutes and bound to the browser by the <code>__Host-hvli_login</code> cookie. The callback consumes it once, so a callback replayed or forced on another browser completes no login (D-057).</td></tr>
+<tr>
+<td><strong>Portal</strong></td><td>HVL Interaktiv&#39;s own web pages outside Canvas, where people sign in with Feide: the studio, the activity pages, and an activity shared by its link (<a class="req-ref" href="#r-PROD-006"><code>PROD-006</code></a>).</td></tr>
 <tr>
 <td><strong>Portal session</strong></td><td>The server-side session after a Feide login: a Redis record behind the opaque <code>__Host-hvli_sid</code> cookie (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>), ended by logout, after 2 hours without a request or 12 hours after login. It holds the user ID, roles, learnerKey, CSRF token and the encrypted Feide ID token, never a name or Feide ID (<a class="req-ref" href="#r-AUTH-003"><code>AUTH-003</code></a>, D-057).</td></tr>
 <tr>
@@ -26928,7 +26962,7 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <tr>
 <td><strong>Hand-off index</strong></td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">docs/handoff/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: the entry point for HVL&#39;s bachelor students (spring 2027): what is done, what needs HVL, what passes to them with a design note each, and the riskiest modules to review first (D-101).</td></tr>
 <tr>
-<td><strong>Upstream draft</strong></td><td>A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/upstream/README.md" rel="noopener" class="ext">docs/upstream/<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> for the owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112).</td></tr>
+<td><strong>Upstream draft</strong></td><td>A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/upstream/README.md" rel="noopener" class="ext">docs/upstream/<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> for the repository owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112).</td></tr>
 <tr>
 <td><em><strong>Sak</strong></em> / <em><strong>etikett</strong></em> (GitHub issue / label)</td><td>How a pilot tester reports a problem: a GitHub issue opened through one of two Nynorsk forms, <em>Feil</em> (a fault) or <em>Barriere for universell utforming</em> (an accessibility barrier), never with personal data; labels mark its type, severity (<em>alvor 1: kritisk</em>, <em>alvor 2: UU-barriere</em>, <em>alvor 3: kosmetisk</em>) and status, for example <em>treng HVL-test</em> (only HVL can re-test it: its Canvas, Feide, a device or a screen reader). Security problems go privately through <code>SECURITY.md</code> (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/testing/rapportere-problem.md" rel="noopener" class="ext">testing/rapportere-problem.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>, D-101&#39;s amendments).</td></tr>
 <tr>

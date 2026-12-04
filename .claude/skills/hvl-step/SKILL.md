@@ -119,11 +119,20 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
 - **The README and the hand-off pages** (`docs/handoff/README.md`, `docs/handoff/meeting-brief.md`) describe the
   service as it is now. Edit them in place, and only when what the service does or what HVL must do changes: a
   sentence is corrected or replaced, never a step's news added. Write for a first-time reader (CLAUDE.md §7). Their
-  figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`): a new decision, open question, DPIA residual or
-  audit exception's end date also goes into the hand-off index's ranges, and a new requirement into the README's count.
+  figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`): a new decision, open question or DPIA residual
+  (a remaining risk in §12 of `docs/privacy/DPIA-INPUT.md`, the input to the data protection impact assessment) goes
+  into the hand-off index's ranges, and its count of accessibility verdicts follows the criteria in
+  `tools/a11y-report/wcagCriteria.mjs`; an audit exception's new or changed end date goes beside its package in both
+  the hand-off index and the meeting brief (an audit exception lets a reviewed advisory through `npm run check:audit`
+  until that date; the list is `tools/dependency-check/audit-exceptions.json`); a new requirement goes into the
+  README's count.
 - **Comments and documents carry no build history.** `npm run doc:lint` (`buildHistory`) refuses it in the entry
-  pages and holds every other file to its count on `tools/doc-lint/build-history-allowance.json`. A step that removes
-  history lowers that list in the same commit (`npm run doc:history-allowance`); the list never rises.
+  pages and fails any other file it reads whose count differs from its allowance on
+  `tools/doc-lint/build-history-allowance.json`, above or below. It does not read the history documents
+  (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs) or generated files. A step
+  that removes history lowers that list in the same commit with `npm run doc:history-allowance`, which never raises a
+  number. A number raised by hand together with the same amount of new history passes doc:lint; only review catches
+  it, so never raise one.
 - Regenerate `docs/TRACEABILITY.md` (`npm run spec:trace`) and the spec site
   (`node tools/spec-site/buildSpecSite.mjs`) after any document change.
 - A step that changes what the service does about security or privacy updates its row in

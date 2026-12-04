@@ -216,7 +216,9 @@ security reviewer, a Canvas administrator, the students who take the project on.
 
 *Checked by:* review, and `npm run doc:lint` (`buildHistory`): the README, the hand-off index, the meeting brief, the
 IT pack's index and the server's and web app's READMEs hold no build history and no private link; every other
-document stays within its count on `tools/doc-lint/build-history-allowance.json`, which may only shrink (D-206).
+document holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (D-206).
 
 #### DOC-016 · MUST · S6 · A comment gives its reason in words, not the build's history
 - A comment says why in words. A decision number may follow the reason as a pointer to the full record
@@ -227,7 +229,8 @@ document stays within its count on `tools/doc-lint/build-history-allowance.json`
 - A Norwegian screen label in a comment gets its English meaning beside it.
 
 *Checked by:* `npm run doc:lint` (`buildHistory`), with the remaining cases on
-`tools/doc-lint/build-history-allowance.json`, which may only shrink (D-206); review for the reason in words.
+`tools/doc-lint/build-history-allowance.json` (D-206); review for the reason in words and for an allowance raised by
+hand together with new history.
 
 ---
 
