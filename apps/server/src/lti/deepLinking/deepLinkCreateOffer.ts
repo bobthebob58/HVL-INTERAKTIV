@@ -25,7 +25,9 @@ export interface CreateOffer {
 
 /** The one database read the offer needs. */
 export interface FeideIdentityCount {
+  /** The account links: one row per way a person signs in. */
   readonly identity: {
+    /** How many Feide links the person's account has; more than none means the accounts are joined. */
     count(args: { where: { userId: string; provider: 'feide' } }): Promise<number>;
   };
 }
