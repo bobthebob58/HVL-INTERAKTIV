@@ -18,7 +18,7 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
-| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on `main` since pull requests #67, #68 and #69; 81 planned for pull request 4, after row CA) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on `main` since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker's warning of D-205) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
@@ -59,13 +59,21 @@ has a plan, tests first, a check and a decision; the owner merges.
     (D-202). The button shows in HVL's Canvas only once `feideLinking` is turned on, after Q4's test launch and the
     acceptance checklist's step C6 (`docs/handoff/canvas-studio.md`). The same pull request handles the two
     advisories that turned `main` red on 2026-12-04 (D-203).
-  - *Then, pull request 4 (one full gate, decisions from D-204):* step 81, the pieces inside a «Kolonne»: a list of
-    every piece, Memory Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the
-    Canvas picker's warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and
-    HVL's Panopto address if it has come by then (Q39).
+  - *Pull request 5 is done (#70, merged on 2026-12-04).*
+  - *Now, pull request 4 (one full gate, D-204 and D-205):* step 81, the pieces inside a «Kolonne»: a register of
+    every piece the six types that hold pieces offer, held by a test; Memory Game, Timeline, Iframe Embedder and
+    «Finn klikkpunktet» tested in a round; by the owner's choice, «Minnespel» offered and the other three refused,
+    named as the editor names them. With it, the Canvas picker's warning for a «Kurspresentasjon» that sends no
+    score (seen in step 78). HVL's Panopto address had not come (Q39), so Panopto waits.
+  - *After pull request 4, proposed for a later step:* the pieces the register marks `untested` (offered, never
+    tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt's rule,
+    which counts every «Kurspresentasjon» as able to send a result
+    (`apps/server/src/insight/content/activityCapabilities.ts`), made to say «not available» for the two kinds the
+    picker now warns about (D-205); Memory Game's counters reported to H5P (a `definition-list` finding, D-204);
+    Memory Game 1.3.53, newer than the pinned 1.3.51 (the weekly facts list it).
   - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
-    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline);
+    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game);
     whether the tab's published line («Aktiviteten er publisert. … Der står han øvst i lista …») should read
     otherwise for a teacher's very first time, when the activity appears only after the picker is reopened (D-201).
   - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
@@ -73,13 +81,9 @@ has a plan, tests first, a check and a decision; the owner merges.
     «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
     two missing sound files of Single Choice Set are asked for when an Interactive Video with one opens in the
     editor (404); a publish-check rule for an audio file at an outside address.
-  - *Seen in step 78, proposed for a later step:* the Canvas picker warns about three kinds of activity that never
-    send a score (D-115), but not about a «Kurspresentasjon» whose summary slide is turned off, which as a rule sends
-    none either (the help page says so; the picker is grading code, so a step with the full gate, and the warning
-    must not read that setting alone: a piece that exports answers keeps the slide, and in the active-surface mode
-    the slide cannot be reached); the YouTube finding
-    of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
-    the rest of the Nynorsk).
+  - *Seen in step 78, proposed for a later step:* the YouTube finding of step 77 writes «undervisinga» where the rest
+    of the app writes «undervisning» (for the language advisers with the rest of the Nynorsk). (The picker's warning
+    for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-205.)
 - **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
   #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.
 - **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub

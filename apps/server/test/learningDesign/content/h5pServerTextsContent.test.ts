@@ -75,7 +75,7 @@ const problemsOf = (text: string, installed?: InstalledLibraryCatalogue): string
 };
 
 describe('[H5P-008] HVL’s texts for the H5P server library (D-168)', () => {
-  it('[H5P-008] loads the four groups by the server library’s keys, per language, and no file is no texts (D-170)', () => {
+  it('[H5P-008] loads the four groups by the server library’s keys, per language, with each piece’s English title (D-204); no file is no texts (D-170)', () => {
     // Act
     const loaded = loadH5pServerTextsContent({
       root: rootWith(VALID, VALID_NB),
@@ -96,6 +96,7 @@ describe('[H5P-008] HVL’s texts for the H5P server library (D-168)', () => {
         titles: { 'H5P.Column': 'Kolonne' },
       },
       nb: { client: { reuse: 'Gjenbruk' }, titles: { 'H5P.Column': 'Kolonne' } },
+      englishTitles: { 'H5P.Column': 'Page' },
     });
     expect(loaded.ok && describeH5pServerTextsContent(loaded.value)).toBe(
       'H5P server texts: 4 in nn, 2 in nb (draft)',

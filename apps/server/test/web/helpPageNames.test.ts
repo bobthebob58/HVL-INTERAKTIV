@@ -1,7 +1,7 @@
 /**
  * Tests that the help page (apps/web) names what the server shows by the texts the server shows it with (D-198):
  * the «Last opp» tab of H5P's editor, the editor page's save button, the Canvas picker's button and its «Lag ny
- * aktivitet» box (D-201).
+ * aktivitet» box (D-201), and the piece a «Kolonne» offers since D-204.
  * A help text that names a button by an old name sends the reader looking for something that is not there.
  * The button a teacher downloads a file with stands on another H5P site, so it is named as the pinned server
  * library's translations name H5P's button. A type the editor's list names otherwise than the web app is named that
@@ -32,7 +32,7 @@ type Names = Readonly<Record<string, string>>;
 /** The web app's texts in one language: the help page's, its purpose text per type, and the types' names. */
 const webTexts = (locale: Locale) =>
   JSON.parse(readFileSync(join(REPOSITORY_ROOT, 'apps/web/src/i18n/locales', `${locale}.json`), 'utf8')) as {
-    help: Names & { type: Names };
+    help: Names & { type: Names; combine: Names };
     contentType: Names;
   };
 const helpTexts = (locale: Locale): Names => webTexts(locale).help;
@@ -137,6 +137,15 @@ describe('[PROD-018] the help page names what the server shows by the server’s
       // Assert
       expect(AUTHORABLE_CONTENT_TYPES.filter((type) => !list[type])).toEqual([]);
       expect(unnamed).toEqual([]);
+    },
+  );
+
+  it.each(LOCALES)(
+    '[PROD-018] in %s: the «Kolonne» entry names the piece it now offers as the editor’s list names it (D-204)',
+    (locale) => {
+      const name = editorListNames(locale)['H5P.MemoryGame'] ?? '';
+      expect(name).not.toBe('');
+      expect(webTexts(locale).help.combine.Column).toContain(quoted(name, locale));
     },
   );
 

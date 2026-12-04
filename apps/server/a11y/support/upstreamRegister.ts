@@ -35,7 +35,8 @@
  * Collaborators: ./upstreamFindings.ts, tools/h5p-libraries/libraries.manifest.json,
  *   packages/hvl-h5p-theme/src/a11yRepairs.js, packages/hvl-h5p-theme/src/a11yEditorRepairs.js.
  * Tests: apps/server/a11y/upstreamRegister.a11y.test.ts, apps/server/a11y/axeContentTypes.a11y.test.ts,
- *   apps/server/a11y/axeEditor.a11y.test.ts, apps/server/a11y/axeWebRoutes.a11y.test.ts
+ *   apps/server/a11y/axeEditor.a11y.test.ts, apps/server/a11y/axeWebRoutes.a11y.test.ts,
+ *   apps/server/a11y/memoryGame.a11y.test.ts
  */
 
 /** Where H5P markup is shown: the player, the editor form, or the editor's content-type list (the "hub"). */
@@ -49,7 +50,10 @@ export interface UpstreamFinding {
   /** Matches axe's selector chain, where the markup alone is too general. */
   readonly target?: RegExp;
   readonly surfaces: readonly H5pSurface[];
-  /** Main libraries whose page shows it; `*` for every page of the surface. */
+  /**
+   * Main libraries whose page shows it, or the library of a piece inside one (the test that opens the piece names
+   * it, as memoryGame.a11y.test.ts does); `*` for every page of the surface.
+   */
   readonly types: readonly string[];
   readonly forced?: boolean;
   readonly tour?: boolean;
@@ -86,6 +90,18 @@ export const UPSTREAM_FINDINGS: readonly UpstreamFinding[] = [
       'and h5p-hub-client.css lays the tabs out by [role=tab] on the <li> and [role=tab] > a, so moving the role ' +
       'unstyles them and dropping the link drops Enter; a content type is a role="button" <li> (Space uses it) ' +
       'holding its own "Details" button, and no attribute separates the two without removing one control',
+  },
+  // UPSTREAM: https://github.com/h5p/h5p-memory-game/blob/8f3591a2df181d71e4b6c5ca1a606134204e489f/src/scripts/memory-game.js#L574-L577 (1.3.51). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
+  {
+    ruleId: 'definition-list',
+    html: /^<dl class="h5p-status">/,
+    surfaces: ['player'],
+    types: ['H5P.MemoryGame'],
+    why:
+      "Memory Game's status bar is a <dl> that holds two <dd> (time spent and card turns) and no <dt>; their " +
+      "labels are icon-font glyphs drawn by CSS, and the library's own texts for them (`cardTurns`, `timeSpent`) " +
+      'are never written to the page. Not repairable by attributes (D-080): the list needs a <dt> per value, or ' +
+      'other elements, which changes markup the game updates while it runs',
   },
 ];
 

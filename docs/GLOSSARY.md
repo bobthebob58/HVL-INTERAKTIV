@@ -71,6 +71,9 @@ uses the key in `monospace` (`DOC-009`).
 | *Rediger* | Edit |
 | *Riktig / Feil* | Correct / Incorrect (feedback prefixes) |
 | *Ting å sjå på att* / *Alt var rett denne gongen.* (nb: *Ting å se på igjen* / *Alt var riktig denne gangen.*) | "Things to look at again" / "Everything was right this time.": the short list under a finished Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video that names the tasks not quite right, by their questions; a study aid with no score, worked out in the student's browser (`PROD-019`, D-200) |
+| *Minnespel* (nb: *Memoryspill*) | "Memory Game" (`H5P.MemoryGame`): a piece a teacher can put inside a «Kolonne» since step 81; the students turn cards and find pairs (`H5P-002`, D-204) |
+| *Tidslinje* / *Innbygging med iframe* / *Finn klikkpunktet* (nb: same) | "Timeline" / "Iframe Embedder" / "Find the Hotspot" (`H5P.Timeline`, `H5P.IFrameEmbed`, `H5P.ImageHotspotQuestion`): three pieces refused after step 81's test round; a refusal names a piece by these titles, as the editor's list does (`H5P-002`, D-204) |
+| *Skjul samandrag* / *modus for aktiv flate* (nb: *Skjul sammendrag* / *modus for aktiv flate*) | "Hide summary slide" / "active surface mode": two settings of a «Kurspresentasjon» after which it sends, as a rule, no score; the Deep Linking picker then notes that the Canvas column stays empty (`LTI-012`, D-205) |
 | *Hjelp* | Help |
 | *Personvern* | Privacy (the footer link to the privacy page, `DATA-006`) |
 | *Utkast* / *Publisert* | Draft / Published: an activity's two states. Learners and Deep Linking see published activities only (`PROD-003`, `PROD-004`) |

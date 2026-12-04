@@ -1,8 +1,8 @@
 /**
- * Tests for packing a content type's `.h5p`: the library closure, sub-content libraries, Nynorsk defaults, assets
- * and byte-for-byte reproducible output.
+ * Tests for packing a content type's `.h5p`: the library closure, sub-content libraries, Nynorsk defaults, assets,
+ * byte-for-byte reproducible output, and the extra pieces the piece register adds (D-204).
  *
- * Spec: H5P-003
+ * Spec: H5P-003, H5P-002
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -45,6 +45,23 @@ function libraries() {
   writeJson(join(dir, 'H5P.Unused-1.0/library.json'), dep('H5P.Unused', '1.0'));
   return dir;
 }
+const textOf = (file, wanted) =>
+  new Promise((resolve, reject) => {
+    yauzl.open(file, { lazyEntries: true }, (error, zip) => {
+      if (error) return reject(error);
+      zip.on('entry', (e) => {
+        if (e.fileName !== wanted) return zip.readEntry();
+        zip.openReadStream(e, (err, stream) => {
+          if (err) return reject(err);
+          const chunks = [];
+          stream.on('data', (c) => chunks.push(c));
+          stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+        });
+      });
+      zip.on('end', () => resolve(undefined));
+      zip.readEntry();
+    });
+  });
 const entriesOf = (file) =>
   new Promise((resolve, reject) => {
     yauzl.open(file, { lazyEntries: false }, (error, zip) => {
@@ -94,5 +111,60 @@ describe('[H5P-003] packing a content type', () => {
     expect(names).toContain('content/images/pic.png');
     expect(names.some((n) => n.startsWith('H5P.Unused'))).toBe(false);
     expect(readFileSync(join(out, 'a.h5p')).equals(readFileSync(join(out, 'b.h5p')))).toBe(true);
+  });
+
+  it('[H5P-002] adds the extra pieces with their closure, and leaves h5p.json and the content as the example’s', async () => {
+    // Arrange: H5P.Extra needs H5P.Helper and an editor widget of its own; the example does not use it
+    const libs = libraries();
+    writeJson(join(libs, 'H5P.Extra-1.0/library.json'), {
+      ...dep('H5P.Extra', '1.0'),
+      preloadedDependencies: [dep('H5P.Helper', '1.0')],
+      editorDependencies: [dep('H5PEditor.Colour', '1.3')],
+    });
+    writeJson(join(libs, 'H5PEditor.Colour-1.3/library.json'), dep('H5PEditor.Colour', '1.3'));
+    const exampleFile = join(temp(), 'Main.json');
+    writeJson(exampleFile, {
+      mainLibrary: 'H5P.Main-1.2',
+      title: 'Døme',
+      language: 'nn',
+      license: 'U',
+      params: {},
+    });
+    const out = temp();
+    // Act
+    const plain = await packContentType({ librariesDir: libs, exampleFile, outFile: join(out, 'plain.h5p') });
+    const folders = await packContentType({
+      librariesDir: libs,
+      exampleFile,
+      outFile: join(out, 'extra.h5p'),
+      extraLibraries: ['H5P.Extra 1.0'],
+    });
+    // Assert
+    expect(folders).toEqual([...plain, 'H5P.Extra-1.0', 'H5PEditor.Colour-1.3'].sort());
+    for (const name of ['h5p.json', 'content/content.json'])
+      expect(await textOf(join(out, 'extra.h5p'), name)).toBe(await textOf(join(out, 'plain.h5p'), name));
+  });
+
+  it('[H5P-002] refuses an extra piece that is not written as `Name major.minor`', async () => {
+    // Arrange
+    const libs = libraries();
+    const exampleFile = join(temp(), 'Main.json');
+    writeJson(exampleFile, {
+      mainLibrary: 'H5P.Main-1.2',
+      title: 'Døme',
+      language: 'nn',
+      license: 'U',
+      params: {},
+    });
+    // Act and assert
+    for (const extra of ['H5P.Extra', 'H5P.Extra-1.0', '../H5P.Extra 1.0'])
+      await expect(
+        packContentType({
+          librariesDir: libs,
+          exampleFile,
+          outFile: join(temp(), 'x.h5p'),
+          extraLibraries: [extra],
+        }),
+      ).rejects.toThrow(/not a library name/);
   });
 });

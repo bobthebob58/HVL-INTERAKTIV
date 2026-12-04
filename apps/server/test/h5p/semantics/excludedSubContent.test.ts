@@ -1,7 +1,8 @@
 /**
- * Tests of which types are accepted as sub-content (D-123): H5P.AudioRecorder, H5P.TwitterUserFeed and
- * H5P.Questionnaire are offered by no container and refused on save, like H5P.DragQuestion; the six other types the
- * containers offer beside the ten stay, in the editor's choices and on save, also with the real libraries.
+ * Tests of which types are accepted as sub-content (D-123, D-204): H5P.AudioRecorder, H5P.TwitterUserFeed,
+ * H5P.Questionnaire, H5P.Timeline, H5P.IFrameEmbed and H5P.ImageHotspotQuestion are offered by no container and refused
+ * on save, like H5P.DragQuestion; the seven other types the containers offer beside the ten (Memory Game among them,
+ * D-204) stay, in the editor's choices and on save, also with the real libraries.
  *
  * Spec: H5P-002
  */
@@ -21,7 +22,14 @@ import { removeSyntheticLibraryDirs, syntheticLibraryDir } from '../../support/s
 
 afterAll(removeSyntheticLibraryDirs);
 
-const REFUSED = ['H5P.AudioRecorder', 'H5P.TwitterUserFeed', 'H5P.Questionnaire'];
+const REFUSED = [
+  'H5P.AudioRecorder',
+  'H5P.TwitterUserFeed',
+  'H5P.Questionnaire',
+  'H5P.Timeline',
+  'H5P.IFrameEmbed',
+  'H5P.ImageHotspotQuestion',
+];
 const KEPT = [
   'H5P.TrueFalse',
   'H5P.SingleChoiceSet',
@@ -29,6 +37,7 @@ const KEPT = [
   'H5P.Summary',
   'H5P.MultiMediaChoice',
   'H5P.Dialogcards',
+  'H5P.MemoryGame',
 ];
 const MAIN = { machineName: 'H5P.Box', majorVersion: 1, minorVersion: 0 };
 const OPTIONS = [...REFUSED, ...KEPT].map((name) => `${name} 1.0`);
@@ -57,7 +66,7 @@ const offered = (entries: readonly ISemanticsEntry[]): string[] =>
   ]);
 
 describe('[H5P-002] the types accepted as sub-content', () => {
-  it('[H5P-002] the editor is offered the six kept types and none of the three refused ones', async () => {
+  it('[H5P-002] the editor is offered the seven kept types and none of the six refused ones', async () => {
     // Act
     const choices = offered(await manager(true).getSemantics(MAIN));
     // Assert
@@ -81,7 +90,7 @@ describe('[H5P-002] the types accepted as sub-content', () => {
     },
   );
 
-  it('[H5P-002] a save that carries the six kept types as pieces is accepted', async () => {
+  it('[H5P-002] a save that carries the seven kept types as pieces is accepted', async () => {
     // Arrange
     const params = { content: KEPT.map((name) => ({ library: `${name} 1.0`, params: {} })) };
     // Act

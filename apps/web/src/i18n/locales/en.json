@@ -240,7 +240,7 @@
     "combineIntro": "Four of the types gather several tasks in one activity. You create the tasks inside the type you choose, and the students get one activity to open.",
     "combine": {
       "InteractiveBook": "For a lot of material. Each page is a chapter, and the student sees what is done and what is left.",
-      "Column": "For a little material, where everything can stand below one another on one page.",
+      "Column": "For a little material, where everything can stand below one another on one page. You can also add a “Memory Game”, where the students turn cards and find pairs.",
       "QuestionSet": "For questions only, one at a time, with a total result at the end.",
       "CoursePresentation": "For material you want to show on slides, with tasks between the slides."
     },

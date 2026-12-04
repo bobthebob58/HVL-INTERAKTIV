@@ -495,6 +495,12 @@ a new client-credentials token itself, or is marked failed for the author to ret
   when a launch records the placement (refused: stored as none, the link is ungraded) and again by the worker before
   any request (refused: the job fails as `line-item-url`). Not deviated: the score body, the policies, the retry limit,
   `orphaned` and the scopes.
+- **Amended (D-205, 2026-12-04):** two more kinds of «Kurspresentasjon» (`H5P.CoursePresentation`) send no score, and
+  the picker says so for `assignment_selection`: one with `override.activeSurface` set (its controls that move forward
+  are removed, so the summary slide is not reached), and one with `override.hideSummarySlide` set while no slide holds
+  an `H5P.ExportableTextArea` element (there is no summary slide; such an element brings it back, and with it the root
+  `completed`). The picker reads both settings, never `hideSummarySlide` alone. Not deviated: D-115's table for every
+  other CoursePresentation.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore

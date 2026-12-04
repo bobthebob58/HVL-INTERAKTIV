@@ -1,8 +1,9 @@
 /**
- * Browser tests of the answer prefix of ImageHotspotQuestion 1.8, which Column offers as sub-content (also
- * Column 1.22, InteractiveBook's page type): the learner's click mark shows the library's ✓/✗ in the tokens'
- * colours with the label beside it, on the side where the image has room, and the label is in the accessibility
- * tree. The activity is filled with the libraries' Nynorsk defaults, as the editor does.
+ * Browser tests of the answer prefix of ImageHotspotQuestion 1.8 («Finn klikkpunktet») inside a Column 1.22: the
+ * learner's click mark shows the library's ✓/✗ in the tokens' colours with the label beside it, on the side where the
+ * image has room, and the label is in the accessibility tree. The activity is filled with the libraries' Nynorsk
+ * defaults, as the editor does. A save refuses the piece since D-204, but a row stored before keeps playing (D-124),
+ * so the theme's styling for it stays and the row is written straight to the storage.
  *
  * Spec: UD-003, UD-012
  */
@@ -26,6 +27,7 @@ const LIBRARIES_DIR = resolve(REAL_PACKAGES_DIR, '..', 'libraries');
 const DEFAULTS_MODULE = new URL('../../../../tools/h5p-libraries/semanticDefaults.mjs', import.meta.url);
 const IMAGE = new URL('../../../../tools/h5p-libraries/examples/assets/diagram.png', import.meta.url);
 const COLUMN = 'H5P.Column 1.22';
+const QUESTION_LIBRARY = { machineName: 'H5P.ImageHotspotQuestion', majorVersion: 1, minorVersion: 8 };
 const METADATA = { title: 'Finn fasen', license: 'U', defaultLanguage: 'nn' };
 /** A 960 × 540 picture of the three phases: the right hotspot in the middle, a wrong one at the right edge. */
 const spot = (correct: boolean, feedbackText: string, x: number, width: number) => ({
@@ -51,7 +53,7 @@ const QUESTION = {
   },
 };
 
-/** Saves the Column, then its picture into the activity's files, then the parameters that use the picture. */
+/** Saves the Column, then its picture into the activity's files, then stores the parameters that use the picture. */
 async function hotspotActivity(server: RealTypesServer): Promise<string> {
   const { libraryDefaults, withDefaults } = (await import(DEFAULTS_MODULE.href)) as {
     libraryDefaults: (dir: string) => object;
@@ -63,7 +65,16 @@ async function hotspotActivity(server: RealTypesServer): Promise<string> {
   const id = await tb.activity(author, { library: COLUMN, params: { content: [] }, metadata: METADATA });
   const user = asAccountUser(author.actor);
   await tb.runtime.editor.contentStorage.addFile(id, 'images/diagram.png', createReadStream(IMAGE), user);
-  await tb.runtime.editor.saveOrUpdateContent(id, params, METADATA as never, COLUMN, user);
+  // WHY: the editor's save refuses the piece (D-204). The row is stored as a save before the refusal left it, with the
+  // question among its dependencies, which the player still plays (D-124).
+  const stored = await tb.runtime.editor.contentStorage.getMetadata(id, user);
+  const dependencies = [...stored.preloadedDependencies, QUESTION_LIBRARY];
+  await tb.runtime.editor.contentStorage.addContent(
+    { ...stored, preloadedDependencies: dependencies },
+    params,
+    user,
+    id,
+  );
   await tb.db.h5PContent.update({ where: { id }, data: { status: 'published', visibility: 'organisation' } });
   return id;
 }

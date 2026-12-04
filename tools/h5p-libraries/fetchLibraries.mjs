@@ -26,7 +26,7 @@
  *   - A build must leave the library's tracked files as committed; one that does not fails the fresh fetch.
  * Usage: fetchLibraries.mjs [--resolve] [--dest <dir>] [--only <H5P.Name>] (`--only` packs one example).
  * Collaborators: ./resolveManifest.mjs, ./gitSource.mjs, ./sourceRules.mjs, ./libraryBuild.mjs,
- *   ./libraryFiles.mjs, ./packContentTypes.mjs.
+ *   ./libraryFiles.mjs, ./packContentTypes.mjs, ./pieceRegister.mjs (the extra pieces of a package, D-204).
  * Tests: tools/h5p-libraries/test/manifest.test.mjs, tools/h5p-libraries/test/libraryBuild.test.mjs; CI runs the
  *   command before the browser and a11y suites.
  */
@@ -40,6 +40,7 @@ import { checkout, listVersionTags, verifiedHead } from './gitSource.mjs';
 import { BUILD_ENV_VERSION, buildLibrary } from './libraryBuild.mjs';
 import { copyLibraryFiles } from './libraryFiles.mjs';
 import { packContentType } from './packContentTypes.mjs';
+import { readPieceRegister, seedAdditionsFor } from './pieceRegister.mjs';
 import { CONTENT_TYPE_ROOTS, resolveManifest } from './resolveManifest.mjs';
 import { checkedManifestEntry } from './sourceRules.mjs';
 
@@ -108,6 +109,7 @@ function fetchOne(entry, dest) {
 async function fetchAll(dest, only) {
   const manifest = JSON.parse(readFileSync(MANIFEST_FILE, 'utf8'));
   manifest.libraries.forEach(checkedManifestEntry);
+  const register = readPieceRegister();
   for (const entry of manifest.libraries) {
     process.stdout.write(`… ${entry.machineName} ${entry.version}${entry.build ? ' (build)' : ''}\n`);
     fetchOne(entry, dest);
@@ -124,6 +126,7 @@ async function fetchAll(dest, only) {
       librariesDir: join(dest, 'libraries'),
       exampleFile: join(examples, name),
       outFile,
+      extraLibraries: seedAdditionsFor(register, name.replace(/\.json$/, '')),
     });
     sums.push(
       `${createHash('sha256').update(readFileSync(outFile)).digest('hex')}  ${name.replace(/\.json$/, '.h5p')}`,

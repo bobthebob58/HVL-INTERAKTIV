@@ -240,7 +240,7 @@
     "combineIntro": "Fire av typene samler flere oppgaver i én aktivitet. Du lager oppgavene inne i typen du velger, og studentene får én aktivitet å åpne.",
     "combine": {
       "InteractiveBook": "Til mye stoff. Hver side er et kapittel, og studenten ser hva som er gjort, og hva som står igjen.",
-      "Column": "Til lite stoff, der alt kan stå under hverandre på én side.",
+      "Column": "Til lite stoff, der alt kan stå under hverandre på én side. Her kan du også legge inn et «Memoryspill», der studentene snur kort og finner par.",
       "QuestionSet": "Til rene spørsmål, ett om gangen, med samlet resultat til slutt.",
       "CoursePresentation": "Til stoff du vil vise på lysbilder, med oppgaver mellom lysbildene."
     },

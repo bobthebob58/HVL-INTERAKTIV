@@ -60,6 +60,30 @@ describeWithServices('H5P content over HTTP', () => {
     expect(res.body).toMatchObject({ errorCode: 'hvl:sub-content-not-allowed' });
   });
 
+  it('[H5P-002] a refused piece is named as the editor’s list names it, in the saver’s language (D-204)', async () => {
+    // Arrange: a Timeline under an unknown key, saved by authors who use nn, nb and en
+    const body = mcBody('Kva?');
+    (body.params.params as Record<string, unknown>).extra = { library: 'H5P.Timeline 1.1', params: {} };
+    const savers = [
+      owner,
+      await tb.actor('author', { locale: 'nb' }),
+      await tb.actor('author', { locale: 'en' }),
+    ];
+    // Act
+    const answers: unknown[] = [];
+    for (const saver of savers) {
+      const res = await requestAs(tb.app, saver, 'post', '/h5p/content').send(body);
+      answers.push([res.status, res.body.errorCode, res.body.message]);
+    }
+    // Assert
+    const code = 'hvl:sub-content-not-allowed';
+    expect(answers).toEqual([
+      [403, code, '«Tidslinje» kan ikkje brukast inne i denne aktiviteten.'],
+      [403, code, '«Tidslinje» kan ikke brukes inne i denne aktiviteten.'],
+      [403, code, '“Timeline” cannot be used inside this activity.'],
+    ]);
+  });
+
   it('[H5P-006] the owner updates the activity; a colleague can neither read nor change it', async () => {
     const id = await create(); // Arrange
     // Act and assert: the owner's update is saved

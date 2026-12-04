@@ -28,10 +28,14 @@ be resumed where they left off.
 > signal colours on the start page and the activity page, with small answers to the pointer that move nothing on a
 > device that asks for less motion (step 80), and «Ting å sjå på att», a short list under a finished activity of the
 > tasks that were not quite right, built in the student's own browser from what H5P reports, with nothing sent or
-> stored (step 82). All are on `main` (pull requests #67 and #68 of 2026-12-03, and #69 of 2026-12-04). Now, in one
-> pull request before step 81: «Lag ny aktivitet» in Canvas's picker, which opens the portal in a new tab to make an
-> activity from a pattern, after which the picker's list shows it, ready to place (step 83); and the pattern's
-> guidance beside the editor on **Rediger** (step 84).**
+> stored (step 82). All are on `main` (pull requests #67 and #68 of 2026-12-03, and #69 of 2026-12-04), with two
+> steps asked for on 2026-12-04: «Lag ny aktivitet» in Canvas's picker, which opens the portal in a new tab to make
+> an activity from a pattern, after which the picker's list shows it, ready to place (step 83), and the pattern's
+> guidance beside the editor on **Rediger** (step 84; pull request #70). Now, in one pull request: after a test
+> round, «Minnespel» (Memory Game) can be put inside a «Kolonne», while «Tidslinje», «Innbygging med iframe» and
+> «Finn klikkpunktet» are refused, by the name the editor shows; a register lists every piece the six types that
+> hold pieces offer, and a test holds it (step 81); and Canvas's picker warns when a «Kurspresentasjon» will send no
+> score.**
 > The server (`apps/server`) runs the H5P engine with the
 > ten content types, Feide login, Canvas LTI 1.3 launches and Deep Linking, and the pre-publish validator; the web
 > app (`apps/web`) has the activity pages, the publish flow and the Canvas page, with the HVL design tokens and H5P

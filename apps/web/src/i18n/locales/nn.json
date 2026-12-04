@@ -240,7 +240,7 @@
     "combineIntro": "Fire av typane samlar fleire oppgåver i éin aktivitet. Du lagar oppgåvene inne i typen du vel, og studentane får éin aktivitet å opne.",
     "combine": {
       "InteractiveBook": "Til mykje stoff. Kvar side er eit kapittel, og studenten ser kva som er gjort, og kva som står att.",
-      "Column": "Til lite stoff, der alt kan stå under kvarandre på éi side.",
+      "Column": "Til lite stoff, der alt kan stå under kvarandre på éi side. Her kan du òg leggje inn eit «Minnespel», der studentane snur kort og finn par.",
       "QuestionSet": "Til reine spørsmål, eitt om gongen, med samla resultat til slutt.",
       "CoursePresentation": "Til stoff du vil vise på lysbilete, med oppgåver mellom lysbileta."
     },
