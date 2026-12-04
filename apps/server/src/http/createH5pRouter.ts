@@ -72,7 +72,7 @@ export function createH5pRouter(deps: H5pRouteDeps, authenticate: Authenticate):
   router.use(() => {
     throw new HttpError(404, 'error.notFound');
   });
-  router.use(h5pErrorHandler(deps.logger));
+  router.use(h5pErrorHandler(deps.logger, deps.pieceTitle));
   return router;
 }
 

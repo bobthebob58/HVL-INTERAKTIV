@@ -2,13 +2,13 @@
   "format": 2,
   "command": "npm run test:a11y",
   "date": "2026-12-04",
-  "commit": "fe64a596052182b40dfc4677c647f423c80e7a13",
+  "commit": "c1739f0298cd26ebbde53834b172247052aca9dc",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 30,
+    "files": 31,
     "failedFiles": 0,
-    "passed": 721,
+    "passed": 726,
     "failed": 0,
     "skipped": 0
   },
@@ -490,6 +490,13 @@
       {"group":"[UD-010] language of page and parts","title":"[UD-010][PED-032] a learner purpose carries the activity’s language where the page has another","status":"passed"},
       {"group":"[UD-010] language of page and parts","title":"[UD-010][PROD-007] a copy’s attribution sign marks the English source’s title with lang=\"en\"","status":"passed"}
     ],
+    "memoryGame.a11y.test.ts": [
+      {"group":"[H5P-002] «Minnespel» inside a «Kolonne», opened from Canvas","title":"[UD-008] at 320 × 640 CSS px nothing scrolls sideways, fresh and finished","status":"passed"},
+      {"group":"[H5P-002] «Minnespel» inside a «Kolonne», opened from Canvas","title":"[UD-009] with motion «no-preference», the recorder sees the cards turn while cards turn, turn back and match","status":"passed"},
+      {"group":"[H5P-002] «Minnespel» inside a «Kolonne», opened from Canvas","title":"[UD-009] with motion «reduce», nothing moves while cards turn, turn back and match","status":"passed"},
+      {"group":"[H5P-002] «Minnespel» inside a «Kolonne», opened from Canvas › forced colours","title":"[UD-030] fresh, after two cards that do not match and finished: only the recorded upstream problem","status":"passed"},
+      {"group":"[H5P-002] «Minnespel» inside a «Kolonne», opened from Canvas › light","title":"[UD-030] fresh, after two cards that do not match and finished: only the recorded upstream problem","status":"passed"}
+    ],
     "pointerTouches.a11y.test.ts": [
       {"group":"[UD-009] the start page’s pointer touches","title":"[UD-004] a phase tile reached from the keyboard keeps both rings of its focus indicator, also under the pointer, where it gets the deeper shadow","status":"passed"},
       {"group":"[UD-009] the start page’s pointer touches","title":"[UD-005] a press anywhere on an activity card, away from its title, on its band or below it raised, opens the activity","status":"passed"},
@@ -797,7 +804,7 @@
     ]
   },
   "axe": {
-    "scans": 278,
+    "scans": 284,
     "labels": [
       {"label":"dark, desktop: a learner's Canvas page","scans":1},
       {"label":"dark, desktop: an activity page","scans":1},
@@ -864,6 +871,9 @@
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"forced colours, H5P.QuestionSet started or answered","scans":1},
+      {"label":"forced colours, Minnespel after two cards","scans":1},
+      {"label":"forced colours, Minnespel finished","scans":1},
+      {"label":"forced colours, Minnespel fresh","scans":1},
       {"label":"forced colours, Rediger on Canvas's page with the guidance","scans":1},
       {"label":"forced colours, Rediger with the guidance folded","scans":1},
       {"label":"forced colours, Rediger with the guidance open","scans":1},
@@ -983,6 +993,9 @@
       {"label":"light, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"light, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"light, H5P.QuestionSet started or answered","scans":1},
+      {"label":"light, Minnespel after two cards","scans":1},
+      {"label":"light, Minnespel finished","scans":1},
+      {"label":"light, Minnespel fresh","scans":1},
       {"label":"light, Rediger on Canvas's page with the guidance","scans":1},
       {"label":"light, Rediger with the guidance folded","scans":1},
       {"label":"light, Rediger with the guidance open","scans":1},
@@ -1078,6 +1091,7 @@
     ],
     "blocking": [
       {"rule":"color-contrast","impact":"serious","elements":2,"scans":2},
+      {"rule":"definition-list","impact":"serious","elements":6,"scans":6},
       {"rule":"nested-interactive","impact":"serious","elements":36,"scans":3}
     ],
     "other": [],
@@ -1085,7 +1099,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1981,"scans":200},
+      {"rule":"color-contrast","impact":"serious","elements":1987,"scans":203},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]

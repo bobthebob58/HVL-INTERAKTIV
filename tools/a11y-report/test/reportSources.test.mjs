@@ -81,9 +81,16 @@ describe('[UD-040] the sources of the conformance report', () => {
     const register = await readRegister(ROOT);
 
     // Assert
-    expect(register.findings.map((f) => f.ruleId)).toEqual(['color-contrast', 'nested-interactive']);
+    expect(register.findings.map((f) => f.ruleId)).toEqual([
+      'color-contrast',
+      'nested-interactive',
+      'definition-list',
+    ]);
     expect(register.findings[0].source).toMatch(
       /^https:\/\/github\.com\/h5p\/h5p-editor-branching-scenario\//,
+    );
+    expect(register.findings[2].source).toMatch(
+      /^https:\/\/github\.com\/h5p\/h5p-memory-game\/blob\/8f3591a2/,
     );
     expect(register.englishTexts.map((t) => t.library)).toEqual([
       'H5P.Video 1.6',

@@ -10,12 +10,15 @@
  *   - Expected 4xx answers are logged at debug level with their code only.
  *   - A JSON error never carries a file's length, range or download headers, and is always
  *     `Cache-Control: no-store`: it is about one request, and a 409 can list the author's texts and reasons.
- * Collaborators: ./h5pErrorResponse.ts, ./h5pLocals.ts, ../logging/logger.ts, ../server/createApp.ts (mounts it on
+ * Collaborators: ./h5pErrorResponse.ts, ./h5pLocals.ts, ../h5p/pieceTitle.ts, ../logging/logger.ts, ../server/createApp.ts (mounts it on
  *   `/api` and `/h5p`).
- * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts
+ * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts,
+ *   apps/server/test/http/contentSave.int.test.ts, apps/server/test/http/h5pErrorResponse.test.ts,
+ *   apps/server/test/learningDesign/collaboration/collaborationSession.int.test.ts
  */
 import type { ErrorRequestHandler } from 'express';
 import type { Logger } from 'pino';
+import type { PieceTitle } from '../h5p/pieceTitle.js';
 import { toErrorResponse } from './h5pErrorResponse.js';
 import { localeOf } from './h5pLocals.js';
 
@@ -32,11 +35,13 @@ const FILE_HEADERS = [
 /**
  * Creates the error handler.
  * @param logger - Server logger.
+ * @param pieceTitle - Names a refused piece in the person's language (D-204); the H5P router and the app's `/api`
+ *   and `/h5p` handlers pass it.
  * @returns Express error middleware.
  */
-export function h5pErrorHandler(logger: Logger): ErrorRequestHandler {
+export function h5pErrorHandler(logger: Logger, pieceTitle?: PieceTitle): ErrorRequestHandler {
   return (error: unknown, req, res, _next) => {
-    const { status, body } = toErrorResponse(error, localeOf(res));
+    const { status, body } = toErrorResponse(error, localeOf(res), pieceTitle);
     if (status >= 500)
       logger.error({ err: error, route: req.route?.path, method: req.method }, 'h5p request failed');
     else logger.debug({ code: body.errorCode, status }, 'h5p request refused');

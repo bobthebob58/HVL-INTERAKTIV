@@ -69,6 +69,7 @@ import { assertPermissionSystem } from './permissionSystemGuard.js';
 import { PrismaContentAccessRepository } from './permissions/ContentAccessRepository.js';
 import { PrismaUserDataAccessAuditor } from './permissions/UserDataAccessAuditor.js';
 import { RedisKeyValueStorage } from './storage/RedisKeyValueStorage.js';
+import { pieceTitleOf } from './pieceTitle.js';
 
 /** Connected clients and settings the engine is built from. */
 export interface H5pRuntimeInputs {
@@ -190,11 +191,9 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     limits: createH5pRouteLimits(redis),
     corePath: paths.coreDir,
     editorPath: paths.editorDir,
-    pageCsp: {
-      externalMediaOrigins: env.EXTERNAL_MEDIA_ORIGINS,
-      filesOrigin,
-    },
+    pageCsp: { externalMediaOrigins: env.EXTERNAL_MEDIA_ORIGINS, filesOrigin },
     logger,
+    pieceTitle: pieceTitleOf(serverTexts),
     cleanupJob,
   };
 }

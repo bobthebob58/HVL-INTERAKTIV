@@ -9726,3 +9726,185 @@ loading of one spec per session are kept.
   are numbered from D-204.
 - **Test:** `npm run check:audit` passes; `check:pins`, `check:lockfile` and `check:licences` pass on the new lock
   file, and `npm run sbom -- --check` on the regenerated SBOM; ltijs's launch tests run in the full gate.
+
+### D-204 · Step 81: the pieces inside the containers are listed, four are tested in a «Kolonne», and each is offered or refused (H5P-002; amends D-123)
+- **Context:** the plan of 2026-12-03 said that Memory Game and Timeline «can already be put inside a «Kolonne»
+  today», and planned to test pieces and «keep or remove» them. Read again in the code, that is not so. Lumi's
+  editor offers a `library` field's option only when that library is installed
+  (`@lumieducation/h5p-server/build/src/H5PEditor.js`, the semantics are filtered by the installed libraries), and
+  the service installs what the ten seed packages hold (`H5P-003`): each package carries its type's closure and the
+  pieces its example uses (`tools/h5p-libraries/packContentTypes.mjs`). Of the 35 options of `H5P.Column` 1.22, 19
+  are installed and offered, 3 are refused (`H5P.DragQuestion`, `H5P.AudioRecorder`, `H5P.Questionnaire`, D-006 and
+  D-123) and 13 are not installed: Accordion, Agamotto, Chart, Collage, DocumentationTool, Essay, GuessTheAnswer,
+  IFrameEmbed, ImageHotspotQuestion, ImageSlider, MemoryGame, Row and Timeline. A teacher's file from H5P.com with
+  one of these is refused by name (D-195). The owner asked for Memory Game and Timeline (2026-12-02); Iframe Embedder
+  and «Finn klikkpunktet» (`H5P.ImageHotspotQuestion`) are tested because they are expected to fail: the player may
+  frame only the media origins HVL lists (D-125), and a hotspot is found with a pointer on a picture, the barrier
+  that left out `H5P.DragQuestion` (D-006). No list says which piece each container offers; only the text-coverage
+  test (`H5P-008`) notices a new reachable piece, and only for its texts. The refusal message names a refused piece
+  by its machine name («H5P.DragQuestion»).
+- **Decision:**
+  - **First a test round, then the owner decides.** Each of the four is put inside a «Kolonne» in a test, installed
+    from the pinned folder (D-078) with its semantics' defaults, and played in Chromium with six checks: (1) the
+    keyboard alone, from start to finish; (2) every control has an accessible name, and axe passes, with H5P's own
+    known findings held by the upstream register as for the ten types (`UD-001`); (3) 320 CSS px wide with no
+    sideways scrolling; (4) the device's reduced-motion setting is followed; (5) nothing is fetched from another
+    origin (`DATA-011`); (6) what it reports: a scored `answered` or none, and whether «Ting å sjå på att» lists it
+    (D-200). The owner gets a table of the results with pictures in Nynorsk at 1280 and 390 px and chooses for each
+    piece; the choices are recorded here as an amendment before anything is built.
+  - **A piece the owner keeps is offered:** the «Kolonne» seed package installs it (with its closure), so the editor
+    offers it; it gets permanent tests of the six checks, its editor texts in `nn` and `nb` (`H5P-008`, drafts for
+    ALU) and a line in the help page's «Vil du setje saman fleire?» (`PROD-018`, as D-198 foresaw).
+  - **A piece the owner refuses joins `EXCLUDED_SUB_CONTENT`** (`apps/server/src/h5p/semantics/removeDragQuestion.ts`):
+    no container offers it in the editor, also after an administrator's package import installs it (D-041); a save
+    that holds it is refused (403 `hvl:sub-content-not-allowed`); a teacher's file that holds it opens so that the
+    teacher can take it out, and cannot be saved before that (D-124).
+  - **The refusal names the piece as the editor does:** «Tidslinje» in `nn`, «Tidslinje» in `nb`, «Timeline» in
+    `en`, from the titles H5P's own list shows (`content/h5p-tekstar/h5p-server-texts.*.yaml`), with the machine name
+    only for a piece that has no title there.
+  - **A register of the pieces.** One file, `tools/h5p-libraries/piece-register.json`, holds every piece that one of
+    the six containers (Column, QuestionSet, CoursePresentation, InteractiveBook, InteractiveVideo,
+    BranchingScenario) lists in a `library` field at its pinned version: its machine name and version, the containers
+    that list it, and one status: **tested** (offered, with the tests named), **untested** (offered, not yet tested
+    as a piece), **not installed** (listed, not in the seed) or **refused** (in `EXCLUDED_SUB_CONTENT`, with its
+    decision). A server test works the same out from the seeded libraries and fails on any difference, and holds the
+    refused entries equal to `EXCLUDED_SUB_CONTENT`; the seed's package tool reads the register to install the pieces
+    the owner adds. Refusal is still enforced in one place, `EXCLUDED_SUB_CONTENT`.
+  - **Offered pieces not yet tested as pieces stay offered,** as today; later steps test them a batch at a time.
+- **Rejected:** offering every piece a container lists (13 untested, and some fetch from third parties); hiding the
+  untested offered pieces until tested (it would refuse teachers' files and break stored activities that hold them);
+  an allow-list in the editor instead of the refusal list (the same, and the refusal list already covers a hub
+  install for every piece found to fail); putting an added piece into the «Kolonne» example activity (every
+  accessibility test that plays the example would change with it); naming a refused piece by machine name (a
+  teacher never sees that name in the editor).
+- **Consequences:** libraries change only through the seed and an administrator's package import (D-041; the Hub is
+  refused). The register's test covers the seed. A package import that installs a piece the register does not know
+  makes the editor offer it untested; the runbook already allows an import only for a library that has been
+  reviewed, and that review now includes the register. The refusal text changes from the
+  machine name to the title (D-197: the browser tests are searched for it). The number of refused pieces in
+  `docs/assurance/compared-with-h5p.md` follows the owner's choices.
+- **Test:** `[H5P-002]` the register test (`apps/server/test/h5p/semantics/pieceRegister.test.ts`); the refusal's
+  name in three languages; the four pieces' browser tests of the test round; for each piece kept, its permanent
+  tests; for each piece refused, the editor and the save (`excludedSubContent.test.ts`, `contentSave.int.test.ts`).
+- **Amendment (2026-12-04): the test round's results and the owner's choices.**
+  - **Results** (each piece in a new «Kolonne» 1.22, Chromium, Nynorsk; the page's own `document-title` finding
+    belongs to the test page, not the piece):
+
+    | Piece | Keyboard | Names and axe | 320 px | Reduced motion | Other origins | What it reports |
+    |---|---|---|---|---|---|---|
+    | Minnespel (`H5P.MemoryGame` 1.3) | all four cards matched | named cards; axe: `definition-list` (its time and turn counters are `dd` without `dt`) | fits | followed (its turn and match transitions stop) | none | `attempted`, then `interacted` per turn; finished, `completed` with 1/1, no `answered`; «Ting å sjå på att» says all was right |
+    | Tidslinje (`H5P.Timeline` 1.1) | no stop inside it | axe: two `color-contrast` | three bands 2 047–2 413 px wide | — | YouTube scripts and feeds, refused by the page policy, and an `eval` refused | nothing |
+    | Innbygging med iframe (`H5P.IFrameEmbed` 1.0) | one stop, an unnamed frame | axe: `frame-title` | fits | — | the framed page refused (`frame-src 'none'`) | nothing |
+    | Finn klikkpunktet (`H5P.ImageHotspotQuestion` 1.8) | no stop on the picture; Enter marks nothing | axe: `image-alt` (critical) | fits | not followed (a fade-in) | none | a scored `answered` with the pointer only |
+  - **The owner's choices (2026-12-04):** Minnespel is **offered**; Tidslinje, Innbygging med iframe and Finn
+    klikkpunktet are **refused** and join `EXCLUDED_SUB_CONTENT`.
+  - **How Minnespel is offered.** `tools/h5p-libraries/piece-register.json` names it as a seed addition of the
+    «Kolonne» package, and `packContentTypes.mjs` installs it with its closure there without changing the package's
+    `h5p.json` or example (the rejected option above). That adds three libraries to the seed: `H5P.MemoryGame` 1.3
+    (MIT), `H5P.Timer` 0.4 (its `library.json` says `pd`, public domain; its `license.txt` is the WTFPL) and
+    `H5PEditor.AudioRecorder` 1.0 (MIT). The other six of its closure were already installed for the ten types:
+    `FontAwesome` 4.5, `H5P.Components` 1.0 with `jQuery.ui` 1.10, and `H5PEditor.VerticalTabs` 1.3 (MIT in their
+    `library.json`), and `H5PEditor.ColorSelector` 1.3 and `H5P.FontIcons` 1.0, whose `library.json` names no
+    licence. Public domain, the WTFPL and MIT all fit the service's GPL-3.0-or-later (`NFR-005`); the npm licence
+    check does not see H5P's libraries, so they are recorded here. Both installed
+    «Kolonne» versions (1.18 and 1.22) offer Memory Game 1.3.
+  - **No sound recorder in the editor.** Memory Game's two card sounds offer H5P's «record audio» tab
+    (`widgetExtensions: ["AudioRecorder"]`, read by `h5peditor-av.js`). The editor's semantics hook removes that
+    extension from every field, so a teacher can upload a sound file but not record one: the recorder is the
+    same kind of capture D-123 refused as a piece, and it has not been tested. The editor widget stays installed
+    because Memory Game names it as an editor dependency; with no field naming it, it adds no tab.
+  - **Memory Game's counters stay as H5P writes them.** The `definition-list` finding is H5P's markup
+    (`h5p-memory-game` `src/scripts/memory-game.js`, the status list); D-080's repairs change attributes only, so it
+    goes into the upstream register (`apps/server/a11y/support/upstreamRegister.ts`) for the player, with a report
+    to H5P to write.
+  - **The register's form.** It is keyed by the six containers, each at its **newest installed version** (the
+    version a new activity gets; the «Kolonne» package itself installs 1.18 for its example, and 1.22 comes with
+    the «Interaktiv bok» package). Each container lists every piece its own semantics name, by machine name, with
+    one status: `tested` (installed, and played in that container's seed example or named by a test the register
+    lists), `untested` (installed, neither), `notInstalled` or `refused`. A piece that the semantics name more than
+    once has one entry. Media fields of the question types (an image in a MultiChoice) are not containers and are
+    left out. The test checks every status against the seed packages' contents and `EXCLUDED_SUB_CONTENT`, that
+    each refused type is marked `refused` where one of the six offers it, and that each named test file exists.
+  - **The refusal's name.** It comes from `content/h5p-tekstar/h5p-server-texts.{nn,nb}.yaml` (`titles`), the
+    English from the same entries' `en`, which `content:check` holds equal to the library's own title; the machine
+    name is used only where neither file has the piece. The H5P router's error handler gives the lookup to
+    `toErrorResponse`, so every route of that router names the piece the same way.
+  - **Existing content.** An activity stored before the refusal can still hold «Finn klikkpunktet» (an administrator
+    could have installed it from H5P's hub), and the player plays such a row (D-124). The theme's ✓/✗ prefix for it
+    therefore stays, and `test/h5p/hvlFeedbackHotspot.browser.int.test.ts` keeps testing it: since a save now refuses
+    the piece, the test writes its row straight to the storage, as such an older save left it.
+  - **Feedback is not by colour alone.** CLAUDE.md's rule is about marking an answer right or wrong; the game marks
+    none. A found pair stays face up, both cards showing the same picture (faded, and named «Match found» to a screen
+    reader, `card.js`), and a pair that does not match turns back, a movement seen without colour. So no ✓/✗ prefix
+    is added; the accessibility file holds the cards' names with axe.
+  - **What a finished game reports.** When the last pair is found, Memory Game sends `completed` with the score 1/1
+    (`createXAPICompletedEvent`, `memory-game.js`), and the «Kolonne» then sends its own `completed` with 1/1: a
+    game played to the end counts as fully right, however many turns it took. Like every H5P score it is
+    formative (CLAUDE.md §1). `test/h5p/memoryGame.browser.int.test.ts` pins the statements of a game played with the
+    keyboard alone.
+  - **Also on a book page.** An «Interaktiv bok» chapter is a «Kolonne» (`H5P.InteractiveBook` 1.15 names
+    `H5P.Column 1.22` for its chapters), so Memory Game is offered inside a book too. It has been tested in a
+    «Kolonne» on its own, not in a book; the register lists it under the «Kolonne» only, because a book's own
+    semantics name the «Kolonne», not its pieces.
+  - **The editor's list and the help page.** `test/h5p/columnPieceList.browser.int.test.ts` opens a new «Kolonne» in
+    the real editor with three of the refused pieces installed: the list offers «Minnespel» and none of the four
+    refused, and Memory Game's sound fields show no recording tab. The help page's «Kolonne» entry names
+    «Minnespel» as the editor's list does (`PROD-018`, `test/web/helpPageNames.test.ts`).
+  - **The permanent tests of the six checks.** The keyboard, what it reports and other origins:
+    `test/h5p/memoryGame.browser.int.test.ts`. Names and axe (light theme and forced colours, fresh, after two cards
+    that do not match and finished), 320 px and reduced motion: `a11y/memoryGame.a11y.test.ts`, which opens the game
+    from Canvas as a student. A card turns back in a 0.6 s rotation, and a click during it is lost without notice,
+    so the tests' pointer steps wait for the card's own animations to end (`test/h5p/support/memoryGamePlay.ts`).
+
+### D-205 · The Canvas picker warns about a «Kurspresentasjon» that sends no score: its summary hidden without a text field to export, or the active-surface mode (LTI-012; amends D-115)
+- **Context:** D-115's table says a «Kurspresentasjon» (`H5P.CoursePresentation`) sends its root `completed` at every
+  arrival on its summary slide; the Canvas picker warns, for an `assignment_selection` placement, about the three
+  kinds that send no score (ImageHotspots, InteractiveVideo without a submit screen, BranchingScenario with
+  `no-score`). D-198 noted the fourth: a presentation with its summary hidden sends, as a rule, none, but «a piece
+  that exports answers keeps that slide, and in the active-surface mode the slide cannot be reached», so a warning
+  must not read the setting alone. Read in the pinned 1.28.25's code (`dist/h5p-course-presentation.js`):
+  `showSummarySlide` is false when `override.hideSummarySlide` is set and otherwise true when a slide holds a task
+  with solutions; the summary slide is built when `showSummarySlide || hasAnswerElements`; `hasAnswerElements` is set
+  by an element whose instance has `exportAnswers`, which among the installed libraries only
+  `H5P.ExportableTextArea` («Tekstfelt som kan eksporterast») has; arriving on the summary slide reports
+  `triggerXAPICompleted(score, max)` whichever made it, provided a slide holds a scored task (with none,
+  `outputScoreStats` returns before reporting, `src/scripts/summary-slide.js` lines 145–149 at commit `369d140`);
+  `override.activeSurface` removes the progress bar, the footer and the arrow keys, its semantics say «Summary is not
+  available in this mode», and the object that updates the summary slide, the only path to
+  `triggerXAPICompleted`, is made only outside that mode (`src/scripts/cp.js` lines 444–456 at commit `369d140`; both are in the built
+  `dist/h5p-course-presentation.js` that `npm run h5p:fetch-libraries` writes under
+  `apps/server/var/h5p-real/libraries/H5P.CoursePresentation-1.28/`). So
+  a presentation in that mode never sends a root score, even when a «Gå til lysbilete» link reaches the summary
+  slide. The help page already tells teachers (`help.canvasAssignmentNote`); the picker does not.
+- **Decision:**
+  - **Two more reasons in the picker's no-score note** (`noScoreActivities.ts`):
+    - `summaryHidden`: `override.hideSummarySlide` is set (H5P reads it as true or false) and no slide holds an
+      element whose `action.library` is `H5P.ExportableTextArea`;
+    - `activeSurface`: `override.activeSurface` is set, whatever else is (checked first).
+  - Read only for an `assignment_selection` placement, in the same query as InteractiveVideo and BranchingScenario.
+    The database returns only the settings that decide (`decidingSettings`), never a presentation's or a video's
+    text, since one activity may hold 4 million characters (D-126) and the picker lists up to 200. The note is tied to
+    its choice by `aria-describedby`, and the activity can still be chosen.
+  - The texts name the settings and the summary slide as the editor does («Skjul samandrag», «aktiv flate»,
+    «oppsummeringslysbiletet»), in `nn`, `nb` and `en`, as drafts for ALU. The active-surface text says the mode never
+    sends points, and suggests no change, since H5P says the mode cannot be turned off again. The help page's
+    `canvasAssignmentNote` says the same and that the list warns about both.
+  - **A browser probe first**, like D-115's P1: four real presentations are played and what each sends is recorded
+    (summary hidden: no root `completed`; summary hidden with a text field to export: a root `completed` with a
+    score; active surface: no control that moves forward; active surface with a «Gå til lysbilete» link on every
+    slide: the summary slide is reached and sends no root `completed`), so the rule is shown against H5P's own code
+    before the note depends on it. The probe waits for the presentation to settle (no slide moving), not for a set
+    time.
+- **Rejected:** reading `hideSummarySlide` alone (wrong when a text field to export brings the slide back); refusing
+  to place such a presentation with points (D-115's notes inform and do not refuse); a note for a presentation with
+  no task at all, which has no summary slide either (it needs a list of which pieces score, and the teacher can see
+  that there is no task).
+- **Consequences:** two more texts in each language. Innsikt keeps its own rule, which counts every
+  «Kurspresentasjon» as able to send a root result (`apps/server/src/insight/content/activityCapabilities.ts`); its
+  completed column stays empty for these, and making it say «not available» is planned next.
+- **Test:** `[LTI-012]` in `apps/server/test/lti/deepLinking/noScoreActivities.test.ts` (each case, and an ordinary
+  presentation gets no note), `noScoreNotice.int.test.ts` (the picker, three languages, no note without points),
+  `apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts` (five reasons, five texts; the summary slide named as
+  the editor names it; active surface never sends), `noScoreNotice.int.test.ts` again (the picker fetches only the
+  deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
+  and the probe `apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts`.

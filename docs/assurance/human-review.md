@@ -193,7 +193,7 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 **Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi 10.0.4, so this code is the defence (D-003).
 
 - [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`
-      (`h5p/createH5pRuntime.ts:134`) and the malware scanner; no other path stores a file.
+      (`h5p/createH5pRuntime.ts:135`) and the malware scanner; no other path stores a file.
 - [ ] An SVG is refused on both upload paths (`SEC-001`, D-155): an editor upload by its name in any letter case
       (`security/FileTypeSniffer.ts`), and a package with an SVG content file whole, before anything is unpacked
       (`h5p/libraries/packageContentFileTypes.ts`, which reads exactly the entries the unpacker writes out as content). SVG text under another name is refused by the content check, since

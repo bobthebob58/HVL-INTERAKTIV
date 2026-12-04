@@ -50,8 +50,11 @@ export type H5pServerTexts = Readonly<
   Partial<Record<ServerTextNamespace | 'titles', Readonly<Record<string, string>>>>
 >;
 
-/** HVL's texts by language (D-170). */
-export type H5pServerTextsByLanguage = Readonly<Partial<Record<ServerTextLanguage, H5pServerTexts>>>;
+/** HVL's texts by language (D-170), and the English title of each piece they name (D-204). */
+export type H5pServerTextsByLanguage = Readonly<Partial<Record<ServerTextLanguage, H5pServerTexts>>> & {
+  /** The `en` of each `titles` entry, by machine name: the library's own title, for a message in English. */
+  readonly englishTitles?: Readonly<Record<string, string>>;
+};
 
 /** The loaded H5P server texts. */
 export interface H5pServerTextsContent {
@@ -123,6 +126,7 @@ export function loadH5pServerTextsContent(
   })).filter(({ path }) => existsSync(path));
   if (files.length === 0) return { ok: true, value: deepFreeze({ texts: {} }) };
   const texts: Partial<Record<ServerTextLanguage, H5pServerTexts>> = {};
+  const englishTitles: Record<string, string> = {};
   const counts = { nn: 0, nb: 0 };
   const problems: ContentProblem[] = [];
   let draft = false;
@@ -143,10 +147,14 @@ export function loadH5pServerTextsContent(
       counts[language] += entries.length;
     }
     texts[language] = own;
+    for (const [name, entry] of Object.entries(loaded.value.titles ?? {})) englishTitles[name] ??= entry.en;
     draft ||= loaded.value.status === 'draft';
   }
   if (problems.length > 0) return contentLoadFailed(problems);
-  return { ok: true, value: deepFreeze({ texts, summary: { ...counts, draft } }) };
+  return {
+    ok: true,
+    value: deepFreeze({ texts: { ...texts, englishTitles }, summary: { ...counts, draft } }),
+  };
 }
 
 /**

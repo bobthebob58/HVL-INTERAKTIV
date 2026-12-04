@@ -36,6 +36,28 @@ describe('toErrorResponse', () => {
     expect(body.message).toBe(t('h5p.contentTypeNotAllowed', { library: 'H5P.TrueFalse' }, 'en'));
   });
 
+  it('[H5P-002] a refused piece is named by the lookup the router gives, in the reader’s language (D-204)', () => {
+    // Arrange
+    const error = new H5pError('hvl:sub-content-not-allowed', { library: 'H5P.Timeline' }, 403);
+    const titleOf = (name: string, locale: string): string => `${name}/${locale}`;
+    // Act
+    const named = toErrorResponse(error, 'nn', titleOf);
+    const unnamed = toErrorResponse(error, 'en');
+    const other = toErrorResponse(
+      new H5pError('hvl:content-type-not-allowed', { library: 'H5P.X' }, 403),
+      'en',
+      titleOf,
+    );
+    // Assert: only the piece refusal is named; without a lookup the code name stays
+    expect(named.status).toBe(403);
+    expect(named.body).toMatchObject({
+      errorCode: 'hvl:sub-content-not-allowed',
+      message: t('h5p.subContentNotAllowed', { library: 'H5P.Timeline/nn' }, 'nn'),
+    });
+    expect(unnamed.body.message).toBe(t('h5p.subContentNotAllowed', { library: 'H5P.Timeline' }, 'en'));
+    expect(other.body.message).toBe(t('h5p.contentTypeNotAllowed', { library: 'H5P.X' }, 'en'));
+  });
+
   it('[SEC-006] Lumi’s own malware refusal gets the scanner’s translated message, not a generic 400', () => {
     const { status, body } = toErrorResponse(new H5pError('upload-malware-found', {}, 400), 'nb');
     expect(status).toBe(400);

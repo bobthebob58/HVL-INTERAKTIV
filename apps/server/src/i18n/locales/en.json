@@ -281,7 +281,9 @@
     "noScore": {
       "noStatements": "No points for the gradebook: image hotspots send no results, so this assignment’s column in Canvas stays empty.",
       "noSubmitScreen": "No points for the gradebook: the video has no submit screen, so this assignment’s column in Canvas stays empty. Add a submit screen to the video if you want points.",
-      "noScoring": "No points for the gradebook: the scenario is set up without scoring (“No scoring” under “Scoring options”), so this assignment’s column in Canvas stays empty. Choose a scoring option there if you want points."
+      "noScoring": "No points for the gradebook: the scenario is set up without scoring (“No scoring” under “Scoring options”), so this assignment’s column in Canvas stays empty. Choose a scoring option there if you want points.",
+      "summaryHidden": "No points for the gradebook: the presentation sends its points from the summary slide, but “Hide Summary Slide” is on, so this assignment’s column in Canvas stays empty. Turn off “Hide Summary Slide” if you want points.",
+      "activeSurface": "No points for the gradebook: the presentation is in active surface mode, which never sends points, so this assignment’s column in Canvas stays empty."
     }
   },
   "insight": {

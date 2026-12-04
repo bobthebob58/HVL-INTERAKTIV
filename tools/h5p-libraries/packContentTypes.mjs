@@ -8,15 +8,18 @@
  * Invariants:
  *   - A package holds `h5p.json`, `content/content.json`, the example's assets under `content/`, and the library
  *     folders of the main library's closure plus every sub-content library the example uses.
+ *   - Extra pieces (the piece register's seed additions, D-204) add their closure to the library folders only;
+ *     `h5p.json` and the content stay the example's, so the activity the tests play does not change.
  *   - The closure follows `preloadedDependencies` and `editorDependencies`, so the package can also be edited.
  *   - Output is deterministic: entries sorted, one fixed timestamp and mode, so equal inputs give equal bytes.
  *   - Parameters are completed with each library's Nynorsk defaults (./semanticDefaults.mjs).
- * Collaborators: ./fetchLibraries.mjs, ./semanticDefaults.mjs, ./examples/*.json, ../../apps/server/src/h5p/libraries/seedLibraries.ts.
+ * Collaborators: ./fetchLibraries.mjs, ./pieceRegister.mjs, ./semanticDefaults.mjs, ./examples/*.json, ../../apps/server/src/h5p/libraries/seedLibraries.ts.
  * Tests: tools/h5p-libraries/test/packContentTypes.test.mjs
  */
 import { createWriteStream, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ZipFile } from 'yazl';
+import { LIBRARY_NAME } from './pieceRegister.mjs';
 import { libraryDefaults, withDefaults } from './semanticDefaults.mjs';
 
 const FIXED_TIME = new Date('2026-01-01T00:00:00Z');
@@ -79,9 +82,17 @@ const filesUnder = (dir, prefix = '') =>
  * @param {string} input.librariesDir - Folder of library folders.
  * @param {string} input.exampleFile - The example (`{ title, language, license, params, assets? }`).
  * @param {string} input.outFile - The `.h5p` file to write.
+ * @param {string[]} [input.extraLibraries] - Pieces to install beside the example, as `Name major.minor` (D-204).
  * @returns {Promise<string[]>} The library folders the package contains.
+ * @throws {Error} When an extra piece is not written as a library name, or a needed folder is missing.
  */
-export async function packContentType({ librariesDir, exampleFile, outFile }) {
+export async function packContentType({ librariesDir, exampleFile, outFile, extraLibraries = [] }) {
+  const extras = extraLibraries.map((name) => {
+    if (!LIBRARY_NAME.test(name)) throw new Error(`«${name}» is not a library name`);
+    const [machineName, version] = name.split(' ');
+    const [majorVersion, minorVersion] = version.split('.').map(Number);
+    return { machineName, majorVersion, minorVersion };
+  });
   const example = readJson(exampleFile);
   const main = readJson(join(librariesDir, example.mainLibrary, 'library.json'));
   const mainDep = {
@@ -90,7 +101,7 @@ export async function packContentType({ librariesDir, exampleFile, outFile }) {
     minorVersion: main.minorVersion,
   };
   const subContent = subContentLibraries(example.params);
-  const folders = libraryClosure(librariesDir, [mainDep, ...subContent]);
+  const folders = libraryClosure(librariesDir, [mainDep, ...subContent, ...extras]);
   const defaultsFor = (library) => libraryDefaults(join(librariesDir, library.replace(' ', '-')));
   const mainName = `${main.machineName} ${main.majorVersion}.${main.minorVersion}`;
   const params = withDefaults(example.params, defaultsFor, mainName);

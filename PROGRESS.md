@@ -18,7 +18,7 @@ what is done, what is verified, and what is blocked.
 | S6 | xAPI → AGS grade bridge, insight, privacy jobs, Docker, conformance report | 02 §4–§8; 05; 00 §3 (journeys J1–J5), §6; 01 `H5P-009`, `H5P-010`, `SEC-004`, `SEC-006`; 03 `UD-003`, §6 (`UD-040`); 04 `MAPPE-003`, `MAPPE-004` (D-101) | ✅ Done (gate passed 2026-11-06; started 2026-10-30; D-101…D-116) |
 | SR | Repairs after the S6 gate: steps 1–39, the security audit's repairs (1–31), then updates, code-scanning fixes and follow-ups (32–39), each with a check run and a decision entry, and tests where code changed | The spec a step names | ✅ Done (2026-11-20 to 2026-11-28; D-117…D-155; session log, steps 1–39); open: HVL IT's and the owner's questions Q32, Q33 and Q34, with the earlier ones |
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
-| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on `main` since pull requests #67, #68 and #69; 81 planned for pull request 4, after row CA) |
+| CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | 🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on `main` since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker's warning of D-205) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
@@ -59,13 +59,21 @@ has a plan, tests first, a check and a decision; the owner merges.
     (D-202). The button shows in HVL's Canvas only once `feideLinking` is turned on, after Q4's test launch and the
     acceptance checklist's step C6 (`docs/handoff/canvas-studio.md`). The same pull request handles the two
     advisories that turned `main` red on 2026-12-04 (D-203).
-  - *Then, pull request 4 (one full gate, decisions from D-204):* step 81, the pieces inside a «Kolonne»: a list of
-    every piece, Memory Game, Timeline, Iframe Embedder and «Find the hotspot» tested, each kept or removed; with the
-    Canvas picker's warning for a «Kurspresentasjon» whose summary slide is turned off (seen in step 78, below), and
-    HVL's Panopto address if it has come by then (Q39).
+  - *Pull request 5 is done (#70, merged on 2026-12-04).*
+  - *Now, pull request 4 (one full gate, D-204 and D-205):* step 81, the pieces inside a «Kolonne»: a register of
+    every piece the six types that hold pieces offer, held by a test; Memory Game, Timeline, Iframe Embedder and
+    «Finn klikkpunktet» tested in a round; by the owner's choice, «Minnespel» offered and the other three refused,
+    named as the editor names them. With it, the Canvas picker's warning for a «Kurspresentasjon» that sends no
+    score (seen in step 78). HVL's Panopto address had not come (Q39), so Panopto waits.
+  - *After pull request 4, proposed for a later step:* the pieces the register marks `untested` (offered, never
+    tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt's rule,
+    which counts every «Kurspresentasjon» as able to send a result
+    (`apps/server/src/insight/content/activityCapabilities.ts`), made to say «not available» for the two kinds the
+    picker now warns about (D-205); Memory Game's counters reported to H5P (a `definition-list` finding, D-204);
+    Memory Game 1.3.53, newer than the pinned 1.3.51 (the weekly facts list it).
   - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
-    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game and Timeline);
+    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game);
     whether the tab's published line («Aktiviteten er publisert. … Der står han øvst i lista …») should read
     otherwise for a teacher's very first time, when the activity appears only after the picker is reopened (D-201).
   - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
@@ -73,13 +81,9 @@ has a plan, tests first, a check and a decision; the owner merges.
     «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
     two missing sound files of Single Choice Set are asked for when an Interactive Video with one opens in the
     editor (404); a publish-check rule for an audio file at an outside address.
-  - *Seen in step 78, proposed for a later step:* the Canvas picker warns about three kinds of activity that never
-    send a score (D-115), but not about a «Kurspresentasjon» whose summary slide is turned off, which as a rule sends
-    none either (the help page says so; the picker is grading code, so a step with the full gate, and the warning
-    must not read that setting alone: a piece that exports answers keeps the slide, and in the active-surface mode
-    the slide cannot be reached); the YouTube finding
-    of step 77 writes «undervisinga» where the rest of the app writes «undervisning» (for the language advisers with
-    the rest of the Nynorsk).
+  - *Seen in step 78, proposed for a later step:* the YouTube finding of step 77 writes «undervisinga» where the rest
+    of the app writes «undervisning» (for the language advisers with the rest of the Nynorsk). (The picker's warning
+    for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-205.)
 - **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
   #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.
 - **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub
@@ -7122,3 +7126,142 @@ Append one entry per session: date, session, what was done, gate output, and any
     ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
     busy 10.4 s. `npm run typecheck`, `npm run lint && npm run format:check`, `npm run doc:lint`,
     `npm run check:filesize` and `npm run pointers:check` passed.
+
+- **2026-12-04 · Step 81 and the picker's warning (D-204, D-205; H5P-002, LTI-012, PROD-018, UD-030): the pieces
+  inside a «Kolonne» listed and tested, Memory Game offered, three pieces refused by name, and a note for a
+  «Kurspresentasjon» that sends no score** — pull request 4 of the plan of 2026-12-03.
+  - **GitHub's result for the last pull request (#70, steps 83 and 84):** on its last commit `211e7f9`, «Session
+    gate» (CI), the Docker check and the pull request's own run all passed; the owner merged it as `11dad85`.
+  - **The need.** The plan of 2026-12-03 said that Memory Game and Timeline could already be put inside a «Kolonne».
+    Read again in the code, they could not: the editor offers only installed pieces, and none of the ten seed
+    packages holds them. No list said which piece each container offers, and a refused save named the piece by its
+    code name («H5P.DragQuestion»). The Canvas picker warned about three kinds of activity that send no score, but
+    not about a «Kurspresentasjon» whose summary slide is hidden, or one in active-surface mode, which never sends
+    a score.
+  - **What changed.**
+    - *A test round first.* Memory Game, Timeline, Iframe Embedder and «Finn klikkpunktet» were each played inside
+      a «Kolonne» with six checks (keyboard, names and axe, 320 px, reduced motion, other origins, what it reports).
+      The owner saw the table and pictures and chose: Memory Game offered; the other three refused (D-204's
+      amendment holds the table).
+    - *Memory Game is offered.* The «Kolonne» seed package installs it with Timer and the sound recorder's editor
+      part, read from a new register, `tools/h5p-libraries/piece-register.json`, which lists every piece the six
+      containers name with one status (tested, untested, not installed, refused). A server test holds the register
+      equal to the seed packages and the refusal list.
+    - *No sound recording in the editor.* The editor's semantics hook removes H5P's «record audio» tab from every
+      field; a teacher can upload a sound, not record one.
+    - *Three more pieces refused,* also after an administrator installs them: Timeline, Iframe Embedder and «Finn
+      klikkpunktet» join `EXCLUDED_SUB_CONTENT`. A refused save or copy now names the piece as the editor's list
+      does («Tidslinje», «Timeline»), in nn, nb and en, on every route that can refuse it.
+    - *The picker's note.* A «Kurspresentasjon» placed with points gets a note when «Skjul samandrag» is on and no
+      slide holds a «Tekstfelt som kan eksporterast», or when it is in active-surface mode. The picker fetches only
+      the settings that decide a reason, not the whole activity. The help page's Canvas note says the same.
+  - **Tests first** (each run on the code before the change, then passing after):
+    - the refusals, the named message and the recorder: 9 failed, 21 passed, in 5 files;
+    - the register and the package builder: the register's module did not exist, and 2 of the builder's 4 tests
+      failed;
+    - the picker's note: 6 failed, 18 passed (the rule, the notice in three languages, the five texts);
+    - a browser probe played four presentations in full Chromium: «Skjul samandrag» sends no root score; with a
+      «Tekstfelt som kan eksporterast» the summary slide comes back and sends it; in active-surface mode the
+      summary slide is not reached, and with a «Gå til lysbilete» link it is reached and still sends nothing;
+    - Memory Game's permanent tests (`memoryGame.browser.int.test.ts`, `a11y/memoryGame.a11y.test.ts`) and the
+      editor's list in the real editor (`columnPieceList.browser.int.test.ts`).
+  - **Reviews.**
+    - *Code review* (4 findings, all fixed): a refused piece was named only on the H5P router, not on the app's
+      `/api` and `/h5p` handlers (a copy of an older activity named «H5P.Timeline»); the picker read every
+      presentation's whole content to decide its note; the probe waited a fixed second between slides; two comments
+      read like a diary.
+    - *Security review:* nothing found. The piece name is only looked up in HVL's own texts and leaves the server in
+      a JSON body; the picker's query binds its values and reads only the requesting teacher's own activities.
+    - *Independent second read* (10 points, all acted on, then 5 more on its re-read): the notes' wording now names
+      «oppsummeringslysbiletet» as the editor does and says active-surface mode «aldri» sends a score; the help
+      page's note gained that sentence; D-204's licence paragraph and a «not by colour alone» paragraph; D-205's
+      reason for active surface, with the upstream code lines; spec 01's refused list, `H5P-002` and `H5P-003`; spec
+      02's `LTI-012`; a test that an older installed version offers no piece the newest does not; the builder's test
+      of an added piece's own dependencies; and one test that relied on the order rows come back.
+  - **Browser tests, three ways** before the push (as written, every answer about 1.5 s late, every processor
+    busy), on the final code: `memoryGame.browser.int.test.ts` (2 tests), `columnPieceList.browser.int.test.ts` (2),
+    `hvlFeedbackHotspot.browser.int.test.ts` (2), `coursePresentationSummary.browser.int.test.ts` (4) and
+    `a11y/memoryGame.a11y.test.ts` (5). All passed each time; the slowest was the accessibility file with every
+    answer late, 92 s. One run found a fault first: with every answer late, the editor's piece list was read while
+    H5P still showed its one «Loading...» option. The test now waits until the list holds a piece with a version,
+    and then passed all three ways (24 s, 51 s and 45 s).
+  - **Texts people see (D-197).** The refusal message names the piece by its title; no browser, end-to-end or
+    accessibility test reads that text. The picker's two new notes and the help sentence are new texts.
+  - **Screenshots** sent to the owner during the work, in Nynorsk at 1280 and 390 px (none committed): each of the
+    four pieces in the test round; the editor's piece list before and after; the picker with the new note.
+  - **Accessibility run (D-180):** the «Kolonne» seed package changes what every «Kolonne» loads, so the whole suite
+    ran, with the new file `memoryGame.a11y.test.ts`: 726 passed in 31 files, recorded in the report on `c1739f0`
+    with a clean tree. The report now lists the game's status bar (a list of two values without their names, 6 scans)
+    under the known H5P problems, as the register records it.
+  - **Documents.** D-204 and D-205, each written first, with their amendments; spec 01 (`H5P-002`, `H5P-003`, the
+    refused list) and spec 02 (`LTI-012`); `docs/assurance/compared-with-h5p.md` row 4; the runbook's review of a
+    library before it is installed; the glossary; the README's status, the meeting brief and the hand-off index;
+    the status row «CO» and «Planned next»; line pointers in two papers re-pointed.
+  - **Check: the full gate** (D-160): the picker belongs to the grade path, the seed packages change what the player
+    runs, and the refused-pieces row in the security paper changes. The long runs ran on the committed code
+    (`c1739f0`) in two parts, since one run of every part would come close to this container's two-hour limit for a
+    command. `npm run a11y:report -- --check` failed in the short checks, as it should: the new accessibility file
+    changes what the report lists, and the report is written by the whole suite's run, which came later. After that
+    run it passed. Then `npm run pointers:check` failed on the rebuilt report: the register's new entry linked to
+    the game's code with a line anchor (`#L574-L577`), which the check reads as lines named in words. The link now
+    names the file at the pinned commit and the place by the code's own comment («Add status bar»), as the other
+    entries do. The report was rebuilt from the recorded run (`npm run a11y:report`); `npm run pointers:check`,
+    `npm run a11y:report -- --check`, `npm run doc:lint`, ESLint and Prettier on the register file, and the two
+    accessibility files that read the register and the documents (8 passed) passed.
+
+    One server test this pull request does not touch timed out: in
+    `test/auth/identity/accountLinking.int.test.ts`, the test that `feide_login` is never stored with the launch
+    waited more than 20 s during the whole server run. The file passed alone (7 passed in 4 s), and again with every
+    file of `test/auth`, `test/lti` and `test/db` run together (1086 passed in 125 files; the three files of the
+    privileged database failed as always). Neither the file, its test bed nor the sign-in code changed in this pull
+    request. As with the LTI storage test in the entry before, the cause of the wait was not found; GitHub runs the
+    file again.
+
+    Failures this container always has: four server files that need a privileged database and the seccomp PDF
+    sandbox (`DATA-010`, `DATA-007`, `MAPPE-004`), and the end-to-end file `learnerDataRights` (the same database);
+    they pass on GitHub. Output:
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         11 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer points at its recorded text (after the fix above)
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (135 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                4 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       942 passed (140 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     924 passed (119 files) (after this entry, see below)
+  $ npx vitest run --project design-tokens             331 passed (8 files)
+  $ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container; new
+                                                       to watch: @lumieducation/h5p-server 11.0.4 is out (we pin 10.0.4)
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 265 s
+  $ npm run a11y:report -- --run                       726 passed (31 files); recorded on c1739f0 (clean)
+  $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  $ npm run test:e2e                                   51 passed, 1 skipped; 1 file failed: learnerDataRights (needs the
+                                                       privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27634 passed, 35 skipped; 2 failed in 6 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox, limits of
+                                                       this container (DATA-010, DATA-007, MAPPE-004), and the timed-out
+                                                       account-linking test above (AUTH-005), which passed when run again
+  ```
+
+  The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+  the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
+  `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check`,
+  `npm run format:check` and `npx vitest run --project tools` were run once more and passed.

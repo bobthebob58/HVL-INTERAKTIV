@@ -11,6 +11,7 @@
  *     or save (PublishBlockedError, 409) adds the server's own `findings` (PROD-003).
  *   - `message` always comes from the locale files; `errorCode` is a stable machine code, never free text.
  *   - Errors with a numeric 4xx `status`/`statusCode` (body parsers, express.static, storage guards) keep it.
+ *   - A refused piece (`hvl:sub-content-not-allowed`) is named by the caller's lookup, in the message only (D-204).
  *   - Unknown errors and server faults (5xx) are reported as `error.generic`, except the deliberate 503s in
  *     ./authErrors.ts (a dependency is down), the deliberate 5xx codes of ./learningDesignErrors.ts (no PDF
  *     browser, a failed duplicate) and the insight gate's 503 (../insight/InsightViewGate.ts, D-134), which keep
@@ -22,6 +23,7 @@
  */
 import type { CoveredFinding } from '../content/acknowledgementCoverage.js';
 import { PublishBlockedError } from '../content/PublishBlockedError.js';
+import type { PieceTitle } from '../h5p/pieceTitle.js';
 import { MAX_FILE_SIZE } from '../h5p/H5pConfigFactory.js';
 import { t, type Locale, type MessageKey } from '../i18n/translate.js';
 import { INSIGHT_BUSY_CODE } from '../insight/InsightViewGate.js';
@@ -136,14 +138,25 @@ function describe(error: unknown): Described {
   return { status: 500, code: 'internal', key: 'error.generic', params: {} };
 }
 
+/** The refusal whose `library` is a piece the editor names by title (D-204). */
+const PIECE_REFUSAL = 'hvl:sub-content-not-allowed';
+
 /**
  * Builds the HTTP answer for an error.
  * @param error - Anything a route threw.
  * @param locale - Language of the message.
+ * @param pieceTitle - Names a refused piece as the editor's list does; without it the machine name stays.
  * @returns Status code and JSON body.
  */
-export function toErrorResponse(error: unknown, locale: Locale): { status: number; body: ErrorBody } {
+export function toErrorResponse(
+  error: unknown,
+  locale: Locale,
+  pieceTitle?: PieceTitle,
+): { status: number; body: ErrorBody } {
   const described = describe(error);
+  const piece = described.code === PIECE_REFUSAL ? described.params.library : undefined;
+  if (pieceTitle && typeof piece === 'string')
+    described.params = { ...described.params, library: pieceTitle(piece, locale) };
   // WHY: a 5xx raised on purpose (Feide's Groups API is down, no PDF browser, a failed duplicate) is shown as such,
   // with its own code and message, not as a fault.
   const deliberate =

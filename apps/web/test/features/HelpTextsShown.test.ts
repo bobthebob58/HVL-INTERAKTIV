@@ -94,6 +94,12 @@ const SAYS_NOT = [
     /Book sends points only when/,
   ],
   ['canvasAssignmentNote', /og som regel ingen om/, /og som regel ingen hvis/, /and as a rule none if/],
+  [
+    'canvasAssignmentNote',
+    /aktiv flate sender han aldri poeng/,
+    /aktiv flate sender den aldri poeng/,
+    /active surface mode it never sends points/,
+  ],
 ] as const;
 
 describe('[PROD-018] what the page says the service does not do', () => {

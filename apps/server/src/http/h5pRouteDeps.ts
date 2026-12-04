@@ -27,6 +27,7 @@ import type { HvlH5pUser } from '../h5p/HvlH5pUser.js';
 import type { EditorTexts, ProgramTexts } from '../learningDesign/content/editorTextsContent.js';
 import type { H5pPageCspSettings } from './h5pPageCsp.js';
 import type { H5pRouteLimits } from './h5pRouteLimits.js';
+import type { PieceTitle } from '../h5p/pieceTitle.js';
 
 /** Everything the H5P routes use. */
 export interface H5pRouteDeps {
@@ -60,6 +61,8 @@ export interface H5pRouteDeps {
   readonly pageCsp: H5pPageCspSettings;
   /** Server logger. */
   readonly logger: Logger;
+  /** Names a refused piece as the editor's list does, in the person's language (D-204). */
+  readonly pieceTitle?: PieceTitle;
   /** The per-person limits (D-120); absent in tests of single routes, where nothing is limited. */
   readonly limits?: H5pRouteLimits;
 }

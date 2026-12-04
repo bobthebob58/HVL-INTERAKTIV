@@ -187,9 +187,10 @@ export function createApp(inputs: AppInputs): App {
     }),
     (_req, _res, next) => next(new HttpError(404, 'error.notFound')),
   );
-  app.use('/api', h5pErrorHandler(logger));
+  // WHY: a studio copy saves through the editor too, so its refusal names a piece as the H5P routes do (D-204).
+  app.use('/api', h5pErrorHandler(logger, h5pRoutes.pieceTitle));
   app.use('/h5p', authenticate, createH5pRouter(h5pRoutes, h5pAuthenticate()));
-  app.use('/h5p', h5pErrorHandler(logger));
+  app.use('/h5p', h5pErrorHandler(logger, h5pRoutes.pieceTitle));
   const webOptions = { canvasOrigins: env.CANVAS_ORIGINS, supportAddress: env.SUPPORT_EMAIL };
   if (inputs.web) app.use(webRoutes(inputs.web, { ...webOptions, formActionOrigins }));
   app.use(portalNotFound());

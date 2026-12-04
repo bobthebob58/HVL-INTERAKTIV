@@ -240,7 +240,7 @@
     "combineIntro": "Fire av typene samler flere oppgaver i én aktivitet. Du lager oppgavene inne i typen du velger, og studentene får én aktivitet å åpne.",
     "combine": {
       "InteractiveBook": "Til mye stoff. Hver side er et kapittel, og studenten ser hva som er gjort, og hva som står igjen.",
-      "Column": "Til lite stoff, der alt kan stå under hverandre på én side.",
+      "Column": "Til lite stoff, der alt kan stå under hverandre på én side. Her kan du også legge inn et «Memoryspill», der studentene snur kort og finner par.",
       "QuestionSet": "Til rene spørsmål, ett om gangen, med samlet resultat til slutt.",
       "CoursePresentation": "Til stoff du vil vise på lysbilder, med oppgaver mellom lysbildene."
     },
@@ -283,7 +283,7 @@
     "canvasAssignment2": "Finn HVL Interaktiv i listen over verktøy. Da kommer aktivitetene dine opp.",
     "canvasAssignment3": "Velg én aktivitet, og velg «Legg inn i Canvas».",
     "canvasAssignment4": "Lagre og publiser oppgaven i Canvas.",
-    "canvasAssignmentNote": "Canvas lager en kolonne i karakterboken, og HVL Interaktiv sender poengene dit når studentene har gjort aktiviteten. Disse tre sender aldri poeng: Bilde med klikkpunkter, en Interaktiv video uten innsendingsside og et Forgrenet scenario som er satt opp uten poeng. Listen over aktiviteter sier fra om det. En aktivitet uten oppgaver, for eksempel en Kolonne med bare tekst, sender heller ingen poeng. En Interaktiv bok sender poeng først når studenten sender inn rapporten på oppsummeringssiden i boken. En Kurspresentasjon sender poeng først når studenten kommer til oppsummeringslysbildet, og som regel ingen hvis det lysbildet er slått av.",
+    "canvasAssignmentNote": "Canvas lager en kolonne i karakterboken, og HVL Interaktiv sender poengene dit når studentene har gjort aktiviteten. Disse tre sender aldri poeng: Bilde med klikkpunkter, en Interaktiv video uten innsendingsside og et Forgrenet scenario som er satt opp uten poeng. Listen over aktiviteter sier fra om det. En aktivitet uten oppgaver, for eksempel en Kolonne med bare tekst, sender heller ingen poeng. En Interaktiv bok sender poeng først når studenten sender inn rapporten på oppsummeringssiden i boken. En Kurspresentasjon sender poeng først når studenten kommer til oppsummeringslysbildet, og som regel ingen hvis det lysbildet er slått av. I modus for aktiv flate sender den aldri poeng. Listen over aktiviteter sier fra om begge deler.",
     "canvasCreateHeading": "Lage en ny aktivitet fra Canvas",
     "canvasCreate1": "Åpne listen over aktivitetene dine i Canvas, som ovenfor, og velg «Lag ny aktivitet». HVL Interaktiv åpner i en ny fane.",
     "canvasCreate2": "Logg inn med Feide hvis du blir bedt om det. Velg et mønster, lag aktiviteten og publiser den. En linje øverst på siden minner deg om hvor du skal gå etterpå.",

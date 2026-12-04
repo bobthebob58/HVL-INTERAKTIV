@@ -1,6 +1,6 @@
 /**
- * Unit tests for the Deep Linking picker's note on activities that can never send Canvas a score (D-115): the reason
- * in text, tied to the input (also beside a draft's reason), in nn, nb and en, and nothing for other activities.
+ * Unit tests for the Deep Linking picker's note on activities that can never send Canvas a score (D-115, D-205): the
+ * reason in text, tied to the input (also beside a draft's reason), in nn, nb and en, and nothing for other activities.
  *
  * Spec: LTI-005, LTI-013, UD-013
  */
@@ -62,11 +62,38 @@ describe('[LTI-005] the picker’s note on activities that send no score', () =>
     expect(html).toContain(t('deepLinkGrading.noScore.noStatements', {}, locale));
   });
 
-  it('[LTI-013] every reason has its own text in all three languages', () => {
-    for (const reason of ['noStatements', 'noSubmitScreen', 'noScoring'] as const) {
+  it.each(['noStatements', 'noSubmitScreen', 'noScoring', 'summaryHidden', 'activeSurface'] as const)(
+    '[LTI-013] the reason %s has its own text in all three languages',
+    (reason) => {
       const texts = LOCALES.map((locale) => t(`deepLinkGrading.noScore.${reason}`, {}, locale));
       expect(new Set(texts).size).toBe(LOCALES.length);
       expect(texts.every((text) => !text.startsWith('deepLinkGrading.'))).toBe(true);
+    },
+  );
+
+  it('[LTI-013] the five reasons have five texts; a presentation’s notes name its summary slide as the editor does', () => {
+    // Arrange
+    const reasons = [
+      'noStatements',
+      'noSubmitScreen',
+      'noScoring',
+      'summaryHidden',
+      'activeSurface',
+    ] as const;
+    const note = (reason: (typeof reasons)[number], locale: (typeof LOCALES)[number]) =>
+      t(`deepLinkGrading.noScore.${reason}`, {}, locale);
+    // Act
+    const nn = new Set(reasons.map((reason) => note(reason, 'nn')));
+    // Assert: the editor says «oppsummeringslysbiletet»; active surface never sends a score (D-205)
+    expect(nn.size).toBe(reasons.length);
+    expect(LOCALES.map((locale) => note('summaryHidden', locale))).toEqual([
+      expect.stringContaining('oppsummeringslysbiletet'),
+      expect.stringContaining('oppsummeringslysbildet'),
+      expect.stringContaining('summary slide'),
+    ]);
+    for (const locale of LOCALES) {
+      expect(note('activeSurface', locale)).not.toMatch(/som regel|usually|oppsummeringssid/);
+      expect(note('activeSurface', locale)).toMatch(/aldri|never/);
     }
   });
 });
