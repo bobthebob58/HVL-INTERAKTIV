@@ -1,20 +1,23 @@
 /**
  * Integration tests for the collaboration routes through the whole app (D-090, D-091, D-092, D-089): every write
  * must carry the session's CSRF token, and a real Canvas ltik is refused like a signed-out request on every route,
- * people search included, before anything is read or stored. The permission matrices (./coAuthorRoutes.int.test.ts
- * and the others) inject their principals.
+ * people search included, before anything is read or stored. A copy of an older activity that holds a refused piece
+ * is refused with the piece's name as the editor's list shows it (D-204). The permission matrices
+ * (./coAuthorRoutes.int.test.ts and the others) inject their principals.
  *
- * Spec: PROD-007, AUTH-003, LTI-006
+ * Spec: PROD-007, AUTH-003, LTI-006, H5P-002
  */
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CANVAS_USERS } from '../../../../../tools/mock-platform/mockPlatform.mjs';
 import { CSRF_HEADER } from '../../../src/auth/session/csrfToken.js';
+import { asAccountUser } from '../../../src/h5p/HvlH5pUser.js';
 import { openAppTestbed, type AppTestbed } from '../../support/appTestbed.js';
 import { loginWithFeide } from '../../support/feideTestbed.js';
 import { launchFromCanvas } from '../../support/ltiLaunchDriver.js';
 import { describeWithServices } from '../../support/services.js';
+import { testActor } from '../../support/testActors.js';
 
 const SOMEONE = '0192f0c4-0000-7000-8000-00000000d001';
 
@@ -89,5 +92,28 @@ describeWithServices('[PROD-007] the collaboration routes through the whole app'
     expect(await tb.db.h5PContent.count({ where: { sourceContentId: contentId } })).toBe(1);
     expect([searched.status, refused.status]).toEqual([200, 400]);
     expect(tb.logs.join('\n')).not.toContain(query);
+  });
+
+  it('[H5P-002] a copy of an older activity holding a refused piece names the piece as the editor’s list does', async () => {
+    // Arrange: the owner's activity, stored as a save before the refusal (D-124) left it, with a «Tidslinje» inside
+    const owner = await tb.feideAccount('author');
+    const sourceId = await tb.activity(owner);
+    const user = asAccountUser(testActor('author', { accountId: owner }));
+    const { contentStorage } = tb.runtime.editor;
+    const stored = await contentStorage.getMetadata(sourceId, user);
+    const params = { question: 'Kva?', answers: ['Ja'], extra: { library: 'H5P.Timeline 1.1', params: {} } };
+    await contentStorage.addContent(stored, params, user, sourceId);
+    // Act
+    const res = await request(tb.app)
+      .post(`/api/content/${sourceId}/duplicate`)
+      .set('Cookie', cookie)
+      .set(CSRF_HEADER, csrf);
+    // Assert: refused, nothing copied, the piece named in the owner's language
+    expect([res.status, res.body.errorCode, res.body.message]).toEqual([
+      403,
+      'hvl:sub-content-not-allowed',
+      '«Tidslinje» kan ikkje brukast inne i denne aktiviteten.',
+    ]);
+    expect(await tb.db.h5PContent.count({ where: { sourceContentId: sourceId } })).toBe(0);
   });
 });

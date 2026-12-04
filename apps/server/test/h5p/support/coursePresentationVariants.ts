@@ -1,7 +1,7 @@
 /**
- * coursePresentationVariants — the package example's «Kurspresentasjon» saved three ways for D-205's probe: with
- * «Skjul samandrag» on, with it on and a «Tekstfelt som kan eksporterast» on the last slide, and in active-surface
- * mode.
+ * coursePresentationVariants — the package example's «Kurspresentasjon» saved four ways for D-205's probe: with
+ * «Skjul samandrag» on, with it on and a «Tekstfelt som kan eksporterast» on the last slide, in active-surface mode,
+ * and in active-surface mode with a «Gå til lysbilete» link to the next slide on every slide.
  *
  * Why: D-205. The picker warns about a presentation that sends Canvas no score, so the rule it follows is first shown
  *      against H5P's own player: which of these reaches the summary slide, where the root `completed` is sent.
@@ -18,9 +18,14 @@ import { randomUUID } from 'node:crypto';
 import { packageExamples } from '../../support/realPackages.js';
 import type { RealTypesServer } from '../../support/realTypesPlayer.js';
 
-/** The three presentations of the probe. */
-export const CP_VARIANTS = ['summaryHidden', 'summaryHiddenWithTextArea', 'activeSurface'] as const;
-/** One of the three presentations. */
+/** The four presentations of the probe. */
+export const CP_VARIANTS = [
+  'summaryHidden',
+  'summaryHiddenWithTextArea',
+  'activeSurface',
+  'activeSurfaceWithLinks',
+] as const;
+/** One of the four presentations. */
 export type CpVariant = (typeof CP_VARIANTS)[number];
 
 interface Element {
@@ -54,10 +59,23 @@ const textArea = (): object => ({
   solution: '',
 });
 
+/** A «Gå til lysbilete» link to the next slide in a slide's lower right corner, as the editor would place it. */
+const nextLink = (): Element =>
+  ({
+    x: 80,
+    y: 88,
+    width: 18,
+    height: 10,
+    goToSlideType: 'next',
+    goToSlide: 1,
+    invisible: false,
+    title: 'Vidare',
+  }) as Element;
+
 /**
  * Saves and publishes the Course Presentation example as `variant`.
  * @param server - From `openRealTypesServer`.
- * @param variant - Which of the three.
+ * @param variant - Which of the four.
  * @returns The activity's ID.
  */
 export async function coursePresentationVariant(
@@ -71,9 +89,10 @@ export async function coursePresentationVariant(
   for (const slide of slides)
     slide.elements = (slide.elements ?? []).filter((e) => !e.action?.library?.startsWith('H5P.Image '));
   const override = { ...params.override };
-  if (variant === 'activeSurface') override.activeSurface = true;
+  if (variant.startsWith('activeSurface')) override.activeSurface = true;
   else override.hideSummarySlide = true;
   params.override = override;
+  if (variant === 'activeSurfaceWithLinks') for (const slide of slides) slide.elements?.push(nextLink());
   if (variant === 'summaryHiddenWithTextArea') {
     const last = slides.at(-1)?.elements ?? [];
     for (const element of last) element.height = Math.min(element.height, 44);

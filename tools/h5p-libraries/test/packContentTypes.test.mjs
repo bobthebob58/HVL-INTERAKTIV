@@ -114,14 +114,23 @@ describe('[H5P-003] packing a content type', () => {
   });
 
   it('[H5P-002] adds the extra pieces with their closure, and leaves h5p.json and the content as the example’s', async () => {
-    // Arrange: H5P.Extra needs H5P.Helper and an editor widget of its own; the example does not use it
+    // Arrange: H5P.Extra needs H5P.Helper (already packed), a library of its own and an editor widget of its own,
+    // and that library an editor widget again; the example uses none of them
     const libs = libraries();
     writeJson(join(libs, 'H5P.Extra-1.0/library.json'), {
       ...dep('H5P.Extra', '1.0'),
-      preloadedDependencies: [dep('H5P.Helper', '1.0')],
+      preloadedDependencies: [dep('H5P.Helper', '1.0'), dep('H5P.Timer', '0.4')],
       editorDependencies: [dep('H5PEditor.Colour', '1.3')],
     });
-    writeJson(join(libs, 'H5PEditor.Colour-1.3/library.json'), dep('H5PEditor.Colour', '1.3'));
+    writeJson(join(libs, 'H5P.Timer-0.4/library.json'), {
+      ...dep('H5P.Timer', '0.4'),
+      editorDependencies: [dep('H5PEditor.Clock', '1.0')],
+    });
+    for (const [name, version] of [
+      ['H5PEditor.Colour', '1.3'],
+      ['H5PEditor.Clock', '1.0'],
+    ])
+      writeJson(join(libs, `${name}-${version}/library.json`), dep(name, version));
     const exampleFile = join(temp(), 'Main.json');
     writeJson(exampleFile, {
       mainLibrary: 'H5P.Main-1.2',
@@ -140,7 +149,8 @@ describe('[H5P-003] packing a content type', () => {
       extraLibraries: ['H5P.Extra 1.0'],
     });
     // Assert
-    expect(folders).toEqual([...plain, 'H5P.Extra-1.0', 'H5PEditor.Colour-1.3'].sort());
+    const added = ['H5P.Extra-1.0', 'H5P.Timer-0.4', 'H5PEditor.Clock-1.0', 'H5PEditor.Colour-1.3'];
+    expect(folders).toEqual([...plain, ...added].sort());
     for (const name of ['h5p.json', 'content/content.json'])
       expect(await textOf(join(out, 'extra.h5p'), name)).toBe(await textOf(join(out, 'plain.h5p'), name));
   });

@@ -138,7 +138,7 @@
     "apps/server/src/lti/platforms/syncLtiPlatforms.ts:38": "  idTokenValidation: { method: IdTokenValidationMethod.JwkSet, key: config.jwksUrl },",
     "apps/server/src/lti/play/appLaunchRoutes.ts:1-10": "/**\n *   - The activity is the launch's own (`principal.lti.contentId`), never from the request.",
     "apps/server/src/security/ContentFileHeaders.ts:76": "export const USER_FILE_CSP = \"sandbox; default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'\";",
-    "apps/server/src/server/createApp.ts:158-196": "  const app = express();\n  app.use(lastResortErrorHandler(logger));",
+    "apps/server/src/server/createApp.ts:158-197": "  const app = express();\n  app.use(lastResortErrorHandler(logger));",
     "apps/server/src/server/createApp.ts:159": "  app.disable('x-powered-by');",
     "apps/server/src/server/createApp.ts:160-161": "  // SECURITY: `req.ip` (audit hash, rate limits) trusts only as many proxies as are really in front (TRUST_PROXY).\n  app.set('trust proxy', env.TRUST_PROXY);",
     "apps/server/src/server/createApp.ts:165": "  app.use(healthRoutes({ database: () => db.$queryRaw`SELECT 1`, redis: () => redis.ping() }));",
@@ -619,7 +619,7 @@
       "text": "| Restrict login to selected organizations | Off, if activities may be shared with \"anyone with Feide\" (`AUTH-002`) | Users from other organisations log in as learners and see only activities shared with Feide (D-059) |",
       "places": 2
     },
-    "docs/specs/02-auth-feide-lti13.md:508-510": "formative notice (`PROD-011`), and (c) never presents these scores as exam evidence. Server checks in\nmanipulation. On `assignment_selection`, Canvas uses the line-item `label` as the assignment name and",
+    "docs/specs/02-auth-feide-lti13.md:510-512": "formative notice (`PROD-011`), and (c) never presents these scores as exam evidence. Server checks in\nmanipulation. On `assignment_selection`, Canvas uses the line-item `label` as the assignment name and",
     "eslint.config.mjs:30": "      importNames: ['RedisCacheManager', 'ExpressHttpHandler', 'MongoLegacyDatabaseManager'],",
     "packages/api-contract/src/xapi.ts:16": " *   - A score keeps `0 ≤ raw ≤ max` and `0 ≤ scaled ≤ 1` (LTI-011), and `scaled` matches `raw / max` within 0.0001.",
     "packages/api-contract/src/xapi.ts:36": "export const XAPI_VERBS = ['answered', 'completed', 'attempted', 'interacted', 'progressed'] as const;",

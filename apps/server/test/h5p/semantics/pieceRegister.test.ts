@@ -2,7 +2,8 @@
  * The piece register (D-204): for each of the six types that hold pieces, at its newest installed version, every
  * piece its own code offers is listed as tested, untested, not installed or refused, and the list agrees with what
  * the seed packages install, with HVL's refusal list and with the tests. An H5P update or a seed package that adds or
- * drops a piece fails here until the register says what happens to it.
+ * drops a piece fails here until the register says what happens to it. An older installed version of a type may offer
+ * no piece its newest version does not, so reading the newest version misses nothing.
  *
  * Spec: H5P-002
  */
@@ -133,5 +134,22 @@ describeWithRealPackages('[H5P-002] the piece register', () => {
     );
     // Assert
     expect([...EXCLUDED_SUB_CONTENT].filter((name) => !refused.has(name))).toEqual([]);
+  });
+
+  it('[H5P-002] an older installed version of the six offers no piece its newest version does not', () => {
+    // Arrange: the register reads the newest version only; the seed also installs older ones
+    const piecesOf = (name: string, version: string) =>
+      offeredBy(name, version).map((option) => optionMachineName(option) ?? option);
+    // Act
+    const olderOnly = CONTAINERS.flatMap((name) => {
+      const newest = new Set(piecesOf(name, newestInstalled(name) ?? ''));
+      return [...installed]
+        .filter((folder) => folder.startsWith(`${name}-`))
+        .map((folder) => folder.slice(name.length + 1))
+        .flatMap((version) => piecesOf(name, version).filter((piece) => !newest.has(piece)))
+        .map((piece) => `${name}: ${piece}`);
+    });
+    // Assert
+    expect(olderOnly).toEqual([]);
   });
 });

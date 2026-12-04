@@ -9801,10 +9801,12 @@ loading of one spec per session are kept.
   - **How Minnespel is offered.** `tools/h5p-libraries/piece-register.json` names it as a seed addition of the
     «Kolonne» package, and `packContentTypes.mjs` installs it with its closure there without changing the package's
     `h5p.json` or example (the rejected option above). That adds three libraries to the seed: `H5P.MemoryGame` 1.3
-    (MIT), `H5P.Timer` 0.4 (WTFPL-2.0, `license.txt` in its repository) and `H5PEditor.AudioRecorder` 1.0 (MIT); the
-    other four of its closure (`H5P.Components`, `H5PEditor.ColorSelector`, `H5PEditor.VerticalTabs`,
-    `H5P.FontIcons`, all MIT) were already installed. MIT and WTFPL-2.0 both fit the service's GPL-3.0-or-later
-    (`NFR-005`); the npm licence check does not see H5P's libraries, so they are recorded here. Both installed
+    (MIT), `H5P.Timer` 0.4 (its `library.json` says `pd`, public domain; its `license.txt` is the WTFPL) and
+    `H5PEditor.AudioRecorder` 1.0 (MIT). The other six of its closure were already installed for the ten types:
+    `FontAwesome` 4.5, `H5P.Components` 1.0 with `jQuery.ui` 1.10, and `H5PEditor.VerticalTabs` 1.3 (MIT in their
+    `library.json`), and `H5PEditor.ColorSelector` 1.3 and `H5P.FontIcons` 1.0, whose `library.json` names no
+    licence. Public domain, the WTFPL and MIT all fit the service's GPL-3.0-or-later (`NFR-005`); the npm licence
+    check does not see H5P's libraries, so they are recorded here. Both installed
     «Kolonne» versions (1.18 and 1.22) offer Memory Game 1.3.
   - **No sound recorder in the editor.** Memory Game's two card sounds offer H5P's «record audio» tab
     (`widgetExtensions: ["AudioRecorder"]`, read by `h5peditor-av.js`). The editor's semantics hook removes that
@@ -9831,6 +9833,10 @@ loading of one spec per session are kept.
     could have installed it from H5P's hub), and the player plays such a row (D-124). The theme's ✓/✗ prefix for it
     therefore stays, and `test/h5p/hvlFeedbackHotspot.browser.int.test.ts` keeps testing it: since a save now refuses
     the piece, the test writes its row straight to the storage, as such an older save left it.
+  - **Feedback is not by colour alone.** CLAUDE.md's rule is about marking an answer right or wrong; the game marks
+    none. A found pair stays face up, both cards showing the same picture (faded, and named «Match found» to a screen
+    reader, `card.js`), and a pair that does not match turns back, a movement seen without colour. So no ✓/✗ prefix
+    is added; the accessibility file holds the cards' names with axe.
   - **What a finished game reports.** When the last pair is found, Memory Game sends `completed` with the score 1/1
     (`createXAPICompletedEvent`, `memory-game.js`), and the «Kolonne» then sends its own `completed` with 1/1: a
     game played to the end counts as fully right, however many turns it took. Like every H5P score it is
@@ -9861,22 +9867,34 @@ loading of one spec per session are kept.
   with solutions; the summary slide is built when `showSummarySlide || hasAnswerElements`; `hasAnswerElements` is set
   by an element whose instance has `exportAnswers`, which among the installed libraries only
   `H5P.ExportableTextArea` («Tekstfelt som kan eksporterast») has; arriving on the summary slide reports
-  `triggerXAPICompleted(score, max)` whichever made it; `override.activeSurface` removes the progress bar, the footer
-  and the arrow keys, and its semantics say «Summary is not available in this mode». The help page already tells
-  teachers (`help.canvasAssignmentNote`); the picker does not.
+  `triggerXAPICompleted(score, max)` whichever made it, provided a slide holds a scored task (with none,
+  `outputScoreStats` returns before reporting, `src/scripts/summary-slide.js` lines 145–149 at commit `369d140`);
+  `override.activeSurface` removes the progress bar, the footer and the arrow keys, its semantics say «Summary is not
+  available in this mode», and the object that updates the summary slide, the only path to
+  `triggerXAPICompleted`, is made only outside that mode (`src/scripts/cp.js` lines 444–456 at commit `369d140`; both are in the built
+  `dist/h5p-course-presentation.js` that `npm run h5p:fetch-libraries` writes under
+  `apps/server/var/h5p-real/libraries/H5P.CoursePresentation-1.28/`). So
+  a presentation in that mode never sends a root score, even when a «Gå til lysbilete» link reaches the summary
+  slide. The help page already tells teachers (`help.canvasAssignmentNote`); the picker does not.
 - **Decision:**
   - **Two more reasons in the picker's no-score note** (`noScoreActivities.ts`):
     - `summaryHidden`: `override.hideSummarySlide` is set (H5P reads it as true or false) and no slide holds an
       element whose `action.library` is `H5P.ExportableTextArea`;
     - `activeSurface`: `override.activeSurface` is set, whatever else is (checked first).
-  - Read only for an `assignment_selection` placement, in the same params query as InteractiveVideo and
-    BranchingScenario; the note is tied to its choice by `aria-describedby`, and the activity can still be chosen.
-  - The texts name the settings as the editor does («Skjul samandrag», «aktiv flate»), in `nn`, `nb` and `en`, as
-    drafts for ALU. The active-surface text suggests no change, since H5P says the mode cannot be turned off again.
-  - **A browser probe first**, like D-115's P1: three real presentations are played and what each sends is recorded
+  - Read only for an `assignment_selection` placement, in the same query as InteractiveVideo and BranchingScenario.
+    The database returns only the settings that decide (`decidingSettings`), never a presentation's or a video's
+    text, since one activity may hold 4 million characters (D-126) and the picker lists up to 200. The note is tied to
+    its choice by `aria-describedby`, and the activity can still be chosen.
+  - The texts name the settings and the summary slide as the editor does («Skjul samandrag», «aktiv flate»,
+    «oppsummeringslysbiletet»), in `nn`, `nb` and `en`, as drafts for ALU. The active-surface text says the mode never
+    sends points, and suggests no change, since H5P says the mode cannot be turned off again. The help page's
+    `canvasAssignmentNote` says the same and that the list warns about both.
+  - **A browser probe first**, like D-115's P1: four real presentations are played and what each sends is recorded
     (summary hidden: no root `completed`; summary hidden with a text field to export: a root `completed` with a
-    score; active surface: no control that moves forward), so the rule is shown against H5P's own code before the
-    note depends on it.
+    score; active surface: no control that moves forward; active surface with a «Gå til lysbilete» link on every
+    slide: the summary slide is reached and sends no root `completed`), so the rule is shown against H5P's own code
+    before the note depends on it. The probe waits for the presentation to settle (no slide moving), not for a set
+    time.
 - **Rejected:** reading `hideSummarySlide` alone (wrong when a text field to export brings the slide back); refusing
   to place such a presentation with points (D-115's notes inform and do not refuse); a note for a presentation with
   no task at all, which has no summary slide either (it needs a list of which pieces score, and the teacher can see
@@ -9886,5 +9904,7 @@ loading of one spec per session are kept.
   completed column stays empty for these, and making it say «not available» is planned next.
 - **Test:** `[LTI-012]` in `apps/server/test/lti/deepLinking/noScoreActivities.test.ts` (each case, and an ordinary
   presentation gets no note), `noScoreNotice.int.test.ts` (the picker, three languages, no note without points),
-  `apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts` (a distinct text per reason), and the probe
-  `apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts`.
+  `apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts` (five reasons, five texts; the summary slide named as
+  the editor names it; active surface never sends), `noScoreNotice.int.test.ts` again (the picker fetches only the
+  deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
+  and the probe `apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts`.

@@ -496,10 +496,12 @@ a new client-credentials token itself, or is marked failed for the author to ret
   any request (refused: the job fails as `line-item-url`). Not deviated: the score body, the policies, the retry limit,
   `orphaned` and the scopes.
 - **Amended (D-205, 2026-12-04):** two more kinds of «Kurspresentasjon» (`H5P.CoursePresentation`) send no score, and
-  the picker says so for `assignment_selection`: one with `override.activeSurface` set (its controls that move forward
-  are removed, so the summary slide is not reached), and one with `override.hideSummarySlide` set while no slide holds
-  an `H5P.ExportableTextArea` element (there is no summary slide; such an element brings it back, and with it the root
-  `completed`). The picker reads both settings, never `hideSummarySlide` alone. Not deviated: D-115's table for every
+  the picker says so for `assignment_selection`: one with `override.activeSurface` set (in that mode H5P never makes
+  the object that sends the score from the summary slide, so no root `completed` comes even when a «Gå til
+  lysbilete» link reaches that slide), and one with `override.hideSummarySlide` set while no slide holds an
+  `H5P.ExportableTextArea` element (there is no summary slide; such an element brings it back, and with it the root
+  `completed` when a slide holds a scored task). The picker reads both settings, never `hideSummarySlide` alone, and fetches from the database only the settings that
+  decide a reason, not the whole presentation. Not deviated: D-115's table for every
   other CoursePresentation.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest

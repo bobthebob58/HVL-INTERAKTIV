@@ -1,10 +1,12 @@
 /**
- * D-205's probe: three «Kurspresentasjon» settings played in full Chromium, to show which reach the summary slide,
- * where H5P sends the presentation's root `completed` with its score. The picker's no-score rule rests on this.
+ * D-205's probe: four «Kurspresentasjon» settings played in full Chromium, to show which send the presentation's root
+ * `completed` with its score from the summary slide. The picker's no-score rule rests on this.
  *
  * - «Skjul samandrag» on: no summary slide and no root score, though the learner answered a task.
  * - «Skjul samandrag» on, with a «Tekstfelt som kan eksporterast»: the summary slide comes back and sends the score.
  * - Active surface: the controls that move forward are gone, so the summary slide is never reached.
+ * - Active surface with a «Gå til lysbilete» link on every slide: the summary slide is reached, yet sends no root
+ *   score.
  *
  * Spec: LTI-012, H5P-009
  */
@@ -29,15 +31,31 @@ type Cp = { H5P: { instances: { getCurrentSlideIndex(): number }[] } };
 const slideIndex = (f: Frame) =>
   f.evaluate(() => (window as unknown as Cp).H5P.instances[0]?.getCurrentSlideIndex() ?? -1);
 
-/** Presses «Neste side» and waits until the slide has arrived and stopped moving (see xapiLearnerContainers.ts). */
-async function nextSlide(f: Frame, index: number): Promise<void> {
-  await f.getByRole('button', { name: 'Neste side' }).click();
+/**
+ * Presses «Neste side», or the current slide's «Gå til lysbilete» link with `link`, and waits until the slide has
+ * arrived and stopped moving (see xapiLearnerContainers.ts).
+ */
+async function nextSlide(f: Frame, index: number, link = false): Promise<void> {
+  if (link) await f.locator('.h5p-current .h5p-press-to-go').click();
+  else await f.getByRole('button', { name: 'Neste side' }).click();
   await f.waitForFunction(
     (i) =>
       (window as unknown as Cp).H5P.instances[0]?.getCurrentSlideIndex() === i &&
       !document.querySelector('.h5p-slide.h5p-animate'),
     index,
   );
+}
+
+/**
+ * Waits until the presentation has drawn two frames since the last key or click and no slide is moving.
+ * WHY: a key or click that would move starts the move at once (H5P marks the slide `.h5p-animate`), so a settled
+ *      presentation shows where the input left it; a fixed pause would only guess how long a slow runner needs.
+ */
+async function settled(f: Frame): Promise<void> {
+  await f.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await f.waitForFunction(() => !document.querySelector('.h5p-slide.h5p-animate'), undefined, {
+    polling: 'raf',
+  });
 }
 
 /** Goes to the MultiChoice on the second slide, answers it right and checks it. */
@@ -93,7 +111,7 @@ describeWithServices('[LTI-012] which «Kurspresentasjon» sends a score (D-205 
               .getByRole('button', { name: 'Neste side' })
               .click({ force: true, timeout: 2_000 })
               .catch(() => {});
-            await p.page.waitForTimeout(1_000);
+            await settled(f);
             return {
               summarySlides: await f.locator('.h5p-summary-slide').count(),
               lastIndex: await slideIndex(f),
@@ -138,7 +156,7 @@ describeWithServices('[LTI-012] which «Kurspresentasjon» sends a score (D-205 
             };
             await f.locator('.h5p-wrapper').first().focus();
             for (const key of ['ArrowRight', 'PageDown', 'ArrowRight']) await p.page.keyboard.press(key);
-            await p.page.waitForTimeout(1_000);
+            await settled(f);
             return { controls, lastIndex: await slideIndex(f) };
           });
           // Assert
@@ -148,6 +166,31 @@ describeWithServices('[LTI-012] which «Kurspresentasjon» sends a score (D-205 
             rootScores: [],
             errors: [],
           });
+        },
+        PLAY_MS,
+      );
+
+      it(
+        '[LTI-012] active surface with a «Gå til lysbilete» link on every slide: the summary slide is reached, yet sends no score',
+        async () => {
+          // Act: follow the links, answering the task on the way, to the slide after the last
+          const seen = await play('activeSurfaceWithLinks', async (p) => {
+            const f = p.frame();
+            p.step('task');
+            await nextSlide(f, 1, true);
+            await f.locator('.h5p-current .h5p-answer').nth(0).click();
+            await f.locator('.h5p-current').locator(CHECK).first().click();
+            await p.until('the MultiChoice answered', subSent('answered'));
+            p.step('summary');
+            await nextSlide(f, 2, true);
+            await nextSlide(f, 3, true);
+            return {
+              summarySlides: await f.locator('.h5p-summary-slide').count(),
+              lastIndex: await slideIndex(f),
+            };
+          });
+          // Assert: the summary slide shows, and the presentation sends no score from it
+          expect(seen).toEqual({ summarySlides: 1, lastIndex: 3, rootScores: [], errors: [] });
         },
         PLAY_MS,
       );

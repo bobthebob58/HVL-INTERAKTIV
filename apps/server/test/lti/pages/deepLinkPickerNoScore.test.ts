@@ -70,4 +70,30 @@ describe('[LTI-005] the picker’s note on activities that send no score', () =>
       expect(texts.every((text) => !text.startsWith('deepLinkGrading.'))).toBe(true);
     },
   );
+
+  it('[LTI-013] the five reasons have five texts; a presentation’s notes name its summary slide as the editor does', () => {
+    // Arrange
+    const reasons = [
+      'noStatements',
+      'noSubmitScreen',
+      'noScoring',
+      'summaryHidden',
+      'activeSurface',
+    ] as const;
+    const note = (reason: (typeof reasons)[number], locale: (typeof LOCALES)[number]) =>
+      t(`deepLinkGrading.noScore.${reason}`, {}, locale);
+    // Act
+    const nn = new Set(reasons.map((reason) => note(reason, 'nn')));
+    // Assert: the editor says «oppsummeringslysbiletet»; active surface never sends a score (D-205)
+    expect(nn.size).toBe(reasons.length);
+    expect(LOCALES.map((locale) => note('summaryHidden', locale))).toEqual([
+      expect.stringContaining('oppsummeringslysbiletet'),
+      expect.stringContaining('oppsummeringslysbildet'),
+      expect.stringContaining('summary slide'),
+    ]);
+    for (const locale of LOCALES) {
+      expect(note('activeSurface', locale)).not.toMatch(/som regel|usually|oppsummeringssid/);
+      expect(note('activeSurface', locale)).toMatch(/aldri|never/);
+    }
+  });
 });

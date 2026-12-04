@@ -1,10 +1,10 @@
 /**
- * coursePresentationScore — whether a «Kurspresentasjon» (`H5P.CoursePresentation`) can reach the summary slide,
- * where H5P sends its root `completed` with the score, so the Canvas picker can warn when it cannot (D-205).
+ * coursePresentationScore — whether a «Kurspresentasjon» (`H5P.CoursePresentation`) can send its score from the
+ * summary slide, where H5P sends its root `completed`, so the Canvas picker can warn when it cannot (D-205).
  *
- * Why: H5P sends a presentation's score only on its summary slide. «Skjul samandrag» removes that slide unless a
- *      «Tekstfelt som kan eksporterast» brings it back, and active-surface mode removes the controls that move
- *      forward. The rule follows the pinned library's own code, and the probe in
+ * Why: H5P sends a presentation's score only from its summary slide. «Skjul samandrag» removes that slide unless a
+ *      «Tekstfelt som kan eksporterast» brings it back, and in active-surface mode the summary slide never sends a
+ *      score, even when a «Gå til lysbilete» link reaches it. The rule follows the pinned library's own code, and the probe in
  *      apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts shows the player behaving so.
  * Spec: LTI-012
  * Invariants:
@@ -22,7 +22,7 @@
 export type CoursePresentationNoScore = 'activeSurface' | 'summaryHidden';
 
 /** The one piece whose instance exports answers, which makes H5P build the summary slide (D-205). */
-const TEXT_AREA = 'H5P.ExportableTextArea ';
+export const TEXT_AREA = 'H5P.ExportableTextArea ';
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -53,6 +53,8 @@ export function coursePresentationNoScore(params: unknown): CoursePresentationNo
   if (!isObject(params) || !isObject(params.override)) return undefined;
   // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/cp.js#L115-L116
   // reads both settings with `!!`, so any set value counts.
+  // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/cp.js#L444-L456
+  // makes the summary slide's object, the only path to `triggerXAPICompleted`, only outside active-surface mode.
   if (params.override.activeSurface) return 'activeSurface';
   if (params.override.hideSummarySlide && !hasTextArea(params)) return 'summaryHidden';
   return undefined;

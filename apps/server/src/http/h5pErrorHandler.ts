@@ -12,7 +12,9 @@
  *     `Cache-Control: no-store`: it is about one request, and a 409 can list the author's texts and reasons.
  * Collaborators: ./h5pErrorResponse.ts, ./h5pLocals.ts, ../h5p/pieceTitle.ts, ../logging/logger.ts, ../server/createApp.ts (mounts it on
  *   `/api` and `/h5p`).
- * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts
+ * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts,
+ *   apps/server/test/http/contentSave.int.test.ts, apps/server/test/http/h5pErrorResponse.test.ts,
+ *   apps/server/test/learningDesign/collaboration/collaborationSession.int.test.ts
  */
 import type { ErrorRequestHandler } from 'express';
 import type { Logger } from 'pino';
@@ -33,7 +35,8 @@ const FILE_HEADERS = [
 /**
  * Creates the error handler.
  * @param logger - Server logger.
- * @param pieceTitle - Names a refused piece in the person's language (D-204); the H5P router passes it.
+ * @param pieceTitle - Names a refused piece in the person's language (D-204); the H5P router and the app's `/api`
+ *   and `/h5p` handlers pass it.
  * @returns Express error middleware.
  */
 export function h5pErrorHandler(logger: Logger, pieceTitle?: PieceTitle): ErrorRequestHandler {

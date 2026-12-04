@@ -16,7 +16,7 @@
  *     own default is `no-score`); `H5P.CoursePresentation` in active-surface mode, or with its summary hidden and no
  *     text field to export. Every other activity counts as one that can send a score.
  *   - Params are read only for InteractiveVideo, BranchingScenario and CoursePresentation rows, and only the paths
- *     named above in them.
+ *     named above leave the database (`decidingSettings`).
  *   - Not covered (a residual, D-115): content whose maximum is 0 for another reason, such as a Column of texts.
  * Collaborators: ./deepLinkActivities.ts (adds the reason to the picker's list), ./coursePresentationScore.ts,
  *   ../pages/deepLinkPickerList.ts (shows it), ../../i18n/locales/*.json (`deepLinkGrading.noScore`).
@@ -24,7 +24,11 @@
  *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts
  */
 import type { Database } from '../../infra/prismaClient.js';
-import { coursePresentationNoScore, type CoursePresentationNoScore } from './coursePresentationScore.js';
+import {
+  coursePresentationNoScore,
+  TEXT_AREA,
+  type CoursePresentationNoScore,
+} from './coursePresentationScore.js';
 
 /** Why an activity sends Canvas no score (D-115, D-205); also the last part of its locale key. */
 export type NoScoreReason = 'noStatements' | 'noSubmitScreen' | 'noScoring' | CoursePresentationNoScore;
@@ -35,6 +39,8 @@ const BRANCHING_SCENARIO = 'H5P.BranchingScenario';
 const COURSE_PRESENTATION = 'H5P.CoursePresentation';
 /** The types whose params decide, read in one query. */
 const READ_PARAMS: readonly string[] = [INTERACTIVE_VIDEO, BRANCHING_SCENARIO, COURSE_PRESENTATION];
+/** A presentation's slide-element libraries that name the exportable text field (SQL/JSON path, lax mode). */
+const TEXT_AREA_PATH = `lax $.presentation.slides[*].elements[*].action.library ? (@ starts with "${TEXT_AREA}")`;
 /** The scoring options with which a BranchingScenario sends a score (its semantics' `scoringOption`). */
 const SCORED_OPTIONS: readonly unknown[] = ['static-end-score', 'dynamic-score'];
 
@@ -87,14 +93,29 @@ export async function noScoreReasons(
     if (READ_PARAMS.includes(mainLibrary)) withParams.push(id);
   }
   if (withParams.length === 0) return reasons;
-  // WHY: params can be large, so only the three types whose settings decide are read, in one query.
-  const rows = await db.h5PContent.findMany({
-    where: { id: { in: withParams } },
-    select: { id: true, mainLibrary: true, params: true },
-  });
-  for (const row of rows) {
+  for (const row of await decidingSettings(db, withParams)) {
     const reason = noScoreReasonOf(row.mainLibrary, row.params);
     if (reason) reasons.set(row.id, reason);
   }
   return reasons;
 }
+
+/**
+ * The rows' params cut down in the database to the paths `noScoreReasonOf` reads, in the same shape.
+ * WHY: a presentation or a video can hold megabytes of text (D-126 allows 4 million characters), and the picker
+ *      lists up to 200 activities, so only the deciding settings leave the database. Of a presentation's slide
+ *      elements only those whose `action.library` names the exportable text field come back, as their library.
+ */
+const decidingSettings = (db: Database, ids: readonly string[]) =>
+  db.$queryRaw<{ id: string; mainLibrary: string; params: unknown }[]>`
+    SELECT id::text AS id, "mainLibrary", jsonb_build_object(
+      'interactiveVideo', jsonb_build_object('assets', jsonb_build_object(
+        'endscreens', params #> '{interactiveVideo,assets,endscreens}')),
+      'branchingScenario', jsonb_build_object('scoringOptionGroup', jsonb_build_object(
+        'scoringOption', params #> '{branchingScenario,scoringOptionGroup,scoringOption}')),
+      'override', params -> 'override',
+      'presentation', jsonb_build_object('slides', jsonb_build_array(jsonb_build_object('elements', (
+        SELECT coalesce(jsonb_agg(jsonb_build_object('action', jsonb_build_object('library', library))), '[]')
+        FROM jsonb_array_elements(jsonb_path_query_array(params, ${TEXT_AREA_PATH}::jsonpath)) AS library))))
+    ) AS params
+    FROM "H5PContent" WHERE id = ANY(${ids}::uuid[])`;

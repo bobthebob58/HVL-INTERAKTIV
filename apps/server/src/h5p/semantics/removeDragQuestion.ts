@@ -7,8 +7,8 @@
  *      installed, because some packages depend on it, but no `library` field may offer it. The same holds for
  *      three types the ten containers offer upstream and HVL has neither adapted nor checked (D-123, the owner's
  *      decision of 2026-11-21): H5P.AudioRecorder records the learner's voice, H5P.TwitterUserFeed loads a
- *      third party's content, and H5P.Questionnaire is a survey with free-text answers. Three more failed the test
- *      round of step 81 (D-204, the owner's choice of 2026-12-04): H5P.Timeline (third-party media and no keyboard
+ *      third party's content, and H5P.Questionnaire is a survey with free-text answers. Three more fail HVL's checks
+ *      for a piece (D-204): H5P.Timeline (third-party media and no keyboard
  *      stop), H5P.IFrameEmbed (frames another site) and H5P.ImageHotspotQuestion (found with a pointer only). A
  *      sound field's «record audio» tab (`widgetExtensions: ["AudioRecorder"]`) goes too: a teacher uploads a sound
  *      file instead (D-204).

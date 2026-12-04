@@ -34,7 +34,7 @@ answers **two host names**: the app origin (`PUBLIC_BASE_URL`) and a separate fi
 sends every upload to a ClamAV daemon (clamd) when one is configured (production requires one unless it is
 explicitly turned off) and refuses uploads until clamd has proven its alert settings, and prints the pedagogisk mappe as PDF with a sandboxed Chromium inside the same container.
 TLS is terminated by a reverse proxy in front of it (`src/config/env.ts:84`, `deploy/Dockerfile:115,138-141`,
-`src/server/createApp.ts:158-196`, `src/config/malwareScanConfig.ts:11-12`,
+`src/server/createApp.ts:158-197`, `src/config/malwareScanConfig.ts:11-12`,
 `src/security/malware/ClamdSettingsProbe.ts`, `docs/ops/runbook.md:14-32`).
 
 ## 2. Component diagram

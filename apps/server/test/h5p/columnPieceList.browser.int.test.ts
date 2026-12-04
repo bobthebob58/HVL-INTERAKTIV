@@ -20,7 +20,7 @@ import { describeWithServices } from '../support/services.js';
 
 /** The library folders `npm run h5p:fetch-libraries` writes beside the packages. */
 const LIBRARIES_DIR = resolve(REAL_PACKAGES_DIR, '..', 'libraries');
-/** The pieces the owner refused on 2026-12-04, in install order (Timeline needs TimelineJS first). */
+/** The folders of the refused pieces an administrator could install, in install order (Timeline needs TimelineJS). */
 const REFUSED_FOLDERS = [
   'H5P.IFrameEmbed-1.0',
   'TimelineJS-1.1',
@@ -68,14 +68,22 @@ describeWithServices('the piece list of a «Kolonne» (D-204)', () => {
       await tb?.close();
     });
 
-    /** Opens the new «Kolonne» in the editor; returns H5P's frame once the first piece's type list is there. */
+    /** Opens the new «Kolonne» in the editor; returns H5P's frame once the first piece's type list is filled. */
     async function openEditor(page: Page): Promise<Frame> {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.setExtraHTTPHeaders({ [author.header[0]]: author.header[1] });
       await page.goto(`${base}/h5p/edit/${id}`);
       const editor = await (await page.waitForSelector('iframe.h5p-editor-iframe')).contentFrame();
       if (!editor) throw new Error('the editor iframe has no document');
-      await editor.locator(PIECE_SELECT).first().waitFor({ timeout: 45_000 });
+      // WHY: H5P draws the list with one «Loading...» option and adds the pieces when its library list arrives.
+      await editor.waitForFunction(
+        (selector) => {
+          const select = document.querySelector<HTMLSelectElement>(selector);
+          return [...(select?.options ?? [])].some((option) => / \d+\.\d+$/.test(option.value));
+        },
+        PIECE_SELECT,
+        { timeout: 45_000 },
+      );
       return editor;
     }
 
