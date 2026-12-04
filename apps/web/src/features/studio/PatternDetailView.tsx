@@ -15,8 +15,8 @@
  *   - A loaded pattern is shown even when the overview (`GET /api/studio`, the phase labels and the draft status)
  *     fails: its phases are then named by a neutral text, never by their keys, and no phase choice is offered.
  * Collaborators: ../../app/(portal)/laeringsdesign/monster/[patternId]/page.tsx, ../../api/studioApi.ts,
- *   ./useApiLoad.ts, ./pattern/PatternFacts.tsx, ./pattern/CreateFromPattern.tsx, ./guide/GuideProse.tsx,
- *   ./guide/ReferenceList.tsx, ./DraftBanner.tsx.
+ *   ./useApiLoad.ts, ./pattern/PatternFacts.tsx, ./pattern/CreateFromPattern.tsx, ./pattern/patternParagraphs.tsx,
+ *   ./guide/GuideProse.tsx, ./guide/ReferenceList.tsx, ./DraftBanner.tsx.
  * Tests: apps/web/test/features/PatternDetailView.test.tsx, apps/web/test/features/studioPages.test.tsx
  */
 'use client';
@@ -37,6 +37,7 @@ import { GuideProse } from './guide/GuideProse';
 import { ReferenceList } from './guide/ReferenceList';
 import { CreateFromPattern } from './pattern/CreateFromPattern';
 import { PatternFacts } from './pattern/PatternFacts';
+import { patternParagraphs } from './pattern/patternParagraphs';
 import { useApiLoad } from './useApiLoad';
 
 /** What the pattern page needs. */
@@ -46,9 +47,6 @@ export interface PatternDetailViewProps {
   /** Where to go after creating; the browser's own navigation by default. */
   readonly navigate?: (path: string) => void;
 }
-
-/** A plain text in paragraphs: an empty line starts a new one. */
-const paragraphs = (text: string) => text.split(/\n\s*\n/).map((part, index) => <p key={index}>{part}</p>);
 
 /**
  * One pattern's page content.
@@ -111,7 +109,7 @@ export function PatternDetailView({
         locale={locale}
       />
       <h2>{t('patterns.whenToUse', locale)}</h2>
-      {paragraphs(pattern.whenToUse[locale])}
+      {patternParagraphs(pattern.whenToUse[locale])}
       <h2>{t('patterns.whyItWorks', locale)}</h2>
       <GuideProse
         nodes={pattern.whyItWorks[locale]}
@@ -119,7 +117,7 @@ export function PatternDetailView({
         citationNumber={citationNumbers(pattern.references)}
       />
       <h2>{t('patterns.example', locale)}</h2>
-      {paragraphs(pattern.example[locale])}
+      {patternParagraphs(pattern.example[locale])}
       <CreateFromPattern
         pattern={pattern}
         locale={locale}

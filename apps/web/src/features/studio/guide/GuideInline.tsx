@@ -9,10 +9,12 @@
  *   - Text is rendered as React text, never as markup.
  *   - SECURITY: a link target the contract forbids is rendered as plain text (./guideCitations.ts).
  *   - A same-site link is a plain Next.js link and a `mailto:` link a plain link (it opens the mail program, not
- *     another website); `https:` links go through `ExternalLink`.
+ *     another website); `https:` links go through `ExternalLink`. With `newTabLinks` (the guidance beside the editor,
+ *     D-202), same-site and `https:` links open a new tab and say so, so following one never unloads the editor.
  *   - A citation's accessible name is "Kjelde [n]": the visible "[n]" is part of it (WCAG 2.5.3).
  * Collaborators: ./GuideProse.tsx, ./GuideBlocks.tsx, ./guideCitations.ts, ../../../components/ExternalLink.tsx.
- * Tests: apps/web/test/features/guideNodes.test.tsx, apps/web/test/features/GuideView.test.tsx
+ * Tests: apps/web/test/features/guideNodes.test.tsx, apps/web/test/features/GuideView.test.tsx,
+ *   apps/web/test/features/PatternGuidePanel.test.tsx
  */
 import type { GuideInlineNode } from '@hvl-interaktiv/api-contract';
 import Link from 'next/link';
@@ -27,6 +29,8 @@ export interface GuideInlineProps {
   readonly locale: Locale;
   /** The number each cited reference has in the page's list. */
   readonly citationNumber: CitationNumbers;
+  /** Same-site and outside links open a new tab and say so; for text shown beside the editor. */
+  readonly newTabLinks?: boolean;
 }
 
 function Citation({
@@ -48,17 +52,26 @@ function GuideLink({
   href,
   children,
   locale,
+  newTab = false,
 }: {
   readonly href: string;
   readonly children: ReactNode;
   readonly locale: Locale;
+  readonly newTab?: boolean;
 }) {
   if (!isSafeGuideHref(href)) return <>{children}</>;
+  // WHY: beside the editor a link in the same tab (or Canvas's frame) would unload unsaved work and the ltik (D-202).
+  if (isSameSiteHref(href) && newTab)
+    return (
+      <ExternalLink href={href} locale={locale} external={false} newTab>
+        {children}
+      </ExternalLink>
+    );
   if (isSameSiteHref(href)) return <Link href={href}>{children}</Link>;
   // A11Y: WCAG 2.4.4: "opens an external website" would mislead for an e-mail address.
   if (/^mailto:/i.test(href)) return <a href={href}>{children}</a>;
   return (
-    <ExternalLink href={href} locale={locale}>
+    <ExternalLink href={href} locale={locale} newTab={newTab}>
       {children}
     </ExternalLink>
   );
@@ -85,7 +98,7 @@ function InlineNode({
       );
     case 'link':
       return (
-        <GuideLink href={node.href} locale={props.locale}>
+        <GuideLink href={node.href} locale={props.locale} newTab={props.newTabLinks}>
           <GuideInline nodes={node.children} {...props} />
         </GuideLink>
       );

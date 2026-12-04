@@ -210,6 +210,33 @@ export default tseslint.config(
     },
   },
   {
+    // PRIVACY: DATA-006 / D-201: the web app keeps nothing in browser storage or cookies of its own, so the DPIA's
+    // list of browser storage stays complete; the one marker a tab from the Canvas picker keeps has its own file.
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/features/canvasReturn/canvasReturnFlag.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'localStorage', message: 'DATA-006: no browser storage in the web app (D-201).' },
+        { name: 'sessionStorage', message: 'DATA-006: no browser storage in the web app (D-201).' },
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'window',
+          property: 'localStorage',
+          message: 'DATA-006: no browser storage in the web app.',
+        },
+        {
+          object: 'window',
+          property: 'sessionStorage',
+          message: 'DATA-006: no browser storage in the web app.',
+        },
+        { object: 'document', property: 'cookie', message: 'DATA-006: no cookies of the web app’s own.' },
+      ],
+    },
+  },
+  {
     // NFR-002, D-127: a pattern whose cost grows faster than the text it reads is an error in the code that runs
     // in the service and in the browser, where the text is what people send.
     files: ['apps/server/src/**/*.{ts,js}', 'apps/web/src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx,js}'],

@@ -4,22 +4,26 @@
  *
  * Why: the web app never sees the ltik on the server (D-068). Express checks the ltik and the View right first, then
  *      passes the activity's ID, title, the Edit decision, the locale and, when the activity states them, its own
- *      language, its estimated minutes and its one-line purpose in one header it always overwrites
- *      (apps/server/src/web/appLaunch.ts, D-069, PED-032). A missing or malformed header means there is no launch.
- * Spec: LTI-006, LTI-003, UD-010, PED-032
+ *      language, its estimated minutes and its one-line purpose, and for an editor the pattern the activity was made
+ *      from, in one header it always overwrites (apps/server/src/web/appLaunch.ts, D-069, PED-032, D-202). A missing
+ *      or malformed header means there is no launch.
+ * Spec: LTI-006, LTI-003, UD-010, PED-032, PED-012
  * Invariants:
  *   - The value is `encodeURIComponent(JSON.stringify({ contentId, title, mayEdit, locale, language?,
- *     estimatedStudentMinutes?, learnerPurpose? }))`.
+ *     estimatedStudentMinutes?, learnerPurpose?, patternId? }))`.
  *   - Strict: an unknown key, or a value that does not have exactly its type and bounds, is "no launch", never a
  *     partial launch. `language` is a language tag of at most 35 characters (UD-010); the minutes are a whole number
  *     of 1–600; the purpose is one line of 1–200 characters without control characters (the contract's limits,
- *     D-087).
+ *     D-087); the pattern is in the contract's pattern-ID form and comes only with `mayEdit: true` (D-202).
  *   - The header carries no token; the page's script reads the ltik from its own address bar.
  * Collaborators: apps/server/src/web/appLaunch.ts (writes it), ../app/app/play/page.tsx,
- *   ../features/lti/LtiPlayView.tsx, packages/api-contract/src/learnerInfo.ts (the limits mirrored here).
+ *   ../features/lti/LtiPlayView.tsx, packages/api-contract/src/learnerInfo.ts (the limits mirrored here),
+ *   ../config/studioFilters.ts (`PATTERN_ID_PATTERN`, the contract's `patternIdSchema` mirrored there, so zod stays
+ *   out of the browser bundle).
  * Tests: apps/web/test/lti/launchHeader.test.ts
  */
 import { headers } from 'next/headers';
+import { PATTERN_ID_PATTERN } from '../config/studioFilters';
 import { isLocale, type Locale } from '../i18n/translate';
 
 /** The request header with the launch (same name in apps/server/src/web/appLaunch.ts). */
@@ -38,6 +42,8 @@ export interface AppLaunch {
   readonly estimatedStudentMinutes?: number;
   /** One line on why the activity matters, in the activity's language (PED-032); absent when not set. */
   readonly learnerPurpose?: string;
+  /** The pattern the activity was made from, for an editor's guidance beside the editor (PED-012, D-202). */
+  readonly patternId?: string;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -57,6 +63,7 @@ const KEYS = new Set([
   'language',
   'estimatedStudentMinutes',
   'learnerPurpose',
+  'patternId',
 ]);
 
 const isLanguageTag = (value: unknown): value is string =>
@@ -69,6 +76,8 @@ const isPurpose = (value: unknown): value is string =>
   value.trim().length > 0 &&
   value.length <= LAUNCH_PURPOSE_MAX_LENGTH &&
   !/\p{Cc}/u.test(value);
+const isPatternId = (value: unknown): value is string =>
+  typeof value === 'string' && PATTERN_ID_PATTERN.test(value);
 
 /**
  * The optional fields of a launch, each checked; undefined when one is present but invalid.
@@ -76,14 +85,19 @@ const isPurpose = (value: unknown): value is string =>
  * @returns The valid optional fields, or undefined.
  */
 function optionalFields(data: Record<string, unknown>): Partial<AppLaunch> | undefined {
-  const { language, estimatedStudentMinutes, learnerPurpose } = data;
+  const { language, estimatedStudentMinutes, learnerPurpose, patternId, mayEdit } = data;
   if (language !== undefined && !isLanguageTag(language)) return undefined;
   if (estimatedStudentMinutes !== undefined && !isMinutes(estimatedStudentMinutes)) return undefined;
   if (learnerPurpose !== undefined && !isPurpose(learnerPurpose)) return undefined;
+  // PRIVACY: the pattern is the author's (D-087); Express sends it to editors only, so any other launch is not ours.
+  if (patternId !== undefined && (mayEdit !== true || !isPatternId(patternId))) {
+    return undefined;
+  }
   return {
     ...(language !== undefined ? { language } : {}),
     ...(estimatedStudentMinutes !== undefined ? { estimatedStudentMinutes } : {}),
     ...(learnerPurpose !== undefined ? { learnerPurpose } : {}),
+    ...(typeof patternId === 'string' ? { patternId } : {}),
   };
 }
 

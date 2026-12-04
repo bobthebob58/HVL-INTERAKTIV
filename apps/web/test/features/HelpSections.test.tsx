@@ -141,7 +141,7 @@ describe('[PROD-018] the help page’s sections', () => {
     const canvas = open(locale)('canvas');
     // Assert
     for (const tab of TABS) expect(canvas.textContent).toContain(quoted(t(tab, locale), locale));
-    expect(within(canvas).getAllByRole('heading', { level: 3 })).toHaveLength(3);
+    expect(within(canvas).getAllByRole('heading', { level: 3 })).toHaveLength(4);
     expect(t('help.check1', locale)).toContain(quoted(t('activity.tabCheck', locale), locale));
     expect(t('help.importFiles5', locale)).toContain(quoted(t('activity.tabCheck', locale), locale));
     expect(t('help.import2', locale)).toContain(quoted(t('home.new', locale), locale));
@@ -155,6 +155,7 @@ describe('[PROD-018] the help page’s sections', () => {
     ['help.canvasModuleNote', [/ingen poeng/, /ingen poeng/, /no points/]],
     ['help.canvasAssignmentNote', [/sender aldri poeng/, /sender aldri poeng/, /never send points/]],
     ['help.canvas2', [/undervegsvurdering, ikkje/, /underveisvurdering, ikke/, /formative assessment, not/]],
+    ['help.canvasCreateNote', [/Første gongen.*lukk/, /Første gang.*lukk/, /The first time.*close/]],
     ['help.importFiles5', [/YouTube blir ikkje/, /YouTube blir ikke/, /YouTube is not played/]],
   ] as const)('[PROD-018] %s says what the service does not do, in each language', (key, sentences) => {
     for (const [index, locale] of LOCALES.entries()) {
@@ -178,7 +179,8 @@ describe('[PROD-018] the help page’s sections', () => {
     expect(lists('lage').map((list) => [list.tagName, list.children.length])).toEqual([['OL', 4]]);
     expect(lists('sjekke').map((list) => [list.tagName, list.children.length])).toEqual([['OL', 4]]);
     expect(lists('h5p-fra-for').map((list) => list.tagName)).toEqual(['OL', 'UL']);
-    expect(lists('canvas').map((list) => list.tagName)).toEqual(['OL', 'OL']);
+    const canvasLists = lists('canvas').map((list) => `${list.tagName} ${list.children.length}`);
+    expect(canvasLists).toEqual(['OL 4', 'OL 4', 'OL 4']);
   });
 
   it('[PROD-018] a sub-heading stands inside a section, under its heading', () => {

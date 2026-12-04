@@ -204,6 +204,7 @@
     "staff2": "Vi husker hvilke meldinger du har lukket. Innlogginger og utlogginger blir logget slik det står ovenfor, med en kontrollverdi av IP-adressen din. Åpninger fra Canvas med en lærer- eller forfatterrolle (også når du velger aktiviteter å legge inn), og koblinger av Canvas- og Feide-kontoen din, blir logget med tidspunktet og nummeret for kontoen din, men uten IP-adressen. Loggen blir slettet etter 2 år.",
     "staff3": "Kolleger ved HVL som lager aktiviteter, kan se navnet ditt når de søker etter medforfattere, på aktiviteter du har lagt i innholdsbanken, og på kopier av aktivitetene dine. I søket kan de finne deg i 13 måneder etter at du sist logget inn med Feide som ansatt. Studenter kan ikke søke etter deg.",
     "staff4": "En administrator kan se hvilke aktiviteter du eier, og overlate dem til en annen ansatt, for eksempel når du slutter ved HVL. En aktivitet du arkiverer, er skjult for alle andre enn deg og administratorene og blir slettet for godt etter 30 dager, sammen med det studentene har lagret i den.",
+    "staff5": "Når du åpner HVL Interaktiv fra «Lag ny aktivitet» i Canvas, husker fanen at du kom fra Canvas, slik at sidene kan vise veien tilbake. Det er et fast merke i nettleseren, i bare den fanen. Det sier ikke noe om deg, og det forsvinner når du lukker fanen.",
     "safetyHeading": "Lagring og sikkerhet",
     "safety1": "Tjenesten sender opplysningene kryptert til databasen og lagringen den bruker. HVL skal lagre dem kryptert i Norge eller EØS, også sikkerhetskopiene.",
     "safety2": "Sidene henter ikke skript, skrifter eller sporing fra andre nettsteder. Unntaket er video fra en videotjeneste HVL har godkjent, for eksempel Panopto, når en lærer har lagt inn en slik video.",
@@ -283,6 +284,12 @@
     "canvasAssignment3": "Velg én aktivitet, og velg «Legg inn i Canvas».",
     "canvasAssignment4": "Lagre og publiser oppgaven i Canvas.",
     "canvasAssignmentNote": "Canvas lager en kolonne i karakterboken, og HVL Interaktiv sender poengene dit når studentene har gjort aktiviteten. Disse tre sender aldri poeng: Bilde med klikkpunkter, en Interaktiv video uten innsendingsside og et Forgrenet scenario som er satt opp uten poeng. Listen over aktiviteter sier fra om det. En aktivitet uten oppgaver, for eksempel en Kolonne med bare tekst, sender heller ingen poeng. En Interaktiv bok sender poeng først når studenten sender inn rapporten på oppsummeringssiden i boken. En Kurspresentasjon sender poeng først når studenten kommer til oppsummeringslysbildet, og som regel ingen hvis det lysbildet er slått av.",
+    "canvasCreateHeading": "Lage en ny aktivitet fra Canvas",
+    "canvasCreate1": "Åpne listen over aktivitetene dine i Canvas, som ovenfor, og velg «Lag ny aktivitet». HVL Interaktiv åpner i en ny fane.",
+    "canvasCreate2": "Logg inn med Feide hvis du blir bedt om det. Velg et mønster, lag aktiviteten og publiser den. En linje øverst på siden minner deg om hvor du skal gå etterpå.",
+    "canvasCreate3": "Gå tilbake til Canvas-fanen. Listen blir oppdatert av seg selv, og den nye aktiviteten står øverst, merket «Ny». Skjer det ikke, velg «Oppdater listen».",
+    "canvasCreate4": "Velg aktiviteten hvis den ikke alt er valgt, og velg «Legg inn i Canvas».",
+    "canvasCreateNote": "Første gang kommer aktiviteten ikke i listen med en gang. Når du har publisert den, lukk vinduet med listen i Canvas og åpne det på nytt. Da blir Canvas-kontoen din koblet til Feide-kontoen din, og etter det kommer nye aktiviteter rett inn i listen.",
     "canvasSeeHeading": "Det du og studentene ser",
     "canvasSee1": "Studentene åpner aktiviteten inne i Canvas og trenger ikke logge inn en gang til. De ser bare aktiviteten.",
     "canvasSee2": "Når du åpner aktiviteten fra Canvas og kan redigere den, ser du fanene «Spill», «Rediger», «Innsikt» og «Poeng til Canvas». Innsikt og poeng gjelder da dette emnet.",
@@ -405,6 +412,9 @@
     "aboutMinutes": "omtrent {{minutes}} minutter",
     "unavailable": "Ikke tilgjengelig nå: en innholdstype som mønsteret trenger, er ikke installert.",
     "blankActivity": "Eller lag en tom aktivitet uten mønster"
+  },
+  "patternGuide": {
+    "summary": "Veiledning for mønsteret"
   },
   "patterns": {
     "pageTitle": "Mønster",
@@ -919,5 +929,9 @@
     "handOverFailed": "Klarte ikke å overlate aktiviteten. Prøv igjen.",
     "handingOver": "Overlater aktiviteten …",
     "handedOver": "«{{title}}» er overlatt til {{name}}."
+  },
+  "canvasReturn": {
+    "line": "Du kom hit fra Canvas. Lag og publiser aktiviteten her. Gå så tilbake til Canvas-fanen og velg den i listen der.",
+    "published": "Aktiviteten er publisert. Gå tilbake til Canvas-fanen. Der står den øverst i listen, klar til å legges inn."
   }
 }
