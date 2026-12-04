@@ -13,6 +13,7 @@
  *   - Every list request and every chosen answer is recorded, with the headers the tests check.
  *   - A test that needs an answer to wait holds it (`holdListAnswers`) and releases it after its own step, so no
  *     test depends on how fast the machine is.
+ *   - The scripts and the tokens stylesheet are read once, when the stub starts, and sent from memory.
  *   - It listens on loopback only; `closeLoopbackServers` stops it.
  * Collaborators: ../../src/lti/pages/deepLinkPickerPage.ts, ../../src/lti/pages/deepLinkPickerList.ts,
  *   ./loopbackServers.ts.
@@ -21,6 +22,7 @@
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts
  */
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -40,6 +42,17 @@ import { listenOnLoopback } from './loopbackServers.js';
 
 const TOKENS = createRequire(import.meta.url).resolve('@hvl-interaktiv/design-tokens/tokens.css');
 const CLIENT = new URL('../../src/lti/pages/client/', import.meta.url);
+
+/**
+ * A route that sends one file, read once when the stub starts.
+ * WHY: a handler that only sends text read before the stub listened touches no file per request (GitHub's code
+ * scanning asks for a rate limit on routes that do).
+ */
+const sendsFile = (type: string, path: string) => {
+  const body = readFileSync(path, 'utf8');
+  return (_req: express.Request, res: express.Response) => void res.type(type).send(body);
+};
+const script = (name: string) => sendsFile('js', fileURLToPath(new URL(name, CLIENT)));
 
 /** One request the list route received. */
 export interface ListRequest {
@@ -111,16 +124,10 @@ export async function startPickerStub(): Promise<{ base: string; state: PickerSt
   };
   const app = express();
   app.use(pageAssetRoutes());
-  app.get('/h5p/theme/tokens.css', (_req, res) => res.sendFile(TOKENS));
-  app.get(DEEP_LINK_PICKER_SCRIPT, (_req, res) =>
-    res.sendFile(fileURLToPath(new URL('deepLinkPicker.js', CLIENT))),
-  );
-  app.get(DEEP_LINK_MERGE_SCRIPT, (_req, res) =>
-    res.sendFile(fileURLToPath(new URL('deepLinkListMerge.js', CLIENT))),
-  );
-  app.get(DEEP_LINK_REFRESH_SCRIPT, (_req, res) =>
-    res.sendFile(fileURLToPath(new URL('deepLinkRefresh.js', CLIENT))),
-  );
+  app.get('/h5p/theme/tokens.css', sendsFile('css', TOKENS));
+  app.get(DEEP_LINK_PICKER_SCRIPT, script('deepLinkPicker.js'));
+  app.get(DEEP_LINK_MERGE_SCRIPT, script('deepLinkListMerge.js'));
+  app.get(DEEP_LINK_REFRESH_SCRIPT, script('deepLinkRefresh.js'));
   app.get('/lti/deeplink', (_req, res) => {
     setLtiPageHeaders(res, ltiPageCsp(['https://hvl.instructure.com']));
     const input = { locale: 'nn' as const, activities: state.page, multiple: false, graded: false };

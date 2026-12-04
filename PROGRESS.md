@@ -7114,3 +7114,11 @@ Append one entry per session: date, session, what was done, gate output, and any
   the traceability file and the spec site were regenerated, and `npm run doc:lint`, `npm run pointers:check`,
   `npm run spec:trace -- --check --done-through=S6`, `node tools/spec-site/buildSpecSite.mjs --check`,
   `npm run format:check` and `npx vitest run --project tools` were run once more and passed.
+  - **After the pull request was opened (#70):** GitHub's code scanning failed its first run with four alerts of
+    one kind, «Missing rate limiting», all in the test server the picker's browser tests start
+    (`apps/server/test/support/pickerRefreshStub.ts`): four routes read a script or the tokens stylesheet from disk
+    at each request. The server listens on this machine only, for one test file. The routes now send each file as
+    read once when the test server starts, so no route reads a file. The four browser files that use it ran three
+    ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
+    busy 10.4 s. `npm run typecheck`, `npm run lint && npm run format:check`, `npm run doc:lint`,
+    `npm run check:filesize` and `npm run pointers:check` passed.

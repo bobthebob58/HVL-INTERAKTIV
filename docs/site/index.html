@@ -25882,6 +25882,16 @@ $ npx vitest run --project server                    27591 passed, 35 skipped; 2
 the traceability file and the spec site were regenerated, and <code>npm run doc:lint</code>, <code>npm run pointers:check</code>,
 <code>npm run spec:trace -- --check --done-through=S6</code>, <code>node tools/spec-site/buildSpecSite.mjs --check</code>,
 <code>npm run format:check</code> and <code>npx vitest run --project tools</code> were run once more and passed.</p>
+<ul>
+<li><strong>After the pull request was opened (#70):</strong> GitHub&#39;s code scanning failed its first run with four alerts of
+one kind, «Missing rate limiting», all in the test server the picker&#39;s browser tests start
+(<code>apps/server/test/support/pickerRefreshStub.ts</code>): four routes read a script or the tokens stylesheet from disk
+at each request. The server listens on this machine only, for one test file. The routes now send each file as
+read once when the test server starts, so no route reads a file. The four browser files that use it ran three
+ways, 25 tests, passed each time: as written 6.5 s, with every answer 1.5 s late 132.1 s, with every processor
+busy 10.4 s. <code>npm run typecheck</code>, <code>npm run lint &amp;&amp; npm run format:check</code>, <code>npm run doc:lint</code>,
+<code>npm run check:filesize</code> and <code>npm run pointers:check</code> passed.</li>
+</ul>
 </li>
 </ul>
 
