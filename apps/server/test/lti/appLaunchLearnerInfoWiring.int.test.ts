@@ -1,10 +1,10 @@
 /**
  * Integration tests for the learner info of a real Canvas launch into the web app's chrome page (D-087): the stored
  * minutes and purpose reach the web app in `x-hvli-launch` through the real LTI routes, never the rationale, the
- * course code or the outcomes; a purpose the web app's strict parser would refuse is left out instead. The web app
- * is a stub that records what it received.
+ * course code, the outcomes or the pattern, which only an editor's launch carries (D-202); a purpose the web app's
+ * strict parser would refuse is left out instead. The web app is a stub that records what it received.
  *
- * Spec: PED-032, PED-030, LTI-006
+ * Spec: PED-032, PED-030, LTI-006, PED-012
  */
 import type { IncomingMessage } from 'node:http';
 import request from 'supertest';
@@ -20,6 +20,7 @@ const AUTHORS_OWN = {
   rationale: 'Grunngjeving berre for forfattaren',
   courseCode: 'SYK110',
   outcomes: [{ text: 'Forklare blodtrykksregulering', category: 'kunnskap' as const }],
+  patternId: 'fa-video',
 };
 
 describeWithServices('[PED-032] the learner info in a real Canvas launch', () => {
@@ -58,7 +59,12 @@ describeWithServices('[PED-032] the learner info in a real Canvas launch', () =>
       estimatedStudentMinutes: 15,
       learnerPurpose: 'Du øver før samlinga.',
     });
-    for (const authorsOwn of [AUTHORS_OWN.rationale, AUTHORS_OWN.courseCode, 'blodtrykksregulering']) {
+    for (const authorsOwn of [
+      AUTHORS_OWN.rationale,
+      AUTHORS_OWN.courseCode,
+      'blodtrykksregulering',
+      'fa-video',
+    ]) {
       expect(decodeURIComponent(header)).not.toContain(authorsOwn);
     }
   });

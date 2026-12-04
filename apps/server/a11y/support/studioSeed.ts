@@ -7,13 +7,15 @@
  * Why: UD-030 checks every page in the states a person meets. An empty planner, bank or **Deling** tab would hide the
  *      table, the cards and the co-author list that most need checking. The rows are written to the database as the
  *      routes store them, so the seed does not depend on the flows the e2e suite tests (D-088, D-090 … D-092).
- * Spec: UD-030, PED-030, PED-031, PED-032, PROD-007
+ * Spec: UD-030, PED-030, PED-031, PED-032, PROD-007, PED-012
  * Invariants:
  *   - Every row belongs to an activity or an account of this run: the author's, or colleagues made with
  *     `tb.staffAccount`, so ../../test/support/appTestbed.ts's cleanup removes them all.
  *   - The texts are this file's fixture texts, never ALU's content; the pattern is the first one the server lists
  *     as available, whatever its ID.
- *   - The draft (`app.draftId`) is left alone, since the save-choice and publish checks change it.
+ *   - The draft (`app.draftId`) gets only the pattern it is said to be made from, so its **Rediger** shows the
+ *     pattern's guidance in every suite (PED-012, D-202); its content and status are left alone, since the
+ *     save-choice and publish checks change them.
  * Collaborators: ./a11ySuite.ts (seeds once per server), ./studioViews.ts, ./staffActivities.ts (colleagues and
  *   imported activities), ../../test/support/realWebApp.ts.
  * Tests: apps/server/a11y/axeStudioViews.a11y.test.ts and every suite that walks ./catalogue.ts's views.
@@ -171,9 +173,15 @@ export async function seedStudio(app: RealWebApp): Promise<StudioSeed> {
     where: { id: copyId },
     data: { sourceContentId: colleagueActivityId, sourceAuthorUserId: coAuthor },
   });
+  const patternId = await availablePattern(app);
+  await db.learningDesignMetadata.upsert({
+    where: { contentId: app.draftId },
+    create: { contentId: app.draftId, patternId },
+    update: { patternId },
+  });
   return {
     course: COURSE,
-    patternId: await availablePattern(app),
+    patternId,
     designedId,
     colleagueActivityId,
     copyId,

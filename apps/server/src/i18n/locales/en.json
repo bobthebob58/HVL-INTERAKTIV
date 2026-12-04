@@ -144,7 +144,22 @@
     "sending": "Sending your choice to Canvas …",
     "noneChosen": "Choose at least one activity.",
     "errorSummaryTitle": "There is 1 problem to fix",
-    "failed": "Your choice could not be sent to Canvas. Try again."
+    "failed": "Your choice could not be sent to Canvas. Try again.",
+    "create": {
+      "title": "Do you want to create a new activity?",
+      "body": "You create and publish it in a new tab. Then come back here, and it is in the list.",
+      "link": "Create a new activity",
+      "firstTime": "The first time: once you have published the activity, close this window and open it again from Canvas. The activity is then in the list.",
+      "refresh": "Update the list"
+    },
+    "newTag": "New",
+    "refresh": {
+      "chosen": "The list is updated. The new activity “{{title}}” is chosen.",
+      "updatedNew": "The list is updated. New activities are marked “New”.",
+      "updated": "The list is updated.",
+      "unchanged": "The list is updated. There are no new activities.",
+      "failed": "The list could not be updated. Try again with “Update the list”."
+    }
   },
   "notice": {
     "formativeUse": {

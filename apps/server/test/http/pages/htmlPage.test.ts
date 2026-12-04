@@ -63,6 +63,25 @@ describe('[LTI-003] page template', () => {
     }
     expect(page({ bodyData: { 'x" onload="alert(1)': 'v' } })).toThrow('invalid data attribute name');
   });
+
+  it('[UD-001] links a page’s own stylesheet after the server pages’ one, and only one of our static files', () => {
+    // Arrange
+    const page = (stylesheets: string[]) => () =>
+      htmlPage({ locale: 'nn', title: 't', main: new SafeHtml('<h1>t</h1>'), stylesheets }, 'HVL Interaktiv');
+    const bad = [
+      'https://evil.example/x.css',
+      '//evil.example/x.css',
+      '/static/pages/../x.css',
+      '/static/lti/x.js',
+    ];
+    // Act
+    const html = page(['/static/pages/deepLinkCreate.css'])();
+    // Assert
+    const own = html.indexOf('<link rel="stylesheet" href="/static/pages/deepLinkCreate.css">');
+    expect(own).toBeGreaterThan(html.indexOf('href="/static/pages/serverPages.css"'));
+    expect(own).toBeLessThan(html.indexOf('</head>'));
+    for (const href of bad) expect(page([href]), href).toThrow('invalid stylesheet path');
+  });
 });
 
 describe('[UD-013] the Hjelp header', () => {

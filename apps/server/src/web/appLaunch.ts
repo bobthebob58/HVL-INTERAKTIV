@@ -5,7 +5,7 @@
  *      launch opened, its title and whether the person may edit it (the **Rediger** tab, LTI-006). Express resolves
  *      the ltik first (../lti/play/appLaunchRoutes.ts) and hands these facts over in one request header it always
  *      overwrites, so a client cannot forge them (./webRequestContract.ts removes every client-sent `x-hvli-*`).
- * Spec: LTI-006, LTI-003, UD-010, D-069, PED-032
+ * Spec: LTI-006, LTI-003, UD-010, D-069, PED-032, PED-012
  * Invariants:
  *   - The header value is `encodeURIComponent(JSON.stringify(launch))`: header values must be Latin-1, titles are not.
  *   - It carries no token, no user ID and no learner data: activity ID, title, the Edit decision, the locale and,
@@ -13,10 +13,12 @@
  *     h5p.json's `language`, which Lumi defaults to `en` (../validation/activityLanguage.ts, D-069), and only when it
  *     has at most `LAUNCH_LANGUAGE_MAX_LENGTH` characters, which the web app's strict parser accepts; and, when set,
  *     the learner-facing learning design: the estimated minutes and the one-line purpose (PED-032, D-087), never
- *     the rationale, the course code or the outcomes.
+ *     the rationale, the course code or the outcomes; and, for a launch that may edit the activity only, the ID of
+ *     the pattern it was made from (PED-012, D-202).
  * Collaborators: ../lti/play/appLaunchRoutes.ts (sets it), ./webRoutes.ts (forwards it), apps/web's `/app/play` page.
  * Tests: apps/server/test/web/webRoutes.int.test.ts, apps/server/test/lti/appLaunch.int.test.ts,
- *   apps/server/test/lti/appLaunchLearnerInfo.int.test.ts, apps/server/test/lti/appLaunchLearnerInfoWiring.int.test.ts
+ *   apps/server/test/lti/appLaunchLearnerInfo.int.test.ts, apps/server/test/lti/appLaunchLearnerInfoWiring.int.test.ts,
+ *   apps/server/test/lti/appLaunchPattern.int.test.ts
  */
 import type { Response } from 'express';
 import type { Locale } from '../i18n/translate.js';
@@ -48,6 +50,11 @@ export interface AppLaunch {
   readonly estimatedStudentMinutes?: number;
   /** One line on why the activity matters, in the activity's language (PED-032); absent when not set. */
   readonly learnerPurpose?: string;
+  /**
+   * The pattern the activity was made from, for the guidance beside the editor (PED-012, D-202); only when the
+   * launch may edit it, and only in the pattern-ID form.
+   */
+  readonly patternId?: string;
 }
 
 /**

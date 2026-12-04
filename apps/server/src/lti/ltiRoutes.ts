@@ -5,7 +5,7 @@
  * Why: the app mounts one router for Canvas (spec 02 LTI-001…007). The ltik resolver built here is also what the
  *      H5P and API routes use to authenticate LTI requests (../auth/requestPrincipal.ts), so the same platform,
  *      deployment and account checks run everywhere (D-050, D-051).
- * Spec: LTI-001, LTI-003, LTI-005, LTI-006, AUTH-005, PROD-012, UD-010, PED-032, LTI-008, LTI-013
+ * Spec: LTI-001, LTI-003, LTI-005, LTI-006, AUTH-005, PROD-012, UD-010, PED-032, PED-012, LTI-008, LTI-013
  * Invariants:
  *   - ltijs's routes come first, so its login and launch see the request before anything else of ours.
  *   - Errors from any of these routes end in `ltiErrorPages` (a page, or JSON for API calls), never in ltijs's JSON.
@@ -17,9 +17,9 @@
  *   - SECURITY: a launch's line item URL is recorded only on an allowed origin (`canvasOrigins` or the platform's
  *     own), and only on https with `requireHttps` (D-104 amendment of 2026-11-04).
  * Collaborators: ./LtiProviderFactory.ts, ./launch/onResourceLink.ts, ./launch/onDeepLinking.ts,
- *   ./play/ltiPlayRoutes.ts, ./play/ltiEditRoutes.ts, ./play/appLaunchRoutes.ts, ./deepLinking/deepLinkRoutes.ts,
- *   ./http/ltiErrorPages.ts, ./ltikPrincipal.ts, ./nrps/nrpsServices.ts, ../validation/activityLanguage.ts (the
- *   page title's language, UD-010), ../learningDesign/metadata/learnerInfoFields.ts (PED-032), ../server/createApp.ts.
+ *   ./play/ltiPlayRoutes.ts, ./play/ltiEditRoutes.ts, ./play/appLaunchRoutes.ts, ./play/appLaunchReads.ts (the
+ *   launch's title, language, learner info and pattern; UD-010, PED-032, PED-012), ./deepLinking/deepLinkRoutes.ts,
+ *   ./http/ltiErrorPages.ts, ./ltikPrincipal.ts, ./nrps/nrpsServices.ts, ../server/createApp.ts.
  * Tests: apps/server/test/lti/ltiLaunch.int.test.ts, apps/server/test/lti/deepLinking/deepLinking.int.test.ts,
  *   apps/server/test/lti/ltiPageLocale.int.test.ts
  */
@@ -35,11 +35,9 @@ import type { EditorViewDeps } from '../http/editorView.js';
 import type { H5pRouteDeps } from '../http/h5pRouteDeps.js';
 import type { Database } from '../infra/prismaClient.js';
 import type { Redis } from '../infra/redisClient.js';
-import { readLearnerInfo } from '../learningDesign/metadata/learnerInfoFields.js';
 import type { PseudonymSecrets } from '../privacy/pseudonymSecrets.js';
 import type { DataEncryption } from '../security/keys/DataEncryption.js';
 import type { IdentityHasher } from '../security/keys/IdentityHasher.js';
-import { activityLanguage } from '../validation/activityLanguage.js';
 import { deepLinkRoutes } from './deepLinking/deepLinkRoutes.js';
 import type { AgsLabelMode } from './deepLinking/formativeLabel.js';
 import { ltiErrorPages, withLaunchLocale } from './http/ltiErrorPages.js';
@@ -52,6 +50,7 @@ import { resolveLtik, type ResolvedLtik } from './ltikPrincipal.js';
 import { createLtiProvider } from './LtiProviderFactory.js';
 import { LtiPlacementRecorder } from './placements/LtiPlacementRecorder.js';
 import type { LtiDeploymentGuard } from './platforms/LtiDeploymentGuard.js';
+import { appLaunchReads } from './play/appLaunchReads.js';
 import { APP_PLAY_PATH, appLaunchRoutes } from './play/appLaunchRoutes.js';
 import { ltiEditRoutes } from './play/ltiEditRoutes.js';
 import { ltiPlayRoutes } from './play/ltiPlayRoutes.js';
@@ -147,6 +146,8 @@ export function createLtiRoutes(deps: LtiRouteDeps): LtiRoutes {
       }),
     ),
   );
+  // WHY: one check decides both whether a launch links accounts and whether the picker offers «Lag ny» (D-201).
+  const linksFeide = platformLinksFeide(deps.platforms);
   provider.onDeepLinking(
     inLaunchLocale(
       onDeepLinking({
@@ -155,7 +156,7 @@ export function createLtiRoutes(deps: LtiRouteDeps): LtiRoutes {
         link: accountLinker({
           db,
           hasher: deps.hasher,
-          linksFeide: platformLinksFeide(deps.platforms),
+          linksFeide,
           allowedOrgs: deps.allowedFeideOrgs,
         }),
       }),
@@ -176,19 +177,17 @@ export function createLtiRoutes(deps: LtiRouteDeps): LtiRoutes {
     }),
   );
   if (deps.chromePages) {
-    const titleOf = async (id: string) =>
-      (await db.h5PContent.findUnique({ where: { id }, select: { title: true } }))?.title ?? '';
-    const languageOf = async (id: string) => activityLanguage(await contentStorage.getMetadata(id));
-    const learnerInfoOf = (id: string) => readLearnerInfo(db, id);
     router.use(
-      appLaunchRoutes({ resolveLtik: resolve, access: deps.access, titleOf, languageOf, learnerInfoOf }),
+      appLaunchRoutes({ resolveLtik: resolve, access: deps.access, ...appLaunchReads(db, contentStorage) }),
     );
   }
   router.use(
     ltiEditRoutes({ editor: deps.editorView, pageCsp: deps.pageCsp, resolveLtik: resolve, canvasOrigins }),
   );
   const { publicBaseUrl, labelMode } = deps;
-  router.use(deepLinkRoutes({ db, resolveLtik: resolve, canvasOrigins, publicBaseUrl, labelMode }));
+  router.use(
+    deepLinkRoutes({ db, resolveLtik: resolve, canvasOrigins, publicBaseUrl, labelMode, linksFeide }),
+  );
   router.use(ltiErrorPages({ canvasOrigins, logger: deps.logger, audit: deps.audit }));
   return { router, resolveLtik: resolve, provider, deployments };
 }

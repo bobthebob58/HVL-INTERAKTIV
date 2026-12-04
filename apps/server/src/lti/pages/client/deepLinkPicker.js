@@ -9,14 +9,19 @@
  * Invariants:
  *   - Dismissing the formative-use notice (PROD-011) hides it, moves focus to the heading and records the dismissal
  *     with the Bearer ltik (`PUT /api/me/notices/formative-use`).
- *   - The ltik lives in this function's closure only (ESLint forbids storage APIs and cookies in this folder).
+ *   - The ltik lives in this function's closure only (ESLint forbids storage APIs and cookies in this folder); the
+ *     one other script that gets it is the list update's (./deepLinkRefresh.js), through its fixed `start` (D-201).
+ *   - The form is looked up when it is submitted, not at load: the list update may have replaced it, or made it
+ *     where the list was empty (D-201).
  *   - The answer is posted only to an http(s) URL; the server already checked it (D-061), this is a second check.
  *   - Progress is written as text into the `role="status"` region. A problem goes into the error summary below the
  *     heading, which is shown and takes focus (UD-013): "nothing chosen" links to the first choice, and the
  *     choices' fieldset gets `aria-invalid` and `aria-describedby` until the next submit. Texts come from the
  *     page's `data-msg-*` attributes, which the server filled from the locale files.
- * Collaborators: ../deepLinkPickerPage.ts (markup and data attributes), ../../deepLinking/deepLinkRoutes.ts.
+ * Collaborators: ../deepLinkPickerPage.ts (markup and data attributes), ../deepLinkPickerList.ts (the form),
+ *   ./deepLinkRefresh.js, ../../deepLinking/deepLinkRoutes.ts.
  * Tests: apps/server/test/lti/pages/deepLinkPicker.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
  *   apps/server/test/lti/deepLinking/deepLinking.int.test.ts, apps/server/e2e/deepLinking.e2e.test.ts
  */
 (function deepLinkPicker() {
@@ -44,14 +49,14 @@
       });
     });
   }
-  var form = document.getElementById('deep-link-form');
-  if (!form || !ltik) return;
+  if (!ltik) return;
+  if (window.hvliDeepLinkRefresh) window.hvliDeepLinkRefresh.start(ltik);
   var data = document.body.dataset;
   var status = document.getElementById('deep-link-status');
   var summary = document.getElementById('deep-link-errors');
   var problem = document.getElementById('deep-link-error');
-  var choices = form.querySelector('fieldset');
-  var button = form.querySelector('button[type="submit"]');
+  var choices = null;
+  var button = null;
 
   /** Clears the summary and the fieldset's error state. */
   function clearProblem() {
@@ -73,10 +78,15 @@
       var link = document.createElement('a');
       link.href = '#' + field.id;
       link.textContent = text;
+      var fieldId = field.id;
       link.addEventListener('click', function (event) {
-        // A11Y: move focus to the field itself; a fragment link alone would only scroll to it.
+        // A11Y: move focus to the field itself; a fragment link alone would only scroll to it. It is looked up now:
+        // a list update may have rebuilt it, or removed it, and then the first that can be chosen takes it (D-201).
         event.preventDefault();
-        field.focus();
+        var target =
+          document.getElementById(fieldId) ||
+          document.querySelector('input[name="contentId"]:not(:disabled)');
+        if (target) target.focus();
       });
       problem.appendChild(link);
       choices.setAttribute('aria-invalid', 'true');
@@ -106,8 +116,12 @@
     report(data.msgFailed, null);
   }
 
-  form.addEventListener('submit', function (event) {
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.id !== 'deep-link-form') return;
     event.preventDefault();
+    choices = form.querySelector('fieldset');
+    button = form.querySelector('button[type="submit"]');
     var inputs = form.querySelectorAll('input[name="contentId"]:checked');
     var chosen = Array.prototype.map.call(inputs, function (input) {
       return input.value;

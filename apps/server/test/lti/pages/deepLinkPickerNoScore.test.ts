@@ -37,23 +37,23 @@ describe('[LTI-005] the picker’s note on activities that send no score', () =>
     // Act
     const html = page();
     // Assert
-    expect(html).toContain('value="a1" aria-describedby="activity-1-no-score">');
+    expect(html).toContain('value="a1" aria-describedby="activity-a1-no-score">');
     expect(html).toContain(
-      `<span id="activity-1-no-score">${t('deepLinkGrading.noScore.noSubmitScreen', {}, 'nn')}</span>`,
+      `<span id="activity-a1-no-score">${t('deepLinkGrading.noScore.noSubmitScreen', {}, 'nn')}</span>`,
     );
     expect(html).not.toMatch(/value="a1"[^>]*disabled/);
   });
 
   it('[LTI-005] a draft that sends no score names both reasons', () => {
     const html = page();
-    expect(html).toContain('value="a2" disabled aria-describedby="activity-2-draft activity-2-no-score"');
+    expect(html).toContain('value="a2" disabled aria-describedby="activity-a2-draft activity-a2-no-score"');
     expect(html).toContain(t('deepLinkGrading.noScore.noStatements', {}, 'nn'));
   });
 
   it('[LTI-005] an activity that can send a score gets no note', () => {
     const html = page();
     expect(html).toMatch(/value="a0">/);
-    expect(html).not.toContain('activity-0-no-score');
+    expect(html).not.toContain('activity-a0-no-score');
   });
 
   it.each(LOCALES)('[LTI-013] the note is written in %s', (locale) => {

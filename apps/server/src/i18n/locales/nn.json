@@ -144,7 +144,22 @@
     "sending": "Sender valet til Canvas …",
     "noneChosen": "Vel minst éin aktivitet.",
     "errorSummaryTitle": "Det er 1 problem du må rette",
-    "failed": "Valet kunne ikkje sendast til Canvas. Prøv igjen."
+    "failed": "Valet kunne ikkje sendast til Canvas. Prøv igjen.",
+    "create": {
+      "title": "Vil du lage ein ny aktivitet?",
+      "body": "Du lagar og publiserer han i ei ny fane. Kom så tilbake hit, så står han i lista.",
+      "link": "Lag ny aktivitet",
+      "firstTime": "Første gongen: når du har publisert aktiviteten, lukk dette vindauget og opne det på nytt frå Canvas. Då står aktiviteten i lista.",
+      "refresh": "Oppdater lista"
+    },
+    "newTag": "Ny",
+    "refresh": {
+      "chosen": "Lista er oppdatert. Den nye aktiviteten «{{title}}» er vald.",
+      "updatedNew": "Lista er oppdatert. Nye aktivitetar er merkte «Ny».",
+      "updated": "Lista er oppdatert.",
+      "unchanged": "Lista er oppdatert. Det er ingen nye aktivitetar.",
+      "failed": "Lista kunne ikkje oppdaterast. Prøv igjen med «Oppdater lista»."
+    }
   },
   "notice": {
     "formativeUse": {

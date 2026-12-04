@@ -1,0 +1,81 @@
+/*
+ * deepLinkCreate — the look of the «Lag ny aktivitet» box in the Canvas picker, and of the word «Ny» that the list
+ * update puts after a new activity (D-201).
+ *
+ * Why: the box is on the picker only where making a new activity can work, so its rules load only with it
+ *      (../../../lti/pages/deepLinkPickerPage.ts), and ./serverPages.css keeps to its size.
+ * Spec: LTI-005, UD-001, UD-003, UD-005, UD-007, UD-012
+ * Invariants:
+ *   - Values are design tokens only; no colour literal, system colours only under `forced-colors: active`.
+ *   - Loaded after ./serverPages.css, which gives buttons, links and the two-tone focus ring.
+ *   - «Lag ny aktivitet» looks like the primary button but stays a link: it opens a new tab, as a link says it will
+ *     (UD-007); «Oppdater lista» is the outlined secondary button, so the box has one main action.
+ *   - «Ny» is a word, not a colour: it reads the same without colour, and keeps its outline under forced colours.
+ * Collaborators: ../../../lti/pages/deepLinkCreateBox.ts (the box), ../../../lti/pages/client/deepLinkListMerge.js
+ *   (adds «Ny»), ../../../lti/pages/deepLinkPickerPage.ts (links it), ../pageAssetRoutes.ts (serves it).
+ * Tests: apps/server/test/http/pages/pageAssets.int.test.ts, apps/server/test/lti/pages/deepLinkPickerPage.test.ts
+ */
+.hvl-create-box {
+  margin: var(--hvl-space-m) 0;
+  padding: var(--hvl-space-m);
+  border: 1px solid var(--hvl-band);
+  border-radius: var(--hvl-radius-card);
+  background: var(--hvl-surface-alt);
+}
+
+.hvl-create-box h2 {
+  margin-top: 0;
+  font-size: 1.125rem;
+}
+
+.hvl-create-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* A11Y: WCAG 2.5.8 (UD-005): at least the target size; the gap keeps the arrow apart from the words. */
+.hvl-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hvl-space-xs);
+  min-height: var(--hvl-target-min);
+  padding: var(--hvl-space-xs) var(--hvl-space-m);
+  border: 2px solid var(--hvl-primary-dark);
+  border-radius: 4px;
+  background: var(--hvl-primary-dark);
+  color: var(--hvl-surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hvl-link-button:hover {
+  border-color: var(--hvl-ink);
+  background: var(--hvl-ink);
+}
+
+.hvl-create-box button {
+  background: var(--hvl-surface);
+  color: var(--hvl-primary-dark);
+}
+
+/* A11Y: WCAG 1.4.1 (UD-003): the word carries the meaning; the pill only groups it. */
+.hvl-new-tag {
+  display: inline-block;
+  padding: 0 var(--hvl-space-s);
+  border: 1px solid var(--hvl-primary-dark);
+  border-radius: var(--hvl-radius-pill);
+  background: var(--hvl-feedback-info-bg);
+  color: var(--hvl-primary-dark);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (forced-colors: active) {
+  .hvl-create-box,
+  .hvl-new-tag {
+    border-color: CanvasText;
+  }
+
+  .hvl-link-button {
+    border-color: LinkText;
+  }
+}

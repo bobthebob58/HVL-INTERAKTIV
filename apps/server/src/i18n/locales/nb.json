@@ -144,7 +144,22 @@
     "sending": "Sender valget til Canvas …",
     "noneChosen": "Velg minst én aktivitet.",
     "errorSummaryTitle": "Det er 1 problem du må rette",
-    "failed": "Valget kunne ikke sendes til Canvas. Prøv igjen."
+    "failed": "Valget kunne ikke sendes til Canvas. Prøv igjen.",
+    "create": {
+      "title": "Vil du lage en ny aktivitet?",
+      "body": "Du lager og publiserer den i en ny fane. Kom så tilbake hit, så står den i listen.",
+      "link": "Lag ny aktivitet",
+      "firstTime": "Første gang: når du har publisert aktiviteten, lukk dette vinduet og åpne det på nytt fra Canvas. Da står aktiviteten i listen.",
+      "refresh": "Oppdater listen"
+    },
+    "newTag": "Ny",
+    "refresh": {
+      "chosen": "Listen er oppdatert. Den nye aktiviteten «{{title}}» er valgt.",
+      "updatedNew": "Listen er oppdatert. Nye aktiviteter er merket «Ny».",
+      "updated": "Listen er oppdatert.",
+      "unchanged": "Listen er oppdatert. Det er ingen nye aktiviteter.",
+      "failed": "Listen kunne ikke oppdateres. Prøv igjen med «Oppdater listen»."
+    }
   },
   "notice": {
     "formativeUse": {

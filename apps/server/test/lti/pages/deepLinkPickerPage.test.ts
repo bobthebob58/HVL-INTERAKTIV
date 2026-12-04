@@ -1,7 +1,7 @@
 /**
  * Unit tests for the Deep Linking picker's HTML: radio buttons or checkboxes, disabled drafts with their reason in
- * text, the formative note for graded placements, escaping, the locale, the error summary at the top and the Hjelp
- * header.
+ * text, the formative note for graded placements, escaping, the locale, the error summary at the top, the Hjelp
+ * header, and the «Lag ny aktivitet» box with the list region its script updates (D-201).
  *
  * Spec: LTI-005, PROD-005, PROD-011, UD-013
  */
@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, t } from '../../../src/i18n/translate.js';
 import { deepLinkPickerPage } from '../../../src/lti/pages/deepLinkPickerPage.js';
+import { pickerListRegion } from '../../../src/lti/pages/deepLinkPickerList.js';
 
 const published = { id: 'a1', title: 'Brøkar', mainLibrary: 'H5P.MultiChoice', selectable: true };
 const draft = { id: 'd1', title: 'Utkast', mainLibrary: 'H5P.Blanks', selectable: false };
@@ -30,8 +31,8 @@ describe('deepLinkPickerPage', () => {
 
   it('[PROD-005] a draft is disabled and its reason is tied to the input in text', () => {
     const html = page();
-    expect(html).toContain('value="d1" disabled aria-describedby="activity-1-draft"');
-    expect(html).toContain(`<span id="activity-1-draft">(${t('deepLink.draft', {}, 'nn')})</span>`);
+    expect(html).toContain('value="d1" disabled aria-describedby="activity-d1-draft"');
+    expect(html).toContain(`<span id="activity-d1-draft">(${t('deepLink.draft', {}, 'nn')})</span>`);
     expect(html).not.toMatch(/value="a1"[^>]*disabled/);
   });
 
@@ -46,10 +47,19 @@ describe('deepLinkPickerPage', () => {
     expect(html).not.toContain('<img');
   });
 
-  it('[PROD-005] with no activities the page says so and has no form', () => {
+  it('[PROD-005] with no activities the page says so in the list region, which has no form yet', () => {
     const html = page({ activities: [] });
-    expect(html).toContain(t('deepLink.empty', {}, 'nn'));
+    expect(html).toContain(`<div id="deep-link-list">\n<p>${t('deepLink.empty', {}, 'nn')}</p>\n</div>`);
     expect(html).not.toContain('<form');
+  });
+
+  it('[LTI-005] an input’s ID follows its activity, not its place, so an updated list keeps it (D-201)', () => {
+    // Act
+    const html = page({ activities: [draft, published] });
+    // Assert
+    expect(html).toContain('id="activity-a1" value="a1"');
+    expect(html).toContain('<label for="activity-a1">Brøkar</label>');
+    expect(html).toContain('id="activity-d1" value="d1" disabled');
   });
 
   it('[LTI-005] the page is in the launch’s language and hands its script the texts it shows', () => {
@@ -100,8 +110,26 @@ describe('[UD-013] picker errors and help', () => {
     expect(html).toContain('<p id="deep-link-status" role="status"></p>');
   });
 
-  it('[UD-013] has no error summary when there is no form', () => {
-    expect(page({ activities: [] })).not.toContain('deep-link-errors');
+  it('[UD-013] has the hidden error summary and the status region on an empty list too, for a list that fills (D-201)', () => {
+    // Act
+    const html = page({ activities: [] });
+    // Assert
+    expect(html).toContain('aria-labelledby="deep-link-errors-title" hidden>');
+    expect(html).toContain('<p id="deep-link-status" role="status"></p>');
+  });
+
+  it('[LTI-005] the status region is outside the list region, so an update keeps what it says (D-201)', () => {
+    // Arrange
+    const region = pickerListRegion({ locale: 'nn', activities: [published, draft], multiple: false }).value;
+    // Act
+    const html = page();
+    // Assert
+    expect(region.startsWith('<div id="deep-link-list">')).toBe(true);
+    expect(html).toContain(region);
+    expect(region).not.toContain('deep-link-status');
+    expect(html.indexOf('<p id="deep-link-status" role="status"></p>')).toBeGreaterThan(
+      html.indexOf(region) + region.length - 1,
+    );
   });
 
   it('[UD-013] shows the Hjelp header, opening a new tab, only when the route passes it', () => {
@@ -109,5 +137,55 @@ describe('[UD-013] picker errors and help', () => {
       '<a href="/hjelp?lang=nn" target="_blank" rel="noopener noreferrer">',
     );
     expect(page()).not.toContain('/hjelp');
+  });
+});
+
+describe('[LTI-005] the «Lag ny aktivitet» box in the picker (D-201)', () => {
+  const create = { joined: false };
+
+  it('[LTI-005] shows the box above the list only when the route offers it, on an empty list too', () => {
+    // Act
+    const offered = page({ create, activities: [] });
+    const plain = page();
+    // Assert
+    const box = offered.indexOf('<section class="hvl-create-box"');
+    expect(box).toBeGreaterThan(offered.indexOf('</h1>'));
+    expect(box).toBeLessThan(offered.indexOf('<div id="deep-link-list">'));
+    expect(plain).not.toContain('hvl-create-box');
+  });
+
+  it('[LTI-005] loads the merge and update scripts before the picker script, and only with the box', () => {
+    // Act
+    const offered = page({ create });
+    const plain = page();
+    // Assert
+    const at = (name: string) => offered.indexOf(`<script src="/static/lti/${name}.js" defer></script>`);
+    expect(at('deepLinkListMerge')).toBeGreaterThan(-1);
+    expect(at('deepLinkListMerge')).toBeLessThan(at('deepLinkRefresh'));
+    expect(at('deepLinkRefresh')).toBeLessThan(at('deepLinkPicker'));
+    expect(plain).not.toContain('deepLinkRefresh.js');
+    expect(plain).not.toContain('deepLinkListMerge.js');
+  });
+
+  it('[LTI-005] links the box’s stylesheet only with the box', () => {
+    // Act
+    const offered = page({ create });
+    const plain = page();
+    // Assert
+    expect(offered).toContain('<link rel="stylesheet" href="/static/pages/deepLinkCreate.css">');
+    expect(plain).not.toContain('deepLinkCreate.css');
+  });
+
+  it('[LTI-005] hands the update script its address and texts from the locale files', () => {
+    // Act
+    const html = page({ create, locale: 'nb' });
+    // Assert
+    expect(html).toContain('data-list-url="/lti/deeplink/list"');
+    expect(html).toContain(`data-msg-new="${t('deepLink.newTag', {}, 'nb')}"`);
+    expect(html).toContain(`data-msg-updated-new="${t('deepLink.refresh.updatedNew', {}, 'nb')}"`);
+    expect(html).toContain(`data-msg-refresh-failed="${t('deepLink.refresh.failed', {}, 'nb')}"`);
+    expect(html).toContain('data-msg-chosen="');
+    expect(html).toContain('data-msg-updated="');
+    expect(html).toContain('data-msg-unchanged="');
   });
 });
