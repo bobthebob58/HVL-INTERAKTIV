@@ -16,8 +16,8 @@
  *   - A list that is not valid JSON, names a key twice, or is not an object of files is the only problem reported, on
  *     the line ../lib/buildHistoryAllowanceFile.mjs names, since no count can be compared with it; it is corrected by
  *     hand (after a merge conflict, the lower count of the two versions is the one to keep).
- *   - A problem names the lines of the form's matches, at most LINES_SHOWN of them and then «…», so a reader can go
- *     straight to them.
+ *   - A count above its allowance names the lines of the form's matches, at most LINES_SHOWN of them and then «…»
+ *     (../lib/buildHistoryAllowance.mjs), so a reader can go straight to them.
  * Collaborators: ../lib/buildHistoryScan.mjs, ../lib/buildHistoryAllowance.mjs, ../lib/buildHistoryAllowanceFile.mjs.
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
  *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs
@@ -26,14 +26,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { allowanceProblems } from '../lib/buildHistoryAllowance.mjs';
 import { readAllowance } from '../lib/buildHistoryAllowanceFile.mjs';
-import { FORMS } from '../lib/buildHistoryForms.mjs';
 import { ENTRY_PAGES, historyCounts } from '../lib/buildHistoryScan.mjs';
 
+/** The rule in each problem's tag: DOC-016, against build history; DOC-015 asks it of documents among wider rules. */
 export const id = 'DOC-016';
+/** The check's name, as `--only=` takes it and as each problem's tag shows it. */
 export const name = 'build-history';
 
-/** The most lines a problem names before it ends with «…». */
-export const LINES_SHOWN = 12;
 const SCAN_FILE = 'tools/doc-lint/lib/buildHistoryScan.mjs';
 
 /** A problem for each entry page that does not exist. */
@@ -43,9 +42,6 @@ const missingEntryPages = (root) =>
     line: 1,
     message: `is an entry page and no longer exists: restore it or take it off ENTRY_PAGES (${SCAN_FILE})`,
   }));
-
-/** The form a problem message is about, found by its label. */
-const formOf = (message) => FORMS.find((form) => message.includes(` ${form.label}`))?.id;
 
 /**
  * Checks every scanned file's build history against its allowance.
@@ -57,12 +53,10 @@ export function run({ root }) {
   if (listFault) return [listFault];
   const found = historyCounts(root);
   const counts = new Map([...found].map(([file, entry]) => [file, entry.counts]));
-  const options = { cleanFiles: ENTRY_PAGES, exists: (file) => existsSync(join(root, file)) };
-  const problems = allowanceProblems(counts, allowance ?? {}, options).map((problem) => {
-    const lines = found.get(problem.file)?.lines[formOf(problem.message)] ?? [];
-    if (!/its allowance is/.test(problem.message) || lines.length === 0) return problem;
-    const shown = lines.slice(0, LINES_SHOWN).join(', ') + (lines.length > LINES_SHOWN ? ', …' : '');
-    return { ...problem, line: lines[0], message: `${problem.message}; on lines ${shown}` };
+  const problems = allowanceProblems(counts, allowance ?? {}, {
+    cleanFiles: ENTRY_PAGES,
+    exists: (file) => existsSync(join(root, file)),
+    linesOf: (file, form) => found.get(file)?.lines[form] ?? [],
   });
   return [...missingEntryPages(root), ...problems];
 }

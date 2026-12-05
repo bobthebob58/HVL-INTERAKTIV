@@ -1,7 +1,7 @@
 /**
  * Tests of what the build-history check reports besides counts (D-206): an allowance list that is not valid JSON, the
- * entry pages pinned and one that no longer exists, a private claude.ai link in a Markdown document, and the cut-off of
- * the list of lines a problem names.
+ * entry pages pinned and one that no longer exists, a private claude.ai link in a Markdown document, the cut-off of
+ * the list of lines a problem names, and the same words from the command that lowers the list.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -29,12 +29,12 @@ const CONFLICT = [
   '>>>>>>> b',
 ];
 
-/** Runs one of the tool's commands on a tree and gives its exit code and its first line of errors. */
+/** Runs one of the tool's commands on a tree and gives its exit code and its lines of errors. */
 function run(script, root, ...args) {
   const result = spawnSync(process.execPath, [`${TOOL}/${script}`, `--root=${root}`, ...args], {
     encoding: 'utf8',
   });
-  return { status: result.status, error: result.stderr.split('\n')[0] };
+  return { status: result.status, errors: result.stderr.split('\n').filter((line) => line !== '') };
 }
 
 describe('[DOC-016] an allowance list that is not valid JSON', () => {
@@ -61,10 +61,31 @@ describe('[DOC-016] an allowance list that is not valid JSON', () => {
     const lower = run('historyAllowance.mjs', root);
     // Assert
     expect(check.status).toBe(1);
-    expect(lower).toEqual({ status: 1, error: check.error });
-    expect(lower.error).toMatch(
-      new RegExp(`^✗ ${ALLOWANCE_FILE}:3 \\[DOC-016 build-history\\] is not valid JSON`),
-    );
+    expect(lower).toEqual(check);
+    expect(lower.errors).toEqual([
+      expect.stringMatching(
+        new RegExp(`^✗ ${ALLOWANCE_FILE}:3 \\[DOC-016 build-history\\] is not valid JSON`),
+      ),
+    ]);
+  });
+});
+
+describe('[DOC-016] a count above its allowance, from the command that lowers the list', () => {
+  it('[DOC-016] is told as the check tells it: the form in words and the lines it stands on', () => {
+    // Arrange
+    const root = makeHistoryRepo({
+      'docs/ops/a.md': `# A\n\nAdded in ${STEP}.\n\nAnd again in ${STEP}.\n`,
+      [ALLOWANCE_FILE]: '{ "docs/ops/a.md": { "step": 1 } }\n',
+    });
+    // Act
+    const check = run('docLint.mjs', root, '--only=build-history');
+    const lower = run('historyAllowance.mjs', root);
+    // Assert
+    expect(lower).toEqual(check);
+    expect(lower.errors).toEqual([
+      `✗ docs/ops/a.md:3 [DOC-016 build-history] has 2 build step numbers, its allowance is 1: write the reason in ` +
+        'words instead (DOC-015, DOC-016); on lines 3, 5',
+    ]);
   });
 });
 

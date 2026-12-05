@@ -111,10 +111,10 @@ describe('[DOC-016] the allowance list', () => {
     });
     expect(lowerAllowance(raised)).toEqual({
       written: false,
-      rises: [{ file: 'docs/ops/a.md', form: 'session', count: 2, allowed: 1 }],
+      rises: [{ file: 'docs/ops/a.md', form: 'session', count: 2, allowed: 1, lines: [3, 3] }],
     });
     expect(lowerAllowance(fresh).rises).toEqual([
-      { file: 'README.md', form: 'session', count: 1, allowed: 0 },
+      { file: 'README.md', form: 'session', count: 1, allowed: 0, lines: [3] },
     ]);
     writeFileSync(join(fresh, 'README.md'), '# X\n');
     expect(lowerAllowance(fresh).written).toBe(true);

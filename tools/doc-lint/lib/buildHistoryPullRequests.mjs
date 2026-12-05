@@ -43,13 +43,15 @@ const PULL_REQUEST =
   /\b(?:[Pp]ull\s+[Rr]equests?|PRs?)(?:[\s,(]+(?=#)|\s?)(#?)\d+\b((?:\s*(?:,|and|or|&)\s*#?\d+\b)*)/g;
 const CITED_PROJECTS =
   /^(?:Lumi|lumieducation|H5P|ltijs|h5p-php-library|h5p-editor-php-library|h5p-nodejs-library)$/i;
-// WHY: a colon may end the name, as in «Upstream: PR #3501» or «Lumi: PR #12».
+// WHY: a project's name followed by a colon («Upstream: PR #3501», «Lumi: PR #12») still says whose pull request it
+// is.
 const LAST_WORD = /(?:^|[^\w'’/.-])([\w.'’/-]+):?\s+$/;
 const LAST_TWO_WORDS = /(?:^|[^\w'’/.-])([\w.'’/-]+)\s+([\w.'’/-]+)\s+$/;
 // WHY: a word that starts a new phrase ends the project's name, so «upstream fix in PR #70» is this project's.
 const PHRASE_WORD =
   /^(?:the|a|an|and|or|of|in|on|at|to|for|from|with|by|so|as|is|was|are|were|this|that|these|its|our|their)$/i;
-// WHY: a project's own part may take the possessive, as in «the Lumi team's PR #3501».
+// WHY: a project's own part in the possessive («the Lumi team's PR #3501») still names that project as the pull
+// request's home.
 const PROJECT_HOME =
   /^(?:repository|repo|team|maintainers?|project|authors?|developers?|library|organi[sz]ation|org|core|editor)['’]s$/i;
 const NAMED_AFTER = /^\s*\(\s*([\w.'’/-]+)\s*\)/;
@@ -57,7 +59,8 @@ const BARE = /(?<![\w&/#\][-])(?<!\]\()#\d{1,3}(?![\w-])/g;
 const NUMBERS_OTHER =
   /\b(?:issues?|bugs?|tickets?|alerts?|items?|rows?|lines?|findings?|questions?|no\.?|number)\s*$/i;
 const PULL_LINK = /\bhttps?:\/\/(?:www\.)?github\.com\/[\w.-]+\/([\w.-]+?)\/pull\/\d+\b/gi;
-// WHY: the number before a bare one in a list, with the comma, «and», «or» or «&» that joins them.
+// WHY: a bare number that continues a list belongs to what the list's first number is («issue #12 and #13»), so the
+// list is followed back through the comma, «and», «or» or «&» that joins each number to the one before.
 const LIST_BEFORE = /#\d{1,3}(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+|\s*&\s*)$/i;
 const H5P_REPOSITORY = /(?<![\w/-])(?:h5p-(?:editor-)?php-library|h5p\/[\w.-]+)\b/i;
 

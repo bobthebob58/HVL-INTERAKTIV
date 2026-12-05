@@ -7,7 +7,12 @@
  * Invariants:
  *   - Code: every file under CODE_ROOTS (and the root's own files) whose kind has a comment reader, except test
  *     fixtures; only its comments are read, each as one text, so a string or a regular expression never counts.
- *     A comment that steers a tool is code, not prose, and is skipped. The YAML files in content/ are code here.
+ *     The YAML files in content/ are code here.
+ *   - A comment that steers a tool as a whole (an ESLint, TypeScript, formatter or coverage directive, a notice a
+ *     bundler keeps) is code and is not read. Of a comment where only the lines that hold a marker steer a tool,
+ *     those lines are taken out, by the lines ./commentDirectives.mjs lists as code (each from its offset to the end
+ *     of its line), and the rest is read as prose: the comment-only proof reads it as prose too, so history added
+ *     there must still be counted.
  *   - Documents: every Markdown file under DOCUMENT_ROOTS and at the root, except the history documents
  *     (HISTORY_DOCUMENTS), whose purpose is the build's history, and the generated ones. The specs are read, except
  *     their «Load in sessions» row; of the generated conformance report only the blocks people write are read
@@ -19,16 +24,17 @@
  *     as well as its comments.
  *   - Each match keeps its 1-based line, so a message can point at it.
  * Collaborators: ./buildHistoryForms.mjs (the forms), ./buildHistoryReading.mjs (what of a file is read),
- *   ./sourceComments.mjs (the comments), ./repo.mjs (the walk); callers: ../checks/buildHistory.mjs and
- *   ../historyAllowance.mjs.
+ *   ./sourceComments.mjs (the comments), ./commentDirectives.mjs (the lines of a comment that steer a tool),
+ *   ./repo.mjs (the walk); callers: ../checks/buildHistory.mjs and ../historyAllowance.mjs.
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryScan.test.mjs,
- *   tools/doc-lint/test/buildHistoryDocuments.test.mjs
+ *   tools/doc-lint/test/buildHistoryDocuments.test.mjs, tools/doc-lint/test/buildHistoryDirectives.test.mjs
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { historyIn, isBareDecisionComment, privateLinksIn } from './buildHistoryForms.mjs';
 import { quotesAreSamples, readable } from './buildHistoryReading.mjs';
+import { directiveOf } from './commentDirectives.mjs';
 import { listFiles, read } from './repo.mjs';
 import { commentsOf } from './sourceComments.mjs';
 
@@ -105,18 +111,43 @@ export function repositoryName(root) {
 /** The 1-based line of an offset in a text, counted from a first line. */
 const lineAt = (text, offset, first = 1) => first + (text.slice(0, offset).match(/\n/g)?.length ?? 0);
 
+/** JavaScript's line terminators, which end a line of a comment for the directive reader too. */
+const LINE_END = /[\n\r\u2028\u2029]/;
+
+/**
+ * A comment with the given lines blanked: each from its offset to the end of its line becomes spaces, so the offsets
+ * and the lines of the rest stay where they were.
+ * @param {string} text - One comment exactly as written, its markers included.
+ * @param {{offset: number}[]} codeLines - The lines to take out, each by the offset it starts at in `text`.
+ * @returns {string} The comment's text without those lines.
+ */
+export function withoutCodeLines(text, codeLines) {
+  let prose = text;
+  for (const { offset } of codeLines) {
+    const found = prose.slice(offset).search(LINE_END);
+    const end = found < 0 ? prose.length : offset + found;
+    prose = prose.slice(0, offset) + ' '.repeat(end - offset) + prose.slice(end);
+  }
+  return prose;
+}
+
+/** The prose of a comment: all of it, without the lines that steer a tool, or null when it steers one as a whole. */
+function proseOf(comment) {
+  if (!comment.directive) return comment.text;
+  const codeLines = directiveOf(comment.text)?.codeLines ?? null;
+  return codeLines === null ? null : withoutCodeLines(comment.text, codeLines);
+}
+
 /** Every match in one code file: the forms in each comment, bare decisions, and private links anywhere. */
 function codeMatches(file, text, repository) {
   const matches = privateLinksIn(text).map((m) => ({ form: 'private-link', line: lineAt(text, m.index) }));
   for (const comment of commentsOf(file, text) ?? []) {
-    if (comment.directive) continue;
-    for (const m of historyIn(comment.text, 'comment', {
-      repository,
-      quotedSamples: quotesAreSamples(file),
-    })) {
-      matches.push({ form: m.form, line: lineAt(comment.text, m.index, comment.line) });
+    const prose = proseOf(comment);
+    if (prose === null) continue;
+    for (const m of historyIn(prose, 'comment', { repository, quotedSamples: quotesAreSamples(file) })) {
+      matches.push({ form: m.form, line: lineAt(prose, m.index, comment.line) });
     }
-    if (isBareDecisionComment(comment.text)) matches.push({ form: 'bare-decision', line: comment.line });
+    if (isBareDecisionComment(prose)) matches.push({ form: 'bare-decision', line: comment.line });
   }
   return matches;
 }
