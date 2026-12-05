@@ -111,10 +111,10 @@ describe('[DOC-016] the allowance list', () => {
     });
     expect(lowerAllowance(raised)).toEqual({
       written: false,
-      rises: [{ file: 'docs/ops/a.md', form: 'session', count: 2, allowed: 1 }],
+      rises: [{ file: 'docs/ops/a.md', form: 'session', count: 2, allowed: 1, lines: [3, 3] }],
     });
     expect(lowerAllowance(fresh).rises).toEqual([
-      { file: 'README.md', form: 'session', count: 1, allowed: 0 },
+      { file: 'README.md', form: 'session', count: 1, allowed: 0, lines: [3] },
     ]);
     writeFileSync(join(fresh, 'README.md'), '# X\n');
     expect(lowerAllowance(fresh).written).toBe(true);
@@ -124,7 +124,8 @@ describe('[DOC-016] the allowance list', () => {
   });
 });
 
-// WHY: each test below reads the comments of every source file in the repository, which takes seconds.
+// WHY: each test below reads the comments of every source file in the repository, which takes seconds, so each
+// is given a minute instead of Vitest's default five seconds.
 describe('[DOC-015] the real repository', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
 

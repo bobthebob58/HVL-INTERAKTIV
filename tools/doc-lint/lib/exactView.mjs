@@ -11,7 +11,9 @@
  *     line (after the indentation) leaves the indentation; one that ends its line leaves the line right-trimmed;
  *     one between code on both sides leaves one space when whitespace touched it on either side, and otherwise what
  *     the reader's `join` says (CSS: nothing, or an empty comment where two tokens would otherwise merge).
- *     Comments that touch each other, with only spaces or tabs between them, go as one.
+ *     Comments that touch each other, with only spaces or tabs between them, go as one. A space or tab that the
+ *     reader's `escaped` says belongs to the text before it is not layout, so it stays (CSS: one that a backslash
+ *     escapes or that ends a hex escape, which is part of a name; the other kinds give none).
  *   - A removed comment that holds a line break, between code on both sides, ends the line: the code after it
  *     starts a new line. So the code before and after it stay on different lines, as they were, and a comment a
  *     tool reads by its line (a CSS `stylelint-disable-line`) cannot be moved onto another line unseen. When no
@@ -23,12 +25,22 @@
  *     so a removed or added last line break is a change.
  *   - Everything else stays byte for byte, carriage returns included; what counts as blank is the reader's choice.
  * Collaborators: ./codeView.mjs (the only caller).
- * Tests: tools/doc-lint/test/cssCommentEdges.test.mjs, tools/doc-lint/test/shellCommentEdges.test.mjs,
- *   tools/doc-lint/test/yamlCommentEdges.test.mjs, tools/doc-lint/test/dockerCommentEdges.test.mjs,
- *   tools/doc-lint/test/directiveScope.test.mjs
+ * Tests: tools/doc-lint/test/cssCommentEdges.test.mjs, tools/doc-lint/test/cssCommentBytes.test.mjs,
+ *   tools/doc-lint/test/shellCommentEdges.test.mjs, tools/doc-lint/test/yamlCommentEdges.test.mjs,
+ *   tools/doc-lint/test/dockerCommentEdges.test.mjs, tools/doc-lint/test/directiveScope.test.mjs
  */
 
 const isBlankSpace = (char) => char === ' ' || char === '\t';
+
+/**
+ * How many spaces and tabs end a line as layout: all of them, but the first when the reader's `escaped` says it
+ * belongs to the text before it (in CSS `.card\ ` names the class «card », so that space is part of the name).
+ */
+function layoutTail(line, escaped) {
+  const run = /[ \t]*$/.exec(line)[0].length;
+  return run > 0 && escaped(line.slice(0, line.length - run)) ? run - 1 : run;
+}
+
 /** The characters that end a line in a CSS comment: CSS reads a carriage return and a form feed as line breaks too. */
 const LINE_BREAK = /[\n\r\f]/;
 
@@ -68,14 +80,16 @@ const endsLine = (text, at) =>
  * The lines of a text with its comments taken out.
  * @param {string} text - The file's text.
  * @param {{remove: {pos: number, end: number}[], significant: (lineStart: number) => boolean, blank: RegExp,
- *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string}} options - The
- *   comments to take out (in file order, not overlapping); whether a blank line that starts at an offset must stay;
- *   what a blank line is; what a comment between code on both sides, touched by no whitespace, becomes, from the
- *   characters on either side of it; and the mark left at the end of the line where such a comment held a line
- *   break.
+ *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string,
+ *   escaped?: (before: string) => boolean}} options - The comments to take out (in file order, not overlapping);
+ *   whether a blank line that starts at an offset must stay; what a blank line is; what a comment between code on
+ *   both sides, touched by no whitespace, becomes, from the characters on either side of it; the mark left at the
+ *   end of the line where such a comment held a line break; and whether a space or tab right after a text belongs
+ *   to it (none does unless the reader says so).
  * @returns {{pos: number, text: string}[]} The lines that stay, each with the offset its first character had.
  */
-export function exactLines(text, { remove, significant, blank, join = () => ' ', glued = '' }) {
+export function exactLines(text, options) {
+  const { remove, significant, blank, join = () => ' ', glued = '', escaped = () => false } = options;
   const lines = [];
   let line = { pos: 0, text: '', held: false };
   const copy = (from, to) => {
@@ -91,7 +105,7 @@ export function exactLines(text, { remove, significant, blank, join = () => ' ',
   for (let index = 0; index < remove.length; index += 1) {
     copy(cursor, remove[index].pos);
     line.held = true;
-    const tail = /[ \t]*$/.exec(line.text)[0].length;
+    const tail = layoutTail(line.text, escaped);
     let after = remove[index].end;
     let touched = tail > 0;
     let broken = LINE_BREAK.test(text.slice(remove[index].pos, after));
@@ -106,7 +120,7 @@ export function exactLines(text, { remove, significant, blank, join = () => ' ',
     }
     const trimmed = line.text.slice(0, line.text.length - tail);
     if (tail === line.text.length) {
-      // WHY: a comment that opens its line leaves the indentation; what followed it starts there.
+      // WHY: the indentation belongs to the code after the comment (in YAML it is structure), so it stays.
     } else if (endsLine(text, after)) line.text = trimmed;
     else if (broken) {
       // WHY: touched by no whitespace, the comment joined the code on its two sides; a mark keeps that apart from a

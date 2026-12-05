@@ -1,7 +1,9 @@
 /**
  * Tests of how the comment-only proof tool meets what git cannot give it: a file name that is not UTF-8, a failure
  * of git itself and a file whose bytes are not UTF-8 text each end in a line that starts with ✗ and exit code 1,
- * never in a stack trace or a pass. A file whose name git could read as a commit is compared like any other.
+ * never in a stack trace or a pass. A base that git cannot resolve is a wrong argument, which exits 2 with the usage
+ * whatever code git exits with, and a name that is not UTF-8 prints so that it cannot read as another name. A file
+ * whose name git could read as a commit is compared like any other.
  *
  * Spec: DOC-016
  */
@@ -10,9 +12,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { main } from '../commentOnly.mjs';
+import { shownName } from '../lib/gitRun.mjs';
 import { commit, git, removeCommentOnlyRepos, repository, write } from './commentOnlyRepo.mjs';
 
 afterAll(removeCommentOnlyRepos);
+
+const USAGE = 'usage: npm run check:comment-only -- --base <commit> [--allow <path>]...';
 
 /** Runs the command and gives its exit code and the lines it printed. */
 function run(root, ...args) {
@@ -66,6 +71,30 @@ describe('[DOC-016] the comment-only proof meets what git cannot give it', () =>
       expect.stringMatching(/^✗ git rev-parse failed: fatal: not a git repository/),
     ]);
   });
+
+  it.each(['HEAD@{99}', 'no-such-commit', 'HEAD@{-9}'])(
+    '[DOC-016] --base %s names no commit: one ✗ line, the usage and exit 2, however git exits',
+    (base) => {
+      // git exits 1 for a name it does not know, and 128 without a word for a reflog entry past the end
+      const { root } = repository();
+      expect(run(root, '--base', base)).toEqual({
+        code: 2,
+        lines: [`✗ --base ${base} does not name a commit`, USAGE],
+      });
+    },
+  );
+
+  it.each([
+    ['a\\xff\\x05a.ts', [0x61, 0xff, 0x05, 0x61, 0x2e, 0x74, 0x73], [0x61, 0xff, 0x5a, 0x2e, 0x74, 0x73]],
+    ['a\\xff\\x0ab', [0x61, 0xff, 0x0a, 0x62], [0x61, 0xff, 0xab]],
+    ['a\\\\xff\\xff', [0x61, 0x5c, 0x78, 0x66, 0x66, 0xff], [0x61, 0xff, 0xff]],
+  ])(
+    '[DOC-016] a name that is not UTF-8 prints as %s: two hex digits a byte, a backslash doubled, like no other',
+    (shown, bytes, other) => {
+      expect(shownName(Uint8Array.from(bytes))).toBe(shown);
+      expect(shownName(Uint8Array.from(other))).not.toBe(shown);
+    },
+  );
 
   it('[DOC-016] a file named HEAD at the root is a file, not a second name for the last commit', () => {
     // WHY: without `--` after the two commits, git cannot tell the file HEAD from the commit HEAD and stops.

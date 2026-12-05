@@ -1,6 +1,8 @@
 /**
  * Tests of the shell reader against the ways bash reads a `#`: inside a string over several lines, in backticks and
- * `$'…'`, after an escaped space, and in the here-documents of every form; and of what stays code byte for byte.
+ * `$'…'`, after an escaped space, after an opener split by one or more backslash-newlines, in `$[…]` and extglob
+ * patterns, and in the here-documents of every form, a body line that a backslash joins to the next included; and of
+ * what stays code byte for byte.
  *
  * Spec: DOC-016
  */
@@ -40,6 +42,71 @@ describe('[DOC-016] a # that bash reads as code', () => {
     const passing = pairs.filter(([before, after]) => same(before, after));
     // Assert
     expect(passing).toEqual([]);
+  });
+
+  it('[DOC-016] a backslash-newline after $ or < makes the script one piece, since bash joins it first', () => {
+    // Arrange: bash reads `<\` and a line that starts with `<EOF` as `<<EOF`, and `$\` and `{` as `${`.
+    const scripts = [
+      'cat <\\\n<EOF\n# one\nEOF\n',
+      'echo $\\\n{x:-\n# one\n}\n',
+      'echo "$\\\n(echo "\n# one\n")"\n',
+      'echo ${x:-$\\\n(echo a\n# one\n)}\n',
+      '(\\\n(x = 1\n# one\n))\n',
+      'tee >\\\n(cat\n# one\n)\n',
+    ];
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+    expect(same('echo a \\\n  b\n# one\n', 'echo a \\\n  b\n# two\n')).toBe(true);
+  });
+
+  it('[DOC-016] two or more backslash-newlines inside an opener are joined too, so the script is one piece', () => {
+    // Arrange: bash removes every backslash-newline before it reads a token, so `(`, two of them and `(` is `((`.
+    const scripts = [
+      '(\\\n\\\n( 1 +\n# two\n2 ))\necho "s=$?"\n',
+      'echo $(\\\n\\\n\\\n(1 +\n# two\n2))\n',
+      'tee >\\\n\\\n(cat\n# one\n)\n',
+    ];
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+  });
+
+  it('[DOC-016] a case inside $(…) makes the script one piece, with backslash-newlines in its word too', () => {
+    // Arrange: a pattern's `)` would end `$(…)` early for the scanner; bash reads `ca\` and `se` as `case`.
+    const scripts = ['x=$(case', 'x=$(ca\\\nse', 'x=$(case\\\n'].map(
+      (head) => `${head} y in\ny) a;;\n# b\nesac)\n`,
+    );
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+  });
+
+  it('[DOC-016] $[…] or an extglob pattern such as @(…) makes the script one piece: a # line in it is text', () => {
+    // Arrange: bash still reads `$[…]` as arithmetic, and after `shopt -s extglob` a pattern runs to its `)`.
+    const patterns = ['@', '!', '+', '*', '?'].map((sign) => `shopt -s extglob\necho ${sign}(a|\n# b\n)\n`);
+    const scripts = ['echo $[ 1 +\n# two\n2 ]\n', 'ls x.@\\\n(jpg|\n# b\n)\n', ...patterns];
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+  });
+
+  it('[DOC-016] in an unquoted here-document body a line ending in an odd number of \\ joins the next', () => {
+    // Arrange: bash and dash read `a\` and `EOF` as the body line `aEOF`, so the body ends at the later `EOF`.
+    // bash ends a body at `EO\` and `F`, which dash does not, so that body makes the script one piece.
+    const odd = 'cat <<EOF\na\\\nEOF\n# one\nEOF\n';
+    const even = 'cat <<EOF\na\\\\\nEOF\n# one\nEOF\n';
+    const quoted = "cat <<'EOF'\na\\\nEOF\n# one\nrm x\n";
+    const split = 'cat <<EOF\nEO\\\nF\n# one\nEOF\n';
+    // Act and assert
+    expect(same(odd, odd.replace('# one', '# two'))).toBe(false);
+    expect(same(even, even.replace('# one', '# two'))).toBe(true);
+    expect(same(quoted, quoted.replace('# one', '# two'))).toBe(true);
+    expect(codeTokensOf('deploy/a.sh', split)).toEqual([split]);
   });
 
   it('[DOC-016] line endings are code: a script turned to CRLF changes the code', () => {

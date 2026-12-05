@@ -85,6 +85,39 @@ describe('[DOC-016] SQL files', () => {
     expect(same(text, text.replace('-- y', '-- z'))).toBe(false);
   });
 
+  it('[DOC-016] a psql command and the data rows of COPY FROM STDIN make the text one piece', () => {
+    // Arrange: psql runs a backslash command to the end of its line and sends the rows up to \. as they are.
+    const texts = [
+      '\\echo ready -- one\nSELECT 1;\n',
+      '  \\set greeting hello--one\n',
+      'SELECT 1; \\echo ready -- one\n',
+      'COPY t (a) FROM stdin;\n-- first row\n\\.\n',
+      'COPY t FROM /* the rows below */ STDIN WITH (FORMAT text);\n-- first row\n',
+    ];
+    // Act
+    const views = texts.map((text) => codeTokensOf(PATH, text));
+    // Assert
+    expect(views).toEqual(texts.map((text) => [text]));
+    expect(codeTokensOf(PATH, "SELECT E'\\\\', $$\\$$, 'a\\b' FROM t; -- \\echo\n")).not.toHaveLength(1);
+  });
+
+  it('[DOC-016] standard_conforming_strings in code, or \\ before a quote in a plain string, makes it one piece', () => {
+    // Arrange: with the setting off PostgreSQL reads \' in a plain string as a quote, so the string runs on.
+    const texts = [
+      'SET standard_conforming_strings = off;\nSELECT 1; -- one\n',
+      "SELECT set_config('Standard_Conforming_Strings', 'off', false); -- one\n",
+      "SELECT 'a\\' -- one\n'; -- it'\n",
+      "SELECT N'a\\', 'b';\n",
+    ];
+    // Act
+    const views = texts.map((text) => codeTokensOf(PATH, text));
+    // Assert
+    expect(views).toEqual(texts.map((text) => [text]));
+    expect(codeTokensOf(PATH, "SELECT E'a\\'', 'b\\c'; -- standard_conforming_strings\n")).not.toHaveLength(
+      1,
+    );
+  });
+
   it('[DOC-016] a block comment between two strings in single quotes is code, since it stops their join', () => {
     // Arrange: PostgreSQL joins 'a' and 'b' over a line break and -- comments, but not over a block comment.
     const changes = [

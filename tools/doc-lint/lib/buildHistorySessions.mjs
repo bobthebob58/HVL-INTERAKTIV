@@ -23,7 +23,8 @@
 import { DASH, UNITS } from './buildHistorySteps.mjs';
 import { isSessionS3 } from './buildHistoryStorage.mjs';
 
-// WHY: a label is not part of a longer word, path, class name or identifier (ES256, .stack-S2, S3_ENDPOINT).
+// WHY: a key name, a class name and a setting (ES256, .stack-S2, S3_ENDPOINT) hold a label's letters and digits
+// without being one, so a label is never part of a longer word, path or identifier.
 const S_LABEL = new RegExp(`(?<![\\w./#-])S\\d\\+?(?:${DASH}S?\\d\\+?)?(?![\\w]|[-_./]\\w)`, 'g');
 const SESSION_WORD = new RegExp(
   `\\b(?:sessions?|milestones?)\\s+\\d(?:${DASH}\\d)?(?!\\d|\\s*(?:${UNITS}|%)\\b)`,

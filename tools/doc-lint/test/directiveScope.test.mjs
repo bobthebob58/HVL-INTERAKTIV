@@ -1,8 +1,8 @@
 /**
  * Tests of where a comment that steers a tool counts as code: a line-scoped directive keeps its own line and the
- * lines down to the next code line, except a trailing one that acts on its own line, which keeps that line only; a
- * comment that only mentions a directive keyword is code on that line only, and the markers a tool reads anywhere in
- * a comment are found anywhere.
+ * lines down to the next code line, even when its words also name a marker kept whole, except a trailing one that
+ * acts on its own line, which keeps that line only; a comment that only mentions a directive keyword is code on that
+ * line only, and the markers a tool reads anywhere in a comment are found anywhere.
  *
  * Spec: DOC-016
  */
@@ -77,6 +77,21 @@ describe('[DOC-016] a line-scoped directive keeps its place', () => {
     expect(same('src/a.ts', before, before.replace('x\n', 'y\n'))).toBe(true);
   });
 
+  it('[DOC-016] a line-scoped directive that also names a kept-whole marker still keeps its place', () => {
+    // Arrange: ESLint and TypeScript act on the next code line whatever else the comment says
+    const eslint = '// eslint-disable-next-line no-console -- see webpackPrefetch: true\n';
+    const licence = '/** @license MIT\n * @ts-expect-error the old library */\n';
+    const pairs = [
+      [`${eslint}console.log(1);\n`, `${eslint}// A note.\nconsole.log(1);\n`],
+      [`${eslint}console.log(1);\n`, `${eslint}\nconsole.log(1);\n`],
+      [`${licence}import old from 'old';\n`, `${licence}/* A note. */\nimport old from 'old';\n`],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same('src/a.ts', before, after));
+    // Assert
+    expect(passing).toEqual([]);
+  });
+
   it('[DOC-016] a prose comment before a line-scoped directive may be reworded', () => {
     const before = '// The old library.\n// @ts-expect-error no types\nimport old from "old";\n';
     expect(same('src/a.ts', before, before.replace('The old library.', 'A library without types.'))).toBe(
@@ -114,6 +129,12 @@ describe('[DOC-016] markers a tool reads anywhere', () => {
   it('[DOC-016] a JSX pragma anywhere in a block comment is code', () => {
     const before = '/** The view, compiled with @jsx h for preact. */\nexport const V = 1;\n';
     expect(same('src/v.jsx', before, before.replace('@jsx h', '@jsx React.createElement'))).toBe(false);
+  });
+
+  it('[DOC-016] an import note of webpack is code as a whole: webpack runs the comment as an object', () => {
+    const before = "import(/* webpackChunkName:\n  'editor' */ './editor.js');\n";
+    expect(same('src/a.js', before, before.replace("'editor'", "'viewer'"))).toBe(false);
+    expect(same('src/a.js', before, before.replace(':\n', ': a note\n'))).toBe(false);
   });
 
   it('[DOC-016] source map comments and shellcheck source-path and external-sources are code', () => {

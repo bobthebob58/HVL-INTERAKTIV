@@ -5,17 +5,18 @@
  *      with a known first commit. Building it in code keeps the example beside the test that changes it.
  * Spec: DOC-016
  * Invariants:
- *   - Every repository lives in a folder of its own under the OS temp directory, holds FILES in one commit, which
- *     is the base, and is removed by `removeCommentOnlyRepos()`. The proof compares the base with the last commit,
- *     so a test commits each change it wants compared.
+ *   - Every repository, and every clone of one, lives in a folder of its own under the OS temp directory and is
+ *     removed by `removeCommentOnlyRepos()`. A repository holds FILES in one commit, which is the base. The proof
+ *     compares the base with the last commit, so a test commits each change it wants compared.
  *   - git runs without the location variables a calling hook sets, so the test's repository is never mistaken for
  *     the one the tests run in; the repository reads file modes, so a change of mode shows as one.
- * Collaborators: git; the commentOnly*.test.mjs files.
- * Tests: this helper is exercised by every test of the proof tool: tools/doc-lint/test/commentOnly.test.mjs,
- *   commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs, commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
+ * Collaborators: git; the commentOnly*.test.mjs files that build a repository.
+ * Tests: this helper is exercised by every test of the proof tool that builds a repository:
+ *   tools/doc-lint/test/commentOnly.test.mjs, commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs,
+ *   commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
  *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs, commentOnlyReadDocs.test.mjs,
- *   commentOnlyProjects.test.mjs, commentOnlyAllowance.test.mjs, commentOnlyMigrations.test.mjs and
- *   commentOnlyOutput.test.mjs, all in tools/doc-lint/test/.
+ *   commentOnlyProjects.test.mjs, commentOnlyAllowance.test.mjs, commentOnlyMigrations.test.mjs,
+ *   commentOnlyOutput.test.mjs and commentOnlyBase.test.mjs, all in tools/doc-lint/test/.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -86,6 +87,14 @@ export function commit(root, ...paths) {
   return git(root, 'rev-parse', 'HEAD');
 }
 
+/** Sets who commits, no signing, and file modes read, in a test repository. */
+function configure(root) {
+  git(root, 'config', 'user.name', 'Comment Test');
+  git(root, 'config', 'user.email', 'comment-test@example.invalid');
+  git(root, 'config', 'commit.gpgsign', 'false');
+  git(root, 'config', 'core.fileMode', 'true');
+}
+
 /**
  * A new repository holding FILES in one commit, which is the base.
  * @returns {{root: string, base: string}} The repository's folder and the base commit's hash.
@@ -94,12 +103,22 @@ export function repository() {
   const root = mkdtempSync(join(tmpdir(), 'comment-only-'));
   made.push(root);
   git(root, 'init', '--quiet');
-  git(root, 'config', 'user.name', 'Comment Test');
-  git(root, 'config', 'user.email', 'comment-test@example.invalid');
-  git(root, 'config', 'commit.gpgsign', 'false');
-  git(root, 'config', 'core.fileMode', 'true');
+  configure(root);
   Object.entries(FILES).forEach(([path, text]) => write(root, path, text));
   return { root, base: commit(root) };
+}
+
+/**
+ * A clone of a test repository, with the same settings; its reflog starts at the clone.
+ * @param {string} root - The repository to clone.
+ * @returns {string} The clone's folder.
+ */
+export function cloneOf(root) {
+  const copy = mkdtempSync(join(tmpdir(), 'comment-only-clone-'));
+  made.push(copy);
+  git(copy, 'clone', '--quiet', root, '.');
+  configure(copy);
+  return copy;
 }
 
 /**

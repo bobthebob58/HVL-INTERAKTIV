@@ -137,7 +137,8 @@ export function readScript(path, text, scriptKind) {
   const shebang = /^#!.*/.exec(text)?.[0];
   const tokens = shebang ? [{ pos: 0, end: shebang.length, text: shebang }] : [];
   const spans = shebang ? [[0, shebang.length]] : [];
-  // WHY: the end of the token before, whether it was kept or not; -1 before the first, which has none.
+  // WHY: a line break is looked for only after the token just before, kept or dropped, so the line breaks inside a
+  // dropped blank JSX text, which JSX drops too, mark nothing; the file's first token has none before it (-1).
   let previousEnd = shebang ? shebang.length : -1;
   for (const { node, dropped } of leaves) {
     const start = node.kind === JsxText ? node.pos : node.getStart(source);

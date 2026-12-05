@@ -47,7 +47,8 @@
 const DATE = /(?<![\w-])20(?:2[6-9]|[3-9]\d)-[01]\d-[0-3]\d(?![\w-]|T\d|:\d)/g;
 // WHY: the first build session was in October of that year; no earlier date can say when the build did something.
 const BUILD_BEGAN = '2026-10-01';
-// WHY: the earlier dates of a list or a range, each with its time and the comma, «and», «or», «to» or dash after it.
+// WHY: each date of a list or a range is judged by the words before the first one («until <date> or <date>»), so the
+// earlier dates, each with its time and the comma, «and», «or», «to» or dash after it, are skipped to reach them.
 const LIST_BEFORE = /(?:\b\d{4}-[01]\d-[0-3]\d(?:T[\d:.]+Z?)?\s*(?:,|\band\b|\bor\b|\bto\b|[–—])\s*)+$/i;
 // WHY: a guillemet is left out: a quote that opens with a date names an entry of the build's log.
 const CODE_QUOTE = /[`']$/;
@@ -55,7 +56,8 @@ const PROSE_QUOTE = /["“‘]$/;
 // WHY: a version line dates the text below it, and a copy's date says when it was taken; both are the build's history.
 // A word between the version and the date, or a sentence after the date, makes it a deadline or a release instead.
 const VERSION_LINE = /^[\s/>*#|_-]*version\b[\s|*:_]*v?\d+(?:\.\d+)+\b[\s|*_,·(–—-]*$/i;
-// WHY: the full stop may stand inside the emphasis that closes the line («_Version 1.2, <date>._»).
+// WHY: writers put the full stop inside the emphasis that closes the line as often as after it
+// («_Version 1.2, <date>._»), and either way the date ends the version line.
 const VERSION_END = /^[*_)]*\s*(?:$|\*+\/|[|·,;(]|[.–—-][*_]*(?:\s|$))/;
 const COPIED = /\bcopied\s+from\s+(?:\S+\s+){1,8}?on\s+$/i;
 const NEEDED =

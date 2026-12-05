@@ -16,8 +16,12 @@
  *     allowance of 0.
  *   - The written list has its files and forms sorted, two-space indentation and a newline at the end, as prettier
  *     writes it, so that each lowering shows as a small diff.
- * Collaborators: ./buildHistoryForms.mjs (the forms and their labels).
- * Tests: tools/doc-lint/test/buildHistoryAllowance.test.mjs
+ *   - A count above its allowance is worded in one place (riseProblem): the form in words and the lines its matches
+ *     stand on, each line once, at most LINES_SHOWN of them and then «…». The check and the command that lowers the
+ *     list both use it, so a person who runs either reads the same line and can go straight to the history.
+ * Collaborators: ./buildHistoryForms.mjs (the forms and their labels); callers: ../checks/buildHistory.mjs and
+ *   ../historyAllowance.mjs.
+ * Tests: tools/doc-lint/test/buildHistoryAllowance.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs
  */
 import { FORMS } from './buildHistoryForms.mjs';
 
@@ -43,16 +47,37 @@ const isRecord = (record) =>
 
 const filesOf = (counts, allowance) => [...new Set([...counts.keys(), ...Object.keys(allowance)])].sort();
 
+/** The most lines a problem names before it ends with «…». */
+export const LINES_SHOWN = 12;
+
+/**
+ * A count above its allowance as a problem, worded the same for the check and for the command that lowers the list.
+ * @param {{file: string, form: string, count: number, allowed: number, lines?: number[]}} rise - The file, the form,
+ *   its count and its allowance, and the lines of the form's matches in file order.
+ * @returns {{file: string, line: number, message: string}} The problem on the first of those lines (line 1 when none
+ *   is given), naming the form in words and at most LINES_SHOWN of the lines, each once, then «…».
+ */
+export function riseProblem({ file, form, count, allowed, lines = [] }) {
+  const message =
+    `has ${count} ${LABELS.get(form) ?? form}, its allowance is ${allowed}: ` +
+    'write the reason in words instead (DOC-015, DOC-016)';
+  const distinct = [...new Set(lines)];
+  if (distinct.length === 0) return { file, line: 1, message };
+  const shown = distinct.slice(0, LINES_SHOWN).join(', ') + (distinct.length > LINES_SHOWN ? ', …' : '');
+  return { file, line: distinct[0], message: `${message}; on lines ${shown}` };
+}
+
 /**
  * The problems of the allowance list against today's counts.
  * @param {Map<string, Record<string, number>>} counts - Per file, the count of each form; a file without history may
  *   be absent.
  * @param {Record<string, Record<string, number>>} allowance - The allowance list's content.
- * @param {{cleanFiles: string[], exists: (file: string) => boolean}} options - The entry pages, which must have no
- *   history and no allowance, and whether a listed file still exists.
+ * @param {{cleanFiles: string[], exists: (file: string) => boolean, linesOf?: (file: string, form: string) =>
+ *   number[]}} options - The entry pages, which must have no history and no allowance; whether a listed file still
+ *   exists; and the lines of a form's matches in a file, which a count above its allowance names (none by default).
  * @returns {{file: string, line: number, message: string}[]} One problem per form that differs and per bad entry.
  */
-export function allowanceProblems(counts, allowance, { cleanFiles, exists }) {
+export function allowanceProblems(counts, allowance, { cleanFiles, exists, linesOf = () => [] }) {
   const clean = new Set(cleanFiles);
   const problems = [];
   const problem = (file, message) => problems.push({ file, line: 1, message });
@@ -75,10 +100,7 @@ export function allowanceProblems(counts, allowance, { cleanFiles, exists }) {
     for (const form of formsOf(found, allowed)) {
       const [count, cap, label] = [found[form] ?? 0, allowed[form] ?? 0, LABELS.get(form) ?? form];
       if (count > cap) {
-        problem(
-          file,
-          `has ${count} ${label}, its allowance is ${cap}: write the reason in words instead (DOC-015, DOC-016)`,
-        );
+        problems.push(riseProblem({ file, form, count, allowed: cap, lines: linesOf(file, form) }));
       } else if (count < cap) {
         problem(
           file,

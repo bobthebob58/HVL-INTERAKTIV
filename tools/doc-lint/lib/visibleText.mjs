@@ -10,7 +10,8 @@
  *   - A line break, a carriage return and a tab are written `\n`, `\r` and `\t`; every other control character,
  *     format character, unassigned or private-use code point, lone surrogate, and space other than U+0020 is
  *     written `\u{..}` with its code point in hexadecimal. Every other character stays as it is.
- * Collaborators: ./codeDifference.mjs, ./gitRun.mjs, ./gitChanges.mjs and ../commentOnly.mjs (the callers).
+ * Collaborators: ./codeDifference.mjs, ./gitRun.mjs, ./gitChanges.mjs, ./allowanceRise.mjs and ../commentOnly.mjs (the
+ *   callers).
  * Tests: tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyMessage.test.mjs
  */
 
