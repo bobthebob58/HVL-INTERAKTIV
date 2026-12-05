@@ -19240,8 +19240,8 @@ for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-2
 </ul>
 </li>
 <li><strong>Documents for a first-time reader (approved by the owner on 2026-12-04, D-206, row DO):</strong><ul>
-<li><em>Now, step 85, one pull request with the full gate:</em> the README, the hand-off index, the meeting brief, the IT
-pack&#39;s index, the server and web READMEs and the Evaluator Guide&#39;s introduction rewritten to describe the
+<li><em>Step 85, in its pull request (the full gate passed here):</em> the README, the hand-off index, the meeting brief,
+the IT pack&#39;s index, the server and web READMEs and the Evaluator Guide&#39;s introduction rewritten to describe the
 present; the rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> in the documentation standard, CLAUDE.md §7 and the step routine; the
 document check «build-history» with its allowance list; <code>npm run check:comment-only</code>; the hand-off figures test
 reduced to what the pages still state.</li>
@@ -19250,6 +19250,16 @@ one pull request, then steps 90–93 (the web app, the packages, tools and deplo
 documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
 the tools tests, the build, the changed packages&#39; unit tests and the tests the proof names; GitHub runs everything.</li>
 <li><em>Step 94, the renames,</em> starts with a list of names for the owner to choose from.</li>
+<li><em>Seen in step 85, proposed for a later step:</em><ul>
+<li>the end-to-end test «the formative notice closes» (<code>e2e/deepLinking.e2e.test.ts</code>) can click before the
+picker&#39;s deferred script has attached its handler; it is to wait until the frame&#39;s document is complete, with
+the three-way runs;</li>
+<li>two places with build history in Norwegian, which the check does not read (it reads English): <code>SECURITY.md</code>
+lines 12–13 and <code>docs/testing/rapportere-problem.md</code> line 7, for step 93;</li>
+<li><code>cross-spawn</code> 7.1.1 or later, which arrives after the D-163 wait, ends all three of its exceptions (D-178,
+D-203, D-207).</li>
+</ul>
+</li>
 </ul>
 </li>
 <li><strong>Asked for by the owner on 2026-12-03:</strong> from 2026-12-09, a fresh review of the code written since pull request
@@ -26652,6 +26662,195 @@ $ npx vitest run --project server                    27634 passed, 35 skipped; 2
 the traceability file and the spec site were regenerated, and <code>npm run doc:lint</code>, <code>npm run pointers:check</code>,
 <code>npm run spec:trace -- --check --done-through=S6</code>, <code>node tools/spec-site/buildSpecSite.mjs --check</code>,
 <code>npm run format:check</code> and <code>npx vitest run --project tools</code> were run once more and passed.</p>
+</li>
+<li><p><strong>2026-12-05 · Step 85 (D-206, D-207; DOC-015, DOC-016, DOC-013, NFR-004, SEC-007): documents a first-time reader
+can follow, a check that keeps the build&#39;s history out of them, and a proof tool for comment-only changes</strong> — the
+first step of row DO, approved by the owner on 2026-12-04 together with the clean-up steps 86–94.</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for the last pull request (#71, step 81):</strong> on its last commit <code>e8ef0cd</code>, «Session gate» (CI,
+run 47386444498), the Docker check (47386444576) and CodeQL (47386437427) passed; the owner merged it as
+<code>9391ab4</code>, where CI (47393386930), the Docker check (47393386987) and CodeQL (47393386165) passed again.</p>
+</li>
+<li><p><strong>The need.</strong> The README&#39;s status had grown into a 40-line build diary of step numbers, pull request numbers,
+session labels and dates, because the step routine told every step to add to it and a test held the README to
+step counts. It linked to a private page nobody outside the project can open. The hand-off index and the meeting
+brief carried the same diary text. Code comments carried the build&#39;s history too (about 24 «the owner&#39;s decision»
+phrases, 210 session labels, 110 step numbers and 360 dates when the plan was written), and many gave a decision
+number where the reason should be. The readers in mind are an HVL developer, an IT security reviewer, a Canvas
+administrator and the students who take the project on.</p>
+</li>
+<li><p><strong>What changed.</strong></p>
+<ul>
+<li><em>The six entry pages, rewritten for a first-time reader</em> (the README, the hand-off index, the meeting brief,
+the IT pack&#39;s index, and the server&#39;s and the web app&#39;s READMEs), and the reviewers&#39; guide&#39;s opening and
+orientation. The README has a quick start with the exact commands, a short current status without build
+numbers, terms and abbreviations explained on first use, and a documentation map grouped by reader. The private
+link is gone. Every factual claim on the new pages was checked against the code first (see «How the work was
+done»).</li>
+<li><em>The writing rules:</em> a CLAUDE.md section «Writing for a first-time reader» (§7); <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> (documents for a
+first-time reader) and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> (a comment gives its reason in words and carries no build history) in
+<code>docs/DOCUMENTATION-STANDARD.md</code>, so the specification has 137 requirements; <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s TODO example no longer
+names a session, and the leftovers check no longer accepts a session label as a TODO&#39;s reference. The step
+routine (<code>.claude/skills/hvl-step/SKILL.md</code>) no longer appends to the README: a step&#39;s history goes only to
+this file and the decision log.</li>
+<li><em>A twelfth document check, <code>build-history</code></em> (<code>npm run doc:lint</code>): it counts the repository owner&#39;s decisions,
+requests and choices, build session labels, build step numbers, pull request numbers, dates that say when
+something was decided, written or checked, comments that hold only a decision number, and private <code>claude.ai</code>
+links, in code comments and in documents. The six entry pages must hold none. Every other file is held to its
+count on <code>tools/doc-lint/build-history-allowance.json</code> (587 files; 1,943 counts: 935 dates, 629 session labels,
+223 step numbers, 92 phrases crediting the owner and 64 pull request numbers), which may only shrink: the check
+fails on a count above it and on a count below it, and <code>npm run doc:history-allowance</code> lowers it. The
+history documents (this file, the decision log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39; column of
+delivery sessions and the generated files) are outside it. Where words cannot tell the storage service S3 from
+the third session, an activity&#39;s owner from the repository&#39;s, or a step of the build from a step of a
+procedure, the tool&#39;s README names the limit.</li>
+<li><em>D-180&#39;s test reduced</em> (<code>tools/doc-lint/test/handoffFacts.test.mjs</code>): the README&#39;s and the brief&#39;s step counts,
+dates and decision ranges are no longer written, so their rules went; a new test refuses a step or pull request
+number on an entry page.</li>
+<li><em>A proof tool for the clean-up steps</em>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>: it compares each
+changed file at the base and at the last commit, from git&#39;s own objects, after removing its comments (those
+that steer a tool count as code), and fails on any other difference. It reads TypeScript and JavaScript, CSS,
+shell, Dockerfiles, YAML, Prisma schemas, SQL and <code>.env.example</code>; it fails on a changed migration, a raised
+allowance list, an added, deleted or renamed code file and a file it cannot read; it lists each changed
+document with the code that names it.</li>
+</ul>
+</li>
+<li><p><strong>How the work was done (ultracode, the owner&#39;s approval of 2026-12-04).</strong> Each file-changing helper worked in
+its own git worktree on its own files; I merged their branches and checked the whole. The runs: a fact check of
+every claim the new pages would make, each with a skeptic (16 agents); the build of the check and the proof tool,
+tests first (8); the entry pages (8); a review panel of three newcomer readers, claim skeptics and a verified code
+review (27); the page fixes, each checked by an independent reader (28); four rounds of fixes to the two tools
+(4, 8, 4 and 4, then 4 and 4); a code and security review of the final tools diff from seven angles, each
+finding verified by a second agent (45); its fixes in two rounds, each group checked by an independent agent
+(16, then 10); and a last check of every sentence of the tool&#39;s README, D-206 and the reviewers&#39; guide&#39;s §5.2
+line against the code (3).</p>
+</li>
+<li><p><strong>Tests first</strong> (each run on the code before its change, then passing after):</p>
+<ul>
+<li>the check&#39;s first build: its form tests 67 failed and 48 passed, and the proof&#39;s reader tests 23 failed and 2
+passed (their modules did not yet exist or did not yet read the form);</li>
+<li>the panel&#39;s check fixes: 67 failed, 213 passed; the proof&#39;s fixes: its git tests 21 failed and 13 passed, its
+readers&#39; tests 27 failed and 8 passed;</li>
+<li>round D (allowance findings and the check&#39;s remaining forms): 47 of 469 failed; the SQL and <code>.env.example</code>
+readers: 29 failed, 36 passed; the owner verbs, S3 and upstream reading: 28 of 121 failed, and on its re-fix 26
+of 68; the last dates and version lines: 9 of 136;</li>
+<li>the review&#39;s fixes, first round: the readers of scripts, CSS, Prisma and YAML 7 of 21 failed; the readers of
+shell, Dockerfiles, SQL and <code>.env.example</code> 9 failed; the proof&#39;s git and verdict code 11 failed; the check&#39;s new
+tests failed at the base; after each group&#39;s checker asked for more, 8 of 32, 3 of 4 and 2 (the shell and
+Dockerfile readers&#39; fixer first reproduced each finding with a sample run); the final round: 7 failed and 24
+passed, all 5 failed, 8 failed and 2 failed;</li>
+<li><code>handoffFacts.test.mjs</code> failed on the README before the rewrite, and the check failed on the README, the
+hand-off index and the brief.</li>
+</ul>
+</li>
+<li><p><strong>Reviews.</strong></p>
+<ul>
+<li><em>The review panel</em> (27 agents): three readers new to the project (an HVL developer, an IT security reviewer, a
+bachelor student) read the new pages cold and named what they could not follow; skeptics tried to refute each
+factual claim against the code; the code review of the two tools, each finding verified. Every point was fixed
+in the pages or the tools, and the fixed pages were read again by an independent checker.</li>
+<li><em>Code review and security review of the final tools diff</em> (45 agents, seven angles): 38 findings, 36 confirmed
+by their verifiers, merged into 32. Security found one, the same as a code finding: a Dockerfile&#39;s <code># syntax</code>
+line behind a <code>#!</code> line was read as a comment. All 32 are fixed: 27 in the code, each with a test that failed
+first, and five by stating in the tool&#39;s README and in D-206 a limit that the words of a comment cannot settle.
+Each group&#39;s fix was read by an independent checker, which also ran mutation checks on the new tests.</li>
+<li>The security review also says no code that runs in the service changed: the step changes documents, tools
+under <code>tools/doc-lint</code> and their tests.</li>
+</ul>
+</li>
+<li><p><strong>Browser tests:</strong> none new or changed, so the three-way rule does not apply. <strong>Screenshots:</strong> none; no page
+changes.</p>
+</li>
+<li><p><strong>Accessibility run (D-180):</strong> the step is a full-gate step, so the whole suite ran: 726 passed in 31 files,
+recorded in the report on <code>40a69d0</code> with a clean tree.</p>
+</li>
+<li><p><strong>Documents.</strong> D-206, written first (amends D-180 and D-160 §5.2); <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> and <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s example;
+CLAUDE.md §7 and its check line; the step routine; the reviewers&#39; guide&#39;s §5.2 line for a change of comments
+only; <code>tools/doc-lint/README.md</code>; the six entry pages; the status row DO and «Planned next». D-207 with its
+exception in <code>tools/dependency-check/audit-exceptions.json</code>, the hand-off index, the meeting brief, the Lumi path
+page, row 14 of <code>docs/assurance/compared-with-h5p.md</code> and risk R-11.</p>
+</li>
+<li><p><strong>Check: the full gate</strong> (D-160): a new check and a new check script are «a check itself». The long runs ran on
+the committed code in two parts (<code>40a69d0</code> and <code>6f7fce8</code>, which changed only the accessibility report), as in
+the entry before; the quick checks ran on the final commit (<code>b323e81</code>). The Docker check failed on its first run
+for lack of disk space in this container («no space left on device» while the image was built); after build
+caches were freed it passed in 202 s. The quick checks first failed twice on the final commits: ESLint read the
+helpers&#39; leftover git worktrees under <code>.claude/worktrees/</code> as more TypeScript projects and reported parse errors
+in them (they were removed once their branches were merged; nothing in the repository changed), and
+<code>npm run check:audit</code> found a new advisory (below).</p>
+<p>One end-to-end test this step does not touch failed once: in <code>e2e/deepLinking.e2e.test.ts</code>, «the formative
+notice closes» found the notice still showing a second after the click. It passed twice when its file was run
+alone (2 passed each time). The cause is in the test: the picker&#39;s scripts load with <code>defer</code> at the end of the
+page (<code>apps/server/src/http/pages/htmlPage.ts</code>), while the notice is in the server&#39;s HTML, so the test can click
+the button before <code>deepLinkPicker.js</code> has attached its handler; under load the click lands first and does
+nothing. No file the test runs changed in this step. A fix (wait until the frame&#39;s document is complete before
+the click, with the three-way runs) is proposed for a later step.</p>
+<p><strong>A new advisory during the quick checks (D-207).</strong> <code>npm run check:audit</code> failed on GHSA-w3gc-668g-rf8f, a third
+Windows-only advisory in <code>cross-spawn</code> (command injection on Windows when the command is not a plain program
+name, or when PATHEXT is passed). D-207 accepts it until 2027-01-31 on the grounds of D-178 and D-203: the
+service runs on Linux, and every caller gives a plain program name with no outside value. The fix is in 7.1.1 and
+7.1.2, which both parents already allow, so it comes with the D-163 wait. The hand-off index, the meeting brief,
+the Lumi path page, row 14 of <code>docs/assurance/compared-with-h5p.md</code> and risk R-11 now count three advisories.</p>
+<p><strong>A last check of the tool&#39;s description.</strong> Three agents read every sentence of <code>tools/doc-lint/README.md</code>,
+D-206, the reviewers&#39; guide&#39;s §5.2 line and the CSS reader&#39;s header against the code, with harmless sample runs
+(69 statements). They found 22 untrue or unclear, each shown by a sample: for example, the README said every
+doc-lint check skips the generated folders (two do not), that a blank line is layout everywhere outside strings
+(not after a line a backslash continues, among the lines a directive reaches, or in a Dockerfile&#39;s parser
+directives), and D-206 said «stored in S3» passes whatever is stored. Each was corrected to what the code does.
+Running the proof on that correction showed one more thing: a comment clean-up regenerates the spec site, an
+HTML file the proof has no reader for, so the run instructions now give <code>--allow docs/site/</code>.</p>
+<p>Failures this container always has: five server files, four that need a privileged database and one the seccomp
+PDF sandbox (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, <a class="req-ref" href="#r-DATA-007"><code>DATA-007</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a>), and the end-to-end file <code>learnerDataRights</code> (the same
+database); they pass on GitHub. Output:</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 95, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0 (after the worktrees were removed, see above)
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         12 checks passed; file-size passed
+$ npm run pointers:check                             every pointer to a file and line points at its recorded text
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                     2 dev containers by digest
+$ npm run check:audit                                5 high/critical advisories, all covered by reviewed exceptions
+                                                     (after D-207, see above)
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project web                       942 passed (140 files)
+$ npx vitest run --project api-contract              131 passed (17 files)
+$ npx vitest run --project tools                     1798 passed (177 files) (after this entry, see below)
+$ npx vitest run --project design-tokens             331 passed (8 files)
+$ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                     upstream as pinned; 4 pins not proven from this container; to
+                                                     watch: @lumieducation/h5p-server 11.0.4 (we pin 10.0.4), H5P
+                                                     Core moodle-1.28.2 (we pin 1.28.0), Scorecard v2.6.0 (we pin
+                                                     v2.5.0), the three cross-spawn exceptions end in 57 days
+$ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 202 s (after build caches
+                                                     were freed; the first run stopped for lack of disk space)
+$ npm run a11y:report -- --run                       726 passed (31 files); recorded on 40a69d0 (clean)
+$ npm run a11y:report -- --check                     exit 0 (after the run above)
+$ npm run test:e2e                                   50 passed, 1 skipped; 1 failed in 2 files: learnerDataRights
+                                                     (needs the privileged database; passes on GitHub) and the
+                                                     deepLinking race above, which passed twice when run alone
+$ npx vitest run --project server                    27635 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                     database (four files) and the seccomp PDF sandbox (taggedPdf),
+                                                     limits of this container (DATA-010, DATA-007, MAPPE-004)</code></pre>
+<p>The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+the traceability file and the spec site were regenerated. The new lines in «Planned next» moved 71 of the papers&#39;
+pointers into this file by eight lines, and <code>npm run pointers:fix</code> re-pointed them. Then <code>npm run doc:lint</code>,
+<code>npm run pointers:check</code>, <code>npm run spec:trace -- --check --done-through=S6</code>,
+<code>node tools/spec-site/buildSpecSite.mjs --check</code>, <code>npm run format:check</code> and <code>npx vitest run --project tools</code> were
+run once more and passed.</p>
 </li>
 </ul>
 
