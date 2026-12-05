@@ -16,7 +16,8 @@
  *   commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
  *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs, commentOnlyReadDocs.test.mjs,
  *   commentOnlyProjects.test.mjs, commentOnlyAllowance.test.mjs, commentOnlyMigrations.test.mjs,
- *   commentOnlyOutput.test.mjs and commentOnlyBase.test.mjs, all in tools/doc-lint/test/.
+ *   commentOnlyOutput.test.mjs, commentOnlyBase.test.mjs and commentOnlyBaseSettings.test.mjs, all in
+ *   tools/doc-lint/test/.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
