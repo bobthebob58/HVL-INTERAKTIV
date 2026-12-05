@@ -226,8 +226,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">135</a> <span class="sub">106 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>11 <span class="sub">10 of 11 done; specification complete</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
+<div><dt>Build sessions</dt><dd>12 <span class="sub">11 of 12 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -235,17 +235,17 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="table-wrap" role="region" aria-label="Table 1, What it does" tabindex="0"><table><thead><tr>
 <th scope="col">For teachers</th><th scope="col">For students</th></tr>
 </thead><tbody><tr>
-<td>Start from <strong>nine learning-design patterns</strong> for <em>forarbeid</em>, <em>mellomarbeid</em> and <em>etterarbeid</em>, not a blank editor</td><td>Short, focused activities with <strong>explanatory feedback</strong></td></tr>
+<td>Start from <strong>nine learning-design patterns</strong>, sorted by phase: <em>forarbeid</em> (pre-work before a session), <em>mellomarbeid</em> (work between sessions) and <em>etterarbeid</em> (follow-up after a session), instead of a blank editor</td><td>Short, focused activities with <strong>feedback that explains</strong> the answer</td></tr>
 <tr>
-<td>Use <strong>ten curated H5P content types</strong>, chosen for pedagogical value and accessibility</td><td><strong>Resume</strong> on any device; unlimited retries in practice activities</td></tr>
+<td>Use <strong>ten H5P content types</strong>, chosen for their teaching value and accessibility</td><td><strong>Continue where they left off</strong>, on another device too when they come in the same way (the same Canvas course, or the portal: HVL Interaktiv&#39;s own pages outside Canvas, with Feide sign-in)</td></tr>
 <tr>
-<td>A <strong>pre-publish check</strong> catches missing alt text and captions, and nudges towards good design</td><td>Works with <strong>keyboard, screen readers and 320 px phones</strong> (WCAG 2.2 AA)</td></tr>
+<td>A <strong>check before publishing</strong> stops a missing alternative text or missing captions until fixed or explained, and suggests better design without blocking</td><td>Works with a <strong>keyboard, screen readers and phones 320 px wide</strong>; the aim is WCAG 2.2 AA (Web Content Accessibility Guidelines, level AA)</td></tr>
 <tr>
-<td><strong>Before-the-seminar insight</strong>: hardest questions, most common wrong answers, anonymised</td><td><strong>Nynorsk</strong> by default, plus Bokmål and English</td></tr>
+<td><strong>Insight before the seminar</strong>: the hardest questions and the most common wrong answers, with no names, and counts of one to four learners hidden</td><td><strong>Nynorsk</strong> (the written form of Norwegian that HVL uses) by default, plus Bokmål (the other written form) and English</td></tr>
 <tr>
-<td>Place activities in <strong>Canvas</strong> with one click (LTI 1.3 Deep Linking); optional formative grades</td><td><strong>Privacy</strong>: pseudonymous; teachers never see individual answers</td></tr>
+<td>Place activities in <strong>Canvas</strong> from its activity picker, with optional formative scores in Canvas&#39;s gradebook</td><td><strong>Privacy</strong>: stored under a pseudonym; teachers never see one student&#39;s answers</td></tr>
 <tr>
-<td><strong>Pedagogisk mappe export</strong> documents designs and their reasoning for merit and promotion applications</td><td></td></tr>
+<td>Export a <strong>pedagogisk mappe</strong> (teaching portfolio) that documents designs and their reasoning, for merit and promotion applications</td><td><strong>«Ting å sjå på att»</strong> («Things to look at again»): under a finished activity, the tasks that were not quite right, built in the browser and never sent</td></tr>
 </tbody></table></div>
 
 <h3 id="overview--phases" tabindex="-1">How asynchronous work fits around the seminar</h3>
@@ -285,9 +285,11 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker&#39;s warning of D-205)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on <code>main</code> since pull requests #67, #68, #69 and #71)</td></tr>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
+<tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; step 85 in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -564,7 +566,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 135 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 137 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -4437,13 +4439,13 @@ either, or admin) and its error responses in the module header.</p>
 <p class="req-source">Defined in <a href="#r-DOC-012">Documentation standard, DOC-012</a> · Documentation</p></div>
 </details>
 <details class="req" id="x-DOC-013" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-013 no silent leftovers - no commented-out code.
-- no `todo` without an owner and a reference: `todo(s4, ud-012): …` or an issue url.
+- no `todo` without an owner and a reference: `todo(ud-012): …` or an issue url.
 - no comment that contradicts the code. if you change behaviour, update the header, the tsdoc and
   the spec in the same commit.">
 <summary><span class="req-id">DOC-013</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">No silent leftovers</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>No commented-out code.</li>
-<li>No <code>TODO</code> without an owner and a reference: <code>TODO(S4, UD-012): …</code> or an issue URL.</li>
+<li>No <code>TODO</code> without an owner and a reference: <code>TODO(UD-012): …</code> or an issue URL.</li>
 <li>No comment that contradicts the code. If you change behaviour, update the header, the TSDoc and
 the spec in the same commit.</li>
 </ul>
@@ -4455,6 +4457,72 @@ portfolio templates. it includes an example and states which tests will catch mi
 <div class="req-body"><p><code>content/**/README.md</code> explains, for ALU staff, how to edit patterns, guide text, phase labels and
 portfolio templates. It includes an example and states which tests will catch mistakes.</p>
 <p class="req-source">Defined in <a href="#r-DOC-014">Documentation standard, DOC-014</a> · Documentation</p></div>
+</details>
+<details class="req" id="x-DOC-015" data-area="DOC" data-priority="MUST" data-session="S6" data-status="tested" data-text="doc-015 public documents are written for a first-time reader every document outside the history documents is read by people who did not follow the build: an hvl developer, an it
+security reviewer, a canvas administrator, the students who take the project on.
+- describe what is there now. the history (who asked for something, when, in which step or pull request) goes only in
+  `progress.md` and [decisions.md](decisions.md). the history documents are those two,
+  `assurance/how-it-was-built.md`, the specs' column of delivery sessions and the generated `traceability.md`.
+- write plain, direct english. keep a standard technical term where avoiding it would make the sentence longer or
+  vaguer, and write an abbreviation out on first use (lti, ags, oidc, xapi, sbom).
+- explain a norwegian term or screen label in english on first use, as [glossary.md](glossary.md) does.
+- for a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+  fails.
+- a decision or requirement number follows a plain statement of what it says; it never stands alone. link nothing a
+  reader outside the project cannot open.
+- check every claim against the code before writing it.
+
+*checked by:* review, and `npm run doc:lint` (`build-history`): the readme, the hand-off index, the meeting brief, the
+it pack's index and the server's and web app's readmes hold no build history and no private link; every other
+document the check reads holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (d-206).">
+<summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
+security reviewer, a Canvas administrator, the students who take the project on.</p>
+<ul>
+<li>Describe what is there now. The history (who asked for something, when, in which step or pull request) goes only in
+<code>PROGRESS.md</code> and <a href="#decisions">DECISIONS.md</a>. The history documents are those two,
+<code>assurance/how-it-was-built.md</code>, the specs&#39; column of delivery sessions and the generated <code>TRACEABILITY.md</code>.</li>
+<li>Write plain, direct English. Keep a standard technical term where avoiding it would make the sentence longer or
+vaguer, and write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM).</li>
+<li>Explain a Norwegian term or screen label in English on first use, as <a href="#glossary">GLOSSARY.md</a> does.</li>
+<li>For a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+fails.</li>
+<li>A decision or requirement number follows a plain statement of what it says; it never stands alone. Link nothing a
+reader outside the project cannot open.</li>
+<li>Check every claim against the code before writing it.</li>
+</ul>
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>build-history</code>): the README, the hand-off index, the meeting brief, the
+IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
+document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (D-206).</p>
+<p class="req-source">Defined in <a href="#r-DOC-015">Documentation standard, DOC-015</a> · Documentation</p></div>
+</details>
+<details class="req" id="x-DOC-016" data-area="DOC" data-priority="MUST" data-session="S6" data-status="tested" data-text="doc-016 a comment gives its reason in words, not the build's history - a comment says why in words. a decision number may follow the reason as a pointer to the full record
+  (`// why: &lt;the reason in words&gt; (d-nnn).`), but never stands in its place.
+- a comment carries no build history: not who asked for or decided something, not the build session, step or pull
+  request it came from, not the date it was decided, written or checked. that history is in `progress.md` and
+  [decisions.md](decisions.md). a date the code needs, such as a deadline, stays.
+- a norwegian screen label in a comment gets its english meaning beside it.
+
+*checked by:* `npm run doc:lint` (`build-history`), with the remaining cases on
+`tools/doc-lint/build-history-allowance.json` (d-206); review for the reason in words and for an allowance raised by
+hand together with new history.">
+<summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><ul>
+<li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
+(<code>// WHY: &lt;the reason in words&gt; (D-nnn).</code>), but never stands in its place.</li>
+<li>A comment carries no build history: not who asked for or decided something, not the build session, step or pull
+request it came from, not the date it was decided, written or checked. That history is in <code>PROGRESS.md</code> and
+<a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
+<li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
+</ul>
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>build-history</code>), with the remaining cases on
+<code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
+hand together with new history.</p>
+<p class="req-source">Defined in <a href="#r-DOC-016">Documentation standard, DOC-016</a> · Documentation</p></div>
 </details></div>
 </section>
 <section class="view doc" id="spec-00" aria-labelledby="spec-00-h">
@@ -7429,13 +7497,46 @@ either, or admin) and its error responses in the module header.</p>
 <h4 id="r-DOC-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-013">DOC-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">No silent leftovers</span></h4>
 <ul>
 <li>No commented-out code.</li>
-<li>No <code>TODO</code> without an owner and a reference: <code>TODO(S4, UD-012): …</code> or an issue URL.</li>
+<li>No <code>TODO</code> without an owner and a reference: <code>TODO(UD-012): …</code> or an issue URL.</li>
 <li>No comment that contradicts the code. If you change behaviour, update the header, the TSDoc and
 the spec in the same commit.</li>
 </ul>
 <h4 id="r-DOC-014" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-014">DOC-014</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Content that non-developers edit has its own guide</span></h4>
 <p><code>content/**/README.md</code> explains, for ALU staff, how to edit patterns, guide text, phase labels and
 portfolio templates. It includes an example and states which tests will catch mistakes.</p>
+<h4 id="r-DOC-015" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-015">DOC-015</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span></h4>
+<p>Every document outside the history documents is read by people who did not follow the build: an HVL developer, an IT
+security reviewer, a Canvas administrator, the students who take the project on.</p>
+<ul>
+<li>Describe what is there now. The history (who asked for something, when, in which step or pull request) goes only in
+<code>PROGRESS.md</code> and <a href="#decisions">DECISIONS.md</a>. The history documents are those two,
+<code>assurance/how-it-was-built.md</code>, the specs&#39; column of delivery sessions and the generated <code>TRACEABILITY.md</code>.</li>
+<li>Write plain, direct English. Keep a standard technical term where avoiding it would make the sentence longer or
+vaguer, and write an abbreviation out on first use (LTI, AGS, OIDC, xAPI, SBOM).</li>
+<li>Explain a Norwegian term or screen label in English on first use, as <a href="#glossary">GLOSSARY.md</a> does.</li>
+<li>For a feature, a check or an automated job, say who sets it up or starts it, when it runs and what happens when it
+fails.</li>
+<li>A decision or requirement number follows a plain statement of what it says; it never stands alone. Link nothing a
+reader outside the project cannot open.</li>
+<li>Check every claim against the code before writing it.</li>
+</ul>
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>build-history</code>): the README, the hand-off index, the meeting brief, the
+IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
+document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
+check, and only review catches it (D-206).</p>
+<h4 id="r-DOC-016" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-016">DOC-016</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span></h4>
+<ul>
+<li>A comment says why in words. A decision number may follow the reason as a pointer to the full record
+(<code>// WHY: &lt;the reason in words&gt; (D-nnn).</code>), but never stands in its place.</li>
+<li>A comment carries no build history: not who asked for or decided something, not the build session, step or pull
+request it came from, not the date it was decided, written or checked. That history is in <code>PROGRESS.md</code> and
+<a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
+<li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
+</ul>
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>build-history</code>), with the remaining cases on
+<code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
+hand together with new history.</p>
 <hr>
 <h3 id="doc-standard--reviewer-checklist-also-in-githubpull_request_templatemd" tabindex="-1">Reviewer checklist (also in <code>.github/pull_request_template.md</code>)</h3>
 <ul>
@@ -7446,49 +7547,54 @@ portfolio templates. It includes an example and states which tests will catch mi
 <li><span class="task">○ To do:</span> <code>docs/TRACEABILITY.md</code> is regenerated and <code>--check</code> passes.</li>
 <li><span class="task">○ To do:</span> Any deviation is in <code>DECISIONS.md</code> and marked in code (<a class="req-ref" href="#r-DOC-010"><code>DOC-010</code></a>).</li>
 <li><span class="task">○ To do:</span> UI strings exist in <code>nn</code>, <code>nb</code> and <code>en</code> (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</li>
+<li><span class="task">○ To do:</span> Documents describe what is there now, for a reader new to the project; terms are explained (<a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>).</li>
+<li><span class="task">○ To do:</span> Comments give their reason in words and carry no build history (<a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>).</li>
 </ul>
 
 </section>
 <section class="view doc" id="evaluator-guide" aria-labelledby="evaluator-guide-h">
 <h2 id="evaluator-guide-h" tabindex="-1">Evaluator Guide</h2>
-<p>This guide is for people who review HVL Interaktiv without having built it: ALU learning
-designers, TeCopp administrators, security and privacy reviewers, examiners and external code
-reviewers. It explains how to check, efficiently and independently, that the code does what the
-specifications promise.</p>
-<p><strong>Current state (2026-11-05):</strong> Sessions 1–3 passed their gates on 2026-10-23, Session 4 (universal design) on
-2026-10-24 and Session 5 (the læringsdesign studio) on 2026-10-30. Session 6 (the grade bridge, insight, the privacy
-operations and deployment) started on 2026-10-30 (D-101) and is built, integrated and documented; its review and its
-gate (§5) have not run yet. What it does not reach, and what only HVL can verify (limitation 23), passes to HVL&#39;s
-bachelor students through the <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>. Session 1 built the monorepo, <code>apps/server</code>
-foundations and the tools <code>spec-trace</code>, <code>spec-site</code>, <code>doc-lint</code>, <code>dependency-check</code>, <code>privacy</code> and <code>h5p-core</code>.
-Session 2 added the H5P engine with the ten types, the permission system, learner state, upload security, seeding
-and our own H5P routes. Session 3 made the server a running service (<code>npm start</code>): Feide login for the portal,
-Canvas LTI 1.3 launches through ltijs 7, Deep Linking, Canvas–Feide account linking and the sharing API behind one
-<code>Principal</code>, tested against the mock Feide and mock Canvas in <code>tools/mock-platform</code> (limitation 5). Session 4
-brought the ten real content types from GitHub at pinned commits (D-078, R-01 settled in D-047), strict script
-policies on every page type (D-070), the web app <code>apps/web</code> (Next.js inside Express, D-067, D-068) with the activity
-pages, the publish flow and the Canvas chrome page <code>/app/play</code>, the design tokens and the HVL H5P theme, the
-pre-publish validator (22 rules), and the accessibility suite <code>npm run test:a11y</code> (D-079, D-080). Session 5 added
-the læringsdesign studio of spec 04, in the portal only (its Canvas side passed to the students in S6, limitation
-20): the public guide and pattern catalogue on <code>/laeringsdesign</code> with ALU&#39;s texts loaded from <code>content/</code> and checked
-by <code>npm run content:check</code> (D-082, D-083); nine patterns that create a draft activity with marked guidance (<code>⟦…⟧</code>,
-rule V-PLACEHOLDER; D-084–D-086); the <strong>Læringsdesign</strong> tab with outcomes, rationale, time and purpose, and the
-alignment planner (D-087, D-088); co-authors, the content bank and copies on the <strong>Deling</strong> tab (D-090–D-092); a
-save choice in the editor so that a structural change does not silently reset students&#39; progress (D-093); and the
-pedagogisk mappe export as Markdown and as a tagged PDF printed by Chromium on the server (D-094–D-096). Its texts
-are drafts for ALU (Q17, limitation 16). Session 6 added the xAPI bridge in the learner&#39;s player page and the grade
-passback to Canvas through our own AGS client in a durable worker (D-102–D-105, D-115), teacher insight as an
-<strong>Innsikt</strong> tab with <em>k</em>-suppression and fixed periods (D-106), the yearly purge, data-subject requests, database
-roles and the production checks (D-107–D-109), the Docker image with a separate files origin and ClamAV, backups and
-the load harness (D-110, D-114), the conformance report (<a class="req-ref" href="#r-UD-040"><code>UD-040</code></a>), HVL&#39;s Nynorsk and Bokmål texts for H5P&#39;s own
-buttons (D-111), problem reporting for the pilot and the drafts owed upstream (D-112), and end-to-end tests of the
-five user journeys. Build progress is tracked in <a href="#progress">PROGRESS.md</a>. Commands marked <em>(from S<n>)</em> below
-arrive with that session.</p>
+<p>This guide is for people who review HVL Interaktiv without having built it: ALU&#39;s learning designers (ALU is HVL&#39;s
+unit for the development of learning and teaching), the Canvas administrators of TeCopp (HVL&#39;s Canvas team), security
+and privacy reviewers, examiners and external code reviewers. It explains how to check, efficiently and independently,
+that the code does what the specifications promise. The <a href="#glossary">GLOSSARY</a> explains the terms and abbreviations;
+a Q number (such as Q17) is an open question in <a href="#progress">PROGRESS.md</a>, and a limitation number is an item of
+the numbered list in §6.</p>
+<p><strong>What there is to check.</strong> The server (<code>apps/server</code>) runs the H5P engine with the ten content types, the permission
+system, learners&#39; saved progress and the upload checks behind its own routes. Teachers sign in to the portal with
+Feide (the national login service for Norwegian education); Canvas opens the tool through LTI 1.3 (Learning Tools
+Interoperability) launches and Deep Linking (Canvas&#39;s activity picker) with the ltijs 7 library, and both kinds of
+visitor become one <code>Principal</code> (the server&#39;s record of who a request acts for). Canvas and Feide are tested only
+against the mock platform in <code>tools/mock-platform</code> (limitation 5). The web app (<code>apps/web</code>, Next.js served inside
+Express) has the activity pages, the publish flow with the check before publishing and the Canvas page <code>/app/play</code>,
+styled with HVL&#39;s design tokens (<code>packages/design-tokens</code>); the server injects the HVL H5P theme
+(<code>packages/hvl-h5p-theme</code>) into the H5P player and editor pages. The læringsdesign (learning design) studio (spec 04)
+has the public guide and pattern catalogue on <code>/laeringsdesign</code>, with ALU&#39;s texts loaded from <code>content/</code> and checked
+by <code>npm run content:check</code>; nine patterns that create a draft activity with marked guidance (<code>⟦…⟧</code>, rule
+V-PLACEHOLDER); the <strong>Læringsdesign</strong> («Learning design») tab with outcomes, rationale, time and purpose, and the
+alignment planner; co-authors, the content bank and copies on the <strong>Deling</strong> («Sharing») tab; and the pedagogisk mappe
+(teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
+limitation 16). Its Canvas side is built in part: «Lag ny aktivitet» («Create a new activity») in Canvas&#39;s activity
+picker opens the studio in the portal in a new tab. The link is offered only where the server&#39;s settings let that
+Canvas link its accounts to Feide accounts and the web app runs; in HVL&#39;s Canvas that waits for a test launch to
+confirm that the launch field <code>feide_login</code> carries the teacher&#39;s Feide user ID (Q4, D-201). The content bank in the picker and copying an activity in <code>/app/play</code> are not built (limitation 20). A learner&#39;s results travel from the
+player page through the xAPI bridge to the server, and formative scores go to Canvas through the project&#39;s own AGS
+(Assignment and Grade Services) client: a background worker sends the scores waiting in PostgreSQL about every 15
+seconds. When Canvas asks it to slow down, answers with a server error or cannot be reached, the worker tries again
+later, at most eight attempts within 24 hours; a score Canvas refuses for another reason, or one that runs out of
+attempts, is marked failed, and an author can send it again from the <strong>Poeng til Canvas</strong> («Scores to Canvas») tab
+for up to 30 days, while its encrypted Canvas user ID is kept. A score whose grade column was deleted in Canvas is
+marked as such and is not sent again.
+Teachers see insight on an <strong>Innsikt</strong> tab, with groups under five hidden.
+The yearly purge, data-subject requests, database roles, the Docker image with a separate files origin and ClamAV,
+backups and the load harness complete the service. What only HVL can verify (limitation 23) is listed in the
+<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">hand-off index<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>; what changed when, with each check&#39;s output, is in <a href="#progress">PROGRESS.md</a>.</p>
 <hr>
-<h3 id="evaluator-guide--1-orientation-in-20-minutes" tabindex="-1">1. Orientation in 20 minutes</h3>
+<h3 id="evaluator-guide--1-orientation-in-25-minutes" tabindex="-1">1. Orientation in 25 minutes</h3>
 <p>Prefer a browser? <code>docs/site/index.html</code> holds the same documents as one searchable page, with a
-requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSite.mjs</code>.</p>
-<div class="table-wrap" role="region" aria-label="Table 1, 1. Orientation in 20 minutes" tabindex="0"><table><thead><tr>
+requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSite.mjs</code>. To look at the pages with sample
+data before reading anything, run <code>npm run preview:web</code> (the README&#39;s «Quick start»).</p>
+<div class="table-wrap" role="region" aria-label="Table 1, 1. Orientation in 25 minutes" tabindex="0"><table><thead><tr>
 <th scope="col">Minutes</th><th scope="col">Read</th><th scope="col">You will know</th></tr>
 </thead><tbody><tr>
 <td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/README.md" rel="noopener" class="ext">README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>What the service is and how the repository is organised</td></tr>
@@ -7497,32 +7603,36 @@ requirement explorer. Regenerate it with <code>node tools/spec-site/buildSpecSit
 <tr>
 <td>2</td><td><a href="#glossary">GLOSSARY</a></td><td>The Norwegian terms used in code and UI (<em>forarbeid</em>, <em>læringsutbytte</em>, …)</td></tr>
 <tr>
-<td>4</td><td><a href="#decisions">DECISIONS</a></td><td>What was decided, including where the build deliberately departs from the original plan, and why</td></tr>
+<td>4</td><td><a href="#decisions">DECISIONS</a>: D-001 to D-007</td><td>The first seven decisions, which much of the code rests on: Node.js 24; the pinned H5P server; defences against that server&#39;s unpatched flaw with uploaded files (SVG, Scalable Vector Graphics, images are now refused, D-155); library installation kept to admins; ltijs 7; Branching Scenario in place of Drag and Drop; and the two-tone focus ring. Search the log for any other decision number a page cites</td></tr>
 <tr>
-<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/apps/server/README.md" rel="noopener" class="ext">apps/server README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>How to run the server against the mock platform, what each folder does, and the start-up, Feide login, LTI launch and Deep Linking flows</td></tr>
+<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/apps/server/README.md" rel="noopener" class="ext">apps/server README<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: «Purpose» and «How to run»</td><td>What the server does and how to run it against the mock platform; its «Key flows» diagrams (start-up, Feide login, LTI launch, Deep Linking) are there when you need them</td></tr>
 <tr>
-<td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/content/README.md" rel="noopener" class="ext">content/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> <em>(from S5)</em></td><td>What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how <code>npm run content:check</code> catches mistakes; the review packet for ALU is <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td></tr>
+<td>3</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/README.md" rel="noopener" class="ext">assurance/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>For security and privacy reviewers: what HVL IT is asked to allow, what no person has reviewed yet, and where the threat model and the data protection impact assessment (DPIA) input are</td></tr>
+<tr>
+<td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/content/README.md" rel="noopener" class="ext">content/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how <code>npm run content:check</code> catches mistakes; the review packet for ALU is <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td></tr>
 <tr>
 <td>2</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/TRACEABILITY.md" rel="noopener" class="ext">TRACEABILITY<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a></td><td>Which requirements are planned, in code or tested</td></tr>
 </tbody></table></div>
-<p><strong>To see it run</strong> <em>(from S3; the web app and the real content types from S4)</em>: set up the services, the H5P files
-and <code>apps/server/.env</code> as for <code>npm start</code> (§3; <code>.env.example</code> already holds the mock&#39;s values and <code>WEB_APP=dev</code>),
-start <code>npm run mock:platform</code> in one terminal and run <code>npm start</code> in another. The mock Canvas home page
-(<code>http://127.0.0.1:4100/</code>) offers demo launches into the tool, and the start page (<code>http://localhost:3000/</code>)
-offers Feide login against the mock Feide. The Hub&#39;s seed packages are not in the repository (Q7, Q10), so install
-the real content types first: <code>npm run h5p:fetch-libraries</code>, then <code>npm run seed:libraries -- var/h5p-real/packages</code>
-(D-078). Then sign in (the mock Feide signs in its <code>author</code>), create an activity at <code>/aktivitet/ny</code>, save it and
-publish it from <strong>Sjekk og publiser</strong>; the mock Canvas can then launch it by the ID in its address
-(<code>/aktivitet/&lt;id&gt;</code>) or place it through Deep Linking. With <code>WEB_APP=prod</code>, run <code>npm run build</code> first. The e2e tests
-(<code>npm run test:e2e</code>) create their own activities and show the whole flows in a browser. Details:
+<p><strong>To see it run</strong>: set up the services, the H5P files and <code>apps/server/.env</code> as for <code>npm start</code> (§3; <code>.env.example</code>
+already holds the mock&#39;s values and <code>WEB_APP=dev</code>). The content-type packages from the H5P Hub (H5P&#39;s online registry
+of content types) are not in the repository (Q10), so install the ten real content types first:
+<code>npm run h5p:fetch-libraries</code> fetches them, and the libraries they need, from GitHub at the commits the project pins
+(mostly H5P&#39;s own repositories), then
+<code>npm run seed:libraries -- var/h5p-real/packages</code> installs them (D-078). Then start <code>npm run mock:platform</code> in one
+terminal and run <code>npm start</code> in another. The mock Canvas home page (<code>http://127.0.0.1:4100/</code>) offers demo
+launches into the tool, and the start page (<code>http://localhost:3000/</code>) offers Feide login against the mock Feide. Sign in (the mock Feide signs in
+its <code>author</code>), create an activity at <code>/aktivitet/ny</code>, save it and publish it from <strong>Sjekk og publiser</strong> («Check and
+publish»); the mock Canvas can then launch it by the ID in its address (<code>/aktivitet/&lt;id&gt;</code>) or place it through Deep
+Linking. With <code>WEB_APP=prod</code>, run <code>npm run build</code> first. The e2e tests (<code>npm run test:e2e</code>) create their own
+activities and show the whole flows in a browser. Details:
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/mock-platform/README.md" rel="noopener" class="ext">tools/mock-platform/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>.</p>
-<p><strong>The studio</strong> <em>(from S5)</em>: with the server running as above, <code>/laeringsdesign</code> shows the guide, the phase matrix and
+<p><strong>The studio</strong>: with the server running as above, <code>/laeringsdesign</code> shows the guide, the phase matrix and
 the pattern catalogue to anyone, signed in or not, and each pattern has a page <code>/laeringsdesign/monster/&lt;id&gt;</code> (for
-example <code>fa-video</code>). Signed in as the mock <code>author</code> (HVL staff), «Lag frå dette mønsteret» creates a draft and opens
-its <strong>Rediger</strong> tab; the activity page also has the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs. Give a few activities a
-course code, a phase and outcomes, then open <code>/laeringsdesign/planlegg</code> (the planner), list a published activity
-shared with HVL in the bank from its <strong>Deling</strong> tab and open <code>/laeringsdesign/innhaldsbank</code>, and choose activities
-on <code>/mappe</code> to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
+example <code>fa-video</code>). Signed in as the mock <code>author</code> (HVL staff), «Lag frå dette mønsteret» («Create from this
+pattern») creates a draft and opens its <strong>Rediger</strong> («Edit») tab; the activity page also has the <strong>Læringsdesign</strong>
+and <strong>Deling</strong> tabs. Give a few activities a course code, a phase and outcomes, then open <code>/laeringsdesign/planlegg</code>
+(the planner), list a published activity shared with HVL in the bank from its <strong>Deling</strong> tab and open
+<code>/laeringsdesign/innhaldsbank</code>, and choose activities on <code>/mappe</code> to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
 <code>npx playwright-core install chromium</code> (or <code>PDF_BROWSER_EXECUTABLE</code>), and, in a container that runs as root, the
 development-only <code>PDF_ALLOW_NO_SANDBOX=true</code> in <code>apps/server/.env</code> (D-096); without it the PDF button answers that the
 PDF is unavailable and points to the Markdown file, which always works. A banner on the studio pages says their
@@ -7875,6 +7985,28 @@ It is recorded in the conformance report as <a href="https://github.com/bobthebo
 <li><code>npm run build</code> when <code>apps/web</code> or a package under <code>packages/</code> changes, so that the built files CI compares are
 current.</li>
 </ul>
+</li>
+<li><p><strong>A change of comments only</strong> (D-206). When a step changes comments and documents and nothing else, the proof tool
+shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt; --allow docs/site/</code> (and
+<code>--allow tools/doc-lint/pointerRecord.json</code> when a pointer was re-recorded; the quick checks hold both generated
+files to the documents) reduces each changed source file to its code before and after, keeping the comments that
+steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code> and the like) as code, and the line of a
+comment that holds a marker a tool finds anywhere in it, such as <code>@vitest-environment</code>. It fails on any difference in the code. A blank line is layout and passes, except
+inside a string, a here-document or a YAML block scalar, after a line a backslash continues, or between a line-scoped
+directive such as <code>eslint-disable-next-line</code> and its code; in a test fixture and in YAML under <code>content/</code> the code
+must also stay on its line, so an added or removed blank line there fails. Spacing within a line of TypeScript or
+JavaScript is layout and passes; in the kinds read by line (CSS, shell scripts, YAML, Dockerfiles and the rest) a
+change of spacing within a line fails. It also fails on any change to a database migration, on an allowance list that
+rose, on a code file, or a Markdown file under <code>content/</code> or in a test fixture (which code reads), that was added,
+deleted or renamed, on a link or a changed file mode, and on a changed file it has no reader for unless <code>--allow</code>
+names it (<code>--allow</code> also lets such a file be added or deleted); a changed document is not compared but listed, whether
+it was added, deleted, renamed or edited, with the code that names it (<code>tools/doc-lint/README.md</code> describes it in
+full). Such a step gets the quick checks, the proof tool, <code>npx vitest run --project tools</code>,
+<code>npm run build</code>, the unit tests of each package it changes
+(<code>npx vitest run --project &lt;name&gt; --exclude &#39;**/*.int.test.ts&#39; --exclude &#39;**/*.browser*.test.ts&#39;</code>; the proof names
+the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
+changed document. The integration and browser suites are not run again here, since the code they run is
+unchanged. GitHub runs everything on its pull request.</p>
 </li>
 </ul>
 <p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
@@ -18833,6 +18965,181 @@ the editor names it; active surface never sends), <code>noScoreNotice.int.test.t
 deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
 and the probe <code>apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts</code>.</li>
 </ul>
+<h3 id="decisions--d-206--step-85-documents-a-first-time-reader-can-follow-comments-that-give-their-reason-instead-of-the-builds-history-and-a-check-whose-allowance-list-only-shrinks-doc-015-doc-016-amends-d-160-d-180" tabindex="-1">D-206 · Step 85: documents a first-time reader can follow, comments that give their reason instead of the build&#39;s history, and a check whose allowance list only shrinks (DOC-015, DOC-016; amends D-160, D-180)</h3>
+<ul>
+<li><strong>Context:</strong> On 2026-12-04 the owner passed on an outside review of the documentation and agreed to an adjusted
+version of it. The readers it has in mind did not follow the build: an HVL developer, an IT security reviewer, a
+Canvas administrator, the bachelor students who take the project on. What the repository showed them:<ul>
+<li>the README&#39;s status was a 40-line build diary of step, session and pull request numbers and dates, with
+roundabout phrases («results that reach the server when a phone hides the page»). The routine caused it: the step
+skill told each step to update «the README&#39;s status», and D-180&#39;s test held the README and the meeting brief to
+step counts, dates and «Steps 1–n are on <code>main</code>», so each step added a sentence;</li>
+<li>the README linked to a private page that nobody outside the project can open;</li>
+<li>the hand-off index and the meeting brief carried the same diary (when and in which step they were written, and a
+list of pull requests);</li>
+<li>code comments carried the build&#39;s history. In the comments of about 2,500 source files there were about 24
+mentions of who asked for or decided something, about 210 session labels, about 110 build step numbers and about
+360 dates;</li>
+<li>the comments also held about 4,900 decision numbers. Many follow a reason, which is fine; too often the number is
+the reason, and a newcomer would have to search a log of 9,900 lines for it;</li>
+<li>some file names have outlived their job: <code>removeDragQuestion.ts</code> now refuses seven kinds of piece.</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li><p><strong>Two rules</strong> in <code>docs/DOCUMENTATION-STANDARD.md</code>:</p>
+<ul>
+<li><a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>: public documents are written for a first-time reader. They describe what is there now; terms,
+abbreviations and Norwegian words are explained on first use; a decision or requirement number follows a plain
+statement and never stands alone; no link a reader outside the project cannot open; every claim is checked
+against the code. Dated history goes only in <code>PROGRESS.md</code> and this log.</li>
+<li><a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>: a code comment gives its reason in words. A decision number may follow the reason as a pointer to the
+full record, never replace it. A comment carries no build history: not who asked for or decided something, not
+the build session, step or pull request it came from, not the date it was decided or written. A date the code
+needs, such as a deadline, stays.</li>
+<li><a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s example of a TODO&#39;s reference no longer names a session, and the leftovers check no longer accepts a
+session label as a TODO&#39;s reference.</li>
+</ul>
+</li>
+<li><p><strong>The six entry pages rewritten</strong> for that reader: the README, the hand-off index, the meeting brief, the IT
+pack&#39;s index, and the server&#39;s and the web app&#39;s READMEs. The reviewers&#39; guide&#39;s opening and orientation are
+rewritten too; the guide stays on the allowance list below, since its other sections still hold history. The
+history documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39;
+column of delivery sessions (which says when a requirement was delivered) and the generated
+<code>docs/TRACEABILITY.md</code>.</p>
+</li>
+<li><p><strong>A twelfth document check, <code>build-history</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
+documents:</p>
+<ul>
+<li>wording that a request, decision or choice was the repository owner&#39;s (an activity&#39;s owner passes when written
+«the activity&#39;s owner» with «owner» on the same line as «activity&#39;s»; «owner» at the start of a wrapped line
+before a verb of deciding counts, and «the owner» with a past-tense verb of deciding counts whoever is meant);</li>
+<li>build session labels (S3 does not count when a storage cue stands beside it and no session cue does: a storage
+word in its clause, as in «the S3 bucket», or a stored thing kept in it, as in «files are stored in S3»; «the
+report is stored in S3» names no stored thing and counts; the session column of a requirement&#39;s heading does
+not count either);</li>
+<li>build step numbers (a step right after a flow name the check knows, such as «the login&#39;s step 2», «J1&#39;s step
+3» or «the runbook&#39;s step 14», does not count; after any other name, such as «the upload&#39;s step 12», a step of
+ten or more counts);</li>
+<li>pull request numbers;</li>
+<li>a date that says when something was decided, written or checked (a date passes when a word of limit, example
+or release stands among the three words before it, such as until, expires, deadline, before or released, or
+when a limit word such as expires, ends, deadline or due follows it in its clause; a deadline worded otherwise
+counts, so the limit is named with one of those words);</li>
+<li>a comment that holds nothing but a decision number;</li>
+<li>anywhere, a link to a private <code>claude.ai</code> page (an artifact, a session, a chat, a share or a project).</li>
+</ul>
+<p>The six entry pages above must have none. Every other file starts on <code>tools/doc-lint/build-history-allowance.json</code>
+with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
+fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
+done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
+code is a sample and passes: a backtick span, or the code of a fence tagged with a language the check lists (such
+as ts, bash, json, yaml, sql or mermaid). A fence that is untagged, tagged text or markdown, or tagged with a
+language not on the list (such as go) is read whole. A «#» or «//» comment inside a sample fence is read; a
+«/* */», «--» or «<!-- -->» comment there stays a sample. A private claude.ai link counts wherever it stands in a
+file the check reads, inside a sample too. The check judges words, not meaning: where they cannot tell the session S3 from the storage service, an activity&#39;s owner from the
+repository&#39;s, or a step of the build from a step of a procedure, <code>tools/doc-lint/README.md</code> names the limit, and
+review catches what it misses.</p>
+</li>
+<li><p><strong>D-180&#39;s test reduced</strong> (<code>tools/doc-lint/test/handoffFacts.test.mjs</code>). The README&#39;s and the brief&#39;s step counts,
+their dates, «Steps 1–n are on <code>main</code>» and the brief&#39;s decision ranges are no longer written, so their rules go.
+Still tested: the README&#39;s count of requirements; the hand-off index&#39;s ranges of decisions, open questions and DPIA
+residuals and its count of accessibility verdicts; the audit exceptions&#39; end dates; every file the hand-off pages
+name.</p>
+</li>
+<li><p><strong>The routine</strong> (<code>.claude/skills/hvl-step/SKILL.md</code>, and a CLAUDE.md section «Writing for a first-time reader»):
+a step&#39;s history goes only into <code>PROGRESS.md</code> and this log. The README and the hand-off pages are edited in place,
+and only when what the service does, or what HVL must do, changes.</p>
+</li>
+<li><p><strong>A proof tool for comment-only changes</strong>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>. It compares the base
+commit with the last commit as git stores them, never the working tree, so it speaks for what is pushed; it
+refuses to run while a tracked file has uncommitted changes, and when nothing changed. Each changed source file
+is reduced to its code at both commits: comments are removed, except those that steer a tool
+(<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code> and the like), which count as code, as does the line of
+a comment that holds a marker a tool finds anywhere in it, such as <code>@vitest-environment</code>. A text the reader
+cannot read for certain (an unclosed string, a template it cannot follow) is compared whole. Markdown that the
+server or a test reads as data (under <code>content/</code> and in test fixtures) is compared like code, and YAML under
+<code>content/</code> and fixtures keep their code on the same lines. Other documents are not compared: each is listed,
+whether it was added, deleted, renamed or edited, with the code that names it, so their tests can be run. It
+fails when the code differs, on any change to a database migration, when the allowance list rises above the
+base&#39;s, and on a code or data file that was added, deleted or renamed, a changed file mode, a link, a submodule
+pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader for. <code>--allow &lt;path&gt;</code> lets a
+named file or folder that it has no reader for change, added or deleted included, unless it is a migration, the
+allowance list, a link, a submodule pointer or a file whose mode changed; a file it can read is always compared.
+It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and <code>.env.example</code>.</p>
+</li>
+<li><p><strong>The clean-up, steps 86–94.</strong> Steps 86–93 rewrite the comments folder by folder, then the documents still on the
+list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
+Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
+request, steps 90–93 the next, and step 94 goes alone.</p>
+</li>
+<li><p><strong>The check for a comment-only step (amends D-160 and the reviewers&#39; guide §5.2).</strong> A step whose source changes
+the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests, <code>npm run build</code>
+for the web app and the packages, the unit tests of each changed package (some unit tests read comments as text)
+and the tests of the code the proof names for a changed document. The integration and browser suites are not run
+again here: the code they run is unchanged. GitHub runs everything on each pull request, as before.</p>
+</li>
+<li><p><strong>How the work is done (the owner&#39;s approval, 2026-12-04).</strong> Helpers work in parallel; each helper that changes
+files works in its own git worktree on its own files, and the results are brought together and checked as a whole
+before a commit. Facts for the new pages are checked in the code before they are written, and a panel of readers
+new to the project and skeptics of each claim reviews the result.</p>
+</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li>banning decision numbers in comments: most follow a reason and lead to the full record;</li>
+<li>rewriting every comment by hand in this step: too large to review in one pull request, so it is split by folder;</li>
+<li>a check without an allowance list: it would fail on hundreds of places at once;</li>
+<li>keeping D-180&#39;s rules for the README: they are what made it a diary;</li>
+<li>leaving the tests out of the clean-up: a test&#39;s comments are read by the next developer too.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong> <code>npm run doc:lint</code> runs 12 checks; the specification has 137 requirements; each clean-up step
+lowers the allowance list; the README changes only when the service or HVL&#39;s tasks change. A step&#39;s history written
+into the README, an entry page or a new code comment now fails the check.</li>
+<li><strong>Test:</strong> <code>[DOC-015]</code> and <code>[DOC-016]</code> in the build-history tests (<code>buildHistory*.test.mjs</code>) under <code>tools/doc-lint/test/</code> (each form found in a
+sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
+the <code>commentOnly</code> tests under <code>tools/doc-lint/test/</code> and the tests of each reader there (a change of comments only
+passes; a changed line of code, a removed <code>@ts-expect-error</code>, a changed migration, a raised allowance and
+uncommitted changes fail); <code>tools/doc-lint/test/handoffFacts.test.mjs</code> as reduced.</li>
+</ul>
+<h3 id="decisions--d-207--cross-spawns-third-windows-only-advisory-accepted-as-in-d-178-and-d-203-sec-007" tabindex="-1">D-207 · cross-spawn&#39;s third Windows-only advisory accepted as in D-178 and D-203 (SEC-007)</h3>
+<ul>
+<li><p><strong>Context:</strong> on 2026-12-05 the advisory check (<code>npm run check:audit</code>) failed in step 85&#39;s quick checks on
+GHSA-w3gc-668g-rf8f, rated high, which GitHub&#39;s advisory database reviewed on 2026-12-04, after the last pull
+request&#39;s run had passed; every pull request fails the check until it is handled. cross-spawn 7.0.0 to 7.1.0 lets a
+command be injected on Windows when the command it is given is not a plain program name or path (it holds a double
+quote, a space, a tab, <code>,</code>, <code>;</code> or <code>=</code>, or ends in white space), or when <code>PATHEXT</code> is passed in the child&#39;s
+environment: the arguments are then escaped for a plain program while <code>cmd.exe</code> runs a batch file, so an attacker
+who shapes an argument can run a command. It is the same cross-spawn 7.0.6 as D-178&#39;s and D-203&#39;s, through eslint
+(development only) and prisma&#39;s <code>@prisma/dev</code> (by <code>foreground-child</code>). Step 85 touches neither package; its pull
+request handles the advisory, as steps 83 and 84&#39;s handled D-203.</p>
+</li>
+<li><p><strong>Decision (SEC-007):</strong> the advisory gets D-178&#39;s exception, to the same date, 2027-01-31.</p>
+<ul>
+<li>It needs Windows; the service, GitHub&#39;s runners and the development container run Linux.</li>
+<li>The calls here do not meet its condition even on Windows: eslint gives cross-spawn only plain program names
+(<code>npx</code> for <code>--inspect-config</code>; <code>npm</code>, <code>npx</code> or <code>node</code> for <code>--init</code>, <code>--mcp</code> and <code>--env-info</code>, which a developer
+types and no script runs) and sets no <code>PATHEXT</code>, and <code>@prisma/dev</code> loads only <code>foreground-child</code>&#39;s signal proxy,
+not its spawning (D-178).</li>
+<li>No code here hands cross-spawn an argument from outside.</li>
+</ul>
+<p>The fix is in 7.1.1 (2026-11-28) and 7.1.2 (2026-11-29), both inside the 7-day wait for a new release (D-163) on
+this date. eslint and <code>foreground-child</code> both ask for <code>^7.0.6</code>, so Dependabot&#39;s 7.1.x update fits their ranges and
+ends all three exceptions; it is taken by its usual review before they end. R-11 in <code>PROGRESS.md</code> covers the three
+advisories.</p>
+</li>
+<li><p><strong>Rejected:</strong> cross-spawn 7.1.2 now (inside the wait, D-163); an <code>overrides</code> entry in <code>package.json</code> (not needed:
+the fix is inside the range both parents ask for).</p>
+</li>
+<li><p><strong>Consequences:</strong> nothing changes in the service or its image. cross-spawn 7.0.6 stays in the image&#39;s production
+set, through <code>@prisma/client</code>, <code>prisma</code>, <code>@prisma/dev</code> and <code>foreground-child</code>, as the SBOM lists it; what the
+service runs loads only <code>foreground-child</code>&#39;s signal proxy, never its spawning (D-178). The hand-off index and the
+meeting brief name three advisories that end on 2027-01-31.</p>
+</li>
+<li><p><strong>Test:</strong> <code>npm run check:audit</code> passes; the exception rules&#39; tests (<code>tools/dependency-check/test/</code>) and
+<code>tools/doc-lint/test/handoffFacts.test.mjs</code> pass.</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -18864,9 +19171,11 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>IM</td><td>Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P&#39;s editor and player, dependency and check updates, the browser&#39;s own dialogs, the phone&#39;s text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity&#39;s write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner&#39;s mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers&#39; pointers to a file and line (step 75)</td><td>The spec a step names</td><td>✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75)</td></tr>
 <tr>
-<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-03; D-195 onwards; steps 76–80 and 82 done, on <code>main</code> since pull requests #67, #68 and #69; 81 built in pull request 4, after row CA, with the picker&#39;s warning of D-205)</td></tr>
+<td>CO</td><td>Carried over and asked for after the old app (April 2026) was read again, the owner&#39;s plan of 2026-12-03, steps 76–82: a teacher&#39;s <code>.h5p</code> file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82)</td><td>The spec a step names</td><td>✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on <code>main</code> since pull requests #67, #68, #69 and #71)</td></tr>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
+<tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; step 85 in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -18904,11 +19213,11 @@ brings the new activity back to the picker&#39;s list (D-201); and step 84, the 
 acceptance checklist&#39;s step C6 (<code>docs/handoff/canvas-studio.md</code>). The same pull request handles the two
 advisories that turned <code>main</code> red on 2026-12-04 (D-203).</li>
 <li><em>Pull request 5 is done (#70, merged on 2026-12-04).</em></li>
-<li><em>Now, pull request 4 (one full gate, D-204 and D-205):</em> step 81, the pieces inside a «Kolonne»: a register of
-every piece the six types that hold pieces offer, held by a test; Memory Game, Timeline, Iframe Embedder and
-«Finn klikkpunktet» tested in a round; by the owner&#39;s choice, «Minnespel» offered and the other three refused,
-named as the editor names them. With it, the Canvas picker&#39;s warning for a «Kurspresentasjon» that sends no
-score (seen in step 78). HVL&#39;s Panopto address had not come (Q39), so Panopto waits.</li>
+<li><em>Pull request 4 is done (#71, merged on 2026-12-04; D-204 and D-205):</em> step 81, the pieces inside a «Kolonne»: a
+register of every piece the six types that hold pieces offer, held by a test; by the owner&#39;s choice after a test
+round, «Minnespel» offered and Timeline, Iframe Embedder and «Finn klikkpunktet» refused, named as the editor
+names them; and the Canvas picker&#39;s warning for a «Kurspresentasjon» that sends no score. HVL&#39;s Panopto address
+had not come (Q39), so Panopto waits.</li>
 <li><em>After pull request 4, proposed for a later step:</em> the pieces the register marks <code>untested</code> (offered, never
 tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt&#39;s rule,
 which counts every «Kurspresentasjon» as able to send a result
@@ -18928,6 +19237,29 @@ editor (404); a publish-check rule for an audio file at an outside address.</li>
 <li><em>Seen in step 78, proposed for a later step:</em> the YouTube finding of step 77 writes «undervisinga» where the rest
 of the app writes «undervisning» (for the language advisers with the rest of the Nynorsk). (The picker&#39;s warning
 for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-205.)</li>
+</ul>
+</li>
+<li><strong>Documents for a first-time reader (approved by the owner on 2026-12-04, D-206, row DO):</strong><ul>
+<li><em>Step 85, in its pull request (the full gate passed here):</em> the README, the hand-off index, the meeting brief,
+the IT pack&#39;s index, the server and web READMEs and the Evaluator Guide&#39;s introduction rewritten to describe the
+present; the rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> in the documentation standard, CLAUDE.md §7 and the step routine; the
+document check «build-history» with its allowance list; <code>npm run check:comment-only</code>; the hand-off figures test
+reduced to what the pages still state.</li>
+<li><em>After step 85 is merged, the comment clean-up, comments and wording only:</em> steps 86–89 (the server&#39;s code) in
+one pull request, then steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
+documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
+the tools tests, the build, the changed packages&#39; unit tests and the tests the proof names; GitHub runs everything.</li>
+<li><em>Step 94, the renames,</em> starts with a list of names for the owner to choose from.</li>
+<li><em>Seen in step 85, proposed for a later step:</em><ul>
+<li>the end-to-end test «the formative notice closes» (<code>e2e/deepLinking.e2e.test.ts</code>) can click before the
+picker&#39;s deferred script has attached its handler; it is to wait until the frame&#39;s document is complete, with
+the three-way runs;</li>
+<li>two places with build history in Norwegian, which the check does not read (it reads English): <code>SECURITY.md</code>
+lines 12–13 and <code>docs/testing/rapportere-problem.md</code> line 7, for step 93;</li>
+<li><code>cross-spawn</code> 7.1.1 or later, which arrives after the D-163 wait, ends all three of its exceptions (D-178,
+D-203, D-207).</li>
+</ul>
+</li>
 </ul>
 </li>
 <li><strong>Asked for by the owner on 2026-12-03:</strong> from 2026-12-09, a fresh review of the code written since pull request
@@ -20085,7 +20417,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
-<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, and a high one for arguments on Windows (2026-12-04); both accepted until 2027-01-31 (D-178, D-203)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
+<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three accepted until 2027-01-31 (D-178, D-203, D-207)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
 </tbody></table></div>
 <h3 id="progress--session-log" tabindex="-1">Session log</h3>
 <p>Append one entry per session: date, session, what was done, gate output, and any decisions added.</p>
@@ -26331,6 +26663,195 @@ the traceability file and the spec site were regenerated, and <code>npm run doc:
 <code>npm run spec:trace -- --check --done-through=S6</code>, <code>node tools/spec-site/buildSpecSite.mjs --check</code>,
 <code>npm run format:check</code> and <code>npx vitest run --project tools</code> were run once more and passed.</p>
 </li>
+<li><p><strong>2026-12-05 · Step 85 (D-206, D-207; DOC-015, DOC-016, DOC-013, NFR-004, SEC-007): documents a first-time reader
+can follow, a check that keeps the build&#39;s history out of them, and a proof tool for comment-only changes</strong> — the
+first step of row DO, approved by the owner on 2026-12-04 together with the clean-up steps 86–94.</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for the last pull request (#71, step 81):</strong> on its last commit <code>e8ef0cd</code>, «Session gate» (CI,
+run 47386444498), the Docker check (47386444576) and CodeQL (47386437427) passed; the owner merged it as
+<code>9391ab4</code>, where CI (47393386930), the Docker check (47393386987) and CodeQL (47393386165) passed again.</p>
+</li>
+<li><p><strong>The need.</strong> The README&#39;s status had grown into a 40-line build diary of step numbers, pull request numbers,
+session labels and dates, because the step routine told every step to add to it and a test held the README to
+step counts. It linked to a private page nobody outside the project can open. The hand-off index and the meeting
+brief carried the same diary text. Code comments carried the build&#39;s history too (about 24 «the owner&#39;s decision»
+phrases, 210 session labels, 110 step numbers and 360 dates when the plan was written), and many gave a decision
+number where the reason should be. The readers in mind are an HVL developer, an IT security reviewer, a Canvas
+administrator and the students who take the project on.</p>
+</li>
+<li><p><strong>What changed.</strong></p>
+<ul>
+<li><em>The six entry pages, rewritten for a first-time reader</em> (the README, the hand-off index, the meeting brief,
+the IT pack&#39;s index, and the server&#39;s and the web app&#39;s READMEs), and the reviewers&#39; guide&#39;s opening and
+orientation. The README has a quick start with the exact commands, a short current status without build
+numbers, terms and abbreviations explained on first use, and a documentation map grouped by reader. The private
+link is gone. Every factual claim on the new pages was checked against the code first (see «How the work was
+done»).</li>
+<li><em>The writing rules:</em> a CLAUDE.md section «Writing for a first-time reader» (§7); <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> (documents for a
+first-time reader) and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> (a comment gives its reason in words and carries no build history) in
+<code>docs/DOCUMENTATION-STANDARD.md</code>, so the specification has 137 requirements; <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s TODO example no longer
+names a session, and the leftovers check no longer accepts a session label as a TODO&#39;s reference. The step
+routine (<code>.claude/skills/hvl-step/SKILL.md</code>) no longer appends to the README: a step&#39;s history goes only to
+this file and the decision log.</li>
+<li><em>A twelfth document check, <code>build-history</code></em> (<code>npm run doc:lint</code>): it counts the repository owner&#39;s decisions,
+requests and choices, build session labels, build step numbers, pull request numbers, dates that say when
+something was decided, written or checked, comments that hold only a decision number, and private <code>claude.ai</code>
+links, in code comments and in documents. The six entry pages must hold none. Every other file is held to its
+count on <code>tools/doc-lint/build-history-allowance.json</code> (587 files; 1,943 counts: 935 dates, 629 session labels,
+223 step numbers, 92 phrases crediting the owner and 64 pull request numbers), which may only shrink: the check
+fails on a count above it and on a count below it, and <code>npm run doc:history-allowance</code> lowers it. The
+history documents (this file, the decision log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39; column of
+delivery sessions and the generated files) are outside it. Where words cannot tell the storage service S3 from
+the third session, an activity&#39;s owner from the repository&#39;s, or a step of the build from a step of a
+procedure, the tool&#39;s README names the limit.</li>
+<li><em>D-180&#39;s test reduced</em> (<code>tools/doc-lint/test/handoffFacts.test.mjs</code>): the README&#39;s and the brief&#39;s step counts,
+dates and decision ranges are no longer written, so their rules went; a new test refuses a step or pull request
+number on an entry page.</li>
+<li><em>A proof tool for the clean-up steps</em>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>: it compares each
+changed file at the base and at the last commit, from git&#39;s own objects, after removing its comments (those
+that steer a tool count as code), and fails on any other difference. It reads TypeScript and JavaScript, CSS,
+shell, Dockerfiles, YAML, Prisma schemas, SQL and <code>.env.example</code>; it fails on a changed migration, a raised
+allowance list, an added, deleted or renamed code file and a file it cannot read; it lists each changed
+document with the code that names it.</li>
+</ul>
+</li>
+<li><p><strong>How the work was done (ultracode, the owner&#39;s approval of 2026-12-04).</strong> Each file-changing helper worked in
+its own git worktree on its own files; I merged their branches and checked the whole. The runs: a fact check of
+every claim the new pages would make, each with a skeptic (16 agents); the build of the check and the proof tool,
+tests first (8); the entry pages (8); a review panel of three newcomer readers, claim skeptics and a verified code
+review (27); the page fixes, each checked by an independent reader (28); four rounds of fixes to the two tools
+(4, 8, 4 and 4, then 4 and 4); a code and security review of the final tools diff from seven angles, each
+finding verified by a second agent (45); its fixes in two rounds, each group checked by an independent agent
+(16, then 10); and a last check of every sentence of the tool&#39;s README, D-206 and the reviewers&#39; guide&#39;s §5.2
+line against the code (3).</p>
+</li>
+<li><p><strong>Tests first</strong> (each run on the code before its change, then passing after):</p>
+<ul>
+<li>the check&#39;s first build: its form tests 67 failed and 48 passed, and the proof&#39;s reader tests 23 failed and 2
+passed (their modules did not yet exist or did not yet read the form);</li>
+<li>the panel&#39;s check fixes: 67 failed, 213 passed; the proof&#39;s fixes: its git tests 21 failed and 13 passed, its
+readers&#39; tests 27 failed and 8 passed;</li>
+<li>round D (allowance findings and the check&#39;s remaining forms): 47 of 469 failed; the SQL and <code>.env.example</code>
+readers: 29 failed, 36 passed; the owner verbs, S3 and upstream reading: 28 of 121 failed, and on its re-fix 26
+of 68; the last dates and version lines: 9 of 136;</li>
+<li>the review&#39;s fixes, first round: the readers of scripts, CSS, Prisma and YAML 7 of 21 failed; the readers of
+shell, Dockerfiles, SQL and <code>.env.example</code> 9 failed; the proof&#39;s git and verdict code 11 failed; the check&#39;s new
+tests failed at the base; after each group&#39;s checker asked for more, 8 of 32, 3 of 4 and 2 (the shell and
+Dockerfile readers&#39; fixer first reproduced each finding with a sample run); the final round: 7 failed and 24
+passed, all 5 failed, 8 failed and 2 failed;</li>
+<li><code>handoffFacts.test.mjs</code> failed on the README before the rewrite, and the check failed on the README, the
+hand-off index and the brief.</li>
+</ul>
+</li>
+<li><p><strong>Reviews.</strong></p>
+<ul>
+<li><em>The review panel</em> (27 agents): three readers new to the project (an HVL developer, an IT security reviewer, a
+bachelor student) read the new pages cold and named what they could not follow; skeptics tried to refute each
+factual claim against the code; the code review of the two tools, each finding verified. Every point was fixed
+in the pages or the tools, and the fixed pages were read again by an independent checker.</li>
+<li><em>Code review and security review of the final tools diff</em> (45 agents, seven angles): 38 findings, 36 confirmed
+by their verifiers, merged into 32. Security found one, the same as a code finding: a Dockerfile&#39;s <code># syntax</code>
+line behind a <code>#!</code> line was read as a comment. All 32 are fixed: 27 in the code, each with a test that failed
+first, and five by stating in the tool&#39;s README and in D-206 a limit that the words of a comment cannot settle.
+Each group&#39;s fix was read by an independent checker, which also ran mutation checks on the new tests.</li>
+<li>The security review also says no code that runs in the service changed: the step changes documents, tools
+under <code>tools/doc-lint</code> and their tests.</li>
+</ul>
+</li>
+<li><p><strong>Browser tests:</strong> none new or changed, so the three-way rule does not apply. <strong>Screenshots:</strong> none; no page
+changes.</p>
+</li>
+<li><p><strong>Accessibility run (D-180):</strong> the step is a full-gate step, so the whole suite ran: 726 passed in 31 files,
+recorded in the report on <code>40a69d0</code> with a clean tree.</p>
+</li>
+<li><p><strong>Documents.</strong> D-206, written first (amends D-180 and D-160 §5.2); <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a> and <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>&#39;s example;
+CLAUDE.md §7 and its check line; the step routine; the reviewers&#39; guide&#39;s §5.2 line for a change of comments
+only; <code>tools/doc-lint/README.md</code>; the six entry pages; the status row DO and «Planned next». D-207 with its
+exception in <code>tools/dependency-check/audit-exceptions.json</code>, the hand-off index, the meeting brief, the Lumi path
+page, row 14 of <code>docs/assurance/compared-with-h5p.md</code> and risk R-11.</p>
+</li>
+<li><p><strong>Check: the full gate</strong> (D-160): a new check and a new check script are «a check itself». The long runs ran on
+the committed code in two parts (<code>40a69d0</code> and <code>6f7fce8</code>, which changed only the accessibility report), as in
+the entry before; the quick checks ran on the final commit (<code>b323e81</code>). The Docker check failed on its first run
+for lack of disk space in this container («no space left on device» while the image was built); after build
+caches were freed it passed in 202 s. The quick checks first failed twice on the final commits: ESLint read the
+helpers&#39; leftover git worktrees under <code>.claude/worktrees/</code> as more TypeScript projects and reported parse errors
+in them (they were removed once their branches were merged; nothing in the repository changed), and
+<code>npm run check:audit</code> found a new advisory (below).</p>
+<p>One end-to-end test this step does not touch failed once: in <code>e2e/deepLinking.e2e.test.ts</code>, «the formative
+notice closes» found the notice still showing a second after the click. It passed twice when its file was run
+alone (2 passed each time). The cause is in the test: the picker&#39;s scripts load with <code>defer</code> at the end of the
+page (<code>apps/server/src/http/pages/htmlPage.ts</code>), while the notice is in the server&#39;s HTML, so the test can click
+the button before <code>deepLinkPicker.js</code> has attached its handler; under load the click lands first and does
+nothing. No file the test runs changed in this step. A fix (wait until the frame&#39;s document is complete before
+the click, with the three-way runs) is proposed for a later step.</p>
+<p><strong>A new advisory during the quick checks (D-207).</strong> <code>npm run check:audit</code> failed on GHSA-w3gc-668g-rf8f, a third
+Windows-only advisory in <code>cross-spawn</code> (command injection on Windows when the command is not a plain program
+name, or when PATHEXT is passed). D-207 accepts it until 2027-01-31 on the grounds of D-178 and D-203: the
+service runs on Linux, and every caller gives a plain program name with no outside value. The fix is in 7.1.1 and
+7.1.2, which both parents already allow, so it comes with the D-163 wait. The hand-off index, the meeting brief,
+the Lumi path page, row 14 of <code>docs/assurance/compared-with-h5p.md</code> and risk R-11 now count three advisories.</p>
+<p><strong>A last check of the tool&#39;s description.</strong> Three agents read every sentence of <code>tools/doc-lint/README.md</code>,
+D-206, the reviewers&#39; guide&#39;s §5.2 line and the CSS reader&#39;s header against the code, with harmless sample runs
+(69 statements). They found 22 untrue or unclear, each shown by a sample: for example, the README said every
+doc-lint check skips the generated folders (two do not), that a blank line is layout everywhere outside strings
+(not after a line a backslash continues, among the lines a directive reaches, or in a Dockerfile&#39;s parser
+directives), and D-206 said «stored in S3» passes whatever is stored. Each was corrected to what the code does.
+Running the proof on that correction showed one more thing: a comment clean-up regenerates the spec site, an
+HTML file the proof has no reader for, so the run instructions now give <code>--allow docs/site/</code>.</p>
+<p>Failures this container always has: five server files, four that need a privileged database and one the seccomp
+PDF sandbox (<a class="req-ref" href="#r-DATA-010"><code>DATA-010</code></a>, <a class="req-ref" href="#r-DATA-007"><code>DATA-007</code></a>, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a>), and the end-to-end file <code>learnerDataRights</code> (the same
+database); they pass on GitHub. Output:</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 95, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0 (after the worktrees were removed, see above)
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         12 checks passed; file-size passed
+$ npm run pointers:check                             every pointer to a file and line points at its recorded text
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 453 production packages compatible
+$ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                     2 dev containers by digest
+$ npm run check:audit                                5 high/critical advisories, all covered by reviewed exceptions
+                                                     (after D-207, see above)
+$ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry, see below)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project web                       942 passed (140 files)
+$ npx vitest run --project api-contract              131 passed (17 files)
+$ npx vitest run --project tools                     1798 passed (177 files) (after this entry, see below)
+$ npx vitest run --project design-tokens             331 passed (8 files)
+$ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+$ LIVE_TARGET=mock npm run test:live                 36 passed
+$ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                     upstream as pinned; 4 pins not proven from this container; to
+                                                     watch: @lumieducation/h5p-server 11.0.4 (we pin 10.0.4), H5P
+                                                     Core moodle-1.28.2 (we pin 1.28.0), Scorecard v2.6.0 (we pin
+                                                     v2.5.0), the three cross-spawn exceptions end in 57 days
+$ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 202 s (after build caches
+                                                     were freed; the first run stopped for lack of disk space)
+$ npm run a11y:report -- --run                       726 passed (31 files); recorded on 40a69d0 (clean)
+$ npm run a11y:report -- --check                     exit 0 (after the run above)
+$ npm run test:e2e                                   50 passed, 1 skipped; 1 failed in 2 files: learnerDataRights
+                                                     (needs the privileged database; passes on GitHub) and the
+                                                     deepLinking race above, which passed twice when run alone
+$ npx vitest run --project server                    27635 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                     database (four files) and the seccomp PDF sandbox (taggedPdf),
+                                                     limits of this container (DATA-010, DATA-007, MAPPE-004)</code></pre>
+<p>The checks that read the documents ran last, with the documents of this entry. After the output was pasted here,
+the traceability file and the spec site were regenerated. The new lines in «Planned next» moved 71 of the papers&#39;
+pointers into this file by eight lines, and <code>npm run pointers:fix</code> re-pointed them. Then <code>npm run doc:lint</code>,
+<code>npm run pointers:check</code>, <code>npm run spec:trace -- --check --done-through=S6</code>,
+<code>node tools/spec-site/buildSpecSite.mjs --check</code>, <code>npm run format:check</code> and <code>npx vitest run --project tools</code> were
+run once more and passed.</p>
+</li>
 </ul>
 
 </section>
@@ -26422,9 +26943,12 @@ licence. Its <code>README.md</code> (source, licence, changes, checksum) must st
 
 </section>
 <section class="view doc" id="glossary" aria-labelledby="glossary-h">
-<h2 id="glossary-h" tabindex="-1">Glossary</h2>
-<p>Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in brackets where it differs. Code
-uses the key in <code>monospace</code> (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</p>
+<h2 id="glossary-h" tabindex="-1">Glossary: Norwegian words, screen labels and technical terms</h2>
+<p>This glossary explains the words a reader new to HVL Interaktiv meets in its pages, code and documents: Norwegian
+terms from HVL and Norwegian higher education, the service&#39;s own screen labels, and the English technical terms of
+H5P, Canvas and LTI, sign-in, security and privacy. Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in
+brackets where it differs, and with their meaning in English. Where code names a thing by a Norwegian term, the key is
+shown in <code>monospace</code>: code keeps Norwegian domain terms in their Norwegian form (<a class="req-ref" href="#r-DOC-009"><code>DOC-009</code></a>).</p>
 <h3 id="glossary--hvl-and-norwegian-higher-education" tabindex="-1">HVL and Norwegian higher education</h3>
 <div class="table-wrap" role="region" aria-label="Table 1, HVL and Norwegian higher education" tabindex="0"><table><thead><tr>
 <th scope="col">Term</th><th scope="col">Code key</th><th scope="col">Meaning</th></tr>
@@ -26627,7 +27151,9 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <tr>
 <td><strong>xAPI statement</strong></td><td>An &quot;actor – verb – object – result&quot; record emitted by H5P when a learner interacts.</td></tr>
 <tr>
-<td><strong>LTI 1.3 / LTI Advantage</strong></td><td>1EdTech standard for launching tools from an LMS. <em>Advantage</em> adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning.</td></tr>
+<td><strong>Canvas</strong></td><td>HVL&#39;s learning platform, or learning management system (LMS), made by Instructure: where courses, modules, assignments and the gradebook live.</td></tr>
+<tr>
+<td><strong>LTI 1.3 / LTI Advantage</strong></td><td>Learning Tools Interoperability: the 1EdTech consortium&#39;s standard by which a learning platform such as Canvas opens an outside tool (a <em>launch</em>) and tells it who the user is. <em>Advantage</em> adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning.</td></tr>
 <tr>
 <td><strong>Platform / Tool</strong></td><td>In LTI, Canvas is the <em>platform</em> and HVL Interaktiv is the <em>tool</em>.</td></tr>
 <tr>
@@ -26658,6 +27184,8 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <td><strong>Groups API (Feide)</strong></td><td>Feide&#39;s API for a user&#39;s groups: <code>GET https://groups-api.dataporten.no/groups/me/groups</code> with the user&#39;s access token. The organisation group <code>fc:org:&lt;realm&gt;</code> carries <code>membership.affiliation</code> (e.g. <code>employee</code>, <code>student</code>); FS course groups look like <code>fc:fs:fs:emne:&lt;realm&gt;:&lt;code&gt;:&lt;version&gt;</code>. Roles are computed from it at login; if the call fails, the login fails (<a class="req-ref" href="#r-AUTH-002"><code>AUTH-002</code></a>, D-054).</td></tr>
 <tr>
 <td><strong>Login transaction</strong></td><td>One Feide login in progress: its <code>state</code>, <code>nonce</code>, PKCE verifier and checked return path, kept in Redis for at most 10 minutes and bound to the browser by the <code>__Host-hvli_login</code> cookie. The callback consumes it once, so a callback replayed or forced on another browser completes no login (D-057).</td></tr>
+<tr>
+<td><strong>Portal</strong></td><td>HVL Interaktiv&#39;s own web pages outside Canvas, where people sign in with Feide: the studio, the activity pages, and an activity shared by its link (<a class="req-ref" href="#r-PROD-006"><code>PROD-006</code></a>).</td></tr>
 <tr>
 <td><strong>Portal session</strong></td><td>The server-side session after a Feide login: a Redis record behind the opaque <code>__Host-hvli_sid</code> cookie (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code>), ended by logout, after 2 hours without a request or 12 hours after login. It holds the user ID, roles, learnerKey, CSRF token and the encrypted Feide ID token, never a name or Feide ID (<a class="req-ref" href="#r-AUTH-003"><code>AUTH-003</code></a>, D-057).</td></tr>
 <tr>
@@ -26715,7 +27243,7 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 <tr>
 <td><strong>Hand-off index</strong></td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/README.md" rel="noopener" class="ext">docs/handoff/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: the entry point for HVL&#39;s bachelor students (spring 2027): what is done, what needs HVL, what passes to them with a design note each, and the riskiest modules to review first (D-101).</td></tr>
 <tr>
-<td><strong>Upstream draft</strong></td><td>A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/upstream/README.md" rel="noopener" class="ext">docs/upstream/<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> for the owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112).</td></tr>
+<td><strong>Upstream draft</strong></td><td>A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/upstream/README.md" rel="noopener" class="ext">docs/upstream/<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> for the repository owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112).</td></tr>
 <tr>
 <td><em><strong>Sak</strong></em> / <em><strong>etikett</strong></em> (GitHub issue / label)</td><td>How a pilot tester reports a problem: a GitHub issue opened through one of two Nynorsk forms, <em>Feil</em> (a fault) or <em>Barriere for universell utforming</em> (an accessibility barrier), never with personal data; labels mark its type, severity (<em>alvor 1: kritisk</em>, <em>alvor 2: UU-barriere</em>, <em>alvor 3: kosmetisk</em>) and status, for example <em>treng HVL-test</em> (only HVL can re-test it: its Canvas, Feide, a device or a screen reader). Security problems go privately through <code>SECURITY.md</code> (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/testing/rapportere-problem.md" rel="noopener" class="ext">testing/rapportere-problem.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>, D-101&#39;s amendments).</td></tr>
 <tr>

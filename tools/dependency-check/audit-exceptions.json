@@ -26,5 +26,12 @@
     "decision": "D-203",
     "expires": "2027-01-31",
     "mitigation": "Argument injection on Windows through backslashes before a double quote: the same Windows-only command line as GHSA-ghv9-86vm-4v8m (D-178). No code here hands cross-spawn an argument from outside (eslint's --inspect-config and --env-info, which a developer types; @prisma/dev loads only foreground-child's signal proxy), and the service, CI and the development container run Linux. The fixed 7.1.2 is 5 days old, inside the 7-day wait (D-163); taken through Dependabot with GHSA-ghv9's fix, before this date (D-203)."
+  },
+  {
+    "advisory": "GHSA-w3gc-668g-rf8f",
+    "package": "cross-spawn",
+    "decision": "D-207",
+    "expires": "2027-01-31",
+    "mitigation": "Command injection on Windows when the command given to cross-spawn is not a plain program name or path, or PATHEXT is passed in the child's environment: the same Windows-only command line as GHSA-ghv9-86vm-4v8m (D-178). eslint gives cross-spawn only plain program names (npx, npm, node) and no PATHEXT, for --inspect-config, --init, --mcp and --env-info, which a developer types; @prisma/dev loads only foreground-child's signal proxy; no code here hands cross-spawn an argument from outside; and the service, CI and the development container run Linux. The fixed 7.1.1 and 7.1.2 are inside the 7-day wait (D-163); taken through Dependabot with the other two fixes, before this date (D-207)."
   }
 ]

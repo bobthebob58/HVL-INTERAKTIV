@@ -1,7 +1,10 @@
-# Glossary
+# Glossary: Norwegian words, screen labels and technical terms
 
-Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in brackets where it differs. Code
-uses the key in `monospace` (`DOC-009`).
+This glossary explains the words a reader new to HVL Interaktiv meets in its pages, code and documents: Norwegian
+terms from HVL and Norwegian higher education, the service's own screen labels, and the English technical terms of
+H5P, Canvas and LTI, sign-in, security and privacy. Norwegian terms are given in Nynorsk (nn), with Bokmål (nb) in
+brackets where it differs, and with their meaning in English. Where code names a thing by a Norwegian term, the key is
+shown in `monospace`: code keeps Norwegian domain terms in their Norwegian form (`DOC-009`).
 
 ## HVL and Norwegian higher education
 
@@ -117,7 +120,8 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 | **H5P Hub** | H5P's registry of content types (`hub-api.h5p.org` from 2026). |
 | **Lumi h5p-server** | `@lumieducation/h5p-server`, a Node.js re-implementation of H5P's server side. |
 | **xAPI statement** | An "actor – verb – object – result" record emitted by H5P when a learner interacts. |
-| **LTI 1.3 / LTI Advantage** | 1EdTech standard for launching tools from an LMS. *Advantage* adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning. |
+| **Canvas** | HVL's learning platform, or learning management system (LMS), made by Instructure: where courses, modules, assignments and the gradebook live. |
+| **LTI 1.3 / LTI Advantage** | Learning Tools Interoperability: the 1EdTech consortium's standard by which a learning platform such as Canvas opens an outside tool (a *launch*) and tells it who the user is. *Advantage* adds Deep Linking, Assignment and Grade Services, and Names and Role Provisioning. |
 | **Platform / Tool** | In LTI, Canvas is the *platform* and HVL Interaktiv is the *tool*. |
 | **Deployment (LTI)** | One installation of a developer key in a Canvas account or course, named by the `deployment_id` claim; a platform can have several. Only deployments listed in `LTI_PLATFORMS` (stored as `LtiDeployment` rows) may launch the tool. ltijs does not check this itself (D-051). |
 | **Placement (Canvas)** | Where Canvas offers a tool, set per developer key. Ours: `assignment_selection` (an assignment's external tool; the only one that creates a gradebook column), `link_selection` (a module item) and `editor_button` (the rich content editor). The custom field `hvl_placement` repeats the placement's name, for launches where Canvas's own placement claim is missing (D-061). Not the same as an `LtiPlacement` row, which records one activity placed in one course through one resource link (`LTI-006`). |
@@ -133,6 +137,7 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 | **Feide ID** | A person's Feide identifier (`eduPersonPrincipalName`, e.g. `name@hvl.no`) in the claim `https://n.feide.no/claims/eduPersonPrincipalName` (scope `userid-feide`). It is the Feide subject in HVL Interaktiv: blanks trimmed and `A`–`Z` lower-cased, every other character as written (D-142), then only hashed (`Identity.subjectHash`, the learnerKey) or compared (`ADMIN_FEIDE_IDS`, `feide_login`), never stored (D-054). |
 | **Groups API (Feide)** | Feide's API for a user's groups: `GET https://groups-api.dataporten.no/groups/me/groups` with the user's access token. The organisation group `fc:org:<realm>` carries `membership.affiliation` (e.g. `employee`, `student`); FS course groups look like `fc:fs:fs:emne:<realm>:<code>:<version>`. Roles are computed from it at login; if the call fails, the login fails (`AUTH-002`, D-054). |
 | **Login transaction** | One Feide login in progress: its `state`, `nonce`, PKCE verifier and checked return path, kept in Redis for at most 10 minutes and bound to the browser by the `__Host-hvli_login` cookie. The callback consumes it once, so a callback replayed or forced on another browser completes no login (D-057). |
+| **Portal** | HVL Interaktiv's own web pages outside Canvas, where people sign in with Feide: the studio, the activity pages, and an activity shared by its link (`PROD-006`). |
 | **Portal session** | The server-side session after a Feide login: a Redis record behind the opaque `__Host-hvli_sid` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`), ended by logout, after 2 hours without a request or 12 hours after login. It holds the user ID, roles, learnerKey, CSRF token and the encrypted Feide ID token, never a name or Feide ID (`AUTH-003`, D-057). |
 | **CSRF token (synchronizer)** | One random token per portal session that requests must send back, in the `X-CSRF-Token` header, a `csrf` query value (H5P URLs) or a `csrf` form field. Required for every unsafe method and for any request to `/h5p/ajax` and `/h5p/contentUserData`; page scripts read it from `GET /auth/session`. A missing or wrong token gives 401 `hvl:csrf-invalid` (D-057). |
 | **Principal** | Who a request acts for, in the same shape for both entry points: user ID, learnerKey, roles, mode (`portal` or `lti`), locale and, for LTI, the launch facts (`apps/server/src/auth/Principal.ts`). Built from the portal session or the ltik; it never holds a name, e-mail, Feide ID, LTI `sub` or token (spec 02 §2, D-053). |
@@ -161,6 +166,6 @@ the meaning. Spec 04 and D-082…D-100 hold the rules; ALU edits the texts behin
 | **Language overlay (*H5P-tekstar*)** | HVL's Nynorsk and Bokmål texts for the H5P libraries' own buttons, messages, editor labels and editor strings, kept by ALU in `content/h5p-tekstar/` and laid over each library's `language/nn.json` and `nb.json` when the editor reads them (`LanguageOverlayLibraryStorage`, after D-046's nb fallback; `H5P-008`, `H5P-010`, D-111). Each entry names the library's English text (`en`), so a library update that changes it is reported by `content:check`. An activity keeps the texts it was saved with. |
 | **Live-contract seam** | `apps/server/live/`: the facts the mock Canvas and mock Feide assume, as checks that run against ALU's test Canvas and real Feide when asked (`npm run test:live` with the `LIVE_*` variables), or against the mocks (`LIVE_TARGET=mock`, in CI). A failing check against Canvas means the mock is wrong (D-101's amendments; [handoff/live-contract-seam.md](handoff/live-contract-seam.md)). |
 | **Hand-off index** | [docs/handoff/README.md](handoff/README.md): the entry point for HVL's bachelor students (spring 2027): what is done, what needs HVL, what passes to them with a design note each, and the riskiest modules to review first (D-101). |
-| **Upstream draft** | A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in [docs/upstream/](upstream/README.md) for the owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112). |
+| **Upstream draft** | A report HVL Interaktiv owes a project it builds on (Lumi, H5P, clamscan, ltijs), written in [docs/upstream/](upstream/README.md) for the repository owner to file; security reports are held outside the public repository until the vendor has fixed them (D-112). |
 | ***Sak*** / ***etikett*** (GitHub issue / label) | How a pilot tester reports a problem: a GitHub issue opened through one of two Nynorsk forms, *Feil* (a fault) or *Barriere for universell utforming* (an accessibility barrier), never with personal data; labels mark its type, severity (*alvor 1: kritisk*, *alvor 2: UU-barriere*, *alvor 3: kosmetisk*) and status, for example *treng HVL-test* (only HVL can re-test it: its Canvas, Feide, a device or a screen reader). Security problems go privately through `SECURITY.md` ([testing/rapportere-problem.md](testing/rapportere-problem.md), D-101's amendments). |
 | **JiTT** | Just-in-Time Teaching: using students' pre-work answers to plan the next class. |

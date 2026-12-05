@@ -1,76 +1,82 @@
 # Evaluator Guide
 
-This guide is for people who review HVL Interaktiv without having built it: ALU learning
-designers, TeCopp administrators, security and privacy reviewers, examiners and external code
-reviewers. It explains how to check, efficiently and independently, that the code does what the
-specifications promise.
+This guide is for people who review HVL Interaktiv without having built it: ALU's learning designers (ALU is HVL's
+unit for the development of learning and teaching), the Canvas administrators of TeCopp (HVL's Canvas team), security
+and privacy reviewers, examiners and external code reviewers. It explains how to check, efficiently and independently,
+that the code does what the specifications promise. The [GLOSSARY](GLOSSARY.md) explains the terms and abbreviations;
+a Q number (such as Q17) is an open question in [PROGRESS.md](../PROGRESS.md), and a limitation number is an item of
+the numbered list in §6.
 
-**Current state (2026-11-05):** Sessions 1–3 passed their gates on 2026-10-23, Session 4 (universal design) on
-2026-10-24 and Session 5 (the læringsdesign studio) on 2026-10-30. Session 6 (the grade bridge, insight, the privacy
-operations and deployment) started on 2026-10-30 (D-101) and is built, integrated and documented; its review and its
-gate (§5) have not run yet. What it does not reach, and what only HVL can verify (limitation 23), passes to HVL's
-bachelor students through the [hand-off index](handoff/README.md). Session 1 built the monorepo, `apps/server`
-foundations and the tools `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy` and `h5p-core`.
-Session 2 added the H5P engine with the ten types, the permission system, learner state, upload security, seeding
-and our own H5P routes. Session 3 made the server a running service (`npm start`): Feide login for the portal,
-Canvas LTI 1.3 launches through ltijs 7, Deep Linking, Canvas–Feide account linking and the sharing API behind one
-`Principal`, tested against the mock Feide and mock Canvas in `tools/mock-platform` (limitation 5). Session 4
-brought the ten real content types from GitHub at pinned commits (D-078, R-01 settled in D-047), strict script
-policies on every page type (D-070), the web app `apps/web` (Next.js inside Express, D-067, D-068) with the activity
-pages, the publish flow and the Canvas chrome page `/app/play`, the design tokens and the HVL H5P theme, the
-pre-publish validator (22 rules), and the accessibility suite `npm run test:a11y` (D-079, D-080). Session 5 added
-the læringsdesign studio of spec 04, in the portal only (its Canvas side passed to the students in S6, limitation
-20): the public guide and pattern catalogue on `/laeringsdesign` with ALU's texts loaded from `content/` and checked
-by `npm run content:check` (D-082, D-083); nine patterns that create a draft activity with marked guidance (`⟦…⟧`,
-rule V-PLACEHOLDER; D-084–D-086); the **Læringsdesign** tab with outcomes, rationale, time and purpose, and the
-alignment planner (D-087, D-088); co-authors, the content bank and copies on the **Deling** tab (D-090–D-092); a
-save choice in the editor so that a structural change does not silently reset students' progress (D-093); and the
-pedagogisk mappe export as Markdown and as a tagged PDF printed by Chromium on the server (D-094–D-096). Its texts
-are drafts for ALU (Q17, limitation 16). Session 6 added the xAPI bridge in the learner's player page and the grade
-passback to Canvas through our own AGS client in a durable worker (D-102–D-105, D-115), teacher insight as an
-**Innsikt** tab with *k*-suppression and fixed periods (D-106), the yearly purge, data-subject requests, database
-roles and the production checks (D-107–D-109), the Docker image with a separate files origin and ClamAV, backups and
-the load harness (D-110, D-114), the conformance report (`UD-040`), HVL's Nynorsk and Bokmål texts for H5P's own
-buttons (D-111), problem reporting for the pilot and the drafts owed upstream (D-112), and end-to-end tests of the
-five user journeys. Build progress is tracked in [PROGRESS.md](../PROGRESS.md). Commands marked *(from S<n>)* below
-arrive with that session.
+**What there is to check.** The server (`apps/server`) runs the H5P engine with the ten content types, the permission
+system, learners' saved progress and the upload checks behind its own routes. Teachers sign in to the portal with
+Feide (the national login service for Norwegian education); Canvas opens the tool through LTI 1.3 (Learning Tools
+Interoperability) launches and Deep Linking (Canvas's activity picker) with the ltijs 7 library, and both kinds of
+visitor become one `Principal` (the server's record of who a request acts for). Canvas and Feide are tested only
+against the mock platform in `tools/mock-platform` (limitation 5). The web app (`apps/web`, Next.js served inside
+Express) has the activity pages, the publish flow with the check before publishing and the Canvas page `/app/play`,
+styled with HVL's design tokens (`packages/design-tokens`); the server injects the HVL H5P theme
+(`packages/hvl-h5p-theme`) into the H5P player and editor pages. The læringsdesign (learning design) studio (spec 04)
+has the public guide and pattern catalogue on `/laeringsdesign`, with ALU's texts loaded from `content/` and checked
+by `npm run content:check`; nine patterns that create a draft activity with marked guidance (`⟦…⟧`, rule
+V-PLACEHOLDER); the **Læringsdesign** («Learning design») tab with outcomes, rationale, time and purpose, and the
+alignment planner; co-authors, the content bank and copies on the **Deling** («Sharing») tab; and the pedagogisk mappe
+(teaching portfolio) export as Markdown and as a tagged PDF. Its texts are drafts until ALU confirms them (Q17,
+limitation 16). Its Canvas side is built in part: «Lag ny aktivitet» («Create a new activity») in Canvas's activity
+picker opens the studio in the portal in a new tab. The link is offered only where the server's settings let that
+Canvas link its accounts to Feide accounts and the web app runs; in HVL's Canvas that waits for a test launch to
+confirm that the launch field `feide_login` carries the teacher's Feide user ID (Q4, D-201). The content bank in the picker and copying an activity in `/app/play` are not built (limitation 20). A learner's results travel from the
+player page through the xAPI bridge to the server, and formative scores go to Canvas through the project's own AGS
+(Assignment and Grade Services) client: a background worker sends the scores waiting in PostgreSQL about every 15
+seconds. When Canvas asks it to slow down, answers with a server error or cannot be reached, the worker tries again
+later, at most eight attempts within 24 hours; a score Canvas refuses for another reason, or one that runs out of
+attempts, is marked failed, and an author can send it again from the **Poeng til Canvas** («Scores to Canvas») tab
+for up to 30 days, while its encrypted Canvas user ID is kept. A score whose grade column was deleted in Canvas is
+marked as such and is not sent again.
+Teachers see insight on an **Innsikt** tab, with groups under five hidden.
+The yearly purge, data-subject requests, database roles, the Docker image with a separate files origin and ClamAV,
+backups and the load harness complete the service. What only HVL can verify (limitation 23) is listed in the
+[hand-off index](handoff/README.md); what changed when, with each check's output, is in [PROGRESS.md](../PROGRESS.md).
 
 ---
 
-## 1. Orientation in 20 minutes
+## 1. Orientation in 25 minutes
 
 Prefer a browser? `docs/site/index.html` holds the same documents as one searchable page, with a
-requirement explorer. Regenerate it with `node tools/spec-site/buildSpecSite.mjs`.
+requirement explorer. Regenerate it with `node tools/spec-site/buildSpecSite.mjs`. To look at the pages with sample
+data before reading anything, run `npm run preview:web` (the README's «Quick start»).
 
 | Minutes | Read | You will know |
 |---|---|---|
 | 3 | [README](../README.md) | What the service is and how the repository is organised |
 | 6 | [Spec 00 §1–§4](specs/00-product-and-pedagogy.md) | Who it is for, the five user journeys, and the pedagogical principles |
 | 2 | [GLOSSARY](GLOSSARY.md) | The Norwegian terms used in code and UI (*forarbeid*, *læringsutbytte*, …) |
-| 4 | [DECISIONS](DECISIONS.md) | What was decided, including where the build deliberately departs from the original plan, and why |
-| 3 | [apps/server README](../apps/server/README.md) | How to run the server against the mock platform, what each folder does, and the start-up, Feide login, LTI launch and Deep Linking flows |
-| 2 | [content/README.md](../content/README.md) *(from S5)* | What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how `npm run content:check` catches mistakes; the review packet for ALU is [reference/alu-review-s5.md](reference/alu-review-s5.md) |
+| 4 | [DECISIONS](DECISIONS.md): D-001 to D-007 | The first seven decisions, which much of the code rests on: Node.js 24; the pinned H5P server; defences against that server's unpatched flaw with uploaded files (SVG, Scalable Vector Graphics, images are now refused, D-155); library installation kept to admins; ltijs 7; Branching Scenario in place of Drag and Drop; and the two-tone focus ring. Search the log for any other decision number a page cites |
+| 3 | [apps/server README](../apps/server/README.md): «Purpose» and «How to run» | What the server does and how to run it against the mock platform; its «Key flows» diagrams (start-up, Feide login, LTI launch, Deep Linking) are there when you need them |
+| 3 | [assurance/README.md](assurance/README.md) | For security and privacy reviewers: what HVL IT is asked to allow, what no person has reviewed yet, and where the threat model and the data protection impact assessment (DPIA) input are |
+| 2 | [content/README.md](../content/README.md) | What ALU edits without code (phases, guide, patterns, mappe template and criteria) and how `npm run content:check` catches mistakes; the review packet for ALU is [reference/alu-review-s5.md](reference/alu-review-s5.md) |
 | 2 | [TRACEABILITY](TRACEABILITY.md) | Which requirements are planned, in code or tested |
 
-**To see it run** *(from S3; the web app and the real content types from S4)*: set up the services, the H5P files
-and `apps/server/.env` as for `npm start` (§3; `.env.example` already holds the mock's values and `WEB_APP=dev`),
-start `npm run mock:platform` in one terminal and run `npm start` in another. The mock Canvas home page
-(`http://127.0.0.1:4100/`) offers demo launches into the tool, and the start page (`http://localhost:3000/`)
-offers Feide login against the mock Feide. The Hub's seed packages are not in the repository (Q7, Q10), so install
-the real content types first: `npm run h5p:fetch-libraries`, then `npm run seed:libraries -- var/h5p-real/packages`
-(D-078). Then sign in (the mock Feide signs in its `author`), create an activity at `/aktivitet/ny`, save it and
-publish it from **Sjekk og publiser**; the mock Canvas can then launch it by the ID in its address
-(`/aktivitet/<id>`) or place it through Deep Linking. With `WEB_APP=prod`, run `npm run build` first. The e2e tests
-(`npm run test:e2e`) create their own activities and show the whole flows in a browser. Details:
+**To see it run**: set up the services, the H5P files and `apps/server/.env` as for `npm start` (§3; `.env.example`
+already holds the mock's values and `WEB_APP=dev`). The content-type packages from the H5P Hub (H5P's online registry
+of content types) are not in the repository (Q10), so install the ten real content types first:
+`npm run h5p:fetch-libraries` fetches them, and the libraries they need, from GitHub at the commits the project pins
+(mostly H5P's own repositories), then
+`npm run seed:libraries -- var/h5p-real/packages` installs them (D-078). Then start `npm run mock:platform` in one
+terminal and run `npm start` in another. The mock Canvas home page (`http://127.0.0.1:4100/`) offers demo
+launches into the tool, and the start page (`http://localhost:3000/`) offers Feide login against the mock Feide. Sign in (the mock Feide signs in
+its `author`), create an activity at `/aktivitet/ny`, save it and publish it from **Sjekk og publiser** («Check and
+publish»); the mock Canvas can then launch it by the ID in its address (`/aktivitet/<id>`) or place it through Deep
+Linking. With `WEB_APP=prod`, run `npm run build` first. The e2e tests (`npm run test:e2e`) create their own
+activities and show the whole flows in a browser. Details:
 [tools/mock-platform/README.md](../tools/mock-platform/README.md).
 
-**The studio** *(from S5)*: with the server running as above, `/laeringsdesign` shows the guide, the phase matrix and
+**The studio**: with the server running as above, `/laeringsdesign` shows the guide, the phase matrix and
 the pattern catalogue to anyone, signed in or not, and each pattern has a page `/laeringsdesign/monster/<id>` (for
-example `fa-video`). Signed in as the mock `author` (HVL staff), «Lag frå dette mønsteret» creates a draft and opens
-its **Rediger** tab; the activity page also has the **Læringsdesign** and **Deling** tabs. Give a few activities a
-course code, a phase and outcomes, then open `/laeringsdesign/planlegg` (the planner), list a published activity
-shared with HVL in the bank from its **Deling** tab and open `/laeringsdesign/innhaldsbank`, and choose activities
-on `/mappe` to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
+example `fa-video`). Signed in as the mock `author` (HVL staff), «Lag frå dette mønsteret» («Create from this
+pattern») creates a draft and opens its **Rediger** («Edit») tab; the activity page also has the **Læringsdesign**
+and **Deling** tabs. Give a few activities a course code, a phase and outcomes, then open `/laeringsdesign/planlegg`
+(the planner), list a published activity shared with HVL in the bank from its **Deling** tab and open
+`/laeringsdesign/innhaldsbank`, and choose activities on `/mappe` to download the portfolio as Markdown and as PDF. The PDF needs a Chromium the server can start:
 `npx playwright-core install chromium` (or `PDF_BROWSER_EXECUTABLE`), and, in a container that runs as root, the
 development-only `PDF_ALLOW_NO_SANDBOX=true` in `apps/server/.env` (D-096); without it the PDF button answers that the
 PDF is unavailable and points to the Markdown file, which always works. A banner on the studio pages says their
@@ -369,6 +375,27 @@ request, and the owner merges only when it is green (§5.1).
     - GitHub runs the whole suite on every pull request.
   - `npm run build` when `apps/web` or a package under `packages/` changes, so that the built files CI compares are
     current.
+- **A change of comments only** (D-206). When a step changes comments and documents and nothing else, the proof tool
+  shows it: `npm run check:comment-only -- --base <the branch's base commit> --allow docs/site/` (and
+  `--allow tools/doc-lint/pointerRecord.json` when a pointer was re-recorded; the quick checks hold both generated
+  files to the documents) reduces each changed source file to its code before and after, keeping the comments that
+  steer a tool (`@ts-expect-error`, `eslint-disable`, `prettier-ignore` and the like) as code, and the line of a
+  comment that holds a marker a tool finds anywhere in it, such as `@vitest-environment`. It fails on any difference in the code. A blank line is layout and passes, except
+  inside a string, a here-document or a YAML block scalar, after a line a backslash continues, or between a line-scoped
+  directive such as `eslint-disable-next-line` and its code; in a test fixture and in YAML under `content/` the code
+  must also stay on its line, so an added or removed blank line there fails. Spacing within a line of TypeScript or
+  JavaScript is layout and passes; in the kinds read by line (CSS, shell scripts, YAML, Dockerfiles and the rest) a
+  change of spacing within a line fails. It also fails on any change to a database migration, on an allowance list that
+  rose, on a code file, or a Markdown file under `content/` or in a test fixture (which code reads), that was added,
+  deleted or renamed, on a link or a changed file mode, and on a changed file it has no reader for unless `--allow`
+  names it (`--allow` also lets such a file be added or deleted); a changed document is not compared but listed, whether
+  it was added, deleted, renamed or edited, with the code that names it (`tools/doc-lint/README.md` describes it in
+  full). Such a step gets the quick checks, the proof tool, `npx vitest run --project tools`,
+  `npm run build`, the unit tests of each package it changes
+  (`npx vitest run --project <name> --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'`; the proof names
+  the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
+  changed document. The integration and browser suites are not run again here, since the code they run is
+  unchanged. GitHub runs everything on its pull request.
 
 The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after

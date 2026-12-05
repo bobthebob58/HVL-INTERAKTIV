@@ -105,22 +105,30 @@ describe('[DOC-007] file size', () => {
 });
 
 describe('[DOC-013] leftovers', () => {
-  it('[DOC-013] accepts markers that reference a session, requirement or URL', () => {
+  it('[DOC-013] accepts markers that reference a requirement or URL', () => {
     const code =
       GOOD_HEADER +
-      comment('TODO(S4, UD-012)', 'add the timeline view.') +
+      comment('TODO(UD-012)', 'add the timeline view.') +
       comment('FIXME(TST-001)', 'handle empty input.') +
       comment('TODO(https://github.com/x/y/issues/2)', 'remove once fixed.', '#');
     const root = makeRepo({ 'tools/w/w.mjs': code });
     expect(problems(root, 'leftovers')).toEqual([]);
   });
 
-  it('[DOC-013] rejects anonymous markers', () => {
-    const code = GOOD_HEADER + comment('TODO', 'clean this up') + comment('FIXME(soon)', 'later');
+  it('[DOC-013] rejects anonymous markers, and a build session as the only reference', () => {
+    const code =
+      GOOD_HEADER +
+      comment('TODO', 'clean this up') +
+      comment('FIXME(soon)', 'later') +
+      comment('TODO(S4)', 'add the timeline view.');
     const root = makeRepo({ 'tools/w/w.mjs': code });
-    expect(problems(root, 'leftovers')).toEqual([
-      'tools/w/w.mjs:8 TODO without a reference, e.g. "TODO(S4, UD-012): …"',
-      'tools/w/w.mjs:9 TODO without a reference, e.g. "TODO(S4, UD-012): …"',
+    // Act
+    const found = problems(root, 'leftovers');
+    // Assert
+    expect(found).toEqual([
+      'tools/w/w.mjs:8 TODO without a reference, e.g. "TODO(UD-012): …"',
+      'tools/w/w.mjs:9 TODO without a reference, e.g. "TODO(UD-012): …"',
+      'tools/w/w.mjs:10 TODO without a reference, e.g. "TODO(UD-012): …"',
     ]);
   });
 

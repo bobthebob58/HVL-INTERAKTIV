@@ -34,7 +34,7 @@ export const GOOD_HEADER = [
 
 /**
  * Builds one comment line carrying a rationale tag or leftover marker.
- * @param {string} tag - Tag or marker, e.g. "UPSTREAM" or "TODO(S4)".
+ * @param {string} tag - Tag or marker, e.g. "UPSTREAM" or "TODO(UD-012)".
  * @param {string} text - Text after the colon.
  * @param {string} [marker] - Comment marker, `//` by default, `#` for shell.
  * @returns {string} The comment line followed by a newline.

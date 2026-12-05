@@ -9908,3 +9908,152 @@ loading of one spec per session are kept.
   the editor names it; active surface never sends), `noScoreNotice.int.test.ts` again (the picker fetches only the
   deciding settings; its «text field to export» deck also holds a scored task, without which it would send nothing),
   and the probe `apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts`.
+
+### D-206 · Step 85: documents a first-time reader can follow, comments that give their reason instead of the build's history, and a check whose allowance list only shrinks (DOC-015, DOC-016; amends D-160, D-180)
+- **Context:** On 2026-12-04 the owner passed on an outside review of the documentation and agreed to an adjusted
+  version of it. The readers it has in mind did not follow the build: an HVL developer, an IT security reviewer, a
+  Canvas administrator, the bachelor students who take the project on. What the repository showed them:
+  - the README's status was a 40-line build diary of step, session and pull request numbers and dates, with
+    roundabout phrases («results that reach the server when a phone hides the page»). The routine caused it: the step
+    skill told each step to update «the README's status», and D-180's test held the README and the meeting brief to
+    step counts, dates and «Steps 1–n are on `main`», so each step added a sentence;
+  - the README linked to a private page that nobody outside the project can open;
+  - the hand-off index and the meeting brief carried the same diary (when and in which step they were written, and a
+    list of pull requests);
+  - code comments carried the build's history. In the comments of about 2,500 source files there were about 24
+    mentions of who asked for or decided something, about 210 session labels, about 110 build step numbers and about
+    360 dates;
+  - the comments also held about 4,900 decision numbers. Many follow a reason, which is fine; too often the number is
+    the reason, and a newcomer would have to search a log of 9,900 lines for it;
+  - some file names have outlived their job: `removeDragQuestion.ts` now refuses seven kinds of piece.
+- **Decision:**
+  - **Two rules** in `docs/DOCUMENTATION-STANDARD.md`:
+    - `DOC-015`: public documents are written for a first-time reader. They describe what is there now; terms,
+      abbreviations and Norwegian words are explained on first use; a decision or requirement number follows a plain
+      statement and never stands alone; no link a reader outside the project cannot open; every claim is checked
+      against the code. Dated history goes only in `PROGRESS.md` and this log.
+    - `DOC-016`: a code comment gives its reason in words. A decision number may follow the reason as a pointer to the
+      full record, never replace it. A comment carries no build history: not who asked for or decided something, not
+      the build session, step or pull request it came from, not the date it was decided or written. A date the code
+      needs, such as a deadline, stays.
+    - `DOC-013`'s example of a TODO's reference no longer names a session, and the leftovers check no longer accepts a
+      session label as a TODO's reference.
+  - **The six entry pages rewritten** for that reader: the README, the hand-off index, the meeting brief, the IT
+    pack's index, and the server's and the web app's READMEs. The reviewers' guide's opening and orientation are
+    rewritten too; the guide stays on the allowance list below, since its other sections still hold history. The
+    history documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs'
+    column of delivery sessions (which says when a requirement was delivered) and the generated
+    `docs/TRACEABILITY.md`.
+  - **A twelfth document check, `build-history`** (part of `npm run doc:lint`). It counts, in code comments and in
+    documents:
+    - wording that a request, decision or choice was the repository owner's (an activity's owner passes when written
+      «the activity's owner» with «owner» on the same line as «activity's»; «owner» at the start of a wrapped line
+      before a verb of deciding counts, and «the owner» with a past-tense verb of deciding counts whoever is meant);
+    - build session labels (S3 does not count when a storage cue stands beside it and no session cue does: a storage
+      word in its clause, as in «the S3 bucket», or a stored thing kept in it, as in «files are stored in S3»; «the
+      report is stored in S3» names no stored thing and counts; the session column of a requirement's heading does
+      not count either);
+    - build step numbers (a step right after a flow name the check knows, such as «the login's step 2», «J1's step
+      3» or «the runbook's step 14», does not count; after any other name, such as «the upload's step 12», a step of
+      ten or more counts);
+    - pull request numbers;
+    - a date that says when something was decided, written or checked (a date passes when a word of limit, example
+      or release stands among the three words before it, such as until, expires, deadline, before or released, or
+      when a limit word such as expires, ends, deadline or due follows it in its clause; a deadline worded otherwise
+      counts, so the limit is named with one of those words);
+    - a comment that holds nothing but a decision number;
+    - anywhere, a link to a private `claude.ai` page (an artifact, a session, a chat, a share or a project).
+
+    The six entry pages above must have none. Every other file starts on `tools/doc-lint/build-history-allowance.json`
+    with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
+    fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
+    done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
+    code is a sample and passes: a backtick span, or the code of a fence tagged with a language the check lists (such
+    as ts, bash, json, yaml, sql or mermaid). A fence that is untagged, tagged text or markdown, or tagged with a
+    language not on the list (such as go) is read whole. A «#» or «//» comment inside a sample fence is read; a
+    «/* */», «--» or «<!-- -->» comment there stays a sample. A private claude.ai link counts wherever it stands in a
+    file the check reads, inside a sample too. The check judges words, not meaning: where they cannot tell the session S3 from the storage service, an activity's owner from the
+    repository's, or a step of the build from a step of a procedure, `tools/doc-lint/README.md` names the limit, and
+    review catches what it misses.
+  - **D-180's test reduced** (`tools/doc-lint/test/handoffFacts.test.mjs`). The README's and the brief's step counts,
+    their dates, «Steps 1–n are on `main`» and the brief's decision ranges are no longer written, so their rules go.
+    Still tested: the README's count of requirements; the hand-off index's ranges of decisions, open questions and DPIA
+    residuals and its count of accessibility verdicts; the audit exceptions' end dates; every file the hand-off pages
+    name.
+  - **The routine** (`.claude/skills/hvl-step/SKILL.md`, and a CLAUDE.md section «Writing for a first-time reader»):
+    a step's history goes only into `PROGRESS.md` and this log. The README and the hand-off pages are edited in place,
+    and only when what the service does, or what HVL must do, changes.
+  - **A proof tool for comment-only changes**, `npm run check:comment-only -- --base <commit>`. It compares the base
+    commit with the last commit as git stores them, never the working tree, so it speaks for what is pushed; it
+    refuses to run while a tracked file has uncommitted changes, and when nothing changed. Each changed source file
+    is reduced to its code at both commits: comments are removed, except those that steer a tool
+    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore` and the like), which count as code, as does the line of
+    a comment that holds a marker a tool finds anywhere in it, such as `@vitest-environment`. A text the reader
+    cannot read for certain (an unclosed string, a template it cannot follow) is compared whole. Markdown that the
+    server or a test reads as data (under `content/` and in test fixtures) is compared like code, and YAML under
+    `content/` and fixtures keep their code on the same lines. Other documents are not compared: each is listed,
+    whether it was added, deleted, renamed or edited, with the code that names it, so their tests can be run. It
+    fails when the code differs, on any change to a database migration, when the allowance list rises above the
+    base's, and on a code or data file that was added, deleted or renamed, a changed file mode, a link, a submodule
+    pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader for. `--allow <path>` lets a
+    named file or folder that it has no reader for change, added or deleted included, unless it is a migration, the
+    allowance list, a link, a submodule pointer or a file whose mode changed; a file it can read is always compared.
+    It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and `.env.example`.
+  - **The clean-up, steps 86–94.** Steps 86–93 rewrite the comments folder by folder, then the documents still on the
+    list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
+    Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
+    request, steps 90–93 the next, and step 94 goes alone.
+  - **The check for a comment-only step (amends D-160 and the reviewers' guide §5.2).** A step whose source changes
+    the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests, `npm run build`
+    for the web app and the packages, the unit tests of each changed package (some unit tests read comments as text)
+    and the tests of the code the proof names for a changed document. The integration and browser suites are not run
+    again here: the code they run is unchanged. GitHub runs everything on each pull request, as before.
+  - **How the work is done (the owner's approval, 2026-12-04).** Helpers work in parallel; each helper that changes
+    files works in its own git worktree on its own files, and the results are brought together and checked as a whole
+    before a commit. Facts for the new pages are checked in the code before they are written, and a panel of readers
+    new to the project and skeptics of each claim reviews the result.
+- **Rejected:**
+  - banning decision numbers in comments: most follow a reason and lead to the full record;
+  - rewriting every comment by hand in this step: too large to review in one pull request, so it is split by folder;
+  - a check without an allowance list: it would fail on hundreds of places at once;
+  - keeping D-180's rules for the README: they are what made it a diary;
+  - leaving the tests out of the clean-up: a test's comments are read by the next developer too.
+- **Consequences:** `npm run doc:lint` runs 12 checks; the specification has 137 requirements; each clean-up step
+  lowers the allowance list; the README changes only when the service or HVL's tasks change. A step's history written
+  into the README, an entry page or a new code comment now fails the check.
+- **Test:** `[DOC-015]` and `[DOC-016]` in the build-history tests (`buildHistory*.test.mjs`) under `tools/doc-lint/test/` (each form found in a
+  sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
+  the `commentOnly` tests under `tools/doc-lint/test/` and the tests of each reader there (a change of comments only
+  passes; a changed line of code, a removed `@ts-expect-error`, a changed migration, a raised allowance and
+  uncommitted changes fail); `tools/doc-lint/test/handoffFacts.test.mjs` as reduced.
+
+### D-207 · cross-spawn's third Windows-only advisory accepted as in D-178 and D-203 (SEC-007)
+- **Context:** on 2026-12-05 the advisory check (`npm run check:audit`) failed in step 85's quick checks on
+  GHSA-w3gc-668g-rf8f, rated high, which GitHub's advisory database reviewed on 2026-12-04, after the last pull
+  request's run had passed; every pull request fails the check until it is handled. cross-spawn 7.0.0 to 7.1.0 lets a
+  command be injected on Windows when the command it is given is not a plain program name or path (it holds a double
+  quote, a space, a tab, `,`, `;` or `=`, or ends in white space), or when `PATHEXT` is passed in the child's
+  environment: the arguments are then escaped for a plain program while `cmd.exe` runs a batch file, so an attacker
+  who shapes an argument can run a command. It is the same cross-spawn 7.0.6 as D-178's and D-203's, through eslint
+  (development only) and prisma's `@prisma/dev` (by `foreground-child`). Step 85 touches neither package; its pull
+  request handles the advisory, as steps 83 and 84's handled D-203.
+- **Decision (SEC-007):** the advisory gets D-178's exception, to the same date, 2027-01-31.
+  - It needs Windows; the service, GitHub's runners and the development container run Linux.
+  - The calls here do not meet its condition even on Windows: eslint gives cross-spawn only plain program names
+    (`npx` for `--inspect-config`; `npm`, `npx` or `node` for `--init`, `--mcp` and `--env-info`, which a developer
+    types and no script runs) and sets no `PATHEXT`, and `@prisma/dev` loads only `foreground-child`'s signal proxy,
+    not its spawning (D-178).
+  - No code here hands cross-spawn an argument from outside.
+
+  The fix is in 7.1.1 (2026-11-28) and 7.1.2 (2026-11-29), both inside the 7-day wait for a new release (D-163) on
+  this date. eslint and `foreground-child` both ask for `^7.0.6`, so Dependabot's 7.1.x update fits their ranges and
+  ends all three exceptions; it is taken by its usual review before they end. R-11 in `PROGRESS.md` covers the three
+  advisories.
+- **Rejected:** cross-spawn 7.1.2 now (inside the wait, D-163); an `overrides` entry in `package.json` (not needed:
+  the fix is inside the range both parents ask for).
+- **Consequences:** nothing changes in the service or its image. cross-spawn 7.0.6 stays in the image's production
+  set, through `@prisma/client`, `prisma`, `@prisma/dev` and `foreground-child`, as the SBOM lists it; what the
+  service runs loads only `foreground-child`'s signal proxy, never its spawning (D-178). The hand-off index and the
+  meeting brief name three advisories that end on 2027-01-31.
+- **Test:** `npm run check:audit` passes; the exception rules' tests (`tools/dependency-check/test/`) and
+  `tools/doc-lint/test/handoffFacts.test.mjs` pass.

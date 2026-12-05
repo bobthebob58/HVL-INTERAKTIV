@@ -1,0 +1,1974 @@
+{
+  ".devcontainer/README.md": {
+    "date": 1,
+    "session": 1
+  },
+  ".devcontainer/createS3Buckets.mjs": {
+    "date": 1,
+    "owner": 1
+  },
+  ".devcontainer/services.sh": {
+    "date": 1,
+    "owner": 1
+  },
+  ".devcontainer/setup.sh": {
+    "date": 1,
+    "owner": 1
+  },
+  ".devcontainer/start.sh": {
+    "date": 1,
+    "owner": 2
+  },
+  ".github/ISSUE_TEMPLATE/config.yml": {
+    "date": 1
+  },
+  ".github/ISSUE_TEMPLATE/feil.yml": {
+    "date": 1
+  },
+  ".github/ISSUE_TEMPLATE/uu-barriere.yml": {
+    "date": 1
+  },
+  ".github/dependabot.yml": {
+    "date": 1,
+    "owner": 1
+  },
+  ".github/labels.yml": {
+    "date": 1
+  },
+  ".github/pull_request_template.md": {
+    "session": 1
+  },
+  ".github/workflows/audit.yml": {
+    "owner": 1
+  },
+  ".github/workflows/ci.yml": {
+    "date": 2,
+    "pull-request": 1,
+    "step": 2
+  },
+  ".github/workflows/docker.yml": {
+    "date": 4,
+    "step": 1
+  },
+  "CLAUDE.md": {
+    "date": 7,
+    "owner": 6,
+    "session": 8
+  },
+  "SECURITY.md": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/.env.example": {
+    "date": 2,
+    "owner": 1,
+    "session": 2
+  },
+  "apps/server/a11y/axeArchiveAdmin.a11y.test.ts": {
+    "step": 1
+  },
+  "apps/server/a11y/axeGradeSync.a11y.test.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/axeInsight.a11y.test.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/axeStudioViews.a11y.test.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/axeWarmLook.a11y.test.ts": {
+    "owner": 1,
+    "step": 1
+  },
+  "apps/server/a11y/keyboardJourneys.a11y.test.ts": {
+    "session": 3
+  },
+  "apps/server/a11y/keyboardStudioJourneys.a11y.test.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/language.a11y.test.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/support/catalogue.ts": {
+    "session": 3,
+    "step": 2
+  },
+  "apps/server/a11y/support/dataTabViews.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/support/insightFixture.ts": {
+    "date": 1
+  },
+  "apps/server/a11y/support/loadingState.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/support/motionAndNetwork.ts": {
+    "date": 1
+  },
+  "apps/server/a11y/support/studioSeed.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/support/studioViews.ts": {
+    "session": 1
+  },
+  "apps/server/a11y/support/upstreamRegister.ts": {
+    "date": 3,
+    "session": 1
+  },
+  "apps/server/e2e/filesOrigin.e2e.test.ts": {
+    "date": 1
+  },
+  "apps/server/e2e/insightInCanvas.e2e.test.ts": {
+    "date": 1
+  },
+  "apps/server/e2e/journeyGovernance.e2e.test.ts": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/e2e/journeyPlaceInCanvas.e2e.test.ts": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/e2e/journeySeminarInsight.e2e.test.ts": {
+    "date": 1
+  },
+  "apps/server/e2e/support/filesOriginPages.ts": {
+    "date": 1
+  },
+  "apps/server/e2e/support/gradeBridgeFlow.ts": {
+    "date": 1
+  },
+  "apps/server/e2e/support/portalFrames.ts": {
+    "session": 1
+  },
+  "apps/server/live/README.md": {
+    "date": 2
+  },
+  "apps/server/live/canvasRequests.test.ts": {
+    "date": 1
+  },
+  "apps/server/live/canvasRequests.ts": {
+    "date": 1
+  },
+  "apps/server/live/canvasTarget.ts": {
+    "date": 1
+  },
+  "apps/server/live/liveConfig.test.ts": {
+    "date": 1
+  },
+  "apps/server/live/liveConfig.ts": {
+    "date": 1
+  },
+  "apps/server/live/mockCanvasTarget.ts": {
+    "date": 1
+  },
+  "apps/server/live/vitest.live.config.ts": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/00-views-down.sql": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/01-roles.sql": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/02-grants.sql": {
+    "date": 1
+  },
+  "apps/server/prisma/schema/analytics.prisma": {
+    "date": 1
+  },
+  "apps/server/prisma/schema/lti.prisma": {
+    "date": 4
+  },
+  "apps/server/src/admin/ContentHandOver.ts": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/src/auth/Principal.ts": {
+    "date": 1
+  },
+  "apps/server/src/auth/feide/feideClaims.ts": {
+    "date": 2
+  },
+  "apps/server/src/auth/identity/AccountResolver.ts": {
+    "date": 2
+  },
+  "apps/server/src/auth/identity/identityLookup.ts": {
+    "session": 1
+  },
+  "apps/server/src/auth/principalToH5pActor.ts": {
+    "session": 1
+  },
+  "apps/server/src/config/connectionEncryption.ts": {
+    "date": 1
+  },
+  "apps/server/src/config/env.ts": {
+    "date": 1
+  },
+  "apps/server/src/config/envParsers.ts": {
+    "session": 1
+  },
+  "apps/server/src/config/filesOrigin.ts": {
+    "date": 1
+  },
+  "apps/server/src/config/malwareScanConfig.ts": {
+    "date": 1
+  },
+  "apps/server/src/config/productionChecks.ts": {
+    "date": 3,
+    "owner": 1
+  },
+  "apps/server/src/config/storageResidency.ts": {
+    "date": 4,
+    "step": 1
+  },
+  "apps/server/src/grades/GradeJobEnqueuer.ts": {
+    "date": 1
+  },
+  "apps/server/src/grades/GradeSyncWorker.ts": {
+    "date": 2
+  },
+  "apps/server/src/grades/gradeJobClaims.ts": {
+    "date": 1
+  },
+  "apps/server/src/grades/gradeJobReconcile.ts": {
+    "date": 2,
+    "step": 1
+  },
+  "apps/server/src/grades/gradeJobSend.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/src/grades/gradeJobUpsert.ts": {
+    "date": 2,
+    "step": 1
+  },
+  "apps/server/src/grades/gradeSyncRun.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/src/grades/lineItemUrlPolicy.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/src/grades/status/gradeSyncRetry.ts": {
+    "date": 1
+  },
+  "apps/server/src/grades/status/gradeSyncStatus.ts": {
+    "date": 1
+  },
+  "apps/server/src/grades/storedResultScores.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/src/h5p/H5pConfigFactory.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/H5pEditorFactory.ts": {
+    "date": 2,
+    "session": 1
+  },
+  "apps/server/src/h5p/HvlH5PEditor.ts": {
+    "date": 4
+  },
+  "apps/server/src/h5p/HvlH5pUser.ts": {
+    "session": 2
+  },
+  "apps/server/src/h5p/HvlUrlGenerator.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/bootCheck.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/contentFileGrants.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/createH5pRuntime.ts": {
+    "date": 1,
+    "session": 3
+  },
+  "apps/server/src/h5p/h5pAssets.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/h5pServerInit.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/h5pStorage.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/jobs/TemporaryFileCleanupJob.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/languageOverlay/languageOverlay.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/libraries/installedLibraryScan.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/libraries/libraryBuildSecrets.ts": {
+    "date": 3
+  },
+  "apps/server/src/h5p/libraries/librarySecretFindings.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/libraries/libraryStorageCheckCli.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/libraries/packageSecretScan.ts": {
+    "date": 2
+  },
+  "apps/server/src/h5p/libraries/seedCli.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/libraries/seedLibraries.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/offlineContentTypeCache.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/permissions/ContentAccessRepository.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/render/client/editorFieldReveal.js": {
+    "date": 1
+  },
+  "apps/server/src/h5p/render/client/editorFields.js": {
+    "date": 1
+  },
+  "apps/server/src/h5p/render/client/editorSaveChoice.js": {
+    "session": 1
+  },
+  "apps/server/src/h5p/render/client/editorSaveRequests.js": {
+    "date": 1
+  },
+  "apps/server/src/h5p/render/editorPage.ts": {
+    "date": 1
+  },
+  "apps/server/src/h5p/render/playerPage.ts": {
+    "date": 2
+  },
+  "apps/server/src/h5p/render/xapiBridgeConfig.ts": {
+    "step": 1
+  },
+  "apps/server/src/h5p/semantics/paramsWalker.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/semantics/removeDragQuestion.ts": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/src/h5p/storage/FinishedDataSwitchedOff.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/PrismaContentStorage.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/RedisKeyValueStorage.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/contentUpdate.ts": {
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/learnerStateResetWrite.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/h5p/storage/storableFileName.ts": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/http/api/apiRouter.ts": {
+    "session": 1
+  },
+  "apps/server/src/http/api/studioRouter.ts": {
+    "session": 1
+  },
+  "apps/server/src/http/createH5pRouter.ts": {
+    "date": 1,
+    "session": 2
+  },
+  "apps/server/src/http/editorView.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/filesOriginRouter.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/h5pAuthenticate.ts": {
+    "session": 3
+  },
+  "apps/server/src/http/h5pLocals.ts": {
+    "session": 1
+  },
+  "apps/server/src/http/h5pPageCsp.ts": {
+    "date": 4,
+    "session": 1
+  },
+  "apps/server/src/http/h5pRouteDeps.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/learningDesignErrors.ts": {
+    "session": 7
+  },
+  "apps/server/src/http/pages/assets/serverPages.css": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/http/pages/htmlPage.ts": {
+    "session": 1
+  },
+  "apps/server/src/http/requestLog.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/routes/contentRoutes.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/http/routes/playerRoutes.ts": {
+    "session": 2
+  },
+  "apps/server/src/http/routes/signedFileRoutes.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/routes/staticRoutes.ts": {
+    "session": 1
+  },
+  "apps/server/src/http/routes/userDataRoutes.ts": {
+    "date": 1
+  },
+  "apps/server/src/http/sendUserFile.ts": {
+    "date": 1
+  },
+  "apps/server/src/infra/databaseRolesCli.ts": {
+    "date": 3
+  },
+  "apps/server/src/infra/s3Client.ts": {
+    "date": 1
+  },
+  "apps/server/src/insight/aggregate/gapMisconceptions.ts": {
+    "date": 1
+  },
+  "apps/server/src/insight/data/readInsightStatements.ts": {
+    "date": 2
+  },
+  "apps/server/src/insight/http/insightAccess.ts": {
+    "session": 1
+  },
+  "apps/server/src/insight/http/insightRoutes.ts": {
+    "date": 2
+  },
+  "apps/server/src/insight/scope/insightPeriod.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/src/learningDesign/collaboration/ContentDuplicator.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/collaboration/CopyRateLimit.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/learningDesign/collaboration/PersonRateLimit.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/collaboration/bankEntries.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/collaboration/copyLibraryChoice.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/learningDesign/collaboration/sourceAttributionReader.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/content/guideMarkdownParser.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/content/h5pTextsYaml.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/content/mappeValuePlaces.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/learningDesign/http/patternAvailabilityMemo.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/http/patternRoutes.ts": {
+    "session": 1
+  },
+  "apps/server/src/learningDesign/http/studioContentAnswers.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/http/studioContentRoutes.ts": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/src/learningDesign/http/studioPrincipal.ts": {
+    "session": 2
+  },
+  "apps/server/src/learningDesign/http/studioRouteDeps.ts": {
+    "session": 2
+  },
+  "apps/server/src/learningDesign/mappe/activityResults.ts": {
+    "session": 3
+  },
+  "apps/server/src/learningDesign/mappe/mappeActivitySource.ts": {
+    "session": 2
+  },
+  "apps/server/src/learningDesign/mappe/mappeView.ts": {
+    "session": 1
+  },
+  "apps/server/src/learningDesign/mappe/pdf/PdfRenderer.ts": {
+    "session": 2
+  },
+  "apps/server/src/learningDesign/mappe/pdf/SharedChromium.ts": {
+    "session": 1
+  },
+  "apps/server/src/learningDesign/mappe/pdf/mappeHtml.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/mappe/pdf/pdfAvailability.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/mappe/pdf/pdfCheckCli.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/mappe/storedActivityResults.ts": {
+    "date": 5,
+    "session": 2
+  },
+  "apps/server/src/learningDesign/metadata/authorScope.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/metadata/learnerInfoFields.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/patterns/PatternCreator.ts": {
+    "date": 1
+  },
+  "apps/server/src/learningDesign/patterns/patternBuildFailures.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/learningDesign/safeEditing/LearnerStateGate.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/logging/redactPersonalData.ts": {
+    "session": 1
+  },
+  "apps/server/src/lti/LtiRoleMapper.ts": {
+    "date": 1
+  },
+  "apps/server/src/lti/deepLinking/deepLinkActivities.ts": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/lti/http/ltiErrorLog.ts": {
+    "step": 1
+  },
+  "apps/server/src/lti/launchFacts.ts": {
+    "date": 1
+  },
+  "apps/server/src/lti/ltiRoutes.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/lti/nrps/NrpsLearnerCountStore.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/lti/nrps/NrpsLearnerCounter.ts": {
+    "date": 1
+  },
+  "apps/server/src/lti/nrps/activeLearners.ts": {
+    "session": 1
+  },
+  "apps/server/src/lti/nrps/nrpsRosterRead.ts": {
+    "session": 1
+  },
+  "apps/server/src/lti/nrps/nrpsServiceUrl.ts": {
+    "date": 2,
+    "step": 1
+  },
+  "apps/server/src/lti/nrps/nrpsServices.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/lti/nrps/nrpsTokenCache.ts": {
+    "session": 1
+  },
+  "apps/server/src/lti/pages/deepLinkPickerPage.ts": {
+    "session": 2
+  },
+  "apps/server/src/lti/placements/LtiPlacementRecorder.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/lti/placements/courseLabel.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/deriveLearnerKey.ts": {
+    "session": 2
+  },
+  "apps/server/src/privacy/dsr/dataSubject.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/dsr/dsrAudit.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/dsr/dsrCli.ts": {
+    "date": 2
+  },
+  "apps/server/src/privacy/dsr/dsrFailure.ts": {
+    "date": 2
+  },
+  "apps/server/src/privacy/dsr/holdSignals.ts": {
+    "date": 2
+  },
+  "apps/server/src/privacy/dsr/subjectErasure.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/dsr/subjectExport.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/dsr/subjectInput.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/minimumGroupSize.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/privacy/purge/RetentionPurgeJob.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/purge/purgeAudit.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/purge/purgeCalendar.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/purge/purgeTables.ts": {
+    "date": 1,
+    "step": 2
+  },
+  "apps/server/src/privacy/purge/retentionPurge.ts": {
+    "date": 1
+  },
+  "apps/server/src/privacy/purge/yearSnapshotInputs.ts": {
+    "date": 3
+  },
+  "apps/server/src/privacy/purge/yearSnapshots.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/ContentFileHeaders.ts": {
+    "date": 2,
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/security/keys/DataEncryption.ts": {
+    "session": 1
+  },
+  "apps/server/src/security/malware/ClamdSettingsProbe.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/malware/FailClosedMalwareScanner.ts": {
+    "date": 2
+  },
+  "apps/server/src/security/malware/ScanTurns.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/malware/clamdCheckCli.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/malware/clamdClient.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/malware/clamdProbeStreams.ts": {
+    "date": 2,
+    "step": 1
+  },
+  "apps/server/src/security/malware/clamdProbeZip.ts": {
+    "date": 1
+  },
+  "apps/server/src/security/malware/createMalwareScanners.ts": {
+    "date": 2
+  },
+  "apps/server/src/security/malware/scanFailureReason.ts": {
+    "date": 2
+  },
+  "apps/server/src/server/createApp.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/src/server/feideLoginWiring.ts": {
+    "session": 1
+  },
+  "apps/server/src/server/studioServices.ts": {
+    "session": 1
+  },
+  "apps/server/src/xapi/XapiIngest.ts": {
+    "date": 1
+  },
+  "apps/server/src/xapi/learningDataScope.ts": {
+    "date": 1
+  },
+  "apps/server/src/xapi/platformContextKey.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/xapi/xapiRootTests.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/src/xapi/xapiStatementRow.ts": {
+    "date": 1
+  },
+  "apps/server/test/auth/feide/feideClaims.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/auth/feide/feideLogin.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/auth/identity/accountPurgeRace.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/config/canvasExtrasEnv.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/config/envParsers.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/config/filesOrigin.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/config/storageResidency.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/config/studioEnv.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/content/archiveRepairs.int.test.ts": {
+    "step": 1
+  },
+  "apps/server/test/db/auditAppendOnly.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/db/databaseRolesDeploy.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/db/ltiDeployments.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/db/schema.int.test.ts": {
+    "session": 2
+  },
+  "apps/server/test/fixtures/README.md": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/fixtures/xapi/README.md": {
+    "step": 3
+  },
+  "apps/server/test/grades/agsClientCredentialsProbe.int.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/grades/gradeJobEnqueuer.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/gradeJobReconcile.int.test.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/grades/gradeSyncFlood.int.test.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/grades/gradeSyncRefusals.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/gradeSyncWindow.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/gradeSyncWorker.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/lineItemUrlPolicy.test.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/grades/storedResultScores.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/support/gradeBench.ts": {
+    "date": 1
+  },
+  "apps/server/test/grades/support/storedResult.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/learnerStateResetWrite.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/h5p/libraries/buildEnvironmentDumps.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/libraries/libraryBuildSecrets.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/libraries/librarySecretImport.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/libraries/librarySecretScans.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/libraries/seedSecretScan.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/h5p/realTypes.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/h5p/render/editorSaveRequests.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/h5p/storableFileName.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/h5p/support/xapiBridgeEndpoint.ts": {
+    "step": 1
+  },
+  "apps/server/test/h5p/support/xapiFindings.ts": {
+    "step": 1
+  },
+  "apps/server/test/h5p/support/xapiLearnerContainers.ts": {
+    "step": 2
+  },
+  "apps/server/test/h5p/support/xapiLearnerQuestions.ts": {
+    "step": 1
+  },
+  "apps/server/test/h5p/support/xapiStatementShape.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/h5p/xapiContainerTypes.browser.int.test.ts": {
+    "session": 1,
+    "step": 2
+  },
+  "apps/server/test/h5p/xapiQuestionTypes.browser.int.test.ts": {
+    "session": 1,
+    "step": 2
+  },
+  "apps/server/test/http/filesOrigin.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/http/h5pPageCsp.browser.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/http/h5pPageCspFiles.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/http/learningDesignErrors.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/http/pages/serverPages.browser.test.ts": {
+    "date": 2,
+    "session": 2
+  },
+  "apps/server/test/http/requestLog.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/http/requestLog.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/http/router.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/infra/s3Client.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/insight/http/insightForeignRequest.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/insight/insightPeriodEnd.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/insight/insightScope.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/collaboration/bankOwnerFindable.int.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/learningDesign/collaboration/copyLibraryChoice.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/collaboration/copyRateLimit.int.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/learningDesign/content/h5pTextCorrections.test.ts": {
+    "step": 1
+  },
+  "apps/server/test/learningDesign/content/h5pTextsReach.ts": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/test/learningDesign/mappe/pdfAvailability.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/mappe/pdfFakeBrowser.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/mappe/pdfRendererTimeLimit.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/mappe/storedActivityResults.int.test.ts": {
+    "date": 2
+  },
+  "apps/server/test/learningDesign/mappe/storedResultsBeforeToday.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/mappe/storedResultsFixture.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/learningDesign/patterns/patternAvailability.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/learningDesign/patterns/placeholderMarker.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/patterns/realPatternSkeletons.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/patterns/realPatternSwitches.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/patterns/realPatternSwitches.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/patterns/uvModuleBookRetry.browser.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/editorRoundTrip.browser.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/editorSaveDialog.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/editorSaveDialogCanvas.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/editorSaveDialogLook.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/learnerStateAfterEdit.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/learnerStateAfterEditComposite.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/learnerStateAfterEditNavigation.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/learnerStateAfterEditPaths.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/learningDesign/safeEditing/saveAsCopy.int.test.ts": {
+    "date": 1,
+    "session": 2
+  },
+  "apps/server/test/load/loadBench.ts": {
+    "date": 1
+  },
+  "apps/server/test/load/loadDatabase.ts": {
+    "date": 1
+  },
+  "apps/server/test/logging/authRedaction.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/logging/redactText.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/lti/nrps/NrpsLearnerCounter.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/lti/placements/LtiPlacementRecorder.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/lti/placements/placementCourseLabel.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dataSubject.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dataSubjectErasure.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dataSubjectRequest.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dsrArgs.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dsrCli.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dsrCliGuards.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/dsrFailure.test.ts": {
+    "date": 2
+  },
+  "apps/server/test/privacy/dsr/holdSignals.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/dsr/subjectInput.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/purge/learnerStateYear.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/purge/purgeBatches.int.test.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/privacy/purge/purgeCalendar.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/purge/purgeRaces.int.test.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/privacy/purge/support/purgeFixture.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/purge/support/purgeFixtureRows.ts": {
+    "date": 2
+  },
+  "apps/server/test/privacy/purge/support/statementDeletes.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "apps/server/test/privacy/purge/yearSnapshots.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/privacy/purge/yearSnapshotsConcurrency.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/security/ContentFileHeaders.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/server/test/security/malware/FailClosedMalwareScanner.test.ts": {
+    "date": 1
+  },
+  "apps/server/test/server/studioServices.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/support/appTestbed.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/authEnv.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/fakeClamdHeuristics.ts": {
+    "date": 1
+  },
+  "apps/server/test/support/filesOriginFixtures.ts": {
+    "date": 1
+  },
+  "apps/server/test/support/flowRecorder.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/freshDeployment.ts": {
+    "date": 1
+  },
+  "apps/server/test/support/httpTestbed.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "apps/server/test/support/learnerStateFixtures.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/realPackages.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/realWebApp.ts": {
+    "session": 4
+  },
+  "apps/server/test/support/realWebAppPrerequisites.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/roleDatabase.ts": {
+    "date": 2
+  },
+  "apps/server/test/support/statementsToYesterday.ts": {
+    "date": 1
+  },
+  "apps/server/test/support/syntheticLibraries.ts": {
+    "session": 1
+  },
+  "apps/server/test/support/xapiFixtures.ts": {
+    "step": 1
+  },
+  "apps/server/test/web/helpPageNames.test.ts": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/test/web/webPages.browser.int.test.ts": {
+    "session": 1
+  },
+  "apps/server/test/xapi/xapiBatchPlan.test.ts": {
+    "step": 1
+  },
+  "apps/server/test/xapi/xapiTestUser.int.test.ts": {
+    "date": 1
+  },
+  "apps/server/vitest.config.ts": {
+    "session": 1
+  },
+  "apps/server/vitest.e2e.config.ts": {
+    "session": 4
+  },
+  "apps/web/src/app/(portal)/laeringsdesign/page.tsx": {
+    "date": 1,
+    "owner": 1
+  },
+  "apps/web/src/app/(portal)/personvern/page.tsx": {
+    "session": 1
+  },
+  "apps/web/src/app/globals.css": {
+    "step": 2
+  },
+  "apps/web/src/components/ContentTypeIcon.tsx": {
+    "owner": 1
+  },
+  "apps/web/src/components/PublishDialog.tsx": {
+    "date": 1
+  },
+  "apps/web/src/components/StudioNav.tsx": {
+    "session": 1
+  },
+  "apps/web/src/components/signalColours.ts": {
+    "owner": 1,
+    "step": 1
+  },
+  "apps/web/src/components/useFocusAfterChange.ts": {
+    "session": 2
+  },
+  "apps/web/src/features/activity/ActivityHeader.tsx": {
+    "owner": 1,
+    "step": 1
+  },
+  "apps/web/src/features/activity/ActivityView.tsx": {
+    "session": 1
+  },
+  "apps/web/src/features/activity/CheckPanel.tsx": {
+    "date": 1
+  },
+  "apps/web/src/features/activity/SourceAttributionNote.tsx": {
+    "date": 1
+  },
+  "apps/web/src/features/activity/patternGuide/EditorWithPatternGuide.tsx": {
+    "owner": 1
+  },
+  "apps/web/src/features/activity/patternGuide/PatternGuidePanel.tsx": {
+    "owner": 1
+  },
+  "apps/web/src/features/activity/useMainActionFocus.ts": {
+    "session": 1
+  },
+  "apps/web/src/features/admin/HandOverDialog.tsx": {
+    "owner": 1
+  },
+  "apps/web/src/features/insight/InsightNotes.tsx": {
+    "date": 2
+  },
+  "apps/web/src/features/insight/InsightReportView.tsx": {
+    "date": 1
+  },
+  "apps/web/src/features/insight/MisconceptionSection.tsx": {
+    "date": 1
+  },
+  "apps/web/src/features/insight/insightPeriods.ts": {
+    "date": 2
+  },
+  "apps/web/src/features/insight/insightReportShape.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/web/src/features/insight/insightSummaries.ts": {
+    "date": 1
+  },
+  "apps/web/src/features/lti/ltikFromAddress.ts": {
+    "date": 1
+  },
+  "apps/web/src/features/mappe/MappeDownloads.tsx": {
+    "date": 1
+  },
+  "apps/web/src/features/portal/PhaseTiles.tsx": {
+    "owner": 1,
+    "step": 1
+  },
+  "apps/web/src/features/portal/WelcomeBand.tsx": {
+    "owner": 1,
+    "step": 1
+  },
+  "apps/web/src/features/sharing/SharingPanel.tsx": {
+    "session": 1
+  },
+  "apps/web/src/features/sharing/VisibilityControl.tsx": {
+    "session": 1
+  },
+  "apps/web/src/styles/pointerTouches.css": {
+    "owner": 1,
+    "step": 2
+  },
+  "apps/web/src/styles/warmLook.css": {
+    "owner": 2,
+    "step": 1
+  },
+  "apps/web/test/appStructure.test.ts": {
+    "session": 3
+  },
+  "apps/web/test/features/BankListingSection.test.tsx": {
+    "session": 1
+  },
+  "apps/web/test/features/CoAuthorSection.test.tsx": {
+    "session": 1
+  },
+  "apps/web/test/features/activityTabProps.test.tsx": {
+    "session": 1
+  },
+  "apps/web/test/features/insight/InsightPeriodNote.test.tsx": {
+    "date": 1
+  },
+  "apps/web/test/features/privacyNotice.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "apps/web/test/features/sharingFocusRace.test.tsx": {
+    "session": 1
+  },
+  "apps/web/test/styles/displayHeadings.test.ts": {
+    "owner": 1
+  },
+  "apps/web/test/support/commitOrder.tsx": {
+    "session": 1
+  },
+  "content/h5p-tekstar/README.md": {
+    "date": 2,
+    "session": 1
+  },
+  "content/laeringsdesign/README.md": {
+    "date": 1
+  },
+  "content/laeringsdesign/patterns/uv-column/pattern.yaml": {
+    "date": 1
+  },
+  "content/laeringsdesign/phases.yaml": {
+    "date": 2,
+    "session": 1
+  },
+  "content/laeringsdesign/references.yaml": {
+    "date": 1
+  },
+  "content/mappe/README.md": {
+    "date": 1,
+    "session": 1
+  },
+  "content/mappe/criteria.nn.yaml": {
+    "date": 1
+  },
+  "content/mappe/template.nn.md": {
+    "date": 2,
+    "session": 2
+  },
+  "deploy/Dockerfile": {
+    "step": 1
+  },
+  "deploy/compose.app.yml": {
+    "date": 1,
+    "step": 1
+  },
+  "deploy/seccomp/README.md": {
+    "date": 1
+  },
+  "deploy/smoke/dockerSmoke.sh": {
+    "date": 2
+  },
+  "deploy/smoke/proxyCaLines.mjs": {
+    "date": 1
+  },
+  "deploy/smoke/sandboxProof.mjs": {
+    "date": 3
+  },
+  "deploy/smoke/smokeBuild.sh": {
+    "date": 2
+  },
+  "deploy/smoke/smokeChecks.sh": {
+    "date": 2
+  },
+  "deploy/smoke/uploadProof.mjs": {
+    "date": 1
+  },
+  "docker-compose.yml": {
+    "date": 1,
+    "step": 1
+  },
+  "docs/DOCUMENTATION-STANDARD.md": {
+    "session": 4
+  },
+  "docs/EVALUATOR-GUIDE.md": {
+    "date": 8,
+    "owner": 3,
+    "session": 97,
+    "step": 23
+  },
+  "docs/GLOSSARY.md": {
+    "date": 4,
+    "session": 3,
+    "step": 2
+  },
+  "docs/accessibility/WCAG-CONFORMANCE-REPORT.md": {
+    "date": 5
+  },
+  "docs/accessibility/manual-test-protocol.md": {
+    "session": 7
+  },
+  "docs/accessibility/nfr-003-matrix.md": {
+    "session": 6
+  },
+  "docs/accessibility/results/README.md": {
+    "session": 4
+  },
+  "docs/assurance/architecture.md": {
+    "date": 10,
+    "owner": 1,
+    "pull-request": 5
+  },
+  "docs/assurance/compared-with-h5p-accessibility.md": {
+    "date": 2,
+    "owner": 1,
+    "step": 1
+  },
+  "docs/assurance/compared-with-h5p-nynorsk.md": {
+    "date": 2,
+    "owner": 1
+  },
+  "docs/assurance/compared-with-h5p.md": {
+    "date": 2,
+    "owner": 1,
+    "step": 6
+  },
+  "docs/assurance/human-review.md": {
+    "date": 36,
+    "owner": 6,
+    "pull-request": 23,
+    "session": 65,
+    "step": 28
+  },
+  "docs/assurance/ros-analyse.md": {
+    "date": 19,
+    "owner": 3,
+    "pull-request": 12,
+    "session": 16,
+    "step": 8
+  },
+  "docs/assurance/test-environment.md": {
+    "date": 9,
+    "owner": 1,
+    "pull-request": 6,
+    "session": 5
+  },
+  "docs/assurance/threat-model.md": {
+    "date": 23,
+    "owner": 4,
+    "pull-request": 17,
+    "session": 6,
+    "step": 3
+  },
+  "docs/handoff/branching-paths.md": {
+    "date": 2,
+    "owner": 1,
+    "step": 1
+  },
+  "docs/handoff/canvas-acceptance.md": {
+    "date": 1
+  },
+  "docs/handoff/canvas-studio.md": {
+    "date": 1,
+    "session": 1,
+    "step": 3
+  },
+  "docs/handoff/dynamic-registration.md": {
+    "session": 1
+  },
+  "docs/handoff/insight-freshness.md": {
+    "date": 2,
+    "step": 2
+  },
+  "docs/handoff/live-contract-seam.md": {
+    "date": 3,
+    "session": 1
+  },
+  "docs/handoff/lumi-path.md": {
+    "date": 2
+  },
+  "docs/handoff/research-export.md": {
+    "date": 1,
+    "owner": 1,
+    "session": 1,
+    "step": 1
+  },
+  "docs/handoff/simplification-check.md": {
+    "date": 2,
+    "owner": 2,
+    "session": 9,
+    "step": 3
+  },
+  "docs/ops/README.md": {
+    "date": 1,
+    "step": 3
+  },
+  "docs/ops/clamav.md": {
+    "date": 5,
+    "step": 1
+  },
+  "docs/ops/data-subject-requests.md": {
+    "date": 2
+  },
+  "docs/ops/database-roles.md": {
+    "date": 3
+  },
+  "docs/ops/docker.md": {
+    "date": 5
+  },
+  "docs/ops/runbook.md": {
+    "date": 6,
+    "session": 1,
+    "step": 2
+  },
+  "docs/ops/software-factory.md": {
+    "date": 3,
+    "owner": 1,
+    "step": 12
+  },
+  "docs/ops/yearly-purge.md": {
+    "date": 1
+  },
+  "docs/privacy/DATA-INVENTORY.md": {
+    "date": 15,
+    "session": 1
+  },
+  "docs/privacy/DPIA-INPUT.md": {
+    "date": 62,
+    "owner": 10,
+    "session": 4,
+    "step": 3
+  },
+  "docs/privacy/dpo-first-meeting.md": {
+    "date": 6,
+    "owner": 1
+  },
+  "docs/privacy/research-export.md": {
+    "date": 5,
+    "owner": 1,
+    "session": 1,
+    "step": 1
+  },
+  "docs/reference/README.md": {
+    "date": 12,
+    "session": 9
+  },
+  "docs/reference/alu-review-s5.md": {
+    "date": 9,
+    "owner": 1,
+    "session": 14,
+    "step": 3
+  },
+  "docs/reference/canvas-platform-values.md": {
+    "date": 4,
+    "session": 1
+  },
+  "docs/reference/feide-values.md": {
+    "date": 2,
+    "session": 4
+  },
+  "docs/reference/h5p-core-1.28-seed-packages/README.md": {
+    "date": 5,
+    "session": 1
+  },
+  "docs/reference/hvl-laeringsdesign-model.md": {
+    "date": 3
+  },
+  "docs/reference/hvl-pedagogisk-mappe-criteria.md": {
+    "date": 2,
+    "session": 1
+  },
+  "docs/reference/hvl-visual-identity.md": {
+    "date": 5
+  },
+  "docs/reference/norsk-ordbank-nynorsk/README.md": {
+    "date": 2
+  },
+  "docs/reference/proposals/mappe-template.nn.md": {
+    "date": 1,
+    "session": 2
+  },
+  "docs/specs/00-product-and-pedagogy.md": {
+    "date": 33,
+    "owner": 8,
+    "session": 5,
+    "step": 6
+  },
+  "docs/specs/01-h5p-core128.md": {
+    "date": 40,
+    "owner": 2,
+    "session": 58,
+    "step": 3
+  },
+  "docs/specs/02-auth-feide-lti13.md": {
+    "date": 41,
+    "session": 21,
+    "step": 5
+  },
+  "docs/specs/03-hvl-wcag-theme.md": {
+    "date": 13,
+    "owner": 1,
+    "session": 2
+  },
+  "docs/specs/04-laeringsdesign-page.md": {
+    "date": 12,
+    "owner": 2,
+    "session": 2,
+    "step": 1
+  },
+  "docs/specs/05-analytics-privacy.md": {
+    "date": 44,
+    "session": 8,
+    "step": 2
+  },
+  "docs/testing/labels-and-triage.md": {
+    "date": 1
+  },
+  "docs/upstream/README.md": {
+    "date": 7,
+    "owner": 1,
+    "step": 1
+  },
+  "docs/upstream/clamscan-tls-and-stderr.md": {
+    "date": 2,
+    "step": 1
+  },
+  "docs/upstream/h5p-accessibility/branching-scenario.md": {
+    "date": 3
+  },
+  "docs/upstream/h5p-accessibility/components.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/course-presentation-menu-button.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/course-presentation.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/drag-n-bar.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-branching-scenario.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-error-links.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-image-coordinate-selector.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-list-collapse-button.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-mode-switch.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-range-list.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/editor-vertical-tabs.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/hub-client.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/image-hotspots.md": {
+    "date": 3
+  },
+  "docs/upstream/h5p-accessibility/interactive-video.md": {
+    "date": 2
+  },
+  "docs/upstream/h5p-accessibility/question-button-name.md": {
+    "date": 2,
+    "owner": 1
+  },
+  "docs/upstream/h5p-accessibility/question.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-accessibility/video.md": {
+    "date": 3
+  },
+  "docs/upstream/h5p-branching-scenario-choice-statement.md": {
+    "date": 1,
+    "step": 1
+  },
+  "docs/upstream/h5p-editor-cropper-loader.md": {
+    "date": 1
+  },
+  "docs/upstream/h5p-questionset-retry-several-sets.md": {
+    "date": 3,
+    "session": 1,
+    "step": 1
+  },
+  "docs/upstream/h5p-single-choice-set-xapi-response.md": {
+    "date": 1,
+    "step": 1
+  },
+  "docs/upstream/ltijs-launch-storage.md": {
+    "date": 1
+  },
+  "docs/upstream/lumi-alter-language-file.md": {
+    "date": 1
+  },
+  "docs/upstream/lumi-core128-new-hub.md": {
+    "date": 1
+  },
+  "docs/upstream/lumi-delete-user-data-acting-user.md": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "docs/upstream/lumi-release-request.md": {
+    "date": 4
+  },
+  "docs/upstream/lumi-small-api-issues.md": {
+    "date": 2
+  },
+  "packages/api-contract/README.md": {
+    "session": 9,
+    "step": 1
+  },
+  "packages/api-contract/src/apiRoutes.ts": {
+    "session": 4,
+    "step": 3
+  },
+  "packages/api-contract/src/content.ts": {
+    "session": 2
+  },
+  "packages/api-contract/src/gradeSync.ts": {
+    "date": 1,
+    "step": 1
+  },
+  "packages/api-contract/src/insight.ts": {
+    "date": 1
+  },
+  "packages/api-contract/src/learnerInfo.ts": {
+    "date": 1
+  },
+  "packages/api-contract/src/learningDesignErrors.ts": {
+    "session": 5
+  },
+  "packages/api-contract/src/mappe.ts": {
+    "session": 1
+  },
+  "packages/api-contract/src/routes/coreRoutes.ts": {
+    "session": 4
+  },
+  "packages/api-contract/src/routes/coreSchemaNames.ts": {
+    "session": 2
+  },
+  "packages/api-contract/src/routes/gradeBridgeRoutes.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "packages/api-contract/src/routes/gradeBridgeSchemaNames.ts": {
+    "session": 1
+  },
+  "packages/api-contract/src/sharing.ts": {
+    "session": 1
+  },
+  "packages/api-contract/src/sourceAttribution.ts": {
+    "date": 1
+  },
+  "packages/api-contract/src/xapi.ts": {
+    "step": 1
+  },
+  "packages/api-contract/src/xapiResponseCaps.ts": {
+    "step": 2
+  },
+  "packages/api-contract/test/collaborationSchemas.test.ts": {
+    "date": 1,
+    "session": 1
+  },
+  "packages/api-contract/test/gradeBridgeRoutes.test.ts": {
+    "session": 1,
+    "step": 1
+  },
+  "packages/api-contract/test/learningDesignErrors.test.ts": {
+    "session": 1
+  },
+  "packages/design-tokens/test/contrast.test.ts": {
+    "session": 1
+  },
+  "packages/design-tokens/test/warmLook.test.ts": {
+    "step": 1
+  },
+  "packages/hvl-h5p-theme/src/a11yRepairs.js": {
+    "date": 1
+  },
+  "packages/hvl-h5p-theme/src/hvl-h5p-targets.css": {
+    "owner": 2
+  },
+  "packages/hvl-h5p-theme/src/xapiBatching.js": {
+    "step": 1
+  },
+  "packages/hvl-h5p-theme/src/xapiBranchingChoices.js": {
+    "date": 1
+  },
+  "packages/hvl-h5p-theme/test/support/branchingScenario.ts": {
+    "date": 1
+  },
+  "tools/a11y-report/README.md": {
+    "date": 1
+  },
+  "tools/a11y-report/a11yReport.mjs": {
+    "date": 1,
+    "session": 2,
+    "step": 1
+  },
+  "tools/a11y-report/manualBlocks.mjs": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "tools/a11y-report/runSummary.mjs": {
+    "date": 1,
+    "session": 1,
+    "step": 1
+  },
+  "tools/a11y-report/test/a11yReport.test.mjs": {
+    "step": 1
+  },
+  "tools/dependency-check/README.md": {
+    "date": 1,
+    "session": 1
+  },
+  "tools/dependency-check/lockFileProduction.mjs": {
+    "date": 1
+  },
+  "tools/dependency-check/productionSetGuard.mjs": {
+    "session": 1
+  },
+  "tools/dependency-check/test/productionSetGuard.test.mjs": {
+    "session": 1
+  },
+  "tools/deploy-check/deployRules.mjs": {
+    "date": 1
+  },
+  "tools/deploy-check/test/smokeScript.test.mjs": {
+    "date": 1
+  },
+  "tools/doc-lint/lib/sourcePointerForms.mjs": {
+    "date": 1
+  },
+  "tools/doc-lint/lib/sourcePointers.mjs": {
+    "date": 1
+  },
+  "tools/doc-lint/test/journeyDeviations.test.mjs": {
+    "date": 1,
+    "session": 2,
+    "step": 2
+  },
+  "tools/doc-lint/test/sourcePointerEdges.test.mjs": {
+    "step": 1
+  },
+  "tools/factory/test/mainRules.test.mjs": {
+    "date": 1
+  },
+  "tools/factory/test/quietSources.mjs": {
+    "date": 1
+  },
+  "tools/h5p-bundle/README.md": {
+    "date": 2
+  },
+  "tools/h5p-bundle/contentTypeBundle.mjs": {
+    "date": 2
+  },
+  "tools/h5p-bundle/test/bundleSecretGuard.test.mjs": {
+    "date": 3
+  },
+  "tools/h5p-bundle/test/imageInputsStage.test.mjs": {
+    "date": 1
+  },
+  "tools/h5p-libraries/README.md": {
+    "date": 1,
+    "session": 2
+  },
+  "tools/h5p-libraries/examples/assets/README.md": {
+    "date": 1
+  },
+  "tools/h5p-libraries/fetchLibraries.mjs": {
+    "date": 2,
+    "session": 1
+  },
+  "tools/h5p-libraries/libraryBuild.mjs": {
+    "date": 2
+  },
+  "tools/h5p-libraries/resolveManifest.mjs": {
+    "session": 1
+  },
+  "tools/h5p-libraries/test/libraryBuild.test.mjs": {
+    "date": 1
+  },
+  "tools/h5p-libraries/test/manifest.test.mjs": {
+    "session": 1
+  },
+  "tools/issue-forms/README.md": {
+    "date": 1
+  },
+  "tools/issue-forms/issueFormRules.mjs": {
+    "date": 1
+  },
+  "tools/issue-forms/test/issueFormContent.test.mjs": {
+    "date": 1
+  },
+  "tools/issue-forms/test/issueFormFiles.mjs": {
+    "date": 1
+  },
+  "tools/load/benchProcess.mjs": {
+    "date": 1
+  },
+  "tools/load/k6/launchSteps.js": {
+    "date": 1
+  },
+  "tools/load/k6/loadProfiles.js": {
+    "date": 1
+  },
+  "tools/load/k6/loadSummary.js": {
+    "date": 1
+  },
+  "tools/load/k6/playerPages.js": {
+    "date": 1
+  },
+  "tools/load/k6/visit.js": {
+    "date": 1
+  },
+  "tools/load/k6/xapiBatches.js": {
+    "date": 1
+  },
+  "tools/load/runLoad.mjs": {
+    "date": 1
+  },
+  "tools/mock-platform/README.md": {
+    "session": 1
+  },
+  "tools/mock-platform/test/envExample.test.mjs": {
+    "session": 1
+  },
+  "tools/ops/README.md": {
+    "date": 1
+  },
+  "tools/ops/backupCli.mjs": {
+    "date": 1
+  },
+  "tools/ops/backupFolder.mjs": {
+    "date": 1
+  },
+  "tools/ops/backupRun.mjs": {
+    "date": 1
+  },
+  "tools/ops/bucketBackup.mjs": {
+    "date": 1
+  },
+  "tools/ops/postgresConnection.mjs": {
+    "date": 1
+  },
+  "tools/ops/postgresDump.mjs": {
+    "date": 1
+  },
+  "tools/ops/test/backupBench.mjs": {
+    "date": 1
+  },
+  "tools/ops/toolProcess.mjs": {
+    "date": 1
+  },
+  "tools/privacy/dpoBriefProblems.mjs": {
+    "date": 1,
+    "owner": 1
+  },
+  "tools/privacy/test/checkDpiaInput.test.mjs": {
+    "step": 1
+  },
+  "tools/sbom/README.md": {
+    "date": 7
+  },
+  "tools/sbom/lockFileCorrections.mjs": {
+    "date": 1
+  },
+  "tools/sbom/npmComponents.mjs": {
+    "date": 1
+  },
+  "tools/seed/README.md": {
+    "session": 1
+  },
+  "tools/seed/fetch-seed-packages.sh": {
+    "date": 1,
+    "session": 1
+  },
+  "tools/spec-site/buildSpecSite.mjs": {
+    "session": 1
+  },
+  "tools/spec-site/markdownRenderer.mjs": {
+    "session": 1
+  },
+  "tools/spec-site/overviewView.mjs": {
+    "session": 2
+  },
+  "tools/spec-site/spec-site.base.css": {
+    "session": 1
+  },
+  "tools/spec-site/spec-site.client.js": {
+    "session": 2
+  },
+  "tools/spec-site/spec-site.components.css": {
+    "session": 1
+  },
+  "tools/spec-site/specParser.mjs": {
+    "session": 1
+  },
+  "tools/spec-trace/specTrace.mjs": {
+    "session": 1
+  },
+  "tools/web-preview/test/sampleData.test.mjs": {
+    "step": 1
+  },
+  "tools/web-preview/test/serverParity.test.mjs": {
+    "step": 1
+  }
+}
