@@ -5,6 +5,7 @@
  *
  * Spec: DOC-016
  */
+import { parseEnv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { codeTokensOf, commentsOf } from '../lib/sourceComments.mjs';
 
@@ -55,6 +56,36 @@ describe('[DOC-016] .env.example files', () => {
     const open = 'KEY="first line\n# second line of the value"\nPORT=1\n';
     expect(codeTokensOf(PATH, open)).toEqual([open]);
     expect(same(open, open.replace('# second', '# 2nd'))).toBe(false);
+  });
+
+  it('[DOC-016] a key with only spaces or tabs after = makes the file one piece, since Node reads on', () => {
+    // Arrange: Node's parser takes the next line that is not blank as the value of `A= `, unless it is a # line.
+    const before = 'A= \n# The next setting.\nB=1\n';
+    const after = 'A= \nB=1\n';
+    const spaced = ['A=\t\n# x\nB=1\n', 'A = \r\n# x\r\nB=1\r\n', 'A= \r \n# x\nB=1\n'];
+    // Act
+    const changed = JSON.stringify(parseEnv(before)) !== JSON.stringify(parseEnv(after));
+    const views = spaced.map((text) => codeTokensOf(PATH, text));
+    // Assert
+    expect(changed).toBe(true);
+    expect(same(before, after)).toBe(false);
+    expect(views).toEqual(spaced.map((text) => [text]));
+    expect(same('A=\n# x\nB=1\n', 'A=\nB=1\n')).toBe(true);
+  });
+
+  it('[DOC-016] a line that starts with a quote, or a bare KEY:, makes the file one piece, as dotenv reads on', () => {
+    // Arrange: dotenv reads `A=` and a quoted line below it as A=v, and `A:` and the line below it as A=B=1.
+    const texts = [
+      'A=\n# x\n"v"\n',
+      "A=\n\n  'v'\nB=1\n",
+      'A:\n# x\nB=1\n',
+      'export A.b-c:\r\n# x\r\nB=1\r\n',
+    ];
+    // Act
+    const views = texts.map((text) => codeTokensOf(PATH, text));
+    // Assert
+    expect(views).toEqual(texts.map((text) => [text]));
+    expect(same('A: 1\n# x\nB=1\n', 'A: 1\nB=1\n')).toBe(true);
   });
 
   it('[DOC-016] the reader is chosen by the name .env.example or a name that ends in it', () => {

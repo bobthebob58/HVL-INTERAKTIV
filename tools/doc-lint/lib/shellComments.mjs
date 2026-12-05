@@ -21,8 +21,10 @@
  *     significant: a blank line there is kept.
  *   - What the scanner cannot be certain of makes it say so (`unsure`), and the file is then one piece: a quote or
  *     expansion still open at the end, a here-document that never starts, a `case` inside `$(…)` (whose `)` would
- *     end it early), a quote or `#` inside backticks, a `'` inside `${…}` within double quotes, and a `#` that
- *     starts a word in arithmetic.
+ *     end it early), a quote or `#` inside backticks, a `'` inside `${…}` within double quotes, a `#` that starts
+ *     a word in arithmetic, and a backslash-newline right after `$` or `<`, or between `(`, `$(` or `>` and a `(`: bash
+ *     removes a backslash-newline before it reads a token, so the two halves open an expansion, a here-document or
+ *     a subshell that the scanner, which looks for the two characters side by side, would miss.
  * Collaborators: ./shellHeredocs.mjs (the here-documents); ./codeView.mjs (the only caller).
  * Tests: tools/doc-lint/test/shellCommentEdges.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
  *   tools/doc-lint/test/hashCommentEdges.test.mjs
@@ -57,6 +59,7 @@ function skipQuote(s, ansi) {
 /** A `$` at the cursor: an expansion or a quote that starts with it, or a plain `$` that the word goes on after. */
 function dollar(s, quotes) {
   const next = s.text[s.at + 1];
+  s.unsure ||= s.text.startsWith('\\\n', s.at + 1) || (next === '(' && s.text.startsWith('\\\n(', s.at + 2));
   if (next === "'" && quotes) return skipQuote(s, true);
   if (next === '"' && quotes) return push(s, 'dq', 2);
   if (next === '(' && s.text[s.at + 2] === '(') return push(s, 'arith', 3);
@@ -89,6 +92,8 @@ function commandStep(s) {
     if (s.pending.length > 0) heredocBodies(s);
     return;
   }
+  if (text.startsWith('\\\n', at + 1))
+    s.unsure ||= char === '<' || ('(>'.includes(char) && text[at + 3] === '(');
   if (char === '\\' && text[at + 1] === '\n') {
     s.continued.add(at + 2);
     s.at += 2;

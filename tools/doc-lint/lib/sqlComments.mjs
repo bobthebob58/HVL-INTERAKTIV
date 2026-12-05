@@ -1,6 +1,6 @@
 /**
  * sqlComments — finds the comments of an SQL file the way PostgreSQL's lexer reads them, and the strings, quoted
- * identifiers and dollar-quoted bodies in which nothing is a comment.
+ * identifiers and dollar-quoted bodies in which nothing is a comment; what only psql reads makes the reading unsure.
  *
  * Why: the database role scripts carry their explanation in `--` comments, and a comment clean-up rewords them. The
  *      comment-only proof must take out only what PostgreSQL ignores: a `--` inside a string or inside the body of a
@@ -22,6 +22,13 @@
  *     `--` comments stand between them, and a block comment there stops the join. So a block comment between a
  *     string in single quotes and a `'` that follows it is kept as code (`keep`), and adding, removing or rewording
  *     it is a change of code.
+ *   - psql, which an administrator may run the role scripts with, reads more than the server does: a backslash
+ *     outside quotes and comments starts one of its own commands, whose arguments run to the end of the line and
+ *     hold no comment, and the lines after `COPY … FROM STDIN` up to `\.` are data it sends as they are. A
+ *     backslash in code, which the server rejects, and the word STDIN right after FROM make the reading unsure.
+ *   - With `standard_conforming_strings` off, PostgreSQL reads a backslash in a plain string as an escape, so a
+ *     `\'` there does not end it. The script itself, the database or a role can turn the setting off, so the word
+ *     in code, or a `\'` in a plain string, makes the reading unsure: only there could the string end elsewhere.
  * Collaborators: ./codeView.mjs (the only caller).
  * Tests: tools/doc-lint/test/sqlComments.test.mjs, tools/doc-lint/test/commentOnlyMigrations.test.mjs
  */
@@ -70,6 +77,18 @@ function blockEnd(text, at) {
 }
 
 /**
+ * Whether a token of code makes the reading unsure: what psql reads as its own, or what could move a string's end.
+ * @param {string} token - The token's text.
+ * @param {string} previous - The token of code before it, in lower case.
+ * @param {boolean} plain - Whether the token is a string in single quotes that is not an escape string.
+ * @returns {boolean} Whether the caller must compare the whole text.
+ */
+function unsureToken(token, previous, plain) {
+  const psql = token === '\\' || (previous === 'from' && token.toLowerCase() === 'stdin');
+  return psql || /standard_conforming_strings/i.test(token) || (plain && token.includes("\\'"));
+}
+
+/**
  * Reads an SQL file.
  * @param {string} text - The file's text.
  * @returns {{comments: {pos: number, end: number, single: boolean, keep?: boolean}[], ranges: [number, number][],
@@ -81,11 +100,12 @@ export function readSql(text) {
   const ranges = [];
   let at = 0;
   let escapes = false;
-  // WHY: the block comments since the last code, and whether that code was a string in single quotes, which a
-  // string after them would continue if they were not there; and whether that string was an escape string.
+  // The block comments since the last code, whether that code was a string in single quotes, which a string after
+  // them would continue if they were not there, and whether that string was an escape string.
   let between = [];
   let quoted = false;
   let quotedEscapes = false;
+  let previous = '';
   const form = (end) => {
     if (end >= 0) ranges.push([at, end]);
     return end;
@@ -93,7 +113,8 @@ export function readSql(text) {
   while (at < text.length) {
     const rest = text.slice(at, at + 2);
     let end = at + 1;
-    if (rest !== '--' && rest !== '/*' && !SPACE.test(text[at])) {
+    const code = rest !== '--' && rest !== '/*' && !SPACE.test(text[at]);
+    if (code) {
       // WHY: a string that opens here continues the string before it, unless a block comment stands between them.
       // PostgreSQL reads a string that continues an escape string with its backslash escapes; that case is unsure.
       if (quoted && text[at] === "'" && quotedEscapes) return { comments, ranges, unsure: true };
@@ -119,8 +140,11 @@ export function readSql(text) {
       // WHY: whether PostgreSQL reads `1$a$` as a number and a dollar quote is not certain, so the text is one piece.
       if (text[end] === '$') return { comments, ranges, unsure: true };
     }
-    if (end < 0) return { comments, ranges, unsure: true };
-    // WHY: E (or e) standing alone right before a quote makes that quote an escape string.
+    const plain = text[at] === "'" && !escapes;
+    if (end < 0 || (code && unsureToken(text.slice(at, end), previous, plain)))
+      return { comments, ranges, unsure: true };
+    if (code) previous = text.slice(at, end).toLowerCase();
+    // E (or e) standing alone right before a quote makes that quote an escape string.
     escapes = /^[Ee]$/.test(text.slice(at, end)) && text[end] === "'";
     at = end;
   }

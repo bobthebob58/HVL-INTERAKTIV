@@ -64,6 +64,39 @@ describe('[DOC-016] Dockerfile', () => {
     expect(same('deploy/Dockerfile', text, text.replace('syntax=a', 'syntax=b'))).toBe(false);
   });
 
+  it('[DOC-016] a first #! line is code, and BuildKit reads the directives below it', () => {
+    // Arrange: BuildKit drops a byte order mark and a first #! line before it reads the syntax directive.
+    const shebang = '#!/usr/bin/env -S docker build . --file\n# syntax=docker/dockerfile:1.7\nFROM x\n';
+    const marked = '﻿#!/usr/bin/env docker-build\n# check=skip=all\nFROM x\n';
+    // Act and assert
+    expect(same('deploy/Dockerfile', shebang, shebang.replace('dockerfile:1.7', 'dockerfile:1.4'))).toBe(
+      false,
+    );
+    expect(same('deploy/Dockerfile', marked, marked.replace('skip=all', 'error=true'))).toBe(false);
+    expect(same('deploy/Dockerfile', 'FROM x\n', `#!/usr/bin/env docker-build\n${'FROM x\n'}`)).toBe(false);
+    expect(codeTokensOf('deploy/Dockerfile', '#!/bin/docker\n# escape=`\nFROM x\n')).toHaveLength(1);
+  });
+
+  it('[DOC-016] a directive form is read as loosely as Go reads it: a carriage return, U+2028 or NEL', () => {
+    // Arrange: Go's `.` matches \r and U+2028, its \s does not stop at them, and BuildKit trims NEL after #.
+    const lines = ['# syntax = img \rx', '# syntax = img  x', '#\u0085syntax=img', '# syntax=', '#syntax\t='];
+    // Act
+    const passing = lines.filter((line) => same('deploy/Dockerfile', 'FROM x\n', `${line}\nFROM x\n`));
+    // Assert
+    expect(passing).toEqual([]);
+    expect(codeTokensOf('deploy/Dockerfile', '#\u0085escape=`\nFROM x\n')).toHaveLength(1);
+  });
+
+  it('[DOC-016] a here-document opener split by a continued line is found in the joined instruction', () => {
+    // Arrange: BuildKit joins `RUN cat <\` and `<EOF > /etc/motd` before it looks for `<<`.
+    const split = 'FROM x\nRUN cat <\\\n<EOF > /etc/motd\n# one\nEOF\n';
+    const commented = 'FROM x\nRUN cat <\\\n# a note\n\n<EOF > /etc/motd\n# one\nEOF\n';
+    // Act and assert
+    expect(same('deploy/Dockerfile', split, split.replace('# one', '# two'))).toBe(false);
+    expect(same('deploy/Dockerfile', commented, commented.replace('# one', '# two'))).toBe(false);
+    expect(same('deploy/Dockerfile', split, split.replace('# one\n', ''))).toBe(false);
+  });
+
   it('[DOC-016] a here-document body is code with its whitespace; a file with an escape directive is one piece', () => {
     // Arrange
     const heredoc = 'FROM x\nCOPY <<EOF /etc/x.yaml\na:\n  b: 1\n# c\nEOF\n';
