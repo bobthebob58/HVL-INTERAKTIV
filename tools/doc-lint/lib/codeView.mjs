@@ -10,7 +10,8 @@
  *   - A comment is code when it steers a tool (./commentDirectives.mjs), when its reader keeps it (a shell comment
  *     after code, a Prisma doc comment that holds a generator's annotation, a comment inside a continued Dockerfile
  *     instruction, a Dockerfile parser directive in the block at the top, an SQL block comment between two strings
- *     in single quotes, which stops PostgreSQL joining them), or when it stands in the reach of a line-scoped
+ *     in single quotes, which stops PostgreSQL joining them, a CSS comment before a first rule `@charset`, which CSS
+ *     honours only as the first bytes of the file), or when it stands in the reach of a line-scoped
  *     directive (./directiveReach.mjs). Every other comment is prose, and so is a comment its reader marks `plain`
  *     (a line of a parser directive's form below a Dockerfile's top block). Of a script comment that only some lines
  *     make a directive, those lines are code and the rest is prose.
@@ -82,7 +83,7 @@ export function readSource(kind, path, text) {
   const reading = script ? readScript(path, text, kind.scriptKind) : LINE_KINDS[kind.name].read(text);
   const comments = reading.comments.map((comment) => {
     const body = text.slice(comment.pos, comment.end);
-    // WHY: a reader marks a comment `plain` when no tool reads it where it stands, whatever its words.
+    // WHY: a comment its reader marks `plain` is prose whatever its words, because no tool reads it where it stands.
     const directive = comment.plain ? null : comment.directive ? WHOLE : directiveOf(body);
     return { ...comment, body, directive };
   });

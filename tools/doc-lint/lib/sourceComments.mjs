@@ -35,6 +35,7 @@ import { basename, extname } from 'node:path';
 import { readSource, viewOf } from './codeView.mjs';
 import { SCRIPT_KINDS } from './scriptComments.mjs';
 
+/** Whether a comment steers a tool, as a whole or in some of its lines (./commentDirectives.mjs). */
 export { isDirectiveComment } from './commentDirectives.mjs';
 
 /**

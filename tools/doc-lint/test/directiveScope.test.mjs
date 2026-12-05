@@ -116,6 +116,12 @@ describe('[DOC-016] markers a tool reads anywhere', () => {
     expect(same('src/v.jsx', before, before.replace('@jsx h', '@jsx React.createElement'))).toBe(false);
   });
 
+  it('[DOC-016] an import note of webpack is code as a whole: webpack runs the comment as an object', () => {
+    const before = "import(/* webpackChunkName:\n  'editor' */ './editor.js');\n";
+    expect(same('src/a.js', before, before.replace("'editor'", "'viewer'"))).toBe(false);
+    expect(same('src/a.js', before, before.replace(':\n', ': a note\n'))).toBe(false);
+  });
+
   it('[DOC-016] source map comments and shellcheck source-path and external-sources are code', () => {
     // Arrange
     const map = 'export const a = 1;\n//# sourceMappingURL=a.js.map\n';

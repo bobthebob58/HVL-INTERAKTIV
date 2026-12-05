@@ -15,6 +15,9 @@
  *   - CSS has no meaning for a comment as whitespace: `.a/* x *\/.b` is one compound selector. A removed comment
  *     touched by no whitespace leaves nothing when one side is punctuation that ends a token (`{ } ( ) [ ] ; , :
  *     >`, a quote after it) or a letter meets `.` or `#`, and an empty comment otherwise, so two tokens never merge.
+ *   - CSS honours `@charset` only as the very first bytes of a file. When comments or white space stand before a
+ *     first rule `@charset`, those comments are code (`keep`) and those blank lines are significant, so a comment or
+ *     a line break added before a `@charset` that opens the file, or removed from before one, changes the view.
  *   - Prisma: `//` outside a string is a comment to the end of its line, and so is a `///` doc comment. The schema's
  *     one generator, `prisma-client`, copies a doc comment into the type comments of the client it writes, and puts
  *     the whole schema text, `//` comments included, into the client as one string; neither changes a query or a
@@ -22,8 +25,8 @@
  *     generators read as an annotation (`/// @zod…`, `/// [Type]`), and the proof keeps it as code. A string open at
  *     the end of its line makes the file one piece.
  * Collaborators: ./codeView.mjs (the only caller).
- * Tests: tools/doc-lint/test/cssCommentEdges.test.mjs, tools/doc-lint/test/dockerCommentEdges.test.mjs,
- *   tools/doc-lint/test/sourceCommentKinds.test.mjs
+ * Tests: tools/doc-lint/test/cssCommentEdges.test.mjs, tools/doc-lint/test/cssCommentBytes.test.mjs,
+ *   tools/doc-lint/test/dockerCommentEdges.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs
  */
 
 /** The end of a CSS string that opens at `start`: after its closing quote, or at the line break that ends it. */
@@ -53,9 +56,10 @@ function urlEnd(text, open) {
 /**
  * Reads a CSS file.
  * @param {string} text - The file's text.
- * @returns {{comments: {pos: number, end: number, single: boolean}[], ranges: [number, number][],
- *   unsure: boolean}} The block comments, the ranges where a line start is inside a string or an address, and
- *   whether the scanner met something it cannot read for certain.
+ * @returns {{comments: {pos: number, end: number, single: boolean, keep?: boolean}[], ranges: [number, number][],
+ *   unsure: boolean}} The block comments (`keep` for one before a first rule `@charset`), the ranges where a line
+ *   start is inside a string or an address or before that `@charset`, and whether the scanner met something it
+ *   cannot read for certain.
  */
 export function readCss(text) {
   const comments = [];
@@ -87,7 +91,28 @@ export function readCss(text) {
       [at, name] = [end > 0 ? end : at + 1, -1];
     }
   }
+  keepCharsetStart(text, comments, ranges);
   return { comments, ranges, unsure };
+}
+
+/** CSS white space, which may stand between comments before the first rule. */
+const CSS_SPACE = /^[ \t\n\r\f]*/;
+
+/**
+ * Keeps the comments and blank lines before a first rule `@charset` as code. CSS honours `@charset` only as the very
+ * first bytes of a file, so a comment or a line break added or removed before it changes how the file is decoded.
+ */
+function keepCharsetStart(text, comments, ranges) {
+  let first = CSS_SPACE.exec(text)[0].length;
+  let leading = 0;
+  while (comments[leading]?.pos === first) {
+    first = comments[leading].end;
+    first += CSS_SPACE.exec(text.slice(first))[0].length;
+    leading += 1;
+  }
+  if (first === 0 || !/^@charset\b/i.test(text.slice(first))) return;
+  comments.slice(0, leading).forEach((comment) => (comment.keep = true));
+  ranges.push([0, first]);
 }
 
 const ENDS_TOKEN_BEFORE = '{}()[];,:>';

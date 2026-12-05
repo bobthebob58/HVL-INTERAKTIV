@@ -16,17 +16,28 @@
  *     `eslint-disable-line`, `stylelint-disable-line` and a `// prettier-ignore` line comment act only on their own
  *     line when they trail code there (prettier attaches such a comment to the node before it); they are marked
  *     `ownLine`. A CSS `/* prettier-ignore *\/` acts on the next rule wherever it stands, so it is not.
- *   - The markers a tool finds anywhere in a comment (the Vitest and Jest environment, the pure-call notes, the import
- *     notes of webpack, Turbopack and Vite, the JSX pragmas, `@ts-check` and `@ts-nocheck`) make only the lines that
- *     hold them code; the rest of such a comment is prose. A comment that a bundler keeps whole in its output
- *     (`/*!`, `//!`, `@license`, `@preserve`) is code as a whole.
+ *   - The markers a tool finds anywhere in a comment (the Vitest and Jest environment, Vitest's module tag, the
+ *     pure-call notes, Vite's import note, the JSX pragmas, TypeScript's check and no-check notes) make only the lines
+ *     that hold them code; the rest of such a comment is prose. A comment that a bundler keeps whole in its output
+ *     (`/*!`, `//!`, a licence or preserve tag) is code as a whole, and so is an import note of webpack or Turbopack
+ *     (a key such as webpack's chunk name, followed by a colon): webpack runs the whole comment as the properties of
+ *     an object.
+ *   - Vitest reads the value of the environment, its options and a module tag after white space, and a line break is
+ *     white space. So when such a marker ends its line, the next line that is not blank, and the blank lines before
+ *     it, are code too if the value can start there: a name for the environment and the tag, any text for the
+ *     options. A `//` or `*` that opens that line stops Vitest's white space, so for the name it holds no value and
+ *     stays prose. A `//` comment that ends with such a marker would take its value from the code on the line below
+ *     it; the reader does not follow it there.
+ *   - Vitest reads a module tag only right after `//` or `*` and white space, line breaks included. A tag it cannot
+ *     read keeps its line as code with a note that says so, so adding or removing the `*` before it is a change.
  *   - A `#` comment that is nothing but a release (`# v7.0.1`) is a directive: the workflow check and Dependabot
  *     read it after an action pinned by commit.
  *   - When in doubt the rule leans to a directive: a directive mistaken for prose could hide a change of what a
  *     tool does, while prose mistaken for a directive only makes the proof stricter.
  * Collaborators: ./codeView.mjs and ./sourceComments.mjs (the callers), ../../dependency-check/checkWorkflows.mjs
  *   (reads the release comment).
- * Tests: tools/doc-lint/test/commentDirectives.test.mjs, tools/doc-lint/test/directiveScope.test.mjs
+ * Tests: tools/doc-lint/test/commentDirectives.test.mjs, tools/doc-lint/test/directiveScope.test.mjs,
+ *   tools/doc-lint/test/vitestMarkers.test.mjs
  */
 
 /** Directives that open the comment's text and act on their own line or the next one. */
@@ -56,17 +67,25 @@ const WHOLE = [
 const BLOCK_OPENING = /^(?:eslint|eslint-env|globals?|exported)(?:\s|$)/;
 /** TypeScript's error tags, which may open any line of a comment, after its marker or a JSDoc line's `*`. */
 const ANY_LINE = /^@ts-(?:expect-error|ignore)\b/;
-/** Markers a bundler keeps with the whole comment around them. */
-const KEPT_WHOLE = [/@license\b/, /@preserve\b/];
+/** Markers whose whole comment a bundler keeps in its output or, for webpack's import notes, runs as code. */
+const KEPT_WHOLE = [/@license\b/, /@preserve\b/, /\b(?:webpack|turbopack)[A-Z]\w*\s*:/];
 /** Markers a tool finds anywhere in a comment; only the lines that hold them are code. */
 const MARKERS = [
   /@(?:vitest|jest)-environment\b/,
+  /@module-tag\b/,
   /[#@]__(?:PURE|NO_SIDE_EFFECTS)__/,
-  /\b(?:webpack|turbopack)[A-Z]\w*\s*:/,
   /@vite-ignore\b/,
   /@jsx(?:ImportSource|Runtime|Frag)?\b/,
   /@ts-(?:nocheck|check)\b/,
 ];
+/** Vitest's markers that take a value after white space, each when it ends its line, with what may start the value. */
+const VALUE_AFTER = [
+  [/@(?:vitest|jest)-environment-options\s*$/, /^\S/],
+  [/@(?:vitest|jest)-environment\s*$/, /^[\w-]/],
+  [/@module-tag\s*$/, /^[\w\-/]/],
+];
+/** Vitest's module tag. */
+const MODULE_TAG = /@module-tag\b/g;
 /** TypeScript's triple-slash directives. */
 const TRIPLE_SLASH = /^\/\/\/\s*<(?:reference|amd-module|amd-dependency)\b/;
 /** A comment that bundlers keep as a legal notice: `/*!` or `//!`. */
@@ -87,14 +106,57 @@ const bareLine = (line) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** A line that holds a marker's value, with its whitespace collapsed: a `*` or `/` that opens it is part of it. */
+const valueLine = (line) =>
+  line
+    .replace(/\*\/\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Whether a line of a comment holds a module tag that Vitest does not read: no `//` or `*` before it. */
+const unreadTag = (text, line) =>
+  [...line.text.matchAll(MODULE_TAG)].some((match) => {
+    const before = text.slice(0, line.offset + match.index).trimEnd();
+    return !before.endsWith('*') && !before.endsWith('//');
+  });
+
+/** The lines of a comment that hold a marker, or the value of one that ends its line, with their code text. */
+function markedLines(text) {
+  const lines = [];
+  let offset = 0;
+  for (const part of text.split(LINE_PARTS)) {
+    if (!LINE_END.test(part)) lines.push({ offset, text: part });
+    offset += part.length;
+  }
+  const marker = (line) => MARKERS.some((rule) => rule.test(line.text));
+  const code = new Set();
+  lines.forEach((line, index) => {
+    if (!marker(line)) return;
+    code.add(index);
+    const value = VALUE_AFTER.find(([rule]) => rule.test(line.text))?.[1];
+    let next = index + 1;
+    while (value && /^\s*$/.test(lines[next]?.text ?? '-')) next += 1;
+    if (value?.test(lines[next]?.text.trimStart() ?? ''))
+      for (let at = index + 1; at <= next; at += 1) code.add(at);
+  });
+  return [...code]
+    .sort((a, b) => a - b)
+    .map((index) => {
+      const line = lines[index];
+      if (!marker(line)) return { offset: line.offset, text: valueLine(line.text) };
+      const note = unreadTag(text, line) ? ' (a tag Vitest does not read)' : '';
+      return { offset: line.offset, text: `${bareLine(line.text)}${note}` };
+    });
+}
+
 /**
  * What in a comment steers a tool.
  * @param {string} text - One comment exactly as written, its markers included (`// …`, `/* … *\/`, `# …`).
  * @returns {{lineScoped: boolean, codeLines: {offset: number, text: string}[] | null, ownLine?: boolean} | null}
  *   Null for prose. Otherwise whether the directive acts on its own line or the next one, the lines that are code
- *   (each with the offset it starts at in `text`, and its text without the comment markers and with its whitespace
- *   collapsed) or null when the whole comment is code, and for a line-scoped directive whether, after code on its
- *   line, it acts on that line only.
+ *   (each with the offset it starts at in `text`, and its text with its whitespace collapsed: a marker's line
+ *   without the comment markers, and with a note when it holds a module tag Vitest does not read) or null when the
+ *   whole comment is code, and for a line-scoped directive whether, after code on its line, it acts on that line only.
  */
 export function directiveOf(text) {
   const raw = text.trim();
@@ -116,13 +178,7 @@ export function directiveOf(text) {
   if (lines.some((line) => ANY_LINE.test(line.replace(/^[\s*/]*/, '')))) {
     return { lineScoped: true, codeLines: null, ownLine: false };
   }
-  const marked = [];
-  let offset = 0;
-  for (const part of text.split(LINE_PARTS)) {
-    const line = !LINE_END.test(part) && MARKERS.some((marker) => marker.test(part));
-    if (line) marked.push({ offset, text: bareLine(part) });
-    offset += part.length;
-  }
+  const marked = markedLines(text);
   return marked.length > 0 ? { lineScoped: false, codeLines: marked } : null;
 }
 
