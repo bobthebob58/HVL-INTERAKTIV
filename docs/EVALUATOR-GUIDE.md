@@ -378,11 +378,13 @@ request, and the owner merges only when it is green (§5.1).
 - **A change of comments only** (D-206). When a step changes comments and documents and nothing else, the proof tool
   shows it: `npm run check:comment-only -- --base <the branch's base commit>` reduces each changed source file to its
   code before and after, keeping the comments that steer a tool (`@ts-expect-error`, `eslint-disable`,
-  `prettier-ignore`, `@vitest-environment` and the like) as code. It fails on any difference, on any change to a
-  database migration, on an allowance list that rose, on a code or data file that was added, deleted or renamed, and
-  on a changed file it has no reader for unless `--allow` names it; a changed document is not compared but listed,
-  whatever happened to it, with the code that names it (`tools/doc-lint/README.md` describes it in full). Such a step gets the quick
-  checks, the proof tool, `npx vitest run --project tools`, `npm run build`, the unit tests of each package it changes
+  `prettier-ignore` and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
+  such as `@vitest-environment`. It fails on any difference, on any change to a database migration, on an allowance
+  list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
+  a changed file it has no reader for unless `--allow` names it; a changed document is not compared but listed,
+  whether it was added, deleted, renamed or edited, with the code that names it (`tools/doc-lint/README.md`
+  describes it in full). Such a step gets the quick checks, the proof tool, `npx vitest run --project tools`,
+  `npm run build`, the unit tests of each package it changes
   (`npx vitest run --project <name> --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'`; the proof names
   the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
   changed document. The integration and browser suites are not run again here, since the code they run is

@@ -9977,16 +9977,18 @@ loading of one spec per session are kept.
     commit with the last commit as git stores them, never the working tree, so it speaks for what is pushed; it
     refuses to run while a tracked file has uncommitted changes, and when nothing changed. Each changed source file
     is reduced to its code at both commits: comments are removed, except those that steer a tool
-    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the like), which count as
-    code. A text the reader cannot read for certain (an unclosed string, a template it cannot follow) is compared
-    whole. Markdown that the server or a test reads as data (under `content/` and in test fixtures) is compared like
-    code, and YAML under `content/` and fixtures keep their code on the same lines. Other documents are not compared:
-    each is listed, whatever happened to it, with the code that names it, so their tests can be run. It fails when the
-    code differs, on any change to a database migration, when the allowance list rises above the base's, and on a code
-    or data file that was added, deleted or renamed, a changed file mode, a link, a submodule pointer, a file that is
-    not UTF-8 text, JSON, an image or a kind it has no reader for. `--allow <path>` lets a named file or folder that
-    it has no reader for change, added or deleted included; a file it can read is always compared. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
-    `.env.example`.
+    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore` and the like), which count as code, as does the line of
+    a comment that holds a marker a tool finds anywhere in it, such as `@vitest-environment`. A text the reader
+    cannot read for certain (an unclosed string, a template it cannot follow) is compared whole. Markdown that the
+    server or a test reads as data (under `content/` and in test fixtures) is compared like code, and YAML under
+    `content/` and fixtures keep their code on the same lines. Other documents are not compared: each is listed,
+    whether it was added, deleted, renamed or edited, with the code that names it, so their tests can be run. It
+    fails when the code differs, on any change to a database migration, when the allowance list rises above the
+    base's, and on a code or data file that was added, deleted or renamed, a changed file mode, a link, a submodule
+    pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader for. `--allow <path>` lets a
+    named file or folder that it has no reader for change, added or deleted included, unless it is a migration, the
+    allowance list, a link, a submodule pointer or a file whose mode changed; a file it can read is always compared.
+    It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and `.env.example`.
   - **The clean-up, steps 86–94.** Steps 86–93 rewrite the comments folder by folder, then the documents still on the
     list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
     Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
