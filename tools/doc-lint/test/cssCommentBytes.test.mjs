@@ -1,8 +1,9 @@
 /**
  * Tests of the bytes of a style sheet that a removed comment leaves as they were: a space or tab escaped by a
- * backslash or ending a hex escape, which belongs to a name, and the start of a file whose first rule is `@charset`
- * up to the end of that rule. A backslash in YAML is literal, so there such a space is layout; a backslash in SQL code
- * is a psql command, which makes the reading unsure, so there the file is compared whole.
+ * backslash or ending a hex escape, which belongs to a name, a punctuation character a backslash escapes, which is
+ * part of a name too, and the start of a file whose first rule is `@charset` up to the end of that rule. A backslash
+ * in YAML is literal, so there such a space is layout; a backslash in SQL code is a psql command, which makes the
+ * reading unsure, so there the file is compared whole.
  *
  * Spec: DOC-016
  */
@@ -40,6 +41,27 @@ describe('[DOC-016] an escaped space beside a CSS comment', () => {
   it('[DOC-016] an escaped space before `.` or `#` ends the name, so a comment between leaves nothing', () => {
     expect(same('.card\\ /* x */.title {}\n', '.card\\ .title {}\n')).toBe(true);
     expect(same('.a\\31 /* x */#b {}\n', '.a\\31 #b {}\n')).toBe(true);
+  });
+});
+
+describe('[DOC-016] an escaped punctuation character beside a CSS comment', () => {
+  it('[DOC-016] a punctuation character after an odd run of backslashes is part of a name and ends no token', () => {
+    // Arrange: `.md\:/* x */flex` is the class «md:» and the type selector `flex`; `.md\:flex` is one class
+    const pairs = [...':,]>({;)[}'].map((mark) => [
+      `.md\\${mark}/* breakpoint */flex {}\n`,
+      `.md\\${mark}flex {}\n`,
+    ]);
+    pairs.push(['.a\\\\\\:/* x */b {}\n', '.a\\\\\\:b {}\n']);
+    // Act
+    const passing = pairs.filter(([before, after]) => same(before, after));
+    // Assert
+    expect(passing).toEqual([]);
+  });
+
+  it('[DOC-016] after an even run of backslashes a punctuation mark ends a token: the comment leaves nothing', () => {
+    expect(same('.md\\\\:/* x */hover {}\n', '.md\\\\:hover {}\n')).toBe(true);
+    expect(same('.md\\:/* x */.b {}\n', '.md\\:.b {}\n')).toBe(true);
+    expect(same('.md\\:/* x */{}\n', '.md\\:{}\n')).toBe(true);
   });
 });
 

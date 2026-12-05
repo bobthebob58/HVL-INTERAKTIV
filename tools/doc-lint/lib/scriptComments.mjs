@@ -27,7 +27,8 @@
  *     space or line terminators stands between the tokens. TypeScript also skips U+0085 and U+200B as white space,
  *     which JavaScript does not, and recovers from conflict markers and unclosed comments; each makes it unsound.
  *   - The walk keeps its own stack, so a deeply nested expression cannot exhaust the call stack.
- * Collaborators: typescript (the parser), ./codeView.mjs (the only caller).
+ * Collaborators: typescript (the parser); the callers ./codeView.mjs (readScript) and ./sourceComments.mjs
+ *   (SCRIPT_KINDS, which chooses the files read as scripts).
  * Tests: tools/doc-lint/test/sourceComments.test.mjs, tools/doc-lint/test/scriptSoundness.test.mjs,
  *   tools/doc-lint/test/scriptCommentEdges.test.mjs, tools/doc-lint/test/sourceCommentsRepo.test.mjs
  */

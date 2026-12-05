@@ -13,10 +13,9 @@
  *     `"a\` at the end of a line continues the string. An identifier with a backslash right before `(` could spell
  *     `url` in escapes; the scanner does not decode it, and the file is one piece. So is a file where a hex escape
  *     meets a line break, which CSS takes into the escape, or a comment, which removed would hand it the space after.
- *   - CSS has no meaning for a comment as whitespace: `.a/* x *\/.b` is one compound selector. A removed comment
- *     touched by no whitespace leaves nothing when one side is punctuation that ends a token (`{ } ( ) [ ] ; , :
- *     >`, a quote after it) or a letter or an escaped space meets `.` or `#`, and an empty comment otherwise, so two
- *     tokens never merge. A space or tab that is part of a name (`cssEscapedSpace`) stays beside a removed comment.
+ *   - CSS has no meaning for a comment as whitespace: `.a/* x *\/.b` is one compound selector. What a removed
+ *     comment leaves between the code on its two sides, which ./codeView.mjs asks of ./cssJoins.mjs, depends on
+ *     these bytes, escapes included.
  *   - CSS honours `@charset "…";` only as the very first bytes of a file, written exactly so. When the first rule is
  *     `@charset`, the comments before it and inside it up to its first `;` are code (`keep`), and the blank lines
  *     there are significant, so a comment or a line break added or removed there changes the view.
@@ -105,21 +104,6 @@ export function readCss(text) {
   return { comments, ranges, unsure };
 }
 
-/**
- * Whether a space or tab right after a text of a CSS file is part of a name: CSS reads a backslash and a space as
- * an escaped space, and takes the one space or tab after a hex escape (`\31 `) into that escape.
- * @param {string} before - The text up to the space or tab.
- * @returns {boolean} True when an odd run of backslashes ends the text, or stands before its last one to six hex
- *   digits.
- */
-export function cssEscapedSpace(before) {
-  let digits = 0;
-  while (digits < 7 && /[0-9a-fA-F]/.test(before[before.length - 1 - digits] ?? '')) digits += 1;
-  let slashes = 0;
-  while (before[before.length - digits - 1 - slashes] === '\\') slashes += 1;
-  return digits <= 6 && slashes % 2 === 1;
-}
-
 /** CSS white space, which may stand between comments before the first rule. */
 const CSS_SPACE = /^[ \t\n\r\f]*/;
 
@@ -141,24 +125,6 @@ function keepCharsetStart(text, comments, ranges) {
   const end = semicolon < 0 ? text.length : semicolon + 1;
   comments.filter((comment) => comment.pos < end).forEach((comment) => (comment.keep = true));
   ranges.push([0, end]);
-}
-
-const ENDS_TOKEN_BEFORE = '{}()[];,:>';
-const ENDS_TOKEN_AFTER = '{})];,:"\'';
-
-/**
- * What a CSS comment touched by no whitespace leaves between the characters on either side of it.
- * @param {string | undefined} before - The character before the comment, if any.
- * @param {string | undefined} after - The character after it, if any.
- * @returns {string} Nothing where the two sides cannot merge into one token, an empty comment otherwise.
- */
-export function cssJoin(before, after) {
-  if (before === undefined || after === undefined) return '';
-  if (ENDS_TOKEN_BEFORE.includes(before) || ENDS_TOKEN_AFTER.includes(after)) return '';
-  // WHY: a space or tab reaches here only as the end of a name (`cssEscapedSpace`), which `.` or `#` cannot continue.
-  if ((before === ' ' || before === '\t') && (after === '.' || after === '#')) return '';
-  if (/[A-Za-z_\u0080-\uFFFF]/.test(before) && (after === '.' || after === '#')) return '';
-  return '/**/';
 }
 
 /** A doc comment in the form a Prisma generator reads as an annotation: `/// @…`, `/// […]` or `/// ![…]`. */
