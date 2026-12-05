@@ -2,8 +2,10 @@
  * Tests of how the comment-only proof tool meets what git cannot give it: a file name that is not UTF-8, a failure
  * of git itself and a file whose bytes are not UTF-8 text each end in a line that starts with ✗ and exit code 1,
  * never in a stack trace or a pass. A base that git cannot resolve is a wrong argument, which exits 2 with the usage
- * whatever code git exits with, and a name that is not UTF-8 prints so that it cannot read as another name. A file
- * whose name git could read as a commit is compared like any other.
+ * whatever code git exits with. Two names that are not UTF-8 never print the same. A limit stays: a UTF-8 name that
+ * holds the text \xff prints like a name that is not UTF-8 with the byte ff, and only the words of the refusal, which
+ * say that the name is not UTF-8, tell the two apart. A file whose name git could read as a commit is compared like
+ * any other.
  *
  * Spec: DOC-016
  */
@@ -95,6 +97,12 @@ describe('[DOC-016] the comment-only proof meets what git cannot give it', () =>
       expect(shownName(Uint8Array.from(other))).not.toBe(shown);
     },
   );
+
+  it('[DOC-016] a limit: a UTF-8 name with the text \\xff prints like a name that is not UTF-8 with the byte ff', () => {
+    // The refusal of a name that is not UTF-8 says so in words; that is what tells the two apart.
+    const text = shownName(Buffer.from(['a', 'xff.ts'].join('\\'), 'utf8'));
+    expect(text).toBe(shownName(Uint8Array.from([0x61, 0xff, 0x2e, 0x74, 0x73])));
+  });
 
   it('[DOC-016] a file named HEAD at the root is a file, not a second name for the last commit', () => {
     // WHY: without `--` after the two commits, git cannot tell the file HEAD from the commit HEAD and stops.

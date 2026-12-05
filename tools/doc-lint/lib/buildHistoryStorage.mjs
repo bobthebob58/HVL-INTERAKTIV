@@ -33,7 +33,7 @@
  *   - Comment and quote markers at the start of a line are read as spaces.
  * Collaborators: ./buildHistorySessions.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryEdges.test.mjs,
- *   tools/doc-lint/test/buildHistoryStorage.test.mjs
+ *   tools/doc-lint/test/buildHistoryStorage.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const LINE_MARKERS = /\n[ \t]*(?:\/\/+|\*+(?!\/)|#+|>+)?/g;

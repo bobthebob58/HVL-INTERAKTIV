@@ -21,7 +21,9 @@
  *     list both use it, so a person who runs either reads the same line and can go straight to the history.
  * Collaborators: ./buildHistoryForms.mjs (the forms and their labels); callers: ../checks/buildHistory.mjs and
  *   ../historyAllowance.mjs.
- * Tests: tools/doc-lint/test/buildHistoryAllowance.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryAllowance.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
+ *   tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs,
+ *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { FORMS } from './buildHistoryForms.mjs';
 

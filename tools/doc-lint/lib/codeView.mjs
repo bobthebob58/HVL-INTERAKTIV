@@ -10,12 +10,14 @@
  *   - A comment is code when it steers a tool (./commentDirectives.mjs), when its reader keeps it (a shell comment
  *     after code, a Prisma doc comment that holds a generator's annotation, a comment inside a continued Dockerfile
  *     instruction, a Dockerfile parser directive in the block at the top, an SQL block comment between two strings
- *     in single quotes, which stops PostgreSQL joining them, a CSS comment before a first rule `@charset`, which CSS
- *     honours only as the first bytes of the file), or when it stands in the reach of a line-scoped
- *     directive (./directiveReach.mjs). Every other comment is prose, and so is a comment its reader marks `plain`
- *     (a line of a parser directive's form below a Dockerfile's top block). Of a script comment that only some lines
- *     make a directive, those lines are code and the rest is prose.
- *   - Scripts: the view is the parser's tokens, with each directive as a piece of its own, whitespace collapsed. A
+ *     in single quotes, which stops PostgreSQL joining them, a CSS comment before a first rule `@charset` or inside
+ *     that rule up to its first `;`, since CSS honours the rule only as the first bytes of the file, written exactly
+ *     so), or when it stands in the reach of a line-scoped directive (./directiveReach.mjs). Every other comment is
+ *     prose, and so is a comment its reader marks `plain` (a line of a parser directive's form below a Dockerfile's
+ *     top block). Of a script comment that only some lines make a directive, those lines are code and the rest is
+ *     prose.
+ *   - Scripts: the view is the parser's tokens, with each directive as a piece of its own, its white space collapsed
+ *     but in the value of Vitest's environment options, which JSON.parse reads as written (./commentMarkers.mjs). A
  *     directive that acts on its own line or the next one also says whether a line break stands before it, and is
  *     followed by a piece that holds the text from it to the next token, so a line or a comment put between it and
  *     its code changes the view; one that trails code and acts on that line only is followed instead by a piece
@@ -29,18 +31,22 @@
  *     tab that a backslash escapes or that ends a hex escape stays beside a removed comment, since it is part of a
  *     name; in the other kinds a backslash is literal or a comment there is code, so such a space is layout.
  *   - A reading that is not sound gives no view (null), and the caller then compares the whole text. A YAML file is
- *     sound only when its view still holds the same data (./yamlComments.mjs). A file with a comment whose Vitest
- *     value may lie past the comment's end (`open`, ./commentDirectives.mjs) gives no view either.
- * Collaborators: ./scriptComments.mjs, ./delimitedComments.mjs, ./shellComments.mjs, ./dockerComments.mjs,
- *   ./yamlComments.mjs, ./envComments.mjs, ./sqlComments.mjs, ./exactView.mjs, ./directiveReach.mjs,
- *   ./commentDirectives.mjs; caller: ./sourceComments.mjs.
+ *     sound only when its view still holds the same data (./yamlComments.mjs). A script with a comment whose Vitest
+ *     value may lie past the comment's end (`open`, ./commentDirectives.mjs) gives no view either; in the other
+ *     kinds, which Vitest does not read, such a comment is only code.
+ * Collaborators: ./scriptComments.mjs, ./delimitedComments.mjs, ./cssJoins.mjs, ./shellComments.mjs,
+ *   ./dockerComments.mjs, ./yamlComments.mjs, ./envComments.mjs, ./sqlComments.mjs, ./exactView.mjs,
+ *   ./directiveReach.mjs, ./commentDirectives.mjs, ./commentMarkers.mjs; caller: ./sourceComments.mjs.
  * Tests: tools/doc-lint/test/directiveScope.test.mjs, tools/doc-lint/test/scriptSoundness.test.mjs,
  *   tools/doc-lint/test/sourceCommentsRepo.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
  *   tools/doc-lint/test/yamlCommentEdges.test.mjs, tools/doc-lint/test/cssCommentEdges.test.mjs,
- *   tools/doc-lint/test/envComments.test.mjs, tools/doc-lint/test/sqlComments.test.mjs
+ *   tools/doc-lint/test/envComments.test.mjs, tools/doc-lint/test/sqlComments.test.mjs,
+ *   tools/doc-lint/test/vitestMarkers.test.mjs, tools/doc-lint/test/vitestOptions.test.mjs
  */
 import { directiveOf } from './commentDirectives.mjs';
-import { cssEscapedSpace, cssJoin, readCss, readPrisma } from './delimitedComments.mjs';
+import { directiveText } from './commentMarkers.mjs';
+import { cssEscapedSpace, cssJoin } from './cssJoins.mjs';
+import { readCss, readPrisma } from './delimitedComments.mjs';
 import { directiveReach, scriptReach } from './directiveReach.mjs';
 import { readDockerfile, readDockerignore } from './dockerComments.mjs';
 import { readEnv } from './envComments.mjs';
@@ -70,7 +76,6 @@ const WHOLE = { lineScoped: false, codeLines: null };
 const LINE_BREAK = /[\n\r\u2028\u2029]/;
 /** White space that is not a line break. */
 const ROW_SPACE = /[^\S\n\r\u2028\u2029]+/gu;
-const collapsed = (text) => text.replace(/\s+/g, ' ').trim();
 
 /**
  * Reads a source file of a known kind.
@@ -116,13 +121,13 @@ function scriptPieces({ text, reading, comments }) {
       continue;
     }
     if (!lineScoped) {
-      pieces.push({ pos: comment.pos, text: collapsed(comment.body) });
+      pieces.push({ pos: comment.pos, text: directiveText(comment.body) });
       continue;
     }
     const previous = tokens[index - 1];
     const broken = previous !== undefined && LINE_BREAK.test(text.slice(previous.end, comment.pos));
     const reach = text.slice(comment.end, tokens[index]?.pos ?? text.length).replace(ROW_SPACE, ' ');
-    pieces.push({ pos: comment.pos, text: `${broken ? '\n' : ''}${collapsed(comment.body)}` });
+    pieces.push({ pos: comment.pos, text: `${broken ? '\n' : ''}${directiveText(comment.body)}` });
     const what = comment.trailing
       ? `the code of its line: ${JSON.stringify(comment.lineCode)}`
       : `up to the next code: ${JSON.stringify(reach)}`;
@@ -140,8 +145,11 @@ function scriptPieces({ text, reading, comments }) {
  */
 export function viewOf(source) {
   const { kind, text, reading, reach, comments } = source;
-  if (comments.some((comment) => comment.directive?.open)) return null;
-  if (kind.name === 'script') return reading.sound ? scriptPieces(source) : null;
+  if (kind.name === 'script') {
+    // WHY: Vitest reads only test files, which are scripts, so only there can a value lie past a comment's end.
+    const open = comments.some((comment) => comment.directive?.open);
+    return reading.sound && !open ? scriptPieces(source) : null;
+  }
   if (reading.unsure) return null;
   const { blank, join, glued, escaped } = LINE_KINDS[kind.name];
   const inside = insideRanges([...reading.ranges, ...reach]);

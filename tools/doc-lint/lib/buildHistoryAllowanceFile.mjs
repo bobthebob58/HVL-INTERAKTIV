@@ -16,7 +16,8 @@
  *   - Every problem ends with how to correct it: by hand, keeping the lower count where two versions differ.
  * Collaborators: ./buildHistoryAllowance.mjs (ALLOWANCE_FILE), ../checks/buildHistory.mjs and
  *   ../historyAllowance.mjs (the callers).
- * Tests: tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

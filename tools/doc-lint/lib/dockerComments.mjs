@@ -21,48 +21,71 @@
  *     line is joined. BuildKit ends the block at a key it does not know, but the keys it knows change between its
  *     versions, so every line of the block stays code: the unknown key's line and each line of a directive's form
  *     after it. That only makes the proof stricter.
- *   - A line ending in `\` (then only spaces or tabs) continues its instruction; the lines that follow it are
- *     significant, and a comment line among them is kept as code.
+ *   - A Dockerfile line ends at a line feed, and BuildKit drops every carriage return before it; a `.dockerignore`
+ *     line drops one, as Go's line scanner does.
+ *   - A line whose last `\` (then only spaces or tabs) stands alone or follows a character other than `\` continues
+ *     its instruction, as BuildKit's pattern reads it: a line that ends in two backslashes does not. The lines that
+ *     follow it are significant, and a comment line among them is kept as code.
  *   - Here-documents: a word `<<NAME`, `<<-NAME`, `<<'NAME'` or `<<"NAME"` in a RUN, COPY or ADD instruction opens
- *     a body that starts after the instruction's last line and ends at a line that is the name (after a carriage
- *     return is dropped and, for `<<-`, leading tabs). As BuildKit does, the reader looks for the word in the
+ *     a body that starts after the instruction's last line and ends at a line that is the name (after the carriage
+ *     returns are dropped and, for `<<-`, leading tabs). As BuildKit does, the reader looks for the word in the
  *     instruction joined from its lines without their final `\`, leaving out the comment and blank lines among them,
  *     so a `<<` split over two lines is found. The body is significant and never read for comments. Any other `<<`
- *     makes the file one piece, and so does a body that never ends.
+ *     makes the file one piece, and so does a body that never ends. BuildKit splits the instruction into words with
+ *     a shell lexer, which keeps quoted and escaped text in one word and expands `$` forms, so an instruction that
+ *     opens a here-document and holds a quote, a backslash or a `$` in another word makes the file one piece too.
+ *   - BuildKit also takes the syntax directive from `//` lines at the top of the file and from a file that is a JSON
+ *     object, and a comment line above them decides whether it finds it. Neither form starts a Dockerfile
+ *     instruction, so a file whose first instruction starts with `//` or `{` is one piece.
+ *   - JavaScript reads U+FEFF as white space and Go does not, so a U+FEFF anywhere but at the very start (where
+ *     BuildKit drops it as a byte order mark) makes a Dockerfile one piece.
  *   - `.dockerignore`: only a `#` in the first column starts a comment, as Docker reads it there.
  * Collaborators: ./codeView.mjs (the only caller).
- * Tests: tools/doc-lint/test/dockerCommentEdges.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
- *   tools/doc-lint/test/hashCommentEdges.test.mjs
+ * Tests: tools/doc-lint/test/dockerCommentEdges.test.mjs, tools/doc-lint/test/dockerCommentBuildKit.test.mjs,
+ *   tools/doc-lint/test/sourceCommentKinds.test.mjs, tools/doc-lint/test/hashCommentEdges.test.mjs
  */
 
 /** A parser directive's form, read loosely: `#`, white space (NEL included), a name, white space and `=`. */
 const DIRECTIVE_FORM = /^#[\s\u0085]*[a-zA-Z][a-zA-Z0-9]*\s*=/;
 /** The escape directive, in the same loose form. */
 const ESCAPE_FORM = /^#[\s\u0085]*escape\s*=/i;
-/** White space at the start of a line, as Go's `unicode.IsSpace` reads it (NEL included). */
+/**
+ * White space at the start of a line, as Go's `unicode.IsSpace` reads it (NEL included). JavaScript's `\s` also
+ * holds U+FEFF, which Go's does not; the rule for U+FEFF above keeps that difference out of the reading.
+ */
 const LEADING_SPACE = /^[\s\u0085]+/;
-/** The `\` that continues an instruction, with the spaces and tabs after it. */
-const CONTINUATION = /\\[ \t]*$/;
+/** The `\` that continues an instruction, with the spaces and tabs after it, as BuildKit's pattern reads it. */
+const CONTINUATION = /(^|[^\\])\\[ \t]*$/;
 /** A here-document's opening word. */
 const HEREDOC = /^\d*<<(-?)(["']?)([A-Za-z_][\w.-]*)\2$/;
 const HEREDOC_INSTRUCTIONS = new Set(['RUN', 'COPY', 'ADD']);
+/** What BuildKit's shell lexer reads otherwise than a split at white space: quotes, escapes and `$` forms. */
+const LEXED = /['"\\$]/;
+/** The start of a syntax directive in a `//` line or in a file that is a JSON object. */
+const OTHER_SYNTAX = /^(?:\/\/|\{)/;
 
-/** The lines of a text, each with the offset it starts at and its text without a final carriage return. */
-const linesOf = (text) => {
+/** The lines of a text, each with the offset it starts at and its text without the line end `ending` names. */
+const linesOf = (text, ending) => {
   let start = 0;
   return text.split('\n').map((raw) => {
-    const line = { start, text: raw.replace(/\r$/, '') };
+    const line = { start, text: raw.replace(ending, '') };
     start += raw.length + 1;
     return line;
   });
 };
 
-/** The here-documents an instruction opens, or null when one of its `<<` is not a here-document word. */
+/**
+ * The here-documents an instruction opens, or null when one of its `<<` is not a here-document word, or when the
+ * shell lexer could split the instruction into other words.
+ */
 function heredocsOf(instruction) {
   const keyword = instruction.split(/\s/)[0].toUpperCase();
-  const words = instruction.split(/\s+/).filter((word) => word.includes('<<'));
-  const heredocs = words.map((word) => HEREDOC.exec(word));
-  if (heredocs.includes(null) || (words.length > 0 && !HEREDOC_INSTRUCTIONS.has(keyword))) return null;
+  const words = instruction.split(/\s+/);
+  const opening = words.filter((word) => word.includes('<<'));
+  if (opening.length === 0) return [];
+  const heredocs = opening.map((word) => HEREDOC.exec(word));
+  const lexed = words.some((word) => !word.includes('<<') && LEXED.test(word));
+  if (heredocs.includes(null) || !HEREDOC_INSTRUCTIONS.has(keyword) || lexed) return null;
   return heredocs.map((heredoc) => ({ name: heredoc[3], strip: heredoc[1] === '-' }));
 }
 
@@ -78,11 +101,11 @@ export function readDockerfile(text) {
   const comments = [];
   const ranges = [];
   let unsure = false;
-  let [continued, joined, body] = [false, '', null];
+  let [continued, joined, body, started] = [false, '', null, false];
   // Whether every line so far has a parser directive's form: BuildKit reads directives only in that top block.
   let top = true;
   const waiting = [];
-  for (const [index, { start, text: line }] of linesOf(text).entries()) {
+  for (const [index, { start, text: line }] of linesOf(text, /\r+$/).entries()) {
     const mark = () => ranges.push([start, start + 1]);
     if (body !== null) {
       mark();
@@ -103,7 +126,9 @@ export function readDockerfile(text) {
     }
     top = false;
     if (trimmed === '') continue;
-    joined = (continued ? joined : '') + (continued ? line : trimmed).replace(CONTINUATION, '');
+    unsure ||= !started && OTHER_SYNTAX.test(trimmed);
+    started = true;
+    joined = (continued ? joined : '') + (continued ? line : trimmed).replace(CONTINUATION, '$1');
     continued = CONTINUATION.test(line);
     if (continued) continue;
     const heredocs = heredocsOf(joined);
@@ -111,7 +136,7 @@ export function readDockerfile(text) {
     else waiting.push(...heredocs);
     body = waiting.shift() ?? null;
   }
-  unsure ||= continued && joined.includes('<<');
+  unsure ||= (continued && joined.includes('<<')) || text.includes('\uFEFF', 1);
   return { comments, ranges, unsure: unsure || body !== null || waiting.length > 0 };
 }
 
@@ -122,7 +147,7 @@ export function readDockerfile(text) {
  *   unsure: boolean}} The comment lines, no ranges, and never unsure.
  */
 export function readDockerignore(text) {
-  const comments = linesOf(text)
+  const comments = linesOf(text, /\r$/)
     .filter((line) => line.text.startsWith('#'))
     .map((line) => ({ pos: line.start, end: line.start + line.text.length, single: true }));
   return { comments, ranges: [], unsure: false };

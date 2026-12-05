@@ -29,7 +29,13 @@
  * Collaborators: the form modules above, ./buildHistorySamples.mjs (quotes and code blocks),
  *   ./buildHistoryAllowance.mjs (labels in messages), ./buildHistoryScan.mjs (the caller).
  * Tests: tools/doc-lint/test/buildHistoryForms.test.mjs, tools/doc-lint/test/buildHistoryLinks.test.mjs,
- *   tools/doc-lint/test/buildHistorySessions.test.mjs
+ *   tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistorySteps.test.mjs,
+ *   tools/doc-lint/test/buildHistoryStorage.test.mjs, tools/doc-lint/test/buildHistoryOwner.test.mjs,
+ *   tools/doc-lint/test/buildHistoryOwnerVerbs.test.mjs, tools/doc-lint/test/buildHistoryOwnerActed.test.mjs,
+ *   tools/doc-lint/test/buildHistoryProcedures.test.mjs, tools/doc-lint/test/buildHistoryUpstream.test.mjs,
+ *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryDocuments.test.mjs,
+ *   tools/doc-lint/test/buildHistorySamples.test.mjs, tools/doc-lint/test/buildHistoryAllowance.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { datesIn } from './buildHistoryDates.mjs';
 import { ownersIn } from './buildHistoryOwner.mjs';

@@ -95,7 +95,7 @@ function testsToRun(root, changes) {
  *   unmatched: string[]}} The problems; the documents that changed, and those that code names with that code; the
  *   unit-test projects of the changed files; how many source files were compared; the changed files allowed without
  *   comparing; the allowance list when it changed and only shrank; and the `--allow` values that matched none.
- * @throws {ArgumentError} When the base names no commit.
+ * @throws {ArgumentError} When the base names no commit, or git names it only with a warning about it.
  * @throws {GitRefusal} When a tracked file has uncommitted changes, no file changed, git gives a name that is not
  *   UTF-8, or git fails.
  */

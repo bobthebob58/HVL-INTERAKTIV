@@ -16,7 +16,8 @@
  *   - Fewer than two numbered steps make no procedure (length 0). Whether a step of that length is the procedure's
  *     own, or a build step whose words say so, the caller decides.
  * Collaborators: ./buildHistorySteps.mjs (the only caller).
- * Tests: tools/doc-lint/test/buildHistoryProcedures.test.mjs, tools/doc-lint/test/buildHistorySteps.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryProcedures.test.mjs, tools/doc-lint/test/buildHistorySteps.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const NUMBERED = /\((\d{1,2})\)/g;

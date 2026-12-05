@@ -10,7 +10,8 @@
  *   - Each removed comment goes with the spaces and tabs that touch it on its own line. A comment that opens its
  *     line (after the indentation) leaves the indentation; one that ends its line leaves the line right-trimmed;
  *     one between code on both sides leaves one space when whitespace touched it on either side, and otherwise what
- *     the reader's `join` says (CSS: nothing, or an empty comment where two tokens would otherwise merge).
+ *     the reader's `join` says from the text before it on its line and the character after it (CSS: nothing, or an
+ *     empty comment where two tokens would otherwise merge, which an escaped character before it may).
  *     Comments that touch each other, with only spaces or tabs between them, go as one. A space or tab that the
  *     reader's `escaped` says belongs to the text before it is not layout, so it stays (CSS: one that a backslash
  *     escapes or that ends a hex escape, which is part of a name; the other kinds give none).
@@ -80,12 +81,12 @@ const endsLine = (text, at) =>
  * The lines of a text with its comments taken out.
  * @param {string} text - The file's text.
  * @param {{remove: {pos: number, end: number}[], significant: (lineStart: number) => boolean, blank: RegExp,
- *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string,
+ *   join?: (before: string, after: string | undefined) => string, glued?: string,
  *   escaped?: (before: string) => boolean}} options - The comments to take out (in file order, not overlapping);
  *   whether a blank line that starts at an offset must stay; what a blank line is; what a comment between code on
- *   both sides, touched by no whitespace, becomes, from the characters on either side of it; the mark left at the
- *   end of the line where such a comment held a line break; and whether a space or tab right after a text belongs
- *   to it (none does unless the reader says so).
+ *   both sides, touched by no whitespace, becomes, from the text before it on its line and the character after it;
+ *   the mark left at the end of the line where such a comment held a line break; and whether a space or tab right
+ *   after a text belongs to it (none does unless the reader says so).
  * @returns {{pos: number, text: string}[]} The lines that stay, each with the offset its first character had.
  */
 export function exactLines(text, options) {
@@ -128,7 +129,7 @@ export function exactLines(text, options) {
       lines.push({ ...line, text: touched ? trimmed : `${trimmed}${glued}` });
       line = { pos: after, text: '', held: true };
     } else if (touched) line.text = `${trimmed} `;
-    else line.text += join(line.text.at(-1), text[after]);
+    else line.text += join(line.text, text[after]);
     cursor = after;
   }
   copy(cursor, text.length);

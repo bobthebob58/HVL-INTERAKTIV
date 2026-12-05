@@ -18,7 +18,7 @@
  * Collaborators: ./buildHistorySteps.mjs (the number parts), ./buildHistoryStorage.mjs (the third session or the
  *   storage service), ./buildHistoryForms.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
- *   tools/doc-lint/test/buildHistoryEdges.test.mjs
+ *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { DASH, UNITS } from './buildHistorySteps.mjs';
 import { isSessionS3 } from './buildHistoryStorage.mjs';

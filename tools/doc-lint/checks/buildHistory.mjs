@@ -20,7 +20,10 @@
  *     and then «…» (../lib/buildHistoryAllowance.mjs), so a reader can go straight to them.
  * Collaborators: ../lib/buildHistoryScan.mjs, ../lib/buildHistoryAllowance.mjs, ../lib/buildHistoryAllowanceFile.mjs.
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
- *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs
+ *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs, tools/doc-lint/test/buildHistoryScan.test.mjs,
+ *   tools/doc-lint/test/buildHistoryDocuments.test.mjs, tools/doc-lint/test/buildHistoryDirectives.test.mjs,
+ *   tools/doc-lint/test/buildHistorySamples.test.mjs, tools/doc-lint/test/buildHistoryProcedures.test.mjs,
+ *   tools/doc-lint/test/docLint.only.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';

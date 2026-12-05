@@ -61,7 +61,8 @@
  *     followed by a preposition («the owner put in a request»), pass.
  * Collaborators: ./buildHistoryForms.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistoryOwner.test.mjs, tools/doc-lint/test/buildHistoryOwnerVerbs.test.mjs,
- *   tools/doc-lint/test/buildHistoryOwnerActed.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs
+ *   tools/doc-lint/test/buildHistoryOwnerActed.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const NOUNS =

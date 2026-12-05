@@ -15,17 +15,21 @@
  *     person never takes the result for the working tree they see. A staged rename is named by its new name.
  *   - A file name that is not valid UTF-8 is a `GitRefusal`, as is any failure of git (./gitRun.mjs). A base that
  *     names no commit is an `ArgumentError` whatever code git exits with, a reflog entry past the end included. So
- *     is a base git names only with a warning, such as a reflog date older than the reflog (git then takes the
- *     oldest entry, which in a clone is the commit cloned) or a name that is both a branch and a tag: the commit git
- *     takes may not be the one meant, and commits after the true base would be left out of the comparison. The
- *     message writes the base's control characters out (./visibleText.mjs), so a value with a line break cannot
- *     print a line of its own.
+ *     is a base git names only with a warning about it, such as a reflog date older than the reflog (git then takes
+ *     the oldest entry, which in a clone is the commit cloned) or a name that is both a branch and a tag: the commit
+ *     git takes may not be the one meant, and commits after the true base would be left out of the comparison. git
+ *     is told to warn about a name two refs share (`-c core.warnAmbiguousRefs=true`), so no config file or variable
+ *     can silence that warning. Only git's own words about the base count: a line git also writes when it names
+ *     HEAD, such as a warning about a setting that is out of date, neither refuses a good base nor turns a wrong one
+ *     into a failure of git. The message writes the base's control characters out (./visibleText.mjs), so a value
+ *     with a line break cannot print a line of its own.
  *   - SECURITY: a base that starts with a dash is refused before git sees it, so it cannot reach git as an option.
  * Collaborators: ./gitRun.mjs (running git), ./visibleText.mjs (the base in a message); ../commentOnly.mjs (the
  *   only caller).
  * Tests: tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
  *   tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,
- *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs,
+ *   tools/doc-lint/test/commentOnlyBaseSettings.test.mjs
  */
 import {
   ArgumentError,
@@ -38,13 +42,37 @@ import {
 } from './gitRun.mjs';
 import { visible } from './visibleText.mjs';
 
+/** The lines of what git wrote as its error output. */
+const linesOf = (text) => text.split('\n').filter((line) => line !== '');
+
+/**
+ * Asks git for the commit a name gives, with git's warning about a name that two refs share switched on whatever the
+ * config files and the GIT_CONFIG variables say.
+ */
+const named = (root, target, quiet = []) =>
+  gitWithWarning(root, ['rev-parse', '--verify', ...quiet, `${target}^{commit}`], {
+    settings: ['core.warnAmbiguousRefs=true'],
+  });
+
+/**
+ * The lines of git's error output that are git's own words about the name it was given. git writes some lines
+ * whatever name it is given, such as a warning about a setting that is out of date; a line it also writes when it
+ * names HEAD says nothing about the base and is left out. HEAD is named only when git wrote something.
+ */
+function ownWords(root, text) {
+  const lines = linesOf(text);
+  if (lines.length === 0) return lines;
+  const usual = new Set(linesOf(named(root, 'HEAD').warning));
+  return lines.filter((line) => !usual.has(line));
+}
+
 /**
  * The full name of the commit a name gives.
  * @param {string} root - The repository's folder.
  * @param {string} name - A commit, branch or tag.
  * @returns {string} The commit's full hash.
- * @throws {ArgumentError} When the name gives no commit (git exits 1, or exits without saying why), or git warns
- *   while it names one.
+ * @throws {ArgumentError} When the name gives no commit (git exits 1, or exits saying nothing of its own), or git
+ *   warns about the name while it names one.
  * @throws {GitRefusal} When git fails for another reason, such as a folder that is no repository.
  */
 export function resolveCommit(root, name) {
@@ -52,19 +80,23 @@ export function resolveCommit(root, name) {
   // SECURITY: a value that starts with a dash would reach git as an option, not as a name.
   if (typeof name !== 'string' || name === '' || name.startsWith('-')) throw refused;
   try {
-    git(root, ['rev-parse', '--verify', '--quiet', `${name}^{commit}`]);
+    named(root, name, ['--quiet']);
   } catch (error) {
-    // WHY: --quiet makes git refuse a name that gives no commit without a word, and its exit code then varies (1, or
-    // 128 for a reflog entry past the end); a failure of git itself, such as a folder that is no repository, says why.
-    if (error.status === 1 || (typeof error.status === 'number' && error.stderr === '')) throw refused;
+    // WHY: with --quiet, git refuses a name that gives no commit with exit 1, at times with an error line (a tree
+    // given for a commit), or with exit 128 and no words of its own (a reflog entry past the end). A failure of git
+    // itself says why in words of its own, and the message names the first of them.
+    if (error.status === 1) throw refused;
+    const said = ownWords(root, error.stderr ?? '');
+    if (typeof error.status === 'number' && said.length === 0) throw refused;
+    if (said.length > 0) error.message = `✗ git rev-parse failed: ${visible(said[0])}`;
     throw error;
   }
   // WHY: --quiet also keeps back the warning git gives when it takes a commit that may not be the one meant.
-  const { output, warning } = gitWithWarning(root, ['rev-parse', '--verify', `${name}^{commit}`]);
-  if (warning !== '') {
-    const said = visible(warning.split('\n')[0]);
+  const { output, warning } = named(root, name);
+  const said = ownWords(root, warning);
+  if (said.length > 0) {
     throw new ArgumentError(
-      `✗ --base ${visible(name)} is not certain, give the commit's hash; git warns: ${said}`,
+      `✗ --base ${visible(name)} is not certain, give the commit's hash; git warns: ${visible(said[0])}`,
     );
   }
   return output.toString('utf8').trim();

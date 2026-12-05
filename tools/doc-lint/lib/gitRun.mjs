@@ -12,8 +12,11 @@
  *   - Any failure of git is a `GitRefusal` whose message starts with ✗ and names the git command; it carries git's
  *     exit code and its error output, so a caller can tell a name git refuses without a word from a failure of git
  *     itself. A run that succeeds can also give what git wrote as its error output (`gitWithWarning`), so a caller
- *     sees a warning. git runs without its trace variables (GIT_TRACE…), which would write a trace into that output.
- *     A wrong argument is an `ArgumentError`. The command line prints either as one line.
+ *     sees a warning. git runs with its trace switched off, since a trace would write into that output: without the
+ *     trace variables (GIT_TRACE…), and with the three trace2 targets set to 0, which also switches off a target a
+ *     config file names. A setting a caller gives (`settings`) reaches git as `-c name=value`, which wins over every
+ *     config file and every GIT_CONFIG variable. A wrong argument is an `ArgumentError`. The command line prints
+ *     either as one line.
  *   - Text is decoded as strict UTF-8: bytes that are not UTF-8 give undefined, never replacement marks that could
  *     make two different files look the same.
  *   - A name in a message is written out (`shownName`), so a line break or a control character in it cannot split the
@@ -26,7 +29,8 @@
  *   (running git, and the two kinds of error that decide the exit code), ./changeVerdicts.mjs, ./allowanceRise.mjs,
  *   ./documentReaders.mjs and ./testProjects.mjs (`utf8Text`).
  * Tests: tools/doc-lint/test/commentOnlyGitErrors.test.mjs, tools/doc-lint/test/commentOnlyGit.test.mjs,
- *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs,
+ *   tools/doc-lint/test/commentOnlyBaseSettings.test.mjs
  */
 import { spawnSync } from 'node:child_process';
 import { visible } from './visibleText.mjs';
@@ -47,12 +51,17 @@ const LOCATION = new Set([
   'GIT_PREFIX',
 ]);
 
+/** The trace2 targets: a value of 0 in the variable switches a target off, one a config file names included. */
+const TRACE2_OFF = { GIT_TRACE2: '0', GIT_TRACE2_PERF: '0', GIT_TRACE2_EVENT: '0' };
+
 // WHY: the repository is the one at `root`; a location that git inherits from a calling hook would point elsewhere.
-// A trace variable would write git's trace into its error output, where the proof looks for git's own words.
-const gitEnv = () =>
-  Object.fromEntries(
+// A trace would write into git's error output, where the proof looks for git's own words about a base.
+const gitEnv = () => ({
+  ...Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !LOCATION.has(name) && !name.startsWith('GIT_TRACE')),
-  );
+  ),
+  ...TRACE2_OFF,
+});
 
 const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
@@ -108,16 +117,18 @@ export function splitFields(bytes) {
  * succeeded, such as a warning.
  * @param {string} root - The repository's folder.
  * @param {string[]} args - git's arguments, the command first.
- * @param {string} [input] - What git reads.
+ * @param {{input?: string, settings?: string[]}} [options] - What git reads, and settings as `name=value` that git
+ *   is given with `-c`, so they win over every config file and every GIT_CONFIG variable.
  * @returns {{output: Buffer, warning: string}} What git printed, and its error output, trimmed (empty when it said
  *   nothing).
  * @throws {GitRefusal} When git cannot be run or fails; `status` holds git's exit code (null when git did not run to
  *   its end) and `stderr` what git printed as its error, trimmed (empty when it said nothing).
  */
-export function gitWithWarning(root, args, input) {
+export function gitWithWarning(root, args, { input, settings = [] } = {}) {
+  const given = settings.flatMap((setting) => ['-c', setting]);
   // SECURITY: a replacement object would show git a commit other than the one that is pushed.
   // WHY: the proof only reads; without optional locks git status does not rewrite the index.
-  const ran = spawnSync('git', ['--no-replace-objects', '--no-optional-locks', ...args], {
+  const ran = spawnSync('git', ['--no-replace-objects', '--no-optional-locks', ...given, ...args], {
     cwd: root,
     env: gitEnv(),
     input,
@@ -141,4 +152,4 @@ export function gitWithWarning(root, args, input) {
  * @returns {Buffer} What git printed.
  * @throws {GitRefusal} When git cannot be run or fails, as `gitWithWarning` says.
  */
-export const git = (root, args, input) => gitWithWarning(root, args, input).output;
+export const git = (root, args, input) => gitWithWarning(root, args, { input }).output;

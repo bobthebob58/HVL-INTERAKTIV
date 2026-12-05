@@ -36,7 +36,8 @@
  *     repository the bot works in.
  * Collaborators: ./buildHistoryForms.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistoryLinks.test.mjs, tools/doc-lint/test/buildHistoryDocuments.test.mjs,
- *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryUpstream.test.mjs
+ *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryUpstream.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const PULL_REQUEST =

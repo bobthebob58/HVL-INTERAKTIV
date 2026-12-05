@@ -41,7 +41,8 @@
  *     outside such a bracket («at <hash>, <date>») says when this tree was read at a commit, and counts.
  *   - Comment markers and quote markers at the start of a line are read as spaces, so a clause may run over lines.
  * Collaborators: ./buildHistoryForms.mjs (the only caller).
- * Tests: tools/doc-lint/test/buildHistoryDates.test.mjs, tools/doc-lint/test/buildHistoryDocuments.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryDates.test.mjs, tools/doc-lint/test/buildHistoryDocuments.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const DATE = /(?<![\w-])20(?:2[6-9]|[3-9]\d)-[01]\d-[0-3]\d(?![\w-]|T\d|:\d)/g;
