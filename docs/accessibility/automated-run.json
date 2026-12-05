@@ -1,9 +1,9 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2026-12-04",
-  "commit": "ec4e560c7d0539ee35310216ab03d2a89cf043fa",
-  "worktree": "with uncommitted changes",
+  "date": "2026-12-05",
+  "commit": "40a69d00e7630577d8acd6e1f5b88742d7a1c7b4",
+  "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
     "files": 31,
@@ -1099,7 +1099,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1990,"scans":203},
+      {"rule":"color-contrast","impact":"serious","elements":1989,"scans":204},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]
