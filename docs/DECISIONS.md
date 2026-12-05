@@ -9947,15 +9947,20 @@ loading of one spec per session are kept.
   - **A twelfth document check, `build-history`** (part of `npm run doc:lint`). It counts, in code comments and in
     documents:
     - wording that a request, decision or choice was the repository owner's (an activity's owner passes when written
-      «the activity's owner»; «the owner» with a past-tense verb of deciding counts whoever is meant);
-    - build session labels (S3 with a storage cue, such as «stored in S3» or «the S3 bucket», does not count, and
-      neither does the session column of a requirement's heading);
-    - build step numbers (a step right after the name of its flow, such as «the login's step 2» or «J1's step 3»,
-      does not count);
+      «the activity's owner» with «owner» on the same line as «activity's»; «owner» at the start of a wrapped line
+      before a verb of deciding counts, and «the owner» with a past-tense verb of deciding counts whoever is meant);
+    - build session labels (S3 does not count when a storage cue stands beside it and no session cue does: a storage
+      word in its clause, as in «the S3 bucket», or a stored thing kept in it, as in «files are stored in S3»; «the
+      report is stored in S3» names no stored thing and counts; the session column of a requirement's heading does
+      not count either);
+    - build step numbers (a step right after a flow name the check knows, such as «the login's step 2», «J1's step
+      3» or «the runbook's step 14», does not count; after any other name, such as «the upload's step 12», a step of
+      ten or more counts);
     - pull request numbers;
-    - a date that says when something was decided, written or checked (a date with a word of limit, example or
-      release beside it, such as until, expires, deadline, before or released, does not count; a deadline worded
-      otherwise does, so the limit is named with one of those words);
+    - a date that says when something was decided, written or checked (a date passes when a word of limit, example
+      or release stands among the three words before it, such as until, expires, deadline, before or released, or
+      when a limit word such as expires, ends, deadline or due follows it in its clause; a deadline worded otherwise
+      counts, so the limit is named with one of those words);
     - a comment that holds nothing but a decision number;
     - anywhere, a link to a private `claude.ai` page (an artifact, a session, a chat, a share or a project).
 
@@ -9963,9 +9968,11 @@ loading of one spec per session are kept.
     with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
     fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
     done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
-    code (a backtick span, the code of a fence tagged with a language) is a sample and passes; a comment inside such a
-    fence is read, and a private claude.ai link counts wherever it stands. The check judges words, not
-    meaning: where they cannot tell the session S3 from the storage service, an activity's owner from the
+    code is a sample and passes: a backtick span, or the code of a fence tagged with a language the check lists (such
+    as ts, bash, json, yaml, sql or mermaid). A fence that is untagged, tagged text or markdown, or tagged with a
+    language not on the list (such as go) is read whole. A «#» or «//» comment inside a sample fence is read; a
+    «/* */», «--» or «<!-- -->» comment there stays a sample. A private claude.ai link counts wherever it stands in a
+    file the check reads, inside a sample too. The check judges words, not meaning: where they cannot tell the session S3 from the storage service, an activity's owner from the
     repository's, or a step of the build from a step of a procedure, `tools/doc-lint/README.md` names the limit, and
     review catches what it misses.
   - **D-180's test reduced** (`tools/doc-lint/test/handoffFacts.test.mjs`). The README's and the brief's step counts,

@@ -7990,12 +7990,17 @@ current.</li>
 shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
 code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
 <code>prettier-ignore</code> and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
-such as <code>@vitest-environment</code>. It fails on any difference in the code (blank lines outside strings, here-documents
-and YAML block scalars, and spacing within a script&#39;s line, are layout and pass), on any change to a database
-migration, on an allowance list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
-a changed file it has no reader for unless <code>--allow</code> names it; a changed document is not compared but listed,
-whether it was added, deleted, renamed or edited, with the code that names it (<code>tools/doc-lint/README.md</code>
-describes it in full). Such a step gets the quick checks, the proof tool, <code>npx vitest run --project tools</code>,
+such as <code>@vitest-environment</code>. It fails on any difference in the code. A blank line is layout and passes, except
+inside a string, a here-document or a YAML block scalar, after a line a backslash continues, or between a line-scoped
+directive such as <code>eslint-disable-next-line</code> and its code; in a test fixture and in YAML under <code>content/</code> the code
+must also stay on its line, so an added or removed blank line there fails. Spacing within a line of TypeScript or
+JavaScript is layout and passes; in the kinds read by line (CSS, shell scripts, YAML, Dockerfiles and the rest) a
+change of spacing within a line fails. It also fails on any change to a database migration, on an allowance list that
+rose, on a code file, or a Markdown file under <code>content/</code> or in a test fixture (which code reads), that was added,
+deleted or renamed, on a link or a changed file mode, and on a changed file it has no reader for unless <code>--allow</code>
+names it (<code>--allow</code> also lets such a file be added or deleted); a changed document is not compared but listed, whether
+it was added, deleted, renamed or edited, with the code that names it (<code>tools/doc-lint/README.md</code> describes it in
+full). Such a step gets the quick checks, the proof tool, <code>npx vitest run --project tools</code>,
 <code>npm run build</code>, the unit tests of each package it changes
 (<code>npx vitest run --project &lt;name&gt; --exclude &#39;**/*.int.test.ts&#39; --exclude &#39;**/*.browser*.test.ts&#39;</code>; the proof names
 the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
@@ -19005,15 +19010,20 @@ column of delivery sessions (which says when a requirement was delivered) and th
 documents:</p>
 <ul>
 <li>wording that a request, decision or choice was the repository owner&#39;s (an activity&#39;s owner passes when written
-«the activity&#39;s owner»; «the owner» with a past-tense verb of deciding counts whoever is meant);</li>
-<li>build session labels (S3 with a storage cue, such as «stored in S3» or «the S3 bucket», does not count, and
-neither does the session column of a requirement&#39;s heading);</li>
-<li>build step numbers (a step right after the name of its flow, such as «the login&#39;s step 2» or «J1&#39;s step 3»,
-does not count);</li>
+«the activity&#39;s owner» with «owner» on the same line as «activity&#39;s»; «owner» at the start of a wrapped line
+before a verb of deciding counts, and «the owner» with a past-tense verb of deciding counts whoever is meant);</li>
+<li>build session labels (S3 does not count when a storage cue stands beside it and no session cue does: a storage
+word in its clause, as in «the S3 bucket», or a stored thing kept in it, as in «files are stored in S3»; «the
+report is stored in S3» names no stored thing and counts; the session column of a requirement&#39;s heading does
+not count either);</li>
+<li>build step numbers (a step right after a flow name the check knows, such as «the login&#39;s step 2», «J1&#39;s step
+3» or «the runbook&#39;s step 14», does not count; after any other name, such as «the upload&#39;s step 12», a step of
+ten or more counts);</li>
 <li>pull request numbers;</li>
-<li>a date that says when something was decided, written or checked (a date with a word of limit, example or
-release beside it, such as until, expires, deadline, before or released, does not count; a deadline worded
-otherwise does, so the limit is named with one of those words);</li>
+<li>a date that says when something was decided, written or checked (a date passes when a word of limit, example
+or release stands among the three words before it, such as until, expires, deadline, before or released, or
+when a limit word such as expires, ends, deadline or due follows it in its clause; a deadline worded otherwise
+counts, so the limit is named with one of those words);</li>
 <li>a comment that holds nothing but a decision number;</li>
 <li>anywhere, a link to a private <code>claude.ai</code> page (an artifact, a session, a chat, a share or a project).</li>
 </ul>
@@ -19021,9 +19031,11 @@ otherwise does, so the limit is named with one of those words);</li>
 with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
 fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
 done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
-code (a backtick span, the code of a fence tagged with a language) is a sample and passes; a comment inside such a
-fence is read, and a private claude.ai link counts wherever it stands. The check judges words, not
-meaning: where they cannot tell the session S3 from the storage service, an activity&#39;s owner from the
+code is a sample and passes: a backtick span, or the code of a fence tagged with a language the check lists (such
+as ts, bash, json, yaml, sql or mermaid). A fence that is untagged, tagged text or markdown, or tagged with a
+language not on the list (such as go) is read whole. A «#» or «//» comment inside a sample fence is read; a
+«/* */», «--» or «<!-- -->» comment there stays a sample. A private claude.ai link counts wherever it stands in a
+file the check reads, inside a sample too. The check judges words, not meaning: where they cannot tell the session S3 from the storage service, an activity&#39;s owner from the
 repository&#39;s, or a step of the build from a step of a procedure, <code>tools/doc-lint/README.md</code> names the limit, and
 review catches what it misses.</p>
 </li>

@@ -55,18 +55,17 @@ and why, in words (`DOC-015`, `DOC-016`). The build's history belongs in `PROGRE
 proof's readers below, without the Markdown kinds), except test fixtures. It never reads their strings or regular
 expressions, except for a link to a private claude.ai page, which counts anywhere in a code file, strings included. A
 file kind with no reader, such as the JSON with comments of `devcontainer.json`, and code files under `docs` (all of
-them reference material under `docs/reference`) are not read. It reads every Markdown file in those folders, in
-`docs` and `.claude/skills`, and at the root. Like every doc-lint check, it skips, for code and Markdown alike, the
-folders named `node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, `vendor`, `generated`, `migrations` and
-`var` wherever they stand, the fetched H5P files in `apps/server/h5p/` and the generated `apps/web/next-env.d.ts`.
-It leaves out the
-documents whose purpose is the build's history (`PROGRESS.md`, `docs/DECISIONS.md`,
-`docs/assurance/how-it-was-built.md`) and the generated `docs/TRACEABILITY.md`, `docs/site/` and `docs/api/`. In the
-generated WCAG (Web Content Accessibility Guidelines) conformance report it reads only the
-blocks people write between its `manual:start` and `manual:end` markers. Three uses of a session label pass in a
-document, since they name the session that delivers or loads a requirement: a spec's «Load in sessions» row, the
-session column of a requirement heading (`#### SEC-001 · MUST · S1 · …`), and a label right before MUST, SHOULD or
-MAY. So does every label of a document that numbers them past nine, which is a list of its own.
+them reference material under `docs/reference`) are not read. It reads every Markdown file in those folders, in `docs`
+and `.claude/skills`, and at the root. Like the other doc-lint checks that walk the folders (they list files through
+`lib/repo.mjs`), it skips, for code and Markdown alike, the folders named `node_modules`, `.git`, `dist`, `build`,
+`coverage`, `.next`, `vendor`, `generated`, `migrations` and `var` wherever they stand, the fetched H5P files in
+`apps/server/h5p/` and the generated `apps/web/next-env.d.ts`. It leaves out the documents whose purpose is the build's
+history (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`) and the generated
+`docs/TRACEABILITY.md`, `docs/site/` and `docs/api/`. In the generated WCAG (Web Content Accessibility Guidelines)
+conformance report it reads only the blocks people write between its `manual:start` and `manual:end` markers. Three uses
+of a session label pass in a document, since they name the session that delivers or loads a requirement: a spec's «Load
+in sessions» row, the session column of a requirement heading (`#### SEC-001 · MUST · S1 · …`), and a label right before
+MUST, SHOULD or MAY. So does every label of a document that numbers them past nine, which is a list of its own.
 
 **Comments that steer a tool.** The check reads a comment the way the comment-only proof reads it:
 `lib/buildHistoryProse.mjs` asks `lib/commentDirectives.mjs` and keeps no list of its own.
@@ -88,8 +87,11 @@ MAY. So does every label of a document that numbers them past nine, which is a l
 
 In the files the check reads, the proof compares as code every comment, and every line of one, that the check does
 not read, so a change of comments only could not reword history there, and the check does not ask for that change.
-Comments in the files the check skips (test fixtures, the skipped folders above, code under `docs/reference`) are
-prose to the proof, so a comment-only step can change them, and nothing counts their history.
+A link to a private claude.ai page is the one exception: it counts even in such a comment or in a string, and removing
+it from there is a change of code. In the test fixtures and the skipped folders the proof reads comments as it does
+everywhere else, so a comment-only step can change their prose comments, and nothing counts their history. Two kinds
+fail all the same: any change to a file in a `prisma/migrations/` folder, comments included, and a file of a kind the
+proof has no reader for, such as the Python script under `docs/reference`, unless it is named with `--allow`.
 
 **What it counts.** Seven forms:
 
@@ -105,19 +107,24 @@ prose to the proof, so a comment-only step can change them, and nothing counts t
   wrapped line; a verb or noun of deciding still counts there («the co-owner decided», «the co-owner's decision», a
   line that opens «owner approved»), so name that person another way;
 - a build session label (`S6`, `Session 6`). `S3` is also the storage service. It is read as the session when a
-  session cue stands beside it: right after «session», «since» or «until», beside another session label or a date, or
-  right before a word of the build (step, gate, review, code, scope, a route, or a verb such as built, added or
-  fixed). Otherwise it is read as storage when a colon follows it (but not when it opens a bracket that names no
-  storage word, as in «(S3: mock OIDC …)»), when a storage word stands in its clause (a bucket, MinIO, moto, an
-  endpoint), when a stored thing (files, media, packages, backups and the like) is kept in it («stored in», «kept in»)
-  or read or deleted from it, and when it follows «in» or «from» with a stored thing in the five words before. Without
-  one of these, «in S3» or «from S3» counts as the session;
+  session cue stands beside it: right after «session», «since» or «until», beside another session label, after a
+  date or before a date in brackets, or right before a word of the build (step, gate, review, code, scope, a route,
+  or a verb such as built, added or fixed). Otherwise it is read as storage when a colon follows it (but not when it
+  opens a bracket that names no storage word, as in «(S3: mock OIDC …)»), when a storage word stands in its clause (a
+  bucket, MinIO, moto, an endpoint), when a stored thing (files, media, packages, backups and the like) is kept in it
+  («stored in», «kept in»), when anything is read, fetched, loaded, downloaded, streamed, deleted or removed from it
+  («the config is read from S3»), and when it follows «in» or «from» with a stored thing in the five words before.
+  Without one of these, S3 is also read as the session after «in», «from», «as in», «after» or «before», alone in
+  brackets (unless a word for stored things stands just before the bracket: «the files (S3)»), after a decision
+  number, «PROGRESS» or a date in its bracket («(D-050, S3)»), and alone in a table cell;
 - a build step number. A number of ten or more counts unless it follows the name of a flow or procedure, or is
   followed by «of» and a number or a flow. A smaller one counts beside a build cue (a session label right before it,
-  «fixed in», «review» after it, a decision number in its bracket), when it is hyphenated («step-3»), when a
-  possessive follows it («step 3's»), or when it ends a bracket after a comma («(…, step 4)»), unless a numbered
-  procedure around it reaches that number. A count of ten or more steps («took 39 steps») counts too, unless its
-  sentence names a flow, check or gate. The numbered steps of a procedure pass;
+  «fixed in», «review» after it, a decision number in its bracket), even inside a numbered procedure. Unless a
+  numbered procedure around it reaches that number, it also counts when it is hyphenated («step-3»), when a
+  possessive follows it («step 3's», but not where its paragraph, list item or comment names a journey), or when it
+  ends a bracket after a comma («(…, step 4)», but not when the bracket names a document: a §, a numbered section, a
+  `.md` file or a link). A count of ten or more steps («took 39 steps») counts too, unless its sentence names a flow,
+  check or gate before the count («the local gate took 144 steps»). The numbered steps of a procedure pass;
 - this project's pull request numbers and links. Another project's passes when that project, or «upstream», is named
   just before it or alone in a bracket after it;
 - a date in ISO form (year, month, day) that says when something was decided, written or checked. A date passes when
@@ -155,9 +162,9 @@ Known limits of the check. It judges words, not meaning, and it leaves the words
 
 - a number raised by hand together with the same amount of new history passes; only review catches it, so never
   raise one;
-- an S3 with none of the cues above, such as «the S3 server», is read as the storage service, even where it names
-  the session; and «in S3» or «from S3» with no stored thing named before it («Restore from S3») counts as the
-  session, so name what is stored;
+- an S3 that none of the rules above reads as the session, such as «the S3 server», is read as the storage service,
+  even where it names the session; and «in S3» or «from S3» with no stored thing named before it and no verb of
+  reading or deleting («Restore from S3») counts as the session, so name what is stored;
 - «session» with a number counts whatever the session is, a teaching session included («before session 2»); write
   «lesson» or «økt» (a teaching session) there;
 - «the owner» before a counted past-tense verb, and «the owner's» before a noun of deciding («the owner's choice»),
@@ -177,12 +184,14 @@ Known limits of the check. It judges words, not meaning, and it leaves the words
   compares such a comment whole, so review has to catch that history;
 - history on the line of a marker (`@vitest-environment`, a JSX pragma, `@ts-check`) is not counted, since the whole
   line is taken out; review has to catch it;
-- history in a comment that the proof keeps as code is counted, but a step that rewords it is a change of code, not a
-  change of comments only. Such comments are the ones that only a TypeScript error tag on a later line makes a
-  directive, and the ones the proof's readers keep as code (listed under «The comment-only proof» below): a shell
-  comment after code on its line, a Prisma `///` comment that opens with `@`, a comment in a file read by line that
-  holds a marker, a comment inside a continued Dockerfile instruction, an SQL comment between two strings and a CSS
-  comment at a first `@charset`;
+- history in a comment that the check reads but the proof keeps as code is counted, but a step that rewords it is a
+  change of code, not a change of comments only. These are the comments that only a TypeScript error tag on a later
+  line makes a directive, the comments between a line-scoped directive and the code it acts on (such as a note
+  between `eslint-disable-next-line` and its line), and the others the proof's readers keep as code, listed under
+  «The comment-only proof» below. Examples are a shell comment after code, on a continued line or inside `$(…)`; a
+  Prisma `///` comment that opens with `@`, `[` or `![`; a comment in a file read by line that holds a marker; a
+  comment inside a continued Dockerfile instruction; an SQL comment between two strings; and a CSS comment at a first
+  `@charset`;
 - links to this repository's pull requests are known by the name of the clone's `origin` remote on GitHub. In a clone
   without such a remote, or a fork under another name, they are not counted, and the check reports files with fewer
   than their allowance; run it in a clone of this repository.
@@ -192,7 +201,7 @@ Known limits of the check. It judges words, not meaning, and it leaves the words
 build-history check, runs by hand and in GitHub's «Session gate» on every pull request.) Give as `--base` the commit
 the comment-only change started from: for a pull request of comment-only steps, the commit on `main` its branch
 started from, so that the proof covers every step in it. It proves that the last commit changed nothing but comments
-and layout (blank lines, and spacing within a script's line) since the base:
+and layout (blank lines, and spacing within a line of TypeScript or JavaScript) since the base:
 
 - It reads both commits as git stores them, never the working tree. It refuses to run while a tracked file has
   uncommitted changes, and when nothing changed.
@@ -208,9 +217,12 @@ and layout (blank lines, and spacing within a script's line) since the base:
 - Each changed file is read by the reader for its kind, and its code, with the prose comments taken out, must be the
   same at both commits. TypeScript and JavaScript use TypeScript's own parser and are compared token by token, so
   spacing within a line is layout. CSS, Prisma, shell scripts, YAML, Dockerfiles, `.dockerignore`, `.env.example` and
-  SQL have readers of their own, which keep the code byte for byte except blank lines: a blank line outside a string,
-  a here-document or a YAML block scalar is layout, so adding or removing one is no change (test fixtures and YAML
-  under `content/` still keep each code line on its line number).
+  SQL have readers of their own, which keep the code byte for byte except blank lines. A blank line is layout, so
+  adding or removing one is no change, except where it is part of the code: inside a string, a here-document or a YAML
+  value that runs over several lines; after a line that a `\` continues (shell) and among the lines of a continued
+  Dockerfile instruction; among the lines a directive reaches; in a Dockerfile's block of parser directives at the
+  top; and before or inside a first CSS `@charset`. Test fixtures and YAML under `content/` also keep each code line
+  on its line number.
 - Dockerfiles are read the way BuildKit, Docker's builder, splits them into instructions. A line continues its
   instruction only when its last backslash, followed by nothing but spaces or tabs, stands alone or follows another
   character, so a line that ends in two backslashes does not continue. A Dockerfile line drops every carriage return
@@ -281,8 +293,9 @@ and layout (blank lines, and spacing within a script's line) since the base:
   rose. A deleted allowance list also passes the proof, but the check then allows no history in any file and fails:
   never delete the list, lower it with `npm run doc:history-allowance`.
 
-On a pass it prints the path of the allowance list when the list only shrank, the allowed files, any `--allow` value
-that matched no changed file, and the changed documents; then a summary line that starts with ✓; then, when code
+First it prints each `--allow` value that matched no changed file, on a failure too. On a pass it then prints the
+path of the allowance list when the list only shrank, the allowed files and the changed documents; then a summary
+line that starts with ✓; then, when code
 under `apps/` or `packages/` names a changed document, «Code that names these documents (run its tests):» with each
 such document and that code; and, when a changed file belongs to one, «Run the unit tests of: …» with its unit-test
 projects.
@@ -294,10 +307,10 @@ everything on the pull request (D-206).
 
 | When the proof says | Do this |
 |---|---|
-| «… differs near line N: … became …» | Code changed. Undo that part, or treat the step as a change of code and give it the targeted check |
-| «… not proven to be comments only» | The proof cannot read the file, or it was added, deleted, renamed or changed its mode. As above; a file the proof has no reader for can be named with `--allow` |
+| «… differs near line N: …» («… became …», or «a line break was added before …» or «… removed before …») | Code changed. Undo that part, or treat the step as a change of code and give it the targeted check |
+| «… not proven to be comments only» | The proof cannot read the file; it was added, deleted, renamed or changed its mode; or, in a test fixture or in YAML under `content/`, code moved to another line («the code moved from line …»). As above; a file the proof has no reader for can be named with `--allow` |
 | «a database migration that has run must never change» | Undo the change to the migration |
-| «… rose from … to …» | The allowance list rose. Lower it with `npm run doc:history-allowance` instead of raising it |
+| «the list may only shrink, but …» («… rose from … to …» or «… appeared») | The allowance list rose. Lower it with `npm run doc:history-allowance` instead of raising it |
 | «--base … is not certain, give the commit's hash» | Give the base as the commit's full hash |
 | «uncommitted changes in …» | Commit or stash them; the proof reads only commits |
 
