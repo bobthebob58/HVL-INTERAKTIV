@@ -22,14 +22,18 @@
  *   - What the scanner cannot be certain of makes it say so (`unsure`), and the file is then one piece: a quote or
  *     expansion still open at the end, a here-document that never starts, a `case` inside `$(…)` (whose `)` would
  *     end it early), a quote or `#` inside backticks, a `'` inside `${…}` within double quotes, a `#` that starts
- *     a word in arithmetic, and a backslash-newline right after `$` or `<`, or between `(`, `$(` or `>` and a `(`: bash
- *     removes a backslash-newline before it reads a token, so the two halves open an expansion, a here-document or
- *     a subshell that the scanner, which looks for the two characters side by side, would miss.
+ *     a word in arithmetic, the older arithmetic `$[…]`, and a `(` after one of `@ ! + * ?` in a command (an extglob
+ *     pattern, whose text runs to its `)` over lines). bash removes every backslash-newline before it reads a token,
+ *     so the scanner also finds `case` with them inside or after it; one right after `$` or `<`, or one or more
+ *     between `(`, `$(`, `>` or one of `@ ! + * ?` and a `(`, makes the file one piece too.
  * Collaborators: ./shellHeredocs.mjs (the here-documents); ./codeView.mjs (the only caller).
  * Tests: tools/doc-lint/test/shellCommentEdges.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
  *   tools/doc-lint/test/hashCommentEdges.test.mjs
  */
 import { heredocBodies, heredocWord } from './shellHeredocs.mjs';
+
+/** The word `case`, which bash also reads with backslash-newlines inside it or right after it. */
+const CASE_WORD = /c(?:\\\n)*a(?:\\\n)*s(?:\\\n)*e(?:\\\n)*[ \t\n]/y;
 
 /** Opens a frame (a quote or an expansion) of `width` characters at the cursor. */
 function push(s, type, width, word = false) {
@@ -56,10 +60,21 @@ function skipQuote(s, ansi) {
   s.word = false;
 }
 
+/**
+ * Whether one or more backslash-newlines start at `at` and a `(` follows them: bash removes them first, so it reads
+ * that `(` right after the character before `at`.
+ */
+function joinedParen(text, at) {
+  let next = at;
+  while (text.startsWith('\\\n', next)) next += 2;
+  return next > at && text[next] === '(';
+}
+
 /** A `$` at the cursor: an expansion or a quote that starts with it, or a plain `$` that the word goes on after. */
 function dollar(s, quotes) {
   const next = s.text[s.at + 1];
-  s.unsure ||= s.text.startsWith('\\\n', s.at + 1) || (next === '(' && s.text.startsWith('\\\n(', s.at + 2));
+  s.unsure ||=
+    next === '[' || s.text.startsWith('\\\n', s.at + 1) || (next === '(' && joinedParen(s.text, s.at + 2));
   if (next === "'" && quotes) return skipQuote(s, true);
   if (next === '"' && quotes) return push(s, 'dq', 2);
   if (next === '(' && s.text[s.at + 2] === '(') return push(s, 'arith', 3);
@@ -92,8 +107,10 @@ function commandStep(s) {
     if (s.pending.length > 0) heredocBodies(s);
     return;
   }
-  if (text.startsWith('\\\n', at + 1))
-    s.unsure ||= char === '<' || ('(>'.includes(char) && text[at + 3] === '(');
+  s.unsure ||=
+    (char === '<' && text.startsWith('\\\n', at + 1)) ||
+    ('(>@!+*?'.includes(char) && joinedParen(text, at + 1)) ||
+    ('@!+*?'.includes(char) && text[at + 1] === '(');
   if (char === '\\' && text[at + 1] === '\n') {
     s.continued.add(at + 2);
     s.at += 2;
@@ -110,7 +127,8 @@ function commandStep(s) {
   if (char === '(' && s.word && text[at + 1] === '(') return push(s, 'arith', 2);
   if (char === ')' && frame.type === 'cmd' && frame.depth === 0) return pop(s, 1);
   if (frame.type === 'cmd' && (char === '(' || char === ')')) frame.depth += char === '(' ? 1 : -1;
-  s.unsure ||= s.word && frame.type === 'cmd' && /^case[ \t\n]/.test(text.slice(at, at + 5));
+  CASE_WORD.lastIndex = at;
+  s.unsure ||= s.word && frame.type === 'cmd' && CASE_WORD.test(text);
   s.at += 1;
   s.word = ' \t;&|()<>'.includes(char);
 }

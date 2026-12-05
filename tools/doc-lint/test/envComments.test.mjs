@@ -1,7 +1,8 @@
 /**
  * Tests of the reader for `.env.example` files: a line whose first character after spaces and tabs is `#` is a
  * comment, and every other line is code as written, a `#` inside a value included. A value that opens a quote it does
- * not close on its line may run over lines, where a `#` line is part of the value, so the file is then one piece.
+ * not close on its line may run over lines, where a `#` line is part of the value, so the file is then one piece. So
+ * is it where Node or dotenv takes a value or a key from another line, or reads an indented `#` line as a key.
  *
  * Spec: DOC-016
  */
@@ -86,6 +87,30 @@ describe('[DOC-016] .env.example files', () => {
     // Assert
     expect(views).toEqual(texts.map((text) => [text]));
     expect(same('A: 1\n# x\nB=1\n', 'A: 1\nB=1\n')).toBe(true);
+  });
+
+  it('[DOC-016] a line that starts with = makes the file one piece, as dotenv gives it to the key above', () => {
+    // Arrange: dotenv allows line breaks between a key and its `=`, so it reads `A` and `=v` as A=v; a # line stops it.
+    const texts = ['A\n# the next line\n=v\nB=1\n', 'export A\n\n  = v\n'];
+    // Act
+    const views = texts.map((text) => codeTokensOf(PATH, text));
+    // Assert
+    expect(views).toEqual(texts.map((text) => [text]));
+  });
+
+  it('[DOC-016] an indented # line that holds = makes the file one piece, since Node may read it as a key', () => {
+    // Arrange: after a # line or a quoted value Node keeps a line's indent, so `  # see= ` there is the key `# see`,
+    // which takes the next line as its value. An indented # line without = is skipped, as a comment is.
+    const before = '# Database\n  # see= \nDATABASE_URL=postgres://db\n';
+    const after = '# Database\nDATABASE_URL=postgres://db\n';
+    const quoted = 'A="x"\n\t# N= \nB=1\n';
+    // Act
+    const changed = JSON.stringify(parseEnv(before)) !== JSON.stringify(parseEnv(after));
+    // Assert
+    expect(changed).toBe(true);
+    expect(same(before, after)).toBe(false);
+    expect(codeTokensOf(PATH, quoted)).toEqual([quoted]);
+    expect(same('# a\n  # b\nB=1\n', '# a\nB=1\n')).toBe(true);
   });
 
   it('[DOC-016] the reader is chosen by the name .env.example or a name that ends in it', () => {

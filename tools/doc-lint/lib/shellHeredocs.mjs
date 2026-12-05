@@ -13,8 +13,10 @@
  *     does not end at a tab-indented word. A body whose word never comes runs to the end of the file, as bash
  *     reads it (with a warning).
  *   - In a body whose word has no quote or backslash, bash and dash join a line that ends in an odd number of
- *     backslashes to the next one, so that next line never ends the body by itself. bash then ends the body at a
- *     joined line that is the word and dash does not, so such a line makes the reading unsure.
+ *     backslashes to the next one, so that next line never ends the body by itself. Both end the body at a joined
+ *     line that is the word when the backslash stands alone on the line before, but for a word split over the two
+ *     lines (`EO\` and `F`) bash ends it there and dash does not, so a joined line that is the word makes the
+ *     reading unsure.
  *   - Every line of a body is significant: its range is added to the reader's ranges.
  * Collaborators: ./shellComments.mjs (the only caller, which owns the scanner state `s`).
  * Tests: tools/doc-lint/test/shellCommentEdges.test.mjs, tools/doc-lint/test/hashCommentEdges.test.mjs

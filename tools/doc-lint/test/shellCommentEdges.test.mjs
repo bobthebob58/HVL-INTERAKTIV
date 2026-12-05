@@ -1,7 +1,8 @@
 /**
  * Tests of the shell reader against the ways bash reads a `#`: inside a string over several lines, in backticks and
- * `$'…'`, after an escaped space, after an opener split by a backslash-newline, and in the here-documents of every
- * form, a body line that a backslash joins to the next included; and of what stays code byte for byte.
+ * `$'…'`, after an escaped space, after an opener split by one or more backslash-newlines, in `$[…]` and extglob
+ * patterns, and in the here-documents of every form, a body line that a backslash joins to the next included; and of
+ * what stays code byte for byte.
  *
  * Spec: DOC-016
  */
@@ -58,6 +59,40 @@ describe('[DOC-016] a # that bash reads as code', () => {
     // Assert
     expect(views).toEqual(scripts.map((text) => [text]));
     expect(same('echo a \\\n  b\n# one\n', 'echo a \\\n  b\n# two\n')).toBe(true);
+  });
+
+  it('[DOC-016] two or more backslash-newlines inside an opener are joined too, so the script is one piece', () => {
+    // Arrange: bash removes every backslash-newline before it reads a token, so `(`, two of them and `(` is `((`.
+    const scripts = [
+      '(\\\n\\\n( 1 +\n# two\n2 ))\necho "s=$?"\n',
+      'echo $(\\\n\\\n\\\n(1 +\n# two\n2))\n',
+      'tee >\\\n\\\n(cat\n# one\n)\n',
+    ];
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+  });
+
+  it('[DOC-016] a case inside $(…) makes the script one piece, with backslash-newlines in its word too', () => {
+    // Arrange: a pattern's `)` would end `$(…)` early for the scanner; bash reads `ca\` and `se` as `case`.
+    const scripts = ['x=$(case', 'x=$(ca\\\nse', 'x=$(case\\\n'].map(
+      (head) => `${head} y in\ny) a;;\n# b\nesac)\n`,
+    );
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
+  });
+
+  it('[DOC-016] $[…] or an extglob pattern such as @(…) makes the script one piece: a # line in it is text', () => {
+    // Arrange: bash still reads `$[…]` as arithmetic, and after `shopt -s extglob` a pattern runs to its `)`.
+    const patterns = ['@', '!', '+', '*', '?'].map((sign) => `shopt -s extglob\necho ${sign}(a|\n# b\n)\n`);
+    const scripts = ['echo $[ 1 +\n# two\n2 ]\n', 'ls x.@\\\n(jpg|\n# b\n)\n', ...patterns];
+    // Act
+    const views = scripts.map((text) => codeTokensOf('deploy/a.sh', text));
+    // Assert
+    expect(views).toEqual(scripts.map((text) => [text]));
   });
 
   it('[DOC-016] in an unquoted here-document body a line ending in an odd number of \\ joins the next', () => {
