@@ -31,25 +31,26 @@
  *     (run its tests):" with one line per document that code names, and "Run the unit tests of: …", and exits 0.
  *     `--allow` names a file that the change may touch without comparing, such as tools/doc-lint/pointerRecord.json or
  *     docs/site/index.html when a reworded comment is written there too; a leading ./ is dropped, a value ending in /
- *     allows the whole folder, and a value that matches no changed file is named in the output. It may be given more
- *     than once.
+ *     allows the whole folder, and a value that matches no changed file is named in the output. It may be repeated.
  *     Uncommitted changes, nothing changed, a file name that is not UTF-8 and any failure of git print one line that
  *     starts with ✗ and exit 1; a missing, repeated or wrong base, an `--allow` without a path or an unknown argument
  *     exits 2 with the usage.
- * Known limit: a document whose name the code builds from pieces or a pattern, reads by listing its folder, or names
- *   only by a bare file name such as README.md while the folder comes from a module it imports, is not found among
- *   the readers; its tests run on GitHub.
- * Collaborators: ./lib/gitChanges.mjs (what changed), ./lib/gitObjects.mjs (the files themselves),
- *   ./lib/changeVerdicts.mjs (each change), ./lib/documentReaders.mjs (documents that code names),
- *   ./lib/testProjects.mjs (the unit-test projects), ./lib/visibleText.mjs (names on one line).
- * Tests: tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,
- *   tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
- *   tools/doc-lint/test/commentOnlyData.test.mjs, tools/doc-lint/test/commentOnlyAllow.test.mjs,
- *   tools/doc-lint/test/commentOnlyMessage.test.mjs, tools/doc-lint/test/commentOnlyFixtures.test.mjs,
- *   tools/doc-lint/test/commentOnlyReadDocs.test.mjs, tools/doc-lint/test/commentOnlyProjects.test.mjs,
- *   tools/doc-lint/test/commentOnlyAllowance.test.mjs, tools/doc-lint/test/commentOnlyMigrations.test.mjs,
- *   tools/doc-lint/test/commentOnlyOutput.test.mjs
+ *   It runs when node is started with this file, by whatever path, a symbolic link included.
+ * Known limits:
+ *   - The proof runs from the commit it judges, so a change to its own files (this file and the ./lib files it
+ *     imports) is judged by the code that same change makes, and a fault in that code could pass the change. The
+ *     `tools` unit tests hold this: they test the proof's code, a change under tools/ names them in the line "Run
+ *     the unit tests of: …", a comment-only step runs that line's tests, and GitHub runs every suite.
+ *   - A document whose name the code builds from pieces or a pattern, reads by listing its folder, or names only by a
+ *     bare file name such as README.md while the folder comes from a module it imports, is not found among the
+ *     readers; its tests run on GitHub.
+ * Collaborators: ./lib/gitChanges.mjs (what changed), ./lib/gitObjects.mjs (the files, and the read function handed to
+ *   documentReaders and testProjects), ./lib/changeVerdicts.mjs (each change), ./lib/documentReaders.mjs (documents
+ *   that code names), ./lib/testProjects.mjs (the unit-test projects), ./lib/visibleText.mjs (names on one line),
+ *   ./lib/gitRun.mjs (ArgumentError and GitRefusal, which decide exit 2 or 1).
+ * Tests: the tools/doc-lint/test/commentOnly*.test.mjs files.
  */
+import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { allowRules, compared, kindOf, modeProblem, sortChange } from './lib/changeVerdicts.mjs';
 import { documentReaders } from './lib/documentReaders.mjs';
@@ -59,6 +60,7 @@ import { ArgumentError, GitRefusal } from './lib/gitRun.mjs';
 import { unitTestProjects } from './lib/testProjects.mjs';
 import { visible } from './lib/visibleText.mjs';
 
+/** The build-history check's allowance list, which the proof lets only shrink. */
 export { ALLOWANCE_FILE } from './lib/changeVerdicts.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const USAGE = 'usage: npm run check:comment-only -- --base <commit> [--allow <path>]...';
@@ -185,5 +187,14 @@ export function main(argv, root = ROOT, print = console.log) {
   return 0;
 }
 
+/** Whether node was started with this file: the real paths are compared, as the path given may pass a link. */
+function startedAsScript() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
 // WHY: the exit code is set and the process ends by itself, so a long list sent to a slow pipe is not cut short.
-if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (startedAsScript()) process.exitCode = main(process.argv.slice(2));

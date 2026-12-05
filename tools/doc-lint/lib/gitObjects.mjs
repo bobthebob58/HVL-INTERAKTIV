@@ -6,10 +6,13 @@
  *      file's contents by its id means a file name never has to be handed back to git (D-206).
  * Spec: DOC-016
  * Invariants:
- *   - `headFiles` lists every file of HEAD with its mode and content id, submodule pointers left out; a name that is
- *     not UTF-8 is written out with \xNN, as it can name no file the proof compares.
+ *   - `headFiles` lists every file of HEAD with its mode and content id, submodule pointers left out. A name that is
+ *     not UTF-8 is written out as `shownName` writes it (./gitRun.mjs), each byte that is not printable ASCII as \xNN
+ *     with two hexadecimal digits and each backslash doubled; such a name can name no file the proof compares, since
+ *     the proof refuses a changed file whose name is not UTF-8.
  *   - `blobsOf` reads every id in one run of git and fails when one is missing or is not a file's contents.
- * Collaborators: ./gitRun.mjs (running git); ../commentOnly.mjs and ./documentReaders.mjs (the callers).
+ * Collaborators: ./gitRun.mjs (running git); ../commentOnly.mjs (the caller, which also hands `blobsOf` to
+ *   ./documentReaders.mjs and ./testProjects.mjs as the function that reads files).
  * Tests: tools/doc-lint/test/commentOnlyReadDocs.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs
  */
 import { GitRefusal, git, shownName, splitFields, utf8Text } from './gitRun.mjs';

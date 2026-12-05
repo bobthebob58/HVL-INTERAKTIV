@@ -14,8 +14,9 @@
  *   - `refuseUncommitted` refuses while a tracked file has changes that are not committed, staged or not, so a
  *     person never takes the result for the working tree they see. A staged rename is named by its new name.
  *   - A file name that is not valid UTF-8 is a `GitRefusal`, as is any failure of git (./gitRun.mjs). A base that
- *     names no commit is an `ArgumentError`, whose message writes the base's control characters out
- *     (./visibleText.mjs), so a value with a line break cannot print a line of its own.
+ *     names no commit is an `ArgumentError` whatever code git exits with, a reflog entry past the end included;
+ *     its message writes the base's control characters out (./visibleText.mjs), so a value with a line break cannot
+ *     print a line of its own.
  *   - SECURITY: a base that starts with a dash is refused before git sees it, so it cannot reach git as an option.
  * Collaborators: ./gitRun.mjs (running git), ./visibleText.mjs (the base in a message); ../commentOnly.mjs (the
  *   only caller).
@@ -31,7 +32,7 @@ import { visible } from './visibleText.mjs';
  * @param {string} root - The repository's folder.
  * @param {string} name - A commit, branch or tag.
  * @returns {string} The commit's full hash.
- * @throws {ArgumentError} When the name gives no commit.
+ * @throws {ArgumentError} When the name gives no commit: git exits 1, or exits without saying why.
  * @throws {GitRefusal} When git fails for another reason, such as a folder that is no repository.
  */
 export function resolveCommit(root, name) {
@@ -43,8 +44,9 @@ export function resolveCommit(root, name) {
       .toString('utf8')
       .trim();
   } catch (error) {
-    // WHY: with --verify --quiet, git exits 1 and says nothing when the name gives no commit.
-    if (error.status === 1) throw refused;
+    // WHY: --quiet makes git refuse a name that gives no commit without a word, and its exit code then varies (1, or
+    // 128 for a reflog entry past the end); a failure of git itself, such as a folder that is no repository, says why.
+    if (error.status === 1 || (typeof error.status === 'number' && error.stderr === '')) throw refused;
     throw error;
   }
 }

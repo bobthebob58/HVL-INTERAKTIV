@@ -10,9 +10,10 @@
  *     so a test commits each change it wants compared.
  *   - git runs without the location variables a calling hook sets, so the test's repository is never mistaken for
  *     the one the tests run in; the repository reads file modes, so a change of mode shows as one.
- * Collaborators: git; the commentOnly*.test.mjs files.
- * Tests: this helper is exercised by every test of the proof tool: tools/doc-lint/test/commentOnly.test.mjs,
- *   commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs, commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
+ * Collaborators: git; the commentOnly*.test.mjs files that build a repository.
+ * Tests: this helper is exercised by every test of the proof tool that builds a repository:
+ *   tools/doc-lint/test/commentOnly.test.mjs, commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs,
+ *   commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
  *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs, commentOnlyReadDocs.test.mjs,
  *   commentOnlyProjects.test.mjs, commentOnlyAllowance.test.mjs, commentOnlyMigrations.test.mjs and
  *   commentOnlyOutput.test.mjs, all in tools/doc-lint/test/.

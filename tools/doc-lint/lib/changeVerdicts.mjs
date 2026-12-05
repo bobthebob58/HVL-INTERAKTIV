@@ -15,9 +15,16 @@
  *     problems by line, each piece must also stay on its line; when the reader gives no line numbers, such a changed
  *     file fails.
  *   - Markdown that code reads as data (./dataMarkdown.mjs) is compared by the text its readers use. Every other
- *     document is listed, added, deleted or modified; the caller names the code that may read it.
+ *     document is listed whatever its status (added, deleted or modified; a rename is both) and whatever its bytes,
+ *     as the proof never reads it; the caller names the code that may read it. A document in a migrations folder, one
+ *     that is not a regular file and one whose mode changed still fail.
+ *   - A file of a kind without a reader that `--allow` names passes without comparing, added or deleted included,
+ *     unless it is not a regular file or its mode changed.
  *   - Anything else fails: an added or deleted file (a rename is both), a changed file mode, a symbolic link, a
- *     submodule pointer, a file that is not UTF-8 text, a kind without a reader unless it is allowed.
+ *     submodule pointer, a file that is not UTF-8 text, a kind without a reader that `--allow` does not name.
+ * Known limit: the proof runs from the commit it judges, so a change to this file, or to another of the proof's own
+ *   files, is judged by the code that same change makes. The `tools` unit tests hold this: they test these verdicts,
+ *   and a change under tools/ names them in the line of unit tests the proof prints, which a comment-only step runs.
  * Collaborators: ./sourceComments.mjs, ./dataMarkdown.mjs, ./codeDifference.mjs, ./allowanceRise.mjs, ./gitRun.mjs;
  *   ../commentOnly.mjs.
  * Tests: tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,

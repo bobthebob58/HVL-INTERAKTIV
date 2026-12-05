@@ -9,13 +9,19 @@
  * Invariants:
  *   - SECURITY: git is run with its arguments as an array, never through a shell, without the location variables a
  *     calling hook sets and without replacement objects, so it reads the repository at `root` as it is stored.
- *   - Any failure of git is a `GitRefusal` whose message starts with ✗ and names the git command; a wrong argument
- *     is an `ArgumentError`. The command line prints either as one line.
+ *   - Any failure of git is a `GitRefusal` whose message starts with ✗ and names the git command; it carries git's
+ *     exit code and its error output, so a caller can tell a name git refuses without a word from a failure of git
+ *     itself. A wrong argument is an `ArgumentError`. The command line prints either as one line.
  *   - Text is decoded as strict UTF-8: bytes that are not UTF-8 give undefined, never replacement marks that could
  *     make two different files look the same.
  *   - A name in a message is written out (`shownName`), so a line break or a control character in it cannot split the
- *     line the command prints.
- * Collaborators: git, ./visibleText.mjs; ./gitChanges.mjs, ./gitObjects.mjs, ../commentOnly.mjs.
+ *     line the command prints. A name that is not UTF-8 has each byte that is not printable ASCII written as \xNN,
+ *     with two hexadecimal digits, and each backslash doubled, so two such names never print the same. A UTF-8 name
+ *     keeps its backslashes, as every name the proof prints does, so one that holds the text \xff can print like a
+ *     name that is not UTF-8; the proof's refusal of a changed name that is not UTF-8 says so in words.
+ * Collaborators: git, ./visibleText.mjs; the callers: ./gitChanges.mjs, ./gitObjects.mjs and ../commentOnly.mjs
+ *   (running git, and the two kinds of error that decide the exit code), ./changeVerdicts.mjs, ./allowanceRise.mjs,
+ *   ./documentReaders.mjs and ./testProjects.mjs (`utf8Text`).
  * Tests: tools/doc-lint/test/commentOnlyGitErrors.test.mjs, tools/doc-lint/test/commentOnlyGit.test.mjs,
  *   tools/doc-lint/test/commentOnlyOutput.test.mjs
  */
@@ -56,18 +62,23 @@ export function utf8Text(bytes) {
   }
 }
 
+/** One byte of a name that is not UTF-8, as `shownName` writes it. */
+function shownByte(byte) {
+  if (byte === 0x5c) return '\\\\';
+  if (byte >= 0x20 && byte < 0x7f) return String.fromCharCode(byte);
+  return `\\x${byte.toString(16).padStart(2, '0')}`;
+}
+
 /**
- * A name as git gave it, written out for a message: a name that is UTF-8 with its characters that cannot be seen
- * written out (./visibleText.mjs), any other name with each byte that is not printable ASCII as \xNN.
+ * A name as git gave it, written out for a message on one line. A name that is UTF-8 has its characters that cannot be
+ * seen written out (./visibleText.mjs). Any other name has each byte that is not printable ASCII written as \xNN,
+ * with two hexadecimal digits, and each backslash doubled, so two names that are not UTF-8 never print the same.
  * @param {Uint8Array} bytes - The name's bytes.
  * @returns {string} The name for a message, on one line.
  */
 export function shownName(bytes) {
   const text = utf8Text(bytes);
-  if (text !== undefined) return visible(text);
-  return [...bytes]
-    .map((byte) => (byte >= 0x20 && byte < 0x7f ? String.fromCharCode(byte) : `\\x${byte.toString(16)}`))
-    .join('');
+  return text === undefined ? [...bytes].map(shownByte).join('') : visible(text);
 }
 
 /**
@@ -91,7 +102,8 @@ export function splitFields(bytes) {
  * @param {string[]} args - git's arguments, the command first.
  * @param {string} [input] - What git reads.
  * @returns {Buffer} What git printed.
- * @throws {GitRefusal} When git cannot be run or fails.
+ * @throws {GitRefusal} When git cannot be run or fails; `status` holds git's exit code (null when git did not run to
+ *   its end) and `stderr` what git printed as its error, trimmed (empty when it said nothing).
  */
 export function git(root, args, input) {
   try {
@@ -105,7 +117,11 @@ export function git(root, args, input) {
       stdio: ['pipe', 'pipe', 'pipe'],
     });
   } catch (error) {
-    const said = `${error.stderr ?? ''}`.trim().split('\n')[0] || error.message;
-    throw Object.assign(new GitRefusal(`✗ git ${args[0]} failed: ${said}`), { status: error.status });
+    const stderr = `${error.stderr ?? ''}`.trim();
+    const said = stderr.split('\n')[0] || error.message;
+    throw Object.assign(new GitRefusal(`✗ git ${args[0]} failed: ${said}`), {
+      status: error.status ?? null,
+      stderr,
+    });
   }
 }
