@@ -378,10 +378,14 @@ request, and the owner merges only when it is green (§5.1).
 - **A change of comments only** (D-206). When a step changes comments and documents and nothing else, the proof tool
   shows it: `npm run check:comment-only -- --base <the branch's base commit>` reduces each changed source file to its
   code before and after, keeping the comments that steer a tool (`@ts-expect-error`, `eslint-disable`,
-  `prettier-ignore`, `@vitest-environment` and the like) as code, and fails on any difference or on a changed file
-  that is neither source code, a document nor the build-history allowance list. Such a step gets the quick checks, the
-  proof tool, `npx vitest run --project tools` and `npm run build`; the test suites are not run again here, since the
-  code they run is unchanged. GitHub runs everything on its pull request.
+  `prettier-ignore`, `@vitest-environment` and the like) as code. It fails on any difference, on any change to a
+  database migration, on an allowance list that rose, and on a changed file it has no reader for; a changed document
+  is listed with the code that names it (`tools/doc-lint/README.md` describes it in full). Such a step gets the quick
+  checks, the proof tool, `npx vitest run --project tools`, `npm run build`, the unit tests of each package it changes
+  (`npx vitest run --project <name> --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'`; the proof names
+  the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
+  changed document. The integration and browser suites are not run again here, since the code they run is
+  unchanged. GitHub runs everything on its pull request.
 
 The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after

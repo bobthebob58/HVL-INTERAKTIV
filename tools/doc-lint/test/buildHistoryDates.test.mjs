@@ -1,7 +1,10 @@
 /**
- * Tests of the dates in a code comment that the buildHistory check counts (D-206): a date that says when something
- * was decided, written or checked counts; a date the code needs, an example, an upstream release, a timestamp and a
- * year before the project began pass.
+ * Tests of the dates in a code comment or a document that the buildHistory check counts (D-206): a date that says
+ * when something was decided, written or checked counts, and so do a document's own version-and-date line, a date
+ * with a clock time in prose and «copied from … on» a date, a version line in emphasis that closes after its full stop
+ * included; a date the code needs, an example, a deadline after «at the latest», an upstream release, a timestamp and
+ * a year before the project began pass. A version line passes when a word stands between the version and the date (a
+ * review date, an end date or a release) or a sentence follows the date.
  *
  * Spec: DOC-016
  */
@@ -29,6 +32,20 @@ const CAUGHT = [
   ['| **Checked** | 2026-11-05: npm `latest` is 10.0.4; `master` at 493cd3e (2026-10-13) |', ['2026-11-05']],
   ["// the owner's merges (`git log --format='%an'` at `43c6673`, 2026-11-06)", ['2026-11-06']],
   ['# Copied from docs/reference/proposals/phases.yaml on 2026-10-28 (S5, D-082)', ['2026-10-28']],
+  ['Copied from the release notes on 2026-11-05.', ['2026-11-05']],
+  ['# Copied from the meeting notes on 2026-11-05', ['2026-11-05']],
+  ['**Version 1.2** · 2026-11-05', ['2026-11-05']],
+  ['Version 1.2 (2026-11-05)', ['2026-11-05']],
+  ['Version 0.3, 2026-11-05', ['2026-11-05']],
+  ['| **Version** | 0.3, 2026-11-05 |', ['2026-11-05']],
+  ['**Version 1.2** · 2026-11-05 · Draft', ['2026-11-05']],
+  ['The run finished 2026-11-06 06:45:23 UTC.', ['2026-11-06']],
+  ['// verified 2026-11-29 14:05', ['2026-11-29']],
+  ['Latest check 2026-11-29: green.', ['2026-11-29']],
+  ['// compared with the latest on 2026-11-29', ['2026-11-29']],
+  ['// We looked at the latest on 2026-11-29 and nothing had changed.', ['2026-11-29']],
+  ['_Version 1.2, 2026-11-20._', ['2026-11-20']],
+  ['*Version 1.2, 2026-11-20.*', ['2026-11-20']],
 ];
 
 const PASSING = [
@@ -56,6 +73,17 @@ const PASSING = [
   '// the exception is valid from 2027-01-01 to 2027-03-31; the next one from 2027-04-01–2027-06-30',
   '// Valid from 2027-01-01; the H5P WordPress plugin (master 0583b6f, 2026-10-20) pins the editor',
   '// **1.27.27** (64640e64fa, 2026-10-01, coreApi 1.28); Core `master` 1e21b7a (2026-10-20)',
+  '// renew it 2027-03-27 at the latest',
+  '// the exception holds 2027-03-27 at the latest',
+  'HVL must answer at the latest 2027-01-15.',
+  '// renew it at the latest 2027-03-27, and the exception with it',
+  '**Version 1.2** · next review 2027-06-01',
+  'Version 1.2 · valid until 2027-06-01',
+  'Version 1.2 · 2027-06-01 is the deadline for the review',
+  '| Version | 24.22.3, released 2026-11-20 |',
+  '// version 2.18.2 (2026-11-05) fixes the cleaner',
+  '- the player at version 1.28.37 (2026-10-02) and the editor',
+  '// the timestamp 2026-11-29T12:00 is data',
 ];
 
 describe('[DOC-016] dates in a code comment', () => {

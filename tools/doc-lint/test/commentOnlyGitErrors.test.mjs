@@ -1,7 +1,7 @@
 /**
  * Tests of how the comment-only proof tool meets what git cannot give it: a file name that is not UTF-8, a failure
- * of git itself, and a file whose bytes are not UTF-8 text. Each ends in a line that starts with ✗ and exit code 1,
- * never in a stack trace or a pass.
+ * of git itself and a file whose bytes are not UTF-8 text each end in a line that starts with ✗ and exit code 1,
+ * never in a stack trace or a pass. A file whose name git could read as a commit is compared like any other.
  *
  * Spec: DOC-016
  */
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { main } from '../commentOnly.mjs';
-import { commit, git, removeCommentOnlyRepos, repository } from './commentOnlyRepo.mjs';
+import { commit, git, removeCommentOnlyRepos, repository, write } from './commentOnlyRepo.mjs';
 
 afterAll(removeCommentOnlyRepos);
 
@@ -65,6 +65,19 @@ describe('[DOC-016] the comment-only proof meets what git cannot give it', () =>
     expect(result.lines).toEqual([
       expect.stringMatching(/^✗ git rev-parse failed: fatal: not a git repository/),
     ]);
+  });
+
+  it('[DOC-016] a file named HEAD at the root is a file, not a second name for the last commit', () => {
+    // WHY: without `--` after the two commits, git cannot tell the file HEAD from the commit HEAD and stops.
+    const { root } = repository();
+    write(root, 'HEAD', 'a note\n');
+    const base = commit(root, 'HEAD');
+    write(root, 'src/page.css', '/* The page every view shares. */\n.page { color: black; }\n');
+    commit(root, 'src/page.css');
+    expect(run(root, '--base', base)).toEqual({
+      code: 0,
+      lines: ['✓ comment-only: 1 source files compared, 0 documents changed'],
+    });
   });
 
   it('[DOC-016] a source file whose bytes are not UTF-8 text is not proven to be comments only', () => {

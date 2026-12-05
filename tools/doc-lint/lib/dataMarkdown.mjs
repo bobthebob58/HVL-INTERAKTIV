@@ -9,8 +9,8 @@
  * Invariants:
  *   - Markdown under `content/` or in any `fixtures/` folder is data, except the guides for the people who edit
  *     there (GUIDES_FOR_PEOPLE), which the server does not load. All other Markdown is a document. A document can
- *     still be read by a test; ./documentReaders.mjs finds the code that names it, and the proof fails a change
- *     to such a document instead of listing it.
+ *     still be read by a test; ./documentReaders.mjs finds the code that names it, and the proof lists that code
+ *     after its summary as the tests to run.
  *   - A portfolio template, in `content/mappe/` or a studio-content fixture, is read only by the server's template
  *     loader (apps/server/src/learningDesign/content/mappeTemplateSource.ts, `cleanMappeTemplate`). It drops the
  *     text of each `<!-- … -->` note but keeps its line breaks, so the text the proof compares is the file with

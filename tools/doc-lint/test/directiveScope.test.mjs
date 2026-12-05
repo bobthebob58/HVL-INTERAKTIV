@@ -1,7 +1,8 @@
 /**
  * Tests of where a comment that steers a tool counts as code: a line-scoped directive keeps its own line and the
- * lines down to the next code line, a comment that only mentions a directive keyword is code on that line only, and
- * the markers a tool reads anywhere in a comment are found anywhere.
+ * lines down to the next code line, except a trailing one that acts on its own line, which keeps that line only; a
+ * comment that only mentions a directive keyword is code on that line only, and the markers a tool reads anywhere in
+ * a comment are found anywhere.
  *
  * Spec: DOC-016
  */
@@ -52,6 +53,28 @@ describe('[DOC-016] a line-scoped directive keeps its place', () => {
     const after = '.a { color: red; } /* a\n note */ /* stylelint-disable-line color-named */\n';
     expect(same('a.css', before, after)).toBe(false);
     expect(same('a.css', after, before)).toBe(false);
+  });
+
+  it('[DOC-016] a trailing directive for its own line reaches only that line: the prose below it may change', () => {
+    // Arrange
+    const samples = [
+      ['src/a.ts', 'f([1, 2]); // prettier-ignore\n// Act\ng();\n'],
+      ['src/a.ts', 'f(); // eslint-disable-line no-console\n// Act\ng();\n'],
+      [
+        'a.css',
+        '.a { color: red; } /* stylelint-disable-line color-named */\n/* Act */\n.b { color: blue; }\n',
+      ],
+    ];
+    // Act
+    const failing = samples.filter(([path, text]) => !same(path, text, text.replace('Act', 'Act on it')));
+    // Assert
+    expect(failing).toEqual([]);
+  });
+
+  it('[DOC-016] code moved onto or off the line of a trailing directive for its own line changes the code', () => {
+    const before = 'f(a /* x\n */); // eslint-disable-line no-undef\n';
+    expect(same('src/a.ts', before, 'f(a /* x */); // eslint-disable-line no-undef\n')).toBe(false);
+    expect(same('src/a.ts', before, before.replace('x\n', 'y\n'))).toBe(true);
   });
 
   it('[DOC-016] a prose comment before a line-scoped directive may be reworded', () => {

@@ -94,7 +94,7 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *After step 85 is merged, the comment clean-up, comments and wording only:* steps 86–89 (the server's code) in
     one pull request, then steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
     documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
-    the tools tests and the build; GitHub runs everything.
+    the tools tests, the build, the changed packages' unit tests and the tests the proof names; GitHub runs everything.
   - *Step 94, the renames,* starts with a list of names for the owner to choose from.
 - **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
   #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.

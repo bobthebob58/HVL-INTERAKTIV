@@ -97,9 +97,11 @@ describe('[DOC-016] the comment-only proof tool', () => {
     ]);
   });
 
-  it('[DOC-016] the allowance list and the named data files are allowed; other data is not', () => {
-    // Arrange
-    const { root, base } = repository();
+  it('[DOC-016] an allowance list that shrank and the named data files are allowed; other data is not', () => {
+    // Arrange: the allowance list at the base allows two dates, and the change lowers it to one
+    const { root } = repository();
+    write(root, ALLOWANCE, '{ "src/limit.ts": { "date": 2 } }\n');
+    const base = commit(root);
     write(root, ALLOWANCE, '{ "src/limit.ts": { "date": 1 } }\n');
     write(root, 'data/extra.json', '{ "more": true }\n');
     commit(root);
@@ -110,8 +112,11 @@ describe('[DOC-016] the comment-only proof tool', () => {
     expect(named).toEqual({
       problems: [],
       documents: [],
+      readers: [],
+      projects: ['tools'],
       compared: 0,
-      allowed: ['data/extra.json', ALLOWANCE],
+      allowed: ['data/extra.json'],
+      shrank: [ALLOWANCE],
       unmatched: [],
     });
     expect(unnamed.problems).toEqual([

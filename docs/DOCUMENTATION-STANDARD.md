@@ -216,7 +216,7 @@ security reviewer, a Canvas administrator, the students who take the project on.
 
 *Checked by:* review, and `npm run doc:lint` (`buildHistory`): the README, the hand-off index, the meeting brief, the
 IT pack's index and the server's and web app's READMEs hold no build history and no private link; every other
-document holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
+document the check reads holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
 check, and only review catches it (D-206).
 

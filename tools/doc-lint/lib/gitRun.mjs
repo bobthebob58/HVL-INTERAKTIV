@@ -13,10 +13,14 @@
  *     is an `ArgumentError`. The command line prints either as one line.
  *   - Text is decoded as strict UTF-8: bytes that are not UTF-8 give undefined, never replacement marks that could
  *     make two different files look the same.
- * Collaborators: git; ./gitChanges.mjs, ./gitObjects.mjs, ../commentOnly.mjs.
- * Tests: tools/doc-lint/test/commentOnlyGitErrors.test.mjs, tools/doc-lint/test/commentOnlyGit.test.mjs
+ *   - A name in a message is written out (`shownName`), so a line break or a control character in it cannot split the
+ *     line the command prints.
+ * Collaborators: git, ./visibleText.mjs; ./gitChanges.mjs, ./gitObjects.mjs, ../commentOnly.mjs.
+ * Tests: tools/doc-lint/test/commentOnlyGitErrors.test.mjs, tools/doc-lint/test/commentOnlyGit.test.mjs,
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs
  */
 import { execFileSync } from 'node:child_process';
+import { visible } from './visibleText.mjs';
 
 /** A wrong argument: the command prints it with its usage and exits 2. */
 export class ArgumentError extends Error {}
@@ -53,12 +57,18 @@ export function utf8Text(bytes) {
 }
 
 /**
- * A name as git gave it, written out so a byte that is not UTF-8 shows as \xNN.
+ * A name as git gave it, written out for a message: a name that is UTF-8 with its characters that cannot be seen
+ * written out (./visibleText.mjs), any other name with each byte that is not printable ASCII as \xNN.
  * @param {Uint8Array} bytes - The name's bytes.
- * @returns {string} The name for a message.
+ * @returns {string} The name for a message, on one line.
  */
-export const shownName = (bytes) =>
-  [...bytes].map((byte) => (byte < 0x80 ? String.fromCharCode(byte) : `\\x${byte.toString(16)}`)).join('');
+export function shownName(bytes) {
+  const text = utf8Text(bytes);
+  if (text !== undefined) return visible(text);
+  return [...bytes]
+    .map((byte) => (byte >= 0x20 && byte < 0x7f ? String.fromCharCode(byte) : `\\x${byte.toString(16)}`))
+    .join('');
+}
 
 /**
  * git's -z output cut at its NUL bytes, without the empty end.

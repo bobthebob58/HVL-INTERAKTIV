@@ -56,7 +56,13 @@
     "session": 8
   },
   "SECURITY.md": {
-    "date": 1
+    "date": 1,
+    "owner": 1
+  },
+  "apps/server/.env.example": {
+    "date": 2,
+    "owner": 1,
+    "session": 2
   },
   "apps/server/a11y/axeArchiveAdmin.a11y.test.ts": {
     "step": 1
@@ -159,6 +165,15 @@
     "date": 1
   },
   "apps/server/live/vitest.live.config.ts": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/00-views-down.sql": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/01-roles.sql": {
+    "date": 1
+  },
+  "apps/server/prisma/roles/02-grants.sql": {
     "date": 1
   },
   "apps/server/prisma/schema/analytics.prisma": {
@@ -491,7 +506,8 @@
     "date": 1
   },
   "apps/server/src/learningDesign/http/studioContentRoutes.ts": {
-    "date": 1
+    "date": 1,
+    "owner": 1
   },
   "apps/server/src/learningDesign/http/studioPrincipal.ts": {
     "session": 2
@@ -1133,7 +1149,8 @@
     "session": 4
   },
   "apps/web/src/app/(portal)/laeringsdesign/page.tsx": {
-    "date": 1
+    "date": 1,
+    "owner": 1
   },
   "apps/web/src/app/(portal)/personvern/page.tsx": {
     "session": 1
@@ -1331,6 +1348,9 @@
     "session": 3,
     "step": 2
   },
+  "docs/accessibility/WCAG-CONFORMANCE-REPORT.md": {
+    "date": 5
+  },
   "docs/accessibility/manual-test-protocol.md": {
     "session": 7
   },
@@ -1361,26 +1381,27 @@
   },
   "docs/assurance/human-review.md": {
     "date": 36,
-    "owner": 1,
+    "owner": 6,
     "pull-request": 23,
     "session": 65,
     "step": 28
   },
   "docs/assurance/ros-analyse.md": {
-    "date": 18,
-    "owner": 1,
+    "date": 19,
+    "owner": 3,
     "pull-request": 12,
     "session": 16,
     "step": 8
   },
   "docs/assurance/test-environment.md": {
-    "date": 8,
+    "date": 9,
+    "owner": 1,
     "pull-request": 6,
     "session": 5
   },
   "docs/assurance/threat-model.md": {
     "date": 23,
-    "owner": 1,
+    "owner": 4,
     "pull-request": 17,
     "session": 6,
     "step": 3
@@ -1460,7 +1481,7 @@
   },
   "docs/privacy/DPIA-INPUT.md": {
     "date": 62,
-    "owner": 9,
+    "owner": 10,
     "session": 4,
     "step": 3
   },
@@ -1485,7 +1506,7 @@
     "step": 3
   },
   "docs/reference/canvas-platform-values.md": {
-    "date": 3,
+    "date": 4,
     "session": 1
   },
   "docs/reference/feide-values.md": {
@@ -1522,8 +1543,8 @@
   "docs/specs/01-h5p-core128.md": {
     "date": 40,
     "owner": 2,
-    "session": 14,
-    "step": 2
+    "session": 58,
+    "step": 3
   },
   "docs/specs/02-auth-feide-lti13.md": {
     "date": 41,
@@ -1720,6 +1741,9 @@
   },
   "packages/hvl-h5p-theme/src/a11yRepairs.js": {
     "date": 1
+  },
+  "packages/hvl-h5p-theme/src/hvl-h5p-targets.css": {
+    "owner": 2
   },
   "packages/hvl-h5p-theme/src/xapiBatching.js": {
     "step": 1
@@ -1920,6 +1944,9 @@
   "tools/spec-site/buildSpecSite.mjs": {
     "session": 1
   },
+  "tools/spec-site/markdownRenderer.mjs": {
+    "session": 1
+  },
   "tools/spec-site/overviewView.mjs": {
     "session": 2
   },
@@ -1930,6 +1957,12 @@
     "session": 2
   },
   "tools/spec-site/spec-site.components.css": {
+    "session": 1
+  },
+  "tools/spec-site/specParser.mjs": {
+    "session": 1
+  },
+  "tools/spec-trace/specTrace.mjs": {
     "session": 1
   },
   "tools/web-preview/test/sampleData.test.mjs": {

@@ -1,8 +1,11 @@
 /**
  * Tests of the owner form of the buildHistory check (D-206): the repository owner credited with a decision or a
  * request counts in any tense and shape (the perfect tense, «at the request of the owner», a bullet or table cell
- * that opens with it, the owner with a date in brackets, a phrase that wraps onto a comment or quote line), while the
- * owner named in a present-tense rule, and the owner of an activity, pass.
+ * that opens with it, the owner with a date in brackets, a phrase that wraps onto a comment or quote line, words that
+ * stand between the possessive and the noun, «the owner's merge» and «the owner merged»), a decision or request even
+ * with a present-tense verb after it, while the owner named in a present-tense rule
+ * («the owner's merge approves it»), the owner of an activity, and a verb such as «try» or «merge» after another
+ * noun, pass.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -45,6 +48,19 @@ describe('[DOC-015] the owner credited with a decision or a request', () => {
       'document',
       ['by the owner'],
     ],
+    ["// kept by the owner's own later decision", 'comment', ["the owner's own later decision"]],
+    [
+      "As the owner's two colour mock-ups show, the cards are round.",
+      'document',
+      ["the owner's two colour mock-ups"],
+    ],
+    ["# then refuses (the owner's second quick try)", 'comment', ["the owner's second quick try"]],
+    ["The owner's merge of the branch ended the review.", 'document', ["The owner's merge"]],
+    ['The owner merged pull request #70 into main.', 'document', ['The owner merged']],
+    ['// the repository owner merged both', 'comment', ['the repository owner merged']],
+    ["The owner's decision settles which colour the cards take.", 'document', ["The owner's decision"]],
+    ["// the owner's request decides the order", 'comment', ["the owner's request"]],
+    ["The owner's later merge closed it.", 'document', ["The owner's later merge"]],
   ])('[DOC-015] finds %j', (text, kind, expected) => {
     expect(owners(text, kind)).toEqual(expected);
   });
@@ -57,6 +73,13 @@ describe('[DOC-015] the owner credited with a decision or a request', () => {
     '| Who | Repository owner, until a maintainer is named |',
     "Changes wait for the owner's go-ahead, and nothing is merged without the owner's approval.",
     '| Core changes | None of these is tagged. | Owner decision: pin 1.28.0 exactly (spec wording) or wait for 1.28.1. |',
+    "A release needs the owner's written approval before it is tagged.",
+    'The owner merges a pull request once its checks are green.',
+    "A small fix goes straight to a pull request, and the owner's merge approves it.",
+    "Anything else is planned first; the owner's merge is the approval.",
+    "If the owner's save will try again, the lock is renewed.",
+    "The owner's script tries twice; the owner's job may try a third time.",
+    "When the owner's branches merge, the job runs.",
   ])('[DOC-015] lets %j pass', (text) => {
     expect(owners(text, 'document')).toEqual([]);
   });

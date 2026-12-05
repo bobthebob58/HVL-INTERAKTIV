@@ -1,7 +1,8 @@
 /**
  * Tests of the links and references the buildHistory check counts (D-206): every claude.ai artifact, session, chat,
  * share or project page, in any letter case, while the public product page passes; and a pull request of this project
- * while another project's pull request, named with that project or bracketed with an upstream date, passes.
+ * while another project's pull request passes only when that project, or «upstream», is named just before it (also
+ * as its repository's or team's possessive, or followed by a colon) or alone in brackets right after its number.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -49,7 +50,8 @@ describe('[DOC-015] claude.ai artifact, session, chat, share and project links',
 
 describe('[DOC-016] another project’s pull request', () => {
   it.each([
-    ['| Editor | an untagged `master` merge commit (2026-03-11, dependabot PR #343) |', 'document'],
+    ['| Editor | an untagged `master` merge commit (2026-03-11, upstream dependabot PR #343) |', 'document'],
+    ["// H5P's dependabot PR #343 and upstream PR #12", 'comment'],
     ['// Lumi PR #4123 adds the hook; h5p-php-library pull request #12 fixed the same', 'comment'],
     ["// H5P's pull request #77 changed the editor", 'comment'],
     ['// lumieducation/h5p-nodejs-library PR #4200 and the ltijs PR #212', 'comment'],
@@ -57,6 +59,8 @@ describe('[DOC-016] another project’s pull request', () => {
       '- Lumi PR #4011 and h5p-php-library PR #200 changed the same, as did ltijs pull request #12',
       'document',
     ],
+    ["The ltijs repository's pull request #200 adds it; the Lumi team's PR #3501 too.", 'document'],
+    ['Upstream: PR #3501 (Lumi). Lumi: PR #12; see PR #4100 (lumieducation/h5p-nodejs-library).', 'document'],
   ])('[DOC-016] lets %j pass', (text, kind) => {
     expect(pullRequests(text, kind)).toEqual([]);
   });
@@ -68,6 +72,11 @@ describe('[DOC-016] another project’s pull request', () => {
     ['the follow-up PR #21 and the docs-only PR #64', ['PR #21', 'PR #64']],
     ['Security PR #21, Dependabot PR #33 and Draft PR #12', ['PR #21', 'PR #33', 'PR #12']],
     ['the Canvas PR #70 and the WCAG PR #40', ['PR #70', 'PR #40']],
+    ['the upstream fix in PR #70; upstream behaviour so PR #71', ['PR #70', 'PR #71']],
+    ['a merge commit (2026-03-11, dependabot PR #343)', ['PR #343']],
+    ['this and/or PR #72', ['PR #72']],
+    ["the Playwright update's PR #33 and the Lumi fix's PR #34", ['PR #33', 'PR #34']],
+    ['see PR #35 (D-123, Lumi) and PR #36 (the Lumi update)', ['PR #35', 'PR #36']],
   ])('[DOC-016] still counts this project’s pull request in %j', (text, expected) => {
     expect(pullRequests(text, 'comment')).toEqual(expected);
   });

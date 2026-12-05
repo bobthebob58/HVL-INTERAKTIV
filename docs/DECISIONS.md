@@ -9940,8 +9940,8 @@ loading of one spec per session are kept.
       session label as a TODO's reference.
   - **The entry pages rewritten** for that reader: the README, the hand-off index, the meeting brief, the IT pack's
     index, the server's and the web app's READMEs, and the reviewers' guide's opening and orientation. The history
-    documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs (whose
-    session column says when a requirement was delivered) and the generated `docs/TRACEABILITY.md`.
+    documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs' column of
+    delivery sessions (which says when a requirement was delivered) and the generated `docs/TRACEABILITY.md`.
   - **A twelfth document check, `buildHistory`** (part of `npm run doc:lint`). It counts, in code comments and in
     documents:
     - wording that a request, decision or choice was the repository owner's (the owner of an activity is a different
@@ -9950,15 +9950,19 @@ loading of one spec per session are kept.
       requirement's heading);
     - build step numbers (a numbered step of a described flow, such as a journey's or a login's, does not count);
     - pull request numbers;
-    - in code comments, a date that says when something was decided, written or checked (a deadline or an expiry does
-      not count);
+    - a date that says when something was decided, written or checked (a deadline, an expiry or a date the code needs
+      does not count);
     - a comment that holds nothing but a decision number;
-    - anywhere, a link to a private `claude.ai` artifact.
+    - anywhere, a link to a private `claude.ai` page (an artifact, a session, a chat, a share or a project).
 
     The entry pages above must have none. Every other file starts on `tools/doc-lint/build-history-allowance.json`
     with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
     fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
-    done. The history documents above are outside the check.
+    done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
+    code (a backtick span, a fence tagged with a language) is a sample and passes. The check judges words, not
+    meaning: where they cannot tell the session S3 from the storage service, an activity's owner from the
+    repository's, or a step of the build from a step of a procedure, `tools/doc-lint/README.md` names the limit, and
+    review catches what it misses.
   - **D-180's test reduced** (`tools/doc-lint/test/handoffFacts.test.mjs`). The README's and the brief's step counts,
     their dates, «Steps 1–n are on `main`» and the brief's decision ranges are no longer written, so their rules go.
     Still tested: the README's count of requirements; the hand-off index's ranges of decisions, open questions and DPIA
@@ -9967,18 +9971,28 @@ loading of one spec per session are kept.
   - **The routine** (`.claude/skills/hvl-step/SKILL.md`, and a CLAUDE.md section «Writing for a first-time reader»):
     a step's history goes only into `PROGRESS.md` and this log. The README and the hand-off pages are edited in place,
     and only when what the service does, or what HVL must do, changes.
-  - **A proof tool for comment-only changes**, `npm run check:comment-only -- --base <commit>`. Each changed source
-    file is reduced to its code before and after: comments are removed, except those that steer a tool
-    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the like), which count as code.
-    It fails when the code differs, and when a changed file is neither source code, a document nor the allowance list.
+  - **A proof tool for comment-only changes**, `npm run check:comment-only -- --base <commit>`. It compares the base
+    commit with the last commit as git stores them, never the working tree, so it speaks for what is pushed; it
+    refuses to run while a tracked file has uncommitted changes, and when nothing changed. Each changed source file
+    is reduced to its code at both commits: comments are removed, except those that steer a tool
+    (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the like), which count as
+    code. A text the reader cannot read for certain (an unclosed string, a template it cannot follow) is compared
+    whole. Markdown that the server or a test reads as data (under `content/` and in test fixtures) is compared like
+    code, and YAML under `content/` and fixtures keep their code on the same lines. Other documents are listed with
+    the code that names them, so their tests can be run. It fails when the code differs, on any change to a database
+    migration, when the allowance list rises above the base's, and on an added, deleted or renamed file, a changed
+    file mode, a link, a submodule pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader
+    for. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
+    `.env.example`.
   - **The clean-up, steps 86–94.** Steps 86–93 rewrite the comments folder by folder, then the documents still on the
     list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
     Norwegian label. Step 94 renames misleading files, with a list for the owner first. Steps 86–89 share one pull
     request, steps 90–93 the next, and step 94 goes alone.
   - **The check for a comment-only step (amends D-160 and the reviewers' guide §5.2).** A step whose source changes
-    the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests and `npm run build`
-    for the web app and the packages. The test suites are not run again here: the code they run is unchanged. GitHub
-    runs everything on each pull request, as before.
+    the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests, `npm run build`
+    for the web app and the packages, the unit tests of each changed package (some unit tests read comments as text)
+    and the tests of the code the proof names for a changed document. The integration and browser suites are not run
+    again here: the code they run is unchanged. GitHub runs everything on each pull request, as before.
   - **How the work is done (the owner's approval, 2026-12-04).** Helpers work in parallel; each helper that changes
     files works in its own git worktree on its own files, and the results are brought together and checked as a whole
     before a commit. Facts for the new pages are checked in the code before they are written, and a panel of readers
@@ -9994,5 +10008,6 @@ loading of one spec per session are kept.
   into the README, an entry page or a new code comment now fails the check.
 - **Test:** `[DOC-015]` and `[DOC-016]` in the `buildHistory` tests under `tools/doc-lint/test/` (each form found in a
   sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
-  `tools/doc-lint/test/commentOnly.test.mjs` (a change of comments only passes; a changed line of code and a removed
-  `@ts-expect-error` fail); `tools/doc-lint/test/handoffFacts.test.mjs` as reduced.
+  the `commentOnly` tests under `tools/doc-lint/test/` and the tests of each reader there (a change of comments only
+  passes; a changed line of code, a removed `@ts-expect-error`, a changed migration, a raised allowance and
+  uncommitted changes fail); `tools/doc-lint/test/handoffFacts.test.mjs` as reduced.

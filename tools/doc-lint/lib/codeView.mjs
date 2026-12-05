@@ -9,80 +9,63 @@
  * Invariants:
  *   - A comment is code when it steers a tool (./commentDirectives.mjs), when its reader keeps it (a shell comment
  *     after code, a Prisma doc comment that holds a generator's annotation, a comment inside a continued Dockerfile
- *     instruction or above a Dockerfile parser directive), or when it stands in the reach of a line-scoped
- *     directive: between it and the code it acts on. Every other comment is
- *     prose. Of a script comment that only some lines make a directive, those lines are code and the rest is prose.
+ *     instruction, a Dockerfile parser directive in the block at the top, an SQL block comment between two strings
+ *     in single quotes, which stops PostgreSQL joining them), or when it stands in the reach of a line-scoped
+ *     directive (./directiveReach.mjs). Every other comment is prose, and so is a comment its reader marks `plain`
+ *     (a line of a parser directive's form below a Dockerfile's top block). Of a script comment that only some lines
+ *     make a directive, those lines are code and the rest is prose.
  *   - Scripts: the view is the parser's tokens, with each directive as a piece of its own, whitespace collapsed. A
  *     directive that acts on its own line or the next one also says whether a line break stands before it, and is
  *     followed by a piece that holds the text from it to the next token, so a line or a comment put between it and
- *     its code changes the view. Of a comment that only some lines make a directive, those lines are the pieces.
- *   - Files read by line: the view is the text with the prose comments taken out (./exactView.mjs), as its words
- *     and its runs of spaces and tabs, the first piece of each line after the first marked by `\n`. A line-scoped
- *     directive keeps its line and every line down to the next line with code, blank lines and comments included.
- *     Every other directive stays whole.
+ *     its code changes the view; one that trails code and acts on that line only is followed instead by a piece
+ *     that holds the code of its line. Of a comment that only some lines make a directive, those lines are the pieces.
+ *   - Files read by line (CSS, Prisma, shell, YAML, Dockerfiles, `.dockerignore`, `.env.example`, SQL): the view is
+ *     the text with the prose comments taken out (./exactView.mjs), as its words and its runs of spaces and tabs, the
+ *     first piece of each line after the first marked by `\n`. A line-scoped directive keeps its line and every line
+ *     down to the next line with code, blank lines and comments included, or its own line alone when it trails code
+ *     and acts on that line only. Every other directive stays whole. In CSS a comment over lines that touches code on
+ *     both sides leaves the mark `/**\/` where it stood, since it joins what a line break would part.
  *   - A reading that is not sound gives no view (null), and the caller then compares the whole text. A YAML file is
  *     sound only when its view still holds the same data (./yamlComments.mjs).
  * Collaborators: ./scriptComments.mjs, ./delimitedComments.mjs, ./shellComments.mjs, ./dockerComments.mjs,
- *   ./yamlComments.mjs, ./exactView.mjs, ./commentDirectives.mjs; caller: ./sourceComments.mjs.
+ *   ./yamlComments.mjs, ./envComments.mjs, ./sqlComments.mjs, ./exactView.mjs, ./directiveReach.mjs,
+ *   ./commentDirectives.mjs; caller: ./sourceComments.mjs.
  * Tests: tools/doc-lint/test/directiveScope.test.mjs, tools/doc-lint/test/scriptSoundness.test.mjs,
  *   tools/doc-lint/test/sourceCommentsRepo.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
- *   tools/doc-lint/test/yamlCommentEdges.test.mjs
+ *   tools/doc-lint/test/yamlCommentEdges.test.mjs, tools/doc-lint/test/cssCommentEdges.test.mjs,
+ *   tools/doc-lint/test/envComments.test.mjs, tools/doc-lint/test/sqlComments.test.mjs
  */
 import { directiveOf } from './commentDirectives.mjs';
 import { cssJoin, readCss, readPrisma } from './delimitedComments.mjs';
+import { directiveReach, scriptReach } from './directiveReach.mjs';
 import { readDockerfile, readDockerignore } from './dockerComments.mjs';
+import { readEnv } from './envComments.mjs';
 import { exactLines, insideRanges } from './exactView.mjs';
 import { readScript } from './scriptComments.mjs';
 import { readShell } from './shellComments.mjs';
+import { readSql } from './sqlComments.mjs';
 import { readYaml, sameData } from './yamlComments.mjs';
 
-/** For each kind read by line: its reader, what a blank line is in it, and what a comment between code leaves. */
+/**
+ * For each kind read by line: its reader, what a blank line is in it, what a comment between code leaves, and what
+ * marks the place of a comment over lines that touches code on both sides.
+ */
 const LINE_KINDS = {
-  css: { read: readCss, blank: /^[ \t\r\f]*$/, join: cssJoin },
+  // WHY: in CSS `.a/*…*/.b` is one selector and `.a` and `.b` on two lines are two, so the place keeps a mark.
+  css: { read: readCss, blank: /^[ \t\r\f]*$/, join: cssJoin, glued: '/**/' },
   prisma: { read: readPrisma, blank: /^[ \t\r]*$/ },
   shell: { read: readShell, blank: /^[ \t]*$/ },
   yaml: { read: readYaml, blank: /^[ \t\r]*$/ },
   docker: { read: readDockerfile, blank: /^[ \t\r]*$/ },
   dockerignore: { read: readDockerignore, blank: /^[ \t\r]*$/ },
+  env: { read: readEnv, blank: /^[ \t\r]*$/ },
+  sql: { read: readSql, blank: /^[ \t\r\f\v]*$/ },
 };
 const WHOLE = { lineScoped: false, codeLines: null };
 const LINE_BREAK = /[\n\r\u2028\u2029]/;
 /** White space that is not a line break. */
 const ROW_SPACE = /[^\S\n\r\u2028\u2029]+/gu;
 const collapsed = (text) => text.replace(/\s+/g, ' ').trim();
-
-/** The reach of each line-scoped directive: from its line's start to the start of the next line with code. */
-function directiveReach(text, comments, blank) {
-  const scoped = comments.filter((comment) => comment.directive?.lineScoped);
-  if (scoped.length === 0) return [];
-  let [masked, at] = ['', 0];
-  for (const comment of comments) {
-    masked += text.slice(at, comment.pos) + text.slice(comment.pos, comment.end).replace(/[^\n]/g, ' ');
-    at = comment.end;
-  }
-  masked += text.slice(at);
-  return scoped.map((comment) => {
-    const from = text.lastIndexOf('\n', comment.pos - 1) + 1;
-    let start = text.indexOf('\n', comment.end) + 1;
-    while (start > 0 && start < text.length) {
-      const end = masked.indexOf('\n', start);
-      if (!blank.test(masked.slice(start, end < 0 ? text.length : end))) break;
-      start = end + 1;
-    }
-    return [from, start > 0 ? start : text.length];
-  });
-}
-
-/** The reach of each line-scoped directive in a script: from its end to the next token. */
-function scriptReach(tokens, comments, length) {
-  let index = 0;
-  return comments
-    .filter((comment) => comment.directive?.lineScoped)
-    .map((comment) => {
-      while (index < tokens.length && tokens[index].pos < comment.end) index += 1;
-      return [comment.end, tokens[index]?.pos ?? length];
-    });
-}
 
 /**
  * Reads a source file of a known kind.
@@ -99,10 +82,12 @@ export function readSource(kind, path, text) {
   const reading = script ? readScript(path, text, kind.scriptKind) : LINE_KINDS[kind.name].read(text);
   const comments = reading.comments.map((comment) => {
     const body = text.slice(comment.pos, comment.end);
-    return { ...comment, body, directive: comment.directive ? WHOLE : directiveOf(body) };
+    // WHY: a reader marks a comment `plain` when no tool reads it where it stands, whatever its words.
+    const directive = comment.plain ? null : comment.directive ? WHOLE : directiveOf(body);
+    return { ...comment, body, directive };
   });
   const reach = script
-    ? scriptReach(reading.tokens, comments, text.length)
+    ? scriptReach(text, reading.tokens, comments)
     : directiveReach(text, comments, LINE_KINDS[kind.name].blank);
   const reached = insideRanges(reach);
   for (const comment of comments) {
@@ -134,7 +119,10 @@ function scriptPieces({ text, reading, comments }) {
     const reach = text.slice(comment.end, tokens[index]?.pos ?? text.length).replace(ROW_SPACE, ' ');
     pieces.push({ pos: comment.pos, text: `${broken ? '\n' : ''}${collapsed(comment.body)}` });
     // WHY: half an offset past the directive, so the piece sorts after it and before any token.
-    pieces.push({ pos: comment.pos + 0.5, text: `up to the next code: ${JSON.stringify(reach)}` });
+    const what = comment.trailing
+      ? `the code of its line: ${JSON.stringify(comment.lineCode)}`
+      : `up to the next code: ${JSON.stringify(reach)}`;
+    pieces.push({ pos: comment.pos + 0.5, text: what });
   }
   return pieces.sort((a, b) => a.pos - b.pos);
 }
@@ -149,7 +137,7 @@ export function viewOf(source) {
   const { kind, text, reading, reach, comments } = source;
   if (kind.name === 'script') return reading.sound ? scriptPieces(source) : null;
   if (reading.unsure) return null;
-  const { blank, join } = LINE_KINDS[kind.name];
+  const { blank, join, glued } = LINE_KINDS[kind.name];
   const inside = insideRanges([...reading.ranges, ...reach]);
   const continued = reading.continued ?? new Set();
   const lines = exactLines(text, {
@@ -157,6 +145,7 @@ export function viewOf(source) {
     significant: (pos) => inside(pos) || continued.has(pos),
     blank,
     join,
+    glued,
   });
   if (kind.name === 'yaml' && !sameData(text, lines.map((line) => line.text).join('\n'))) return null;
   // WHY: each line is split into its words and its runs of spaces and tabs, so a difference is named by the word

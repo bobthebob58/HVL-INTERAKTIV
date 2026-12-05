@@ -41,6 +41,12 @@ describe('[DOC-016] a # inside a YAML value', () => {
     // Assert
     expect(passing).toEqual([]);
   });
+
+  it('[DOC-016] a run of spaces inside a plain value is code: the value is kept as written', () => {
+    // WHY: a plain value keeps the spaces between its words, so `Ein  tittel` and `Ein tittel` are different data.
+    expect(same('title: Ein  tittel # a note\n', 'title: Ein tittel # a note\n')).toBe(false);
+    expect(same('- Ein  tittel\n- to\n', '- Ein tittel\n- to\n')).toBe(false);
+  });
 });
 
 describe('[DOC-016] YAML comments', () => {
@@ -95,5 +101,12 @@ describe('[DOC-016] the YAML data check', () => {
     // WHY: the lexer finds no such comment in a real file; a reading made by hand reaches the check all the same.
     expect(viewOf(reading('a: 1\nb: 2\n', 5, 9))).toBeNull();
     expect(viewOf(reading('a: 1\n# b: 2\n', 5, 11))).not.toBeNull();
+  });
+
+  it('[DOC-016] a comment whose removal would change the parsed data makes the whole text one piece', () => {
+    // WHY: the parser refuses a comment line inside a plain value over lines, and the text without it is `a: one two`.
+    const text = 'a: one\n  # the second word\n  two\n';
+    expect(codeTokensOf('a.yml', text)).toEqual([text]);
+    expect(same(text, text.replace('the second word', 'the last word'))).toBe(false);
   });
 });

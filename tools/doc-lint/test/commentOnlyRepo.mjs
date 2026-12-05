@@ -13,15 +13,16 @@
  * Collaborators: git; the commentOnly*.test.mjs files.
  * Tests: this helper is exercised by every test of the proof tool: tools/doc-lint/test/commentOnly.test.mjs,
  *   commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs, commentOnlyGitErrors.test.mjs, commentOnlyAllow.test.mjs,
- *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs and
- *   commentOnlyReadDocs.test.mjs, all in tools/doc-lint/test/.
+ *   commentOnlyMessage.test.mjs, commentOnlyData.test.mjs, commentOnlyFixtures.test.mjs, commentOnlyReadDocs.test.mjs,
+ *   commentOnlyProjects.test.mjs, commentOnlyAllowance.test.mjs, commentOnlyMigrations.test.mjs and
+ *   commentOnlyOutput.test.mjs, all in tools/doc-lint/test/.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-/** The build-history check's allowance list, which the proof tool always allows. */
+/** The build-history check's allowance list, which the proof lets shrink. */
 export const ALLOWANCE = 'tools/doc-lint/build-history-allowance.json';
 
 /** The TypeScript file of every repository: a JSDoc block, a line of code with a note, and two directives. */

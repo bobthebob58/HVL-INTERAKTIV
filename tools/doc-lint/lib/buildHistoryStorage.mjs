@@ -9,18 +9,31 @@
  * Invariants:
  *   - Counts as the session, whatever stands near it: after «session», «since», «until» or «Session 3»; beside
  *     another session's label («the S3 and S4 routes») or a date (a date in brackets after it, or a date and a dot
- *     or comma before it); before a word of the build (step, gate, review, scope, code, requirement, verification, entry point, a route) or a verb
- *     of building (builds, provides, supplies, brings, fixed, relies, must test and the like).
+ *     or comma before it); before a word of the build (step, gate, review, scope, code, requirement, verification,
+ *     entry point, a route) or a verb of building (builds, provides, supplies, brings, fixed, relies, must test and
+ *     the like).
  *   - Otherwise it is the storage service when a colon follows it (unless it opens a bracket that names no stored
  *     thing, as in «(S3: mock OIDC …)»), or when a word of storage stands in its clause: MinIO, AWS, moto, a bucket,
  *     an endpoint, an emulator, object storage or the storage service.
- *   - Otherwise it is the session after «in», «as in», «from», «after» or «before», unless a stored thing (files,
- *     bytes, media, objects) or a verb of storing or reading (live, stay, kept, reads, writes) stands just before
- *     that word; alone in brackets (unless a word for stored things stands before the bracket); after a decision
- *     number, the progress log or a date in its bracket; and alone in a table cell.
+ *   - Otherwise it is the storage service where its clause says a stored thing is kept in it, or something is read
+ *     from it: a verb of keeping right before «in» («kept in», «stored in», «saved in», «live in») with a stored thing
+ *     (KEPT: a word of STORED below, or content; a bucket is a word of storage, above) anywhere in the clause before
+ *     it, as in «every package a teacher adds through the editor is stored in S3»; or a verb of reading, fetching or
+ *     deleting before «from» with up to six words between («reads the package from», «deleted from»). A verb of
+ *     keeping without a stored thing («the bridge was kept in S3»), or before «from» or «as in», does not, since a
+ *     behaviour «kept from S3» or a rule that «stays as in S3» names the session.
+ *   - Otherwise it is the session in four places. After «in», «as in», «from», «after» or «before», unless a stored
+ *     thing (STORED: files, bytes, media, objects, images, videos, uploads, blobs, backups, data, packages,
+ *     attachments, thumbnails, PDFs, exports, dumps, archives, assets) stands in the last five words of its clause
+ *     before that word; «content» is not one there, since «the content studio was added in S3» names the session.
+ *     Alone in brackets, unless a word for stored things stands before the bracket. After a decision number, the
+ *     progress log or a date in its bracket. And alone in a table cell.
+ *   - Known limits: an S3 with none of these cues, such as «the S3 server» or «the S3 `authenticate`», is read as the
+ *     storage service, even where it names the session; write the session's work in words there.
  *   - Comment and quote markers at the start of a line are read as spaces.
  * Collaborators: ./buildHistorySessions.mjs (the only caller).
- * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryEdges.test.mjs
+ * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryEdges.test.mjs,
+ *   tools/doc-lint/test/buildHistoryStorage.test.mjs
  */
 
 const LINE_MARKERS = /\n[ \t]*(?:\/\/+|\*+(?!\/)|#+|>+)?/g;
@@ -50,9 +63,20 @@ const SESSION_AFTER = new RegExp(
 );
 const STORAGE =
   /\b(?:MinIO|AWS|moto|buckets?|object\s+storage|storage(?:\s+service)?|endpoints?|emulator)\b/i;
-// WHY: a stored thing or a verb of storing just before «in» or «from» makes S3 the place where things are kept.
-const STORED =
-  /\b(?:files?|bytes|media|objects?|images?|videos?|uploads?|blobs?|backups?|data|live|lives|stay|stays|stored|kept|saved|held|reads?|writes?|loads?|fetch(?:es)?|downloads?|copies|streams?)\b/i;
+// WHY: a stored thing just before «in» or «from» makes S3 the place where things are kept, whatever the verb.
+const STORED_NOUNS =
+  'files?|bytes|media|objects?|images?|videos?|uploads?|blobs?|backups?|data|packages?|attachments?|thumbnails?|' +
+  'pdfs?|exports?|dumps?|archives?|assets?';
+const STORED = new RegExp(`\\b(?:${STORED_NOUNS})\\b`, 'i');
+// WHY: «a package is kept in S3» names the store by the stored thing anywhere in its clause, while
+// «the bridge was kept in S3» names the session; «reads … from S3» names the store whatever the noun, and
+// «kept from S3» the session. «content» is a stored thing only with a verb of keeping: the word is common in this
+// code («H5P content», content types), and «the content studio was added in S3» names the session.
+const KEPT = new RegExp(`\\b(?:${STORED_NOUNS}|content)\\b`, 'i');
+const STORED_IN =
+  /\b(?:kept|stored|saved|lives?|living|held|uploaded|sits?|stays?|remains?)\s+(?:only\s+|all\s+)?in\s+\(?$/i;
+const READ_FROM =
+  /\b(?:reads?|reading|fetch(?:es|ed|ing)?|loads?|loaded|loading|downloads?|downloaded|streams?|streamed|deletes?|deleted|removes?|removed)\b(?:\s+[\w'’-]+){0,6}\s+from\s+\(?$/i;
 const CUE_BEFORE = /\b(?:(?:as\s+)?in|from|after|before)\s+\(?$/i;
 const STORED_BRACKET = /\b(?:files?|storage|stores?|buckets?|objects?|uploads?|blobs?|media)\s*\($/i;
 const BRACKET_LIST = new RegExp(`\\((?:[^()]*?(?:\\bD-\\d{3,4}\\b|PROGRESS|${DATE})[^()]*?,\\s*)$`);
@@ -73,9 +97,10 @@ export function isSessionS3(text, start, end) {
   const after = text.slice(end, end + 80).replace(LINE_MARKERS, ' ');
   if (SESSION_BEFORE.test(before) || SESSION_AFTER.test(after)) return true;
   if (after.startsWith(':')) return /\(\s*$/.test(before) && !STORAGE.test(after.split(')')[0]);
-  if (STORAGE.test(clauseOf(before, 'before')) || STORAGE.test(clauseOf(after, 'after'))) return false;
-  if (CUE_BEFORE.test(before))
-    return !STORED.test(clauseOf(before, 'before').trim().split(/\s+/).slice(-5).join(' '));
+  const clause = clauseOf(before, 'before');
+  if (STORAGE.test(clause) || STORAGE.test(clauseOf(after, 'after'))) return false;
+  if ((STORED_IN.test(clause) && KEPT.test(clause)) || READ_FROM.test(clause)) return false;
+  if (CUE_BEFORE.test(before)) return !STORED.test(clause.trim().split(/\s+/).slice(-5).join(' '));
   if (/\(\s*$/.test(before) && /^\s*[),;]/.test(after)) return !STORED_BRACKET.test(before);
   if (BRACKET_LIST.test(before) && /^\s*[),;]/.test(after)) return true;
   return /\|\s*$/.test(before) && /^\s*\|/.test(after);

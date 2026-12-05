@@ -13,33 +13,33 @@
  *     differing character to about 30 after, cut at a space where one is near and marked with … where cut.
  *   - The line named is the line of the first differing character, when the reader gives lines.
  *   - Line breaks, tabs, control characters and characters that print as nothing or as a space other than U+0020
- *     are written out (`\n`, `\u{a0}`), so a message stays on one line. When a character at the difference prints
- *     but is not plain ASCII, the code points of up to three characters from there on each side follow, so two
- *     pieces that look alike (a composed and a decomposed letter, a Latin and a Cyrillic letter) are told apart.
+ *     are written out (`\n`, `\u{a0}`, ./visibleText.mjs), so a message stays on one line. When a character at the
+ *     difference prints but is not plain ASCII, the code points of up to three characters from there on each side
+ *     follow, so two pieces that look alike (a composed and a decomposed letter, a Latin and a Cyrillic letter, two
+ *     letters outside the Basic Multilingual Plane) are told apart. Characters are counted by code point, so a
+ *     difference never starts inside one.
  *   - `firstMovedLine` names the first code piece whose line differs, for files whose line numbers matter.
- * Collaborators: ./changeVerdicts.mjs (the caller).
+ * Collaborators: ./visibleText.mjs; ./changeVerdicts.mjs (the caller).
  * Tests: tools/doc-lint/test/commentOnlyMessage.test.mjs, tools/doc-lint/test/commentOnly.test.mjs,
  *   tools/doc-lint/test/commentOnlyEdges.test.mjs, tools/doc-lint/test/commentOnlyFixtures.test.mjs
  */
 
+import { visible } from './visibleText.mjs';
+
 const SHOWN = 100;
 const CONTEXT = 30;
-const ESCAPES = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
 
 const textOf = (piece) => (typeof piece === 'string' ? piece : piece?.text);
 const lineOf = (piece) => (typeof piece === 'object' && piece !== null ? piece.line : undefined);
 
-/** A text with every character that cannot be seen, and every line break, written out. */
-const visible = (text) =>
-  text.replace(/[\p{C}\p{Z}]/gu, (character) =>
-    character === ' ' ? character : (ESCAPES[character] ?? `\\u{${character.codePointAt(0).toString(16)}}`),
-  );
-
-/** How many characters two texts share at their start. */
+/** How many UTF-16 units two texts share at their start, never ending inside a character. */
 function sharedStart(was, is) {
   let index = 0;
   while (index < was.length && index < is.length && was[index] === is[index]) index += 1;
-  return index;
+  // WHY: two letters outside the Basic Multilingual Plane may share their first unit; the difference starts at the
+  // character, so its code point is counted whole.
+  const high = index > 0 ? was.charCodeAt(index - 1) : 0;
+  return high >= 0xd800 && high <= 0xdbff ? index - 1 : index;
 }
 
 /** A piece as a message shows it: whole when short, else around the place `at` where it differs. */

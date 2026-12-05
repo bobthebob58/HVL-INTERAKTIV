@@ -9,7 +9,8 @@
 import { execFileSync } from 'node:child_process';
 import { afterAll, describe, expect, it } from 'vitest';
 import { historyIn } from '../lib/buildHistoryForms.mjs';
-import { makeRepo, problems, removeTempRepos } from './tempRepo.mjs';
+import { checkHistory, makeHistoryRepo } from './buildHistoryRepo.mjs';
+import { removeTempRepos } from './tempRepo.mjs';
 
 afterAll(removeTempRepos);
 
@@ -70,11 +71,11 @@ describe('[DOC-015] the old status shape in an entry page', () => {
       `> and #69 of 2026-12-04; ${PULL}).`,
       '',
     ].join('\n');
-    const root = makeRepo({ 'README.md': status });
+    const root = makeHistoryRepo({ 'README.md': status });
     execFileSync('git', ['init', '-q', root]);
     execFileSync('git', ['-C', root, 'remote', 'add', 'origin', 'https://github.com/acme/demo.git']);
     // Act
-    const found = problems(root, 'build-history');
+    const found = checkHistory(root);
     // Assert
     expect(found).toEqual([
       expect.stringMatching(/^README\.md:3 has 2 build step numbers/),

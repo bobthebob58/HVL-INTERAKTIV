@@ -2,10 +2,10 @@
  * documentReaders — which code under apps/ and packages/ may read a changed Markdown document, found from what the
  * code names.
  *
- * Why: most documents are read only by people, and the comment-only proof lists them. Some are read by a test too
- *      (the privacy notice's tests read the data inventory, the accessibility tests read the manual protocol), so
- *      rewording, adding or deleting one can fail a test suite that a passing proof lets a step skip. The proof
- *      therefore asks the code which documents it names (D-206).
+ * Why: most documents are read only by people. Some are read by a test too (the privacy notice's tests read the
+ *      data inventory, the accessibility tests read the manual protocol), so rewording, adding or deleting one can
+ *      fail a test suite that a passing proof would otherwise let a step skip. The proof therefore asks the code which
+ *      documents it names, and lists that code after its summary as the tests to run (D-206).
  * Spec: DOC-016
  * Invariants:
  *   - Only code under apps/ and packages/ counts: the tools' tests and checks run on every comment-only step, so a

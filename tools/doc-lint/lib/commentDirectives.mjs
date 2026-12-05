@@ -12,7 +12,10 @@
  *     error tags may open any line of a comment; a source map comment opens with `#` or `@`.
  *   - A directive that acts on the line it stands on or the next one (`eslint-disable-next-line`,
  *     `eslint-disable-line`, `@ts-expect-error`, `@ts-ignore`, the coverage `ignore` forms, the stylelint line forms,
- *     `prettier-ignore`, every shellcheck directive) is line-scoped: the reader keeps its place as code too.
+ *     `prettier-ignore`, every shellcheck directive) is line-scoped: the reader keeps its place as code too. Of these,
+ *     `eslint-disable-line`, `stylelint-disable-line` and a `// prettier-ignore` line comment act only on their own
+ *     line when they trail code there (prettier attaches such a comment to the node before it); they are marked
+ *     `ownLine`. A CSS `/* prettier-ignore *\/` acts on the next rule wherever it stands, so it is not.
  *   - The markers a tool finds anywhere in a comment (the Vitest and Jest environment, the pure-call notes, the import
  *     notes of webpack, Turbopack and Vite, the JSX pragmas, `@ts-check` and `@ts-nocheck`) make only the lines that
  *     hold them code; the rest of such a comment is prose. A comment that a bundler keeps whole in its output
@@ -35,6 +38,10 @@ const LINE_SCOPED = [
   /^stylelint-disable-(?:next-)?line(?:\s|$)/,
   /^shellcheck\s+(?:disable|enable|source|shell|source-path|external-sources)=/,
 ];
+/** Of those, the ones that act only on the line they stand on when they trail code there. */
+const OWN_LINE = /^(?:eslint|stylelint)-disable-line(?:\s|$)/;
+/** One more that does so in a script's line comment: prettier attaches it to the node before it on its line. */
+const SCRIPT_OWN_LINE = /^prettier-ignore(?:\s|$)/;
 /** Directives that open the comment's text and act on the file or on what follows until they end. */
 const WHOLE = [
   /^@ts-(?:nocheck|check)\b/,
@@ -83,10 +90,11 @@ const bareLine = (line) =>
 /**
  * What in a comment steers a tool.
  * @param {string} text - One comment exactly as written, its markers included (`// …`, `/* … *\/`, `# …`).
- * @returns {{lineScoped: boolean, codeLines: {offset: number, text: string}[] | null} | null} Null for prose.
- *   Otherwise whether the directive acts on its own line or the next one, and the lines that are code (each with the
- *   offset it starts at in `text`, and its text without the comment markers and with its whitespace collapsed), or
- *   null when the whole comment is code.
+ * @returns {{lineScoped: boolean, codeLines: {offset: number, text: string}[] | null, ownLine?: boolean} | null}
+ *   Null for prose. Otherwise whether the directive acts on its own line or the next one, the lines that are code
+ *   (each with the offset it starts at in `text`, and its text without the comment markers and with its whitespace
+ *   collapsed) or null when the whole comment is code, and for a line-scoped directive whether, after code on its
+ *   line, it acts on that line only.
  */
 export function directiveOf(text) {
   const raw = text.trim();
@@ -97,13 +105,16 @@ export function directiveOf(text) {
   const hash = raw.startsWith('#');
   const body = (hash ? raw.slice(1) : raw.slice(2)).replace(/\*\/$/, '');
   const opening = body.trimStart();
-  if (LINE_SCOPED.some((rule) => rule.test(opening))) return { lineScoped: true, codeLines: null };
+  if (LINE_SCOPED.some((rule) => rule.test(opening))) {
+    const ownLine = OWN_LINE.test(opening) || (raw.startsWith('//') && SCRIPT_OWN_LINE.test(opening));
+    return { lineScoped: true, codeLines: null, ownLine };
+  }
   if (WHOLE.some((rule) => rule.test(opening))) return whole;
   if (block && BLOCK_OPENING.test(opening)) return whole;
   if (hash && RELEASE.test(opening.trimEnd())) return whole;
   const lines = body.split(LINE_END);
   if (lines.some((line) => ANY_LINE.test(line.replace(/^[\s*/]*/, '')))) {
-    return { lineScoped: true, codeLines: null };
+    return { lineScoped: true, codeLines: null, ownLine: false };
   }
   const marked = [];
   let offset = 0;

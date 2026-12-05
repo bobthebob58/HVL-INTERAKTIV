@@ -21,8 +21,9 @@
  *     of these open only for the people the project gave access to; a share link opens for anyone who has it, but
  *     its owner can withdraw it at any time, so none of them is a reference a later reader can rely on. The public
  *     product page passes.
- *   - In every form, a match in a sample (quoted on its line, or code in a fenced code block) passes, except in a
- *     guillemet quote that opens with a session label or a date, which names an entry of the build's log; see
+ *   - In every form, a match in a sample passes: code in a backtick span or in a fenced block tagged with a
+ *     programming, shell, data or diagram language, and, in the files that describe the check itself, a span in
+ *     double or curly quotes, or in guillemets that do not open with a session label or a date; see
  *     ./buildHistorySamples.mjs.
  *   - Pure functions over text; historyIn never returns bare-decision or private-link.
  * Collaborators: the form modules above, ./buildHistorySamples.mjs (quotes and code blocks),
@@ -54,20 +55,21 @@ const KINDS = new Set(['comment', 'document']);
  * Every piece of build history in one comment or one document, except a bare decision number and a private link.
  * @param {string} text - One source comment with its markers (`//`, `/* *\/`, `#`), or a whole Markdown document.
  * @param {'comment' | 'document'} kind - What the text is; a bare pull request number counts only in a document.
- * @param {{repository?: string | null}} [options] - This repository's name on GitHub, when known, so that a link to
- *   one of its pull requests counts.
+ * @param {{repository?: string | null, quotedSamples?: boolean}} [options] - This repository's name on GitHub, when
+ *   known, so that a link to one of its pull requests counts; and whether a span in double quotes, guillemets or curly
+ *   quotes is a sample, as it is only in the files that describe the check itself.
  * @returns {{form: string, index: number, text: string}[]} The matches in the order of the text.
  */
-export function historyIn(text, kind, { repository = null } = {}) {
+export function historyIn(text, kind, { repository = null, quotedSamples = false } = {}) {
   if (!KINDS.has(kind)) throw new Error(`historyIn: unknown kind ${kind}; use 'comment' or 'document'`);
   const as = (form, matches) => matches.map((m) => ({ form, index: m.index, text: m.text }));
-  const isSample = sampleTest(text, kind);
+  const isSample = sampleTest(text, kind, { quotedSamples });
   return [
     ...as('owner', ownersIn(text)),
     ...as('session', sessionsIn(text, kind)),
     ...as('step', stepsIn(text)),
     ...as('pull-request', pullRequestsIn(text, kind, repository)),
-    ...as('date', datesIn(text)),
+    ...as('date', datesIn(text, { quotedSamples })),
   ]
     .filter((match) => !isSample(match.index))
     .sort((a, b) => a.index - b.index);

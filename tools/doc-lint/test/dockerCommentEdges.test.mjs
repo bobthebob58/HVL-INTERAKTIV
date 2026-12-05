@@ -1,7 +1,7 @@
 /**
- * Tests of the Dockerfile and Prisma readers: parser directives in every spelling BuildKit reads and the lines above
- * them that decide whether BuildKit reads them, here-document bodies, the escape directive, and Prisma's doc
- * comments, which are prose unless they hold a generator's annotation.
+ * Tests of the Dockerfile and Prisma readers: parser directives in every spelling BuildKit reads, only in the block
+ * at the top of the file, and the lines above them that decide whether BuildKit reads them, here-document bodies, the
+ * escape directive, and Prisma's doc comments, which are prose unless they hold a generator's annotation.
  *
  * Spec: DOC-016
  */
@@ -44,6 +44,24 @@ describe('[DOC-016] Dockerfile', () => {
     // Assert
     expect(passing).toEqual([]);
     expect(same('deploy/Dockerfile', below, below.replace('The image.', 'The server image.'))).toBe(true);
+  });
+
+  it('[DOC-016] a line of a directive form below the top block is a plain comment that may change', () => {
+    // Arrange
+    const top = '# syntax=docker/dockerfile:1\n# check=skip=all\nFROM x\n';
+    const lower = '# The image.\n# syntax=docker/dockerfile:1\nFROM x\n# escape=`\nRUN a\n';
+    // Act and assert
+    expect(same('deploy/Dockerfile', lower, lower.replace('dockerfile:1', 'dockerfile:2'))).toBe(true);
+    expect(same('deploy/Dockerfile', lower, lower.replace('# escape=`\n', ''))).toBe(true);
+    expect(codeTokensOf('deploy/Dockerfile', lower)).not.toEqual([lower]);
+    expect(same('deploy/Dockerfile', top, top.replace('# check=skip=all\n', ''))).toBe(false);
+    expect(same('deploy/Dockerfile', top, `# The image.\n${top}`)).toBe(false);
+  });
+
+  it('[DOC-016] the whole top block stays code, the lines after a key BuildKit does not know included', () => {
+    // WHY: BuildKit ends the block at a key it does not know, but the keys it knows change between its versions.
+    const text = '# foo=bar\n# syntax=a\nFROM node\n';
+    expect(same('deploy/Dockerfile', text, text.replace('syntax=a', 'syntax=b'))).toBe(false);
   });
 
   it('[DOC-016] a here-document body is code with its whitespace; a file with an escape directive is one piece', () => {

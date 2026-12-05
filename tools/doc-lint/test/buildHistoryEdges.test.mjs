@@ -30,8 +30,8 @@ describe('[DOC-015] a quotation or code span that wraps onto the next line', () 
     ['a sample "Session 4" in quotes', 'document'],
     ['`--done-through=S1` and "S5 gate" are samples', 'document'],
     ['// e.g. "TODO(S4)" or `S5 gate`', 'comment'],
-  ])('[DOC-015] still lets a quote closed on its line pass: %j', (text, kind) => {
-    expect(historyIn(text, kind)).toEqual([]);
+  ])('[DOC-015] where quotes are samples, still lets a quote closed on its line pass: %j', (text, kind) => {
+    expect(historyIn(text, kind, { quotedSamples: true })).toEqual([]);
   });
 });
 

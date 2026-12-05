@@ -47,6 +47,12 @@ describe('[DOC-016] the message of the comment-only proof tool', () => {
   it.each([
     ['a composed and a decomposed letter', "'å'", "'å'", 'U+00E5 U+0027 became U+0061 U+030A U+0027'],
     ['a Latin and a Cyrillic letter', "'a'", "'а'", 'U+0061 U+0027 became U+0430 U+0027'],
+    [
+      'two letters outside the Basic Multilingual Plane',
+      "'\u{1D400}'",
+      "'\u{1D401}'",
+      'U+1D400 U+0027 became U+1D401 U+0027',
+    ],
   ])('[DOC-016] %s that look alike are told apart by their code points', (_, was, is, points) => {
     const before = `export const S = ${was};\n`;
     expect(problemOf(before, before.replace(was, is))).toBe(

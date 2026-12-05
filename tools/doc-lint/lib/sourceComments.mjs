@@ -9,8 +9,10 @@
  * Spec: DOC-016
  * Invariants:
  *   - TypeScript and JavaScript (.ts .mts .cts .tsx .js .jsx .mjs .cjs) are read with TypeScript's parser; CSS,
- *     Prisma schemas, shell scripts (.sh), YAML, Dockerfiles and `.dockerignore` files by readers of their own.
- *     Any other kind has no reader, and every function here gives null for it.
+ *     Prisma schemas, shell scripts (.sh), YAML, Dockerfiles, `.dockerignore` files, SQL (.sql) and `.env.example`
+ *     files (the name, or a name that ends in it) by readers of their own. Any other kind has no reader, and every
+ *     function here gives null for it. So does a file in a `prisma/migrations/` folder: a migration that has run must
+ *     never change, so neither the proof nor the history check reads its comments.
  *   - A comment entry starts on the line its first character is on and holds the comment exactly as written,
  *     its markers included. Line comments that each stand on a line of their own, on adjacent lines, are one
  *     entry, joined with line breaks. A comment after code on its line starts its own entry, so a lone note after
@@ -25,7 +27,9 @@
  *   ./buildHistoryScan.mjs.
  * Tests: tools/doc-lint/test/sourceComments.test.mjs, tools/doc-lint/test/sourceCommentKinds.test.mjs,
  *   tools/doc-lint/test/scriptCommentEdges.test.mjs, tools/doc-lint/test/hashCommentEdges.test.mjs,
- *   tools/doc-lint/test/commentDirectives.test.mjs, tools/doc-lint/test/sourceCommentsRepo.test.mjs
+ *   tools/doc-lint/test/commentDirectives.test.mjs, tools/doc-lint/test/sourceCommentsRepo.test.mjs,
+ *   tools/doc-lint/test/envComments.test.mjs, tools/doc-lint/test/sqlComments.test.mjs,
+ *   tools/doc-lint/test/commentOnlyMigrations.test.mjs
  */
 import { basename, extname } from 'node:path';
 import { readSource, viewOf } from './codeView.mjs';
@@ -33,13 +37,27 @@ import { SCRIPT_KINDS } from './scriptComments.mjs';
 
 export { isDirectiveComment } from './commentDirectives.mjs';
 
+/**
+ * A database migration that has run: the proof refuses any change to it, and the history check does not read it.
+ */
+export const MIGRATION = /(?:^|\/)prisma\/migrations\//;
+
 /** The reader for a file's kind, or null when the kind has none. */
 function kindOf(path) {
   const ending = extname(path).toLowerCase();
   const name = basename(path);
+  if (MIGRATION.test(path)) return null;
   if (Object.hasOwn(SCRIPT_KINDS, ending)) return { name: 'script', scriptKind: SCRIPT_KINDS[ending] };
-  const kinds = { '.css': 'css', '.prisma': 'prisma', '.sh': 'shell', '.yml': 'yaml', '.yaml': 'yaml' };
+  const kinds = {
+    '.css': 'css',
+    '.prisma': 'prisma',
+    '.sh': 'shell',
+    '.yml': 'yaml',
+    '.yaml': 'yaml',
+    '.sql': 'sql',
+  };
   if (Object.hasOwn(kinds, ending)) return { name: kinds[ending] };
+  if (name.endsWith('.env.example')) return { name: 'env' };
   if (/\.dockerignore$/i.test(name)) return { name: 'dockerignore' };
   if (/^Dockerfile(?:\.|$)/.test(name) || /\.dockerfile$/i.test(name)) return { name: 'docker' };
   return null;

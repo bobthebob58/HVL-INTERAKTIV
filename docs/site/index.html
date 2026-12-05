@@ -4474,7 +4474,7 @@ security reviewer, a canvas administrator, the students who take the project on.
 
 *checked by:* review, and `npm run doc:lint` (`buildhistory`): the readme, the hand-off index, the meeting brief, the
 it pack's index and the server's and web app's readmes hold no build history and no private link; every other
-document holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
+document the check reads holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
 check, and only review catches it (d-206).">
 <summary><span class="req-id">DOC-015</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Public documents are written for a first-time reader</span> <span class="status" data-status="tested">● Tested</span></summary>
@@ -4495,7 +4495,7 @@ reader outside the project cannot open.</li>
 </ul>
 <p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
-document holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
 check, and only review catches it (D-206).</p>
 <p class="req-source">Defined in <a href="#r-DOC-015">Documentation standard, DOC-015</a> · Documentation</p></div>
@@ -7522,7 +7522,7 @@ reader outside the project cannot open.</li>
 </ul>
 <p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
-document holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
+document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
 check, and only review catches it (D-206).</p>
 <h4 id="r-DOC-016" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-016">DOC-016</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span></h4>
@@ -7989,10 +7989,14 @@ current.</li>
 <li><p><strong>A change of comments only</strong> (D-206). When a step changes comments and documents and nothing else, the proof tool
 shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
 code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
-<code>prettier-ignore</code>, <code>@vitest-environment</code> and the like) as code, and fails on any difference or on a changed file
-that is neither source code, a document nor the build-history allowance list. Such a step gets the quick checks, the
-proof tool, <code>npx vitest run --project tools</code> and <code>npm run build</code>; the test suites are not run again here, since the
-code they run is unchanged. GitHub runs everything on its pull request.</p>
+<code>prettier-ignore</code>, <code>@vitest-environment</code> and the like) as code. It fails on any difference, on any change to a
+database migration, on an allowance list that rose, and on a changed file it has no reader for; a changed document
+is listed with the code that names it (<code>tools/doc-lint/README.md</code> describes it in full). Such a step gets the quick
+checks, the proof tool, <code>npx vitest run --project tools</code>, <code>npm run build</code>, the unit tests of each package it changes
+(<code>npx vitest run --project &lt;name&gt; --exclude &#39;**/*.int.test.ts&#39; --exclude &#39;**/*.browser*.test.ts&#39;</code>; the proof names
+the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
+changed document. The integration and browser suites are not run again here, since the code they run is
+unchanged. GitHub runs everything on its pull request.</p>
 </li>
 </ul>
 <p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
@@ -18988,8 +18992,8 @@ session label as a TODO&#39;s reference.</li>
 </li>
 <li><p><strong>The entry pages rewritten</strong> for that reader: the README, the hand-off index, the meeting brief, the IT pack&#39;s
 index, the server&#39;s and the web app&#39;s READMEs, and the reviewers&#39; guide&#39;s opening and orientation. The history
-documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs (whose
-session column says when a requirement was delivered) and the generated <code>docs/TRACEABILITY.md</code>.</p>
+documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39; column of
+delivery sessions (which says when a requirement was delivered) and the generated <code>docs/TRACEABILITY.md</code>.</p>
 </li>
 <li><p><strong>A twelfth document check, <code>buildHistory</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
 documents:</p>
@@ -19000,15 +19004,19 @@ thing and does not count);</li>
 requirement&#39;s heading);</li>
 <li>build step numbers (a numbered step of a described flow, such as a journey&#39;s or a login&#39;s, does not count);</li>
 <li>pull request numbers;</li>
-<li>in code comments, a date that says when something was decided, written or checked (a deadline or an expiry does
-not count);</li>
+<li>a date that says when something was decided, written or checked (a deadline, an expiry or a date the code needs
+does not count);</li>
 <li>a comment that holds nothing but a decision number;</li>
-<li>anywhere, a link to a private <code>claude.ai</code> artifact.</li>
+<li>anywhere, a link to a private <code>claude.ai</code> page (an artifact, a session, a chat, a share or a project).</li>
 </ul>
 <p>The entry pages above must have none. Every other file starts on <code>tools/doc-lint/build-history-allowance.json</code>
 with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
 fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
-done. The history documents above are outside the check.</p>
+done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
+code (a backtick span, a fence tagged with a language) is a sample and passes. The check judges words, not
+meaning: where they cannot tell the session S3 from the storage service, an activity&#39;s owner from the
+repository&#39;s, or a step of the build from a step of a procedure, <code>tools/doc-lint/README.md</code> names the limit, and
+review catches what it misses.</p>
 </li>
 <li><p><strong>D-180&#39;s test reduced</strong> (<code>tools/doc-lint/test/handoffFacts.test.mjs</code>). The README&#39;s and the brief&#39;s step counts,
 their dates, «Steps 1–n are on <code>main</code>» and the brief&#39;s decision ranges are no longer written, so their rules go.
@@ -19020,10 +19028,19 @@ name.</p>
 a step&#39;s history goes only into <code>PROGRESS.md</code> and this log. The README and the hand-off pages are edited in place,
 and only when what the service does, or what HVL must do, changes.</p>
 </li>
-<li><p><strong>A proof tool for comment-only changes</strong>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>. Each changed source
-file is reduced to its code before and after: comments are removed, except those that steer a tool
-(<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code>, <code>@vitest-environment</code> and the like), which count as code.
-It fails when the code differs, and when a changed file is neither source code, a document nor the allowance list.</p>
+<li><p><strong>A proof tool for comment-only changes</strong>, <code>npm run check:comment-only -- --base &lt;commit&gt;</code>. It compares the base
+commit with the last commit as git stores them, never the working tree, so it speaks for what is pushed; it
+refuses to run while a tracked file has uncommitted changes, and when nothing changed. Each changed source file
+is reduced to its code at both commits: comments are removed, except those that steer a tool
+(<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code>, <code>@vitest-environment</code> and the like), which count as
+code. A text the reader cannot read for certain (an unclosed string, a template it cannot follow) is compared
+whole. Markdown that the server or a test reads as data (under <code>content/</code> and in test fixtures) is compared like
+code, and YAML under <code>content/</code> and fixtures keep their code on the same lines. Other documents are listed with
+the code that names them, so their tests can be run. It fails when the code differs, on any change to a database
+migration, when the allowance list rises above the base&#39;s, and on an added, deleted or renamed file, a changed
+file mode, a link, a submodule pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader
+for. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
+<code>.env.example</code>.</p>
 </li>
 <li><p><strong>The clean-up, steps 86–94.</strong> Steps 86–93 rewrite the comments folder by folder, then the documents still on the
 list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
@@ -19031,9 +19048,10 @@ Norwegian label. Step 94 renames misleading files, with a list for the owner fir
 request, steps 90–93 the next, and step 94 goes alone.</p>
 </li>
 <li><p><strong>The check for a comment-only step (amends D-160 and the reviewers&#39; guide §5.2).</strong> A step whose source changes
-the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests and <code>npm run build</code>
-for the web app and the packages. The test suites are not run again here: the code they run is unchanged. GitHub
-runs everything on each pull request, as before.</p>
+the proof tool shows to be comments only gets the quick checks, the proof tool, the tools tests, <code>npm run build</code>
+for the web app and the packages, the unit tests of each changed package (some unit tests read comments as text)
+and the tests of the code the proof names for a changed document. The integration and browser suites are not run
+again here: the code they run is unchanged. GitHub runs everything on each pull request, as before.</p>
 </li>
 <li><p><strong>How the work is done (the owner&#39;s approval, 2026-12-04).</strong> Helpers work in parallel; each helper that changes
 files works in its own git worktree on its own files, and the results are brought together and checked as a whole
@@ -19055,8 +19073,9 @@ lowers the allowance list; the README changes only when the service or HVL&#39;s
 into the README, an entry page or a new code comment now fails the check.</li>
 <li><strong>Test:</strong> <code>[DOC-015]</code> and <code>[DOC-016]</code> in the <code>buildHistory</code> tests under <code>tools/doc-lint/test/</code> (each form found in a
 sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
-<code>tools/doc-lint/test/commentOnly.test.mjs</code> (a change of comments only passes; a changed line of code and a removed
-<code>@ts-expect-error</code> fail); <code>tools/doc-lint/test/handoffFacts.test.mjs</code> as reduced.</li>
+the <code>commentOnly</code> tests under <code>tools/doc-lint/test/</code> and the tests of each reader there (a change of comments only
+passes; a changed line of code, a removed <code>@ts-expect-error</code>, a changed migration, a raised allowance and
+uncommitted changes fail); <code>tools/doc-lint/test/handoffFacts.test.mjs</code> as reduced.</li>
 </ul>
 
 </section>
@@ -19166,7 +19185,7 @@ reduced to what the pages still state.</li>
 <li><em>After step 85 is merged, the comment clean-up, comments and wording only:</em> steps 86–89 (the server&#39;s code) in
 one pull request, then steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
 documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
-the tools tests and the build; GitHub runs everything.</li>
+the tools tests, the build, the changed packages&#39; unit tests and the tests the proof names; GitHub runs everything.</li>
 <li><em>Step 94, the renames,</em> starts with a list of names for the owner to choose from.</li>
 </ul>
 </li>

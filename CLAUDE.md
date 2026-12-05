@@ -156,7 +156,8 @@ reviewer, a Canvas administrator, the students who take the project on (DOC-015,
 - **Checked against the code.** Every claim in a document or comment is true of the code as it stands.
 - **The check.** `npm run doc:lint` (`buildHistory`) refuses build history and private links in the entry pages and
   holds every other file it reads to exactly its count on `tools/doc-lint/build-history-allowance.json`. It does not
-  read `PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs or generated files.
-  `npm run doc:history-allowance` lowers that list and never raises it. A number raised by hand together with the same
-  amount of new history passes the check; only review catches it, so never raise one. A
+  read `PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs' column of delivery
+  sessions or the generated files (`docs/TRACEABILITY.md`, `docs/site/`, `docs/api/`, and the WCAG report outside its
+  hand-written blocks). `npm run doc:history-allowance` lowers that list and never raises it. A number raised by hand
+  together with the same amount of new history passes the check; only review catches it, so never raise one. A
   change of comments only is proved with `npm run check:comment-only -- --base <commit>`.

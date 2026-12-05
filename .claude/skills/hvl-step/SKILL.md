@@ -77,9 +77,11 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   a package changes, and the pin, lock-file, licence, advisory and SBOM checks when a manifest or the lock file
   changes.
 - **A change of comments only** (a clean-up of comments, D-206): the quick checks, the proof that nothing but
-  comments changed (`npm run check:comment-only -- --base <the branch's base commit>`), the `tools` tests and
-  `npm run build` for the web app and the packages. The test suites are not run again here, since the code they run
-  is unchanged; GitHub runs everything.
+  comments changed (`npm run check:comment-only -- --base <the branch's base commit>`), the `tools` tests,
+  `npm run build` for the web app and the packages, and the unit tests of each changed package
+  (`npx vitest run --project <name> --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'`), because some
+  unit tests read comments, and the tests of the code the proof names for a changed document. The integration and
+  browser suites are not run again here, since the code they run is unchanged; GitHub runs everything.
 - **The accessibility suite (D-180):**
   - A change inside one page or view: run the accessibility files that open that page and name them in `PROGRESS.md`.
     Run `npm run a11y:report` anyway: the report lists the tests behind each requirement and goes stale when a test is
@@ -121,7 +123,7 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   sentence is corrected or replaced, never a step's news added. Write for a first-time reader (CLAUDE.md §7). Their
   figures are tested (`tools/doc-lint/test/handoffFacts.test.mjs`): a new decision, open question or DPIA residual
   (a remaining risk in §12 of `docs/privacy/DPIA-INPUT.md`, the input to the data protection impact assessment) goes
-  into the hand-off index's ranges, and its count of accessibility verdicts follows the criteria in
+  into the hand-off index's ranges, and the index's count of accessibility verdicts follows the criteria in
   `tools/a11y-report/wcagCriteria.mjs`; an audit exception's new or changed end date goes beside its package in both
   the hand-off index and the meeting brief (an audit exception lets a reviewed advisory through `npm run check:audit`
   until that date; the list is `tools/dependency-check/audit-exceptions.json`); a new requirement goes into the
@@ -129,7 +131,8 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
 - **Comments and documents carry no build history.** `npm run doc:lint` (`buildHistory`) refuses it in the entry
   pages and fails any other file it reads whose count differs from its allowance on
   `tools/doc-lint/build-history-allowance.json`, above or below. It does not read the history documents
-  (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs) or generated files. A step
+  (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs' column of delivery sessions)
+  or the generated files (CLAUDE.md §7 names them). A step
   that removes history lowers that list in the same commit with `npm run doc:history-allowance`, which never raises a
   number. A number raised by hand together with the same amount of new history passes doc:lint; only review catches
   it, so never raise one.

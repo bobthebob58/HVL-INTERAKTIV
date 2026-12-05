@@ -14,7 +14,9 @@
  *     Comments that touch each other, with only spaces or tabs between them, go as one.
  *   - A removed comment that holds a line break, between code on both sides, ends the line: the code after it
  *     starts a new line. So the code before and after it stay on different lines, as they were, and a comment a
- *     tool reads by its line (a CSS `stylelint-disable-line`) cannot be moved onto another line unseen.
+ *     tool reads by its line (a CSS `stylelint-disable-line`) cannot be moved onto another line unseen. When no
+ *     whitespace touched such a comment, the line ends with the reader's `glued` mark (CSS: `/**\/`), because there
+ *     the comment joined the code on its two sides, where a real line break would part it.
  *   - A line left blank by a removed comment is dropped. Any other blank line is dropped unless it starts inside a
  *     range the reader marks as significant (a string, a here-document, a block scalar, a line after a shell
  *     continuation, the lines a line-scoped directive keeps); the empty line after a final line break is kept,
@@ -66,13 +68,14 @@ const endsLine = (text, at) =>
  * The lines of a text with its comments taken out.
  * @param {string} text - The file's text.
  * @param {{remove: {pos: number, end: number}[], significant: (lineStart: number) => boolean, blank: RegExp,
- *   join?: (before: string | undefined, after: string | undefined) => string}} options - The comments to take out
- *   (in file order, not overlapping); whether a blank line that starts at an offset must stay; what a blank line
- *   is; and what a comment between code on both sides, touched by no whitespace, becomes, from the characters on
- *   either side of it.
+ *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string}} options - The
+ *   comments to take out (in file order, not overlapping); whether a blank line that starts at an offset must stay;
+ *   what a blank line is; what a comment between code on both sides, touched by no whitespace, becomes, from the
+ *   characters on either side of it; and the mark left at the end of the line where such a comment held a line
+ *   break.
  * @returns {{pos: number, text: string}[]} The lines that stay, each with the offset its first character had.
  */
-export function exactLines(text, { remove, significant, blank, join = () => ' ' }) {
+export function exactLines(text, { remove, significant, blank, join = () => ' ', glued = '' }) {
   const lines = [];
   let line = { pos: 0, text: '', held: false };
   const copy = (from, to) => {
@@ -106,7 +109,9 @@ export function exactLines(text, { remove, significant, blank, join = () => ' ' 
       // WHY: a comment that opens its line leaves the indentation; what followed it starts there.
     } else if (endsLine(text, after)) line.text = trimmed;
     else if (broken) {
-      lines.push({ ...line, text: trimmed });
+      // WHY: touched by no whitespace, the comment joined the code on its two sides; a mark keeps that apart from a
+      // real line break.
+      lines.push({ ...line, text: touched ? trimmed : `${trimmed}${glued}` });
       line = { pos: after, text: '', held: true };
     } else if (touched) line.text = `${trimmed} `;
     else line.text += join(line.text.at(-1), text[after]);

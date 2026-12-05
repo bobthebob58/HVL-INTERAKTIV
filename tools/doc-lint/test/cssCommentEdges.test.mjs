@@ -64,6 +64,22 @@ describe('[DOC-016] CSS comments', () => {
     expect(same(before, '.a { color: red; }\n.b { color: blue; }\n')).toBe(true);
   });
 
+  it('[DOC-016] a comment over two lines that touches code on both sides is no space, so it is not a line break', () => {
+    // Arrange: in CSS `.a/*…*/.b` is one compound selector, and `.a` and `.b` on two lines are two
+    const pairs = [
+      ['.a/*\n*/.b { color: red; }\n', '.a\n.b { color: red; }\n'],
+      ['.card/* the card\n when hovered */:hover {}\n', '.card/* the card when hovered */\n:hover {}\n'],
+      ['.a/*\f*/.b { color: red; }\n', '.a\n.b { color: red; }\n'],
+      ['.a { width: calc(1px/*\n*/+ 2px); }\n', '.a { width: calc(1px\n+ 2px); }\n'],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same(before, after));
+    // Assert
+    expect(passing).toEqual([]);
+    expect(same('.a/* one\n two */.b {}\n', '.a/* three\n four */.b {}\n')).toBe(true);
+    expect(same('.a /*\n*/.b {}\n', '.a\n.b {}\n')).toBe(true);
+  });
+
   it('[DOC-016] a string and the whitespace that is code stay byte for byte', () => {
     const before = '.a::before { content: "a  b"; }\n.b  .c { color: red; }\n';
     expect(same(before, before.replace('a  b', 'a b'))).toBe(false);

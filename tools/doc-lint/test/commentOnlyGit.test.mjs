@@ -108,6 +108,21 @@ describe('[DOC-016] the comment-only proof compares the base with the last commi
     });
   });
 
+  it('[DOC-016] an added submodule pointer fails: it is no file whose comments can be compared', () => {
+    // Arrange: the pointer is committed, and its folder stands in the working tree as a checkout would leave it
+    const { root, base } = repository();
+    write(root, 'vendor/lib/.keep-folder', '');
+    git(root, 'update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},vendor/lib`);
+    git(root, 'commit', '--quiet', '--no-verify', '--message', 'submodule pointer');
+    // Act
+    const result = run(root, '--base', base);
+    // Assert
+    expect(result).toEqual({
+      code: 1,
+      lines: ['✗ vendor/lib: a submodule pointer (mode 160000): not proven to be comments only'],
+    });
+  });
+
   it('[DOC-016] a staged rename is refused by its new name only, not by the name it came from', () => {
     const { root, base } = repository();
     git(root, 'mv', 'src/page.css', 'src/site.css');

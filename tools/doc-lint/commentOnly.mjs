@@ -4,7 +4,7 @@
  *
  * Why: a change that rewrites comments across many files is safe only when nothing else moved. Reading hundreds of
  *      diffs by eye cannot show that; comparing each file's code tokens can, and a change it proves to be
- *      comments only needs no new run of the test suites (D-206).
+ *      comments only needs no new run of the slow test suites (D-206).
  * Spec: DOC-016
  * Invariants:
  *   - It compares the base with HEAD as git stores them (./lib/gitChanges.mjs), never the working tree or the
@@ -12,29 +12,43 @@
  *     are not committed, and when no file changed between the base and HEAD, since a pass would then prove
  *     nothing. Untracked files are not part of the commit and are not listed.
  *   - A modified source file passes when its code at the base and in HEAD is the same, comments that steer a tool
- *     counting as code; a test fixture must also keep its code on the same lines. Markdown that the server or a test
- *     reads as data is compared like code: only a note its readers drop may change. A document that code under
- *     apps/ or packages/ may read fails, naming that code; other documents are listed by name. The build-history
- *     check's allowance list, and each file named with `--allow`, is allowed and listed when the proof has no reader
- *     for it; a file it can read is always compared (./lib/changeVerdicts.mjs).
+ *     counting as code; a test fixture and YAML under content/ must also keep their code on the same lines. Markdown
+ *     that the server or a test reads as data is compared like code: only a note its readers drop may change. Other
+ *     documents are listed by name. A database migration fails whatever changed in it. The build-history check's
+ *     allowance list passes only when it shrank, and each file named with `--allow` is allowed and listed when the
+ *     proof has no reader for it; a file it can read is always compared (./lib/changeVerdicts.mjs).
  *   - Anything else fails: an added or deleted file (a rename is both), a changed file mode, a symbolic link, a
  *     submodule pointer, a file that is not UTF-8 text, JSON, an image, a kind without a reader.
+ *   - A pass names the tests the change may still affect: each changed document with the code under apps/ or
+ *     packages/ that names it (./lib/documentReaders.mjs), and the unit-test projects of the changed files
+ *     (./lib/testProjects.mjs). A few unit tests read comments or documents as text, so a step runs these.
+ *   - Every file name, project name and argument it prints has its control characters written out
+ *     (./lib/visibleText.mjs), so a name cannot split a line or print a line of its own.
  * Usage:
  *   npm run check:comment-only -- --base <commit> [--allow <path>]...
- *     Lists each problem and exits 1, or lists the changed documents and prints a summary and exits 0. `--allow`
- *     names a file that the change may touch without comparing, such as tools/doc-lint/pointerRecord.json or
- *     docs/site/index.html when a reworded comment is written there too; a leading ./ is dropped, a value ending in
- *     / allows the whole folder, and a value that matches no changed file is named in the output. It may be given
- *     more than once. Uncommitted changes, nothing changed, a file name that is not UTF-8 and any failure of git
- *     print one line that starts with ✗ and exit 1; a missing or wrong base, an `--allow` without a path or an
- *     unknown argument exits 2 with the usage.
+ *     Lists each problem and exits 1. Otherwise it lists the allowance list when it shrank, the allowed files and the
+ *     changed documents, prints a summary line that starts with ✓, then the heading "Code that names these documents
+ *     (run its tests):" with one line per document that code names, and "Run the unit tests of: …", and exits 0.
+ *     `--allow` names a file that the change may touch without comparing, such as tools/doc-lint/pointerRecord.json or
+ *     docs/site/index.html when a reworded comment is written there too; a leading ./ is dropped, a value ending in /
+ *     allows the whole folder, and a value that matches no changed file is named in the output. It may be given more
+ *     than once.
+ *     Uncommitted changes, nothing changed, a file name that is not UTF-8 and any failure of git print one line that
+ *     starts with ✗ and exit 1; a missing, repeated or wrong base, an `--allow` without a path or an unknown argument
+ *     exits 2 with the usage.
+ * Known limit: a document whose name the code builds from pieces or a pattern, reads by listing its folder, or names
+ *   only by a bare file name such as README.md while the folder comes from a module it imports, is not found among
+ *   the readers; its tests run on GitHub.
  * Collaborators: ./lib/gitChanges.mjs (what changed), ./lib/gitObjects.mjs (the files themselves),
- *   ./lib/changeVerdicts.mjs (each change), ./lib/documentReaders.mjs (documents that code reads).
+ *   ./lib/changeVerdicts.mjs (each change), ./lib/documentReaders.mjs (documents that code names),
+ *   ./lib/testProjects.mjs (the unit-test projects), ./lib/visibleText.mjs (names on one line).
  * Tests: tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,
  *   tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
  *   tools/doc-lint/test/commentOnlyData.test.mjs, tools/doc-lint/test/commentOnlyAllow.test.mjs,
  *   tools/doc-lint/test/commentOnlyMessage.test.mjs, tools/doc-lint/test/commentOnlyFixtures.test.mjs,
- *   tools/doc-lint/test/commentOnlyReadDocs.test.mjs
+ *   tools/doc-lint/test/commentOnlyReadDocs.test.mjs, tools/doc-lint/test/commentOnlyProjects.test.mjs,
+ *   tools/doc-lint/test/commentOnlyAllowance.test.mjs, tools/doc-lint/test/commentOnlyMigrations.test.mjs,
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs
  */
 import { fileURLToPath } from 'node:url';
 import { allowRules, compared, kindOf, modeProblem, sortChange } from './lib/changeVerdicts.mjs';
@@ -42,27 +56,43 @@ import { documentReaders } from './lib/documentReaders.mjs';
 import { changedFiles, refuseUncommitted, resolveCommit } from './lib/gitChanges.mjs';
 import { blobsOf, headFiles } from './lib/gitObjects.mjs';
 import { ArgumentError, GitRefusal } from './lib/gitRun.mjs';
+import { unitTestProjects } from './lib/testProjects.mjs';
+import { visible } from './lib/visibleText.mjs';
 
-/** The build-history check's allowance list, which a comment clean-up lowers in the same change. */
-export const ALLOWANCE_FILE = 'tools/doc-lint/build-history-allowance.json';
+export { ALLOWANCE_FILE } from './lib/changeVerdicts.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const USAGE = 'usage: npm run check:comment-only -- --base <commit> [--allow <path>]...';
+/** The id git gives the side of a change where the file is absent. */
+const ABSENT_ID = /^0+$/;
 
-/** The changed documents that code may read, found only when a document changed. */
-function readersOfDocuments(root, changes) {
+/** The tests a change may still affect: the code that names each changed document, and the unit-test projects. */
+function testsToRun(root, changes) {
+  const files = headFiles(root);
+  const read = (ids) => blobsOf(root, ids);
   const documents = changes.filter((change) => !modeProblem(change) && kindOf(change.path) === 'document');
-  if (documents.length === 0) return new Map();
-  return documentReaders(documents, headFiles(root), (ids) => blobsOf(root, ids));
+  const named = documents.length === 0 ? new Map() : documentReaders(documents, files, read);
+  const readers = documents
+    .filter(({ path }) => named.has(path))
+    .map(({ path }) => ({ document: path, code: named.get(path) }));
+  return {
+    readers,
+    projects: unitTestProjects(
+      changes.map(({ path }) => path),
+      files,
+      read,
+    ),
+  };
 }
 
 /**
  * Checks that every change between a base commit and HEAD is a change of comments only.
  * @param {{root: string, base: string, allowedData?: string[]}} options - The repository's folder, the base commit,
- *   and data files or folders (repository-relative; a folder ends in /) that the change may touch besides the
- *   allowance list.
- * @returns {{problems: {file: string, problem: string}[], documents: string[], compared: number,
- *   allowed: string[], unmatched: string[]}} The problems, the documents that changed, how many files were
- *   compared, the changed files that were allowed without comparing, and the `--allow` values that matched none.
+ *   and data files or folders (repository-relative; a folder ends in /) that the change may touch.
+ * @returns {{problems: {file: string, problem: string}[], documents: string[], readers: {document: string,
+ *   code: string[]}[], projects: string[], compared: number, allowed: string[], shrank: string[],
+ *   unmatched: string[]}} The problems; the documents that changed, and those that code names with that code; the
+ *   unit-test projects of the changed files; how many source files were compared; the changed files allowed without
+ *   comparing; the allowance list when it changed and only shrank; and the `--allow` values that matched none.
  * @throws {ArgumentError} When the base names no commit.
  * @throws {GitRefusal} When a tracked file has uncommitted changes, no file changed, git gives a name that is not
  *   UTF-8, or git fails.
@@ -73,30 +103,32 @@ export function commentOnlyProblems({ root, base, allowedData = [] }) {
   const changes = changedFiles(root, commit);
   if (changes.length === 0) {
     throw new GitRefusal(
-      `✗ no file changed between --base ${base} and HEAD: the proof has nothing to compare. Run it where the ` +
-        "step's commits are, with --base set to the commit the step started from",
+      `✗ no file changed between --base ${visible(base)} and HEAD: the proof has nothing to compare. ` +
+        "Run it where the step's commits are, with --base set to the commit the step started from",
     );
   }
   const allows = allowRules(allowedData);
-  const everyAllow = [...allows, ...allowRules([ALLOWANCE_FILE])];
-  const readersOf = readersOfDocuments(root, changes);
-  const verdicts = changes.map((change) => ({ change, ...sortChange(change, everyAllow, readersOf) }));
-  const toCompare = verdicts.filter((verdict) => verdict.compare);
+  const verdicts = changes.map((change) => ({ change, ...sortChange(change, allows) }));
+  const ids = verdicts
+    .filter((verdict) => verdict.compare)
+    .flatMap(({ change }) => [change.oldId, change.newId]);
   const blobs = blobsOf(
     root,
-    toCompare.flatMap(({ change }) => [change.oldId, change.newId]),
+    ids.filter((id) => !ABSENT_ID.test(id)),
   );
-  const result = { problems: [], documents: [], compared: toCompare.length, allowed: [], unmatched: [] };
+  const result = { problems: [], documents: [], compared: 0, allowed: [], shrank: [], unmatched: [] };
   for (const { change, document, allowed, problem, compare } of verdicts) {
     const found = compare ? compared(change, compare, blobs) : problem;
     if (document !== undefined) result.documents.push(document);
     if (allowed !== undefined) result.allowed.push(allowed);
+    if (compare === 'allowance' && found === undefined) result.shrank.push(change.path);
+    else if (compare !== undefined && compare !== 'allowance') result.compared += 1;
     if (found !== undefined) result.problems.push({ file: change.path, problem: found });
   }
   result.unmatched = allows
     .filter((allow) => !changes.some((change) => allow.covers(change.path)))
     .map((allow) => allow.value);
-  return result;
+  return { ...result, ...testsToRun(root, changes) };
 }
 
 /** The base and the allowed paths from the arguments, or the reason they cannot be read. */
@@ -104,8 +136,10 @@ function optionsOf(argv) {
   const options = { base: undefined, allow: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const [name, joined] = argv[index].startsWith('--') ? argv[index].split(/=(.*)/s) : [argv[index]];
-    if (name !== '--base' && name !== '--allow') return { error: `✗ unknown argument: ${argv[index]}` };
+    if (name !== '--base' && name !== '--allow')
+      return { error: `✗ unknown argument: ${visible(argv[index])}` };
     const value = joined ?? argv[++index];
+    if (name === '--base' && options.base !== undefined) return { error: '✗ --base is given twice' };
     if (name === '--base') options.base = value;
     else if (value === undefined || value.replace(/^(?:\.\/)+/, '') === '' || value.startsWith('-'))
       return { error: '✗ --allow needs a path' };
@@ -135,14 +169,19 @@ export function main(argv, root = ROOT, print = console.log) {
     print(USAGE);
     return 2;
   }
-  result.problems.forEach(({ file, problem }) => print(`✗ ${file}: ${problem}`));
-  result.unmatched.forEach((value) => print(`  --allow ${value} matched no changed file`));
+  const names = (paths) => paths.map(visible).join(', ');
+  result.problems.forEach(({ file, problem }) => print(`✗ ${visible(file)}: ${problem}`));
+  result.unmatched.forEach((value) => print(`  --allow ${visible(value)} matched no changed file`));
   if (result.problems.length > 0) return 1;
-  if (result.allowed.length > 0) print(`  allowed without comparing: ${result.allowed.join(', ')}`);
-  if (result.documents.length > 0) print(`  documents changed: ${result.documents.join(', ')}`);
+  if (result.shrank.length > 0) print(`  the allowance list only shrank: ${names(result.shrank)}`);
+  if (result.allowed.length > 0) print(`  allowed without comparing: ${names(result.allowed)}`);
+  if (result.documents.length > 0) print(`  documents changed: ${names(result.documents)}`);
   print(
     `✓ comment-only: ${result.compared} source files compared, ${result.documents.length} documents changed`,
   );
+  if (result.readers.length > 0) print('Code that names these documents (run its tests):');
+  result.readers.forEach(({ document, code }) => print(`  ${visible(document)}: ${names(code)}`));
+  if (result.projects.length > 0) print(`Run the unit tests of: ${names(result.projects)}`);
   return 0;
 }
 

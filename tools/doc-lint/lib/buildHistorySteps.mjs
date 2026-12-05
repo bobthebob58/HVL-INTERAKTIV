@@ -12,22 +12,32 @@
  *     «OIDC login step 12», «journey J1, step 13», «the runbook's step 14», a requirement's number such as
  *     «LTI-003 step 3»), or followed by «of» and a number or such a name («step 2 of 3», «step 2 of the LTI
  *     launch»); a step as the text of a link to a heading of the same document; a hyphenated step inside a name
- *     (after «#», «.», «/» or a hyphen, or with a hyphen and a word after it); and, in a text whose numbered
- *     procedure opens a line with step one and a colon, every line opened so.
+ *     (after «#», «.», «/» or a hyphen, or with a hyphen and a word after it); in a text whose numbered
+ *     procedure opens a line with step one and a colon, every line opened so; and a step no larger than the last
+ *     step of the procedure around it, hyphenated or not («the last step-2 restart» of a key rotation), where a
+ *     procedure is «(1)», «(2)» and on in its block or a Markdown ordered list whose item holds it
+ *     (./buildHistoryProcedures.mjs), unless a build cue (below, up to the decision number) stands beside it.
  *   - Of the rest, a step whose largest number is ten or more counts. A smaller one counts only when the words around
- *     it say it is a build step: a session label or «repair» just before it; «since» or a verb of building with «in»
- *     just before it; a trap, finding, fix, review or commit «of» it; just after it «review», a verb of building
- *     (builds, added, turned) or a part the build made (unit or integration tests, a bridge, a mapper); «of the
- *     repairs» (or review, build, clean-up) after it; a possessive after it, unless its block (a paragraph, list
- *     item, table row or whole comment) names a journey and none follows the possessive; a decision number in its bracket, before or after it; or the
- *     end of a bracket after a comma when the bracket names no document (a section sign, a numbered section or a
- *     link). Otherwise small numbers are mostly the steps of a described procedure, and precision comes before
- *     recall, so a bare present-tense verb after a small step («step 3 sets …») does not count.
+ *     it say it is a build step. The build cues: a session label or its possessive (`S6's step 3`, also written
+ *     out as «Session 6's») or «repair» just before it; «since» or a verb of building with «in» just before it; a
+ *     trap, finding, fix, review or commit «of» it; just after it «review», a verb of building (builds, added,
+ *     turned) or a part the build made (unit or integration tests, a bridge, a mapper); «of the repairs» (or review,
+ *     build, clean-up) after it; a decision number in its bracket, before or after it. The weaker cues, which a
+ *     procedure's own step may carry too: a possessive after it, unless its block (a paragraph, list item, table row
+ *     or whole comment) names a journey and none follows the possessive; or the end of a bracket after a comma when
+ *     the bracket names no document (a section sign, a numbered section or a link). Otherwise small numbers are
+ *     mostly the steps of a described procedure, and precision comes before recall, so a bare present-tense verb
+ *     after a small step («step 3 sets …») does not count.
  *   - A count of ten or more steps («took 39 steps», «all 85 steps») counts unless its sentence names a flow, a
  *     check, a gate or another procedure before it («the local gate (144 steps …)»).
- * Collaborators: ./buildHistoryForms.mjs (the only caller); ./buildHistorySessions.mjs uses DASH and UNITS.
- * Tests: tools/doc-lint/test/buildHistorySteps.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs
+ *   - Known limit: a build step below ten with none of the cues above passes («the final code of step 6»), since it
+ *     cannot be told from a step of a procedure the text describes; write the build's work in words there.
+ * Collaborators: ./buildHistoryForms.mjs (the only caller); ./buildHistorySessions.mjs uses DASH and UNITS;
+ *   ./buildHistoryProcedures.mjs (the procedure around a step).
+ * Tests: tools/doc-lint/test/buildHistorySteps.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
+ *   tools/doc-lint/test/buildHistoryProcedures.test.mjs
  */
+import { procedureLength } from './buildHistoryProcedures.mjs';
 
 /** A dash between the two numbers of a range, with an optional space on each side. */
 export const DASH = '\\s?[–—-]\\s?';
@@ -53,7 +63,8 @@ const PROCEDURES = new RegExp(
   `\\b(?:${FLOWS}|gates?|checks?|scripts?|tests?|suites?|workflows?|pipelines?|jobs?|guides?|recipes?|routines?)\\b`,
   'i',
 );
-const SESSION_BEFORE = /(?:(?<![\w./#-])S\d[»"”']?,?|\brepairs?)\s+$/i;
+const SESSION_BEFORE =
+  /(?:(?:(?<![\w./#-])S\d|\b(?:session|milestone)\s+\d)(?:['’]s\b)?[»"”']?,?|\brepairs?)\s+$/i;
 const BUILT_IN =
   /\b(?:since|until|(?:added|came|moved|changed|introduced|fixed|removed|written|built|done|made|landed|merged|renamed|widened|amended)\s+(?:in|with|by|during))\s+$/i;
 const BUILDS_AFTER =
@@ -95,21 +106,23 @@ function blockAround(text, index) {
   return text.slice(start, end);
 }
 
-/** True when the words around a step below ten say it is a build step. */
-function isSmallBuildStep(wide, after, block) {
+/** True when the words around a step say it is a build step, even beside a numbered procedure. */
+function hasBuildCue(wide, after) {
   const before = wide.slice(-40);
   if (SESSION_BEFORE.test(before) || BUILT_IN.test(before) || FOUND_IN.test(before)) return true;
   if (BUILDS_AFTER.test(after) || OF_THE_BUILD.test(after)) return true;
+  const bracket = openBracket(wide);
+  const rest = after.slice(0, Math.max(0, after.indexOf(')')));
+  return bracket !== null && /\bD-\d{3,4}\b/.test(bracket + rest);
+}
+
+/** True when a weaker cue, one a procedure's own step may carry too, says a step below ten is a build step. */
+function hasWeakCue(wide, after, block) {
   // WHY: a possessive is a build cue, but a journey's step takes one too, as in «step 2's share» of a journey's
   // poll; a journey named right after the possessive is then the build step's own work, as in «step 8's J2 test»
   if (POSSESSIVE.test(after)) return OWNS_JOURNEY.test(after) || !JOURNEY.test(block);
   const bracket = openBracket(wide);
-  if (bracket === null) return false;
-  const rest = after.slice(0, Math.max(0, after.indexOf(')')));
-  return (
-    /\bD-\d{3,4}\b/.test(bracket + rest) ||
-    (/,\s*$/.test(bracket) && /^\s*\)/.test(after) && !NAMES_DOCUMENT.test(bracket))
-  );
+  return bracket !== null && /,\s*$/.test(bracket) && /^\s*\)/.test(after) && !NAMES_DOCUMENT.test(bracket);
 }
 
 /** True when a hyphenated step is part of a name, or the step is the text of a link to a heading. */
@@ -146,9 +159,12 @@ export function stepsIn(text) {
     const opensLine = PROCEDURE_LINE.test(text.slice(lineStart, m.index));
     if (procedure && opensLine && /^\**[:.)]/.test(text.slice(end))) return false;
     const largest = Math.max(...m[0].match(/\d+/g).map(Number));
-    return (
-      largest >= 10 || /^steps?-/i.test(m[0]) || isSmallBuildStep(wide, after, blockAround(text, m.index))
-    );
+    const block = blockAround(text, m.index);
+    const cue = hasBuildCue(wide, after);
+    // WHY: «the last step-2 restart» of a key rotation numbered (1) to (3) is that rotation's own step, but
+    // «Fixed in step 2» beside a list that numbers (1) and (2) is still the build's.
+    if (!cue && largest <= procedureLength(text, m.index, block)) return false;
+    return largest >= 10 || /^steps?-/i.test(m[0]) || cue || hasWeakCue(wide, after, block);
   });
   return [...steps, ...stepCountsIn(text)].map((m) => ({ index: m.index, text: m[0] }));
 }

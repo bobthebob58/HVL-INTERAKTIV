@@ -1,17 +1,15 @@
 /**
  * Tests of the files the build-history scan reads (D-206): the specs' prose is read while their «Load in sessions»
- * row, which names the build sessions that load each section, is not; the generated conformance report is not read;
- * and the comments of the YAML files in content/ are read like any other comment.
+ * row, which names the build sessions that load each section, is not; of the generated conformance report only the
+ * blocks written by hand are read; and the comments of the YAML files in content/ are read like any other comment.
  *
  * Spec: DOC-015, DOC-016
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { makeRepo, problems, removeTempRepos } from './tempRepo.mjs';
+import { checkHistory as check, makeHistoryRepo as makeRepo, OVER } from './buildHistoryRepo.mjs';
+import { removeTempRepos } from './tempRepo.mjs';
 
 afterAll(removeTempRepos);
-
-const check = (root) => problems(root, 'build-history');
-const OVER = 'its allowance is 0: write the reason in words instead (DOC-015, DOC-016)';
 
 describe('[DOC-015] the specs', () => {
   it('[DOC-015] the prose of a spec is read, its «Load in sessions» row is not', () => {
@@ -38,18 +36,32 @@ describe('[DOC-015] the specs', () => {
 });
 
 describe('[DOC-015] the generated conformance report', () => {
-  it('[DOC-015] the report is not read, since its tool writes its run date again on every run', () => {
+  it('[DOC-015] only its blocks written by hand are read, since its tool writes the rest again on every run', () => {
     // Arrange
-    const row = '| Last automated run | 2026-12-04, commit `c1739f0298cd` (clean): 726 passed |\n';
+    const row = '| Last automated run | 2026-12-04, commit `c1739f0298cd` (clean): 726 passed |';
+    const report = [
+      '# WCAG 2.2 conformance report',
+      row,
+      '<!-- manual:start scope -->',
+      '**Status:** draft by the development team, 2026-11-05.',
+      '<!-- manual:end scope -->',
+      row,
+      '<!-- manual:start sc-1.1.1 -->',
+      '**Evaluated by HVL:** 2026-11-20, by the tester.',
+      '<!-- manual:end sc-1.1.1 -->',
+      '',
+    ].join('\n');
     const root = makeRepo({
-      'docs/accessibility/WCAG-CONFORMANCE-REPORT.md': `# WCAG 2.2 conformance report\n\n${row}`,
-      'docs/accessibility/notes.md': `# Notes\n\n${row}`,
+      'docs/accessibility/WCAG-CONFORMANCE-REPORT.md': report,
+      'docs/accessibility/notes.md': `# Notes\n\n${row}\n`,
     });
     // Act
     const found = check(root);
     // Assert
+    const dates = 'dates of when something was decided, written or checked';
     expect(found).toEqual([
-      `docs/accessibility/notes.md:3 has 1 dates of when something was decided, written or checked, ${OVER}; on lines 3`,
+      `docs/accessibility/WCAG-CONFORMANCE-REPORT.md:4 has 2 ${dates}, ${OVER}; on lines 4, 8`,
+      `docs/accessibility/notes.md:3 has 1 ${dates}, ${OVER}; on lines 3`,
     ]);
   });
 });

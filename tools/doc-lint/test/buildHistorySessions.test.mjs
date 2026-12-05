@@ -2,8 +2,9 @@
  * Tests of the session form of the buildHistory check (D-206): the third build session's label counts in the
  * phrasings real comments and documents use for it (after «since», «from», «in» or «as in», in a bracket with a
  * decision number or the progress log, beside another session's label or a date, before a verb or noun of the
- * build), while the storage service of the same name passes; and a guillemet quote that opens with a session label
- * or a date names an entry of the build's log, so it is read.
+ * build), while the storage service of the same name passes: a stored thing near it, a verb of storing right before
+ * «in» (kept, stored, saved, live) or of reading before «from» (reads, fetches), but not «kept from» or «as in» alone;
+ * and a guillemet quote that opens with a session label or a date names an entry of the build's log, so it is read.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -32,6 +33,10 @@ const COMMENTS = [
   ['/** an account their Feide login never reaches (S3 verification). */', ['S3']],
   ['/** Why: the S3 sharing route (PROD-006) is part of the `/api` surface */', ['S3']],
   ['/** coreRoutes — the registry of the S3 and S4 routes under `/api` */', ['S3', 'S4']],
+  ['// the behaviour kept from S3 still holds', ['S3']],
+  ['/** the rule stays as in S3 */', ['S3']],
+  ['// the wording was kept after S3', ['S3']],
+  ['// the wording comes from S3, and the rule was changed in S3', ['S3', 'S3']],
 ];
 
 const DOCUMENTS = [
@@ -63,6 +68,10 @@ const STORAGE = [
   "/** docker-compose.yml's S3 emulator (moto) keeps everything in memory; S3 gives both. */",
   '/** the database, Redis and S3 connections are encrypted; the S3 settings and their checks */',
   '/** the S3 store refuses unsafe names; An S3 access point is refused; revoke the S3 key */',
+  '// the uploads are kept in S3, and the backups are written to S3',
+  '// the H5P packages are kept in S3',
+  '// reads the package from S3, then fetches its thumbnail from S3',
+  '// the exported PDF is saved in S3 and deleted from S3 after a day',
 ];
 
 const STORAGE_DOCUMENTS = [
@@ -70,7 +79,9 @@ const STORAGE_DOCUMENTS = [
   '| F8 | Server ↔ S3 storage | Authored media |; IT: monitor S3 and clamd separately.',
   'Production accepts AWS S3 only in listed EEA regions; create the buckets with the S3 provider.',
   '## S3: object storage\n\nThe bucket is made at start.',
-  'Quoted samples, an activity\'s owner, «S3» the storage service, "S4 gate" in quotes.',
+  "An activity's owner, and «S3» as the storage service's name in a heading.",
+  'The attachments stored in S3 are scanned; the thumbnails live in S3 too.',
+  'The nightly dumps are kept in S3 for a month; the exports are read back from S3.',
 ];
 
 describe('[DOC-016] the third build session in a comment', () => {

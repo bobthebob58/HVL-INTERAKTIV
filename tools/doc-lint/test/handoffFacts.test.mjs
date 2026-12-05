@@ -2,9 +2,10 @@
  * Tests that the figures the hand-off documents state agree with the files they come from (D-180, as reduced by
  * D-206): the README's requirement count; the hand-off index's decision, question and residual ranges and its count of
  * accessibility verdicts; the dates the audit exceptions end; and every file and folder the hand-off documents name.
- * Each rule is also shown to fail on a changed copy of a real document.
+ * Each rule is also shown to fail on a changed copy of a real document, and the rules the hand-off pages keep under
+ * the writing rules for a first-time reader name the problem they find.
  *
- * Spec: NFR-004
+ * Spec: NFR-004, DOC-016
  */
 import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -122,5 +123,39 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     const total = requirementTotal(matrix.replace('| tested |', '| deferred | 0 | 0 | 2 | 2 |\n| tested |'));
     // Assert
     expect(total).toBe(requirementTotal(matrix) + 2);
+  });
+});
+
+describe('[DOC-016] each rule the hand-off pages keep names its problem on a changed copy', () => {
+  it.each([
+    [
+      'the brief’s end date of an exception',
+      'brief',
+      /2027-01-31/g,
+      '2099-01-01',
+      'brief: names no end date 2027-01-31',
+    ],
+    [
+      'the index’s question range, left out',
+      'index',
+      /Q1–Q\d+/g,
+      'the questions',
+      'names no range of open questions',
+    ],
+    [
+      'an end date moved away from its package',
+      'index',
+      /\*\*2027-03-27\*\*(?<rest>[^]*)$/,
+      '**The second date**$<rest>\n\nThe second date is 2027-03-27.\n',
+      'index: names no end date 2027-03-27 beside image-size',
+    ],
+  ])('[DOC-016] a changed copy names the problem with %s', (_what, doc, pattern, replacement, expected) => {
+    // Arrange
+    const docs = real();
+    expect(docs[doc]).toMatch(pattern);
+    // Act
+    const problems = allProblems({ ...docs, [doc]: docs[doc].replace(pattern, replacement) });
+    // Assert
+    expect(problems).toContainEqual(expect.stringContaining(expected));
   });
 });

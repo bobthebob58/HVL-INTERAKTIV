@@ -7,14 +7,15 @@
  *      comment-only proof must take out only the comments Docker ignores (D-206).
  * Spec: DOC-016
  * Invariants:
- *   - Dockerfile: a line whose first character after spaces and tabs is `#` is a comment. One of the form BuildKit
- *     reads as a parser directive (`^#\s*([a-zA-Z][a-zA-Z0-9]*)\s*=\s*(.+?)\s*$`, any case, spaces around `=`) is
- *     a directive wherever it stands, and code; a file with an `escape` directive is one piece, since it changes
- *     how every continued line is joined.
- *   - BuildKit reads parser directives only at the top of the file: the first comment, blank line or instruction
- *     that is not a directive ends them. A comment or blank line put above a directive, or taken from above one, can
- *     therefore turn it off or on. So every comment and blank line from the top of the file down to the last line of
- *     a directive's form before the first instruction is code; a comment below that line may change freely.
+ *   - Dockerfile: a line whose first character after spaces and tabs is `#` is a comment.
+ *   - BuildKit reads parser directives only in the block of lines at the top of the file that have a directive's form
+ *     (`^#\s*([a-zA-Z][a-zA-Z0-9]*)\s*=\s*(.+?)\s*$`, any case, spaces around `=`): the first comment, blank line
+ *     or instruction that has not that form ends the block. The lines of that block are directives, and code; a line
+ *     of the same form below it is a plain comment (`plain`) that may change freely. A line put above the block, or
+ *     taken from it, changes which lines are in it, and so the code. A file whose top block holds an `escape`
+ *     directive is one piece, since it changes how every continued line is joined. BuildKit ends the block at a key
+ *     it does not know, but the keys it knows change between its versions, so every line of the block stays code:
+ *     the unknown key's line and each line of a directive's form after it. That only makes the proof stricter.
  *   - A line ending in `\` (then only spaces or tabs) continues its instruction; the lines that follow it are
  *     significant, and a comment line among them is kept as code.
  *   - Here-documents: a word `<<NAME`, `<<-NAME`, `<<'NAME'` or `<<"NAME"` in a RUN, COPY or ADD instruction opens
@@ -46,18 +47,18 @@ const linesOf = (text) => {
 /**
  * Reads a Dockerfile.
  * @param {string} text - The file's text.
- * @returns {{comments: {pos: number, end: number, single: boolean, keep: boolean, directive?: boolean}[],
- *   ranges: [number, number][], unsure: boolean}} The comment lines (`keep` for one inside a continued
- *   instruction, `directive` for a parser directive), the ranges of significant line starts, and whether the
- *   file must be one piece.
+ * @returns {{comments: {pos: number, end: number, single: boolean, keep: boolean, directive: boolean,
+ *   plain: boolean}[], ranges: [number, number][], unsure: boolean}} The comment lines (`keep` for one inside a
+ *   continued instruction, `directive` for a parser directive in the top block, `plain` for a line of that form
+ *   below it), the ranges of significant line starts, and whether the file must be one piece.
  */
 export function readDockerfile(text) {
   const comments = [];
   const ranges = [];
   let unsure = false;
   let [continued, instruction, body] = [false, '', null];
-  // WHY: the offset of the first instruction, which ends the lines where BuildKit looks for parser directives.
-  let top = -1;
+  // WHY: true while every line so far has a parser directive's form, the only place BuildKit reads one.
+  let top = true;
   const waiting = [];
   for (const { start, text: line } of linesOf(text)) {
     const mark = () => ranges.push([start, start + 1]);
@@ -69,14 +70,16 @@ export function readDockerfile(text) {
     const trimmed = line.replace(/^\s+/, '');
     if (continued) mark();
     if (trimmed.startsWith('#')) {
-      const directive = PARSER_DIRECTIVE.test(trimmed);
-      unsure ||= directive && /^#\s*escape\s*=/i.test(trimmed);
+      const form = PARSER_DIRECTIVE.test(trimmed);
+      top &&= form;
+      unsure ||= top && /^#\s*escape\s*=/i.test(trimmed);
       const pos = start + line.length - trimmed.length;
-      comments.push({ pos, end: start + line.length, single: true, keep: continued, directive });
+      const plain = form && !top;
+      comments.push({ pos, end: start + line.length, single: true, keep: continued, directive: top, plain });
       continue;
     }
+    top = false;
     if (trimmed === '') continue;
-    if (top < 0) top = start;
     if (!continued) instruction = trimmed.split(/\s/)[0].toUpperCase();
     for (const word of trimmed.split(/\s+/).filter((part) => part.includes('<<'))) {
       const heredoc = HEREDOC.exec(word);
@@ -86,16 +89,7 @@ export function readDockerfile(text) {
     continued = /\\[ \t]*$/.test(line);
     if (!continued) body = waiting.shift() ?? null;
   }
-  keepTop(comments, ranges, top < 0 ? text.length : top);
   return { comments, ranges, unsure: unsure || body !== null || waiting.length > 0 };
-}
-
-/** Keeps every comment and blank line down to the last parser directive above the first instruction as code. */
-function keepTop(comments, ranges, top) {
-  const last = comments.findLast((comment) => comment.directive && comment.pos < top);
-  if (last === undefined) return;
-  for (const comment of comments) if (comment.pos <= last.pos) comment.keep = true;
-  ranges.push([0, last.pos + 1]);
 }
 
 /**

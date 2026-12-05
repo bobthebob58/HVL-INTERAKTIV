@@ -11,12 +11,10 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { lowerAllowance } from '../historyAllowance.mjs';
 import { ALLOWANCE_FILE } from '../lib/buildHistoryAllowance.mjs';
 import { ENTRY_PAGES, historyCounts } from '../lib/buildHistoryScan.mjs';
-import { GOOD_HEADER, makeRepo, problems, removeTempRepos } from './tempRepo.mjs';
+import { checkHistory as check, makeHistoryRepo as makeRepo, OVER } from './buildHistoryRepo.mjs';
+import { GOOD_HEADER, removeTempRepos } from './tempRepo.mjs';
 
 afterAll(removeTempRepos);
-
-const check = (root) => problems(root, 'build-history');
-const OVER = 'its allowance is 0: write the reason in words instead (DOC-015, DOC-016)';
 // WHY: the check reads this file too, so the history samples are put together here and never written out whole.
 const STEP = ['step', '62'].join(' ');
 const SESSION = ['Session', '6'].join(' ');

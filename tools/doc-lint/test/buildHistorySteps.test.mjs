@@ -1,9 +1,10 @@
 /**
  * Tests of the build step numbers the buildHistory check counts (D-206): a step after the name of a flow or a
  * requirement's number passes only when it is that flow's step, and a step below ten counts when the words around it
- * say it is a build step (a decision number in its bracket, «since», a possessive outside a journey's block, a verb
- * of building or a part the build made, a trap or finding of it, the end of a bracket after a comma, the repairs it
- * belongs to), while the steps of a described procedure and of a journey still pass.
+ * say it is a build step (a session's possessive before it, a decision number in its bracket, «since», a possessive
+ * outside a journey's block, a verb of building or a part the build made, a trap or finding of it, the end of a
+ * bracket after a comma, the repairs it belongs to), while the steps of a described procedure and of a journey still
+ * pass.
  *
  * Spec: DOC-015, DOC-016
  */
@@ -53,6 +54,9 @@ describe('[DOC-016] a build step below ten', () => {
     ["// server's refusals say nothing a retry could change (trap (a) of step 3).", ['step 3']],
     ['// then review the diff and the step 3 unit tests that read the files', ['step 3']],
     ['/** (step 3 sets it with the bridge, for learners only: D-115, Q18) */', ['step 3']],
+    ["// S6's step 3 sets the header", ['step 3']],
+    ["// Session 6's step 3 sets the header; milestone 5's step 2 reads it", ['step 3', 'step 2']],
+    ['/** In S5’s step 2 the picker warns. */', ['step 2']],
   ])('[DOC-016] counts %j', (text, expected) => {
     expect(steps(text, 'comment')).toEqual(expected);
   });
@@ -68,6 +72,23 @@ describe('[DOC-016] a build step below ten', () => {
     '// stop the nodes, restore (section 6, steps 1–5), start',
     '// the API takes the ltik as a header (LTI-003 step 3, D-050)',
   ])('[DOC-016] lets the procedure step in %j pass', (text) => {
+    expect(steps(text, 'comment')).toEqual([]);
+  });
+});
+
+describe('[DOC-016] a decision number in the bracket of a step below ten', () => {
+  it.each([
+    ['// (step 3, D-115)', ['step 3']],
+    ['/** the bridge (D-115: step 3 reads it) */', ['step 3']],
+  ])('[DOC-016] makes it a build step in %j', (text, expected) => {
+    expect(steps(text, 'comment')).toEqual(expected);
+  });
+
+  it.each([
+    '// (step 3 reads it), as D-115 says',
+    '// (D-115) step 3 reads the nonce',
+    '// (see step 3 below)',
+  ])('[DOC-016] outside its bracket, or missing, leaves it a procedure step in %j', (text) => {
     expect(steps(text, 'comment')).toEqual([]);
   });
 });

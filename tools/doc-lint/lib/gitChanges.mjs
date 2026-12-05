@@ -14,13 +14,17 @@
  *   - `refuseUncommitted` refuses while a tracked file has changes that are not committed, staged or not, so a
  *     person never takes the result for the working tree they see. A staged rename is named by its new name.
  *   - A file name that is not valid UTF-8 is a `GitRefusal`, as is any failure of git (./gitRun.mjs). A base that
- *     names no commit is an `ArgumentError`.
+ *     names no commit is an `ArgumentError`, whose message writes the base's control characters out
+ *     (./visibleText.mjs), so a value with a line break cannot print a line of its own.
  *   - SECURITY: a base that starts with a dash is refused before git sees it, so it cannot reach git as an option.
- * Collaborators: ./gitRun.mjs (running git); ../commentOnly.mjs (the only caller).
+ * Collaborators: ./gitRun.mjs (running git), ./visibleText.mjs (the base in a message); ../commentOnly.mjs (the
+ *   only caller).
  * Tests: tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
- *   tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs
+ *   tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs
  */
 import { ArgumentError, GitRefusal, git, shownName, splitFields, utf8Text } from './gitRun.mjs';
+import { visible } from './visibleText.mjs';
 
 /**
  * The full name of the commit a name gives.
@@ -31,7 +35,7 @@ import { ArgumentError, GitRefusal, git, shownName, splitFields, utf8Text } from
  * @throws {GitRefusal} When git fails for another reason, such as a folder that is no repository.
  */
 export function resolveCommit(root, name) {
-  const refused = new ArgumentError(`✗ --base ${name} does not name a commit`);
+  const refused = new ArgumentError(`✗ --base ${visible(String(name))} does not name a commit`);
   // SECURITY: a value that starts with a dash would reach git as an option, not as a name.
   if (typeof name !== 'string' || name === '' || name.startsWith('-')) throw refused;
   try {
@@ -79,7 +83,7 @@ export function refuseUncommitted(root) {
  */
 export function changedFiles(root, commit) {
   const args = ['diff', '--raw', '-z', '--no-abbrev', '--no-renames', '--no-relative', '--no-ext-diff'];
-  const fields = splitFields(git(root, [...args, '--ignore-submodules=none', commit, 'HEAD']));
+  const fields = splitFields(git(root, [...args, '--ignore-submodules=none', commit, 'HEAD', '--']));
   const changes = [];
   for (let index = 0; index + 1 < fields.length; index += 2) {
     const [oldMode, newMode, oldId, newId, status] = fields[index].toString('latin1').slice(1).split(' ');

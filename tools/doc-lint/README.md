@@ -19,7 +19,7 @@ tagged with the requirement it enforces.
 | `deviations` | DOC-010 | a `SPEC-DEVIATION:` naming a decision that `docs/DECISIONS.md` does not have |
 | `leftovers` | DOC-013 | a `TODO:` without a requirement such as `(UD-012)` or a URL (a build session is not a reference); commented-out code |
 | `content-guides` | DOC-014 | a folder in `content/` without a README |
-| `build-history` | DOC-015, DOC-016 | build history (who asked, a session, step or pull request number, the day something was decided) or a private link in an entry page, or more of it in another file than its allowance; an allowance left higher than the file's count |
+| `build-history` | DOC-015, DOC-016 | build history (the owner credited with a request or decision, a build session label, a step or pull request number; in code comments also a date that says when something was decided or built, and a comment that holds only a decision number) or a private claude.ai link, in an entry page, or more of it in another file than its allowance; an allowance left higher than the file's count |
 
 `checkCommitMessage.mjs` (DOC-011) runs from the `commit-msg` hook: Conventional Commit header, and a
 `Refs:` footer with known IDs on `feat` and `fix` commits.
@@ -46,19 +46,50 @@ Output lines look like `✗ apps/server/src/x.ts:12 [DOC-002 export-docs] export
 
 ## Build history and the comment-only proof
 
-**What the check refuses.** Documents and comments are read by people who did not follow the build, so they say
-what the code does now and why, in words (`DOC-015`, `DOC-016`). The `build-history` check counts five forms in code
-comments and in Markdown documents: a decision credited to the owner, a build session label, a build step number, a
-pull request number and, in code comments, a date that says when something was decided or built. It also counts a
-comment that holds only a decision number, and a private claude.ai link anywhere. Quoted or code-formatted samples,
-an activity's owner, «S3» the storage service, the numbered steps of a described flow and a date the code needs (a
-deadline, an example) do not count. `PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the
-specs and the generated files are history documents and are not read.
+**Why.** Documents and comments are read by people who did not follow the build, so they say what the code does now
+and why, in words (`DOC-015`, `DOC-016`). The build's history belongs in `PROGRESS.md` and `docs/DECISIONS.md`.
 
-**The allowance list.** The entry pages (the README files a newcomer opens first, the hand-off index and the meeting
-brief) may hold none. Every other file may hold at most the count per form that
-`tools/doc-lint/build-history-allowance.json` gives it; the list was written from the counts the day the check came,
-and the comment clean-up lowers it folder by folder until it is empty.
+**What the build-history check reads.** It runs in `npm run doc:lint` as the `buildHistory` check. It reads the
+comments of every code file under `apps`, `packages`, `tools`, `deploy`, `.github`, `.devcontainer` and `content`,
+and of the code files at the root, but never strings, regular expressions or comments that steer a tool. It reads
+every Markdown file in those folders, in `docs` and `.claude/skills`, and at the root. It leaves out the documents
+whose purpose is the build's history (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`) and
+the generated `docs/TRACEABILITY.md`, `docs/site/` and `docs/api/`. In a spec it skips only the «Load in sessions»
+row, which names the build session that loads each section; in the generated WCAG conformance report it reads only
+the blocks people write between its `manual:start` and `manual:end` markers.
+
+**What it counts.** Seven forms:
+
+- the repository owner credited with a decision or a request: the owner's possessive before a noun of deciding
+  («at the owner's request», «the owner's later decision»), or the owner as the subject of a verb of deciding
+  (decided, asked, approved, merged) or of a past-tense verb of acting on the project (made, set, deleted, moved,
+  changed, wrote, tried and the like), also with one adverb such as «also» or «later» before the verb
+  («the owner made them public», «the owner also tried the app»). The list of verbs is closed and leaves out what an
+  activity's owner does in the app (listed, accepted, published, archived, shared). The same words pass where they
+  are not the past tense («can the owner set …», «the owner kept as co-author»), where «owner» is part of another
+  word («co-owner») or opens a wrapped line, and in a rule of the present such as «the owner's merge approves it»;
+- a build session label (`S6`, `Session 6`). `S3` is also the storage service: it is read as storage when a storage word
+  stands in its clause (a bucket, MinIO, moto, an endpoint), or when a thing is kept in S3 or read from it;
+- a build step number. A number of ten or more counts unless it follows the name of a flow or procedure; a smaller
+  one counts only beside a build cue (a session label, «fixed in», «review», a decision number). The numbered steps
+  of a procedure pass;
+- this project's pull request numbers and links. Another project's passes when that project, or «upstream», is named
+  just before it or alone in a bracket after it;
+- a date that says when something was decided, written or checked. A deadline, an end date, a date still to come, a
+  release date, an example or a timestamp passes;
+- a comment that holds nothing but a decision number;
+- a link to a private claude.ai page (an artifact, a session, a chat, a share or a project), anywhere.
+
+Code shown as code is a sample and passes: a backtick span, or a fenced block tagged with a programming, shell, data
+or diagram language (mermaid included). An untagged fence, or one tagged as text, is prose and is read. Text in
+quotes or guillemets is a sample only in the files that describe the check: `docs/DOCUMENTATION-STANDARD.md`,
+`CLAUDE.md`, this README, the step skill and the check's own sources and tests.
+
+**The allowance list.** The six entry pages (`README.md`, `apps/server/README.md`, `apps/web/README.md`,
+`docs/assurance/README.md`, `docs/handoff/README.md` and `docs/handoff/meeting-brief.md`) may hold none, and each must
+exist. Every other file is held to exactly its count per form in `tools/doc-lint/build-history-allowance.json`, above
+or below. The comment clean-up lowers the list folder by folder until it is empty. A file or form named twice, or a
+list that is not valid JSON, fails with one line.
 
 | When the check says | Do this |
 |---|---|
@@ -67,13 +98,59 @@ and the comment clean-up lowers it folder by folder until it is empty.
 | «is an entry page and may not have an allowance» | Remove the page from the list; an entry page is held to none |
 | «no longer exists» | Remove the file from the list (`npm run doc:history-allowance` does it) |
 
-**The comment-only proof.** `npm run check:comment-only -- --base <commit>` compares each source file changed since
-the base commit with its version there, after removing the comments, and fails when anything but a comment changed.
-A comment that steers a tool (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the
-like) counts as code. Changed Markdown files are listed as documents; the allowance list, and a file named with
-`--allow`, is allowed without comparing; anything else (an added, removed or renamed file, a changed file mode, JSON,
-an image) fails. A change it passes needs no new run of the test suites here, because the code they run is the same;
-GitHub still runs everything on the pull request (D-206).
+Known limits of the check. It judges words, not meaning:
+
+- a number raised by hand together with the same amount of new history passes; only review catches it, so never
+  raise one;
+- an S3 with none of the cues above, such as «the S3 server», is read as the storage service, even where it names
+  the session;
+- «the owner» before a counted past-tense verb counts even where it means an activity's owner, so write
+  «the activity's owner» there; the perfect tense («once the owner has made …») is not counted;
+- the owner form misses a past-tense verb outside its lists («the owner listed»), one followed by a preposition
+  («the owner put in a request»), and a noun of deciding after a describing word that ends in a single «s»
+  («the owner's settings decision»), which it reads as a verb;
+- a step numbered below ten without a build cue nearby passes, and a journey's steps where the journey is not named
+  can be misread either way.
+
+**The comment-only proof.** Whoever does a comment clean-up step commits it, then runs
+`npm run check:comment-only -- --base <commit>`. It proves that the last commit changed only comments since the base:
+
+- It reads both commits as git stores them, never the working tree. It refuses to run while a tracked file has
+  uncommitted changes, and when nothing changed.
+- Each changed file is read by the reader for its kind, and its code, with the prose comments taken out, must be the
+  same at both commits. TypeScript and JavaScript use TypeScript's own scanner. CSS, Prisma, shell scripts, YAML,
+  Dockerfiles, `.dockerignore`, `.env.example` and SQL have readers of their own, which keep the code byte for byte.
+  SQL is read as PostgreSQL's lexer reads it (`--` and nested block comments; strings, escape strings, quoted
+  identifiers and dollar quotes kept whole).
+- These count as code: a comment that steers a tool (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`,
+  `@vitest-environment`, a Dockerfile parser directive at the top) and the lines a line-scoped directive reaches; a
+  CSS comment glued to code on both sides; an SQL block comment between two strings, which stops PostgreSQL joining
+  them. Test fixtures and YAML under `content/` also keep every code line on its line number, because their readers
+  report problems by line. Markdown under `content/` or in fixtures is read as data and compared like code.
+- Where a reader cannot be sure (a string left open, an SQL string that continues an escape string, a YAML comment
+  whose removal would change the data), it compares the whole text, so any change there fails.
+- It fails an added, deleted or renamed file, a changed file mode, a link, a submodule pointer, a file that is not
+  UTF-8 text, JSON, an image, a kind it has no reader for, any change to a database migration (a migration that has
+  run must never change), and an allowance list that rose against the base.
+- `--allow <path>` lets a named file, or a folder written with a final `/`, change without comparing, but only when
+  the proof has no reader for it; a file it can read is always compared.
+
+On a pass it prints the shrunk allowance list, the allowed files and the changed documents, a summary line that
+starts with ✓, then «Code that names these documents (run its tests):» with each changed document and the code under
+`apps/` or `packages/` that names it, and «Run the unit tests of: …» with the unit-test projects of the changed files.
+The step runs those tests, because a few unit tests read comments or documents as text. Every name it prints has its
+control characters written out, so a name cannot split a line. It exits 0 on a pass, 1 on a problem or a refusal,
+and 2 with the usage on wrong arguments. A change it passes needs no new run of the integration and browser suites
+here; GitHub still runs everything on the pull request (D-206).
+
+Known limits of the proof:
+
+- a document whose name the code builds from pieces, matches with a pattern, finds by listing its folder, or names
+  only as `README.md` while the folder comes from an imported module, is not found among its readers; its tests run
+  on GitHub;
+- some comment changes fail although they are harmless: re-wrapping an SQL block comment that sits between code on
+  one line, removing a CSS comment that holds a line break and touches code on both sides (even where one side is a
+  bracket), and adding or removing a comment line in a TypeScript module under `fixtures/`. These fail safe.
 
 ## The papers' pointers to a file and line
 
@@ -146,11 +223,14 @@ held.
 | `test/sourcePointers.test.mjs`, `test/sourcePointerEdges.test.mjs`, `test/sourcePointerRecording.test.mjs`, `test/sourcePointerForms.test.mjs`, `test/sourcePointerCommands.test.mjs`, `test/pointerRepo.mjs` | Check them on small example trees (finding and fixing; the edges the reviews found; what is recorded, kept and dropped; the forms a pointer may be written in; the commands), and that every pointer in this repository's papers points at its recorded text; the helper builds the trees |
 | `test/tempRepo.mjs` | Builds the small example trees the tests lint |
 | `test/ciWorkflow.test.mjs` | Checks that CI runs every gate of `NFR-004`, and that its `--done-through` is the last session `PROGRESS.md` marks ✅ (`DOC-004`) |
-| `test/journeyDeviations.test.mjs` | Checks that the journeys the end-to-end tests cover only in part (J1's split, J5's promotion) are decided in D-101 and cited by their tests, the picker's code, spec 02's code map and the runbook (`DOC-010`), and that the Evaluator Guide's `npm run test:e2e` row names every end-to-end test file (`DOC-004`) |
-| `checks/buildHistory.mjs`, `lib/buildHistoryScan.mjs`, `lib/buildHistoryForms.mjs`, `lib/buildHistorySamples.mjs`, `lib/buildHistoryDates.mjs`, `lib/buildHistoryAllowance.mjs` | The build-history check: the files it reads; the forms it counts; the quoted and code-formatted samples it skips; the dates in a comment that say when; the allowance list's rules (`DOC-015`, `DOC-016`, D-206) |
+| `test/journeyDeviations.test.mjs` | Checks the records of the user journeys the end-to-end tests do not run whole (`DOC-010`): D-101 records J1's split and J5's promotion, and the tests it names exist; D-201 ends J1's split, and the picker's «Lag ny aktivitet» (create a new activity) test exists; the picker's code, the J1 tests and spec 02's code map keep D-101's deviation for the content bank alone; the runbook holds the J5 promotion its test cites. Also checks that the Evaluator Guide's `npm run test:e2e` row names every end-to-end test file (`DOC-004`) |
+| `checks/buildHistory.mjs`, `lib/buildHistoryScan.mjs`, `lib/buildHistoryReading.mjs`, `lib/buildHistorySamples.mjs`, `lib/buildHistoryForms.mjs`, `lib/buildHistoryOwner.mjs`, `lib/buildHistorySessions.mjs`, `lib/buildHistoryStorage.mjs`, `lib/buildHistorySteps.mjs`, `lib/buildHistoryProcedures.mjs`, `lib/buildHistoryPullRequests.mjs`, `lib/buildHistoryDates.mjs`, `lib/buildHistoryAllowance.mjs`, `lib/buildHistoryAllowanceFile.mjs` | The build-history check: the files it reads and which part of each; the quoted and code-formatted samples it skips; the forms it counts (the owner, sessions and S3 the storage service, steps and the numbered procedures whose steps pass, pull requests, dates); the allowance list's rules, and the refusal of a list that cannot be read (`DOC-015`, `DOC-016`, D-206) |
 | `historyAllowance.mjs`, `build-history-allowance.json` | `npm run doc:history-allowance`, which lowers the list to today's counts; and the list, per file and form |
-| `commentOnly.mjs`, `lib/gitChanges.mjs` | `npm run check:comment-only`: what git says changed since the base, and the comparison of each file's code |
-| `lib/sourceComments.mjs`, `lib/scriptComments.mjs`, `lib/delimitedComments.mjs`, `lib/hashComments.mjs`, `lib/commentDirectives.mjs` | The comment readers both tools share: TypeScript and JavaScript with TypeScript's own parser; CSS and Prisma; shell, YAML and Dockerfiles; and which comments steer a tool |
-| `test/buildHistoryForms.test.mjs`, `test/buildHistoryDates.test.mjs`, `test/buildHistoryAllowance.test.mjs`, `test/buildHistoryEdges.test.mjs`, `test/buildHistoryCheck.test.mjs` | Check the forms and what they let pass, the dates, the allowance rules, the edges the reviews found, and the check on small example trees and on this repository |
-| `test/commentOnly.test.mjs`, `test/commentOnlyEdges.test.mjs`, `test/commentOnlyRepo.mjs`, `test/sourceComments.test.mjs`, `test/sourceCommentKinds.test.mjs`, `test/scriptCommentEdges.test.mjs`, `test/hashCommentEdges.test.mjs`, `test/commentDirectives.test.mjs` | Check the proof on small git repositories (the helper builds them) and the comment readers on each kind of file |
+| `commentOnly.mjs`, `lib/gitChanges.mjs`, `lib/gitObjects.mjs`, `lib/gitRun.mjs` | `npm run check:comment-only`: what git says changed since the base, the files read from git's objects, and running git (names that are not UTF-8, refusals) |
+| `lib/changeVerdicts.mjs`, `lib/codeDifference.mjs`, `lib/allowanceRise.mjs`, `lib/dataMarkdown.mjs` | The verdict on each change (kinds, migrations, `--allow`, code kept on its line in fixtures and `content/` YAML); the message that names where the code differs; the allowance list that may only shrink; which Markdown is data |
+| `lib/documentReaders.mjs`, `lib/testProjects.mjs`, `lib/visibleText.mjs` | What a pass lists: the code that names each changed document, and the unit-test projects of the changed files; names written out so they stay on one line |
+| `lib/sourceComments.mjs`, `lib/codeView.mjs`, `lib/exactView.mjs`, `lib/directiveReach.mjs`, `lib/commentDirectives.mjs` | The comments both tools share (`commentsOf` for the build-history check) and the view the proof compares: the reader for each kind, the exact text of files read by line, the reach of line-scoped directives, and which comments steer a tool |
+| `lib/scriptComments.mjs`, `lib/delimitedComments.mjs`, `lib/shellComments.mjs`, `lib/shellHeredocs.mjs`, `lib/yamlComments.mjs`, `lib/dockerComments.mjs`, `lib/envComments.mjs`, `lib/sqlComments.mjs` | The readers: TypeScript and JavaScript; CSS and Prisma; shell scripts and their here-documents; YAML (whole when removing comments would change its data); Dockerfiles and `.dockerignore`; `.env.example`; SQL as PostgreSQL reads it |
+| `test/buildHistory*.test.mjs` | Check the forms and what they let pass (the owner and its verbs, sessions and storage, steps, pull requests and upstream projects, dates, links), the documents and samples read, the allowance rules, the edges the reviews found, and the check on small example trees and on this repository |
+| `test/commentOnly*.test.mjs`, `test/commentOnlyRepo.mjs`, `test/sourceComments*.test.mjs`, `test/sourceCommentKinds.test.mjs`, `test/*CommentEdges.test.mjs`, `test/commentDirectives.test.mjs`, `test/directiveScope.test.mjs`, `test/scriptSoundness.test.mjs`, `test/envComments.test.mjs`, `test/sqlComments.test.mjs`, `test/dataMarkdown.test.mjs` | Check the proof on small git repositories (the helper builds them), its output and its arguments, and each comment reader on its kind of file |
 | `test/handoffFacts.test.mjs`, `test/handoffFacts.mjs` | Checks that the README's count of requirements, the hand-off index's ranges of decisions, questions, residuals and accessibility verdicts, and the audit exceptions' end dates in the index and the meeting brief match their sources, and that every file the hand-off documents name exists (`NFR-004`, D-180, D-206) |
