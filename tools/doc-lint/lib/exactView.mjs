@@ -11,8 +11,9 @@
  *     line (after the indentation) leaves the indentation; one that ends its line leaves the line right-trimmed;
  *     one between code on both sides leaves one space when whitespace touched it on either side, and otherwise what
  *     the reader's `join` says (CSS: nothing, or an empty comment where two tokens would otherwise merge).
- *     Comments that touch each other, with only spaces or tabs between them, go as one. A space or tab right after
- *     an odd run of backslashes is escaped, not layout (in CSS it is part of a name), so it stays.
+ *     Comments that touch each other, with only spaces or tabs between them, go as one. A space or tab that the
+ *     reader's `escaped` says belongs to the text before it is not layout, so it stays (CSS: one that a backslash
+ *     escapes or that ends a hex escape, which is part of a name; the other kinds give none).
  *   - A removed comment that holds a line break, between code on both sides, ends the line: the code after it
  *     starts a new line. So the code before and after it stay on different lines, as they were, and a comment a
  *     tool reads by its line (a CSS `stylelint-disable-line`) cannot be moved onto another line unseen. When no
@@ -32,13 +33,12 @@
 const isBlankSpace = (char) => char === ' ' || char === '\t';
 
 /**
- * How many spaces and tabs end a line as layout. A space or tab right after an odd run of backslashes is escaped:
- * in CSS `.card\ ` names the class «card », so the escaped space is part of the name and stays.
+ * How many spaces and tabs end a line as layout: all of them, but the first when the reader's `escaped` says it
+ * belongs to the text before it (in CSS `.card\ ` names the class «card », so that space is part of the name).
  */
-function layoutTail(line) {
+function layoutTail(line, escaped) {
   const run = /[ \t]*$/.exec(line)[0].length;
-  const slashes = /\\*$/.exec(line.slice(0, line.length - run))[0].length;
-  return run > 0 && slashes % 2 === 1 ? run - 1 : run;
+  return run > 0 && escaped(line.slice(0, line.length - run)) ? run - 1 : run;
 }
 
 /** The characters that end a line in a CSS comment: CSS reads a carriage return and a form feed as line breaks too. */
@@ -80,14 +80,16 @@ const endsLine = (text, at) =>
  * The lines of a text with its comments taken out.
  * @param {string} text - The file's text.
  * @param {{remove: {pos: number, end: number}[], significant: (lineStart: number) => boolean, blank: RegExp,
- *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string}} options - The
- *   comments to take out (in file order, not overlapping); whether a blank line that starts at an offset must stay;
- *   what a blank line is; what a comment between code on both sides, touched by no whitespace, becomes, from the
- *   characters on either side of it; and the mark left at the end of the line where such a comment held a line
- *   break.
+ *   join?: (before: string | undefined, after: string | undefined) => string, glued?: string,
+ *   escaped?: (before: string) => boolean}} options - The comments to take out (in file order, not overlapping);
+ *   whether a blank line that starts at an offset must stay; what a blank line is; what a comment between code on
+ *   both sides, touched by no whitespace, becomes, from the characters on either side of it; the mark left at the
+ *   end of the line where such a comment held a line break; and whether a space or tab right after a text belongs
+ *   to it (none does unless the reader says so).
  * @returns {{pos: number, text: string}[]} The lines that stay, each with the offset its first character had.
  */
-export function exactLines(text, { remove, significant, blank, join = () => ' ', glued = '' }) {
+export function exactLines(text, options) {
+  const { remove, significant, blank, join = () => ' ', glued = '', escaped = () => false } = options;
   const lines = [];
   let line = { pos: 0, text: '', held: false };
   const copy = (from, to) => {
@@ -103,7 +105,7 @@ export function exactLines(text, { remove, significant, blank, join = () => ' ',
   for (let index = 0; index < remove.length; index += 1) {
     copy(cursor, remove[index].pos);
     line.held = true;
-    const tail = layoutTail(line.text);
+    const tail = layoutTail(line.text, escaped);
     let after = remove[index].end;
     let touched = tail > 0;
     let broken = LINE_BREAK.test(text.slice(remove[index].pos, after));

@@ -25,9 +25,12 @@
  *     first piece of each line after the first marked by `\n`. A line-scoped directive keeps its line and every line
  *     down to the next line with code, blank lines and comments included, or its own line alone when it trails code
  *     and acts on that line only. Every other directive stays whole. In CSS a comment over lines that touches code on
- *     both sides leaves the mark `/**\/` where it stood, since it joins what a line break would part.
+ *     both sides leaves the mark `/**\/` where it stood, since it joins what a line break would part, and a space or
+ *     tab that a backslash escapes or that ends a hex escape stays beside a removed comment, since it is part of a
+ *     name; in the other kinds a backslash is literal or a comment there is code, so such a space is layout.
  *   - A reading that is not sound gives no view (null), and the caller then compares the whole text. A YAML file is
- *     sound only when its view still holds the same data (./yamlComments.mjs).
+ *     sound only when its view still holds the same data (./yamlComments.mjs). A file with a comment whose Vitest
+ *     value may lie past the comment's end (`open`, ./commentDirectives.mjs) gives no view either.
  * Collaborators: ./scriptComments.mjs, ./delimitedComments.mjs, ./shellComments.mjs, ./dockerComments.mjs,
  *   ./yamlComments.mjs, ./envComments.mjs, ./sqlComments.mjs, ./exactView.mjs, ./directiveReach.mjs,
  *   ./commentDirectives.mjs; caller: ./sourceComments.mjs.
@@ -37,7 +40,7 @@
  *   tools/doc-lint/test/envComments.test.mjs, tools/doc-lint/test/sqlComments.test.mjs
  */
 import { directiveOf } from './commentDirectives.mjs';
-import { cssJoin, readCss, readPrisma } from './delimitedComments.mjs';
+import { cssEscapedSpace, cssJoin, readCss, readPrisma } from './delimitedComments.mjs';
 import { directiveReach, scriptReach } from './directiveReach.mjs';
 import { readDockerfile, readDockerignore } from './dockerComments.mjs';
 import { readEnv } from './envComments.mjs';
@@ -48,12 +51,13 @@ import { readSql } from './sqlComments.mjs';
 import { readYaml, sameData } from './yamlComments.mjs';
 
 /**
- * For each kind read by line: its reader, what a blank line is in it, what a comment between code leaves, and what
- * marks the place of a comment over lines that touches code on both sides.
+ * For each kind read by line: its reader, what a blank line is in it, what a comment between code leaves, what
+ * marks the place of a comment over lines that touches code on both sides, and whether a space or tab after some
+ * text belongs to that text.
  */
 const LINE_KINDS = {
   // WHY: in CSS `.a/*…*/.b` is one selector and `.a` and `.b` on two lines are two, so the place keeps a mark.
-  css: { read: readCss, blank: /^[ \t\r\f]*$/, join: cssJoin, glued: '/**/' },
+  css: { read: readCss, blank: /^[ \t\r\f]*$/, join: cssJoin, glued: '/**/', escaped: cssEscapedSpace },
   prisma: { read: readPrisma, blank: /^[ \t\r]*$/ },
   shell: { read: readShell, blank: /^[ \t]*$/ },
   yaml: { read: readYaml, blank: /^[ \t\r]*$/ },
@@ -119,10 +123,10 @@ function scriptPieces({ text, reading, comments }) {
     const broken = previous !== undefined && LINE_BREAK.test(text.slice(previous.end, comment.pos));
     const reach = text.slice(comment.end, tokens[index]?.pos ?? text.length).replace(ROW_SPACE, ' ');
     pieces.push({ pos: comment.pos, text: `${broken ? '\n' : ''}${collapsed(comment.body)}` });
-    // WHY: half an offset past the directive, so the piece sorts after it and before any token.
     const what = comment.trailing
       ? `the code of its line: ${JSON.stringify(comment.lineCode)}`
       : `up to the next code: ${JSON.stringify(reach)}`;
+    // WHY: half an offset past the directive, so this piece sorts after it and before any token.
     pieces.push({ pos: comment.pos + 0.5, text: what });
   }
   return pieces.sort((a, b) => a.pos - b.pos);
@@ -136,9 +140,10 @@ function scriptPieces({ text, reading, comments }) {
  */
 export function viewOf(source) {
   const { kind, text, reading, reach, comments } = source;
+  if (comments.some((comment) => comment.directive?.open)) return null;
   if (kind.name === 'script') return reading.sound ? scriptPieces(source) : null;
   if (reading.unsure) return null;
-  const { blank, join, glued } = LINE_KINDS[kind.name];
+  const { blank, join, glued, escaped } = LINE_KINDS[kind.name];
   const inside = insideRanges([...reading.ranges, ...reach]);
   const continued = reading.continued ?? new Set();
   const lines = exactLines(text, {
@@ -147,6 +152,7 @@ export function viewOf(source) {
     blank,
     join,
     glued,
+    escaped,
   });
   if (kind.name === 'yaml' && !sameData(text, lines.map((line) => line.text).join('\n'))) return null;
   // WHY: each line is split into its words and its runs of spaces and tabs, so a difference is named by the word

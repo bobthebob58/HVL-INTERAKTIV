@@ -1,6 +1,7 @@
 /**
  * Tests of the Vitest markers in a test file's comments: a module tag is code, and so is the value of a marker that
- * ends its line, on the next line that is not blank, unless a `//` or `*` stands first there, where Vitest reads none.
+ * ends its line, on the next line of the comment that is not blank, unless a `*` stands first there, where Vitest
+ * reads none. A value Vitest may read past the end of the comment makes the file one piece.
  *
  * Spec: DOC-016
  */
@@ -68,10 +69,9 @@ describe('[DOC-016] a Vitest marker that ends its line', () => {
     expect(passing).toEqual([]);
   });
 
-  it('[DOC-016] a `//` or `*` line after it holds no value, so it stays prose', () => {
-    // Arrange: Vitest's white space stops at the `//` or `*`, so it reads no value there
+  it('[DOC-016] a `*` line after it in the same comment holds no value, so it stays prose', () => {
+    // Arrange: Vitest's white space stops at the `*`, and neither the name nor the tag may start with one
     const samples = [
-      `// ${ENVIRONMENT}\n// node\n${TEST}`,
       `/**\n * ${ENVIRONMENT}\n * node\n */\n${TEST}`,
       `/**\n * ${TAG}\n * node\n */\n${TEST}`,
     ];
@@ -79,5 +79,38 @@ describe('[DOC-016] a Vitest marker that ends its line', () => {
     const failing = samples.filter((text) => !same(text, text.replace(' node', ' jsdom')));
     // Assert
     expect(failing).toEqual([]);
+  });
+
+  it('[DOC-016] a tag may start with `/`, so a `//slow` line in the same comment is its value', () => {
+    const text = `/* ${TAG}\n// slow */\n${TEST}`;
+    expect(same(text, text.replace('// slow', '//slow'))).toBe(false);
+  });
+});
+
+describe('[DOC-016] a Vitest value that may lie past the end of its comment', () => {
+  it('[DOC-016] a `//` comment that ends with a marker makes the file one piece: the value comes from below', () => {
+    // Arrange: Vitest reads on past the comment: `//slow` is a tag, and so is the first word of the next code
+    const pairs = [
+      [`// ${TAG}\n// slow\n${TEST}`, `// ${TAG}\n//slow\n${TEST}`],
+      [`// ${TAG}\n${TEST}`, `// ${TAG}\n// A note.\n${TEST}`],
+      [`// ${ENVIRONMENT}\n${TEST}`, `// ${ENVIRONMENT}\n\n// A note.\n${TEST}`],
+      [`// ${ENVIRONMENT}-options\n{}\n${TEST}`, `// ${ENVIRONMENT}-options\n// A note.\n{}\n${TEST}`],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same(before, after));
+    // Assert
+    expect(passing).toEqual([]);
+    expect(codeTokensOf('test/a.test.ts', pairs[0][0])).toEqual([pairs[0][0]]);
+  });
+
+  it('[DOC-016] options on the line where a block comment closes run on to the end of that line', () => {
+    const text = `/* ${ENVIRONMENT}-options {"a": 1} */ /* A note. */\n${TEST}`;
+    expect(same(text, text.replace(' /* A note. */', ''))).toBe(false);
+  });
+
+  it('[DOC-016] options on a line of their own inside a header end with that line', () => {
+    const text = `/**\n * A sample.\n * ${ENVIRONMENT}-options {"a": 1}\n */\n${TEST}`;
+    expect(same(text, text.replace('A sample.', 'A harmless sample.'))).toBe(true);
+    expect(same(text, text.replace('"a": 1', '"a": 2'))).toBe(false);
   });
 });

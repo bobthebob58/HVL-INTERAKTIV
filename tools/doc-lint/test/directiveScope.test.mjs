@@ -1,8 +1,8 @@
 /**
  * Tests of where a comment that steers a tool counts as code: a line-scoped directive keeps its own line and the
- * lines down to the next code line, except a trailing one that acts on its own line, which keeps that line only; a
- * comment that only mentions a directive keyword is code on that line only, and the markers a tool reads anywhere in
- * a comment are found anywhere.
+ * lines down to the next code line, even when its words also name a marker kept whole, except a trailing one that
+ * acts on its own line, which keeps that line only; a comment that only mentions a directive keyword is code on that
+ * line only, and the markers a tool reads anywhere in a comment are found anywhere.
  *
  * Spec: DOC-016
  */
@@ -75,6 +75,21 @@ describe('[DOC-016] a line-scoped directive keeps its place', () => {
     const before = 'f(a /* x\n */); // eslint-disable-line no-undef\n';
     expect(same('src/a.ts', before, 'f(a /* x */); // eslint-disable-line no-undef\n')).toBe(false);
     expect(same('src/a.ts', before, before.replace('x\n', 'y\n'))).toBe(true);
+  });
+
+  it('[DOC-016] a line-scoped directive that also names a kept-whole marker still keeps its place', () => {
+    // Arrange: ESLint and TypeScript act on the next code line whatever else the comment says
+    const eslint = '// eslint-disable-next-line no-console -- see webpackPrefetch: true\n';
+    const licence = '/** @license MIT\n * @ts-expect-error the old library */\n';
+    const pairs = [
+      [`${eslint}console.log(1);\n`, `${eslint}// A note.\nconsole.log(1);\n`],
+      [`${eslint}console.log(1);\n`, `${eslint}\nconsole.log(1);\n`],
+      [`${licence}import old from 'old';\n`, `${licence}/* A note. */\nimport old from 'old';\n`],
+    ];
+    // Act
+    const passing = pairs.filter(([before, after]) => same('src/a.ts', before, after));
+    // Assert
+    expect(passing).toEqual([]);
   });
 
   it('[DOC-016] a prose comment before a line-scoped directive may be reworded', () => {

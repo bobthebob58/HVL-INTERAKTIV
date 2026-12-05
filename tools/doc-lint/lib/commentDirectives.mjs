@@ -15,19 +15,21 @@
  *     `prettier-ignore`, every shellcheck directive) is line-scoped: the reader keeps its place as code too. Of these,
  *     `eslint-disable-line`, `stylelint-disable-line` and a `// prettier-ignore` line comment act only on their own
  *     line when they trail code there (prettier attaches such a comment to the node before it); they are marked
- *     `ownLine`. A CSS `/* prettier-ignore *\/` acts on the next rule wherever it stands, so it is not.
+ *     `ownLine`. A CSS `/* prettier-ignore *\/` acts on the next rule wherever it stands, so it is not. These rules
+ *     come first: a line-scoped comment is code as a whole and keeps its place, so it is never read as less.
  *   - The markers a tool finds anywhere in a comment (the Vitest and Jest environment, Vitest's module tag, the
  *     pure-call notes, Vite's import note, the JSX pragmas, TypeScript's check and no-check notes) make only the lines
  *     that hold them code; the rest of such a comment is prose. A comment that a bundler keeps whole in its output
  *     (`/*!`, `//!`, a licence or preserve tag) is code as a whole, and so is an import note of webpack or Turbopack
  *     (a key such as webpack's chunk name, followed by a colon): webpack runs the whole comment as the properties of
  *     an object.
- *   - Vitest reads the value of the environment, its options and a module tag after white space, and a line break is
- *     white space. So when such a marker ends its line, the next line that is not blank, and the blank lines before
- *     it, are code too if the value can start there: a name for the environment and the tag, any text for the
- *     options. A `//` or `*` that opens that line stops Vitest's white space, so for the name it holds no value and
- *     stays prose. A `//` comment that ends with such a marker would take its value from the code on the line below
- *     it; the reader does not follow it there.
+ *   - Vitest reads the value of the environment, its options and a module tag after white space, line breaks
+ *     included. When such a marker ends its line, the next line of the comment that is not blank, and the blank lines
+ *     before it, are code if the value can start there: a name for the environment, a name or `/` for the tag (so
+ *     `//slow` is one), any text for the options. A `*` that opens that line starts no value: the line stays prose.
+ *   - A value Vitest may read past the end of the comment marks it `open`, and the proof compares the whole file:
+ *     after a line comment that ends with such a marker (`//slow` on the next line is a tag, and so is the first word
+ *     of the code below), and after options on the line where a block comment closes, which run on to its end.
  *   - Vitest reads a module tag only right after `//` or `*` and white space, line breaks included. A tag it cannot
  *     read keeps its line as code with a note that says so, so adding or removing the `*` before it is a change.
  *   - A `#` comment that is nothing but a release (`# v7.0.1`) is a directive: the workflow check and Dependabot
@@ -84,6 +86,8 @@ const VALUE_AFTER = [
   [/@(?:vitest|jest)-environment\s*$/, /^[\w-]/],
   [/@module-tag\s*$/, /^[\w\-/]/],
 ];
+/** Vitest's environment options, whose value runs to the end of the line it starts on. */
+const OPTIONS = /@(?:vitest|jest)-environment-options\b/;
 /** Vitest's module tag. */
 const MODULE_TAG = /@module-tag\b/g;
 /** TypeScript's triple-slash directives. */
@@ -92,10 +96,7 @@ const TRIPLE_SLASH = /^\/\/\/\s*<(?:reference|amd-module|amd-dependency)\b/;
 const LEGAL = /^\/[*/]!/;
 /** A release named after a pinned action, as the workflow check asks for it. */
 const RELEASE = /^v\d+(?:\.\d+){0,3}(?:[-+][0-9A-Za-z.-]+)?$/;
-/** JavaScript's line terminators, which also end a line of a comment. */
-const LINE_END = /\r\n|[\n\r\u2028\u2029]/;
-
-/** The same, kept by `split` as parts of their own between the lines. */
+/** JavaScript's line terminators, which also end a line of a comment; `split` keeps them as parts of their own. */
 const LINE_PARTS = /(\r\n|[\n\r\u2028\u2029])/;
 
 /** A line of a comment without its markers, its whitespace collapsed. */
@@ -120,26 +121,33 @@ const unreadTag = (text, line) =>
     return !before.endsWith('*') && !before.endsWith('//');
   });
 
-/** The lines of a comment that hold a marker, or the value of one that ends its line, with their code text. */
-function markedLines(text) {
+/**
+ * The lines of a comment that hold a marker, or the value of one that ends its line, with their code text, and
+ * whether Vitest may read a value past the end of the comment.
+ */
+function markedLines(text, block) {
   const lines = [];
   let offset = 0;
   for (const part of text.split(LINE_PARTS)) {
-    if (!LINE_END.test(part)) lines.push({ offset, text: part });
+    if (!LINE_PARTS.test(part)) lines.push({ offset, text: part });
     offset += part.length;
   }
   const marker = (line) => MARKERS.some((rule) => rule.test(line.text));
+  const closing = block ? lines.length - 1 : -1;
   const code = new Set();
+  let open = false;
   lines.forEach((line, index) => {
     if (!marker(line)) return;
     code.add(index);
     const value = VALUE_AFTER.find(([rule]) => rule.test(line.text))?.[1];
     let next = index + 1;
     while (value && /^\s*$/.test(lines[next]?.text ?? '-')) next += 1;
-    if (value?.test(lines[next]?.text.trimStart() ?? ''))
-      for (let at = index + 1; at <= next; at += 1) code.add(at);
+    const found = value?.test(lines[next]?.text.trimStart() ?? '') === true;
+    if (found) for (let at = index + 1; at <= next; at += 1) code.add(at);
+    open ||= value !== undefined && next === lines.length;
+    open ||= OPTIONS.test(line.text) && (found ? next : index) === closing;
   });
-  return [...code]
+  const codeLines = [...code]
     .sort((a, b) => a - b)
     .map((index) => {
       const line = lines[index];
@@ -147,22 +155,22 @@ function markedLines(text) {
       const note = unreadTag(text, line) ? ' (a tag Vitest does not read)' : '';
       return { offset: line.offset, text: `${bareLine(line.text)}${note}` };
     });
+  return { codeLines, open };
 }
 
 /**
  * What in a comment steers a tool.
  * @param {string} text - One comment exactly as written, its markers included (`// …`, `/* … *\/`, `# …`).
- * @returns {{lineScoped: boolean, codeLines: {offset: number, text: string}[] | null, ownLine?: boolean} | null}
- *   Null for prose. Otherwise whether the directive acts on its own line or the next one, the lines that are code
- *   (each with the offset it starts at in `text`, and its text with its whitespace collapsed: a marker's line
- *   without the comment markers, and with a note when it holds a module tag Vitest does not read) or null when the
- *   whole comment is code, and for a line-scoped directive whether, after code on its line, it acts on that line only.
+ * @returns {{lineScoped: boolean, codeLines: {offset: number, text: string}[] | null, ownLine?: boolean,
+ *   open?: boolean} | null} Null for prose. Otherwise whether the directive acts on its own line or the next one,
+ *   the lines that are code (each with the offset it starts at in `text`, and its text with its whitespace
+ *   collapsed: a marker's line without the comment markers, and with a note when it holds a module tag Vitest does
+ *   not read) or null when the whole comment is code, for a line-scoped directive whether, after code on its line,
+ *   it acts on that line only, and for marked lines whether Vitest may read a value past the end of the comment.
  */
 export function directiveOf(text) {
   const raw = text.trim();
   const whole = { lineScoped: false, codeLines: null };
-  if (TRIPLE_SLASH.test(raw) || LEGAL.test(raw) || KEPT_WHOLE.some((marker) => marker.test(raw)))
-    return whole;
   const block = raw.startsWith('/*');
   const hash = raw.startsWith('#');
   const body = (hash ? raw.slice(1) : raw.slice(2)).replace(/\*\/$/, '');
@@ -171,15 +179,16 @@ export function directiveOf(text) {
     const ownLine = OWN_LINE.test(opening) || (raw.startsWith('//') && SCRIPT_OWN_LINE.test(opening));
     return { lineScoped: true, codeLines: null, ownLine };
   }
+  if (body.split(LINE_PARTS).some((line) => ANY_LINE.test(line.replace(/^[\s*/]*/, '')))) {
+    return { lineScoped: true, codeLines: null, ownLine: false };
+  }
+  if (TRIPLE_SLASH.test(raw) || LEGAL.test(raw) || KEPT_WHOLE.some((marker) => marker.test(raw)))
+    return whole;
   if (WHOLE.some((rule) => rule.test(opening))) return whole;
   if (block && BLOCK_OPENING.test(opening)) return whole;
   if (hash && RELEASE.test(opening.trimEnd())) return whole;
-  const lines = body.split(LINE_END);
-  if (lines.some((line) => ANY_LINE.test(line.replace(/^[\s*/]*/, '')))) {
-    return { lineScoped: true, codeLines: null, ownLine: false };
-  }
-  const marked = markedLines(text);
-  return marked.length > 0 ? { lineScoped: false, codeLines: marked } : null;
+  const { codeLines, open } = markedLines(text, block);
+  return codeLines.length > 0 ? { lineScoped: false, codeLines, open } : null;
 }
 
 /**
