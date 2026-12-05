@@ -7987,10 +7987,11 @@ current.</li>
 </ul>
 </li>
 <li><p><strong>A change of comments only</strong> (D-206). When a step changes comments and documents and nothing else, the proof tool
-shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
-code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
-<code>prettier-ignore</code> and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
-such as <code>@vitest-environment</code>. It fails on any difference in the code. A blank line is layout and passes, except
+shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt; --allow docs/site/</code> (and
+<code>--allow tools/doc-lint/pointerRecord.json</code> when a pointer was re-recorded; the quick checks hold both generated
+files to the documents) reduces each changed source file to its code before and after, keeping the comments that
+steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code> and the like) as code, and the line of a
+comment that holds a marker a tool finds anywhere in it, such as <code>@vitest-environment</code>. It fails on any difference in the code. A blank line is layout and passes, except
 inside a string, a here-document or a YAML block scalar, after a line a backslash continues, or between a line-scoped
 directive such as <code>eslint-disable-next-line</code> and its code; in a test fixture and in YAML under <code>content/</code> the code
 must also stay on its line, so an added or removed blank line there fails. Spacing within a line of TypeScript or

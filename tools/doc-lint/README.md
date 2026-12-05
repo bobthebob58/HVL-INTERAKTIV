@@ -292,6 +292,10 @@ and layout (blank lines, and spacing within a line of TypeScript or JavaScript) 
   and a file whose mode changed still fail, and the allowance list is still compared, passing only when no count
   rose. A deleted allowance list also passes the proof, but the check then allows no history in any file and fails:
   never delete the list, lower it with `npm run doc:history-allowance`.
+- A comment clean-up regenerates two files the proof has no reader for: the spec site (`docs/site/index.html`, built
+  from the documents) and, when a paper's pointer had to follow a moved line, `tools/doc-lint/pointerRecord.json`.
+  Name them with `--allow docs/site/ --allow tools/doc-lint/pointerRecord.json`. The quick checks hold both to the
+  documents (`node tools/spec-site/buildSpecSite.mjs --check` and `npm run pointers:check`).
 
 First it prints each `--allow` value that matched no changed file, on a failure too. On a pass it then prints the
 path of the allowance list when the list only shrank, the allowed files and the changed documents; then a summary

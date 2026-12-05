@@ -376,10 +376,11 @@ request, and the owner merges only when it is green (§5.1).
   - `npm run build` when `apps/web` or a package under `packages/` changes, so that the built files CI compares are
     current.
 - **A change of comments only** (D-206). When a step changes comments and documents and nothing else, the proof tool
-  shows it: `npm run check:comment-only -- --base <the branch's base commit>` reduces each changed source file to its
-  code before and after, keeping the comments that steer a tool (`@ts-expect-error`, `eslint-disable`,
-  `prettier-ignore` and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
-  such as `@vitest-environment`. It fails on any difference in the code. A blank line is layout and passes, except
+  shows it: `npm run check:comment-only -- --base <the branch's base commit> --allow docs/site/` (and
+  `--allow tools/doc-lint/pointerRecord.json` when a pointer was re-recorded; the quick checks hold both generated
+  files to the documents) reduces each changed source file to its code before and after, keeping the comments that
+  steer a tool (`@ts-expect-error`, `eslint-disable`, `prettier-ignore` and the like) as code, and the line of a
+  comment that holds a marker a tool finds anywhere in it, such as `@vitest-environment`. It fails on any difference in the code. A blank line is layout and passes, except
   inside a string, a here-document or a YAML block scalar, after a line a backslash continues, or between a line-scoped
   directive such as `eslint-disable-next-line` and its code; in a test fixture and in YAML under `content/` the code
   must also stay on its line, so an added or removed blank line there fails. Spacing within a line of TypeScript or

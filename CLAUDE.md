@@ -160,4 +160,5 @@ reviewer, a Canvas administrator, the students who take the project on (DOC-015,
   sessions or the generated files (`docs/TRACEABILITY.md`, `docs/site/`, `docs/api/`, and the WCAG report outside its
   hand-written blocks). `npm run doc:history-allowance` lowers that list and never raises it. A number raised by hand
   together with the same amount of new history passes the check; only review catches it, so never raise one. A
-  change of comments only is proved with `npm run check:comment-only -- --base <commit>`.
+  change of comments only is proved with `npm run check:comment-only -- --base <commit> --allow docs/site/` (the
+  regenerated spec site; `tools/doc-lint/README.md` names the rest).

@@ -77,7 +77,8 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   a package changes, and the pin, lock-file, licence, advisory and SBOM checks when a manifest or the lock file
   changes.
 - **A change of comments only** (a clean-up of comments, D-206): the quick checks, the proof that nothing but
-  comments changed (`npm run check:comment-only -- --base <the branch's base commit>`), the `tools` tests,
+  comments changed (`npm run check:comment-only -- --base <the branch's base commit> --allow docs/site/`, and
+  `--allow tools/doc-lint/pointerRecord.json` when a pointer was re-recorded), the `tools` tests,
   `npm run build` for the web app and the packages, and the unit tests of each changed package
   (`npx vitest run --project <name> --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'`), because some
   unit tests read comments, and the tests of the code the proof names for a changed document. The integration and
