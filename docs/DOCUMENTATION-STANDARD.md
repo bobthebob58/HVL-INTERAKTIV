@@ -214,7 +214,7 @@ security reviewer, a Canvas administrator, the students who take the project on.
   reader outside the project cannot open.
 - Check every claim against the code before writing it.
 
-*Checked by:* review, and `npm run doc:lint` (`buildHistory`): the README, the hand-off index, the meeting brief, the
+*Checked by:* review, and `npm run doc:lint` (`build-history`): the README, the hand-off index, the meeting brief, the
 IT pack's index and the server's and web app's READMEs hold no build history and no private link; every other
 document the check reads holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
@@ -228,7 +228,7 @@ check, and only review catches it (D-206).
   [DECISIONS.md](DECISIONS.md). A date the code needs, such as a deadline, stays.
 - A Norwegian screen label in a comment gets its English meaning beside it.
 
-*Checked by:* `npm run doc:lint` (`buildHistory`), with the remaining cases on
+*Checked by:* `npm run doc:lint` (`build-history`), with the remaining cases on
 `tools/doc-lint/build-history-allowance.json` (D-206); review for the reason in words and for an allowance raised by
 hand together with new history.
 

@@ -128,7 +128,7 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   the hand-off index and the meeting brief (an audit exception lets a reviewed advisory through `npm run check:audit`
   until that date; the list is `tools/dependency-check/audit-exceptions.json`); a new requirement goes into the
   README's count.
-- **Comments and documents carry no build history.** `npm run doc:lint` (`buildHistory`) refuses it in the entry
+- **Comments and documents carry no build history.** `npm run doc:lint` (`build-history`) refuses it in the entry
   pages and fails any other file it reads whose count differs from its allowance on
   `tools/doc-lint/build-history-allowance.json`, above or below. It does not read the history documents
   (`PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs' column of delivery sessions)

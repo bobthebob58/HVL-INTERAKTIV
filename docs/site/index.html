@@ -4472,7 +4472,7 @@ security reviewer, a canvas administrator, the students who take the project on.
   reader outside the project cannot open.
 - check every claim against the code before writing it.
 
-*checked by:* review, and `npm run doc:lint` (`buildhistory`): the readme, the hand-off index, the meeting brief, the
+*checked by:* review, and `npm run doc:lint` (`build-history`): the readme, the hand-off index, the meeting brief, the
 it pack's index and the server's and web app's readmes hold no build history and no private link; every other
 document the check reads holds exactly its count on `tools/doc-lint/build-history-allowance.json`. `npm run doc:history-allowance`
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
@@ -4493,7 +4493,7 @@ fails.</li>
 reader outside the project cannot open.</li>
 <li>Check every claim against the code before writing it.</li>
 </ul>
-<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>build-history</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
 document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
@@ -4507,7 +4507,7 @@ check, and only review catches it (D-206).</p>
   [decisions.md](decisions.md). a date the code needs, such as a deadline, stays.
 - a norwegian screen label in a comment gets its english meaning beside it.
 
-*checked by:* `npm run doc:lint` (`buildhistory`), with the remaining cases on
+*checked by:* `npm run doc:lint` (`build-history`), with the remaining cases on
 `tools/doc-lint/build-history-allowance.json` (d-206); review for the reason in words and for an allowance raised by
 hand together with new history.">
 <summary><span class="req-id">DOC-016</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A comment gives its reason in words, not the build's history</span> <span class="status" data-status="tested">● Tested</span></summary>
@@ -4519,7 +4519,7 @@ request it came from, not the date it was decided, written or checked. That hist
 <a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
 <li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
 </ul>
-<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>build-history</code>), with the remaining cases on
 <code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
 hand together with new history.</p>
 <p class="req-source">Defined in <a href="#r-DOC-016">Documentation standard, DOC-016</a> · Documentation</p></div>
@@ -7520,7 +7520,7 @@ fails.</li>
 reader outside the project cannot open.</li>
 <li>Check every claim against the code before writing it.</li>
 </ul>
-<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>buildHistory</code>): the README, the hand-off index, the meeting brief, the
+<p><em>Checked by:</em> review, and <code>npm run doc:lint</code> (<code>build-history</code>): the README, the hand-off index, the meeting brief, the
 IT pack&#39;s index and the server&#39;s and web app&#39;s READMEs hold no build history and no private link; every other
 document the check reads holds exactly its count on <code>tools/doc-lint/build-history-allowance.json</code>. <code>npm run doc:history-allowance</code>
 lowers that list and never raises it; a number raised by hand together with the same amount of new history passes the
@@ -7534,7 +7534,7 @@ request it came from, not the date it was decided, written or checked. That hist
 <a href="#decisions">DECISIONS.md</a>. A date the code needs, such as a deadline, stays.</li>
 <li>A Norwegian screen label in a comment gets its English meaning beside it.</li>
 </ul>
-<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>buildHistory</code>), with the remaining cases on
+<p><em>Checked by:</em> <code>npm run doc:lint</code> (<code>build-history</code>), with the remaining cases on
 <code>tools/doc-lint/build-history-allowance.json</code> (D-206); review for the reason in words and for an allowance raised by
 hand together with new history.</p>
 <hr>
@@ -7990,8 +7990,9 @@ current.</li>
 shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
 code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
 <code>prettier-ignore</code>, <code>@vitest-environment</code> and the like) as code. It fails on any difference, on any change to a
-database migration, on an allowance list that rose, and on a changed file it has no reader for; a changed document
-is listed with the code that names it (<code>tools/doc-lint/README.md</code> describes it in full). Such a step gets the quick
+database migration, on an allowance list that rose, on a code or data file that was added, deleted or renamed, and
+on a changed file it has no reader for unless <code>--allow</code> names it; a changed document is not compared but listed,
+whatever happened to it, with the code that names it (<code>tools/doc-lint/README.md</code> describes it in full). Such a step gets the quick
 checks, the proof tool, <code>npx vitest run --project tools</code>, <code>npm run build</code>, the unit tests of each package it changes
 (<code>npx vitest run --project &lt;name&gt; --exclude &#39;**/*.int.test.ts&#39; --exclude &#39;**/*.browser*.test.ts&#39;</code>; the proof names
 the packages), because a few unit tests read comments as text, and the tests of the code the proof names for a
@@ -18990,12 +18991,14 @@ needs, such as a deadline, stays.</li>
 session label as a TODO&#39;s reference.</li>
 </ul>
 </li>
-<li><p><strong>The entry pages rewritten</strong> for that reader: the README, the hand-off index, the meeting brief, the IT pack&#39;s
-index, the server&#39;s and the web app&#39;s READMEs, and the reviewers&#39; guide&#39;s opening and orientation. The history
-documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39; column of
-delivery sessions (which says when a requirement was delivered) and the generated <code>docs/TRACEABILITY.md</code>.</p>
+<li><p><strong>The six entry pages rewritten</strong> for that reader: the README, the hand-off index, the meeting brief, the IT
+pack&#39;s index, and the server&#39;s and the web app&#39;s READMEs. The reviewers&#39; guide&#39;s opening and orientation are
+rewritten too; the guide stays on the allowance list below, since its other sections still hold history. The
+history documents stay as they are: <code>PROGRESS.md</code>, this log, <code>docs/assurance/how-it-was-built.md</code>, the specs&#39;
+column of delivery sessions (which says when a requirement was delivered) and the generated
+<code>docs/TRACEABILITY.md</code>.</p>
 </li>
-<li><p><strong>A twelfth document check, <code>buildHistory</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
+<li><p><strong>A twelfth document check, <code>build-history</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
 documents:</p>
 <ul>
 <li>wording that a request, decision or choice was the repository owner&#39;s (the owner of an activity is a different
@@ -19009,7 +19012,7 @@ does not count);</li>
 <li>a comment that holds nothing but a decision number;</li>
 <li>anywhere, a link to a private <code>claude.ai</code> page (an artifact, a session, a chat, a share or a project).</li>
 </ul>
-<p>The entry pages above must have none. Every other file starts on <code>tools/doc-lint/build-history-allowance.json</code>
+<p>The six entry pages above must have none. Every other file starts on <code>tools/doc-lint/build-history-allowance.json</code>
 with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
 fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
 done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
@@ -19035,11 +19038,12 @@ is reduced to its code at both commits: comments are removed, except those that 
 (<code>@ts-expect-error</code>, <code>eslint-disable</code>, <code>prettier-ignore</code>, <code>@vitest-environment</code> and the like), which count as
 code. A text the reader cannot read for certain (an unclosed string, a template it cannot follow) is compared
 whole. Markdown that the server or a test reads as data (under <code>content/</code> and in test fixtures) is compared like
-code, and YAML under <code>content/</code> and fixtures keep their code on the same lines. Other documents are listed with
-the code that names them, so their tests can be run. It fails when the code differs, on any change to a database
-migration, when the allowance list rises above the base&#39;s, and on an added, deleted or renamed file, a changed
-file mode, a link, a submodule pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader
-for. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
+code, and YAML under <code>content/</code> and fixtures keep their code on the same lines. Other documents are not compared:
+each is listed, whatever happened to it, with the code that names it, so their tests can be run. It fails when the
+code differs, on any change to a database migration, when the allowance list rises above the base&#39;s, and on a code
+or data file that was added, deleted or renamed, a changed file mode, a link, a submodule pointer, a file that is
+not UTF-8 text, JSON, an image or a kind it has no reader for. <code>--allow &lt;path&gt;</code> lets a named file or folder that
+it has no reader for change, added or deleted included; a file it can read is always compared. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
 <code>.env.example</code>.</p>
 </li>
 <li><p><strong>The clean-up, steps 86–94.</strong> Steps 86–93 rewrite the comments folder by folder, then the documents still on the
@@ -19071,7 +19075,7 @@ new to the project and skeptics of each claim reviews the result.</p>
 <li><strong>Consequences:</strong> <code>npm run doc:lint</code> runs 12 checks; the specification has 137 requirements; each clean-up step
 lowers the allowance list; the README changes only when the service or HVL&#39;s tasks change. A step&#39;s history written
 into the README, an entry page or a new code comment now fails the check.</li>
-<li><strong>Test:</strong> <code>[DOC-015]</code> and <code>[DOC-016]</code> in the <code>buildHistory</code> tests under <code>tools/doc-lint/test/</code> (each form found in a
+<li><strong>Test:</strong> <code>[DOC-015]</code> and <code>[DOC-016]</code> in the build-history tests (<code>buildHistory*.test.mjs</code>) under <code>tools/doc-lint/test/</code> (each form found in a
 sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
 the <code>commentOnly</code> tests under <code>tools/doc-lint/test/</code> and the tests of each reader there (a change of comments only
 passes; a changed line of code, a removed <code>@ts-expect-error</code>, a changed migration, a raised allowance and

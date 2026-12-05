@@ -9938,11 +9938,13 @@ loading of one spec per session are kept.
       needs, such as a deadline, stays.
     - `DOC-013`'s example of a TODO's reference no longer names a session, and the leftovers check no longer accepts a
       session label as a TODO's reference.
-  - **The entry pages rewritten** for that reader: the README, the hand-off index, the meeting brief, the IT pack's
-    index, the server's and the web app's READMEs, and the reviewers' guide's opening and orientation. The history
-    documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs' column of
-    delivery sessions (which says when a requirement was delivered) and the generated `docs/TRACEABILITY.md`.
-  - **A twelfth document check, `buildHistory`** (part of `npm run doc:lint`). It counts, in code comments and in
+  - **The six entry pages rewritten** for that reader: the README, the hand-off index, the meeting brief, the IT
+    pack's index, and the server's and the web app's READMEs. The reviewers' guide's opening and orientation are
+    rewritten too; the guide stays on the allowance list below, since its other sections still hold history. The
+    history documents stay as they are: `PROGRESS.md`, this log, `docs/assurance/how-it-was-built.md`, the specs'
+    column of delivery sessions (which says when a requirement was delivered) and the generated
+    `docs/TRACEABILITY.md`.
+  - **A twelfth document check, `build-history`** (part of `npm run doc:lint`). It counts, in code comments and in
     documents:
     - wording that a request, decision or choice was the repository owner's (the owner of an activity is a different
       thing and does not count);
@@ -9955,7 +9957,7 @@ loading of one spec per session are kept.
     - a comment that holds nothing but a decision number;
     - anywhere, a link to a private `claude.ai` page (an artifact, a session, a chat, a share or a project).
 
-    The entry pages above must have none. Every other file starts on `tools/doc-lint/build-history-allowance.json`
+    The six entry pages above must have none. Every other file starts on `tools/doc-lint/build-history-allowance.json`
     with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
     fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
     done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
@@ -9978,11 +9980,12 @@ loading of one spec per session are kept.
     (`@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `@vitest-environment` and the like), which count as
     code. A text the reader cannot read for certain (an unclosed string, a template it cannot follow) is compared
     whole. Markdown that the server or a test reads as data (under `content/` and in test fixtures) is compared like
-    code, and YAML under `content/` and fixtures keep their code on the same lines. Other documents are listed with
-    the code that names them, so their tests can be run. It fails when the code differs, on any change to a database
-    migration, when the allowance list rises above the base's, and on an added, deleted or renamed file, a changed
-    file mode, a link, a submodule pointer, a file that is not UTF-8 text, JSON, an image or a kind it has no reader
-    for. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
+    code, and YAML under `content/` and fixtures keep their code on the same lines. Other documents are not compared:
+    each is listed, whatever happened to it, with the code that names it, so their tests can be run. It fails when the
+    code differs, on any change to a database migration, when the allowance list rises above the base's, and on a code
+    or data file that was added, deleted or renamed, a changed file mode, a link, a submodule pointer, a file that is
+    not UTF-8 text, JSON, an image or a kind it has no reader for. `--allow <path>` lets a named file or folder that
+    it has no reader for change, added or deleted included; a file it can read is always compared. It reads TypeScript and JavaScript, CSS, shell, Dockerfiles, YAML, Prisma schemas, SQL and
     `.env.example`.
   - **The clean-up, steps 86–94.** Steps 86–93 rewrite the comments folder by folder, then the documents still on the
     list: the reason in words where the history or a lone decision number stood, and an English gloss beside a
@@ -10006,7 +10009,7 @@ loading of one spec per session are kept.
 - **Consequences:** `npm run doc:lint` runs 12 checks; the specification has 137 requirements; each clean-up step
   lowers the allowance list; the README changes only when the service or HVL's tasks change. A step's history written
   into the README, an entry page or a new code comment now fails the check.
-- **Test:** `[DOC-015]` and `[DOC-016]` in the `buildHistory` tests under `tools/doc-lint/test/` (each form found in a
+- **Test:** `[DOC-015]` and `[DOC-016]` in the build-history tests (`buildHistory*.test.mjs`) under `tools/doc-lint/test/` (each form found in a
   sample, each legitimate use passing, a count over and under the allowance, the entry pages clean);
   the `commentOnly` tests under `tools/doc-lint/test/` and the tests of each reader there (a change of comments only
   passes; a changed line of code, a removed `@ts-expect-error`, a changed migration, a raised allowance and

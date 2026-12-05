@@ -154,7 +154,7 @@ reviewer, a Canvas administrator, the students who take the project on (DOC-015,
 - **Reasons in words.** A decision or requirement number follows a plain statement of what it says, never replaces
   it. No link a reader outside the project cannot open.
 - **Checked against the code.** Every claim in a document or comment is true of the code as it stands.
-- **The check.** `npm run doc:lint` (`buildHistory`) refuses build history and private links in the entry pages and
+- **The check.** `npm run doc:lint` (`build-history`) refuses build history and private links in the entry pages and
   holds every other file it reads to exactly its count on `tools/doc-lint/build-history-allowance.json`. It does not
   read `PROGRESS.md`, `docs/DECISIONS.md`, `docs/assurance/how-it-was-built.md`, the specs' column of delivery
   sessions or the generated files (`docs/TRACEABILITY.md`, `docs/site/`, `docs/api/`, and the WCAG report outside its
