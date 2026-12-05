@@ -48,7 +48,9 @@ function testersOf(file) {
 function namedTests(text) {
   const header = text.slice(0, text.indexOf('*/'));
   const names = header.slice(header.indexOf('Tests:')).match(/[\w.*-]+\.test\.mjs/g) ?? [];
-  return names.map((name) => new RegExp(`^${name.replace(/\./g, '\\.').replace(/\*/g, '[^/]*')}$`));
+  return names.map(
+    (name) => new RegExp(`^${name.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')}$`),
+  );
 }
 
 describe('[DOC-016] the documentation of the check, its library and the two commands', () => {
