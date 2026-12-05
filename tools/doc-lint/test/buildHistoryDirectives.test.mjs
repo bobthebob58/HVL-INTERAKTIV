@@ -1,12 +1,12 @@
 /**
  * Tests of how the build-history scan reads a comment that steers a tool (D-206): of a comment where only the lines
- * that hold a marker are code, the rest is read as prose, as the comment-only proof reads it; a comment that steers a
- * tool as a whole is not read.
+ * that hold a marker are code, the rest is read as prose; a comment that opens with a directive is not read; one
+ * that only a later line makes a directive (a notice marker named, a TypeScript tag further down) is read whole.
  *
  * Spec: DOC-015, DOC-016
  */
 import { afterAll, describe, expect, it } from 'vitest';
-import { withoutCodeLines } from '../lib/buildHistoryScan.mjs';
+import { withoutCodeLines } from '../lib/buildHistoryProse.mjs';
 import { checkHistory as check, makeHistoryRepo as makeRepo, OVER } from './buildHistoryRepo.mjs';
 import { removeTempRepos } from './tempRepo.mjs';
 
@@ -36,6 +36,7 @@ describe('[DOC-016] a comment where only the lines that hold a marker steer a to
       ),
       'apps/b/demo.test.ts': header('@vitest-environment jsdom'),
       'apps/c/demo.ts': header('@ts-check'),
+      'apps/d/view.tsx': header('@jsxImportSource preact'),
     });
     // Act
     const found = check(root);
@@ -44,6 +45,7 @@ describe('[DOC-016] a comment where only the lines that hold a marker steer a to
       `apps/a/sample.config.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
       `apps/b/demo.test.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
       `apps/c/demo.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
+      `apps/d/view.tsx:4 has 1 build session labels, ${OVER}; on lines 4`,
     ]);
   });
 
@@ -67,20 +69,40 @@ describe('[DOC-016] a comment where only the lines that hold a marker steer a to
 });
 
 describe('[DOC-016] a comment that steers a tool as a whole', () => {
-  it('[DOC-016] is not read, though it holds the same words', () => {
+  it('[DOC-016] is not read when it opens with the directive, though it holds the same words', () => {
     // Arrange
     const comments = [
       `/* eslint-disable no-console -- Built in ${SESSION}. */`,
+      `/*\n  eslint-disable no-console -- Built in ${SESSION}.\n*/`,
       `// @ts-expect-error Built in ${SESSION}.`,
+      `/**\n * @ts-ignore Built in ${SESSION}.\n */`,
       `/*! Built in ${SESSION}. */`,
       `/**\n * @license MIT\n * Built in ${SESSION}.\n */`,
-      `/**\n * Built in ${SESSION}.\n * @ts-ignore\n */`,
     ];
     const root = makeRepo({ 'apps/a/a.ts': `${comments.join('\n')}\nexport const a = 1;\n` });
     // Act
     const found = check(root);
     // Assert
     expect(found).toEqual([]);
+  });
+
+  it('[DOC-016] is read when only a later line makes it one: a notice marker named, or a TypeScript tag', () => {
+    // Arrange
+    const root = makeRepo({
+      'apps/a/a.ts': header('Why: a bundler keeps a `@license` notice whole.'),
+      'apps/b/b.ts': header('Why: `@preserve` is kept as well.'),
+      'apps/c/c.ts': header('@ts-ignore is refused here.'),
+      'apps/d/d.ts': `/**\n * Built in ${SESSION}.\n * @ts-expect-error\n */\nexport const d = 1;\n`,
+    });
+    // Act
+    const found = check(root);
+    // Assert
+    expect(found).toEqual([
+      `apps/a/a.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
+      `apps/b/b.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
+      `apps/c/c.ts:4 has 1 build session labels, ${OVER}; on lines 4`,
+      `apps/d/d.ts:2 has 1 build session labels, ${OVER}; on lines 2`,
+    ]);
   });
 });
 

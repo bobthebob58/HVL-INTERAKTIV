@@ -43,8 +43,8 @@ const PULL_REQUEST =
   /\b(?:[Pp]ull\s+[Rr]equests?|PRs?)(?:[\s,(]+(?=#)|\s?)(#?)\d+\b((?:\s*(?:,|and|or|&)\s*#?\d+\b)*)/g;
 const CITED_PROJECTS =
   /^(?:Lumi|lumieducation|H5P|ltijs|h5p-php-library|h5p-editor-php-library|h5p-nodejs-library)$/i;
-// WHY: a project's name followed by a colon («Upstream: PR #3501», «Lumi: PR #12») still says whose pull request it
-// is.
+// WHY: a project's name followed by a colon («Upstream: PR #3501», «Lumi: PR #12») still says whose pull request
+// it is, so the last word may end in a colon.
 const LAST_WORD = /(?:^|[^\w'’/.-])([\w.'’/-]+):?\s+$/;
 const LAST_TWO_WORDS = /(?:^|[^\w'’/.-])([\w.'’/-]+)\s+([\w.'’/-]+)\s+$/;
 // WHY: a word that starts a new phrase ends the project's name, so «upstream fix in PR #70» is this project's.

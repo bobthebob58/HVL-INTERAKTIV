@@ -83,7 +83,8 @@ describe('[DOC-001] module headers', () => {
     expect(problems(root, 'module-header')).toEqual([]);
   });
 
-  // WHY: this runs every doc-lint check over the whole repository, which takes several seconds on a busy machine.
+  // WHY: this runs every doc-lint check over the whole repository, which takes several seconds on a busy machine,
+  // so it is given a minute instead of Vitest's default five seconds.
   it('[DOC-001] passes on this repository', () => {
     const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
     expect(lint(repoRoot).map((p) => `${p.file}:${p.line} [${p.check}] ${p.message}`)).toEqual([]);

@@ -16,8 +16,8 @@
  *   - A list that is not valid JSON, names a key twice, or is not an object of files is the only problem reported, on
  *     the line ../lib/buildHistoryAllowanceFile.mjs names, since no count can be compared with it; it is corrected by
  *     hand (after a merge conflict, the lower count of the two versions is the one to keep).
- *   - A count above its allowance names the lines of the form's matches, at most LINES_SHOWN of them and then «…»
- *     (../lib/buildHistoryAllowance.mjs), so a reader can go straight to them.
+ *   - A count above its allowance names the lines the form's matches stand on, each once, at most LINES_SHOWN of them
+ *     and then «…» (../lib/buildHistoryAllowance.mjs), so a reader can go straight to them.
  * Collaborators: ../lib/buildHistoryScan.mjs, ../lib/buildHistoryAllowance.mjs, ../lib/buildHistoryAllowanceFile.mjs.
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
  *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs

@@ -149,4 +149,22 @@ describe('[DOC-016] the lines a problem names', () => {
       `docs/ops/a.md:2 has 12 build step numbers, ${OVER}; on lines ${shown}`,
     ]);
   });
+
+  it('[DOC-016] names a line once, however many matches stand on it', () => {
+    // Arrange
+    const crowded = Array.from({ length: 14 }, () => `${STEP}.`).join(' ');
+    const root = makeHistoryRepo({
+      'docs/ops/a.md': `# A\n\n${crowded}\n\nAdded in ${STEP}.\n`,
+      [ALLOWANCE_FILE]: '{ "docs/ops/a.md": { "step": 1 } }\n',
+    });
+    // Act
+    const check = run('docLint.mjs', root, '--only=build-history');
+    const lower = run('historyAllowance.mjs', root);
+    // Assert
+    expect(lower).toEqual(check);
+    expect(check.errors).toEqual([
+      `✗ docs/ops/a.md:3 [DOC-016 build-history] has 15 build step numbers, its allowance is 1: write the reason ` +
+        'in words instead (DOC-015, DOC-016); on lines 3, 5',
+    ]);
+  });
 });

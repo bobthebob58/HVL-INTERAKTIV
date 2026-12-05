@@ -124,7 +124,8 @@ describe('[DOC-016] the allowance list', () => {
   });
 });
 
-// WHY: each test below reads the comments of every source file in the repository, which takes seconds.
+// WHY: each test below reads the comments of every source file in the repository, which takes seconds, so each
+// is given a minute instead of Vitest's default five seconds.
 describe('[DOC-015] the real repository', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
 

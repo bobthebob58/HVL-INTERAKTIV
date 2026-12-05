@@ -16,9 +16,9 @@
  *     allowance of 0.
  *   - The written list has its files and forms sorted, two-space indentation and a newline at the end, as prettier
  *     writes it, so that each lowering shows as a small diff.
- *   - A count above its allowance is worded in one place (riseProblem): the form in words and the lines of its
- *     matches, at most LINES_SHOWN of them and then «…». The check and the command that lowers the list both use
- *     it, so a person who runs either reads the same line and can go straight to the history.
+ *   - A count above its allowance is worded in one place (riseProblem): the form in words and the lines its matches
+ *     stand on, each line once, at most LINES_SHOWN of them and then «…». The check and the command that lowers the
+ *     list both use it, so a person who runs either reads the same line and can go straight to the history.
  * Collaborators: ./buildHistoryForms.mjs (the forms and their labels); callers: ../checks/buildHistory.mjs and
  *   ../historyAllowance.mjs.
  * Tests: tools/doc-lint/test/buildHistoryAllowance.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs
@@ -55,15 +55,16 @@ export const LINES_SHOWN = 12;
  * @param {{file: string, form: string, count: number, allowed: number, lines?: number[]}} rise - The file, the form,
  *   its count and its allowance, and the lines of the form's matches in file order.
  * @returns {{file: string, line: number, message: string}} The problem on the first of those lines (line 1 when none
- *   is given), naming the form in words and at most LINES_SHOWN of the lines, then «…».
+ *   is given), naming the form in words and at most LINES_SHOWN of the lines, each once, then «…».
  */
 export function riseProblem({ file, form, count, allowed, lines = [] }) {
   const message =
     `has ${count} ${LABELS.get(form) ?? form}, its allowance is ${allowed}: ` +
     'write the reason in words instead (DOC-015, DOC-016)';
-  if (lines.length === 0) return { file, line: 1, message };
-  const shown = lines.slice(0, LINES_SHOWN).join(', ') + (lines.length > LINES_SHOWN ? ', …' : '');
-  return { file, line: lines[0], message: `${message}; on lines ${shown}` };
+  const distinct = [...new Set(lines)];
+  if (distinct.length === 0) return { file, line: 1, message };
+  const shown = distinct.slice(0, LINES_SHOWN).join(', ') + (distinct.length > LINES_SHOWN ? ', …' : '');
+  return { file, line: distinct[0], message: `${message}; on lines ${shown}` };
 }
 
 /**
