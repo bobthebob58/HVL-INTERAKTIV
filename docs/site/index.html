@@ -19089,6 +19089,44 @@ the <code>commentOnly</code> tests under <code>tools/doc-lint/test/</code> and t
 passes; a changed line of code, a removed <code>@ts-expect-error</code>, a changed migration, a raised allowance and
 uncommitted changes fail); <code>tools/doc-lint/test/handoffFacts.test.mjs</code> as reduced.</li>
 </ul>
+<h3 id="decisions--d-207--cross-spawns-third-windows-only-advisory-accepted-as-in-d-178-and-d-203-sec-007" tabindex="-1">D-207 · cross-spawn&#39;s third Windows-only advisory accepted as in D-178 and D-203 (SEC-007)</h3>
+<ul>
+<li><p><strong>Context:</strong> on 2026-12-05 the advisory check (<code>npm run check:audit</code>) failed in step 85&#39;s quick checks on
+GHSA-w3gc-668g-rf8f, rated high, which GitHub&#39;s advisory database reviewed on 2026-12-04, after the last pull
+request&#39;s run had passed; every pull request fails the check until it is handled. cross-spawn 7.0.0 to 7.1.0 lets a
+command be injected on Windows when the command it is given is not a plain program name or path (it holds a double
+quote, a space, a tab, <code>,</code>, <code>;</code> or <code>=</code>, or ends in white space), or when <code>PATHEXT</code> is passed in the child&#39;s
+environment: the arguments are then escaped for a plain program while <code>cmd.exe</code> runs a batch file, so an attacker
+who shapes an argument can run a command. It is the same cross-spawn 7.0.6 as D-178&#39;s and D-203&#39;s, through eslint
+(development only) and prisma&#39;s <code>@prisma/dev</code> (by <code>foreground-child</code>). Step 85 touches neither package; its pull
+request handles the advisory, as steps 83 and 84&#39;s handled D-203.</p>
+</li>
+<li><p><strong>Decision (SEC-007):</strong> the advisory gets D-178&#39;s exception, to the same date, 2027-01-31.</p>
+<ul>
+<li>It needs Windows; the service, GitHub&#39;s runners and the development container run Linux.</li>
+<li>The calls here do not meet its condition even on Windows: eslint gives cross-spawn only plain program names
+(<code>npx</code> for <code>--inspect-config</code>; <code>npm</code>, <code>npx</code> or <code>node</code> for <code>--init</code>, <code>--mcp</code> and <code>--env-info</code>, which a developer
+types and no script runs) and sets no <code>PATHEXT</code>, and <code>@prisma/dev</code> loads only <code>foreground-child</code>&#39;s signal proxy,
+not its spawning (D-178).</li>
+<li>No code here hands cross-spawn an argument from outside.</li>
+</ul>
+<p>The fix is in 7.1.1 (2026-11-28) and 7.1.2 (2026-11-29), both inside the 7-day wait for a new release (D-163) on
+this date. eslint and <code>foreground-child</code> both ask for <code>^7.0.6</code>, so Dependabot&#39;s 7.1.x update fits their ranges and
+ends all three exceptions; it is taken by its usual review before they end. R-11 in <code>PROGRESS.md</code> covers the three
+advisories.</p>
+</li>
+<li><p><strong>Rejected:</strong> cross-spawn 7.1.2 now (inside the wait, D-163); an <code>overrides</code> entry in <code>package.json</code> (not needed:
+the fix is inside the range both parents ask for).</p>
+</li>
+<li><p><strong>Consequences:</strong> nothing changes in the service or its image. cross-spawn 7.0.6 stays in the image&#39;s production
+set, through <code>@prisma/client</code>, <code>prisma</code>, <code>@prisma/dev</code> and <code>foreground-child</code>, as the SBOM lists it; what the
+service runs loads only <code>foreground-child</code>&#39;s signal proxy, never its spawning (D-178). The hand-off index and the
+meeting brief name three advisories that end on 2027-01-31.</p>
+</li>
+<li><p><strong>Test:</strong> <code>npm run check:audit</code> passes; the exception rules&#39; tests (<code>tools/dependency-check/test/</code>) and
+<code>tools/doc-lint/test/handoffFacts.test.mjs</code> pass.</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -20356,7 +20394,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
-<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, and a high one for arguments on Windows (2026-12-04); both accepted until 2027-01-31 (D-178, D-203)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
+<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three accepted until 2027-01-31 (D-178, D-203, D-207)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
 </tbody></table></div>
 <h3 id="progress--session-log" tabindex="-1">Session log</h3>
 <p>Append one entry per session: date, session, what was done, gate output, and any decisions added.</p>

@@ -10019,3 +10019,34 @@ loading of one spec per session are kept.
   the `commentOnly` tests under `tools/doc-lint/test/` and the tests of each reader there (a change of comments only
   passes; a changed line of code, a removed `@ts-expect-error`, a changed migration, a raised allowance and
   uncommitted changes fail); `tools/doc-lint/test/handoffFacts.test.mjs` as reduced.
+
+### D-207 · cross-spawn's third Windows-only advisory accepted as in D-178 and D-203 (SEC-007)
+- **Context:** on 2026-12-05 the advisory check (`npm run check:audit`) failed in step 85's quick checks on
+  GHSA-w3gc-668g-rf8f, rated high, which GitHub's advisory database reviewed on 2026-12-04, after the last pull
+  request's run had passed; every pull request fails the check until it is handled. cross-spawn 7.0.0 to 7.1.0 lets a
+  command be injected on Windows when the command it is given is not a plain program name or path (it holds a double
+  quote, a space, a tab, `,`, `;` or `=`, or ends in white space), or when `PATHEXT` is passed in the child's
+  environment: the arguments are then escaped for a plain program while `cmd.exe` runs a batch file, so an attacker
+  who shapes an argument can run a command. It is the same cross-spawn 7.0.6 as D-178's and D-203's, through eslint
+  (development only) and prisma's `@prisma/dev` (by `foreground-child`). Step 85 touches neither package; its pull
+  request handles the advisory, as steps 83 and 84's handled D-203.
+- **Decision (SEC-007):** the advisory gets D-178's exception, to the same date, 2027-01-31.
+  - It needs Windows; the service, GitHub's runners and the development container run Linux.
+  - The calls here do not meet its condition even on Windows: eslint gives cross-spawn only plain program names
+    (`npx` for `--inspect-config`; `npm`, `npx` or `node` for `--init`, `--mcp` and `--env-info`, which a developer
+    types and no script runs) and sets no `PATHEXT`, and `@prisma/dev` loads only `foreground-child`'s signal proxy,
+    not its spawning (D-178).
+  - No code here hands cross-spawn an argument from outside.
+
+  The fix is in 7.1.1 (2026-11-28) and 7.1.2 (2026-11-29), both inside the 7-day wait for a new release (D-163) on
+  this date. eslint and `foreground-child` both ask for `^7.0.6`, so Dependabot's 7.1.x update fits their ranges and
+  ends all three exceptions; it is taken by its usual review before they end. R-11 in `PROGRESS.md` covers the three
+  advisories.
+- **Rejected:** cross-spawn 7.1.2 now (inside the wait, D-163); an `overrides` entry in `package.json` (not needed:
+  the fix is inside the range both parents ask for).
+- **Consequences:** nothing changes in the service or its image. cross-spawn 7.0.6 stays in the image's production
+  set, through `@prisma/client`, `prisma`, `@prisma/dev` and `foreground-child`, as the SBOM lists it; what the
+  service runs loads only `foreground-child`'s signal proxy, never its spawning (D-178). The hand-off index and the
+  meeting brief name three advisories that end on 2027-01-31.
+- **Test:** `npm run check:audit` passes; the exception rules' tests (`tools/dependency-check/test/`) and
+  `tools/doc-lint/test/handoffFacts.test.mjs` pass.

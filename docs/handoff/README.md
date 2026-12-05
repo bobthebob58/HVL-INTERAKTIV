@@ -27,7 +27,7 @@ document answer "why is it like this?":
 | Question | Where |
 |---|---|
 | What must the system do? | `docs/specs/00`–`05`, each requirement with an ID such as `LTI-012`, a priority and testable acceptance criteria |
-| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-206. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
+| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-207. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
 | Which code and which tests belong to a requirement? | [docs/TRACEABILITY.md](../TRACEABILITY.md) (generated), and the spec site `docs/site/index.html` (open it in a browser) |
 | How is a package laid out? | The module map in each README: [apps/server](../../apps/server/README.md), [apps/web](../../apps/web/README.md), `packages/*/README.md`, `tools/*/README.md`, [content/README.md](../../content/README.md) |
 | What is open, and what did each check prove? | [PROGRESS.md](../../PROGRESS.md): the open questions Q1–Q40, the risk register (risks `R-01` onwards), and the build's log with every check's output |
@@ -87,9 +87,9 @@ tampering, repudiation, information disclosure, denial of service, elevation of 
 
 Two dates matter to everyone. Each ends reviewed exceptions in `tools/dependency-check/audit-exceptions.json`, the
 list of known advisories that `npm run check:audit` accepts until a set date:
-- **2027-01-31**: the exceptions for `cross-spawn`'s two Windows-only advisories end (D-178, D-203; risk R-11 in
-  PROGRESS.md's risk register). The service, CI and the development container run Linux. Before then, take the
-  update the exceptions name or review them again.
+- **2027-01-31**: the exceptions for `cross-spawn`'s three Windows-only advisories end (D-178, D-203, D-207; risk
+  R-11 in PROGRESS.md's risk register). The service, CI and the development container run Linux. Before then, take
+  the update the exceptions name or review them again.
 - **2027-03-27**: the exceptions for two denial-of-service advisories in `image-size` end (D-030; risk R-08), during
   your term. Lumi's server library uses `image-size` to read image sizes, and a crafted file makes its parser loop;
   only a signed-in author's upload reaches it, and the check of each file's first bytes refuses those formats first.

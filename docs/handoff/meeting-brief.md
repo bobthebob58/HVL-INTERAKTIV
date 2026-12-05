@@ -147,8 +147,8 @@ deployment checklist).
    (Lumi's `@lumieducation/h5p-server`), expire (D-030, D-148). The audit check, and so CI, then fails until one of
    three choices is made: a new Lumi release, a reviewed Lumi commit pinned, or the exceptions renewed after a new
    review ([lumi-path.md](lumi-path.md)). An earlier date comes first: on 2027-01-31 the exceptions for
-   `cross-spawn`'s two Windows-only advisories end (D-178, D-203), and CI fails until the update is taken or the
-   exception reviewed again.
+   `cross-spawn`'s three Windows-only advisories end (D-178, D-203, D-207), and CI fails until the update is taken or
+   the exceptions reviewed again.
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;
    human-review.md §4, §5).
 8. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan
