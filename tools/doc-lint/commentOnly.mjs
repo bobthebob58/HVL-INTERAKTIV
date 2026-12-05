@@ -33,14 +33,14 @@
  *     docs/site/index.html when a reworded comment is written there too; a leading ./ is dropped, a value ending in /
  *     allows the whole folder, and a value that matches no changed file is named in the output. It may be repeated.
  *     Uncommitted changes, nothing changed, a file name that is not UTF-8 and any failure of git print one line that
- *     starts with ✗ and exit 1; a missing, repeated or wrong base, an `--allow` without a path or an unknown argument
- *     exits 2 with the usage.
+ *     starts with ✗ and exit 1; a missing, repeated or wrong base (one git names only with a warning included), an
+ *     `--allow` without a path or an unknown argument exits 2 with the usage.
  *   It runs when node is started with this file, by whatever path, a symbolic link included.
  * Known limits:
  *   - The proof runs from the commit it judges, so a change to its own files (this file and the ./lib files it
  *     imports) is judged by the code that same change makes, and a fault in that code could pass the change. The
- *     `tools` unit tests hold this: they test the proof's code, a change under tools/ names them in the line "Run
- *     the unit tests of: …", a comment-only step runs that line's tests, and GitHub runs every suite.
+ *     `tools` unit tests hold this: they test the proof's code, a comment-only step runs them whatever the proof
+ *     prints (docs/EVALUATOR-GUIDE.md §5.2), and GitHub runs every suite.
  *   - A document whose name the code builds from pieces or a pattern, reads by listing its folder, or names only by a
  *     bare file name such as README.md while the folder comes from a module it imports, is not found among the
  *     readers; its tests run on GitHub.

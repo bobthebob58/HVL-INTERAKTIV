@@ -1,8 +1,9 @@
 /**
  * Tests of what the comment-only proof's own files say about themselves: each module header names the modules its
  * file imports and the modules that import it, every export has a summary, a re-export included, and the headers of
- * the command and of its verdicts state that a change to the proof's own files is judged by the code it changes.
- * A reader who changes one of these files follows the headers to everything the change can reach.
+ * the command and of its verdicts state that a change to the proof's own files is judged by the code it changes,
+ * and that the `tools` tests a comment-only step runs hold it. A reader who changes one of these files follows the
+ * headers to everything the change can reach.
  *
  * Spec: DOC-016
  */
@@ -74,8 +75,11 @@ describe('[DOC-016] the comment-only proof says what its own files are', () => {
   it.each(['commentOnly.mjs', 'lib/changeVerdicts.mjs'])(
     '[DOC-016] the header of %s states that the proof judges a change to its own files with that code',
     (file) => {
-      expect(headerOf(file)).toMatch(
-        /Known limits?:.*own files.*judged by the code that same change makes.*The `tools` unit tests hold this/,
+      const header = headerOf(file);
+      expect(header).toMatch(/Known limits?:.*own files.*judged by the code that same change makes/);
+      // The rule that holds it is the one a comment-only step follows, not a line the proof's own code prints.
+      expect(header).toMatch(
+        /The `tools` unit tests hold this: they test [^.]*runs them whatever the proof prints/,
       );
     },
   );

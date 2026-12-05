@@ -24,7 +24,7 @@
  *     submodule pointer, a file that is not UTF-8 text, a kind without a reader that `--allow` does not name.
  * Known limit: the proof runs from the commit it judges, so a change to this file, or to another of the proof's own
  *   files, is judged by the code that same change makes. The `tools` unit tests hold this: they test these verdicts,
- *   and a change under tools/ names them in the line of unit tests the proof prints, which a comment-only step runs.
+ *   and a comment-only step runs them whatever the proof prints (docs/EVALUATOR-GUIDE.md §5.2).
  * Collaborators: ./sourceComments.mjs, ./dataMarkdown.mjs, ./codeDifference.mjs, ./allowanceRise.mjs, ./gitRun.mjs;
  *   ../commentOnly.mjs.
  * Tests: tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,

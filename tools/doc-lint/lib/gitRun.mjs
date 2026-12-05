@@ -11,21 +11,24 @@
  *     calling hook sets and without replacement objects, so it reads the repository at `root` as it is stored.
  *   - Any failure of git is a `GitRefusal` whose message starts with ✗ and names the git command; it carries git's
  *     exit code and its error output, so a caller can tell a name git refuses without a word from a failure of git
- *     itself. A wrong argument is an `ArgumentError`. The command line prints either as one line.
+ *     itself. A run that succeeds can also give what git wrote as its error output (`gitWithWarning`), so a caller
+ *     sees a warning. git runs without its trace variables (GIT_TRACE…), which would write a trace into that output.
+ *     A wrong argument is an `ArgumentError`. The command line prints either as one line.
  *   - Text is decoded as strict UTF-8: bytes that are not UTF-8 give undefined, never replacement marks that could
  *     make two different files look the same.
  *   - A name in a message is written out (`shownName`), so a line break or a control character in it cannot split the
  *     line the command prints. A name that is not UTF-8 has each byte that is not printable ASCII written as \xNN,
  *     with two hexadecimal digits, and each backslash doubled, so two such names never print the same. A UTF-8 name
- *     keeps its backslashes, as every name the proof prints does, so one that holds the text \xff can print like a
- *     name that is not UTF-8; the proof's refusal of a changed name that is not UTF-8 says so in words.
+ *     keeps its backslashes, as every name written out by ./visibleText.mjs does, so one that holds the text \xff
+ *     can print like a name that is not UTF-8; the proof's refusal of a changed name that is not UTF-8 says so in
+ *     words.
  * Collaborators: git, ./visibleText.mjs; the callers: ./gitChanges.mjs, ./gitObjects.mjs and ../commentOnly.mjs
  *   (running git, and the two kinds of error that decide the exit code), ./changeVerdicts.mjs, ./allowanceRise.mjs,
  *   ./documentReaders.mjs and ./testProjects.mjs (`utf8Text`).
  * Tests: tools/doc-lint/test/commentOnlyGitErrors.test.mjs, tools/doc-lint/test/commentOnlyGit.test.mjs,
- *   tools/doc-lint/test/commentOnlyOutput.test.mjs
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs
  */
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { visible } from './visibleText.mjs';
 
 /** A wrong argument: the command prints it with its usage and exits 2. */
@@ -45,7 +48,11 @@ const LOCATION = new Set([
 ]);
 
 // WHY: the repository is the one at `root`; a location that git inherits from a calling hook would point elsewhere.
-const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !LOCATION.has(name)));
+// A trace variable would write git's trace into its error output, where the proof looks for git's own words.
+const gitEnv = () =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !LOCATION.has(name) && !name.startsWith('GIT_TRACE')),
+  );
 
 const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
@@ -97,31 +104,41 @@ export function splitFields(bytes) {
 }
 
 /**
+ * Runs git in a repository and gives its output as bytes, with what it wrote as its error output although it
+ * succeeded, such as a warning.
+ * @param {string} root - The repository's folder.
+ * @param {string[]} args - git's arguments, the command first.
+ * @param {string} [input] - What git reads.
+ * @returns {{output: Buffer, warning: string}} What git printed, and its error output, trimmed (empty when it said
+ *   nothing).
+ * @throws {GitRefusal} When git cannot be run or fails; `status` holds git's exit code (null when git did not run to
+ *   its end) and `stderr` what git printed as its error, trimmed (empty when it said nothing).
+ */
+export function gitWithWarning(root, args, input) {
+  // SECURITY: a replacement object would show git a commit other than the one that is pushed.
+  // WHY: the proof only reads; without optional locks git status does not rewrite the index.
+  const ran = spawnSync('git', ['--no-replace-objects', '--no-optional-locks', ...args], {
+    cwd: root,
+    env: gitEnv(),
+    input,
+    maxBuffer: 1 << 30,
+  });
+  const stderr = `${ran.stderr ?? ''}`.trim();
+  if (ran.error === undefined && ran.status === 0) return { output: ran.stdout, warning: stderr };
+  const ended = ran.signal ? `git was stopped by ${ran.signal}` : `git exited with ${ran.status}`;
+  const said = stderr.split('\n')[0] || ran.error?.message || ended;
+  throw Object.assign(new GitRefusal(`✗ git ${args[0]} failed: ${said}`), {
+    status: ran.status ?? null,
+    stderr,
+  });
+}
+
+/**
  * Runs git in a repository and gives its output as bytes.
  * @param {string} root - The repository's folder.
  * @param {string[]} args - git's arguments, the command first.
  * @param {string} [input] - What git reads.
  * @returns {Buffer} What git printed.
- * @throws {GitRefusal} When git cannot be run or fails; `status` holds git's exit code (null when git did not run to
- *   its end) and `stderr` what git printed as its error, trimmed (empty when it said nothing).
+ * @throws {GitRefusal} When git cannot be run or fails, as `gitWithWarning` says.
  */
-export function git(root, args, input) {
-  try {
-    // SECURITY: a replacement object would show git a commit other than the one that is pushed.
-    // WHY: the proof only reads; without optional locks git status does not rewrite the index.
-    return execFileSync('git', ['--no-replace-objects', '--no-optional-locks', ...args], {
-      cwd: root,
-      env: gitEnv(),
-      input,
-      maxBuffer: 1 << 30,
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-  } catch (error) {
-    const stderr = `${error.stderr ?? ''}`.trim();
-    const said = stderr.split('\n')[0] || error.message;
-    throw Object.assign(new GitRefusal(`✗ git ${args[0]} failed: ${said}`), {
-      status: error.status ?? null,
-      stderr,
-    });
-  }
-}
+export const git = (root, args, input) => gitWithWarning(root, args, input).output;

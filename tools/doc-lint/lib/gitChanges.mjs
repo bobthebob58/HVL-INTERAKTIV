@@ -14,17 +14,28 @@
  *   - `refuseUncommitted` refuses while a tracked file has changes that are not committed, staged or not, so a
  *     person never takes the result for the working tree they see. A staged rename is named by its new name.
  *   - A file name that is not valid UTF-8 is a `GitRefusal`, as is any failure of git (./gitRun.mjs). A base that
- *     names no commit is an `ArgumentError` whatever code git exits with, a reflog entry past the end included;
- *     its message writes the base's control characters out (./visibleText.mjs), so a value with a line break cannot
+ *     names no commit is an `ArgumentError` whatever code git exits with, a reflog entry past the end included. So
+ *     is a base git names only with a warning, such as a reflog date older than the reflog (git then takes the
+ *     oldest entry, which in a clone is the commit cloned) or a name that is both a branch and a tag: the commit git
+ *     takes may not be the one meant, and commits after the true base would be left out of the comparison. The
+ *     message writes the base's control characters out (./visibleText.mjs), so a value with a line break cannot
  *     print a line of its own.
  *   - SECURITY: a base that starts with a dash is refused before git sees it, so it cannot reach git as an option.
  * Collaborators: ./gitRun.mjs (running git), ./visibleText.mjs (the base in a message); ../commentOnly.mjs (the
  *   only caller).
  * Tests: tools/doc-lint/test/commentOnlyGit.test.mjs, tools/doc-lint/test/commentOnlyGitErrors.test.mjs,
  *   tools/doc-lint/test/commentOnly.test.mjs, tools/doc-lint/test/commentOnlyEdges.test.mjs,
- *   tools/doc-lint/test/commentOnlyOutput.test.mjs
+ *   tools/doc-lint/test/commentOnlyOutput.test.mjs, tools/doc-lint/test/commentOnlyBase.test.mjs
  */
-import { ArgumentError, GitRefusal, git, shownName, splitFields, utf8Text } from './gitRun.mjs';
+import {
+  ArgumentError,
+  GitRefusal,
+  git,
+  gitWithWarning,
+  shownName,
+  splitFields,
+  utf8Text,
+} from './gitRun.mjs';
 import { visible } from './visibleText.mjs';
 
 /**
@@ -32,7 +43,8 @@ import { visible } from './visibleText.mjs';
  * @param {string} root - The repository's folder.
  * @param {string} name - A commit, branch or tag.
  * @returns {string} The commit's full hash.
- * @throws {ArgumentError} When the name gives no commit: git exits 1, or exits without saying why.
+ * @throws {ArgumentError} When the name gives no commit (git exits 1, or exits without saying why), or git warns
+ *   while it names one.
  * @throws {GitRefusal} When git fails for another reason, such as a folder that is no repository.
  */
 export function resolveCommit(root, name) {
@@ -40,15 +52,22 @@ export function resolveCommit(root, name) {
   // SECURITY: a value that starts with a dash would reach git as an option, not as a name.
   if (typeof name !== 'string' || name === '' || name.startsWith('-')) throw refused;
   try {
-    return git(root, ['rev-parse', '--verify', '--quiet', `${name}^{commit}`])
-      .toString('utf8')
-      .trim();
+    git(root, ['rev-parse', '--verify', '--quiet', `${name}^{commit}`]);
   } catch (error) {
     // WHY: --quiet makes git refuse a name that gives no commit without a word, and its exit code then varies (1, or
     // 128 for a reflog entry past the end); a failure of git itself, such as a folder that is no repository, says why.
     if (error.status === 1 || (typeof error.status === 'number' && error.stderr === '')) throw refused;
     throw error;
   }
+  // WHY: --quiet also keeps back the warning git gives when it takes a commit that may not be the one meant.
+  const { output, warning } = gitWithWarning(root, ['rev-parse', '--verify', `${name}^{commit}`]);
+  if (warning !== '') {
+    const said = visible(warning.split('\n')[0]);
+    throw new ArgumentError(
+      `✗ --base ${visible(name)} is not certain, give the commit's hash; git warns: ${said}`,
+    );
+  }
+  return output.toString('utf8').trim();
 }
 
 /**
