@@ -26,7 +26,8 @@
  *     opens the line or follows a space and has a space after it, is prose; in a source comment the comment's own
  *     marker at the start of each line does not count as such.
  * Collaborators: ./buildHistoryForms.mjs (the only caller).
- * Tests: tools/doc-lint/test/buildHistorySamples.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs
+ * Tests: tools/doc-lint/test/buildHistorySamples.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const FENCE = /^[\t />*#]*(`{3,}|~{3,})(.*)$/;

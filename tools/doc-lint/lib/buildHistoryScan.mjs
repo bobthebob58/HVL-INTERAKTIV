@@ -8,9 +8,10 @@
  *   - Code: every file under CODE_ROOTS (and the root's own files) whose kind has a comment reader, except test
  *     fixtures; only its comments are read, each as one text, so a string or a regular expression never counts.
  *     The YAML files in content/ are code here.
- *   - Of a comment, only its prose is read (./buildHistoryProse.mjs): a comment that opens with a directive is not
- *     read, since a tool reads its words; of one where only some lines hold a marker, those lines are taken out; one
- *     that only a later line makes a directive (a notice marker or a TypeScript tag named further down) is read whole.
+ *   - Of a comment, only its prose is read (./buildHistoryProse.mjs): a comment that opens with a directive, or holds
+ *     a licence, preserve or import note anywhere, is not read, since the comment-only proof compares it whole as
+ *     code; of one where only some lines hold a marker, those lines are taken out; one that only a TypeScript tag
+ *     further down makes a directive is read whole.
  *   - Documents: every Markdown file under DOCUMENT_ROOTS and at the root, except the history documents
  *     (HISTORY_DOCUMENTS), whose purpose is the build's history, and the generated ones. The specs are read, except
  *     their «Load in sessions» row; of the generated conformance report only the blocks people write are read
@@ -25,7 +26,9 @@
  *   ./sourceComments.mjs (the comments), ./buildHistoryProse.mjs (what of a comment is prose), ./repo.mjs (the
  *   walk); callers: ../checks/buildHistory.mjs and ../historyAllowance.mjs.
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryScan.test.mjs,
- *   tools/doc-lint/test/buildHistoryDocuments.test.mjs, tools/doc-lint/test/buildHistoryDirectives.test.mjs
+ *   tools/doc-lint/test/buildHistoryDocuments.test.mjs, tools/doc-lint/test/buildHistoryDirectives.test.mjs,
+ *   tools/doc-lint/test/buildHistoryProblems.test.mjs, tools/doc-lint/test/sourceCommentsRepo.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';

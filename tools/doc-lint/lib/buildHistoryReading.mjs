@@ -19,7 +19,8 @@
  *     in the check's own library and test files (QUOTED_SAMPLE_PREFIXES); backticks are samples everywhere, which
  *     ./buildHistorySamples.mjs decides.
  * Collaborators: ./buildHistoryScan.mjs (the only caller).
- * Tests: tools/doc-lint/test/buildHistoryScan.test.mjs, tools/doc-lint/test/buildHistorySamples.test.mjs
+ * Tests: tools/doc-lint/test/buildHistoryScan.test.mjs, tools/doc-lint/test/buildHistorySamples.test.mjs,
+ *   tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 /** The generated conformance report, of which only the blocks people write are read. */

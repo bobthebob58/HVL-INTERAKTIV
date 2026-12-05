@@ -9,7 +9,7 @@
  *     same path replaces the empty page, and a path given as undefined is left out of the tree.
  *   - Trees are removed by `removeTempRepos()` from ./tempRepo.mjs, as every other doc-lint tree is.
  * Collaborators: ./tempRepo.mjs (`makeRepo`, `problems`), ../lib/buildHistoryScan.mjs (ENTRY_PAGES).
- * Tests: used by the buildHistory*.test.mjs files that run the check on a tree.
+ * Tests: used by the buildHistory*.test.mjs files that run the check on a tree, and by docLint.only.test.mjs.
  */
 import { ENTRY_PAGES } from '../lib/buildHistoryScan.mjs';
 import { makeRepo, problems } from './tempRepo.mjs';

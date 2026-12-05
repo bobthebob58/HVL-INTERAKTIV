@@ -11,8 +11,8 @@
  *     check must never read as a pass.
  *   - `--root=<dir>` lints another tree (used by the tests).
  * Collaborators: ./checks/*.mjs (one rule each), ./lib/repo.mjs.
- * Tests: tools/doc-lint/test/docLint.headers.test.mjs, tools/doc-lint/test/docLint.only.test.mjs and the other
- *   docLint.*.test.mjs files.
+ * Tests: tools/doc-lint/test/docLint.*.test.mjs (docLint.only.test.mjs for `--only`),
+ *   tools/doc-lint/test/buildHistoryProblems.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';

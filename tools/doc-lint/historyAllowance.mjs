@@ -18,7 +18,7 @@
  * Collaborators: ./lib/buildHistoryScan.mjs, ./lib/buildHistoryAllowance.mjs (the lowering, and the words of a rise),
  *   ./lib/buildHistoryAllowanceFile.mjs, ./checks/buildHistory.mjs (the check's id and name).
  * Tests: tools/doc-lint/test/buildHistoryCheck.test.mjs, tools/doc-lint/test/buildHistoryProblems.test.mjs,
- *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs
+ *   tools/doc-lint/test/buildHistoryAllowanceFile.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

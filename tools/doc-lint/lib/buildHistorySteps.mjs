@@ -35,7 +35,7 @@
  * Collaborators: ./buildHistoryForms.mjs (the only caller); ./buildHistorySessions.mjs uses DASH and UNITS;
  *   ./buildHistoryProcedures.mjs (the procedure around a step).
  * Tests: tools/doc-lint/test/buildHistorySteps.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
- *   tools/doc-lint/test/buildHistoryProcedures.test.mjs
+ *   tools/doc-lint/test/buildHistoryProcedures.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { procedureLength } from './buildHistoryProcedures.mjs';
 
