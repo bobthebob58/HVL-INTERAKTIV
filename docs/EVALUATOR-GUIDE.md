@@ -379,8 +379,9 @@ request, and the owner merges only when it is green (§5.1).
   shows it: `npm run check:comment-only -- --base <the branch's base commit>` reduces each changed source file to its
   code before and after, keeping the comments that steer a tool (`@ts-expect-error`, `eslint-disable`,
   `prettier-ignore` and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
-  such as `@vitest-environment`. It fails on any difference, on any change to a database migration, on an allowance
-  list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
+  such as `@vitest-environment`. It fails on any difference in the code (blank lines outside strings, here-documents
+  and YAML block scalars, and spacing within a script's line, are layout and pass), on any change to a database
+  migration, on an allowance list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
   a changed file it has no reader for unless `--allow` names it; a changed document is not compared but listed,
   whether it was added, deleted, renamed or edited, with the code that names it (`tools/doc-lint/README.md`
   describes it in full). Such a step gets the quick checks, the proof tool, `npx vitest run --project tools`,

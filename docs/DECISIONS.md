@@ -9946,14 +9946,16 @@ loading of one spec per session are kept.
     `docs/TRACEABILITY.md`.
   - **A twelfth document check, `build-history`** (part of `npm run doc:lint`). It counts, in code comments and in
     documents:
-    - wording that a request, decision or choice was the repository owner's (the owner of an activity is a different
-      thing and does not count);
-    - build session labels (the storage service S3 does not count, and neither does the session column of a
-      requirement's heading);
-    - build step numbers (a numbered step of a described flow, such as a journey's or a login's, does not count);
-    - pull request numbers;
-    - a date that says when something was decided, written or checked (a deadline, an expiry or a date the code needs
+    - wording that a request, decision or choice was the repository owner's (an activity's owner passes when written
+      «the activity's owner»; «the owner» with a past-tense verb of deciding counts whoever is meant);
+    - build session labels (S3 with a storage cue, such as «stored in S3» or «the S3 bucket», does not count, and
+      neither does the session column of a requirement's heading);
+    - build step numbers (a step right after the name of its flow, such as «the login's step 2» or «J1's step 3»,
       does not count);
+    - pull request numbers;
+    - a date that says when something was decided, written or checked (a date with a word of limit, example or
+      release beside it, such as until, expires, deadline, before or released, does not count; a deadline worded
+      otherwise does, so the limit is named with one of those words);
     - a comment that holds nothing but a decision number;
     - anywhere, a link to a private `claude.ai` page (an artifact, a session, a chat, a share or a project).
 
@@ -9961,7 +9963,8 @@ loading of one spec per session are kept.
     with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
     fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
     done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
-    code (a backtick span, a fence tagged with a language) is a sample and passes. The check judges words, not
+    code (a backtick span, the code of a fence tagged with a language) is a sample and passes; a comment inside such a
+    fence is read, and a private claude.ai link counts wherever it stands. The check judges words, not
     meaning: where they cannot tell the session S3 from the storage service, an activity's owner from the
     repository's, or a step of the build from a step of a procedure, `tools/doc-lint/README.md` names the limit, and
     review catches what it misses.

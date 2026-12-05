@@ -7990,8 +7990,9 @@ current.</li>
 shows it: <code>npm run check:comment-only -- --base &lt;the branch&#39;s base commit&gt;</code> reduces each changed source file to its
 code before and after, keeping the comments that steer a tool (<code>@ts-expect-error</code>, <code>eslint-disable</code>,
 <code>prettier-ignore</code> and the like) as code, and the line of a comment that holds a marker a tool finds anywhere in it,
-such as <code>@vitest-environment</code>. It fails on any difference, on any change to a database migration, on an allowance
-list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
+such as <code>@vitest-environment</code>. It fails on any difference in the code (blank lines outside strings, here-documents
+and YAML block scalars, and spacing within a script&#39;s line, are layout and pass), on any change to a database
+migration, on an allowance list that rose, on a code or data file that was added, deleted or renamed, on a link or a changed file mode, and on
 a changed file it has no reader for unless <code>--allow</code> names it; a changed document is not compared but listed,
 whether it was added, deleted, renamed or edited, with the code that names it (<code>tools/doc-lint/README.md</code>
 describes it in full). Such a step gets the quick checks, the proof tool, <code>npx vitest run --project tools</code>,
@@ -19003,14 +19004,16 @@ column of delivery sessions (which says when a requirement was delivered) and th
 <li><p><strong>A twelfth document check, <code>build-history</code></strong> (part of <code>npm run doc:lint</code>). It counts, in code comments and in
 documents:</p>
 <ul>
-<li>wording that a request, decision or choice was the repository owner&#39;s (the owner of an activity is a different
-thing and does not count);</li>
-<li>build session labels (the storage service S3 does not count, and neither does the session column of a
-requirement&#39;s heading);</li>
-<li>build step numbers (a numbered step of a described flow, such as a journey&#39;s or a login&#39;s, does not count);</li>
-<li>pull request numbers;</li>
-<li>a date that says when something was decided, written or checked (a deadline, an expiry or a date the code needs
+<li>wording that a request, decision or choice was the repository owner&#39;s (an activity&#39;s owner passes when written
+«the activity&#39;s owner»; «the owner» with a past-tense verb of deciding counts whoever is meant);</li>
+<li>build session labels (S3 with a storage cue, such as «stored in S3» or «the S3 bucket», does not count, and
+neither does the session column of a requirement&#39;s heading);</li>
+<li>build step numbers (a step right after the name of its flow, such as «the login&#39;s step 2» or «J1&#39;s step 3»,
 does not count);</li>
+<li>pull request numbers;</li>
+<li>a date that says when something was decided, written or checked (a date with a word of limit, example or
+release beside it, such as until, expires, deadline, before or released, does not count; a deadline worded
+otherwise does, so the limit is named with one of those words);</li>
 <li>a comment that holds nothing but a decision number;</li>
 <li>anywhere, a link to a private <code>claude.ai</code> page (an artifact, a session, a chat, a share or a project).</li>
 </ul>
@@ -19018,7 +19021,8 @@ does not count);</li>
 with its counts of today, per form. The check fails when a file has more than its allowance, and also when it has
 fewer, so that the list is lowered in the same change: the list only shrinks, and it is empty when the clean-up is
 done. A list it cannot read fails with one line. The history documents above are outside the check. Code shown as
-code (a backtick span, a fence tagged with a language) is a sample and passes. The check judges words, not
+code (a backtick span, the code of a fence tagged with a language) is a sample and passes; a comment inside such a
+fence is read, and a private claude.ai link counts wherever it stands. The check judges words, not
 meaning: where they cannot tell the session S3 from the storage service, an activity&#39;s owner from the
 repository&#39;s, or a step of the build from a step of a procedure, <code>tools/doc-lint/README.md</code> names the limit, and
 review catches what it misses.</p>

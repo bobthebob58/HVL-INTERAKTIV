@@ -7,9 +7,10 @@
  *      what stays in their place must keep apart the tokens CSS kept apart, and join no more (D-206).
  * Spec: DOC-016
  * Invariants:
- *   - A removed comment touched by no white space leaves nothing when one side is punctuation that ends a token
- *     (`{ } ( ) [ ] ; , : >`, a quote after it), or when a letter, an escaped space or another escaped character
- *     meets `.` or `#`, which cannot continue a name; it leaves an empty comment otherwise, so two tokens never merge.
+ *   - A removed comment touched by no white space leaves nothing when the code before it ends with punctuation that
+ *     ends a token (`{ } ( ) [ ] ; , : >`), when the code after it starts with `{ } ) ] ; , :` or a quote, or when a
+ *     letter, an escaped space or another escaped character meets `.` or `#`, which cannot continue a name. It leaves
+ *     an empty comment otherwise (so before `(`, `[` or `>`), and two tokens never merge.
  *   - A character after an odd run of backslashes is escaped: it is part of a name, never punctuation that ends a
  *     token. So `.md\:/* x *\/flex`, the class «md:» and the type selector `flex`, keeps the mark that parts them
  *     from the one class `.md\:flex`. After an even run the backslashes escape each other, and the character is
