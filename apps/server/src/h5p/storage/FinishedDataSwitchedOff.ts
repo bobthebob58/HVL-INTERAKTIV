@@ -2,7 +2,7 @@
  * FinishedDataSwitchedOff — the "finished data" half of Lumi's user-data storage, switched off (D-037).
  *
  * Why: Lumi can keep a separate record per learner (score, start and end time) when an activity is
- *      finished. Spec 05 has no such entity and scores reach the LMS through xAPI and AGS (S6), so storing
+ *      finished. Spec 05 has no such entity and scores reach the LMS through xAPI and AGS, so storing
  *      it would only add learner data. One class holds the decision, so the state store stays about state.
  * Spec: H5P-005, DATA-002
  * Invariants:

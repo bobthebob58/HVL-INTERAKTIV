@@ -4,7 +4,7 @@
  *
  * Why: a file an author uploaded may be crafted (CVE-2025-7062). Served from another host, a script in it can reach
  *      neither the app's origin nor its cookies or the ltik in its pages (`SEC-004`, D-012, D-045). The setting and
- *      its default are D-110's (amendment of 2026-11-05).
+ *      its default are set by D-110.
  * Spec: SEC-004, DOC-008
  * Invariants:
  *   - The files origin is an origin (scheme, host and port), never a path; the default keeps the app's scheme and

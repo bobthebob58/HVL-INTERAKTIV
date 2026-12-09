@@ -19,12 +19,12 @@
  *   - Production refuses `WEB_APP=dev`: Next.js's development server compiles on demand, shows stack traces and
  *     gets `'unsafe-eval'` and inline styles in its policy (../web/webPageCsp.ts). It refuses `WEB_APP=off` too:
  *     without the web app a Canvas launch lands on the player's own page, with no page of ours around the player
- *     (D-123, the owner's decision of 2026-11-21). Only `prod` passes; `off` and `dev` are for tests and development.
- *   - Production refuses `PDF_ALLOW_NO_SANDBOX=true`: the PDF export keeps Chromium's sandbox (D-096 amendment).
+ *     (D-123). Only `prod` passes; `off` and `dev` are for tests and development.
+ *   - Production refuses `PDF_ALLOW_NO_SANDBOX=true`: the PDF export keeps Chromium's sandbox (D-096).
  *   - Production requires encrypted database, Redis and S3 connections (./connectionEncryption.ts) and file storage
- *     on the EEA list (./storageResidency.ts) (D-109 amendment of 2026-11-04), and refuses the AWS SDK's own endpoint
+ *     on the EEA list (./storageResidency.ts) (D-109), and refuses the AWS SDK's own endpoint
  *     variables, read from the raw environment, which would bypass both, and a bucket variable that is an ARN rather
- *     than a plain bucket name (D-109 amendments of 2026-11-05).
+ *     than a plain bucket name (D-109).
  *   - Messages name the variable, the year, the key ID, or a storage region or host, never a secret or a URL.
  * Collaborators: ./env.ts (calls it after parsing), ../privacy/academicYear.ts, ./keyStrengthRules.ts,
  *   ./httpsRules.ts, ./debugOutput.ts, ./connectionEncryption.ts, ./storageResidency.ts.
@@ -81,7 +81,7 @@ const webAppProblems = (env: ProductionCheckedEnv): string[] => {
 };
 
 // SECURITY: Chromium renders text authors wrote; its sandbox confines an exploit in the renderer, so production never
-// turns it off. Development containers run as root, where Chromium refuses its sandbox (D-096 amendment).
+// turns it off. Development containers run as root, where Chromium refuses its sandbox (D-096).
 const pdfProblems = (env: ProductionCheckedEnv): string[] =>
   env.PDF_ALLOW_NO_SANDBOX
     ? [

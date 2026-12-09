@@ -12,16 +12,16 @@
  *     is made (D-073), and the studio content in `content/` (D-082) next: a bad file stops the start with every
  *     problem named, by file, line and key (./serverProcess.ts). The H5P engine gets that content's H5P texts (D-111).
  *   - The server listens only after the platform sync and the platform-key re-encryption (D-056) have finished; then
- *     it logs whether the PDF export works with its sandbox, and `stop` waits for that probe (D-110 amendments).
- *   - The xAPI ingestion hands a learner's stored rows to the grade enqueuer (LTI-012), and each resource-link launch
- *     refreshes its course's NRPS learner count (LTI-008). The grade worker (D-104) and the cleanup of its jobs' LTI
- *     subjects (DATA-002), the yearly purge (D-107) and the hourly deletion of audit rows past 2 years (D-157) start
- *     with the cleanup jobs and stop with them; each runs on
- *     one node per interval. The worker sends only to line item URLs, and the NRPS count reads only roster URLs, on
- *     `CANVAS_ORIGINS` or the platform's own origins, https in production (D-104, D-106 amendments).
+ *     it logs whether the PDF export works with its sandbox, and `stop` waits for that probe (D-110).
+ *   - The xAPI ingestion hands a learner's stored rows to the grade enqueuer (LTI-012), and a resource-link
+ *     launch refreshes its course's LTI Names and Role Provisioning Services (NRPS) learner count (LTI-008).
+ *     The grade worker (D-104) and the cleanup of its jobs' LTI subjects (DATA-002), the yearly purge (D-107)
+ *     and the hourly deletion of audit rows past 2 years (D-157) start and stop with the cleanup jobs; each
+ *     runs on one node per interval. The worker sends to line item URLs, and the NRPS count reads roster
+ *     URLs, only on `CANVAS_ORIGINS` or the platform's own origins, https in production (D-104, D-106).
  *   - The first log line names the mode (`NODE_ENV`) and where the data lives (database and Redis hosts, the S3
  *     region and endpoint host), for the deployment checklist; never a user, password, path or query (DATA-004,
- *     D-109 amendment). A warning follows when the mode is not `production` (D-133). The next line gives the
+ *     D-109). A warning follows when the mode is not `production` (D-133). The next line gives the
  *     memory limits, with a warning when they do not fit (./memoryBudget.ts, D-134), and the next how many reverse
  *     proxies are trusted, with a warning when production trusts none (./proxyTrustWarning.ts, D-153). A standstill
  *     of a second or more is written as a warning (./eventLoopWatch.ts, D-144), from the jobs' start to their stop.
@@ -100,7 +100,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
   const validator = createContentValidator(loadValidationContext(env));
   const studioContent = loadStudioContent(options.studioContentRoot);
   const logger = createLogger({ level: env.LOG_LEVEL });
-  // PRIVACY: the mode, hosts and the storage region only, for the deployment checklist (DATA-004, D-109 amendment).
+  // PRIVACY: the mode, hosts and the storage region only, for the deployment checklist (DATA-004, D-109).
   logger.info({ mode: env.NODE_ENV, ...deploymentLocations(env) }, 'deployment locations');
   // SECURITY: outside production most start-up checks are off; an operator must see that in the log (D-133).
   if (env.NODE_ENV !== 'production')
@@ -136,7 +136,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
   const gradeJobs = new GradeJobEnqueuer({ db, encryption, logger });
   const onXapiStored = gradeJobs.onStored;
   // SECURITY: the grade worker re-checks each line item URL before it sends a token or a `sub` to it (D-104
-  // amendment); the NRPS count checks its roster URL by the same rule (D-106 amendment).
+  // keeps them on the allowed origins); the NRPS count checks its roster URL by the same rule (D-106).
   const lineItemRules = { origins: env.CANVAS_ORIGINS, requireHttps: env.NODE_ENV === 'production' };
   const nrps = createNrpsServices({
     db,

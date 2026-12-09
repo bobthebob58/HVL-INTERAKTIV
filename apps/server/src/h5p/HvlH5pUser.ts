@@ -12,14 +12,14 @@
  *   - Users and actors are frozen; a request cannot change who it acts as.
  *   - `urlToken` is the request's own credential (ltik or CSRF token), only for ./HvlUrlGenerator.ts to put on
  *     H5P's AJAX URLs (D-058); nothing stores or logs it.
- * Collaborators: ./HvlPermissionSystem.ts, ./HvlUrlGenerator.ts, ../http/ (sets the actor; S3 maps its Principal
- *   to it).
+ * Collaborators: ./HvlPermissionSystem.ts, ./HvlUrlGenerator.ts, ../http/ (sets the actor;
+ *   ../auth/principalToH5pActor.ts maps the signed-in Principal to it).
  * Tests: apps/server/test/h5p/HvlH5pUser.test.ts
  */
 import type { IUser } from '@lumieducation/h5p-server';
 import type { Locale } from '../i18n/translate.js';
 
-/** What a person may do in H5P (spec 01 `H5P-006`). S3 derives it from Feide or the LTI launch. */
+/** What a person may do in H5P (spec 01 `H5P-006`), derived from the Feide login or the LTI launch. */
 export type H5pRole = 'learner' | 'author' | 'admin';
 
 /** An admin's access to one learner's state for a data-subject request (audit-logged). */

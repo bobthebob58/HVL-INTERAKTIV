@@ -6,8 +6,8 @@
  *      never sent; the server's own check stays as well. Lumi lists the bridge with the player's global scripts
  *      (../h5pAssets.ts), for every page, so the page removes it here; without its configuration the script would do
  *      nothing anyway (D-115). The learner's page also gets H5P's `reportingIsEnabled`, which shows InteractiveBook's
- *      «Send inn rapport» and so sends its root result (D-115, Q18), and only theirs: an author's preview must not
- *      offer to submit anything (trap (e) of step 3).
+ *      «Send inn rapport» (Submit report) and so sends its root result (D-115, Q18), and only theirs: an
+ *      author's preview must not offer to submit anything.
  * Spec: LTI-010, H5P-009, LTI-003
  * Invariants:
  *   - A configuration exists only for an actor whose role is `learner` and whose play is recorded

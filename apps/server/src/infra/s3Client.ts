@@ -8,7 +8,7 @@
  *   - Credentials come only from config (S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY), never from files.
  *   - The endpoint comes only from config: `S3_ENDPOINT`, else AWS itself in `S3_REGION`. The AWS SDK's own
  *     `AWS_ENDPOINT_URL_S3`, `AWS_ENDPOINT_URL` and a shared config file's `endpoint_url` are ignored, so they cannot
- *     send the files past the production checks for TLS and the EEA (D-109 amendment of 2026-11-05).
+ *     send the files past the production checks for TLS and the EEA (D-109).
  * Collaborators: ../config/env.ts, ../config/storageResidency.ts, ../h5p/storage/S3ContentFileStore.ts,
  *   ../h5p/storage/S3TemporaryFileStorage.ts.
  * Tests: apps/server/test/infra/s3Client.test.ts, apps/server/test/h5p/contentStorage.int.test.ts,

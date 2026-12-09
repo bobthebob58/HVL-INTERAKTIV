@@ -87,12 +87,15 @@ function hvliSaveContent(content, contentId, config, confirmLearnerStateReset) {
   return hvliSendJson('/h5p/content/' + encodeURIComponent(contentId), 'PUT', body, config);
 }
 
-/** «Lagre som ny versjon» (portal only): saves the edit as a new private draft linked to the activity. */
+/**
+ * «Lagre som ny versjon» (Save as a new version; portal only): saves the edit as a new private draft linked
+ * to the activity.
+ */
 function hvliSaveAsCopy(content, contentId, config) {
   var url = '/h5p/content/' + encodeURIComponent(contentId) + '/copy';
   // WHY: H5P's editor gives `{ params, metadata }` as a JSON string; the copy route takes that object as it is, and
-  // the library the editor shaped the parameters for, which may be a newer minor version (D-093 amendment
-  // 2026-10-29, the copy's library version).
+  // the library the editor shaped the parameters for, which may be a newer minor version, so the copy is
+  // stored with the library version its parameters fit (D-093).
   var body = JSON.parse(content.params);
   body.library = content.library;
   return hvliSendJson(url, 'POST', body, config);

@@ -3,8 +3,8 @@
  *
  * Why: Lumi's ContentScanner hands list items to its callback with the list as the "parent", so a rule that
  *      replaces or removes a value cannot reach list items (D-039). This walker gives every visit the exact
- *      container and key of the value, so policies can change list items as safely as object fields. The S4
- *      validator walks parameters the same way.
+ *      container and key of the value, so policies can change list items as safely as object fields. The
+ *      pre-publish validator (../../validation/contentWalker.ts) walks parameters the same way.
  * Spec: SEC-008, H5P-002
  * Invariants:
  *   - Follows H5P's parameter layout: a group with a single field holds that field's value directly, lists are

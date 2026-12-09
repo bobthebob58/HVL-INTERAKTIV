@@ -3,7 +3,7 @@
  * `LTI_PLATFORMS` JSON.
  *
  * Why: `env.ts` keeps one line per variable (doc-lint reads it as `NAME: z…`), so the multi-step parsing of
- *      Session 3's variables lives here. Every parser turns bad input into a zod issue that names the problem
+ *      these variables lives here. Every parser turns bad input into a zod issue that names the problem
  *      without echoing the value, because some values are secrets.
  * Spec: DOC-008, LTI-001, LTI-003, AUTH-002, DATA-002
  * Invariants:

@@ -4,8 +4,8 @@
  * `grants` (`hvli_migrator`, right after it). Run from apps/server:
  * `DATABASE_URL=<that run's URL> npm run --silent db:roles -- grants`.
  *
- * Why: DATA-010 asks for separate roles for the app, for migrations and for read-only analytics (D-109 and its
- *      amendment of 2026-11-04). The scripts are plain SQL that an administrator can read and run with psql; this
+ * Why: DATA-010 asks for separate roles for the app, for migrations and for read-only analytics (D-109). The
+ *      scripts are plain SQL that an administrator can read and run with psql; this
  *      runner lets a deployment step run them with the server's own database client, without psql, and without the
  *      connection URL in a process list.
  * Spec: DATA-010, DATA-004
@@ -33,7 +33,7 @@ import { loadEnvPart } from '../config/env.js';
 import { redactText } from '../logging/redactText.js';
 import { createPrismaClient, type Database } from './prismaClient.js';
 
-/** The role scripts, by the step that runs them (D-109 and its amendments of 2026-11-04 and 2026-11-05). */
+/** The role scripts, by the step that runs them (separate roles, D-109). */
 export const DATABASE_ROLE_SCRIPTS = {
   roles: '01-roles.sql',
   'views-down': '00-views-down.sql',

@@ -2,9 +2,11 @@
  * pieceTitle — the name a piece goes by in the editor's list, in the reader's language, for a message that names it
  * (D-204).
  *
- * Why: a refusal named a piece by its machine name («H5P.Timeline»), which a teacher never sees; the editor's list
- *      says «Tidslinje». HVL's text files hold that name for every piece in nn and nb (`titles`), and its English
- *      title in the same entries (`en`), which `content:check` holds equal to the library's own title.
+ * Why: a refusal names a piece by the name the editor's list shows («Tidslinje», Timeline) rather than
+ *      its machine name («H5P.Timeline»), which a teacher never sees; the machine name is only the last
+ *      fallback (below). HVL's text files hold that name for every piece in nn and nb (`titles`), and
+ *      its English title in the same entries (`en`), which `content:check` holds equal to the library's
+ *      own title.
  * Spec: H5P-002
  * Invariants:
  *   - nn and nb: HVL's name, then the English title, then the machine name; en: the English title, then the machine

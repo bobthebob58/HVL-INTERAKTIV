@@ -16,7 +16,7 @@
  *     the parameters, raises `version` and deletes every state row of the activity in one transaction (D-093).
  *   - A file is stored only while its activity has room for it (./activityFileRoom.ts, D-139), under the stored ID.
  * Collaborators: ./S3ContentFileStore.ts, ./storableFileName.ts, ./contentUsage.ts, ./contentCreations.ts,
- *   ./contentUpdate.ts, ./activityFileRoom.ts, ../../infra/prismaClient.ts, H5PEditor (S2).
+ *   ./contentUpdate.ts, ./activityFileRoom.ts, ../../infra/prismaClient.ts, H5PEditor.
  * Tests: apps/server/test/h5p/contentStorage.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts
  */

@@ -1,11 +1,11 @@
 /**
  * h5pAssets — the files the player and the editor add to Lumi's lists: the H5P Core 1.28 files that h5p-server
  * 10.0.4 leaves out, the one editor script H5P would load in a way our page policy refuses, and HVL's theme for H5P
- * (tokens, Daylight mapping, theme, feedback prefixes, the content and editor markup repairs, the editor's message
- * boxes, reduced motion, the list «Ting å sjå på att» under a finished activity).
+ * (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor message
+ * boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
  * Why: Lumi 10.0.4's asset lists were written for Core 1.27. Core 1.28 adds the theme ("Daylight") styles and
  *      fonts (F3 in spec 01 §1). The editor list also lacks the tooltip and table styles and two core scripts
- *      that the player list has (found in S2). Without them content types render unstyled or call a missing
+ *      that the player list has. Without them content types render unstyled or call a missing
  *      H5P.Tooltip. The editor's picture tool loads its script (`libs/cropper.js`) on demand as inline script,
  *      which no H5P page of ours allows (D-070), so that file is one of the editor frame's scripts from the start
  *      (D-153). HVL's theme must reach every document H5P renders in (UD-011): files in Lumi's

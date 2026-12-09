@@ -2,8 +2,8 @@
  * libraryBuildSecrets — finds a build machine's secrets baked into the text of an H5P library, by name only.
  *
  * Why: a library build that bakes `process.env` into its JavaScript (webpack's DefinePlugin, as H5P.AudioRecorder 1.0
- *      does) ships the build machine's tokens to every learner and into every image (D-110 amendments of 2026-11-05
- *      and 2026-11-06). Every way a library gets in runs these rules: the bundle tool, the seed command, an
+ *      does) ships the build machine's tokens to every learner and into every image (D-110).
+ *      Every way a library gets in runs these rules: the bundle tool, the seed command, an
  *      administrator's package import and the check of an installed library folder.
  * Spec: H5P-003, H5P-011, NFR-007
  * Invariants:
@@ -31,7 +31,7 @@ export const TOO_COMPLEX_TO_SCAN = '(too complex to scan)';
 
 /**
  * The keys an environment dump may hold: exactly those a library build with the minimal build environment produces
- * (`PATH`, `HOME`, `NODE_ENV` and npm 11's own keys; D-110 amendment of 2026-11-06). SECURITY: `npm_config_*` is
+ * (`PATH`, `HOME`, `NODE_ENV` and npm 11's own keys; D-110). SECURITY: `npm_config_*` is
  * listed name by name, because npm exports every setting under that prefix, a registry token or a proxy password too.
  */
 export const BUILD_ENVIRONMENT_KEYS: ReadonlySet<string> = new Set(

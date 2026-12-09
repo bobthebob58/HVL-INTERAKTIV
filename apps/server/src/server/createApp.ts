@@ -22,12 +22,12 @@
  *     (D-074), and the delete of `/h5p` holds that lock too (D-117); the gate reads what the editor will store;
  *     `/api/docs` is mounted only when NODE_ENV is not production (D-077).
  *   - The studio's services are built once, from the same activity facts, identity hasher and publish flow as the
- *     S4 routes, and are returned so main.ts can close them at shutdown.
+ *     publishing and findings routes, and are returned so main.ts can close them at shutdown.
  *   - The xAPI ingestion (`POST /api/h5p/xapi`) shares the activity facts; its listener of stored rows is the input
  *     `onXapiStored`, where the grade enqueuer is wired (LTI-012). The input `nrps` counts a course's learners after
  *     each launch (LTI-008), and Deep Linking labels line items as `AGS_LABEL_MODE` says (LTI-013, D-105).
  *   - SECURITY: a launch's line item URL is stored only on https in production and on an origin of `CANVAS_ORIGINS`
- *     or the platform's own (D-104 amendment of 2026-11-04).
+ *     or the platform's own (D-104), because the grade worker sends tokens there.
  *   - Insight reads the H5P content store, the NRPS learner counts and *k* (`MIN_GROUP_SIZE`, INS-006).
  * Collaborators: ../lti/ltiRoutes.ts, ./feideLoginWiring.ts, ../auth/requestPrincipal.ts,
  *   ../http/createH5pRouter.ts, ../http/h5pAuthenticate.ts, ../http/api/apiRouter.ts,

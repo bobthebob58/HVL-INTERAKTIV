@@ -10,7 +10,7 @@
  *   - Every URL, ID and the language are escaped; the integration object goes through `scriptJson`.
  *   - `H5PIntegration.user` is always `{ name: '', mail: '', id: '' }`; the preloaded learner state stays.
  *   - `H5PIntegration.crossorigin` is `anonymous`: H5P loads the activity's files in CORS mode without credentials,
- *     so captions and images keep working from the separate files origin (SEC-004, D-110 amendment of 2026-11-05).
+ *     so captions and images keep working from the separate files origin (SEC-004, D-110).
  *   - No download link: downloads are a separate, permission-checked route.
  *   - Extra scripts run first and are only same-origin static files (`/static/…js`), e.g. the LTI landing script
  *     that removes the ltik from the address bar (LTI-003).
@@ -21,7 +21,7 @@
  *   - Fails closed: without the `xapiBridge` option the page has neither the bridge's scripts nor its configuration
  *     nor `reportingIsEnabled` (./xapiBridgeConfig.ts, D-102, D-115).
  * SPEC-DEVIATION: D-070 — the page's own <script>/<link> tags carry no integrity or nonce (H5P-009):
- *   same-origin files allowed by 'self' (amendment of 2026-10-24).
+ *   same-origin files allowed by 'self'.
  * Collaborators: ./scriptJson.ts, ./xapiBridgeConfig.ts; ../../http/routes/playerRoutes.ts and
  *   ../../lti/play/ltiPlayRoutes.ts (the callers), which get the model from the identity renderer that
  *   ../H5pPlayerFactory.ts installs; ./editorPage.ts (firstScriptTags).

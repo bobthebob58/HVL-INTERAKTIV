@@ -4,7 +4,7 @@
  *
  * Why: besides the bundle (whose tool runs the same rules), libraries reach a running HVL Interaktiv by the seed
  *      command and by an administrator's package import (D-041), and either could carry a library build that baked
- *      its build machine's environment into its JavaScript (D-110 amendments of 2026-11-05 and 2026-11-06).
+ *      its build machine's environment into its JavaScript (D-110).
  * Spec: H5P-003, H5P-011
  * Invariants:
  *   - Run after `inspectZip`: names, sizes and the entry count are checked, so each entry is read once and bounded.

@@ -5,7 +5,7 @@
  *      reviewed set (H5P-003). It builds the same H5P runtime the server uses, so libraries are installed with
  *      the server's storage, locks and audit, and reports the counts and the time taken. Seeding keeps an
  *      installed library of the same patch version, so it then scans the whole library folder for a build
- *      machine's secrets (D-110 amendment of 2026-11-06).
+ *      machine's secrets (D-110).
  * Spec: H5P-003, H5P-011
  * Invariants:
  *   - Exits 1 with a readable message on any failure; nothing is installed after a folder, hash or secret error.

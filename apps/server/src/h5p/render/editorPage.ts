@@ -15,15 +15,15 @@
  *     (PROD-003, D-074), hidden while it is empty. The save button is rendered disabled; the boot script enables it
  *     once H5P's editor can save, and says meanwhile that the activity is opening (`messages.loading`).
  *   - The blocked-save text matches where the page runs: in Canvas (ltik token) it does not send the author to
- *     unpublish, which only the portal's "Sjekk og publiser" offers.
+ *     unpublish, which only the portal's "Sjekk og publiser" (Check and publish) offers.
  *   - The save choice matches it too (`inCanvas`, `saveChoice`): Canvas offers reset or cancel with a pointer to the
- *     portal, the portal also «Lagre som ny versjon» (D-098).
+ *     portal, the portal also «Lagre som ny versjon» (Save as a new version) (D-098).
  *   - First scripts are only same-origin static files (`/static/…js`), e.g. the LTI landing script.
  *   - The server pages' stylesheet comes after H5P's styles, so the save button and the status use the token
  *     typography, colours and target size like every server page (UD-002, UD-005, D-067); the editor keeps its
  *     full width. The save choice's stylesheet comes after it.
  * SPEC-DEVIATION: D-070 — the page's own <script>/<link> tags carry no integrity or nonce (H5P-009):
- *   same-origin files allowed by 'self' (amendment of 2026-10-24).
+ *   same-origin files allowed by 'self'.
  * Collaborators: ./editorIntegration.ts, ./playerPage.ts (shared boot script and first-script check),
  *   ./scriptJson.ts, ../../http/routes/editorRoutes.ts, ../../lti/play/ltiEditRoutes.ts,
  *   ../../http/pages/pageAssetRoutes.ts (the stylesheets), ../../learningDesign/safeEditing/saveChoiceMessages.ts.
@@ -40,7 +40,7 @@ import { escapeHtml, scriptJson } from './scriptJson.js';
 
 /** Where the H5P router serves ./client/editorPage.js. */
 export const EDITOR_BOOT_SCRIPT = '/h5p/boot/editorPage.js';
-/** Where the H5P router serves ./client/editorFields.js, which the boot script needs ("Gå til feltet"). */
+/** Where the H5P router serves ./client/editorFields.js, needed for "Gå til feltet" (Go to the field). */
 export const EDITOR_FIELDS_SCRIPT = '/h5p/boot/editorFields.js';
 /** Where the H5P router serves ./client/editorFieldReveal.js, which editorFields.js needs (opening a hidden field). */
 export const EDITOR_FIELD_REVEAL_SCRIPT = '/h5p/boot/editorFieldReveal.js';
@@ -81,7 +81,8 @@ export function renderEditorPage(input: EditorPageInput, language: Locale): stri
     inCanvas,
     saveChoice: saveChoiceMessages(language, inCanvas),
     messages: {
-      // WHY: the status while H5P's editor opens the activity and «Lagre» waits for it (./client/editorStart.js).
+      // WHY: the status while H5P's editor opens the activity and «Lagre» (Save) waits for it
+      // (./client/editorStart.js).
       loading: t('page.loading', {}, language),
       saving: t('page.editor.saving', {}, language),
       saved: t('page.editor.saved', {}, language),

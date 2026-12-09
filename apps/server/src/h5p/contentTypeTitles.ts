@@ -3,10 +3,11 @@
  * their language.
  *
  * Why: Lumi builds the list from the installed libraries' own English titles and translates only entries of the
- *      Hub's list, which HVL keeps empty offline (./offlineContentTypeCache.ts), so the list said «Multiple Choice»
- *      where the rest of the editor, which names a library through the translation function, now says «Fleirval»
- *      (D-168, and for Bokmål D-170). The names come straight from HVL's texts, for a Nynorsk or Bokmål author, so
- *      English authors keep the list as Lumi builds it (Lumi does not translate names for English either).
+ *      Hub's list, which HVL keeps empty offline (./offlineContentTypeCache.ts). The list would then say
+ *      «Multiple Choice» where the rest of the editor, which names a library through the translation
+ *      function, says «Fleirval», its Nynorsk name (D-168, and for Bokmål D-170). The names come straight
+ *      from HVL's texts, for a Nynorsk or Bokmål author, so English authors keep the list as Lumi builds it
+ *      (Lumi does not translate names for English either).
  * Spec: H5P-008
  * Invariants:
  *   - Only an author whose language reduces to nn or nb (./HvlTranslationCallback.ts `normaliseH5pLanguage`) gets

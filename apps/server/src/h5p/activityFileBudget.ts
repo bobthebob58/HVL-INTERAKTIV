@@ -3,9 +3,9 @@
  * writes anything.
  *
  * Why: a package that is imported may unpack to 200 MB at most (SEC-005), and a person may start a bounded number
- *      of copies and uploads (D-092, D-120). But nothing bounded what one activity holds, so one save or one copy
+ *      of copies and uploads (D-092, D-120). Without a bound on what one activity holds, one save or one copy
  *      whose file paths name very many large files could make the server write an unbounded amount to storage in
- *      a single request. One activity now holds at most as much as one package may bring, so every activity can
+ *      a single request. So one activity holds at most as much as one package may bring: every activity can
  *      still be exported and imported again, and one copy writes a bounded amount (D-139).
  * Spec: SEC-005, PROD-007
  * Invariants:

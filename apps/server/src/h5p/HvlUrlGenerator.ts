@@ -7,7 +7,7 @@
  *      encoded into the user-data URL, and always adds a pair to set-finished, even for a user without a token;
  *      and `contentFilesUrl` receives no user at all. So this class adds the token itself, URL-encoded, and gives
  *      content files a signed grant (./contentFileGrants.ts) instead of a token, on the separate files origin
- *      (`SEC-004`, D-110 amendment of 2026-11-05).
+ *      (`SEC-004`, D-110).
  * Spec: H5P-007, SEC-004
  * Invariants:
  *   - `name=value` (both URL-encoded) is added only to `ajaxEndpoint`, `contentUserData` and `setFinished`, and

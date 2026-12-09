@@ -11,7 +11,7 @@
  * Invariants:
  *   - After `disconnectFromHub`, the editor's content-type cache and Content Hub never make a network request:
  *     a missing list is rebuilt as `[]`, and Content Hub metadata is empty lists (H5P's hub client always asks for
- *     them and fails with page errors on a refusal; found with the S4 editor page).
+ *     them and fails with page errors on the editor page when it is refused).
  *   - An existing cache is never replaced; nothing in the server writes one (`hub:check` only reports).
  * Collaborators: ./HvlH5PEditor.ts (calls `disconnectFromHub`), ./createH5pRuntime.ts, Lumi's ContentTypeCache
  *   and ContentHub (key `contentTypeCache`).

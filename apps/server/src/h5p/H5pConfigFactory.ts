@@ -113,7 +113,8 @@ export function applyEnforcedSettings(config: H5PConfig, options: H5pConfigOptio
   // PRIVACY: no usage statistics to H5P Group, and no publishing to the public Content Hub (DATA-011).
   config.sendUsageStatistics = false;
   config.contentHubEnabled = false;
-  // PRIVACY: no separate "finished" record per learner; scores reach the LMS through xAPI in S6 (D-037, DATA-012).
+  // PRIVACY: no separate "finished" record per learner. Scores reach the learning platform (Canvas) from the
+  // learner's xAPI statements through LTI Assignment and Grade Services (AGS) (D-037, DATA-012).
   config.setFinishedEnabled = false;
   config.contentUserStateSaveInterval = CONTENT_USER_STATE_SAVE_INTERVAL_MS;
   // UPSTREAM: finding F2, https://github.com/h5p/h5p-wordpress-plugin/commit/79235d0 — a known UUID skips registration.

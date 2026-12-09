@@ -89,9 +89,10 @@ export class SubContentPolicy {
       if (!reached.has(owner)) throw notAllowed(optionMachineName(library) ?? library);
     }
     // SECURITY: H5P Core's "Rights of use" dialog also renders values under keys no field defines (D-039).
-    // WHY: before the fitting, so an unsafe file path is refused wherever it sits, as before D-123.
+    // WHY: refusals run before the fitting, so an unsafe file path is refused wherever it sits (D-123).
     sanitizeRightsOfUse(params, this.text);
-    // SECURITY: the player and the editor read keys and value shapes no field describes; they go now (D-123).
+    // SECURITY: the player and the editor read keys and value shapes no field describes; the fitting
+    // removes them here (D-123).
     return conformance.apply();
   }
 

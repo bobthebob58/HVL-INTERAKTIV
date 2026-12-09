@@ -3,11 +3,12 @@
  * the save choice, and focuses a finding's field.
  *
  * Why: the page has no inline script (D-070); a refused save says why in the server's words (UD-013) and, for a
- *      published activity, lists the errors to fix with "Gå til feltet" (D-074), since the Check tab sees only the
- *      stored version; a structural save while others have saved progress is refused with 409
- *      `hvl:learner-state-reset-needed` and answered by the author's choice (PROD-013, D-093); and "Gå til feltet"
- *      (PROD-003) posts `hvli:go-to-field` with a path for this page. «Lagre» waits for H5P's editor
- *      (./editorStart.js): a click before it could save used to leave the button disabled for good.
+ *      published activity, lists the errors to fix with "Gå til feltet" (Go to the field; D-074), since the
+ *      Check tab sees only the stored version; a structural save while others have saved progress is refused
+ *      with 409 `hvl:learner-state-reset-needed` and answered by the author's choice (PROD-013, D-093); and
+ *      "Gå til feltet" (PROD-003) posts `hvli:go-to-field` with a path for this page. «Lagre» (Save) waits
+ *      for H5P's editor (./editorStart.js): a click before it can save would otherwise leave the button
+ *      disabled for good.
  * Spec: H5P-002, H5P-007, UD-006, UD-013, PROD-003, PROD-013
  * Invariants: settings come only from `#hvl-editor-config`, read only when it is the inert JSON script in the page's
  *   head (D-140); `hvli:content-saved` and `hvli:content-copied` go to, and
@@ -15,8 +16,8 @@
  *   markup; «Lagre» is disabled while H5P's editor cannot save, and meanwhile the status says the activity is
  *   opening (not while a new activity waits for its content type); the save choice replaces the failure text of its
  *   409; while a chosen reset or copy runs «Lagre» holds focus with `aria-disabled` (a click is ignored), and after it
- *   «Lagre» is enabled and focused before the outcome is announced; «Avbryt» saves nothing; Canvas never sends a copy
- *   request (D-098).
+ *   «Lagre» is enabled and focused before the outcome is announced; «Avbryt» (Cancel) saves nothing;
+ *   Canvas never sends a copy request (D-098).
  * Collaborators: ../editorPage.ts, ./editorStart.js (H5P's editor and when it can save), ./editorFields.js and
  *   ./editorFieldReveal.js (a finding's path), ./editorSaveRequests.js (the requests) and ./editorSaveChoice.js (the
  *   dialog), all loaded first; ../../../http/routes/contentRoutes.ts, apps/web/src/messaging/frameMessages.ts.

@@ -51,7 +51,8 @@ export async function updateStoredContent(
     data: newVersion ? { ...data, version: { increment: 1 } } : data,
   });
   if (!reset) return (await write).count > 0;
-  // WHY: a structural save's reset commits with its parameters or not at all (D-093 amendment, S5 review).
+  // WHY: a structural save's reset commits with its parameters or not at all, so new parameters never sit
+  // beside old learner state (D-093).
   const [updated] = await db.$transaction([write, db.h5PUserData.deleteMany({ where: { contentId } })]);
   return updated.count > 0;
 }

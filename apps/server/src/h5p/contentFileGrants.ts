@@ -6,10 +6,10 @@
  * Why: H5P builds an activity's file URLs as `contentUrl + "/" + path`, so neither a session cookie (blocked in a
  *      Canvas iframe) nor a query token can authorise them (D-058). The player render, which has passed the
  *      View check, puts a grant into `contentUrl` instead: an HMAC over the activity ID and an expiry, valid for
- *      about 12 hours, which the public file route checks before it reads storage (D-045 moved signed URLs here).
+ *      about 12 hours, which the public file route checks before it reads storage (D-045).
  *      The editor render, after the Edit check, does the same for the activity's files and the signed-in owner's
- *      uploads (D-069). All three are served from the files origin, each on its own path (D-110 amendment of
- *      2026-11-05, D-153), and each kind has its own key, so a grant opens nothing on another kind's path.
+ *      uploads (D-069). All three are served from the files origin, each on its own path (D-110,
+ *      D-153), and each kind has its own key, so a grant opens nothing on another kind's path.
  * Spec: H5P-007, SEC-004
  * Invariants:
  *   - Format `<keyId>.<expirySeconds>.<base64url HMAC-SHA256(purpose key, "<contentId>|<expirySeconds>")>`, where
