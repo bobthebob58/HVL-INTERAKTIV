@@ -4,7 +4,8 @@
  *
  * Why: LTI-008 counts a course's active learners. ltijs's `namesAndRoles.getMembers` reads the pages and gets the
  *      token, but it has no time limit, sends a refused token again until it expires, and passes our role filter as
- *      given. This module asks the way Canvas answers (S6 traps (a) and (b)) and says whether the roster is complete.
+ *      given. This module asks the way Canvas answers (one 401 means a new token, and only the full role URI
+ *      matches) and says whether the roster is complete.
  * Spec: LTI-008
  * Invariants:
  *   - The role filter is always `LEARNER_ROLE_URI`, the full URI: Canvas matches the short name `Learner` to nobody.

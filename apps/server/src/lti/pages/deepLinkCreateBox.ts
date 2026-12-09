@@ -1,6 +1,7 @@
 /**
- * deepLinkCreateBox — the picker's «Lag ny aktivitet» box: a link to the portal's making route in a new tab, the
- * line for a teacher's first time, and the button that updates the list (D-201).
+ * deepLinkCreateBox — the picker's «Lag ny aktivitet» (Create a new activity) box: a link to the portal's
+ * making route in a new tab, the line for a teacher's first time, and the button that updates the list
+ * (D-201).
  *
  * Why: LTI-005 (b) lets a teacher make a new activity from the picker. The making route needs a Feide login and room
  *      for the editor, which Canvas's frame cannot give, so it opens in a new tab of the portal; the list below
@@ -8,11 +9,11 @@
  * Spec: LTI-005, PROD-001, UD-013, UD-007
  * Invariants:
  *   - The link carries the page's language and `kjelde=canvas`, never the ltik (LTI-003).
- *   - It opens a new tab with `rel="noopener noreferrer"` and says so in words for screen readers, as the Hjelp link
- *     does (../../http/pages/htmlPage.ts); the arrow is hidden from them.
+ *   - It opens a new tab with `rel="noopener noreferrer"` and says so in words for screen readers, as the
+ *     Hjelp (Help) link does (../../http/pages/htmlPage.ts); the arrow is hidden from them.
  *   - The first-time line is shown only while the launch's account is not joined to a Feide account.
- *   - The update says what it did in its own status line under «Oppdater lista», where the teacher looks; the
- *     picker's status line by «Legg inn i Canvas» is for sending (UD-013).
+ *   - The update says what it did in its own status line under «Oppdater lista» (Update the list), where the
+ *     teacher looks; the picker's status line by «Legg inn i Canvas» (Add to Canvas) is for sending (UD-013).
  *   - Every text comes from the locale files; every value is escaped (`markup`).
  * Collaborators: ./deepLinkPickerPage.ts, ../deepLinking/deepLinkCreateOffer.ts, ./client/deepLinkRefresh.js.
  * Tests: apps/server/test/lti/pages/deepLinkCreateBox.test.ts, apps/server/test/lti/pages/deepLinkPickerPage.test.ts

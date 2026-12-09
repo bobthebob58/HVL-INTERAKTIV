@@ -2,10 +2,11 @@
  * LtiPlacementRecorder — records where an activity is placed in Canvas, at every resource-link launch.
  *
  * Why: LTI-006 records or updates an `LtiPlacement (platformId, contextId, resourceLinkId, contentId, lineItemUrl)`
- *      at each launch. S6's grade bridge and insight read it per course; a course copy gives a new context with its
- *      own placement for the same activity (LTI-007). D-087 keeps the course label too, as a course-code suggestion
- *      for the activity's authors (PED-030). D-104's amendment of 2026-11-04 checks the line item's URL here, at
- *      every launch, because the grade worker later sends a learner's `sub` and a bearer token to it.
+ *      at each launch. The grade bridge and insight read it per course; a course copy gives a new
+ *      context with its own placement for the same activity (LTI-007). D-087 keeps the course label too,
+ *      as a course-code suggestion for the activity's authors (PED-030). The line item's URL is checked
+ *      here, at every launch, because the grade worker later sends a learner's `sub` and a bearer token
+ *      to it (D-104).
  * Spec: LTI-006, LTI-007, PED-030, DATA-002, LTI-012
  * Invariants:
  *   - One row per (platform, course, resource link); a later launch updates its activity, line item and label.
@@ -91,7 +92,7 @@ export class LtiPlacementRecorder {
     }
   }
 
-  /** The line item URL when the platform may receive scores there (D-104 amendment), else null. */
+  /** The line item URL when the platform may receive scores there (D-104), else null. */
   private async allowedLineItem(platformId: string, lineItemUrl: string): Promise<string | null> {
     const platform = await this.db.ltiPlatform.findUnique({
       where: { id: platformId },

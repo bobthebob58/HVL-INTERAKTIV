@@ -6,7 +6,7 @@
  *      the log. A request path is the client's text (`/static/lti/<anything>`, `/lti/play?ltik=…`), and a 4xx error
  *      from serve-static or a body parser carries it too: serve-static's `err.path` and message name the file the
  *      client asked for, and a JSON parse error quotes the body. So the line names the route pattern Express
- *      matched, as ../../http/requestLog.ts does, and a client's error by its status only (step-5 review, D-109).
+ *      matched, as ../../http/requestLog.ts does, and a client's error by its status only (D-109).
  * Spec: NFR-006, DATA-009
  * Invariants:
  *   - `route` is the matched route's pattern (`/lti/play`), else the unmatched label of ../../http/requestLog.ts

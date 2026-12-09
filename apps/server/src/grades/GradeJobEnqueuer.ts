@@ -5,7 +5,7 @@
  * Why: LTI-012 queues a score for every scored root result in a graded Canvas placement, and learning must never
  *      wait for Canvas, so the queue is a table (`GradeSyncJob`) that a worker drains. D-104 writes a job only for a
  *      learner principal in a Canvas launch, a gradable root result and a placement with a line item; D-115 defines
- *      the gradable root result and its score (`scaled × 100`). D-104's amendment of 2026-11-04 keeps one job per
+ *      the gradable root result and its score (`scaled × 100`). D-104 keeps one job per
  *      placement and learner, whose score the worker computes from the stored results when it sends, so a learner
  *      who stores a flood of results still holds one place in the queue.
  * Spec: LTI-012, DATA-002

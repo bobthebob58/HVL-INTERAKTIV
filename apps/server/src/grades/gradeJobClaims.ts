@@ -1,11 +1,12 @@
 /**
  * gradeJobClaims — the grade worker's side of `GradeSyncJob`: claiming due jobs and writing what a send came to.
  *
- * Why: D-104's worker "claims due jobs (`FOR UPDATE SKIP LOCKED` on the new `nextAttemptAt`)". A claim moves the
- *      jobs' `nextAttemptAt` a lease ahead in one short statement, so no row lock is held while Canvas answers, a run
- *      on another node skips them, and a node that dies mid-send leaves them due again when the lease ends. D-104's
- *      amendment of 2026-11-04 makes a job one learner's score in a placement, so a claim of 50 jobs is 50 learners,
- *      and a job that takes in a result during its send is due again at once rather than after the lease.
+ * Why: D-104's worker claims due jobs with `FOR UPDATE SKIP LOCKED` on `nextAttemptAt`. A claim moves
+ *      the jobs' `nextAttemptAt` a lease ahead in one short statement, so no row lock is held while Canvas
+ *      answers, a run on another node skips them, and a node that dies mid-send leaves them due again when
+ *      the lease ends. D-104 makes a job one learner's score in a placement, so a claim of 50 jobs is 50
+ *      learners, and a job that takes in a result during its send is due again at once rather than after
+ *      the lease.
  * Spec: LTI-012, PROD-016
  * Invariants:
  *   - Only `pending` jobs whose `nextAttemptAt` has come are claimed, oldest due first and at most the limit per

@@ -6,7 +6,7 @@
  *      acceptance, PROD-004).
  * Spec: LTI-005, PROD-005, PROD-004, PROD-016, LTI-012
  * Invariants:
- *   - SPEC-DEVIATION: D-101 (amendment of 2026-11-05, S6 step 8) — no content bank in the list; it passes to HVL's
+ *   - SPEC-DEVIATION: D-101 — no content bank in the list; it passes to HVL's
  *     bachelor students (docs/handoff/canvas-studio.md). A new activity is made in a new tab of the portal and comes
  *     back to this list (D-201).
  *   - Only activities the author owns or co-authors are listed or accepted; anything else is "not available" (404),

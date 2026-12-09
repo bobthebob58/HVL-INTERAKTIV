@@ -9,7 +9,7 @@
  *   - The counter and the reader share one `NrpsLearnerCountStore`; the reader can only read.
  *   - Nothing here owns a client: the server closes Redis and the database.
  * Collaborators: ./NrpsLearnerCounter.ts, ./NrpsLearnerCountStore.ts, ./nrpsTokenCache.ts, ../ltiRoutes.ts (passes
- *   the counter to ../launch/onResourceLink.ts), the insight denominators (S6 step 4, `counts.read`).
+ *   the counter to ../launch/onResourceLink.ts), insight's denominators (`counts.read`).
  * Tests: apps/server/test/lti/nrps/NrpsLearnerCounter.int.test.ts, apps/server/test/lti/nrps/NrpsLearnerCounter.test.ts
  */
 import type { Logger } from 'pino';
@@ -29,7 +29,7 @@ export interface NrpsServiceDeps {
   readonly maxPages: number;
   /**
    * The roster URL's rules, as the grade worker's line items get them: `{ origins: CANVAS_ORIGINS, requireHttps:
-   * NODE_ENV === 'production' }`; without them only the platform's own origins are allowed (D-106's amendment).
+   * NODE_ENV === 'production' }`; without them only the platform's own origins are allowed (D-106).
    */
   readonly urlRules?: LineItemUrlRules;
 }

@@ -1,7 +1,8 @@
 /**
- * deepLinkRefresh — the picker's list update (D-201): after the teacher used «Lag ny aktivitet», it asks for the list
- * region again when the page comes back, or when «Oppdater lista» is pressed, and says in the box's status line
- * (`#deep-link-refresh-status`, under the button) what changed.
+ * deepLinkRefresh — the picker's list update (D-201): after the teacher used «Lag ny aktivitet» (Make a new
+ * activity), it asks for the list region again when the page comes back, or when «Oppdater lista» (Update the
+ * list) is pressed, and says in the box's status line (`#deep-link-refresh-status`, under the button) what
+ * changed.
  *
  * Why: the teacher makes the activity in a new tab of the portal. Back in Canvas, the picker must show it without a
  *      reload: the ltik left the address when the page loaded (LTI-003). How the answer changes the page is

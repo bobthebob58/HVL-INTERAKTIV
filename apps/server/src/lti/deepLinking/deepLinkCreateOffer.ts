@@ -1,6 +1,6 @@
 /**
- * deepLinkCreateOffer — whether the Deep Linking picker offers «Lag ny aktivitet», and whether the launch's account
- * is joined to a Feide account yet (D-201).
+ * deepLinkCreateOffer — whether the Deep Linking picker offers «Lag ny aktivitet» (Create a new activity), and
+ * whether the launch's account is joined to a Feide account yet (D-201).
  *
  * Why: the box opens the portal's making route in a new tab, where the teacher signs in with Feide. What they make
  *      there belongs to their Feide account; the picker lists the Canvas account's activities. The two are one only

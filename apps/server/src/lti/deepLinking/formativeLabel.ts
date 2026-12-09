@@ -1,6 +1,7 @@
 /**
  * formativeLabel — how a graded Deep Linking item names its Canvas assignment and says that its points are
- * formative: «Tittel (formativ)» as the line item's label, or Canvas's keep-the-name extension and a description.
+ * formative: «Tittel (formativ)» (Title (formative)) as the line item's label, or Canvas's keep-the-name
+ * extension and a description.
  *
  * Why: LTI-013 (a) labels AGS scores formative with the suffix "(formativ)" on the line-item label. On
  *      `assignment_selection` Canvas uses that label as the assignment name and overwrites the teacher's own

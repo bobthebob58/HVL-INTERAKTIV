@@ -8,7 +8,8 @@
  * Spec: LTI-008
  * Invariants:
  *   - The role filter is the full URI `http://purl.imsglobal.org/vocab/lis/v2/membership#Learner`: Canvas matches a
- *     short name such as `Learner` to nobody (tools/mock-platform/canvasMemberships.mjs, S6 trap (b)).
+ *     short name such as `Learner` to nobody (the mock Canvas,
+ *     tools/mock-platform/canvasMemberships.mjs, does the same).
  *   - A member counts when its `status` is `Active` or missing (NRPS 2.0's default) and its roles hold the Learner
  *     role (the full URI, a sub-role of it, or the deprecated short name); each `user_id` counts once, even if a
  *     roster that changed while it was paged lists it twice.

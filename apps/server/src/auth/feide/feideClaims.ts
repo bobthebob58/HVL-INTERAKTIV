@@ -4,7 +4,7 @@
  * Why: D-054 makes the Feide ID (`eduPersonPrincipalName`) the Feide subject for the identity hash, the learnerKey,
  *      `ADMIN_FEIDE_IDS` and account linking. AUTH-004 notes that Feide releases a name and e-mail for every user
  *      once those attribute groups are authorised, so they are dropped for learners before anything is stored. The
- *      e-mail is dropped for everyone: nothing uses it (D-090 amendment 2026-10-29).
+ *      e-mail is dropped for everyone: nothing uses it (D-090).
  * Spec: AUTH-004, AUTH-002, DATA-002
  * Invariants:
  *   - The Feide ID comes from `https://n.feide.no/claims/eduPersonPrincipalName` when that claim is present. Only
@@ -14,7 +14,7 @@
  *     undefined (friendly refusal, D-054): never a guess.
  *   - `sub` is not read here (D-054), and the national identity number claim is never read at all (AUTH-004).
  *   - A display name is returned only for authors and admins, only as short text without control characters;
- *     learners get an empty profile. The `email` claim is never read (SPEC-DEVIATION AUTH-004, D-090 amendment).
+ *     learners get an empty profile. The `email` claim is never read (SPEC-DEVIATION AUTH-004, D-090).
  * Collaborators: ./completeFeideLogin.ts, ./FeideRoleMapper.ts, ../identity/subjectSources.ts,
  *   ../identity/feideId.ts (the Feide ID rule).
  * Tests: apps/server/test/auth/feide/feideClaims.test.ts
@@ -86,7 +86,7 @@ function boundedText(value: unknown, max: number): string | undefined {
 }
 
 /**
- * The name to store for a Feide user: authors and admins only (AUTH-004), never the e-mail (D-090 amendment).
+ * The name to store for a Feide user: authors and admins only (AUTH-004), never the e-mail (D-090).
  * @param claims - The validated ID-token claims.
  * @param roles - The roles from `mapFeideRoles`.
  * @returns The profile; empty for learners, and without a name that is missing, too long or malformed.
@@ -100,7 +100,7 @@ export function authorProfile(
   // stored, so no learner row ever holds them (AUTH-004, DATA-002).
   if (!canAuthor({ roles })) return Object.freeze({});
   const displayName = boundedText(claims.name, MAX_DISPLAY_NAME_LENGTH);
-  // SPEC-DEVIATION: D-090 amendment 2026-10-29: AUTH-004 kept an author's e-mail for co-author search, which
+  // SPEC-DEVIATION: D-090: AUTH-004 keeps an author's e-mail for co-author search, which
   // matches names and Feide IDs only. Nothing reads it, so it is not kept at all (data minimisation).
   return Object.freeze(displayName === undefined ? {} : { displayName });
 }

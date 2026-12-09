@@ -12,8 +12,10 @@
  *     `institution/person#Administrator` (D-059).
  *   - `learner` for `Learner`, `Mentor`, any other or unknown role, and a malformed claim.
  *   - The LTI `TestUser` role (Canvas's Student View) yields `learner` whatever else the claim holds (D-059), and
- *     `isLtiTestUser` says so, so the launch can flag its statements and keep them out of insight (D-102's amendment
- *     of 2026-11-04).
+ *     `isLtiTestUser` says so, so the launch can flag its statements and keep them out of insight: each
+ *     reset of Student View makes a new test student, so test students could fill a group up to k, the
+ *     smallest group insight shows (5 by default), beside one real learner and expose that learner's values
+ *     (D-102).
  *   - `isLtiLearner` is true only for the context role `Learner` (its full URI or the short name): the launches
  *     whose plays are recorded as learning data (../xapi/learningDataScope.ts, D-138). A `Mentor` (Canvas's
  *     observer), an unknown role and a missing claim are learners to the permission system but not this.

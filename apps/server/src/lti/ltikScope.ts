@@ -49,7 +49,8 @@ const RESOURCE_LINK: readonly Allowed[] = [
   // WHY: `0` is H5P's own ID for "no activity yet" in a state URL; the state routes answer it with nothing stored.
   [READ_AND_WRITE, /^\/h5p\/contentUserData\/0\/[^/]+\/[^/]+$/],
   [['POST'], /^\/api\/h5p\/xapi$/],
-  // The editor inside Canvas (LTI-006 «Rediger»): its own AJAX, the stored parameters, the save and what blocks it.
+  // The editor inside Canvas (LTI-006 «Rediger», Edit): its own AJAX, the stored parameters, the save
+  // and what blocks it.
   [READ_AND_WRITE, /^\/h5p\/ajax$/],
   [GET, /^\/h5p\/params\/(?<id>[^/]+)$/],
   [['PUT'], /^\/h5p\/content\/(?<id>[^/]+)$/],

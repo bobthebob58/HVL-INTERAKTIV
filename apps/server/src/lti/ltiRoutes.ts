@@ -15,7 +15,7 @@
  *   - A resource-link launch refreshes its course's NRPS learner count after the redirect when `nrps` is given
  *     (LTI-008); Deep Linking labels graded items by `labelMode` (LTI-013, D-105).
  *   - SECURITY: a launch's line item URL is recorded only on an allowed origin (`canvasOrigins` or the platform's
- *     own), and only on https with `requireHttps` (D-104 amendment of 2026-11-04).
+ *     own), and only on https with `requireHttps` (D-104).
  * Collaborators: ./LtiProviderFactory.ts, ./launch/onResourceLink.ts, ./launch/onDeepLinking.ts,
  *   ./play/ltiPlayRoutes.ts, ./play/ltiEditRoutes.ts, ./play/appLaunchRoutes.ts, ./play/appLaunchReads.ts (the
  *   launch's title, language, learner info and pattern; UD-010, PED-032, PED-012), ./deepLinking/deepLinkRoutes.ts,
@@ -73,7 +73,7 @@ export interface LtiRouteDeps {
   readonly pageCsp: H5pRouteDeps['pageCsp'];
   /** Editor, permission system and upload grants, for `/lti/edit`. */
   readonly editorView: EditorViewDeps;
-  /** The web app runs, so launches land on its chrome page `/app/play` (D-067); else on `/lti/play` as in S3. */
+  /** The web app runs, so launches land on its chrome page `/app/play` (D-067); else on `/lti/play`. */
   readonly chromePages?: boolean;
   /** `CANVAS_ORIGINS`. */
   readonly canvasOrigins: readonly string[];
@@ -146,7 +146,8 @@ export function createLtiRoutes(deps: LtiRouteDeps): LtiRoutes {
       }),
     ),
   );
-  // WHY: one check decides both whether a launch links accounts and whether the picker offers «Lag ny» (D-201).
+  // WHY: one check decides both whether a launch links accounts and whether the picker offers
+  // «Lag ny aktivitet» (Create a new activity, D-201).
   const linksFeide = platformLinksFeide(deps.platforms);
   provider.onDeepLinking(
     inLaunchLocale(

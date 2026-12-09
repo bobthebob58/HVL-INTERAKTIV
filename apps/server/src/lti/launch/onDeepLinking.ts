@@ -62,7 +62,7 @@ export function onDeepLinking(deps: DeepLinkingDeps): OnLaunchHandler {
     }
     await deps.audit.record({ event: 'launch.lti.author', actorUserId: account.userId });
     // WHY: a refused claim is recorded on the claimant's own account, never on the Feide account it named; a link on
-    //      the account the launch now uses, which is the Feide account (D-063, D-064).
+    //      the account the launch uses after linking, which is the Feide account (D-063, D-064).
     if (linked) await deps.audit.record({ ...linked, actorUserId: account.userId });
     context.redirect(response, LTI_DEEP_LINK_PATH);
   };

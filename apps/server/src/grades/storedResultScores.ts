@@ -2,7 +2,7 @@
  * storedResultScores — reads, when a score is sent, the learner's stored gradable results that decide a placement's
  * attempt policy: the best one and those with the latest timestamp.
  *
- * Why: D-104's amendment of 2026-11-04 (the step-3 security review) keeps one grade job per placement and learner and
+ * Why: D-104 keeps one grade job per placement and learner and
  *      computes its score from the stored results at send time, so the queue never grows with the number of results.
  *      A statement names no placement (DATA-012), so a placement's results are the learner's gradable root results
  *      (D-115) of the placement's activity in its course (`<platformId>:<contextId>`, D-103).

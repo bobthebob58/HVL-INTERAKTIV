@@ -15,8 +15,8 @@
  *   - Pages carry the LTI headers (no-store, no-referrer, frame-ancestors = Canvas origins). The error pages of
  *     `/lti/play` and `/lti/edit`, which our own `/app/play` chrome frames, also allow `'self'`, like their pages;
  *     launch, login and Deep Linking errors stay Canvas-only (LTI-003, D-067).
- *   - Pages have the Hjelp header, opening a new tab, whenever the web app runs, except inside `/app/play`'s frame,
- *     whose header already has it (../../http/pages/helpLink.ts, UD-013, UD-007).
+ *   - Pages have the Hjelp (Help) header, opening a new tab, whenever the web app runs, except inside
+ *     `/app/play`'s frame, whose header already has it (../../http/pages/helpLink.ts, UD-013, UD-007).
  *   - A page loads the script that takes an ltik out of its address, as a landing page does (D-141).
  *   - Pages and JSON are in the launch's language once a route has resolved the ltik (`setLtiPageLocale`) or a
  *     launch handler has tagged its error (`withLaunchLocale`), else in Nynorsk (PROD-012).

@@ -4,14 +4,15 @@
  *
  * Why: D-104 coalesces per `(placement, learnerKey)`, applies the placement's attempt policy, sends one current score
  *      with `timestamp` = the moment of sending, and settles together. One current score means a late retry can never
- *      put an older result back, which AGS allows a platform to refuse anyway. D-104's amendment of 2026-11-04 (the
- *      step-3 security review) makes a job one learner's score in a placement, so a run's 50 claims are 50 learners
+ *      put an older result back, which AGS allows a platform to refuse anyway. D-104 also
+ *      makes a job one learner's score in a placement, so a run's 50 claims are 50 learners
  *      and one learner's flood of results takes one of them; the score comes from the stored results at send time.
  * Spec: LTI-012
  * Invariants:
  *   - Reconciling (./gradeJobReconcile.ts) comes first, so a reopened job is sent in the same run.
  *   - One score post per learner and placement per run, whatever number of that learner's jobs is due (one, unless
- *     rows written per attempt before the amendment remain).
+ *     older rows keyed per attempt, from before jobs were keyed by placement and learner, are still in the
+ *     table).
  *   - The score comes from every stored gradable result of the learner in the placement's activity and course, by
  *     the placement's stored policy (./gradeJobSend.ts, ./storedResultScores.ts, ./attemptPolicyScore.ts).
  *   - A job that took in a result during its send is not settled over: it is due again at once, or at its retry's

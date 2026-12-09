@@ -1,11 +1,14 @@
 /**
  * deepLinkPickerPage — the HTML of the Deep Linking picker: the author's activities as a list of choices, and, where
- * it can work, the «Lag ny aktivitet» box that opens the portal's making route in a new tab (D-201).
+ * it can work, the «Lag ny aktivitet» (Create a new activity) box that opens the portal's making route in a
+ * new tab (D-201).
  *
- * Why: LTI-005 lets a teacher pick activities in Canvas. In S3 the page is a small server-rendered form (D-048);
- *      its script (./client/deepLinkPicker.js) sends the choice with the ltik as a Bearer token and posts the
- *      signed answer to Canvas. It stays server-rendered in S4, with the token CSS (D-067 amendment). With the box,
- *      a second script (./client/deepLinkRefresh.js) updates the list region when the teacher comes back.
+ * Why: LTI-005 lets a teacher pick activities in Canvas. The page is a small server-rendered form (D-048);
+ *      its script (./client/deepLinkPicker.js) sends the choice with the ltik (the LTI launch token) as a
+ *      Bearer token and posts the signed answer to Canvas. Express renders it with the design-token CSS,
+ *      not the web app: its form post to Canvas works, and a web-app picker would add nothing for the
+ *      teacher (D-067). With the box, a second script (./client/deepLinkRefresh.js) updates the list
+ *      region when the teacher comes back.
  * Spec: LTI-005, PROD-005, LTI-003, UD-013, LTI-013, PROD-001
  * Invariants:
  *   - The list region (./deepLinkPickerList.ts) holds the form or the sentence that there are no activities; the
@@ -16,7 +19,8 @@
  *     carries that version for ./client/deepLinkPicker.js.
  *   - Errors go into the summary right below the heading (`#deep-link-errors`, hidden until the script fills it),
  *     which links to the field it is about; the choices' fieldset names it with `aria-describedby` (UD-013).
- *   - The page has the Hjelp header, opening a new tab, when the route passes `help` (the web app runs, UD-013).
+ *   - The page has the Hjelp (Help) header, opening a new tab, when the route passes `help` (the web app
+ *     runs, UD-013).
  *   - The box, its stylesheet and its update scripts come only with `create` (../deepLinking/deepLinkCreateOffer.ts);
  *     the scripts load before the picker script, which hands the update script the ltik.
  *   - Every text comes from the locale files; every value is escaped (`markup`).

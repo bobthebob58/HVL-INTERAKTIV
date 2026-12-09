@@ -12,7 +12,9 @@
  *   - `clientId` is the registered platform's client ID, which ltijs writes on the stored token after it validated
  *     the launch; with `issuer` it names the registration a `sub` belongs to (D-129).
  *   - `testUser` is true only for the LTI `TestUser` role (Canvas's Student View), so its statements are flagged
- *     and left out of insight and the mappe (D-102's amendment of 2026-11-04).
+ *     and left out of insight and the mappe (portfolio), so a teacher's test students cannot fill a
+ *     group up to k, the smallest group size (5 by default) below which insight and the mappe hide
+ *     values, beside one real learner, and expose that learner (D-102).
  * Collaborators: ./ltikPrincipal.ts, ./launch/onResourceLink.ts, ./launch/onDeepLinking.ts, ./LtiRoleMapper.ts,
  *   ../h5p/contentIds.ts.
  * Tests: apps/server/test/lti/launchFacts.test.ts

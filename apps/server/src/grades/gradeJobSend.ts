@@ -3,9 +3,9 @@
  * learner's `sub`, reads the learner's stored results, and posts the score the placement's attempt policy gives.
  *
  * Why: D-104 sends one current score per learner and placement, with `timestamp` = the time of sending, so a late
- *      retry can never put an older result back. Its amendments of 2026-11-04 (the step-3 security review) read that
- *      score from the stored results at send time (./storedResultScores.ts) and check the line item's URL again here,
- *      before any token is asked for, since the URL came from a launch (./lineItemUrlPolicy.ts).
+ *      retry can never put an older result back. The score is read from the stored results at send time
+ *      (./storedResultScores.ts), and the line item's URL is checked again here, before any token is asked
+ *      for, since the URL came from a launch (./lineItemUrlPolicy.ts); both follow D-104.
  * Spec: LTI-012, DATA-002
  * Invariants:
  *   - Fails without any request: `no-line-item` (the placement has none), `line-item-url` (its URL is not allowed for
@@ -62,7 +62,8 @@ function subjectOf(
 /**
  * Sends one learner's policy score for one placement.
  * @param deps - Database, encryption, sender, the line item rules and the wall clock.
- * @param group - The learner's claimed jobs in the placement (one, unless rows from before D-104's amendment remain).
+ * @param group - The learner's claimed jobs in the placement: one, since a job is keyed by placement and
+ *   learner (D-104), unless older rows keyed per attempt are still in the table.
  * @param now - The run's moment.
  * @returns What came of it; a failure before any request names its reason.
  * @spec LTI-012

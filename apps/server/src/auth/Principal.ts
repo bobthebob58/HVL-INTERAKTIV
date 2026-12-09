@@ -50,7 +50,9 @@ export interface LtiLaunchFacts {
   readonly messageType: string;
   /**
    * Set (true) only for Canvas's Student View test student (the LTI `TestUser` role): its statements are stored
-   * flagged and left out of insight, the mappe and every *k* count (D-102's amendment of 2026-11-04).
+   * flagged (so a teacher can still test sending scores to the Canvas gradebook) and left out of
+   * insight, the mappe and every *k* count, so a teacher cannot reach the group size *k* with test
+   * students beside one real learner and see that learner's answers (D-102).
    */
   readonly testUser?: true;
   /**

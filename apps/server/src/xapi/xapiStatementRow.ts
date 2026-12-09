@@ -44,7 +44,7 @@ export interface XapiBatchFacts {
   readonly learnerKey: string;
   /** The academic year of the secret behind `learnerKey` (D-107). */
   readonly academicYear: number;
-  /** True for Canvas's Student View test student, from the launch (D-102's amendment of 2026-11-04). */
+  /** True for Canvas's Student View test student, from the launch; insight never reads its rows (D-102). */
   readonly testUser: boolean;
   /** The main library's category IRI (`mainLibraryCategory`); undefined when its version is unknown. */
   readonly mainCategory: string | undefined;

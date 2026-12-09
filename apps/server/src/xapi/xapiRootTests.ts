@@ -18,7 +18,7 @@
  *     a replay is never stored.
  *   - Content IDs compare without regard to case: H5P writes them as stored (lower case), a UUID in any case is one.
  * Collaborators: ./xapiStatementRow.ts, ./xapiReplayRule.ts, @hvl-interaktiv/api-contract (`xapi.ts`), the grade
- *   enqueuer (S6 step 3, through `isGradableResult`).
+ *   enqueuer (../grades/GradeJobEnqueuer.ts, through `isGradableResult`).
  * Tests: apps/server/test/xapi/xapiRootTests.test.ts, apps/server/test/xapi/xapiBatchPlan.test.ts
  */
 import {

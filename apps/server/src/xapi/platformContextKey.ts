@@ -16,7 +16,7 @@
  *     context cannot form a key (no context claim, or one over 255 characters) has none either, and is told apart
  *     from the portal by `principalContextKey`'s undefined, so it is never stored as a portal play.
  * Collaborators: @hvl-interaktiv/api-contract (`PLATFORM_CONTEXT`), ../auth/Principal.ts, ./xapiTarget.ts;
- *   the NRPS counter and the insight scope (S6 steps 3–4) build and read their keys here.
+ *   the NRPS counter and the insight scope (../insight/scope/) build and read their keys here.
  * Tests: apps/server/test/xapi/xapiStatementRow.test.ts, apps/server/test/xapi/xapiRouteAuth.int.test.ts,
  *   apps/server/test/xapi/xapiLaunchScope.int.test.ts
  */

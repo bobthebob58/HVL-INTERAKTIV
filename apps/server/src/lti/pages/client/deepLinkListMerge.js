@@ -1,11 +1,11 @@
 /**
  * deepLinkListMerge — how the picker's list update changes the page (D-201): it reads the server's answer, merges the
- * new list region into the page keyed by activity, marks new activities «Ny», keeps focus and chooses for the
- * teacher only when nothing is chosen.
+ * new list region into the page keyed by activity, marks new activities «Ny» (New), keeps focus and chooses
+ * for the teacher only when nothing is chosen.
  *
- * Why: the dynamic-sort guidance: an updated list must reorder the existing nodes, not rebuild them, or focus and
- *      the teacher's choices are lost. These functions hold no ltik and send nothing; ./deepLinkRefresh.js asks the
- *      server and calls them.
+ * Why: a list that updates must move the existing elements, not rebuild them, or focus and the teacher's
+ *      choices are lost. These functions hold no ltik and send nothing; ./deepLinkRefresh.js asks the server
+ *      and calls them.
  * Spec: LTI-005, UD-013
  * Invariants:
  *   - `parse` takes the answer only when its HTML, parsed with `DOMParser` (nothing in it runs), is the one
