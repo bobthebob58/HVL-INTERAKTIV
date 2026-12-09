@@ -153,7 +153,7 @@
     "apps/server/src/server/main.ts:152-154": "  const rewritten = await reencryptPlatformKeys(db, encryption);\n  logger.info({ platformKeysRewritten: rewritten }, 'LTI platform keys on the current encryption key');",
     "apps/server/src/web/nextWebApp.ts:56": "  process.env.NEXT_TELEMETRY_DISABLED = '1';",
     "apps/web/next.config.mjs:23-24": "  // SECURITY: no `/_next/image` endpoint; images are static files (D-068).\n  images: { unoptimized: true },",
-    "deploy/compose.app.yml:101-116": "  # ClamAV 1.4.6 by digest, as the ClamAV amendment of D-110 measured it; not published. freshclam is off: the\n      start_period: 120s",
+    "deploy/compose.app.yml:101-116": "  # ClamAV 1.4.6, pinned by digest as every image is (D-110); not published. freshclam is off: the\n      start_period: 120s",
     "deploy/compose.app.yml:13": "#   - Every image is pinned by digest; only the app is published, and only on 127.0.0.1.",
     "deploy/compose.app.yml:138-146": {
       "text": "  # Installs the ten content types from the checked bundle into the library volume (H5P-003; idempotent).\n      redis: { condition: service_healthy }",
@@ -212,7 +212,7 @@
     "docs/ops/database-roles.md:19": "| `hvli_analytics` | Analysts and researchers' tools (read-only) | Read the views in schema `analytics`: today `analytics.insight_snapshot`, the *k*-suppressed snapshots with each activity's content type | Read any table, so no learner row, `learnerKey`, encrypted value or token; write anything (its sessions also start read-only) |",
     "docs/ops/database-roles.md:41": "3. Set the three passwords: `\\password hvli_migrator`, `\\password hvli_app`, `\\password hvli_analytics`.",
     "docs/ops/docker.md:112-113": "npm run h5p:fetch-core                                         # H5P core and editor, checked (D-027)\nnpm run h5p:fetch-libraries                                    # the ten content types (needs GitHub; D-078)",
-    "docs/ops/docker.md:146-152": "For **staging**, run the same image with `NODE_ENV=production`, TLS endpoints (`sslmode=verify-full`, `rediss://`,\n",
+    "docs/ops/docker.md:146-151": "For **staging**, run the same image with `NODE_ENV=production`, TLS endpoints (`sslmode=verify-full`, `rediss://`,\ndaily ([clamav.md](clamav.md)), rather than the stack's `clamav` service.",
     "docs/ops/docker.md:191-193": "the image's layers on disk after the image is removed. The image is about\nthe smoke prints the free space before, at the peak and after, and a passing run takes about 3.5 minutes here. Never run",
     "docs/ops/docker.md:27": "`PORT=3000`; everything else comes from the environment (`apps/server/.env.example`). No secret is in the image.",
     "docs/ops/docker.md:73-81": {
@@ -255,7 +255,7 @@
     "docs/ops/runbook.md:320-322": "Not measured by k6: the browser's own work (parsing, running H5P) and Fast 4G's latency and bandwidth. The page and\n(section 9). The full run's output goes into PROGRESS.md like the smoke's.",
     "docs/ops/runbook.md:346-350": "- [ ] The reverse proxy: TLS for both names; its access log leaves out the query string (a few routes accept\n      start line `reverse proxies trusted` shows it, with a warning when production has 0 (D-153); it compresses scripts and stylesheets (gzip or brotli).",
     "docs/ops/runbook.md:346-359": "- [ ] The reverse proxy: TLS for both names; its access log leaves out the query string (a few routes accept\n      people open the app at exactly `PUBLIC_BASE_URL`, the one origin the files origin allows (CORS). Every uploaded file, in the player and the editor alike, comes from the files origin (D-153).",
-    "docs/ops/runbook.md:58-75": "**A new content-type version** (spec 00 J5 step 2; D-101's amendment of 2026-11-05, S6 step 8) goes to staging\n",
+    "docs/ops/runbook.md:58-74": "**A new content-type version** (spec 00 J5 step 2; D-101's amendment on the journey tests and the Canvas half of the studio) goes to staging\n   Nothing is fetched or built for production.",
     "docs/privacy/DATA-INVENTORY.md:101-113": "## H5PContentFile\n| `createdAt` | Audit | None | n/a | With the activity | PG |",
     "docs/privacy/DATA-INVENTORY.md:377-426": "## Redis keys\n| lease `hvli:privacy:audit-retention` | A random node ID: one server deletes audit rows past 2 years per hour (`DATA-007`, D-157) | None | n/a | About 1 hour | Redis |",
     "docs/privacy/DATA-INVENTORY.md:428-449": "## Logs and the request ID\nobjects as they are, so every table above is in them for 30 days (`NFR-002`; DPIA input F13).",
@@ -281,7 +281,7 @@
     "tools/h5p-core/fetchCoreClients.sh:23-58": "CORE_REPO=\"https://github.com/h5p/h5p-php-library.git\"\n$VERIFY \"$editor_mode\" \"$work/editor\" \"$EDITOR_HASHES\" --prefix=h5p-editor-php-library-ab2daa18/",
     "tools/h5p-core/fetchCoreClients.sh:28-30": "EDITOR_REPO=\"https://github.com/h5p/h5p-editor-php-library.git\"\nEDITOR_HASHES=\"$REF/h5p-editor-php-library-ab2daa18.files.sha256\"",
     "tools/h5p-libraries/README.md:47-49": "- **Pins:** every library is fetched at the commit in `libraries.manifest.json`; a moved tag or another commit\n  (`\"untagged\": true`), as D-022 allows for the editor.",
-    "tools/h5p-libraries/resolveManifest.mjs:32-44": "/** The ten authorable types (CLAUDE.md §1) at the versions S4 starts from (D-078). */\n].map(([machineName, majorVersion, minorVersion]) => ({ machineName, majorVersion, minorVersion }));"
+    "tools/h5p-libraries/resolveManifest.mjs:32-44": "/** The ten authorable types (CLAUDE.md §1) at the versions the manifest pins (D-078). */\n].map(([machineName, majorVersion, minorVersion]) => ({ machineName, majorVersion, minorVersion }));"
   },
   "docs/assurance/how-it-was-built.md": {
     ".github/workflows/ci.yml:104-106": "      CLAMAV_TEST_HOST: 127.0.0.1\n      CLAMAV_TEST_LAX_PORT: '3311'",
@@ -301,7 +301,7 @@
       "places": 2
     },
     ".github/workflows/ci.yml:33-35": "  parts:\n    runs-on: ubuntu-24.04",
-    ".github/workflows/ci.yml:37": "    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured durations on",
+    ".github/workflows/ci.yml:37-38": "    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured\n    # durations on one run of the whole gate, one after another (GitHub Actions run 46266957357): setup,",
     ".github/workflows/ci.yml:49": "    timeout-minutes: 60",
     ".github/workflows/ci.yml:50-87": "    services:\n        ports: ['3311:3310']",
     ".github/workflows/ci.yml:89": "      CI: 'true'",
@@ -334,7 +334,7 @@
     "apps/web/src/i18n/useLoadedPageTitle.ts:7-8": " *      `<title>` when its boundary hydrates and then writes the server's title into the element. On a slow device that\n *      commit can come after the view has named the page (measured with the CPU slowed 4x: 1 load in 3; 20x: 3 in 3),",
     "CLAUDE.md:71-72": "1. Read `PROGRESS.md`. Find the first session that is not done. Read ONLY the specs it lists.\n2. Plan in Plan Mode. Keep to ONE milestone. Do not scaffold future sessions' features.",
     "CLAUDE.md:80-81": "- **Two-strike debugging:** after two failed fixes for the same error, stop. Record the exact error\n  in `PROGRESS.md`, and continue in a fresh context from a different angle.",
-    "CLAUDE.md:84-87": "- **Progress screenshots (owner's request, 2026-10-23):** whenever frontend work (`apps/web`, S4 onwards)\n  the scratchpad; commit none unless the owner asks.",
+    "CLAUDE.md:84-87": "- **Progress screenshots:** whenever frontend work (`apps/web`)\n  the scratchpad; commit none unless the owner asks.",
     "deploy/smoke/dockerSmoke.sh:84": "node \"$ROOT/tools/deploy-check/checkDeployFiles.mjs\"",
     "docs/DECISIONS.md:2449-2450": "  - **Root:** Chromium refuses its sandbox when the process runs as root, as everything does in the development\n    container. A development-only `PDF_ALLOW_NO_SANDBOX=true` lets the PDF export work there; the production checks",
     "docs/DECISIONS.md:2632-2634": "  - **How a problem is fixed:** it is reproduced in the test set-up, a test that fails is written first, the cause is\n    and merges. A problem seen only in HVL's Canvas or Feide needs the error text and the server's log lines; one seen",
@@ -433,8 +433,8 @@
     "apps/server/test/privacy/purge/purgeCliFailure.test.ts:70": "    expect(rest).toEqual([]);",
     "apps/server/test/support/serverCli.ts:30": "const NODE_ENV_FILE_NOTICE = '.env not found. Continuing without it.';",
     "docs/TRACEABILITY.md:6-7": "Status meanings: **planned**, no code references it yet; **in code**, referenced by a `Spec:`\nheader or `@spec` tag; **tested**, at least one test title carries the ID in brackets.",
-    "SECURITY.md:12-14": "1. På GitHub: opne fana «Security» i kodelageret og vel «Report a vulnerability». Eigaren slo på privat melding\n2. Med e-post til HVL: **[HVL fyller inn: e-postadresse for tryggleiksmeldingar]**",
-    "SECURITY.md:42-44": "Please do not report a security problem in a public issue, comment or pull request. Report it privately: through\nturned it on on 2026-11-27), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**."
+    "SECURITY.md:12-14": "1. På GitHub: opne fana «Security» i kodelageret og vel «Report a vulnerability». Privat melding er slått på\n2. Med e-post til HVL: **[HVL fyller inn: e-postadresse for tryggleiksmeldingar]**",
+    "SECURITY.md:42-44": "Please do not report a security problem in a public issue, comment or pull request. Report it privately: through\nturned on for this repository), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**."
   },
   "docs/assurance/ros-analyse.md": {
     "apps/server/src/auth/requestPrincipal.ts:35-38": "export const LTIK_QUERY_PATHS: readonly RegExp[] = Object.freeze([\n]);",
@@ -452,12 +452,12 @@
     "deploy/Dockerfile:22": "FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node",
     "deploy/Dockerfile:24": "FROM ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b AS base",
     "docs/ops/docker.md:27": "`PORT=3000`; everything else comes from the environment (`apps/server/.env.example`). No secret is in the image.",
-    "docs/privacy/DPIA-INPUT.md:8": "| **Status** | Complete for the S6 build, 2026-11-05; updated 2026-11-28 for the choices of a Branching Scenario (O4, O7, R42, R43 and question 9; D-154) and for problem reports by e-mail (F15, R44; D-156); 2026-11-29 for the deletion of audit records after 2 years and the privacy notice's three sentences that stated as done what was not (R27, R32; D-157); 2026-12-01 for archiving instead of deleting and the admin page (R28, R45; D-181, D-182); 2026-12-02 for problem tickets read by the AI that helps maintain the code (F16, R46; D-186). Nothing here has run against HVL's real Canvas, Feide or servers yet; values marked *(verify)* need HVL's facts. This is engineering input, not a legal conclusion: every \"legal basis\", \"accept\" or \"option\" below is for the DPO to decide. |",
+    "docs/privacy/DPIA-INPUT.md:8": "| **Status** | Complete for the service as built. It covers, among the rest, the choices of a Branching Scenario (O4, O7, R42, R43 and question 9; D-154), problem reports by e-mail (F15, R44; D-156), the deletion of audit records after 2 years and the privacy notice's sentences on retention, key destruction and storage, which state as done only what is built (R27, R32; D-157), archiving instead of deleting and the admin page (R28, R45; D-181, D-182), and problem tickets read by the AI that helps maintain the code (F16, R46; D-186). Nothing here has run against HVL's real Canvas, Feide or servers yet; values marked *(verify)* need HVL's facts. This is engineering input, not a legal conclusion: every \"legal basis\", \"accept\" or \"option\" below is for the DPO to decide. |",
     "docs/specs/03-hvl-wcag-theme.md:14-15": "- **Statutory floor:** the Norwegian *forskrift om universell utforming av IKT-løysingar* requires\n  the WCAG 2.1 success criteria it lists (based on EN 301 549). UUtilsynet supervises compliance.",
     "docs/TRACEABILITY.md:6-7": "Status meanings: **planned**, no code references it yet; **in code**, referenced by a `Spec:`\nheader or `@spec` tag; **tested**, at least one test title carries the ID in brackets.",
-    "SECURITY.md:12-13": "1. På GitHub: opne fana «Security» i kodelageret og vel «Report a vulnerability». Eigaren slo på privat melding\n   27. november 2026.",
+    "SECURITY.md:12-13": "1. På GitHub: opne fana «Security» i kodelageret og vel «Report a vulnerability». Privat melding er slått på\n   for kodelageret.",
     "SECURITY.md:14": "2. Med e-post til HVL: **[HVL fyller inn: e-postadresse for tryggleiksmeldingar]**",
-    "SECURITY.md:44": "turned it on on 2026-11-27), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**."
+    "SECURITY.md:44": "turned on for this repository), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**."
   },
   "docs/assurance/test-environment.md": {
     ".devcontainer/devcontainer.json:13": "  \"hostRequirements\": { \"cpus\": 4, \"memory\": \"16gb\", \"storage\": \"32gb\" },",
@@ -587,7 +587,7 @@
     "apps/server/src/xapi/XapiRateLimit.ts:22": " *   - Redis being unreachable fails the request; the limit is never skipped.",
     "apps/server/src/xapi/xapiRoutes.ts:1-20": "/**\nimport { XAPI_BATCH_MAX_BYTES, xapiBatchEnvelopeSchema } from '@hvl-interaktiv/api-contract';",
     "apps/server/src/xapi/xapiRoutes.ts:7-15": " * Auth: either — the portal session with `X-CSRF-Token` (D-057) or the ltik as `Authorization: Bearer` (LTI-003);\n *   - PRIVACY: the answer carries nothing about which items were stored, nor whether the sender is a learner (D-102).",
-    "apps/server/test/h5p/realTypes.browser.int.test.ts:96": "      it('[DATA-011] the strict page policy holds: an injected inline script never runs, in the page or its frames', async () => {",
+    "apps/server/test/h5p/realTypes.browser.int.test.ts:98": "        // Arrange: a container type, whose sub-content may sit in frames of the same document",
     "apps/server/test/lti/ltiLaunch.int.test.ts:74": "    it('[LTI-001] a replayed launch is refused with a page, not a second ltik', async () => {",
     "deploy/Dockerfile:13-14": "#   - SECURITY: the proxy CA (this sandbox only) is an optional BuildKit secret and never a layer; no other secret\n#     is used, and none is baked in.",
     "deploy/Dockerfile:22": "FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node",
@@ -625,8 +625,8 @@
     "packages/api-contract/src/xapi.ts:36": "export const XAPI_VERBS = ['answered', 'completed', 'attempted', 'interacted', 'progressed'] as const;",
     "PROGRESS.md:1395-1398": "- **2026-10-30 · S5 gate** — The review fixes (49219ce) went green on GitHub; the local gate under full load then\n  and the checks that ran before a view had loaded (b8ab740). GitHub CI green on both. Gate output (commit b8ab740,",
     "PROGRESS.md:618-625": "  - **Found in step 4's checks (2026-11-04):** the worker's claim (`gradeJobClaims.ts`) could take every due job\n    (`FOR UPDATE SKIP LOCKED`)\" still holds).",
-    "SECURITY.md:43-44": "GitHub's private vulnerability reporting («Report a vulnerability» on the repository's Security tab; the owner\nturned it on on 2026-11-27), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**.",
-    "tools/h5p-bundle/README.md:17": "| A package with a text file (scripts, JSON, HTML, CSS, Markdown, SVG, source maps and other text) that holds a build machine's secrets, by the rules every way in shares (`apps/server/src/h5p/libraries/libraryBuildSecrets.ts`): a variable whose name says secret (upper-case anywhere, such as `GH_TOKEN`, `PGPASSWORD`, `URL_SIGNING_KEYS`, `SENTRY_DSN`, `GH_PAT`; other names by their last word, such as `GhToken` or `npm_config__authtoken`) with a string, template or number; a URL with a password under any name (`https_proxy`); a value shaped like a known credential; or, in a dumped environment, any variable the minimal build environment does not set (D-110 amendment of 2026-11-06) | **SECURITY:** a library build that bakes its build machine's environment into JavaScript ships it to every learner and into every image. A third-party library's own build did this (reported upstream privately, D-112); the message names the package, the file and the variable, never the value. The seed command and an administrator's import run the same rules on library folders |",
+    "SECURITY.md:43-44": "GitHub's private vulnerability reporting («Report a vulnerability» on the repository's Security tab, which is\nturned on for this repository), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**.",
+    "tools/h5p-bundle/README.md:17": "| A package with a text file (scripts, JSON, HTML, CSS, Markdown, SVG, source maps and other text) that holds a build machine's secrets, by the rules every way in shares (`apps/server/src/h5p/libraries/libraryBuildSecrets.ts`): a variable whose name says secret (upper-case anywhere, such as `GH_TOKEN`, `PGPASSWORD`, `URL_SIGNING_KEYS`, `SENTRY_DSN`, `GH_PAT`; other names by their last word, such as `GhToken` or `npm_config__authtoken`) with a string, template or number; a URL with a password under any name (`https_proxy`); a value shaped like a known credential; or, in a dumped environment, any variable the minimal build environment does not set (D-110's amendments on the build-secret scan) | **SECURITY:** a library build that bakes its build machine's environment into JavaScript ships it to every learner and into every image. A third-party library's own build did this (reported upstream privately, D-112); the message names the package, the file and the variable, never the value. The seed command and an administrator's import run the same rules on library folders |",
     "tools/h5p-bundle/README.md:21": "The SHA-256 list that D-110 keeps **in the repository** waits until the packages are reproducible across machines,"
   }
 }

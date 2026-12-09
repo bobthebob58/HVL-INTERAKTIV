@@ -136,7 +136,7 @@ file does not list»).
 ## 5. Network flows
 
 **Direction** is seen from the app server. **Stage 1?** says whether the flow is needed on the stage-1 test server.
-Stage 1 assumes the image runs as staging does in `docs/ops/docker.md:146-152`: `NODE_ENV=production`, so the TLS, EEA
+Stage 1 assumes the image runs as staging does in `docs/ops/docker.md:146-151`: `NODE_ENV=production`, so the TLS, EEA
 and scanner start checks apply. Ports for HVL's services are **(IT to fill in)**; the values shown are the defaults.
 
 | # | Direction | From | To | Protocol and port | Purpose | Stage 1? | Evidence |
@@ -345,7 +345,7 @@ H5P content types are JavaScript that runs in every learner's browser, so how th
    and that a new version goes through a manifest change whose diff a person reviews, CI, staging and then
    production with the same image digest. Hub installs are refused in code, but an `admin`'s package import can
    still install libraries (with an audit row, after the same scan), so "not by hand" is a procedure, not a technical
-   block (`deploy/compose.app.yml:138-146`; `docs/ops/runbook.md:58-75`; `H5P-003`, `H5P-011`; D-041).
+   block (`deploy/compose.app.yml:138-146`; `docs/ops/runbook.md:58-74`; `H5P-003`, `H5P-011`; D-041).
 
 The ten roots (CLAUDE.md §1; `tools/h5p-libraries/resolveManifest.mjs:32-44`):
 
