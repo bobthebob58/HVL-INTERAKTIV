@@ -4,7 +4,7 @@
  * It also names, by year, the pseudonym secrets still configured for years the purge has completed.
  *
  * Why: DATA-003 runs the purge as a scheduled job on a configured date. D-107 has a leased job run it on one node, and
- *      the operations step that destroys the year's secret show when it was forgotten; its amendment of 2026-11-04
+ *      the operations step that destroys the year's secret show when it was forgotten. The job
  *      checks hourly so a server that is down on the day purges at its first check after, and logs the dry run first.
  * Spec: DATA-003, DATA-002, DATA-007
  * Invariants:

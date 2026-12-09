@@ -8,11 +8,11 @@
  * Spec: INS-001, INS-009, DATA-012
  * Invariants:
  *   - The query filters by `contentId`, `contentVersion`, `contextId` (null for the portal's plays, D-103),
- *     `start <= timestamp < end` and the view's `academicYear` (one key per learner, D-106's amendment of
- *     2026-11-04), and orders by `timestamp`, then `id`, so "first" and "latest" are well defined (the stored
- *     timestamp is a strict order within a batch, D-115). Only the columns insight reads leave the database.
+ *     `start <= timestamp < end` and the view's `academicYear` (one key per learner, D-106), and orders by
+ *     `timestamp`, then `id`, so "first" and "latest" are well defined (the stored timestamp is a strict
+ *     order within a batch, D-115). Only the columns insight reads leave the database.
  *   - Only learners' statements are ever stored (D-102), so no role filter is needed; PRIVACY: rows of Canvas's test
- *     student (`testUser`, D-102's amendment of 2026-11-04) are never read, so no view or *k* count holds one.
+ *     student (`testUser`, D-102) are never read, so no view or *k* count holds one.
  *   - One view covers at most `maxStatements` rows: the database is first asked whether the scope holds more,
  *     without a row leaving it, and a scope that does is refused with `viewTooLarge`.
  *   - The rows are read `pageSize` at a time, each page starting after the last row of the one before, and are
@@ -81,7 +81,7 @@ export async function readInsightStatements(
     contentVersion: filter.contentVersion,
     contextId: filter.storedContextId,
     academicYear: filter.academicYear,
-    // PRIVACY: Canvas's test students are left out of every aggregate and k count (D-102's amendment).
+    // PRIVACY: Canvas's test students are left out of every aggregate and k count (D-102).
     testUser: false,
   };
   const period = { gte: filter.start, lt: filter.end };

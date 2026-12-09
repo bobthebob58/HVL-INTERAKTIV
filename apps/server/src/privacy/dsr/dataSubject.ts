@@ -3,11 +3,12 @@
  * registration's client ID and `sub`), given to the CLI as one JSON object on standard input, checked and
  * normalised as a login or launch would see them.
  *
- * Why: DATA-008 takes a Feide ID or a Canvas identity, and D-108 finds the learner by deriving their pseudonyms
- *      from exactly those values. A Feide ID typed with capitals or spaces must give the same key as at login (D-054),
- *      while `iss`, the client ID and `sub` are case-sensitive and taken as the launch carried them: a Canvas user
- *      is known per platform registration, so the client ID is part of who they are (D-129). D-108's amendment of
- *      2026-11-04 reads them from standard input, so they never stay in the shell's history or the process list.
+ * Why: DATA-008 takes a Feide ID or a Canvas identity, and D-108 finds the learner by deriving their
+ *      pseudonyms from exactly those values. A Feide ID typed with capitals or spaces must give the same key
+ *      as at login (D-054), while `iss`, the client ID and `sub` are case-sensitive and taken as the launch
+ *      carried them: a Canvas user is known per platform registration, so the client ID is part of who they
+ *      are (D-129). D-108 reads them from standard input, so they never stay in the shell's history or the
+ *      process list.
  * Spec: DATA-008, DATA-002
  * Invariants:
  *   - At least one identifier; only the fields `feideId` and `lti`; at most `MAX_LTI_SUBJECTS` Canvas subjects.

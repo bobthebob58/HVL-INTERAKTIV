@@ -2,9 +2,10 @@
  * retentionPurge — one run of the yearly purge, dry or real, from the job or the CLI: the years it covers, the plan
  * (rows per table and snapshots), the snapshots, the deletions and the audit event.
  *
- * Why: DATA-003 deletes the ended academic year's learner rows, keeps only *k*-suppressed snapshots for the mappe, and
- *      offers a dry run that reports counts; every run writes an audit event with the counts (DATA-007). D-107 has a
- *      leased job and a CLI run the same code; its amendment of 2026-11-04 fixes the order and the audit's shape.
+ * Why: DATA-003 deletes the ended academic year's learner rows, keeps only *k*-suppressed snapshots for the
+ *      pedagogisk mappe (teaching portfolio), and offers a dry run that reports counts; every run writes an
+ *      audit event with the counts (DATA-007). D-107 has a leased job and a CLI run the same code, and fixes
+ *      the order and the audit's shape.
  * Spec: DATA-003, DATA-007
  * Invariants:
  *   - A dry run deletes and writes nothing but its audit event; its counts are what a real run at the same moment

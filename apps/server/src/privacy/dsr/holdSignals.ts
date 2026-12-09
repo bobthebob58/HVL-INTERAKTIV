@@ -2,10 +2,10 @@
  * holdSignals — holds Ctrl-C, SIGTERM and SIGHUP while a data-subject request runs, so the run always ends with its
  * audit event.
  *
- * Why: DATA-008 audits every use, and D-108's amendment of 2026-11-04 audits a run that fails part-way with what it had
- *      deleted. A signal's default action ends the process at once instead: an erasure stopped by Ctrl-C, a closed SSH
- *      session or a container stop would have deleted rows with no audit event. Held, the run finishes (seconds) and is
- *      audited (D-108's amendment of 2026-11-05).
+ * Why: DATA-008 audits every use, and D-108 audits a run that fails part-way with what it had deleted. A
+ *      signal's default action ends the process at once instead: an erasure stopped by Ctrl-C, a closed SSH
+ *      session or a container stop would have deleted rows with no audit event. Held, the run finishes
+ *      (seconds) and is audited (D-108).
  * Spec: DATA-008, DATA-007
  * Invariants:
  *   - While `work` runs, SIGINT, SIGTERM and SIGHUP do not end the process; the first of them prints one note.

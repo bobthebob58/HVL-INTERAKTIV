@@ -1,11 +1,12 @@
 /**
  * contentRoutes — loads, saves, deletes and exports an activity.
  *
- * Why: the editor page (S4) loads an activity's parameters, saves what the author built and can delete it; the
- *      export gives the author a `.h5p` package; «Lagre som ny versjon» saves the edit as a copy (PROD-013, D-093).
- *      All rules (the ten types, the sub-content policy, sanitising, the permission matrix, the learner-state
- *      check) live in HvlH5PEditor, the permission system and the duplicator; the routes only check the shape of
- *      the request and use the actor's account view.
+ * Why: the editor page (in the portal and in Canvas) loads an activity's parameters, saves what the author
+ *      built and can delete it; the export gives the author a `.h5p` package; «Lagre som ny versjon» (Save
+ *      as new version) saves the edit as a copy (PROD-013, D-093). All rules (the ten types, the sub-content
+ *      policy, sanitising, the permission matrix, the learner-state check) live in HvlH5PEditor, the
+ *      permission system and the duplicator; the routes only check the shape of the request and use the
+ *      actor's account view.
  * Spec: H5P-002, H5P-006, SEC-003, SEC-008, PROD-002, PROD-003, PROD-013
  * Auth: either — the portal session with the CSRF token, or an ltik (Canvas); the copy route is portal only.
  * Invariants:
@@ -35,11 +36,11 @@
  *   - `POST /content/:contentId/copy` with `{ params: object, metadata: object, library?: string }` (what H5P's
  *     editor gives as `content.params`, and its `content.library`) saves the edit as a new private draft linked to
  *     the activity, which stays untouched, and answers 201 `{ contentId }`; the copy keeps the source's library
- *     unless `library` is an installed minor version of it (D-093 amendment 2026-10-29, the copy's library
- *     version); a `library` that is not a string is 400. Portal only: an ltik is 401 `hvl:unauthenticated`
- *     (D-098), a portal learner 403; the duplicator's refusals pass through (404 `hvl:activity-unavailable`, 403
- *     `hvl:duplicate-not-allowed`, 429 `hvl:rate-limited` past the person's copy limit, with `Retry-After` as the
- *     duplicate route sends it, the editor's 4xx, 500 `hvl:duplicate-failed`).
+ *     unless `library` is an installed minor version of it (D-093); a `library` that is not a string is 400.
+ *     Portal only: an ltik is 401 `hvl:unauthenticated` (D-098), a portal learner 403; the duplicator's
+ *     refusals pass through (404 `hvl:activity-unavailable`, 403 `hvl:duplicate-not-allowed`, 429
+ *     `hvl:rate-limited` past the person's copy limit, with `Retry-After` as the duplicate route sends it,
+ *     the editor's 4xx, 500 `hvl:duplicate-failed`).
  *   - The export is always a download (`attachment`, `nosniff`) named after the content ID, never a title, and
  *     the response ends only when Lumi's zip stream has been written completely.
  *   - With an archiver (createApp always passes one), a delete by someone who may delete (the owner or an admin)

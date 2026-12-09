@@ -3,8 +3,8 @@
  * (`PURGE_RUN_DATE`, default 31 August), whether a moment has reached it, and the current academic year's start.
  *
  * Why: DATA-003 runs the purge on a configured date for the academic year that has ended. D-107 moves the default to
- *      31 August, so the 30 days after the year's end on 31 July always pass first, and refuses an earlier day; its
- *      amendment of 2026-11-04 also refuses January to July, which would keep a year's rows for most of another year.
+ *      31 August, so the 30 days after the year's end on 31 July always pass first, and refuses an earlier
+ *      day; it also refuses January to July, which would keep a year's rows for most of another year.
  * Spec: DATA-003
  * Invariants:
  *   - SPEC-DEVIATION: D-107 — the default run date is 31 August, not 15 August, and no day before 31 August is accepted.

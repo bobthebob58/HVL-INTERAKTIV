@@ -3,12 +3,12 @@
  * else behind authentication: the app origin's, and the files origin's for every file an author uploaded.
  *
  * Why: one function shows the whole H5P surface of the app origin (D-035): public client and library files first,
- *      then the `authenticate` middleware S3 provides, then the editor, learner-state, content and player routes,
- *      and last the error handler that translates every failure and never leaks a message. No file an author
- *      uploaded is served here: the files origin serves the player's files, the editor's and fresh uploads, each
- *      behind a signed grant (./filesOriginRouter.ts, D-058, D-069, D-110 amendment of 2026-11-05, D-153), and
- *      the two routes that once served files to a session cookie (`/content/<id>/<file>`, `/temp-files/<file>`)
- *      are gone: no page of ours pointed H5P at them.
+ *      then the `authenticate` middleware the caller passes (./h5pAuthenticate.ts), then the editor,
+ *      learner-state, content and player routes, and last the error handler that translates every failure
+ *      and never leaks a message. No file an author uploaded is served here: the files origin serves the
+ *      player's files, the editor's and fresh uploads, each behind a signed grant (./filesOriginRouter.ts,
+ *      D-058, D-069, D-110, D-153). No route serves such a file to a session cookie
+ *      (`/content/<id>/<file>`, `/temp-files/<file>`): no page of ours points H5P at one.
  * Spec: H5P-004, H5P-006, H5P-007, SEC-004
  * Invariants:
  *   - Only `/core`, `/editor`, `/libraries`, `/boot` and `/theme` answer without an actor; everything else needs
@@ -45,7 +45,7 @@ import { staticRoutes } from './routes/staticRoutes.js';
 import { userDataRoutes } from './routes/userDataRoutes.js';
 
 /**
- * Builds the H5P router (mounted at `/h5p` in S3).
+ * Builds the H5P router (../server/createApp.ts mounts it at `/h5p`).
  * @param deps - The H5P runtime the routes use.
  * @param authenticate - Middleware that sets `res.locals.h5pActor` for a signed-in person.
  * @returns The router.

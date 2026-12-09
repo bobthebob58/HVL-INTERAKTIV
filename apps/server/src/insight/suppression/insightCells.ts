@@ -14,8 +14,8 @@
  *     the "nobody chose this" signal D-106 keeps for rates of 0 %. A 0 is hidden only by its caller: as a complement
  *     (./additiveGroupCells.ts), or in a group whose total is suppressed, e.g. every question cell when the learners
  *     who started are (`suppressEveryCell`, ../buildInsightReport.ts).
- *   - D-095's two-sided rate rule (the mappe's) is not applied: a rate of 0 % or 100 % over at least *k* learners is
- *     shown (D-106).
+ *   - The two-sided rate rule of the mappe (the teaching portfolio), which hides every rate of 0 % or 100 %
+ *     (D-095), is not applied: a rate of 0 % or 100 % over at least *k* learners is shown (D-106).
  *   - *k* comes from ../../privacy/minimumGroupSize.ts, so it is an integer of at least 3.
  * Collaborators: ../../privacy/minimumGroupSize.ts, @hvl-interaktiv/api-contract (`insight.ts`),
  *   ./additiveGroupCells.ts, ../aggregate/*.

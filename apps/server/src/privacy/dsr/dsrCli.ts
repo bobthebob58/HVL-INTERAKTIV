@@ -3,9 +3,9 @@
  * JSON; `erase` counts what it would delete, and deletes it with `--confirm`. The person is read from standard input.
  * Run from apps/server: `npm run --silent --logs-max=0 privacy:dsr -- export --operator <id> > <file>`.
  *
- * Why: DATA-008 needs an admin-only export and erasure tool. D-108 makes it a CLI run where the server runs, never a
- *      web page or HTTP route, and its amendment of 2026-11-04 reads the person's identifiers from standard input,
- *      never from the arguments (shell history, process list), with the exit codes below.
+ * Why: DATA-008 needs an admin-only export and erasure tool. D-108 makes it a CLI run where the server runs,
+ *      never a web page or HTTP route. It reads the person's identifiers from standard input, never from the
+ *      arguments (shell history, process list), and has the exit codes below.
  * Spec: DATA-008, DATA-007, DATA-009
  * Invariants:
  *   - Exactly `export|erase --operator <feide-id>`, and `--confirm` only after `erase`; anything else prints the usage
@@ -14,7 +14,7 @@
  *     written while it ran.
  *   - Standard output carries only the export document (`export`) or the summary line (`erase`); standard error the
  *     export's summary, refusals and failures. PRIVACY: `export` refuses (exit 2, nothing read) when standard output
- *     is a terminal, so the person's record goes to a file or a pipe, never to scrollback (D-108, 2026-11-05).
+ *     is a terminal, so the person's record goes to a file or a pipe, never to scrollback (D-108).
  *   - SECURITY: once the data subject is read, the run is held against Ctrl-C, SIGTERM and SIGHUP until it is audited
  *     (./holdSignals.ts), so no erasure ends unaudited because of a signal (DATA-008).
  *   - PRIVACY: nothing printed holds an identifier the request gave; a failure prints a value-free line

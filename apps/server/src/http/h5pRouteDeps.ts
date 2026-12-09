@@ -9,8 +9,8 @@
  *   - `fileSanitizers` are the same sanitisers the editor runs; routes run them first only to give a specific reason.
  *   - `fileGrants` is the instance whose grants the player's HvlUrlGenerator puts into file URLs (D-058); the files
  *     origin accepts only those on the player's path. `editorFileGrants` signs and checks the editor's file URLs,
- *     also on the files origin, with another purpose key, so neither opens a file on the other's path (D-110
- *     amendment of 2026-11-05, D-153).
+ *     also on the files origin, with another purpose key, so neither opens a file on the other's path (D-110,
+ *     D-153).
  * Collaborators: ./createH5pRouter.ts, ./routes/*, ../h5p/createH5pRuntime.ts, ./h5pRouteLimits.ts.
  * Tests: apps/server/test/http/router.int.test.ts
  */

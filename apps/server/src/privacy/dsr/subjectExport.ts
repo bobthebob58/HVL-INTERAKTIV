@@ -2,9 +2,9 @@
  * subjectExport — the machine-readable export of everything stored about a data subject under their keys and
  * matched learner accounts (the right of access).
  *
- * Why: DATA-008 exports a learner's data as JSON; D-108 gives the stored fields, contexts as D-103's strings, and its
- *      amendment of 2026-11-04 settles the rest: the encrypted `sub` is left out (its plaintext is the `sub` the
- *      request gave), and the learner accounts' authentication events (D-064) are listed too.
+ * Why: DATA-008 exports a learner's data as JSON; D-108 gives the stored fields, contexts as D-103's strings,
+ *      and settles the rest: the encrypted `sub` is left out (its plaintext is the `sub` the request gave),
+ *      and the learner accounts' authentication events (D-064) are listed too.
  * Spec: DATA-008, DATA-012, DATA-002
  * Invariants:
  *   - Every stored field of the covered rows, except `GradeSyncJob.ltiSubEncrypted`, whose bytes are never read here;
@@ -64,7 +64,7 @@ async function gradeJobsOf(db: Database, keys: SubjectKeys): Promise<object[]> {
   const [jobs, withSub] = await Promise.all([
     db.gradeSyncJob.findMany({
       where,
-      // PRIVACY: the ciphertext is never selected; its plaintext is the `sub` the request gave (D-108 amendment).
+      // PRIVACY: the ciphertext is never selected; its plaintext is the `sub` the request gave (D-108).
       omit: { ltiSubEncrypted: true },
       include: { placement: { select: { platformId: true, contextId: true, contentId: true } } },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],

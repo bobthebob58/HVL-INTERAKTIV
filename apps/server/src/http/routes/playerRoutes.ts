@@ -1,16 +1,16 @@
 /**
  * playerRoutes — the page that plays one activity.
  *
- * Why: learners (and authors previewing) open an activity here; S3 embeds this page in Canvas. Lumi builds the
- *      player model with the actor's state view, so the learner's saved state is preloaded for their course,
- *      and our template (D-040) turns it into HTML without Lumi's unescaped JSON.
+ * Why: learners (and authors previewing) open an activity here; the LTI launch embeds this page in Canvas.
+ *      Lumi builds the player model with the actor's state view, so the learner's saved state is preloaded
+ *      for their course, and our template (D-040) turns it into HTML without Lumi's unescaped JSON.
  * Spec: H5P-004, H5P-005, H5P-006, SEC-008, PROD-004, LTI-010
  * Invariants:
  *   - The user is `asStateUser(actor)` and the context is the actor's; the page never carries a user identifier.
  *   - No download, embed or copy buttons (exports go through the author's editor, H5P-006).
  *   - The page is never cached (it contains the learner's preloaded state).
  *   - The xAPI bridge (LTI-010) is on the page only for a learner, with the session's CSRF token (D-102).
- *   - Without a session the browser goes to Feide login and back (S3); an unknown, draft or invisible activity is
+ *   - Without a session the browser goes to Feide login and back; an unknown, draft or invisible activity is
  *     the one friendly 404 page (PROD-004). Portal pages are framed only by our own origin.
  * Collaborators: ../../h5p/render/playerPage.ts, ../../h5p/render/xapiBridgeConfig.ts,
  *   ../../h5p/H5pPlayerFactory.ts (identity renderer),

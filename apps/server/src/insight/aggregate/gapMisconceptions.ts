@@ -18,10 +18,11 @@
  *     case-sensitive Blanks); answers H5P accepts for a small spelling error (Blanks' `acceptSpellingErrors`) are
  *     counted as wrong here, an accepted limitation.
  *   - PRIVACY: a listed answer's count is always shown, never hidden as a complement: the public rule says it holds k
- *     or more, and a hidden cell with that bound let a reader pin the other hidden counts (found by an exhaustive
- *     check in the privacy review of 2026-11-04). Per gap, right, «other wrong» and «empty» form one additive group
- *     whose total is the question's learners less the listed answers (../suppression/additiveGroupCells.ts). Ties
- *     among listed answers are in alphabetical order.
+ *     or more, and a hidden cell with that bound would let a reader pin the other hidden counts
+ *     (apps/server/test/insight/additiveGroupExhaustive.test.ts checks this exhaustively). Per gap, right,
+ *     «other wrong» and «empty» form one additive group whose total is the question's learners less the
+ *     listed answers (../suppression/additiveGroupCells.ts). Ties among listed answers are in alphabetical
+ *     order.
  *   - PRIVACY: in a task with one gap, INS-002's share correct times the learners tells how many got the gap right
  *     (full marks), so «right» and the rest are protected as two groups, each with its own total (INS-006).
  * Collaborators: ./learnerAnswers.ts, ../content/gapSolutions.ts, ../suppression/additiveGroupCells.ts,

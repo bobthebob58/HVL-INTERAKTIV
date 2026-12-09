@@ -1,8 +1,9 @@
 /**
- * h5pAuthenticate — the `authenticate` middleware the H5P router takes (S2, ./h5pLocals.ts): turns the request's
- * `Principal` into the H5P actor, with the request's token for H5P's URLs.
+ * h5pAuthenticate — the `authenticate` middleware the H5P router takes (./h5pLocals.ts): turns the
+ * request's `Principal` into the H5P actor, with the request's token for H5P's URLs.
  *
- * Why: S2 built the H5P routes behind a pluggable authenticator; S3 supplies the real one. Every H5P route reads
+ * Why: the H5P routes take their authenticator as an argument, so tests can pass their own; this is the
+ *      one the server passes (../server/createApp.ts). Every H5P route reads
  *      the actor from `res.locals.h5pActor`, which only this middleware sets, from the principal that
  *      ../auth/requestPrincipal.ts resolved (D-053, D-058).
  * Spec: H5P-007, H5P-006, LTI-003, AUTH-003

@@ -2,12 +2,12 @@
  * insightAccess — who may see an activity's insight, and for which contexts: the activity's owner and co-authors for
  * the portal's plays and every Canvas course it is placed in, and a Canvas author for the launch's course only.
  *
- * Why: INS-007 as D-106 amends it. For a context, the owner and co-authors see insight, and so does an LTI author whose
- *      launch comes from that context, whether or not they own the activity (after a course copy, LTI-007). In
- *      `/app/play` the context is the launch's and cannot be changed, so a Canvas principal sees that course only,
- *      also when they own the activity. Learners never see insight, and an admin gets none through the role: the
- *      audited support action is not built in S6. The rules are the grade-sync status's (D-106), kept here so each
- *      area states its own.
+ * Why: INS-007 with D-106's rules. For a context, the owner and co-authors see insight, and so does an LTI
+ *      author whose launch comes from that context, whether or not they own the activity (after a course
+ *      copy, LTI-007). In `/app/play` the context is the launch's and cannot be changed, so a Canvas
+ *      principal sees that course only, also when they own the activity. Learners never see insight, and an
+ *      admin gets none through the role: an audited support action for admins is not built. The rules are the
+ *      grade-sync status's (D-106), kept here so each area states its own.
  * Spec: INS-007, LTI-006, LTI-007
  * Invariants:
  *   - View is checked first (H5P-006, `viewableContent`): an activity the person may not view is 404

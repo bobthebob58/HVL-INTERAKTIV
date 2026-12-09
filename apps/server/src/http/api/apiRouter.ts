@@ -13,9 +13,10 @@
  *   - Sub-routers are mounted at the router's root, so their route paths are the paths below `/api`.
  *   - Every answer is `Cache-Control: no-store`: it is about one signed-in person.
  *   - `/docs` exists only when `serveDocs` is true (NODE_ENV is not production).
- *   - The studio's routes (./studioRouter.ts) come after the S4 routes and before `/docs`, and share the publish flow's
- *     database and clock and the one activity-facts instance. The archive routes (./contentArchiveRoutes.ts) and the
- *     admin page's (./adminRoutes.ts) follow them and hold the publish flow's write lock (D-181, D-182).
+ *   - The studio's routes (./studioRouter.ts) come after the me, list, publish and sharing routes and
+ *     before `/docs`, and share the publish flow's database and clock and the one activity-facts instance.
+ *     The archive routes (./contentArchiveRoutes.ts) and the admin page's (./adminRoutes.ts) follow them
+ *     and hold the publish flow's write lock (D-181, D-182).
  *   - The grade bridge's routes, `POST /h5p/xapi` (../../xapi/xapiRoutes.ts) and the grade-sync status and retry
  *     (../../grades/status/gradeSyncRoutes.ts), are always mounted, as the contract's registry lists them
  *     (`GRADE_BRIDGE_ROUTES`); ../../server/gradeBridgeApi.ts builds their services for the app and the test beds.

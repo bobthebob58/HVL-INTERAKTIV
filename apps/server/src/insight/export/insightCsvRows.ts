@@ -9,8 +9,9 @@
  * Invariants:
  *   - PRIVACY: a suppressed cell becomes `< k` (e.g. `< 5`) and nothing else; there is no column that could carry its
  *     value. A wrong gap answer appears only as the report lists it (given by at least k learners).
- *   - `measure` is a stable key and `section` a fixed name, so the API workstream writes the header and these words in
- *     `nn`, `nb` or `en` through i18n; `label` holds the activity's own text (question, option, interaction, answer).
+ *   - `measure` is a stable key and `section` a fixed name, so the CSV export route writes the header
+ *     and these words in `nn`, `nb` or `en` through i18n; `label` holds the activity's own text (question,
+ *     option, interaction, answer).
  *   - Numbers are written with a dot: counts as integers, shares from 0 to 1 with four decimals, medians as computed;
  *     the file's own decimal mark is the API's.
  *   - PRIVACY: a question that is not in the activity's current content has no `item`: that ID came with the
@@ -18,7 +19,7 @@
  *     `unlisted`, its place in the view's list (D-136). A question of the activity keeps its own ID.
  *   - Serialising (quoting, and guarding a field against formula injection) is the API's; these rows are plain
  *     strings.
- * Collaborators: ../insightReport.ts, the insight API (apps/server/src/insight/http, the API workstream).
+ * Collaborators: ../insightReport.ts, the insight API (apps/server/src/insight/http).
  * Tests: apps/server/test/insight/insightCsvRows.test.ts, apps/server/test/insight/insightSuppression.property.test.ts
  */
 import type { InsightCountCell, InsightMedianCell, InsightRateCell } from '@hvl-interaktiv/api-contract';

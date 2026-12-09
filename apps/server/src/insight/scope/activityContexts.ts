@@ -12,7 +12,7 @@
  *   - A course key is built only by ../../xapi/platformContextKey.ts; a placement whose context cannot form a key is
  *     left out (it can hold no statements either).
  *   - The label is the non-empty `contextLabel` of the course's newest placement that has one, else null.
- *   - This lists what exists; who may see which context is INS-007's check (the API workstream).
+ *   - This lists what exists; who may see which context is INS-007's check (../http/insightAccess.ts).
  * Collaborators: ../../infra/prismaClient.ts, ../../xapi/platformContextKey.ts, ../InsightService.ts.
  * Tests: apps/server/test/insight/insightService.int.test.ts
  */

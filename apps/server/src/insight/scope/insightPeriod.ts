@@ -2,11 +2,11 @@
  * insightPeriod — when an insight view starts and ends: the last 7, 14 or 30 days or since the semester started, each
  * from midnight Oslo time, up to the latest midnight in Oslo, and never across 1 August.
  *
- * Why: spec 05 §1 asks for results "since a chosen date (default 7 days ago)". A free date lets a teacher open two
- *      views a day apart and subtract one from the other to isolate one learner (differencing). D-106 allows only
- *      fixed periods that each start at a midnight in Oslo, so a start date can never be placed between two plays.
- *      Its amendment of 2026-11-04 (the step-4 privacy review) ends every period at a midnight too, so two views on
- *      the same day never differ by what one learner did in between, and keeps a view inside one academic year, so a
+ * Why: spec 05 §1 asks for results "since a chosen date (default 7 days ago)". A free date lets a teacher
+ *      open two views a day apart and subtract one from the other to isolate one learner (differencing).
+ *      D-106 allows only fixed periods that each start at a midnight in Oslo, so a start date can never be
+ *      placed between two plays. D-106 also ends every period at a midnight, so two views on the same day
+ *      never differ by what one learner did in between, and keeps a view inside one academic year, so a
  *      learner is never counted under two years' pseudonyms (DATA-002, D-057).
  * Spec: INS-001, INS-006
  * Invariants:

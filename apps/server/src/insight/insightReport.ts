@@ -2,10 +2,10 @@
  * insightReport — the shape of one insight view as the server builds it: participation (INS-001), item difficulty
  * (INS-002), misconceptions (INS-003) and video engagement (INS-005), every number a suppressed or shown cell.
  *
- * Why: the API workstream answers the Innsikt tab and the CSV export (INS-009) from this one shape, so every
- *      aggregate it can send has passed INS-006 before it leaves the insight core, and "not available" (a type that
- *      cannot send the data, D-115) is told apart from "suppressed" (fewer than k learners) by type: null versus a
- *      cell `{ suppressed: true }`.
+ * Why: the insight routes answer the Innsikt (Insight) tab and the CSV export (INS-009) from this one shape,
+ *      so every aggregate it can send has passed INS-006 before it leaves the insight core, and "not
+ *      available" (a type that cannot send the data, D-115) is told apart from "suppressed" (fewer than k
+ *      learners) by type: null versus a cell `{ suppressed: true }`.
  * Spec: INS-001, INS-002, INS-003, INS-005, INS-006, PROD-013
  * Invariants:
  *   - PRIVACY: nothing here is about one learner: no learner key, attempt ID, per-learner row or free-text answer
@@ -15,7 +15,7 @@
  *     activity's own parameters, except a wrong gap answer, which is the learners' text, trimmed and case-folded,
  *     shown only when at least k learners gave it.
  * Collaborators: @hvl-interaktiv/api-contract (`insight.ts`: the cells and the scope), ./buildInsightReport.ts,
- *   ./InsightService.ts, ./export/insightCsvRows.ts, the API workstream (apps/server/src/insight/http).
+ *   ./InsightService.ts, ./export/insightCsvRows.ts, the insight routes (apps/server/src/insight/http).
  * Tests: apps/server/test/insight/thirtyLearners.test.ts, apps/server/test/insight/insightSuppression.property.test.ts,
  *   apps/server/test/insight/branchingChoices.test.ts
  */

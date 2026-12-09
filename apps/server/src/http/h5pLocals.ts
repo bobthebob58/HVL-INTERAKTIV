@@ -19,7 +19,7 @@ import type { H5pRole, HvlH5pActor } from '../h5p/HvlH5pUser.js';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/translate.js';
 import { HttpError } from './HttpError.js';
 
-/** Middleware that identifies the person behind a request and sets `res.locals.h5pActor` (S3). */
+/** Middleware that sets `res.locals.h5pActor` to the person behind a request (./h5pAuthenticate.ts). */
 export type Authenticate = RequestHandler;
 
 /**

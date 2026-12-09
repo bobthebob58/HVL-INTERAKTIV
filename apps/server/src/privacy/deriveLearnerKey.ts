@@ -11,7 +11,8 @@
  *   - An LTI source names the platform registration (issuer and client ID), not the issuer alone: every hosted
  *     Canvas shares one issuer, so two registrations with one issuer are two namespaces of `sub` (D-129).
  *   - No secret for the year → `MissingPseudonymSecretError`; there is no fallback secret.
- * Collaborators: ./academicYear.ts, ./pseudonymSecrets.ts; callers in auth (S3) and LTI launch (S3).
+ * Collaborators: ./academicYear.ts, ./pseudonymSecrets.ts; callers in the Feide login, the LTI launch and
+ *   the data-subject requests.
  * Tests: apps/server/test/privacy/deriveLearnerKey.test.ts
  */
 import { createHmac } from 'node:crypto';

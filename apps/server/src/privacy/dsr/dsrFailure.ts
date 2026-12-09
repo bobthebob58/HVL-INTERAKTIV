@@ -2,10 +2,10 @@
  * dsrFailure — what the data-subject CLI prints when a run fails: a configuration or input problem by its own message,
  * a Prisma or driver error by its value-free line, anything else by its name and code; never a database message.
  *
- * Why: DATA-009 keeps personal data out of what may be kept (a terminal's scrollback, an operations ticket). Prisma
- *      renders a call's arguments into `message` and `stack`, here the person's learnerKeys and identity hashes, so
- *      D-108's amendment of 2026-11-04 prints a failure by name and code only, and its amendment of 2026-11-05 uses the
- *      logger's own value-free line for Prisma errors (`prismaErrorLine`, which also reads a driver error's code).
+ * Why: DATA-009 keeps personal data out of what may be kept (a terminal's scrollback, an operations ticket).
+ *      Prisma renders a call's arguments into `message` and `stack`, here the person's learnerKeys and
+ *      identity hashes, so D-108 prints a failure by name and code only, and uses the logger's own value-free
+ *      line for Prisma errors (`prismaErrorLine`, which also reads a driver error's code).
  * Spec: DATA-008, DATA-009
  * Invariants:
  *   - `InvalidEnvironmentError` and `DataSubjectInputError` print their message, which names variables or fields only.

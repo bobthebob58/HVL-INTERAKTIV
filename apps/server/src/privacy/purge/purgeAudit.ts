@@ -4,8 +4,8 @@
  *
  * Why: DATA-007 audits purge runs, and DATA-003 asks each run, dry or real, to write an event with the counts. The job
  *      also reads the log: it starts no second real run for a year whose purge has completed, and D-107 names at
- *      start-up the pseudonym secrets still configured for years the purge has completed (its amendment of
- *      2026-11-04 gives the event's shape).
+ *      start-up the pseudonym secrets still configured for years the purge has completed (D-107 also
+ *      sets the event's shape).
  * Spec: DATA-007, DATA-003
  * Invariants:
  *   - PRIVACY: the target is the ended academic year (`AcademicYear`); `details` hold only `trigger`, `dryRun`,

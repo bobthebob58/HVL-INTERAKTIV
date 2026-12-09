@@ -1,9 +1,10 @@
 /**
  * ContentDeleter — removes an activity whose 30 days in the archive are over, under its write lock, and records it.
  *
- * Why: no route deletes an activity at once any more; a delete archives it (D-181, ./ContentArchiver.ts), and the
- *      removal job (./ArchivedContentRemovalJob.ts) removes it 30 days later, as a delete did before (D-117). The
- *      removal and a restore, a save or a publish of the same activity must not run into each other, on any node.
+ * Why: no route deletes an activity directly. A delete archives it (D-181, ./ContentArchiver.ts), and the
+ *      removal job (./ArchivedContentRemovalJob.ts) removes it once its 30 days in the archive are over
+ *      (D-117). The removal and a restore, a save or a publish of the same activity must not run into each
+ *      other, on any node.
  * Spec: PROD-016, H5P-006, DATA-007
  * Invariants:
  *   - The removal holds the same ContentWriteLock as saves, publishes and archives (D-074), and confirms its lease

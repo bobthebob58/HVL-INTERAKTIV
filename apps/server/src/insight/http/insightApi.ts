@@ -7,7 +7,8 @@
  *      does for the grade bridge.
  * Spec: INS-001, INS-006, INS-007, LTI-008, DOC-012
  * Invariants:
- *   - *k* comes from `MIN_GROUP_SIZE` (at least 3, default 5) through `minimumGroupSize`, as the mappe's does (D-095).
+ *   - *k* comes from `MIN_GROUP_SIZE` (at least 3, default 5) through `minimumGroupSize`, as the mappe's (the
+ *     teaching portfolio's) does (D-095).
  *   - The completion rate's course base is the NRPS count stored for the context (LTI-008, D-103).
  *   - The content store is the H5P editor's (`IContentStorage`); insight reads only `getMetadata` and
  *     `getParameters` from it.
