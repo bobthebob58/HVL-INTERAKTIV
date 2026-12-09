@@ -8,7 +8,7 @@ traced to `SEC-007` (dependency hygiene), which does not itself ask for an SBOM.
 HVL IT ([`docs/assurance/`](../../docs/assurance/README.md)): a list of what the service is made of, with versions, pins
 and licences, that IT can feed to a scanner such as OWASP Dependency-Track or compare with advisories.
 
-| Kind | Count (2026-11-28) | Read from | Pinned by |
+| Kind | Count (in the committed file) | Read from | Pinned by |
 |---|---|---|---|
 | npm packages a production install contains, our 5 workspaces among them | 443 | `npm sbom` of the installed tree, corrected by the lock file and filtered (see below) | `package-lock.json`: version and SHA-512 integrity (438 have a hash; the 5 workspaces are folders) |
 | H5P core and H5P editor client files | 2 | `tools/h5p-core/fetchCoreClients.sh` | core: tag `1.28.0` at commit `2aeb0b83…`; editor: commit `ab2daa18…` (D-022); one SHA-256 per file in `docs/reference/h5p-core-1.28-seed-packages/` |
@@ -37,7 +37,7 @@ below as part of `npm test` (`.github/workflows/ci.yml`).
 ## How the npm part is made
 
 `npm sbom --omit dev` is **not** used. npm's `.dev` selector drops every package reached through any
-`devDependencies` edge, even when a runtime dependency needs it too. On 2026-11-05 it gave 239 of the 477 production
+`devDependencies` edge, even when a runtime dependency needs it too. Measured on 2026-11-05, it gave 239 of the 477 production
 packages and missed `playwright-core`, `tsx`, `react` and `prisma`; `NODE_ENV=production` has the same effect.
 Instead the command runs `npm sbom --sbom-format cyclonedx --sbom-type application` with `--include=dev`,
 `--include=optional` and `--include=peer` (and `--no-update-notifier`, so npm does not ask the registry for a newer
@@ -58,21 +58,21 @@ a production install keeps, and `lockFileCorrections.mjs` corrects npm's documen
 - npm writes one component per `name@version`: the first installed copy it meets, with that copy's flags, hash and
   download address. When a dev tool carries its own copy of a package the server also uses in the same version, the
   component says "development". It is then rewritten as npm writes it for the production copy: scope, address, hash
-  and edges. On 2026-11-27 this was `tslib@2.8.1`, which `@tailwindcss/oxide-wasm32-wasi` 4.3.5 bundles and the AWS
+  and edges. In the committed file this is `tslib@2.8.1`, which `@tailwindcss/oxide-wasm32-wasi` 4.3.5 bundles and the AWS
   SDK uses.
 - npm calls a copy that no installed package needs extraneous and development. npm leaves such copies behind when
   two optional packages are skipped for the platform and both depend on it, and `npm prune --omit=dev`, which the
   image build runs, keeps one that the lock file lists without `dev`. Such a copy is listed
   (`tools/dependency-check/lockFileProduction.mjs`, which `check:licences` uses too); one the lock file lists as dev
-  counts as development. On 2026-11-27 this was `@emnapi/runtime@1.11.3`: in the image, loaded by nothing.
+  counts as development. In the committed file this is `@emnapi/runtime@1.11.3`: in the image, loaded by nothing.
 
 Both corrections read the lock file's entry for a copy's own folder, and only when it names the installed version:
 with an install that lags the lock file, nothing is taken from an entry for another version, and a production copy
 without its entry stops the command (run `npm ci`).
 
-On 2026-11-27 the AI author compared the list once with a production install made as the image build makes it
-(`npm ci`, then `npm prune --omit=dev`, in a folder with only the manifests and the lock file): the same 473 registry
-packages on both sides. No test repeats that install. The test of the real tree compares the list with the folders
+On 2026-11-27 the AI author compared the list once with a production install made as the image build makes it (`npm ci`,
+then `npm prune --omit=dev`, in a folder with only the manifests and the lock file): the same 473 registry
+packages on both sides (D-148). No test repeats that install. The test of the real tree compares the list with the folders
 that the lock file lists without `dev` and that are installed.
 
 Like `check:licences`, it refuses (writing nothing) when the set lacks a workspace or a runtime dependency that a
@@ -130,8 +130,7 @@ The commit of each H5P component is also in its purl (`pkg:github/<owner>/<repo>
 - The licences of the H5P components and images: the pin files do not record them.
 - The vendored seccomp profile (`deploy/seccomp/`, checked by hash in `tools/deploy-check`).
 
-On 2026-11-05 the AI author validated the file once against the CycloneDX 1.5 JSON schema (`bom-1.5.schema.json`,
-with `spdx.schema.json` and `jsf-0.82.schema.json`, from the CycloneDX specification repository) with the ajv 6.15.0
+On 2026-11-05 the AI author validated the file once against the CycloneDX 1.5 JSON schema (`bom-1.5.schema.json`, with `spdx.schema.json` and `jsf-0.82.schema.json`, from the CycloneDX specification repository) with the ajv 6.15.0
 in `node_modules`, and it was valid. ajv 6 does not check the schema's `iri-reference` and `idn-email` formats. That
 check is not automated and no human has repeated it: the schema is not in the repository.
 
@@ -149,7 +148,7 @@ check is not automated and no human has repeated it: the schema is not in the re
 ## Tests
 
 `test/npmComponents.test.mjs`, `test/lockFileCorrections.test.mjs`, `test/sourceComponents.test.mjs` and
-`test/buildSbom.test.mjs` (29 tests on 2026-11-27), titled `[SEC-007]`:
+`test/buildSbom.test.mjs` (29 tests), titled `[SEC-007]`:
 the H5P and image components carry their pins; the same input gives the same bytes in any order; `--check` finds a
 stale, missing or other-platform file; a shrunken npm set is refused; npm components keep npm's licences and purls.
 One test runs the real `npm sbom` (with `npm_config_omit=dev` set, as `NODE_ENV=production` would) and `npm query '*'`

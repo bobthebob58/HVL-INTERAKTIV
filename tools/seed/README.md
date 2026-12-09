@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Prepares the verified H5P content-type packages that offline seeding (`H5P-003`, Session 2) installs.
+Prepares the verified H5P content-type packages that offline seeding (`H5P-003`) installs.
 `fetch-seed-packages.sh` downloads the ten seed types from the H5P Content Type Hub on a machine where
 the Hub is reachable, checks each package as data only (nothing is unpacked or executed), and writes
 `SHA256SUMS` into `docs/reference/h5p-core-1.28-seed-packages/`. The status of that folder and the

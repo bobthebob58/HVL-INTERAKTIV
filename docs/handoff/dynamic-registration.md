@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Not built (COULD). S6 writes this design only (spec 02 `LTI-009` as amended, D-101) |
+| **Status** | Not built (COULD). This note is the design only (spec 02 `LTI-009` as amended, D-101) |
 | **Decisions to read first** | D-050 (ltijs on our router and storage), D-051 (platforms and deployments from `LTI_PLATFORMS`), D-052, D-056 (keys at rest), D-064 (the audit) |
 | **Code to read first** | `apps/server/src/lti/LtiProviderFactory.ts`, `src/lti/platforms/syncLtiPlatforms.ts`, `src/lti/platforms/LtiDeploymentGuard.ts`, `src/lti/storage/PrismaLtiDatabaseManager.ts`; ltijs 7.0.7's `node_modules/ltijs/services/dynamic-registration/` |
 | **Reference** | [docs/reference/canvas-platform-values.md](../reference/canvas-platform-values.md) (§1.1 the developer key, §6 Dynamic Registration defaults to `privacy_level` `anonymous`) |

@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | Open. Lumi stays at `@lumieducation/h5p-server@10.0.4` (D-112); the release request is drafted for the owner |
-| **Deadline** | **2027-03-27**: the reviewed audit exceptions for `image-size` (D-030, R-08) expire (renewed on 2026-11-27, D-148), and `npm run check:audit`, and so CI, fails |
-| **Decisions to read first** | D-003 (our own file security for CVE-2025-7062), D-022 (pinning a reviewed editor commit, the model for a server commit), D-030, D-081, D-112 and its amendment of 2026-11-05 |
+| **Deadline** | **2027-03-27**: the reviewed audit exceptions for `image-size` (D-030, R-08) expire (their renewal is D-148), and `npm run check:audit`, and so CI, fails |
+| **Decisions to read first** | D-003 (our own file security for CVE-2025-7062), D-022 (pinning a reviewed editor commit, the model for a server commit), D-030, D-081, D-112 and its amendment on the drafts as written |
 | **Drafts** | [docs/upstream/README.md](../upstream/README.md), in particular [lumi-release-request.md](../upstream/lumi-release-request.md) |
 | **Risk register** | R-08, R-09 in PROGRESS.md |
 

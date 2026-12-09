@@ -4,7 +4,7 @@
 |---|---|
 | **For** | HVL's management, ALU, HVL's language advisers, and teachers who ask whether the service works in Nynorsk |
 | **Compared with** | **The H5P software as it comes**: H5P Core 1.28, its editor at the pinned commit (D-022), the ten content types at their newest installed versions, and the server library `@lumieducation/h5p-server` 10.0.4 with its own Nynorsk files. Every number below was counted from the installed files on 2026-11-30 and is recorded in the decision it names |
-| **Status** | First version, 2026-11-30, at the owner's request. Written by the same AI that wrote the code, from the code and the decisions |
+| **Status** | Written by the same AI that wrote the code, from the code and the decisions |
 | **Keep it true** | A step that changes what a Nynorsk author or learner sees updates the row it touches. A row states only what a named file, decision or test shows |
 | **Part of** | The assurance pack ([README.md](README.md)); the security and privacy comparison is [compared-with-h5p.md](compared-with-h5p.md), the accessibility one [compared-with-h5p-accessibility.md](compared-with-h5p-accessibility.md) |
 

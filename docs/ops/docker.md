@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `NFR-007` (Docker images and compose for local and staging use, a compose smoke test in CI), `MAPPE-004` (the mappe PDF in the image), `SEC-006` (uploads scanned in the stack), `SEC-004` (files origin in the stack), `H5P-001`, `H5P-003` |
-| **Decisions** | D-110 and its amendments of 2026-10-30 (probe P3) and 2026-11-05 (step 6 and its integration); D-096 (Chromium for the PDF); D-109 (database roles) |
+| **Decisions** | D-110 and its amendments on probe P3, on the image, the app stack and its smoke test, and on their integration; D-096 (Chromium for the PDF); D-109 (database roles) |
 | **Files** | `deploy/Dockerfile`, `deploy/Dockerfile.dockerignore`, `deploy/compose.app.yml`, `deploy/seccomp/`, `deploy/smoke/`, `tools/h5p-bundle/`, `tools/deploy-check/`, `.github/workflows/docker.yml` |
 | **Who** | Developers (local), CI (every pull request), HVL operations (staging and production, Q5) |
 
@@ -77,7 +77,7 @@ profile Chromium stops with "No usable sandbox!", so run the container with
 `unshare` so Chromium can create its user namespaces (`deploy/seccomp/README.md`).
 After it creates its namespaces the sandbox chroots into `/proc/self/fdinfo`, which needs `SYS_CHROOT` in the
 container's capability bounding set: with every capability dropped the launch fails with
-`Check failed: sys_chroot("/proc/self/fdinfo/") == 0` (found by the smoke test, 2026-11-05). So drop all capabilities
+`Check failed: sys_chroot("/proc/self/fdinfo/") == 0` (found by the smoke test). So drop all capabilities
 and add back that one, for the app only:
 
 ```sh
@@ -118,12 +118,12 @@ docker buildx build -f deploy/Dockerfile --target runtime -t hvli-app:local --lo
 
 On a host without GitHub, copy the bundle folder from a machine with GitHub and check it there with
 `node tools/h5p-bundle/bundleCli.mjs verify <folder>`. **If the bundle is refused for a secret**, the library build
-wrote its machine's environment into a package (D-110 amendment of 2026-11-05): rebuild that library with a
+wrote its machine's environment into a package (D-110's amendment on the image and the app stack): rebuild that library with a
 minimal environment, as `.github/workflows/docker.yml` does (`env -i PATH="$PATH" HOME="$HOME" …`), and never ship
 the refused packages. The same rules run when the `seed` step installs the bundle and when it then checks the library
 volume: a volume seeded before the build fix fails that step until the library folder the check names, or the whole
 volume, is deleted ([runbook](runbook.md) §2; `npm run libraries:check` runs the volume check alone; D-110's
-amendments of 2026-11-06).
+amendments on the old library builds and on the build-secret scan).
 
 ## The app stack (local)
 

@@ -127,7 +127,7 @@ the pattern catalogue (spec 04 §2, `PED-002`). The guide is three files, one pe
 text with a few marks for headings, lists and links. The page shows the guide in the reader's language; the three
 files have the same structure, and their wording may differ.
 
-**Status: draft (2026-10-29).** The three files are a first draft for ALU and the pilot teachers to review (open
+**Status: draft.** The three files are a first draft for ALU and the pilot teachers to review (open
 question Q17); ALU names the page, whose working title comes from the system, not from these files. Every research claim
 cites a reference in `references.yaml`, all of which still say `verify: true`, and the links go to the ALU page and the
 Emnedesign module (UPED854) as `docs/reference/hvl-laeringsdesign-model.md` gives them. Rewrite the wording freely. If

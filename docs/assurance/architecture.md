@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Status** | **Draft for HVL IT to correct.** Not approved by anyone. |
-| **Written by** | An AI agent (Claude), 2026-11-05, by reading the repository at commit `92ca2c5` and running read-only commands. Updated 2026-11-06 at commit `8d4eaf0`, only for `docker.yml`'s runs on GitHub, the image size and the `PROGRESS.md` line references (§3, §8, §11); no file under `apps/server/src`, `apps/web`, `packages/`, `deploy/` or `content/` changed between those commits (`git diff --stat 92ca2c5 8d4eaf0`). Updated again on 2026-11-06 at commit `43c6673`, after pull requests #18 and #21 were merged: pull request #21's clamd settings probe and build-secret scan (§1, §3, TB9, N9, §10, §11), `docker.yml` on `main` (§8) and line references into the files it changed. Line references were re-pointed on 2026-11-26 by following each through the repository's history (D-146); on 2026-12-02 each was read against its sentence and corrected, and a test holds them since (D-194) |
-| **Reviewed by** | No person yet. The code, its tests and its earlier reviews were all written by the same AI. No person has reviewed the code or this document ([human-review.md](human-review.md)). A second AI agent checked this document's claims against the repository on 2026-11-05 and corrected some; that is not a human review. |
+| **Written by** | An AI agent (Claude), by reading the repository and running read-only commands. It was first written at commit `92ca2c5`. `docker.yml`'s first runs on GitHub, the image size and the `PROGRESS.md` line references (§3, §8, §11) are read at commit `8d4eaf0`; no file under `apps/server/src`, `apps/web`, `packages/`, `deploy/` or `content/` changed between those commits (`git diff --stat 92ca2c5 8d4eaf0`). The clamd settings probe and the build-secret scan (§1, §3, TB9, N9, §10, §11), `docker.yml` on `main` (§8) and the line references into the files they changed are read at commit `43c6673`. Every file and line reference was re-pointed by following its line through the repository's history (D-146), then read against its sentence, and a test holds each one to the text it was read against (D-194) |
+| **Reviewed by** | No person yet. The code, its tests and its earlier reviews were all written by the same AI. No person has reviewed the code or this document ([human-review.md](human-review.md)). A second AI agent checked this document's claims against the repository at `92ca2c5` and corrected some; that is not a human review. |
 | **For** | HVL IT operations and security staff who decide whether and how to host HVL Interaktiv. |
 | **Part of** | The IT assurance pack: start at [README.md](README.md). See also [threat-model.md](threat-model.md), [ros-analyse.md](ros-analyse.md), [test-environment.md](test-environment.md) and the SBOM [sbom.cdx.json](sbom.cdx.json). |
 
@@ -131,7 +131,7 @@ file does not list»).
 | TB6 | **App to internal services** | SQL, Redis commands, S3 objects, uploads to clamd | In production the server refuses to start unless PostgreSQL uses `sslmode` `require`/`verify-ca`/`verify-full`, Redis uses `rediss://`, S3 uses https in an EEA region or on an allowed domain, and clamd is reached over TLS (unless on the loopback). The database has three roles; the app's role cannot change the schema or rewrite audit rows | `src/config/connectionEncryption.ts:8-11,48-59`; `src/config/storageResidency.ts:1-45`; `src/config/malwareScanConfig.ts:1-17`; `docs/ops/database-roles.md`; `DATA-004`, `DATA-010`; D-109 |
 | TB7 | **App to Canvas services (outbound)** | Client-credentials token requests, scores (AGS), roster reads (NRPS) | AGS tokens are requested with a JWT signed by the tool's own key. Our AGS client never follows a redirect; NRPS roster reads go through ltijs's own HTTP client, whose redirect handling this document has not checked. A line item or roster URL must be on an origin in `CANVAS_ORIGINS` or the platform's own, over https in production, checked when the launch records it and again before each send | `src/grades/AgsAccessTokens.ts:1-20,148-149`; `src/grades/AgsScoreClient.ts:18,128-131`; `src/grades/lineItemUrlPolicy.ts:1-15`; `src/server/main.ts:138-147`; D-104 |
 | TB8 | **App to Chromium (inside the container)** | HTML of the mappe for printing | Each export runs in a fresh context with JavaScript off, `offline: true`, and every request aborted. Chromium keeps its own sandbox through the seccomp profile and `CAP_SYS_CHROOT` | `src/learningDesign/mappe/pdf/PdfRenderer.ts:105,118-119`; `docs/ops/docker.md:73-81`; D-096 |
-| TB9 | **Third-party H5P code to learners' browsers** | Content-type JavaScript from H5P's GitHub repositories, served from the app origin | Libraries change only through the seed step (from the pinned, hash-checked bundle) or an `admin`'s package import, which the code allows (D-041); both first scan the library files for a build machine's secrets, as the bundle tool does (D-110's amendment of 2026-11-06); only `admin` may install or update libraries; any other author's import takes in the content only, never the package's library folders, and needs every library installed in the same major and minor version (D-195); the Hub is never used at runtime; every library change writes an audit row | Section 10; `src/h5p/libraries/packageLibraryCheck.ts`; `src/h5p/libraries/libraryBuildSecrets.ts`; `src/h5p/HvlH5PEditor.ts:72,190-193`; D-004, D-041; `SEC-003`, `H5P-011` |
+| TB9 | **Third-party H5P code to learners' browsers** | Content-type JavaScript from H5P's GitHub repositories, served from the app origin | Libraries change only through the seed step (from the pinned, hash-checked bundle) or an `admin`'s package import, which the code allows (D-041); both first scan the library files for a build machine's secrets, as the bundle tool does (D-110's amendment on the build-secret scan on every way in); only `admin` may install or update libraries; any other author's import takes in the content only, never the package's library folders, and needs every library installed in the same major and minor version (D-195); the Hub is never used at runtime; every library change writes an audit row | Section 10; `src/h5p/libraries/packageLibraryCheck.ts`; `src/h5p/libraries/libraryBuildSecrets.ts`; `src/h5p/HvlH5PEditor.ts:72,190-193`; D-004, D-041; `SEC-003`, `H5P-011` |
 
 ## 5. Network flows
 
@@ -158,7 +158,7 @@ and scanner start checks apply. Ports for HVL's services are **(IT to fill in)**
 | N15 | Out | App (grade worker, every 15 s) | Canvas AGS line items on the institution's Canvas domain | HTTPS 443 | Send formative scores; retried for 24 h | Yes, if graded placements are tested | `src/grades/AgsScoreClient.ts`; `src/grades/GradeSyncWorker.ts:28`; `docs/ops/runbook.md:267-268` |
 | N16 | Out | App | Canvas NRPS roster URL from the launch | HTTPS 443 | Count a course's active learners (pages of 50, 60 s limit); only the count is stored | Yes | `src/lti/nrps/nrpsRosterRead.ts:1-31`; `apps/server/.env.example:179-183` |
 | N17 | Browser | Author's browser | Canvas's Deep Linking return URL | HTTPS 443 (form post) | Hand the chosen activity back to Canvas | Yes | D-061 |
-| N18 | Browser | Learners' browsers | HVL's Panopto site and `developers.panopto.com` (one file) | HTTPS 443 | Outside video, **only** when a Panopto site is in `EXTERNAL_MEDIA_ORIGINS`. YouTube must never be listed (owner decision, D-070); the code does not refuse it, so this is a configuration rule | No (off by default) | `src/http/h5pPageCsp.ts:47-51`; `apps/server/.env.example:132-139`; D-070 |
+| N18 | Browser | Learners' browsers | HVL's Panopto site and `developers.panopto.com` (one file) | HTTPS 443 | Outside video, **only** when a Panopto site is in `EXTERNAL_MEDIA_ORIGINS`. YouTube must never be listed, because it loads its own scripts and tracks viewers (D-070); the code does not refuse it, so this is a configuration rule | No (off by default) | `src/http/h5pPageCsp.ts:47-51`; `apps/server/.env.example:132-139`; D-070 |
 | N19 | Out (HVL's clamd) | clamd's `freshclam` | `database.clamav.net` or HVL's mirror | HTTPS (to confirm; the repository does not say) | Daily signature updates; HVL's, not the app's | Yes, where clamd runs | `docs/ops/clamav.md:171-174` |
 
 **Never contacted while serving** (from reading the code):
@@ -274,12 +274,15 @@ repository checks that it does **(IT to fill in)**.
 - **No image is published or signed.** No workflow pushes, signs or attests an image (searched `.github/` and
   `deploy/`; Q33). GitHub Actions are named by commit, with the version as a comment, and the gate's service images
   by digest; `npm run check:workflows` holds both (D-145). The image
-  workflow `.github/workflows/docker.yml` first ran on GitHub in pull request #18 on 2026-11-06: run 42165369079 was
-  cancelled by the next push, and runs 42166052745 (on `3eeea8d`) and 42170423045 (on `8d4eaf0`) passed. They ran the
-  smoke checks that had run only in the development sandbox before (`PROGRESS.md:847-848,1594-1602`), without the
+  workflow `.github/workflows/docker.yml` runs on GitHub. Its first run
+  ([run 42165369079](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369079)) was cancelled by the next
+  push, and [run 42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745) (on `3eeea8d`) and
+  [run 42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045) (on `8d4eaf0`) passed. They
+  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:847-848,1594-1602`), without the
   sandbox's proxy extras (the logs say `sandbox extras: off`): among them EICAR refused by clamd, the files origin's
-  headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow is on `main` since pull request
-  #18 was merged and passed there (run 42205391749 on `38b1743`, run 42266303382 on `43c6673`); it still builds an
+  headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow runs on `main` too and has passed there
+  ([run 42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) on `38b1743`,
+  [run 42266303382](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303382) on `43c6673`); it builds an
   image only to test it.
 - **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1595`) and 1 994 MB when built
   on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not record why they differ. A build needs
@@ -337,8 +340,8 @@ H5P content types are JavaScript that runs in every learner's browser, so how th
    `src/h5p/libraries/LibraryInstaller.ts:72-73`).
 4. **Install.** The `seed` step scans every package for a build machine's secrets, installs from the bundle into the
    library volume, writes one audit row per new or changed library, and then scans the installed library folder,
-   failing on a finding; `npm run libraries:check` runs that folder scan alone (runbook §2; D-110's amendment of
-   2026-11-06). The runbook's rule is that nobody installs libraries by hand or from the Hub on a running server,
+   failing on a finding; `npm run libraries:check` runs that folder scan alone (runbook §2; D-110's amendment on
+   the build-secret scan on every way in). The runbook's rule is that nobody installs libraries by hand or from the Hub on a running server,
    and that a new version goes through a manifest change whose diff a person reviews, CI, staging and then
    production with the same image digest. Hub installs are refused in code, but an `admin`'s package import can
    still install libraries (with an audit row, after the same scan), so "not by hand" is a procedure, not a technical
@@ -385,6 +388,6 @@ HVL facts this document needs **(IT to fill in)**:
 Known technical gaps from the repository, for the [threat model](threat-model.md) and the
 [ROS-analyse](ros-analyse.md): CVE-2025-7062 unpatched upstream (D-003); the files host on the same site as the app (D-110);
 `/healthz` without S3 or clamd; no server-side egress test; unpinned Ubuntu packages and Chromium hash;
-no image signing (Q33); the only secret scan is GitHub's own, switched on in the owner's settings on 2026-11-27 (Q34), and so is the only static code scan, GitHub's code scanning in its default setup (D-150); the bundle hash list not committed; the build-secret scan is a heuristic; the LTI tool key pair has no rotation procedure; the
+no image signing (Q33); the only secret scan is GitHub's own, switched on in the repository's GitHub settings (Q34), and so is the only static code scan, GitHub's code scanning in its default setup (D-150); the bundle hash list not committed; the build-secret scan is a heuristic; the LTI tool key pair has no rotation procedure; the
 container hardening is in the local compose file only; the SBOM leaves out Ubuntu packages, Chromium and 110 H5P
 libraries.

@@ -7,7 +7,7 @@ build environment could not reach HVL's Canvas or Feide. The mocks were written 
 public documentation and source code, and they assume facts nobody has confirmed against the real services. This
 folder states those facts as checks and runs them against **ALU's test Canvas** and **real Feide** when you ask for
 it, or against the mocks to show that the checks themselves work. It is the seam D-101 hands to HVL's bachelor
-students (D-101's amendment of 2026-11-05): when a check fails against Canvas, the mock is wrong, and so may be the
+students (D-101's amendment on the live-contract seam): when a check fails against Canvas, the mock is wrong, and so may be the
 code that trusted it.
 
 The checks call the server's own code wherever it exists (`signClientAssertion`, `AgsAccessTokens`,
@@ -109,4 +109,4 @@ Behind an HTTP proxy, add `NODE_USE_ENV_PROXY=1` so Node's `fetch` uses it. Run 
 ## Implements
 
 Spec 02 `LTI-005`, `LTI-008`, `LTI-012`, `LTI-013` and `AUTH-001`, as contract checks only; D-101 and its amendment
-of 2026-11-05; D-104 and D-105 for what the grade worker and the label rely on.
+on the live-contract seam; D-104 and D-105 for what the grade worker and the label rely on.

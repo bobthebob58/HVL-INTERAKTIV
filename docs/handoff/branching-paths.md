@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Built on 2026-11-28 (step 38, D-154). The owner chose to build it and approved the design that day, after the probe |
+| **Status** | Built (D-154), on a design chosen after the probe described below |
 | **Requirement** | Spec 05 `INS-004`: for BranchingScenario, the distribution of choices at each decision node and how many learners used a retry path |
 | **Decisions to read first** | D-154 (the probe, the bridge's `SPEC-DEVIATION` from `LTI-010`, the view, the privacy rules), D-102 (the bridge, learners only), D-106 and its amendments (suppression, additive groups), D-115 (probe P1), D-137 (a changed answer key) |
 | **Privacy input** | [docs/privacy/DPIA-INPUT.md](../privacy/DPIA-INPUT.md) §12, residuals R42 and R43, and question 9 of its §13 |
@@ -25,7 +25,7 @@ before: it asks first and resets progress (D-093).
 A variant of the old note's option A, "a statement the bridge makes": the bridge does not compose a statement, it
 sends the one H5P made and kept. Options B (read the saved learner state) and C (wait for upstream) were not taken.
 
-## What the probe found (2026-11-28)
+## What the probe found
 
 H5P.BranchingScenario 1.10.1 with H5P.BranchingQuestion 1.0, in Chromium. P1 stands: a choice dispatches `interacted`
 without a response, and the last choice before an end screen dispatches nothing. But the scenario keeps the

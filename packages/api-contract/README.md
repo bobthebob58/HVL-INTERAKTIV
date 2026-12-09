@@ -4,9 +4,9 @@
 
 The zod request and response schemas of the `/api` routes, shared by the server (which validates request bodies with
 them) and the web app (which types its requests with them), the registry of every `/api` route, and the OpenAPI 3.1
-document built from both with zod 4's `z.toJSONSchema` (`DOC-012`, D-077). Since S5 the registry is split by area,
-a route may answer a file (`mediaType`) and take query parameters (D-099), and the S5 error codes live here too. S6
-adds the xAPI batch the player's bridge posts, the grade-sync status and retry, and the insight routes: one view, the
+document built from both with zod 4's `z.toJSONSchema` (`DOC-012`, D-077). The registry is split by area,
+a route may answer a file (`mediaType`) and take query parameters (D-099), and the error codes of the studio, pattern,
+learning-design, collaboration, safe-editing and mappe routes live here too (`learningDesignErrors.ts`). It also holds the xAPI (Experience API) batch the player's bridge posts, the grade-sync status and retry, and the insight routes: one view, the
 contexts it can be shown for, the same view as CSV, and the validator's findings for insight readers (D-104, D-106,
 D-115).
 
@@ -29,7 +29,7 @@ The server serves the document at `GET /api/docs` when `NODE_ENV` is not `produc
 | `src/content.ts` | `GET /api/content` and `GET /api/content/:contentId`: summaries (with the learner info) and rights |
 | `src/findings.ts` | `GET /api/content/:contentId/findings`: findings with their acknowledgements (`UD-022`) |
 | `src/publishing.ts` | `POST …/publish` and `POST …/unpublish` (`PROD-003`) |
-| `src/sharing.ts` | `PATCH …/sharing` (`PROD-006`, from S3) |
+| `src/sharing.ts` | `PATCH …/sharing` (`PROD-006`) |
 | `src/errors.ts` | The error shape of every `/api` answer, and the publish-blocked answer with findings |
 | `src/studio.ts` | Phases, pattern cards and pages, references, the studio overview and the guide (`PED-001`–`PED-011`) |
 | `src/guideNodes.ts` | The guide's closed node tree and its safe link targets (`PED-002`, D-083) |
@@ -40,7 +40,7 @@ The server serves the document at `GET /api/docs` when `NODE_ENV` is not `produc
 | `src/collaboration.ts` | People search, co-authors, the content bank and duplicating (`PROD-007`, D-090–D-092) |
 | `src/sourceAttribution.ts` | Where a copy came from, in the activity detail (D-092); a leaf module |
 | `src/mappe.ts` | The pedagogisk mappe picker, criteria sets, preview and export (`MAPPE-001`, `MAPPE-002`, D-094); `hvl:mappe-not-ready` answers while the content has no mappe files |
-| `src/learningDesignErrors.ts` | The S5 error codes and their HTTP statuses, shared by the server and the web app |
+| `src/learningDesignErrors.ts` | The error codes of the studio, pattern, learning-design, collaboration, safe-editing and mappe routes, and their HTTP statuses, shared by the server and the web app |
 | `src/xapi.ts` | `POST /api/h5p/xapi`: the batch envelope (one activity and version, 1–50 items), each item cut down to the fields the server reads with the bridge's `statementId` and `attemptId`, the score checks and the batch limits (`LTI-011`, D-115) |
 | `src/xapiResponseCaps.ts` | Which answers are stored, each gap cut to 100 characters and an answer over 1 000 dropped (`DATA-012`, `INS-003`, D-115) |
 | `src/gradeSync.ts` | `GET …/grade-sync` and `POST …/grade-sync/retry`: job counts per placement, not *k*-suppressed (`LTI-012`, D-104) |
@@ -49,7 +49,7 @@ The server serves the document at `GET /api/docs` when `NODE_ENV` is not `produc
 | `src/insightContextList.ts` | `GET …/insight/contexts`: the contexts the person may view, key and label only, no count (`INS-007`, D-106) |
 | `src/insightFindings.ts` | `GET …/insight/findings`: the validator's findings for every insight reader, an acknowledgement's reason only for editors (`INS-010`, `UD-022`) |
 | `src/routes/routeResponses.ts` | The answers every area shares (401, 400, 404, 403) and the `:contentId` parameter |
-| `src/routes/<area>Routes.ts` | One route registry per area: `core` (before S5), `studio`, `pattern`, `learningDesign`, `collaboration`, `mappe`, and from S6 `insight` (the view, its contexts, the CSV with `CSV_MEDIA_TYPE`, the findings) and `gradeBridge` (the xAPI batch, the grade-sync status and retry; last in `API_ROUTES`) |
+| `src/routes/<area>Routes.ts` | One route registry per area: `core` (who is signed in, the person's activities, findings, publishing, sharing and the document itself), `studio`, `pattern`, `learningDesign`, `collaboration`, `mappe`, `archive`, `admin`, `insight` (the view, its contexts, the CSV with `CSV_MEDIA_TYPE`, the findings) and `gradeBridge` (the xAPI batch, the grade-sync status and retry; last in `API_ROUTES`) |
 | `src/routes/<area>SchemaNames.ts` | The component names of the schemas each area's routes use |
 | `src/routes/collaborationResponses.ts` | The refusals and the co-author path parameter the collaboration routes share |
 | `src/apiRoutes.ts` | `API_ROUTES`: the area registries concatenated in document order |
@@ -69,7 +69,7 @@ The server serves the document at `GET /api/docs` when `NODE_ENV` is not `produc
    `CSV_MEDIA_TYPE`) and no schema.
 4. Mount it in the server's `/api` router; `apps/server/test/http/api/apiDocs.int.test.ts` fails until the mounted
    routes and the registry agree. That test calls every route signed out with a sample value for each path and query
-   parameter (`contentId`, `noticeId`, `userId`, `patternId`, `locale`, `courseCode`, `q`, `format`, and from S6
+   parameter (`contentId`, `noticeId`, `userId`, `patternId`, `locale`, `courseCode`, `q`, `format`,
    `period`, `context`, `version`); a route with another parameter name needs a sample there, and a public route must
    answer 200 to the samples.
 
@@ -109,6 +109,6 @@ None. The server decides whether to serve `/api/docs` from `NODE_ENV` (see `apps
 ## Implements
 
 `DOC-012` (schemas and document), and the shapes of `PROD-003`, `UD-022`, `PROD-011`, `PROD-006`, `DATA-002`,
-`PED-001`, `PED-002`, `PED-010`, `PED-030`, `PED-031`, `PED-032`, `PROD-001`, `PROD-007`, `MAPPE-001`, and from S6
+`PED-001`, `PED-002`, `PED-010`, `PED-030`, `PED-031`, `PED-032`, `PROD-001`, `PROD-007`, `MAPPE-001`,
 `LTI-011`, `DATA-012`, `LTI-012`, and the insight answers of `INS-001`…`INS-003`, `INS-005`, `INS-006`, `INS-007`,
-`INS-009` and `INS-010`, and from step 38 `INS-004` (D-154).
+`INS-009`, `INS-010` and `INS-004` (D-154).

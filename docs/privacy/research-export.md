@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Design, 2026-11-05. **Nothing is built**, and nothing may be built or exported before the precondition below is met. Not a requirement yet: no spec ID or decision covers it |
-| **Origin** | The owner's idea of 2026-10-26 (PROGRESS, S6 step 5): researchers at ALU and Pedagogisk akademi analyse learning data in Python or R, beside the system, while everything inside the product stays TypeScript |
+| **Status** | Design only. **Nothing is built**, and nothing may be built or exported before the precondition below is met. Not a requirement yet: no spec ID or decision covers it |
+| **Origin** | Researchers at ALU (HVL's unit for the development of learning and teaching) and *Pedagogisk akademi* (HVL's pedagogical academy) analyse learning data in Python or R. This design lets them do so beside the system, while everything inside the product stays TypeScript |
 | **Precondition** | Research is a purpose of its own, outside teaching ([DPIA-INPUT.md](DPIA-INPUT.md) §2). It needs its own legal basis and the approval of HVL's data protection officer (DPO) before anything is built (Q6, Q25) |
 | **Related** | [DPIA-INPUT.md](DPIA-INPUT.md), [DATA-INVENTORY.md](DATA-INVENTORY.md), spec 05 (`INS-006`, `DATA-002`, `DATA-003`, `DATA-010`, `DATA-012`), D-095, D-106, D-107, D-108, D-109 |
 
@@ -74,7 +74,7 @@ breaks any rule; it never guesses.
 
 - **Only learners' data the product keeps:** rows with `testUser = false` (D-102), of the ordered academic years only,
   never an author's preview (never stored, D-102). Each semester reads only rows whose `academicYear` is that
-  semester's year, as insight and the mappe do (D-106's amendment of 2026-11-04), so a learner of the 1 August tail is
+  semester's year, as insight and the mappe do (D-106 as amended), so a learner of the 1 August tail is
   never two learners under two years' keys.
 - **No identifier of the system leaves the server:** no `learnerKey`, `contentId`, `contextId` (D-103's string),
   statement ID, `attemptId`, `subContentId`, user or account ID, Feide ID or `sub`. Activities, courses, questions,
@@ -85,7 +85,7 @@ breaks any rule; it never guesses.
   was right; a choice by its option reference and whether it is right. An order may ask for question texts only when
   the DPO approves that they hold no personal data (DPIA input R31).
 - **Fixed groups:** every value in tiers A and B belongs to one activity, course, content version and semester, the
-  groups insight and the mappe count (D-095's amendment of 2026-11-04, D-106). A package never sums across courses,
+  groups insight and the mappe count (D-095 as amended, D-106). A package never sums across courses,
   versions or semesters, because such a total less a group someone sees elsewhere (a teacher's own course in
   insight) would give the rest, which can be a group the rule hides (D-106's "all contexts minus one").
 - **Group size:** every group below *k* learners is left out (as the mappe's rules do, D-095); tiers A and B hide
@@ -105,7 +105,7 @@ breaks any rule; it never guesses.
 - **One run, audited:** a dry run (the default) prints what would be written and left out, as counts; `--confirm`
   writes the package. Every run writes an audit event `research.export` (`DATA-007`), target a random export ID,
   details the tier, the approval reference, `k`, the years and the counts. No data, keys or references.
-- **The output never lands in a terminal or a log:** like the data-subject CLI (D-108's amendment of 2026-11-05), it
+- **The output never lands in a terminal or a log:** like the data-subject CLI (D-108 as amended), it
   writes only to a directory, created with `umask 077`, and refuses a terminal; it writes no log lines with data.
 - **Run by HVL operations** on the server host, as the purge and data-subject CLIs are; never an HTTP route.
 

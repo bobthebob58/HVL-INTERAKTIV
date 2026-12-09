@@ -15,7 +15,7 @@ H5P content types (D-078) and the server's own pages, all behind the production 
 |---|---|---|---|
 | axe, tags `wcag2a wcag2aa wcag21a wcag21aa wcag22aa`; fails on serious and critical | Every web route signed out and in, the activity tabs, the publish dialog, the Canvas page | `UD-030` | `axeWebRoutes.a11y.test.ts` |
 | axe inside the player of one example per content type, fresh and once started and answered | Ten types in the Canvas page | `UD-030`, `UD-011` | `axeContentTypes.a11y.test.ts` |
-| axe on the H5P editor of each type (and BranchingScenario after its tour) | Ten types on the **Rediger** tab | `UD-030` | `axeEditor.a11y.test.ts` |
+| axe on the H5P editor of each type (and BranchingScenario after its tour) | Ten types on the **Rediger** (Edit) tab | `UD-030` | `axeEditor.a11y.test.ts` |
 | axe on the server-rendered pages | Friendly error pages, the Deep Linking picker | `UD-030`, `UD-013` | `axeServerPages.a11y.test.ts` |
 | Every axe run above also with forced colours emulated | as above | `UD-012` | as above |
 | No sideways scrolling at 320 × 640 and 640 × 320 | Every route (the editor tab included) and every type (ImageHotspots may pan its image; the editor's score-range table scrolls in its own box) | `UD-008` | `reflowAndMotion.a11y.test.ts` |
@@ -26,11 +26,11 @@ H5P content types (D-078) and the server's own pages, all behind the production 
 | The dialogs are the browser's own modal: the page behind hidden from assistive technology and not scrolled, Tab never reaching it, Escape, «Lukk» and a close request closing it with focus back on the opener (D-173) | The publish dialog on a 390 px screen | `UD-006`, `UD-008` | `dialogNative.a11y.test.ts` |
 | A table scrolled sideways keeps its caption, its row headers and the header above them in view and in line (D-175) | The planner's table and an insight table at 390 px | `UD-008` | `stickyTableColumn.a11y.test.ts` |
 | With the device set to dark: every view dark with no serious or critical axe problem; the H5P frame keeps the light tokens; the focus ring white outside and Mørk blå 2 inside; print light; under forced colours the system colours, not the dark forms (D-176) | Every web view signed in, the publish dialog, the start page and `/hjelp` | `UD-030`, `UD-001`, `UD-004`, `UD-012` | `darkMode.a11y.test.ts` |
-| axe on the læringsdesign studio in its seeded states (S5), light and forced colours; the guide also held to `landmark-unique` and `region` | A pattern page signed out and in, the planner with gaps, the content bank, `/mappe` with a word count, the **Læringsdesign** and **Deling** tabs, a copy's page | `UD-030` | `axeStudioViews.a11y.test.ts` |
-| axe on the editor's save choice dialog (S5), with the page around the editor frame inert | The **Rediger** tab of an activity a learner has saved progress in | `UD-030`, `UD-006` | `axeSaveChoice.a11y.test.ts` |
-| Keyboard-only scripts of the studio (S5): the catalogue filter, the planner's table region and its «Lag frå mønster» link (the catalogue's heading focused and in view), the people search, a co-author's «Fjern meg» and its question (focus on the lasting message), J4's start on `/mappe` | As named | `UD-006` | `keyboardStudioJourneys.a11y.test.ts` |
+| axe on the læringsdesign (learning design) studio in its seeded states, light and forced colours; the guide also held to `landmark-unique` and `region` | A pattern page signed out and in, the planner with gaps, the content bank, `/mappe` with a word count, the **Læringsdesign** and **Deling** (Sharing) tabs, a copy's page | `UD-030` | `axeStudioViews.a11y.test.ts` |
+| axe on the editor's save choice dialog, with the page around the editor frame inert | The **Rediger** tab of an activity a learner has saved progress in | `UD-030`, `UD-006` | `axeSaveChoice.a11y.test.ts` |
+| Keyboard-only scripts of the studio: the catalogue filter, the planner's table region and its «Lag frå mønster» («Create from pattern») link (the catalogue's heading focused and in view), the people search, a co-author's «Fjern meg» («Remove me») and its question (focus on the lasting message), J4's start on `/mappe` | As named | `UD-006` | `keyboardStudioJourneys.a11y.test.ts` |
 | Pointer targets ≥ 24 × 24 px or a 2.5.8 exception, printed | Every web view, the player of every type | `UD-005` | `targetSize.a11y.test.ts` |
-| `lang` on `<html>` and on the content container; on a part in another language than the page: the Canvas page's title heading, and in the studio (S5) the guide's references, a learner purpose and a copy's source title | Every web view, launches in nn, nb, en, player and editor of every type; the guide, the **Spel** tab, the content bank and a copy's page | `UD-010` | `language.a11y.test.ts` |
+| `lang` on `<html>` and on the content container; on a part in another language than the page: the Canvas page's title heading, and in the studio the guide's references, a learner purpose and a copy's source title | Every web view, launches in nn, nb, en, player and editor of every type; the guide, the **Spel** (Play) tab, the content bank and a copy's page | `UD-010` | `language.a11y.test.ts` |
 | Only first-party requests | Every web view, player and editor of every type | `DATA-011` | `firstParty.a11y.test.ts` |
 
 "Started" means that QuestionSet, InteractiveBook and BranchingScenario have left their intro screen; the checks of
@@ -67,7 +67,7 @@ refers to protocol §3. `—` = not required by `NFR-003`.
 
 Edge in a Windows contrast theme checks `UD-012` for real; it is recorded as an optional set-up.
 
-The portfolio PDF (S5, `MAPPE-004`) is a file, not a page: CI reads its tags, outline, language and title with
+The portfolio PDF (`MAPPE-004`) is a file, not a page: CI reads its tags, outline, language and title with
 `pdfjs-dist`, and a person checks it with the set-up **PDF** of protocol §3 (PAC, and NVDA with Adobe Acrobat
 Reader), recording the D-096 residuals (protocol J4.5–J4.10).
 
@@ -77,5 +77,5 @@ Reader), recording the D-096 residuals (protocol J4.5–J4.10).
   semester old, or newer than any change named in protocol §2) have no **Fail** that is not recorded as a known
   problem with an issue.
 - `UD-031` and `NFR-003` are documented protocols whose results HVL records (D-079). Until HVL has run the
-  protocol for the first time, that first run is an open item of S4 in `PROGRESS.md`: Firefox, Safari, Edge, the
+  protocol for the first time, that first run is listed as to do in [results/README.md](results/README.md): Firefox, Safari, Edge, the
   mobile browsers and the three screen readers are untested, and `docs/accessibility/results/` holds no result.

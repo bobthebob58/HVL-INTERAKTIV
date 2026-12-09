@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `DATA-010` (separate roles; production data never in development), `DATA-004` (EEA, TLS), `DATA-007` (audit) |
-| **Decisions** | D-109 and its amendments of 2026-11-04, 2026-11-05 and 2026-11-29 (D-157) |
+| **Decisions** | D-109 and its amendments: the roles, checks and request log as built, the gaps a review closed, plain bucket names, and the two-year deletion of audit rows (D-157) |
 | **Code** | `apps/server/prisma/roles/` (the three SQL scripts), `apps/server/src/infra/databaseRolesCli.ts` (the runner), `apps/server/src/config/connectionEncryption.ts` and `storageResidency.ts` (the start-up checks) |
 | **Tests** | `apps/server/test/db/databaseRoles.int.test.ts` logs in as each role and proves what it may and may not do; `databaseRolesDeploy.int.test.ts` runs a migration that changes a column a view reads; `databaseRolesTls.test.ts` proves the runner's TLS rule; `test/config/storageResidency.test.ts` the plain bucket names |
 | **Who** | HVL's database administrator (once per database), the deployment's migrate step (every deployment) |

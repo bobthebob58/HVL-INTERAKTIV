@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `DATA-003` (yearly purge), `DATA-002` (the year's secret is destroyed), `DATA-007` (audit) |
-| **Decisions** | D-107 and its amendment of 2026-11-04; D-034 (learner accounts); D-057 (sessions last at most 12 hours) |
+| **Decisions** | D-107 and its amendments on where the year comes from and on the purge as built; D-034 (learner accounts); D-057 (sessions last at most 12 hours) |
 | **Code** | `apps/server/src/privacy/purge/` (the job, the CLI and the purge they share) |
 | **Who** | HVL operations, where the server runs |
 

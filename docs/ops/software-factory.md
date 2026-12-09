@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **In effect in part.** Agreed with the owner on 2026-11-30; built as steps 66–68, alongside the pilot, not instead of it. Step 66 built the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. Step 67 built the ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. Step 68 built the monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so |
+| **Status** | **In effect in part.** It runs alongside the pilot, not instead of it. Built: the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. The ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. The monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so |
 | **Owner** | The system's named owner at HVL: the project owner, for now. The owner approves every merge and every deployment, and forwards the reports to HVL IT |
 | **Who** | The owner; HVL IT (who deploy and run the service, [runbook.md](runbook.md)); HVL's support (who file problem reports); an AI assistant that proposes changes |
 | **Builds on** | The step routine in [PROGRESS.md](../../PROGRESS.md) (tests first, a check before every push, a second read); GitHub's checks ([ci.yml](../../.github/workflows/ci.yml), [docker.yml](../../.github/workflows/docker.yml), [audit.yml](../../.github/workflows/audit.yml)); Dependabot ([dependabot.yml](../../.github/dependabot.yml)); code scanning (D-150) |
@@ -16,7 +16,7 @@ merges, never deploys, and never sees a student's data.
 
 ## 2. What runs, and when
 
-### Weekly (step 66, before the pilot starts; in effect, D-185)
+### Weekly (in effect from before the pilot, D-185)
 
 **How:** `ci.yml` and `docker.yml` run on `main` every Monday as well as on every change, and «Weekly facts»
 ([.github/workflows/factory.yml](../../.github/workflows/factory.yml), [tools/factory](../../tools/factory/README.md))
@@ -48,7 +48,7 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
 - **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«All fine»**. It is short, in
   plain language, and goes by email to the owner, who forwards it to HVL IT.
 
-### Problem reports become tickets, then fixes (step 67, built; in use from the pilot's first day, D-186)
+### Problem reports become tickets, then fixes (built; in use from the pilot's first day, D-186)
 
 1. A person uses «Har du problem med HVL Interaktiv?», which opens an email to HVL's support address (D-156).
 2. **A support person files a ticket** with a form that has no personal fields
@@ -71,7 +71,7 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
    support sends it from their mailbox. The draft changes the ticket, so the AI reads it again only after a person
    accepts it again. The AI never holds the person's address.
 
-### Monthly health report (step 68, built, D-187)
+### Monthly health report (built, D-187)
 
 `npm run factory:monthly` writes it from fixed and tested code ([tools/factory](../../tools/factory/README.md)); the
 AI's run on the first Monday of each month passes in the pull requests merged and the number of open tickets, and
@@ -103,14 +103,14 @@ sends it with that week's report.
 - A security finding goes to a private place: GitHub's private security advisories for this repository, or the
   owner's private register (D-117). Public text, reports and tickets name a finding only once it is repaired, as the
   rule the code then enforces.
-- Outsiders can report a weakness privately through GitHub's private vulnerability reporting (on since 2026-11-27,
+- Outsiders can report a weakness privately through GitHub's private vulnerability reporting (switched on,
   [SECURITY.md](../../SECURITY.md)).
 
 ### 3.3 A person approves every merge and every deployment
 
 - **`main` is protected:** a change needs a pull request and the green check «Session gate», and force-pushes and
   deletion are blocked (GitHub's ruleset; the weekly facts check that it still holds, D-185).
-- **As found in step 66:** the AI works through the owner's GitHub connection, so its pull requests are opened under
+- **Who opens the AI's pull requests:** the AI works through the owner's GitHub connection, so its pull requests are opened under
   the owner's account. GitHub cannot tell them from the owner's own, and it does not let an author approve their own
   pull request, so no approving review is required yet. «The AI never merges» rests on the owner's click on «Merge»
   and on the AI's standing rules (it never approves or merges). When a second person maintains the code, `main`'s
@@ -141,10 +141,9 @@ An AI that reads tickets and writes code is a new way in. These are the threats 
 | **Personal data reaches the AI** | §3.1: no access to production, tickets without personal fields and a check that refuses addresses, Feide IDs and national identity numbers (D-186) |
 | **No one notices that something went wrong** | Every AI action is a commit, a pull request or a comment with its attribution; the weekly report lists them; GitHub keeps the history |
 
-**Done in step 66 (D-185):** an OpenSSF Scorecard run every Monday, a score of the repository's supply-chain practices
-kept as a run file and never published, and printed in the run since step 69 (D-188); private vulnerability reporting
-was already on (since 2026-11-27).
-**Done in step 67 (D-186):** the note to HVL's data protection officer that the AI processes code and cleaned tickets
+**Done (D-185):** an OpenSSF Scorecard run every Monday, a score of the repository's supply-chain practices kept as
+a run file and never published, and printed in the run's log and summary (D-188); private vulnerability reporting is
+on. **Done (D-186):** the note to HVL's data protection officer that the AI processes code and cleaned tickets
 only ([dpo-first-meeting.md](../privacy/dpo-first-meeting.md), R46). **Still to do:** a short risk assessment of the
 factory with HVL IT (Q36).
 
@@ -154,7 +153,7 @@ This repository is public, and so is this plan: what the factory may and may not
 details an attacker could use stay private, with the owner and in HVL IT's own documentation: when the scheduled runs
 start, where the tickets live and who can accept them, the accounts and permissions the AI uses, and the instructions
 the scheduled runs are given. Security does not rest on these being secret; keeping them private only makes an
-attack harder to aim. The ticket check's rules were on this list until step 67; they are now public and tested
+attack harder to aim. The ticket check's rules are not on this list: they are public and tested
 (D-186), because a check others can review is worth more than one kept out of sight.
 
 ## 6. What it does not do
