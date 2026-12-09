@@ -20,7 +20,7 @@ what is done, what is verified, and what is blocked.
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
-| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; step 85 merged; steps 86–89, the server's code, in their pull request) |
+| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; steps 85 and 86–89 merged; steps 90–93, the rest of the comments and the documents, in their pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -91,18 +91,24 @@ has a plan, tests first, a check and a decision; the owner merges.
     present; the rules `DOC-015` and `DOC-016` in the documentation standard, CLAUDE.md §7 and the step routine; the
     document check «build-history» with its allowance list; `npm run check:comment-only`; the hand-off figures test
     reduced to what the pages still state.
-  - *Steps 86–89, the server's code, in their pull request (the check for a comment-only change passed here):* the
-    comments of `apps/server` give their reasons in words; the allowance list fell from 1,943 to 1,651 counts.
-  - *After that pull request is merged, the rest of the comment clean-up, comments and wording only:* steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
-    documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
-    the tools tests, the build, the changed packages' unit tests and the tests the proof names; GitHub runs everything.
+  - *Done, steps 86–89 (#73, merged):* the comments of `apps/server` give their reasons in words; the allowance list
+    fell from 1,943 to 1,651 counts.
+  - *Steps 90–93, in their pull request (the check for a comment-only change passed here):* the web app, the
+    packages, tools and deploy files, the tests and the documents still on the allowance list; the list fell from
+    410 files and 1,651 counts to 57 files and 505 counts. What is left on it, for the owner to decide: the specs,
+    `docs/reference/` and `docs/upstream/` (records of what HVL supplied and what was reported upstream, with their
+    dates), the WCAG report's hand-written blocks, `content/mappe/template.nn.md`, the Evaluator Guide's table of
+    session gates, and dates that are evidence of when something was checked (for example CLAUDE.md's «KNOWN TRAPS
+    (verified 2026-10-16)»).
+  - *Seen in steps 90–93, proposed for a later step:* the comment-only proof names the packages whose unit tests a
+    change calls for, but not the web app's tests that read the server's source files; until it does, a clean-up
+    step runs the whole web and package suites. `docs/assurance/test-environment.md` says that no commit with the
+    newest controls has passed the whole gate yet; this is to be checked against GitHub's latest full run.
   - *Step 94, the renames,* starts with a list of names for the owner to choose from.
   - *Seen in step 85, proposed for a later step:*
     - the end-to-end test «the formative notice closes» (`e2e/deepLinking.e2e.test.ts`) can click before the
       picker's deferred script has attached its handler; it is to wait until the frame's document is complete, with
       the three-way runs;
-    - two places with build history in Norwegian, which the check does not read (it reads English): `SECURITY.md`
-      lines 12–13 and `docs/testing/rapportere-problem.md` line 7, for step 93;
     - `cross-spawn` 7.1.1 or later, which arrives after the D-163 wait, ends all three of its exceptions (D-178,
       D-203, D-207).
 - **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
@@ -7506,6 +7512,73 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'
                                                        25994 passed (395 files); main.smoke failed while the
                                                        database was stopped, then passed (4 passed) with it started
+  ```
+
+  GitHub runs everything else on the pull request.
+
+- **2026-12-09 · Steps 90–93 (D-206; DOC-015, DOC-016): the rest of the comments and the documents give their reasons
+  in words** — the last clean-up steps of row DO before the renames, approved by the owner on 2026-12-04 with step 85;
+  comments and wording only.
+  - **GitHub's result for the last pull request (#73, steps 86–89):** «Session gate» passed on its last commit (CI,
+    run 48366442818); the owner merged it as `daaf6f3`. On `main` the end-to-end part failed once: the test
+    `e2e/archiveInCanvas.e2e.test.ts` waited 45 s for «Ikkje tilgjengeleg» (not available) and timed out. The same
+    code had passed on the pull request, the diff changed comments only, and the one re-run of that job passed (run
+    48424724078), so it is recorded as a timing failure to watch, not fixed here.
+  - **What changed.** Step 90: the web app's comments (`apps/web/src`). Step 91: the packages, `tools/`, `deploy/`,
+    `.devcontainer/`, `.github/`, `content/` and `docker-compose.yml`. Step 92: the tests' comments (`apps/server/test`,
+    `e2e`, `a11y`, `apps/web/test` and the packages' and tools' tests). Step 93: the documents still on the allowance
+    list, among them the Evaluator Guide (but not its table of session gates), the IT pack's papers, the privacy
+    papers, operations, testing, accessibility, `SECURITY.md`, `CLAUDE.md`, the glossary, the documentation standard and
+    the folders' READMEs. History wording became the present and its reason; a decision number that stood alone got
+    its reason in words; Norwegian screen labels got an English gloss. In `docs/assurance/human-review.md` the
+    sentences on the owner's own part were removed; the paper says what the repository shows: no person has written or
+    reviewed the code, and a ruleset protects `main`. The two Norwegian lines with history that the check does not
+    read (`SECURITY.md` and `docs/testing/rapportere-problem.md`) say the present now. The allowance list fell from 410
+    files and 1,651 counts to 57 files and 505 counts. The papers' line pointers into rewritten text were re-pointed
+    (12 citations; the cited text was read each time), and the pointer record follows.
+  - **What stays on the list, for the owner to decide:** the specs, `docs/reference/` and `docs/upstream/` (what HVL
+    supplied and what was reported upstream, with their dates), the WCAG report's hand-written blocks,
+    `content/mappe/template.nn.md`, the Evaluator Guide's table of session gates, and dates that are evidence of when
+    something was checked (CLAUDE.md's «KNOWN TRAPS (verified 2026-10-16)», ROS-17, T-92 and the runbook among them).
+  - **How the work was done.** Helpers rewrote the comments in ten code groups and six document groups, each in its
+    own copy of the repository; an independent checker read each group's change, ran the comment-only proof on it,
+    checked that each rewritten comment or sentence is still true of the code, and sent its points back for repair.
+    One repair round left every code group at the proof with no history line; the 15 points the document checkers
+    left were fixed by hand. The checkers' reads stand in for the second read; the security review has nothing to
+    read, because the proof shows that no code that runs changed.
+  - **One change beyond comments, with the owner's approval.** The test
+    `apps/server/test/privacy/dpiaRecordedLearners.test.ts` pinned two sentences of the DPIA input. One (R37, «no
+    statement of theirs is stored») is kept by rewording the row. The other pinned build history in R4 («kept by the
+    owner on 2026-11-22»); the row now says the share rule is kept by D-138, and the test checks «kept by D-138». So
+    the comment-only proof names that one test file, and the test was run here.
+  - **The check** (D-206, the reviewers' guide §5.2 for a change proven comment-only):
+
+  ```
+  $ npm run check:comment-only -- --base daaf6f3 --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
+                                                       @@PROOF@@
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint                                   ✓ doc-lint: 12 checks passed.
+  $ npm run check:filesize                             ✓ doc-lint: file-size passed.
+  $ npm run spec:trace -- --check --done-through=S6    ✓ 137 requirements, traceability up to date.
+  $ npm run pointers:check                             ✓ every pointer to a file and line points at its recorded text.
+  $ npm run privacy:dpia-check                         DPIA input: 13 sections, the developer key, the residuals and
+                                                       the DPO's brief agree
+  $ npm run build                                      exit 0
+  $ npx vitest run --project tools                     1797 passed, 1 failed (177 files): the spec site's test,
+                                                       because the site had not been rebuilt after the last
+                                                       document edits; rebuilt, it passed (4 passed)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project design-tokens             331 passed (8 files)
+  $ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+  $ npx vitest run --project web                       942 passed (140 files)
+  $ npx vitest run --project server --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'
+                                                       25996 passed, 6 skipped; 2 failed in
+                                                       test/privacy/dpiaRecordedLearners.test.ts, which pins two
+                                                       sentences of the DPIA input (see below); after the repair
+                                                       the privacy tests passed (163 passed, 5 skipped), with
+                                                       operationsClis.int failing only for the privileged
+                                                       database this container lacks
   ```
 
   GitHub runs everything else on the pull request.
