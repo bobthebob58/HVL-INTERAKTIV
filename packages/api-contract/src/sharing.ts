@@ -1,7 +1,7 @@
 /**
  * sharing — the shapes of `PATCH /api/content/:contentId/sharing`, which changes who can find an activity.
  *
- * Why: the S3 sharing route (PROD-006) is part of the `/api` surface, so DOC-012 asks for its schemas here too; the
+ * Why: the sharing route (PROD-006) is part of the `/api` surface, so DOC-012 asks for its schemas here too; the
  *      server validates its body with `sharingRequestSchema`.
  * Spec: PROD-006, DOC-012
  * Invariants:

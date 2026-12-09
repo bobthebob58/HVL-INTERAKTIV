@@ -1,5 +1,6 @@
 /**
- * Tests the table of S5 error codes the server and the web app share.
+ * Tests the table of learning-design error codes (studio, patterns, learning design, collaboration, safe
+ * editing and the mappe: the teaching portfolio) the server and the web app share.
  *
  * Spec: DOC-012
  */

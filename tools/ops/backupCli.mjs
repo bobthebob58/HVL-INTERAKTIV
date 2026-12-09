@@ -3,7 +3,7 @@
  * `npm run ops:restore -- --from <backup>`: the backup, its check and the restore drill for HVL operations.
  *
  * Why: NFR-002 asks for daily database backups kept 30 days and a documented restore tested once per semester;
- *      docs/ops/runbook.md gives these commands, and D-110's backup amendment of 2026-11-05 what they do.
+ *      docs/ops/runbook.md gives these commands, and D-110 decides what they do.
  * Spec: NFR-002, DATA-009
  * Invariants:
  *   - Reads only the server's own variables (`DATABASE_URL` and the `S3_*` settings) and its arguments.

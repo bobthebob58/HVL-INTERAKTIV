@@ -1,9 +1,9 @@
 /**
- * coreRoutes — the registry of the S3 and S4 routes under `/api`: who is signed in, the person's activities,
+ * coreRoutes — the registry of the core routes under `/api`: who is signed in, the person's activities,
  * findings, publishing, sharing and the document itself.
  *
  * Why: DOC-012 asks for self-describing HTTP APIs. D-099 splits the registry by area so that parallel work never
- *      edits the same table; this is the area of the routes that existed before S5, unchanged in content and order.
+ *      edits the same table; this is the core area, the first part of the registry, in the document's order.
  * Spec: DOC-012, PROD-003, PROD-011, PROD-006
  * Invariants:
  *   - `path` is below `/api`, in Express form (`/content/:contentId`); every `:name` has a schema in `params`. The
@@ -38,7 +38,7 @@ import {
   unavailable,
 } from './routeResponses.js';
 
-/** The routes that existed before S5, in the order of the OpenAPI document. */
+/** The core routes, in the order of the OpenAPI document. */
 export const CORE_ROUTES = [
   {
     operationId: 'getMe',

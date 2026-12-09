@@ -1,4 +1,4 @@
-# The "New issue" chooser for the pilot (D-101's amendment of 2026-11-05, problem reporting).
+# The "New issue" chooser for the pilot: testers report problems through GitHub issue forms only (D-101).
 # PRIVACY: blank issues are off, so every issue passes a form's required check for personal data (DATA-010).
 # SECURITY: the first link sends security problems to the private route in SECURITY.md, never to an issue.
 # Checked by the tests in tools/issue-forms/.

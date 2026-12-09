@@ -15,7 +15,7 @@
  *   - A batch is the longest head of the queue within both limits, or within a smaller byte limit when one is given;
  *     an item that alone exceeds them never fits.
  *   - The answer is read from the status (and `Retry-After`) alone, never from the body: Canvas-like 401s and the
- *     server's refusals say nothing a retry could change (trap (a) of step 3).
+ *     server's refusals say nothing a retry could change, so their body is never trusted to steer a retry.
  *   - A pause is counted in ticks of 2 s, at most 30 ticks after failures and 150 after a `Retry-After`.
  *   - Pure: reads only its arguments, never throws on them. Defined once per window as a read-only global.
  * Collaborators: ./xapiSending.js and ./xapiBridge.js (its readers; loaded right before them),

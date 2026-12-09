@@ -1,6 +1,6 @@
 /**
  * Tests the grade-bridge route registry: it builds an OpenAPI document whose references resolve, it documents the
- * answers D-115 and D-104 fix, and it is part of `API_ROUTES` (since S6 step 3 mounted the routes), once each.
+ * answers D-115 and D-104 fix, and it is part of `API_ROUTES`, as the server mounts the routes, once each.
  *
  * Spec: DOC-012, LTI-011, LTI-012
  */

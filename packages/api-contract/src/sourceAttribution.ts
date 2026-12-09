@@ -9,13 +9,14 @@
  * Invariants:
  *   - PRIVACY: the only other person an activity detail may name is the source author of a copy (staff names are
  *     visible to colleagues, D-090, D-091); never an e-mail address, a Feide ID or a user ID.
- *   - PRIVACY: the activity detail is also read by learners and viewers (`auth: 'either'`, the **Spel** tab and
- *     Canvas), and /personvern only tells staff that colleagues see their names. The server therefore fills these
- *     fields only when the reader may Edit the copy (`mayEdit`); everyone else gets none of them.
+ *   - PRIVACY: the activity detail is also read by learners and viewers (`auth: 'either'`, the **Spel** (Play)
+ *     tab and Canvas), and /personvern (the privacy page) only tells staff that colleagues see their names. The
+ *     server therefore fills these fields only when the reader may Edit the copy (`mayEdit`); everyone else gets
+ *     none of them.
  *   - Every field is optional: an original has none, and the server leaves out what it may not show or no longer
  *     knows (a deleted source, a deleted account, a source the person may not view).
- *   - `sourceLanguage` comes only with `sourceTitle`, so the title can be marked with its language (UD-010, D-092
- *     amendment 2026-10-29).
+ *   - `sourceLanguage` comes only with `sourceTitle`, so the title can be marked with its language and a screen
+ *     reader reads it in that language's voice (UD-010, D-092).
  *   - A leaf module (imports only zod), so ./content.ts can use it without an import cycle.
  * Collaborators: ./content.ts (activity detail), ./collaboration.ts,
  *   apps/server/src/learningDesign/collaboration/sourceAttributionReader.ts, apps/web.

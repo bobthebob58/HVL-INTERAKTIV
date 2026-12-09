@@ -9,7 +9,7 @@
 #        where the host's AppArmor blocks the unprivileged user namespaces it needs, the restriction is lifted, as CI
 #        does on its throwaway runner (.github/workflows/ci.yml).
 # Spec:  H5P-004 (the S3 buckets), MAPPE-004 (the PDF export's Chromium); otherwise development tooling for trying
-#        the app (owner request, 2026-10-30).
+#        the app in a dev container.
 # Invariants:
 #   - Development values only (docker-compose.yml's fixed passwords); never used in production.
 #   - Safe to run again: running services and existing buckets are left as they are.

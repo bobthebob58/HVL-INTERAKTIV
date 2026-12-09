@@ -2,7 +2,7 @@
  * collaborationResponses — the answers and path parameters the collaboration routes (./collaborationRoutes.ts) share:
  * who is refused which way, the per-person limits, and the co-author in the path.
  *
- * Why: several collaboration routes refuse the same people the same way (D-090, D-091 as amended); one definition
+ * Why: several collaboration routes refuse the same people the same way (D-090, D-091); one definition
  *      keeps their OpenAPI texts alike, and keeps the registry under the file-size limit (DOC-007).
  * Spec: DOC-012, PROD-007
  * Invariants:
@@ -14,7 +14,7 @@ import { z } from 'zod';
 import type { ApiResponse } from '../apiRouteTypes.js';
 import { contentParams, failure } from './routeResponses.js';
 
-/** 403 of search and the bank list: they are for HVL staff authors only (D-090, D-091 as amended). */
+/** 403 of search and the bank list: they are for HVL staff authors only (D-090, D-091). */
 export const staffOnly = failure(
   '`hvl:sharing-not-allowed`: a student author (the page explains it); `error.forbidden`: a learner, or an ' +
     'author who is not HVL staff.',
@@ -43,7 +43,7 @@ export const badPeopleQuery = failure(
 );
 
 /**
- * 429 of a route with a per-person limit: people search (D-090) and duplicating (D-092 as amended). The server
+ * 429 of a route with a per-person limit: people search (D-090) and duplicating (D-092). The server
  * sends `Retry-After` with the seconds until the window ends.
  * @param limit - What the person did too often, e.g. "too many searches in a minute".
  * @returns The answer.

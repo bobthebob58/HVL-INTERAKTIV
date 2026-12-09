@@ -3,9 +3,9 @@
  * a11yReport — `npm run a11y:report`: regenerates the automated parts of the WCAG 2.2 conformance report
  * (docs/accessibility/WCAG-CONFORMANCE-REPORT.md), keeping its manual blocks, optionally after recording a run.
  *
- * Why: UD-040 says `npm run a11y:report` regenerates the automated parts, and the S6 gate checks that it does so
- *      unchanged (D-113). The run enters through the committed summary (D-079 amendment of 2026-11-05), so `--check`
- *      works on a fresh checkout without Chromium.
+ * Why: UD-040 says `npm run a11y:report` regenerates the automated parts, and the gate checks that it does so
+ *      unchanged (D-113). The run enters through the committed summary (D-079), so `--check` works on a fresh
+ *      checkout without Chromium.
  * Spec: UD-040, UD-030
  * Invariants:
  *   - Without flags it writes the report from the committed summary; with `--check` it writes nothing and exits 1
@@ -15,7 +15,7 @@
  *     and the services). A failed suite (a failed test, or a file whose hook or import failed) is still recorded,
  *     and the command then exits 1. A run that lacks a suite file with running tests is refused, writing nothing.
  *   - The summary takes the commit from `git rev-parse HEAD`; the tree is "clean" only when `git status --porcelain`
- *     shows nothing, untracked files included (D-079 amendment of the S6 step 6 review).
+ *     shows nothing, untracked files included, so a run of uncommitted work is never called clean (D-079).
  *   - It prints only paths and counts: no personal data, no tokens.
  * Collaborators: ./buildReport.mjs, ./runSummary.mjs, ./runResults.mjs, ./testIndex.mjs, ./axeRuleIndex.mjs.
  * Tests: tools/a11y-report/test/a11yReport.test.mjs (the generator), tools/a11y-report/test/runSummary.test.mjs.

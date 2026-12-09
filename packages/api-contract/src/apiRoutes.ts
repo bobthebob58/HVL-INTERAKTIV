@@ -7,13 +7,14 @@
  *      D-099 splits the list by area so that parallel work adds routes in separate files.
  * Spec: DOC-012, LTI-011, LTI-012, INS-001, PROD-016, PROD-017
  * Invariants:
- *   - The routes before S5 come first, unchanged in content and order (./routes/coreRoutes.ts).
+ *   - The core routes come first, in a fixed content and order (./routes/coreRoutes.ts): who is signed in,
+ *     the person's activities, findings, publishing, sharing and the document itself.
  *   - Operation IDs and method-and-path pairs are unique across all areas (a test checks it).
- *   - An area joins this list in the change that mounts its routes, since the server test compares the two; the S6
- *     grade-bridge routes (./routes/gradeBridgeRoutes.ts) joined when S6 step 3 mounted them, and the insight routes
- *     (./routes/insightRoutes.ts) when S6 step 4 mounted them, placed before the grade bridge's, which stay last. The
- *     archive routes (./routes/archiveRoutes.ts) and the admin page's (./routes/adminRoutes.ts) joined after the
- *     mappe's when steps 63 and 64 mounted them (D-181, D-182).
+ *   - An area joins this list in the same change that mounts its routes, since the server test compares
+ *     the two. After the studio's, the patterns', the learning design's, the collaboration's and the mappe's
+ *     come the archive routes (./routes/archiveRoutes.ts) and the admin page's (./routes/adminRoutes.ts;
+ *     D-181, D-182), then the insight routes (./routes/insightRoutes.ts); the grade bridge's
+ *     (./routes/gradeBridgeRoutes.ts) stay last.
  * Collaborators: ./routes/*Routes.ts, ./apiRouteTypes.ts, ./openApi.ts, apps/server/src/http/api/apiRouter.ts.
  * Tests: packages/api-contract/test/openApi.test.ts, apps/server/test/http/api/apiDocs.int.test.ts
  */

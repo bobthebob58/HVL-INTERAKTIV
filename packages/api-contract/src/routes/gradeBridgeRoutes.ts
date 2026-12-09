@@ -10,7 +10,7 @@
  *   - `path` is below `/api`, in Express form; every `:name` has a schema in `params`, and every schema a route names
  *     is listed in ./gradeBridgeSchemaNames.ts. Every route documents 401 and works with a portal session (with the
  *     CSRF token on `POST`) or an ltik (`auth: 'either'`).
- *   - Part of ../apiRoutes.ts since S6 step 3 mounted the routes; apps/server/test/http/api/apiDocs.int.test.ts requires
+ *   - Part of ../apiRoutes.ts, as the server mounts the routes; apps/server/test/http/api/apiDocs.int.test.ts requires
  *     the registry and the mounted routes to agree.
  *   - PRIVACY: a non-learner's batch is answered 202 like a learner's and stores nothing (D-102), so the answer never
  *     tells whose statements are kept.

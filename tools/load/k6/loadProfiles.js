@@ -3,8 +3,8 @@
  * profile, and the thresholds both must pass.
  *
  * Why: NFR-001 says an activity page becomes interactive in ≤ 3 s at p95 with 200 concurrent learners on one
- *      application node, and API p95 is ≤ 300 ms excluding file downloads. D-114's load amendment of 2026-11-05 turns
- *      that into two profiles with the same thresholds; the full run is HVL's, the smoke runs here and in review.
+ *      application node, and API p95 is ≤ 300 ms excluding file downloads. D-114 turns that
+ *      into two profiles with the same thresholds; the full run is HVL's, the smoke runs here and in review.
  * Spec: NFR-001
  * Invariants:
  *   - Pure: no k6 module is imported, so Node's tests read the same numbers k6 runs with.

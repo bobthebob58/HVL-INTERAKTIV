@@ -11,7 +11,7 @@
  *   - Pure checks of file contents: each function returns problems as text and an empty list when all is well.
  *   - SECURITY: a problem names a key or a line number, never a value that could be a secret.
  *   - SECURITY: no service may be privileged, unconfined, share a host namespace or add a capability; only the app
- *     adds back SYS_CHROOT (Chromium's sandbox, D-110 amendment of 2026-11-05).
+ *     adds back SYS_CHROOT, which Chromium's namespace sandbox needs to start (D-110).
  *   - SECURITY: the image switches the TypeScript loader's cache off (`TSX_DISABLE_CACHE=1`), and no service of the
  *     stack switches it back on: with it, translated code would be kept in the writable /tmp and run from there,
  *     past the read-only root file system (D-144).

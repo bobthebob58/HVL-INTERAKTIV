@@ -1,7 +1,7 @@
 # Docker: builds the server image and runs the app stack's smoke test (deploy/smoke/dockerSmoke.sh) on every pull
 # request, every push to main, and on main every Monday and by hand (D-185). Requirements: NFR-007 (images and a
 # compose smoke test), MAPPE-004 (the mappe PDF printed in the image with Chromium's sandbox), H5P-003 (the content
-# types from the checked bundle). Design: D-110 and its amendments of 2026-10-30 and 2026-11-05. A workflow of its
+# types from the checked bundle). Design: D-110 (the image, the stack and its smoke test). A workflow of its
 # own, so ci.yml's session gate stays as it is.
 # On GitHub's runners Chromium comes from Playwright's download host and images from Docker Hub; the smoke script's
 # sandbox extras (HVLI_DOCKER_SANDBOX) are never set here.
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 60
     steps:
       # SECURITY: no later step pushes or fetches with the job's token, and the library builds run third-party
-      # build scripts, so checkout leaves no token on disk for them (D-110's amendment of 2026-11-05, step 7).
+      # build scripts, so checkout leaves no token on disk for them (D-110).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -52,16 +52,17 @@ jobs:
         run: npm ci
       - name: Fetch and verify H5P core 1.28.0 and the pinned editor (H5P-001, D-022, D-027)
         run: npm run h5p:fetch-core
-      # WHY: a cache of its own, from before tools/h5p-libraries built every library with a minimal environment
-      # (`buildEnv` 3); the scrubbed run below stays as a second guard.
+      # WHY: a cache of its own, apart from ci.yml's, for the checkouts built by the scrubbed run below.
+      # tools/h5p-libraries builds every library with a minimal environment anyway (`buildEnv` 3); the
+      # scrubbed run stays as a second guard.
       - name: Cache the H5P library checkouts built with a scrubbed environment
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/hvl-interaktiv/h5p-libraries-scrubbed
           key: h5p-libraries-scrubbed-${{ runner.os }}-${{ hashFiles('tools/h5p-libraries/libraries.manifest.json', 'tools/h5p-libraries/*.mjs') }}
           restore-keys: h5p-libraries-scrubbed-${{ runner.os }}-
-      # SECURITY: H5P.AudioRecorder 1.0's webpack build bakes process.env into its JavaScript (D-110 amendment of
-      # 2026-11-05), so the libraries are built with PATH, HOME and the cache folder only; the bundle refuses any
+      # SECURITY: H5P.AudioRecorder 1.0's webpack build bakes process.env into its JavaScript
+      # (D-110), so the libraries are built with PATH, HOME and the cache folder only; the bundle refuses any
       # package that still carries a secret-named variable.
       - name: Fetch and build the ten content types at pinned commits with a scrubbed environment (D-078)
         run: >-

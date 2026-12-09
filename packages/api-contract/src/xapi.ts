@@ -15,8 +15,8 @@
  *   - SPEC-DEVIATION: D-115 — the five LTI-011 verbs are all accepted, but the bridge sends only what is stored.
  *   - A score keeps `0 ≤ raw ≤ max` and `0 ≤ scaled ≤ 1` (LTI-011), and `scaled` matches `raw / max` within 0.0001.
  *   - No text the server stores holds U+0000, which PostgreSQL refuses, so a valid item can always be inserted.
- * Collaborators: ./xapiResponseCaps.ts, ./routes/gradeBridgeRoutes.ts, packages/hvl-h5p-theme/src/xapiBridge.js (step
- *   3), apps/server (the xAPI route and the DATA-012 mapper, step 3).
+ * Collaborators: ./xapiResponseCaps.ts, ./routes/gradeBridgeRoutes.ts, packages/hvl-h5p-theme/src/xapiBridge.js,
+ *   apps/server (the xAPI route and the DATA-012 mapper).
  * Tests: packages/api-contract/test/xapiSchemas.test.ts
  */
 import { z } from 'zod';

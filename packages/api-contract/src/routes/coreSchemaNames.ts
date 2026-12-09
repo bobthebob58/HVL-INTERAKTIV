@@ -1,5 +1,5 @@
 /**
- * coreSchemaNames — the component names of the schemas the routes before S5 use (./coreRoutes.ts).
+ * coreSchemaNames — the component names of the schemas the core routes use (./coreRoutes.ts).
  *
  * Why: the OpenAPI document refers to request and answer schemas by name (D-077). D-099 splits the name lists by
  *      area like the registry, so parallel work never edits the same list.
@@ -23,7 +23,7 @@ import { dismissedNoticeSchema, meSchema, noticeDismissalRequestSchema } from '.
 import * as publishing from '../publishing.js';
 import { sharingRequestSchema, sharingResponseSchema } from '../sharing.js';
 
-/** The named schemas of the routes before S5. */
+/** The named schemas of the core routes. */
 export const CORE_SCHEMA_NAMES: ApiSchemaNames = {
   request: {
     NoticeDismissalRequest: noticeDismissalRequestSchema,

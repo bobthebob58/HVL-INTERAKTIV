@@ -2,7 +2,7 @@
  * runLoad — `npm run load:smoke` and `npm run load:full`: starts the load bench, runs k6 in its pinned image against
  * it, stops the bench, and leaves `summary.json`, `summary.txt` and `rows.json` in one output folder.
  *
- * Why: NFR-001's Verify asks for a k6 load test script in `tools/load/`; D-114's load amendment of 2026-11-05 runs it
+ * Why: NFR-001's Verify asks for a k6 load test script in `tools/load/`; D-114 runs it
  *      against one application node with the mock Canvas, and the full scale (200 learners) is HVL's on hardware
  *      like a production node (docs/ops/runbook.md), with the same command.
  * Spec: NFR-001, LTI-003

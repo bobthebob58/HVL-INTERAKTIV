@@ -3,7 +3,7 @@
  * migrated with the server's real migrations, seeded rows, a bucket with known objects, and the CLI run as operations
  * run it.
  *
- * Why: NFR-002's restore must be shown to bring back what a backup holds (D-110's backup amendment of 2026-11-05):
+ * Why: NFR-002's restore must be shown to bring back what a backup holds (D-110):
  *      the test seeds, backs up, wipes, restores and compares, against the same PostgreSQL 16 and S3 emulator the
  *      server's integration tests use (D-023), never the shared development database itself.
  * Spec: NFR-002

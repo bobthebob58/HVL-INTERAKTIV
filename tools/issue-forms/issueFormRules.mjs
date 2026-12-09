@@ -4,7 +4,7 @@
  *
  * Why: GitHub checks an issue form only when someone opens it, not when it is pushed, and it leaves off any label
  *      that does not exist in the repository. A form with a wrong key would be missing from the chooser, or issues
- *      would arrive without the privacy check or the triage label (D-101's amendment of 2026-11-05). These checks
+ *      would arrive without the privacy check or the triage label (D-101). These checks
  *      run with every test run, long before a tester meets a broken form.
  * Spec: NFR-004, DATA-010
  * Invariants:

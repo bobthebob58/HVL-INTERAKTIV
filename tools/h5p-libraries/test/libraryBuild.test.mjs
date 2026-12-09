@@ -1,7 +1,7 @@
 /**
  * Tests that a library's build sees no variable of the build machine outside the allow-list (`PATH`, `HOME`,
  * `NODE_ENV=production` and npm's own script variables), so a build that bakes `process.env` into its JavaScript, as
- * `H5P.AudioRecorder` 1.0 does, ships no token to learners (D-110's amendment of 2026-11-05); that the install keeps
+ * `H5P.AudioRecorder` 1.0 does, ships no token to learners (D-110); that the install keeps
  * only the proxy, CA and npm registry variables it needs; that each build gets an empty `HOME` of its own; and that
  * a global `npmrc` of the Node install (here a planted proxy password) never reaches the build. A real `npm ci` and
  * `npm run build` run in a throwaway library whose build writes its environment to a file.

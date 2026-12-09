@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { rulesFacts } from '../mainRules.mjs';
 
-/** The answer of GitHub's «rules for a branch» endpoint for `main`, as read on 2026-12-02 (ids shortened). */
+/** The answer of GitHub's «rules for a branch» endpoint for `main`, as recorded (ids shortened). */
 const RULES_2026_12_02 = [
   { type: 'deletion', ruleset_id: 1 },
   { type: 'non_fast_forward', ruleset_id: 1 },

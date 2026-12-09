@@ -80,7 +80,7 @@ export const insightScopeSchema = z.strictObject({
   periodStart: z.iso.datetime(),
   /**
    * The latest midnight in Oslo at or before the view was computed, not included: the view holds the data up to and
-   * including the day before (D-106's amendment of 2026-11-04).
+   * including the day before, so two views of the same period on the same day are the same (D-106).
    */
   periodEnd: z.iso.datetime(),
   /** The minimum group size used; a suppressed cell is shown as «< k». */

@@ -1,6 +1,6 @@
 /**
  * Tests that apps/server/.env.example holds exactly the values `npm run mock:platform` gives, so a copied `.env`
- * works against the mock without pasting anything (the drift that S3 fixed twice by hand).
+ * works against the mock without pasting anything; otherwise the two drift apart and need fixing by hand.
  *
  * Spec: LTI-001, AUTH-001
  */

@@ -1,6 +1,6 @@
 /**
  * Tests for the guard that fails the licence check when npm's production set lacks a workspace or a declared runtime
- * dependency (the S5 gate's stray node_modules/node_modules link, D-113), and for its wiring into check:licences.
+ * dependency (as a stray node_modules/node_modules link can cause, D-113), and for its wiring into check:licences.
  *
  * Spec: NFR-005
  */

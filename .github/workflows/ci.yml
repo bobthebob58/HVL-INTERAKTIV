@@ -34,9 +34,9 @@ jobs:
     name: Gate part (${{ matrix.part }})
     runs-on: ubuntu-24.04
     # WHY: one job, five parts on separate runners at the same time, each with the same services, settings and setup
-    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured durations on
-    # pull request #44's run, when they ran one after another
-    # (46266957357): setup, installs, build and the quick checks 3 min, the unit and integration tests 28 min, the
+    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured
+    # durations on one run of the whole gate, one after another (GitHub Actions run 46266957357): setup,
+    # installs, build and the quick checks 3 min, the unit and integration tests 28 min, the
     # end-to-end flows 9 min, the accessibility suite 20 min. Expected: the halves (split by file count, not by time)
     # about 15 min each, and with each part's own setup the longest part, accessibility, about 22 min. fail-fast is
     # off, so one failing part does not cancel the others and every failure shows in one run.
@@ -65,7 +65,7 @@ jobs:
       s3:
         image: motoserver/moto:5.1.16@sha256:f78c8e0370cabe2516395f351fb27e1df1aa6dc2d728d6de16d5dfbc9ccf595d
         ports: ['5000:5000']
-      # WHY: the real-clamd SEC-006 tests run only where CLAMAV_TEST_HOST names a clamd (D-110 integration amendment).
+      # WHY: the real-clamd SEC-006 tests run only where CLAMAV_TEST_HOST names a clamd (D-110).
       # freshclam is off: the image's own signatures hold EICAR, and the run needs no signature server.
       clamav:
         image: clamav/clamav:1.4@sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052
@@ -73,12 +73,12 @@ jobs:
           CLAMAV_NO_FRESHCLAMD: 'true'
           CLAMAV_NO_MILTERD: 'true'
           # SECURITY: a file clamd cannot scan in full (over a limit, or encrypted) is a finding, never "OK", as
-          # HVL's clamd must be set up too; the image writes CLAMD_CONF_* into clamd.conf (D-110, step 7).
+          # HVL's clamd must be set up too; the image writes CLAMD_CONF_* into clamd.conf (D-110).
           CLAMD_CONF_AlertExceedsMax: 'yes'
           CLAMD_CONF_AlertEncrypted: 'yes'
         ports: ['3310:3310']
       # WHY: the same clamd without the two alert settings, as a misconfigured HVL clamd would be, so the real-clamd
-      # tests show that the scanner's settings probe detects it and refuses uploads (D-110 amendment of 2026-11-06).
+      # tests show that the scanner's settings probe detects it and refuses uploads (D-110).
       clamav-lax:
         image: clamav/clamav:1.4@sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052
         env:
@@ -111,7 +111,7 @@ jobs:
       # Dependabot proposes new commits for the actions (.github/dependabot.yml); a service image's digest is changed
       # by hand, in the same commit as deploy/compose.app.yml, which the check compares it with.
       # SECURITY: no later step pushes or fetches with the job's token, and the library builds run third-party
-      # build scripts, so checkout leaves no token on disk for them (D-110's amendment of 2026-11-05, step 7).
+      # build scripts, so checkout leaves no token on disk for them (D-110).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

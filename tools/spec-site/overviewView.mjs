@@ -34,8 +34,8 @@ export function overviewView(docs, requirements, render) {
   const contentTypes = tableRows(firstTable(sectionUnder(md('spec-01'), /^3\. The ten content types/)));
   const patterns = tableRows(firstTable(sectionUnder(md('spec-04'), /^4\. Pattern catalogue/)));
   const sessions = firstTable(sectionUnder(md('progress'), /^Status overview/));
-  const sessionCount = tableRows(sessions) - 1; // S0 is the specification itself
-  const done = (sessions.match(/✅/g) ?? []).length - 1; // S0 (the specification) is not a build session
+  const sessionCount = tableRows(sessions) - 1; // the first row is the specification itself
+  const done = (sessions.match(/✅/g) ?? []).length - 1; // the first row's ✅ is the specification, not a build
   const decisions = firstTable(md('decisions'));
   const references = firstTable(md('reference'));
 

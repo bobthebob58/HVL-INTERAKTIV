@@ -1,7 +1,7 @@
 # Local services for development and integration tests (D-023). Start with `docker compose up -d`.
 # The values match apps/server/.env.example. These containers are for development only: no TLS, fixed passwords.
 # SECURITY: every port is published on the loopback only (127.0.0.1), because PostgreSQL has a fixed password
-# and Redis none (D-110's amendment of 2026-11-05, step 7). Never publish them on another interface (use an SSH
+# and Redis none (D-110). Never publish them on another interface (use an SSH
 # tunnel from another machine), and run this file only on a development machine or a throwaway test node, since
 # any local user can still connect (docs/ops/runbook.md §8).
 #

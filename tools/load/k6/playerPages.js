@@ -3,7 +3,7 @@
  * embedded login data, the scripts and stylesheets a page names, and what the player page tells H5P (the activity,
  * its version, its questions and the learner-state URL).
  *
- * Why: NFR-001's load must drive the real launch and the real player page (D-114's load amendment of 2026-11-05).
+ * Why: NFR-001's load must drive the real launch and the real player page (D-114).
  *      k6 runs no browser, so the virtual user reads each page's markup itself; these readers are pure so the same
  *      code is tested in Node against the real mock Canvas and the real tool (tools/load/test/).
  * Spec: NFR-001

@@ -2,7 +2,7 @@
  * postgresDump — the database half of a backup and a restore: PostgreSQL's versions, the dump, its exact row counts,
  * the empty-target check, the restore, and the counts and content-file check afterwards.
  *
- * Why: NFR-002 asks for daily backups and a tested restore. D-110's backup amendment of 2026-11-05 uses PostgreSQL's
+ * Why: NFR-002 asks for daily backups and a tested restore. D-110 uses PostgreSQL's
  *      own tools, so HVL's database administrator can read and repeat every step, and reads the row counts from the
  *      dump itself, so they describe exactly the snapshot `pg_dump` took, also while the server writes.
  * Spec: NFR-002

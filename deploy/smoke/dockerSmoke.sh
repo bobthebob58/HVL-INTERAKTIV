@@ -6,7 +6,7 @@
 # back after its server process stops, then removes all it made.
 #
 # Why:   NFR-007's Verify is a compose smoke test, and MAPPE-004's PDF must print in the image with æ, ø and å
-#        (D-096). One script runs here and in GitHub CI (D-110 and its amendments of 2026-10-30 and 2026-11-05).
+#        (D-096). One script runs in the development sandbox and in GitHub CI (D-110).
 # Spec:  NFR-007, MAPPE-004, H5P-003, SEC-006, SEC-004, NFR-002
 # Tests: it is the test: .github/workflows/docker.yml runs it; tools/deploy-check checks the files it uses first,
 #        and tools/deploy-check/test/smokeScript.test.mjs its verdict when it is interrupted.
@@ -71,8 +71,8 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
-# WHY: a run that is interrupted must never read «passed»: without these, a TERM, an INT or a hang-up left the
-# EXIT trap a status of 0, and a stopped run printed «✓ docker smoke passed» (D-192).
+# WHY: an interrupted run must never read «passed»: without these, a TERM, an INT or a hang-up would leave
+# the EXIT trap a status of 0, and a stopped run would print «✓ docker smoke passed» (D-192).
 trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP

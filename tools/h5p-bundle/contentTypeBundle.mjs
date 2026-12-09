@@ -6,8 +6,7 @@
  *      built where GitHub is reachable (D-110). Each hop checks the hashes again: this builder against the fetch's own
  *      list, the image build against the bundle's list, the seeder when it installs (H5P-003). A library build that
  *      wrote its build machine's environment into its JavaScript would ship that machine's secrets to every learner
- *      and into every image (found in H5P.AudioRecorder 1.0), so such a package is refused (D-110 amendment of
- *      2026-11-05).
+ *      and into every image (H5P.AudioRecorder 1.0 does this), so such a package is refused (D-110).
  * Spec: NFR-007, H5P-003, H5P-002
  * Invariants:
  *   - A bundle holds exactly the ten content types (CLAUDE.md §1), one `H5P.<Type>.h5p` each and never a package of
@@ -15,7 +14,7 @@
  *   - A package that is missing, changed or not listed, or a listed name that is not one of the ten, fails the check;
  *     the bundle is written only when there is no problem.
  *   - SECURITY: a package with a text file that holds a build machine's secrets is refused, by the rules every way in
- *     shares (`libraryBuildSecrets.ts`, D-110 amendment of 2026-11-06); the problem names the package, the file and
+ *     shares (`libraryBuildSecrets.ts`, D-110); the problem names the package, the file and
  *     the variable or the kind of value, never the value. Unlike the server, the bundle scans `content/` too.
  *   - WHY: that rules file is TypeScript without imports, which Node 24 loads by stripping its types, so this tool
  *     needs no build step; the image's `inputs` stage copies it next to this file.

@@ -3,7 +3,7 @@
  * (`pg_dump`, `pg_restore`, `psql`), and checks the rules a backup connection must keep.
  *
  * Why: NFR-002's backups and restore drill run PostgreSQL's tools with the same URL the server and the migrate step
- *      use (D-110's backup amendment of 2026-11-05). A password in a command line is visible to every user of the
+ *      use (D-110). A password in a command line is visible to every user of the
  *      host (`ps`), so the tools get it only through their own environment; and a whole-database copy over a
  *      connection that does not check the server would hand every row to whoever sits in between (DATA-004).
  * Spec: NFR-002, DATA-004

@@ -3,8 +3,8 @@
 # mock Canvas: dependencies, local services and S3 buckets, H5P core and editor, the ten real content types, the
 # database, Chromium and the web app build. devcontainer.json runs it once, when the container is created.
 #
-# Why:   the owner and HVL's testers can try the app without installing Node.js or Docker (owner request,
-#        2026-10-30). The steps and their order are those of apps/server/README.md ("How to run") and CI
+# Why:   HVL's testers and developers can try the app without installing Node.js or Docker on their own
+#        computer. The steps and their order are those of apps/server/README.md ("How to run") and CI
 #        (.github/workflows/ci.yml), so nothing here is new. services.sh runs that README's bucket step
 #        (createS3Buckets.mjs) on every start, because the S3 emulator keeps its buckets in memory.
 # Spec:  none of its own: development tooling (H5P-001 core fetch, D-078 real content types, D-068 web app build).

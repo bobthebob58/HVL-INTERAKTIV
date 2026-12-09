@@ -3,7 +3,7 @@
  * statements, its `navigated` event, and the `answered` statement H5P.BranchingQuestion 1.0 writes for a choice.
  *
  * Why: the bridge's tests for a scenario's choices (INS-004, D-154) drive the scenario's moves by hand. The shapes
- *      are the ones the probe of 2026-11-28 recorded from the real libraries, texts and feedback included, so a
+ *      are the ones a probe recorded from the real libraries, texts and feedback included, so a
  *      test can show that none of them leaves the page.
  * Spec: INS-004, LTI-010
  * Invariants:

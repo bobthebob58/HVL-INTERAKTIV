@@ -3,8 +3,8 @@
  * point at the text that is recorded for them, and what else is wrong with how a paper names lines.
  *
  * Why: a line added above a pointed-at line moves the code and leaves the pointer on other text. When each of the
- *      471 pointers of the assurance papers was read against its sentence on 2026-12-02, 106 were wrong, and
- *      nothing had told anyone (D-194). The record holds the text each pointer was read against, so a moved line
+ *      471 pointers of the assurance papers was read against its sentence, 106 were wrong, and nothing had
+ *      told anyone (D-194). The record holds the text each pointer was read against, so a moved line
  *      is found and named.
  * Spec: NFR-004
  * Invariants:

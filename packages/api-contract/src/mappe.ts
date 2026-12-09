@@ -90,7 +90,7 @@ export const mappeRequestSchema = z.strictObject({
     .array(z.uuid())
     .min(1)
     .max(MAPPE_MAX_ACTIVITIES)
-    // WHY: a UUID names the same activity in either case, so `[id, ID]` names it twice (D-094 S5 review amendment).
+    // WHY: a UUID names the same activity in either case, so `[id, ID]` names it twice (D-094).
     .refine(
       (ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length,
       'An activity is named twice.',

@@ -34,7 +34,7 @@ type DrawnSide = string | { mix: [string, number, string] } | { hvl: string };
 
 /**
  * Foreground/background pairs that H5P Core 1.28 and the ten content types' libraries draw with Daylight variables
- * (found in their CSS, S4), and where HVL's theme replaces a colour, the colour it draws instead
+ * (found in their CSS), and where HVL's theme replaces a colour, the colour it draws instead
  * (packages/hvl-h5p-theme). With the HVL mapping each must pass.
  */
 const DAYLIGHT_PAIRS: [fg: DrawnSide, bg: DrawnSide, use: Pairing['use']][] = [

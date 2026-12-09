@@ -2,7 +2,7 @@
  * Tests for the bundle's secret guard: a package with a build machine's secrets baked into a text file is refused,
  * the problem names the file and the variables but never a value, content/ is scanned too, a file too large to scan
  * is refused, not skipped, the ten real packages pass, and the command runs under plain Node, as the image build
- * runs it (D-110 amendments of 2026-11-05 and 2026-11-06). The rules themselves are tested in
+ * runs it (D-110). The rules themselves are tested in
  * apps/server/test/h5p/libraries/.
  *
  * Spec: NFR-007, H5P-003
@@ -53,7 +53,7 @@ describe('[NFR-007] the bundle refuses packages with baked-in secrets', () => {
   });
 
   it('[NFR-007] in an environment dump, npm_package_name is allowed and every key the build does not set is named', () => {
-    // WHY: before the allowlist (D-110 amendment of 2026-11-06) this whole object passed.
+    // WHY: a dump is checked against the keys the build sets (D-110), so harmless-looking names are caught.
     expect(buildSecretsIn('{token:"a",password:"Passord",PATH:"/bin",npm_package_name:"x"}')).toEqual([
       'password',
       'token',

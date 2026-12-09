@@ -3,7 +3,7 @@
 # the mocks in the background, then the server in the foreground. Ctrl+C stops both.
 #
 # Why:   the documented way needs two terminals (`npm run mock:platform`, then `npm start`; apps/server/README.md);
-#        one command is easier for someone who is trying the app (owner request, 2026-10-30).
+#        one command is easier for someone who is trying the app.
 # Spec:  AUTH-001, LTI-001 (the logins and launches it demonstrates, through D-049's mocks); otherwise development
 #        tooling.
 # Invariants: the server starts only after the mock Canvas and the mock Feide answer, because it registers the mock
@@ -17,7 +17,8 @@ cd "$(dirname "$0")/.."
 
 bash .devcontainer/services.sh
 # WHY: node itself, with the arguments of `npm run mock:platform` (package.json). npm passes a signal only to its
-# `sh -c`, which ends without passing it on, so stopping npm left the mock's node process on ports 4100 and 4200.
+# `sh -c`, which ends without passing it on, so stopping npm would leave the mock's
+# node process on ports 4100 and 4200.
 node tools/mock-platform/cli.mjs --tool-url http://localhost:3000 --canvas-port 4100 --feide-port 4200 &
 mock=$!
 # WHY: wait too, so the prompt returns only when the ports are free again.
@@ -34,7 +35,7 @@ for attempt in $(seq 1 30); do
 done
 
 # WHY: a codespace opens in the browser editor by default, whose forwarded addresses are https://…app.github.dev;
-# the pages load there but the logins send the browser to localhost:4200, which then refuses (owner's first try).
+# the pages load there but the logins send the browser to localhost:4200, which then refuses.
 if [ "${CODESPACES:-}" = 'true' ]; then
   cat <<'TEXT'
 

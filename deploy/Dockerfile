@@ -2,12 +2,12 @@
 # the content-type bundle and Playwright's Chromium for the PDF export, run as a non-root user.
 #
 # Why:   NFR-007 asks for a Docker image for local and staging use, and MAPPE-004's PDF needs Chromium with fonts for
-#        æ, ø and å and with its sandbox on (D-096). The design is D-110 with its P3 and step-6 amendments.
+#        æ, ø and å and with its sandbox on (D-096). The design is D-110 (image, stack, smoke test).
 # Spec:  NFR-007, MAPPE-004, H5P-001, H5P-003
 # Tests: tools/deploy-check/test/deployFiles.test.mjs (pins, user, no GitHub, the CA only as a secret);
 #        deploy/smoke/dockerSmoke.sh builds and runs it (here and in .github/workflows/docker.yml).
 # Invariants:
-#   - Every base image is pinned by digest; Node 24 comes from the node image onto Ubuntu 24.04 (D-110, probe P3).
+#   - Every base image is pinned by digest; Node 24 comes from the node image onto Ubuntu 24.04 (D-110).
 #   - SECURITY: the build never fetches GitHub content. H5P core and editor (context `h5pcore`) and the content-type
 #     bundle (context `h5pbundle`) come in as build contexts and are checked against their hashes in stage `inputs`.
 #   - SECURITY: the proxy CA (this sandbox only) is an optional BuildKit secret and never a layer; no other secret
@@ -52,8 +52,8 @@ FROM deps AS build
 COPY . .
 RUN npm run db:generate --workspace apps/server && npm run build && rm -rf apps/web/.next/cache
 
-# Production dependencies only. tsx is a runtime dependency of apps/server (D-110 integration amendment); copying its
-# closure past the prune is now a no-op, kept as a guard with the checks below.
+# Production dependencies only. tsx is a runtime dependency of apps/server, which runs its TypeScript through
+# tsx (D-110); copying its closure past the prune changes nothing; it stays as a guard with the checks below.
 FROM deps AS prod-deps
 RUN npm query '#tsx, #tsx *' \
       | node -e 'let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>{for(const p of JSON.parse(s))console.log(p.location)})' \
@@ -68,7 +68,7 @@ RUN npm query '#tsx, #tsx *' \
  && test -f node_modules/playwright-core/cli.js
 
 # Full Chromium as Playwright 1.65.1 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host
-# is refused (D-110 P3 amendment). Never the headless shell.
+# is refused (D-110). Never the headless shell.
 FROM deps AS pwbrowsers-download
 RUN --mount=type=secret,id=proxy_ca,required=false \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \

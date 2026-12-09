@@ -2,7 +2,7 @@
  * benchProcess — starts the load bench (apps/server/test/load/loadBench.ts) in a process of its own, waits for its
  * ready line, and stops it with SIGTERM to read the rows the load stored.
  *
- * Why: k6 must load the server from outside its process, as browsers do (D-114's load amendment of 2026-11-05); the
+ * Why: k6 must load the server from outside its process, as browsers do (D-114); the
  *      bench speaks one JSON line when ready and one with the row counts when stopped, and nothing else on standard
  *      output, so the runner can rely on it.
  * Spec: NFR-001

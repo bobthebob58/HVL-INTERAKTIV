@@ -1,9 +1,9 @@
-# content/laeringsdesign/patterns/uv-column/pattern.yaml — «Fokusert arbeidsøkt» (spec 04 §4).
+# patterns/uv-column/pattern.yaml — «Fokusert arbeidsøkt» (Focused work session; spec 04 §4).
 # DRAFT for ALU and the pilot teachers to review (open question Q17); texts, times and choices may change.
 # How to edit: content/laeringsdesign/README.md, section "patterns/". Checked by npm run content:check.
 # A text introduction and two tasks on the same material; the introduction's guidance reminds the author to keep
 # the session to at most three tasks (the validator's PED-H08 hint says the same). The fill-in task matches exactly,
-# without typo tolerance, so a number with one wrong digit is never marked correct (D-084 amendment, 2026-10-29).
+# without typo tolerance, so a number with one wrong digit is never marked correct (D-084).
 id: uv-column
 phases:
   - underveis

@@ -158,7 +158,8 @@ describe('[UD-040] the conformance report generator', () => {
   });
 
   it('[UD-040] links an end-to-end test under `npm run test:e2e`, and under `npm test` only what it runs', () => {
-    // Arrange: an end-to-end test that speaks to 1.4.1, as step 8's J2 test does
+    // Arrange: an end-to-end test that speaks to 1.4.1, as the phone-and-resume journey test
+    // (apps/server/e2e/journeyPhoneResume.e2e.test.ts) does
     const e2e = { file: 'apps/server/e2e/aFlow.e2e.test.ts', titles: ['[UD-003] a flow shows ✓ Riktig:'] };
     // WHY: the root Vitest run (vitest.config.mjs and the projects it loads) includes only these files.
     const runByNpmTest = /^(apps\/(server|web)\/test\/|packages\/[^/]+\/test\/|tools\/.+\.test\.mjs$)/;

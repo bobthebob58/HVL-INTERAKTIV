@@ -4,11 +4,13 @@
  *
  * Why: insight shows how many learners chose each option at each decision of a scenario (INS-004). The scenario
  *      dispatches no statement that says which option was chosen: a choice with a feedback screen raises
- *      `interacted` without a result, and the last choice before an end screen raises nothing (D-115, probe P1).
+ *      `interacted` without a result, and the last choice before an end screen raises nothing (D-115,
+ *      recorded from the real libraries).
  *      But for every choice it makes the question's `answered` statement (H5P's report contract, `getXAPIData()`)
  *      and puts it last on its own list `xAPIData`, and it fires its own `navigated` event with the chosen
- *      option's index (probe of 2026-11-28, D-154). This module watches that event and hands the bridge what
- *      that statement says about the choice, which the bridge cuts and queues like a dispatched one.
+ *      option's index (recorded from the real libraries, D-154). This module watches that event and hands
+ *      the bridge what that statement says about the choice, which the bridge cuts and queues like a
+ *      dispatched one.
  * Spec: INS-004, LTI-010, DATA-012
  * Invariants:
  *   - Only an instance whose `libraryInfo.machineName` (set by H5P.newRunnable) is `H5P.BranchingScenario` is

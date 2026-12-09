@@ -7,7 +7,7 @@
  * Spec: NFR-009
  * Invariants:
  *   - `quietSources` answers each repository's pinned tags with their pinned commits, read from the real pins, says
- *     every pinned commit exists, and gives `main`'s rules as read on 2026-12-02.
+ *     every pinned commit exists, and gives `main`'s rules as recorded from GitHub.
  *   - `quietRoot()` copies the real files the facts read and replaces the runbook with one far date. WHY: on the
  *     quiet day (2000-01-01) a real row «yearly 08-01, done 2026» names a year still to come, which is a typing error
  *     and so a decision (D-188).

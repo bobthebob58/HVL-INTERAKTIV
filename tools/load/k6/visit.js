@@ -3,7 +3,7 @@
  * visit: the LTI launch and the player page, the root `attempted` the page sends on opening, `rounds` answers (each
  * an xAPI batch and a learner-state save, after a think time), and the root `completed` with the total.
  *
- * Why: NFR-001 asks for "a k6 or Artillery load test script in `tools/load/`"; D-114's load amendment of 2026-11-05
+ * Why: NFR-001 asks for "a k6 or Artillery load test script in `tools/load/`"; D-114
  *      fixes the model and the thresholds (./loadProfiles.js). The requests are those the bridge and H5P send
  *      (./xapiBatches.js), so the server does under load what it does for a learner.
  * Spec: NFR-001

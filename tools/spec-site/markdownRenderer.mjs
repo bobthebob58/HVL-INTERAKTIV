@@ -28,7 +28,7 @@ export function priorityBadge(priority) {
   return `<span class="badge pri pri-${priority.toLowerCase()}" title="RFC 2119 ${priority}">${word}</span>`;
 }
 
-/** Renders a delivery-session badge, e.g. "Session 2". */
+/** Renders the badge for the delivery-session field of a requirement's heading. */
 export function sessionBadge(session) {
   return `<span class="badge sess" title="Delivered in build session ${session.slice(1)}">${session}</span>`;
 }

@@ -1,7 +1,7 @@
 /**
  * issueFormFiles — the pilot's real issue forms, chooser config and label list, parsed once for the tests.
  *
- * Why: both test files check the same committed files (D-101's amendment of 2026-11-05, problem reporting); one
+ * Why: both test files check the same committed files (D-101, problem reporting); one
  *      loader keeps their paths and their YAML reading in one place.
  * Spec: NFR-004
  * Invariants:

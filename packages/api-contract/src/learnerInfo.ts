@@ -34,8 +34,8 @@ export type EstimatedStudentMinutes = z.infer<typeof estimatedStudentMinutesSche
 
 // WHY: learners see the purpose as one line before the activity, so a line break is refused rather than shown. Any
 // other control character (a pasted tab) is refused too: the web app's strict launch-header parser refuses the whole
-// `x-hvli-launch` header on one, which would turn the Canvas page into "no launch" for every learner (D-087 amendment
-// 2026-10-29). U+2028 and U+2029 are line breaks too, and a bidirectional control reorders what learners read (D-142).
+// `x-hvli-launch` header on one, which would turn the Canvas page into "no launch" for every learner (D-087).
+// U+2028 and U+2029 are line breaks too, and a bidirectional control reorders what learners read (D-142).
 /**
  * The learner purpose: plain text on one line (./textRules.ts: no control character, hidden line break or
  * bidirectional control), trimmed, 1 to 200 characters.

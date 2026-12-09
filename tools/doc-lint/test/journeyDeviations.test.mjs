@@ -1,10 +1,12 @@
 /**
- * Tests that the journeys of spec 00 §3 which S6 tests only in part are decided where their tests and code point:
- * J1 was split because the picker lacked the content bank and «Create new» from a pattern, and J5's staging-to-production
- * promotion is an operations procedure. D-101 promised an amendment for each; its amendment of 2026-11-05 (S6 step 8)
- * holds them, and the runbook holds the procedure the J5 test cites. D-201 (step 83) builds «Create new» as a new tab,
- * so J1 runs whole from the picker: its amendments name that test, and the picker's code and spec 02's code map keep
- * D-101's deviation for the content bank alone. A `SPEC-DEVIATION: D-101` whose decision only promises the amendment passes the deviations check, so
+ * Tests that the journeys of spec 00 §3 which the end-to-end tests cover only in part are decided where
+ * their tests and code point. D-101 promised an amendment for each partly tested journey, and D-101's
+ * amendment records them: J1's split (the Canvas picker has no content bank) and J5's coverage (promoting
+ * content from staging to production is an operations procedure). The runbook holds the procedure the J5
+ * test cites. The picker's «Lag ny aktivitet» (Create new activity) opens the portal's pages for making an
+ * activity (/laeringsdesign) in a new tab (D-201), so J1 runs whole from the picker: the amendments name
+ * that test, and the picker's code and spec 02's code map keep D-101's deviation for the content bank
+ * alone. A `SPEC-DEVIATION: D-101` whose decision only promises the amendment passes the deviations check, so
  * these read the records themselves. The Evaluator Guide's `npm run test:e2e` row, where an evaluator looks up which
  * flow proves a requirement, names every end-to-end test file and does not promise the journeys whole.
  *

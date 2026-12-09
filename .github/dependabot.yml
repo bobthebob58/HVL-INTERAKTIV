@@ -1,4 +1,4 @@
-# Dependabot: grouped monthly pull requests per ecosystem for minor and patch updates (SEC-007; owner, 2026-10-28);
+# Dependabot: grouped monthly pull requests per ecosystem for minor and patch updates (SEC-007);
 # for npm two of them, playwright-core in a group of its own (D-148).
 # WHY: major versions change behaviour and are upgraded on purpose, with a decision and the full gate, not by a bot;
 # an advisory that only a major version fixes still fails `npm run check:audit` in CI, so it cannot go unnoticed.
@@ -25,7 +25,7 @@ updates:
     groups:
       # WHY: Playwright's version names the Chromium the image copies (deploy/Dockerfile) and the browser the
       # cookie tests were proven on (D-065), so it is updated as a step of its own. A group of its own gives it its
-      # own monthly pull request: it stays open as the reminder and no longer holds the other updates back (D-148).
+      # own monthly pull request: it stays open as the reminder and does not hold the others back (D-148).
       playwright:
         patterns: ['playwright-core']
         update-types: [minor, patch]

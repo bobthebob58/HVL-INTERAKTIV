@@ -2,7 +2,7 @@
  * toolProcess — runs one external program (`pg_dump`, `pg_restore`, `psql`) with an environment of its own and turns
  * a failure into a message that is safe to print.
  *
- * Why: the backup CLI drives PostgreSQL's own tools (NFR-002, D-110's backup amendment of 2026-11-05). Their error
+ * Why: the backup CLI drives PostgreSQL's own tools (NFR-002, D-110). Their error
  *      output can quote row values in `DETAIL:` lines (a duplicate key names the key), and their connection errors
  *      name the host and user; the CLI's output goes to operations logs, which hold no personal data (DATA-009).
  * Spec: NFR-002, DATA-009
