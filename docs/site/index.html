@@ -26941,7 +26941,9 @@ the comment-only proof names that one test file, and the test was run here.</li>
 <li><strong>The check</strong> (D-206, the reviewers&#39; guide §5.2 for a change proven comment-only):</li>
 </ul>
 <pre class="code" tabindex="0" role="region" aria-label="Code 97, Session log"><code>$ npm run check:comment-only -- --base daaf6f3 --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
-                                                     @@PROOF@@
+                                                     ✗ only apps/server/test/privacy/dpiaRecordedLearners.test.ts
+                                                     line 53 (the approved test change above); every other
+                                                     source file is proven comments only
 $ npm run typecheck                                  exit 0
 $ npm run lint &amp;&amp; npm run format:check               exit 0
 $ npm run doc:lint                                   ✓ doc-lint: 12 checks passed.

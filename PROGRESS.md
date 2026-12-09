@@ -7555,7 +7555,9 @@ Append one entry per session: date, session, what was done, gate output, and any
 
   ```
   $ npm run check:comment-only -- --base daaf6f3 --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
-                                                       @@PROOF@@
+                                                       ✗ only apps/server/test/privacy/dpiaRecordedLearners.test.ts
+                                                       line 53 (the approved test change above); every other
+                                                       source file is proven comments only
   $ npm run typecheck                                  exit 0
   $ npm run lint && npm run format:check               exit 0
   $ npm run doc:lint                                   ✓ doc-lint: 12 checks passed.
