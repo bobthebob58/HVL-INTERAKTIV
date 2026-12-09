@@ -1,14 +1,16 @@
 /**
- * ActivityHeader — the top of the activity page in the warmer look (D-183): a breadcrumb back to «Aktivitetane dine»,
- * the activity's title as the page's one `h1`, and a row of badges: the status, the content type beside its icon, and
- * the phase when the author has set one. The type and the phase are tags in their signal colours (D-199).
+ * ActivityHeader — the top of the activity page in the warmer look (D-183): a breadcrumb back to
+ * «Aktivitetane dine» (Your activities), the activity's title as the page's one `h1`, and a row of badges:
+ * the status, the content type beside its icon, and the phase when the author has set one. The type and the
+ * phase are tags in their signal colours (D-199).
  *
- * Why: the owner's mock-ups show where the page sits and what kind of activity it is at a glance (step 65). The
+ * Why: the header shows where the page sits and what kind of activity it is at a glance (D-183). The
  *      status keeps its word and icon (UD-003); the type's icon helps the eye only, its name is written beside it.
  * Spec: UD-001, UD-003, UD-006, UD-010, PROD-003, PED-030
  * Invariants:
- *   - The breadcrumb is a `nav` named «Her er du» holding an ordered list; the last item is the current page, a link
- *     marked `aria-current="page"`; the separators are drawn by CSS and hidden from screen readers.
+ *   - The breadcrumb is a `nav` named «Her er du» (You are here) holding an ordered list; the last item is
+ *     the current page, a link marked `aria-current="page"`; the separators are drawn by CSS and hidden from
+ *     screen readers.
  *   - The title and its breadcrumb item carry the activity's own language when it differs from the page's (UD-010).
  *   - The phase is read only for those who may edit (./../learningDesign/useActivityPhase.ts); its name comes from
  *     content through `getStudioOverview` (D-083), and it is left out until both have arrived.

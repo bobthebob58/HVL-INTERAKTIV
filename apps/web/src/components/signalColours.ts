@@ -1,9 +1,10 @@
 /**
  * signalColours — which of HVL's signal colours marks each content type and each phase (D-199), as Tailwind classes.
  *
- * Why: the owner chose mock-up B (step 80): an activity card has a band and a type tag in the colour of its type's
- *      family, and a phase tile's head and the activity page's phase tag have the phase's colour. The colour helps the
- *      eye only; the name is always written in the tag or head it fills (UD-003).
+ * Why: colour tells types and phases apart at a glance: an activity card has a band and a type tag in the
+ *      colour of its type's family, and a phase tile's head and the activity page's phase tag have the
+ *      phase's colour. The colour helps the eye only; the name is always written in the tag or head it fills
+ *      (UD-003).
  * Spec: UD-001, UD-003, PED-030
  * Invariants:
  *   - Every one of the ten authorable types has a family (`Record<AuthorableContentType, …>`, so a new type fails the

@@ -106,7 +106,7 @@ describe('[PROD-007] the co-author list', () => {
     show();
     const removeSelf = within(await screen.findByRole('list')).getByRole('button', { name: 'Fjern meg' });
     removeSelf.focus();
-    // WHY: Chromium ran a 0 ms timer before React rendered the bank listing (real-browser probe, S5 review); a
+    // WHY: Chromium can run a 0 ms timer before React renders the bank listing (seen in a real browser); a
     // microtask models that order, so focus must not wait on a timer.
     const realTimeout = window.setTimeout;
     vi.spyOn(window, 'setTimeout').mockImplementation(((run: () => void, ms?: number) =>

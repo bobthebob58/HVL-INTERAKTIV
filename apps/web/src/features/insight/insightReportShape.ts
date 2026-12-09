@@ -3,11 +3,12 @@
  * (INS-001), item difficulty (INS-002), misconceptions (INS-003) and video engagement (INS-005), every number a shown
  * or suppressed cell from the contract, and the list of contexts an activity can be viewed for.
  *
- * Why: the tab is built against packages/api-contract/src/insight.ts (its cells, scope and contexts), while the
- *      answer's full shape is still being added there by the API workstream (S6 step 4). Until it is, this file
- *      mirrors apps/server/src/insight/insightReport.ts field for field, under the same names, so the swap is one
- *      import per file. "Not available" (a type that cannot send the data, D-115) is `null`; "suppressed" (fewer than
- *      k learners, INS-006) is a cell `{ suppressed: true }` with no value.
+ * Why: the tab takes the cells, scope and contexts from packages/api-contract/src/insight.ts. The rest of the
+ *      answer's shape is a copy: packages/api-contract/src/insightReport.ts holds the same shape
+ *      (`InsightReportResponse`), and this file, which mirrors apps/server/src/insight/insightReport.ts field
+ *      for field under the same names, is kept until the tab's files import those types instead.
+ *      "Not available" (a type that cannot send the data, D-115) is `null`; "suppressed"
+ *      (fewer than k learners, INS-006) is a cell `{ suppressed: true }` with no value.
  * Spec: INS-001, INS-002, INS-003, INS-005, INS-006, INS-007, PROD-013
  * Invariants:
  *   - Types only: nothing here reaches the browser bundle, and only `import type` comes from the contract.

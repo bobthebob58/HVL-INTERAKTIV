@@ -1,6 +1,6 @@
 /**
  * Test that the web app sets its large page headings in the display face (D-183): `h1` takes `font.display` (Georgia,
- * until HVL's profile office and ALU answer, Q35), in a normal weight as the owner's mock-ups do; every other heading
+ * until HVL's profile office and ALU answer, Q35), in a normal weight; every other heading
  * keeps the UI face of D-018.
  *
  * Spec: UD-002

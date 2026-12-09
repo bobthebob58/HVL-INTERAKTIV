@@ -11,7 +11,7 @@
  * Invariants:
  *   - The scope line names the context, the period with its start and the content version the numbers are for;
  *     under it, the period note says the numbers run up to and including yesterday, and when the period was
- *     shortened to start on 1 August (D-106's amendment of 2026-11-04).
+ *     shortened to start on 1 August (D-106).
  *   - Sections appear only when the type sends learning data and at least one learner is shown; video engagement
  *     only for an InteractiveVideo, the decisions only for a Branching Scenario, right after participation.
  *   - The CSV is of the view on screen: the query is taken from its scope, not from the form.

@@ -1,8 +1,8 @@
 /**
  * GuidePage — `/laeringsdesign`: the læringsdesign guide, the phase matrix and the pattern catalogue, for everyone.
  *
- * Why: the guide and the catalogue hold research summaries and patterns, nothing about people, so the owner made them
- *      public (D-089, 2026-10-28). The page is a shell; its content comes from the Express API in the browser, because
+ * Why: the guide and the catalogue hold research summaries and patterns, nothing about people, so they are
+ *      public (D-089). The page is a shell; its content comes from the Express API in the browser, because
  *      the web app reads no files (D-068).
  * Spec: PED-002, PED-003, UD-013
  * Invariants:

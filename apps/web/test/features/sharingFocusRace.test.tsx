@@ -4,7 +4,7 @@
  * effect must neither move focus nor use up the request, `useFocusAfterChange`), and that focus the owner has moved
  * elsewhere while the change was on its way stays there.
  *
- * Why: the S5 gate failed once under CPU load: after «Fjern meg» the lasting message was shown, but focus stayed on
+ * Why: under CPU load, after «Fjern meg» (Remove me) the lasting message can show while focus stays on
  *      `body`. React runs a commit's passive effects in a later Scheduler task (it yields to paint after a commit),
  *      and Testing Library's `findBy*` resolves on a 0 ms timer, which a busy machine may run before that task.
  *      These tests force the same orders on every run instead of waiting for a busy machine, and the listing test

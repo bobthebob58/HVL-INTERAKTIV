@@ -1,9 +1,10 @@
 /**
- * PhaseTiles — «Planlegg etter fasane» on the start page: a tile for each phase around the *samling*, in the order a
- * course runs (Forarbeid, Samling, Mellomarbeid, Etterarbeid), each with its name in a head of its phase's signal
- * colour and its description from `content/` (D-183, D-199).
+ * PhaseTiles — «Planlegg etter fasane» (Plan by phase) on the start page: a tile for each phase around the
+ * *samling* (the session), in the order a course runs (Forarbeid (pre-work), Samling (session), Mellomarbeid
+ * (intermediate work), Etterarbeid (post-work)), each with its name in a head of its phase's signal colour
+ * and its description from `content/` (D-183, D-199).
  *
- * Why: the owner's mock-ups lead an author from the start page into planning by phase (step 65; PED-001, PED-003). A
+ * Why: the tiles lead an author from the start page into planning by phase (PED-001, PED-003). A
  *      phase's tile opens the pattern catalogue filtered to that phase; the *samling*, which is never authored, opens
  *      the guide.
  * Spec: PED-001, PED-003, UD-003, UD-004, UD-005, UD-009

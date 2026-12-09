@@ -1,9 +1,10 @@
 /**
- * PatternGuidePanel — the pattern's guidance on «Rediger»: a disclosure «Rettleiing for mønsteret» with the pattern's
- * name, «Når passar mønsteret?», «Døme» and «Kvifor det verkar» with its numbered sources.
+ * PatternGuidePanel — the pattern's guidance on «Rediger» (Edit): a disclosure «Rettleiing for mønsteret»
+ * (Guidance for the pattern) with the pattern's name, «Når passar mønsteret?» (When does the pattern fit?),
+ * «Døme» (Example) and «Kvifor det verkar» (Why it works) with its numbered sources.
  *
  * Why: an activity made from a pattern carries the pattern's advice only as placeholders in the skeleton (D-086); the
- *      author writes better content with the advice in view (PED-012, D-202, the owner's mock-up t2b).
+ *      author writes better content with the advice in view (PED-012, D-202).
  * Spec: PED-012, PED-010, PED-002
  * Invariants:
  *   - A11Y: a native `<details>`; the `<summary>` holds plain text, never a heading (some screen readers expose it as

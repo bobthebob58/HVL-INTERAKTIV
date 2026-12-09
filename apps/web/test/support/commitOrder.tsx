@@ -2,9 +2,9 @@
  * commitOrder — tools that force the order of React's commits, their passive effects and the fake API's answers, so a
  * component test can reproduce on every run an order a busy machine produces only now and then.
  *
- * Why: the S5 gate failed once under CPU load because React ran an earlier commit's passive effects (`useEffect`)
- *      after an answer had been handled. A test that waits for a busy machine proves nothing; these tools hold an
- *      answer until a chosen moment (`holdAnswer`, `gate`) and act right after a commit, before its passive effects
+ * Why: under CPU load React can run an earlier commit's passive effects (`useEffect`) after an answer has
+ *      been handled. A test that waits for a busy machine proves nothing; these tools hold an answer until a
+ *      chosen moment (`holdAnswer`, `gate`) and act right after a commit, before its passive effects
  *      (`watchCommits`), and they count what happened so the test can check that the order was forced.
  * Spec: NFR-004, UD-006
  * Invariants:

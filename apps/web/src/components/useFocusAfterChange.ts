@@ -2,14 +2,15 @@
  * useFocusAfterChange — moves focus once a change has rendered: a section asks for focus in the same step as the
  * state update that shows the server's answer, and the focus runs in the effect of the commit that renders the request.
  *
- * Why: WCAG 2.4.3 Focus Order: after a change on the **Deling** tab the pressed button is often gone, so the section
- *      moves focus to what replaced it, which exists only once the answer has rendered. A request kept in a ref and
- *      run by an effect keyed on the shown value is not enough: React may run the effect of an EARLIER commit after
- *      the request was made (it runs a commit's effects in a later task and flushes them first when the next update
- *      renders). That effect focused an element that did not exist yet and cleared the request, and focus fell to
- *      `body` (S5 gate, under CPU load). Tying the request to one value instead loses it when a newer state replaces
- *      that value before it renders (S5 review). A request held in state is part of the render it is batched into, as
- *      in ../features/activity/useMainActionFocus.ts.
+ * Why: WCAG 2.4.3 Focus Order: after a change on the **Deling** (Sharing) tab the pressed button is often
+ *      gone, so the section moves focus to what replaced it, which exists only once the answer has rendered.
+ *      A request kept in a ref and run by an effect keyed on the shown value is not enough: React may run
+ *      the effect of an EARLIER commit after the request was made (it runs a commit's effects in a later
+ *      task and flushes them first when the next update renders). That effect focused an element that did
+ *      not exist yet and cleared the request, and focus fell to `body` (seen under CPU load). Tying the
+ *      request to one value instead loses it when a newer state replaces that value before it renders. A
+ *      request held in state is part of the render it is batched into, as in
+ *      ../features/activity/useMainActionFocus.ts.
  * Spec: UD-006, PROD-007
  * Invariants:
  *   - A request is state, not a ref: an effect still pending from an earlier commit has unchanged dependencies and

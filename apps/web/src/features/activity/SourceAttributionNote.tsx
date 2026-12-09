@@ -12,7 +12,7 @@
  *   - A source the person may no longer view is not named (the server leaves its title out); a missing author is
  *     "an unknown author".
  *   - A11Y: the title is the source author's text; it carries `lang` when the source's language (`sourceLanguage`)
- *     differs from the page's (WCAG 3.1.2, UD-010, D-092 amendment 2026-10-29).
+ *     differs from the page's (WCAG 3.1.2, UD-010, D-092).
  * Collaborators: ./ActivityView.tsx, ../../config/paths.ts (`activityPath`), ../../i18n/partLanguage.ts,
  *   packages/api-contract `sourceAttribution.ts`.
  * Tests: apps/web/test/features/SourceAttributionNote.test.tsx

@@ -1,5 +1,5 @@
 /**
- * Tests for the Innsikt tab's period note (D-106's amendment of 2026-11-04): every view says its numbers run up to and
+ * Tests for the Innsikt tab's period note (D-106): every view says its numbers run up to and
  * including yesterday, with that day's date; a 7-, 14- or 30-day view whose start the server moved to 1 August says
  * it is shortened and why; and the panel shows the note under the scope line.
  *

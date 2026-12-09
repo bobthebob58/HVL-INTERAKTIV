@@ -1,11 +1,12 @@
 /*
- * pointerTouches — step 80's small answers to the pointer, and the line under a section heading (D-199): a grey
- * button's edge in `primary-dark` (Mørk blå 2 on a light page, a light blue-grey on a dark one), a pressed button's
- * one-pixel move, an activity card's band, the stretched link that makes a whole activity card one press target, and a
- * short Sjøgrønn line under the start page's and the check panel's section headings.
+ * pointerTouches — small answers to the pointer, and the line under a section heading (D-199): a grey
+ * button's edge in `primary-dark` (Mørk blå 2 (dark blue 2) on a light page, a light blue-grey on a dark
+ * one), a pressed button's one-pixel move, an activity card's band, the stretched link that makes a whole
+ * activity card one press target, and a short Sjøgrønn (sea green) line under the start page's and the check
+ * panel's section headings.
  *
- * Why: of the controls, only links, the Mørk blå 2 buttons and the pills answered a pointer; the grey buttons and the
- *      cards showed nothing (step 80, the owner's choice of mock-up B). The guidance asks each state to look
+ * Why: links, the Mørk blå 2 buttons and the pills answer a pointer on their own; without these
+ *      rules the grey buttons and the cards would show nothing. The guidance asks each state to look
  *      different, and movement to be opted into where the device does not ask for less.
  * Spec: UD-003, UD-004, UD-005, UD-009, UD-012
  * Invariants:

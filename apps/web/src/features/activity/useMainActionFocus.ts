@@ -1,11 +1,12 @@
 /**
- * useMainActionFocus — puts focus on the check panel's main action (**Publiser** or **Gjer om til utkast**) after the
- * render that applied a request: always after a publish, or only when the focused control went away.
+ * useMainActionFocus — puts focus on the check panel's main action (**Publiser** (Publish) or
+ * **Gjer om til utkast** (Make it a draft again)) after the render that applied a request: always after a
+ * publish, or only when the focused control went away.
  *
  * Why: UD-006 and WCAG 2.4.3: after a publish, a retry that worked or a closed dialog, focus must land on a sensible
- *      control, never on `body`. The rule is apart from ../activity/CheckPanel.tsx so that the panel stays within
- *      DOC-007's 200 lines while the publish dialog gains the learning-design prompt (D-087); its behaviour is the
- *      panel's own from S4, unchanged.
+ *      control, never on `body`. The rule is apart from ../activity/CheckPanel.tsx so that the panel, which
+ *      also gives the publish dialog the learning-design prompt (D-087), stays within DOC-007's 200 lines;
+ *      the behaviour is the panel's own.
  * Spec: UD-006, PROD-003
  * Invariants:
  *   - A request is state, not a ref, so an effect still pending from an earlier render cannot take it; each request

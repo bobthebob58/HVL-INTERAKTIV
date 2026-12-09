@@ -1,7 +1,7 @@
 /**
- * StudioNav — the header's main menu on every portal page: «Læringsdesign» for everyone, «Planleggar»,
- * «Innhaldsbank» and «Mappe» once `GET /api/me` says the person is a signed-in author, and «Administrasjon» for an
- * admin (PROD-017).
+ * StudioNav — the header's main menu on every portal page: «Læringsdesign» (Learning design) for everyone,
+ * «Planleggar» (Planner), «Innhaldsbank» (Content bank) and «Mappe» (Portfolio) once `GET /api/me` says the
+ * person is a signed-in author, and «Administrasjon» (Administration) for an admin (PROD-017).
  *
  * Why: D-089 puts the studio's links in the header, in the same place on every portal page, so people find them
  *      where they found them last (WCAG 3.2.3, spec 03 §1). The guide is public; the planner, the bank and the
@@ -15,7 +15,8 @@
  *     `aria-current="true"`. Only one link is current: the longest path that matches, among all items. The current
  *     link is bold with a thicker underline, never marked by colour alone (../styles/components.css).
  *   - Signed out, or when the API cannot be asked, only the public link shows; the menu never blocks the page.
- *   - Not used in Canvas (../features/lti/LtiChrome.tsx): the studio's Canvas side waits for S6 (D-098).
+ *   - Not used in Canvas (../features/lti/LtiChrome.tsx): a Canvas launch is not an HVL member, so the
+ *     studio's pages are not offered there (D-098).
  * Collaborators: ./SiteHeader.tsx, ../api/meApi.ts, ../api/portalSession.ts (`hasAuthorRole`), ../config/paths.ts.
  * Tests: apps/web/test/components/StudioNav.test.tsx
  */

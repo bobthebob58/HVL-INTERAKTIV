@@ -1,10 +1,11 @@
 /*
- * warmLook — the classes of step 65's warmer look (D-183): the welcome band's pill buttons, the breadcrumb's
+ * warmLook — the classes of the warmer look (D-183): the welcome band's pill buttons, the breadcrumb's
  * separators and the type icon's tile, also inside a signal-coloured tag (D-199).
  *
- * Why: the owner's mock-ups made the start page, the activity page, Innsikt and the phone view warmer with a Mørk blå 2
- *      band, rounded cards and pill buttons. A few of those shapes need rules Tailwind classes cannot say well
- *      (a separator hidden from screen readers, a forced-colours outline), so they live here once.
+ * Why: the start page, the activity page, Innsikt (Insight) and the phone view look warmer with a Mørk blå 2
+ *      (dark blue 2) band, rounded cards and pill buttons. A few of those shapes need rules Tailwind classes
+ *      cannot say well (a separator hidden from screen readers, a forced-colours outline), so they live here
+ *      once.
  * Spec: UD-001, UD-003, UD-004, UD-005, UD-006, UD-012
  * Invariants:
  *   - No colour literal; system colours only under `forced-colors: active`. The band keeps Mørk blå 2 in both modes,
@@ -18,7 +19,7 @@
  *   apps/server/a11y/axeWarmLook.a11y.test.ts, apps/web/test/styles/darkMode.test.ts
  */
 @layer components {
-  /* WHY: D-183: the band's two ways to start, white on Mørk blå 2 and outlined, as the owner's mock-up draws them. */
+  /* WHY: D-183: the band's two ways to start, white on Mørk blå 2 and outlined, as the design draws them. */
   .button-pill {
     display: inline-flex;
     align-items: center;

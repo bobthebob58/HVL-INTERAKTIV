@@ -11,7 +11,7 @@
  *     enabled and say what is missing when nothing is chosen (WCAG 3.3.1); one download at a time. Each refusal
  *     mounts a new alert (`attempt`), so pressing again with nothing chosen is announced again.
  *   - PRIVACY: the file goes from the answer straight to the browser's save (./saveDownloadedFile.ts).
- * SPEC-DEVIATION: D-094 (amendment 2026-10-29) — UD-007 asks file links to show type and size; the buttons name the
+ * SPEC-DEVIATION: D-094 — UD-007 asks file links to show type and size; the buttons name the
  *   type only, because the server makes the file on request and stores nothing, so its size is unknown.
  * Collaborators: ./MappeWorkspace.tsx, ./saveDownloadedFile.ts, ../../api/mappeApi.ts.
  * Tests: apps/web/test/features/MappeDownloads.test.tsx

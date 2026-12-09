@@ -71,8 +71,8 @@ describe('[PROD-007] the activity in the content bank', () => {
     fireEvent.click(await screen.findByRole('checkbox'));
     const list = screen.getByRole('button', { name: 'Legg i innhaldsbanken' });
     list.focus();
-    // WHY: Chromium ran a 0 ms timer before React rendered the listing (real-browser probe, S5 review); a microtask
-    // models that order, so focus must not wait on a timer.
+    // WHY: Chromium can run a 0 ms timer before React renders the listing (seen in a real browser); a
+    // microtask models that order, so focus must not wait on a timer.
     const realTimeout = window.setTimeout;
     vi.spyOn(window, 'setTimeout').mockImplementation(((run: () => void, ms?: number) =>
       ms ? realTimeout(run, ms) : (queueMicrotask(run), 0)) as typeof window.setTimeout);
