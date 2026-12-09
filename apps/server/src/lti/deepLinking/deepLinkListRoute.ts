@@ -2,10 +2,10 @@
  * deepLinkListRoute — `GET /lti/deeplink/list`: the picker's list region, rendered again, for the update script
  * after the teacher made an activity in another tab (D-201).
  *
- * Why: the «Lag ny aktivitet» box sends the teacher to the portal in a new tab; when they come back, the picker
- *      must show what they made without reloading the page (a reload would need the ltik in the address again,
- *      LTI-003). The region comes from the same function as the page, so nothing about drafts, no-score notes or
- *      choices is written twice.
+ * Why: the «Lag ny aktivitet» (Create a new activity) box sends the teacher to the portal in a new tab; when
+ *      they come back, the picker must show what they made without reloading the page (a reload would need
+ *      the ltik in the address again, LTI-003). The region comes from the same function as the page, so
+ *      nothing about drafts, no-score notes or choices is written twice.
  * Spec: LTI-005, LTI-003, LTI-004, LTI-012
  * Invariants:
  *   - The ltik comes only as a Bearer token; a query ltik is 401 `hvl:ltik-invalid` before anything is resolved.

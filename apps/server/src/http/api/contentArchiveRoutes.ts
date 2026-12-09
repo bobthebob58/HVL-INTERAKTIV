@@ -3,8 +3,9 @@
  * `POST /api/content/:contentId/archive` and `POST …/restore`: archiving instead of deleting (PROD-016).
  *
  * Why: an activity is archived, hidden at once and restorable for 30 days, then removed (D-181). The owner finds it
- *      again under «Arkivert»; before archiving, the question names how many Canvas courses will show «Ikkje
- *      tilgjengeleg». Only the owner or an admin may archive, restore or ask the count.
+ *      again under «Arkivert» (Archived); before archiving, the question names how many Canvas courses
+ *      will show «Ikkje tilgjengeleg» (Not available). Only the owner or an admin may archive, restore or
+ *      ask the count.
  * Spec: PROD-016, H5P-006, DATA-007, DOC-012
  * Auth: portal — a signed-in author (Feide session), with the CSRF token on the POSTs (checked by the authentication
  *   middleware). An ltik is 401 and a portal learner 403 (`requirePortalAuthor`); an LTI launch never grants admin.

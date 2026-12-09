@@ -1,9 +1,9 @@
 /**
  * gradeJobUpsert — writes a learner's one grade job in a placement, or takes a new result into the one that is there.
  *
- * Why: LTI-012 queues a score for each scored root result, idempotently. D-104's amendment of 2026-11-04 (the step-3
- *      security review) keeps one job per `(placement, learnerKey)`: a job per attempt let one learner flood the queue
- *      with made-up results, so the job is now the learner's score in that gradebook column, and the worker reads the
+ * Why: LTI-012 queues a score for each scored root result, idempotently. D-104 keeps one job per
+ *      `(placement, learnerKey)`: a job per attempt would let one learner flood the queue with made-up
+ *      results, so the job is the learner's score in that gradebook column, and the worker reads the
  *      stored results when it sends (./storedResultScores.ts). Taking a result in twice changes nothing but the
  *      job's state, so LTI-012's idempotency per `(placement, learnerKey, attemptId)` holds a fortiori.
  * Spec: LTI-012
@@ -44,7 +44,7 @@ export interface GradeJobDraft {
 export type GradeJobWrite = 'created' | 'updated';
 
 /**
- * The idempotency key of a learner's job in a placement (D-104's amendment of 2026-11-04).
+ * The idempotency key of a learner's job in a placement: one job per learner and placement (D-104).
  * @param placementId - `LtiPlacement.id`.
  * @param learnerKey - The learner's pseudonym.
  * @returns `<placementId>:<learnerKey>`.

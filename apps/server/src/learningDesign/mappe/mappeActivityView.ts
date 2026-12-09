@@ -2,7 +2,7 @@
  * mappeActivityView — one selected activity as the pedagogisk mappe template sees it (`{{#aktivitetar}}`): every item
  * value as text in the portfolio's language, with a localised placeholder where something is not known.
  *
- * Why: D-094 (probe P5 amendment) wants every key present on every list item, so a missing field never falls back
+ * Why: D-094 wants every key present on every list item, so a missing field never falls back
  *      to the parent's field of the same name, and no value empty, since an empty value can turn the template's own
  *      `**…**` into a rule or `## …` into an empty heading. The texts are the activity's own, the content's phase
  *      label (PED-001) and the server's locale texts; the Markdown escaper is applied by Mustache, not here.

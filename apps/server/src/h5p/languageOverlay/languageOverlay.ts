@@ -3,9 +3,10 @@
  * version and language, the edits to make to that library's language file, and `H5P-010`'s English video guidance.
  *
  * Why: many `nn` and `nb` language files of the pinned libraries leave learner-facing defaults, labels and the
- *      editor's own strings in English (S5 probe P1). HVL's texts live in `content/h5p-tekstar/` for ALU and are
- *      laid over the libraries' files when the editor reads them (D-111). This module is the data the content loader
- *      builds and the storage wrapper applies; it reads no file.
+ *      editor's own strings in English. HVL's texts live in `content/h5p-tekstar/` for ALU (HVL's unit for
+ *      the development of learning and teaching) to edit, and are laid over the libraries' files when the
+ *      editor reads them (D-111). This module is the data the content loader builds and the storage wrapper
+ *      applies; it reads no file.
  * Spec: H5P-008, H5P-010
  * Invariants:
  *   - Edits are keyed by `H5P.Name major.minor` (no patch version) and by language, `nn` or `nb` only.

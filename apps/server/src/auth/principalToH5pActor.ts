@@ -1,9 +1,10 @@
 /**
  * principalToH5pActor — the one mapping from a `Principal` to the actor the H5P permission system reads (D-053).
  *
- * Why: the H5P layer (S2, D-036) knows actors, not principals. Mapping in one place keeps both entry points
- *      consistent: the H5P role is the highest role, H5P state is keyed by the learnerKey and the Canvas course,
- *      an LTI launch lets its own activity be viewed (D-060), and the request's token is put into H5P's URLs (D-058).
+ * Why: the H5P layer knows actors (an account view and a learner-state view, D-036), not principals.
+ *      Mapping in one place keeps both entry points consistent: the H5P role is the highest role, H5P state
+ *      is keyed by the learnerKey and the Canvas course, an LTI launch lets its own activity be viewed
+ *      (D-060), and the request's token is put into H5P's URLs (D-058).
  * Spec: H5P-006, H5P-007, LTI-007, DATA-002, DATA-003
  * Invariants:
  *   - `contextId` is the Canvas course of the launch, empty in the portal, so learner state is kept per course.

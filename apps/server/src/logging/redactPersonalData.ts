@@ -9,7 +9,7 @@
  *   - Keys are matched case-insensitively, ignoring `-` and `_` (so `ID_Token` = `idToken`).
  *   - Keys that contain `feide`, keys ending in a sensitive word (`authToken`, `userEmail`, `ltiSubject`,
  *     `S3_SECRET_ACCESS_KEY`, `privateKeyEncrypted`, `codeVerifier`) and Feide attribute names are redacted too.
- *   - OIDC `state`/`nonce`, session IDs, CSRF tokens, file grants and client IP addresses are redacted (S3).
+ *   - OIDC `state`/`nonce`, session IDs, CSRF tokens, file grants and client IP addresses are redacted.
  *   - Every string value goes through `redactText` (credentials and e-mail addresses inside text).
  *   - Input objects are never mutated; cycles are replaced by "[Circular]" instead of recursing forever.
  *   - Prisma errors, wherever they appear, are reduced to their codes (./prismaErrorSummary.ts).

@@ -5,16 +5,17 @@
  *
  * Why: a structural edit resets the progress learners have saved, so the server refuses it with 409
  *      `hvl:learner-state-reset-needed` until the author has chosen (D-093). The editor page is always framed (the
- *      portal's Rediger tab and Canvas), where a native modal dialog is modal only inside the frame, so Tab and
- *      Shift+Tab are kept in the dialog, and focus is taken back only when the H5P editor's own iframe takes it
- *      (probe P7, D-093 amendment). Canvas offers reset or cancel, with a pointer to the portal (D-098).
+ *      portal's Rediger (Edit) tab and Canvas), where a native modal dialog is modal only inside the frame,
+ *      so Tab and Shift+Tab stay in the dialog, and focus is taken back only when the H5P editor's own iframe
+ *      takes it (D-093). Canvas offers reset or cancel, with a pointer to the portal (D-098).
  * Spec: PROD-013, UD-006, UD-004, UD-030
  * Invariants:
  *   - Texts come from the page's config block (`saveChoice`, saveChoiceMessages.ts) and are written as text, never
  *     as markup; the dialog is named by its heading and described by its explanation.
- *   - Focus starts on «Avbryt»; Escape cancels; any close without a choice counts as cancel.
+ *   - Focus starts on «Avbryt» (Cancel); Escape cancels; any close without a choice counts as cancel.
  *   - The promise resolves in the dialog's `close` handler, after the dialog has been removed; the caller re-enables
- *     «Lagre», focuses it and only then announces the outcome (the status region is inert while the dialog is open).
+ *     «Lagre» (Save), focuses it and only then announces the outcome (the status region is inert while the
+ *     dialog is open).
  *   - Only a focus move into an IFRAME of this page is undone; focus that leaves for the page around ours is left
  *     alone, so keys typed there never land in the dialog.
  *   - `hvli:modal-open` and `hvli:modal-closed` go to the parent on our own origin only, so the portal's activity
@@ -22,7 +23,7 @@
  *     (apps/web/src/messaging/frameMessages.ts).
  *   - Reset resends exactly the refused content, with `confirmLearnerStateReset: true`; Canvas never sends a copy.
  *   - While the reset or the copy request runs, «Lagre» holds focus (`page.holdSave`) and then the status region says
- *     so (`page.announce`), once the dialog is gone (D-093 amendment, S5 review).
+ *     so (`page.announce`), once the dialog is gone (D-093).
  *   - No storage, no cookies; the functions touch only the dialog they build and the window's own listeners.
  * Collaborators: ./editorPage.js (opens it on the 409), ./editorSaveRequests.js,
  *   ../../../http/pages/assets/editorSaveChoice.css (the look), ../editorPage.ts (loads both),
@@ -67,7 +68,7 @@ function hvliBuildChoice(texts, inCanvas) {
       inCanvas && note ? 'hvl-save-choice-text hvl-save-choice-note' : 'hvl-save-choice-text',
   });
   // WHY: `method="dialog"` closes the dialog with the pressed button's value, without a navigation that
-  // `form-action 'self'` would govern (probe P7).
+  // `form-action 'self'` would govern.
   var form = hvliChoiceElement('form', '', { method: 'dialog' });
   form.append(hvliChoiceElement('h2', texts.title, { id: 'hvl-save-choice-title' }));
   form.append(hvliChoiceElement('p', texts.body, { id: 'hvl-save-choice-text' }));
@@ -76,7 +77,8 @@ function hvliBuildChoice(texts, inCanvas) {
   var buttons = hvliChoiceList(texts, inCanvas).map(function (choice) {
     var attributes = { value: choice.value, id: 'hvl-save-choice-' + choice.value };
     if (choice.value === 'cancel') Object.assign(attributes, { autofocus: '', class: 'hvl-secondary' });
-    // A11Y: the hint says what «Lagre som ny versjon» does, read with the button (WCAG 2.4.6, 3.3.2).
+    // A11Y: the hint says what «Lagre som ny versjon» (Save as a new version) does, read with the button
+    // (WCAG 2.4.6, 3.3.2).
     if (choice.value === 'copy' && note) attributes['aria-describedby'] = 'hvl-save-choice-note';
     return row.appendChild(hvliChoiceElement('button', choice.label, attributes));
   });
@@ -85,7 +87,7 @@ function hvliBuildChoice(texts, inCanvas) {
 }
 
 /**
- * A11Y: WCAG 2.1.2, 2.4.3: Tab and Shift+Tab wrap inside the dialog; natively they leave the framed page (P7).
+ * A11Y: WCAG 2.1.2, 2.4.3: Tab and Shift+Tab wrap inside the dialog; natively they leave the framed page.
  * @returns The listener's remover.
  */
 function hvliWrapTab(dialog, buttons) {
@@ -107,7 +109,7 @@ function hvliWrapTab(dialog, buttons) {
 /** Takes focus back to `home` when a script in the inert H5P editor iframe took it; returns the listener's remover. */
 function hvliGuardFrameFocus(dialog, home) {
   // WHY: Chromium lets a script inside the inert editor iframe focus its own fields, and Escape then goes to that
-  // frame. Focus that left for the page around ours (Rediger tab, Canvas) is that page's (probe P7).
+  // frame. Focus that left for the page around ours (Rediger tab, Canvas) is that page's to manage.
   var guard = function () {
     setTimeout(function () {
       var active = document.activeElement;

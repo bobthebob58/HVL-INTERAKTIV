@@ -12,7 +12,8 @@
  *   - Each item: `type: 'ltiResourceLink'`, the activity title, `url` = `<PUBLIC_BASE_URL>/lti/launch`,
  *     `custom: { contentId }`, an `iframe` size hint, and a `lineItem` only for `assignment_selection`.
  *   - A `lineItem`'s label says the points are formative as `AGS_LABEL_MODE` chooses (D-105, ./formativeLabel.ts):
- *     «Tittel (formativ)» by default, or the title with Canvas's keep-the-name extension and a description.
+ *     «Tittel (formativ)» (Title (formative)) by default, or the title with Canvas's keep-the-name extension
+ *     and a description.
  *   - Refused with DeepLinkItemsError: no activity; `accept_types` without `ltiResourceLink`; more than one activity
  *     unless `accept_multiple` is the boolean `true` (stricter than ltijs, which sends one silently).
  *   - A return URL is acceptable only as an absolute http(s) URL (D-061), never `javascript:` or `data:`.

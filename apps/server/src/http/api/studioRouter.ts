@@ -17,7 +17,8 @@
  *   - An area registers routes only, with its middleware on each route (a body parser such as `apiJson(limit)`, a
  *     rate limit). A path-less `router.use(…)` in an area would run for every request that passes it, including the
  *     later areas' and `/docs`, so studioRouter.test.ts refuses one.
- *   - It runs inside ./apiRouter.ts, after the S4 routes, so its answers are `Cache-Control: no-store` too.
+ *   - It runs inside ./apiRouter.ts, after its `ownAnswerHeaders` middleware, so its answers are
+ *     `Cache-Control: no-store` too.
  * Collaborators: ./apiRouter.ts (mounts it), ../../learningDesign/http/studioRouteDeps.ts,
  *   ../../learningDesign/http/studioContentRoutes.ts, ../../learningDesign/http/patternRoutes.ts,
  *   ../../learningDesign/http/learningDesignRoutes.ts, ../../learningDesign/http/collaborationRoutes.ts,

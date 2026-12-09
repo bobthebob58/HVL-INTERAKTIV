@@ -3,7 +3,7 @@
  * library, so each such failure is logged once instead of on every catalogue request.
  *
  * Why: an installed library whose skeleton cannot be built (a `semantics.json` that does not parse, a damaged folder)
- *      makes its patterns unavailable rather than failing the whole overview (D-085 amendment 2026-10-29, S5 review).
+ *      makes its patterns unavailable rather than failing the whole overview (D-085).
  *      An administrator must still learn of it, but the public catalogue asks every minute, so the log says it once
  *      per pattern and content type until a build succeeds again.
  * Spec: PED-001, PROD-001

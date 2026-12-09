@@ -15,9 +15,10 @@
  *     CoursePresentation and InteractiveVideo overwrite the behaviour of their direct tasks (questions, slide
  *     elements, interactions) with `override.* === "on"` (../containerOverrides.ts).
  *   - QuestionSet's `endGame.showRetryButton: false` is not reported while the set forces its questions' retry on
- *     (`override.retryButton: "on"`): every question keeps its own «Prøv igjen», which is the `enableRetry` spec 04
- *     names. WHY: the set's own button fails in QuestionSet 1.21 when a page holds several sets, so a pattern turns
- *     it off on purpose (D-115, Q20), and a hint would send the author back to a button that breaks.
+ *     (`override.retryButton: "on"`): every question keeps its own «Prøv igjen» (Retry), which is the
+ *     `enableRetry` spec 04 names. WHY: the set's own button fails in QuestionSet 1.21 when a page holds
+ *     several sets, so a pattern turns it off on purpose (D-115, Q20), and a hint would send the author back
+ *     to a button that breaks.
  *   - One hint per switched-off setting, at its path.
  * Collaborators: ../paramReaders.ts, ../containerOverrides.ts.
  * Tests: apps/server/test/validation/rules/retryAndSolutionsHint.test.ts

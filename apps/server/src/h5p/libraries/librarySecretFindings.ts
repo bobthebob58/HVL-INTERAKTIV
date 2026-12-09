@@ -3,7 +3,7 @@
  * that refuses it.
  *
  * Why: the seed command, an administrator's package import and the check of an installed library folder all refuse
- *      the same way (D-110 amendment of 2026-11-06): one finding per file, with the library folder, the file and the
+ *      the same way (D-110): one finding per file, with the library folder, the file and the
  *      variable names, so the person who must rebuild or delete it knows where to look.
  * Spec: H5P-003, H5P-011
  * Invariants:

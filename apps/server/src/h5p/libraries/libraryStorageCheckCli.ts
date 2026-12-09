@@ -2,8 +2,8 @@
  * libraryStorageCheckCli — `npm run libraries:check [-- <folder>]`: scans an installed library folder for a build
  * machine's secrets, without seeding.
  *
- * Why: a library storage seeded before the build fix keeps its leaky `H5P.AudioRecorder-1.0` through every re-seed
- *      (Lumi keeps an installed library of the same patch version; D-110 amendments of 2026-11-06). Operations check a
+ * Why: a library storage once seeded with a leaky `H5P.AudioRecorder-1.0` keeps it through every re-seed
+ *      (Lumi keeps an installed library of the same patch version; D-110). Operations check a
  *      storage with this command before an upgrade or after a restore, and delete what it names (runbook section 2).
  * Spec: H5P-003, H5P-011
  * Invariants:

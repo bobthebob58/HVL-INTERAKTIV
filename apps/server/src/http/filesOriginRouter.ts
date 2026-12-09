@@ -6,8 +6,8 @@
  * Why: `SEC-004` asks that content files come from a separate origin in production, so a script in a crafted file
  *      reaches neither the app's origin nor its cookies or the ltik (D-012, D-045, CVE-2025-7062). One process serves
  *      both origins and tells them apart by host; a files-host request meets this router before the portal session,
- *      LTI, Feide, `/api`, `/h5p` and the web app, so nothing there reads or sets a credential (D-110 amendment of
- *      2026-11-05). Since D-153 the editor's files and an author's fresh uploads are served here too, and nowhere else.
+ *      LTI, Feide, `/api`, `/h5p` and the web app, so nothing there reads or sets a credential (D-110).
+ *      The editor's files and an author's fresh uploads are served here too, and nowhere else (D-153).
  * Spec: SEC-004, H5P-007, H5P-004
  * Invariants:
  *   - A request for the files host (`req.hostname`, case-insensitive, with or without a final dot) is answered here

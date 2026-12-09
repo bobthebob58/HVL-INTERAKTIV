@@ -2,12 +2,12 @@
  * staticRoutes — the public H5P files: core and editor client files, installed library files, the page boot
  * scripts and HVL's H5P theme.
  *
- * Why: the player and editor load these through <script> and <link> tags (also inside cookie-less LMS iframes
- *      in S3), so they cannot require a signed-in person. They are the same for everyone and contain no user data.
- *      The fetched core folder also holds PHP sources and documents that must never be served. The theme
- *      (UD-011) and the xAPI bridge's scripts (LTI-010) live in workspace packages, so they are served by exact name
- *      from an allowlist, never by path. The bridge's file holds no token or configuration: the player page gives
- *      those to a learner only (D-102), so serving the file to anyone reveals nothing.
+ * Why: the player and editor load these through <script> and <link> tags (also inside cookie-less iframes in
+ *      Canvas), so they cannot require a signed-in person. They are the same for everyone and contain no user
+ *      data. The fetched core folder also holds PHP sources and documents that must never be served. The
+ *      theme (UD-011) and the xAPI bridge's scripts (LTI-010) live in workspace packages, so they are served
+ *      by exact name from an allowlist, never by path. The bridge's file holds no token or configuration: the
+ *      player page gives those to a learner only (D-102), so serving the file to anyone reveals nothing.
  * Spec: H5P-004, SEC-004, UD-011, LTI-010
  * Invariants:
  *   - Only asset extensions are served (scripts, styles, fonts, images, JSON); everything else is 404.

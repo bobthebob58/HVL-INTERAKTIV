@@ -12,9 +12,10 @@
  * Invariants:
  *   - Recorded: the highest role is `learner`, and (portal) the person is an HVL member, or (Canvas) the launch
  *     holds the Learner role or is Canvas's test student, whose rows are stored flagged and never read by insight
- *     (D-102's amendment of 2026-11-04).
- *   - Anyone else plays as before; nothing they answer is stored as a statement, so they are in no insight view,
- *     no k count, no mappe result and no score sent to Canvas. Their saved state ("where was I?") is not decided
+ *     (so a teacher's test students cannot fill a group up to k beside one real learner, D-102).
+ *   - Anyone else can still play; nothing they answer is stored as a statement, so they are in no insight
+ *     view, no k count, no mappe (teaching portfolio) result and no score sent to Canvas.
+ *     Their saved state ("where was I?") is not decided
  *     here: it is kept for everyone (D-138).
  *   - Pure; reads only facts the login or the launch fixed, never the request.
  * Collaborators: ../auth/Principal.ts, ./XapiIngest.ts (the server's check), ../auth/principalToH5pActor.ts (the

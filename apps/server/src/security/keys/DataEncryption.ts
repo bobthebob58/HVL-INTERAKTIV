@@ -1,6 +1,6 @@
 /**
  * DataEncryption — encrypts secrets the server must store: LTI tool private keys, platform access tokens, the
- * Feide ID token in a portal session, and (S6) the LTI subject a grade sync needs.
+ * Feide ID token in a portal session, and the LTI subject a grade sync needs.
  *
  * Why: `LTI-002` requires platform private keys encrypted at rest, and D-021 the Feide ID token. A database or
  *      Redis dump alone must reveal no key or token (D-056).

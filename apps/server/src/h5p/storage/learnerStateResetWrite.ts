@@ -5,7 +5,7 @@
  * Why: a structural save deletes the activity's state rows and raises its version (D-093). Lumi's save commits the
  *      parameters in its first write and then copies files and may write again (ContentStorer.addOrUpdateContent); a
  *      reset run as a separate step afterwards could fail, or never run, after the new structure was committed, and
- *      no later save would see the difference again (D-093 amendment 2026-10-29, S5 review). Lumi passes no extra
+ *      no later save would see the difference again (D-093). Lumi passes no extra
  *      argument to the storage, so the mark travels in the save's async context, as ./contentCreations.ts does.
  * Spec: PROD-013
  * Invariants:

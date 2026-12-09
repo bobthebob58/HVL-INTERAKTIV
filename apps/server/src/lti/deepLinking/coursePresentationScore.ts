@@ -2,10 +2,12 @@
  * coursePresentationScore — whether a «Kurspresentasjon» (`H5P.CoursePresentation`) can send its score from the
  * summary slide, where H5P sends its root `completed`, so the Canvas picker can warn when it cannot (D-205).
  *
- * Why: H5P sends a presentation's score only from its summary slide. «Skjul samandrag» removes that slide unless a
- *      «Tekstfelt som kan eksporterast» brings it back, and in active-surface mode the summary slide never sends a
- *      score, even when a «Gå til lysbilete» link reaches it. The rule follows the pinned library's own code, and the probe in
- *      apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts shows the player behaving so.
+ * Why: H5P sends a presentation's score only from its summary slide. «Skjul samandrag» (Hide summary
+ *      slide) removes that slide unless a «Tekstfelt som kan eksporterast» (Exportable text area) brings it
+ *      back, and in active-surface mode the summary slide never sends a score, even when a
+ *      «Gå til lysbilete» (Go to slide) link reaches it. The rule follows the pinned library's own code,
+ *      and the probe in apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts shows the player
+ *      behaving so.
  * Spec: LTI-012
  * Invariants:
  *   - Active surface is checked first: with it set, the presentation sends no score whatever else is set.

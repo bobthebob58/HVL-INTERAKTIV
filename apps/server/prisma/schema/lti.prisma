@@ -99,7 +99,7 @@ model LtiPlacement {
   masteryThreshold Float?
   /// The platform's course label from the launch's `context.label` (e.g. `SYK110`), suggested as a course code
   /// to the author (D-087). Kept only when it looks like a course code with a digit; a sandbox label such as
-  /// «Kari 2025» can still pass, an accepted residual (D-087 amendment, data inventory).
+  /// «Kari 2025» can still pass, an accepted residual (D-087, data inventory).
   contextLabel     String?       @db.VarChar(255)
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
@@ -113,25 +113,24 @@ model LtiPlacement {
 }
 
 /// One learner's formative score in one placement, waiting to be sent to Canvas (AGS, LTI-012, D-104). At send time
-/// the worker reads the score from the learner's stored gradable results by the placement's attempt policy (D-104
-/// amendment of 2026-11-04).
+/// the worker reads the score from the learner's stored gradable results by the placement's attempt policy (D-104).
 /// PRIVACY: `ltiSubEncrypted` is the only raw learner ID kept longer than 24 hours (LtiIdToken.claims holds `sub` for
-/// 24 h); it is set to null 30 days after `terminalAt`, whatever the outcome (DATA-002 as amended, D-104).
+/// 24 h); it is set to null 30 days after `terminalAt`, whatever the outcome (DATA-002, D-104).
 model GradeSyncJob {
   id              String          @id @default(uuid(7)) @db.Uuid
   placementId     String          @db.Uuid
   learnerKey      String
   ltiSubEncrypted Bytes?
   /// The result the job took in last: its attempt (`<viewId>:<n>`, D-115), `scaled × 100` and when the server stored
-  /// it. The settlement and the reconcile pass compare them (D-104 amendment of 2026-11-04).
+  /// it. The settlement and the reconcile pass compare them (D-104).
   attemptId       String
   scoreGiven      Float
   resultAt        DateTime
   status          GradeSyncStatus @default(pending)
   attempts        Int             @default(0)
   lastError       String?
-  /// `<placementId>:<learnerKey>`: one job per placement and learner (D-104 amendment of 2026-11-04); each new
-  /// gradable result updates it, and a stopped job is reopened.
+  /// `<placementId>:<learnerKey>`: one job per placement and learner (D-104); each new gradable result
+  /// updates it, and a stopped job is reopened.
   idempotencyKey  String          @unique
   /// When the worker may next try; null once the job is no longer `pending` (D-104).
   nextAttemptAt   DateTime?       @default(now())
@@ -150,7 +149,7 @@ model GradeSyncJob {
 
   // WHY: the worker claims due jobs by status and time (`FOR UPDATE SKIP LOCKED`, D-104).
   @@index([status, nextAttemptAt])
-  // WHY: the reconcile pass joins a learner's job in a placement (D-104 amendment of 2026-11-04).
+  // WHY: the reconcile pass joins a learner's job in a placement (D-104).
   @@index([placementId, learnerKey])
   // WHY: the authors' status counts are per placement and status (LTI-012).
   @@index([placementId, status])

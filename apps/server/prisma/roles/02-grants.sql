@@ -1,7 +1,7 @@
 -- 02-grants — gives the app its rows and analytics its aggregate views (step 2 of 2, after every migration).
 --
 -- Why: DATA-010 asks for least privilege: the app reads and writes rows but never changes the schema, and analytics
---      reads aggregates only, never a learner's row (D-109 and its amendment of 2026-11-04). The migration role owns
+--      reads aggregates only, never a learner's row (D-109). The migration role owns
 --      the tables, so it grants on them; ./01-roles.sql made the roles.
 -- Spec: DATA-010, DATA-007, INS-006
 -- Invariants:

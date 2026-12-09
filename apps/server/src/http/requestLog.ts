@@ -4,7 +4,7 @@
  * Why: NFR-006 asks for structured logs with request ID, route, status and latency, and DATA-009 forbids personal
  *      data and tokens in them. A raw URL carries ltiks, signed file grants and IDs (`/h5p/play/<contentId>?ltik=…`),
  *      and redaction by pattern cannot know every ID, so the line names the route pattern Express matched, never the
- *      path or the query (D-109 and its amendment of 2026-11-04).
+ *      path or the query (D-109).
  * Spec: NFR-006, DATA-009
  * Invariants:
  *   - One `info` line, `msg: "request"`, when the response closes: `requestId`, `method`, `route`, `status`,

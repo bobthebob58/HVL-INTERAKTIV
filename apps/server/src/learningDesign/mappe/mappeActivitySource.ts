@@ -10,7 +10,7 @@
  *   - Only activities the account owns or co-authors (../metadata/authorScope.ts `authoredBy`); a stranger's activity
  *     is never read, and a request naming one is refused as unavailable, like an unknown one (D-066).
  *   - Only reads: no row is created, changed or deleted (MAPPE-003: the export is not stored).
- *   - An activity ID matches in either case, like every other S5 lookup (D-094 S5 review amendment).
+ *   - An activity ID matches in either case, like the studio's other ID lookups (D-094).
  *   - PRIVACY: of an acknowledgement only the rule, path, reason and date are read, never who gave it; of the
  *     collaborators only whether there are any; nothing about learners is read here.
  *   - The rationale is read only for the author, who may edit the activity (D-087).

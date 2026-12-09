@@ -4,8 +4,8 @@
  *
  * Why: the grade worker sends the learner's `sub` and a bearer token to the `lineItemUrl` that the launch's AGS claim
  *      names (LTI-012). Canvas serves AGS on the institution's own domain, the domain `CANVAS_ORIGINS` already lists
- *      for framing (docs/reference/canvas-platform-values.md §1). D-104's amendment of 2026-11-04 (the step-3
- *      security review, finding 2) allows only those origins and the platform's own configured ones, so a launch can
+ *      for framing (docs/reference/canvas-platform-values.md §1). D-104
+ *      allows only those origins and the platform's own configured ones, so a launch can
  *      never point the worker, its token or a learner's ID at another host.
  * Spec: LTI-012, DATA-002
  * Invariants:

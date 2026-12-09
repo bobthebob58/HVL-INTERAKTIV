@@ -2,8 +2,8 @@
  * installedLibraryScan — finds a build machine's secrets in the libraries already installed in a library folder.
  *
  * Why: re-seeding does not replace an installed library of the same patch version (Lumi's
- *      `LibraryManager.installFromDirectory`), so a storage seeded before the build fix keeps its leaky
- *      `H5P.AudioRecorder-1.0` until someone deletes it (D-110 amendments of 2026-11-06). The seed command runs this
+ *      `LibraryManager.installFromDirectory`), so a storage once seeded with a leaky build keeps
+ *      that `H5P.AudioRecorder-1.0` until someone deletes it (D-110). The seed command runs this
  *      after it installs, and `npm run libraries:check` runs it alone, so such a storage is named, not served.
  * Spec: H5P-003, H5P-011
  * Invariants:

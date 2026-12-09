@@ -9,8 +9,8 @@
  *   - An existing activity is rendered only when the permission system allows Edit for the account view;
  *     otherwise the result is `undefined` and nothing was issued.
  *   - The page carries the actor's own token only (ltik or CSRF), never anyone else's.
- *   - The page's file URLs carry editor grants on the files origin, never the player's (D-110 amendment of
- *     2026-11-05, D-153).
+ *   - The page's file URLs carry editor grants on the files origin, never the player's, so neither
+ *     grant opens a file on the other's path (D-110, D-153).
  * Collaborators: ../h5p/render/editorIntegration.ts, ../h5p/render/editorAssets.ts, ../h5p/render/editorPage.ts, ./routes/editorRoutes.ts,
  *   ../lti/play/ltiEditRoutes.ts.
  * Tests: apps/server/test/http/editorRoutes.int.test.ts, apps/server/test/h5p/editorPage.browser.int.test.ts

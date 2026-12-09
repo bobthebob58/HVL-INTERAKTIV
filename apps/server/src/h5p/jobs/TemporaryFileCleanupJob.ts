@@ -9,8 +9,8 @@
  *   - At most one run per interval cluster-wide: the lease lives slightly less than one interval.
  *   - `runOnce` never rejects: a failed lease or run is logged and the timer continues. A bucket lifecycle
  *     rule on S3_TEMPORARY_BUCKET (an operations task, see .env.example) is the backstop.
- * Collaborators: ../../jobs/LeasedIntervalJob.ts, H5PEditor.temporaryFileManager.cleanUp (S2 wiring),
- *   ../storage/S3TemporaryFileStorage.ts.
+ * Collaborators: ../../jobs/LeasedIntervalJob.ts, H5PEditor.temporaryFileManager.cleanUp,
+ *   ../createH5pRuntime.ts (wires it), ../storage/S3TemporaryFileStorage.ts.
  * Tests: apps/server/test/h5p/sharedState.int.test.ts, apps/server/test/h5p/cleanupJob.test.ts,
  *   apps/server/test/jobs/LeasedIntervalJob.test.ts
  */

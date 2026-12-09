@@ -3,7 +3,7 @@
  *
  * Why: DATA-004 asks for PostgreSQL, Redis and S3 in Norway or the EEA. Files are the part most likely to sit in a
  *      cloud service, where one wrong region setting moves activities' files abroad, so production refuses a storage
- *      region or endpoint outside an allow-list (D-109's amendment of 2026-11-04). The database and Redis are usually
+ *      region or endpoint outside an allow-list (D-109). The database and Redis are usually
  *      reached by internal names or addresses, which say nothing, so they are named in the start-up log instead.
  * Spec: DATA-004
  * Invariants:
@@ -11,11 +11,12 @@
  *   - With `S3_ENDPOINT`, its host must be AWS's S3 endpoint of an `EEA_S3_REGIONS` region, or equal or lie under a
  *     domain in `EEA_STORAGE_DOMAINS`.
  *   - The lists are code, never configuration: whoever sets `S3_ENDPOINT` would set the list too, so an entry is added
- *     by a reviewed change and an amendment to D-109. The values are marked (verify) until HVL confirms them (Q5).
+ *     by a reviewed change and an amendment to D-109. The values are marked (verify) until HVL confirms
+ *     where it hosts the service and which regions and storage domains it accepts (open question Q5).
  *   - The AWS SDK's own endpoint variables (`SDK_ENDPOINT_VARIABLES`) are refused when set: without `S3_ENDPOINT`
- *     the SDK would send files there, past this check and the TLS check (D-109 amendment of 2026-11-05).
+ *     the SDK would send files there, past this check and the TLS check (D-109).
  *   - `S3_CONTENT_BUCKET` and `S3_TEMPORARY_BUCKET` must be plain bucket names: the SDK sends an access point or
- *     Outposts ARN to the ARN's own region, past `S3_REGION` (D-109 amendment of 2026-11-05, the step-5 review).
+ *     Outposts ARN to the ARN's own region, past `S3_REGION` (D-109).
  *   - The check catches a wrong setting; it proves nothing about where a server stands (the checklist's evidence).
  *   - Messages and `deploymentLocations` name hosts and regions only, never a user, password, path or query; the
  *     database host is the one node-postgres connects to (a `host` query parameter wins over the URL's host).
@@ -37,7 +38,10 @@ export const EEA_S3_REGIONS: readonly string[] = [
   'eu-south-2',
 ];
 
-/** Domains whose S3-compatible storage HVL may use (verify, Q5): HVL's own servers or Sikt's. */
+/**
+ * Domains whose S3-compatible storage HVL may use: HVL's own servers or Sikt's (verify: where HVL hosts the
+ * service is open question Q5).
+ */
 export const EEA_STORAGE_DOMAINS: readonly string[] = ['hvl.no', 'sikt.no'];
 
 /**
@@ -115,7 +119,7 @@ export function storageResidencyProblems(env: Pick<Env, 'S3_ENDPOINT' | 'S3_REGI
  * @returns One `VARIABLE: reason` message per variable, naming no value (an ARN holds an account ID).
  */
 export function bucketNameProblems(env: Pick<Env, (typeof S3_BUCKET_VARIABLES)[number]>): string[] {
-  // SECURITY: the SDK routes an access point or Outposts ARN to its own region, past the EEA check (D-109, review).
+  // SECURITY: the SDK routes an access point or Outposts ARN to its own region, past the EEA check (D-109).
   return S3_BUCKET_VARIABLES.filter((name) => !PLAIN_BUCKET.test(env[name])).map(
     (name) =>
       `${name}: production needs a plain S3 bucket name (lower-case letters, digits, dots and hyphens); an ARN ` +
@@ -129,7 +133,7 @@ export function bucketNameProblems(env: Pick<Env, (typeof S3_BUCKET_VARIABLES)[n
  * @returns One `VARIABLE: reason` message per variable set, naming no value.
  */
 export function sdkEndpointProblems(source: NodeJS.ProcessEnv): string[] {
-  // SECURITY: the SDK would send every file to this URL, unchecked for TLS and the EEA list (D-109, 2026-11-05).
+  // SECURITY: the SDK would send every file to this URL, unchecked for TLS and the EEA list (D-109).
   return SDK_ENDPOINT_VARIABLES.filter((name) => (source[name] ?? '') !== '').map(
     (name) =>
       `${name}: the AWS SDK would send files there unchecked for TLS and the EEA list; remove it and set ` +

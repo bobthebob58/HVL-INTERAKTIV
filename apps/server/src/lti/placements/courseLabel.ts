@@ -3,9 +3,9 @@
  * course code, else nothing.
  *
  * Why: D-087 suggests the course labels of an author's Canvas placements as course codes (PED-030). Canvas sandbox
- *      courses often carry a teacher's name in their label, and a name must not be stored (DATA-002). The 2026-10-28
- *      contracts amendment of D-087 therefore keeps a label only when, normalised, it is a course code with a digit:
- *      HVL course codes have one, names rarely do.
+ *      courses often carry a teacher's name in their label, and a name must not be stored (DATA-002).
+ *      So a label is kept only when, normalised, it is a course code with a digit (D-087): HVL course
+ *      codes have one, names rarely do.
  * Spec: PED-030, DATA-002
  * Invariants:
  *   - Control characters (Unicode `Cc`) are removed first, then the label is cut to 255 characters by code point

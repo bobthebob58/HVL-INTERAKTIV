@@ -13,7 +13,7 @@
  *     is refused (`contextInvalid`). Whether the person may see that context is INS-007's check, made before this.
  *   - The scope carries *k*, so the answer says what «< k» means.
  *   - The period ends at the latest midnight in Oslo and lies within one academic year (./insightPeriod.ts), and the
- *     query reads only that year's rows (`academicYear`), so a learner has one key in a view (D-106's amendment).
+ *     query reads only that year's rows (`academicYear`), so a learner has one key in a view (D-106).
  * Collaborators: ./insightPeriod.ts, ../../xapi/platformContextKey.ts, @hvl-interaktiv/api-contract (`insight.ts`),
  *   ../InsightService.ts, ../data/insightStatements.ts.
  * Tests: apps/server/test/insight/insightScope.test.ts
@@ -30,7 +30,7 @@ import type { MinimumGroupSize } from '../../privacy/minimumGroupSize.js';
 import { parsePlatformContextKey } from '../../xapi/platformContextKey.js';
 import { insightPeriodRange } from './insightPeriod.js';
 
-/** What a caller asks for; the API workstream builds it from the route, the query and the launch. */
+/** What a caller asks for; the insight routes (../http) build it from the route, the query and the launch. */
 export interface InsightScopeRequest {
   /** The activity, as stored (from the access check). */
   readonly contentId: string;

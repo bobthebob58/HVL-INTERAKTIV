@@ -4,8 +4,8 @@
  * studio content loaded at start-up.
  *
  * Why: the web app reads no files (D-068), so the guide and the catalogue reach it as read-only JSON (D-082), and
- *      the owner made them public on 2026-10-28 (D-089). This is the area's one router, mounted by the studio router
- *      (../../http/api/studioRouter.ts).
+ *      they are public, as they hold nothing about people (D-089). This is the area's one router, mounted by
+ *      the studio router (../../http/api/studioRouter.ts).
  * Spec: PED-001, PED-002, PED-003, PED-011
  * Auth: none — anyone may read these routes, signed in or not (D-089): the authentication middleware sets no
  *   principal for a signed-out request, so a route here never calls `requirePrincipal`, and an LTI launch or a

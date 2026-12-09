@@ -8,11 +8,11 @@
  * Spec: PROD-007, DATA-002, H5P-006, UD-010
  * Invariants:
  *   - PRIVACY: called only for a person who may Edit the copy (the detail route's `mayEdit`); learners and other
- *     viewers get none of it (D-092 as amended, packages/api-contract/src/sourceAttribution.ts).
+ *     viewers get none of it (D-092, packages/api-contract/src/sourceAttribution.ts).
  *   - The source's ID and title are given only while the source exists and the person may View it (D-066: an
  *     activity they may not see is not named); the author's display name whenever the account still has one.
  *   - The source's language tag comes with its title, when the source states one, so the web app can mark the
- *     title's language (UD-010, D-092 amendment 2026-10-29).
+ *     title's language (UD-010, D-092).
  *   - An original (no source, no source author) gives an empty object, so its detail is unchanged.
  * Collaborators: ../../http/api/contentListRoutes.ts (the caller), ../../h5p/permissions/contentRules.ts,
  *   ../../h5p/permissions/ContentAccessRepository.ts, ./copyRecords.ts (writes the IDs),

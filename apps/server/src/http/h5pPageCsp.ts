@@ -1,13 +1,13 @@
 /**
- * h5pPageCsp — the Content Security Policy of the pages that run H5P: the player (portal and LTI) and, from S4, the
+ * h5pPageCsp — the Content Security Policy of the pages that run H5P: the player (portal and LTI) and the
  * editor.
  *
  * Why: H5P renders author-controlled parameters with jQuery, so the page's script policy is the structural defence
  *      against markup that escaping missed (D-039, D-058). DATA-011 forbids third-party requests on student-facing
  *      pages. The policy allows our own script files and no inline script at all, and outside media only from
  *      origins HVL configures (`EXTERNAL_MEDIA_ORIGINS`, e.g. Panopto; never YouTube, D-070). Uploaded files
- *      come from our own files origin, on the player and the editor alike (`SEC-004`, D-110 amendment of
- *      2026-11-05, D-153).
+ *      come from our own files origin, on the player and the editor alike (`SEC-004`, D-110,
+ *      D-153).
  * Spec: DATA-011, H5P-009, SEC-008, LTI-003, SEC-004
  * Invariants:
  *   - `script-src` never contains `'unsafe-inline'`, `'unsafe-eval'`, a hash or a nonce: no inline script runs on
@@ -16,7 +16,7 @@
  *     (../h5p/render/playerPage.ts), and the editor's own iframe gets `<script src>` tags only (D-140).
  *   - `script-src` names one outside file, Panopto's embed API (`PANOPTO_EMBED_API_URL`, a path source, not its
  *     whole origin), and only when a configured media origin is a Panopto host (`*.panopto.com`, `*.panopto.eu`);
- *     configured media origins themselves never get script rights (D-070 amendment of 2026-10-24).
+ *     configured media origins themselves never get script rights (D-070).
  *   - `style-src` allows inline styles: H5P sets style attributes throughout (D-070).
  *   - `font-src` allows `data:`: H5P.DragNBar (CoursePresentation, InteractiveVideo) inlines its icon font as a
  *     data: WOFF; a data: font reaches no other origin.
@@ -87,12 +87,12 @@ export function h5pPageCsp(
   return [
     "default-src 'none'",
     // SPEC-DEVIATION: D-070 — no <script src> on the H5P pages carries a nonce or SRI (H5P-009), neither the tags H5P
-    // writes into its iframes nor our own (amendment of 2026-10-24); 'self' allows them. No inline script is allowed.
+    // writes into its iframes nor our own; 'self' allows them. No inline script is allowed.
     ["script-src 'self'", ...panopto].join(' '),
     "style-src 'self' 'unsafe-inline'",
     sources("img-src 'self' data: blob:", media),
     sources("media-src 'self' blob:", media),
-    // WHY: H5P.DragNBar's icon font is a data: WOFF in its stylesheet (D-070 amendment of 2026-10-24).
+    // WHY: H5P.DragNBar's icon font is a data: WOFF in its stylesheet (D-070).
     "font-src 'self' data:",
     "connect-src 'self'",
     // WHY: an author's files are never framed; only outside media players are (D-070).

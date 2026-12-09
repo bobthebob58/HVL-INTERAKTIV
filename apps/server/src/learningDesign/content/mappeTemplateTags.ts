@@ -3,9 +3,9 @@
  * against the allowlist: only values, lists and comments with known names, each value in a place the Markdown
  * escaper keeps safe. It also collects what the three languages must share (the values per list and the sections).
  *
- * Why: D-094 (probe P5 amendment) allows only `name`, `#`, `^` and `!` tags with allowlisted names and refuses `&`
- *      (which also covers triple braces), `>` and `=`. A value Mustache cannot find renders as nothing, so a misspelt
- *      name would silently drop a teacher's text; refusing it at load keeps the portfolio complete.
+ * Why: the loader allows only `name`, `#`, `^` and `!` tags with allowlisted names and refuses `&` (which
+ *      also covers triple braces), `>` and `=` (D-094). A value Mustache cannot find renders as nothing, so a
+ *      misspelt name would silently drop a teacher's text; refusing it at load keeps the portfolio complete.
  * Spec: MAPPE-002
  * Invariants:
  *   - Reads `Mustache.parse`'s spans and never changes them: they are cached and reused by `render` (probe P5).

@@ -13,12 +13,13 @@
  *     apply; in any other mode, those of ./publicAddressRules.ts when `PUBLIC_BASE_URL` is not a local address.
  *   - The portfolio's minimum group size is never below 3 (INS-006, D-095); the PDF export runs 1–8 renders at a
  *     time, and its sandbox is on unless development turns it off (D-096).
- *   - `AGS_LABEL_MODE` is `suffix` unless HVL and ALU answer Q8 otherwise (D-105); the NRPS learner count reads at
- *     most `NRPS_MAX_PAGES` pages of 50 learners (LTI-008).
+ *   - `AGS_LABEL_MODE` is `suffix` (the «(formativ)», formative, label) unless HVL and ALU, its unit for the
+ *     development of learning and teaching, refuse it (open question Q8, D-105). The LTI Names and Role
+ *     Provisioning Services (NRPS) learner count reads at most `NRPS_MAX_PAGES` pages of 50 (LTI-008).
  *   - `PURGE_RUN_DATE` is a day from 31 August to 31 December (`MM-DD`, default `08-31`); any other value stops the
  *     start (DATA-003, D-107).
  *   - The files origin (`FILES_BASE_URL`, or `files.<host>` of `PUBLIC_BASE_URL`) names another host than the app in
- *     every environment, and https in production (./filesOrigin.ts, SEC-004, D-110 amendment of 2026-11-05).
+ *     every environment, and https in production (./filesOrigin.ts, SEC-004, D-110).
  *   - Uploads are scanned only with `CLAMAV_HOST`; production needs it, or `CLAMAV_ALLOW_UNSCANNED_UPLOADS=true`, and
  *     TLS off the loopback; `CLAMSCAN_*` and `CLAMDSCAN_*` are refused (./malwareScanConfig.ts, SEC-006, D-110).
  *   - `SUPPORT_EMAIL`, when set, is one plain address (`SUPPORT_ADDRESS_PATTERN`, PROD-015, D-156).

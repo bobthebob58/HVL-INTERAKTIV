@@ -1,7 +1,7 @@
 /**
  * subjectInput — reads the data subject from standard input, with a size limit and, at a terminal, a prompt.
  *
- * Why: D-108's amendment of 2026-11-04 has the operator paste the person's identifiers into the CLI's standard input,
+ * Why: the operator pastes the person's identifiers into the command-line tool's standard input (D-108),
  *      never into its arguments, which stay in the shell's history and show in the host's process list (DATA-008).
  * Spec: DATA-008, DATA-009
  * Invariants:

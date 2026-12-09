@@ -1,5 +1,6 @@
 /**
- * htmlPage — builds the small server-rendered pages of Session 3 with an escaping `markup` template.
+ * htmlPage — builds the small server-rendered pages (Deep Linking picker, portal, messages) with an
+ * escaping `markup` template.
  *
  * Why: the Deep Linking picker, the portal start page and the friendly message pages stay server-rendered (D-067);
  *      the H5P player has its own template (../../h5p/render/playerPage.ts). Building them with an auto-escaping

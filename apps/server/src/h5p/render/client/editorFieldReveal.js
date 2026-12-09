@@ -19,7 +19,7 @@
  *     field's own.
  *   - The functions touch only the widgets and elements they are given.
  *   - Each UPSTREAM note links the pinned source of the editor code it relies on; no issue is filed, since it records
- *     how that code works, not a bug (D-080 amendment of 2026-10-24, V2D-5). A note goes when a pinned version
+ *     how that code works, not a bug (D-080, V2D-5). A note goes when a pinned version
  *     changes that behaviour, which the browser tests named below then catch.
  * Collaborators: ./editorFields.js (loaded after this file), ../editorPage.ts (loads both).
  * Tests: apps/server/test/h5p/render/editorFieldChain.test.ts, apps/server/test/h5p/render/editorFieldsScript.test.ts,

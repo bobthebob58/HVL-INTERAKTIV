@@ -3,7 +3,7 @@
  * them (`content/h5p-tekstar/`), and every other file as it is.
  *
  * Why: the editor fills a new activity with the defaults of each library's language file, and many `nn` and `nb`
- *      files leave them in English (S5 probe P1). Lumi's `alterLibraryLanguageFile` hook cannot help: in 10.0.4 it
+ *      files leave them in English. Lumi's `alterLibraryLanguageFile` hook cannot help: in 10.0.4 it
  *      makes every language file `{ semantics }` only, so the editor libraries lose their `libraryStrings`. Lumi
  *      reads language files only through `ILibraryStorage.getFileAsString` (`LibraryManager
  *      .getLanguageWithoutFallback`), so this wrapper sets the texts there instead (D-111).

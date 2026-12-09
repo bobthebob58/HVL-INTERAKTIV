@@ -1,11 +1,12 @@
 /**
- * ContentDuplicator — makes a copy of an activity: «Lag ein kopi» (PROD-007, D-092) and the editor's «Lagre som ny
- * versjon» (D-093), which saves edited parameters as a copy and leaves the original untouched.
+ * ContentDuplicator — makes a copy of an activity: «Lag ein kopi» (Make a copy; PROD-007, D-092) and the editor's
+ * «Lagre som ny versjon» (Save as a new version; D-093), which saves edited parameters as a copy and leaves the
+ * original untouched.
  *
  * Why: a duplicate must copy the parameters, the H5P metadata and every file, keep the link to the source and its
  *      author, and never copy learner data. Lumi copies files only through its paste-source form and fails quietly
- *      (D-092 amendment, probe P2), so this class decides the permission first, prepares the paths, saves through
- *      the editor, copies what Lumi will not, checks the stored result and removes anything half-made.
+ *      (D-092), so this class decides the permission first, prepares the paths, saves through the editor,
+ *      copies what Lumi will not, checks the stored result and removes anything half-made.
  * Spec: PROD-007, PROD-013, DATA-007
  * Invariants:
  *   - `duplicateRules` is decided before anything is read: unknown or invisible is 404 `hvl:activity-unavailable`
@@ -14,8 +15,7 @@
  *   - The copy is saved through `HvlH5PEditor.saveOrUpdateContent` as a new activity of the source's main library,
  *     with the source's h5p.json (its `defaultLanguage` and `language` included), so every editor check runs; the
  *     editor's paste-source guard admits the paths because the same rule allowed them. «Lagre som ny versjon» may
- *     name the editor's minor version of that library instead (./copyLibraryChoice.ts; D-093 amendment 2026-10-29,
- *     the copy's library version).
+ *     name the editor's minor version of that library instead (./copyLibraryChoice.ts; D-093).
  *   - Any failure after the editor created a row removes every row it created (with its files), and answers 500
  *     `hvl:duplicate-failed` with the cause attached; a refusal (4xx) raised before any row was written is passed on.
  *   - The copy is a private draft owned by the person; learner data, placements, acknowledgements, co-authors, the
@@ -153,7 +153,7 @@ export class ContentDuplicator {
     // SECURITY: one answer for unknown and invisible activities, so a refusal reveals nothing (D-066).
     if (!facts || decision.kind === 'unavailable') throw authError('hvl:activity-unavailable');
     if (decision.kind === 'refused') throw learningDesignError('hvl:duplicate-not-allowed');
-    // SECURITY: every copy streams all the source's files; one person may start only so many (D-092 amendment).
+    // SECURITY: every copy streams all the source's files; one person may start only so many (D-092).
     const limit = await this.deps.editor.copyLimit.take(actor.accountId);
     if (!limit.allowed) throw copyLimitedError(limit.retryAfterSeconds);
     const ids = { actorUserId: actor.accountId, sourceAuthorUserId: facts.ownerUserId };

@@ -2,7 +2,7 @@
  * PeopleDirectory — finds HVL staff who may be co-authors: by part of their name, or exactly by Feide ID, rate-limited
  * per person; and tells whether one account may be added.
  *
- * Why: PROD-007 finds co-authors "by name or Feide ID". D-090 (as amended) lets only eligible, recently signed-in HVL
+ * Why: PROD-007 finds co-authors "by name or Feide ID". D-090 lets only eligible, recently signed-in HVL
  *      staff authors be found, answers `{ userId, displayName }` only and never logs the query. The Feide ID is never
  *      stored, so the exact lookup hashes the query the way the login does (`Identity.subjectHash`, D-055).
  * Spec: PROD-007, DATA-002, DATA-009

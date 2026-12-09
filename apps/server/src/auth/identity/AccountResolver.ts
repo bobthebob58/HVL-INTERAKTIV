@@ -8,10 +8,10 @@
  * Invariants:
  *   - Only the hash and its key ID are stored, never the source text.
  *   - Learner rows never get a name or e-mail (the database refuses it, DATA-002); a profile (the display name) is
- *     stored only for staff (AUTH-004) and refreshed at each staff login, which also clears `email` (D-090
- *     amendment 2026-10-29: no e-mail is kept).
- *   - A learner account becomes staff when the person now authors; a staff account is never downgraded, because it
- *     may own content that co-authors know by name.
+ *     stored only for staff (AUTH-004) and refreshed at each staff login, which also clears `email`,
+ *     because no e-mail is kept (D-090).
+ *   - A learner account becomes staff once the person authors; a staff account is never downgraded, because
+ *     it may own content that co-authors know by name.
  *   - PRIVACY: `User.coAuthorSearchableAt` is written only for a Feide login that states it (D-090): set when the
  *     login makes the person findable as a co-author, cleared when it does not. An LTI launch never changes it.
  *   - Two first logins at the same moment create one account: the loser of the unique-key race re-reads it.
@@ -119,7 +119,7 @@ export class AccountResolver {
     }
     const kind = identity.user.kind === 'staff' || request.kind === 'staff' ? 'staff' : 'learner';
     if (kind === 'staff') {
-      // PRIVACY: only while the identity still exists (D-107 amendment): a purge between the read and this write
+      // PRIVACY: only while the identity still exists (D-107): a purge between the read and this write
       // would otherwise leave a staff account, with a display name, that no login reaches. The login then starts over.
       const { count } = await db.user.updateMany({
         where: { id: identity.userId, identities: { some: { id: identity.id } } },
@@ -159,8 +159,8 @@ export class AccountResolver {
     // PRIVACY: only staff profiles are stored, and only the name co-author search shows (AUTH-004).
     if (request.kind !== 'staff') return {};
     const { displayName } = request.profile ?? {};
-    // SPEC-DEVIATION: D-090 amendment 2026-10-29: AUTH-004 kept staff e-mail, which nothing uses, so every staff
-    // write clears one stored before.
+    // SPEC-DEVIATION: D-090: AUTH-004 keeps staff e-mail, which nothing uses, so every staff write clears
+    // any stored e-mail.
     return { ...(displayName !== undefined ? { displayName } : {}), email: null };
   }
 }

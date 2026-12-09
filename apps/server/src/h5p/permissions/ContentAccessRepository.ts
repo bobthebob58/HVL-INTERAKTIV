@@ -14,7 +14,7 @@
  *   - Only co-authors with the `coauthor` role count; a future role grants nothing until the rules know it.
  *   - Facts carry account IDs and flags only, never names or e-mail addresses.
  *   - `bankListed` is the bank list's own rule (../../learningDesign/collaboration/bankEntries.ts): listed, and the
- *     owner is findable staff now (D-091 and D-092 amendments, 2026-10-29), so a listing the bank hides cannot be
+ *     owner is findable staff at the time of the check (D-091, D-092), so a listing the bank hides cannot be
  *     copied through the bank either.
  * Collaborators: ../HvlPermissionSystem.ts (the caller), ./contentRules.ts (reads the facts),
  *   ../../learningDesign/collaboration/duplicateRules.ts (reads `bankListed`),
@@ -47,7 +47,7 @@ export interface ContentFacts {
   /** Who may see the activity when it is published. */
   readonly visibility: ContentVisibility;
   /**
-   * In the HVL content bank now: `H5PContent.bankListedAt` is set and the owner is findable staff (D-091 as amended),
+   * In the HVL content bank now: `H5PContent.bankListedAt` is set and the owner is findable staff (D-091),
    * so colleagues may duplicate it (D-092).
    */
   readonly bankListed: boolean;

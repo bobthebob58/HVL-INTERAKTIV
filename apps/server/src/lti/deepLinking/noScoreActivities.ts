@@ -64,7 +64,8 @@ export function noScoreReasonOf(mainLibrary: string, params: unknown): NoScoreRe
   if (mainLibrary === IMAGE_HOTSPOTS) return 'noStatements';
   if (mainLibrary === INTERACTIVE_VIDEO) {
     const endscreens = at(params, ['interactiveVideo', 'assets', 'endscreens']);
-    // WHY: only «Send inn svar» on a submit screen makes the video send its root score (D-115, Q18).
+    // WHY: only «Send inn svar» (Submit answers) on a submit screen makes the video send its root score
+    // (D-115, Q18).
     return Array.isArray(endscreens) && endscreens.length > 0 ? undefined : 'noSubmitScreen';
   }
   if (mainLibrary === BRANCHING_SCENARIO) {

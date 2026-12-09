@@ -5,7 +5,7 @@
  * Why: D-055 rotates `IDENTITY_HASH_KEYS` in steps (the new key second, then first), so every running ring holds
  *      both keys. If a person still ends up with rows under two keys (a rotation done in one step, a restore),
  *      login, launch and account linking must all pick the same row, or a teacher's Canvas identity could be linked
- *      to an account their Feide login never reaches (S3 verification). A server whose ring lacks a key cannot see
+ *      to an account their Feide login never reaches. A server whose ring lacks a key cannot see
  *      rows made with it; only the stepwise rotation prevents such second accounts.
  * Spec: DATA-002, AUTH-005
  * Invariants:

@@ -15,7 +15,7 @@
  *   - Save order (./editorSaveSteps.ts): permission and main library → stored files → sub-content policy →
  *     paste-source guard → learner-state check (409 for an unconfirmed structural edit while others have state) →
  *     Lumi's save, whose first parameter write also resets the state and raises the version of a structural edit
- *     in one transaction (D-093 amendment 2026-10-29) → delete dropped files as the author. Both save methods take
+ *     in one transaction (D-093) → delete dropped files as the author. Both save methods take
  *     the author's `SaveChoice`; any other save keeps every state row, and a changed answer key raises the version.
  *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
  *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
@@ -62,7 +62,7 @@ import { usePermissionCheckedExporter } from './permissionCheckedExporter.js';
 export interface HvlEditorPolicy extends SaveStepPolicy {
   /** Where library installs by admins are recorded. */
   readonly audit: LibraryAuditSink;
-  /** The per-person limit on copies saved through this editor (D-092 amendment 2026-10-29). */
+  /** The per-person limit on copies saved through this editor (D-092). */
   readonly copyLimit: PersonLimit;
 }
 
@@ -76,7 +76,7 @@ export class HvlH5PEditor extends H5PEditor {
   private readonly policy: HvlEditorPolicy;
   private readonly saveSteps: EditorSaveSteps;
   /**
-   * How many copies one person may start (D-092 amendment 2026-10-29); the duplicator counts each copy here, as the
+   * How many copies one person may start (D-092); the duplicator counts each copy here, as the
    * studio services take only the editor from the H5P runtime.
    */
   readonly copyLimit: PersonLimit;
@@ -172,7 +172,7 @@ export class HvlH5PEditor extends H5PEditor {
       await assertReadableContent(manifest, this.libraryManager);
       return super.uploadPackage(dataOrPath, user);
     }
-    await assertNoLibrarySecrets(dataOrPath); // SECURITY: before any audit row or install (D-110, 2026-11-06)
+    await assertNoLibrarySecrets(dataOrPath); // SECURITY: before any audit row or install (D-110)
     const change = {
       source: 'upload',
       actorUserId: actor.actor.accountId,

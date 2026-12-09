@@ -14,7 +14,7 @@
  *   - F1: `local_id` is at most 15 characters; F3: Core 1.28 styles and scripts are added (./h5pAssets.ts).
  *   - The file sanitisers run on every uploaded file (editor uploads and package import).
  *   - The malware scanners, when configured, scan every uploaded file before it is stored, on the same two paths
- *     (../security/malware/, SEC-006, D-110 amendment of 2026-11-05).
+ *     (../security/malware/, SEC-006, D-110).
  *   - `render` returns Lumi's model, never Lumi's HTML (its template is unsafe, D-040).
  *   - Every package importer unpacks with the reader of the archive check (./libraries/checkedPackageReading.ts).
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
@@ -67,7 +67,7 @@ export interface EditorFactoryInputs {
   readonly contentFacts: ContentAccessRepository;
   /** The learner-state rows a structural save checks and resets (D-093). */
   readonly learnerStates: LearnerStateStore;
-  /** The per-person copy limit the duplicator counts (D-092 amendment 2026-10-29). */
+  /** The per-person copy limit the duplicator counts (D-092). */
   readonly copyLimit: PersonLimit;
   /** Told how many keys and values a save lost or had changed to fit its semantics (D-123); nobody by default. */
   readonly onParamsFitted?: (changed: number) => void;
@@ -137,7 +137,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
       ...(inputs.fileLimits ? { fileLimits: inputs.fileLimits } : {}),
     },
   );
-  // SECURITY: Lumi's editor template puts the integration JSON in a <script> unescaped (D-040); S4 brings ours.
+  // SECURITY: Lumi's editor template puts the integration JSON in a <script> unescaped (D-040), so the page
+  // comes from ./render/editorPage.ts.
   editor.setRenderer((model) => model);
   // SECURITY: what the editor's form is handed, on opening and on import, is cleaned first (D-124).
   useEditorFormParams(editor);

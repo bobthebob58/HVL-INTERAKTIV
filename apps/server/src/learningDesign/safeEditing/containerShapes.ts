@@ -2,12 +2,13 @@
  * containerShapes — what the container types add to the structure signature beyond the position of each child:
  * the parts of their parameters that the learner's saved state points into by number.
  *
- * Why: probe P3 (D-093) showed each container keeping its children's states and its own progress by index:
- *      CoursePresentation by slide and element (go-to-slide buttons take an element index too), BranchingScenario
- *      the path as node indices, QuestionSet by question and pool, InteractiveVideo by list position and the
- *      video's time, InteractiveBook by chapter and section. The children themselves are in the signature's node
- *      list (./structureSignature.ts); these facts cover what is not a child node. Everything else in a container's
- *      parameters (texts, settings, shuffling, backgrounds, keywords) is not structural.
+ * Why: tests on the real libraries showed (D-093) each container keeping its children's states and its own
+ *      progress by index: CoursePresentation by slide and element (go-to-slide buttons take an element index
+ *      too), BranchingScenario the path as node indices, QuestionSet by question and pool, InteractiveVideo
+ *      by list position and the video's time, InteractiveBook by chapter and section. The children themselves
+ *      are in the signature's node list (./structureSignature.ts); these facts cover what is not a child
+ *      node. Everything else in a container's parameters (texts, settings, shuffling, backgrounds, keywords)
+ *      is not structural.
  * Spec: PROD-013
  * Invariants:
  *   - CoursePresentation: per slide, one kind per element (`node` or `go-to-slide`), so the slide count, the element

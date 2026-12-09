@@ -5,9 +5,9 @@
  * Why: free 2-D drag and drop is a serious barrier for keyboard, switch and screen-reader users (D-006), so
  *      it is not offered at the top level and not inside containers either (`H5P-002` (c)). The library stays
  *      installed, because some packages depend on it, but no `library` field may offer it. The same holds for
- *      three types the ten containers offer upstream and HVL has neither adapted nor checked (D-123, the owner's
- *      decision of 2026-11-21): H5P.AudioRecorder records the learner's voice, H5P.TwitterUserFeed loads a
- *      third party's content, and H5P.Questionnaire is a survey with free-text answers. Three more fail HVL's checks
+ *      three types the ten containers offer upstream and HVL has neither adapted nor checked (D-123):
+ *      H5P.AudioRecorder records the learner's voice, H5P.TwitterUserFeed loads a third party's content,
+ *      and H5P.Questionnaire is a survey with free-text answers. Three more fail HVL's checks
  *      for a piece (D-204): H5P.Timeline (third-party media and no keyboard
  *      stop), H5P.IFrameEmbed (frames another site) and H5P.ImageHotspotQuestion (found with a pointer only). A
  *      sound field's «record audio» tab (`widgetExtensions: ["AudioRecorder"]`) goes too: a teacher uploads a sound

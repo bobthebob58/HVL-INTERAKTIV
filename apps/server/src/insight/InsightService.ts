@@ -9,10 +9,11 @@
  * Invariants:
  *   - PRIVACY: the answer is an `InsightReport`: aggregates only, each number a shown or suppressed cell; there is no
  *     method that returns per-learner rows (INS-006). No learner key, count or answer is logged here.
- *   - Who may see which context is checked before this (INS-007, the API workstream); this resolves the scope it is
- *     given: an activity that does not exist is `activityUnavailable`, a version outside 1..current
- *     `versionUnavailable`, a malformed context `contextInvalid` (./scope/insightScope.ts), and a scope that holds
- *     more stored statements than one view covers `viewTooLarge` (./data/readInsightStatements.ts, D-122).
+ *   - Who may see which context is checked before this, by the insight routes (INS-007,
+ *     ./http/insightAccess.ts); this resolves the scope it is given: an activity that does not exist is
+ *     `activityUnavailable`, a version outside 1..current `versionUnavailable`, a malformed context
+ *     `contextInvalid` (./scope/insightScope.ts), and a scope that holds more stored statements than one view
+ *     covers `viewTooLarge` (./data/readInsightStatements.ts, D-122).
  *   - A view is read and counted inside the process's gate (./InsightViewGate.ts, D-134): a few at once, a short
  *     line, and `GateBusyError` past that. The scope is resolved first, so a refused scope takes no place.
  *   - The question texts come from the activity's current parameters through the content store
@@ -21,7 +22,7 @@
  * Collaborators: ./scope/insightScope.ts, ./scope/activityContexts.ts, ./data/readInsightStatements.ts,
  *   ./buildInsightReport.ts, ./InsightViewGate.ts, ../h5p/storage/PrismaContentStorage.ts,
  *   ../lti/nrps/NrpsLearnerCountStore.ts, the
- *   insight API (apps/server/src/insight/http, the API workstream).
+ *   insight routes (./http/insightRoutes.ts).
  * Tests: apps/server/test/insight/insightService.int.test.ts
  */
 import type { InsightContext } from '@hvl-interaktiv/api-contract';

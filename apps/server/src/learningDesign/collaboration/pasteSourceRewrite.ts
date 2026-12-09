@@ -10,7 +10,7 @@
  *   - Works on a deep clone; the parameters passed in are never changed (Lumi's save mutates what it gets).
  *   - Only references to files the source stores are rewritten. URLs, protocol-less video links and names the
  *     source does not store keep their path (Lumi would empty or strand them), and a `#tmp` upload stays as it is,
- *     because «Lagre som ny versjon» saves new uploads with the copy (D-093).
+ *     because «Lagre som ny versjon» (Save as a new version) saves new uploads with the copy (D-093).
  *   - A stored name outside Lumi's pattern is not rewritten but listed in `ownCopies`: the duplicator copies it
  *     itself after the save (./ownFileCopies.ts).
  *   - `references` and `mustLand` describe the clone, so the check after the save (./copyVerification.ts) can tell

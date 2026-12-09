@@ -68,7 +68,7 @@ import type { StudioRouteDeps } from './studioRouteDeps.js';
 const COAUTHORS_PATH = '/content/:contentId/coauthors';
 const BANK_LISTING_PATH = '/content/:contentId/bank';
 
-/** How long a duplicate may take: Lumi streams every file of the source through the server (D-092 probe P2). */
+/** How long a duplicate may take: Lumi streams every file of the source through the server (D-092). */
 export const DUPLICATE_TIME_LIMIT_MS = 15 * 60_000;
 
 /**

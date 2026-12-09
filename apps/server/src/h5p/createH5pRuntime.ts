@@ -2,7 +2,7 @@
  * createH5pRuntime — assembles the whole H5P engine of the server: config, storages, permission system,
  * editor, player, AJAX endpoint, upload sanitisers and the temporary-file cleanup job.
  *
- * Why: the HTTP layer (../http/createH5pRouter.ts) and later the LTI and web routes (S3, S4) need one engine
+ * Why: the HTTP layer (../http/createH5pRouter.ts) and the LTI and web routes need one engine
  *      built one way. Building it here keeps every safety option in one reviewed place, runs the H5P-001 start
  *      check and the permission guard before anything is served, and never lets the server call the Hub on its
  *      own (empty content-type cache stored as `[]`, D-041).
@@ -13,14 +13,14 @@
  *   - Editor and player share one HvlUrlGenerator; its content-file grants are signed with `URL_SIGNING_KEYS`,
  *     and the routes verify them with the same ContentFileGrants (D-058). Its file URLs and the player pages' policy
  *     name the files origin (`FILES_BASE_URL`, ../config/filesOrigin.ts); the editor's files have their own grants
- *     (`editorFileGrants`), on the files origin too (D-110 amendment of 2026-11-05, D-153).
- *   - The one file check is the file-type sniffer, which also refuses SVG; no SVG is cleaned any more (D-155).
+ *     (`editorFileGrants`), on the files origin too (D-110, D-153).
+ *   - The one file check is the file-type sniffer, which also refuses SVG; SVG is never cleaned (D-155).
  *   - With `CLAMAV_HOST`, the fail-closed ClamAV scanner is the editor's one malware scanner (editor uploads and
  *     package imports, SEC-006); without it there is none (../security/malware/createMalwareScanners.ts).
- *   - The cleanup job is created but not started; the server starts and stops it (S3 entry point).
+ *   - The cleanup job is created but not started; the server starts and stops it (../server/main.ts).
  *   - The editor resets learner state only on a structural save, and the player's state URLs carry the activity's
  *     version, both on PostgreSQL (D-093, ../learningDesign/safeEditing/).
- *   - The editor carries the per-person copy limit in Redis, which the duplicator counts (D-092 amendment).
+ *   - The editor carries the per-person copy limit in Redis, which the duplicator counts (D-092).
  *   - Editor and player get HVL's language overlay: the one given, or else `content/h5p-tekstar/` loaded here, so
  *     every engine (the server's, the seed command's, a test bed's) has it (D-111); the same holds for HVL's texts
  *     for the H5P server library, laid over its own before the translation function is built (D-168).

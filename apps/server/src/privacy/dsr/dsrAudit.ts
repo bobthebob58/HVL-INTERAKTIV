@@ -2,9 +2,10 @@
  * dsrAudit — the audit event of a data-subject request: the operator, the action and counts, under a random request ID
  * that is never an identifier of the person.
  *
- * Why: DATA-008 audits every use, and DATA-007 lists data-subject actions among the audited events without free-text
- *      personal data. D-108 sets the target to a random request ID (never the Feide ID, the `sub` or a learner key) and
- *      the actor to the operator's staff account; its amendment of 2026-11-04 fixes the actions and the details.
+ * Why: DATA-008 audits every use, and DATA-007 lists data-subject actions among the audited events without
+ *      free-text personal data. D-108 sets the target to a random request ID (never the Feide ID, the `sub`
+ *      or a learner key) and the actor to the operator's staff account, and fixes the actions and the
+ *      details.
  * Spec: DATA-008, DATA-007
  * Invariants:
  *   - Actions `dataSubject.export` and `dataSubject.erase`; target type `DataSubjectRequest`; target ID a random UUID.

@@ -2,11 +2,11 @@
  * insightCsvFields — how one field of the insight CSV is written: the separator and decimal mark of the file's
  * language, quotes around every field, and a guard wherever a spreadsheet could start a formula.
  *
- * Why: the file is opened in a spreadsheet program and holds text that authors and learners wrote (INS-009). A
- *      Norwegian spreadsheet splits columns at `;` and reads `1.5` as a date, so a comma-separated file was left
- *      to its guessing: a text with a `;` could be cut in two, and the piece after the cut started a cell of its
- *      own, where a leading `=` is a formula. The file now follows its language, and no piece of a field can
- *      start a formula however a program splits it (D-136).
+ * Why: the file is opened in a spreadsheet program and holds text that authors and learners wrote (INS-009).
+ *      A Norwegian spreadsheet splits columns at `;` and reads `1.5` as a date, so a comma-separated file
+ *      would be left to its guessing: a text with a `;` could be cut in two, and the piece after the cut
+ *      would start a cell of its own, where a leading `=` is a formula. The file follows its language, and no
+ *      piece of a field can start a formula however a program splits it (D-136).
  * Spec: INS-009, PROD-012
  * Invariants:
  *   - nn and nb: `;` between fields and a decimal comma; en: `,` and a decimal point.

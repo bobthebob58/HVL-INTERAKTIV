@@ -2,10 +2,10 @@
  * SharedChromium — the one Chromium a server process prints PDFs with: started on the first export, shared by every
  * export after it, started again after a crash, and closed at shutdown.
  *
- * Why: starting a browser takes far longer than printing a portfolio (probe P4: 50–100 ms per export), so D-096 keeps
- *      one browser per process and isolates each export in a fresh context instead. The launch options are D-096's
- *      probe amendment exactly: playwright-core's defaults would hand Chromium the server's whole environment, its
- *      secrets included, and turn the sandbox off.
+ * Why: starting a browser takes far longer than printing a portfolio (measured at 50–100 ms per
+ *      export), so D-096 keeps one browser per process and isolates each export in a fresh context
+ *      instead. The launch options follow D-096 exactly: playwright-core's defaults would hand Chromium
+ *      the server's whole environment, its secrets included, and turn the sandbox off.
  * Spec: MAPPE-004
  * Invariants:
  *   - SECURITY: the browser gets only PATH and HOME, and keeps Chromium's sandbox unless `PDF_ALLOW_NO_SANDBOX` is
@@ -13,7 +13,7 @@
  *   - Nothing is started until the first `browser()`; exports that ask while it starts share the one launch.
  *   - A failed launch, or a browser that disconnects (a crash), is forgotten, so the next export starts a new one.
  *   - A browser that stops answering while still connected is discarded (`discard`): forgotten the same way and
- *     closed without waiting, since a stalled browser may never finish closing (D-096 S5 review amendment).
+ *     closed without waiting, since a stalled browser may never finish closing (D-096).
  *   - Playwright installs no signal handlers: the server's own shutdown closes the browser (`close`).
  *   - After `close`, no browser is started again.
  * Collaborators: ./PdfRenderer.ts, playwright-core 1.65.1, ../../../config/env.ts (`PDF_*`).

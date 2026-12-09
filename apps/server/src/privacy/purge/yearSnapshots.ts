@@ -1,10 +1,11 @@
 /**
  * yearSnapshots — the yearly purge's *k*-suppressed snapshots: one `InsightSnapshot` per ended year, activity, context
- * and content version, with the pedagogisk mappe's figures for that year, written before anything is deleted.
+ * and content version, with the figures of the pedagogisk mappe (teaching portfolio) for that year, written
+ * before anything is deleted.
  *
  * Why: DATA-003 keeps only aggregate snapshots that already satisfy *k*-suppression, for the mappe. D-107 writes them
  *      per activity, context (D-103) and content version, and has the values follow the mappe's rules (D-095, the
- *      two-sided rate rule included); its amendment of 2026-11-04 makes them the mappe's own figures (`MAPPE-002`)
+ *      two-sided rate rule included), and makes them the mappe's own figures (`MAPPE-002`)
  *      computed with the mappe's code, so a snapshot can never show what the mappe would hide.
  * Spec: DATA-003, MAPPE-003, INS-006
  * Invariants:

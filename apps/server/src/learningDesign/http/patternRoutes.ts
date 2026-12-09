@@ -6,8 +6,10 @@
  *      the metadata never travels through the browser and a test can create every pattern. This is the area's one
  *      router, mounted by the studio router (../../http/api/studioRouter.ts).
  * Spec: PROD-001, PED-010, PED-011
- * Auth: portal — a signed-in portal author (Feide session) with the CSRF token; an LTI launch is refused (the Canvas
- *   side waits for S6, D-098). Every route starts with `requirePortalAuthor` (./studioPrincipal.ts).
+ * Auth: portal — a signed-in portal author (Feide session) with the CSRF token; an LTI launch is refused,
+ *   since a Canvas launch is not a signed-in HVL member (D-098). From Canvas a teacher reaches these routes
+ *   through «Lag ny aktivitet» (Create a new activity), which opens the portal in a new tab (D-201). Every
+ *   route starts with `requirePortalAuthor` (./studioPrincipal.ts).
  * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:session-expired`, `hvl:ltik-invalid`,
  *   `hvl:csrf-invalid`; 403 `error.forbidden` (a portal learner); 400 `error.badRequest` (the body) and
  *   `hvl:pattern-choice-invalid` (a phase or content type the pattern does not offer); 404 `error.notFound` (no such

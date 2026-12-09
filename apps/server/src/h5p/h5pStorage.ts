@@ -2,7 +2,7 @@
  * h5pStorage — assembles the production storage adapters the H5P editor and player need (H5P-004 table).
  *
  * Why: one place shows which interface is backed by which store, so evaluators can compare it with the
- *      spec table, and the editor factory (S2) receives everything ready-made.
+ *      spec table, and the editor factory (./H5pEditorFactory.ts) receives everything ready-made.
  * Spec: H5P-004, H5P-005
  * Invariants:
  *   - Content: PostgreSQL + S3 · Libraries: shared folder + cache (D-026) · Temporary files: S3 ·

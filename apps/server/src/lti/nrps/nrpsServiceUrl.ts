@@ -3,9 +3,9 @@
  * whether the course count may be read from it: the rule D-104 sets for a line item's URL, applied to the roster's.
  *
  * Why: ltijs asks Canvas's token endpoint for an NRPS token and sends it, as a bearer, to the URL the launch's NRPS
- *      claim names (LTI-008). Nothing checked that URL, as D-104's amendment of 2026-11-04 found for the AGS line
- *      item. D-106's amendment of the same day (the step-4 privacy review) applies the same rule here, so a launch can
- *      never point the count, its token or the roster's request at another host.
+ *      claim names (LTI-008). A launch could name any host there, so the URL is held to the rule D-104
+ *      sets for the AGS line item's URL (D-106): a launch can never point the count, its token or the
+ *      roster's request at another host.
  * Spec: LTI-008, INS-001
  * Invariants:
  *   - SECURITY: the URL must be a string that `lineItemUrlRefusal` allows: it parses, uses http or https, holds no
@@ -56,7 +56,7 @@ export function nrpsUrlRefusal(
 ): NrpsUrlRefusal | undefined {
   const url = launch.rawIdToken[NRPS_CLAIM]?.context_memberships_url;
   if (typeof url !== 'string') return { reason: 'invalid', origin: undefined };
-  // SECURITY: D-104's line-item rule, for the roster's URL too (D-106's amendment of 2026-11-04).
+  // SECURITY: D-104's line-item rule, for the roster's URL too, so the token goes to no other host (D-106).
   const reason = lineItemUrlRefusal(url, launch.platform, rules);
   return reason === undefined ? undefined : { reason, origin: webOriginOf(url) };
 }

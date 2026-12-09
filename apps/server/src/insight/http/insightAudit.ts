@@ -1,9 +1,10 @@
 /**
  * insightAudit — writes the audit event of an insight view (`insight.view`) or CSV download (`insight.export`).
  *
- * Why: DATA-007 audits insight views and exports, INS-007 writes an event for each view, and spec 00 §8 measures from
- *      the audit log whether pilot teachers opened «Før samlinga» before their seminars. D-106 limits the details to
- *      the view, the period, the context and the content version, which is enough for that measure.
+ * Why: DATA-007 audits insight views and exports, INS-007 writes an event for each view, and spec 00 §8
+ *      measures from the audit log whether pilot teachers opened «Før samlinga» (Before the session) before
+ *      their seminars. D-106 limits the details to the view, the period, the context and the content version,
+ *      which is enough for that measure.
  * Spec: DATA-007, INS-007, INS-009
  * Invariants:
  *   - PRIVACY: `details` has exactly `view`, `period`, `context` (D-103's `<platformId>:<contextId>`, or `portal`)

@@ -9,7 +9,7 @@
  *      public route serves the files when the grant is valid, with the same headers as every user file (`SEC-004`,
  *      D-045). Each mount accepts one kind of grant: the player's at `/files`, the editor's at `/editor-files`, both
  *      on the files origin (../filesOriginRouter.ts), so a grant never opens a file on the other's path, and none
- *      on the app origin (D-110 amendment of 2026-11-05, D-153).
+ *      on the app origin (D-110, D-153).
  * Spec: H5P-007, SEC-004, H5P-004
  * Invariants:
  *   - The grant is verified, with the mount's own purpose key, before storage is read; any failure is 403

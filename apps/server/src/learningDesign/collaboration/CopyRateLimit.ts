@@ -1,10 +1,10 @@
 /**
- * CopyRateLimit — how many copies one person may start in ten minutes (a duplicate or «Lagre som ny versjon»),
- * counted in Redis, and the 429 that says so.
+ * CopyRateLimit — how many copies one person may start in ten minutes (a duplicate or «Lagre som ny versjon»,
+ * Save as a new version), counted in Redis, and the 429 that says so.
  *
- * Why: each copy streams every file of its source through the server into new storage (D-092), and nothing bounded
- *      how many one person could start, in parallel or in a row (D-092 amendment 2026-10-29, S5 review). The people
- *      search's per-person window (./PersonRateLimit.ts) bounds it the same way on every server node.
+ * Why: each copy streams every file of its source through the server into new storage (D-092), so the number of
+ *      copies one person can start, in parallel or in a row, must be bounded (D-092). The people search's per-person
+ *      window (./PersonRateLimit.ts) bounds it the same way on every server node.
  * Spec: PROD-007, PROD-013
  * Invariants:
  *   - One window per person for both kinds of copy: `COPY_LIMIT` copies in `COPY_WINDOW_SECONDS`.

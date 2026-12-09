@@ -94,8 +94,8 @@ button {
   cursor: pointer;
 }
 
-/* A11Y: «Lagre» held while a chosen reset or copy runs is aria-disabled, so it keeps focus (D-093 amendment
-   2026-10-29, S5 review); it looks unavailable like a disabled button. */
+/* A11Y: «Lagre» (Save) held while a chosen reset or copy runs is aria-disabled, not disabled, so it keeps
+   focus and Tab does not fall into the H5P form (D-093); it looks unavailable like a disabled button. */
 button:disabled,
 button[aria-disabled='true'] {
   border-color: var(--hvl-ink-muted);

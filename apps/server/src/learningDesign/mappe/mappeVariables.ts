@@ -1,11 +1,11 @@
 /**
  * mappeVariables — the names a pedagogisk mappe template may use: its values, its lists with their item values, and
  * its markers, which place the blocks the server builds (the reader's guide, the references) and delimit the parts it
- * counts (Del 1's words, the suggested attachments).
+ * counts (the words of Del 1, Part 1 of the portfolio; the suggested attachments).
  *
  * Why: D-094 checks every tag of `content/mappe/template.{nn,nb,en}.md` against an allowlist when the content loads, so
  *      a misspelt name stops the start instead of silently leaving a value out, and Mustache can never reach a name
- *      the view does not define (a prototype name such as `toString`, probe P5). The loader and the view builder
+ *      the view does not define (a prototype name such as `toString`). The loader and the view builder
  *      both read this one table, so they cannot disagree about a name.
  * Spec: MAPPE-002
  * Invariants:
@@ -14,10 +14,11 @@
  *   - Within one chain of scopes (top level → a list → a list inside it) no name repeats, so an item's own value
  *     can never be mistaken for a value of the level around it.
  *   - Every value is text when it reaches Mustache: the view builder formats numbers and dates first, and gives a
- *     localised placeholder for anything unknown, so no value is ever empty (D-094 probe amendment).
+ *     localised placeholder for anything unknown, so no value is ever empty (D-094).
  *   - A marker is not a value: it stands alone on its own line, outside every section, exactly once.
  * Collaborators: ../content/mappeTemplateTags.ts (checks templates against it), ./mappeView.ts (builds a view with
- *   exactly these keys), content/mappe/README.md (lists them for ALU).
+ *   exactly these keys), content/mappe/README.md (lists them for ALU, Avdeling for utvikling av læring og
+ *   undervisning: HVL's unit for the development of learning and teaching, which edits the content).
  * Tests: apps/server/test/learningDesign/content/mappeTemplateLoader.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeView.test.ts
  */

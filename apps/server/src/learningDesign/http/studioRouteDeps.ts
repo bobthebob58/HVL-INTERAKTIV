@@ -8,7 +8,7 @@
  * Spec: DOC-012, PED-001
  * Invariants:
  *   - `db` and `clock` are the publish flow's, and `access` is createApp's one instance, so a studio route sees the
- *     same activities, times and permissions as the S4 routes and the H5P router.
+ *     same activities, times and permissions as the content and publish routes and the H5P router.
  *   - Every area router gets the same object; an area reads only the fields it needs.
  * Collaborators: ../../http/api/studioRouter.ts (passes it), ../../http/api/apiRouter.ts (builds it),
  *   ../../server/studioServices.ts, ./studioContentRoutes.ts, ./patternRoutes.ts, ./learningDesignRoutes.ts,
@@ -22,7 +22,7 @@ import type { StudioServices } from '../../server/studioServices.js';
 
 /** The inputs of every studio area router. */
 export interface StudioRouteDeps {
-  /** The database, for routes that read or write rows directly, as the S4 `/api` routes do. */
+  /** The database, for routes that read or write rows directly, as the content and publish routes do. */
   readonly db: Database;
   /** The activity facts the permission rules (`decideContent`) read. */
   readonly access: ContentAccessRepository;

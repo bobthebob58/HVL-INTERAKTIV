@@ -16,8 +16,8 @@
  *     duplicates are always in the history too (D-115's "answered since its previous result").
  *   - PRIVACY: the learner comes from the principal, never the body: `learnerKey`, its academic year (D-107), the
  *     platform-scoped context of the launch (D-103, null in the portal) and whether the launch is Canvas's test
- *     student (`testUser`, stored flagged so passback works but insight never reads it, D-102's amendment of
- *     2026-11-04). Logs hold counts only (DATA-009).
+ *     student (`testUser`, stored flagged so passback works but insight never reads it: a teacher could
+ *     otherwise fill a group of k with test students, D-102). Logs hold counts only (DATA-009).
  *   - PRIVACY: an LTI request's `sub` passes through to the listener only (D-104), never into a row or a log.
  *   - PRIVACY: a play is stored only for a learner ./learningDataScope.ts names (an HVL member in the portal, the
  *     Learner role in Canvas), and a batch naming an older version only for a learner who already has rows under

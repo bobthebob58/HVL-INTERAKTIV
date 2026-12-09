@@ -20,7 +20,7 @@ what is done, what is verified, and what is blocked.
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
-| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; step 85 in its pull request) |
+| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; step 85 merged; steps 86–89, the server's code, in their pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -91,8 +91,9 @@ has a plan, tests first, a check and a decision; the owner merges.
     present; the rules `DOC-015` and `DOC-016` in the documentation standard, CLAUDE.md §7 and the step routine; the
     document check «build-history» with its allowance list; `npm run check:comment-only`; the hand-off figures test
     reduced to what the pages still state.
-  - *After step 85 is merged, the comment clean-up, comments and wording only:* steps 86–89 (the server's code) in
-    one pull request, then steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
+  - *Steps 86–89, the server's code, in their pull request (the check for a comment-only change passed here):* the
+    comments of `apps/server` give their reasons in words; the allowance list fell from 1,943 to 1,651 counts.
+  - *After that pull request is merged, the rest of the comment clean-up, comments and wording only:* steps 90–93 (the web app, the packages, tools and deploy files, the tests, and the
     documents still on the allowance list) in the next. Each is checked with the quick checks, the comment-only proof,
     the tools tests, the build, the changed packages' unit tests and the tests the proof names; GitHub runs everything.
   - *Step 94, the renames,* starts with a list of names for the owner to choose from.
@@ -7464,3 +7465,47 @@ Append one entry per session: date, session, what was done, gate output, and any
   `npm run pointers:check`, `npm run spec:trace -- --check --done-through=S6`,
   `node tools/spec-site/buildSpecSite.mjs --check`, `npm run format:check` and `npx vitest run --project tools` were
   run once more and passed.
+
+- **2026-12-09 · Steps 86–89 (D-206; DOC-016): the server's comments give their reasons in words** — the first
+  clean-up steps of row DO, approved by the owner on 2026-12-04 with step 85; comments and wording only.
+  - **GitHub's result for the last pull request (#72, step 85):** on its last commit `cb2045a`, «Session gate» (CI,
+    run 47839328730) and the image check (47849341335) passed; the owner merged it as `dbbc66d`, where CodeQL
+    (47892173651), the advisory check (48097085757) and the weekly facts and Scorecard (47875148279) passed.
+  - **The need.** Comments in the server's code still carried the build's history (sessions, step numbers, dates of
+    decisions and amendments, the owner's requests and review labels), and many gave a decision number where the
+    reason should be. A first-time reader cannot follow either.
+  - **What changed.** 240 files of `apps/server` in four commits, one per step: step 86 (`src/server`, `config`,
+    `infra`, `h5p`), step 87 (`lti`, `auth`, `grades`, `xapi`), step 88 (`security`, `privacy`, `http`, `content`,
+    `admin`, `insight`) and step 89 (`learningDesign`, `validation`, `i18n`, `jobs`, `logging`, `web`, `.env.example`,
+    the database roles and schema files and the test configuration). History wording became the reason in words; a
+    decision number that stood alone got its reason before it; Norwegian screen labels got an English gloss
+    («Lag ny aktivitet» (Create a new activity) the same everywhere). No requirement ID was lost. The allowance list
+    `tools/doc-lint/build-history-allowance.json` fell from 587 files and 1,943 counts to 410 files and 1,651 counts.
+    The papers' line references into the rewrapped comments (`docs/assurance/architecture.md`, `ros-analyse.md`,
+    `test-environment.md`, `threat-model.md`) point at the same text again, and the pointer record follows.
+  - **How the work was done.** Helpers rewrote the comments in 15 groups of files, each in its own copy of the
+    repository; an independent checker read each group's change, ran the comment-only proof on it, checked that each
+    rewritten comment is still true of the code, and sent its points back for one round of repair. The last points
+    were fixed by hand, and the whole was checked together here. The checkers' reads stand in for the second read;
+    the security review has nothing to read, because the proof shows that no code that runs changed.
+  - **The check** (D-206, the reviewers' guide §5.2 for a change proven comment-only):
+
+  ```
+  $ npm run check:comment-only -- --base dbbc66d --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
+                                                       ✓ comment-only: 240 source files compared, 4 documents changed
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run doc:lint                                   ✓ doc-lint: 12 checks passed.
+  $ npm run check:filesize                             ✓ doc-lint: file-size passed.
+  $ npm run spec:trace -- --check --done-through=S6    ✓ 137 requirements, traceability up to date.
+  $ npm run pointers:check                             ✓ every pointer to a file and line points at its recorded text.
+  $ npm run build                                      exit 0
+  $ npx vitest run --project tools                     1784 passed, 14 skipped (177 files); the 4 files that need
+                                                       the database failed while it was stopped, then passed
+                                                       (14 passed) with the local services started
+  $ npx vitest run --project server --exclude '**/*.int.test.ts' --exclude '**/*.browser*.test.ts'
+                                                       25994 passed (395 files); main.smoke failed while the
+                                                       database was stopped, then passed (4 passed) with it started
+  ```
+
+  GitHub runs everything else on the pull request.

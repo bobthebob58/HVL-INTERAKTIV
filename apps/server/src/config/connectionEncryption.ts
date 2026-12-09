@@ -9,7 +9,7 @@
  *     node-postgres both read (node-postgres's own `ssl=true` is not accepted). `disable`, `allow` and `prefer` may
  *     fall back to clear text in libpq tools, so they are refused.
  *   - `REDIS_URL` must be `rediss://`; `S3_ENDPOINT`, when set, must be `https:` (unset means AWS, always https).
- *   - Messages name the variable and the rule, never the URL (it holds a password) (D-109 amendment of 2026-11-04).
+ *   - Messages name the variable and the rule, never the URL (it holds a password) (D-109).
  * Collaborators: ./productionChecks.ts (calls it in production), ./env.ts.
  * Tests: apps/server/test/config/connectionEncryption.test.ts
  */

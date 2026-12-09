@@ -8,7 +8,7 @@
  *   - Values are stored as JSON under `<prefix><key>`; a missing key loads as `undefined`, as H5P expects,
  *     and saving `undefined` deletes the key.
  *   - No personal data is stored here (H5P keeps only settings and the public content-type list).
- * Collaborators: `redis` client (shared with RedisLockProvider), ../H5pConfigFactory.ts, H5PEditor (S2).
+ * Collaborators: `redis` client (shared with RedisLockProvider), ../H5pConfigFactory.ts, H5PEditor.
  * Tests: apps/server/test/h5p/sharedState.int.test.ts
  */
 import type { IKeyValueStorage } from '@lumieducation/h5p-server';

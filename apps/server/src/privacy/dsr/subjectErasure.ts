@@ -2,10 +2,10 @@
  * subjectErasure — deletes a data subject's learner rows and matched learner accounts, table by table, deleting the
  * H5P learner state through our own storage rather than through Lumi's manager.
  *
- * Why: DATA-008's erasure. Lumi 10.0.4's `ContentUserDataManager.deleteAllContentUserDataByUser` checks the permission
- *      for the user named but deletes the acting user's state (`ContentUserDataManager.js:39-43`), so D-108 deletes
- *      `H5PUserData` through `PrismaContentUserDataStorage` with the learner's state view (D-036). Its amendment of
- *      2026-11-04 fixes the order (the purge's, D-107) and how a failure part-way is reported.
+ * Why: DATA-008's erasure. Lumi 10.0.4's `ContentUserDataManager.deleteAllContentUserDataByUser` checks the
+ *      permission for the user named but deletes the acting user's state (`ContentUserDataManager.js:39-43`),
+ *      so D-108 deletes `H5PUserData` through `PrismaContentUserDataStorage` with the learner's state view
+ *      (D-036). D-108 also fixes the order (the purge's, D-107) and how a failure part-way is reported.
  * Spec: DATA-008, H5P-005, DATA-002
  * Invariants:
  *   - Order: `GradeSyncJob`, `XapiStatement`, `H5PUserData` (one learnerKey at a time, through the storage), the

@@ -5,7 +5,8 @@
  * Why: LTI-005 and PROD-005: after a Deep Linking launch the teacher picks own or co-authored activities, and the
  *      tool returns a signed `LtiDeepLinkingResponse` to `deep_link_return_url`. ltijs signs it with the platform's
  *      key (`createDeepLinkingMessage`); this module decides what may be signed (D-061). Where Feide linking makes it
- *      work, the picker also offers «Lag ny aktivitet» in a new tab of the portal (D-201).
+ *      work, the picker also offers «Lag ny aktivitet» (Create a new activity) in a new tab of the portal
+ *      (D-201).
  * Spec: LTI-005, PROD-005, LTI-003, LTI-004, PROD-012, LTI-013, PROD-001
  * Invariants:
  *   - SPEC-DEVIATION: D-101 — the picker offers no content bank (./deepLinkActivities.ts); «Lag ny aktivitet» is a

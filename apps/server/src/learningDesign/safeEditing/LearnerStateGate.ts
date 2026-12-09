@@ -3,7 +3,8 @@
  * all saved progress; a structural edit asks first when other people have progress, and resets it once saved; an
  * edit of an answer key keeps the progress and starts a new version.
  *
- * Why: PROD-013 and D-093 (with its probe P3 amendment) replace D-038's "every save deletes the invalidated state".
+ * Why: saved learner state is deleted only by a structural save, after the editor's own checks (D-038), never
+ *      by a text-only or answer-key edit (PROD-013, D-093).
  *      Resumed state is restored by position, so after a structural edit learners could see another question's
  *      answer, lose their input or meet a crash; after a text-only edit they resume correctly. The author decides
  *      before anything is written: HvlH5PEditor calls `admit` after its own checks and before Lumi's write, and
@@ -22,7 +23,7 @@
  *     Canvas or last year's preview counts as someone else's, which errs on the safe side.
  *   - Every structural save that goes through (confirmed, or with nobody else's state) deletes all the activity's
  *     state rows and raises `H5PContent.version` in the same transaction as the storage's first parameter write
- *     (../../h5p/storage/PrismaContentStorage.ts; D-093 amendment 2026-10-29, S5 review), so a failure later in
+ *     (../../h5p/storage/PrismaContentStorage.ts; D-093), so a failure later in
  *     Lumi's save never leaves the new structure with the old state. A storage without that hook gets
  *     ./PrismaLearnerStateStore.ts's own transaction right after the write. Deleting all, not only the saver's,
  *     also removes rows that another learner's old page wrote between `admit` and the save.

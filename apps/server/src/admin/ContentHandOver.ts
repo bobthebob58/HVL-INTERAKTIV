@@ -1,9 +1,9 @@
 /**
  * ContentHandOver — an admin hands an activity over to another owner (PROD-017, D-182).
  *
- * Why: an activity's owner could never change, so a teacher who left HVL kept their activities (Q27). An admin now
- *      gives one to a colleague the co-author search can find; the previous owner loses it, as the owner chose
- *      (2026-12-01).
+ * Why: without a hand-over a teacher who leaves HVL would keep their activities (Q27). An admin gives one
+ *      to a colleague the co-author search can find; the previous owner loses access, since keeping them on
+ *      as a co-author was rejected (D-182).
  * Spec: PROD-017, DATA-007, PROD-007
  * Invariants:
  *   - The new owner must be findable HVL staff now (`findableStaffWhere`, D-090) and not the owner already; otherwise
@@ -13,8 +13,8 @@
  *     the bank listing cleared with cause `handover`, since the new owner did not choose it; and `content.owner.change`
  *     with both `User.id`s as details and the admin as actor. No name and no title is kept (DATA-007).
  *   - Live and archived activities alike: an archived one is handed over still archived, so the new owner finds it
- *     under «Arkivert» and may restore it. The activity's `updatedAt` keeps its value: its content did not change,
- *     and the admin list, newest change first, keeps its order.
+ *     under «Arkivert» (Archived) and may restore it. The activity's `updatedAt` keeps its value: its
+ *     content did not change, and the admin list, newest change first, keeps its order.
  * Collaborators: ../content/ContentWriteLock.ts, ../learningDesign/collaboration/staffEligibility.ts,
  *   ../learningDesign/collaboration/bankListingWrites.ts, ../http/api/adminRoutes.ts.
  * Tests: apps/server/test/http/api/adminHandOver.int.test.ts, apps/server/test/admin/handOverRace.int.test.ts

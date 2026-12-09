@@ -3,12 +3,13 @@
  * chosen activities and hands ./activityResults.ts one summary per learner and group, from groups of at least *k*
  * learners.
  *
- * Why: S5 stored no results, so its source answered "no results yet"; S6 stores learners' statements (D-102, D-115),
- *      and MAPPE-002 shows per activity the participants, the completion rate, the median attempts and the change
- *      from the first to the last attempt. Insight's report (../../insight/InsightService.ts) does not fit: it covers
- *      one course, one version and one period, already suppressed, so its cells cannot be added up across courses,
- *      and it has no change between attempts. This reads the same rows by the same rules (D-115) instead, counts each
- *      group as insight sees it, and leaves out every group insight would suppress (./learnerSummaries.ts).
+ * Why: the service stores learners' xAPI (Experience API) statements (D-102, D-115), and MAPPE-002 shows
+ *      per activity the participants, the completion rate, the median attempts and the change from the first
+ *      to the last attempt. Insight's report (../../insight/InsightService.ts) does not fit: it covers one
+ *      course, one version and one period, already suppressed, so its cells cannot be added up across
+ *      courses, and it has no change between attempts. This reads the same rows by the same rules (D-115)
+ *      instead, counts each group as insight sees it, and leaves out every group insight would suppress
+ *      (./learnerSummaries.ts).
  * Spec: MAPPE-003, MAPPE-002
  * Invariants:
  *   - PRIVACY: reads only `XapiStatement` rows of the activities it is given (the renderer passes only the author's
@@ -20,13 +21,13 @@
  *   - No period: every statement stored until the yearly purge counts (D-107); every stored statement counts towards
  *     "started", as in insight (D-115).
  *   - PRIVACY: only rows stored before the latest midnight in Oslo at the moment of the call are read, as insight's
- *     views end there (D-106's amendment of 2026-11-05), so two exports on one day are the same and an export minus
+ *     views end there (D-106), so two exports on one day are the same and an export minus
  *     insight's `semester` view never gives today's learners.
  *   - PRIVACY: rows of Canvas's test student (`testUser`) are never read, so no group, *k* count or summary holds one
- *     (D-102's amendment of 2026-11-04); every query here filters by `NOT_TEST_USER`.
+ *     (D-102); every query here filters by `NOT_TEST_USER`.
  *   - PRIVACY: a semester's learners are read from the rows of its own academic year (`academicYear`, the year of the
  *     key) only, so the portal's 12-hour tail of last year's keys on 1 August (D-057) never makes one learner two in
- *     an autumn group (D-106's amendment of 2026-11-04); a result counts only for a learner present in its group.
+ *     an autumn group (D-106); a result counts only for a learner present in its group.
  * Collaborators: ../../server/studioServices.ts (builds it), ./MappeRenderer.ts (the caller), ./learnerSummaries.ts,
  *   ./resultSemesters.ts, ../../privacy/academicYear.ts, ../../insight/scope/insightPeriod.ts (`osloMidnight`),
  *   ../../infra/prismaClient.ts.
@@ -43,7 +44,7 @@ import { semesterWindows, type SemesterWindow } from './resultSemesters.js';
 
 /** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootTests.ts), for the query. */
 const ROOT_RESULT_VERBS = ['answered', 'completed'];
-/** PRIVACY: Canvas's test students are in no group of the mappe (D-102's amendment of 2026-11-04). */
+/** PRIVACY: Canvas's test students are in no group of the mappe (D-102). */
 const NOT_TEST_USER = { testUser: false } as const;
 
 /**
@@ -98,7 +99,7 @@ export class StoredActivityResults implements ActivityResultsSource {
   ): Promise<ReadonlyMap<string, readonly LearnerAttemptSummary[]>> {
     const ids = [...contentIds];
     if (ids.length === 0) return new Map();
-    // PRIVACY: nothing of today, as insight's views (D-106's amendment of 2026-11-05): no same-day differencing.
+    // PRIVACY: nothing of today, as insight's views (D-106): no same-day differencing.
     const until = osloMidnight(osloDateOf(this.now()));
     const before = { lt: until };
     const span = await this.db.xapiStatement.aggregate({

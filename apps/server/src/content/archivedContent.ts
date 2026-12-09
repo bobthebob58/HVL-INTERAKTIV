@@ -3,8 +3,9 @@
  * removed, and the number of Canvas courses an activity has been opened in.
  *
  * Why: an archived activity leaves every list at once (D-181), so its owner needs one place to find it again and
- *      restore it within 30 days (PROD-016). Before archiving, the «Arkiver» question says how many Canvas courses
- *      will show «Ikkje tilgjengeleg» until a restore, since archiving reaches into courses the teacher may forget.
+ *      restore it within 30 days (PROD-016). Before archiving, the «Arkiver» (Archive) question says how
+ *      many Canvas courses will show «Ikkje tilgjengeleg» (Not available) until a restore, since archiving
+ *      reaches into courses the teacher may forget.
  * Spec: PROD-016
  * Invariants:
  *   - The list holds only the person's own archived activities whose 30 days have not passed (no restore is possible

@@ -89,7 +89,8 @@ export const summaryFields = (row: SummaryRow): Omit<ContentSummary, 'role'> => 
 export async function authoredContent(db: Database, userId: string): Promise<ContentSummary[]> {
   const rows = await db.h5PContent.findMany({
     where: {
-      // WHY: an archived activity leaves the start page's list at once; its owner finds it under «Arkivert» (D-181).
+      // WHY: an archived activity leaves the start page's list at once; its owner finds it under
+      // «Arkivert» (Archived, D-181).
       archivedAt: null,
       OR: [{ ownerUserId: userId }, { collaborators: { some: { userId, role: 'coauthor' } } }],
     },

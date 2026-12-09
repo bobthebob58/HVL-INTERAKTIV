@@ -11,8 +11,9 @@
  *   - Runs only for a launch with the NRPS claim (`namesAndRoles.isAvailable()`) and a course; the course is D-103's
  *     `<platformId>:<contextId>` from the launch's context claim, never ltijs's `LaunchContext.contextId`.
  *   - SECURITY: runs only when the claim's `context_memberships_url` passes D-104's line-item URL rule
- *     (./nrpsServiceUrl.ts, D-106's amendment of 2026-11-04); a refused URL claims no hour, asks for no token, keeps
- *     the old count and is logged with its origin and reason only (`nrps.url-refused`).
+ *     (./nrpsServiceUrl.ts, D-106), so a launch cannot send the token to another host; a refused URL
+ *     claims no hour, asks for no token, keeps the old count and is logged with its origin and reason
+ *     only (`nrps.url-refused`).
  *   - The roster is read as ./nrpsRosterRead.ts reads it: the full Learner role URI, pages of 50 up to
  *     `NRPS_MAX_PAGES`, one new token after a 401, 60 s in all. A course with more pages keeps its old count, and
  *     its fresh mark keeps the hour, so it is not re-read at once.
@@ -93,7 +94,7 @@ export class NrpsLearnerCounter {
     const platformId = course.platformId;
     const refusal = nrpsUrlRefusal(launch, this.deps.urlRules);
     if (refusal) {
-      // SECURITY: no token is asked for and nothing is sent to a host the rules do not allow (D-106's amendment).
+      // SECURITY: no token is asked for and nothing is sent to a host the rules do not allow (D-106).
       logger.warn({ event: 'nrps.url-refused', platformId, ...refusal }, 'NRPS roster URL refused');
       return 'refused';
     }

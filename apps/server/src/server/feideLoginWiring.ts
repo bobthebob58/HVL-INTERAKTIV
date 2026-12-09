@@ -3,7 +3,7 @@
  * login transactions, the account resolver and the role policy (HVL realms, admins, author course groups).
  *
  * Why: the Feide login reads eight configuration variables and four of createApp's shared instances; mapping them
- *      here keeps createApp.ts to the mount order and within the file-size limit (DOC-007) as S5 adds the studio.
+ *      here keeps createApp.ts to the mount order and within the file-size limit (DOC-007) beside the studio.
  * Spec: AUTH-001, AUTH-002, AUTH-003
  * Invariants:
  *   - The redirect URI is `<PUBLIC_BASE_URL>/auth/feide/callback` and the post-logout URI

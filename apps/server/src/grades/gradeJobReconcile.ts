@@ -3,8 +3,8 @@
  * one in: the result whose job write failed after its statements were stored.
  *
  * Why: the xAPI ingestion answers 202 once the statements are stored and hands the rows to the grade enqueuer after;
- *      when that write fails, a resend is skipped as a duplicate, so the result would never reach Canvas (the step-3
- *      security review, finding 4). D-104's amendment of 2026-11-04 reconciles on each worker run: a stopped job
+ *      when that write fails, a resend is skipped as a duplicate, so the result would never reach Canvas.
+ *      So each worker run reconciles (D-104): a stopped job
  *      whose learner has a newer gradable result in the job's activity and course is reopened and takes it in, as the
  *      enqueuer would have done (./gradeJobUpsert.ts). A learner with no job has no `sub` in our records, so their
  *      lost first result waits for their next one, whose send reads every stored result (./storedResultScores.ts).
@@ -26,7 +26,7 @@
 import { Prisma } from '../generated/prisma/client.js';
 import type { Database } from '../infra/prismaClient.js';
 
-/** How far back a run looks for results whose job write failed (D-104's amendment of 2026-11-04). */
+/** How far back a run looks for results whose job write failed (D-104). */
 export const RECONCILE_WINDOW_MS = 15 * 60 * 1000;
 /** How old a result must be before a run reconciles it: the ingestion writes its job within this time. */
 export const RECONCILE_GRACE_MS = 60 * 1000;

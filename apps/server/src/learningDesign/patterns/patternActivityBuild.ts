@@ -3,15 +3,16 @@
  * chosen language: tokens filled, the libraries' localised defaults added, fresh `subContentId`s, and every library
  * the result names checked as installed.
  *
- * Why: D-084 and D-085 create an activity from a pattern on the server. The editor would add the defaults and IDs
- *      when an author opens new content; here nothing passes through the editor's form, so the server does it, in
- *      the order probe P1 settled: texts first (so the defaults never overwrite them), defaults next (which may add
- *      sub-content), then IDs (so added sub-content gets one too).
+ * Why: D-084 and D-085 create an activity from a pattern on the server. The editor would add the defaults and
+ *      IDs when an author opens new content; here nothing passes through the editor's form, so the server
+ *      does it, in the order a test on the real libraries showed is needed (D-084): texts first (so the
+ *      defaults never overwrite them), defaults next (which may add sub-content), then IDs (so added
+ *      sub-content gets one too).
  * Spec: PROD-001, PED-010
  * Invariants:
  *   - Token values are plain text, HTML-escaped in the parameters (sub-content titles included, as H5P's editor
  *     stores text); the activity's title is plain text, stored as written (Lumi checks only that it is one line of
- *     at most 255 characters, and the portal shows it as text); `⟦` and `⟧` stay raw (D-084 amendment).
+ *     at most 255 characters, and the portal shows it as text); `⟦` and `⟧` stay raw (D-084).
  *   - Every library the skeleton names is checked before the defaults run, and every library the completed
  *     parameters name after; a missing one is `MissingPatternLibraryError`, never Lumi's own error.
  *   - The skeleton (frozen content) is never changed; the result shares no object with it.

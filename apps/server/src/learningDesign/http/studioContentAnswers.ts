@@ -12,8 +12,8 @@
  *     answer holds nothing about people (D-089).
  *   - Phase labels and texts come only from the content (PED-001): a renamed label changes every answer.
  *   - `available` is asked per request, since an administrator may install a library at any time (D-085); a pattern
- *     whose availability cannot be told counts as unavailable, so one bad library never fails the overview (D-085
- *     amendment 2026-10-29; PatternCreator logs the cause once).
+ *     whose availability cannot be told counts as unavailable, so one bad library never fails the overview
+ *     (D-085; PatternCreator logs the cause once).
  *   - The guide answer is empty (no nodes, no references) while no guide is written yet.
  * Collaborators: ./studioContentRoutes.ts, ../content/loadStudioContent.ts, ../content/patternAccessors.ts,
  *   ../content/patternProse.ts, ../content/guideContent.ts, ../patterns/PatternCreator.ts,

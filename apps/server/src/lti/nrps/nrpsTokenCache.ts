@@ -5,7 +5,7 @@
  * Why: ltijs keeps a platform's client-credentials token in `LtiAccessToken` until shortly before it expires and
  *      never drops one the platform refuses. Canvas answers 401 both for a token it no longer accepts (revoked, a
  *      rotated developer key) and for a missing scope, so the NRPS read gets one new token after a 401 and gives up
- *      on a second, as the AGS client does (D-104, S6 trap (a)).
+ *      on a second, as the AGS client does (D-104).
  * Spec: LTI-008
  * Invariants:
  *   - Deletes only the row of this platform URL, client ID and exactly ltijs's NRPS scope string; other scopes and

@@ -13,7 +13,7 @@
  *     pattern apart (./activityPatternId.ts, D-202).
  *   - A stored value outside the contract's limits (1–600 whole minutes; 1–200 characters without a line break or
  *     any other control character) is left out, never passed on; an absent value is left out, never `null`.
- *   - The control-character rule is the contract's own (`learnerPurposeSchema`, D-087 amendment 2026-10-29), so a
+ *   - The control-character rule is the contract's own (`learnerPurposeSchema`, D-087), so a
  *     purpose stored before that rule (e.g. with a pasted tab) is left out too: the Canvas page's strict launch
  *     parser (apps/web/src/lti/launchHeader.ts) treats a launch carrying one as no launch at all, so passing it on
  *     would lock every learner out of the activity.

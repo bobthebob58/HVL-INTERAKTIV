@@ -5,8 +5,8 @@
  *
  * Why: DATA-003 deletes `XapiStatement`, `H5PUserData`, `GradeSyncJob` and learner `Identity` rows, then learner `User`
  *      rows without an `Identity` (D-034). D-107 selects the first three by the year stored with each row, never by a
- *      timestamp, and deletes in batched transactions; its amendment of 2026-11-04 fixes the order, the batches and
- *      the accounts a run leaves alone.
+ *      timestamp, and deletes in batched transactions; it also fixes the order, the batches and the
+ *      accounts a run leaves alone.
  * Spec: DATA-003, DATA-002
  * Invariants:
  *   - SPEC-DEVIATION: D-107 — rows go by their stored `academicYear` (every year before the current one), not by "older
@@ -72,8 +72,8 @@ function filtersOf(scope: PurgeScope) {
   return {
     endedYears,
     learnerIdentities: { createdAt: { lt: scope.cutoff }, user: { kind: 'learner' as const } },
-    // WHY: an account made in the current year belongs to it, and the purge leaves the current year alone (D-107
-    //      amendment); `ownedContent` would refuse the delete (Restrict), so an owner is never selected.
+    // WHY: an account made in the current year belongs to it, and the purge leaves the current year
+    //      alone (D-107); `ownedContent` would refuse the delete (Restrict), so an owner is never selected.
     learnerUsers: { ...learnerBefore, identities: { none: {} }, ownedContent: { none: {} } },
     // WHY: before the identities go, an account counts when only identities that will go are left on it.
     learnerUsersAfterIdentities: {
@@ -121,7 +121,7 @@ async function inBatches(
     add(count);
     if (ids.length < PURGE_BATCH_SIZE) return;
     // WHY: a batch whose rows another writer took (an activity deleted, a state reset, a second run) deletes fewer or
-    //      none; stopping there would leave the rest a year under a completed audit (D-107 amendment, step 5 review).
+    //      none; stopping there would leave the rest a year under a completed audit (D-107).
     const page = [...ids].sort().join(',');
     if (count === 0 && page === stalled) throw new Error('the yearly purge made no progress on a table');
     stalled = count === 0 ? page : undefined;
@@ -145,7 +145,7 @@ export async function deletePurgeRows(
   const where = filtersOf(scope);
   const page = { select: { id: true }, take: PURGE_BATCH_SIZE } as const;
   // SECURITY: each delete repeats its page's filter, so a row that stopped matching after the page was read stays: a
-  //           learner a login made staff meanwhile keeps their identity (D-107 amendment, second step 5 review).
+  //           learner a login made staff meanwhile keeps their identity (D-107).
   const ofYears = (ids: string[]) => ({ where: { id: { in: ids }, ...where.endedYears } });
   await inBatches(
     () => db.gradeSyncJob.findMany({ where: where.endedYears, ...page }),

@@ -5,7 +5,7 @@
  *      The folder must hold exactly the packages that `SHA256SUMS` lists; every hash is checked before
  *      anything is installed, so one wrong or extra file stops the whole run with nothing changed. A hash proves
  *      only that a package is the one listed, so its library files are also scanned for a build machine's
- *      secrets (D-110 amendment of 2026-11-06).
+ *      secrets (D-110).
  * Spec: H5P-003, H5P-011
  * Invariants:
  *   - An unlisted `.h5p` file, a listed but missing file, any hash mismatch, an unsafe archive or a library file

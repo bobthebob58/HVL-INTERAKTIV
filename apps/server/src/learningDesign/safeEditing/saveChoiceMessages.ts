@@ -4,8 +4,9 @@
  *
  * Why: PROD-013 and D-093: the dialog warns that structural changes (adding, removing or reordering questions or
  *      options) reset learners' saved progress and that rewording an option changes what saved choices mean, and
- *      offers «Avbryt», «Nullstill framgangen og lagre» and, in the portal, «Lagre som ny versjon». Canvas offers
- *      reset or cancel only, with a pointer to the portal (D-098). The editor page's boot script
+ *      offers «Avbryt» (Cancel), «Nullstill framgangen og lagre» (Reset progress and save) and, in the
+ *      portal, «Lagre som ny versjon» (Save as a new version). Canvas offers reset or cancel only, with a
+ *      pointer to the portal (D-098). The editor page's boot script
  *      (../../h5p/render/client/editorSaveChoice.js) reads these from the page's config block, so every text comes
  *      from the locale files (DOC-009) and the two variants cannot drift apart.
  * Spec: PROD-013, PROD-012

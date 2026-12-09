@@ -2,12 +2,12 @@
  * insightRoutes — `GET /api/content/:contentId/insight` (one view), `…/insight/contexts` (the contexts to choose
  * from), `…/insight/export` (the same view as CSV) and `…/insight/findings` (the validator's findings).
  *
- * Why: the Innsikt tab on the activity page and in the Canvas view `/app/play` (D-101) reads these routes; who may
- *      see which context is INS-007 as D-106 amends it (./insightAccess.ts); every view and download is audited
- *      (DATA-007, ./insightAudit.ts); the CSV carries the same suppression (INS-009, ./insightCsvText.ts); the
- *      findings are INS-010's. The shapes are the contract's (`INSIGHT_ROUTES`). Another site, or an image an author
- *      points here, must not be able to write that audit trail as a signed-in teacher (D-106's amendment of
- *      2026-11-05).
+ * Why: the Innsikt (Insight) tab on the activity page and in the Canvas view `/app/play` (D-101) reads these
+ *      routes; who may see which context is INS-007 with D-106's rules (./insightAccess.ts); every view and
+ *      download is audited (DATA-007, ./insightAudit.ts); the CSV carries the same suppression (INS-009,
+ *      ./insightCsvText.ts); the findings are INS-010's. The shapes are the contract's (`INSIGHT_ROUTES`).
+ *      Another site, or an image an author points here, must not be able to write that audit trail as a
+ *      signed-in teacher (D-106).
  * Spec: INS-001, INS-006, INS-007, INS-009, INS-010, PROD-010, DATA-007, DOC-012
  * Auth: either — a portal session or an ltik as `Authorization: Bearer` (LTI-003); `requestPrincipal` checks both
  *   before this router. Every route is a GET and takes no CSRF token (D-057); instead, a request that is not a
@@ -70,8 +70,7 @@ export const INSIGHT_PATH = '/content/:contentId/insight';
 // author points at this URL in an activity our player shows. Our pages only `fetch` these routes from their own
 // origin, and each such fetch carries a header that a navigation, a form, an image or a frame cannot add, nor
 // another origin's script without a CORS grant `/api` never gives. So the header is required, which holds in a
-// browser that sends no fetch metadata too (D-146), and fetch metadata, where sent, must agree (D-106, amended
-// 2026-11-05).
+// browser that sends no fetch metadata too (D-146), and fetch metadata, where sent, must agree (D-106).
 const isOwnPageFetch = (req: Request): boolean => {
   const site = req.get('sec-fetch-site');
   const mode = req.get('sec-fetch-mode');

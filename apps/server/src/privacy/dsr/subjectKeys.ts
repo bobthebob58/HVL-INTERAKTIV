@@ -9,7 +9,8 @@
  * Invariants:
  *   - One key per (configured year, identifier), made by `deriveLearnerKey` at a moment inside that academic year, so
  *     it is exactly the key a login or launch in that year made.
- *   - No configured secret → `NoPseudonymSecretsError`, before any database read (D-108's amendment).
+ *   - No configured secret → `NoPseudonymSecretsError`, before any database read (D-108):
+ *     without a secret no key can be made, so the search would wrongly find nothing.
  *   - PRIVACY: keys and hashes stay in memory; the identifiers are never part of the result (DATA-002).
  * Collaborators: ../deriveLearnerKey.ts, ../academicYear.ts, ../../auth/identity/subjectSources.ts,
  *   ../../security/keys/IdentityHasher.ts, ./dataSubject.ts, ./subjectRows.ts.

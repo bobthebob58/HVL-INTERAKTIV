@@ -1,11 +1,12 @@
 /**
- * studioServices — builds the læringsdesign studio's services (S5) once, from the connected clients, the H5P editor
- * and the studio content loaded at start-up, and closes those that hold a resource at shutdown.
+ * studioServices — builds the læringsdesign (learning design) studio's services once, from the connected
+ * clients, the H5P editor and the studio content loaded at start-up, and closes those that hold a resource at
+ * shutdown.
  *
- * Why: the studio's `/api` routes (../http/api/studioRouter.ts), the editor's «Lagre som ny versjon» route and
- *      main.ts's shutdown need the same instances, built one way. Building them here keeps createApp.ts to the mount
- *      order, and gives each studio service one place: a field in `StudioServices` and its construction in
- *      `createStudioServices`.
+ * Why: the studio's `/api` routes (../http/api/studioRouter.ts), the editor's «Lagre som ny versjon»
+ *      ("Save as new version") route and main.ts's shutdown need the same instances, built one way. Building
+ *      them here keeps createApp.ts to the mount order, and gives each studio service one place: a field in
+ *      `StudioServices` and its construction in `createStudioServices`.
  * Spec: PED-001, PROD-007, PROD-013
  * Invariants:
  *   - Built once per app, so every route shares one instance of each service (the PDF renderer's one browser and
@@ -59,7 +60,10 @@ export interface StudioServiceInputs {
   readonly access: ContentAccessRepository;
   /** The login's identity hasher: an exact Feide ID search finds the account by its hash (D-090). */
   readonly hasher: IdentityHasher;
-  /** The publish flow's database, validator and clock: the mappe shows each activity's findings (D-094). */
+  /**
+   * The publish flow's database, validator and clock: the mappe (pedagogisk mappe, the teacher's teaching
+   * portfolio) shows each activity's findings (D-094).
+   */
   readonly publishing: PublishingDeps;
 }
 
@@ -70,7 +74,10 @@ export interface StudioServiceInputs {
 export interface StudioServices {
   /** The studio content from `content/` (D-082): phases, references, guide, patterns and the mappe template. */
   readonly content: StudioContent;
-  /** Copies activities: «Lag ein kopi» (D-092) and the editor's «Lagre som ny versjon» (D-093). */
+  /**
+   * Copies activities: «Lag ein kopi» ("Make a copy", D-092) and the editor's «Lagre som ny versjon»
+   * ("Save as new version", D-093).
+   */
   readonly duplicator: ContentDuplicator;
   /**
    * Creates an activity from a pattern, with its metadata, in one request, and says which can be (D-085); a skeleton
@@ -114,7 +121,7 @@ export function createStudioServices(inputs: StudioServiceInputs): StudioService
   return Object.freeze({
     content: inputs.studioContent,
     duplicator: new ContentDuplicator({ db, editor: inputs.h5p.editor, access }),
-    // WHY: a skeleton that cannot be built is logged once, so an administrator learns of it (D-085 amendment).
+    // WHY: a skeleton that cannot be built is logged once, so an administrator learns of it (D-085).
     patternCreator: new PatternCreator({
       db,
       editor: inputs.h5p.editor,

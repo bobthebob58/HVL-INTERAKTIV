@@ -1,17 +1,17 @@
 /**
  * yearSnapshotInputs — reads what the yearly purge's snapshots are computed from: the ended years and activities that
  * have stored statements, and, for one activity and one stored year, each learner's places per semester and their root
- * results, in the shapes the pedagogisk mappe's group rules take.
+ * results, in the shapes that the group rules of the pedagogisk mappe (teaching portfolio) take.
  *
  * Why: D-107 writes the ended year's `InsightSnapshot` rows before anything is deleted, with the values the mappe
- *      shows, under the mappe's rules (D-095 and its amendment of 2026-11-04). The mappe's own source reads every year
+ *      shows, under the mappe's rules (D-095). The mappe's own source reads every year
  *      of chosen activities; the purge reads exactly the rows it is about to delete (by their stored year), one
  *      activity at a time, so a large year is never held in memory at once.
  * Spec: DATA-003, MAPPE-003
  * Invariants:
  *   - Rows are selected by their stored `academicYear`, as the deletion selects them (./purgeTables.ts), except that
- *     rows of Canvas's test student (`testUser`) are never read, as the mappe never reads them (D-102's amendment of
- *     2026-11-04); the deletion still takes them.
+ *     rows of Canvas's test student (`testUser`) are never read, as the mappe never reads them (D-102);
+ *     the deletion still takes them.
  *   - The presences and results mean what the mappe's do (../../learningDesign/mappe/storedActivityResults.ts): a
  *     learner is present in a place (context, version) and semester with any stored statement; results are the root
  *     `answered` and `completed` rows in stored order (timestamp, then ID).
@@ -27,7 +27,7 @@ import { semesterWindows } from '../../learningDesign/mappe/resultSemesters.js';
 
 /** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootTests.ts), for the query. */
 const ROOT_RESULT_VERBS = ['answered', 'completed'];
-/** PRIVACY: Canvas's test students are in no snapshot, as in no group of the mappe (D-102's amendment of 2026-11-04). */
+/** PRIVACY: Canvas's test students are in no snapshot, as in no group of the mappe (D-102). */
 const NOT_TEST_USER = { testUser: false } as const;
 
 /** What one activity's snapshots for one year are computed from. */
