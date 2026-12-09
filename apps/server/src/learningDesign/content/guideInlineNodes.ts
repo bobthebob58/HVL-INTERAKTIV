@@ -14,7 +14,7 @@
  *     (spaces alone count as none).
  *   - A citation `[@key]` becomes a citation node and is recorded with its line, for the reference check.
  *   - Lines: the inline token's first line plus the line breaks before a child. A link whose address or title
- *     spans lines leaves no break token, so such a link is refused (D-083 amendment).
+ *     spans lines leaves no break token, so such a link is refused (D-083).
  * Collaborators: ./guideBlockNodes.ts (the caller), ./guideMarkdownParser.ts, ./referencesContent.ts
  *   (`REFERENCE_KEY_PATTERN`), @hvl-interaktiv/api-contract (the node types).
  * Tests: apps/server/test/learningDesign/content/guideMarkdownTree.test.ts,

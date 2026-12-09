@@ -3,7 +3,7 @@
  * runs the PDF availability probe, then prints one sample pedagogisk mappe through the export's own HTML and renderer.
  *
  * Why: the image's smoke test must show that the mappe PDF prints inside the container with Chromium's sandbox on and
- *      with æ, ø and å embedded (MAPPE-004, D-096, D-110 amendment of 2026-11-05). It runs the same `mappeHtml` and
+ *      with æ, ø and å embedded (MAPPE-004, D-096, D-110). It runs the same `mappeHtml` and
  *      `PdfRenderer` an export runs, with a fixed Nynorsk sample instead of a person's activities, so it needs no
  *      database, login or content.
  * Spec: MAPPE-004

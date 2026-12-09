@@ -13,7 +13,7 @@
  *     characters and plain: `<` and `>` are refused, because the editor
  *     writes labels, descriptions and library strings into its page as HTML. HVL's own texts (nn, nb and the
  *     guidance) may not hold `"` either: libraries put texts into double-quoted attributes, and a default reaches the
- *     page unescaped (D-111 amendment of 2026-11-05, review). `en` may, since H5P's English labels do and it is
+ *     page unescaped (D-111). `en` may, because H5P's English labels do and it is
  *     never shown.
  *   - An entry gives `en` (the library's English text) and the text in its file's language, nothing else; the text
  *     holds exactly the placeholders of `en` (`@score`, `:num`), each as often, so the library fills them in.

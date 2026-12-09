@@ -3,7 +3,7 @@
  * process's shared Chromium, within the PDF slots and a time limit.
  *
  * Why: MAPPE-004 asks for a PDF with a structure tree, an outline, the document language, a title and real text;
- *      Chromium's `page.pdf({ tagged, outline })` makes one from semantic HTML (D-096, probe P4). Author text ends up
+ *      Chromium's `page.pdf({ tagged, outline })` makes one from semantic HTML (D-096). Author text ends up
  *      in that HTML, so each export runs with JavaScript off, offline, and with every request aborted.
  * Spec: MAPPE-004, MAPPE-003
  * Invariants:
@@ -12,8 +12,7 @@
  *     (waiting at most one time limit for it, so a hung browser cannot keep a slot taken).
  *   - One time limit covers opening the context, loading and printing; a context that opens after it is closed at
  *     once. A browser that fails to open a context, or does not open or close one within the limit, is discarded,
- *     so the next export starts a new one; an export that is only slow to print keeps it (D-096 S5 review
- *     amendment).
+ *     so the next export starts a new one; an export that is only slow to print keeps it (D-096).
  *   - At most `PDF_MAX_CONCURRENCY` exports per process and one per person; otherwise 503 `hvl:pdf-busy` at once.
  *   - No browser (none installed, or it will not start) or an export over the time limit: 503
  *     `hvl:pdf-unavailable`; the Markdown export always works. The log line names no person and no content.
@@ -102,7 +101,7 @@ export class PdfRenderer {
       );
     });
     // WHY: the limit starts before the context opens: a browser that stalls while it stays connected never answers
-    // `newContext`, and an export waiting for it would keep its slot for good (D-096 S5 review amendment).
+    // `newContext`, and an export waiting for it would keep its slot for good (D-096).
     const opening = browser.newContext({ javaScriptEnabled: false, offline: true });
     let context: BrowserContext;
     try {

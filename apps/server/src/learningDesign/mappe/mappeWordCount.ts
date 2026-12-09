@@ -2,9 +2,9 @@
  * mappeWordCount — counts the words of rendered pedagogisk mappe Markdown as a reader sees them, and the items of
  * the suggested attachment list.
  *
- * Why: HVL limits Del 1 to 7 500 words without the references (MAPPE-002, D-094), and the page announces the count
- *      from the preview. Counting the Markdown source would count `**`, `|` and `#`; counting what markdown-it reads as
- *      text counts what the teacher will see in the PDF.
+ * Why: HVL limits Del 1 (Part 1 of the portfolio) to 7 500 words without the references (MAPPE-002, D-094),
+ *      and the page announces the count from the preview. Counting the Markdown source would count `**`, `|`
+ *      and `#`; counting what markdown-it reads as text counts what the teacher will see in the PDF.
  * Spec: MAPPE-002
  * Invariants:
  *   - A word is a run of characters between spaces or line breaks that holds at least one letter or digit, as a word

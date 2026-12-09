@@ -3,7 +3,7 @@
  * listing first, with the learning-design fields colleagues need to choose one.
  *
  * Why: PROD-007 lets colleagues find activities to copy and adapt. D-091 shows each with its title, type, phase,
- *      purpose, minutes, outcomes and the owner's name, to HVL staff authors only (as amended, never a student
+ *      purpose, minutes, outcomes and the owner's name, to HVL staff authors only (never a student
  *      author, a learner or a Canvas launch).
  * Spec: PROD-007, PROD-016, PED-030, PED-032, DATA-002
  * Invariants:
@@ -17,7 +17,7 @@
  *     out); the activity's language goes with it, so the page can mark it with `lang`.
  *   - PRIVACY: only listings whose owner is findable staff now (`findableStaffWhere`: an eligible Feide login in the
  *     last 13 months, D-090) are read, so the name of someone who has left HVL, or became a student author, stops
- *     showing to colleagues without anyone unlisting (D-091 amendment 2026-10-29). Their listing returns at their
+ *     showing to colleagues without anyone unlisting (D-091). Their listing returns at their
  *     next eligible login.
  *   - At most `BANK_LIST_MAX_ENTRIES` entries, newest listing first (ties by ID, so the order is stable).
  * Collaborators: ./contentBank.ts (`BANK_VISIBILITIES`), ./staffEligibility.ts, ../../h5p/permissions/contentRules.ts,

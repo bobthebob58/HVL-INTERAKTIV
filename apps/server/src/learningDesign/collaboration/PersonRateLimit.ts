@@ -2,7 +2,7 @@
  * PersonRateLimit — a fixed window per person, counted in Redis: how many times one account may do something costly
  * (search HVL staff names, copy an activity) in a short time.
  *
- * Why: the people search (D-090) and copying (D-092 amendment 2026-10-29) each need a per-person limit that every
+ * Why: the people search (D-090) and copying (D-092) each need a per-person limit that every
  *      server node shares. One counter keeps their behaviour the same: the window, the expiry and the `Retry-After`.
  * Spec: PROD-007, DATA-002
  * Invariants:

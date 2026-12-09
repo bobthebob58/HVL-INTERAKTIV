@@ -4,7 +4,7 @@
  * field with its length limit, and each key the semantics do not define.
  *
  * Why: a skeleton is refused by the editor's save path when a sub-content names a version its field does not offer,
- *      and Lumi clips a text longer than its field's `maxLength` (D-084 amendment). A key the semantics do not
+ *      and Lumi clips a text longer than its field's `maxLength` (D-084). A key the semantics do not
  *      define is kept but never read, so a misspelt `enableRetry` would silently leave a formative switch at the
  *      library's default (PROD-009). The content check finds all three before a pattern reaches an author; the
  *      loader is synchronous, so this walk is too.

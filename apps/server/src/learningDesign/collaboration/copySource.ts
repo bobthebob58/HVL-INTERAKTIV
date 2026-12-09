@@ -2,8 +2,9 @@
  * copySource — reads the activity a copy is made from, and the h5p.json the copy is saved with.
  *
  * Why: the copy is saved as a new activity of the source's own main library version, with the source's h5p.json,
- *      so its title, licence, authors and languages travel with it (D-092). «Lagre som ny versjon» (D-093) saves the
- *      editor's metadata instead, but the editor may leave out the languages, which h5p.json must keep.
+ *      so its title, licence, authors and languages travel with it (D-092). «Lagre som ny versjon» (Save as a new
+ *      version, D-093) saves the editor's metadata instead, but the editor may leave out the languages, which
+ *      h5p.json must keep.
  * Spec: PROD-007, PROD-013
  * Invariants:
  *   - Everything is read through Lumi's content manager, so our permission system checks View on the source.

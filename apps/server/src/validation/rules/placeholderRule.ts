@@ -7,8 +7,8 @@
  *      or an English error message shown to students instead of the activity is a real defect, so each is an error.
  * Spec: PROD-001, UD-020
  * Invariants:
- *   - Severity error: publishing needs a fix or an acknowledgement with a reason, as for every error (D-074,
- *     unchanged); one finding per field, at the field's path for «Gå til feltet».
+ *   - Severity error: publishing needs a fix or an acknowledgement with a reason, as for every error (D-074);
+ *     one finding per field, at the field's path for «Gå til feltet» (Go to the field).
  *   - Guidance: every string of the parameters, label groups included, and the titles of the activity and of each
  *     sub-content (../guidanceMarkers.ts); a lone `⟦` or `⟧` counts.
  *   - Media: an InteractiveVideo without a video and an ImageHotspots without a background image, also as

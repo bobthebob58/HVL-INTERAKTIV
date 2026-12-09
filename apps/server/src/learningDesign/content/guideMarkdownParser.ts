@@ -2,9 +2,9 @@
  * guideMarkdownParser — the markdown-it parser the guide's node builder reads tokens from, the check of a link's
  * target, and the problems of reference definitions, which leave no token of their own.
  *
- * Why: D-083 (amendment of 2026-10-28, probe P5) parses the guide with `html: true` so raw HTML shows up as tokens the
- *      builder can refuse by line, lets every link through markdown-it so the builder's own check names the line of
- *      a bad one, and refuses reference definitions, which would silently turn a citation `[@key]` into a link.
+ * Why: the guide is parsed with `html: true` so raw HTML shows up as tokens the builder can refuse by line
+ *      (D-083). Every link goes through markdown-it so the builder's own check names the line of a bad one,
+ *      and reference definitions are refused, as they would silently turn a citation `[@key]` into a link.
  * Spec: PED-002
  * Invariants:
  *   - A fresh parser per document (markdown-it keeps rule state); only `parse` is ever called, never `render`, so
@@ -33,7 +33,7 @@ export interface GuideParseEnv {
 }
 
 /**
- * A new parser with the guide's options (D-083 amendment).
+ * A fresh parser with the guide's options: raw HTML kept as tokens so it can be refused by line (D-083).
  * @returns The parser; use it for one document.
  * @spec PED-002
  */

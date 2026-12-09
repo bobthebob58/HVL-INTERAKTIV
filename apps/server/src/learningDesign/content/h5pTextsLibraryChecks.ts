@@ -6,7 +6,7 @@
  * Why: the overlay skips an entry the library no longer matches, so a library update never shows a stale
  *      translation (D-111); this check makes the skip visible before a merge, naming the file, line and key, so ALU
  *      updates the text instead of losing it silently. The server's start-up has no installed library folder to read
- *      and does not run it (as for the pattern skeletons, D-084 amendment).
+ *      and does not run it (as for the pattern skeletons, D-084).
  * Spec: H5P-008, H5P-010
  * Invariants:
  *   - Reads only through the catalogue (`semanticsOf`, `languageFileOf`); never changes anything.

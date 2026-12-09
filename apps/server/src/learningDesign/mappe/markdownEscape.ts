@@ -18,7 +18,7 @@
  *   - Blank text gives '', and so does a missing value in Mustache: a template must not need a value to be
  *     non-empty for its own syntax to hold (`**{{x}}**` alone on a line becomes a thematic break when x is blank).
  * Collaborators: the mappe renderer passes `escapeMarkdownValue` to `Mustache.render` as the per-render `escape`
- *   option (probe P5 shows the call).
+ *   option (see the call in ./mappeRender.ts).
  * Tests: apps/server/test/learningDesign/mappe/markdownEscape.test.ts,
  *   apps/server/test/learningDesign/mappe/mustacheTemplateTags.test.ts
  */

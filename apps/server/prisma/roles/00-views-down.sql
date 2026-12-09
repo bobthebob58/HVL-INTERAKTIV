@@ -3,7 +3,7 @@
 --
 -- Why: PostgreSQL refuses a migration that retypes or drops a column a view reads (SQLSTATE 0A000, 2BP01). The
 --      development database and CI have no views, so such a migration would fail first in a production deployment
---      (D-109 amendment of 2026-11-05). The views hold no data, so dropping them loses nothing; analysts miss them only
+--      (D-109). The views hold no data, so dropping them loses nothing; analysts miss them only
 --      while the deployment runs.
 -- Spec: DATA-010
 -- Invariants:

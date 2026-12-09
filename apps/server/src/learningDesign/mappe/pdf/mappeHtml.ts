@@ -5,11 +5,11 @@
  * Why: MAPPE-004 asks for a PDF with document language, a title, a heading outline and real text, from the same
  *      semantic HTML (D-096). Chromium tags the PDF from the HTML's elements, so the HTML must already be accessible:
  *      markdown-it writes no `scope`, so header cells get `scope="col"` and the first cell of each body row becomes a
- *      row header with `scope="row"` (D-096 probe amendment).
+ *      row header with `scope="row"` (D-096).
  * Spec: MAPPE-004
  * Invariants:
  *   - A fresh markdown-it with `html: false` (raw HTML stays text) and the image rule off: the document holds no
- *     image, since even an aborted one paints a placeholder box (D-096 probe amendment).
+ *     image, since even an aborted one paints a placeholder box (D-096).
  *   - `lang` is the portfolio's language; the `<title>` is HTML-escaped, so a title can never close the element.
  *   - The style uses only the HVL design tokens: the body-font stack (Liberation Serif where Georgia is missing),
  *     line height 1.5, left-aligned text, colours from the palette (CLAUDE.md §1).
@@ -26,9 +26,9 @@ import type { Locale } from '../../../i18n/translate.js';
 const markdown = new MarkdownIt({ html: false, linkify: false, typographer: false }).disable(['image']);
 
 // A11Y: WCAG 1.4.8 and HVL's rules: line height 1.5, left-aligned, never justified; underline only on links.
-// WHY: Chromium's tagged-PDF outline drops the space where a heading wraps («emneom»; 141 and 159); `pre-wrap` on the
-// headings keeps it, and a one-line Markdown heading renders the same (D-096 amendment 2026-10-29 on wrapped
-// headings).
+// WHY: Chromium's tagged-PDF outline drops the space where a heading wraps, so a screen reader's bookmark
+// list runs the two words together («emne om» becomes «emneom»); `pre-wrap` on the headings keeps the space,
+// and a one-line Markdown heading renders the same (D-096).
 const STYLE = `@page { size: A4; margin: 20mm 18mm; }
 body { font-family: ${tokens.font.body.value}; line-height: ${tokens.lineHeight.body.value}; color: ${tokens.color.ink.value}; text-align: left; }
 h1, h2, h3, h4, h5, h6, th { font-family: ${tokens.font.ui.value}; color: ${tokens.color['primary-dark'].value}; line-height: 1.25; }

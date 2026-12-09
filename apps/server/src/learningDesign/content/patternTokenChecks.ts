@@ -6,7 +6,7 @@
  * Why: a skeleton's texts come from `pattern.yaml` (D-084). A token without a text would reach authors as
  *      `{{name}}`, an unused text is a forgotten edit, Lumi refuses a title over 255 characters, and Blanks and
  *      DragText read `:` inside `*…*` as a tip and `/` as an alternative answer, which would split a guidance
- *      marker `⟦…⟧` (D-084 amendment). Each must stop `content:check` with the file and the key.
+ *      marker `⟦…⟧` (D-084). Each must stop `content:check` with the file and the key.
  * Spec: PED-010, PED-011
  * Invariants:
  *   - Only own keys of `texts` count: a token named like an object member (`constructor`) has no text.

@@ -4,7 +4,7 @@
  * Why: a pattern whose library is missing is shown as unavailable and answers 409 `hvl:pattern-unavailable`
  *      (D-085). "Missing" covers every library the completed skeleton names, not only the main one: the semantics
  *      defaults add libraries (InteractiveVideo's summary brings H5P.Summary), and without this check Lumi's own
- *      error would answer 500 (D-085 amendment, probe P1).
+ *      error would answer 500 (D-085).
  * Spec: PROD-001, PED-010
  * Invariants:
  *   - A library is named by a `library` string of the form `H5P.Name x.y` (sub-content, as content.json writes it)

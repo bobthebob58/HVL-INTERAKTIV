@@ -1,13 +1,13 @@
 /**
  * mappeValuePlaces — decides whether a value tag (`{{name}}`) stands where the Markdown escaper keeps a teacher's
- * text as text, or in one of the places probe P5 showed it cannot.
+ * text as text, or in one of the places the probe P5 tests show it cannot.
  *
  * Why: the escaper (../mappe/markdownEscape.ts) is safe in inline positions only: line starts, after a heading, list
- *      or quote marker, mid-line, table cells and link text. D-094's probe amendment therefore has the loader refuse
+ *      or quote marker, mid-line, table cells and link text. The loader therefore refuses (D-094)
  *      a value inside backticks (a backtick in the value would close the code span), straight after `](` or anywhere
  *      in a link destination (the escapes are not undone there), straight after a backslash (it would escape the
  *      value's first character), and at the start of a line that follows a table header (the line could become the
- *      table's delimiter row). D-094's amendment of 2026-10-29 on how the template is built adds two more:
+ *      table's delimiter row). Two more places are refused for the same reason:
  *      straight after `<` (raw HTML or an autolink) and straight after `]` (a value starting with `(` would make the
  *      brackets a link).
  * Spec: MAPPE-002
@@ -15,7 +15,7 @@
  *   - Pure: reads the cleaned template text (comments already removed, same lines as the file) and an offset.
  *   - Errs on the side of refusing: a code span and a link destination are tracked from the start of their
  *     paragraph, as CommonMark lets both run across lines (a destination may start on the line after `](` or `]:`,
- *     D-094 S5 review amendment), and only a line of spaces and tabs ends a paragraph; a `](` stays open until the
+ *     D-094), and only a line of spaces and tabs ends a paragraph; a `](` stays open until the
  *     `)` that balances it; a value in a paragraph with a link reference definition (also one in a block quote or a
  *     list item, or with an escaped bracket in its label) is refused; and any fenced block counts as code.
  * Collaborators: ./mappeTemplateTags.ts (calls it for every value tag).

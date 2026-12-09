@@ -1,11 +1,12 @@
 /**
- * activityResults — where the pedagogisk mappe gets learner results from (`ActivityResultsSource`) and the aggregates
- * an export may show, with the minimum group size applied.
+ * activityResults — where the pedagogisk mappe (the teaching portfolio an author exports) gets learner
+ * results from (`ActivityResultsSource`) and the aggregates an export may show, with the minimum group size
+ * applied.
  *
  * Why: MAPPE-002 shows per activity the participants, the completion rate, the median attempts and the change from
- *      first to last attempt, as anonymised aggregates (MAPPE-003). From S6 the source reads the stored learning data
- *      (./storedActivityResults.ts, D-095); S5's source, which had none, is gone, and this module turns whatever a
- *      source hands over into the figures an export may show. The mappe adds up groups that insight shows one at a
+ *      first to last attempt, as anonymised aggregates (MAPPE-003). The source reads the stored learning data
+ *      (./storedActivityResults.ts, D-095), and this module turns whatever a source hands over into the
+ *      figures an export may show. The mappe adds up groups that insight shows one at a
  *      time (D-106), so its totals must not let a value insight hides be worked out (INS-006).
  * Spec: MAPPE-003, MAPPE-002, INS-006
  * Invariants:
@@ -48,7 +49,7 @@ export interface LearnerAttemptSummary {
   readonly lastScore: number | null;
 }
 
-/** Where learner results come from (D-095): the stored learning data from S6 (./storedActivityResults.ts). */
+/** Where learner results come from (D-095): the stored learning data (./storedActivityResults.ts). */
 export interface ActivityResultsSource {
   /**
    * The learners' summaries per activity.

@@ -2,10 +2,12 @@
  * studioPrincipal — the sign-in check of the studio's signed-in areas: a portal author, that is, a person signed in
  * with Feide (not through a Canvas launch) who may author.
  *
- * Why: the pattern, learning-design, collaboration and mappe areas are portal routes (`auth: 'portal'`, D-089), and
- *      the Canvas side of the studio waits for S6 (D-098). The authentication middleware accepts an ltik on every
- *      `/api` route, so `requirePrincipal` alone would let an LTI principal in; one check keeps the four areas'
- *      answers the same.
+ * Why: the pattern, learning-design, collaboration and mappe areas are portal routes (`auth: 'portal'`,
+ *      D-089) for authors signed in with Feide; a Canvas launch is not a signed-in HVL member (D-098). From
+ *      Canvas a teacher reaches them through «Lag ny aktivitet» (Create a new activity), which opens the portal
+ *      in a new tab (D-201). The authentication middleware accepts an ltik on every `/api` route, so
+ *      `requirePrincipal` alone would let an LTI principal in; one check keeps the four areas' answers the
+ *      same.
  * Spec: AUTH-003, PED-030, PROD-001, PROD-007, MAPPE-001
  * Invariants:
  *   - Signed out, or signed in through an LTI launch: 401 `hvl:unauthenticated`, the answer every signed-in route
@@ -36,7 +38,7 @@ export type PortalPrincipal = Principal & { readonly mode: 'portal' };
  */
 export function requirePortalAuthor(res: Response): PortalPrincipal {
   const principal = requirePrincipal(res);
-  // SECURITY: the Canvas side of the studio waits for S6 (D-098); an LTI principal is not signed in to the portal.
+  // SECURITY: the studio is portal-only (D-098); an LTI principal is not signed in to the portal.
   if (principal.mode !== 'portal') throw authError('hvl:unauthenticated');
   if (!canAuthor(principal)) throw new HttpError(403, 'error.forbidden');
   return principal as PortalPrincipal;

@@ -5,9 +5,9 @@
  *
  * Why: the editor offers each type in its newest installed minor version, and the sub-content policy refuses a
  *      version a field does not list (BranchingScenario 1.10 offers CoursePresentation 1.27, not 1.28). Lumi clips a
- *      text to its field's `maxLength` after escaping, so a long Bokmål text would be cut silently (D-084
- *      amendment). H5P keeps a key its semantics do not define but never reads it, so a misspelt
- *      `enableSolutionsButton` would leave a formative switch at the library's default unseen (PROD-009).
+ *      text to its field's `maxLength` after escaping, so a long Bokmål text would be cut silently (D-084).
+ *      H5P keeps a key its semantics do not define but never reads it, so a misspelt `enableSolutionsButton`
+ *      would leave a formative switch at the library's default unseen (PROD-009).
  *      `content:check` finds all of these before a pattern reaches an author.
  * Spec: PED-010, PED-011, PROD-009
  * Invariants:

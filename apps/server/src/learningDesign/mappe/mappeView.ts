@@ -2,7 +2,7 @@
  * mappeView — the whole view a pedagogisk mappe template is rendered with: the top-level values, the selected
  * activities and the course overview, all as text in the portfolio's language.
  *
- * Why: D-094 renders the portfolio from the template with Mustache; its probe amendment wants a view in which every
+ * Why: D-094 renders the portfolio from the template with Mustache, from a view in which every
  *      key exists and every value is already text. The course overview (`{{#emneoversikt}}`) gives criterion 1.1
  *      the courses and activities per phase from the author's own work, with no learner data (MAPPE-002).
  * Spec: MAPPE-002, MAPPE-003, PED-001
@@ -42,9 +42,9 @@ export interface MappeViewInputs {
   readonly now: Date;
   /** The phases in the content's order. */
   readonly phases: readonly MappePhaseLabel[];
-  /** Whether results are recorded at all (false in S5, D-095). */
+  /** Whether the results source has any results at all; if not, the export says so (D-095). */
   readonly resultsRecorded: boolean;
-  /** The Del 1 word count to show (0 on the first of the two renders, ./mappeRender.ts). */
+  /** The word count of Del 1 (Part 1 of the portfolio) to show (0 on the first render, ./mappeRender.ts). */
   readonly words: number;
 }
 

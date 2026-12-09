@@ -1,7 +1,7 @@
 /**
  * mappeRender — renders a loaded pedagogisk mappe template with a view: each text segment through Mustache with the
- * Markdown escaper, each block marker replaced by the server's block, and Del 1's words and the suggested attachments
- * counted between their markers.
+ * Markdown escaper, each block marker replaced by the server's block, and the words of Del 1 (Part 1 of the
+ * portfolio) and the suggested attachments counted between their markers.
  *
  * Why: D-094 renders the portfolio with Mustache 4.2.0 and a Markdown escaper, so a title such as `# x` or `[a](b)`
  *      stays text, and counts Del 1 without the reader's guide and the references. The count appears inside Del 1
@@ -9,9 +9,9 @@
  *      word however many digits it has (./mappeWordCount.ts), so the second render has the same count.
  * Spec: MAPPE-002
  * Invariants:
- *   - `Mustache.render(source, view, undefined, { escape, tags })` exactly as probe P5 found safe: the escape and
- *     the delimiters are per call, `Mustache.escape` and `Mustache.tags` are never assigned, and no partials map is
- *     passed (`{}` would resolve prototype names).
+ *   - `Mustache.render(source, view, undefined, { escape, tags })`, the call shape that keeps the escape and
+ *     the delimiters per call, so no global Mustache setting applies: `Mustache.escape` and `Mustache.tags`
+ *     are never assigned, and no partials map is passed (`{}` would resolve prototype names).
  *   - The blocks are never part of a counted part, wherever their markers stand.
  *   - The output has no run of more than one blank line and ends with one line break.
  * Collaborators: ./MappeRenderer.ts (the caller), ./markdownEscape.ts, ./mappeWordCount.ts, ./mappeBlocks.ts,
@@ -57,7 +57,7 @@ export function renderMappeOnce(
   let inAttachments = false;
   for (const segment of template.segments) {
     if (segment.kind === 'text') {
-      // SECURITY: per-call escape and delimiters (probe P5); the Markdown escaper keeps every value plain text.
+      // SECURITY: per-call escape and delimiters, never global; the Markdown escaper keeps values plain text.
       const text = Mustache.render(segment.source, view, undefined, {
         escape: escapeMarkdownValue,
         tags: MAPPE_TAGS,

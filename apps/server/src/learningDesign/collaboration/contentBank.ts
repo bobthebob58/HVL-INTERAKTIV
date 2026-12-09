@@ -2,7 +2,7 @@
  * contentBank — one activity's place in the HVL content bank: whether it is listed and may be listed, and the owner's
  * listing and unlisting.
  *
- * Why: PROD-007 lets an author put an activity in the bank so colleagues can copy it. D-091 (as amended) makes that
+ * Why: PROD-007 lets an author put an activity in the bank so colleagues can copy it. D-091 makes that
  *      opt-in by the owner, with the consent text's version, for a published activity shared with HVL or wider whose
  *      owner is an HVL staff author; a student author lists nothing.
  * Spec: PROD-007, DATA-007, H5P-006
@@ -108,7 +108,8 @@ export async function listInBankRequest(
   body: unknown,
 ): Promise<BankListing> {
   const access = await ownersOnly(deps, principal, contentId);
-  // PRIVACY: the bank shows colleagues the owner's name, which /personvern tells only staff (D-091 as amended).
+  // PRIVACY: the bank shows colleagues the owner's name, which the privacy notice (/personvern) tells only
+  // staff (D-091).
   if (principal.studentAuthor) throw authError('hvl:sharing-not-allowed');
   if (!isEligibleStaffAuthor(principal)) throw new HttpError(403, 'error.forbidden');
   const { consentVersion } = parseBody(bankListingRequestSchema, body);

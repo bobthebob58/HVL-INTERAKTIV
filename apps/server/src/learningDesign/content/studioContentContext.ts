@@ -11,7 +11,7 @@
  *   - `phases` or `references` is undefined when that file failed to load; its problems are already reported, so a
  *     section loader then skips the cross-check instead of reporting a second, misleading problem.
  *   - Any further field is optional and comes from the caller (`StudioContentInputs`): `npm run content:check` may
- *     pass what the server's start-up does not have (the installed libraries' semantics, D-084 amendment; the
+ *     pass what the server's start-up does not have (the installed libraries' semantics, D-084; the
  *     installed editor's English texts, D-166).
  * Collaborators: ./loadStudioContent.ts (builds it), ./runContentCheck.ts and ./contentCheckCli.ts (pass the inputs),
  *   ./guideContent.ts, ./patternContent.ts, ./mappeContent.ts, ./editorTextsContent.ts, ./installedLibraries.ts,
@@ -33,7 +33,7 @@ export interface StudioContentContext {
   /** The loaded references.yaml, or undefined when it has problems. */
   readonly references: ReferencesContent | undefined;
   /**
-   * The installed H5P libraries the pattern skeletons are checked against (D-084 amendment); `content:check`
+   * The installed H5P libraries the pattern skeletons are checked against (D-084); `content:check`
    * passes them, the server's start-up does not (it then skips those checks).
    */
   readonly installedLibraries?: InstalledLibraries;
@@ -43,7 +43,7 @@ export interface StudioContentContext {
 
 /**
  * What a caller hands the section loaders beyond the folder and the loaded files: every other field of
- * `StudioContentContext` (today the installed libraries the pattern checks use, D-084 amendment). A loader that
+ * `StudioContentContext` (the installed libraries, D-084; the editor's English texts, D-166). A loader that
  * needs another input adds it to `StudioContentContext` as an optional field, and it reaches the loaders through
  * `loadStudioContent(root, inputs)` without a change there.
  */

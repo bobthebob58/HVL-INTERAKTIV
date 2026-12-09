@@ -4,7 +4,7 @@
  *
  * Why: a container whose runtime refuses Chromium's sandbox (Docker's default seccomp profile, a root user) answers
  *      every PDF export with 503 `hvl:pdf-unavailable`, and nobody learns why until a teacher asks (D-096). One line
- *      at start-up tells the operator, by a reason code, before anyone exports (D-110 amendment of 2026-11-05).
+ *      at start-up tells the operator, by a reason code, before anyone exports (D-110).
  * Spec: MAPPE-004
  * Invariants:
  *   - Uses `pdfBrowserLaunchOptions` unchanged: the same sandbox setting, scrubbed environment and executable as an

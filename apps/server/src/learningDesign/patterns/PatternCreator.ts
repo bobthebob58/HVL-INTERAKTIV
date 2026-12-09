@@ -10,13 +10,13 @@
  *   - Unknown pattern: 404 `error.notFound`. Wrong phase or content type: 400 `hvl:pattern-choice-invalid`. A library
  *     the completed skeleton names is not installed: 409 `hvl:pattern-unavailable`, checked before any row exists.
  *   - The save gets a copy of the parameters, the title, `license: 'U'`, and `defaultLanguage` and `language` set
- *     to the chosen language (D-084 amendment); the activity is a private draft of the person creating it.
+ *     to the chosen language (D-084); the activity is a private draft of the person creating it.
  *   - The metadata row holds the phase, the pattern ID, the normalised course code (D-087) and the pattern's
  *     student minutes. If saving or writing it fails, every activity row the save created is removed (with its
  *     files), and the failure is passed on.
  *   - Availability is decided per request from the installed libraries (an admin may install one meanwhile). A
  *     skeleton that cannot be built for another reason is unavailable too, and logged once (./patternBuildFailures.ts,
- *     D-085 amendment 2026-10-29): `availability` never rejects for a build, so one bad library cannot fail a page.
+ *     D-085): `availability` never rejects for a build, so one bad library cannot fail a page.
  * Collaborators: ./patternChoice.ts, ./patternActivityBuild.ts, ./patternLibraries.ts,
  *   ../content/patternAccessors.ts, ../../h5p/HvlH5PEditor.ts, ../../h5p/storage/contentCreations.ts,
  *   ../../http/learningDesignErrors.ts; built in ../../server/studioServices.ts, used by ../http/patternRoutes.ts and,
@@ -95,7 +95,7 @@ export class PatternCreator {
         available: await this.build(pattern, skeleton, 'nn').then(
           () => (this.buildFailures.succeeded(pattern.id, skeleton.contentType), true),
           (error: unknown) => {
-            // WHY: a library that is installed but unreadable makes only its patterns unavailable (D-085 amendment).
+            // WHY: a library that is installed but unreadable makes only its patterns unavailable (D-085).
             if (!isLearningDesignError(error, 'hvl:pattern-unavailable'))
               this.buildFailures.failed(pattern.id, skeleton.contentType, error);
             return false;

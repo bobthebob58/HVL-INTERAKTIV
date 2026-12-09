@@ -2,10 +2,11 @@
  * answerMarkup — reads the answers that H5P.Blanks and H5P.DragText write inside their text: each `*answer*` is a
  * blank or a drop zone, and the learner's saved state points at them by their order.
  *
- * Why: probe P3 (D-093) showed that both types restore the learner's input by position: Blanks keeps one string per
- *      blank, DragText the index of each word and drop zone. The structure signature therefore needs the list of
- *      blank solutions and of drop-zone and distractor words, read the way the players read them, without the tip
- *      (`:tip`) and the feedback (`\+…`, `\-…`) that may be reworded freely.
+ * Why: tests on the real libraries showed (D-093) that both types restore the learner's input by position:
+ *      Blanks keeps one string per blank, DragText the index of each word and drop zone. The structure
+ *      signature therefore needs the list of blank solutions and of drop-zone and distractor words, read the
+ *      way the players read them, without the tip (`:tip`) and the feedback (`\+…`, `\-…`) that may be
+ *      reworded freely.
  * Spec: PROD-013
  * Invariants:
  *   - Blanks: as H5P.Blanks 1.14 `handleBlanks`/`parseSolution` (blanks.js:260, :735): pairs of `*`, tags removed,

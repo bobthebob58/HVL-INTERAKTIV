@@ -2,9 +2,10 @@
  * resetNeededWording — gives the 409 `hvl:learner-state-reset-needed` of a structural save the words of where the
  * save came from: the portal may also save the change as a new version, Canvas may only reset or cancel.
  *
- * Why: the contract's message (`learningDesign.error.learnerStateResetNeeded`) offers «Lagre som ny versjon», which
- *      Canvas does not have (D-098); an author in Canvas who reads the answer (a screen reader of the raw answer, an
- *      API client, the editor page when its dialog cannot run) must not be sent to a choice that is not there.
+ * Why: the contract's message (`learningDesign.error.learnerStateResetNeeded`) offers «Lagre som ny versjon»
+ *      (Save as a new version), which Canvas does not have (D-098); an author in Canvas who reads the answer
+ *      (a screen reader of the raw answer, an API client, the editor page when its dialog cannot run) must
+ *      not be sent to a choice that is not there.
  * Spec: PROD-013, UD-013
  * Invariants:
  *   - Only that refusal changes, and only its message: the status (409) and the machine code stay, so the editor page

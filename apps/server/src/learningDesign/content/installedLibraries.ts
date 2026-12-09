@@ -4,7 +4,7 @@
  * and each library's semantics, with the server's own changes applied.
  *
  * Why: the content check must refuse a skeleton that names a library version the editor would not offer, and a text
- *      Lumi would clip (D-084 amendment). The loader is synchronous and runs without a server, so it reads the
+ *      Lumi would clip (D-084). The loader is synchronous and runs without a server, so it reads the
  *      library files directly instead of asking Lumi's asynchronous library manager.
  * Spec: PED-010, PED-011
  * Invariants:

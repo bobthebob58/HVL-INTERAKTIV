@@ -6,7 +6,7 @@
  *      focusable in DOM order. Unless the icons are numbers, ImageHotspots sorts them by height before it builds
  *      the DOM (strictly by y, then by x), so the list order never reaches the learner, but hotspots placed by
  *      hand on one visual row are read from right to left when the right one sits a little higher. A hotspot
- *      without a header is announced only as «Markør utan tittel».
+ *      without a header is announced only as «Markør utan tittel» (Marker without title).
  * Spec: UD-021
  * Invariants:
  *   - UPSTREAM: only the hotspots the player shows count, in the player's DOM order; both are modelled on

@@ -1,9 +1,9 @@
 -- 01-roles — creates the three database roles and gives the migration role the schema (step 1 of 2).
 --
 -- Why: DATA-010 asks for separate roles for the app, for migrations and for read-only analytics, so a flaw in the
---      app cannot change the schema and an analyst cannot read a learner's rows (D-109 and its amendment of
---      2026-11-04). This file makes the roles; ./02-grants.sql, run by the migration role after every migration,
---      gives each role its privileges on the tables.
+--      app cannot change the schema and an analyst cannot read a learner's rows (D-109). This file
+--      makes the roles; ./02-grants.sql, run by the migration role after every migration, gives each role its
+--      privileges on the tables.
 -- Spec: DATA-010
 -- Invariants:
 --   - Idempotent: a role that exists is kept and only its attributes are reset; run it again at any time.

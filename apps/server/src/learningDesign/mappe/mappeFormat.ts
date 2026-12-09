@@ -2,9 +2,10 @@
  * mappeFormat — writes the pedagogisk mappe's dates and numbers as text in the portfolio's language, before Mustache
  * sees them.
  *
- * Why: D-094's probe amendment formats dates and numbers as strings first, so Mustache never stringifies a value and
- *      the Markdown escaper always gets text. Numbers use the language's grouping (7 500 with a no-break space in
- *      Norwegian), which also keeps a number one word in the Del 1 word count (./mappeWordCount.ts).
+ * Why: dates and numbers are formatted as strings first (D-094), so Mustache never stringifies a value and
+ *      the Markdown escaper always gets text. Numbers use the language's grouping (7 500 with a no-break
+ *      space in Norwegian), which also keeps a number one word in the word count (./mappeWordCount.ts)
+ *      of Del 1 (Part 1, the portfolio's continuous written account).
  * Spec: MAPPE-002, PROD-012
  * Invariants:
  *   - Dates are in HVL's time zone (Europe/Oslo); Nynorsk falls back to Bokmål formats where ICU lacks Nynorsk.

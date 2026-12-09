@@ -2,7 +2,7 @@
  * bankListingWrites — sets and clears an activity's content-bank listing (`H5PContent.bankListedAt`) and audits each
  * change, inside the caller's transaction.
  *
- * Why: D-091 makes the bank opt-in, needs a published activity shared with HVL or wider, and (as amended) removes the
+ * Why: D-091 makes the bank opt-in, needs a published activity shared with HVL or wider, and removes the
  *      listing in the same transaction that unpublishes the activity or makes it private. The owner's own listing
  *      and unlisting, the publish flow and the sharing route all change the flag here, so every change is audited
  *      the same way.
