@@ -1,5 +1,6 @@
 /**
- * Tests for the Session 3 environment variables: origins, Feide lists, key rings and `LTI_PLATFORMS`.
+ * Tests for the login and LTI (Learning Tools Interoperability) environment variables: origins, Feide lists,
+ * key rings and `LTI_PLATFORMS`.
  *
  * Spec: DOC-008, LTI-001, LTI-003, AUTH-002
  */

@@ -2,9 +2,10 @@
  * realPatternSwitches — the formative settings of PROD-009, per content type, as they are read from a stored
  * activity's parameters: which switches must be on, which gates must be off, and where a pass mark is allowed.
  *
- * Why: PROD-009 asks that every pattern keeps retry and «Vis svar» on, sets no time limit, and makes pass marks
- *      informative rather than gatekeeping. The creation tests check this on what H5P stores after the skeleton,
- *      the library defaults and the save path have all had their say, not on the skeleton files.
+ * Why: PROD-009 asks that every pattern keeps retry and «Vis svar» (Show solution) on, sets no time limit,
+ *      and makes pass marks informative rather than gatekeeping. The creation tests check this on what H5P
+ *      stores after the skeleton, the library defaults and the save path have all had their say, not on the
+ *      skeleton files.
  * Spec: PROD-009, PED-010, PED-020
  * Invariants:
  *   - One rule per content type, applied to every node of that type (the activity itself and every sub-content),
@@ -13,13 +14,14 @@
  *     the tasks' own switches then apply, and those are checked on the tasks.
  *   - A pass mark is informative when the attempt that misses it can be retried: wherever `passPercentage` is
  *     stored (QuestionSet's own, MultiChoice's `behaviour.passPercentage`), the node's own retry switch is on.
- *   - QuestionSet's results-page «Prøv igjen» (`endGame.showRetryButton`) may be off when the set forces each
- *     question's retry on (`override.retryButton: "on"`), which then also keeps its pass mark informative: D-115's
- *     Q20 default, since that button fails when a page holds several sets (the validator's PED-H07 agrees).
+ *   - QuestionSet's results-page «Prøv igjen» (Try again; `endGame.showRetryButton`) may be off when the set
+ *     forces each question's retry on (`override.retryButton: "on"`), which then also keeps its pass mark
+ *     informative: D-115's Q20 default, since that button fails when a page holds several sets (the
+ *     validator's PED-H07 agrees).
  *   - No key anywhere looks like a timer or a time limit.
  *   - Blanks matches case-insensitively. Typo tolerance is each pattern's choice, not a formative default: spec 04 §4
  *     asks for it only in `ea-terms`, and it lets a number pass with one wrong digit (12,5 ← 125), so
- *     ./realPatternSkeletons.test.ts pins it on in `ea-terms` and off in `uv-column` (D-084 amendment, 2026-10-29).
+ *     ./realPatternSkeletons.test.ts pins it on in `ea-terms` and off in `uv-column` (D-084).
  *   - Messages name the node's path and the setting, never a content text.
  * Collaborators: ./realPatternDefaults.int.test.ts and ./realPatternSkeletons.test.ts (apply it),
  *   ../../../src/validation/contentWalker.ts.

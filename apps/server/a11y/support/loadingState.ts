@@ -5,7 +5,7 @@
  * Why: the web app's views read their data in the browser after hydration (D-068) and show `common.loading` in a
  *      status until the answer is there. Under CPU load the network goes idle while Next.js still hydrates, before the
  *      views send their requests, so a scan at network idle could check the loading state and pass while checking
- *      little of the page (S5 gate, under load).
+ *      little of the page; this was seen under load.
  * Spec: UD-030
  * Invariants:
  *   - The texts come from the web app's own locale files, so pages in nn, nb and en are waited for alike.

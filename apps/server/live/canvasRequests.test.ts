@@ -1,7 +1,7 @@
 /**
- * Tests of the live-contract seam's request guards: a bearer token goes only to the course's API origin, however a
- * URL Canvas returns is written, and the refusal names the variable, never the URL (D-101's amendment of
- * 2026-11-05). These run with every live run, also when every check is skipped.
+ * Tests of the live-contract seam's request guards: a bearer token goes only to the course's API origin,
+ * however a URL Canvas returns is written, and the refusal names the variable, never the URL (D-101). These
+ * run with every live run, also when every check is skipped.
  *
  * Spec: LTI-012, LTI-008
  */

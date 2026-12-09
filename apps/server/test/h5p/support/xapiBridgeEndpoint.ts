@@ -4,7 +4,7 @@
  * document and open the player in H5P's iframe mode.
  *
  * Why: the bridge's browser test (LTI-010) proves what arrives at the server from the real player, independently of
- *      the ingestion route that step 3 builds in parallel; it records every request as received, so duplicates and
+ *      the server's own ingestion route (LTI-011); it records every request as received, so duplicates and
  *      missing statements show, with the headers that carry the token and the test person.
  * Spec: LTI-010, H5P-009
  * Invariants:
@@ -29,9 +29,9 @@ import type { RealTypesServer } from '../../support/realTypesPlayer.js';
 export type SentItem = Record<string, unknown> & { statementId: string; attemptId: string };
 
 /**
- * The cookie that names the test person where the `x-test-actor` header cannot travel. WHY: Playwright adds that
- * header through the debugger, which from Chromium 159 no longer reaches a request sent while the page is left; a
- * cookie goes with it, as a real session does.
+ * The cookie that names the test person where the `x-test-actor` header cannot travel. WHY: Playwright adds
+ * that header through the debugger, which in Chromium 159 and later does not reach a request sent while the
+ * page is left; a cookie goes with it, as a real session does.
  */
 export const ACTOR_COOKIE = 'x-test-actor';
 

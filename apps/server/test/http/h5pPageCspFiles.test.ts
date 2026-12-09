@@ -1,7 +1,7 @@
 /**
  * Tests for the files origin in the H5P pages' policy: the player page and the editor page name it in `img-src` and
- * `media-src` and nowhere else, before any outside media origin; a same-origin set-up never names it (D-110
- * amendment of 2026-11-05, D-153).
+ * `media-src` and nowhere else, before any outside media origin; a same-origin set-up never names it (D-110,
+ * D-153).
  *
  * Spec: SEC-004, DATA-011
  */

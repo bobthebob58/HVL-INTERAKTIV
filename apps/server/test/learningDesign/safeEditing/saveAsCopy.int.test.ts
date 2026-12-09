@@ -1,8 +1,8 @@
 /**
- * Integration tests for «Lagre som ny versjon» (`POST /h5p/content/:contentId/copy`) on the real content types: the
- * edit becomes a new private draft linked to the original, the original and its learners' state stay as they
- * were, Canvas cannot make a copy (D-093, D-098), and past the person's copy limit the route answers 429 with
- * `Retry-After`, as the duplicate route does (D-092 amendment 2026-10-29, S5 review).
+ * Integration tests for «Lagre som ny versjon» (Save as new version) (`POST /h5p/content/:contentId/copy`) on
+ * the real content types: the edit becomes a new private draft linked to the original, the original and its
+ * learners' state stay as they were, Canvas cannot make a copy (D-093, D-098), and past the person's copy
+ * limit the route answers 429 with `Retry-After`, as the duplicate route does (D-092).
  *
  * Spec: PROD-013, PROD-007
  */
@@ -90,7 +90,7 @@ describeWithServices('[PROD-013] saving an edit as a copy', () => {
     });
 
     it('[PROD-013] the editor’s library goes through the route; a library that is not a string is 400 and copies nothing', async () => {
-      // Arrange: the body the editor page sends (D-093 amendment, S5 W4)
+      // Arrange: the body the editor page sends (D-093)
       const mc = await bench.importExample('H5P.MultiChoice');
       const send = (library: unknown) =>
         request(bench.tb.app)

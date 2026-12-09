@@ -1,7 +1,7 @@
 /**
- * Integration tests for the course label a real Canvas launch stores on its placement (D-087, 2026-10-28 contracts
- * amendment): a course code is kept, a label that may name a person is not, and each launch overwrites the value.
- * The launches run through the real ltijs routes against the mock Canvas.
+ * Integration tests for the course label a real Canvas launch stores on its placement (D-087): a course code
+ * is kept, a label that may name a person is not, and each launch overwrites the value. The launches run
+ * through the real ltijs routes against the mock Canvas.
  *
  * Spec: PED-030, DATA-002, LTI-006
  */

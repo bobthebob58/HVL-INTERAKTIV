@@ -1,7 +1,8 @@
 /**
- * Probe P3 (S5), page-based types: H5P.CoursePresentation and H5P.InteractiveBook save the page the learner was on
- * and each page's child states by position (slide index and element index; chapter index and section index), and
- * the book also saves which chapters and tasks are done (D-093). Played in Chromium.
+ * Browser probe of learner state after an edit, page-based types: H5P.CoursePresentation and
+ * H5P.InteractiveBook save the page the learner was on and each page's child states by position (slide index
+ * and element index; chapter index and section index), and the book also saves which chapters and tasks are
+ * done (D-093). Played in Chromium.
  *
  * Text-only edits and appended slides resume correctly. The `upstream pin:` tests record that an inserted, moved or
  * removed slide or chapter puts the learner on another page, gives answers or "done" marks to the wrong page, or

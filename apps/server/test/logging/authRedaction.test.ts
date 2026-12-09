@@ -1,6 +1,6 @@
 /**
- * Tests that the values Session 3 adds never reach a log: OIDC login values, session and CSRF tokens, our
- * cookies, signed file grants, ciphertext and client addresses.
+ * Tests that the sign-in and session values never reach a log: OIDC login values, session and CSRF tokens,
+ * our cookies, signed file grants, ciphertext and client addresses.
  *
  * Spec: DATA-009, LTI-003, AUTH-003, H5P-007
  */

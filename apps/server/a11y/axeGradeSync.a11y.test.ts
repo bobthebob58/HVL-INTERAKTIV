@@ -1,9 +1,10 @@
 /**
- * The grade-sync panel (S6) under axe and the keyboard: the portal's **Poeng til Canvas** tab of an activity placed in
- * a graded course and a course without a gradebook column, and the same tab on a teacher's Canvas page, each with
- * scores sent, waiting, failed and deleted, in the light theme and with forced colours emulated; then a keyboard-only
- * retry: Tab reaches «Send feila poeng på nytt», Enter sends, the outcome is said in the panel's status region, and
- * focus moves to the placement's heading once the button is gone. No serious or critical violation.
+ * The grade-sync panel under axe and the keyboard: the portal's **Poeng til Canvas** (Scores to Canvas) tab
+ * of an activity placed in a graded course and a course without a gradebook column, and the same tab on a
+ * teacher's Canvas page, each with scores sent, waiting, failed and deleted, in the light theme and with
+ * forced colours emulated; then a keyboard-only retry: Tab reaches «Send feila poeng på nytt» (Send failed
+ * scores again), Enter sends, the outcome is said in the panel's status region, and focus moves to the
+ * placement's heading once the button is gone. No serious or critical violation.
  *
  * Spec: UD-030, UD-006, LTI-012, LTI-013
  */

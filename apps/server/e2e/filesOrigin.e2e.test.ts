@@ -1,10 +1,10 @@
 /**
- * End-to-end test of the files origin in full Chromium with third-party cookies blocked, on the built web app and the
- * real content types: the player in the mock Canvas shows ImageHotspots' image and InteractiveVideo's video with its
- * captions from the files origin; no cookie, ltik, `Authorization` or Referer reaches it, even with a portal session
- * open; and a crafted SVG still in storage is never drawn and never runs script: as an image, opened directly (a
- * download), or even served as an SVG document with the download header stripped (D-110 amendment of 2026-11-05,
- * D-155).
+ * End-to-end test of the files origin in full Chromium with third-party cookies blocked, on the built web app
+ * and the real content types: the player in the mock Canvas shows ImageHotspots' image and InteractiveVideo's
+ * video with its captions from the files origin; no cookie, ltik, `Authorization` or Referer reaches it, even
+ * with a portal session open; and a crafted SVG still in storage is never drawn and never runs script: as an
+ * image, opened directly (a download), or even served as an SVG document with the download header stripped
+ * (D-110, D-155).
  *
  * Spec: SEC-004, DATA-011, H5P-004, LTI-003
  */

@@ -1,7 +1,7 @@
 /**
  * Tests for the environment-dump rule of the build-secret scan: a dumped build environment may hold only the keys
  * the minimal build environment produces, every other key is named, and the search is linear, with a text that uses
- * up its work budget refused as `(too complex to scan)` (D-110 amendment of 2026-11-06). Every value is made up.
+ * up its work budget refused as `(too complex to scan)` (D-110). Every value is made up.
  *
  * Spec: H5P-003
  */

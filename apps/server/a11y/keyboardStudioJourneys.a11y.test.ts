@@ -1,11 +1,13 @@
 /**
- * Keyboard-only scripts of the studio's journeys (S5): the pattern catalogue filtered with a select (focus stays on
- * the control, the address keeps the filter, the count is announced in a status region); the planner's table region
- * reached with Tab and scrolled sideways with the arrow keys at a phone's width, and its «Lag frå mønster» link,
- * which opens the catalogue with its heading focused and in view; the **Deling** tab's people search, where adding a
- * colleague returns focus to the search field and announces the change, and a co-author's «Fjern meg», after which
- * focus is on the lasting message; and J4's start on `/mappe`: «Vel alle som passar» and «Fjern alle» in the
- * picker, then the Markdown download. Only Tab, Shift+Tab, arrows, Enter and typing are used.
+ * Keyboard-only scripts of the læringsdesign studio's journeys: the pattern catalogue filtered with a select
+ * (focus stays on the control, the address keeps the filter, the count is announced in a status region); the
+ * planner's table region reached with Tab and scrolled sideways with the arrow keys at a phone's width, and
+ * its «Lag frå mønster» (Create from pattern) link, which opens the catalogue with its heading focused and
+ * in view; the **Deling** (Sharing) tab's people search, where adding a colleague returns focus to the search
+ * field and announces the change, and a co-author's «Fjern meg» (Remove me), after which focus is on the
+ * lasting message; and J4's start on `/mappe` (the portfolio page): «Vel alle som passar» (Choose all that
+ * fit) and «Fjern alle» (Remove all) in the picker, then the Markdown download. Only Tab, Shift+Tab, arrows,
+ * Enter and typing are used.
  *
  * Spec: UD-006, PED-003, PED-031, PROD-007, MAPPE-001
  */

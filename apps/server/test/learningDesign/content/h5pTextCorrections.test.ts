@@ -1,10 +1,10 @@
 /**
- * Tests that name each H5P text corrected or added after the review of `content/h5p-tekstar/` (step 74, D-193), with
+ * Tests that name each H5P text that `content/h5p-tekstar/` corrects or adds (D-193), with
  * the text it must have: the texts that said something else than the button or setting does, the entries added where
  * H5P's own Norwegian is wrong or partly English, and the slips in the Nynorsk file. Each is read through the loaders
  * the H5P engine is built from, so a row holds what reaches an author or a learner, not only what a file says.
  *
- * Why: the review found them by reading several thousand texts once; a later edit could bring one back unseen.
+ * Why: they were found by reading several thousand texts once; a later edit could bring one back unseen.
  * Spec: H5P-008
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -29,7 +29,8 @@ const CORRECTED: Texts = {
   nn: {
     'H5PEditor.CoursePresentation 1.26': { 'libraryStrings opacity': 'Opasitet' },
     'H5P.TrueFalse 1.8': {
-      // WHY: the learner's two buttons say «Rett» and «Feil» in Nynorsk; the editor names them by those words.
+      // WHY: the learner's two buttons say «Rett» (True) and «Feil» (False) in Nynorsk; the editor names
+      // them by those words.
       'options correct=true': 'Rett',
       'labels l10n.trueText': 'Namn på «Rett»-knappen',
       'labels l10n.falseText': 'Namn på «Feil»-knappen',
@@ -39,7 +40,8 @@ const CORRECTED: Texts = {
       'options hotspots[].hotspotIcon=times': 'Kryss',
       'labels hotspots[].hotspotColor': 'Farge på klikkpunktet',
     },
-    // WHY: the editor names the time fields by what the learner meets: a place in the video, not «tidsbruk».
+    // WHY: the editor names the time fields by what the learner meets: a place in the video, not
+    // «tidsbruk» (time spent).
     'H5P.InteractiveVideo 1.28': {
       'defaults l10n.currentTime': 'Tidspunkt i videoen:',
       'defaults l10n.totalTime': 'Lengda på videoen:',
@@ -63,7 +65,7 @@ const CORRECTED: Texts = {
       'labels hotspots[].hotspotColor': 'Farge på klikkpunktet',
     },
     // WHY: H5P's own Bokmål has the same three faults as its Nynorsk, and one in the video player's messages.
-    // WHY: the editor names each of the three fields by the text the learner now meets, not by H5P's old word.
+    // WHY: the editor names each of the three fields by the text the learner meets, not by H5P's own word.
     'H5P.InteractiveVideo 1.28': {
       'defaults l10n.currentTime': 'Tidspunkt i videoen:',
       'defaults l10n.totalTime': 'Lengden på videoen:',

@@ -1,6 +1,6 @@
 /**
  * Unit tests for the predicate that tells whether a stored content file could have a name: exactly the names the S3
- * store writes, so a lookup by any other name is "not found" before the database (D-110, S6 step 7).
+ * store writes, so a lookup by any other name is "not found" before the database (D-110).
  *
  * Spec: H5P-004, SEC-004
  */

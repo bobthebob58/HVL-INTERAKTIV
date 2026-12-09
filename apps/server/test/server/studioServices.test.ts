@@ -79,7 +79,7 @@ describe('[PED-001] createStudioServices', () => {
   });
 
   it('[PED-001] gives the pattern creator the server’s logger, so a skeleton that cannot be built is logged once', async () => {
-    // Arrange: an installed library whose semantics do not parse (D-085 amendment 2026-10-29, S5 review)
+    // Arrange: an installed library whose semantics do not parse (D-085)
     const given = inputs();
     const warn = vi.spyOn(given.logger, 'warn');
     const libraryManager = {

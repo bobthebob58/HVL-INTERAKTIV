@@ -1,6 +1,6 @@
 /**
  * Tests of the live-contract seam's configuration: when the checks run, against what, and that a mistake fails loudly
- * without printing a value (D-101's amendment of 2026-11-05). These run with every live run, also when every check
+ * without printing a value (D-101). These run with every live run, also when every check
  * is skipped.
  *
  * Spec: LTI-012, LTI-008, AUTH-001

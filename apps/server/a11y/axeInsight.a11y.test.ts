@@ -1,12 +1,13 @@
 /**
- * The Innsikt tab (S6) under axe, the keyboard and print: the portal's tab of an activity with a question on the
- * «Ta opp i samlinga» list, with its «< 5» cells and the note that the numbers run up to yesterday; the same tab
- * for a period shortened to start on 1 August, with its second note; and the tab on a teacher's Canvas page; each in
- * the light theme and with forced colours emulated. Then a keyboard-only pass (Tab to «Ta opp i samlinga», Space
- * adds the question and it is announced, the projection dialog opens with Enter and Escape returns focus); then the
- * print stylesheet, which prints the list alone, scanned by axe as printed; then the tab when the period asked for
- * holds more answers than one view covers (D-122). No serious or critical violation. The insight view is answered
- * by routing (./support/insightViews.ts, ./support/insightFixture.ts).
+ * The Innsikt (Insight) tab under axe, the keyboard and print: the portal's tab of an activity with a
+ * question on the «Ta opp i samlinga» (Bring to the session) list, with its «< 5» cells and the note that the
+ * numbers run up to yesterday; the same tab for a period shortened to start on 1 August, with its second
+ * note; and the tab on a teacher's Canvas page; each in the light theme and with forced colours emulated.
+ * Then a keyboard-only pass (Tab to «Ta opp i samlinga», Space adds the question and it is announced, the
+ * projection dialog opens with Enter and Escape returns focus); then the print stylesheet, which prints the
+ * list alone, scanned by axe as printed; then the tab when the period asked for holds more answers than one
+ * view covers (D-122). No serious or critical violation. The insight view is answered by routing
+ * (./support/insightViews.ts, ./support/insightFixture.ts).
  *
  * Spec: UD-030, UD-006, INS-008, INS-003, INS-006, INS-001, PROD-010
  */
@@ -101,7 +102,8 @@ describeA11y('[UD-030] axe on the Innsikt tab', (env) => {
     expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-pressed'))).toBe('true');
     const said = webText('insight.shortlist.added', { question: QUESTION, count: 1 });
     await expect.poll(() => page.locator(`${PANEL} p.sr-only[role=status]`).textContent()).toBe(said);
-    // Act: Tab to «Vis lista på storskjerm», Enter opens the dialog, Escape closes it
+    // Act: Tab to «Vis lista på storskjerm» (Show the list on the big screen), Enter opens the dialog,
+    // Escape closes it
     await tabTo(page, PROJECT);
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog');

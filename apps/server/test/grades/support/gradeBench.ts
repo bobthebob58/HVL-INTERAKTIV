@@ -3,9 +3,11 @@
  * mock line items and rosters, learners launched into them, results stored as the ingestion stores them and queued
  * through the real enqueuer, and worker runs at moments the test names.
  *
- * Why: LTI-012's Verify asks for integration tests with a mock AGS endpoint (success, 5xx retry, 404 orphaned,
- *      idempotency); D-104's client signs with the tool key ltijs stores for the platform, so the bench registers
- *      the mock Canvas as the app does (./../../support/appTestbed.ts) and the worker reads the key through ltijs.
+ * Why: LTI-012's Verify asks for integration tests with a mock AGS (Assignment and Grade Services) endpoint
+ *      (success, 5xx retry, 404 orphaned, idempotency); the grade worker's own AGS client, which sends scores
+ *      outside a launch (D-104), signs with the tool key ltijs stores for the platform, so the bench
+ *      registers the mock Canvas as the app does (./../../support/appTestbed.ts) and the worker reads the key
+ *      through ltijs.
  * Spec: LTI-012
  * Invariants:
  *   - Moments are minutes after 1 January 2099, so a worker running elsewhere on the shared database (an e2e server)
@@ -13,7 +15,7 @@
  *   - The score sender lives as long as the bench, so its token is reused as in production.
  *   - The jitter is fixed (0.5), so a retry falls exactly 1, 3, 9, … minutes later.
  *   - A result is stored as an `XapiStatement` before the enqueuer sees it, since the worker reads the stored results
- *     when it sends (D-104's amendment of 2026-11-04); `store` alone is a result whose job write failed.
+ *     when it sends (D-104); `store` alone is a result whose job write failed.
  * Collaborators: ./benchLearner.ts, ./storedResult.ts, ../../support/appTestbed.ts,
  *   ../../../src/grades/gradeSyncRun.ts, ../../../src/grades/GradeJobEnqueuer.ts,
  *   ../../../../../tools/mock-platform/mockPlatform.mjs.

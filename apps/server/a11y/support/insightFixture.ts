@@ -1,7 +1,7 @@
 /**
- * insightFixture — the insight view the accessibility suites show on the «Innsikt» tab: participation, three questions
- * (one hidden below k), a choice question and a gap task, for a period of the last 7 days or one shortened to start
- * on 1 August.
+ * insightFixture — the insight view the accessibility suites show on the «Innsikt» (Insight) tab:
+ * participation, three questions (one hidden below k), a choice question and a gap task, for a period of the
+ * last 7 days or one shortened to start on 1 August.
  *
  * Why: UD-030 scans every view in the state a person meets it in, and the Innsikt tab (INS-001…INS-010, INS-008) has
  *      charts, tables, «< k» cells, period notes and a shortlist only once a view has data. One fixed, already
@@ -11,8 +11,9 @@
  * Invariants:
  *   - The answer has the shape of apps/web/src/features/insight/insightReportShape.ts; a suppressed cell carries no
  *     value (INS-006), as the server's would.
- *   - The shortened period is a 30-day view on 13 August 2026 that the server started on 1 August (D-106's
- *     amendment of 2026-11-04), so the tab shows both period notes.
+ *   - The shortened period is a 30-day view on 13 August 2026 that the server started on 1 August: its days
+ *     would reach back before 1 August, and a view never crosses 1 August, so it starts there (D-106). The
+ *     tab therefore shows both period notes.
  * Collaborators: ./insightViews.ts, ../axeInsight.a11y.test.ts, ../keyboardJourneys.a11y.test.ts.
  * Tests: apps/server/a11y/axeInsight.a11y.test.ts
  */
@@ -130,7 +131,8 @@ export function insightView(
             correct: shown(10),
             wrongAnswers: [{ answer: 'ribosom', learners: shown(6) }],
             otherWrong: HIDDEN,
-            // PRIVACY: the server hides the 0 too, so «Andre feil svar» cannot be worked out (INS-006)
+            // PRIVACY: the server hides the 0 too, so «Andre feil svar» (Other wrong answers) cannot be
+            // worked out (INS-006)
             empty: HIDDEN,
           },
         ],

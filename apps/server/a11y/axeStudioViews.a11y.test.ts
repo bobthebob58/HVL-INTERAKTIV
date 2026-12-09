@@ -1,14 +1,17 @@
 /**
- * axe on the læringsdesign studio (S5) in the states the seed gives it, in the light theme and with forced colours
- * emulated: a pattern page signed out (its sign-in prompt) and signed in (its create form), the planner of a course
- * with gaps and of one with more activities than a planner shows, the content bank with entries, `/mappe` with every activity chosen and its word count, an activity's
- * **Læringsdesign** tab (outcomes, purpose, time) and **Deling** tab (a co-author, the bank listing), a copy's page
- * with its attribution sign, and the **Sjekk og publiser** tab of a published Etterarbeid activity with its
- * repetition suggestion. The plain studio routes (the guide with the real guide text, the planner's chooser, the
- * bank and `/mappe`, signed out and in) are scanned by axeWebRoutes.a11y.test.ts through ./support/catalogue.ts. The
- * guide page is also held to axe's best-practice rules `landmark-unique` and `region`: its «Kva dette betyr for
- * aktiviteten din» boxes are regions that need distinct names, and no text may stand outside a landmark. No serious
- * or critical violation besides the recorded H5P upstream problems of the copy's player.
+ * axe on the læringsdesign (learning design) studio in the states the seed gives it, in the light theme and
+ * with forced colours emulated: a pattern page signed out (its sign-in prompt) and signed in (its create
+ * form), the planner of a course with gaps and of one with more activities than a planner shows, the content
+ * bank with entries, `/mappe` (the portfolio page) with every activity chosen and its word count, an
+ * activity's **Læringsdesign** (Learning design) tab (outcomes, purpose, time) and **Deling** (Sharing) tab
+ * (a co-author, the bank listing), a copy's page with its attribution sign, and the **Sjekk og publiser**
+ * (Check and publish) tab of a published Etterarbeid (follow-up work) activity with its repetition
+ * suggestion. The plain studio routes (the guide with the real guide text, the planner's chooser, the bank
+ * and `/mappe`, signed out and in) are scanned by axeWebRoutes.a11y.test.ts through ./support/catalogue.ts.
+ * The guide page is also held to axe's best-practice rules `landmark-unique` and `region`: its «Kva dette
+ * betyr for aktiviteten din» (What this means for your activity) boxes are regions that need distinct names,
+ * and no text may stand outside a landmark. No serious or critical violation besides the recorded H5P
+ * upstream problems of the copy's player.
  *
  * Spec: UD-030, PED-002, PED-010, PED-030, PED-031, PROD-001, PROD-007, MAPPE-001, PROD-014
  */

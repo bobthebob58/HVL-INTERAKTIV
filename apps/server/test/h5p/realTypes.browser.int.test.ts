@@ -1,7 +1,8 @@
 /**
- * Browser tests with the real content types built from GitHub (D-078): each package installs through the seed path
- * (with the S2 package checks), and its example activity plays on our player page with H5P Core 1.28 in Chromium
- * without console errors, page errors or failed requests. This settles R-01 (D-047).
+ * Browser tests with the real content types built from GitHub (D-078): each package installs through the seed
+ * path (with its package checks), and its example activity plays on our player page with H5P Core 1.28 in
+ * Chromium without console errors, page errors or failed requests. This confirms that Core 1.28 and Lumi
+ * 10.0.4 run the real types (risk R-01, D-047).
  *
  * Spec: H5P-001, H5P-002, H5P-003
  */

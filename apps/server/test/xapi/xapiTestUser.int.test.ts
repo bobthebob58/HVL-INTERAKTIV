@@ -1,6 +1,6 @@
 /**
- * Integration tests of Canvas's Student View test student through the whole app and the mock Canvas (D-102's
- * amendment of 2026-11-04): its launch is a learner whose launch facts say `testUser`; its statements are stored
+ * Integration tests of Canvas's Student View test student through the whole app and the mock Canvas (D-102): its
+ * launch is a learner whose launch facts say `testUser`; its statements are stored
  * flagged, so the grade bridge still queues its score and the worker sends it to the mock Canvas, for the teacher to
  * check in Canvas; and insight never counts it, so test students cannot make up the *k* that would show a real
  * learner's answers.
@@ -141,7 +141,7 @@ describeWithServices(
       course.id = `test-student-k-${randomUUID()}`;
       const roleSets: (readonly string[])[] = [TEST_STUDENT_ROLES, TEST_STUDENT_ROLES];
       roleSets.push(...Array.from({ length: 4 }, () => CANVAS_USERS.student.roles));
-      /** Plays as new users and moves their rows to yesterday, which the view holds (D-106's amendment). */
+      /** Plays as new users and moves their rows to yesterday, which the view holds (D-106). */
       const playedYesterday = async (sets: (readonly string[])[]) => {
         const keys: string[] = [];
         for (const roles of sets) {

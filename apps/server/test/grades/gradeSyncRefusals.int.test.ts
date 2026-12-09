@@ -1,5 +1,5 @@
 /**
- * Integration tests for the sends the grade worker refuses before any request (D-104's amendments of 2026-11-04): a
+ * Integration tests for the sends the grade worker refuses before any request (D-104): a
  * line item URL whose origin is neither `CANVAS_ORIGINS` nor the platform's own, or plain http where https is
  * required, fails the job as `line-item-url` with no token asked for and no score posted; a URL on a configured
  * Canvas origin is sent to; and a job with no stored result left fails as `no-result`.

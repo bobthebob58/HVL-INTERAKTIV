@@ -2,7 +2,7 @@
  * authEnv — environment fixtures for configuration tests: a minimal valid development environment, a
  * production environment whose secrets and URLs pass every production check, and the problems `loadEnv` reports.
  *
- * Why: each Session 3 variable adds a required secret or a production rule, and every configuration test
+ * Why: many variables add a required secret or a production rule, and every configuration test
  *      needs the same baseline. Keeping it here keeps the tests to the one variable they are about.
  * Spec: DOC-008, DATA-002
  * Collaborators: ../../src/config/env.ts (loadEnv, InvalidEnvironmentError).

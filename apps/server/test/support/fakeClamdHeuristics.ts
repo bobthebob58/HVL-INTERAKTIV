@@ -5,7 +5,7 @@
  *
  * Why: the clamd settings probe (../../src/security/malware/ClamdSettingsProbe.ts) needs a fake that answers its
  *      streams as a strict clamd does and, on request, as a lax one. Reading the streams' structure rather than
- *      comparing bytes keeps the fake right for every nonce the probe draws (D-110 amendment of 2026-11-06).
+ *      comparing bytes keeps the fake right for every nonce the probe draws (D-110).
  * Spec: SEC-006
  * Invariants:
  *   - Reads only outer structure: a ZIP's first local header, a PDF's `/Encrypt` key, and stored ZIPs one inside the

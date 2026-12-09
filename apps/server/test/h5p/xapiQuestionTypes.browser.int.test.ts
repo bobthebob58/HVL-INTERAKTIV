@@ -1,12 +1,12 @@
 /**
- * Probe P1 (S6) kept as a test, the question types: MultiChoice, Blanks,
+ * Probe P1 kept as a test, the question types: MultiChoice, Blanks,
  * DragText (also resumed after a reload), QuestionSet and a two-task Column.
- * Each is played as a learner in full Chromium, inside a same-origin host page as the web app frames the player
- * (D-102, D-065), and every xAPI statement H5P dispatches is recorded. The test pins what step 3's bridge (LTI-010),
- * ingestion route (LTI-011) and mapper (DATA-012) rely on, so an upgrade of H5P Core or a content type fails here
- * first, naming the finding it broke (F1 … F11, listed in ./support/xapiFindings.ts). It also checks, or writes with
- * `XAPI_FIXTURES_WRITE=1`, the curated fixtures in ../fixtures/xapi/ that step 3's unit tests read. The container and
- * media types are in ./xapiContainerTypes.browser.int.test.ts.
+ * Each is played as a learner in full Chromium, inside a same-origin host page as the web app frames the
+ * player (D-102, D-065), and every xAPI statement H5P dispatches is recorded. The test pins what the xAPI
+ * bridge (LTI-010), ingestion route (LTI-011) and mapper (DATA-012) rely on, so an upgrade of H5P Core or a
+ * content type fails here first, naming the finding it broke (F1 … F11, listed in ./support/xapiFindings.ts).
+ * It also checks, or writes with `XAPI_FIXTURES_WRITE=1`, the curated fixtures in ../fixtures/xapi/ that the
+ * xAPI unit tests read. The container and media types are in ./xapiContainerTypes.browser.int.test.ts.
  *
  * Spec: H5P-009
  */

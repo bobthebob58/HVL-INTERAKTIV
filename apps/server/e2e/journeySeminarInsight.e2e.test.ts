@@ -3,13 +3,15 @@
  * page in the portal: 13 Canvas learners of one course answer the author's QuestionSet (5 pick the right option of
  * the first question, 8 pick option B; 11 write «sjølvvurdering» in the Blanks question's third gap and 2 write
  * «kollegavurdering»). The plays are moved to yesterday, since a view holds the data up to and including yesterday
- * (D-106's amendment of 2026-11-04). The author opens **Innsikt** («Innsikt før samlinga», the default 7 days),
- * chooses the course and sees 13 who started and completed; the first question 38 % right on the first attempt;
- * option B chosen by 8 with the author's own feedback beside it; the word 2 learners wrote never shown and its
- * group as «< 5» (INS-006). The tab writes an option's count, not its share: J3 step 2's «62 % chose option B» (8
- * of 13) is only the bar's length (apps/web/src/features/insight/ChoiceQuestion.tsx), which this test does not
- * read. The author adds the question to «Ta opp i samlinga», opens the list on the big screen for the seminar and
- * prints it: the paper, as Chromium prints the page after «Skriv ut lista», holds the list alone.
+ * (D-106). The author opens **Innsikt** (Insight; «Innsikt før samlinga», Insight before the session, the
+ * default 7 days), chooses the course and sees 13 who started and completed; the first question 38 % right on
+ * the first attempt; option B chosen by 8 with the author's own feedback beside it; the word 2 learners wrote
+ * never shown and its group as «< 5» (INS-006). The tab writes an option's count, not its share: J3 step
+ * 2's «62 % chose option B» (8 of 13) is only the bar's length
+ * (apps/web/src/features/insight/ChoiceQuestion.tsx), which this test does not read. The author adds the
+ * question to «Ta opp i samlinga» (Bring to the session), opens the list on the big screen for the seminar
+ * and prints it: the paper, as Chromium prints the page after «Skriv ut lista» (Print the list), holds the
+ * list alone.
  * The Canvas path of insight (the course fixed by the launch, other courses and learners refused) is
  * ./insightInCanvas.e2e.test.ts. The whole server with the built web app and the real content types
  * (../test/support/realWebApp.ts).
@@ -37,7 +39,7 @@ const CLASS: readonly CohortAnswer[] = Array.from({ length: 13 }, (_, n) => ({
   thirdGap: n === 4 || n === 9 ? 'kollegavurdering' : 'sjølvvurdering',
 }));
 
-/** The value of one participation tile, e.g. «Starta». */
+/** The value of one participation tile, e.g. «Starta» (Started). */
 const tile = async (page: Page, name: string): Promise<string> =>
   (await page.locator('dt', { hasText: name }).locator('xpath=following-sibling::dd[1]').textContent()) ?? '';
 /** Text with every run of white space (narrow spaces before «%» included) as one plain space. */

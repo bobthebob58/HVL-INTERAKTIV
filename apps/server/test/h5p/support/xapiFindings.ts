@@ -1,5 +1,6 @@
 /**
- * xapiFindings — checks a captured play against probe P1's findings and sums it up in the terms step 3 uses.
+ * xapiFindings — checks a captured play against probe P1's findings and sums it up in the terms the bridge
+ * and mapper use.
  *
  * Why: an upstream upgrade of H5P Core or a content type must fail loudly where the bridge (LTI-010), the
  *      ingestion route (LTI-011) and the mapper (DATA-012) would silently go wrong, so every broken expectation is
@@ -15,8 +16,9 @@
  *   F7  score {min 0, raw, max, scaled = raw/max rounded to 4 decimals, absent when max is 0}; duration
  *       `PT<seconds>S`.
  *   F8  a choice response is the option indices joined by `[,]`; fill-in joins the gaps by `[,]` and keeps empty ones.
- *   F11 H5PIntegration.reportingIsEnabled is true on the learner's page (step 3 sets it with the bridge, for
- *       learners only: D-115, Q18), and ajax.contentUserData carries `contentVersion`.
+ *   F11 H5PIntegration.reportingIsEnabled is true on the learner's page (the server's player page sets it
+ *       together with the bridge, for learners only: D-115), and ajax.contentUserData carries
+ *       `contentVersion`.
  * Spec: H5P-009
  * Invariants:
  *   - `findingViolations` returns one line per broken expectation, each starting with its finding label.

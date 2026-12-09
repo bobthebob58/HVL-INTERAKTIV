@@ -4,10 +4,11 @@
  * would ask for a reset (PROD-013, D-093). The save request is captured and answered in the browser, so nothing is
  * written.
  *
- * Found (skeptic review of W5a, 2026-10-29): H5P's editor drops a branching-question node's own `nextContentId: -1`,
- * which made every BranchingScenario save structural (fixed in containerShapes.ts); and it upgrades an activity to
- * the newest installed minor version of its library when it saves it, which the signature counts as structural by
- * design (`Name major.minor`), so the first save after an upgrade asks (pinned below for H5P.Column 1.18 → 1.22).
+ * Found: H5P's editor drops a branching-question node's own `nextContentId: -1`, which would make every
+ * BranchingScenario save structural, so containerShapes.ts reads a missing value as -1; and it upgrades an
+ * activity to the newest installed minor version of its library when it saves it, which the signature counts
+ * as structural by design (`Name major.minor`), so the first save after an upgrade asks (pinned below for
+ * H5P.Column 1.18 → 1.22).
  *
  * Spec: PROD-013
  */
@@ -27,7 +28,7 @@ import {
 } from '../../support/realPackages.js';
 import { describeWithServices } from '../../support/services.js';
 
-/** What the editor page sends on «Lagre» (editorPage.js). */
+/** What the editor page sends on «Lagre» (Save; editorPage.js). */
 type SaveBody = { library: string; params: { params: unknown } };
 
 /**

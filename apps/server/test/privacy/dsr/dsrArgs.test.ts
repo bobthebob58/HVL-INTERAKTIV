@@ -1,5 +1,5 @@
 /**
- * Unit tests for the data-subject CLI's arguments (DATA-008, D-108's amendment of 2026-11-04): `export|erase`,
+ * Unit tests for the data-subject CLI's arguments (DATA-008, D-108): `export|erase`,
  * `--operator`, and `--confirm` only after `erase`; the person is never an argument.
  *
  * Spec: DATA-008

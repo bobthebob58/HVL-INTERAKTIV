@@ -3,9 +3,10 @@
  * E + 1, in every table the purge reads, with learner accounts on both sides of the cutoff; removed by `close`.
  *
  * Why: DATA-003's Verify is "integration test with time travel"; D-107 deletes by the stored year, writes snapshots
- *      first and leaves the current year alone, and its amendment of 2026-11-04 fixes which accounts go. The rows here
- *      make each rule visible: a statement of year E stored on 1 August of E + 1 (a portal session across the turn of
- *      the year, D-057), the current year's rows, a learner with an identity from each year, and accounts without one.
+ *      first, leaves the current year alone and deletes only learner accounts from before the current
+ *      year. The rows here make each rule visible: a statement of year E stored on 1 August of E + 1 (a portal
+ *      session across the turn of the year, D-057), the current year's rows, a learner with an identity from
+ *      each year, and accounts without one.
  * Spec: DATA-003
  * Invariants:
  *   - Years far in the past (the caller's E), so no other test's rows, which carry this year's, are ever selected; the

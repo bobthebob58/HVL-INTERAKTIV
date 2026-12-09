@@ -2,7 +2,7 @@
  * realPackages — the real H5P content types built from GitHub by `npm run h5p:fetch-libraries` (D-078): where their
  * packages are, a describe that needs them, and each package's example activity.
  *
- * Why: the theme, feedback and accessibility checks of S4 must run on real H5P markup (UD-003, UD-011, UD-030) and
+ * Why: the theme, feedback and accessibility checks must run on real H5P markup (UD-003, UD-011, UD-030) and
  *      R-01 needs Core 1.28 with real libraries (D-047). The packages are fetched, not committed, so tests that
  *      need them skip on a developer machine without them and fail in CI, like the browser tests.
  * Spec: H5P-001, H5P-002, H5P-003

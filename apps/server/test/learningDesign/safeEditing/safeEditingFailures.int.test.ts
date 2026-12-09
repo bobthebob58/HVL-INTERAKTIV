@@ -1,6 +1,6 @@
 /**
  * Integration tests of a structural save that fails part-way, through the editor's save route on a real MultiChoice
- * (D-093 amendment 2026-10-29, S5 review): the learner-state reset commits in the same transaction as Lumi's first
+ * (D-093): the learner-state reset commits in the same transaction as Lumi's first
  * parameter write, so a reset the database refuses changes nothing (and the retry resets), and a failure after that
  * write (a file copy, say) leaves the new structure together with its reset, never with the old state.
  *

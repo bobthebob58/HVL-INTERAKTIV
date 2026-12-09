@@ -1,6 +1,6 @@
 /**
- * Tests for what the data-subject CLI prints when a run fails (DATA-008, DATA-009, D-108's amendments of 2026-11-04 and
- * 2026-11-05): real Prisma errors, whose messages quote the query's learnerKeys, are printed by name and code only;
+ * Tests for what the data-subject CLI prints when a run fails (DATA-008, DATA-009, D-108):
+ * real Prisma errors, whose messages quote the query's learnerKeys, are printed by name and code only;
  * other errors by name and code; configuration and input problems by their own value-free message.
  *
  * Spec: DATA-008, DATA-009

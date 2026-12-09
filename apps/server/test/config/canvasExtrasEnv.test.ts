@@ -1,5 +1,5 @@
 /**
- * Unit tests for the two Canvas settings of S6 step 3: `AGS_LABEL_MODE`, which says how a graded placement names its
+ * Unit tests for two Canvas settings: `AGS_LABEL_MODE`, which says how a graded placement names its
  * points formative (D-105), and `NRPS_MAX_PAGES`, the most roster pages the learner count reads (LTI-008).
  *
  * Spec: LTI-013, LTI-008

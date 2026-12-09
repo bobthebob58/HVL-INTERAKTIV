@@ -1,7 +1,7 @@
 /**
- * Unit tests for the line item URL rule (D-104's amendment of 2026-11-04, the step-3 security review): only an origin
- * in `CANVAS_ORIGINS` or one of the platform's own configured URLs may receive scores, never with credentials in the
- * URL, and only over https where https is required.
+ * Unit tests for the line item URL rule (D-104), so that a forged URL cannot send scores elsewhere: only an
+ * origin in `CANVAS_ORIGINS` or one of the platform's own configured URLs may receive scores, never with
+ * credentials in the URL, and only over https where https is required.
  *
  * Spec: LTI-012
  */

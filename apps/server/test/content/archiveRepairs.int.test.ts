@@ -1,9 +1,9 @@
 /**
- * Integration tests of the archive repairs of step 70 (D-189): a restore is refused before the activity's write lock
- * is taken and decided again under it; a removal that fails says why in the log; a removal whose audit row cannot be
- * written is logged and counts as removed; and the removal job as the server wires it removes the files, then the
- * row, while it holds the activity's Redis lock. The run's moment is in 2040 and the job sees this file's owner only,
- * so it never reaches activities other test files archive.
+ * Integration tests of the archive's safeguards (D-189): a restore is refused before the activity's write
+ * lock is taken and decided again under it; a removal that fails says why in the log; a removal whose audit
+ * row cannot be written is logged and counts as removed; and the removal job as the server wires it removes
+ * the files, then the row, while it holds the activity's Redis lock. The run's moment is in 2040 and the job
+ * sees this file's owner only, so it never reaches activities other test files archive.
  *
  * Spec: PROD-016, H5P-006, DATA-007
  */

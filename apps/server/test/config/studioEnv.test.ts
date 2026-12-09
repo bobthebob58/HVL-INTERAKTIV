@@ -1,5 +1,5 @@
 /**
- * Tests for the Session 5 environment variables: the minimum group size of exports and the PDF export's browser,
+ * Tests for the export environment variables: the minimum group size of exports and the PDF export's browser,
  * concurrency and sandbox switch.
  *
  * Spec: DOC-008, MAPPE-003, MAPPE-004

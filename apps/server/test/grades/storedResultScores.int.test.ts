@@ -1,5 +1,5 @@
 /**
- * Integration tests for reading a placement's policy score from the stored results (D-104's amendment of 2026-11-04):
+ * Integration tests for reading a placement's policy score from the stored results (D-104):
  * the best result and all those with the latest timestamp give every policy the same score as all the learner's
  * results, and only the learner's gradable root results of the placement's activity and course count.
  *

@@ -1,6 +1,7 @@
 /**
- * Probe P3 (S5), container types: H5P.Column and H5P.QuestionSet keep each child's state in a list by the child's
- * position and hand entry i to whatever child is at position i after an edit (D-093). Played in Chromium.
+ * Browser probe of learner state after an edit, container types: H5P.Column and H5P.QuestionSet keep each
+ * child's state in a list by the child's position and hand entry i to whatever child is at position i after
+ * an edit (D-093). Played in Chromium.
  *
  * Text-only edits and appended children resume correctly. The `upstream pin:` tests record that inserting, removing
  * or moving a child gives one question another question's answer, drops answers, or stops the activity from starting

@@ -2,7 +2,7 @@
  * appTestbed — the whole server app (`createApp`) on a real port, with the mock Canvas and mock Feide pointed at it,
  * for integration and end-to-end tests of LTI launches, Deep Linking, Feide login and sharing.
  *
- * Why: the S3 gate asks for mock-OIDC and mock-LTI integration tests through the real routes (spec 02). The mock
+ * Why: spec 02 asks for mock-OIDC and mock-LTI integration tests through the real routes. The mock
  *      Canvas fetches the tool's `/lti/keys` to verify Deep Linking responses, and browsers need a URL, so the app
  *      listens on a port; the mocks need that URL first, so the server starts with a placeholder handler.
  * Spec: LTI-001, LTI-005, AUTH-001, NFR-004

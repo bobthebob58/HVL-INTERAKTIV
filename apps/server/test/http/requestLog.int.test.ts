@@ -1,7 +1,7 @@
 /**
  * Integration tests of the request log through the whole app: a Canvas launch, a play, an xAPI batch and requests
  * with an ltik and a learnerKey in the query write one line each with the route pattern, and no log line of the run
- * holds the ltik, the learner's `learnerKey` or a path with the activity's ID (D-109's amendment of 2026-11-04).
+ * holds the ltik, the learner's `learnerKey` or a path with the activity's ID (D-109).
  *
  * Spec: NFR-006, DATA-009
  */

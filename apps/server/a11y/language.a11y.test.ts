@@ -1,11 +1,11 @@
 /**
- * Language of page and parts in the browser: `<html lang>` of every web view follows the UI language, also when a
- * Canvas launch asks for Bokmål or English; the framed H5P player page has the same `lang`, and the content
- * container carries the activity's own language (the examples are Nynorsk), as does H5P's editor iframe. The Canvas
- * page's title heading says `lang="nn"` when the page is in another language (WCAG 3.1.2). In the studio (S5), text
- * in another language than the page carries its own `lang`: the guide's references (most are English), a learner
- * purpose before the activity, in the portal, in Canvas and on the content bank's cards, and the source's title in a
- * copy's attribution sign.
+ * Language of page and parts in the browser: `<html lang>` of every web view follows the UI language, also
+ * when a Canvas launch asks for Bokmål or English; the framed H5P player page has the same `lang`, and the
+ * content container carries the activity's own language (the examples are Nynorsk), as does H5P's editor
+ * iframe. The Canvas page's title heading says `lang="nn"` when the page is in another language (WCAG 3.1.2).
+ * In the læringsdesign studio, text in another language than the page carries its own `lang`: the guide's
+ * references (most are English), a learner purpose before the activity, in the portal, in Canvas and on the
+ * content bank's cards, and the source's title in a copy's attribution sign.
  *
  * Spec: UD-010, PROD-012, PED-002, PED-032, PROD-007
  */

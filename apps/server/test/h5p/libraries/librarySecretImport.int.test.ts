@@ -2,8 +2,8 @@
  * Integration tests for the build-secret scan on an administrator's package import over HTTP
  * (`ajax?action=library-upload`): a package whose library files hold a build machine's secrets is refused with 400
  * and `upload.package.librarySecrets` before any audit row or install; content is not scanned, though the same text
- * in a library file is refused; an author's import, which never installs code, is not scanned either (D-110
- * amendment of 2026-11-06). Every secret is made up.
+ * in a library file is refused; an author's import, which never installs code, is not scanned either (D-110).
+ * Every secret is made up.
  *
  * Spec: H5P-011, SEC-003
  */

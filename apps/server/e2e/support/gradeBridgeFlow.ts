@@ -11,8 +11,7 @@
  *   - The right options are read from the stored activity, so the flow follows the real content, not a guess; the
  *     check requires `randomAnswers: false`, so H5P shows the options in stored order.
  *   - The worker is built as main.ts builds it: the server's database, Redis and encryption keys, our AGS client over
- *     ltijs's platform manager, and the line item rules from `CANVAS_ORIGINS` and `NODE_ENV` (D-104's amendment of
- *     2026-11-04).
+ *     ltijs's platform manager, and the line item rules from `CANVAS_ORIGINS` and `NODE_ENV` (D-104).
  * Collaborators: ./portalFrames.ts, ../xapiToCanvas.e2e.test.ts, ../../src/grades/GradeSyncWorker.ts,
  *   ../../test/support/realWebApp.ts, ../../test/support/capturedLogger.ts.
  * Tests: apps/server/e2e/xapiToCanvas.e2e.test.ts
@@ -93,7 +92,7 @@ export async function startedPlayer(page: Page, path: string): Promise<Frame> {
 }
 
 /**
- * Answers a stored MultiChoice right: picks every correct option and presses «Sjekk».
+ * Answers a stored MultiChoice right: picks every correct option and presses «Sjekk» (Check).
  * @param app - The running app, to read the stored activity.
  * @param player - The started player frame.
  * @param contentId - The activity.

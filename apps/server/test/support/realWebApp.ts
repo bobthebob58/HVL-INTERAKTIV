@@ -3,14 +3,14 @@
  * ten real H5P content types (D-078), the mock Canvas and the mock Feide, plus a signed-in author whose ten
  * published example activities the browser tests open, and LTI launches (resource links and the Deep Linking picker).
  *
- * Why: the accessibility suite (UD-030) and the browser checks of S4 must see what a person sees: the Next.js pages
- *      in their chrome, framing the real H5P markup under the production router, the real Feide session and real
- *      LTI launches. ./appTestbed.ts brings the app and the mocks; this adds the real libraries, the web app and
- *      the content, and cleans up what it added.
+ * Why: the accessibility suite (UD-030) and the browser checks of the web app must see what a person sees:
+ *      the Next.js pages in their chrome, framing the real H5P markup under the production router, the real
+ *      Feide session and real LTI launches. ./appTestbed.ts brings the app and the mocks; this adds the real
+ *      libraries, the web app and the content, and cleans up what it added.
  * Spec: UD-030, DATA-011, NFR-003
  * Invariants:
  *   - The libraries are installed through the seed path (D-078), the activities through the package import, so the
- *     S2 package checks run on them; every activity belongs to the Feide author who signed in.
+ *     package checks run on them; every activity belongs to the Feide author who signed in.
  *   - The author is the mock Feide's `author` with a Feide ID of this run (./runFeideAuthor.ts): a new account with
  *     no notice dismissals and no activities but this run's, whatever earlier runs left in the database. The mock's
  *     `admin` (`ADMIN_KEY`) is this run's too and the only admin; a test signs it in when it needs one (D-182).
@@ -24,7 +24,7 @@
  * Collaborators: ./appTestbed.ts, ./runFeideAuthor.ts, ./realPackages.ts, ./ltiLaunchDriver.ts,
  *   ../../src/web/nextWebApp.ts, ../../src/h5p/libraries/seedLibraries.ts.
  * Tests: apps/server/e2e/testbedCleanup.e2e.test.ts; used by apps/server/a11y/ and the flows on the built web app in
- *   apps/server/e2e/ (two from S4, four from S5).
+ *   apps/server/e2e/.
  */
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';

@@ -1,7 +1,7 @@
 /**
  * Integration tests for the grade enqueuer (LTI-012, D-104, D-115): which stored rows queue a score, the job it
  * writes (score, attempt, result time, academic year, the `sub` encrypted only), and one job per placement and
- * learner (D-104's amendment of 2026-11-04), including concurrent writes, a batch of several results, a pending job
+ * learner (D-104), including concurrent writes, a batch of several results, a pending job
  * that keeps its backoff and a stopped job that a new result reopens with 24 hours of its own.
  *
  * Spec: LTI-012, DATA-002

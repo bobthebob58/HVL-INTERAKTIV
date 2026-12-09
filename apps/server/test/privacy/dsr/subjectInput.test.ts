@@ -1,5 +1,5 @@
 /**
- * Unit tests for reading the data subject from standard input (DATA-008, D-108's amendment of 2026-11-04): the whole
+ * Unit tests for reading the data subject from standard input (DATA-008, D-108): the whole
  * input as UTF-8, a prompt only at a terminal, and a size limit that refuses without echoing the input.
  *
  * Spec: DATA-008, DATA-009

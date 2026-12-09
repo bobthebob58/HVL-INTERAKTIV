@@ -1,6 +1,6 @@
 /**
  * Tests for the production rule that file storage is in the EEA, and for the locations the start-up log names
- * (D-109's amendment of 2026-11-04).
+ * (D-109).
  *
  * Spec: DATA-004
  */

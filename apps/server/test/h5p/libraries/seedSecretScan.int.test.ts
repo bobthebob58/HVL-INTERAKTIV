@@ -3,7 +3,7 @@
  * before the first install, and the commands operations run (`npm run seed:libraries`, `npm run libraries:check`)
  * exit 1 naming the package, library folder, file and variables, never a value; the seed command also refuses a
  * library folder that still holds an old leaky build, and an archive the zip guard refuses installs nothing even
- * after a clean package (D-110 amendment of 2026-11-06). Every secret is made up.
+ * after a clean package (D-110). Every secret is made up.
  *
  * Spec: H5P-003, H5P-011
  */

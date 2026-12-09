@@ -4,8 +4,9 @@
  * placeholders, dropdown choices and the learners' default texts of the ten types and of every piece an author can
  * add inside them, and the words of the editor widgets they load (D-168, D-169, D-170).
  *
- * Why: HVL's Nynorsk file is meant to cover all of them («everything», the owner's choice of 2026-11-30); this list
- *      lets a test say which are left when a library is updated, instead of a count that only grows stale.
+ * Why: HVL's Nynorsk file is meant to cover all of them, so that no author or learner meets English or
+ *      Bokmål; this list lets a test say which are left when a library is updated, instead of a count that
+ *      only grows stale.
  * Spec: H5P-008
  * Invariants:
  *   - Each library is taken at its newest installed version, as the editor offers it; the pieces are found through

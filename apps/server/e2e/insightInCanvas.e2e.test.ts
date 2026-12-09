@@ -1,14 +1,14 @@
 /**
- * End-to-end test of insight in Canvas (INS-001, INS-007, PROD-010), with third-party cookies and frame storage
- * blocked (D-065): six learners of course A answer the teacher's MultiChoice, two in the real player through the
- * xAPI bridge and four through the real ingestion route with their launch's Bearer ltik; two learners of course B
- * do the same through the route. The teacher's **Innsikt** tab in `/app/play` then shows course A's participation
- * and the question's share right, and course B's values as «< 5» (fewer than k = 5); a learner gets no tab and a
- * 403; another teacher of course B sees course B only and is refused course A. The plays are moved to yesterday
- * before the views, which hold the data up to and including yesterday (D-106's amendment of 2026-11-04): a seventh
- * learner who plays today, after the move, is not in today's view, and neither is Canvas's Student View test student
- * (D-102's amendment), whose plays moved with the others. The whole server with the built web app and the real
- * content types (../test/support/realWebApp.ts).
+ * End-to-end test of insight in Canvas (INS-001, INS-007, PROD-010), with third-party cookies and frame
+ * storage blocked (D-065): six learners of course A answer the teacher's MultiChoice, two in the real player
+ * through the xAPI bridge and four through the real ingestion route with their launch's Bearer ltik; two
+ * learners of course B do the same through the route. The teacher's **Innsikt** (Insight) tab in `/app/play`
+ * then shows course A's participation and the question's share right, and course B's values as «< 5» (fewer
+ * than k = 5); a learner gets no tab and a 403; another teacher of course B sees course B only and is refused
+ * course A. The plays are moved to yesterday before the views, which hold the data up to and including
+ * yesterday (D-106): a seventh learner who plays today, after the move, is not in today's view, and neither
+ * is Canvas's Student View test student (D-102), whose plays moved with the others. The whole server with the
+ * built web app and the real content types (../test/support/realWebApp.ts).
  *
  * Spec: INS-001, INS-002, INS-006, INS-007, PROD-010, LTI-006, DATA-007, DATA-012
  */
@@ -91,7 +91,7 @@ describeWithRealWebApp(
         statuses.push(
           await playThroughIngestion(app, launchIn(courseA, testStudent), 'H5P.MultiChoice', () => WRONG),
         );
-        // WHY: a view holds the data up to and including yesterday (D-106's amendment), so today's plays move back.
+        // WHY: a view holds the data up to and including yesterday (D-106), so today's plays move back.
         await moveStatementsToYesterday(app.tb.db, contentId);
         // Act: a seventh learner of course A answers wrong today, after the move: tomorrow's view, not today's
         flow.step = 'today';

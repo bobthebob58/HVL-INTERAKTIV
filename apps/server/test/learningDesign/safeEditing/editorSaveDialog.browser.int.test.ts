@@ -1,9 +1,9 @@
 /**
- * Probe P7 (S5): the save choice of PROD-013 as a native modal <dialog> in the real editor page (portal), under the
- * page's strict policy (D-070, D-093). This file: how the dialog's code reaches the page, showModal, initial focus
- * on «Avbryt», Escape, focus return, Tab and Shift+Tab, and what the open dialog makes inert. Its look, axe and the
- * focus ring: ./editorSaveDialogLook.browser.int.test.ts; inside Canvas's frame:
- * ./editorSaveDialogCanvas.browser.int.test.ts.
+ * Browser probe of the save choice of PROD-013 as a native modal <dialog> in the real editor page (portal),
+ * under the page's strict policy (D-070, D-093). This file: how the dialog's code reaches the page,
+ * showModal, initial focus on «Avbryt» (Cancel), Escape, focus return, Tab and Shift+Tab, and what the open
+ * dialog makes inert. Its look, axe and the focus ring: ./editorSaveDialogLook.browser.int.test.ts; inside
+ * Canvas's frame: ./editorSaveDialogCanvas.browser.int.test.ts.
  *
  * Found: the policy refuses inline script but not DevTools evaluation, so the dialog's code must be a same-origin
  * file. Natively, Tab leaves the document after the last button: here, opened as the top page, to the browser; in

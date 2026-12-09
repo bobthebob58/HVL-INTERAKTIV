@@ -1,5 +1,5 @@
 /**
- * Integration test for the yearly purge's snapshots under concurrency (D-107's amendment of 2026-11-04): two writers
+ * Integration test for the yearly purge's snapshots under concurrency (D-107): two writers
  * at once (two nodes after a lease expired, or the job and the CLI) write a year's snapshots once, because each takes
  * the advisory lock and checks again inside its transaction.
  *

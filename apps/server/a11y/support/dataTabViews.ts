@@ -1,11 +1,12 @@
 /**
- * dataTabViews — opens a tab that shows learning data (./catalogue.ts `DATA_TABS`) the way an author meets it, for the
- * suites that walk every web view: «Poeng til Canvas» with scores in every state, and «Innsikt» with suppressed
- * cells, on the portal's activity page and on the Canvas page of a teacher's launch.
+ * dataTabViews — opens a tab that shows learning data (./catalogue.ts `DATA_TABS`) the way an author meets
+ * it, for the suites that walk every web view: «Poeng til Canvas» (Scores to Canvas) with scores in every
+ * state, and «Innsikt» (Insight) with suppressed cells, on the portal's activity page and on the Canvas page
+ * of a teacher's launch.
  *
- * Why: UD-008, UD-009, UD-004, UD-005, UD-002, UD-010 and DATA-011 hold for every view, and these two tabs (S6) show
- *      their tables, buttons and notes only once placements, scores or an insight view exist. The suites that walk
- *      ./catalogue.ts's `WEB_VIEWS` reach them through here, in the same state the axe scans see
+ * Why: UD-008, UD-009, UD-004, UD-005, UD-002, UD-010 and DATA-011 hold for every view, and these two tabs
+ *      show their tables, buttons and notes only once placements, scores or an insight view exist. The suites
+ *      that walk ./catalogue.ts's `WEB_VIEWS` reach them through here, in the same state the axe scans see
  *      (../axeGradeSync.a11y.test.ts, ../axeInsight.a11y.test.ts).
  * Spec: UD-030, UD-008, LTI-012, INS-008
  * Invariants:

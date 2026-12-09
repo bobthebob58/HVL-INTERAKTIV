@@ -1,7 +1,7 @@
 /**
- * Integration tests for a learner who floods the grade queue (the step-3 security review, finding 1; D-104's
- * amendment of 2026-11-04): 120 made-up results a minute, each its own attempt, stay one job, whose send reads them
- * all, so another learner's score still goes in the same run; and a learner who keeps posting while scores are sent
+ * Integration tests for a learner who floods the grade queue, who must not delay other learners' scores
+ * (D-104): 120 made-up results a minute, each its own attempt, stay one job, whose send reads them all, so
+ * another learner's score still goes in the same run; and a learner who keeps posting while scores are sent
  * goes to the back of the queue, behind every learner who was waiting.
  *
  * Spec: LTI-012

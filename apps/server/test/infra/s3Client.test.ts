@@ -1,7 +1,7 @@
 /**
  * Unit tests for the S3 client's endpoint: only `S3_ENDPOINT`, else AWS itself in `S3_REGION`. The AWS SDK's own
  * endpoint variables and a shared config file's `endpoint_url` would send files past the production checks for TLS
- * and the EEA (D-109 amendment of 2026-11-05), so the client must ignore them. Each test stops the request before it
+ * and the EEA (D-109), so the client must ignore them. Each test stops the request before it
  * leaves and records where it would have gone.
  *
  * Spec: DATA-004, H5P-004

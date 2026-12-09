@@ -1,12 +1,13 @@
 /**
- * Keyboard-only scripts of the journeys of spec 00 §3: J1, a teacher picks an activity in the Deep Linking picker
- * and publishes a draft through the activity page's tabs and the publish dialog (focus stays on the button, now
- * **Gjer om til utkast**), and the author dismisses the formative-use notice on the Rediger tab (focus stays in the
- * tab panel, the dismissal is kept); J2, a student answers a question in Canvas; J3, the teacher opens **Innsikt**,
- * asks for another period and takes question 2 to the seminar on the big screen (S6; the view answered by routing,
- * ./support/insightViews.ts). Only Tab, Shift+Tab, arrows, Space, Enter, Escape and typing are used. The studio's
- * journeys (S5), with J4's start on `/mappe`, are in keyboardStudioJourneys.a11y.test.ts. The manual scripts are in
- * docs/accessibility/manual-test-protocol.md.
+ * Keyboard-only scripts of the journeys of spec 00 §3: J1, a teacher picks an activity in the Deep Linking
+ * picker and publishes a draft through the activity page's tabs and the publish dialog (focus stays on the
+ * button, which then reads **Gjer om til utkast** (Turn back into a draft)), and the author dismisses the
+ * formative-use notice on the Rediger (Edit) tab (focus stays in the tab panel, the dismissal is kept); J2, a
+ * student answers a question in Canvas; J3, the teacher opens **Innsikt** (Insight), asks for another period
+ * and takes question 2 to the seminar on the big screen (the view answered by routing,
+ * ./support/insightViews.ts). Only Tab, Shift+Tab, arrows, Space, Enter, Escape and typing are used. The
+ * studio's journeys, with J4's start on `/mappe` (the portfolio page), are in
+ * keyboardStudioJourneys.a11y.test.ts. The manual scripts are in docs/accessibility/manual-test-protocol.md.
  *
  * Spec: UD-006, UD-004, UD-003, LTI-005, PROD-003, PROD-011, INS-001, INS-003
  */
@@ -63,7 +64,7 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
     const page = await openView(app, context, { kind: 'activity', tab: 'play' });
     const tab = (name: string) => page.getByRole('tab', { name });
     // Act
-    // WHY: the number of tabs between Spel and «Sjekk og publiser» grows as S5 adds tabs, so it is read, not fixed.
+    // WHY: the tabs between Spel (Play) and «Sjekk og publiser» (Check and publish) can change: count them.
     const steps = (await page.getByRole('tab').allTextContents()).indexOf('Sjekk og publiser');
     await tabTo(page, '[role=tab][aria-selected=true]');
     for (let step = 0; step < steps; step += 1) await page.keyboard.press('ArrowRight');
@@ -138,7 +139,7 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
     const page = await openView(app, context, { kind: 'activity', tab: 'play' }, { contentId });
     const asked = page.waitForRequest((r) => new URL(r.url()).searchParams.get('period') === '14d');
     const steps = (await page.getByRole('tab').allTextContents()).indexOf(webText('insight.tab'));
-    // Act: to Innsikt with the arrows and Enter; the next period with an arrow key, then «Vis innsikt»
+    // Act: arrows and Enter to Innsikt, an arrow key to the next period, then «Vis innsikt» (Show insight)
     await tabTo(page, '[role=tab][aria-selected=true]');
     for (let step = 0; step < steps; step += 1) await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
@@ -148,7 +149,7 @@ describeA11y('[UD-006] keyboard-only journeys', (env) => {
     await page.keyboard.press('Enter');
     await asked;
     await page.locator(`${PANEL} table`).first().waitFor();
-    // Act: Tab to question 2's «Ta opp i samlinga» and press Space; open the list for projecting, then Escape
+    // Act: Tab to question 2's «Ta opp i samlinga» (Bring to the session), Space; project the list, Escape
     for (let i = 0; i < 8 && !(await focusedText(page)).includes(SECOND_QUESTION); i += 1)
       await tabTo(page, `${PANEL} button[aria-pressed]`);
     await page.keyboard.press('Space');

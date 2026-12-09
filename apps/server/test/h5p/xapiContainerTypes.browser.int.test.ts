@@ -1,12 +1,12 @@
 /**
- * Probe P1 (S6) kept as a test, the container and media types: CoursePresentation (also
+ * Probe P1 kept as a test, the container and media types: CoursePresentation (also
  * resumed after a reload), InteractiveBook, ImageHotspots, BranchingScenario and InteractiveVideo.
- * Each is played as a learner in full Chromium, inside a same-origin host page as the web app frames the player
- * (D-102, D-065), and every xAPI statement H5P dispatches is recorded. The test pins what step 3's bridge (LTI-010),
- * ingestion route (LTI-011) and mapper (DATA-012) rely on, so an upgrade of H5P Core or a content type fails here
- * first, naming the finding it broke (F1 … F11, listed in ./support/xapiFindings.ts). It also checks, or writes with
- * `XAPI_FIXTURES_WRITE=1`, the curated fixtures in ../fixtures/xapi/ that step 3's unit tests read. The question types
- * are in ./xapiQuestionTypes.browser.int.test.ts.
+ * Each is played as a learner in full Chromium, inside a same-origin host page as the web app frames the
+ * player (D-102, D-065), and every xAPI statement H5P dispatches is recorded. The test pins what the xAPI
+ * bridge (LTI-010), ingestion route (LTI-011) and mapper (DATA-012) rely on, so an upgrade of H5P Core or a
+ * content type fails here first, naming the finding it broke (F1 … F11, listed in ./support/xapiFindings.ts).
+ * It also checks, or writes with `XAPI_FIXTURES_WRITE=1`, the curated fixtures in ../fixtures/xapi/ that the
+ * xAPI unit tests read. The question types are in ./xapiQuestionTypes.browser.int.test.ts.
  *
  * Spec: H5P-009
  */
@@ -60,8 +60,9 @@ describeWithServices('[H5P-009] xAPI statements of the real container and media 
         async () => {
           // Act
           const run = await playRealType(browser(), server, 'H5P.InteractiveBook');
-          // Assert: step 3 sets reportingIsEnabled for learners (D-115, Q18), which adds «Send inn rapport»; the root
-          // score is the sum of the chapters, of which the learner answered one
+          // Assert: the server's player page (xapiBridgeConfig.ts) sets reportingIsEnabled for learners
+          // (D-115), which adds «Send inn rapport» (Submit report),
+          // and the root score is the sum of the chapters, of which the learner answered one
           expectP1(run, {
             onLoad: [[]],
             kinds: [

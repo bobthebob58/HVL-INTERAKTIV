@@ -1,12 +1,12 @@
 /**
- * Probe P6 (S5): the guidance marker `⟦…⟧` (D-086) through Lumi's sanitiser, the editor's save path, a package
- * import and H5P's real editor with CKEditor 5 loaded, on the real content types (D-078). The marker is written raw
- * and as decimal, hexadecimal and named references, in rich-text, plain text, textarea and list-item fields and in
- * the title. The tests pin how each one is stored and sent, and what a partly edited marker looks like, so that
- * V-PLACEHOLDER (W2) is built on facts. Found: every save stores ⟦ ⟧ raw (sanitize-html decodes references; `&`
- * stays `&amp;`), Lumi alone misses list items (D-039), a package import keeps references as written, H5P's editor
- * re-sends plain text as it loaded it, an author's edit can leave one bracket alone or split a marker by a tag, and
- * the validator's `parseRichText` already decodes every form once.
+ * Browser probe of the guidance marker `⟦…⟧` (D-086) through Lumi's sanitiser, the editor's save path, a
+ * package import and H5P's real editor with CKEditor 5 loaded, on the real content types (D-078). The marker
+ * is written raw and as decimal, hexadecimal and named references, in rich-text, plain text, textarea and
+ * list-item fields and in the title. The tests pin how each is stored and sent, and what a partly edited
+ * marker looks like, so the validator's V-PLACEHOLDER rule rests on facts. Found: every save stores ⟦ ⟧ raw
+ * (sanitize-html decodes references; `&` stays `&amp;`), Lumi alone misses list items (D-039), a package
+ * import keeps references as written, H5P's editor re-sends plain text as it loaded it, an author's edit can
+ * leave one bracket alone or split a marker by a tag, and `parseRichText` already decodes every form once.
  *
  * Spec: PROD-001
  */

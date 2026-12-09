@@ -1,9 +1,10 @@
 /**
- * Integration tests for the pedagogisk mappe's real results source on PostgreSQL (D-095): the hand-worked figures of
- * the stored-results fixture through the real query, a 4-learner activity suppressed, the groups below *k* left out,
- * a second version's figures not giving away the first's hidden completers, the export through the route with the
- * source the app builds, nothing written, only the author's own and co-authored activities, no Canvas test student
- * in any group (D-102's amendment of 2026-11-04), and one learner per key year in an autumn group (D-106's).
+ * Integration tests for the pedagogisk mappe's (teaching portfolio's) real results source on PostgreSQL
+ * (D-095): the hand-worked figures of the stored-results fixture through the real query, a 4-learner activity
+ * suppressed, the groups below *k* left out, a second version's figures not giving away the first's hidden
+ * completers, the export through the route with the source the app builds, nothing written, only the author's
+ * own and co-authored activities, no Canvas test student in any group (D-102), and one learner per key year
+ * in an autumn group (D-106).
  *
  * Spec: MAPPE-003, MAPPE-002, INS-006
  */
@@ -174,7 +175,7 @@ describeWithServices('[MAPPE-003] the mappe’s results from the stored learning
       ({ learner, verb: 'completed', course: null, score: 5, at: new Date(at), academicYear }) as const;
     const learners = ['N1', 'N2', 'N3', 'N4'].map((learner) => done(learner, '2027-08-02T10:00:00.000Z'));
     await storeRows(tb.db, run, tail, [...learners, done('N1-OLD', '2027-08-01T03:00:00.000Z', 2026)]);
-    // WHY: the reads end at the latest midnight in Oslo (D-106's amendment of 2026-11-05), so the clock is after them.
+    // WHY: the reads end at the latest midnight in Oslo (D-106), so the clock is after them.
     const results = new StoredActivityResults(tb.db, () => new Date('2027-08-04T10:00:00.000Z'));
     // Act
     const four = await results.learnerSummaries([tail], k5);

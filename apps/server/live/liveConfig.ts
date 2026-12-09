@@ -1,10 +1,11 @@
 /**
  * liveConfig — reads from the environment which platform the live-contract checks run against, if any.
  *
- * Why: the live-contract seam runs only when asked (D-101's amendment of 2026-11-05): the `LIVE_CANVAS_*` variables
- *      name ALU's test Canvas, `LIVE_FEIDE_ISSUER` names real Feide, and `LIVE_TARGET=mock` runs the same checks
- *      against the mock platform. With none of them every check is skipped. A Canvas target set only in part is a
- *      mistake, so it fails at once and names what is missing instead of skipping quietly.
+ * Why: the live-contract seam runs only when asked (D-101): the `LIVE_CANVAS_*` variables name the test
+ *      Canvas of ALU (HVL's unit for the development of learning and teaching), `LIVE_FEIDE_ISSUER` names
+ *      real Feide, and `LIVE_TARGET=mock` runs the same checks against the mock platform. With none of them
+ *      every check is skipped. A Canvas target set only in part is a mistake, so it fails at once and names
+ *      what is missing instead of skipping quietly.
  * Spec: LTI-008, LTI-012, AUTH-001
  * Invariants:
  *   - Pure: reads only the record it is given; no value read here is ever logged or put into an error message, only

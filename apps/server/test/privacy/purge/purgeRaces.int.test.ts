@@ -1,6 +1,6 @@
 /**
- * Integration test for the yearly purge's deletes under a concurrent login (D-107's amendment of 2026-11-04, second
- * step 5 review), in the academic years 2001 (ended) and 2002: a learner whom a login makes staff after the purge has
+ * Integration test for the yearly purge's deletes under a concurrent login (D-107), in
+ * the academic years 2001 (ended) and 2002: a learner whom a login makes staff after the purge has
  * read a page of identities and before it deletes them keeps their identity and their account, as the delete repeats
  * the page's filter; the other learner identities of the page still go.
  *

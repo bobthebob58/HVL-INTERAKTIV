@@ -3,7 +3,7 @@
  * most 8 attempts on the backoff schedule, no attempt later than 24 hours after the job was created, one attempt for
  * a job found after its 24 hours, a new result after the job stopped gives it 24 hours of its own and the new
  * launch's `sub` (also after the old one was cleared), and a job that takes in a result while its score is in flight
- * is sent again at the next run, or after its backoff when Canvas was down (D-104's amendment of 2026-11-04).
+ * is sent again at the next run, or after its backoff when Canvas was down (D-104).
  *
  * Spec: LTI-012
  */

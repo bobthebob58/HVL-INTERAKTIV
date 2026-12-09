@@ -1,5 +1,5 @@
 /**
- * Unit tests for the yearly purge's snapshots (D-107 and its amendment of 2026-11-04): one per context and version,
+ * Unit tests for the yearly purge's snapshots (D-107): one per context and version,
  * with the mappe's hand-worked figures and nothing a group below *k* would give away; plus the CLI's arguments and
  * which configured secrets a completed purge makes stale.
  *

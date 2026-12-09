@@ -2,12 +2,13 @@
  * Unit tests on the parameters every real pattern's skeleton becomes (PROD-009 "Verify: unit tests on skeleton
  * parameters"): each skeleton in `content/laeringsdesign/patterns/` is built as the creation route builds it (tokens,
  * localised semantics defaults, fresh `subContentId`s) on the pinned libraries, in nn, nb and en, without the database
- * or the editor's save. The built parameters keep retry and «Vis svar» on, set no time limit and keep pass marks
- * informative (./realPatternSwitches.ts), and the validator gives no PED-H07 hint and no error but V-PLACEHOLDER.
- * The integration tests (./realPattern*.int.test.ts) check the same on what H5P stores; these run without services.
- * The patterns are ALU's drafts, so no test reads their texts or counts. One test names two patterns, for a setting
- * that spec 04 §4 and the D-084 amendment decide: `ea-terms`' fill-in task accepts small typos, `uv-column`'s does
- * not, so no number passes with a wrong digit.
+ * or the editor's save. The built parameters keep retry and «Vis svar» (Show solution) on, set no time limit
+ * and keep pass marks informative (./realPatternSwitches.ts), and the validator gives no PED-H07 hint and no
+ * error but V-PLACEHOLDER. The integration tests (./realPattern*.int.test.ts) check the same on what H5P
+ * stores; these run without services. The patterns are drafts by ALU (HVL's unit for the development of
+ * learning and teaching), so no test reads their texts or counts. One test names two patterns, for a setting
+ * that spec 04 §4 and D-084 decide: `ea-terms`' fill-in task accepts small typos, `uv-column`'s does not, so
+ * no number passes with a wrong digit.
  *
  * Spec: PROD-009, PED-010
  */
@@ -29,9 +30,10 @@ import { formativeViolations } from './realPatternSwitches.js';
 
 const LANGUAGES = ['nn', 'nb', 'en'] as const;
 
-// PEDAGOGY: spec 04 §4 asks `ea-terms` to accept small typos in its terms. «Godta mindre skrivefeil» also accepts
-// one wrong or swapped digit in a number (12,5 ← 125, a tenfold dose), so `uv-column`, whose example is a dosage
-// calculation, matches exactly (D-084 amendment, 2026-10-29). The other patterns' choice is ALU's.
+// PEDAGOGY: spec 04 §4 asks `ea-terms` to accept small typos in its terms. «Godta mindre skrivefeil» (Accept
+// minor spelling errors) also accepts one wrong or swapped digit in a number (12,5 ← 125, a tenfold dose), so
+// `uv-column`, whose example is a dosage calculation, matches exactly (D-084). The other patterns' choice is
+// ALU's.
 const TYPO_TOLERANCE: Readonly<Record<string, boolean>> = { 'ea-terms': true, 'uv-column': false };
 
 interface Built {

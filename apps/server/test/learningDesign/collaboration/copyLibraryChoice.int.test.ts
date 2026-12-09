@@ -1,7 +1,8 @@
 /**
- * Integration tests of the library version a «Lagre som ny versjon» copy is saved with (D-093 amendment, S5 W4): the
- * editor's minor version of the source's library when it is installed, else the source's own; «Lag ein kopi» always
- * keeps the source's. A fake second minor version of H5P.MultiChoice (1.17 next to 1.16) stands in for an upgrade.
+ * Integration tests of the library version a «Lagre som ny versjon» (Save as new version) copy is saved with
+ * (D-093): the editor's minor version of the source's library when it is installed, else the source's own;
+ * «Lag ein kopi» (Make a copy) always keeps the source's. A fake second minor version of H5P.MultiChoice
+ * (1.17 next to 1.16) stands in for an upgrade.
  *
  * Spec: PROD-013, PROD-007, H5P-002
  */

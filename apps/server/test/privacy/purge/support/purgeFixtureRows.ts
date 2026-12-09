@@ -4,12 +4,12 @@
  * stored on 1 August of E + 1 with E's key, three learners of version 2, and the test student alone in version 3) and
  * 2 of the current year.
  *
- * Why: the snapshots must equal the mappe's figures for the year (D-107 amendment of 2026-11-04): in course X, version
- *      1, six learners started; L1–L5 have two root results each (L5's second a root `answered`, which counts as one,
- *      D-115) with first and last scores 4→8, 5→7, 2→6 (stored last result first, so only the time order gives it),
- *      6→6 and 3→9 of 10, so the participants are 6, the median attempts 2, the mean change +32 points, and the rate
- *      (5 of 6) is hidden by the two-sided rule; the portal (2 learners in autumn E, 1 in autumn E + 1) and version 2
- *      (3) stay below k = 5.
+ * Why: the snapshots must equal the mappe's figures for the year (D-107): in course X, version 1, six
+ *      learners started; L1–L5 have two root results each (L5's second a root `answered`, which counts as
+ *      one, D-115) with first and last scores 4→8, 5→7, 2→6 (stored last result first, so only the time order
+ *      gives it), 6→6 and 3→9 of 10, so the participants are 6, the median attempts 2, the mean change +32
+ *      points, and the rate (5 of 6) is hidden by the two-sided rule; the portal (2 learners in autumn E, 1
+ *      in autumn E + 1) and version 2 (3) stay below k = 5.
  *      The row stored on 1 August of E + 1 with year E is the portal session across the turn of the year (D-057): the
  *      purge takes it by its stored year, not its time.
  * Spec: DATA-003, MAPPE-003
@@ -47,7 +47,7 @@ interface Planned {
   readonly at?: Date;
   /** The stored year; E when omitted. */
   readonly year?: number;
-  /** Canvas's Student View test student (D-102's amendment of 2026-11-04). */
+  /** Canvas's Student View test student, stored but left out of every count (D-102). */
   readonly testUser?: boolean;
 }
 
@@ -94,7 +94,7 @@ export function fixtureStatements(
     { learner: 'L3', verb: 'completed', course, score: 6, at: hours(2) },
     { learner: 'L3', verb: 'completed', course, score: 2, at: hours(1) },
     { learner: 'L6', verb: 'answered', course, subContentId: 'q1' },
-    // WHY: deleted with its year, but in no snapshot: the test student is in no aggregate (D-102 amendment).
+    // WHY: deleted with its year, but in no snapshot: the test student is in no aggregate (D-102).
     { learner: 'T1', verb: 'completed', course, score: 0, testUser: true },
     // WHY: a teacher's Student View play of a version no learner has played yet: no snapshot, in a dry run's count too.
     { learner: 'T1', verb: 'attempted', course, version: 3, testUser: true },

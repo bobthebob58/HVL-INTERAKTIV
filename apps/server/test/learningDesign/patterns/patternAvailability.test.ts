@@ -1,8 +1,8 @@
 /**
- * Unit tests of a pattern's availability when a library is installed but its skeleton cannot be built (D-085
- * amendment 2026-10-29, S5 review): the pattern is unavailable instead of an error that fails the whole overview, the
- * cause is logged once per pattern and content type until a build succeeds again, and a missing library is
- * unavailable without a log.
+ * Unit tests of a pattern's availability when a library is installed but its skeleton cannot be built, so
+ * that one broken library takes out only the patterns that use it (D-085): the pattern is unavailable instead
+ * of an error that fails the whole overview, the cause is logged once per pattern and content type until a
+ * build succeeds again, and a missing library is unavailable without a log.
  *
  * Spec: PED-001, PROD-001
  */

@@ -2,7 +2,7 @@
  * Integration tests for the grade worker against the mock Canvas (LTI-012, D-104): a stored result reaches the
  * gradebook with LTI-012's score body, the job settles, the worker runs on its lease, a result sent twice is one job
  * and one score, and each learner's one job sends one current policy score over the stored results, ordered by
- * result time (D-104's amendment of 2026-11-04).
+ * result time (D-104).
  *
  * Spec: LTI-012
  */

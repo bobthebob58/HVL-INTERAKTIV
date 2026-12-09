@@ -152,7 +152,7 @@ describeWithServices('H5P page policy with a Panopto video', () => {
           tag.src = src;
           document.head.append(tag);
         }, OTHER_PANOPTO_SCRIPT);
-        // Assert: the path source allows the embed API only (D-070 amendment of 2026-10-24)
+        // Assert: the path source allows the embed API only (D-070)
         await expect.poll(() => refusedScripts, { timeout: 30_000 }).toEqual([OTHER_PANOPTO_SCRIPT]);
         expect(embedApiRequests).toEqual([PANOPTO_EMBED_API_URL]);
       }, 90_000);

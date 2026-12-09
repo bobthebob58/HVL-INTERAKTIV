@@ -1,6 +1,6 @@
 /**
  * Tests that no server code updates, deletes or empties an audit row: in production the app's database role may only
- * add and read them (D-109's amendment of 2026-11-04, apps/server/prisma/roles/02-grants.sql), so such code would
+ * add and read them (D-109, apps/server/prisma/roles/02-grants.sql), so such code would
  * fail there while passing every test run as the development superuser. The one way to remove audit rows is the
  * database function that deletes rows older than 2 years (D-157), called from one source file.
  *

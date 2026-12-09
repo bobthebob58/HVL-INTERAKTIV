@@ -1,7 +1,7 @@
 /**
- * Probe P7 (S5): how the save choice dialog looks and reads in the real editor page (D-093, D-070): initial focus
- * after a mouse click, a `method="dialog"` form under `form-action 'self'`, axe on the open dialog, and which of
- * the page's stylesheets already style it. Behaviour: ./editorSaveDialog.browser.int.test.ts.
+ * Browser probe of how the save choice dialog looks and reads in the real editor page (D-093, D-070): initial
+ * focus after a mouse click, a `method="dialog"` form under `form-action 'self'`, axe on the open dialog, and
+ * which of the page's stylesheets already style it. Behaviour: ./editorSaveDialog.browser.int.test.ts.
  *
  * Found: serverPages.css and the HVL H5P theme already give plain buttons in the top document the token look and
  * the two-tone ring; the <dialog> box itself keeps the browser's CanvasText/Canvas colours and a 10 % black

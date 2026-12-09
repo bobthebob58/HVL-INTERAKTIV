@@ -1,6 +1,6 @@
 /**
  * Unit tests of the mark that makes the content storage reset learner state with a structural save's first
- * parameter write (D-093 amendment 2026-10-29, S5 review).
+ * parameter write, so a reset can never be left undone after the new structure is saved (D-093).
  *
  * Spec: PROD-013
  */

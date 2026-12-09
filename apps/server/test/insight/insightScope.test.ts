@@ -1,6 +1,6 @@
 /**
  * Unit tests of an insight view's scope: the fixed periods from and to midnight Oslo time, never across 1 August
- * (D-106 and its amendment of 2026-11-04), the content version (PROD-013), the context (D-103) and the activity's
+ * (D-106), the content version (PROD-013), the context (D-103) and the activity's
  * list of contexts.
  *
  * Spec: INS-006, INS-007, PROD-013
