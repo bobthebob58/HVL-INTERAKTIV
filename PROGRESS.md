@@ -20,7 +20,8 @@ what is done, what is verified, and what is blocked.
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
-| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; steps 85 and 86–93 merged; step 94, eight renamed files (D-208), in its pull request) |
+| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | ✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on `main` since pull requests #72, #73, #74 and #78) |
+| RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | 🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) in their pull request; the second repair pull request is planned when the first is merged) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -104,7 +105,7 @@ has a plan, tests first, a check and a decision; the owner merges.
     change calls for, but not the web app's tests that read the server's source files; until it does, a clean-up
     step runs the whole web and package suites. `docs/assurance/test-environment.md` says that no commit with the
     newest controls has passed the whole gate yet; this is to be checked against GitHub's latest full run.
-  - *Step 94, in its pull request (the full gate passed here):* eight source files have names that say what they do
+  - *Done, step 94 (#78, merged on 2026-12-10):* eight source files have names that say what they do
     (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.
   - *Seen in step 85, proposed for a later step:*
     - the end-to-end test «the formative notice closes» (`e2e/deepLinking.e2e.test.ts`) can click before the
@@ -112,14 +113,30 @@ has a plan, tests first, a check and a decision; the owner merges.
       the three-way runs;
     - `cross-spawn` 7.1.1 or later, which arrives after the D-163 wait, ends all three of its exceptions (D-178,
       D-203, D-207).
-- **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
-  #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.
+- **The review of 2026-12-10 and its repairs (asked for by the owner on 2026-12-03; row RV):**
+  - *Done, step 95:* a review of the code written since pull request #67 was merged (`cb11ae1`) and of the test
+    suites. It read and measured and changed nothing; the session log has what it found.
+  - *Steps 96–98, in their pull request (the targeted check with the whole accessibility suite passed here):* the
+    six faults a teacher or a learner can meet (D-209, D-210, D-211).
+  - *Next, one pull request with one full gate, planned when the first is merged (the owner's choice on
+    2026-12-10):*
+    - checks for the fixed rules no test guards: a text that is empty in any of the three languages, on the server
+      and in the web app; a raw colour, `uppercase` or `text-justify` written as a class in a web page; the white
+      tone of the web app's focus ring; the body's line height; every test title with its ID; the root settings
+      files and `deploy/*.sh` in the header and size checks, or their exemption stated;
+    - tests that wait for the page instead of the clock: the three browser helpers that sleep a fixed time (the
+      editor's frame, the Branching Scenario tour, the count of roster requests), the plain accessibility scans
+      made to check that the page showed its content, the two tests that run nowhere automatically, and the six
+      that assert too little or wait a short fixed time for «nothing happened»;
+    - more recorded when a wait inside the mock Canvas's frame fails (unanswered requests, each frame's state, the
+      server's last log lines), and those tests run under load until one fails.
+  - *Seen in steps 96–98, proposed for a later step:* with several activities ticked the picker cannot name the
+    one that is refused, because the error answer has one fixed shape (D-210); the advice gets the teacher there.
 - **Seen in GitHub's runs of #73 and #74:** two end-to-end tests that wait for a page inside the mock Canvas's frame
   timed out once each and passed when run again: `e2e/archiveInCanvas.e2e.test.ts` (it waited 45 s for «Ikkje
   tilgjengeleg», not available) and `e2e/pickerCreateNew.e2e.test.ts` (it waited 30 s for the picker's list,
-  `e2e/support/pickerCreateFlow.ts`). Both changes were comments only. A step of its own is to find the cause: what
-  the frame shows when the awaited page does not come, kept as a screenshot and the frame's address when the wait
-  fails, and then the wait or the page repaired, with the three-way runs.
+  `e2e/support/pickerCreateFlow.ts`). Both changes were comments only. Step 95 read GitHub's logs of both and did
+  not find the cause; the recording named above is the next move.
 - **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub
   (the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
   depend on timing.
