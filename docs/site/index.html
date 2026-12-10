@@ -8019,7 +8019,10 @@ or changed browser test (<code>*.browser.int.test.ts</code>, <code>apps/server/e
 here: as it is, with every answer to the browser delayed by about 1.5 s, and with every processor busy. A test
 that waits for the thing itself (an element, a stored row, an answer) passes all three. A test that waits a fixed
 time, or relies on a helper&#39;s default wait of one second, fails one of them. A delayed run has found such a wait
-before anything was pushed.</p>
+before anything was pushed. One failure of the delayed run is not a fault of timing: a time limit shorter than the
+page&#39;s delayed load. H5P&#39;s editor fetches 170 to 354 files each time it opens, six at a time, so with the delay it
+needs 45 to 85 s where it otherwise needs under 2 s, and the browser tests that open it on a page of their own
+allow 30 or 60 s. Such a test stops at its wait for the editor, which says nothing about the lines after it.</p>
 <p><strong>How a test waits (D-213).</strong> A test waits for the condition it needs: the editor&#39;s own count of what is still
 loading, the server&#39;s answer, or a poll with a deadline that fails the test when it runs out. To show that
 something did <em>not</em> happen, a test makes a later thing happen and waits for that, or reads the cause (no request
@@ -19477,7 +19480,14 @@ check of who sent a message).</li>
 token requests. The findings the second reader refuted or could not settle stay as they are, and so do three
 accessibility waits that are the subject of their test («nothing moves for 1.5 s»). The manual test protocol
 gives its optional set-ups the IDs FC, TB and VO-MAC in the text under its table of set-ups, since the
-accessibility issue form offers one choice per row of that table and a test holds the two alike.</li>
+accessibility issue form offers one choice per row of that table and a test holds the two alike.
+The play test of the real types gives the learner&#39;s page an endpoint for its results: without one the page&#39;s
+send every two seconds was an error answer, and the test passed only while each page closed before it.
+The run with every answer 1.5 s late does not reach the end of the browser tests that open H5P&#39;s editor on a
+page of their own: the editor fetches 170 to 354 files each time it opens, six at a time, and then needs 45
+to 85 s, against limits of 30 and 60 s in those tests. With only the limits lengthened, the waits this step
+changed pass that run. The limits stay as they are here; <code>PROGRESS.md</code> («Planned next») has the choice
+between longer limits and a browser that keeps the editor&#39;s files between tests.</li>
 <li><strong>Test:</strong> the repaired tests themselves, each with its mutation; the three-way runs of
 <code>docs/EVALUATOR-GUIDE.md</code> §5.1 (as written, every answer 1.5 s late, every processor busy).</li>
 </ul>

@@ -10264,6 +10264,13 @@ loading of one spec per session are kept.
   accessibility waits that are the subject of their test («nothing moves for 1.5 s»). The manual test protocol
   gives its optional set-ups the IDs FC, TB and VO-MAC in the text under its table of set-ups, since the
   accessibility issue form offers one choice per row of that table and a test holds the two alike.
+  The play test of the real types gives the learner's page an endpoint for its results: without one the page's
+  send every two seconds was an error answer, and the test passed only while each page closed before it.
+  The run with every answer 1.5 s late does not reach the end of the browser tests that open H5P's editor on a
+  page of their own: the editor fetches 170 to 354 files each time it opens, six at a time, and then needs 45
+  to 85 s, against limits of 30 and 60 s in those tests. With only the limits lengthened, the waits this step
+  changed pass that run. The limits stay as they are here; `PROGRESS.md` («Planned next») has the choice
+  between longer limits and a browser that keeps the editor's files between tests.
 - **Test:** the repaired tests themselves, each with its mutation; the three-way runs of
   `docs/EVALUATOR-GUIDE.md` §5.1 (as written, every answer 1.5 s late, every processor busy).
 

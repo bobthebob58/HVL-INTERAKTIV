@@ -322,7 +322,10 @@ or changed browser test (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/serv
 here: as it is, with every answer to the browser delayed by about 1.5 s, and with every processor busy. A test
 that waits for the thing itself (an element, a stored row, an answer) passes all three. A test that waits a fixed
 time, or relies on a helper's default wait of one second, fails one of them. A delayed run has found such a wait
-before anything was pushed.
+before anything was pushed. One failure of the delayed run is not a fault of timing: a time limit shorter than the
+page's delayed load. H5P's editor fetches 170 to 354 files each time it opens, six at a time, so with the delay it
+needs 45 to 85 s where it otherwise needs under 2 s, and the browser tests that open it on a page of their own
+allow 30 or 60 s. Such a test stops at its wait for the editor, which says nothing about the lines after it.
 
 **How a test waits (D-213).** A test waits for the condition it needs: the editor's own count of what is still
 loading, the server's answer, or a poll with a deadline that fails the test when it runs out. To show that
