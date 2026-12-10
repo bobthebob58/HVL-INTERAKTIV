@@ -5,7 +5,8 @@
  *      TSDoc tags) and keeps style questions out of code review.
  * Spec: NFR-004
  * Collaborators: tsdoc.json (declares @spec for TSDoc-aware tools such as editors; ESLint gets the same
- *   tag through `definedTags` below), tools/doc-lint (checks ESLint cannot do).
+ *   tag through `definedTags` below), tools/lint-config/restrictedSyntax.mjs (the import and syntax bans this file
+ *   applies), tools/doc-lint (checks ESLint cannot do).
  * Tests: run by `npm run lint` in CI.
  */
 import js from '@eslint/js';
@@ -16,76 +17,15 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import nextPlugin from '@next/eslint-plugin-next';
 import regexp from 'eslint-plugin-regexp';
 import globals from 'globals';
-
-/** H5P-006, D-035, D-036: imports the server never uses. */
-const SERVER_IMPORT_BANS = {
-  paths: [
-    {
-      name: '@lumieducation/h5p-server',
-      importNames: ['LaissezFairePermissionSystem'],
-      message: 'Use HvlPermissionSystem (H5P-006).',
-    },
-    {
-      name: 'ltijs',
-      importNames: ['RedisCacheManager', 'ExpressHttpHandler', 'MongoLegacyDatabaseManager'],
-      message: 'D-050: ltijs runs on our router, our node-redis cache and PrismaLtiDatabaseManager.',
-    },
-  ],
-  patterns: [
-    {
-      group: ['@lumieducation/h5p-express', '@lumieducation/h5p-express/*'],
-      message: 'Removed by D-035; the routes live in apps/server/src/http.',
-    },
-  ],
-};
-
-/** D-073, UD-020: modules that do I/O, which the pure validator under src/validation never imports. */
-const VALIDATOR_IO_BANS = [
-  {
-    group: [
-      'fs',
-      'fs/*',
-      'node:fs',
-      'node:fs/*',
-      'http',
-      'https',
-      'net',
-      'dns',
-      'child_process',
-      'worker_threads',
-    ],
-    message: 'D-073: the validator is pure; read files and services outside src/validation.',
-  },
-  {
-    group: ['node:http', 'node:https', 'node:net', 'node:dns', 'node:child_process', 'node:worker_threads'],
-    message: 'D-073: the validator is pure; read files and services outside src/validation.',
-  },
-  {
-    group: ['**/infra/*', '@prisma/*', 'redis', '@aws-sdk/*', 'express', 'ltijs', 'yaml'],
-    message: 'D-073: the validator is pure; configuration is passed in as `context`.',
-  },
-];
-
-const LAISSEZ_FAIRE = {
-  selector: "Identifier[name='LaissezFairePermissionSystem']",
-  message: 'Use HvlPermissionSystem (H5P-006).',
-};
-
-// UD-001: a hex value after a quote or `=` (HTML and SVG attributes in markup strings) counts too, and so do the
-// CSS colour functions Stylelint bans; named colours are left to Stylelint (too many words collide with them).
-const COLOUR_LITERAL =
-  '/(?:^|[\\s:,(="\\x27])#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(/';
-const COLOUR_LITERAL_MESSAGE = 'UD-001: use a design token, not a colour literal.';
-
-/** UD-001, D-072: colours come only from packages/design-tokens; no colour literal and no style attribute. */
-const COLOUR_BANS = [
-  { selector: `Literal[value=${COLOUR_LITERAL}]`, message: COLOUR_LITERAL_MESSAGE },
-  { selector: `TemplateElement[value.raw=${COLOUR_LITERAL}]`, message: COLOUR_LITERAL_MESSAGE },
-  {
-    selector: "JSXAttribute[name.name='style']",
-    message: 'D-072: style with token classes, never the style attribute (it also breaks the nonce policy).',
-  },
-];
+import {
+  CASING_BANS,
+  COLOUR_BANS,
+  LAISSEZ_FAIRE,
+  SERVER_IMPORT_BANS,
+  VALIDATOR_IO_BANS,
+  WEB_STORAGE_GLOBALS,
+  WEB_STORAGE_PROPERTIES,
+} from './tools/lint-config/restrictedSyntax.mjs';
 
 export default tseslint.config(
   {
@@ -171,15 +111,16 @@ export default tseslint.config(
     },
   },
   {
-    // UD-001, D-072: no colour literal in application code; the tokens package is the one place for them.
+    // UD-001, D-072, UD-002: no colour literal and no capitals or justified-text class in application code; the
+    // tokens package is the one place for colours.
     files: ['apps/*/src/**/*.{ts,tsx,js,mjs}', 'packages/*/src/**/*.{ts,tsx,js,mjs}'],
     ignores: ['packages/design-tokens/**'],
-    rules: { 'no-restricted-syntax': ['error', ...COLOUR_BANS] },
+    rules: { 'no-restricted-syntax': ['error', ...COLOUR_BANS, ...CASING_BANS] },
   },
   {
-    // The server's sources need both bans; a later block replaces a rule's options, so they are joined here.
+    // The server's sources need every ban; a later block replaces a rule's options, so they are joined here.
     files: ['apps/server/src/**/*.{ts,js}'],
-    rules: { 'no-restricted-syntax': ['error', LAISSEZ_FAIRE, ...COLOUR_BANS] },
+    rules: { 'no-restricted-syntax': ['error', LAISSEZ_FAIRE, ...COLOUR_BANS, ...CASING_BANS] },
   },
   {
     // UD-003: the H5P theme's static script runs as a classic script inside H5P documents (no modules there).
@@ -215,25 +156,8 @@ export default tseslint.config(
     files: ['apps/web/src/**/*.{ts,tsx}'],
     ignores: ['apps/web/src/features/canvasReturn/canvasReturnFlag.ts'],
     rules: {
-      'no-restricted-globals': [
-        'error',
-        { name: 'localStorage', message: 'DATA-006: no browser storage in the web app (D-201).' },
-        { name: 'sessionStorage', message: 'DATA-006: no browser storage in the web app (D-201).' },
-      ],
-      'no-restricted-properties': [
-        'error',
-        {
-          object: 'window',
-          property: 'localStorage',
-          message: 'DATA-006: no browser storage in the web app.',
-        },
-        {
-          object: 'window',
-          property: 'sessionStorage',
-          message: 'DATA-006: no browser storage in the web app.',
-        },
-        { object: 'document', property: 'cookie', message: 'DATA-006: no cookies of the web app’s own.' },
-      ],
+      'no-restricted-globals': ['error', ...WEB_STORAGE_GLOBALS],
+      'no-restricted-properties': ['error', ...WEB_STORAGE_PROPERTIES],
     },
   },
   {

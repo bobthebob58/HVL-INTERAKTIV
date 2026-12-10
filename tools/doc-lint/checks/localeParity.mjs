@@ -1,5 +1,5 @@
 /**
- * localeParity — Nynorsk, Bokmål and English locale files define exactly the same message keys.
+ * localeParity — Nynorsk, Bokmål and English locale files define the same message keys, none of them empty.
  *
  * Why: user-facing text lives only in locale files (DOC-009). A key missing in one language would
  *      show a raw key or fall back silently, so every locale folder is checked as a whole.
@@ -7,6 +7,8 @@
  * Invariants:
  *   - Every folder named `locales` under apps/ and packages/ contains nn.json, nb.json and en.json.
  *   - Nested keys are compared as dotted paths; `nn` is the reference locale (Nynorsk first).
+ *   - In every locale file, each leaf is a string with at least one character that is not white space; a leaf
+ *     that is empty, only white space or not a string is reported by its dotted key.
  * Collaborators: ../lib/repo.mjs, apps/server/src/i18n (runtime lookup).
  * Tests: tools/doc-lint/test/docLint.repo.test.mjs
  */
@@ -32,7 +34,21 @@ export function flattenKeys(obj, prefix = '') {
 }
 
 /**
- * Compares the key sets of each locale folder.
+ * Flattens a nested message object into dotted keys paired with their leaf values.
+ * @param {object} obj - Parsed locale JSON.
+ * @param {string} [prefix] - Key prefix for recursion.
+ * @returns {[string, unknown][]} Pairs of dotted key and leaf value, sorted by key.
+ */
+export function flattenEntries(obj, prefix = '') {
+  return Object.entries(obj)
+    .flatMap(([k, v]) =>
+      v && typeof v === 'object' ? flattenEntries(v, `${prefix}${k}.`) : [[`${prefix}${k}`, v]],
+    )
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * Compares the key sets of each locale folder and reports empty messages.
  * @param {{root: string}} ctx - Repository context.
  * @returns {{file: string, line: number, message: string}[]} Problems found.
  */
@@ -52,7 +68,12 @@ export function run({ root }) {
         problems.push({ file, line: 1, message: `missing ${loc} locale file` });
         continue;
       }
-      keys[loc] = new Set(flattenKeys(JSON.parse(read(root, file))));
+      const messages = JSON.parse(read(root, file));
+      keys[loc] = new Set(flattenKeys(messages));
+      // WHY: an empty message renders as a blank button or label, which is as bad as a missing key.
+      for (const [k, v] of flattenEntries(messages))
+        if (typeof v !== 'string' || v.trim() === '')
+          problems.push({ file, line: 1, message: `empty value for key ${k}` });
     }
     if (!keys.nn) continue;
     for (const loc of LOCALES.slice(1).filter((l) => keys[l])) {

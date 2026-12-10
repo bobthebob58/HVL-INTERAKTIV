@@ -10,6 +10,9 @@
  *     prefix (`xit`, `xdescribe`); `it.fails` is inactive too, since it passes only when the test fails.
  *   - `.each(table)(title)`, `.for(table)(title)`, `.skipIf(c)(title)` and `.runIf(c)(title)` read the
  *     title from the second call.
+ *   - A call whose modifiers are not all vitest's own (`only`, `skip`, `todo`, `each`, `for`, `skipIf`, `runIf`,
+ *     `fails`, `concurrent`, `sequential`) is a method of some other value named describe, it or test, and is
+ *     not read.
  *   - Each call reports the offsets of its name and of its closing parenthesis, so a caller can measure it.
  * Collaborators: ./specTrace.mjs, ../doc-lint/checks/testReadability.mjs.
  * Tests: tools/spec-trace/test/testTitles.test.mjs
@@ -17,6 +20,19 @@
 
 const SKIPPING = new Set(['skip', 'todo', 'skipIf', 'fails']);
 const TWO_CALLS = new Set(['each', 'for', 'skipIf', 'runIf']);
+/** The modifiers vitest gives describe/it/test; any other name after the dot is a method of something else. */
+const VITEST_MODIFIERS = new Set([
+  'only',
+  'skip',
+  'todo',
+  'each',
+  'for',
+  'skipIf',
+  'runIf',
+  'fails',
+  'concurrent',
+  'sequential',
+]);
 const CALL = /(?<![\w$.])(x?)(describe|it|test)((?:\.\w+)*)\s*\(/g;
 const BEFORE_REGEX = /(?:[(,=:[!&|?{};+\-*%<>~^]|\b(?:return|typeof|case|in|of|void|throw|yield|await))$/;
 
@@ -121,6 +137,8 @@ export function testTitles(text) {
   const calls = [];
   for (const m of code.matchAll(CALL)) {
     const modifiers = m[3].split('.').filter(Boolean);
+    // WHY: `(test) => test.field('text', …)` calls a method of a variable named test; it is not a test.
+    if (!modifiers.every((mod) => VITEST_MODIFIERS.has(mod))) continue;
     let open = m.index + m[0].length - 1;
     if (modifiers.some((mod) => TWO_CALLS.has(mod))) {
       open = nextNonSpace(code, closeOf(code, open) + 1);

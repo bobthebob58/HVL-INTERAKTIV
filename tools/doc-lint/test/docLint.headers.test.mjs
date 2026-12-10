@@ -68,6 +68,29 @@ describe('[DOC-001] module headers', () => {
     expect(problems(root, 'module-header')).toEqual([]);
   });
 
+  it('[DOC-001] reads the settings files at the top and the files under deploy/', () => {
+    const script = (header) => `#!/usr/bin/env bash\n${header}set -e\n`;
+    const shellHeader =
+      '# smoke — runs a thing.\n#\n# Why: we need the thing.\n# Spec: TST-002\n# Tests: manual\n';
+    const bare = makeRepo({
+      'x.config.mjs': 'export default {};\n',
+      'deploy/smoke/y.sh': script(''),
+      'deploy/compose.app.yml': 'services: {}\n',
+    });
+    const headed = makeRepo({
+      'x.config.mjs': `${GOOD_HEADER}export default {};\n`,
+      'deploy/smoke/y.sh': script(shellHeader),
+    });
+    // Act
+    const [bareProblems, headedProblems] = [bare, headed].map((root) => problems(root, 'module-header'));
+    // Assert
+    expect(bareProblems).toEqual([
+      'x.config.mjs:1 missing module header (a leading comment block)',
+      'deploy/smoke/y.sh:1 missing module header (a leading comment block)',
+    ]);
+    expect(headedProblems).toEqual([]);
+  });
+
   it('[DOC-001] asks test files only for a summary and a Spec line', () => {
     const header = '/**\n * Tests for w.\n *\n * Spec: TST-001\n */\n';
     const root = makeRepo({ 'tools/w/test/w.test.mjs': header + testCall('it', '[TST-001] x') });

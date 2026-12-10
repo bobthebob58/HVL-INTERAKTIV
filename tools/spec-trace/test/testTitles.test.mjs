@@ -43,6 +43,14 @@ describe('[DOC-004] which test titles count', () => {
     expect(running(source)).toEqual(['[TST-001] real']);
   });
 
+  it('[DOC-004] ignores a method call on a variable named test or it', () => {
+    const source =
+      "const pick = (test) => test.field('text', 1);\n" +
+      "const name = it.name('label');\n" +
+      testCall('it.concurrent.only', '[TST-001] real');
+    expect(testTitles(source).map((t) => t.title)).toEqual(['[TST-001] real']);
+  });
+
   it('[DOC-004] treats skipped, todo, failing and x-prefixed tests as not running', () => {
     const source =
       testCall('it.skip', '[TST-002] skip') +

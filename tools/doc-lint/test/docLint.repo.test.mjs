@@ -110,6 +110,18 @@ describe('[DOC-009] locale parity', () => {
       'apps/server/src/i18n/locales/nb.json:1 extra key c (not in nn.json)',
     ]);
   });
+
+  it('[DOC-009] reports a message that is empty or only white space, in every locale', () => {
+    const root = makeRepo({
+      'apps/server/src/i18n/locales/nn.json': JSON.stringify({ a: 'x' }),
+      'apps/server/src/i18n/locales/nb.json': JSON.stringify({ a: ' ' }),
+      'apps/server/src/i18n/locales/en.json': JSON.stringify({ a: '' }),
+    });
+    expect(problems(root, 'locale-parity')).toEqual([
+      'apps/server/src/i18n/locales/nb.json:1 empty value for key a',
+      'apps/server/src/i18n/locales/en.json:1 empty value for key a',
+    ]);
+  });
 });
 
 describe('[DOC-010] deviations point to decisions', () => {
