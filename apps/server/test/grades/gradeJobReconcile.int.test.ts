@@ -1,9 +1,9 @@
 /**
- * Integration tests for reconciling grade jobs (the step-3 security review, finding 4; D-104's amendment of
- * 2026-11-04): a result stored without its job write reopens the learner's stopped job and reaches Canvas in the same
- * run, once; results inside the first minute or older than 15 minutes, a pending job, a job without its `sub`, a
- * result in another course and rows that are not gradable results are left alone; and a learner with no job gets the
- * lost result with their next one.
+ * Integration tests for reconciling grade jobs, so that a result whose job write failed is not lost (D-104):
+ * a result stored without its job write reopens the learner's stopped job and reaches Canvas in the same run,
+ * once; results inside the first minute or older than 15 minutes, a pending job, a job without its `sub`, a
+ * result in another course and rows that are not gradable results are left alone; and a learner with no job
+ * gets the lost result with their next one.
  *
  * Spec: LTI-012
  */

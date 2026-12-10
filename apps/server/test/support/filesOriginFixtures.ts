@@ -2,11 +2,11 @@
  * filesOriginFixtures — an activity with an image and a scripted SVG stored as they are, a fresh upload, signed URLs
  * for every kind of grant, and requests addressed to the files origin or the app origin of an app test bed.
  *
- * Why: the `SEC-004` tests need a file no upload check ever saw (an SVG is refused on both upload paths since
- *      D-155, so a crafted one in storage must be inert because of how it is served: it is one stored before
- *      that, or one that got past the checks) and need to say which origin a request is for. Node does
- *      not resolve `files.localhost`, so a request names the files host in its `Host` header (D-110 amendment of
- *      2026-11-05).
+ * Why: the `SEC-004` tests need a file no upload check ever saw. An SVG is refused on both upload paths,
+ *      D-155, so a crafted one in storage stands for a file stored before both upload paths refused SVGs,
+ *      or one that got past the checks; it must be inert because of how it is served. The tests also need
+ *      to say which origin a request is for. Node does not resolve `files.localhost`, so a request names
+ *      the files host in its `Host` header (D-110).
  * Spec: SEC-004
  * Invariants:
  *   - Files are written through the content storage (`addFile`), so they are registered files of the activity, as

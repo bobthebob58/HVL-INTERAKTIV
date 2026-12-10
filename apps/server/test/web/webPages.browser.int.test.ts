@@ -1,7 +1,7 @@
 /**
  * Browser tests for every page of the built web app served inside Express: no console error, page error or CSP
  * violation; only first-party requests; the skip link first and a `main#main` on every page; no horizontal scrolling
- * at 320 px; and each route's signed-out, no-launch or launch state, the S5 studio pages included (D-089). The API
+ * at 320 px; and each route's signed-out, no-launch or launch state, the studio pages included (D-089). The API
  * answers as for a signed-out browser; the public studio routes answer the fixture guide and pattern. Every page
  * links the site icon, which the design tokens generate (packages/design-tokens/scripts/siteIcon.mjs).
  *
@@ -82,7 +82,8 @@ import {
       // Assert
       await page.getByRole('heading', { level: 1, name: 'Celler og vev' }).waitFor();
       expect(new URL(page.url()).search).toBe('');
-      // WHY: an author's Canvas page has «Innsikt» (PROD-010, D-106) and «Poeng til Canvas» (LTI-012) too.
+      // WHY: an author's Canvas page has «Innsikt» (Insight, PROD-010, D-106) and «Poeng til Canvas»
+      // (Score to Canvas, LTI-012) too.
       expect(await page.getByRole('tab').allTextContents()).toEqual([
         'Spel',
         'Rediger',

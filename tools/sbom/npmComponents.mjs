@@ -3,8 +3,8 @@
  * production install contains, with npm's own licences, purls and hashes, and the dependency edges between them.
  *
  * Why: `npm sbom --omit dev` is incomplete here. Its `.dev` selector drops every package reached through any
- *      devDependency edge, even when a runtime dependency needs it too: on 2026-11-05 it kept 239 of the 477
- *      production packages and lost playwright-core, tsx and react. npm marks an installed copy
+ *      devDependency edge, even when a runtime dependency needs it too: in one measurement it kept 239 of
+ *      477 production packages and lost playwright-core, tsx and react. npm marks an installed copy
  *      `cdx:npm:package:development` only when dev dependencies alone need it, which is the same flag `npm query '*'`
  *      reports as `dev` and check:licences uses (D-071, D-113). So the full SBOM is filtered by that flag (SEC-007).
  *      npm writes one component per name and version, by the first copy it meets, and calls a copy that no installed
@@ -17,8 +17,8 @@
  *     in package-lock.json. The dependency graph keeps only edges between components that stay.
  *   - npm's data is kept as npm wrote it, with two exceptions: `name` is the package name (npm names a workspace
  *     after its folder, `server` for `@hvl-interaktiv/server`, and the root after the checkout folder), and a licence
- *     that check:licences records in REVIEWED replaces npm's, marked by a property. REVIEWED was read from the
- *     packages' licence files by the AI that wrote this code; no human has checked it yet.
+ *     that check:licences records in REVIEWED replaces npm's, marked by a property. The REVIEWED entries were read
+ *     from the packages' licence files by an AI coding assistant; no person has checked them.
  *   - The set must hold every workspace and every runtime dependency the manifests declare (productionSetGuard.mjs);
  *     otherwise it is refused, as check:licences refuses it.
  * Collaborators: ../dependency-check/checkLicences.mjs (REVIEWED), ../dependency-check/productionSetGuard.mjs,

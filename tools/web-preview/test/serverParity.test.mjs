@@ -1,12 +1,12 @@
 /**
  * Tests that the preview answers where the real server's answer is fixed by the server's own code (D-184): Next.js's
  * live reload accepts the codespace's own address and still refuses any other, `HEAD` and one trailing slash read as
- * the server reads them, an unknown launch token is 401 everywhere, an unknown activity is the server's 404, Innsikt
- * needs the pages' own-page header, a Canvas page that has lost its token does not loop on the chooser, and the PDF
- * download is refused with its own message.
+ * the server reads them, an unknown launch token is 401 everywhere, an unknown activity is the server's 404,
+ * Innsikt (Insight) needs the pages' own-page header, a Canvas page that has lost its token does not loop on
+ * the chooser, and the PDF download is refused with its own message.
  *
- * Why: the second read of step 66a found each of these differing from the server; a reviewer reading the preview
- *      should meet the server's states, not the preview's.
+ * Why: each of these can differ from the server; a reviewer reading the preview should meet the server's
+ *      states, not the preview's.
  * Spec: NFR-008
  * Tests: this file.
  */

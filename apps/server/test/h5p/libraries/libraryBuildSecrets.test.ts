@@ -1,7 +1,7 @@
 /**
  * Tests for the build-secret rules every way a library gets in shares: names that say secret, values that are only
  * looked at (a text ending in `word:` hides nothing), URLs with a password, credential-shaped values and JSON inside
- * strings; never a value in a finding (D-110 amendment of 2026-11-06). The environment-dump rules are tested in
+ * strings; never a value in a finding (D-110). The environment-dump rules are tested in
  * buildEnvironmentDumps.test.ts. Every secret here is made up, the credential-shaped ones put together at run time.
  *
  * Spec: H5P-003

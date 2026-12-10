@@ -15,7 +15,7 @@ some exist, the server does not start and names each missing file. Until ALU con
 
 ## Status
 
-All six files were written on 2026-10-29 (S5). Every one of them is a **draft** until ALU confirms it (open question
+All six files are **drafts** until ALU confirms them (open question
 Q17; the review packet is `docs/reference/alu-review-s5.md`, D-100). The sources are
 [`docs/reference/hvl-pedagogisk-mappe-criteria.md`](../../docs/reference/hvl-pedagogisk-mappe-criteria.md), which was
 put together from public HVL pages through web search and is not ALU's own document, and the proposal

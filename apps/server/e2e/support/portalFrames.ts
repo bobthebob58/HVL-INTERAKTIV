@@ -1,11 +1,11 @@
 /**
- * portalFrames — finds the frames of the portal's activity page that the S5 flows work in: the editor page on the
- * **Rediger** tab (`/h5p/edit/<id>`) with H5P's form inside it once it is built, the player frame of a page, and
- * the element that has focus through the frames.
+ * portalFrames — finds the frames of the portal's activity page that the end-to-end flows work in: the editor
+ * page on the **Rediger** (Edit) tab (`/h5p/edit/<id>`) with H5P's form inside it once it is built, the
+ * player frame of a page, and the element that has focus through the frames.
  *
  * Why: a flow that edits through the real editor must wait for H5P's form, not for a fixed time, and must say where
- *      focus went after «Gå til feltet» (PROD-003); the portal's frames are on the tool's own origin, so the page can
- *      follow focus into them.
+ *      focus went after «Gå til feltet» (Go to the field; PROD-003); the portal's frames are on the tool's
+ *      own origin, so the page can follow focus into them.
  * Spec: NFR-004, PROD-003, PROD-013
  * Invariants:
  *   - A frame is found by the path of its address, never by its position; a detached frame never counts.

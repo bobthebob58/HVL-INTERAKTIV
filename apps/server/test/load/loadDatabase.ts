@@ -2,7 +2,7 @@
  * loadDatabase — the load bench's own PostgreSQL database: created and migrated with the server's real migrations
  * before the load, counted after it, and dropped at the end.
  *
- * Why: NFR-001's load writes thousands of xAPI and learner-state rows; D-114's load amendment of 2026-11-05 keeps
+ * Why: NFR-001's load writes thousands of xAPI and learner-state rows; the bench (D-114) keeps
  *      them out of the shared development database, so a run leaves nothing behind and its counts are its own.
  * Spec: NFR-001
  * Invariants:

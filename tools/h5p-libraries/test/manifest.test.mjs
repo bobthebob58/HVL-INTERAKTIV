@@ -1,6 +1,6 @@
 /**
  * Tests for the committed library manifest and the example activities: every library is pinned to a commit, the
- * ten content types are covered at the versions S4 starts from, and no example uses H5P.DragQuestion.
+ * ten content types are covered at the versions the manifest pins, and no example uses H5P.DragQuestion.
  *
  * Spec: H5P-003, H5P-002
  */

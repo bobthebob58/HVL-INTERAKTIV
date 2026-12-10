@@ -1,6 +1,7 @@
 /**
  * Integration tests for recording Canvas placements: create, update, per-course rows and concurrent launches, and the
- * line item URL kept only when its origin is Canvas's or the platform's own (D-104's amendment of 2026-11-04).
+ * line item URL kept only when its origin is Canvas's or the platform's own (D-104), so the grade worker
+ * never sends a score elsewhere.
  *
  * Spec: LTI-006, LTI-007, LTI-012
  */
@@ -91,7 +92,7 @@ describeWithServices('[LTI-006] Canvas placements', () => {
       const logged = lines.length;
       // Act
       const id = await recorder.record({ ...link, contentId, lineItemUrl: url });
-      // Assert: SECURITY: the worker can never be pointed at it; the link is no longer graded
+      // Assert: SECURITY: the worker can never be pointed at it; the link is then not graded
       expect((await db.ltiPlacement.findUniqueOrThrow({ where: { id } })).lineItemUrl).toBeNull();
       const record = lines.slice(logged).join('\n');
       expect(record).toContain('lti.placement.line-item-refused');

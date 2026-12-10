@@ -1,7 +1,8 @@
 /**
- * Integration test on PostgreSQL that the pedagogisk mappe's results source reads nothing of today: its groups end at
- * the latest midnight in Oslo, as insight's views do, so two exports on one day are the same and an export minus
- * insight's `semester` view never gives the learners who played today (D-106's amendment of 2026-11-05).
+ * Integration test on PostgreSQL that the pedagogisk mappe's (teaching portfolio's) results source reads
+ * nothing of today: its groups end at the latest midnight in Oslo, as insight's views do, so two exports on
+ * one day are the same and an export minus insight's `semester` view never gives the learners who played
+ * today (D-106).
  *
  * Spec: MAPPE-003, INS-006
  */

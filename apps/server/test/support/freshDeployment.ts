@@ -51,7 +51,7 @@ const urlOf = (base: string, database: string, role?: DatabaseRole): string => {
  */
 export async function deployFreshDatabase(): Promise<FreshDeployment> {
   const base = serviceEnv().DATABASE_URL;
-  // SECURITY: the roles are cluster-wide and get a published password below (D-109 amendment of 2026-11-05).
+  // SECURITY: the roles are cluster-wide and get a published password below (D-109).
   if (!isLocalDatabaseServer(base))
     throw new Error('A fresh deployment runs only against a local PostgreSQL.');
   const name = uniqueName('deploy').replaceAll('-', '_');

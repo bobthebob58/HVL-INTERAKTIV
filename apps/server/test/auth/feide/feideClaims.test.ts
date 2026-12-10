@@ -1,7 +1,7 @@
 /**
- * Tests for reading Feide claims: the Feide ID as the Feide subject (D-054), and data minimisation: a name for
- * authors and admins only, the e-mail for nobody (D-090 amendment 2026-10-29), the national identity number never
- * read.
+ * Tests for reading Feide claims: the Feide ID as the Feide subject (D-054), and data minimisation: a name
+ * for authors and admins only, the e-mail for nobody, since nothing uses it (D-090), the national identity
+ * number never read.
  *
  * Spec: AUTH-004, AUTH-002
  */

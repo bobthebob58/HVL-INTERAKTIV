@@ -1,8 +1,9 @@
 /**
- * Probe P3 (S5): what learner state the real content types save, and what a learner meets on resume after an
- * author's edit, played in Chromium (D-093). This file: how H5P stores the state, H5P.ImageHotspots (no state),
- * the "RESET" marker, H5P.MultiChoice and H5P.Blanks. Composite types: ./learnerStateAfterEditComposite.browser.int.test.ts
- * and ./learnerStateAfterEditNavigation.browser.int.test.ts; DragText, BranchingScenario and InteractiveVideo:
+ * Browser probe of what learner state the real content types save, and what a learner meets on resume after
+ * an author's edit, played in Chromium (D-093). This file: how H5P stores the state, H5P.ImageHotspots (no
+ * state), the "RESET" marker, H5P.MultiChoice and H5P.Blanks. Composite types:
+ * ./learnerStateAfterEditComposite.browser.int.test.ts and
+ * ./learnerStateAfterEditNavigation.browser.int.test.ts; DragText, BranchingScenario and InteractiveVideo:
  * ./learnerStateAfterEditPaths.browser.int.test.ts.
  *
  * Text-only edits resume correctly (PROD-013 keeps state for them). The `upstream pin:` tests record that the types

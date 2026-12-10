@@ -1,5 +1,5 @@
 /**
- * Unit tests for the yearly purge's calendar (D-107 and its amendment of 2026-11-04): the run date's rule (31 August
+ * Unit tests for the yearly purge's calendar (D-107): the run date's rule (31 August
  * to 31 December, default 31 August), when a run is due in Oslo time around 31 July, 1 August and 31 August, and what
  * a run at a moment covers.
  *

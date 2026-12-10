@@ -1,6 +1,6 @@
 /**
- * learningDesignErrors — the stable error codes of the S5 routes (studio, patterns, learning design, collaboration,
- * safe editing and the mappe) with the HTTP status each one has.
+ * learningDesignErrors — the stable error codes of the learning-design routes (studio, patterns, learning
+ * design, collaboration, safe editing, the mappe and an admin's hand-over) with the HTTP status each one has.
  *
  * Why: the server answers every refusal with a stable `errorCode` and a translated message (./errors.ts), and the web
  *      app reacts to some codes (reload on a conflict, point to the Markdown export when the PDF is unavailable). One
@@ -16,7 +16,7 @@
  * Tests: packages/api-contract/test/learningDesignErrors.test.ts, apps/server/test/http/learningDesignErrors.test.ts
  */
 
-/** Each S5 error code and its HTTP status. */
+/** Each learning-design error code and its HTTP status. */
 export const LEARNING_DESIGN_ERROR_STATUS = {
   /** A library the pattern's skeleton needs is not installed (D-085). */
   'hvl:pattern-unavailable': 409,
@@ -60,16 +60,16 @@ export const LEARNING_DESIGN_ERROR_STATUS = {
   'hvl:mappe-not-ready': 409,
 } as const;
 
-/** A stable S5 error code. */
+/** A stable learning-design error code. */
 export type LearningDesignErrorCode = keyof typeof LEARNING_DESIGN_ERROR_STATUS;
 
-/** Every S5 error code, in table order. */
+/** Every learning-design error code, in table order. */
 export const LEARNING_DESIGN_ERROR_CODES = Object.freeze(
   Object.keys(LEARNING_DESIGN_ERROR_STATUS) as LearningDesignErrorCode[],
 );
 
 /**
- * Tells whether an error code is one of the S5 codes.
+ * Tells whether an error code is one of the learning-design codes.
  * @param code - The `errorCode` of an error answer.
  * @returns True for a code in `LEARNING_DESIGN_ERROR_STATUS`.
  */

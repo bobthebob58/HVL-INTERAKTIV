@@ -1,5 +1,5 @@
 /**
- * Tests for holding signals while a data-subject request runs (DATA-008, D-108's amendment of 2026-11-05): Ctrl-C,
+ * Tests for holding signals while a data-subject request runs (DATA-008, D-108): Ctrl-C,
  * SIGTERM and SIGHUP do not end a run before it is audited, the note is printed once, the listeners go when the run
  * settles, and in a real process a held SIGINT lets the run finish where the default action would have ended it.
  *

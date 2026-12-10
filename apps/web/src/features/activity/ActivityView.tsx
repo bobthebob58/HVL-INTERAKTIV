@@ -1,7 +1,8 @@
 /**
  * ActivityView — the activity page (`/aktivitet/[id]`): its header (./ActivityHeader.tsx), and the tabs of the registry
- * (./tabs/activityTabs.ts): **Spel**, **Rediger** (for those who may edit) and **Sjekk og publiser** (for those who
- * may publish), plus the tabs S5 adds.
+ * (./tabs/activityTabs.ts): **Spel** (Play), **Rediger** (Edit, for those who may edit) and **Sjekk og
+ * publiser** (Check and publish, for those who may publish), plus **Læringsdesign**, **Deling**, **Innsikt**
+ * and **Poeng til Canvas** (Learning design, Sharing, Insight, Scores to Canvas).
  *
  * Why: authors play, edit, check and publish an activity in one place (PROD-003, LTI-006). The tabs frame Express's
  *      H5P pages (D-067). The editor reports each save (`hvli:content-saved`), after which the player reloads and the

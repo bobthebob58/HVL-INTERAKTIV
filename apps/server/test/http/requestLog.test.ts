@@ -1,6 +1,6 @@
 /**
  * Tests for the request log: one structured line per request with the route pattern, never the path, query, headers
- * or cookies, and a request ID that a client cannot fill with text of its choice (D-109's amendment of 2026-11-04).
+ * or cookies, and a request ID that a client cannot fill with text of its choice (D-109).
  *
  * Spec: NFR-006, DATA-009
  */

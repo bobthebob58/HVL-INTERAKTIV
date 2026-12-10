@@ -1,8 +1,9 @@
 /**
- * Unit tests for when the NRPS learner count does not run at all: a launch without the Names and Roles claim, a
- * launch whose course cannot form D-103's key, and a launch whose roster URL D-104's line-item rule refuses (D-106's
- * amendment of 2026-11-04). None claims the hour, asks NRPS or throws (LTI-008: "if the launch includes the Names and
- * Roles claim"). And the server's builder hands `CANVAS_ORIGINS` on to the counter, so an institution's roster is read.
+ * Unit tests for when the NRPS (LTI Names and Role Provisioning Services) learner count does not run at all:
+ * a launch without the Names and Roles claim, a launch whose course cannot form D-103's key, and a launch
+ * whose roster URL D-104's line-item rule refuses (D-106). None claims the hour, asks NRPS or throws
+ * (LTI-008: "if the launch includes the Names and Roles claim"). And the server's builder hands
+ * `CANVAS_ORIGINS` on to the counter, so an institution's roster is read.
  *
  * Spec: LTI-008
  */

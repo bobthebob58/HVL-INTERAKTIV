@@ -7,7 +7,7 @@
  *
  * Why: SEC-006 and SEC-004 must hold in the image, not only in the test beds: the stack's real clamd must refuse
  *      EICAR and pass a clean file, and every file URL must point at the files origin, where the running app
- *      serves it with the sandbox policy (D-110 integration amendment of 2026-11-05, D-153).
+ *      serves it with the sandbox policy (D-110, D-153).
  * Spec: SEC-006, SEC-004, NFR-007
  * Invariants:
  *   - Builds the H5P engine with `createH5pRuntime` from `loadEnv()`, as the server does, so the scanner, the
@@ -21,7 +21,8 @@
  *     code. Each URL carries a grant; the smoke uses them and never prints them.
  * Collaborators: apps/server/src/h5p/createH5pRuntime.ts, apps/server/src/h5p/HvlH5PEditor.ts, ./smokeChecks.sh
  *   (`check_upload`).
- * Tests: it is a check of the smoke test (./dockerSmoke.sh), run here and in .github/workflows/docker.yml.
+ * Tests: it is a check of the smoke test (./dockerSmoke.sh), run in the development sandbox and in
+ *   .github/workflows/docker.yml.
  */
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';

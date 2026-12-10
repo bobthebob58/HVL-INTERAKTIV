@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Mandatory from Session 1 (v1.0, 2026-10-16) |
+| **Status** | Mandatory (v1.0) |
 | **Owns requirement IDs** | `DOC-*` |
 | **Applies to** | Every file in `apps/`, `packages/`, `tools/` and `content/` |
 
@@ -68,7 +68,7 @@ Use exactly these labels. Omit a label only when it truly does not apply, never 
  */
 ```
 
-*Checked by:* `tools/doc-lint` (added in Session 1). It fails if a file under `apps/`, `packages/`
+*Checked by:* `tools/doc-lint`. It fails if a file under `apps/`, `packages/`
 or `tools/` lacks a header, or if a `Spec:` ID does not exist in `docs/specs/`. React components
 and CSS files use the same header in their language's comment syntax.
 
@@ -96,7 +96,7 @@ export function deriveLearnerKey(source: LearnerSource, secrets: PseudonymSecret
 and enums; `require-param` for exported functions; `check-tag-names` with `spec` as a defined tag) and
 doc-lint's `export-docs` check (TSDoc on every exported declaration, known `@spec` IDs). Class methods
 that implement a documented interface, such as Lumi's storage interfaces, may rely on that interface's
-documentation. Browsable API docs (TypeDoc) are added with the HTTP API in S2 (D-031).
+documentation. `npm run docs:api` builds browsable TypeDoc pages of the server's exported code from its TSDoc into `docs/api/` (D-031); the HTTP routes are described by the OpenAPI document from `packages/api-contract`, served at `/api/docs`.
 
 #### DOC-003 · MUST · S1 · Explain non-obvious code with tagged rationale comments
 Comments explain **why**, never restate **what**. Use one of these tags so reviewers can grep for them:
@@ -128,7 +128,7 @@ complete tour of the security-relevant lines.
   bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
   with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
   workaround protects.
-- `node tools/spec-trace/specTrace.mjs` (wired as `npm run spec:trace` in Session 1) regenerates
+- `node tools/spec-trace/specTrace.mjs` (`npm run spec:trace`) regenerates
   `docs/TRACEABILITY.md`. With `--check` it fails CI on: duplicate IDs, references to unknown IDs,
   and **MUST** requirements of completed sessions that have no test reference.
 

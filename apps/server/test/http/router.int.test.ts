@@ -31,7 +31,7 @@ describeWithServices('H5P router', () => {
     ['delete', `/h5p/content/${id}`],
     ['get', `/h5p/download/${id}`],
   ];
-  // WHY: since S3 the player page sends a browser without a session to Feide login (player.int.test.ts, PROD-004).
+  // WHY: the player page sends a browser without a session to Feide login (player.int.test.ts, PROD-004).
 
   it.each(ACTOR_ROUTES)('[H5P-006] %s %s answers 401 without a signed-in person', async (method, path) => {
     const res = await request(tb.app)[method](path);

@@ -2,8 +2,8 @@
 #
 # Why: every factual claim on the guide page has a reference (spec 04 §3 and PED-002). A guide text or a pattern
 #      cites one as [@key], and the page ends with the full references it cites (D-083).
-# Source: the research table in spec 04 §3 (author, year, venue). Titles, publishers and the remaining details were
-#         written out on 2026-10-28 and are NOT checked against the sources yet: every reference says `verify: true`
+# Source: the research table in spec 04 §3 (author, year, venue). Titles, publishers and the other details are
+#         written out here and are NOT checked against the sources yet: every reference says `verify: true`
 #         until ALU has checked it (open question Q17). No DOIs or page numbers are added that were not in the
 #         repository's own sources.
 # Rules for editing (see content/laeringsdesign/README.md):

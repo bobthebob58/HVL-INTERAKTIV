@@ -1,14 +1,17 @@
 /**
- * Upstream pin of the book's own restart button in the `uv-module` pattern (Q20; D-115's amendments of 2026-11-04):
- * the pattern is an InteractiveBook 1.15 with a QuestionSet 1.21 check in each of its three chapters, and QuestionSet's
- * reset walks every `.h5p-progress-dot` in the document, not its own, so with several sets on the page it throws.
+ * Upstream pin of the book's own restart button in the `uv-module` pattern (D-115). Open question Q20 in
+ * docs/handoff/README.md asks whether a chapter check in `uv-module` must be possible to retry.
+ * The pattern is an InteractiveBook 1.15 with a QuestionSet 1.21 check in each of its three chapters, and
+ * QuestionSet's reset walks every `.h5p-progress-dot` in the document, not its own, so with several sets on
+ * the page it throws.
  * The test creates `uv-module` through the pattern route on the real content types, plays it as its author in
- * Chromium in Nynorsk, finishes the first chapter check (whose results page offers no «Prøv igjen», D-115's default)
- * and presses «Start på nytt» on the book's summary page (the button's Nynorsk name since D-193; «Prøv igjen» before,
- * as D-115 and Q20 call it). It pins what happens: one `TypeError` (reading `classList`), the book stays on its
- * summary page, and the first check keeps its results, so a finished check cannot be retried.
- * An upstream fix, or a change of the pattern's retry switches, fails the pin, and Q20 and D-115 are looked at again;
- * whether the pattern turns the book's retry off stays the owner's call (Q20).
+ * Chromium in Nynorsk, finishes the first chapter check (whose results page offers no «Prøv igjen» (Try
+ * again), D-115's default) and presses «Start på nytt» (Start again) on the book's summary page (the button's
+ * Nynorsk name, D-193; D-115 and Q20 call it «Prøv igjen»). It pins what happens: one `TypeError` (reading
+ * `classList`), the book stays on its summary page, and the first check keeps its results, so a finished
+ * check cannot be retried. An upstream fix, or a change of the pattern's retry switches, fails the pin, and
+ * Q20 and D-115 are looked at again. Whether the pattern turns the book's retry off is part of Q20, for ALU
+ * (HVL's unit for the development of learning and teaching) and the owner to answer (docs/handoff/README.md).
  *
  * Spec: PROD-009, PED-H07
  */
@@ -23,7 +26,10 @@ import { createRealPatterns } from './realPatterns.js';
 
 const QUESTIONS_PER_CHECK = 3;
 
-/** Answers the visible chapter check (each question's first option, right or wrong) and finishes it («Avslutt»). */
+/**
+ * Answers the visible chapter check (each question's first option, right or wrong) and finishes it
+ * («Avslutt», Finish).
+ */
 async function finishVisibleCheck(page: Page): Promise<void> {
   const set = page.locator('.questionset:visible').first();
   for (let question = 1; question <= QUESTIONS_PER_CHECK; question += 1) {
@@ -91,7 +97,7 @@ describeWithServices('the uv-module pattern in the player', () => {
         };
         await context.close();
         // Assert: the setting the fault needs (more than one set's dots in the document: two sets at load, all three
-        // on the summary page, as D-115's amendment records) and the pattern's switches
+        // on the summary page, as D-115 records) and the pattern's switches
         expect([dotsAtLoad, dotsOnSummary]).toEqual([2 * QUESTIONS_PER_CHECK, 3 * QUESTIONS_PER_CHECK]);
         expect(setRetries).toBe(0);
         expect(bookRetries).toBe(1);

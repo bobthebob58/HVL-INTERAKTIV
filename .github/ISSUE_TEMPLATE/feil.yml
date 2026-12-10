@@ -1,4 +1,5 @@
-# Issue form for a fault found in the pilot (D-101's amendment of 2026-11-05, problem reporting).
+# Issue form («feil», fault) for a fault found in the pilot; testers report problems through these forms
+# (D-101).
 # Text is Nynorsk at B1 level, for testers; the guide is docs/testing/rapportere-problem.md.
 # PRIVACY: the required check comes first, and no field asks for a name or contact detail (DATA-010).
 # Checked by the tests in tools/issue-forms/.

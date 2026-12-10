@@ -1,8 +1,8 @@
 /**
  * Tests for what the activity page hands a tab of the registry (`ActivityTabProps`), with a stand-in tab added to the
- * registry the way the S5 workstreams add **Læringsdesign** and **Deling**: selecting another tab, and ignoring one the
- * person does not get; announcing in the page's status region; loading the activity again; and the portal credential
- * for the tab's own API calls.
+ * registry the way **Læringsdesign** and **Deling** (Learning design, Sharing) are added: selecting another
+ * tab, and ignoring one the person does not get; announcing in the page's status region; loading the activity
+ * again; and the portal credential for the tab's own API calls.
  *
  * Spec: UD-006, LTI-006
  */

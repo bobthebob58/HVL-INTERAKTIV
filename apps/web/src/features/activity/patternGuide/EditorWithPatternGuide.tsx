@@ -1,9 +1,10 @@
 /**
- * EditorWithPatternGuide — the layout of «Rediger»: the pattern's guidance (./PatternGuidePanel.tsx) beside the
- * editor on a wide screen, above it on a narrow one, or nothing when the activity has no pattern.
+ * EditorWithPatternGuide — the layout of «Rediger» (Edit): the pattern's guidance (./PatternGuidePanel.tsx)
+ * beside the editor on a wide screen, above it on a narrow one, or nothing when the activity has no pattern.
  *
- * Why: the owner's mock-up t2b puts the pattern's advice beside the editor (PED-012, D-202); H5P's editor for a
- *      Kurspresentasjon or an Interaktiv video needs the room on narrower screens, so the panel folds there.
+ * Why: the pattern's advice stands beside the editor, so the author writes with it in view (PED-012, D-202);
+ *      H5P's editor for a Kurspresentasjon or an Interaktiv video needs the room on narrower screens, so the
+ *      panel folds there.
  * Spec: PED-012
  * Invariants:
  *   - The editor's frame keeps its place in the tree whatever the panel does: its holder is always the wrapper's

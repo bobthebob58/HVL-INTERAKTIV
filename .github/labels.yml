@@ -1,7 +1,7 @@
-# Labels for the pilot's problem reports (D-101's amendment of 2026-11-05, problem reporting).
+# Labels for the pilot's problem reports, which testers file through GitHub issue forms (D-101).
 # WHY: GitHub adds a form's labels only when they already exist in the repository, so this list is their source.
-# The owner creates them with `gh label create` (docs/testing/labels-and-triage.md); tools/issue-forms checks that
-# every label a form uses is here, and that each severity choice has its label. Colours are from
+# A maintainer creates them with `gh label create` (docs/testing/labels-and-triage.md); tools/issue-forms
+# checks that every label a form uses is here, and that each severity choice has its label. Colours are from
 # packages/design-tokens; the name carries the meaning, never the colour alone. Names are Nynorsk, as in the forms.
 # Colours are quoted: YAML would read 004357 as a number.
 

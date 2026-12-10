@@ -5,8 +5,8 @@
  * Why: the server never creates its buckets (its storage only reads and writes objects), and the test beds create
  *      their own (apps/server/test/support/appTestbed.ts). docker-compose.yml's S3 emulator keeps everything in memory,
  *      so the buckets are gone after every start of the dev container; services.sh runs this each time.
- * Spec: H5P-004 (the buckets its storage adapters use); otherwise development tooling for trying the app (owner
- *       request, 2026-10-30).
+ * Spec: H5P-004 (the buckets its storage adapters use); otherwise development tooling for trying the app in a
+ *       dev container.
  * Invariants:
  *   - SECURITY: only an emulator on this machine (`S3_ENDPOINT` on localhost or 127.0.0.1). Any other endpoint is
  *     refused, so a changed .env never creates buckets in a real account.

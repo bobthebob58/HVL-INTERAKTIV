@@ -4,10 +4,11 @@
  *
  * Why: spec 05 §1 reads "results since a chosen date"; insight offers fixed periods only, each from midnight Oslo
  *      time, so two overlapping views cannot isolate one learner (differencing, D-106). The last 7 days is the
- *      default («Før samlinga»). The list mirrors the contract's `INSIGHT_PERIODS` as values here, so only types come
- *      from the contract and zod stays out of the browser bundle; a test keeps the two equal. D-106's amendment of
- *      2026-11-04 ends every period at the latest midnight in Oslo and starts none before 1 August of its academic
- *      year, and the tab says both (./InsightNotes.tsx), from the view's own start and end.
+ *      default («Før samlinga»). The list mirrors the contract's `INSIGHT_PERIODS` as values here, so only
+ *      types come from the contract and zod stays out of the browser bundle; a test keeps the two equal.
+ *      Every period ends at the latest midnight in Oslo, so two views on one day match, and starts no earlier
+ *      than 1 August of its academic year, when the learners' keys change (D-106); the tab says both
+ *      (./InsightNotes.tsx), from the view's own start and end.
  * Spec: INS-006, INS-007, PROD-010
  * Invariants:
  *   - SPEC-DEVIATION: D-106 — the period is one of four fixed values, never a free date, anywhere in the tab.
@@ -66,7 +67,7 @@ const osloDayNumber = (iso: string): number => {
 export const lastDayOf = (periodEnd: string): string => new Date(Date.parse(periodEnd) - 1).toISOString();
 
 /**
- * Whether a view's period was shortened so that it starts on 1 August (D-106's amendment of 2026-11-04).
+ * Whether a view's period was shortened so that it starts on 1 August (D-106).
  * @param scope - The view's period, start and end.
  * @returns True for a 7-, 14- or 30-day view that holds fewer Oslo calendar days than its name.
  */

@@ -1,8 +1,8 @@
 /**
- * Tests of the tokens step 65's warmer look adds (D-183): the display face for the large page headings, the corner
- * radii and the card shadow, and the welcome band's decoration: Sjøgrønn, Blågrå lys and Oransje on Mørk blå 2, each a
- * recorded non-text pairing in light and dark mode, with dark forms that keep their colour, since the band keeps its
- * colour in both modes (D-176).
+ * Tests of the tokens of the warmer look (D-183): the display face for the large page headings, the corner radii and
+ * the card shadow, and the welcome band's decoration: Sjøgrønn (sea green), Blågrå lys (light blue-grey) and Oransje
+ * (orange) on Mørk blå 2 (dark blue 2), each a recorded non-text pairing in light and dark mode, with dark forms that
+ * keep their colour, since the band keeps its colour in both modes (D-176).
  *
  * Spec: UD-001, UD-002
  */

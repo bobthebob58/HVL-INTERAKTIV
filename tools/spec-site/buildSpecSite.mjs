@@ -6,7 +6,7 @@
  * Spec: DOC-004
  * Invariants:
  *   - Uses only Node built-ins plus the vendored marked 12.0.2 (MIT), so it runs before
- *     `npm install`. Session 1 may replace the vendored copy with a pinned devDependency.
+ *     `npm install`; that is why marked is vendored, not a devDependency.
  *   - Deterministic: the same repository content produces byte-identical output.
  * Collaborators: specParser.mjs, markdownRenderer.mjs, overviewView.mjs, pageTemplate.mjs,
  *   spec-site.base.css, spec-site.components.css, spec-site.client.js.

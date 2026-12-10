@@ -2,8 +2,8 @@
  * backupRun — the three operations of the backup CLI: make a backup, verify one, restore one, each returning a
  * summary of counts that is safe to print.
  *
- * Why: NFR-002 asks for daily backups kept 30 days and a restore tested each semester; D-110's backup amendment of
- *      2026-11-05 decides the order (database, then bucket), the checks before a restore (checksums, empty targets,
+ * Why: NFR-002 asks for daily backups kept 30 days and a restore tested each semester; D-110 decides the
+ *      order (database, then bucket), the checks before a restore (checksums, empty targets,
  *      one PostgreSQL major version) and the checks after it (row counts, objects, content-file rows).
  * Spec: NFR-002
  * Invariants:

@@ -4,7 +4,7 @@
 |---|---|
 | **For** | HVL's management, ALU and HVL's accessibility contacts, who ask what the service adds to H5P for people who use a keyboard, a screen reader, zoom or a phone |
 | **Compared with** | **The H5P software as it comes**: H5P Core 1.28 with its Daylight theme, its editor at the pinned commit (D-022), the ten content types at their newest installed versions, and the server library `@lumieducation/h5p-server` 10.0.4. What we say about them comes from our automated scans of their markup and the decisions that name the file |
-| **Status** | First version, 2026-11-30, at the owner's request; brought up to steps 60–73 on 2026-12-02 (D-194). Written by the same AI that wrote the code. **No person has tested the service by hand yet**: all 56 WCAG 2.2 A and AA criteria are *Not yet determined* until HVL runs the manual protocol (`UD-031`) |
+| **Status** | Its figures were checked against the code under D-194, and a test checks that every `file:line` pointer still points at the text its sentence means (D-194). Written by the same AI that wrote the code. **No person has tested the service by hand yet**: all 56 WCAG 2.2 A and AA criteria are *Not yet determined* until HVL runs the manual protocol (`UD-031`) |
 | **Keep it true** | A step that changes what a user sees or hears updates the row it touches. A row states only what a named file, decision or test shows |
 | **Part of** | The assurance pack ([README.md](README.md)); the security and privacy comparison is [compared-with-h5p.md](compared-with-h5p.md), the Nynorsk one [compared-with-h5p-nynorsk.md](compared-with-h5p-nynorsk.md) |
 

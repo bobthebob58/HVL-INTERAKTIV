@@ -1,6 +1,7 @@
 /**
- * Unit tests of the DATA-012 mapper and D-115's storing rules on probe P1's real statements of all ten content types:
- * what is stored per type and attempt, the stored fields, batch order, invalid items and duplicates.
+ * Unit tests of the DATA-012 mapper and D-115's storing rules on the real statements recorded from the player
+ * for all ten content types (apps/server/test/support/xapiFixtures.ts): what is stored per type and attempt,
+ * the stored fields, batch order, invalid items and duplicates.
  *
  * Spec: DATA-012, LTI-011, LTI-012
  */
@@ -51,7 +52,8 @@ const STORED: Readonly<Record<string, readonly string[]>> = {
     'completed root 1/1 #1',
     'attempted root #1',
   ],
-  // WHY: «Send inn rapport» shows since step 3 turned `reportingIsEnabled` on for learners (D-115, Q18).
+  // WHY: «Send inn rapport» (Submit report) shows because the learner's page sets H5P's `reportingIsEnabled`
+  // (xapiBridgeConfig.ts in src/h5p/render), which makes InteractiveBook send its root result (D-115).
   'H5P.InteractiveBook': ['attempted root #1', 'answered part …e612 1/1 #1', 'completed root 1/4 #1'],
   'H5P.ImageHotspots': [],
   'H5P.BranchingScenario': ['attempted root #1', 'completed root 10/10 #1'],

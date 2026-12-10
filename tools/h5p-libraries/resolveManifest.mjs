@@ -29,7 +29,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedVersionPart, libraryFolder, registryRepository } from './sourceRules.mjs';
 
-/** The ten authorable types (CLAUDE.md §1) at the versions S4 starts from (D-078). */
+/** The ten authorable types (CLAUDE.md §1) at the versions the manifest pins (D-078). */
 export const CONTENT_TYPE_ROOTS = [
   ['H5P.CoursePresentation', 1, 28],
   ['H5P.InteractiveVideo', 1, 28],

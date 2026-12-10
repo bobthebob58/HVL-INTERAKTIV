@@ -1,5 +1,5 @@
 /**
- * Integration tests for a login that races the yearly purge (D-107's amendment of 2026-11-05): the purge deletes a
+ * Integration tests for a login that races the yearly purge (D-107): the purge deletes a
  * learner's identity after the login has read it. A login that makes the account staff must not then leave a staff
  * account, with a display name, that no login reaches; it starts over as a first login, and the old learner account
  * is left for the next purge. The purge's delete is simulated at the exact moment between the read and the write.

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `DATA-008` (data-subject requests), `DATA-007` (audit), `DATA-002` (pseudonyms), `DATA-009` (no personal data in logs) |
-| **Decisions** | D-108 and its amendment of 2026-11-04; D-011 and D-055 (the keys); D-034 (learner accounts); D-057 (sessions last at most 12 hours); D-064 (authentication events); D-107 (the yearly purge) |
+| **Decisions** | D-108 and its amendment on the CLI (command-line tool) as built; D-011 and D-055 (the keys); D-034 (learner accounts); D-057 (sessions last at most 12 hours); D-064 (authentication events); D-107 (the yearly purge) |
 | **Code** | `apps/server/src/privacy/dsr/` (the CLI `dsrCli.ts` and the request it runs) |
 | **Who** | HVL operations, on the instruction of HVL's data protection officer (DPO), where the server runs |
 
@@ -22,8 +22,8 @@ its arguments, an unreadable data subject or the configuration reads and writes 
 operations only: there is no web page or HTTP route for it (D-108).
 
 **Once the identifiers are read, let the run finish.** Ctrl-C, a container stop (`SIGTERM`) or a closed SSH session
-(`SIGHUP`) no longer stop it at once: the tool prints `the request is finishing so that it is audited …`, finishes
-(usually within seconds) and writes its audit event (D-108's amendment of 2026-11-05). Ctrl-\ and `kill -9` do stop it
+(`SIGHUP`) do not stop it at once: the tool prints `the request is finishing so that it is audited …`, finishes
+(usually within seconds) and writes its audit event (D-108's amendment on the gaps a review of the tool found). Ctrl-\ and `kill -9` do stop it
 at once, and then an erasure may have deleted rows **without an audit event**: never use them during an erasure. If
 it happens anyway, note it in the DPO's case file and run the erasure again, which deletes the rest and is audited.
 Before the identifiers are read (while you paste them), Ctrl-C stops the tool as usual.

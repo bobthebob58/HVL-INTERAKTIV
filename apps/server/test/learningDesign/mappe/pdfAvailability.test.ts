@@ -1,5 +1,5 @@
 /**
- * Tests for the PDF export's start-up probe (D-110 amendment of 2026-11-05) with a stand-in browser: it launches with
+ * Tests for the PDF export's start-up probe (D-110) with a stand-in browser: it launches with
  * the export's own options, opens one offline page without JavaScript and closes the browser, names the reason when
  * Chromium will not start, gives up on a page that does not open, and logs one line with a reason code and no error
  * text.

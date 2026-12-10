@@ -1,5 +1,5 @@
 /**
- * Unit tests for reading the data subject from standard input (DATA-008, D-108's amendment of 2026-11-04): the Feide ID
+ * Unit tests for reading the data subject from standard input (DATA-008, D-108): the Feide ID
  * normalised as at login, Canvas identities taken exactly and always with the registration's client ID (D-129), at
  * least one identifier, and errors that name a field and never quote a value.
  *

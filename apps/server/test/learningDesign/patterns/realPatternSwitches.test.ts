@@ -1,10 +1,10 @@
 /**
  * Tests for the formative rules the real-pattern tests apply (./realPatternSwitches.ts): each rule names a switched-off
- * retry or «Vis svar», a pass mark that cannot be retried, a forced completion, a timer, a presentation without
- * keyboard navigation and case-sensitive matching in a fill-in task, at the node where it is, and leaves formative
- * content alone, including a fill-in task without typo tolerance (D-084 amendment) and a set whose questions keep
- * their own retry while its results-page retry is off (D-115, Q20). Without these, a rule that never
- * fires would let the integration test pass on anything.
+ * retry or «Vis svar» (Show solution), a pass mark that cannot be retried, a forced completion, a timer, a
+ * presentation without keyboard navigation and case-sensitive matching in a fill-in task, at the node where
+ * it is, and leaves formative content alone, including a fill-in task without typo tolerance (D-084) and a
+ * set whose questions keep their own retry while its results-page retry is off (D-115, Q20). Without these, a
+ * rule that never fires would let the integration test pass on anything.
  *
  * Spec: PROD-009
  */
@@ -138,7 +138,7 @@ describe('[PROD-009] the formative rules of the real-pattern tests', () => {
   });
 
   it('[PROD-009] leaves typo tolerance to the pattern: a fill-in task that matches exactly is still formative', () => {
-    // Arrange: PEDAGOGY: exact matching keeps a number with one wrong digit wrong (D-084 amendment, 2026-10-29)
+    // Arrange: PEDAGOGY: exact matching keeps a number with one wrong digit wrong (D-084)
     const params = {
       behaviour: {
         enableRetry: true,

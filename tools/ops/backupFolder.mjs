@@ -3,8 +3,8 @@
  * the retention removes.
  *
  * Why: a restore must be able to tell a whole, unchanged backup from a damaged or altered one before it writes
- *      anything (NFR-002's "tested restore"), and NFR-002 keeps backups 30 days. D-110's backup amendment of
- *      2026-11-05 fixes the layout: `database.dump`, `objects/<sha256>`, `MANIFEST.json` and `SHA256SUMS`.
+ *      anything (NFR-002's "tested restore"), and NFR-002 keeps backups 30 days. D-110 fixes the
+ *      layout: `database.dump`, `objects/<sha256>`, `MANIFEST.json` and `SHA256SUMS`.
  * Spec: NFR-002
  * Invariants:
  *   - `SHA256SUMS` lists every file of the folder but itself; verification reports a changed, missing or extra file,

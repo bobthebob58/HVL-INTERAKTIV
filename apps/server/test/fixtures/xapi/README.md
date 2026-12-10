@@ -2,8 +2,9 @@
 
 What H5P really sends in our player, recorded by probe P1's browser tests (D-102, D-115):
 `apps/server/test/h5p/xapiQuestionTypes.browser.int.test.ts` and `xapiContainerTypes.browser.int.test.ts` play each
-package example (D-078) in full Chromium, as a learner, inside a same-origin host page. Step 3's unit tests of the
-DATA-012 mapper, the LTI-011 schema and the LTI-010 bridge read these files instead of hand-written statements.
+package example (D-078) in full Chromium, as a learner, inside a same-origin host page. The unit tests of the
+DATA-012 mapper (in `apps/server/test/xapi/`), the LTI-011 schema (`packages/api-contract/test/xapiSchemas.test.ts`)
+and the LTI-010 bridge (in `packages/hvl-h5p-theme/test/`) read these files instead of hand-written statements.
 
 ## Format
 
@@ -31,7 +32,7 @@ in the recording run.
 | `H5P.QuestionSet.json` | four questions, «Avslutt» | sub `answered` per question (choice `"0[,]1"`, fill-in with an empty gap); root `progressed` per page; root `completed` 6/9 with `success`, the sum of the questions |
 | `H5P.Column.json` | the package example's text and its MultiChoice **twice** (the example has one task; our test saves this two-task variant with a fixed second subContentId), first task right, second wrong | nothing on load; root `progressed` and sub `answered` per task; root `completed` 1/2 only after the second task |
 | `H5P.CoursePresentation.json` | to the MultiChoice slide, «Sjekk», to the summary slide, then a reload | root `progressed` per slide; root `completed` 1/1 on the summary; in view 2, root `attempted`, `progressed` and the same `completed` again with no learner action (a replay) |
-| `H5P.InteractiveBook.json` | «Les», «Sjekk» in chapter 1, to the summary page, «Send inn rapport» | nothing before «Les»; chapter (Column 1.22) `completed` without a parent; «Send inn rapport», which `reportingIsEnabled` shows on a learner's page since step 3 (D-115, Q18), sends the root `completed` 1/4, the sum of the chapters, without `success` |
+| `H5P.InteractiveBook.json` | «Les», «Sjekk» in chapter 1, to the summary page, «Send inn rapport» | nothing before «Les»; chapter (Column 1.22) `completed` without a parent; «Send inn rapport», which H5P shows because our player sets `reportingIsEnabled` on a learner's page (D-115, Q18), sends the root `completed` 1/4, the sum of the chapters, without `success` |
 | `H5P.ImageHotspots.json` | opens and closes three hotspots | no statements at all |
 | `H5P.BranchingScenario.json` | two first alternatives to the end screen | root `attempted` and the start node on load; the BranchingQuestion's `interacted` carries no response; root `completed` 10/10 without `success`. The choices are kept by the library (its `answered` statement per choice on its list `xAPIData`) and not dispatched; since D-154 the bridge sends those kept `answered` statements, which this fixture of what H5P dispatches does not hold |
 | `H5P.InteractiveVideo.json` | plays to the question at 3 s, «Sjekk» | root `attempted`; sub `attempted` and `answered` with the ending-point extension; no root score and no `progressed` |
@@ -46,4 +47,4 @@ XAPI_FIXTURES_WRITE=1 npx vitest run test/h5p/xapiQuestionTypes.browser.int.test
 ```
 
 The test writes plain `JSON.stringify` output; format it with `npx prettier --write test/fixtures/xapi` (the commit
-hook does it too), then review the diff and the step 3 unit tests that read the files before committing.
+hook does it too), then review the diff and the unit tests that read the files before committing.

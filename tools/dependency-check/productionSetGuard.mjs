@@ -4,8 +4,8 @@
  *
  * Why: check:licences checks the packages `npm query '*'` returns. When npm does not see the workspaces, it marks
  *      them and everything only they need as dev, so the production set shrinks and the check passes while checking
- *      almost nothing (the S5 gate counted 1 production package instead of 482 behind a stray
- *      node_modules/node_modules link). Every workspace and every runtime dependency our manifests declare must be in
+ *      almost nothing (a stray node_modules/node_modules link can leave 1 production package of several
+ *      hundred). Every workspace and every runtime dependency our manifests declare must be in
  *      the set, so a shrunken set fails loudly instead of passing (D-113).
  * Spec: NFR-005
  * Invariants:

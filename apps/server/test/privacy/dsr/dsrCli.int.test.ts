@@ -1,5 +1,5 @@
 /**
- * Integration tests for the data-subject CLI on PostgreSQL (DATA-008, D-108's amendment of 2026-11-04): the usage and
+ * Integration tests for the data-subject CLI on PostgreSQL (DATA-008, D-108): the usage and
  * exit codes, the data subject read from standard input and never printed back, the export on standard output with its
  * summary on standard error, the erasure's dry run by default, a refusal, and `--confirm`: rows written while the
  * erasure ran exit 3, and a second run deletes them.

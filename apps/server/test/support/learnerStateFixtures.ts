@@ -30,7 +30,7 @@ export const SUB_A = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 export const SUB_B = 'f0e1d2c3-b4a5-4968-8776-5e4d3c2b1a09';
 
 /**
- * Derives a real learnerKey, as the LTI launch will (S3).
+ * Derives a real learnerKey, as an LTI launch does.
  * @param subject - The LTI `sub` of a test learner.
  * @returns The 43-character pseudonym.
  */

@@ -3,8 +3,9 @@
  * whole answer over 1 000 characters not stored at all.
  *
  * Why: INS-003 needs choice indices and short gap text to group the answers that k learners share, but H5P does not
- *      bound what a learner types (probe P1: one 5 000-character gap made a 7 967-byte statement). D-115 caps each gap
- *      and drops an answer that is still too long, rather than shortening the list, which would shift its gaps.
+ *      bound what a learner types (measured with the real library: one 5 000-character gap made a 7 967-byte
+ *      statement). D-115 caps each gap and drops an answer that is still too long, rather than shortening the
+ *      list, which would shift its gaps.
  * Spec: DATA-012, INS-003
  * Invariants:
  *   - Only the interaction types `choice` and `fill-in` keep an answer (D-115); any other gives null.
@@ -12,8 +13,8 @@
  *     surrogate pair and a kept answer always fits `XapiStatement.response`.
  *   - Gaps are split and joined on H5P's `[,]`; empty gaps are kept, so gap positions never move.
  *   - A number (BranchingScenario) is stored as its decimal text.
- * Collaborators: ./xapi.ts, apps/server (the DATA-012 mapper, step 3), packages/hvl-h5p-theme/src/xapiBridge.js (the
- *   same caps in the bridge, step 3).
+ * Collaborators: ./xapi.ts, apps/server (the DATA-012 mapper), packages/hvl-h5p-theme/src/xapiBridge.js (the
+ *   same caps in the bridge).
  * Tests: packages/api-contract/test/xapiSchemas.test.ts
  */
 

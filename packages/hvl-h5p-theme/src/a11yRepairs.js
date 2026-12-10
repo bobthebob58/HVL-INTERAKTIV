@@ -46,7 +46,7 @@
     for (var i = 0; i < elements.length; i += 1) repair(elements[i]);
   }
 
-  // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/navigation-line.js (no issue filed yet; SPEC-DEVIATION: D-080 amendment DOC-13 (a) says when this repair goes)
+  // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/navigation-line.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned CoursePresentation makes its progress bar a list of named links itself, D-080)
   // CoursePresentation 1.28 writes a role="tablist" of role="tab" <div>s, each holding the focusable <a> that its
   // keyboard controls move between, and an empty text span for slides without tasks. The <div> keeps its
   // aria-label, which H5P.Tooltip reads (Core h5p-tooltip.js), so it cannot become presentational; the bar is a
@@ -68,17 +68,17 @@
     });
   }
 
-  // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/slide.js (no issue filed yet; SPEC-DEVIATION: D-080 amendment DOC-13 (b) says when this repair goes)
+  // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/slide.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned CoursePresentation stops giving its slides role="tabpanel", D-080)
   // Each slide is the role="tabpanel" of its progress-bar part; with no tab left it would be a panel of nothing, so
   // it becomes a group, still named by its part through H5P's aria-labelledby. No H5P code or CSS uses the role.
-  // UPSTREAM: https://github.com/h5p/h5p-components/blob/223a9164259db6f9c1132791671beb1ce4d2c9c2/src/components/h5p-dropzone.js (no issue filed yet; SPEC-DEVIATION: D-080 amendment DOC-13 (c) says when this repair goes)
+  // UPSTREAM: https://github.com/h5p/h5p-components/blob/223a9164259db6f9c1132791671beb1ce4d2c9c2/src/components/h5p-dropzone.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned H5P.Components gives its drop zone a role itself, D-080)
   // DragText 1.10's drop zones (H5P.Components Dropzone) are role-less <div>s with an aria-label. They become named
   // groups: not buttons, because a dropped word (role="button") sits inside the zone.
   function asGroup(element) {
     set(element, 'role', 'group');
   }
 
-  // UPSTREAM: https://github.com/h5p/h5p-question/blob/fffb3c86f5289b1d24adfd7343559a4f03ba81d5/scripts/explainer.js (no issue filed yet; SPEC-DEVIATION: D-080 amendment DOC-13 (k) says when this repair goes)
+  // UPSTREAM: https://github.com/h5p/h5p-question/blob/fffb3c86f5289b1d24adfd7343559a4f03ba81d5/scripts/explainer.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned H5P.Question gives the explanation title an aria-level itself, D-080)
   // H5P.Question 1.5's explanation of a checked answer (DragText's "Forklaring") has a title <div role="heading">
   // with no aria-level, which ARIA 1.2 requires (axe aria-required-attr, critical). It becomes a level-2 heading:
   // the player document has no heading of its own, and the page around it gives the activity's title as its h1.
@@ -86,7 +86,7 @@
     set(element, 'aria-level', '2');
   }
 
-  // UPSTREAM: https://github.com/h5p/h5p-branching-scenario/blob/6860e97e916054c09e9f2c4bb824ca958521213a/src/scripts/genericScreen.js (no issue filed yet; SPEC-DEVIATION: D-080 amendment of 2026-10-28 says why; the repair goes when a pinned BranchingScenario writes an alt itself)
+  // UPSTREAM: https://github.com/h5p/h5p-branching-scenario/blob/6860e97e916054c09e9f2c4bb824ca958521213a/src/scripts/genericScreen.js (no issue filed yet; SPEC-DEVIATION: the page repairs a library barrier that only upstream can fix for good, so the repair stays until a pinned BranchingScenario writes an alt itself, D-080)
   // Without a start or end image, BranchingScenario 1.10 shows its own default pictures (dist/assets/*-screen-
   // default.jpg) as an <img> with no alt (WCAG 1.1.1). They are decorative, so they get alt="". An author's image
   // keeps H5P's markup: V-IMG-ALT asks the author for its alt text, which H5P writes as aria-label.

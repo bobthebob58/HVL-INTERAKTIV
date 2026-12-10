@@ -2,7 +2,7 @@
  * WelcomeBand — the start page's Mørk blå 2 band: the page's heading, a sentence about the service, the ways to start
  * for an author, and decorative circles in Sjøgrønn, Blågrå lys and Oransje (D-183).
  *
- * Why: the owner's mock-ups open the start page with a warm, branded welcome instead of a plain title (step 65).
+ * Why: the start page opens with a warm, branded welcome instead of a plain title (D-183).
  * Spec: UD-001, UD-002, UD-005, PROD-003
  * Invariants:
  *   - The band is a section named by its heading, the page's one `h1`, set in the display face (D-183).

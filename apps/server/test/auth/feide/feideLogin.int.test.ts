@@ -47,7 +47,7 @@ describeWithServices('[AUTH-001] Feide login', () => {
       locale: 'nn',
     });
     const user = await tb.db.user.findUniqueOrThrow({ where: { id: session?.userId ?? '' } });
-    // PRIVACY: the name only; Feide released an e-mail address, which nothing uses (D-090 amendment 2026-10-29)
+    // PRIVACY: the name only; Feide released an e-mail address, which nothing uses, so none is stored (D-090)
     expect(user).toMatchObject({ kind: 'staff', displayName: 'Aud Forfattar', email: null });
     expect(
       await tb.db.authAuditEvent.count({

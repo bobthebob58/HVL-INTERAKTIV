@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Requirements** | `SEC-006` (malware scanning), `DATA-004` (encrypted traffic), `DATA-009` (no personal data in logs), `SEC-005` (50 MB uploads) |
-| **Decisions** | D-110 and its amendments of 2026-11-05 (ClamAV, `SEC-006`; step 7: clamd's alerts) and of 2026-11-06 (the settings probe); D-004 (only admins install libraries); D-112 (`clamscan` and TLS) |
+| **Decisions** | D-110 and its amendments on ClamAV (`SEC-006`), on the hardening that requires clamd's alerts, and on the clamd settings probe; D-004 (only admins install libraries); D-112 (`clamscan` and TLS) |
 | **Code** | `apps/server/src/security/malware/` (the scanner, its settings probe and `clamdCheckCli.ts`), `apps/server/src/config/malwareScanConfig.ts` (the start-up rules) |
 | **Who** | HVL operations, where the server and clamd run |
 
@@ -78,8 +78,8 @@ All in `apps/server/.env.example`; the server refuses to start on a wrong value 
 
 clamd decides what it can scan, and by default it answers "clean" for a file it did not scan in full. No clamd
 command reports its settings, so check `clamd.conf` against this list; `clamconf -n` prints every setting that
-differs from the default (`AlertExceedsMax = "yes"`). Items 1 and 2 are **required** (D-110's amendment of
-2026-11-05, step 7), and the server proves them itself before it scans: without them it refuses every upload
+differs from the default (`AlertExceedsMax = "yes"`). Items 1 and 2 are **required** (D-110's hardening
+amendment), and the server proves them itself before it scans: without them it refuses every upload
 ([the settings probe](#the-settings-probe)). Items 3 to 8 stay HVL's to check. In the official image, set items 1
 and 2 as `CLAMD_CONF_AlertExceedsMax=yes` and `CLAMD_CONF_AlertEncrypted=yes`: its entrypoint writes every
 `CLAMD_CONF_<option>` variable into `clamd.conf`.
@@ -111,8 +111,8 @@ place before the scan.
 ## The settings probe
 
 Before it scans an upload, the server sends clamd three small streams that only a clamd with items 1 and 2 reports,
-through the same connection settings (host, port, TLS, time limit) as the uploads (D-110's amendment of
-2026-11-06):
+through the same connection settings (host, port, TLS, time limit) as the uploads (D-110's amendment on
+the clamd settings probe):
 
 | Stream | Proves | A clamd with the setting answers |
 |---|---|---|
@@ -214,5 +214,5 @@ CI runs the same image as two services, one with both alerts (`CLAMAV_TEST_HOST`
 without them (`CLAMAV_TEST_LAX_PORT`), so the real-clamd tests, the probe's included, run on every push
 (`.github/workflows/ci.yml`). The app stack in `deploy/compose.app.yml` has its own `clamav` service, also with both
 alerts: its smoke test uploads EICAR and a clean image in the image and checks that the first is refused as malware
-and the second stored and served from the files origin ([docker.md](docker.md); D-110's integration amendment of
-2026-11-05). Without the alerts the probe would refuse both as unscanned, so the smoke fails then too.
+and the second stored and served from the files origin ([docker.md](docker.md); D-110's integration
+amendment). Without the alerts the probe would refuse both as unscanned, so the smoke fails then too.

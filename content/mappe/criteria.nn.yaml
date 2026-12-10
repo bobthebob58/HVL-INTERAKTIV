@@ -1,9 +1,9 @@
-# content/mappe/criteria.nn.yaml: the criteria of the pedagogisk mappe in Nynorsk, one set per HVL merit call
-# (spec 04 §7, MAPPE-002, D-020, D-094).
+# content/mappe/criteria.nn.yaml: the criteria of the pedagogisk mappe (teaching portfolio) in Nynorsk,
+# one set per HVL merit call (spec 04 §7, MAPPE-002, D-020, D-094).
 #
 # DRAFT, not confirmed by ALU (open question Q17).
 # Source: docs/reference/hvl-pedagogisk-mappe-criteria.md §3 (HVL's 2025 merit call, «Merittert underviser –
-#   utlysning 2025», compiled on 2026-10-16 through web search, so every text is a search excerpt, not the page
+#   utlysning 2025», compiled through web search, so every text is a search excerpt, not the page
 #   itself). The criteria below are that extract: quoted where the extract is verbatim, translated faithfully where it
 #   is verbatim in Bokmål only, and paraphrased where it is a paraphrase (1.4). No criterion is added or left out.
 #   Each criterion follows the lead-in «Dette inneber at søkaren:», so the texts start in lower case.

@@ -4,7 +4,7 @@
  *
  * Why: the web app's start page lists the activities a person owns or co-authors, and the activity page needs to
  *      know whether to offer editing and publishing (PROD-003, H5P-006). The server decides; the client only shows.
- *      S5 adds what learners see before they start (PED-032) and where a copy came from (PROD-007).
+ *      They also carry what learners see before they start (PED-032) and where a copy came from (PROD-007).
  * Spec: PROD-003, PROD-006, H5P-006, DOC-012, UD-010, PED-032, PROD-007
  * Invariants:
  *   - Dates are ISO 8601 strings in UTC (`2026-10-23T12:00:00.000Z`); `publishedAt` is null for a draft.
@@ -17,7 +17,8 @@
  *   - `language` is the activity's own language tag (UD-010): `defaultLanguage`, else h5p.json's `language`, which
  *     Lumi defaults to `en` (apps/server/src/validation/activityLanguage.ts, D-069). It is absent only when neither
  *     is a language tag.
- *   - Imports only leaf modules (./learnerInfo.ts, ./sourceAttribution.ts): the S5 area modules import this one.
+ *   - Imports only leaf modules (./learnerInfo.ts, ./sourceAttribution.ts): area modules such as
+ *     ./mappe.ts and ./planner.ts import this one.
  * Collaborators: ./apiRoutes.ts, ./learnerInfo.ts, ./sourceAttribution.ts,
  *   apps/server/src/http/api/contentListRoutes.ts, apps/web.
  * Tests: packages/api-contract/test/schemas.test.ts, packages/api-contract/test/learningDesignSchemas.test.ts

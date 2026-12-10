@@ -1,9 +1,9 @@
 /**
- * xapiStatementShape — the parts of an H5P xAPI statement the S6 grade bridge reads, and how probe P1 found them
+ * xapiStatementShape — the parts of an H5P xAPI statement the grade bridge reads, and how probe P1 found them
  * written: the extension IRIs, the verbs, the anonymous actor and P1's rule for the root activity.
  *
  * Why: the browser test and the curated fixtures (../../fixtures/xapi/) describe statements in the same terms, so a
- *      fact the test pins and a fact step 3's mapper reads cannot drift apart (D-102, D-115).
+ *      fact the test pins and a fact the server's mapper reads cannot drift apart (D-102, D-115).
  * Spec: H5P-009
  * Invariants:
  *   - The root rule is P1's: object.id is the content ID, no h5p-subContentId extension, no parent, and a category

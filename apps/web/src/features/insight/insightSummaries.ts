@@ -6,7 +6,7 @@
  *      B"), so a teacher who does not read charts, or hears the page, gets the point first. The summaries name only
  *      values the server showed: a hidden value is never named (INS-006). A hidden cell can still hold the hardest
  *      item or the most common answer, so each sentence says it chose among the values that can be shown
- *      («av dei som kan visast», D-106's amendment of 2026-11-04) and is never false.
+ *      («av dei som kan visast», among those that can be shown, D-106) and is never false.
  * Spec: INS-008, INS-002, INS-003, INS-005, INS-006, UD-010
  * Invariants:
  *   - Built only from shown cells, and the text says so; when no value qualifies, the summary says that none can be

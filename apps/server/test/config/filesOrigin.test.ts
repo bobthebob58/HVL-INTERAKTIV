@@ -1,7 +1,7 @@
 /**
  * Tests for the files origin's setting: `files.<host>` of `PUBLIC_BASE_URL` by default, `FILES_BASE_URL` as an origin
  * when set, another host than the app's in every environment, an IP-address app host needing the setting, and https
- * in production; messages name the variable, never its value (D-110 amendment of 2026-11-05).
+ * in production; messages name the variable, never its value (D-110).
  *
  * Spec: SEC-004, DOC-008
  */

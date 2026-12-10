@@ -2,7 +2,7 @@
  * statementsToYesterday — moves an activity's stored xAPI rows one day back in time, so a test that plays through the
  * real ingestion route today can read them in an insight view, which holds the data up to and including yesterday.
  *
- * Why: D-106's amendment of 2026-11-04 ends every insight period at the latest midnight in Oslo, so a statement
+ * Why: D-106 ends every insight period at the latest midnight in Oslo, so a statement
  *      stored today is in no view until tomorrow. The end-to-end and route tests store their learners' statements now,
  *      through the real bridge or route; moving them back is the one change to stored data they need, and keeps the
  *      server's clock real.

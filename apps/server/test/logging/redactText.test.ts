@@ -13,7 +13,7 @@ describe('[DATA-009] credentials and e-mail addresses in free text', () => {
     );
     for (const leaked of ['abc123', 's1', 'AT9', 'K1', 'L1', 'eyJx', 'hunter2'])
       expect(text, leaked).not.toContain(leaked);
-    // WHY: since S3 the OIDC `state` binds a login to its browser (D-057), so it is masked; `iss` is public.
+    // WHY: the OpenID Connect `state` binds a login to its browser (D-057), so it is masked; `iss` is public.
     expect(text).toContain('state=[Redacted]&iss=I1');
   });
 
@@ -24,7 +24,7 @@ describe('[DATA-009] credentials and e-mail addresses in free text', () => {
     );
     expect(text).not.toMatch(/SIGA|SIGB|SIGC/);
     expect(text).toContain('/h5p/uploads/[Redacted]/u1/images/b.png');
-    // SECURITY: the editor's grants are 12-hour bearer credentials too (D-110 amendment of 2026-11-05, D-153).
+    // SECURITY: the editor's grants are 12-hour bearer credentials too (D-110, D-153).
     expect(text).toContain('/h5p/editor-files/[Redacted]/c1/images/c.png');
     // WHY: the routes answer in any letter case, so a grant is masked in any letter case.
     expect(redactText('GET /H5P/Uploads/k1.4.SIGD/u1/b.png')).toBe('GET /H5P/Uploads/[Redacted]/u1/b.png');

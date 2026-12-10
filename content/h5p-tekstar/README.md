@@ -37,10 +37,9 @@ together (WCAG 2.5.3; the editor's accessibility scans fail otherwise).
 
 ## Status
 
-The first three files were written on 2026-11-05 (S6), the two editor-texts files on 2026-11-30 (D-166), and on the
-same day `library-texts.nn.yaml` grew to every field of the editor and the server-texts file was added (D-168); then
-the learners' texts in Nynorsk, everything in Bokmål and H5P's program words were added (D-169 to D-171). All are
-**drafts** (`status: draft`) until HVL's language advisers and ALU have read them (open questions Q2 and Q17). When a file has been reviewed, change its first line to
+The decisions behind the files: D-166 for the two editor-texts files; D-168 for every field of the editor in
+`library-texts.nn.yaml` and for the server-texts file; D-169 to D-171 for the learners' texts in Nynorsk, everything
+in Bokmål and H5P's program words. All are **drafts** (`status: draft`) until HVL's language advisers and ALU have read them (open questions Q2 and Q17). When a file has been reviewed, change its first line to
 `status: reviewed`.
 
 | File | What the drafts cover | What HVL and ALU decide |

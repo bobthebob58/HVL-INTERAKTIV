@@ -5,9 +5,9 @@
 # limit and comes back after its server process stops. Sourced by ./dockerSmoke.sh, never run alone.
 #
 # Why:   NFR-007's Verify is a compose smoke test, and MAPPE-004's PDF must print in the image with æ, ø and å embedded,
-#        tagged and A4, with the sandbox on (D-096; D-110 amendments of 2026-10-30 and 2026-11-05).
+#        tagged and A4, with the sandbox on (D-096, D-110).
 # Spec:  NFR-007, MAPPE-004, H5P-003, SEC-006, SEC-004, NFR-002
-# Tests: .github/workflows/docker.yml and a run here run it through ./dockerSmoke.sh.
+# Tests: .github/workflows/docker.yml and a run in the development sandbox run it through ./dockerSmoke.sh.
 # PRIVACY: the checks read counts, folder names, the sample PDF and a 1×1 test image only; no log line holds a secret,
 #          a grant or a person.
 
@@ -89,7 +89,7 @@ check_sandbox_processes() {
   echo "✓ sandbox seen in /proc: $proof"
 }
 
-# MAPPE-004, D-110 integration amendment: the server's own start-up line says the export works with its sandbox.
+# MAPPE-004, D-110: the server's own start-up line says the export works with its sandbox.
 check_startup_probe() {
   local line
   line=$("${COMPOSE[@]}" logs --no-color app 2>/dev/null | grep -o '{.*"msg":"PDF export availability"}' || true)

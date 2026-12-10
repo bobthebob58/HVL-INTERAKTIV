@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **For** | HVL's data protection officer (DPO, *personvernombod*), before a first meeting with the repository owner |
-| **Written** | 2026-11-28, at the repository owner's request, by the same AI assistant (Claude) that wrote the code. Reviewed by nobody yet |
+| **Written** | By the same AI assistant (Claude) that wrote the code. Reviewed by nobody yet |
 | **What it is** | A short way into [DPIA-INPUT.md](DPIA-INPUT.md). It adds nothing: every statement comes from that document, and where the two differ, that document is right. It is engineering input, not a legal conclusion |
 | **Keep it true** | `npm run privacy:dpia-check` fails when the table in §3 does not name every residual of DPIA-INPUT.md §12 exactly once, or when a count in it is wrong. A step that adds a residual adds it here too |
 
@@ -67,7 +67,7 @@ DPIA-INPUT.md §13 has the nine questions in full. In short:
 2. May the service's cookies be set without consent, as strictly necessary?
 3. For each residual in §3 below: accept it, or choose one of the options the DPIA input gives.
 4. How audit rows, staff accounts and staff members' own requests are handled at erasure (R16, R22).
-5. The routine for an objection (R34) and for a staff member who leaves HVL (R28); an admin can now hand their
+5. The routine for an objection (R34) and for a staff member who leaves HVL (R28); an admin can hand their
    activities to a colleague (R45).
 6. Whether the privacy notice needs the changes listed in R32.
 7. What an anonymised research export would need. Nothing is built until then.
@@ -87,11 +87,11 @@ sorts them by risk.
 | Working out one learner from group figures | 12 | R1–R4, R6–R8, R10, R14, R36, R41, R42 | Figures that are not hidden, or that can be combined: counts in a colleague's course, 0 % and 100 %, differences between two figures or two periods, students who read insight, learners who cooperate with the reader, a scenario's decisions |
 | Kept longer than needed | 7 | R5, R15–R18, R27, R28 | The ended year until the purge and until its secret is destroyed (a manual step); the encrypted Canvas user ID; audit records in backups for 30 days after their 2 years; staff accounts that are never deleted automatically; aggregate snapshots that outlive the year; small leftovers |
 | Around the application: hosting, logs and other systems | 7 | R23–R26, R35, R38, R39 | Where the data actually lives; the reverse proxy's own log; the analytics role; Panopto in the learner's browser; the virus scanner's log; build-machine details in H5P code |
-| Personal data where the design does not expect it | 8 | R29, R30, R31, R37, R40, R43, R44, R46 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox; names in a problem ticket's free text, which the AI could read (added 2026-12-02) |
-| Who can see and move staff's work | 1 | R45 | The admin page: every activity and its owner's name in one list, and hand-over of an activity to another staff member (added 2026-12-01) |
+| Personal data where the design does not expect it | 8 | R29, R30, R31, R37, R40, R43, R44, R46 | Free text from learners; people named or shown in authored content; learners from outside HVL; employees as learners; Feide's unused e-mail scope; what a scenario's choices say about a learner; problem reports in HVL's support mailbox; names in a problem ticket's free text, which the AI could read |
+| Who can see and move staff's work | 1 | R45 | The admin page: every activity and its owner's name in one list, and hand-over of an activity to another staff member |
 | Rights and the erasure tool | 5 | R19–R22, R34 | Objection without a per-person opt-out; staff requests outside the tool; the operator's terminal; an erasure interrupted before its audit event; a rare race at login |
 | Figures that could mislead a teacher | 4 | R9, R11, R12, R13 | What "first answer" means; the completion rate's base; the hours around 1 August; how Canvas's test student is recognised |
-| What people are told | 2 | R32, R33 | The privacy notice against what was built; the audit log used for pilot measures |
+| What people are told | 2 | R32, R33 | The privacy notice against what is built; the audit log used for pilot measures |
 | **All** | **46** | R1–R46 | |
 
 Who decides is named per row in DPIA-INPUT.md §12. The DPO decides most of them, alone or with the owner. HVL IT
@@ -108,8 +108,8 @@ not rank its residuals.
 | R15 | Until operations destroy an ended year's secret, that year's database and backups stay linkable to people. The step is manual: it needs a place in HVL's yearly operations calendar |
 | R37 | Anyone with a Feide login can play activities shared with «anyone with Feide», and Feide also serves schools, so that can include pupils. No learning event of theirs is stored, but an account, the login log and their saved progress are. Restricting the Feide registration to HVL is a setting |
 | R36, R41 | Who reads insight, and who is counted in it. A teaching assistant in Canvas, who can be a student, sees the aggregates. A reader who has four cooperating learners in a group of five can work out the fifth's answers |
-| R43, R30 | A Branching Scenario's choices are stored per pseudonym (added 2026-11-28) and can show an attitude, not only knowledge; typed answers can hold anything a learner writes. Both point to guidance for authors |
-| R32 | The privacy notice leaves some things out, for example the grade-sync counts, the right to object and students who read insight as teaching assistants. Five points were corrected on 2026-11-28 and 2026-11-29 (what administrators can see; a scenario's choices; the login log's deletion, now built; the purge's date and the key's destruction by hand; where the data is stored, now said as HVL's duty). Those sentences are the builder's wording, and the rest waits for the DPO's reading |
+| R43, R30 | A Branching Scenario's choices are stored per pseudonym and can show an attitude, not only knowledge; typed answers can hold anything a learner writes. Both point to guidance for authors |
+| R32 | The privacy notice leaves some things out, for example the grade-sync counts, the right to object and students who read insight as teaching assistants. Five points in it are the builder's wording, not yet read by the DPO: what administrators can see; a scenario's choices; the login log's deletion, which is built; the purge's date and the key's destruction by hand; and where the data is stored, said as HVL's duty. They and the rest wait for the DPO's reading |
 | R24, R26 | Facts only HVL IT has: where the database, the storage and the backups stand, and that the reverse proxy does not log query strings |
 
 ## 5. What the first meeting should decide

@@ -1,7 +1,8 @@
 /**
- * Integration tests of the deployment's migrate step with D-109's roles: `views-down`, the migration, `grants`. Once
- * the analytics views stand, PostgreSQL refuses a migration that retypes or drops a column they read, so the step drops
- * them first and builds them again after (D-109's amendment of 2026-11-05).
+ * Integration tests of the deployment's migrate step with the separate PostgreSQL roles for migrations
+ * (`hvli_migrator`), the running app and read-only analytics (D-109): `views-down`, the migration, `grants`.
+ * Once the analytics views stand, PostgreSQL refuses a migration that retypes or drops a column they read, so
+ * the step drops them first and builds them again after (D-109).
  *
  * Spec: DATA-010
  */

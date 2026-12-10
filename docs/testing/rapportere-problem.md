@@ -4,7 +4,7 @@ Rettleiing for testarar i piloten. Ho fortel korleis du melder frå om eit probl
 Du kan skrive saka på nynorsk, bokmål eller engelsk.
 
 > For utviklarar: etikettane og arbeidsgangen står på engelsk i [labels-and-triage.md](labels-and-triage.md).
-> Avgjerda er D-101 i [DECISIONS.md](../DECISIONS.md) (tillegget frå 5. november 2026).
+> Avgjerda står i [DECISIONS.md](../DECISIONS.md) under D-101, i tillegget om problemmeldingar i piloten.
 
 ## Kort fortalt
 

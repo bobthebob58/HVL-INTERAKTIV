@@ -2,7 +2,7 @@
  * Tests for the server's two build-secret scans: the library folders of a package (seed and admin import) and an
  * installed library folder (the re-seed check); the refusal names library, file and variables, never a value, and
  * maps to 400 with its own message in nn, nb and en. The ten real packages and this machine's library folder pass.
- * Every secret here is made up (D-110 amendment of 2026-11-06).
+ * Every secret here is made up (D-110).
  *
  * Spec: H5P-003, H5P-011
  */

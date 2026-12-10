@@ -1,6 +1,6 @@
 # Advisories: once a day, on the default branch, the lock-file check and the audit check (SEC-007, D-145).
 # WHY: ci.yml runs the audit check only when someone pushes or opens a pull request, and Dependabot proposes updates
-# once a month (the owner's choice). An advisory published in between would wait for the next push; this run fails
+# once a month. An advisory published in between would wait for the next push; this run fails
 # on the day it is published, and a failed run is the signal: GitHub shows it on the Actions tab and sends its
 # notice for a failed scheduled run to the account its notification settings name.
 # Nothing is installed: both checks read package-lock.json and use Node and npm alone, so no dependency's code and

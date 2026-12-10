@@ -6,14 +6,14 @@
  * Why: two things in npm's document differ from what the image's install keeps (D-148; SEC-007).
  *      (1) npm writes one component per `name@version`: the first installed copy it meets, with that copy's flags,
  *      hash and download address. When a dev tool carries its own copy of a package the server also uses in the same
- *      version, the one component says "development", and npmComponents.mjs would leave a runtime package out. On
- *      2026-11-27 that was tslib 2.8.1: @tailwindcss/oxide-wasm32-wasi 4.3.5 is no longer limited to wasm32, so its
- *      bundled copy is installed everywhere, and npm meets it before the copy the AWS SDK uses.
+ *      version, the one component says "development", and npmComponents.mjs would leave a runtime package
+ *      out. One such package is tslib 2.8.1: @tailwindcss/oxide-wasm32-wasi 4.3.5 is not limited to wasm32,
+ *      so its bundled copy is installed everywhere, and npm meets it before the copy the AWS SDK uses.
  *      UPSTREAM: https://github.com/npm/cli/blob/v11.19.1/lib/utils/sbom-cyclonedx.js (`childNodeMap` keeps the
  *      first node per ID).
  *      (2) npm calls a copy that no installed package needs extraneous and development, although the lock file
  *      lists it, and a production install keeps it when the lock file does not mark it dev
- *      (../dependency-check/lockFileProduction.mjs; @emnapi/runtime 1.11.3 on that day).
+ *      (../dependency-check/lockFileProduction.mjs; for example @emnapi/runtime 1.11.3).
  * Spec: SEC-007
  * Invariants:
  *   - A copy is production when npm does not mark it dev, or when the lock file lists its folder as production

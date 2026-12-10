@@ -1,8 +1,8 @@
 /**
- * Integration tests of the bank branch of copying when the listing's owner is no longer findable staff (D-092
- * amendment 2026-10-29, S5 review): the bank hides such a listing (D-091 amendment), so neither the duplicate route
- * nor an editor paste may copy it through the bank, while the owner still copies it through Edit, and the listing is
- * copyable again once the owner is findable.
+ * Integration tests of the bank branch of copying when the listing's owner is not findable staff (D-092): the
+ * bank hides such a listing (D-091), so neither the duplicate route nor an editor paste may copy it through
+ * the bank, while the owner still copies it through Edit, and the listing is copyable again once the owner is
+ * findable.
  *
  * Spec: PROD-007, DATA-002
  */

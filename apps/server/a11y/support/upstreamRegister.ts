@@ -6,18 +6,18 @@
  * Why: UD-030 fails on serious and critical violations and forbids disabling an axe rule. The suite therefore needs
  *      an explicit, reviewable list of what remains and why (./upstreamFindings.ts matches it, prints every match and
  *      fails on anything new and on any entry that no longer occurs). This list is the source for the UD-040
- *      conformance report and for the upstream issues still to be filed (S6, D-080); PROGRESS summarises it.
- *      D-080: what a local, attribute-only change removes without changing H5P's behaviour is repaired at run time
- *      by packages/hvl-h5p-theme/src/a11yRepairs.js (CoursePresentation's progress bar, DragText's drop zones,
- *      H5P.Question's explanation title, BranchingScenario's default start and end pictures, which have no alt
- *      (D-080 amendment of 2026-10-28; still to be reported upstream for UD-040)) and src/a11yEditorRepairs.js (the
- *      paste button, the score-range "to" field, the vertical tabs, the editor-mode switch, the hotspot picker image
- *      and the hub's content-type list) and is no longer listed here. The theme (hvl-h5p-theme.css) sets the text
- *      fill of BranchingScenario's controls under forced colours, so axe's -webkit-text-fill-color reading no longer
- *      reports them, and a11yEditorRepairs.js makes the parts the guided tour fades (`.tour-fade`) inert while it is
- *      open, so the tour adds no finding.
- *      A second list, `UPSTREAM_ENGLISH_TEXTS`, records what axe cannot see: learner-facing text a library writes in
- *      English whatever the activity's language (D-080 amendment of 2026-10-28), for UD-040.
+ *      conformance report and for the upstream issues still to be filed (D-080); PROGRESS summarises it.
+ *      What a local, attribute-only change removes without changing H5P's behaviour is repaired at run
+ *      time by packages/hvl-h5p-theme/src/a11yRepairs.js (CoursePresentation's progress bar, DragText's drop
+ *      zones, H5P.Question's explanation title, BranchingScenario's default start and end pictures, which
+ *      have no alt (D-080; still to be reported upstream for UD-040)) and src/a11yEditorRepairs.js (the paste
+ *      button, the score-range "to" field, the vertical tabs, the editor-mode switch, the hotspot picker
+ *      image and the hub's content-type list) and is not listed here (D-080). The theme (hvl-h5p-theme.css)
+ *      sets the text fill of BranchingScenario's controls under forced colours, so axe's
+ *      -webkit-text-fill-color reading does not report them, and a11yEditorRepairs.js makes the parts the
+ *      guided tour fades (`.tour-fade`) inert while it is open, so the tour adds no finding.
+ *      A second list, `UPSTREAM_ENGLISH_TEXTS`, records what axe cannot see: learner-facing text a library
+ *      writes in English whatever the activity's language (D-080), for UD-040.
  * Spec: UD-030, UD-011, UD-012, UD-010
  * SPEC-DEVIATION: D-080 — an entry here is printed in every run but does not fail CI, although UD-030 fails it on
  *   any serious or critical violation.
@@ -65,7 +65,7 @@ const BRANCHING = ['H5P.BranchingScenario'];
 
 /** The register. */
 export const UPSTREAM_FINDINGS: readonly UpstreamFinding[] = [
-  // UPSTREAM: https://github.com/h5p/h5p-editor-branching-scenario/tree/8fcd92d0a5a5f6b855d9d03ce4d19ab31baa4b99 (1.5.13, the reuse toolbar). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
+  // UPSTREAM: https://github.com/h5p/h5p-editor-branching-scenario/tree/8fcd92d0a5a5f6b855d9d03ce4d19ab31baa4b99 (1.5.13, the reuse toolbar). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when it stops occurring, which fails the suite.
   {
     ruleId: 'color-contrast',
     html: /^<li class="reuse-question disabled"/,
@@ -78,7 +78,7 @@ export const UPSTREAM_FINDINGS: readonly UpstreamFinding[] = [
       'and assistive technology does not hear that it is unavailable (while the guided tour is open the reuse ' +
       'panel is faded and inert, so it is reported after the tour only)',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5p-hub-client.js (built from h5p/h5p-hub-client). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
+  // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5p-hub-client.js (built from h5p/h5p-hub-client). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when it stops occurring, which fails the suite.
   {
     ruleId: 'nested-interactive',
     html: /^<li (class="h5p-hub-tab-button"|id="h5p-[a-z]+" class="h5p-hub-media[ "])/,
@@ -91,7 +91,7 @@ export const UPSTREAM_FINDINGS: readonly UpstreamFinding[] = [
       'unstyles them and dropping the link drops Enter; a content type is a role="button" <li> (Space uses it) ' +
       'holding its own "Details" button, and no attribute separates the two without removing one control',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-memory-game/blob/8f3591a2df181d71e4b6c5ca1a606134204e489f/src/scripts/memory-game.js (1.3.51, the block under its comment «Add status bar»). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when it stops occurring, which fails the suite.
+  // UPSTREAM: https://github.com/h5p/h5p-memory-game/blob/8f3591a2df181d71e4b6c5ca1a606134204e489f/src/scripts/memory-game.js (1.3.51, the block under its comment «Add status bar»). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when it stops occurring, which fails the suite.
   {
     ruleId: 'definition-list',
     html: /^<dl class="h5p-status">/,
@@ -117,9 +117,9 @@ export interface UpstreamEnglishText {
   readonly why: string;
 }
 
-/** English texts of the pinned libraries that no language file reaches (D-080 amendment of 2026-10-28). */
+/** English texts of the pinned libraries that no language file reaches, so learners see English (D-080). */
 export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
-  // UPSTREAM: https://github.com/h5p/h5p-video/blob/af25aef6e9eb8f84db037d564d82494c7d44e267/scripts/video.js (1.6.80). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when a pinned H5P.Video keeps the l10n it is given.
+  // UPSTREAM: https://github.com/h5p/h5p-video/blob/af25aef6e9eb8f84db037d564d82494c7d44e267/scripts/video.js (1.6.80). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned H5P.Video keeps the l10n it is given.
   {
     library: 'H5P.Video 1.6',
     text: 'Video source is missing.',
@@ -128,7 +128,7 @@ export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
       'H5P.Video merges its English defaults over the l10n it is given ($.extend), so no translation reaches it; ' +
       'V-PLACEHOLDER reports the missing video as an error, so such an activity is not published by mistake',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-image-hotspots/blob/adc855f17f2c86e8741c9299f6d834f8fabc7417/scripts/image-hotspots.js (1.11.6). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when a pinned ImageHotspots takes the text from its semantics.
+  // UPSTREAM: https://github.com/h5p/h5p-image-hotspots/blob/adc855f17f2c86e8741c9299f6d834f8fabc7417/scripts/image-hotspots.js (1.11.6). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned ImageHotspots takes the text from its semantics.
   {
     library: 'H5P.ImageHotspots 1.11',
     text: 'Missing required background image',
@@ -137,7 +137,7 @@ export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
       'the text is written into the markup in English and has no field in the semantics or language files; ' +
       'V-PLACEHOLDER reports the missing image as an error, so such an activity is not published by mistake',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/bcfa06d2b057cddc583fb922a75038981084be62/src/scripts/interactive-video.js (1.28.37). No issue filed yet (SPEC-DEVIATION: D-080 amendment DOC-13); the entry goes when a pinned InteractiveVideo passes its scored summary to the end screen.
+  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/bcfa06d2b057cddc583fb922a75038981084be62/src/scripts/interactive-video.js (1.28.37). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned InteractiveVideo passes its scored summary to the end screen.
   {
     library: 'H5P.InteractiveVideo 1.28',
     text: 'You got @score out of @total points for the @question that appeared after @minutes minutes and @seconds seconds.',

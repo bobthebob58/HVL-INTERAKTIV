@@ -1,6 +1,6 @@
 /**
- * Integration tests for the yearly purge's batches on PostgreSQL (D-107's amendment of 2026-11-04, step 5 review), in
- * the academic years 2007 (ended) and 2008: a table larger than one batch is deleted to its last row, also when
+ * Integration tests for the yearly purge's batches on PostgreSQL (D-107), in the
+ * academic years 2007 (ended) and 2008: a table larger than one batch is deleted to its last row, also when
  * another writer (an activity deleted with its statements, a second run) takes a batch's rows first; a batch that can
  * delete nothing fails the run instead of looping or ending it as if it were done.
  *

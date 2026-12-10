@@ -1,7 +1,8 @@
 /**
- * Integration tests of the per-person copy limit (D-092 amendment 2026-10-29, S5 review) on the real content types:
- * an allowed copy counts once in Redis, an unknown source does not count, and past the limit both a duplicate and
- * «Lagre som ny versjon» are refused with 429 `hvl:rate-limited` (the route with `Retry-After`) and copy nothing.
+ * Integration tests of the per-person copy limit (D-092) on the real content types: an allowed copy counts
+ * once in Redis, an unknown source does not count, and past the limit both a duplicate and «Lagre som ny
+ * versjon» (Save as new version) are refused with 429 `hvl:rate-limited` (the route with `Retry-After`) and
+ * copy nothing.
  *
  * Spec: PROD-007, PROD-013
  */

@@ -6,9 +6,9 @@
  * Why: CLAUDE.md §1 and D-105 have the insight views say that H5P scores are formative, computed in the browser and
  *      not exam evidence, with PROD-011's notice texts (`notice.formativeUse`), so the two never drift apart. INS-006
  *      and spec 05 §3 have teachers see groups of at least k only; the note says what «< k» means where it appears,
- *      and why a second value can be hidden (the next-smallest cell, INS-006). D-106's amendment of 2026-11-04 ends
- *      every period at the latest midnight in Oslo and starts none before 1 August, and the period note says so, so
- *      a teacher who expects today's plays or a full 7 days is not misled.
+ *      and why a second value can be hidden (the next-smallest cell, INS-006). Every period ends at the
+ *      latest midnight in Oslo and starts no earlier than 1 August (D-106), and the period note says so, so a
+ *      teacher who expects today's plays or a full 7 days is not misled.
  * Spec: LTI-013, PROD-011, INS-006, PROD-010
  * Invariants:
  *   - A11Y: the formative and privacy notes are regions, each named by its own `h3`; icons are `aria-hidden`. The
@@ -67,7 +67,7 @@ export function PrivacyInsightNote({ k }: { readonly k: number }) {
 
 /**
  * The period note: the numbers run up to and including yesterday, and, where it applies, the period starts on
- * 1 August because the learners' keys change then (D-106's amendment of 2026-11-04).
+ * 1 August because the learners' keys change then (D-106).
  * @param props - The view's scope.
  * @returns One or two paragraphs.
  */

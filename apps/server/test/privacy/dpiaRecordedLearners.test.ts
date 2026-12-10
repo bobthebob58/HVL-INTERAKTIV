@@ -50,7 +50,7 @@ describe('[DATA-005] the DPIA input says who is recorded as a learner', () => {
     // Act
     const r4 = rowOf('R4');
     // Assert
-    expect(r4).toContain('kept by the owner on 2026-11-22 (D-138)');
+    expect(r4).toContain('kept by D-138');
     expect(last).toBeGreaterThanOrEqual(43);
     expect(DPIA).toContain(`For each residual R1–R${last}`);
   });

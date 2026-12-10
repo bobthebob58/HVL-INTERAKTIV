@@ -77,8 +77,8 @@ licence file and adds `name@version → SPDX ID` to `REVIEWED` in `checkLicences
 ## Incomplete production set
 
 `checkLicences.mjs` checks the packages `npm query '*'` reports. If npm does not see the workspaces, it marks them
-and everything only they need as dev, the production set shrinks and the check would pass on almost nothing: in
-the S5 gate a stray `node_modules/node_modules` link made it count 1 production package instead of 482 (D-113).
+and everything only they need as dev, the production set shrinks and the check would pass on almost nothing: a
+stray `node_modules/node_modules` link has made it count 1 production package instead of 482 (D-113).
 So before it checks licences, `productionSetGuard.mjs` reads the root `package.json`, finds the workspaces its
 `workspaces` names (`dir/*` or a plain folder; any other pattern stops the check until the guard learns it), and
 fails when the set lacks any workspace, or any package in the `dependencies` of the root or a workspace
@@ -91,7 +91,7 @@ npm's `dev` flag describes the installed tree. A copy that no installed package 
 leaves such copies behind (what two optional packages skipped for the platform both depend on), and
 `npm prune --omit=dev` in the image build keeps one that `package-lock.json` lists without `dev`. So
 `lockFileProduction.mjs` also counts an installed copy as production when the lock file lists its folder as
-production; it only adds to the set (D-148). On 2026-11-27 that was `@emnapi/runtime@1.11.3`.
+production; it only adds to the set (D-148). D-148 names the copy it found: `@emnapi/runtime@1.11.3`.
 
 The guard's tests (`test/productionSetGuard.test.mjs`) also run `checkLicences.mjs` against a fake `npm` that
 reports only the root package, and check that the guard reads the same manifests as `check:pins`.

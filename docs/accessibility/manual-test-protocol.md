@@ -37,7 +37,7 @@ major version of the browser (`NFR-003`); record the exact versions.
 Optional, recorded when available: Windows contrast themes (forced colours) in Edge, TalkBack with Chrome on
 Android, VoiceOver with Safari on macOS.
 
-The portfolio PDF (from Session 5, `MAPPE-004`) has one more set-up, **PDF**, which is a check of a file rather than
+The portfolio PDF (`MAPPE-004`) has one more set-up, **PDF**, which is a check of a file rather than
 of a browser: PAC 2024 (or PAC 3, the PDF Accessibility Checker of the PDF/UA Foundation) on Windows 11, and NVDA
 (current release) with Adobe Acrobat Reader (current release; in its reading preferences, «Override the reading
 order in tagged documents» off). Record the versions of all three. Its steps are J4.5–J4.10.
@@ -48,9 +48,9 @@ order in tagged documents» off). Record the versions of all three. Its steps ar
 2. In Canvas (test instance): a course with the HVL Interaktiv tool, a test teacher and a test student.
 3. In HVL Interaktiv: the ten example activities of `npm run h5p:fetch-libraries` (one per content type, all in
    Nynorsk) imported and published by the test teacher, plus one draft MultiChoice activity.
-4. From Session 5, for J1.10–J1.13 and J4: the test teacher is signed in to the portal as HVL staff, the studio's
+4. For J1.10–J1.13 and J4: the test teacher is signed in to the portal as HVL staff, the studio's
    patterns load (`npm run content:check` on the release), and the teacher has at least three activities with a
-   phase, the same course code, learning outcomes and a rationale on the **Læringsdesign** tab: one published with an
+   phase, the same course code, learning outcomes and a rationale on the **Læringsdesign** (learning design) tab: one published with an
    error and a reason, one whose title is long enough to wrap onto a second line in the PDF, and one draft. For
    J1.13, a test student has saved progress in a published MultiChoice activity (J2.5).
 5. Copy the result template from [results/README.md](results/README.md) into a new, dated file **before** starting,
@@ -73,8 +73,8 @@ The UI texts below are in Nynorsk (`nn`, the default). Run every task once in `n
 ### J1 — Create and place an activity in Canvas (teacher; `LTI-005`, `PROD-003`, `UD-006`, `UD-013`)
 
 Spec 00 §3 starts J1 with a phase and a pattern (**Forarbeid**, *Short video with retrieval checks*). The patterns
-came with the læringsdesign studio in Session 5, in the portal only: creating from a pattern inside Canvas's picker
-waits for S6 (D-098). J1.1–J1.9 therefore start from the draft activity of §4, and J1.10–J1.13 start from a pattern
+are in the læringsdesign (learning design) studio, which runs in the portal: Canvas's picker reaches it only through
+«Lag ny aktivitet» («Make a new activity»), which opens the portal in a new tab (D-098, D-201). J1.1–J1.9 therefore start from the draft activity of §4, and J1.10–J1.13 start from a pattern
 in the portal.
 
 | Step | Action | Expected result |
@@ -115,10 +115,10 @@ play/pause, seeking with the keyboard, captions and the interaction pop-ups; Dra
 ImageHotspots opening and closing each hotspot; InteractiveBook chapter navigation; QuestionSet progress and the
 result screen.
 
-### J3 — Prepare the seminar from evidence (teacher; `INS-001`…`INS-006`) — from Session 6
+### J3 — Prepare the seminar from evidence (teacher; `INS-001`…`INS-006`)
 
-Insight is not built yet. It comes as an **Innsikt** tab, on the activity page `/aktivitet/[id]` and in the Canvas
-view `/app/play`, one context at a time, never as a page of its own (D-101, D-106). When it arrives, run:
+Insight is an **Innsikt** (Insight) tab, on the activity page `/aktivitet/[id]` and in the Canvas view `/app/play`, one
+context at a time, never a page of its own (D-101, D-106). Run:
 
 | Step | Action | Expected result |
 |---|---|---|
@@ -126,7 +126,7 @@ view `/app/play`, one context at a time, never as a page of its own (D-101, D-10
 | J3.2 | Read the per-question results. | Every chart has an equivalent table; suppressed cells (fewer than five students) are announced as hidden, not as zero. At 320 px a table scrolls sideways in its region, and its caption, its questions and their header stay in view (D-175). |
 | J3.3 | Add a question to the *Bring to seminar* shortlist. | The change is announced; the shortlist is reachable by keyboard. |
 
-### J4 — Document practice for the teaching portfolio (teacher; `PED-030`, `MAPPE-001`…`MAPPE-004`) — from Session 5
+### J4 — Document practice for the teaching portfolio (teacher; `PED-030`, `MAPPE-001`…`MAPPE-004`)
 
 Run J4.1–J4.4 with the browser set-ups and J4.5–J4.10 with the set-up **PDF** (§3), on the PDF exported in J4.4.
 The PDF is printed by Chromium on the server; the automated test (`apps/server/test/learningDesign/mappe/`) already
@@ -154,8 +154,8 @@ PDF 1.4; activity titles carry no language of their own, so an English title in 
 the Norwegian voice (WCAG 3.1.2); references carry no language of their own either, so an English reference in a
 Nynorsk portfolio, or a Norwegian one in an English portfolio, is read with the portfolio's voice (D-094
 amendment); and an activity's address is plain text, not a link. Anything PAC or the screen
-reader reports beyond these is a new finding. Record the outcome as `MAPPE-004`'s manual check (spec 04), which the
-S5 gate lists as open until it is done; `apps/server/test/learningDesign/mappe/taggedPdf.browser.test.ts` pins the
+reader reports beyond these is a new finding. Record the outcome as `MAPPE-004`'s manual check (spec 04), which «Runs due» in
+[results/README.md](results/README.md) lists as to do until it is done; `apps/server/test/learningDesign/mappe/taggedPdf.browser.test.ts` pins the
 structure Chromium makes today, so a Chromium update that changes it fails that test first.
 
 ## 7. Checks for every page (all set-ups)

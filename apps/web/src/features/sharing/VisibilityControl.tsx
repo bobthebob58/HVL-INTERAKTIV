@@ -2,9 +2,10 @@
  * VisibilityControl — who can find an activity: only the owner and co-authors, everyone at HVL, or everyone with a
  * Feide login, chosen with radio buttons and saved with one button.
  *
- * Why: PROD-006 lets the owner and co-authors share an activity; until S5 the choice had only an API, and D-089 puts
- *      it on the **Deling** tab. The server decides who may change it (a student author only to private, D-059) and
- *      takes a private activity out of the content bank (D-091), so the page reloads the activity after a save.
+ * Why: PROD-006 lets the owner and co-authors share an activity, and D-089 puts the choice on the **Deling**
+ *      (Sharing) tab. The server decides who may change it (a student author only to private, D-059) and
+ *      takes a private activity out of the content bank (D-091), so the page reloads the activity after a
+ *      save.
  * Spec: PROD-006, PROD-007, UD-006, UD-013
  * Invariants:
  *   - The choice is saved only when the button is pressed, never on an arrow key (WCAG 3.2.2).

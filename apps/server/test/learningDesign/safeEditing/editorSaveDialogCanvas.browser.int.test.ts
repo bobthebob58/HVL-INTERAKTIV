@@ -1,6 +1,7 @@
 /**
- * Probe P7 (S5): the save choice dialog of PROD-013 in a framed editor page, as authors meet it: `/lti/edit` in a
- * Canvas page of another origin (D-093, D-098), and `/h5p/edit` in the web app's Rediger tab; both send the policy.
+ * Browser probe of the save choice dialog of PROD-013 in a framed editor page, as authors meet it:
+ * `/lti/edit` in a Canvas page of another origin (D-093, D-098), and `/h5p/edit` in the web app's Rediger
+ * (Edit) tab; both send the policy.
  *
  * Found: showModal is modal only inside the frame: natively Tab moves on to the page around it while the dialog stays
  * open, and wrapping Tab keeps focus in it. A guard that takes focus back from the H5P editor iframe must act only on
@@ -76,7 +77,10 @@ const frameEditor = async (page: Page, src: string): Promise<{ tool: Frame; edit
   return { tool, editor };
 };
 
-/** Arms the probe and clicks «Lagre» once it stands still, as ./editorSaveDialogBench.ts opens it by mouse. */
+/**
+ * Arms the probe and clicks «Lagre» (Save) once it stands still, as ./editorSaveDialogBench.ts opens it by
+ * mouse.
+ */
 const openIn = async (tool: Frame, options: ProbeOptions): Promise<void> => {
   await armProbe(tool, options);
   await clickUntilOpen(tool);

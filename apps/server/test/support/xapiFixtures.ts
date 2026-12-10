@@ -2,9 +2,9 @@
  * xapiFixtures — the curated xAPI statements of the ten real content types in `test/fixtures/xapi/`: how the probe
  * test writes them, how it tells that they still match the player, and how unit tests read them.
  *
- * Why: step 3's mapper (DATA-012), ingestion route (LTI-011) and bridge (LTI-010) need unit tests on what H5P really
- *      sends, not on hand-written statements; the browser test (probe P1, D-102) records them and fails when the
- *      player sends something the committed fixture no longer describes.
+ * Why: the xAPI mapper (DATA-012), ingestion route (LTI-011) and bridge (LTI-010) need unit tests on what H5P
+ *      really sends, not on hand-written statements; the browser test that plays each content type (D-102)
+ *      records them and fails when the player sends something the committed fixture no longer describes.
  * Spec: DATA-012, LTI-010, H5P-009
  * Invariants:
  *   - A fixture holds the content ID only as `{{contentId}}`; `readXapiFixture` puts a real one back.

@@ -1,5 +1,5 @@
 /**
- * Integration tests for the year an H5P state row stores (D-107's amendments of 2026-11-04): a state saved through
+ * Integration tests for the year an H5P state row stores (D-107): a state saved through
  * the state route stores the academic year of the learner's key, carried on the H5P actor, not the year of the write;
  * so a portal session made before 1 August and used after it stores the old year and goes with that year's purge.
  *

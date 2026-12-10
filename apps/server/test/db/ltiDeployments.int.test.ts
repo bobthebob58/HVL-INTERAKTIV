@@ -1,6 +1,6 @@
 /**
- * Integration tests for the Session 3 schema: LTI deployments per platform (D-051) and the key IDs stored next
- * to identity hashes (D-055).
+ * Integration tests for the LTI (Learning Tools Interoperability) tables of the schema: LTI deployments per
+ * platform (D-051) and the key IDs stored next to identity hashes (D-055).
  *
  * Spec: LTI-001, DATA-002
  */

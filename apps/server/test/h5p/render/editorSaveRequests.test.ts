@@ -81,7 +81,7 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
     const { sent, run } = script(201);
     // Act
     await run.hvliSaveAsCopy(CONTENT, 'c 1', PORTAL);
-    // Assert: the editor's library goes along, so an upgraded minor version is kept (D-093, S5 W4)
+    // Assert: the editor's library goes along, so an upgraded minor version is kept (D-093)
     expect(sent[0]?.url).toBe('/h5p/content/c%201/copy');
     expect(sent[0]?.init.method).toBe('POST');
     expect(JSON.parse(sent[0]?.init.body ?? '')).toEqual({

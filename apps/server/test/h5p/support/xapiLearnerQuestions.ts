@@ -1,11 +1,12 @@
 /**
- * xapiLearnerQuestions — what the learner does in the question types (MultiChoice, Blanks, DragText, QuestionSet,
- * Column) for the xAPI probe test: answer, then press «Sjekk» or «Avslutt», waiting for H5P's statement each time.
+ * xapiLearnerQuestions — what the learner does in the question types (MultiChoice, Blanks, DragText,
+ * QuestionSet, Column) for the xAPI probe test: answer, then press «Sjekk» (Check) or «Avslutt» (Finish),
+ * waiting for H5P's statement each time.
  *
  * Why: probe P1 (D-102) must be repeatable in a few seconds per type, so each script is the shortest path from load
  *      to the type's gradable statement, and answers a known mix of right, wrong and empty so scores and response
  *      formats are fixed (finding F8). DragText is also reloaded: its resume sends restore events without context,
- *      which step 3's root rule must not count as the activity's own statements.
+ *      which the server's root rule must not count as the activity's own statements.
  * Spec: H5P-009
  * Invariants:
  *   - Button names and answers are the Nynorsk texts of the package examples (D-078).

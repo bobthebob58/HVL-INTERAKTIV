@@ -1,7 +1,7 @@
 /**
- * Probe P3 (S5), types whose state points into the content by number: H5P.DragText (word and zone indices),
- * H5P.BranchingScenario (the path as node indices) and H5P.InteractiveVideo (the video time and each interaction's
- * state by list position) (D-093). Played in Chromium.
+ * Browser probe of learner state after an edit, types whose state points into the content by number:
+ * H5P.DragText (word and zone indices), H5P.BranchingScenario (the path as node indices) and
+ * H5P.InteractiveVideo (video time; each interaction's state by list position) (D-093). Played in Chromium.
  *
  * Text-only edits and appended distractors, nodes or interactions resume correctly. The `upstream pin:` tests record
  * that renumbered words, nodes or interactions resume another word, another place in the scenario or another

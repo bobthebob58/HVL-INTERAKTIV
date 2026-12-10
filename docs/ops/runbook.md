@@ -3,7 +3,7 @@
 How HVL operations run HVL Interaktiv: what HVL IT provides, starting and stopping, configuration, secrets and their
 rotation, the yearly purge and data-subject requests, backups and the restore drill, monitoring, incidents, the load
 test, and the deployment checklist (`NFR-002`, `NFR-001`, `NFR-006`, `NFR-007`, `DATA-004`; D-109, D-110 and its
-amendments of 2026-11-05, D-114). Commands run from the repository root unless a step says otherwise, with the
+amendments, D-114). Commands run from the repository root unless a step says otherwise, with the
 server's own environment (the variables in `apps/server/.env.example`). Every command here prints counts, names of
 variables and files, years and dates; never personal data, a token or a secret (`DATA-009`).
 
@@ -46,7 +46,7 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 3. Install the content types from the hash-checked bundle (the compose file's `seed` step; [docker.md](docker.md)).
    Before it installs anything, the seed step scans the library files of every package for a build machine's
    secrets, and afterwards it scans the whole library folder; a finding stops it with exit 1 and names the package,
-   the library folder, the file and the variables, never a value (D-110's amendment of 2026-11-06). A library folder
+   the library folder, the file and the variables, never a value (D-110's amendment on the build-secret scan). A library folder
    it names is handled as in *A library storage seeded before the build fix* below.
 4. Start the app. Its first log line, `deployment locations`, names the database and Redis hosts and the S3 region and
    endpoint host: check them against the checklist (section 9). `GET /healthz` must answer 200.
@@ -55,7 +55,7 @@ The image and its compose file are in `deploy/` ([docker.md](docker.md)). Withou
 `npm ci`, `npm run h5p:fetch-core`, `npm run build`, then `npm start` (the server runs its TypeScript through `tsx`,
 D-110).
 
-**A new content-type version** (spec 00 J5 step 2; D-101's amendment of 2026-11-05, S6 step 8) goes to staging
+**A new content-type version** (spec 00 J5 step 2; D-101's amendment on the journey tests and the Canvas half of the studio) goes to staging
 first and reaches production in the same image. Nobody installs libraries by hand on a running server or from the
 Hub (D-041):
 
@@ -73,7 +73,7 @@ Hub (D-041):
 4. **Production:** run steps 2–4 above with the same image by its digest, so with the same hash-checked bundle.
    Nothing is fetched or built for production.
 
-**Libraries come only from a bundle built in CI** (D-110's amendments of 2026-11-06). The bundle tool, the seed step
+**Libraries come only from a bundle built in CI** (D-110's amendments on the old library builds and the build-secret scan). The bundle tool, the seed step
 and an administrator's package import all scan library files for a build machine's secrets: a variable that names a
 token, password or key, a URL with a password, a value shaped like a known credential, or, in a dumped build
 environment, any variable the minimal build environment does not set. The scan is a guard, not a licence: an
@@ -279,7 +279,7 @@ of an answered activity, and starts again. It needs Docker, the services of `doc
 content types (`npm run h5p:fetch-libraries`).
 
 **Warning:** the root `docker-compose.yml` is for development and tests. Its PostgreSQL has a fixed password and its
-Redis none; it publishes them and the S3 emulator on 127.0.0.1 only (D-110's amendment of 2026-11-05, step 7), but
+Redis none; it publishes them and the S3 emulator on 127.0.0.1 only (D-110's hardening amendment), but
 every user and process on the node can still reach them. Never run it on a node that holds real data or serves
 users, never change its ports to another interface, and run the full load test on a production-like node of its
 own; afterwards remove the services and their data with `docker compose down -v`.
@@ -291,7 +291,7 @@ npm run load:full -- --out /srv/load    # 200 learners: 60 s up, 10 min, 30 s do
 
 Exit code 0 means every threshold passed, 99 that one failed. The folder holds `summary.txt`, `summary.json` and
 `rows.json` (the rows the load stored, counts only). The smoke's whole output (from `HVL Interaktiv load test`) on
-2026-11-05 in the development sandbox (4 CPUs, every service on the same machine), the final code of step 6; earlier
+2026-11-05 in the development sandbox (4 CPUs, every service on the same machine), on the code of commit `f361f16`; earlier
 runs of the same code gave a `hvli_player_ready` p95 of 1 136 to 1 351 ms and an API p95 of 22 to 38 ms, and a run
 with the API limit set to 5 ms ended `FAIL` and exit code 99:
 

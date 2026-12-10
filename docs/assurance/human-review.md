@@ -4,14 +4,14 @@
 |---|---|
 | **For** | HVL IT (security and operations), the DPO, and anyone HVL asks to review the code, including HVL's bachelor students |
 | **Status** | **Draft for HVL IT to correct.** The plan, the checklists, the time estimates and the definitions of "reviewed" in §4–§6 are proposals |
-| **Written** | 2026-11-05 by the same AI assistant (Claude) that wrote the code, from the repository at commit `92ca2c5`. Updated 2026-11-06 at commit `8d4eaf0` with the commit counts, pull request #18 and its GitHub CI runs (§2.1, §2.3, §2.4, §3). No file under `apps/server/src`, `apps/web`, `packages/`, `deploy/` or `content/` changed between those commits (`git diff --stat 92ca2c5 8d4eaf0`). Updated again on 2026-11-06 at commit `43c6673`, after pull requests #18 and #21 were merged: §2.1, §2.3, §3, the line counts in §4 (only area A2's changed materially) and the new controls in A2 and C4. Line references were re-pointed on 2026-11-26 by following each through the repository's history (D-146); on 2026-12-02 each was read against its sentence and corrected, and a test holds them since (D-194) |
-| **Reviewed by** | Nobody yet. A second AI pass checked the facts and evidence against the repository on 2026-11-05; that is not a human review |
-| **Overview** | [README.md](README.md); the risks this review lowers are ROS-01 and ROS-02 in the [ROS-analyse](ros-analyse.md) |
+| **Written** | By the same AI assistant (Claude) that wrote the code. The counts, the GitHub runs and the line counts in §2–§4 are read at commit `43c6673`; §2.4 and §5 describe the checks and the reporting routes as they are now; between `92ca2c5`, where the first count was taken, and `8d4eaf0` no file under `apps/server/src`, `apps/web`, `packages/`, `deploy/` or `content/` changed (`git diff --stat 92ca2c5 8d4eaf0`). The checklists in §4 also name controls added after `43c6673`, such as the SVG refusal (D-155). Every file and line reference was re-pointed by following its line through the repository's history (D-146), then read against its sentence, and a test holds each one to the text it was read against (D-194) |
+| **Reviewed by** | Nobody yet. A second AI pass checked the facts and evidence against the repository at `92ca2c5`; that is not a human review |
+| **Overview** | [README.md](README.md); the risks this review lowers are ROS-01 and ROS-02 in the [ROS-analyse](ros-analyse.md) (HVL's risk and vulnerability analysis) |
 
 ## 1. In short
 
 - **No review by a person is recorded** for the code, its tests, the deployment files, the threat model, the DPIA
-  input or this pack.
+  (data protection impact assessment) input or this pack.
 - **Every review in the repository was done by AI agents**: the same model that wrote the code, run as separate
   reviewers, skeptics and verifiers. Where `PROGRESS.md` says "independent review" and `docs/privacy/DPIA-INPUT.md` §10
   says "independent reviews with mutation checks", they mean separate AI passes, not people.
@@ -24,68 +24,70 @@
 
 ### 2.1 Who did what
 
-- **The code, the tests and the documents:** 221 of the repository's 224 commits are by `Claude
-  <noreply@anthropic.com>`. The other three are GitHub's merges of pull requests #8, #18 and #21 by the owner's account
-  (`git log --format='%an'` at `43c6673`, 2026-11-06).
-- **The owner** approved the plans of S2–S6 (`PROGRESS.md`; none is recorded for S1), made the product decisions (for
-  example the licence, D-015, and one Node.js system, D-081), asked for the simplification pass (S4+), protected `main`
-  with a ruleset that requires a pull request and the «Session gate» check, and merged pull request #8 after that
-  check passed (`PROGRESS.md`, Q16). The pull request has **no review** on GitHub (0 reviews, read through GitHub's
-  API on 2026-11-05). Pull request #18, which carries S6, and pull request #21, the security follow-ups, have no
-  review either (0 reviews each, read through GitHub's API on 2026-11-06); the owner merged both on 2026-11-06 after
-  the check passed, and every commit is now on `main` (`git rev-list --count origin/main..HEAD` is 0 at `43c6673`).
-- **The owner also tried the app** in a Codespace (commit `0943a73`: "The owner's first try ran in the browser
-  editor") and received screenshots of the views as they were built (CLAUDE.md §4; `PROGRESS.md`, S4–S6). That is
-  using the app, not reviewing its code.
+- **The code, the tests and the documents:** at `43c6673`, 221 of the repository's 224 commits are by `Claude
+  <noreply@anthropic.com>`. The other three are GitHub's merges of pull requests through the repository owner's
+  account: `47e235e`, `38b1743` and `43c6673` (`git log --format='%an'`).
+- **No person has written or reviewed the code.** A ruleset protects `main`: it
+  requires a pull request and the «Session gate» check, and a pull request is merged only after that check passes
+  (`PROGRESS.md`, Q16). The three pull requests merged as `47e235e`, `38b1743` (the grade bridge, insight, privacy and
+  deployment) and `43c6673` (the security follow-ups) have **no review** on GitHub (0 reviews each, read through
+  GitHub's API), and every commit up to `43c6673` is on `main` (`git rev-list --count origin/main..HEAD` is 0 at
+  `43c6673`).
 
 ### 2.2 How the AI reviews worked
 
-Most rounds used this method (`PROGRESS.md`, the S1–S6 checklists; S4+ was a simplification pass, not a defect
-review):
+Most rounds used this method (the build checklists in `PROGRESS.md`; the simplification pass over the whole code base
+was not a defect review):
 
 1. Reviewers each read the code through one "lens" (for example security, privacy, accessibility, documentation).
 2. A **skeptic** tried to refute each finding; only confirmed findings were fixed.
 3. Each fix came with a **regression test that fails on the old code**.
 4. **Verification passes** re-checked the fixes and looked for new problems.
-5. From S6, each workstream's skeptic **changed the code on purpose** (mutation checks) to show that the tests catch
-   the change; in S6 step 10 an adversarial re-check put back the old code for each fix, re-ran its test and restored
-   the file byte for byte.
+5. In the last build session (the grade bridge, insight, privacy and deployment), each workstream's skeptic **changed
+   the code on purpose** (mutation checks) to show that the tests catch the change; in that session's final review
+   (item 10 of its checklist) an adversarial re-check put back the old code for each fix, re-ran its test and
+   restored the file byte for byte.
 
 ### 2.3 Per session
 
+The rows follow the order in which the work was built. Each points to its checklist in `PROGRESS.md` by the
+checklist's title, and to the numbered item of that checklist where one checklist holds several rounds; the session
+log in `PROGRESS.md` gives each round's date.
+
 | Session | What the AI review did | Findings | Evidence (`PROGRESS.md`) |
 |---|---|---|---|
-| S0 (2026-10-16) | No code review. Versions, APIs and CVEs were checked against npm and advisories | — | «S0» |
-| S1 (2026-10-22) | Three reviewers (correctness and security, privacy and spec, documentation), a skeptic per finding, one verification pass | 16 confirmed and fixed, plus the valid low-severity ones and the verification pass's new findings | «S1» checklist |
-| S2 (2026-10-23) | Three reviewers, a skeptic per finding, three verification passes; the third audited H5P's HTML sinks and fuzzed Chromium with more than 60 variants | No total recorded. Fixed, among others: author metadata ran as script in H5P's «Rights of use» dialog; a truncated upload could end the process; package paths could leave the package. Pass 3 found no further script, but five inputs that answered 500 | Session log, 2026-10-23 · S2 |
-| S3 (2026-10-23) | Two review rounds (Feide, LTI, privacy, app wiring, spec conformance), a skeptic per finding, three adversarial verification passes | No total recorded. Fixed, among others: Canvas–Feide linking trusted any `feide_login`; a one-step key rotation would break LTI (now three steps, D-056); a test that failed about 1 run in 128 | Session log, 2026-10-23 · S3 |
-| S4 (2026-10-24) | An early server review, a theme round, a final review of all of S4 with five lenses, a verifier of the groups' requests, and a second verification | 36 + 11 + 48 + 6 + 19 = 120 confirmed and fixed | «S4» checklist; session log |
-| S4+ (2026-10-25) | A simplification pass, not a defect review; two skeptics per proposal | 84 proposals, 62 survived both skeptics, merged into 60, 59 applied | «S4+» |
-| S5 (2026-10-29/30) | Seven reviewers (security, privacy, accessibility, pedagogy and content, correctness, tests, documentation), a skeptic per finding, two verification passes and a cross-group round | 49 found: 33 fixed, 13 rejected, 1 overturned, 2 duplicates | «S5», step 6 |
-| S6 step 3 (2026-11-04) | Six workstreams, each with a mutating skeptic; then a security and privacy review | Review fixes, among them a replay race and a same-origin check that let `'/\t/host'` through. The security and privacy review fixed 1 issue and left 4 findings (1 medium, 2 low, 1 info): findings 1, 2 and 4 were decided by amendments to D-104, and finding 3 was recorded for the DPO as DPIA residual R1 (Q22) | «S6», step 3 |
-| S6 step 4 | Four workstreams with mutating skeptics; then a privacy and security review | The core's review found two ways to work out hidden counts. The privacy review fixed one leak and left three design findings (high, medium, low to medium), decided and built | «S6», step 4 |
-| S6 step 5 | Four workstreams with one or two mutating skeptics each; then a privacy and security review | 2 fixes (medium; medium to low); the follow-ups were done in step 6 | «S6», step 5 |
-| S6 step 6 | Six workstreams with mutating skeptics; then a security review | No high or medium defect; 1 low fix (a NUL byte in a file path gave 500); the other findings fixed in step 7 or listed under «Still open» | «S6», step 6 |
-| S6 step 7 | Five workstreams with mutating skeptics | No counts recorded | «S6», step 7 |
-| S6 step 8 | A run of the accessibility suite over every S6 view | 1 violation found and fixed (a chart label cut off under text spacing) | «S6», step 8 |
-| S6 step 10 | Five lenses read `git diff 47e235e`; a skeptic per finding, a fixer, an adversarial re-check | 20 found, 18 confirmed, 2 refuted, 18 fixed. The check "does the code read as if a careful human wrote it?" was **not run** | «S6», step 10 |
-| S6 gate | The full gate in ten parts (D-113), 144 steps; passed on 2026-11-06 | Three fixes: TypeDoc warnings (`f5fa12b`) and three tests that depended on test order (`92ca2c5`, `5a5b8c3`) | «S6», step 11; session log «2026-11-06 · S6 gate»; `git log` |
-| After the gate (2026-11-06) | Not a review: the local test that pins `ci.yml` to the last finished session (`tools/doc-lint/test/ciWorkflow.test.mjs`) | 1 fault: after `cbfd859` marked S6 done, the test failed (`[5]` instead of `[6]`), because CI still checked traceability through S5. `3eeea8d` raised the CI step to S6 and the same test passed. CI's run on `cbfd859` (42165369085) was cancelled by that push before its test step, so CI never reported it | `git show 3eeea8d`; `.github/workflows/ci.yml:26-30, 238` |
-| GitHub CI, pull request #18, first finished run (2026-11-06) | Not a review: GitHub runs the committed workflow on a fresh runner. CI run 42166052880 (job 127722909215) on `3eeea8d` | Failed 1 of 27,933 tests (`apps/server/test/privacy/purge/purgeCliFailure.test.ts:70`, expects one line of standard error). GitHub's runner has no `apps/server/.env`, so Node's `--env-file-if-exists` printed ".env not found. Continuing without it." twice before the purge CLI's failure line. The local gate could not see it, because a developer `.env` exists there | GitHub run 42166052880; `apps/server/package.json:23` |
-| The fix, and CI again | `8d4eaf0`: reproduced by moving `.env` aside; the test helper drops that exact Node notice; the test's assertions are unchanged; the test passes with and without `.env`. Then CI run 42170423046 (job 127736690226) on `8d4eaf0` | **Passed**, every step, 05:46:51–06:45:23 UTC: 712 test files, 27,932 tests passed and 1 skipped of 27,933 (CI ran the 2 real-clamd tests and skipped the 1 test that runs only as root); e2e 22 files, 33 tests; the live seam against the mocks 36 tests; accessibility 18 files, 558 tests; traceability through S6 (126 requirements). This is GitHub's record that the committed tests pass there, not a review | `git show 8d4eaf0`; `apps/server/test/support/serverCli.ts:30`; GitHub run 42170423046 |
-| `docker.yml` on GitHub, pull request #18 | Not a review: the image build and app-stack smoke test on GitHub's runner. The first run (42165369079, on `cbfd859`) was cancelled by the next push | First pass on GitHub in run 42166052745 on `3eeea8d` (05:03–05:12 UTC); passed again in run 42170423045 on `8d4eaf0`. Both logs: image 1994 MB, 7 of 7 migrations, 77 library folders seeded, clamd refused EICAR, the PDF printed with Chromium's sandbox (seen in `/proc`), Chromium 141.0.7390.37 as uid 10001 | GitHub runs 42166052745 (job 127722905949) and 42170423045 (job 127736690022) |
-| The merge of pull request #18 (2026-11-06) | Not a review: CI and `docker.yml` on the pull request's last head, `eb79b30` (documents only), then on `main` after the owner's merge, `38b1743` | Passed: CI run 42183630447 and Docker run 42183630572 on `eb79b30`; on `main`, CI run 42205391766 (job 127850607830, 10:47–11:48 UTC) and Docker run 42205391749 | GitHub runs; `git log` |
-| Pull request #21, security follow-ups (2026-11-06) | Two workstreams by AI agents, the build-secret scan on every way a library gets in and the clamd settings probe, decided first in D-110's amendments of 2026-11-06; each reviewed by two adversarial reviewers (bypass and correctness; the tests by mutation and revert-run-restore), then fixed. Commit `9ad481e` also closed out the old library builds (threat model T-81) | 13 findings confirmed and fixed on the scan, 9 on the probe. Locally: 725 test files, 28,007 tests with the services and a strict and a lax real clamd, and the full Docker smoke; the accessibility suite was not run locally. On GitHub, CI run 42253214678 (every step of the job «Session gate») and Docker run 42253214575 passed on `9bfa1b2`; on `main` after the merge (`43c6673`), Docker run 42266303382 passed and CI run 42266303529 passed, every step (17:57–18:44 UTC). No review on GitHub | Session log «2026-11-06 · The build-secret scan on every way in, and a clamd settings probe»; pull request #21's description; GitHub runs |
+| Specification | No code review. Versions, APIs and CVEs were checked against npm and advisories | — | «Specification» |
+| Scaffold, schema, H5P core | Three reviewers (correctness and security, privacy and spec, documentation), a skeptic per finding, one verification pass | 16 confirmed and fixed, plus the valid low-severity ones and the verification pass's new findings | «Scaffold, schema, H5P core» checklist |
+| Content types and security | Three reviewers, a skeptic per finding, three verification passes; the third audited H5P's HTML sinks and fuzzed Chromium with more than 60 variants | No total recorded. Fixed, among others: author metadata ran as script in H5P's «Rights of use» dialog; a truncated upload could end the process; package paths could leave the package. Pass 3 found no further script, but five inputs that answered 500 | Session log, the entry that delivers «Content types and security» |
+| Dual authentication | Two review rounds (Feide, LTI, privacy, app wiring, spec conformance), a skeptic per finding, three adversarial verification passes | No total recorded. Fixed, among others: Canvas–Feide linking trusted any `feide_login`; a one-step key rotation would break LTI (it takes three steps, D-056); a test that failed about 1 run in 128 | Session log, the entry that delivers «Dual authentication» |
+| Universal design | An early server review, a theme round, a final review of all of the session's work with five lenses, a verifier of the groups' requests, and a second verification | 36 + 11 + 48 + 6 + 19 = 120 confirmed and fixed | «Universal design» checklist; session log |
+| Whole-code-base simplification | A simplification pass, not a defect review; two skeptics per proposal | 84 proposals, 62 survived both skeptics, merged into 60, 59 applied | «Whole-code-base simplification» |
+| Læringsdesign studio (the learning-design studio) | Seven reviewers (security, privacy, accessibility, pedagogy and content, correctness, tests, documentation), a skeptic per finding, two verification passes and a cross-group round | 49 found: 33 fixed, 13 rejected, 1 overturned, 2 duplicates | «Læringsdesign studio», item 6 |
+| Grade bridge (item 3 of «Grade bridge, insight, privacy, deployment») | Six workstreams, each with a mutating skeptic; then a security and privacy review | Review fixes, among them a replay race and a same-origin check that let `'/\t/host'` through. The security and privacy review fixed 1 issue and left 4 findings (1 medium, 2 low, 1 info): findings 1, 2 and 4 were decided by amendments to D-104, and finding 3 was recorded for the DPO as DPIA residual R1 (Q22) | «Grade bridge, insight, privacy, deployment», item 3 |
+| Insight (item 4) | Four workstreams with mutating skeptics; then a privacy and security review | The core's review found two ways to work out hidden counts. The privacy review fixed one leak and left three design findings (high, medium, low to medium), decided and built | The same checklist, item 4 |
+| Privacy operations (item 5) | Four workstreams with one or two mutating skeptics each; then a privacy and security review | 2 fixes (medium; medium to low); the follow-ups were done in item 6 | The same checklist, item 5 |
+| Operations and security (item 6) | Six workstreams with mutating skeptics; then a security review | No high or medium defect; 1 low fix (a NUL byte in a file path gave 500); the other findings fixed in item 7 or listed under «Still open» | The same checklist, item 6 |
+| Carry-overs (item 7) | Five workstreams with mutating skeptics | No counts recorded | The same checklist, item 7 |
+| Integration (item 8) | A run of the accessibility suite over every view of that session | 1 violation found and fixed (a chart label cut off under text spacing) | The same checklist, item 8 |
+| Final review (item 10) | Five lenses read `git diff 47e235e`; a skeptic per finding, a fixer, an adversarial re-check | 20 found, 18 confirmed, 2 refuted, 18 fixed. The check "does the code read as if a careful human wrote it?" was **not run** | The same checklist, item 10 |
+| The gate (item 11) | The full gate in ten parts (D-113), 144 steps; it passed | Three fixes: TypeDoc warnings (`f5fa12b`) and three tests that depended on test order (`92ca2c5`, `5a5b8c3`) | The same checklist, item 11; the session log's entry for that gate; `git log` |
+| After that gate | Not a review: the local test that pins `ci.yml` to the last finished session (`tools/doc-lint/test/ciWorkflow.test.mjs`) | 1 fault: after `cbfd859` marked the last session done, the test failed (`[5]` instead of `[6]`), because CI still checked traceability one session short. `3eeea8d` raised the CI step to the last session and the same test passed. CI's run on `cbfd859` ([run 42165369085](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369085)) was cancelled by that push before its test step, so CI never reported it | `git show 3eeea8d`; `.github/workflows/ci.yml:26-30, 238` |
+| GitHub CI's first finished run on that work | Not a review: GitHub runs the committed workflow on a fresh runner. CI [run 42166052880](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052880) (job 127722909215) on `3eeea8d` | Failed 1 of 27,933 tests (`apps/server/test/privacy/purge/purgeCliFailure.test.ts:70`, expects one line of standard error). GitHub's runner has no `apps/server/.env`, so Node's `--env-file-if-exists` printed ".env not found. Continuing without it." twice before the purge CLI's failure line. The local gate could not see it, because a developer `.env` exists there | GitHub run 42166052880; `apps/server/package.json:23` |
+| The fix, and CI again | `8d4eaf0`: reproduced by moving `.env` aside; the test helper drops that exact Node notice; the test's assertions are unchanged; the test passes with and without `.env`. Then CI [run 42170423046](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423046) (job 127736690226) on `8d4eaf0` | **Passed**, every step, 05:46:51–06:45:23 UTC: 712 test files, 27,932 tests passed and 1 skipped of 27,933 (CI ran the 2 real-clamd tests and skipped the 1 test that runs only as root); e2e 22 files, 33 tests; the live seam against the mocks 36 tests; accessibility 18 files, 558 tests; traceability through every session (126 requirements). This is GitHub's record that the committed tests pass there, not a review | `git show 8d4eaf0`; `apps/server/test/support/serverCli.ts:30`; GitHub run 42170423046 |
+| `docker.yml` on GitHub, on that work | Not a review: the image build and app-stack smoke test on GitHub's runner. The first run ([run 42165369079](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369079), on `cbfd859`) was cancelled by the next push | First pass on GitHub in [run 42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745) on `3eeea8d` (05:03–05:12 UTC); passed again in [run 42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045) on `8d4eaf0`. Both logs: image 1994 MB, 7 of 7 migrations, 77 library folders seeded, clamd refused EICAR, the PDF printed with Chromium's sandbox (seen in `/proc`), Chromium 141.0.7390.37 as uid 10001 | GitHub runs 42166052745 (job 127722905949) and 42170423045 (job 127736690022) |
+| The merge into `main` as `38b1743` | Not a review: CI and `docker.yml` on the pull request's last head, `eb79b30` (documents only), then on `main` after the merge, `38b1743` | Passed: CI [run 42183630447](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42183630447) and Docker [run 42183630572](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42183630572) on `eb79b30`; on `main`, CI [run 42205391766](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391766) (job 127850607830, 10:47–11:48 UTC) and Docker [run 42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) | GitHub runs; `git log` |
+| Security follow-ups, merged as `43c6673` | Two workstreams by AI agents, the build-secret scan on every way a library gets in and the clamd settings probe, decided first in D-110's amendments; each reviewed by two adversarial reviewers (bypass and correctness; the tests by mutation and revert-run-restore), then fixed. Commit `9ad481e` also closed out the old library builds (threat model T-81) | 13 findings confirmed and fixed on the scan, 9 on the probe. Locally: 725 test files, 28,007 tests with the services and a strict and a lax real clamd, and the full Docker smoke; the accessibility suite was not run locally. On GitHub, CI [run 42253214678](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42253214678) (every step of the job «Session gate») and Docker [run 42253214575](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42253214575) passed on `9bfa1b2`; on `main` after the merge (`43c6673`), Docker [run 42266303382](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303382) passed and CI [run 42266303529](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303529) passed, every step (17:57–18:44 UTC). No review on GitHub | Session log, the entry «The build-secret scan on every way in, and a clamd settings probe»; the description of the pull request merged as `43c6673`; GitHub runs |
 
-**A pattern IT should know about.** Since S3, every session gate has found something the AI reviews missed, and so have
-some other full test runs: 33 TypeDoc warnings and 2 order-dependent tests at the S3 gate, 2 undocumented API names at
-the S4 gate, 3 faults under full CPU load at the S5 gate, the grade worker claiming 3 jobs with a limit of 1 in the full
-server run of S6 step 4's checks (recorded under step 3), and three fixes in the S6 gate (`PROGRESS.md`, session log and
-S6 steps). GitHub CI's first finished run on S6 then found one fault that the local gate could not see: a test that
-relied on the developer's `.env` file (run 42166052880; fixed in `8d4eaf0`, after which run 42170423046 passed). The
-later full CI runs found nothing new: 42183630447 on `eb79b30`, 42253214678 on `9bfa1b2` (pull request #21), and
-42205391766 and 42266303529 on `main` passed every step. Machines checking machines catch a lot; a person reading the
-riskiest parts is the cheapest way to catch what this method does not.
+**A pattern IT should know about.** From the dual-authentication session on, every session gate has found something
+the AI reviews missed, and so have some other full test runs: 33 TypeDoc warnings and 2 order-dependent tests at the
+dual-authentication gate, 2 undocumented API names at the universal-design gate, 3 faults under full CPU load at the
+studio's gate, the grade worker claiming 3 jobs with a limit of 1 in a full server run during the insight work
+(recorded under the grade bridge, item 3), and three fixes in the last session's gate (`PROGRESS.md`, its session log
+and checklists). GitHub CI's first finished run on the last session's work then found one fault that the local gate
+could not see: a test that relied on the developer's `.env` file (run 42166052880; fixed in `8d4eaf0`, after which run
+42170423046 passed). The later full CI runs found nothing new: 42183630447 on `eb79b30`, 42253214678 on `9bfa1b2` (the
+security follow-ups), and 42205391766 and 42266303529 on `main` passed every step. Machines checking machines catch a
+lot; a person reading the riskiest parts is the cheapest way to catch what this method does not.
 
 ### 2.4 Two kinds of automated check
 
@@ -95,34 +97,35 @@ that depended on test order (`92ca2c5`, `5a5b8c3`), and CI's fresh runner found 
 `.env` (`8d4eaf0`). How they differ in full, and what the method behind both cannot catch:
 [how-it-was-built.md](how-it-was-built.md) §5. In short:
 
-- **Local gate:** the AI runs it on its development container at the end of each session; for S6, 144 steps in ten
-  parts over about 11 hours, among them 19 filtered and 89 per-requirement runs, the load smoke, the Docker smoke and
-  the running-server walk, which CI does not do. The same AI pasted the output into `PROGRESS.md`; nobody else saw the
-  runs (`PROGRESS.md`, session log «2026-11-06 · S6 gate»). From security repair step 44, a step runs its full gate
-  here only when its risk calls for it, and a targeted check otherwise; GitHub's «Session gate» still runs on every
-  pull request (D-160).
+- **Local gate:** the AI ran the full gate on its development container at the end of each build session; a later
+  step of work runs it only when its risk calls for it, and a targeted check otherwise (D-160); for the last build session, 144 steps in ten parts
+  over about 11 hours, among them 19 filtered and 89 per-requirement runs, the load smoke, the Docker smoke and the
+  running-server walk, which CI does not do. The same AI pasted the output into `PROGRESS.md`; nobody else saw the
+  runs (`PROGRESS.md`, the session log's entry for that gate). A step of work runs the full gate here only when its
+  risk calls for it, and a targeted check otherwise; GitHub's «Session gate» still runs on every pull request
+  (D-160).
 - **GitHub CI:** GitHub runs the committed workflow on fresh runners for every pull request and push to `main`, each
-  command once (since step 45 in five parts at the same time, `npm test` in two halves split by file; D-161), and
-  keeps the result and logs under a run ID that anyone with access can check; `main` accepts only a pull request with
-  a green «Session gate» check (`.github/workflows/ci.yml:11-14`; `PROGRESS.md`, Q16).
+  command once (in five parts at the same time, `npm test` in two halves split by file; D-161), and keeps the result
+  and logs under a run ID that anyone with access can check; `main` accepts only a pull request with a green
+  «Session gate» check (`.github/workflows/ci.yml:11-14`; `PROGRESS.md`, Q16).
 - **Shared limit:** both run tests the same AI wrote, against mock Canvas and Feide it also wrote, in Chromium only. A
   green result means the code does what those tests expect, not that they expect the right thing. Neither is a human
   review (§6).
 
 ## 3. What has had no human review
 
-| Item | State on 2026-11-06 | Evidence |
+| Item | State | Evidence |
 |---|---|---|
-| The code: `apps/`, `packages/`, `tools/` | No review by a person is recorded. The planned "an HVL developer reads a sample" has not happened | `PROGRESS.md`, S6 step 10; §2.1 |
+| The code: `apps/`, `packages/`, `tools/` | No review by a person is recorded. The planned "an HVL developer reads a sample" has not happened | `PROGRESS.md`, item 10 of «Grade bridge, insight, privacy, deployment»; §2.1 |
 | The tests | Written and mutation-checked by the same AI. "Tested" in `docs/TRACEABILITY.md` only means that a test title carries the requirement ID | `docs/TRACEABILITY.md:6-7`; [hand-off](../handoff/README.md) §4 |
-| The deployment files and CI | `deploy/` and `.github/workflows/` were read only by AI reviewers (among them step 6's security review, step 10's review of everything since `47e235e` and pull request #21's reviewers, who added CI's second, lax clamd). `docker.yml` has now run on GitHub and passed, also on `main` (§2.3), which shows that the image builds and its smoke test passes there, not that a person has read the files | `PROGRESS.md`, S6 steps 6 and 10; GitHub runs 42166052745, 42170423045, 42205391749 and 42253214575 |
-| Pull requests #18 (S6) and #21 (security follow-ups) | No review on GitHub; the owner merged both on 2026-11-06. CI ran on each head (CI tests the head merged into `main`, not each commit on its own): on #18, run 42166052880 on `3eeea8d` failed one test, and runs 42170423046 on `8d4eaf0` and 42183630447 on `eb79b30` passed; on #21, run 42253214678 on `9bfa1b2` passed; on `main`, runs 42205391766 after #18's merge and 42266303529 after #21's passed (§2.3). A green run is not a review (§6) | GitHub's API, 2026-11-06 (0 reviews on each); `git log`; `.github/workflows/ci.yml:11-14` |
+| The deployment files and CI | `deploy/` and `.github/workflows/` were read only by AI reviewers (among them the security review of operations and security, the final review of everything since `47e235e` and the security follow-ups' reviewers, who added CI's second, lax clamd). `docker.yml` runs on GitHub and has passed, also on `main` (§2.3), which shows that the image builds and its smoke test passes there, not that a person has read the files | `PROGRESS.md`, items 6 and 10 of «Grade bridge, insight, privacy, deployment»; GitHub runs [42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745), [42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045), [42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) and [42253214575](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42253214575) |
+| The pull requests merged as `38b1743` (grade bridge, insight, privacy, deployment) and `43c6673` (security follow-ups) | No review on GitHub; both merged through the repository owner's account. CI ran on each head (CI tests the head merged into `main`, not each commit on its own): on the first, run 42166052880 on `3eeea8d` failed one test, and runs 42170423046 on `8d4eaf0` and 42183630447 on `eb79b30` passed; on the second, run 42253214678 on `9bfa1b2` passed; on `main`, runs 42205391766 after the first merge and 42266303529 after the second passed (§2.3). A green run is not a review (§6) | GitHub's API (0 reviews on each); `git log`; `.github/workflows/ci.yml:11-14` |
 | The threat model, the ROS-analyse and this pack | Drafts by the AI | [threat-model.md](threat-model.md), [ros-analyse.md](ros-analyse.md) |
 | The DPIA input (residuals R1–R46) | Not reviewed by the DPO | Q6; `docs/privacy/DPIA-INPUT.md` |
 | Accessibility for real users | No manual run recorded; all 56 verdicts are *Not yet determined* | `docs/accessibility/results/README.md`; [conformance report](../accessibility/WCAG-CONFORMANCE-REPORT.md) |
 | The studio's texts (phases, guide, patterns, mappe template, the content bank's consent text) | Requested from ALU, not done | Q17; `docs/reference/alu-review-s5.md` |
 | Canvas and Feide | Tested against the mocks in `tools/mock-platform` only; the live-contract seam has never run against a real Canvas or Feide | `docs/EVALUATOR-GUIDE.md` §6, limitation 5; [live-contract-seam.md](../handoff/live-contract-seam.md) |
-| Upstream reports | Drafted, none filed; two security reports are held outside the repository | [docs/upstream/README.md](../upstream/README.md); `PROGRESS.md`, S6 step 7 |
+| Upstream reports | Drafted, none filed; two security reports are held outside the repository | [docs/upstream/README.md](../upstream/README.md); `PROGRESS.md`, item 7 of «Grade bridge, insight, privacy, deployment» |
 
 ## 4. A prioritised plan for human reviewers
 
@@ -133,10 +136,10 @@ each, the areas are in order of risk. The paths are under `apps/server/src/` unl
 **Time estimates are the AI author's estimates, not measurements.** They assume one experienced reviewer, about
 200 lines of careful reading an hour, as much time again to run the tests and try attacks, and a 7.5-hour working
 day, so about 100 lines per review hour, rounded to half days. The line counts are `wc -l` of each area's listed
-source files at `92ca2c5`, without tests (counted again on 2026-11-05 by a second AI pass). Counted again at
-`43c6673`: only A2's line count changed materially, by pull request #21's clamd settings probe in `security/malware/`
-(2,275 lines, now 2,816); C1's files changed by about 15 lines (CI's lax clamd, CI's traceability step raised to S6
-and two lines in the Dockerfile), which leaves its rounded count as it was; and C4 gained the build-secret scan
+source files at `92ca2c5`, without tests (checked by a second AI pass). Counted again at `43c6673`: only A2's line
+count changed materially, by the clamd settings probe in `security/malware/` (2,275 lines at `92ca2c5`, 2,816 at
+`43c6673`); C1's files changed by about 15 lines (CI's lax clamd, CI's traceability step widened to every session and
+two lines in the Dockerfile), which leaves its rounded count as it was; and C4 gained the build-secret scan
 (`git diff --stat 92ca2c5 43c6673`).
 
 **Before starting** (about half a day):
@@ -213,9 +216,9 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
       check, and opens no other activity's files.
 - [ ] The scanner refuses the upload when clamd gives no verdict, fails or times out (`SEC-006`), and refuses every
       upload while its settings probe has not proven `AlertEncrypted` and `AlertExceedsMax`
-      (`security/malware/ClamdSettingsProbe.ts`; `npm run clamd:check`; D-110's amendment of 2026-11-06).
-- [ ] Judge the open item: `files.<host>` is the same site as the app (D-110). Since D-153 the app origin serves no
-      uploaded file, and the two cookie routes for files are gone.
+      (`security/malware/ClamdSettingsProbe.ts`; `npm run clamd:check`; D-110's amendment on a clamd settings probe).
+- [ ] Judge the open item: `files.<host>` is the same site as the app (D-110). The app origin serves no uploaded
+      file and has no cookie route for files (D-153).
 - [ ] Try it: polyglots, SVGs under other names and in any letter case, HTML named as an image, paths with NUL bytes.
 
 **Tests that claim it:** `test/security/` (among them `FileTypeSniffer.bypass.test.ts` and
@@ -232,7 +235,8 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 `lti/placements/LtiPlacementRecorder.ts`, `lti/nrps/nrpsRosterRead.ts`.
 
 **Why:** it runs without a user, holds the tool's signing key and learners' Canvas IDs, and decides what reaches the
-gradebook. Its claim bug was found only by a full test run (`PROGRESS.md`, S6 step 3).
+gradebook. Its claim bug was found only by a full test run (`PROGRESS.md`, item 3 of «Grade bridge, insight,
+privacy, deployment»).
 
 - [ ] A URL from a launch (line item, roster) can point only to an origin in `CANVAS_ORIGINS` or the platform's own,
       over https in production and without credentials; redirects are never followed (D-104).
@@ -292,7 +296,7 @@ gradebook. Its claim bug was found only by a full test run (`PROGRESS.md`, S6 st
 - [ ] The server refuses to start if a Lumi component gets another permission system, and ESLint bans
       `LaissezFairePermissionSystem` (`eslint.config.mjs`).
 - [ ] No learner can read or change another learner's saved state.
-- [ ] The matrix tests are large (`H5P-006` alone had 18,669 cases at the S2 gate): sample them, do not count them.
+- [ ] The matrix tests are large (`H5P-006` alone had 18,669 cases when the content types' gate counted them): sample them, do not count them.
 
 **Tests that claim it:** `test/h5p/permissions/` (`contentMatrix.test.ts`, `generalAndTemporary.test.ts`,
 `userDataMatrix.test.ts`), `test/h5p/permissionSystemGuard.test.ts`.
@@ -380,7 +384,7 @@ input (Q6), which is not code review.
 | **C1. The image and the deployment files** (about 1,500 lines, plus the vendored seccomp profile, which is checked by its hash rather than read) | `deploy/Dockerfile`, `deploy/Dockerfile.dockerignore`, `deploy/compose.app.yml`, `deploy/seccomp/`, `deploy/smoke/`, `tools/deploy-check/`, `.github/workflows/`, `.github/dependabot.yml` | Base images by digest, and whether the unpinned parts (Ubuntu packages, Chromium's check) are acceptable; uid 10001, read-only root, every capability dropped but `SYS_CHROOT`, the vendored seccomp profile (its hash in `deploy/seccomp/README.md`); no secret in any layer; workflows with read-only permissions; whether your runtime allows the profile (Q5) | 2 days |
 | **C2. Configuration and start-up checks** (about 1,600 lines) | `config/`, `server/main.ts`, `server/healthRoutes.ts`, `apps/server/.env.example` | Every production refusal in [runbook](../ops/runbook.md) §2–§3 is in the code and has a test; the EEA allow-list fits HVL's providers (Q5); every variable marked as a secret in `.env.example` goes to IT's secret store; the outbound hosts in [architecture.md](architecture.md) match what the code contacts | 2 days |
 | **C3. The runbook, exercised** (in stage 1) | [docs/ops/](../ops/README.md), `tools/ops/` | First deployment (runbook §2) by someone other than the author; a backup and a restore drill (§6); one rotation of each key ring (§4); an incident drill (§7); the deployment checklist (§9) ticked or marked not applicable | 2–3 days |
-| **C4. The supply chain** (plus about 450 lines of the build-secret scan) | [sbom.cdx.json](sbom.cdx.json), `package-lock.json`, `tools/dependency-check/`, `tools/h5p-core/`, `tools/h5p-libraries/`, `tools/h5p-bundle/`, `apps/server/src/h5p/libraries/{libraryBuildSecrets,packageSecretScan,installedLibraryScan,librarySecretFindings,libraryStorageCheckCli}.ts` | Run IT's own scanners over the SBOM and the image; accept or reject the audit exceptions that expire 2027-03-27 (D-030, renewed by D-148) and the Lumi path (D-112); check how H5P code is fetched and verified; check the build-secret scan on every way a library gets in, and run `npm run libraries:check` on the library volume (D-110's amendment of 2026-11-06; runbook §2); note what the SBOM does not cover | 1.5 days |
+| **C4. The supply chain** (plus about 450 lines of the build-secret scan) | [sbom.cdx.json](sbom.cdx.json), `package-lock.json`, `tools/dependency-check/`, `tools/h5p-core/`, `tools/h5p-libraries/`, `tools/h5p-bundle/`, `apps/server/src/h5p/libraries/{libraryBuildSecrets,packageSecretScan,installedLibraryScan,librarySecretFindings,libraryStorageCheckCli}.ts` | Run IT's own scanners over the SBOM and the image; accept or reject the audit exceptions that expire 2027-03-27 (D-030, renewed by D-148) and the Lumi path (D-112); check how H5P code is fetched and verified; check the build-secret scan on every way a library gets in, and run `npm run libraries:check` on the library volume (D-110's amendment on the build-secret scan on every way in; runbook §2); note what the SBOM does not cover | 1.5 days |
 
 **Operations in all:** **about 7.5–8.5 person-days** (estimate).
 
@@ -391,7 +395,7 @@ Canvas with Feide test users, never with real student data (protocol §2). The r
 [results/README.md](../accessibility/results/README.md): the full run (J1.1–J1.9, J2 for the ten types, the §7
 checks) with set-ups AT-1 (NVDA), AT-2 (JAWS), AT-3 (VoiceOver on iOS), KB (keyboard only) and Z400 (400 % zoom); the
 studio (J1.10–J1.13, J4.1–J4.4); the portfolio PDF with PAC and NVDA (J4.5–J4.10); and J3, insight, which the
-protocol adds from Session 6.
+protocol adds as its own journey.
 
 - [ ] Testers who use the assistive technology daily, or an external tester HVL engages (protocol §2).
 - [ ] One dated result file per set-up and run, named as `results/README.md` says, with role and initials only.
@@ -422,8 +426,8 @@ backstop ceiling on login and launch in the app (ROS-07); the residuals R1–R46
 ## 5. How to report findings
 
 - **Security findings: privately**, as [SECURITY.md](../../SECURITY.md) says, never in a public issue, comment or pull
-  request. **One of its two routes works:** the owner turned on GitHub's private vulnerability reporting on
-  2026-11-27, and a report reaches the repository owner. HVL's e-mail address is still a placeholder
+  request. **One of its two routes works:** GitHub's private vulnerability reporting is turned on, and a report
+  reaches the repository owner. HVL's e-mail address is still a placeholder
   (`SECURITY.md:12-14, 42-44`) *(IT to fill in)*.
 - **Faults:** a GitHub issue with the «Feil» form (`.github/ISSUE_TEMPLATE/feil.yml`). **Accessibility barriers:** the
   form «Barriere for universell utforming» (`uu-barriere.yml`; its issues are titled «UU-barriere: …»). Blank
@@ -464,7 +468,7 @@ isolated, so a full code review is not required first:
       [test-environment.md](test-environment.md) and the [ROS-analyse](ros-analyse.md).
 - [ ] HVL IT has done C1 and C2: what it runs (the image, its run flags, the start-up checks, the secrets, the outbound
       hosts), and scanned the image with its own tools.
-- [ ] The commit deployed has passed the S6 gate and GitHub CI, `docker.yml` included (ROS-04).
+- [ ] The commit deployed has passed the full gate of the last build session (`docs/EVALUATOR-GUIDE.md` §5) and GitHub CI, `docker.yml` included (ROS-04).
 - [ ] The private security route works (ROS-09).
 - [ ] Whoever owns the test install (named under Q31) has accepted the ROS-analyse's stage-1 risks of Medium or
       above in writing.

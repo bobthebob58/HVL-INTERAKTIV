@@ -6,8 +6,8 @@ commits, and packs one `.h5p` per type with a small Nynorsk example activity (D-
 ## Purpose
 
 The H5P Hub (`hub-api.h5p.org`) is unreachable from the build environment (Q7), so no `.h5p` package published by
-H5P can be downloaded. Public GitHub repositories are reachable through `git`. With real content types, Session 4
-can test the HVL theme, the feedback prefixes and the accessibility suite on real H5P markup (`UD-003`, `UD-011`,
+H5P can be downloaded. Public GitHub repositories are reachable through `git`. With real content types, the HVL
+theme, the feedback prefixes and the accessibility suite are tested on real H5P markup (`UD-003`, `UD-011`,
 `UD-030`), and R-01 is settled (D-047). When the Hub becomes reachable, its packages (D-042) replace these for
 seeding production; until then these packages serve development, tests and CI.
 
@@ -55,7 +55,7 @@ flowchart LR
 - **Builds:** `npm ci --ignore-scripts` (no third-party install scripts) and the library's own `build` script. The
   checkouts live outside the repository (`H5P_LIBRARIES_CACHE`, default `~/.cache/hvl-interaktiv/h5p-libraries`)
   so a library build never picks up this repository's TypeScript or PostCSS configuration.
-- **SECURITY: a minimal environment** (`libraryBuild.mjs`, D-110's amendment of 2026-11-05). A library's own build
+- **SECURITY: a minimal environment** (`libraryBuild.mjs`, D-110's amendment on the image and the app stack). A library's own build
   can carry values from the build machine's environment into the JavaScript learners get (D-112), so the
   build step sees only `PATH` (Node's folder and the system folders), `HOME` (an empty folder in the cache, made anew
   for each build) and `NODE_ENV=production`, plus npm's own script variables; `npm_config_globalconfig` names a file
@@ -97,5 +97,5 @@ flowchart LR
 ## Implements
 
 `H5P-002` (the ten types, never DragQuestion in an example), `H5P-003` (installable packages with `SHA256SUMS` for
-the seed command; SPEC-DEVIATION: built from source rather than downloaded from the Hub, D-078), and the S4
+the seed command; SPEC-DEVIATION: built from source rather than downloaded from the Hub, D-078), and the
 verification of `UD-003`, `UD-011` and `UD-030` on real content types.

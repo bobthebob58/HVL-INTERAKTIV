@@ -1,12 +1,12 @@
 # content/laeringsdesign/phases.yaml
-# PROPOSAL 2026-10-16 — derived from PUBLIC HVL usage, NOT from the ALU model document.
+# PROPOSAL — derived from PUBLIC HVL usage, NOT from the ALU model document.
 # Replace/confirm when docs/reference/hvl-modellen-for-laeringsdesign.pdf arrives (spec 04 §1).
-# Position: these phases sit at the model's mikronivå (læringsøkt) around a samling;
-# they are not "the phases of HVL læringsdesign" (Møgelvang & Isaksen 2025 describe levels
-# and the parts kontekst / kunnskap / samskaping, not phases).
+# Position: these phases sit at the model's mikronivå (micro level: one læringsøkt, learning session) around
+# a samling (seminar, lecture, lab or online meeting). The model (Møgelvang & Isaksen 2025) has levels and
+# the parts kontekst (context), kunnskap (knowledge) and samskaping (co-creation); it has no phases.
 #
-# Copied from docs/reference/proposals/phases.yaml on 2026-10-28 (S5, D-082), with each phase's `purpose` and
-# `canvasPlacement` added from the phase matrix in spec 04 §3 (the attempt policy and placement column).
+# This file holds the proposal from docs/reference/proposals/phases.yaml plus each phase's `purpose` and
+# `canvasPlacement` from spec 04 §3's phase matrix; the server loads and checks it at start-up (D-082).
 # Rules for editing (see content/laeringsdesign/README.md):
 #   - Change the texts freely; keep the keys on the left of `:` as they are. Every text needs nn, nb and en.
 #   - The phase keys forarbeid, underveis and etterarbeid are codes and never change; only the labels do.

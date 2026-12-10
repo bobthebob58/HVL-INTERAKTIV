@@ -7,7 +7,7 @@
  * J5's second step (library installs by administrators only, even through an uploaded `.h5p`, H5P-006 and SEC-003) is
  * proved over HTTP by ../test/http/packageImport.int.test.ts and ../test/http/ajax.int.test.ts; installing a version
  * in staging and promoting it to production is the procedure «A new content-type version» in docs/ops/runbook.md §2,
- * which no test runs (D-101's amendment of 2026-11-05, S6 step 8).
+ * an operations procedure rather than a page, which no test runs (D-101).
  * The whole server with the built web app (../test/support/appTestbed.ts) and no content types: the page needs none.
  *
  * Spec: PED-011, PED-001

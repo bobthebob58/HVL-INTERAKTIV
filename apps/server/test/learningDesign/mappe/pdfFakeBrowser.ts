@@ -2,7 +2,7 @@
  * pdfFakeBrowser — a stand-in Chromium for the PDF renderer's unit tests: it records each export context (options,
  * routes and their handlers, whether it was closed, the PDF options) and can stall where a real browser may stall.
  *
- * Why: D-096 and its S5 review amendment make rules about how an export uses the shared browser (an isolated context
+ * Why: D-096 makes rules about how an export uses the shared browser (an isolated context
  *      per export, every request aborted, one time limit from opening the context, a stalled browser replaced). A
  *      real browser cannot be made to stall on cue, so the tests drive these rules with this stand-in (MAPPE-004).
  * Spec: MAPPE-004

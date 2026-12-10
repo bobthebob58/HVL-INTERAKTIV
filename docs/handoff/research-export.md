@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Designed, not built, and not to be built before the precondition below |
 | **The design** | [docs/privacy/research-export.md](../privacy/research-export.md): tiers A–C, the export order, the rules the exporter enforces, the package format, how it would be built and tested, an example notebook in Python and R |
-| **Origin** | The owner's idea of 2026-10-26 (PROGRESS, S6 step 5): researchers at ALU and Pedagogisk akademi analyse learning data beside the system, while everything inside the product stays TypeScript |
+| **Origin** | Researchers at ALU (HVL's unit for the development of learning and teaching) and Pedagogisk akademi (HVL's pedagogical academy) analyse learning data beside the system, while everything inside the product stays TypeScript |
 | **Requirements** | None yet: no spec ID covers it. Related: `INS-006`, `DATA-002`, `DATA-003`, `DATA-005`, `DATA-010`, `DATA-012` |
 
 ## The precondition: nothing before the DPO and the owner decide

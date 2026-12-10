@@ -2,9 +2,10 @@
  * fetchLibraries — `npm run h5p:fetch-libraries`: fetches the ten content types and their libraries from GitHub at
  * the commits pinned in `libraries.manifest.json`, builds those that need it, and packs one `.h5p` per type.
  *
- * Why: the H5P Hub is unreachable from the build environment (Q7), but public GitHub repositories are reachable
- *      through git. Real content types let S4 test the theme, feedback and accessibility on real markup and settle
- *      R-01 (D-047, D-078). `--resolve` re-pins the manifest; its diff is reviewed like any code change.
+ * Why: the H5P Hub is unreachable from the build environment, but public GitHub repositories are reachable
+ *      through git. Real content types let the theme, feedback and accessibility be tested on real markup,
+ *      which settles whether h5p-server 10.0.4 works with Core 1.28 and real content types (risk R-01, D-047,
+ *      D-078). `--resolve` re-pins the manifest; its diff is reviewed like any code change.
  * Spec: H5P-003, UD-011
  * Invariants:
  *   - Every checkout must be exactly its pinned commit (./gitSource.mjs); nothing unpinned is ever built.
@@ -12,7 +13,7 @@
  *   - Builds run `npm ci --ignore-scripts`, so no dependency's install script runs, then the library's `build`, each
  *     with a minimal environment (./libraryBuild.mjs): SECURITY: the build sees `PATH`, an empty `HOME` and
  *     `NODE_ENV=production` only, and no global `npmrc`, because a build can bake its environment into the JavaScript
- *     learners get (D-110's amendment of 2026-11-05).
+ *     learners get (D-110).
  *   - Checkouts and builds live outside the repository (`H5P_LIBRARIES_CACHE`, default
  *     `~/.cache/hvl-interaktiv/h5p-libraries`), so a library's build never picks up this repository's TypeScript,
  *     PostCSS or browserslist configuration.
@@ -82,7 +83,7 @@ function fetchOne(entry, dest) {
   const stampFile = join(dir, STAMP);
   const stamp = existsSync(stampFile) ? JSON.parse(readFileSync(stampFile, 'utf8')) : undefined;
   const checkedOut = stamp?.commit === entry.commit && stamp?.built === entry.build;
-  // SECURITY: a build made with another recipe may hold its machine's environment (D-110, 2026-11-05).
+  // SECURITY: a build made with another recipe may hold its machine's environment; rebuild it (D-110).
   const builtCurrent = !entry.build || stamp?.buildEnv === BUILD_ENV_VERSION;
   if (!checkedOut) {
     checkout(entry.repository, entry.ref === 'HEAD' ? entry.commit : entry.ref, dir, entry.commit);

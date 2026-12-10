@@ -1,8 +1,9 @@
 /**
  * Tests that the Docker smoke script never says «passed» for a run that was interrupted (D-192): a TERM, an INT or
  * a hang-up ends it with a failing status, so its clean-up prints «failed»; and a signal during the clean-up
- * neither ends the clean-up nor loses the verdict. Found on 2026-12-02, when a stopped run printed «✓ docker smoke
- * passed in 13 s». The probes run the script's own trap lines around a stand-in for its clean-up.
+ * neither ends the clean-up nor loses the verdict. Without this, a stopped run can print
+ * «✓ docker smoke passed in 13 s». The probes run the script's own trap lines around a stand-in for its
+ * clean-up.
  *
  * Spec: NFR-007
  */

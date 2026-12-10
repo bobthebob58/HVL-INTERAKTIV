@@ -5,7 +5,8 @@
  * Why: DATA-006 asks for this notice in nn, nb and en, and in particular that teachers see only groups of at least
  *      k = 5 learners (INS-006). Its text summarises spec 05 §2 and docs/privacy/DATA-INVENTORY.md in plain language.
  *      HVL's data protection officer must review the text before the pilot, together with the legal basis and the
- *      DPIA input (Q6, DATA-005); learning events and the Canvas gradebook arrive in S6 and are described as designed.
+ *      DPIA input (Q6, DATA-005). It also covers the learning events and the scores sent to the Canvas
+ *      gradebook.
  * Spec: DATA-006, DATA-002, DATA-003, DATA-011, PROD-015
  * Invariants:
  *   - The text promises nothing the data inventory does not hold true, for learners in particular: the Feide login

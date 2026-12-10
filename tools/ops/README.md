@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The backup, its check and the restore drill for HVL operations (`NFR-002`; D-110's backup amendment of 2026-11-05):
+The backup, its check and the restore drill for HVL operations (`NFR-002`; D-110's amendment on backups and restore):
 one folder per backup with the database (`pg_dump` custom format), every object of the content bucket under its
 SHA-256, a manifest with each table's row count and each object's hash, and `SHA256SUMS` over every file. A restore
 checks the folder first, writes only into an empty database and an empty bucket, and then compares every count and

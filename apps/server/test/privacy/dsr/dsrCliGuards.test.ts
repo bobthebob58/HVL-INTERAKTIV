@@ -1,5 +1,5 @@
 /**
- * Unit tests for the data-subject CLI's guards (DATA-008, D-108's amendment of 2026-11-05): `export` refuses to print
+ * Unit tests for the data-subject CLI's guards (DATA-008, D-108): `export` refuses to print
  * to a terminal before reading anything; the request runs inside the signal hold, and only after the data subject is
  * read, so Ctrl-C while pasting still stops at once.
  *

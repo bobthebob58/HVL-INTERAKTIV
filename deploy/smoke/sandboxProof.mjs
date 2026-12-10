@@ -6,8 +6,8 @@
  * Why: a launch that succeeds with `chromiumSandbox: true` is not yet proof that the renderers are confined. The
  *      kernel shows it: a renderer in Chromium's namespace sandbox has a PID namespace of its own (two or more `NSpid`
  *      entries), and its seccomp-bpf sandbox adds a filter to the container's (`Seccomp_filters` above the browser
- *      process's). With `--no-sandbox` both are absent (measured here, 2026-11-05: `NSpid` 1 entry and 1 filter
- *      without the sandbox, 3 entries and 2 filters with it). MAPPE-004, D-096, D-110 amendment of 2026-11-05.
+ *      process's). With `--no-sandbox` both are absent (measured in the image: `NSpid` 1 entry and 1 filter
+ *      without the sandbox, 3 entries and 2 filters with it). MAPPE-004, D-096, D-110.
  * Spec: MAPPE-004
  * Invariants:
  *   - Uses `pdfBrowserLaunchOptions` with the sandbox on, JavaScript off and the context offline; loads nothing.
@@ -15,8 +15,8 @@
  *     at least one renderer and every renderer is in its own PID namespace with an extra seccomp filter.
  * Collaborators: apps/server/src/learningDesign/mappe/pdf/SharedChromium.ts, ./smokeChecks.sh
  *   (`check_sandbox_processes`), playwright-core 1.65.1.
- * Tests: it is a check of the smoke test (./dockerSmoke.sh); its two outcomes were measured by hand with the sandbox on
- *   and off (D-110 amendment of 2026-11-05).
+ * Tests: it is a check of the smoke test (./dockerSmoke.sh); its two outcomes can be checked by hand with the
+ *   sandbox on and off (D-110).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';

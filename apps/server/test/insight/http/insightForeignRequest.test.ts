@@ -1,6 +1,6 @@
 /**
  * Tests that another site, or a path an author sets in an activity, cannot write the insight audit trail (DATA-007,
- * INS-009, D-106's amendment of 2026-11-05, D-146): a browser's top-level navigation, a request it marks as sent
+ * INS-009, D-106, D-146): a browser's top-level navigation, a request it marks as sent
  * from another origin, and an image, video, frame or prefetch that a page of our own origin loads are refused with
  * 403 before any audit event is written or the rate limit is taken, with or without the own-page header; so is any
  * request without that header, which is what a browser that sends no fetch metadata gives for a navigation or an

@@ -2,16 +2,16 @@
  * httpTestbed — the production H5P runtime and router on the test PostgreSQL, Redis and S3, behind Express.
  *
  * Why: the HTTP tests must exercise what the server will run: createH5pRuntime (factories, permission system,
- *      sanitisers, guard) and createH5pRouter. Only authentication is replaced (S3 brings the real one): a
- *      request names its actor in the `x-test-actor` header, and requests without it have no actor at all.
- *      With `seedFrom`, real packages are installed through the seed path first (D-078), so real content types
- *      run behind the same router.
+ *      sanitisers, guard) and createH5pRouter. Only authentication is replaced (./appTestbed.ts uses the real
+ *      one): a request names its actor in the `x-test-actor` header, and requests without it have no actor at
+ *      all. With `seedFrom`, real packages are installed through the seed path first (D-078), so real content
+ *      types run behind the same router.
  * Spec: H5P-004, H5P-006, SEC-004
  * Invariants: every testbed has its own library folder and buckets, which `close()` removes, and its rows use fresh
  *   IDs, so test files can run in parallel; `close()` removes only the seed audit rows its own seeding wrote, by ID.
  *   The pages' file URLs are relative and this app serves the grant-checked file routes itself, before the H5P
  *   router, so a test server on any loopback port shows images; the real split onto the files origin is tested on
- *   the whole app (./appTestbed.ts, apps/server/test/http/filesOrigin.int.test.ts; D-110 amendment of 2026-11-05).
+ *   the whole app (./appTestbed.ts, apps/server/test/http/filesOrigin.int.test.ts; D-110).
  * Collaborators: ../../src/h5p/createH5pRuntime.ts, ../../src/http/createH5pRouter.ts, ./syntheticLibraries.ts,
  *   ./realPackages.ts, ./testActors.ts, ./testLibraryAuditSink.ts, ../../src/http/routes/contentRoutes.ts.
  * Tests: shared by apps/server/test/http/*.int.test.ts; `appWith` by the save-gate tests in

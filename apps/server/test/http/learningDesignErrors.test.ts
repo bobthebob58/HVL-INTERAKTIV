@@ -1,6 +1,6 @@
 /**
- * Tests that every S5 error code of the API contract has a status, a message in nn, nb and en, and the right answer
- * shape, and that the contract's list of authorable types matches the server's.
+ * Tests that every learning-design error code of the API contract has a status, a message in nn, nb and en,
+ * and the right answer shape, and that the contract's list of authorable types matches the server's.
  *
  * Spec: PROD-012, DOC-012, H5P-002
  */

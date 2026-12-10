@@ -1,9 +1,10 @@
 /**
- * Probe P2 of Session 6, kept as a test: D-104's own AGS client end to end against the mock Canvas, before step 3
- * builds it. The tool's private key is read the way D-104 says (ltijs's `platformManager.getPlatformById` and
- * `getPrivateKey`, decrypted by our `PrismaLtiDatabaseManager` with `DATA_ENCRYPTION_KEYS`); a client assertion
- * signed with `node:crypto` alone gets a token from the mock's token endpoint; a score posted to a line item arrives
- * in the mock's record; a deleted line item is confirmed with the same token. No launch and no ltik are involved.
+ * End-to-end tests of the grade worker's own AGS (Assignment and Grade Services) client, which sends scores
+ * outside a launch (D-104), against the mock Canvas. The tool's private key is read the way
+ * D-104 says (ltijs's `platformManager.getPlatformById` and `getPrivateKey`, decrypted by our
+ * `PrismaLtiDatabaseManager` with `DATA_ENCRYPTION_KEYS`); a client assertion signed with `node:crypto` alone
+ * gets a token from the mock's token endpoint; a score posted to a line item arrives in the mock's record; a
+ * deleted line item is confirmed with the same token. No launch and no ltik are involved.
  *
  * Spec: LTI-012
  */

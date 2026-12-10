@@ -3,9 +3,9 @@
  * its headers, the console of a page, and a file of ours served with chosen headers stripped, as a careless proxy or
  * browser might.
  *
- * Why: `SEC-004` is about what a browser does with our answers: whether cookies, the ltik or a Referer reach the files
- *      origin, and whether a crafted SVG can run script there. Only Chromium can say; the server tests cannot (D-110
- *      amendment of 2026-11-05).
+ * Why: `SEC-004` is about what a browser does with our answers: whether cookies, the ltik or a Referer reach
+ *      the files origin, and whether a crafted SVG can run script there. Only Chromium can say; the server
+ *      tests cannot (D-110).
  * Spec: SEC-004
  * Invariants:
  *   - Headers are read with `allHeaders()`, which includes `Cookie` and `Referer` as the browser sent them.

@@ -11,8 +11,8 @@
  *   - Tailwind scans only this app's sources (`source('..')`), so classes cannot come from elsewhere.
  *   - The page follows the device's light or dark mode, from the tokens' dark forms (D-176); print stays light.
  * Collaborators: ./layout.tsx, ../styles/components.css (skip link, header, buttons), ../styles/warmLook.css
- *   (step 65's pills, breadcrumb, type icons, D-183), ../styles/pointerTouches.css (step 80's touches, D-199),
- *   ../components/*,
+ *   (the pill buttons, breadcrumb and type icons, D-183), ../styles/pointerTouches.css (answers to the
+ *   pointer, D-199), ../components/*,
  *   packages/design-tokens/dist/tailwind-theme.css.
  * Tests: apps/server/test/web/webPages.browser.int.test.ts, apps/web/test/styles/darkMode.test.ts,
  *   apps/server/a11y/darkMode.a11y.test.ts

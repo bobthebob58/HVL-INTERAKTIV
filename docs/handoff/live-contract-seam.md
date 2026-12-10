@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Built in S6 (2026-11-05) and run against the mocks; never run against a real Canvas or Feide |
-| **Decisions** | D-101 and its amendment of 2026-11-05; D-049 (the mocks); D-104, D-105 |
+| **Status** | Built and run against the mocks; never run against a real Canvas or Feide |
+| **Decisions** | D-101 and its amendment on the hand-off index, the live-contract seam and the Canvas acceptance checklist; D-049 (the mocks); D-104, D-105 |
 | **Code** | [apps/server/live/](../../apps/server/live/README.md) |
 | **Requirements** | `LTI-005`, `LTI-008`, `LTI-012`, `LTI-013`, `AUTH-001` (contract checks only) |
 
@@ -45,7 +45,7 @@ folder has the steps for ALU's test instance and the safety rules.
    - the token endpoint's answer to an expired assertion and to a reused `jti` (the mock is stricter than Canvas on the
      `jti`, on purpose).
 3. **Keep it alive.** CI runs `npm run test:live` with `LIVE_TARGET=mock` after the end-to-end step (D-101's
-   integration amendment of 2026-11-05), so a change to the mock or to the server's clients that breaks a check is
+   integration amendment), so a change to the mock or to the server's clients that breaks a check is
    seen at once. Keep that step green when you change either, and add each new check so that it runs there too.
 
 ## Rules that must hold

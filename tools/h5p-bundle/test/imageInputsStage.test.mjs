@@ -1,7 +1,7 @@
 /**
  * Tests that the image build's `inputs` stage copies every file the checks it runs need: each script its `RUN` line
  * starts with `node`, and every file those scripts import by a relative path, the shared build-secret rules in
- * apps/server among them (D-110 amendment of 2026-11-06). Without one, `bundleCli.mjs verify` fails in the image
+ * apps/server among them (D-110). Without one, `bundleCli.mjs verify` fails in the image
  * build alone, and no other test runs that stage.
  *
  * Spec: NFR-007

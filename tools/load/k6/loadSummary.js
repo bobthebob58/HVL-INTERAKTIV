@@ -2,7 +2,7 @@
  * loadSummary — the load run's own short text summary, built from k6's end-of-test data: each NFR-001 threshold with
  * its measured value and verdict, the shown sub-metrics, the visits, the checks and the bytes per visit.
  *
- * Why: D-114's load amendment of 2026-11-05 writes `summary.json` and this text from `handleSummary`, so no script
+ * Why: the run writes `summary.json` and this text from `handleSummary` itself (D-114), so no script
  *      loads a remote module at run time (k6's own summary helpers are one), and PROGRESS gets the real numbers.
  * Spec: NFR-001
  * Invariants:

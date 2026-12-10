@@ -11,7 +11,7 @@
  *     parallel runs never change each other's logins, and the roles hold privileges only in throwaway databases.
  *     Production passwords are set by HVL's database administrator (docs/ops/database-roles.md).
  *   - Runs only against a server on this machine (`isLocalDatabaseServer`): on another one it would reset real
- *     roles' passwords to that published value (D-109 amendment of 2026-11-05).
+ *     roles' passwords to that published value (D-109).
  *   - Needs the services' database user to be a superuser, as `hvli` is in development and CI (docker-compose.yml,
  *     .github/workflows/ci.yml).
  * Collaborators: ../../src/infra/databaseRolesCli.ts, ../../prisma/roles/, ./services.ts.
@@ -89,7 +89,7 @@ export function isLocalDatabaseServer(url: string): boolean {
  */
 export async function openRoleDatabase(): Promise<RoleDatabase> {
   const base = serviceEnv().DATABASE_URL;
-  // SECURITY: the roles are cluster-wide and get a published password below (D-109 amendment of 2026-11-05).
+  // SECURITY: the roles are cluster-wide and get a published password below (D-109).
   if (!isLocalDatabaseServer(base)) {
     throw new Error(
       'The role test sets cluster-wide role passwords; it runs only against a local PostgreSQL.',

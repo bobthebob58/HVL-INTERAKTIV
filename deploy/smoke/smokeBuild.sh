@@ -2,10 +2,11 @@
 # build, and the stack's throwaway secrets. Sourced by ./dockerSmoke.sh, never run alone.
 #
 # Why:   the image is built with its own buildx builder, so the smoke can remove exactly its own build cache and no
-#        other session's (D-110 P3 amendment, Disk), and the sandbox's extras are passed only behind
-#        HVLI_DOCKER_SANDBOX=1 (D-110 P3 amendment, dockerd here).
+#        other session's on a disk with little room to spare (D-110), and the sandbox's extras are passed only
+#        behind HVLI_DOCKER_SANDBOX=1, never because a path exists, so CI cannot pick them up (D-110).
 # Spec:  NFR-007, MAPPE-004
-# Tests: .github/workflows/docker.yml and a run here (D-110 amendment of 2026-11-05) run it through ./dockerSmoke.sh.
+# Tests: .github/workflows/docker.yml and a run in the development sandbox run it through ./dockerSmoke.sh
+#        (D-110).
 # SECURITY: the proxy CA goes only into a BuildKit secret and the builder's registry configuration, and the built image
 #           is searched for it; the stack's keys and passwords are random, written only to a 0600 file in the smoke's
 #           temporary folder, and never printed.
@@ -48,7 +49,7 @@ create_builder() {
   local config=()
   if sandbox; then
     # WHY: a BuildKit container resolves images itself, not through the daemon, so it needs the mirror and the
-    # proxy's CA in its own configuration (D-110 amendment of 2026-11-05).
+    # proxy's CA in its own configuration (D-110).
     cat >"$WORK/buildkitd.toml" <<EOF
 [registry."docker.io"]
   mirrors = ["mirror.gcr.io"]

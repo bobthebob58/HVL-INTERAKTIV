@@ -1,12 +1,12 @@
 /**
- * axe and the sizes of step 65's warmer look (D-183) on the four screens the owner's mock-ups drew: the start page
- * with its welcome band and phase tiles, an activity page with its breadcrumb and badges, the Innsikt tab, and a
- * learner's Canvas page with the note under the player; in the light theme, in dark mode and with forced colours, at
- * desktop and phone width: no serious or critical violation beyond H5P's recorded ones; no page is wider than the
- * screen; the band's pill links and the tabs are at least 48 px high, and a focused pill has a white ring outside;
- * the Innsikt bars are at most 24 px thick. In H5P's player on a phone, answer rows and buttons (not the navigation's)
- * are at least 48 px high and Question Set's progress dots 16 px wide, 24 px apart, the current one ringed.
- *
+ * axe and the sizes of the warmer look (D-183) on the four screens its design mock-ups drew: the start page
+ * with its welcome band and phase tiles, an activity page with its breadcrumb and badges, the Innsikt
+ * (Insight) tab, and a learner's Canvas page with the note under the player; in the light theme, in dark mode
+ * and with forced colours, at desktop and phone width: no serious or critical violation beyond H5P's recorded
+ * ones; no page is wider than the screen; the band's pill links and the tabs are at least 48 px high, and a
+ * focused pill has a white ring outside; the Innsikt bars are at most 24 px thick. In H5P's player on a
+ * phone, answer rows and buttons (not the navigation's) are at least 48 px high and Question Set's progress
+ * dots 16 px wide, 24 px apart, the current one ringed.
  * Spec: UD-030, UD-001, UD-003, UD-005, UD-012, INS-008, LTI-012
  */
 import type { BrowserContextOptions, Locator, Page } from 'playwright-core';

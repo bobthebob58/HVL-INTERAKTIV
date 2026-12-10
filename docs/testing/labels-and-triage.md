@@ -2,8 +2,8 @@
 
 For the people who maintain HVL Interaktiv during the pilot: HVL's developers, operations (HVL IT) and the bachelor
 students who take over the code in spring 2027. The testers' guide is in Nynorsk:
-[rapportere-problem.md](rapportere-problem.md). The decision is D-101's amendment of 2026-11-05 in
-[DECISIONS.md](../DECISIONS.md) (problem reporting).
+[rapportere-problem.md](rapportere-problem.md). The decision is D-101's amendment on problem reporting in
+[DECISIONS.md](../DECISIONS.md).
 
 ## What is where
 

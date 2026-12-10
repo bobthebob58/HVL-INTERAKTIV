@@ -46,7 +46,7 @@ export const AREAS = {
   DOC: 'Documentation',
 };
 
-// Same pattern as tools/spec-trace/specTrace.mjs: "#### SEC-001 · MUST · S2 · Title".
+// Same pattern as tools/spec-trace/specTrace.mjs: "#### SEC-001 · MUST · <session> · Title".
 export const REQUIREMENT_HEADING = /^#### ([A-Z][A-Z0-9]*-\d{3}) · (MUST|SHOULD|COULD) · (S\d) · (.+)$/;
 
 /**

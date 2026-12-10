@@ -1,9 +1,9 @@
 /**
- * Integration tests for data-subject erasure on PostgreSQL (DATA-008 as D-108 and its amendment of 2026-11-04 build
- * it): the dry run counts and deletes nothing; a run that fails part-way is audited with what it deleted; the confirmed
- * erasure deletes the learner's rows in both academic years, H5P state through our own storage, her learner identities
- * and accounts, and leaves the other learner, the year without a secret and the operator's staff account alone; a
- * second run finds nothing.
+ * Integration tests for data-subject erasure on PostgreSQL (DATA-008 as D-108
+ * builds it): the dry run counts and deletes nothing; a run that fails part-way is audited with what it
+ * deleted; the confirmed erasure deletes the learner's rows in both academic years, H5P state through our own
+ * storage, her learner identities and accounts, and leaves the other learner, the year without a secret and
+ * the operator's staff account alone; a second run finds nothing.
  *
  * Spec: DATA-008, DATA-007, H5P-005
  */

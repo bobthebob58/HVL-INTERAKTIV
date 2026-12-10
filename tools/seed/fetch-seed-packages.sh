@@ -4,9 +4,10 @@
 # What:  Downloads the ten HVL Interaktiv seed content-type packages (.h5p) from
 #        the H5P Content Type Hub, checks them as DATA ONLY, and writes SHA256SUMS
 #        into docs/reference/h5p-core-1.28-seed-packages/ (spec 01, H5P-003).
-# Why:   H5P-003 needs verified, offline .h5p packages. This host could not reach
-#        hub-api.h5p.org on 2026-10-21, so the script is written to be run later,
-#        by a person, on a machine where the Hub is reachable.
+# Why:   H5P-003 needs verified, offline .h5p packages. The script needs network
+#        access to hub-api.h5p.org. CI never contacts the H5P Hub (a test of the CI
+#        workflow, tools/doc-lint/test/ciWorkflow.test.mjs, holds that rule), so a
+#        person runs this script on a machine that can reach the Hub.
 # Spec:  H5P-003 (docs/specs/01-h5p-core128.md). Size limits mirror the upload limits of spec 01.
 #        docs/reference/README.md row 6.
 # Request shape (evidence in docs/reference/h5p-core-1.28-seed-packages/README.md):
@@ -15,7 +16,7 @@
 #        (ContentTypeInformationRepository.js:105) and the official PHP
 #        editor (h5peditor-ajax.class.php:307 + :415, passing data=NULL, which
 #        the H5P WordPress plugin sends as GET) both do.
-# Tests: run with --dry-run (no network); Session 2 adds an automated test with fixture zips.
+# Tests: run with --dry-run (no network); there is no automated test.
 # SECURITY: Nothing downloaded is executed, sourced, or unpacked to disk. The
 #        script only reads the zip listing and prints library.json to stdout,
 #        then parses that JSON. Only https is allowed, also for redirects.

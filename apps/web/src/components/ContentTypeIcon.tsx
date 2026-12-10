@@ -1,7 +1,7 @@
 /**
  * ContentTypeIcon — a simple drawing for each of the ten content types, on a Blågrå lys tile (D-183).
  *
- * Why: the owner's mock-ups give each activity card and the activity page's header an icon for its type, so a teacher
+ * Why: each activity card and the activity page's header show an icon for the activity's type, so a teacher
  *      finds a video or a branching scenario at a glance. The icon helps the eye only: the type's name is always
  *      written beside it (UD-003), so the drawing is hidden from screen readers.
  * Spec: UD-001, UD-003, PROD-002

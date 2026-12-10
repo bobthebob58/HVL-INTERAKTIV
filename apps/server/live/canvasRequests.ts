@@ -5,7 +5,7 @@
  *
  * Why: the grade worker's own clients (`AgsAccessTokens`, `AgsScoreClient`) turn every answer into an outcome and
  *      cancel its body, which is right in production but hides what a check compares: the exact status, the OAuth
- *      error code, the media type and the paging links (D-101's amendment of 2026-11-05). These requests are sent as
+ *      error code, the media type and the paging links (D-101). These requests are sent as
  *      those clients send them: the same form fields, scopes and media types, no redirect followed, a time limit.
  * Spec: LTI-012, LTI-008
  * Invariants:

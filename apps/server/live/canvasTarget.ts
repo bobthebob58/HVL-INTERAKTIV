@@ -2,10 +2,11 @@
  * canvasTarget — the Canvas the live-contract checks run against: the platform as the test server registered it, the
  * tool key read as the grade worker reads it, and the service URLs of the test course.
  *
- * Why: a token request must be signed with the key whose public half the developer key's `public_jwk_url` (the test
- *      server's `/lti/keys`) publishes, and Canvas ties a line item to the tool that created it (D-101's amendment of
- *      2026-11-05). The grade worker reads that key through ltijs's platform manager over `PrismaLtiDatabaseManager`
- *      (D-104, D-056); this module reads it through the same storage class from the test server's database.
+ * Why: a token request must be signed with the key whose public half the developer key's `public_jwk_url`
+ *      (the test server's `/lti/keys`) publishes, and Canvas ties a line item to the tool that created it
+ *      (D-101). The grade worker reads that key through ltijs's platform manager over
+ *      `PrismaLtiDatabaseManager` (D-104, D-056); this module reads it through the same storage class from
+ *      the test server's database.
  * Spec: LTI-012, LTI-008
  * Invariants:
  *   - SECURITY: only the `LtiPlatform` row of the named issuer and client ID is read, and nothing is written. The key

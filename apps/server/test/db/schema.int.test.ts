@@ -1,6 +1,6 @@
 /**
  * Integration tests for the database schema: the migrations are applied, the learner rule is enforced, and the
- * S5 learning-design columns (migration `s5_learning_design`) exist with their limits, indexes and foreign key.
+ * learning-design columns (migration `s5_learning_design`) exist with their limits, indexes and foreign key.
  *
  * Spec: DATA-002, DATA-001, PROD-007
  */
@@ -64,7 +64,7 @@ describeWithServices('[DATA-002] database enforces pseudonymous learners', () =>
   });
 });
 
-/** One column the S5 migration adds: table, column, SQL type and character limit (null when none). */
+/** One column the learning-design migration adds: table, column, SQL type and length limit (null if none). */
 type S5Column = [table: string, column: string, dataType: string, maxLength: number | null];
 
 const S5_COLUMNS: S5Column[] = [

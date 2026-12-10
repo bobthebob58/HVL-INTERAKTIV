@@ -2,10 +2,10 @@
  * realWebAppPrerequisites — a describe block for the end-to-end flows that run on ./realWebApp.ts: the services,
  * the real H5P packages and the built web app must be there.
  *
- * Why: the S4 flows (publishing with a reason, the Canvas page with Spel and Rediger) mean nothing on stand-ins: they
- *      need the Next.js pages (D-068) and real content types (D-078). Locally a missing prerequisite skips the block
- *      and says which command provides it; in CI (`CI=true`) it is an error, never a silent skip, like the
- *      accessibility suite (apps/server/a11y/support/a11ySuite.ts).
+ * Why: the flows (publishing with a reason, the Canvas page with Spel (Play) and Rediger (Edit)) mean nothing
+ *      on stand-ins: they need the Next.js pages (D-068) and real content types (D-078). Locally a missing
+ *      prerequisite skips the block and says which command provides it; in CI (`CI=true`) it is an error,
+ *      never a silent skip, like the accessibility suite (apps/server/a11y/support/a11ySuite.ts).
  * Spec: NFR-004, PROD-003, LTI-006
  * Invariants:
  *   - The prerequisites are checked when the file loads, so a skipped block says why.

@@ -2,10 +2,11 @@
  * xapiLearnerContainers — what the learner does in CoursePresentation, InteractiveBook, ImageHotspots,
  * BranchingScenario and InteractiveVideo for the xAPI probe test, including a reload of CoursePresentation.
  *
- * Why: probe P1 (D-102) found where these types send their gradable root result, or that they send none, and that a
- *      resumed CoursePresentation re-sends its root result without any learner action; step 3's attempt and
- *      replay rules rest on that, so CoursePresentation is played again after a reload. Since step 3 the learner's
- *      page has reportingIsEnabled, so InteractiveBook is submitted with «Send inn rapport» (D-115, Q18).
+ * Why: probe P1 (D-102) found where these types send their gradable root result, or that they send none, and
+ *      that a resumed CoursePresentation re-sends its root result without any learner action; the server's
+ *      attempt and replay rules rest on that, so CoursePresentation is played again after a reload. The
+ *      learner's page has reportingIsEnabled, so InteractiveBook is submitted with «Send inn rapport» (Submit
+ *      report; D-115).
  * Spec: H5P-009
  * Invariants:
  *   - Button names are the Nynorsk texts of the package examples (D-078).

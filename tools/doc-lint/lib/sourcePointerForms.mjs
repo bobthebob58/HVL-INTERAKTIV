@@ -3,9 +3,9 @@
  * check can hold.
  *
  * Why: ./sourcePointers.mjs holds a pointer written as a path, a colon and lines. Lines named in words are left
- *      behind by a new line just as easily, and nothing would say so: the assurance papers named lines in words
- *      in about 60 places on 2026-12-02, and about 40 of them were stale (D-194). So a held paper writes every
- *      line it names as `file:lines`.
+ *      behind by an added line just as easily, and nothing would say so: when the assurance papers named
+ *      lines in words, about two in three of those places had gone stale (D-194). So a held paper writes
+ *      every line it names as `file:lines`.
  * Spec: NFR-004
  * Invariants:
  *   - Found, in either case: the word «line» or «lines» with a number after it, also on the next line («line 12»,

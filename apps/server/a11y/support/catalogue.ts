@@ -1,7 +1,7 @@
 /**
  * catalogue — what the accessibility suites walk through: the colour modes of the axe scans, the ten content
- * types, the web app's routes (the læringsdesign studio's among them), the studio's seeded views and the S6 tabs
- * that show learning data, by the names the suites print.
+ * types, the web app's routes (the læringsdesign studio's among them), the studio's seeded views and the two
+ * tabs that show learning data, by the names the suites print.
  *
  * Why: UD-030, UD-008 and DATA-011 say "every route" and "every type". One list keeps the suites from drifting
  *      apart: a route added to the web app is added here once and every check covers it.
@@ -12,7 +12,8 @@
  *     `activity` and `canvas` are opened through their
  *     helpers in ./pages.ts, because they need an activity or a launch, `studio` through ./studioViews.ts,
  *     because it needs the seeded data (./studioSeed.ts) or a step after loading, and `dataTab` through
- *     ./dataTabViews.ts, because «Poeng til Canvas» and «Innsikt» show their content only once there is data.
+ *     ./dataTabViews.ts, because «Poeng til Canvas» (Scores to Canvas) and «Innsikt» (Insight) show their
+ *     content only once there is data.
  * Collaborators: ./pages.ts, ./studioViews.ts, ./dataTabViews.ts, the suites in ../.
  * Tests: apps/server/a11y/axeWebRoutes.a11y.test.ts and the other suites in apps/server/a11y/.
  */
@@ -44,15 +45,16 @@ export type ContentType = (typeof CONTENT_TYPES)[number];
 export const NOT_FOUND_PATH = '/finst-ikkje';
 
 /**
- * The pattern catalogue as the Canvas picker's «Lag ny aktivitet» opens it in a new tab: with the line that says how
- * to get back to Canvas (D-201). Every page of that tab has the line; this one stands for them.
+ * The pattern catalogue as the Canvas picker's «Lag ny aktivitet» (Create new activity) opens it in a new
+ * tab: with the line that says how to get back to Canvas (D-201). Every page of that tab has the line; this
+ * one stands for them.
  */
 export const CANVAS_CREATE_PATH = '/laeringsdesign?lang=nn&kjelde=canvas';
 
 /**
- * The web app's pages that need no activity, as a signed-out visitor and an author see them: from S5 also the
- * studio's guide (public) and its author pages, which show a sign-in prompt to a visitor (D-089), from step 40 the
- * problem report page (PROD-015, D-156), and from step 83 the catalogue with the Canvas line (D-201).
+ * The web app's pages that need no activity, as a signed-out visitor and an author see them, among them the
+ * studio's guide (public) and its author pages, which show a sign-in prompt to a visitor (D-089), the problem
+ * report page (PROD-015, D-156), and the catalogue with the line that leads back to Canvas (D-201).
  */
 export const PLAIN_ROUTES = [
   '/',
@@ -93,7 +95,7 @@ export const STUDIO_VIEW_NAMES: Readonly<Record<StudioView, string>> = {
   repetition: '/aktivitet/<id> (Sjekk og publiser, published Etterarbeid)',
 };
 
-/** The S6 tabs that show learning data (D-104, D-106): «Poeng til Canvas» and «Innsikt». */
+/** The tabs that show learning data (D-104, D-106): «Poeng til Canvas», «Innsikt». */
 export const DATA_TABS = ['gradeSync', 'insight'] as const;
 
 /** One of the tabs that show learning data. */

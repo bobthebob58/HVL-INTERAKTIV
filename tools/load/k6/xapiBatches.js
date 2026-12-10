@@ -3,7 +3,7 @@
  * (the root `attempted` on opening, one question's `answered`, the root `completed` with the total) and H5P's
  * learner-state saves.
  *
- * Why: NFR-001's API limit is about these requests (D-114's load amendment of 2026-11-05). They have the shape the
+ * Why: NFR-001's API limit is about these requests (D-114). They have the shape the
  *      bridge sends after cutting (packages/hvl-h5p-theme/src/xapiStatements.js, D-115) and the contract checks
  *      (`xapiBatchSchema`), with the activity's real question IDs, so the server stores them as it would a learner's.
  * Spec: NFR-001, LTI-011

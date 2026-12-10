@@ -45,21 +45,21 @@
   `xapiBatching.js`, `xapiSending.js`, `xapiBridge.js`) runs only in the top player document, for learners (D-102).
 - `content/`: ALU-editable YAML/Markdown (phases, patterns, guide text, portfolio templates; D-083). No code.
 - `tools/`: `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy`, `h5p-core`, `seed`,
-  `mock-platform` (S3: mock OIDC + LTI platform for tests), `factory` (the weekly facts and the monthly report, D-185,
+  `mock-platform` (mock OIDC + LTI platform for tests), `factory` (the weekly facts and the monthly report, D-185,
   D-187), `ticket-check` (problem tickets checked for personal data before the AI reads them, D-186).
 - `docs/specs/`: 00 product/pedagogy · 01 H5P/security · 02 auth/LTI/AGS · 03 WCAG/validator ·
   04 læringsdesign/mappe · 05 insight/privacy. **Load ONLY the specs named for the active session in PROGRESS.md.**
 
 ## 3. COMMANDS
 
-- Typecheck: `npm run typecheck` · Lint and format: `npm run lint && npm run format:check` · Build: `npm run build` (from S4, with `apps/web`)
+- Typecheck: `npm run typecheck` · Lint and format: `npm run lint && npm run format:check` · Build: `npm run build` (includes `apps/web`)
 - Test one file: `npx vitest run <path>` · Tests for one requirement: `npx vitest run -t "SEC-001"`
-- Accessibility: `npm run test:a11y` (from S4) · E2E: `npm run test:e2e` (from S3) · Tokens: `npm run tokens:check` (from S4)
-- Live contract seam against a real Canvas/Feide (skips without its env vars; `LIVE_TARGET=mock` runs it against the mocks): `npm run test:live` (S6)
+- Accessibility: `npm run test:a11y` · E2E: `npm run test:e2e` · Tokens: `npm run tokens:check`
+- Live contract seam against a real Canvas/Feide (skips without its env vars; `LIVE_TARGET=mock` runs it against the mocks): `npm run test:live`
 - Traceability: `npm run spec:trace -- --check --done-through=S1` · Docs: `npm run doc:lint`
 - Dependencies: `npm run check:pins && npm run check:lockfile && npm run check:workflows && npm run check:licences && npm run check:audit` · Privacy: `npm run privacy:inventory-check`
 - H5P client files: `npm run h5p:fetch-core` · Real content types from GitHub (D-078): `npm run h5p:fetch-libraries` · H5P boot check: `npm run boot-check --workspace apps/server`
-- Studio and mappe content (`content/`): `npm run content:check` (from S5) · Seed content types (offline): `npm run seed:libraries` · Library folder build-secret check: `npm run libraries:check` · clamd settings check: `npm run clamd:check` · API docs: `npm run docs:api` · Hub probe (spike, on demand): `NODE_USE_ENV_PROXY=1 npm run hub:check`
+- Studio and mappe content (`content/`): `npm run content:check` · Seed content types (offline): `npm run seed:libraries` · Library folder build-secret check: `npm run libraries:check` · clamd settings check: `npm run clamd:check` · API docs: `npm run docs:api` · Hub probe (spike, on demand): `NODE_USE_ENV_PROXY=1 npm run hub:check`
 - Spec website: `node tools/spec-site/buildSpecSite.mjs` (regenerate after any doc change; `--check` in CI)
 - Weekly facts (newer releases, ending exceptions and dates, `main`'s rules; D-185): `NODE_USE_ENV_PROXY=1 npm run factory:weekly`
 - Monthly health report (D-187): `NODE_USE_ENV_PROXY=1 npm run factory:monthly -- --month YYYY-MM` · Ticket check (D-186):
@@ -81,29 +81,29 @@ Operational rules:
   in `PROGRESS.md`, and continue in a fresh context from a different angle.
 - Compact the context at about 50 % use. Clear it when switching to an unrelated task.
 - Let hooks or Husky run Prettier and ESLint. Do not spend output on manual formatting.
-- **Progress screenshots (owner's request, 2026-10-23):** whenever frontend work (`apps/web`, S4 onwards)
+- **Progress screenshots:** whenever frontend work (`apps/web`)
   makes a page or view look different, take Playwright screenshots in `nn` at desktop (1280 px) and mobile
   (390 px) width and send them to the owner as images during the session (not only at the end). Keep them in
   the scratchpad; commit none unless the owner asks.
-- **Browser tests before the first push (owner's decision, 2026-11-28):** run every new or changed browser test
+- **Browser tests before the first push:** run every new or changed browser test
   (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/`) also with every answer delayed about 1.5 s
   and with every processor busy. GitHub's runner is slower and exposes waits that rely on timing
   (`docs/EVALUATOR-GUIDE.md` §5.1).
-- **Steps share a pull request (owner's decision, 2026-11-29):** related steps that get the targeted check go in one
+- **Steps share a pull request:** related steps that get the targeted check go in one
   pull request, two to four at a time, as the approved plan names them; a step that needs the full gate shares one
   only with documents-only steps. Open the pull request when its last step is done (`docs/EVALUATOR-GUIDE.md` §5.2,
   D-160).
-- **Accessibility run (owner's decision, 2026-12-01, D-180):** a change inside one page or view runs here only the
+- **Accessibility run (D-180):** a change inside one page or view runs here only the
   accessibility files that open it, named in `PROGRESS.md`, and still regenerates the report (`npm run a11y:report`);
   a change to anything shared, a full-gate step or a change to the suite runs the whole suite here
   (`docs/EVALUATOR-GUIDE.md` §5.2).
-- **Ticket fixes (owner's decision, 2026-12-02, D-186):** a step that starts from an accepted problem ticket follows
+- **Ticket fixes (D-186):** a step that starts from an accepted problem ticket follows
   the step skill's «When a step starts from a ticket». A small fix inside the fixed rules goes straight to a pull request
   named «Sak T-n» without plan mode, and the owner's merge approves it; anything else is planned as above.
 - **Skills:** each step follows the `hvl-step` skill (`.claude/skills/hvl-step/SKILL.md`). Reviews use the
   code-review skill, the security-review skill whenever code that runs changes, and an independent read-only second
   read; frontend work starts with modern-web-guidance, and charts use the dataviz skill.
-- **Two papers kept true (owner's request, 2026-11-28):** a step that changes what the service does about security
+- **Two papers kept true:** a step that changes what the service does about security
   or privacy updates the row it touches in `docs/assurance/compared-with-h5p.md`, or adds one, in the same pull
   request; a row states only what a named file or test shows. A new residual in `docs/privacy/DPIA-INPUT.md` §12
   also goes into the theme table of `docs/privacy/dpo-first-meeting.md` (`npm run privacy:dpia-check` fails otherwise).

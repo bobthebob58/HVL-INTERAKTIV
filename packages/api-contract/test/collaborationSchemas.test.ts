@@ -112,7 +112,7 @@ describe('[PROD-007] the content bank and copies', () => {
     const routes: readonly ApiRoute[] = API_ROUTES;
     const tooOften = (operationId: string) =>
       routes.find((route) => route.operationId === operationId)?.responses[429]?.description;
-    // Act and assert (D-090, D-092 amendment 2026-10-29, S5 review)
+    // Act and assert: both per-person limits tell the caller when to try again (D-090, D-092)
     for (const operationId of ['searchPeople', 'duplicateContent']) {
       expect(tooOften(operationId), operationId).toMatch(/^`hvl:rate-limited`: .+; `Retry-After` says when/);
     }

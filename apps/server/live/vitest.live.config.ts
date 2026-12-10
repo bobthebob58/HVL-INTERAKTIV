@@ -1,8 +1,9 @@
 /**
  * vitest.live.config — the live-contract seam's own test run: the checks of what the mock Canvas and mock Feide
- * assume, against ALU's test Canvas, real Feide or the mocks, and the tests of its configuration.
+ * assume, against the test Canvas of ALU (HVL's unit for the development of learning and teaching), real
+ * Feide or the mocks, and the tests of its configuration.
  *
- * Why: D-101 (amended 2026-11-05) hands the confirmation against real Canvas and Feide to HVL's bachelor students.
+ * Why: HVL's bachelor students confirm the mocks' assumptions against real Canvas and Feide (D-101).
  *      The checks must never run by accident, so they stay outside the root Vitest projects (`npx vitest run` and the
  *      gate's per-ID runs never select them) and run only through this file, and inside it only when the
  *      `LIVE_*` variables ask for it (./liveConfig.ts).

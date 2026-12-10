@@ -6,7 +6,7 @@
  * Why: `H5P.AudioRecorder` 1.0 and `H5PEditor.AudioRecorder` 1.0 build with webpack's
  *      `DefinePlugin({ 'process.env': JSON.stringify(process.env) })`, so a build that inherits the build machine's
  *      environment writes it, tokens included (a session token, a codespace's `GITHUB_TOKEN`, CI's `ACTIONS_*`), into
- *      JavaScript the player sends to every learner (D-110's amendment of 2026-11-05). No library may see more of the
+ *      JavaScript the player sends to every learner (D-110). No library may see more of the
  *      machine than it needs (D-078).
  * Spec: H5P-003
  * Invariants:
@@ -19,7 +19,7 @@
  *     cache and configuration) and, where set, the proxy and CA variables in `INSTALL_PASSTHROUGH`; nothing else.
  *   - `BUILD_ENV_VERSION` names this recipe; a cached build stamped with another (or none) is built again.
  *   - SECURITY: the build-secret scan allows in a dumped environment exactly the keys this build produces
- *     (`BUILD_ENVIRONMENT_KEYS`, D-110 amendment of 2026-11-06); a variable added to the build must be added there.
+ *     (`BUILD_ENVIRONMENT_KEYS`, D-110); a variable added to the build must be added there.
  * Collaborators: ./fetchLibraries.mjs (the caller and the cache stamp),
  *   apps/server/src/h5p/libraries/libraryBuildSecrets.ts (the allowlist).
  * Tests: tools/h5p-libraries/test/libraryBuild.test.mjs

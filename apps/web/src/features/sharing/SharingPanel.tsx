@@ -1,10 +1,11 @@
 /**
- * SharingPanel — the **Deling** tab's content: who can find the activity, its co-authors, its place in the content
- * bank, «Lag ein kopi», and for the owner «Arkiver aktiviteten».
+ * SharingPanel — the **Deling** (Sharing) tab's content: who can find the activity, its co-authors, its
+ * place in the content bank, «Lag ein kopi» (Make a copy), and for the owner «Arkiver aktiviteten»
+ * (Archive the activity).
  *
- * Why: D-089 gathers an activity's sharing on one tab for people who may edit it: visibility (PROD-006, which until
- *      S5 had only an API), co-authors (D-090), the bank (D-091) and duplicating (D-092). Each part asks the server
- *      itself, which decides every right again.
+ * Why: D-089 gathers an activity's sharing on one tab for people who may edit it: visibility (PROD-006),
+ *      co-authors (D-090), the bank (D-091) and duplicating (D-092). Each part asks the server itself, which
+ *      decides every right again.
  * Spec: PROD-007, PROD-006, PROD-016, UD-006
  * Invariants:
  *   - A11Y: one `h2` for the tab; the visibility is a fieldset with its legend, and the co-authors, the bank, the

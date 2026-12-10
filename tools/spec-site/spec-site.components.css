@@ -7,7 +7,7 @@
  *   - Wide tables and code scroll inside their own container; the page never scrolls sideways.
  *   - Interactive targets are at least 44 × 44 CSS px on touch layouts (exceeds WCAG 2.5.8).
  * Collaborators: inlined after spec-site.base.css by buildSpecSite.mjs.
- * Tests: axe run on the published page (Session 4 adds it to CI).
+ * Tests: none; no automated test or CI job runs axe on the spec site.
  */
 
 /* Navigation rail */

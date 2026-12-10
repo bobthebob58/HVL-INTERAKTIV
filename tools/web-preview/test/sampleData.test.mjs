@@ -1,10 +1,11 @@
 /**
  * Tests that the sample data tells one story and follows the server's rules (D-184): each activity has one owner on
- * every page, Innsikt hides a group of 1 to 4 and shows 0 as the server does, no period reads as shortened, the CSV
- * file is the server's own, and every persona's answers pass the contract's schemas, for every activity.
+ * every page, Innsikt (Insight) hides a group of 1 to 4 and shows 0 as the server does, no period reads as
+ * shortened, the CSV file is the server's own, and every persona's answers pass the contract's schemas, for
+ * every activity.
  *
- * Why: the second read of step 66a found owners that changed from page to page, a hidden 0, a false «shortened
- *      period» note and a CSV unlike the server's; a reviewer would take those for the system's behaviour.
+ * Why: owners that change from page to page, a hidden 0, a false «shortened period» note or a CSV unlike the
+ *      server's would be taken by a reviewer for the system's behaviour.
  * Spec: NFR-008
  * Tests: this file.
  */

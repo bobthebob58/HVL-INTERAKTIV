@@ -1,7 +1,7 @@
 /**
  * Tests that the help page (apps/web) names what the server shows by the texts the server shows it with (D-198):
- * the «Last opp» tab of H5P's editor, the editor page's save button, the Canvas picker's button and its «Lag ny
- * aktivitet» box (D-201), and the piece a «Kolonne» offers since D-204.
+ * the «Last opp» (Upload) tab of H5P's editor, the editor page's save button, the Canvas picker's button and its
+ * «Lag ny aktivitet» (Create new activity) box (D-201), and the piece a «Kolonne» (Column) offers (D-204).
  * A help text that names a button by an old name sends the reader looking for something that is not there.
  * The button a teacher downloads a file with stands on another H5P site, so it is named as the pinned server
  * library's translations name H5P's button. A type the editor's list names otherwise than the web app is named that
@@ -71,7 +71,7 @@ const uploadTab = (locale: Locale): string =>
 
 /**
  * The name of H5P's button under an activity in a locale, as the pinned server library's translations give it.
- * H5P.com shows it in English whatever the page's language (the owner, 2026-12-03), so the help page names the
+ * H5P.com shows it in English whatever the page's language, so the help page names the
  * English one; HVL's own Nynorsk name for it (D-168) is not what H5P.com shows.
  */
 const reuseButton = (locale: Locale): string =>

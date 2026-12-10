@@ -6,8 +6,8 @@
  *
  * Why: ./hvl-h5p-theme.css gives every control at least 24 × 24 CSS px, but a library that sizes the strip around
  *      its controls as a share of the player (CoursePresentation: its bar 3 %, its footer 7 % of the player's
- *      height) then lets the controls overlap or clips them at phone widths, and a pointer misses them. D-080's
- *      NEW-4 amendment and its correction record the measurements.
+ *      height) then lets the controls overlap or clips them at phone widths, and a pointer misses them. D-080
+ *      records the measurements.
  * Spec: UD-005, UD-008, UD-011
  * Invariants:
  *   - Every rule carries a `:root` prefix, so it beats the library rule of the same shape loaded after it.
@@ -71,7 +71,7 @@
 }
 
 /* A11Y: QuestionSet's progress dots (Components 1.0 `.h5p-progress-dot`) are 9 px links about 22 px apart. D-183
-   draws them 1 rem (16 px) wide, as the owner's phone mock-up does, and spaces their centres 24 px apart, which meets
+   draws them 1 rem (16 px) wide, as its phone mock-up does, and spaces their centres 24 px apart, which meets
    WCAG 2.5.8's spacing exception; with larger text the dots grow and keep a gap of at least 0.5 rem, never overlapping. An answered dot is filled and the current one has a 3 px ring (H5P's own fill and
    ring, thicker), so the three states differ by shape. */
 :root .h5p-progress-dot {
@@ -85,7 +85,7 @@
 }
 
 /* WHY: D-183: MultiChoice's answer options as full-width rows at least 3 rem (48 px) high with rounded corners, as
-   the owner's phone mock-up draws them. Not inside Course Presentation, whose slides scale their text to fit, so a
+   D-183's phone mock-up draws them. Not inside Course Presentation, whose slides scale their text to fit, so a
    fixed 3 rem would not. */
 :root .h5p-multichoice:not(.h5p-course-presentation *) .h5p-answer .h5p-alternative-container {
   box-sizing: border-box;

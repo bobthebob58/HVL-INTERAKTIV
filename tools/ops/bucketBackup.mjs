@@ -3,14 +3,16 @@
  * object to a folder under its SHA-256, the empty-target check, the upload, and reading every object back.
  *
  * Why: the database names each content file by its S3 key (`H5PContentFile.s3Key`), so a restore needs the bucket's
- *      objects as well as the rows (NFR-002, D-110's backup amendment of 2026-11-05). Files are stored under their
+ *      objects as well as the rows (NFR-002, D-110). Files are stored under their
  *      hash, never under their key, so a key such as `../x` can never name a path when a backup is read back.
  * Spec: NFR-002, DATA-004
  * Invariants:
  *   - The settings are the server's (`S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`,
  *     `S3_FORCE_PATH_STYLE`, `S3_CONTENT_BUCKET`); an endpoint on another host must be https, the SDK's own
  *     `AWS_ENDPOINT_URL_S3` and `AWS_ENDPOINT_URL` are refused, and configured endpoints are ignored (D-109).
- *   - The bucket is a plain bucket name, never an access point or Outposts ARN (D-109's amendment).
+ *   - The bucket is a plain bucket name, never an access point or Outposts ARN: the AWS SDK sends a request
+ *     for an ARN bucket to the ARN's own region, past the check that keeps the store in the EEA (European
+ *     Economic Area; the server's storageResidency.ts), so only a plain bucket name is accepted (D-109).
  *   - A restore uploads only into an existing, empty bucket; results count objects and never name a key.
  * Collaborators: @aws-sdk/client-s3 (resolved from apps/server, which pins it), ./backupRun.mjs.
  * Tests: tools/ops/test/backupRoundTrip.test.mjs, tools/ops/test/postgresConnection.test.mjs

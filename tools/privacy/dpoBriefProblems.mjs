@@ -2,8 +2,8 @@
  * dpoBriefProblems — the differences between the brief for the DPO's first meeting
  * (docs/privacy/dpo-first-meeting.md) and the residual table of the DPIA input that it sorts by theme.
  *
- * Why: the brief is a short way into DPIA-INPUT.md for HVL's data protection officer (the owner's request,
- *      2026-11-28). A summary that a later step forgets is worse than none: the DPO would rely on a list that
+ * Why: the brief is a short way into DPIA-INPUT.md for HVL's data protection officer. A summary that is not
+ *      updated when §12 grows is worse than none: the DPO would rely on a list that
  *      misses the newest residual. D-113 counts a test that compares a document with its source as the
  *      requirement's test, so the brief's table is held to DPIA-INPUT.md §12.
  * Spec: DATA-005

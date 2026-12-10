@@ -3,7 +3,7 @@
 ## Purpose
 
 Writes the WCAG 2.2 conformance report, [`docs/accessibility/WCAG-CONFORMANCE-REPORT.md`](../../docs/accessibility/WCAG-CONFORMANCE-REPORT.md)
-(`UD-040`, spec 03 §6; decision D-079, amendment of 2026-11-05). For each of the 56 WCAG 2.2 Level A and AA success
+(`UD-040`, spec 03 §6; decision D-079 and its amendment on the conformance report). For each of the 56 WCAG 2.2 Level A and AA success
 criteria it regenerates the automated parts: the axe rules that test it (from axe-core's own tags, under the suite's
 tags), our own checks with their views, the result of the last full run of `npm run test:a11y`, links to the tests,
 the manual protocol's steps and page checks, and the entries of the H5P upstream register with their links. It never

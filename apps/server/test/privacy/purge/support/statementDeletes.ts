@@ -2,9 +2,9 @@
  * statementDeletes — the test database with `xapiStatement.deleteMany` replaced and everything else passed through,
  * for the yearly purge's tests of a delete that fails or whose rows another writer takes first.
  *
- * Why: D-107's amendment of 2026-11-04 audits a run that fails part-way and has the next check finish it, and its step 5
- *      review keeps a table going when a batch deletes fewer rows than it found. A real database cannot be made to
- *      lose its connection or race on cue; this wrapper can, at exactly the statement delete.
+ * Why: D-107 audits a run that fails part-way and has the next check finish it, and keeps a table going when a
+ *      batch deletes fewer rows than it found. A real database cannot be made to lose its connection or race on
+ *      cue; this wrapper can, at exactly the statement delete.
  * Spec: DATA-003
  * Invariants:
  *   - Only `xapiStatement.deleteMany` changes; every other model and method is the real one, bound to its own object,

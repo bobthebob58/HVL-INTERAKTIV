@@ -25,7 +25,7 @@ There are two ways, each a configuration in this folder:
 What the preview cannot show is listed on its first page and in [tools/web-preview/README.md](../tools/web-preview/README.md).
 
 **On HVL's network** a codespace does not open: the browser shows «ERR_CONNECTION_RESET» for its `*.github.dev`
-address (2026-12-02). Use another network, such as mobile data or a home network, until HVL IT allows GitHub's
+address (seen on 2026-12-02). Use another network, such as mobile data or a home network, until HVL IT allows GitHub's
 Codespaces addresses (open question Q37 in `PROGRESS.md`). The page that opens first is the editor; the preview is
 then at the address of port 3000 (the **Ports** tab, or Ctrl+click on the address the terminal prints).
 
@@ -85,10 +85,10 @@ other by these ports.
 
 ### What you can try, and its limits here
 
-All six build sessions are done ([PROGRESS.md](../PROGRESS.md)). You can try activities with the ten content types,
-«Sjekk og publiser», the læringsdesign studio (guide, patterns, planner), sharing and the content bank, the
-pedagogisk mappe, and the Canvas side through the mock Canvas (launches, Deep Linking, resume). Session 6 added
-teacher insight (the «Innsikt» tab), grades to Canvas (the «Poeng til Canvas» tab) and Docker images for a real
+You can try activities with the ten content types, «Sjekk og publiser» (check and publish), the læringsdesign
+(learning design) studio (guide, patterns, planner), sharing and the content bank, the pedagogisk mappe (teaching
+portfolio), and the Canvas side through the mock Canvas (launches, Deep Linking, resume). The app also has teacher
+insight (the «Innsikt» tab), formative scores to Canvas (the «Poeng til Canvas» tab) and Docker images for a real
 server. Three of these show little in a codespace:
 
 - **«Innsikt»** hides every group of fewer than five learners (`INS-006`). The demo has fewer than five: one

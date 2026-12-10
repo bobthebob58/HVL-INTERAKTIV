@@ -37,7 +37,7 @@ const SKIP_DIRS = new Set([
 // WHY: apps/server/h5p holds H5P's own fetched core and editor files (D-027); they are not ours to trace.
 const SKIP_PATHS = new Set([join('apps', 'server', 'h5p')]);
 
-// A requirement heading looks like: "#### SEC-001 · MUST · S2 · Sanitise SVG files"
+// A requirement heading looks like: "#### SEC-001 · MUST · <session> · Sanitise SVG files"
 const HEADING = /^#### ([A-Z][A-Z0-9]*-\d{3}) · (MUST|SHOULD|COULD) · (S\d) · (.+)$/;
 const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$)|([\\/]e2e[\\/])/;
 

@@ -1,10 +1,11 @@
 /**
- * axe and the keyboard on the views steps 63 and 64 add (D-181, D-182): the «Arkiver» question on an activity's
- * **Deling** tab, «Arkivert» on the start page, and the admin page with its hand-over dialog, in the light theme and
- * with forced colours, at desktop and phone width: no serious or critical violation; each dialog is the browser's own
- * modal, named by its question, and gives focus back to the button that opened it; after a restore on the admin page
- * the focus is on the row's first button, since the pressed one has left the row (D-190); the admin page is refused
- * to an author who is not an admin.
+ * axe and the keyboard on the views that archive, restore and hand over activities (D-181, D-182): the
+ * «Arkiver» (Archive) question on an activity's **Deling** (Sharing) tab, «Arkivert» (Archived) on the start
+ * page, and the admin page with its hand-over dialog, in the light theme and with forced colours, at desktop
+ * and phone width: no serious or critical violation; each dialog is the browser's own modal, named by its
+ * question, and gives focus back to the button that opened it; after a restore on the admin page the focus is
+ * on the row's first button, since the pressed one has left the row (D-190); the admin page is refused to an
+ * author who is not an admin.
  *
  * Spec: UD-030, PROD-016, PROD-017, UD-006, UD-008
  */
@@ -122,7 +123,7 @@ describeA11y('[UD-030] axe and the keyboard on archiving and the admin page', (e
     const page = await openWebPage(context, app.base, '/admin');
     const restore = page.getByRole('button', { name: `Hent fram att «${title}»` });
     await restore.waitFor({ timeout: 30_000 });
-    // Act: the keyboard presses «Hent fram att», which then leaves the row
+    // Act: the keyboard presses «Hent fram att» (Restore), which then leaves the row
     await restore.focus();
     await page.keyboard.press('Enter');
     await restore.waitFor({ state: 'detached', timeout: 30_000 });

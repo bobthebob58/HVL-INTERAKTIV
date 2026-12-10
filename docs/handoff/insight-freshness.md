@@ -4,16 +4,16 @@
 |---|---|
 | **Status** | Built as the default; the alternative is not built. Q24 is open for the owner and ALU |
 | **Requirements** | `INS-001`, `INS-006`, `PROD-010`, `MAPPE-003` |
-| **Decisions to read first** | D-106 and its amendments of 2026-11-04 and 2026-11-05 (periods end at the latest Oslo midnight; the mappe reads the same rows), D-107 (the academic year) |
+| **Decisions to read first** | D-106 and its amendments (periods end at the latest Oslo midnight; the mappe, the teacher's teaching portfolio, reads the same rows), D-107 (the academic year) |
 | **Code to read first** | `apps/server/src/insight/scope/insightPeriod.ts`, `insight/data/insightStatements.ts`, `learningDesign/mappe/storedActivityResults.ts`; tests `apps/server/test/insight/insightPeriodEnd.int.test.ts`, `apps/server/test/learningDesign/mappe/storedResultsBeforeToday.int.test.ts` |
 | **Privacy input** | [docs/privacy/DPIA-INPUT.md](../privacy/DPIA-INPUT.md), residuals R3 and R8 |
 
 ## The problem
 
 Suppressing groups under *k* = 5 protects one view. Two views of the same activity a few minutes apart, where only one
-known learner played in between, show exactly what that learner did (differencing). The step-4 privacy review found
+known learner played in between, show exactly what that learner did (differencing). A privacy review found
 this; D-106's amendment closed it by ending every period at the latest midnight in Oslo, so all views on one day are
-the same and the **Innsikt** tab says «Tal til og med i går».
+the same and the **Innsikt** («Insight») tab says «Tal til og med i går» («Figures up to and including yesterday»).
 
 What remains: two views on consecutive days still differ by one day's learners, and a teacher who wants to see this
 morning's answers before a seminar the same day sees them tomorrow. That is Q24.
@@ -32,7 +32,7 @@ morning's answers before a seminar the same day sees them tomorrow. That is Q24.
   stored statements after it reaches *k*. Test users are not counted (D-102's amendment); learners across 1 August
   are not one learner (D-107), so a cut-off never crosses the academic-year boundary.
 - **Every reader uses the cut-off,** not midnight: the tab, the CSV (`INS-009`), the shortlist and the mappe's results
-  (D-095), or the mappe less insight will difference them again (the step-5 review found exactly that once).
+  (D-095), or the mappe less insight will difference them again (a review of the mappe found exactly that once).
 - **Say so in the UI,** in `nn`, `nb` and `en`: «Tal til og med <tidspunkt>» and why a view has not moved.
 - **Decide first:** an amendment to D-106 (and D-095 for the mappe), the DPIA residuals R3 and R8 rewritten, and the
   privacy notice's text.

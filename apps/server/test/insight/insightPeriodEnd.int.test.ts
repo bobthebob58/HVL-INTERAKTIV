@@ -1,6 +1,6 @@
 /**
- * Integration tests of when an insight view ends and which year it reads, on PostgreSQL (D-106's amendment of
- * 2026-11-04): a statement stored today never changes today's view, so two views minutes apart cannot show what one
+ * Integration tests of when an insight view ends and which year it reads, on PostgreSQL (D-106):
+ * a statement stored today never changes today's view, so two views minutes apart cannot show what one
  * learner did in between; it is in tomorrow's. A view never spans 1 August and reads only its year's rows, so a
  * learner under the old and the new year's key (the portal's 12-hour tail, D-057) counts once.
  *

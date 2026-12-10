@@ -1,14 +1,16 @@
 /**
- * storedResult — stores a gradable root result as the xAPI ingestion would (an `XapiStatement` row of a learner in a
- * Canvas course), so the grade worker, which reads the stored results when it sends, finds it.
+ * storedResult — stores a gradable root result as the xAPI (Experience API) ingestion would (an
+ * `XapiStatement` row of a learner in a Canvas course), so the grade worker, which reads the stored results
+ * when it sends, finds it.
  *
- * Why: D-104's amendment of 2026-11-04 computes a placement's score from the learner's stored gradable results of
+ * Why: the grade worker computes a placement's score (D-104) from the learner's stored gradable results of
  *      the placement's activity in its course; the grade tests therefore store each result before they hand it to
  *      the enqueuer, and the reconcile tests store one without handing it on (a job write that failed).
  * Spec: LTI-012
  * Invariants:
- *   - The row is MultiChoice's root `answered` with a maximum of 4 (D-115's table), in the course
- *     `<platformId>:<contextId>` (D-103), with a fresh statement ID; its fields match the `GradableRow` returned.
+ *   - The row is MultiChoice's root `answered` with a maximum of 4 (the table of each type's gradable root
+ *     result in D-115), in the course `<platformId>:<contextId>` (D-103), with a fresh statement ID; its
+ *     fields match the `GradableRow` returned.
  *   - Rows go with their activity (`onDelete: Cascade`), so a bench that removes its activity removes them.
  * Collaborators: ./gradeBench.ts, ../../../src/xapi/platformContextKey.ts, ../../../src/grades/GradeJobEnqueuer.ts.
  * Tests: apps/server/test/grades/gradeJobReconcile.int.test.ts, apps/server/test/grades/gradeSyncFlood.int.test.ts

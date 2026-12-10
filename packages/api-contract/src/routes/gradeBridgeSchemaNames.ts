@@ -7,8 +7,8 @@
  * Spec: DOC-012, LTI-011, LTI-012
  * Invariants:
  *   - A name is unique across every area and both lists; ../apiSchemaNames.ts refuses a repeated name.
- *   - The names are merged now, so the document describes the shapes before the routes are mounted (as S5's areas
- *     did); the routes join `API_ROUTES` with the server change that mounts them.
+ *   - The names are merged into ../apiSchemaNames.ts and the routes into `API_ROUTES`, so the document describes
+ *     both the shapes and the routes the server mounts.
  * Collaborators: ./gradeBridgeRoutes.ts, ../apiSchemaNames.ts, ../xapi.ts, ../gradeSync.ts.
  * Tests: packages/api-contract/test/gradeBridgeRoutes.test.ts, packages/api-contract/test/openApi.test.ts
  */

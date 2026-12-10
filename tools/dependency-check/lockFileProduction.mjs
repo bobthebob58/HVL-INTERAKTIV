@@ -6,9 +6,9 @@
  *      from the installed tree (`npm query '*'`). There, a copy that no installed package needs is extraneous and
  *      counts as dev. npm leaves such copies behind: when two optional packages are skipped for the platform, what
  *      both depend on stays installed. `npm prune --omit=dev`, which the image build runs (deploy/Dockerfile), goes
- *      by the lock file and keeps such a copy when the lock file lists it without `dev`. On 2026-11-27 that was
- *      @emnapi/runtime 1.11.3, wanted by @img/sharp-wasm32 and by rolldown's wasm32 binding: in the image, and seen
- *      by neither check (D-148).
+ *      by the lock file and keeps such a copy when the lock file lists it without `dev`. One example is
+ *      @emnapi/runtime, wanted by @img/sharp-wasm32 and by rolldown's wasm32 binding: in the image, yet seen by
+ *      neither check without this module (D-148).
  *      UPSTREAM: https://github.com/npm/cli/blob/v11.19.1/workspaces/arborist/lib/node.js (`shouldOmit`: with
  *      `--omit=dev` only a package marked `dev` goes; optional, peer and dev-or-optional ones stay).
  * Spec: NFR-005, SEC-007

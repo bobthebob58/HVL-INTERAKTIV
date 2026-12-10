@@ -3,16 +3,17 @@
  * groups hold 17 learner places with hand-worked figures, beside groups below *k* that must not count; one activity
  * whose only group has 4 learners; and one whose second version would reveal the first's hidden completers.
  *
- * Why: MAPPE-003's Verify is "a 4-learner fixture asserts suppression"; with S6's stored results (D-095) the figures
- *      must come through the real query and the group rules (course, version, semester; D-103, PROD-013, D-106).
- *      Hand-worked for the large activity, over the groups of at least 5 (course A and course C, version 1, autumn
- *      2026), each learner counted once per group as insight's views count them: 17 participants (L01–L12 in A, and
- *      L07–L11 again in C); completed 11 of 17 (A's L01–L06 and C's five), so 65 %; the completers' attempts 2, 2, 2,
- *      2, 2, 1 in A and 2, 2, 2, 2, 2 in C, so the median is 2; the five learners with two scored results (all in A)
- *      change by +40, +20, +40, 0 and +60 points, a mean of +32. Left out: course B (4 learners, all at full marks),
- *      the portal (3), version 2 (4), and spring 2026 in course A (L01 at 0 % and one other learner). In the split
- *      activity insight shows version 2's 9 completers of 15 and hides version 1's 2 of 12, so the mappe shows its 27
- *      participants and hides the rate and the median, which would give those 2 away.
+ * Why: MAPPE-003's Verify is "a 4-learner fixture asserts suppression"; since the results are read from
+ *      stored rows (D-095), the figures must come through the real query and the group rules (course,
+ *      version, semester; D-103, PROD-013, D-106). Hand-worked for the large activity, over the groups of at
+ *      least 5 (course A and course C, version 1, autumn 2026), each learner counted once per group as
+ *      insight's views count them: 17 participants (L01–L12 in A, and L07–L11 again in C); completed 11 of 17
+ *      (A's L01–L06 and C's five), so 65 %; the completers' attempts 2, 2, 2, 2, 2, 1 in A and 2, 2, 2, 2, 2
+ *      in C, so the median is 2; the five learners with two scored results (all in A) change by +40, +20,
+ *      +40, 0 and +60 points, a mean of +32. Left out: course B (4 learners, all at full marks), the portal
+ *      (3), version 2 (4), and spring 2026 in course A (L01 at 0 % and one other learner). In the split
+ *      activity insight shows version 2's 9 completers of 15 and hides version 1's 2 of 12, so the mappe
+ *      shows its 27 participants and hides the rate and the median, which would give those 2 away.
  * Spec: MAPPE-003, MAPPE-002
  * Tests: apps/server/test/learningDesign/mappe/storedActivityResults.int.test.ts
  */
@@ -34,7 +35,7 @@ interface Row {
   readonly version?: number;
   /** When it was stored; autumn 2026 when omitted. */
   readonly at?: Date;
-  /** Canvas's Student View test student (D-102's amendment of 2026-11-04); a real learner when omitted. */
+  /** Canvas's Student View test student (D-102), marked as such; a real learner when omitted. */
   readonly testUser?: boolean;
   /** The year of the learner's key; the academic year of the stored time when omitted (D-107, D-057). */
   readonly academicYear?: number;

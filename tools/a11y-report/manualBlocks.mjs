@@ -4,7 +4,7 @@
  *
  * Why: UD-040's verdicts, the assistive-technology runs and the cognitive review are HVL's evaluation; a generator
  *      that rewrote them would destroy that work. So it stops on anything it cannot read for certain instead of
- *      dropping or guessing text (D-079 amendment of 2026-11-05).
+ *      dropping or guessing text (D-079).
  * Spec: UD-040, UD-031
  * Invariants:
  *   - A block's text is copied byte for byte, including its first and last line breaks.
@@ -13,7 +13,7 @@
  *     used twice.
  *   - A criterion block (`sc-<number>`) has exactly one line `**Verdict:** <verdict>` with one of VERDICTS. A verdict
  *     other than *Not yet determined* needs the line `**Evaluated by HVL:**` beginning with its date (YYYY-MM-DD),
- *     so no verdict stands without a dated HVL evaluation (D-079 amendment of the S6 step 6 review). Nothing else
+ *     so no verdict stands without a dated HVL evaluation (D-079). Nothing else
  *     is read from any block.
  *   - A seeded block says *Not yet determined* and *Not yet tested by HVL*; it carries no date, because nobody has
  *     tested anything yet.

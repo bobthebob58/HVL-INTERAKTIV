@@ -1,5 +1,5 @@
 /**
- * Tests for the PDF renderer's time limit (D-096 W6a and S5 review amendments) with a stand-in browser that stalls:
+ * Tests for the PDF renderer's time limit (D-096) with a stand-in browser that stalls:
  * one limit covers opening the context and printing, so a browser that never opens a context still gets an answer
  * (503 `hvl:pdf-unavailable`) and frees both slots; a context that opens late is closed; a browser that does not
  * open or close a context in time is replaced on the next export; and an export that is only slow to print keeps it.

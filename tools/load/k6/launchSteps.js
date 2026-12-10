@@ -4,8 +4,8 @@
  * `POST /lti/launch` and ltijs's second post with the recovered state, then `/lti/play?ltik=…` with every script and
  * stylesheet it names, fetched like a browser with an empty cache.
  *
- * Why: NFR-001's "becomes interactive in ≤ 3 s" starts when the learner's browser reaches the tool; D-114's load
- *      amendment of 2026-11-05 measures from the tool's `/lti/login` to the last script or stylesheet, less the
+ * Why: NFR-001's "becomes interactive in ≤ 3 s" starts when the learner's browser reaches the tool, so
+ *      the run measures (D-114) from the tool's `/lti/login` to the last script or stylesheet, less the
  *      mock Canvas's answer, which a real Canvas gives in its own time. The steps are those of
  *      apps/server/test/support/ltiLaunchDriver.ts.
  * Spec: NFR-001, LTI-003

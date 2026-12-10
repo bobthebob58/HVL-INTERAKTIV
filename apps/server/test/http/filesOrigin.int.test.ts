@@ -1,7 +1,7 @@
 /**
  * Integration tests of the files origin on the whole app (`createApp`): the Canvas player points H5P at it, it serves
  * a player's file with `SEC-004`'s headers and nothing else, the app origin never serves the same URL, a grant expires
- * and opens only its own activity's files, and no cookie is read or set there (D-110 amendment of 2026-11-05).
+ * and opens only its own activity's files, and no cookie is read or set there (D-110).
  *
  * Spec: SEC-004, H5P-007, NFR-006
  */

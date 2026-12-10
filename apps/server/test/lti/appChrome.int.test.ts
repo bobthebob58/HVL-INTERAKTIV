@@ -2,7 +2,7 @@
  * Integration tests for launches when the web app runs: ltijs lands on the chrome page `/app/play`, which reaches the
  * web app with the launch facts and without the ltik or any credential; an invalid ltik never reaches it; and `/` is
  * the web app's start page; an H5P page opened on its own goes to its chrome page; and the server's own pages show
- * Hjelp, except inside our own chrome. The web app is a stub that records what it received.
+ * «Hjelp» (Help), except inside our own chrome. The web app is a stub that records what it received.
  *
  * Spec: LTI-006, LTI-003, DATA-006, UD-013, D-067
  */

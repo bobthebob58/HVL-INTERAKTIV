@@ -1,6 +1,6 @@
 /**
- * Integration tests for data-subject export and refusals on PostgreSQL (DATA-008 as D-108 and its amendment of
- * 2026-11-04 build it): an export finds a learner's rows in two academic years under both pseudonym variants and
+ * Integration tests for data-subject export and refusals on PostgreSQL (DATA-008 as D-108
+ * builds it): an export finds a learner's rows in two academic years under both pseudonym variants and
  * nothing of another learner, leaves out the encrypted sub and every identifier the request gave, and is audited with
  * the operator and counts under a random request ID; a non-admin is refused before any learner row is read; without
  * pseudonym secrets nothing runs.

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Checks the pilot's problem reporting on GitHub (D-101's amendment of 2026-11-05): the two issue forms in
+Checks the pilot's problem reporting on GitHub (D-101's amendment on problem reporting for the pilot): the two issue forms in
 `.github/ISSUE_TEMPLATE/` (`feil.yml`, a fault; `uu-barriere.yml`, an accessibility barrier), the chooser's
 `config.yml` and the label list `.github/labels.yml`. GitHub checks a form only when someone opens it and leaves off
 any label that does not exist, so a broken form would only be noticed by a tester. These tests notice it first.

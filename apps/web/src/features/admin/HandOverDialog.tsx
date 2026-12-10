@@ -3,7 +3,8 @@
  * search and gives the activity to the person chosen.
  *
  * Why: when a teacher leaves HVL, an admin gives their activities to a colleague (PROD-017, D-182, Q27). The
- *      previous owner loses access, as the owner chose, so the dialog says so before anyone is chosen.
+ *      previous owner loses access and is not kept as a co-author (D-182), so the dialog says so before
+ *      anyone is chosen.
  * Spec: PROD-017, UD-006
  * Invariants:
  *   - Only findable HVL staff can be found (the admin people search, D-090); the server checks again and refuses the

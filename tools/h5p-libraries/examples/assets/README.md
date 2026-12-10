@@ -1,7 +1,7 @@
 # Example assets
 
-Media files the example activities in `../` use. They are our own (no third-party material), made on
-2026-10-23 with Chromium through Playwright:
+Media files the example activities in `../` use. They are our own (no third-party material), made
+with Chromium through Playwright:
 
 | File | What it shows | How it was made |
 |---|---|---|

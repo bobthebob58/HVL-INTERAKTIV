@@ -1,6 +1,6 @@
 /**
  * Tests that the pilot's issue forms ask for what a fix needs, give each severity its label, and keep personal data
- * out of issues (D-101's amendment of 2026-11-05, problem reporting).
+ * out of issues (D-101, problem reporting).
  *
  * Spec: NFR-004, NFR-003, DATA-010, DATA-009, UD-031, PROD-002
  */

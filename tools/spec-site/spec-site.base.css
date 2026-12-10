@@ -10,7 +10,7 @@
  *   - Text pairs are ≥ 5 : 1 in both themes (checked when the palette was chosen; brand Sjøgrønn is
  *     decoration only).
  * Collaborators: inlined by buildSpecSite.mjs together with spec-site.components.css.
- * Tests: axe run on the published page (Session 4 adds it to CI).
+ * Tests: none; no automated test or CI job runs axe on the spec site.
  */
 
 /* Layout: masthead across the top, sticky contents rail on the left, one reading column. */

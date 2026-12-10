@@ -1,5 +1,6 @@
 /**
- * Tests of the edges of the papers' pointers to a file and line that the reviews of step 75 found (D-194): a move
+ * Tests of the edges of the papers' pointers to a file and line that a line-based record can get wrong
+ * (D-194): a move
  * that would land on lines another pointer still names; a new pointer that shares a stale pointer's lines; a text
  * that is in two places; lines added inside a range; a pointed-at file that is renamed; a pointer at an empty
  * line or past the file's end; a record that cannot be read; and that `pointers:fix` writes only what it changed.

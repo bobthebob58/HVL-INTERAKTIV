@@ -3,7 +3,7 @@
  * mock Canvas pointed at it, the ten real content types, the QuestionSet example published, and one Canvas launch
  * address per learner written to a file for k6 (tools/load/).
  *
- * Why: NFR-001 measures one application node under 200 learners. D-114's load amendment of 2026-11-05 builds that
+ * Why: NFR-001 measures one application node under 200 learners. The bench (D-114) builds that
  *      node from the test bed's code (./appTestbed.ts's app, the D-078 packages through the seed path), in a database
  *      of its own (./loadDatabase.ts), so a run never adds rows to the shared development database.
  * Spec: NFR-001

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **For** | HVL's bachelor students and TeCopp, against ALU's Canvas test instance; never a course with real students |
-| **Decisions** | D-101 and its amendment of 2026-11-05; the facts it confirms come from D-049 (the mocks), D-050, D-051, D-061, D-063, D-102, D-104, D-105, D-201 |
+| **Decisions** | D-101 and its amendment on the hand-off index, the live-contract seam and this checklist; the facts it confirms come from D-049 (the mocks), D-050, D-051, D-061, D-063, D-102, D-104, D-105, D-201 |
 | **Reference** | [docs/reference/canvas-platform-values.md](../reference/canvas-platform-values.md) (the values and their sources; §10 lists what only TeCopp can tell) |
 | **Automated half** | [apps/server/live/](../../apps/server/live/README.md), run in step H |
 | **Questions it answers** | Q3, Q4, Q8, Q13; the *(verify)* marks of spec 02 and of `tools/mock-platform` |

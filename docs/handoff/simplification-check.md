@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Planned as S6's step 10 "if time allows; otherwise carried to the pilot list" (PROGRESS). S6 did not reach it: it is an open item of S6 in PROGRESS («Light simplification check before the pilot», unticked) |
-| **Owner decisions** | 2026-10-24 and 2026-10-25 (the S4+ pass and its method); PROGRESS, S6 step 10 |
-| **Precedent** | The S4+ pass: 59 changes, 569 lines shorter, every test kept, two independent skeptics per proposal, the S4 gate green again (PROGRESS, «S4+») |
+| **Status** | Not done. It is an open item in PROGRESS.md («Light simplification check before the pilot», unticked), meant for before the pilot or else for the pilot's list |
+| **Where it is decided** | PROGRESS.md: the open item above, and the earlier whole-code-base simplification pass whose method it repeats |
+| **Precedent** | The earlier whole-code-base simplification pass: 59 changes, 569 lines shorter, every test kept, two independent skeptics per proposal, the gate green again on commit `0cda63a` (PROGRESS.md, «Whole-code-base simplification») |
 
 ## Why it fits your project
 
@@ -14,7 +14,7 @@ overlong names, boilerplate copied between files, abstractions with one user, an
 because different agents wrote them. Finding them is a code review; telling them apart from code that is unusual
 because it is right is the hard part.
 
-## Method (as the owner decided)
+## Method
 
 1. **Propose,** one change at a time, with the file, the lines and the reason. No behaviour change: the public
    behaviour, the API, the logs and the stored data stay the same.
@@ -34,7 +34,7 @@ follow instead. Examples you will meet:
 - H5P and Lumi workarounds (`UPSTREAM:` tags; D-080's run-time accessibility repairs, D-111's language overlay).
 - Timing guards in the browser tests and the editor's save readiness (D-113's red-`main` fix).
 - The materialized CTE in the grade worker's claim, which looks like an over-complicated `UPDATE … WHERE id IN (…)`
-  and is there because PostgreSQL may rescan the subquery (PROGRESS, S6 step 3).
+  and is there because PostgreSQL may rescan the subquery (PROGRESS.md records the test that failed without it).
 - Suppression code that hides more than *k* seems to require (D-106's amendments).
 
 ## How to record it

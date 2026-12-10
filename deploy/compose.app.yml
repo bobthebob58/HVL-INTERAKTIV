@@ -3,7 +3,7 @@
 #
 # Why:   NFR-007 asks for compose files for local and staging use, with a smoke test. The app's stack is a file of its
 #        own, not a profile in ../docker-compose.yml, whose test services publish 5432, 6379 and 5000 and start with
-#        any profile (D-110, probe P3; SPEC-DEVIATION: D-110, the file name only).
+#        any profile (D-110; SPEC-DEVIATION: D-110, the file name only).
 # Spec:  NFR-007, MAPPE-004, H5P-003, SEC-006, SEC-004, NFR-002
 # Tests: tools/deploy-check/test/deployFiles.test.mjs (digests, ports, hardening, no secrets in the file),
 #        tools/deploy-check/test/resourceRules.test.mjs (restart rule, memory limit, health check) and
@@ -21,7 +21,7 @@
 #     S3 and public URLs. Staging runs the same image with NODE_ENV=production, TLS endpoints and D-109's two
 #     database URLs (docs/ops/docker.md).
 #   - Uploads are scanned as in production: CLAMAV_HOST names the stack's clamd and the app starts only when clamd is
-#     healthy (SEC-006, D-110 integration amendment). Its signatures are the image's own (freshclam off); HVL runs
+#     healthy (SEC-006, D-110). Its signatures are the image's own (freshclam off); HVL runs
 #     its own clamd with updates (docs/ops/clamav.md). The files origin is files.localhost (SEC-004).
 #   - The app comes back after it stops (`restart: unless-stopped`) and has a memory limit with no swap beyond it;
 #     the steps that run once (buckets, migrate, seed) have no restart rule (NFR-002, D-134; the budget is in
@@ -40,7 +40,7 @@ x-app-env: &app-env
   S3_ENDPOINT: http://s3:5000
   S3_ACCESS_KEY_ID: ${HVLI_S3_ACCESS_KEY_ID:?}
   S3_SECRET_ACCESS_KEY: ${HVLI_S3_SECRET_ACCESS_KEY:?}
-  # WHY: a host name, not an IP address, so the files origin is files.localhost (D-110 files-origin amendment).
+  # WHY: a host name, not an IP address, so the files origin is files.localhost (D-110).
   PUBLIC_BASE_URL: http://localhost:${HVLI_APP_PORT:-18080}
   WEB_APP: prod
   PSEUDONYM_SECRETS: ${PSEUDONYM_SECRETS:?}
@@ -98,7 +98,7 @@ services:
       interval: 2s
       retries: 30
 
-  # ClamAV 1.4.6 by digest, as the ClamAV amendment of D-110 measured it; not published. freshclam is off: the
+  # ClamAV 1.4.6, pinned by digest as every image is (D-110); not published. freshclam is off: the
   # stack is local, and its smoke needs only the image's own signatures (EICAR among them).
   clamav:
     image: clamav/clamav:1.4@sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052
@@ -106,7 +106,7 @@ services:
       CLAMAV_NO_FRESHCLAMD: 'true'
       CLAMAV_NO_MILTERD: 'true'
       # SECURITY: a file clamd cannot scan in full (over a limit, or encrypted) is a finding, never "OK", as HVL's
-      # clamd must be set up too; the image writes CLAMD_CONF_* into clamd.conf (D-110, step 7).
+      # clamd must be set up too; the image writes CLAMD_CONF_* into clamd.conf (D-110).
       CLAMD_CONF_AlertExceedsMax: 'yes'
       CLAMD_CONF_AlertEncrypted: 'yes'
     healthcheck:
@@ -148,7 +148,7 @@ services:
   app:
     <<: *hardened
     # WHY: Chromium's sandbox chroots into /proc/self/fdinfo after it creates its namespaces, which needs
-    # CAP_SYS_CHROOT in the container's bounding set; without it the launch fails (smoke test, 2026-11-05). Only this
+    # CAP_SYS_CHROOT in the container's bounding set; without it Chromium fails to launch. Only this
     # one capability comes back, and only for the app, which prints the PDF.
     cap_add: [SYS_CHROOT]
     # WHY: after a fault nothing handled the server ends its process (D-133); this starts it again. A stop by hand
@@ -165,7 +165,7 @@ services:
       - /tmp:size=512m,mode=1777
       - /home/hvli:size=64m,uid=10001,gid=10001,mode=0700
       - /app/apps/web/.next/cache:size=64m,uid=10001,gid=10001
-    # WHY: a server that no longer answers must lose its "healthy" mark soon, because whatever routes requests to
+    # WHY: a server that stops answering must lose its "healthy" mark soon, as whatever routes requests to
     # it goes by that mark. The request gives up after 2.5 seconds and Docker ends a try after 3; three failed
     # tries in a row, 5 seconds apart, make the app unhealthy after about 25 seconds. Failed tries during the start
     # period do not count (D-144). Docker alone does not restart an unhealthy container (docs/ops/docker.md).

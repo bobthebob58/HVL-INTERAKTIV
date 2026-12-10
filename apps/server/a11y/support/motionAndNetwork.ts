@@ -20,7 +20,7 @@
  *     `blob:` and `about:` addresses are not requests to anyone.
  *   - A request the Content Security Policy refuses never reaches the network and is logged as refused.
  *   - First-party means the tool's origin or its files origin, where the player's uploaded files come from: both are
- *     ours (D-012, D-110 amendment of 2026-11-05); every other origin is a third party.
+ *     ours (D-012, D-110); every other origin is a third party.
  * Collaborators: the suites that use it (see Tests).
  * Tests: apps/server/a11y/reflowAndMotion.a11y.test.ts (with a control that must record motion),
  *   apps/server/a11y/firstParty.a11y.test.ts
