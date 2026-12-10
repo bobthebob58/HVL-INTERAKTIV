@@ -7,7 +7,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { LibraryManager, fsImplementations } from '@lumieducation/h5p-server';
 import { SemanticsEnforcer } from '../../../src/h5p/lumiInternals.js';
 import { SubContentPolicy } from '../../../src/h5p/semantics/SubContentPolicy.js';
-import { removeDragQuestion } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { removeExcludedChoices } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { removeSyntheticLibraryDirs, syntheticLibraryDir } from '../../support/syntheticLibraries.js';
 
 afterAll(removeSyntheticLibraryDirs);
@@ -40,7 +40,7 @@ const manager = (alter = true) =>
   new LibraryManager(
     new fsImplementations.FileLibraryStorage(syntheticLibraryDir(LIBRARIES)),
     undefined,
-    alter ? removeDragQuestion : undefined,
+    alter ? removeExcludedChoices : undefined,
   );
 
 const question = (library: string, answers: string[] = ['ok'], title = 'Q') => ({

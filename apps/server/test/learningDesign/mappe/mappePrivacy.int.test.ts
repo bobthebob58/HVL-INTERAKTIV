@@ -12,7 +12,7 @@ import type {
   ActivityResultsSource,
   LearnerAttemptSummary,
 } from '../../../src/learningDesign/mappe/activityResults.js';
-import { MappeRenderer } from '../../../src/learningDesign/mappe/MappeRenderer.js';
+import { MappeService } from '../../../src/learningDesign/mappe/MappeService.js';
 import { minimumGroupSize } from '../../../src/privacy/minimumGroupSize.js';
 import { openApiTestbed, type TestPrincipal } from '../../support/apiTestbed.js';
 import { studioContentWithMappe } from '../../support/mappeFixture.js';
@@ -44,7 +44,7 @@ describeWithServices('[MAPPE-003] privacy in the pedagogisk mappe', () => {
     learnerSummaries: async (ids) => new Map(ids.map((id) => [id, groups.get(id) ?? []])),
   };
   const renderer = () =>
-    new MappeRenderer({
+    new MappeService({
       db: readOnly(tb.db, writes),
       content,
       validator: () => [],

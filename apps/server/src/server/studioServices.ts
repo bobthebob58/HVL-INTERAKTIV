@@ -12,7 +12,7 @@
  *   - Built once per app, so every route shares one instance of each service (the PDF renderer's one browser and
  *     its concurrency limit are per process, D-096).
  *   - The duplicator saves through the same editor and reads the same activity facts as the H5P routes, so
- *     `duplicateRules` and the editor's paste-source guard decide alike (D-092).
+ *     `duplicateRules` and the editor's saved-file-path guard decide alike (D-092).
  *   - Building contacts nothing: no query, no Redis command, no browser start (the PDF renderer starts its browser
  *     on the first export, D-096).
  *   - `content` is the frozen object `loadStudioContent` returned at start-up; nothing here reads `content/` again.
@@ -21,7 +21,7 @@
  *   ../learningDesign/http/studioRouteDeps.ts, ../learningDesign/content/loadStudioContent.ts,
  *   ../learningDesign/collaboration/ContentDuplicator.ts, ../learningDesign/patterns/PatternCreator.ts,
  *   ../learningDesign/metadata/LearningDesignStore.ts, ../learningDesign/collaboration/PeopleDirectory.ts,
- *   ../learningDesign/mappe/MappeRenderer.ts, ../learningDesign/mappe/storedActivityResults.ts,
+ *   ../learningDesign/mappe/MappeService.ts, ../learningDesign/mappe/storedActivityResults.ts,
  *   ../learningDesign/mappe/pdf/PdfRenderer.ts, ../privacy/minimumGroupSize.ts.
  * Tests: apps/server/test/server/studioServices.test.ts
  */
@@ -37,7 +37,7 @@ import { PeopleDirectory } from '../learningDesign/collaboration/PeopleDirectory
 import type { StudioContent } from '../learningDesign/content/loadStudioContent.js';
 import { createStudioRouteLimits, type StudioRouteLimits } from '../learningDesign/http/studioRouteLimits.js';
 import { LearningDesignStore } from '../learningDesign/metadata/LearningDesignStore.js';
-import { MappeRenderer } from '../learningDesign/mappe/MappeRenderer.js';
+import { MappeService } from '../learningDesign/mappe/MappeService.js';
 import { PdfRenderer } from '../learningDesign/mappe/pdf/PdfRenderer.js';
 import { StoredActivityResults } from '../learningDesign/mappe/storedActivityResults.js';
 import { PatternCreator } from '../learningDesign/patterns/PatternCreator.js';
@@ -88,8 +88,11 @@ export interface StudioServices {
   readonly learningDesignStore: LearningDesignStore;
   /** Finds HVL staff who may be co-authors, rate-limited per person, and says who may be added (D-090). */
   readonly peopleDirectory: PeopleDirectory;
-  /** Renders the pedagogisk mappe as Markdown, with the minimum group size applied (D-094, D-095). */
-  readonly mappeRenderer: MappeRenderer;
+  /**
+   * The mappe's service: the activities to pick, the criteria sets and the pedagogisk mappe as Markdown, with the
+   * minimum group size applied (D-094, D-095).
+   */
+  readonly mappeService: MappeService;
   /** Prints the mappe's HTML as a tagged PDF in a shared, lazily started Chromium (D-096). */
   readonly pdfRenderer: PdfRenderer;
   /** How often one person may create from a pattern, open the planner and make a mappe (D-128). */
@@ -135,7 +138,7 @@ export function createStudioServices(inputs: StudioServiceInputs): StudioService
     // PRIVACY: an exact Feide-ID search hashes the query with the login's own key ring (D-090, D-055).
     peopleDirectory: new PeopleDirectory({ db, hasher: inputs.hasher, redis: inputs.redis }),
     // PRIVACY: the mappe reads the stored learning data, from groups of at least k learners only (D-095).
-    mappeRenderer: new MappeRenderer({
+    mappeService: new MappeService({
       db,
       content: inputs.studioContent,
       validator: inputs.publishing.validator,

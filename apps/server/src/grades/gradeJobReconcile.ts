@@ -17,7 +17,7 @@
  *   - A reopened job is as the enqueuer leaves one: pending and due now, attempts, `terminalAt`, `succeededAt` and
  *     `lastError` reset, `createdAt` now (its new 24 hours), and the newest such result's attempt, score and time,
  *     so it is not reopened again for the same result.
- *   - Gradable as ../xapi/xapiRootTests.ts's `isGradableResult` says, as in ./storedResultScores.ts; a placement's
+ *   - Gradable as ../xapi/xapiRootRules.ts's `isGradableResult` says, as in ./storedResultScores.ts; a placement's
  *     course is matched as D-103 stores it, `<platformId>:<contextId>`.
  *   - PRIVACY: returns a count only.
  * Collaborators: ./gradeSyncRun.ts (runs it before claiming), ./gradeJobUpsert.ts, ./storedResultScores.ts.

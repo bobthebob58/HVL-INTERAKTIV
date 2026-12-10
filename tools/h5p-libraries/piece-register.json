@@ -2,7 +2,7 @@
   "$comment": [
     "The pieces each of the six types that hold pieces offers, at its newest installed version, and what HVL does with each (D-204, H5P-002).",
     "tested: installed, and played in that type's seed example or named under tests; untested: installed, not yet tested as a piece;",
-    "notInstalled: named by the type, not in the seed; refused: in EXCLUDED_SUB_CONTENT (apps/server/src/h5p/semantics/removeDragQuestion.ts).",
+    "notInstalled: named by the type, not in the seed; refused: in EXCLUDED_SUB_CONTENT (apps/server/src/h5p/semantics/excludedEditorChoices.ts).",
     "seedAdditions: pieces the fetch command adds to that type's seed package (tools/h5p-libraries/pieceRegister.mjs).",
     "apps/server/test/h5p/semantics/pieceRegister.test.ts fails on any difference from the seed packages. Review this file before an administrator imports a package."
   ],

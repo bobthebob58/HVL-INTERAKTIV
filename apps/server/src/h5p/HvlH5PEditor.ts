@@ -13,9 +13,9 @@
  * Invariants:
  *   - The content-type list holds only installed members of the ten (all four Lumi paths that return it).
  *   - Save order (./editorSaveSteps.ts): permission and main library → stored files → sub-content policy →
- *     paste-source guard → learner-state check (409 for an unconfirmed structural edit while others have state) →
- *     Lumi's save, whose first parameter write also resets the state and raises the version of a structural edit
- *     in one transaction (D-093) → delete dropped files as the author. Both save methods take
+ *     saved-file-path guard → learner-state check (409 for an unconfirmed structural edit while others have
+ *     state) → Lumi's save, whose first parameter write also resets the state and raises the version of a
+ *     structural edit in one transaction (D-093) → delete dropped files as the author. Both save methods take
  *     the author's `SaveChoice`; any other save keeps every state row, and a changed answer key raises the version.
  *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
  *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
@@ -23,7 +23,7 @@
  *   - Hub install and Content Hub download are refused for everyone.
  * Collaborators: ./HvlTop10ContentTypeFilter.ts, ./editorSaveSteps.ts, ./permissionCheckedExporter.ts,
  *   ./libraries/*, ../security/zipEntryGuard.ts; built only by ./H5pEditorFactory.ts.
- * Tests: apps/server/test/h5p/HvlH5PEditor*.test.ts, apps/server/test/h5p/pasteSourceGuard.int.test.ts,
+ * Tests: apps/server/test/h5p/HvlH5PEditor*.test.ts, apps/server/test/h5p/savedFilePathGuard.int.test.ts,
  *   apps/server/test/h5p/libraries/librarySecretImport.int.test.ts (the build-secret scan of an admin's import),
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts
  */

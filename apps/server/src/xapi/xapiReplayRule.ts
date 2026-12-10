@@ -15,11 +15,11 @@
  *   - Only root `completed` can be a replay; a root `answered` (MultiChoice, Blanks, DragText) never is.
  *   - BranchingScenario is exempt: an end screen is reached by navigation alone (D-115); the caller decides that.
  *   - The state is fed in time order: first the stored rows of the batch's page loads, then each planned row.
- * Collaborators: ./xapiRootTests.ts (`isStoredRootResult`), ./xapiBatchPlan.ts, ./XapiStatementStore.ts (reads the
+ * Collaborators: ./xapiRootRules.ts (`isStoredRootResult`), ./xapiBatchPlan.ts, ./XapiStatementStore.ts (reads the
  *   history).
  * Tests: apps/server/test/xapi/xapiBatchPlan.test.ts, apps/server/test/xapi/xapiReplayRule.test.ts
  */
-import { isStoredRootResult } from './xapiRootTests.js';
+import { isStoredRootResult } from './xapiRootRules.js';
 
 /** The fields of a stored or planned statement the rule reads. */
 export interface ReplayFacts {

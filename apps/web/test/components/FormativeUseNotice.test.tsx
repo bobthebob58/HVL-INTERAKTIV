@@ -11,7 +11,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ApiAuthProvider } from '../../src/api/ApiAuthContext';
 import type { ApiAuth } from '../../src/api/apiRequest';
-import { Notice, NOTICE_VERSIONS } from '../../src/components/Notice';
+import { FormativeUseNotice, NOTICE_VERSIONS } from '../../src/components/FormativeUseNotice';
 import { LocaleProvider } from '../../src/i18n/LocaleContext';
 import type { Locale } from '../../src/i18n/translate';
 import { errorBody, fakeFetch } from '../support/fakeFetch';
@@ -25,7 +25,7 @@ const show = (auth: ApiAuth = { kind: 'portal', csrfToken: 'csrf-1' }, locale: L
   render(
     <LocaleProvider locale={locale}>
       <ApiAuthProvider auth={auth}>
-        <Notice />
+        <FormativeUseNotice />
       </ApiAuthProvider>
     </LocaleProvider>,
   );
@@ -130,10 +130,10 @@ describe('[PROD-011] the formative-use notice', () => {
         <main tabIndex={-1}>
           {host === 'tabpanel' ? (
             <div role="tabpanel" tabIndex={0} aria-label="Rediger">
-              <Notice />
+              <FormativeUseNotice />
             </div>
           ) : (
-            <Notice />
+            <FormativeUseNotice />
           )}
         </main>
       </ApiAuthProvider>,

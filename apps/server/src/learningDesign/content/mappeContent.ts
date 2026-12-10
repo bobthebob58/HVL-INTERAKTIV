@@ -3,7 +3,8 @@
  * `content/mappe/criteria.{nn,nb,en}.yaml`, checked and merged (D-094).
  *
  * Why: the portfolio's headings and criteria live in files ALU edits without code (MAPPE-002, D-082).
- *      `loadStudioContent` calls this loader, and the mappe renderer (../mappe/) reads only what it returns.
+ *      `loadStudioContent` calls this loader, and the mappe's service (../mappe/MappeService.ts) reads only what it
+ *      returns.
  * Spec: MAPPE-002
  * Invariants:
  *   - The mappe is optional until it is written: all six files absent is "no portfolio yet" (`portfolio` undefined;

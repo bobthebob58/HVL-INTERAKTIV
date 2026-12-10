@@ -6,8 +6,8 @@
  *      clone as a new activity. These tests pin what Lumi then does: the references it finds (nested ones too), how
  *      it renames and stores copies, how new uploads in the same save are stored (D-093's save as a copy), and what
  *      it does, silently, when it cannot copy a file. The probe also found that Lumi saves a paste from a source the
- *      saver may not View with the path emptied, and half-saves a `#tmp` paste path; the editor's paste-source guard
- *      now refuses both before Lumi writes anything (apps/server/test/h5p/pasteSourceGuard.int.test.ts).
+ *      saver may not View with the path emptied, and half-saves a `#tmp` paste path; the editor's check of a save's
+ *      file paths refuses both before Lumi writes anything (apps/server/test/h5p/savedFilePathGuard.int.test.ts).
  * Spec: PROD-007
  * Invariants: every activity is owned by a bench author, so `bench.close()` removes its rows and the bucket.
  * Collaborators: ./duplicateFilesBench.ts, ./duplicateFilesPasteSource.ts, ../../support/realPackages.ts.

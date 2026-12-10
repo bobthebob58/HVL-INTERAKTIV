@@ -1,5 +1,5 @@
 /**
- * mappeRenderBench — renders the fixture's pedagogisk mappe without a database, the way `MappeRenderer.render` does:
+ * mappeRenderBench — renders the fixture's pedagogisk mappe without a database, the way `MappeService.render` does:
  * activities as the source module reads them, the reader's guide and references blocks, the view, and both renders.
  *
  * Why: the renderer's rules (the criteria set's texts, the word count without the blocks, the escaping of authors'
@@ -7,7 +7,7 @@
  *      exact, and the integration tests check the same path through the routes (MAPPE-001, MAPPE-002).
  * Spec: MAPPE-002
  * Invariants:
- *   - Uses the server's own modules in the order `MappeRenderer` uses them; only the rows are made up here.
+ *   - Uses the server's own modules in the order `MappeService` uses them; only the rows are made up here.
  * Collaborators: ../../../src/learningDesign/mappe/ (the modules under test), ../../support/mappeFixture.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeRender.test.ts, apps/server/test/learningDesign/mappe/mappeView.test.ts
  */

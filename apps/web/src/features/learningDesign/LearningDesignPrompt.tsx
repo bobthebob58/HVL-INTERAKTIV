@@ -22,7 +22,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useApiAuth } from '../../api/ApiAuthContext';
 import { getLearningDesign } from '../../api/learningDesignApi';
-import { INFO_ICON } from '../../components/Notice';
+import { INFO_ICON } from '../../components/infoIcon';
 import { activityPath } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t, type MessageKey } from '../../i18n/translate';

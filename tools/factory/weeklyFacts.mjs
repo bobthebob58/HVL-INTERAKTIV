@@ -13,7 +13,7 @@
  *   - Each repository's tags are asked for once, and serve both the newer releases and the proof of the pins.
  *   - Reads files under the repository's root only; writes nothing.
  * Collaborators: ./exceptionDates.mjs, ./operationsCalendar.mjs, ./mainRules.mjs, ./upstreamPins.mjs,
- *   ./upstreamReleases.mjs, ./pinnedCommits.mjs, ./upstreamDrafts.mjs, ./cli.mjs; ./monthlyRun.mjs uses `readAll`
+ *   ./upstreamReleases.mjs, ./pinnedCommits.mjs, ./upstreamDrafts.mjs, ./weeklyCli.mjs; ./monthlyRun.mjs uses `readAll`
  *   (D-187).
  * Tests: tools/factory/test/weeklyReport.test.mjs, tools/factory/test/monthlyReport.test.mjs
  */

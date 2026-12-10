@@ -24,7 +24,7 @@
  *     those of the learners with at least one, hidden when fewer than *k* have one.
  *   - The change is the mean of (last − first) in percentage points over the learners with both scores (two or more
  *     scored results), hidden when fewer than *k* learners have both.
- * Collaborators: ./MappeRenderer.ts, ./mappeActivityView.ts, ./storedActivityResults.ts (the source),
+ * Collaborators: ./MappeService.ts, ./mappeActivityView.ts, ./storedActivityResults.ts (the source),
  *   ../../privacy/minimumGroupSize.ts, ../../insight/suppression/insightCells.ts (`isShowableCount`).
  * Tests: apps/server/test/learningDesign/mappe/activityResults.test.ts
  */

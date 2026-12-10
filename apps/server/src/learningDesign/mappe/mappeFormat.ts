@@ -10,7 +10,7 @@
  * Invariants:
  *   - Dates are in HVL's time zone (Europe/Oslo); Nynorsk falls back to Bokmål formats where ICU lacks Nynorsk.
  *   - Pure: no clock is read here; the caller passes every date.
- * Collaborators: ./mappeActivityView.ts, ./mappeView.ts, ./MappeRenderer.ts.
+ * Collaborators: ./mappeActivityView.ts, ./mappeView.ts, ./MappeService.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeView.test.ts
  */
 import type { Locale } from '../../i18n/translate.js';

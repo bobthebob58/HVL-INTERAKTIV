@@ -9,7 +9,7 @@
  * Invariants:
  *   - owner: the repository owner credited with a decision or a request; see ./buildHistoryOwner.mjs.
  *   - session: a build session label, or the word session or milestone with its number; see
- *     ./buildHistorySessions.mjs, and ./buildHistoryStorage.mjs for the label shared with the storage service.
+ *     ./buildHistorySessions.mjs, and ./buildHistoryS3Label.mjs for the label shared with the storage service.
  *   - step: a build step number, or a count of the build's steps; see ./buildHistorySteps.mjs.
  *   - pull-request: a pull request of this project, by its words, a bare number in a document, or a link to this
  *     repository's pull request; see ./buildHistoryPullRequests.mjs.
@@ -30,7 +30,7 @@
  *   ./buildHistoryAllowance.mjs (labels in messages), ./buildHistoryScan.mjs (the caller).
  * Tests: tools/doc-lint/test/buildHistoryForms.test.mjs, tools/doc-lint/test/buildHistoryLinks.test.mjs,
  *   tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistorySteps.test.mjs,
- *   tools/doc-lint/test/buildHistoryStorage.test.mjs, tools/doc-lint/test/buildHistoryOwner.test.mjs,
+ *   tools/doc-lint/test/buildHistoryS3Label.test.mjs, tools/doc-lint/test/buildHistoryOwner.test.mjs,
  *   tools/doc-lint/test/buildHistoryOwnerVerbs.test.mjs, tools/doc-lint/test/buildHistoryOwnerActed.test.mjs,
  *   tools/doc-lint/test/buildHistoryProcedures.test.mjs, tools/doc-lint/test/buildHistoryUpstream.test.mjs,
  *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryDocuments.test.mjs,

@@ -18,12 +18,12 @@
  *     learners with a measured time (a page load with two or more statements); the median attempts need k
  *     completers (INS-006).
  *   - Time is in minutes with one decimal: the sum, per learner, of last − first over their page loads.
- * Collaborators: ./learnerAnswers.ts, ../suppression/insightCells.ts, ../../xapi/xapiRootTests.ts
+ * Collaborators: ./learnerAnswers.ts, ../suppression/insightCells.ts, ../../xapi/xapiRootRules.ts
  *   (`isStoredRootResult`), ../buildInsightReport.ts.
  * Tests: apps/server/test/insight/thirtyLearners.test.ts, apps/server/test/insight/videoLearners.test.ts
  */
 import type { MinimumGroupSize } from '../../privacy/minimumGroupSize.js';
-import { isStoredRootResult } from '../../xapi/xapiRootTests.js';
+import { isStoredRootResult } from '../../xapi/xapiRootRules.js';
 import type { InsightStatement } from '../data/insightStatements.js';
 import type { ParticipationInsight } from '../insightReport.js';
 import {

@@ -6,7 +6,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { isGradableResult, mainLibraryCategory } from '../../src/xapi/xapiRootTests.js';
+import { isGradableResult, mainLibraryCategory } from '../../src/xapi/xapiRootRules.js';
 import type { XapiBatchFacts } from '../../src/xapi/xapiStatementRow.js';
 import { fixturePlay, rowLine } from './support/xapiBridgeItems.js';
 import { XapiMemoryStore } from './support/xapiMemoryStore.js';

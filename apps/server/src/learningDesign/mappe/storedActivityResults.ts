@@ -28,7 +28,7 @@
  *   - PRIVACY: a semester's learners are read from the rows of its own academic year (`academicYear`, the year of the
  *     key) only, so the portal's 12-hour tail of last year's keys on 1 August (D-057) never makes one learner two in
  *     an autumn group (D-106); a result counts only for a learner present in its group.
- * Collaborators: ../../server/studioServices.ts (builds it), ./MappeRenderer.ts (the caller), ./learnerSummaries.ts,
+ * Collaborators: ../../server/studioServices.ts (builds it), ./MappeService.ts (the caller), ./learnerSummaries.ts,
  *   ./resultSemesters.ts, ../../privacy/academicYear.ts, ../../insight/scope/insightPeriod.ts (`osloMidnight`),
  *   ../../infra/prismaClient.ts.
  * Tests: apps/server/test/learningDesign/mappe/storedActivityResults.int.test.ts,
@@ -42,7 +42,7 @@ import type { ActivityResultsSource, LearnerAttemptSummary } from './activityRes
 import { learnerSummaries, type LearnerPresence } from './learnerSummaries.js';
 import { semesterWindows, type SemesterWindow } from './resultSemesters.js';
 
-/** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootTests.ts), for the query. */
+/** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootRules.ts), for the query. */
 const ROOT_RESULT_VERBS = ['answered', 'completed'];
 /** PRIVACY: Canvas's test students are in no group of the mappe (D-102). */
 const NOT_TEST_USER = { testUser: false } as const;

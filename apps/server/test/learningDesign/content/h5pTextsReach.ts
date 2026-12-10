@@ -21,7 +21,7 @@
  */
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
 import { HVL_TOP10_CONTENT_TYPES } from '../../../src/h5p/HvlTop10ContentTypeFilter.js';
-import { EXCLUDED_SUB_CONTENT } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { EXCLUDED_SUB_CONTENT } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import type { InstalledLibraryCatalogue } from '../../../src/learningDesign/content/installedLibraries.js';
 import { isTextDefault } from '../../../src/learningDesign/content/textDefaults.js';
 

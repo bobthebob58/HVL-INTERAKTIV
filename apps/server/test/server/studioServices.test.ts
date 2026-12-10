@@ -62,7 +62,7 @@ describe('[PED-001] createStudioServices', () => {
         'patternCreator',
         'learningDesignStore',
         'peopleDirectory',
-        'mappeRenderer',
+        'mappeService',
         'pdfRenderer',
       ]),
     );
@@ -130,7 +130,7 @@ describe('[MAPPE-004] closeStudioServices', () => {
     const services = {
       ...createStudioServices(inputs()),
       pdfRenderer: browser,
-      mappeRenderer: browser,
+      mappeService: browser,
     } as unknown as StudioServices;
     // Act
     await closeStudioServices(services);
@@ -145,7 +145,7 @@ describe('[MAPPE-004] closeStudioServices', () => {
     const services = {
       ...createStudioServices(inputs()),
       pdfRenderer: failing,
-      mappeRenderer: other,
+      mappeService: other,
     } as unknown as StudioServices;
     // Act
     const outcome = closeStudioServices(services);

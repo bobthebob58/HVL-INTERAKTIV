@@ -8,7 +8,7 @@
 import { LibraryManager, fsImplementations } from '@lumieducation/h5p-server';
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
 import { describe, expect, it } from 'vitest';
-import { removeDragQuestion } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { removeExcludedChoices } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { PINNED_LIBRARIES_DIR } from '../../../src/learningDesign/content/installedLibraries.js';
 import { describeWithRealPackages } from '../../support/realPackages.js';
 
@@ -49,7 +49,7 @@ describe('[H5P-002] no sound recorder in the editor', () => {
     ] as unknown as ISemanticsEntry[];
     const before = structuredClone(semantics);
     // Act
-    const after = removeDragQuestion(MAIN, semantics) as Entry[];
+    const after = removeExcludedChoices(MAIN, semantics) as Entry[];
     // Assert: the input is left as it was
     expect(extensionsOf(after)).toEqual(['Other']);
     expect(after[0]?.field?.fields?.[0]).toEqual({ name: 'audio', type: 'audio', optional: true });
@@ -63,7 +63,7 @@ describeWithRealPackages('[H5P-002] the real Memory Game', () => {
     const libraries = new LibraryManager(
       new fsImplementations.FileLibraryStorage(PINNED_LIBRARIES_DIR),
       undefined,
-      removeDragQuestion,
+      removeExcludedChoices,
     );
     // Act
     const semantics = await libraries.getSemantics({

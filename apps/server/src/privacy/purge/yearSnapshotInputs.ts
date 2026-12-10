@@ -25,7 +25,7 @@ import type { Database } from '../../infra/prismaClient.js';
 import type { LearnerPresence, LearnerRootResult } from '../../learningDesign/mappe/learnerSummaries.js';
 import { semesterWindows } from '../../learningDesign/mappe/resultSemesters.js';
 
-/** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootTests.ts), for the query. */
+/** The verbs of a stored root result (`isStoredRootResult` in ../../xapi/xapiRootRules.ts), for the query. */
 const ROOT_RESULT_VERBS = ['answered', 'completed'];
 /** PRIVACY: Canvas's test students are in no snapshot, as in no group of the mappe (D-102). */
 const NOT_TEST_USER = { testUser: false } as const;

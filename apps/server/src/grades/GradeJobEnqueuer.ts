@@ -21,7 +21,7 @@
  *   - PRIVACY: the `sub` is encrypted (`grade-lti-sub`) before it reaches the database and is never logged; logs hold
  *     counts only (DATA-002, DATA-009).
  * Collaborators: ./gradeJobUpsert.ts, ./attemptPolicyScore.ts (`compareResultOrder`), ./storedResultScores.ts
- *   (`scoreGivenOf`), ../xapi/xapiRootTests.ts (`isGradableResult`), ../xapi/XapiIngest.ts (calls `onStored`),
+ *   (`scoreGivenOf`), ../xapi/xapiRootRules.ts (`isGradableResult`), ../xapi/XapiIngest.ts (calls `onStored`),
  *   ../auth/Principal.ts, ../security/keys/DataEncryption.ts.
  * Tests: apps/server/test/grades/gradeJobEnqueuer.int.test.ts
  */
@@ -29,7 +29,7 @@ import type { Logger } from 'pino';
 import { highestRole, type Principal } from '../auth/Principal.js';
 import type { Database } from '../infra/prismaClient.js';
 import type { DataEncryption } from '../security/keys/DataEncryption.js';
-import { isGradableResult } from '../xapi/xapiRootTests.js';
+import { isGradableResult } from '../xapi/xapiRootRules.js';
 import { compareResultOrder, type AttemptScore } from './attemptPolicyScore.js';
 import { upsertGradeJob } from './gradeJobUpsert.js';
 import { scoreGivenOf } from './storedResultScores.js';

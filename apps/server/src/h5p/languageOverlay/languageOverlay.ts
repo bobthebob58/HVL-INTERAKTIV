@@ -13,7 +13,7 @@
  *   - An overlay is plain data that the content loader freezes; `overlayEditsFor` never returns undefined.
  *   - A field edit without `english` (the video guidance) is applied whatever the library's own text is.
  * Collaborators: ../../learningDesign/content/h5pTextsContent.ts (builds it), ./applyLanguageOverlay.ts,
- *   ../storage/LanguageOverlayLibraryStorage.ts, ../semantics/videoGuidance.ts.
+ *   ../storage/LanguageOverlayLibraryStorage.ts, ../semantics/editorSemanticsHook.ts.
  * Tests: apps/server/test/h5p/languageOverlay/applyLanguageOverlay.test.ts
  */
 import type { ILibraryName } from '@lumieducation/h5p-server';

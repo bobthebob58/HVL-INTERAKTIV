@@ -9,7 +9,7 @@
  *   - `HVL_TOP10_CONTENT_TYPES` is the single list; a test compares it with the table in spec 01 §3.
  *   - The editor's content-type list holds only installed members of the list, none installable or updatable
  *     from the Hub (library changes go through the audited install path, D-041).
- * Collaborators: ./HvlH5PEditor.ts (applies both rules), ./semantics/removeDragQuestion.ts.
+ * Collaborators: ./HvlH5PEditor.ts (applies both rules), ./semantics/excludedEditorChoices.ts.
  * Tests: apps/server/test/h5p/HvlTop10ContentTypeFilter.test.ts
  */
 import { H5pError, LibraryName } from '@lumieducation/h5p-server';

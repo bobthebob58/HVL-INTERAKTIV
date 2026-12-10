@@ -11,7 +11,7 @@
  *   - `Content-Disposition: attachment` with a plain ASCII file name (`pedagogisk-mappe-YYYY-MM-DD.md`), so no
  *     header quoting or encoding question arises and no title or name of a person reaches the header.
  *   - PRIVACY: nothing is written anywhere; the bytes are sent once and dropped (MAPPE-003).
- * Collaborators: ./mappeRoutes.ts (the caller), ../mappe/MappeRenderer.ts, ../mappe/pdf/mappeHtml.ts,
+ * Collaborators: ./mappeRoutes.ts (the caller), ../mappe/MappeService.ts, ../mappe/pdf/mappeHtml.ts,
  *   ../mappe/pdf/PdfRenderer.ts, ../mappe/mappeWordCount.ts, @hvl-interaktiv/api-contract.
  * Tests: apps/server/test/learningDesign/mappe/mappeRoutes.int.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeExport.int.test.ts
@@ -26,7 +26,7 @@ import type { Response } from 'express';
 import { isLearningDesignError } from '../../http/learningDesignErrors.js';
 import { t } from '../../i18n/translate.js';
 import { isoDateInOslo } from '../mappe/mappeFormat.js';
-import type { RenderedMappe } from '../mappe/MappeRenderer.js';
+import type { RenderedMappe } from '../mappe/MappeService.js';
 import { firstTopHeading } from '../mappe/mappeWordCount.js';
 import { mappeHtmlDocument } from '../mappe/pdf/mappeHtml.js';
 import type { PdfRenderer } from '../mappe/pdf/PdfRenderer.js';

@@ -20,7 +20,7 @@ import {
   planXapiBatch,
   type XapiBatchPlan,
 } from '../../../src/xapi/xapiBatchPlan.js';
-import { isStoredRootResult } from '../../../src/xapi/xapiRootTests.js';
+import { isStoredRootResult } from '../../../src/xapi/xapiRootRules.js';
 import type { XapiBatchFacts } from '../../../src/xapi/xapiStatementRow.js';
 
 /** Plans batches against the rows planned before. */

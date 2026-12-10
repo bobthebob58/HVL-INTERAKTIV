@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Database } from '../../../src/infra/prismaClient.js';
-import { MappeRenderer } from '../../../src/learningDesign/mappe/MappeRenderer.js';
+import { MappeService } from '../../../src/learningDesign/mappe/MappeService.js';
 import { minimumGroupSize } from '../../../src/privacy/minimumGroupSize.js';
 import type { ValidationInput } from '../../../src/validation/types.js';
 import { BENCH_NOW, benchContent } from './mappeRenderBench.js';
@@ -52,7 +52,7 @@ function recording(gone: ReadonlySet<string> = new Set()) {
     events.push(`check ${(input.params as { question: string }).question}`);
     return [];
   };
-  const renderer = new MappeRenderer({
+  const renderer = new MappeService({
     db,
     content: benchContent(),
     validator,

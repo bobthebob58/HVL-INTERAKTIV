@@ -51,8 +51,8 @@ mode. These eight points needed a cast or a workaround on our side; items 1–6 
    cannot be copied (for example a name the host's storage refuses) makes the save fail with 400 only after the
    activity was written, which leaves a half-saved draft. *Expected:* a refused copy refuses the save before anything
    is written, with an `H5pError`. (We check the references before Lumi sees the save:
-   `apps/server/src/h5p/pasteSourceGuard.ts`; tests `pasteSourceGuard.int.test.ts` and `duplicateFiles.int.test.ts`.)
+   `apps/server/src/h5p/savedFilePathGuard.ts`; tests `savedFilePathGuard.int.test.ts` and `duplicateFiles.int.test.ts`.)
 8. **`ContentFileScanner.urlRegExp` is case-sensitive.** `/^https?:\/\//` without the `i` flag treats
    `Https://example.org/a.png` (a tablet keyboard's capital) as a local file path, while H5P's own `H5P.getPath` tests
    the scheme without regard to case and plays it as a web address. *Expected:* the `i` flag, so both agree
-   (`apps/server/src/h5p/pasteSourceGuard.ts`, marked `UPSTREAM:`).
+   (`apps/server/src/h5p/savedFilePathGuard.ts`, marked `UPSTREAM:`).

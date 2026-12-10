@@ -12,7 +12,7 @@
  *   - The note about results says "no results yet" while none are recorded (D-095), and that they are formative
  *     anonymised aggregates for groups of at least *k* otherwise.
  *   - Pure: the caller passes the moment of the export.
- * Collaborators: ./MappeRenderer.ts (the caller), ./mappeActivityView.ts, ./mappeFormat.ts, ./mappeVariables.ts.
+ * Collaborators: ./MappeService.ts (the caller), ./mappeActivityView.ts, ./mappeFormat.ts, ./mappeVariables.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeView.test.ts
  */
 import { t, type MessageKey } from '../../i18n/translate.js';

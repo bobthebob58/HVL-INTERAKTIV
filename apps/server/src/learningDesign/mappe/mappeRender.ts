@@ -14,7 +14,7 @@
  *     are never assigned, and no partials map is passed (`{}` would resolve prototype names).
  *   - The blocks are never part of a counted part, wherever their markers stand.
  *   - The output has no run of more than one blank line and ends with one line break.
- * Collaborators: ./MappeRenderer.ts (the caller), ./markdownEscape.ts, ./mappeWordCount.ts, ./mappeBlocks.ts,
+ * Collaborators: ./MappeService.ts (the caller), ./markdownEscape.ts, ./mappeWordCount.ts, ./mappeBlocks.ts,
  *   ../content/mappeTemplateTags.ts (`MAPPE_TAGS`), ../content/mappeContent.ts (the template).
  * Tests: apps/server/test/learningDesign/mappe/mappeRender.test.ts
  */

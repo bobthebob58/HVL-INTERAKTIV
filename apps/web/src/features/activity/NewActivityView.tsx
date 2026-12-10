@@ -12,8 +12,9 @@
  *   - Only authors and admins get the editor; the server refuses everyone else again (`requireRole`).
  *   - The page navigates only to an ID that came from its own editor frame and looks like an activity ID.
  *   - The help link opens a new tab and says so: the editor below it holds work that is not saved yet.
- * Collaborators: ../../messaging/useEditorSaved.ts, ../../components/H5pFrame.tsx, ../../components/Notice.tsx,
- *   ../../components/ExternalLink.tsx, ../../api/usePortalSession.ts, ../../app/(portal)/aktivitet/ny/page.tsx.
+ * Collaborators: ../../messaging/useEditorSaved.ts, ../../components/H5pFrame.tsx,
+ *   ../../components/FormativeUseNotice.tsx, ../../components/ExternalLink.tsx, ../../api/usePortalSession.ts,
+ *   ../../app/(portal)/aktivitet/ny/page.tsx.
  * Tests: apps/web/test/features/NewActivityView.test.tsx
  */
 'use client';
@@ -33,7 +34,7 @@ import {
 import { ExternalLink } from '../../components/ExternalLink';
 import { H5pFrame } from '../../components/H5pFrame';
 import { LoginPrompt } from '../../components/LoginPrompt';
-import { Notice } from '../../components/Notice';
+import { FormativeUseNotice } from '../../components/FormativeUseNotice';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
 import { useEditorSaved } from '../../messaging/useEditorSaved';
@@ -54,7 +55,7 @@ function Editor({
   useEditorSaved(frame, onSaved);
   return (
     <ApiAuthProvider auth={auth}>
-      <Notice />
+      <FormativeUseNotice />
       <H5pFrame editor src={NEW_EDITOR_PATH} title={t('newActivity.frame', locale)} frameRef={frame} />
     </ApiAuthProvider>
   );

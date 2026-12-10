@@ -1,6 +1,7 @@
 /**
- * Unit tests of D-115's root tests: each structural condition alone misclassifies a case probe P1 saw, so only the
- * three together (and the main library's category for a result) find the root; and which stored rows are gradable.
+ * Unit tests of xapiRootRules, D-115's root rules: each structural condition alone misclassifies a case probe P1
+ * saw, so only the three together (and the main library's category for a result) find the root; and which stored
+ * rows are gradable.
  *
  * Spec: LTI-012, DATA-012
  */
@@ -14,7 +15,7 @@ import {
   isRootStatement,
   mainLibraryCategory,
   subContentIdOf,
-} from '../../src/xapi/xapiRootTests.js';
+} from '../../src/xapi/xapiRootRules.js';
 
 const C = '0192f0c4-2222-7000-8000-00000000c0de';
 const PART = '6c1f0a52-3d8e-4b7a-9f21-5e4c8b0d7a11';

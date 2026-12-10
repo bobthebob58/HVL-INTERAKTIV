@@ -1,6 +1,6 @@
 /**
  * xapiBatches.test — the load's xAPI batches against the contract's schema (`xapiBatchSchema`) and the server's own
- * root tests, the learner-state form, and the UUIDs.
+ * root rules, the learner-state form, and the UUIDs.
  * Spec: NFR-001, LTI-011
  */
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -10,7 +10,7 @@ import {
   isRootResult,
   isRootStatement,
   subContentIdOf,
-} from '../../../apps/server/src/xapi/xapiRootTests.ts';
+} from '../../../apps/server/src/xapi/xapiRootRules.ts';
 import {
   answeredBatch,
   attemptedBatch,

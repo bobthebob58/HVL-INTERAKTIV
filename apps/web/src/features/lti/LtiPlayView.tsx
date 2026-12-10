@@ -24,7 +24,7 @@
  *   - **Rediger** has the pattern's guidance beside the editor when the launch names a pattern (PED-012, D-202).
  * Collaborators: ../../lti/launchHeader.ts (the launch facts), ./LtiChrome.tsx, ../../components/Tabs.tsx,
  *   ../../messaging/useEditorSaveChoice.ts, ../../components/LearnerInfo.tsx,
- *   ../../components/H5pFrame.tsx, ../../components/Notice.tsx, ../../api/ApiAuthContext.tsx,
+ *   ../../components/H5pFrame.tsx, ../../components/FormativeUseNotice.tsx, ../../api/ApiAuthContext.tsx,
  *   ../gradeSync/GradeSyncPanel.tsx, ../insight/InsightPanel.tsx, ../activity/patternGuide/EditorWithPatternGuide.tsx.
  * Tests: apps/web/test/features/LtiPlayView.test.tsx, apps/web/test/features/learnerInfoViews.test.tsx,
  *   apps/web/test/features/LearnerPracticeNote.test.tsx, apps/web/test/features/PatternGuideWiring.test.tsx
@@ -37,7 +37,7 @@ import type { ApiAuth } from '../../api/apiRequest';
 import { H5pFrame } from '../../components/H5pFrame';
 import { LearnerInfo } from '../../components/LearnerInfo';
 import { ltiFramePath } from '../../config/paths';
-import { Notice } from '../../components/Notice';
+import { FormativeUseNotice } from '../../components/FormativeUseNotice';
 import { Tabs, type TabItem } from '../../components/Tabs';
 import { useLocale } from '../../i18n/LocaleContext';
 import { partLanguage } from '../../i18n/partLanguage';
@@ -124,7 +124,7 @@ export function LtiPlayView({ launch }: { readonly launch: AppLaunch }) {
       label: t('activity.tabEdit', locale),
       panel: (
         <>
-          <Notice />
+          <FormativeUseNotice />
           {/* PED-012: the launch names the pattern, since a Canvas login may not read the learning design (D-202). */}
           <EditorWithPatternGuide patternId={launch.patternId}>
             <H5pFrame

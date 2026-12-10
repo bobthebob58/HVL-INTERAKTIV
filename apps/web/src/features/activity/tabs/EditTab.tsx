@@ -10,14 +10,14 @@
  *   - The frame has a title that names the activity (WCAG 4.1.2), and tells the page when it has loaded, so a waiting
  *     «Gå til feltet» reaches it.
  * Collaborators: ./activityTab.ts, ./activityTabs.ts, ../../../components/H5pFrame.tsx,
- *   ../../../components/Notice.tsx, ../../../config/paths.ts, ../patternGuide/EditorWithPatternGuide.tsx,
+ *   ../../../components/FormativeUseNotice.tsx, ../../../config/paths.ts, ../patternGuide/EditorWithPatternGuide.tsx,
  *   ../patternGuide/useActivityPatternId.ts.
  * Tests: apps/web/test/features/ActivityView.test.tsx, apps/web/test/features/PatternGuideWiring.test.tsx
  */
 'use client';
 
 import { H5pFrame } from '../../../components/H5pFrame';
-import { Notice } from '../../../components/Notice';
+import { FormativeUseNotice } from '../../../components/FormativeUseNotice';
 import { editorPath } from '../../../config/paths';
 import { useLocale } from '../../../i18n/LocaleContext';
 import { t } from '../../../i18n/translate';
@@ -38,7 +38,7 @@ export function EditTab({ detail, frames }: ActivityTabProps) {
   const patternId = useActivityPatternId(detail);
   return (
     <>
-      <Notice />
+      <FormativeUseNotice />
       <EditorWithPatternGuide patternId={patternId}>
         <H5pFrame
           editor

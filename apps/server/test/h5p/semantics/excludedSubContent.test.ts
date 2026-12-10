@@ -13,8 +13,8 @@ import { HVL_TOP10_CONTENT_TYPES } from '../../../src/h5p/HvlTop10ContentTypeFil
 import {
   EXCLUDED_SUB_CONTENT,
   optionMachineName,
-  removeDragQuestion,
-} from '../../../src/h5p/semantics/removeDragQuestion.js';
+  removeExcludedChoices,
+} from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { SubContentPolicy } from '../../../src/h5p/semantics/SubContentPolicy.js';
 import { PINNED_LIBRARIES_DIR } from '../../../src/learningDesign/content/installedLibraries.js';
 import { describeWithRealPackages } from '../../support/realPackages.js';
@@ -55,7 +55,7 @@ const manager = (alter: boolean) =>
   new LibraryManager(
     new fsImplementations.FileLibraryStorage(syntheticLibraryDir(LIBRARIES)),
     undefined,
-    alter ? removeDragQuestion : undefined,
+    alter ? removeExcludedChoices : undefined,
   );
 /** The machine names every `library` field of the semantics offers, at any depth. */
 const offered = (entries: readonly ISemanticsEntry[]): string[] =>
@@ -107,7 +107,7 @@ describeWithRealPackages('[H5P-002] sub-content with the real libraries', () => 
     const libraries = new LibraryManager(
       new fsImplementations.FileLibraryStorage(PINNED_LIBRARIES_DIR),
       undefined,
-      removeDragQuestion,
+      removeExcludedChoices,
     );
     const installed = await libraries.listInstalledLibraries();
     // Act: follow the choices from the ten types through every piece they lead to

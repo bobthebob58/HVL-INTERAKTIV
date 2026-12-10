@@ -14,7 +14,7 @@
  *     portfolio never shows an unchecked activity as one without findings.
  *   - Only errors carry a reason, matched by rule and path as ../../content/acknowledgementCoverage.ts does.
  *   - PRIVACY: who gave a reason is never read or shown; the reason is the authors' own text about their activity.
- * Collaborators: ./MappeRenderer.ts, ./mappeActivityView.ts, ../../content/storedContent.ts,
+ * Collaborators: ./MappeService.ts, ./mappeActivityView.ts, ../../content/storedContent.ts,
  *   ../../content/acknowledgementCoverage.ts, ../../validation/types.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeExport.int.test.ts
  */

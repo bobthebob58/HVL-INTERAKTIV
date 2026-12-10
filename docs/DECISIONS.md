@@ -10057,3 +10057,40 @@ loading of one spec per session are kept.
   meeting brief name three advisories that end on 2027-01-31.
 - **Test:** `npm run check:audit` passes; the exception rules' tests (`tools/dependency-check/test/`) and
   `tools/doc-lint/test/handoffFacts.test.mjs` pass.
+
+### D-208 · Step 94: eight source files get names that say what they do (DOC-015, NFR-004)
+- **Context:** CLAUDE.md §1 asks for one responsibility per file and explicit names. Some files grew past their
+  names: a developer who searches by file name is sent to the wrong place, or passes the right one. D-206 planned
+  the renames as the last step of the clean-up, after a list to the owner. Helpers compared the name of each of
+  1,143 source files (the server, the web app, the packages and the tools; tests left out) with the file's header
+  and exports, and proposed 17 renames; a second helper tried to refute each one and counted what a rename
+  touches. Nine were refuted, because the name still says the file's main job or the rename costs more than it
+  clarifies (`authErrors.ts`, imported by 46 files, among them). The owner chose all eight that survived, on
+  2026-12-10.
+- **Decision:** these files are renamed, with the test file named after each, every import, the exported names
+  that repeated the old name, and the documents that name them.
+
+  | Was | Is | Why |
+  |---|---|---|
+  | `apps/server/src/h5p/semantics/removeDragQuestion.ts` | `excludedEditorChoices.ts` | it takes seven kinds of piece and the sound recorder out of the editor's choices, not one |
+  | `apps/server/src/h5p/semantics/videoGuidance.ts` | `editorSemanticsHook.ts` | it is the one hook that adjusts every editor form; the video guidance is one optional part of it |
+  | `apps/server/src/h5p/pasteSourceGuard.ts` | `savedFilePathGuard.ts` | it checks every local file path of a save, uploads included, not only a pasted piece's |
+  | `apps/server/src/learningDesign/mappe/MappeRenderer.ts` | `MappeService.ts` | it is the mappe's service (the activity list, the criteria sets and the export); `mappeRender.ts` beside it does the rendering |
+  | `apps/server/src/xapi/xapiRootTests.ts` | `xapiRootRules.ts` | it holds production rules, and «Tests» reads as a test file |
+  | `apps/web/src/components/Notice.tsx` | `FormativeUseNotice.tsx` | it shows one notice, the one on formative use; the information icon other components took from it gets a file of its own |
+  | `tools/factory/cli.mjs` | `weeklyCli.mjs` | it runs the weekly facts only, beside `monthlyCli.mjs` |
+  | `tools/doc-lint/lib/buildHistoryStorage.mjs` | `buildHistoryS3Label.mjs` | it tells the storage service «S3» from a build session's label; it stores nothing |
+
+  The information icon's file is `apps/web/src/components/infoIcon.ts`. Two fields that held the renamed classes
+  follow them, so that a search for the new name finds its use: `mappeRenderer` on the studio's services is
+  `mappeService`, and the save steps' private `pasteSources` is `savedFilePaths`. No behaviour changes: no route,
+  message, setting or stored value has a new name. The session log and this file keep the old names where they
+  tell what happened.
+- **Rejected:** renaming the nine refuted files; keeping the old exported names beside the new ones (two names for
+  one thing); renaming the tests' titles or the requirement IDs (they name behaviour, not files).
+- **Consequences:** `npm run factory:weekly` and the workflow «Weekly facts» call `tools/factory/weeklyCli.mjs`;
+  the owner's scheduled weekly report names the same file as its fallback command. The papers' pointers to the
+  renamed files follow. Two of the files belong to a check and to a workflow, so the step gets the full gate
+  (D-160).
+- **Test:** the full gate; `npm run pointers:check`; the workflow tests in `tools/factory/test/`; no source file
+  outside the session log and the decision log names an old file.

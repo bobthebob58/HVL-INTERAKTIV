@@ -9,7 +9,7 @@
  * Spec: H5P-001, H5P-004, H5P-006, H5P-007, H5P-008, SEC-001, SEC-002, PROD-013, SEC-006
  * Invariants:
  *   - The same HvlPermissionSystem instance is used by editor, player and routes; the guard checks it. The editor's
- *     paste-source guard reads the same activity facts as that permission system.
+ *     saved-file-path guard reads the same activity facts as that permission system.
  *   - Editor and player share one HvlUrlGenerator; its content-file grants are signed with `URL_SIGNING_KEYS`,
  *     and the routes verify them with the same ContentFileGrants (D-058). Its file URLs and the player pages' policy
  *     name the files origin (`FILES_BASE_URL`, ../config/filesOrigin.ts); the editor's files have their own grants

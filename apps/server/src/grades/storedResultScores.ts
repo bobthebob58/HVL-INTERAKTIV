@@ -8,7 +8,7 @@
  *      (D-115) of the placement's activity in its course (`<platformId>:<contextId>`, D-103).
  * Spec: LTI-012
  * Invariants:
- *   - Gradable as ../xapi/xapiRootTests.ts's `isGradableResult` says: no `subContentId`, the verb `answered` or
+ *   - Gradable as ../xapi/xapiRootRules.ts's `isGradableResult` says: no `subContentId`, the verb `answered` or
  *     `completed`, `scoreMax` above 0; and a `scaled` score, which the mapper stores with every scored result.
  *   - The rows returned give `policyScore` (./attemptPolicyScore.ts) the same answer as all of the learner's rows:
  *     the best is among them, and so is every row with the latest timestamp, from which D-115's result order picks

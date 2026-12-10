@@ -15,7 +15,7 @@
  *   - The main library's category comes from the stored h5p.json (the version the activity was saved with), never
  *     from a statement.
  * Collaborators: ../content/contentAccess.ts, ../content/storedContent.ts (`mainLibraryUbername`),
- *   ./xapiRootTests.ts (`mainLibraryCategory`), ./XapiIngest.ts.
+ *   ./xapiRootRules.ts (`mainLibraryCategory`), ./XapiIngest.ts.
  * Tests: apps/server/test/xapi/xapiRouteAuth.int.test.ts, apps/server/test/xapi/xapiIngest.int.test.ts,
  *   apps/server/test/xapi/xapiLaunchScope.int.test.ts
  */
@@ -26,7 +26,7 @@ import type { ContentAccessRepository } from '../h5p/permissions/ContentAccessRe
 import { isAuthError } from '../http/authErrors.js';
 import { HttpError } from '../http/HttpError.js';
 import type { Database } from '../infra/prismaClient.js';
-import { mainLibraryCategory } from './xapiRootTests.js';
+import { mainLibraryCategory } from './xapiRootRules.js';
 
 /** The activity a batch reports about, as the server knows it. */
 export interface XapiTarget {

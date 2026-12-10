@@ -22,7 +22,7 @@
  *     row; `timestamp` is given by the caller (receive time plus the item's place in its batch).
  *   - `response` keeps D-115's caps (choice and fill-in only, 100 characters a gap, nothing over 1 000);
  *     `durationMs` is null when absent, unreadable or over 24 hours.
- * Collaborators: ./xapiRootTests.ts, ./xapiDuration.ts, ./xapiBatchPlan.ts, @hvl-interaktiv/api-contract
+ * Collaborators: ./xapiRootRules.ts, ./xapiDuration.ts, ./xapiBatchPlan.ts, @hvl-interaktiv/api-contract
  *   (`storedXapiResponse`).
  * Tests: apps/server/test/xapi/xapiStatementRow.test.ts, apps/server/test/xapi/xapiBatchPlan.test.ts
  */
@@ -30,7 +30,7 @@ import { storedXapiResponse, type XapiStatementItem } from '@hvl-interaktiv/api-
 import type { XapiStatement } from '../generated/prisma/client.js';
 import { isContentUuid } from '../h5p/contentIds.js';
 import { durationMsOf } from './xapiDuration.js';
-import { isAboutContent, isRootResult, isRootStatement, subContentIdOf, verbOf } from './xapiRootTests.js';
+import { isAboutContent, isRootResult, isRootStatement, subContentIdOf, verbOf } from './xapiRootRules.js';
 
 /** What every row of one batch shares, all decided by the server. */
 export interface XapiBatchFacts {

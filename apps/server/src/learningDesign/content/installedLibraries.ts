@@ -10,19 +10,20 @@
  * Invariants:
  *   - Reads only `library.json` (versions and titles), `semantics.json` and language files of folders directly
  *     under `folder`; never runs library code.
- *   - Semantics are filtered as the server's `alterLibrarySemantics` hook filters them (no H5P.DragQuestion option),
- *     so a skeleton is checked against the options the editor and the sub-content policy really allow.
+ *   - Semantics are filtered as the server's `alterLibrarySemantics` hook filters them (no option of an excluded
+ *     sub-content type such as H5P.DragQuestion, no recorder tab), so a skeleton is checked against the options
+ *     the editor and the sub-content policy really allow.
  *   - A missing folder is not an error here: the result says so, and whether the check must fail without it (CI).
  *   - Semantics are read once per library and cached; an unreadable or malformed file reads as "not installed".
  * Collaborators: ./studioContentContext.ts (the optional input), ./contentCheckCli.ts (builds it),
  *   ./skeletonLibraryChecks.ts, ./h5pTextsLibraryChecks.ts and ./h5pServerTextsContent.ts (use it),
- *   ../../h5p/semantics/removeDragQuestion.ts.
+ *   ../../h5p/semantics/excludedEditorChoices.ts.
  * Tests: apps/server/test/learningDesign/content/patternLibraryChecks.test.ts
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
-import { removeDragQuestion } from '../../h5p/semantics/removeDragQuestion.js';
+import { removeExcludedChoices } from '../../h5p/semantics/excludedEditorChoices.js';
 import { REPOSITORY_ROOT } from './contentProblem.js';
 
 /** Where `npm run h5p:fetch-libraries` writes the library folders. */
@@ -119,10 +120,10 @@ function catalogueOf(folder: string): InstalledLibraryCatalogue {
         const where = folders.get(library);
         const name = parseLibraryName(library);
         const fields = where ? readJson(join(where, 'semantics.json')) : undefined;
-        // WHY: as the server's alterLibrarySemantics hook, so DragQuestion is never an allowed option (D-006).
+        // WHY: as the server's alterLibrarySemantics hook, so no excluded type is an allowed option (D-006, D-204).
         const altered =
           name && Array.isArray(fields)
-            ? removeDragQuestion(
+            ? removeExcludedChoices(
                 { machineName: name.machineName, majorVersion: name.major, minorVersion: name.minor },
                 fields as ISemanticsEntry[],
               )

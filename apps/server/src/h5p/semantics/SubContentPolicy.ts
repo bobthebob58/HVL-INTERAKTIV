@@ -4,7 +4,7 @@
  * Why: authors build activities from sub-content inside containers (QuestionSet, Column, InteractiveBook…).
  *      Lumi silently drops a sub-library a field does not offer, but only outside lists, and never sanitises
  *      text that is a list item. HVL also never allows H5P.DragQuestion (D-006), nor six more types as
- *      sub-content (D-123, D-204, ./removeDragQuestion.ts). This policy refuses such content
+ *      sub-content (D-123, D-204, ./excludedEditorChoices.ts). This policy refuses such content
  *      with a clear message and sanitises what Lumi misses, before Lumi's own enforcer runs.
  * Spec: H5P-002, SEC-008
  * Invariants:
@@ -22,7 +22,7 @@
  *     before anything else runs.
  *   - The parameters and metadata are changed in place; nothing else is. A refused save changes neither.
  * Collaborators: ./paramsWalker.ts, ./nestingDepth.ts, ./contentBudget.ts, ./libraryReferences.ts, ./lumiTextSanitizer.ts, ./rightsOfUse.ts,
- *   ./removeDragQuestion.ts, ./semanticsConformance.ts, ../HvlH5PEditor.ts.
+ *   ./excludedEditorChoices.ts, ./semanticsConformance.ts, ../HvlH5PEditor.ts.
  * Tests: apps/server/test/h5p/semantics/SubContentPolicy.test.ts, apps/server/test/h5p/semantics/rightsOfUse.test.ts,
  *   apps/server/test/h5p/semantics/semanticsConformance.test.ts
  */
@@ -33,7 +33,7 @@ import { findLibraryReferences } from './libraryReferences.js';
 import { assertNestingDepth } from './nestingDepth.js';
 import { walkParams, type ParamsVisit } from './paramsWalker.js';
 import { sanitizeRightsOfUse } from './rightsOfUse.js';
-import { EXCLUDED_SUB_CONTENT, optionMachineName } from './removeDragQuestion.js';
+import { EXCLUDED_SUB_CONTENT, optionMachineName } from './excludedEditorChoices.js';
 import { semanticsConformance } from './semanticsConformance.js';
 
 const notAllowed = (library: string): H5pError =>

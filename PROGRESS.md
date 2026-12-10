@@ -20,7 +20,7 @@ what is done, what is verified, and what is blocked.
 | IM | Improvements after the audit: steps 40–75, problem reporting, the privacy notice made true, Nynorsk and Bokmål in H5P's editor and player, dependency and check updates, the browser's own dialogs, the phone's text size, tables that keep their first column, dark mode, results that reach the server when a phone hides the page, a refused save repeated only for the same person, an activity's write lock that lasts as long as its save, publish or delete, hand-off documents whose figures are tested, archiving instead of deleting, an admin page that hands activities over, a warmer look from the owner's mock-ups; a preview of the pages with sample data for Codespaces (step 66a, a development tool); and the software factory: a weekly check of what needs a decision (step 66), problem tickets checked for personal data before the AI reads them (step 67) and a monthly health report (step 68); then a review of steps 40–68 and its repairs in the weekly check, the server, the web app, the H5P theme and the tools (steps 69–73), corrections to the H5P texts (step 74) and a test that holds the papers' pointers to a file and line (step 75) | The spec a step names | ✅ Done (2026-11-28 to 2026-12-02; D-156…D-194; session log, steps 40–75) |
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
-| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; steps 85 and 86–89 merged; steps 90–93, the rest of the comments and the documents, in their pull request) |
+| DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | 🟨 In progress (started 2026-12-04; steps 85 and 86–93 merged; step 94, eight renamed files (D-208), in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -93,7 +93,7 @@ has a plan, tests first, a check and a decision; the owner merges.
     reduced to what the pages still state.
   - *Done, steps 86–89 (#73, merged):* the comments of `apps/server` give their reasons in words; the allowance list
     fell from 1,943 to 1,651 counts.
-  - *Steps 90–93, in their pull request (the check for a comment-only change passed here):* the web app, the
+  - *Done, steps 90–93 (#74, merged):* the web app, the
     packages, tools and deploy files, the tests and the documents still on the allowance list; the list fell from
     410 files and 1,651 counts to 57 files and 505 counts. What is left on it, for the owner to decide: the specs,
     `docs/reference/` and `docs/upstream/` (records of what HVL supplied and what was reported upstream, with their
@@ -104,7 +104,8 @@ has a plan, tests first, a check and a decision; the owner merges.
     change calls for, but not the web app's tests that read the server's source files; until it does, a clean-up
     step runs the whole web and package suites. `docs/assurance/test-environment.md` says that no commit with the
     newest controls has passed the whole gate yet; this is to be checked against GitHub's latest full run.
-  - *Step 94, the renames,* starts with a list of names for the owner to choose from.
+  - *Step 94, in its pull request (the full gate passed here):* eight source files have names that say what they do
+    (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.
   - *Seen in step 85, proposed for a later step:*
     - the end-to-end test «the formative notice closes» (`e2e/deepLinking.e2e.test.ts`) can click before the
       picker's deferred script has attached its handler; it is to wait until the frame's document is complete, with
@@ -113,6 +114,12 @@ has a plan, tests first, a check and a decision; the owner merges.
       D-203, D-207).
 - **Asked for by the owner on 2026-12-03:** from 2026-12-09, a fresh review of the code written since pull request
   #67 was merged (`cb11ae1`), and a review of the test suites: whether every test is needed, and where more are.
+- **Seen in GitHub's runs of #73 and #74:** two end-to-end tests that wait for a page inside the mock Canvas's frame
+  timed out once each and passed when run again: `e2e/archiveInCanvas.e2e.test.ts` (it waited 45 s for «Ikkje
+  tilgjengeleg», not available) and `e2e/pickerCreateNew.e2e.test.ts` (it waited 30 s for the picker's list,
+  `e2e/support/pickerCreateFlow.ts`). Both changes were comments only. A step of its own is to find the cause: what
+  the frame shows when the awaited page does not come, kept as a screenshot and the frame's address when the wait
+  fails, and then the wait or the page repaired, with the three-way runs.
 - **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub
   (the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
   depend on timing.
@@ -7584,3 +7591,87 @@ Append one entry per session: date, session, what was done, gate output, and any
   ```
 
   GitHub runs everything else on the pull request.
+- **2026-12-10 · Step 94 (D-208; DOC-015, NFR-004): eight source files get names that say what they do** — the last
+  step of row DO, in a pull request of its own with the full gate, as the plan the owner approved on 2026-12-04
+  said.
+  - **GitHub's result for the last pull request (#74, steps 90–93):** on its first run the end-to-end part failed
+    once: `e2e/pickerCreateNew.e2e.test.ts` waited 30 s for the picker's list inside the mock Canvas's frame and
+    timed out (run 48434418894). The comment-only proof had shown that no code changed, so the failure was named in
+    one comment on the pull request and the job was run again once; it passed, and «Session gate», code scanning and
+    the image build with its smoke test were green. The owner merged it as `5804259`. On `main` after the merge
+    everything passed at the first attempt (CI, run 48484833693; Docker, run 48484833575). Two different waits
+    inside the Canvas frame have now timed out once each on GitHub; finding the cause is in «Planned next».
+  - **The need.** Some files had grown past their names, so a developer who searches by file name was sent to the
+    wrong place: `removeDragQuestion.ts` takes seven kinds of piece and the sound recorder out of the editor's
+    choices, `xapiRootTests.ts` holds production rules and reads as a test file, `Notice.tsx` shows one notice only.
+  - **The list.** Ten helpers read the header and the exports of 1,143 source files against their names and
+    proposed 17 renames; a second helper tried to refute each one and counted the files a rename touches. Nine were
+    refuted (the name still says the file's main job, or the rename costs more than it clarifies). The owner was
+    shown the eight that were left and chose all of them on 2026-12-10.
+  - **What changed** (D-208 has the table): `removeDragQuestion.ts` is `excludedEditorChoices.ts`, `videoGuidance.ts`
+    is `editorSemanticsHook.ts`, `pasteSourceGuard.ts` is `savedFilePathGuard.ts`, `MappeRenderer.ts` is
+    `MappeService.ts`, `xapiRootTests.ts` is `xapiRootRules.ts`, `Notice.tsx` is `FormativeUseNotice.tsx` (the
+    information icon other components took from it is in `infoIcon.ts`), `tools/factory/cli.mjs` is `weeklyCli.mjs`
+    and `tools/doc-lint/lib/buildHistoryStorage.mjs` is `buildHistoryS3Label.mjs`. The test file named after each
+    follows, with every import, the exported names that repeated the old name (`removeExcludedChoices`,
+    `SavedFilePathGuard`, `MappeService`, `MappeServiceDeps`, `FormativeUseNotice`), two fields that held the
+    renamed classes (`mappeService`, `savedFilePaths`), the headers and the documents that name the files. The
+    workflow «Weekly facts» and `npm run factory:weekly` call the new file. No route, message, setting or stored
+    value has a new name, and no test title changed.
+  - **Tests first.** A rename has no new behaviour to test. The one test that pins a renamed path,
+    `tools/factory/test/factoryWorkflows.test.mjs` (the workflow must call the weekly command's file), was changed
+    with the rename and fails if the workflow names the old file.
+  - **Reviews.** One helper made the headers and documents true of the renamed files (comments and documents only);
+    two others read the result without changing anything. The first looked for leftover names and checked each
+    renamed file's header against its code: five points, all acted on (two Collaborators lines that named the wrong
+    caller, an ambiguous test header, one comment that still said «the web Notice», and the two fields above). The
+    second read every changed line of code and found only import paths, the listed names and the moved icon, whose
+    character is the same byte for byte; it found no file read by name that still holds an old path. That read
+    stands in for the code review and the security review: nothing that runs changed but names. No browser test
+    changed, so the three-way runs do not apply.
+  - **Documents:** D-208; `apps/server/README.md`, `apps/web/README.md`, `tools/factory/README.md`,
+    `tools/doc-lint/README.md`, spec 01's module list, `docs/assurance/compared-with-h5p.md` (a file name in row 4;
+    what the row states is unchanged); the hand-off index (D-001…D-208); the status row and «Planned next»;
+    `docs/TRACEABILITY.md`, the spec site and the WCAG report regenerated. The owner's scheduled weekly report names
+    the new file as its fallback command.
+  - **Check: the full gate** (D-160: the step changes a workflow and a file of a check). The long runs were made on
+    `3bfcf96`; the commit after it changes `PROGRESS.md`, the recorded accessibility run and the regenerated
+    documents only.
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         12 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer to a file and line points at its recorded text
+  $ npm run privacy:inventory-check                    exit 0
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       exit 0
+  $ npm run check:lockfile                             exit 0
+  $ npm run check:workflows                            exit 0
+  $ npm run check:audit                                exit 0
+  $ npm run sbom -- --check                            exit 0
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       942 passed (140 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     1798 passed (177 files); the first run failed one test: the
+                                                       hand-off index still said D-001…D-207 (corrected)
+  $ npx vitest run --project design-tokens             331 passed (8 files)
+  $ npx vitest run --project hvl-h5p-theme             356 passed (34 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed (6 files)
+  $ npm run factory:weekly                             exit 0 (through tools/factory/weeklyCli.mjs)
+  $ HVLI_DOCKER_SANDBOX=1 HVLI_PW_BROWSERS=… bash deploy/smoke/dockerSmoke.sh   passed in 262 s
+  $ npm run a11y:report -- --run                       726 passed (31 files); recorded on 3bfcf96 (clean)
+  $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  $ npm run test:e2e                                   51 passed, 1 skipped; 1 file of 35 failed: learnerDataRights
+                                                       (needs the privileged database; passes on GitHub)
+  $ npx vitest run --project server                    27635 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox (taggedPdf),
+                                                       limits of this container (DATA-010, DATA-007, MAPPE-004)
+  ```
+

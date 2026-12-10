@@ -8,11 +8,11 @@
  * Spec: DATA-012, LTI-011
  * Invariants:
  *   - One `viewId` per recorded view (page load); `n` starts at 1 and goes up right after a root result with
- *     `score.max` above 0, the bridge's rule (D-115), judged with the server's own root tests.
+ *     `score.max` above 0, the bridge's rule (D-115), judged with the server's own root rules.
  *   - `bridgeOnly` keeps what the bridge sends: the first root `attempted` of a view, every `answered`, and a root
  *     `completed`.
  *   - The fixtures hold no personal data; the IDs made here are random.
- * Collaborators: ../../support/xapiFixtures.ts, ../../../src/xapi/xapiRootTests.ts.
+ * Collaborators: ../../support/xapiFixtures.ts, ../../../src/xapi/xapiRootRules.ts.
  * Tests: apps/server/test/xapi/xapiBatchPlan.test.ts, apps/server/test/xapi/xapiIngest.int.test.ts
  */
 import { randomUUID } from 'node:crypto';
@@ -22,7 +22,7 @@ import {
   isRootStatement,
   mainLibraryCategory,
   verbOf,
-} from '../../../src/xapi/xapiRootTests.js';
+} from '../../../src/xapi/xapiRootRules.js';
 import { readXapiFixture, type XapiFixture } from '../../support/xapiFixtures.js';
 
 /** A statement as posted to `/api/h5p/xapi`: H5P's own fields plus the bridge's two IDs. */

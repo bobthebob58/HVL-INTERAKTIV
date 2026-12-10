@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
 import { beforeAll, expect, it } from 'vitest';
-import { EXCLUDED_SUB_CONTENT, optionMachineName } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { EXCLUDED_SUB_CONTENT, optionMachineName } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { REPOSITORY_ROOT } from '../../../src/learningDesign/content/contentProblem.js';
 import { PINNED_LIBRARIES_DIR } from '../../../src/learningDesign/content/installedLibraries.js';
 import { packageLibraryFolders } from '../../support/packageLibraries.js';

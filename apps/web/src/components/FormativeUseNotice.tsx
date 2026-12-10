@@ -1,6 +1,6 @@
 /**
- * Notice — the formative-use notice next to the editor: H5P scores are computed in the browser and are meant for
- * formative work, not exams. It can be dismissed, and the dismissal is remembered per user.
+ * FormativeUseNotice — the formative-use notice next to the editor: H5P scores are computed in the browser and are
+ * meant for formative work, not exams. It can be dismissed, and the dismissal is remembered per user.
  *
  * Why: PROD-011 and CLAUDE.md's "formative only" rule. The server stores dismissals per user and notice version
  *      (D-075): the notice reads them from `GET /api/me` and records one with `PUT /api/me/notices/formative-use`,
@@ -13,8 +13,9 @@
  *   - It is a labelled region, not an alert: it is information, not an interruption.
  *   - Dismissing it moves focus to the panel or `main` around it, because the focused button disappears with the
  *     notice (WCAG 2.4.3; the Deep Linking picker moves focus to its heading for the same reason).
- * Collaborators: ../api/meApi.ts, ../api/ApiAuthContext.tsx, ../features/activity/*, ../features/lti/LtiPlayView.tsx.
- * Tests: apps/web/test/components/Notice.test.tsx
+ * Collaborators: ../api/meApi.ts, ../api/ApiAuthContext.tsx, ./infoIcon.ts, ../features/activity/*,
+ *   ../features/lti/LtiPlayView.tsx.
+ * Tests: apps/web/test/components/FormativeUseNotice.test.tsx
  */
 'use client';
 
@@ -24,15 +25,13 @@ import { useApiAuth } from '../api/ApiAuthContext';
 import { dismissNotice, getMe } from '../api/meApi';
 import { useLocale } from '../i18n/LocaleContext';
 import { t } from '../i18n/translate';
+import { INFO_ICON } from './infoIcon';
 
 /** The current version of each notice's text; raise it when the text changes in substance. */
 export const NOTICE_VERSIONS: Readonly<Record<NoticeId, number>> = { 'formative-use': 1 };
 
 /** Where focus goes when the notice disappears: the tab panel around it, else the page's `main`. */
 export const FOCUS_AFTER_DISMISS = '[role="tabpanel"], main';
-
-/** The information icon shown before the notice's title. */
-export const INFO_ICON = 'ℹ︎';
 
 type State = 'loading' | 'shown' | 'failed' | 'dismissed';
 
@@ -41,7 +40,7 @@ type State = 'loading' | 'shown' | 'failed' | 'dismissed';
  * @param props - The notice to show; `formative-use` is the only one.
  * @returns The notice, or nothing once dismissed.
  */
-export function Notice({ noticeId = 'formative-use' }: { readonly noticeId?: NoticeId }) {
+export function FormativeUseNotice({ noticeId = 'formative-use' }: { readonly noticeId?: NoticeId }) {
   const locale = useLocale();
   const auth = useApiAuth();
   const titleId = useId();
