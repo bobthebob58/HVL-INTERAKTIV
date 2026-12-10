@@ -18551,6 +18551,8 @@ says one sentence, a Spørsmålssett lists its two wrong questions in order, an 
 right shows the one line, and the page makes no request of a kind H5P&#39;s own play does not make) and
 <code>apps/server/a11y/taskReview.a11y.test.ts</code> (axe light and forced colours, the edge and icon in forced colours, 320 px
 with the frame grown to show the list, reduced motion).</li>
+<li><strong>Amended by D-209 (2026-12-10):</strong> a question of a Single Choice Set is judged by the set&#39;s own record of the
+answer (D-151&#39;s correction), not by the score in its statement; the correction&#39;s script loads with the list.</li>
 </ul>
 <h3 id="decisions--d-201--step-83-lag-ny-aktivitet-in-the-canvas-picker-opens-the-portals-making-route-in-a-new-tab-and-the-list-updates-itself-lti-005-prod-001-amends-d-101" tabindex="-1">D-201 · Step 83: «Lag ny aktivitet» in the Canvas picker opens the portal&#39;s making route in a new tab, and the list updates itself (LTI-005, PROD-001; amends D-101)</h3>
 <ul>
@@ -18670,6 +18672,10 @@ verifies the JWT; a first-time teacher who reopens once), <code>apps/server/a11y
 update found a new activity: «Ny», the choice and the status, the link&#39;s name with its new tab, focus kept on
 «Oppdater lista»), and the catalogue with the Canvas line in the accessibility suite&#39;s routes
 (<code>apps/server/a11y/support/catalogue.ts</code>).</li>
+<li><strong>Amended by D-210 (2026-12-10):</strong> the picker&#39;s update tells a visit that has ended apart from another failure,
+and a chosen activity that is no longer offered is refused by name when it is placed.</li>
+<li><strong>Amended by D-211 (2026-12-10):</strong> the marker is not always gone when the tab closes: the browser deletes it
+then, but a tab the browser duplicates or restores starts with a copy. The papers and the privacy page say so.</li>
 </ul>
 <h3 id="decisions--d-202--step-84-the-patterns-guidance-beside-the-editor-on-rediger-ped-012" tabindex="-1">D-202 · Step 84: the pattern&#39;s guidance beside the editor on «Rediger» (PED-012)</h3>
 <ul>
@@ -19190,6 +19196,78 @@ renamed files follow. Two of the files belong to a check and to a workflow, so t
 <li><p><strong>Test:</strong> the full gate; <code>npm run pointers:check</code>; the workflow tests in <code>tools/factory/test/</code>; no source file
 outside the session log and the decision log names an old file.</p>
 </li>
+</ul>
+<h3 id="decisions--d-209--step-96-ting-a-sja-pa-att-judges-a-single-choice-sets-question-by-the-sets-own-record-prod-019-h5p-009-amends-d-151-d-200" tabindex="-1">D-209 · Step 96: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (PROD-019, H5P-009; amends D-151, D-200)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s Single Choice Set shows the alternatives of a question in a shuffled order, and its statement
+for a question carries the score of the place on screen, not of the stored alternative (D-151 has the upstream
+line). D-151 corrects this in what the bridge sends to the server, from the set&#39;s own record of the answer. The
+list «Ting å sjå på att» (D-200) reads the same statements in the player page but took the score as written, so
+it could name a question the learner answered right and leave out one answered wrong. A review of the code since
+pull request #67 found it (step 95); no test of the list used a Single Choice Set.</li>
+<li><strong>Decision:</strong> the list asks the same correction (<code>xapiSingleChoiceSet.js</code>, <code>result</code>) before it reads a question&#39;s
+score, with the instance that raised the statement, as the bridge does. The correction&#39;s script is loaded with
+the theme&#39;s scripts in every player page, before the list&#39;s rules, and no longer only with the bridge: a teacher
+who tries an activity gets the same list as a learner. The script reads the set&#39;s record and returns a value; it
+sends nothing, stores nothing and does nothing in the editor. The bridge still loads only for learners (D-102).</li>
+<li><strong>Rejected:</strong> a second copy of the correction inside the list&#39;s rules (two places to remove when H5P repairs
+the set); loading the list only for learners (D-200 shows it to everyone who plays); leaving a Single Choice Set&#39;s
+questions out of the list.</li>
+<li><strong>Consequences:</strong> CLAUDE.md §2 and the theme&#39;s README list the script with the theme&#39;s player scripts. When H5P
+repairs the set, the correction goes from one file, for the bridge and the list together.</li>
+<li><strong>Test:</strong> <code>[PROD-019]</code> in <code>packages/hvl-h5p-theme/test/</code> (a set whose right alternative is shown in another place
+than first: wrong when the stored alternative is wrong, right when it is right, and unchanged for every other
+type) and <code>apps/server/test/h5p/taskReview.browser.int.test.ts</code> (a real «Kolonne» with a Single Choice Set, one
+question answered wrong and one right); <code>apps/server/test/h5p/hvlThemeAssets.test.ts</code> (the load order).</li>
+</ul>
+<h3 id="decisions--d-210--step-97-four-texts-of-the-help-page-and-the-canvas-picker-say-what-the-teacher-meets-prod-018-lti-005-lti-012-amends-d-115-d-198-d-201" tabindex="-1">D-210 · Step 97: four texts of the help page and the Canvas picker say what the teacher meets (PROD-018, LTI-005, LTI-012; amends D-115, D-198, D-201)</h3>
+<ul>
+<li><strong>Context:</strong> the same review found four texts that were untrue or of no help.<ol>
+<li>The help page (D-198) tells every teacher to choose «Lag ny aktivitet» in the Canvas picker. The picker
+offers it only where the platform links Canvas users to Feide (<code>feideLinking</code>, off by default), and the web
+app does not know that setting.</li>
+<li>The picker&#39;s note for a «Forgreina scenario» without scoring (D-115) names the editor&#39;s English labels,
+«No scoring» under «Scoring options». Since the editor was translated it shows «Ingen poeng» under «Poengval»
+(nb «Poengvalg»).</li>
+<li>When the picker&#39;s list cannot be updated, the message always says to try again, also when the visit from
+Canvas has ended (401 or 403), where trying again cannot help.</li>
+<li>An activity chosen in the picker and then archived or handed over in the other tab stays chosen (D-201 keeps
+a chosen activity the list no longer holds). Placing it is refused with «Canvas tek ikkje imot dette valet
+her», which names neither the activity nor what to do.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong><ol>
+<li>A sentence above the four steps says when they apply: where the list in Canvas has «Lag ny aktivitet»;
+otherwise the teacher makes the activity in HVL Interaktiv first and places it as the section above says.</li>
+<li>The note names the labels of the editor&#39;s own text file in nn and nb (the English text is unchanged), and a
+test reads those labels from <code>content/h5p-tekstar/</code> so the two cannot drift.</li>
+<li>A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
+closed and opened again from Canvas; every other failure keeps «Prøv igjen».</li>
+<li>A choice that is no longer offered is refused with a message that names the activity where the server knows
+its title, and says to update the list and choose again.</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong> telling the web app the setting through a new route (one sentence is true in both states);
+hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
+tell an archived activity from an old one without a new answer from the server, for a rare case).</li>
+<li><strong>Consequences:</strong> nine new or changed texts in nn, nb and en. No route, status code or stored value changes.</li>
+<li><strong>Test:</strong> <code>[PROD-018]</code> the help page&#39;s blocks and texts; <code>[LTI-012]</code> the note against the editor&#39;s texts;
+<code>[LTI-005]</code> the update script&#39;s two messages and the refusal of a choice that is no longer offered.</li>
+</ul>
+<h3 id="decisions--d-211--step-98-the-papers-and-the-privacy-page-say-what-the-browser-does-with-the-came-from-canvas-marker-data-006-amends-d-201" tabindex="-1">D-211 · Step 98: the papers and the privacy page say what the browser does with the «came from Canvas» marker (DATA-006; amends D-201)</h3>
+<ul>
+<li><strong>Context:</strong> D-201, the privacy page (<code>privacy.staff5</code>), the header of <code>canvasReturnFlag.ts</code>, the DPIA input&#39;s
+browser-storage row and the hand-off page on Canvas said that the marker <code>hvli-fra-canvas</code> is gone when the tab
+closes. <code>sessionStorage</code> is deleted when a tab closes, but a tab the browser duplicates, or restores after it was
+closed, starts with a copy. The marker is one fixed value and says nothing about the person.</li>
+<li><strong>Decision:</strong> the five places say that: the browser deletes the marker when the tab closes, and a duplicated or
+restored tab keeps a copy. The code does not change: a copy of a tab that came from Canvas may rightly show the
+way back.</li>
+<li><strong>Rejected:</strong> removing the marker on <code>pagehide</code> (the line would vanish on every reload and on the back button);
+a time limit in the value (more stored, for a marker that carries nothing).</li>
+<li><strong>Consequences:</strong> none for what is stored. The DPO brief needs no new line: the residual list is unchanged.</li>
+<li><strong>Test:</strong> <code>[DATA-006]</code> in <code>apps/web/test/features/privacyNoticeTabMemory.test.ts</code> (the row and the three texts
+name the tab&#39;s close and the copy).</li>
 </ul>
 
 </section>

@@ -6,8 +6,9 @@
  *      address, so the tab keeps a marker in its own short-lived memory (`sessionStorage`).
  * Spec: PROD-001, LTI-005, DATA-006
  * Invariants:
- *   - PRIVACY: one fixed value under one fixed name: nothing about the person or the activity. It is gone when the tab
- *     closes, and no other tab or site sees it. The privacy page says so (`privacy.staff5`).
+ *   - PRIVACY: one fixed value under one fixed name: nothing about the person or the activity. The browser deletes it
+ *     when the tab closes; a tab the browser duplicates or restores starts with a copy, and no other tab or site sees
+ *     it. The privacy page says so (`privacy.staff5`).
  *   - The only file of the web app that uses browser memory; a lint rule refuses it everywhere else
  *     (eslint.config.mjs), so the privacy papers' list of browser storage stays complete.
  *   - A browser that refuses the memory throws on any use of it; the address alone then decides, and nothing fails.
