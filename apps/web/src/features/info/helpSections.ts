@@ -16,7 +16,7 @@
  *     are drafts for ALU (docs/reference/alu-review-s5.md §9b).
  * Collaborators: ./HelpSections.tsx (draws them), ../../app/(portal)/hjelp/page.tsx, ../../config/paths.ts.
  * Tests: apps/web/test/features/HelpSections.test.tsx, apps/web/test/features/HelpTextsShown.test.ts,
- *   apps/server/test/web/helpPageNames.test.ts
+ *   apps/web/test/features/HelpCanvasCreate.test.tsx, apps/server/test/web/helpPageNames.test.ts
  */
 import { HELP_TYPES_ID } from '../../config/paths';
 import type { MessageKey } from '../../i18n/translate';
@@ -145,6 +145,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       ),
       paragraphs('help.canvasAssignmentNote'),
       subheading('help.canvasCreateHeading'),
+      paragraphs('help.canvasCreateWhen'),
       steps('help.canvasCreate1', 'help.canvasCreate2', 'help.canvasCreate3', 'help.canvasCreate4'),
       paragraphs('help.canvasCreateNote'),
       subheading('help.canvasSeeHeading'),

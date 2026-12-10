@@ -18,10 +18,15 @@
  *     heading, which is shown and takes focus (UD-013): "nothing chosen" links to the first choice, and the
  *     choices' fieldset gets `aria-invalid` and `aria-describedby` until the next submit. Texts come from the
  *     page's `data-msg-*` attributes, which the server filled from the locale files.
+ *   - A refusal because a chosen activity is no longer offered (`hvl:deep-link-choice-gone`, D-210) goes into the
+ *     same summary. SECURITY: of the answer's body only the code is read; the activity is named by the label of the
+ *     one ticked choice in this page's own list, and with several ticked by none. A 401 or 403 status says that
+ *     the visit has ended.
  * Collaborators: ../deepLinkPickerPage.ts (markup and data attributes), ../deepLinkPickerList.ts (the form),
  *   ./deepLinkRefresh.js, ../../deepLinking/deepLinkRoutes.ts.
  * Tests: apps/server/test/lti/pages/deepLinkPicker.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts,
  *   apps/server/test/lti/deepLinking/deepLinking.int.test.ts, apps/server/e2e/deepLinking.e2e.test.ts
  */
 (function deepLinkPicker() {
@@ -57,6 +62,7 @@
   var problem = document.getElementById('deep-link-error');
   var choices = null;
   var button = null;
+  var GONE = 'hvl:deep-link-choice-gone';
 
   /** Clears the summary and the fieldset's error state. */
   function clearProblem() {
@@ -111,9 +117,40 @@
     answer.submit();
   }
 
-  function failed() {
+  /** The message for a choice no longer offered: titled from this page's own label when one choice is ticked. */
+  function goneMessage(inputs) {
+    var label =
+      inputs.length === 1 ? document.querySelector('label[for="' + CSS.escape(inputs[0].id) + '"]') : null;
+    if (!label) return data.msgGone;
+    var title = label.textContent;
+    // WHY: a function, so a `$&` or `$'` in a title is written as it is, not read as a replacement pattern.
+    return data.msgGoneTitled.replace('{{title}}', function () {
+      return title;
+    });
+  }
+
+  /** Reads a refusal's status and machine code, so refusals can be told apart; its other fields are not used. */
+  function refusal(response) {
+    var error = new Error('refused');
+    error.status = response.status;
+    return response.json().then(
+      function (body) {
+        error.code = body && typeof body.errorCode === 'string' ? body.errorCode : '';
+        throw error;
+      },
+      function () {
+        throw error;
+      },
+    );
+  }
+
+  function failed(error, inputs) {
     button.disabled = false;
-    report(data.msgFailed, null);
+    var text = data.msgFailed;
+    // WHY: 401 or 403 means the ltik no longer places a choice: the visit has ended, and trying again cannot help.
+    if (error && (error.status === 401 || error.status === 403)) text = data.msgEnded;
+    else if (error && error.code === GONE) text = goneMessage(inputs);
+    report(text, null);
   }
 
   document.addEventListener('submit', function (event) {
@@ -145,7 +182,7 @@
       cache: 'no-store',
     })
       .then(function (response) {
-        if (!response.ok) throw new Error('refused');
+        if (!response.ok) return refusal(response);
         return response.json();
       })
       .then(function (answer) {
@@ -155,6 +192,8 @@
         }
         postToPlatform(answer.returnUrl, answer.jwt);
       })
-      .catch(failed);
+      .catch(function (error) {
+        failed(error, inputs);
+      });
   });
 })();

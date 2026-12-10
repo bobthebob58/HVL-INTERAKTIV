@@ -28,13 +28,14 @@ cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # t
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
 `customization.global` (`apps/server/src/h5p/h5pAssets.ts`), in this order, after Core's own styles:
 `tokens.css`, `h5p-daylight.css` (both from `@hvl-interaktiv/design-tokens`), `hvl-h5p-theme.css`,
-`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the ten
-scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`, `editorErrorLinks.js`,
-`editorTexts.js`, `playerTexts.js`, `reducedMotion.js`, `taskReviewTasks.js` and `taskReview.js` (`THEME_FILES`;
-`test/themeStructure.test.ts` holds this list to the server's). A learner's player page
-(never the editor, never an author's preview) then gets the xAPI bridge's six scripts last:
-`xapiSingleChoiceSet.js`, `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`, `xapiSending.js` and
-`xapiBridge.js` (`XAPI_BRIDGE_FILES`, D-102, D-115, D-151, D-154, D-177).
+`hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the
+eleven scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`,
+`editorErrorLinks.js`, `editorTexts.js`, `playerTexts.js`, `reducedMotion.js`, `xapiSingleChoiceSet.js`,
+`taskReviewTasks.js` and `taskReview.js` (`HVL_THEME_FILES`; `test/themeStructure.test.ts` holds this list to the
+server's). `xapiSingleChoiceSet.js` comes before the list's rules, which read it; in the editor it only defines its
+global. A learner's player page (never the editor, never an author's preview) then gets the xAPI bridge's five
+scripts last: `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`, `xapiSending.js` and
+`xapiBridge.js` (`XAPI_BRIDGE_FILES`, D-102, D-115, D-154, D-177); the bridge reads the same correction (D-151).
 
 ## Folder structure
 
@@ -53,9 +54,9 @@ scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editor
 | `src/editorErrorLinks.js` | Browser script: links each field of H5P's editor to its message while the message shows (`aria-describedby`, and `aria-invalid` when the field has one control; a field with several inputs gets the link on each and no `aria-invalid`, D-165, D-191) |
 | `src/editorTexts.js` | Browser script: gives H5P's editor HVL's texts for its own words in the author's interface language, from the integration object the editor page carries, and for two words the editor writes in its program code (D-166, D-171) |
 | `src/playerTexts.js` | Browser script: HVL's heading and button, in the learner's language, for the message H5P shows when an activity has changed (D-171) |
-| `src/taskReviewTasks.js` | Browser script: the rules of «Ting å sjå på att» (D-200): the activity's own end (the bridge's root test, repeated), which answers are tasks, a task's name from its question as plain text, and what the list shows (`window.hvlTaskReviewTasks`) |
+| `src/taskReviewTasks.js` | Browser script: the rules of «Ting å sjå på att» (D-200): the activity's own end (the bridge's root test, repeated), which answers are tasks, a Single Choice Set's question judged by the set's own record (`xapiSingleChoiceSet.js`, D-209), a task's name from its question as plain text, and what the list shows (`window.hvlTaskReviewTasks`) |
 | `src/taskReview.js` | Browser script, for every viewer of a Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video, in the player document only (not in Core's iframes or the editor): draws the list «Ting å sjå på att» under the finished activity, its words in the interface language and the task names in the content's, and says one sentence in a `role="status"` region; sends and stores nothing (`PROD-019`) |
-| `src/xapiSingleChoiceSet.js` | Player-only browser script: the answer of a SingleChoiceSet's question as the set itself recorded it (the stored index of the chosen alternative), for the one statement the bridge does not send as the library wrote it (D-151; `window.hvliXapiSingleChoiceSet`) |
+| `src/xapiSingleChoiceSet.js` | Browser script, one of the theme's, loaded in every player page before the list's rules: the answer of a SingleChoiceSet's question as the set itself recorded it (the stored index of the chosen alternative), which the bridge sends instead of the library's answer (D-151) and by which the list «Ting å sjå på att» judges the question (D-209); it sends, stores and draws nothing (`window.hvliXapiSingleChoiceSet`) |
 | `src/xapiBranchingChoices.js` | Player-only browser script: hands the bridge the `answered` statement a BranchingScenario keeps for each choice at a decision and does not dispatch (D-154; `window.hvliXapiBranchingChoices`) |
 | `src/xapiStatements.js` | Player-only browser script: D-115's root and gradable-result tests and the cut of a statement to what the server stores (`window.hvliXapiStatements`) |
 | `src/xapiBatching.js` | Player-only browser script: batch sizes (50 items, 60 000 bytes), fitting, the answer's outcome by status, back-off (`window.hvliXapiBatching`) |

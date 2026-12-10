@@ -321,6 +321,8 @@ page's sections at its top links to each. «Ny aktivitet» links to the section 
   confirmed (Q40); the advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
 - **Amended (D-201, 2026-12-04, step 83):** the Canvas text also says that the picker's «Lag ny aktivitet» opens
   the pattern catalogue in a new tab, and that the new activity is then in the picker's list.
+- **Amended (D-210):** the Canvas text says that its part on «Lag ny aktivitet» applies where
+  the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.
 
 #### PROD-019 · SHOULD · S6 · «Ting å sjå på att» after an activity
 When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
@@ -342,6 +344,10 @@ score or grade (`PROD-011`).
   author's preview and a real Spørsmålssett, and finds no request of a kind H5P's own play does not make; the
   accessibility suite on the list, which also finds the frame grown to show it.
 - **Added (D-200, 2026-12-03):** at the owner's request.
+- **Amended (D-209):** a question of a Single Choice Set is judged by the alternative the set
+  itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+  (D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
+  pinned, as a learner and as an author.
 
 ---
 

@@ -9530,6 +9530,8 @@ loading of one spec per session are kept.
   right shows the one line, and the page makes no request of a kind H5P's own play does not make) and
   `apps/server/a11y/taskReview.a11y.test.ts` (axe light and forced colours, the edge and icon in forced colours, 320 px
   with the frame grown to show the list, reduced motion).
+- **Amended by D-209 (2026-12-10):** a question of a Single Choice Set is judged by the set's own record of the
+  answer (D-151's correction), not by the score in its statement; the correction's script loads with the list.
 
 ### D-201 · Step 83: «Lag ny aktivitet» in the Canvas picker opens the portal's making route in a new tab, and the list updates itself (LTI-005, PROD-001; amends D-101)
 - **Context:** the owner asked on 2026-12-03 for a teacher to make a new activity without leaving Canvas, and chose,
@@ -9644,6 +9646,10 @@ loading of one spec per session are kept.
   update found a new activity: «Ny», the choice and the status, the link's name with its new tab, focus kept on
   «Oppdater lista»), and the catalogue with the Canvas line in the accessibility suite's routes
   (`apps/server/a11y/support/catalogue.ts`).
+- **Amended by D-210 (2026-12-10):** the picker's update tells a visit that has ended apart from another failure,
+  and a chosen activity that is no longer offered is refused by name when it is placed.
+- **Amended by D-211 (2026-12-10):** the marker is not always gone when the tab closes: the browser deletes it
+  then, but a tab the browser duplicates or restores starts with a copy. The papers and the privacy page say so.
 
 ### D-202 · Step 84: the pattern's guidance beside the editor on «Rediger» (PED-012)
 - **Context:** in the owner's mock-up t2b of 2026-12-03 the editor has a panel with the pattern's advice beside it.
@@ -10094,3 +10100,88 @@ loading of one spec per session are kept.
   (D-160).
 - **Test:** the full gate; `npm run pointers:check`; the workflow tests in `tools/factory/test/`; no source file
   outside the session log and the decision log names an old file.
+
+### D-209 · Step 96: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (PROD-019, H5P-009; amends D-151, D-200)
+- **Context:** H5P's Single Choice Set shows the alternatives of a question in a shuffled order, and its statement
+  for a question carries the score of the place on screen, not of the stored alternative (D-151 has the upstream
+  line). D-151 corrects this in what the bridge sends to the server, from the set's own record of the answer. The
+  list «Ting å sjå på att» (D-200) reads the same statements in the player page but took the score as written, so
+  it could name a question the learner answered right and leave out one answered wrong. A review of the code since
+  pull request #67 found it (step 95); no test of the list used a Single Choice Set.
+- **Decision:** the list asks the same correction (`xapiSingleChoiceSet.js`, `result`) before it reads a question's
+  score, with the instance that raised the statement, as the bridge does. The correction's script is loaded with
+  the theme's scripts in every player page, before the list's rules, and no longer only with the bridge: a teacher
+  who tries an activity gets the same list as a learner. The script reads the set's record and returns a value; it
+  sends nothing, stores nothing and does nothing in the editor. The bridge still loads only for learners (D-102).
+- **Rejected:** a second copy of the correction inside the list's rules (two places to remove when H5P repairs
+  the set); loading the list only for learners (D-200 shows it to everyone who plays); leaving a Single Choice Set's
+  questions out of the list.
+- **Consequences:** CLAUDE.md §2 and the theme's README list the script with the theme's player scripts. When H5P
+  repairs the set, the correction goes from one file, for the bridge and the list together.
+- **Test:** `[PROD-019]` in `packages/hvl-h5p-theme/test/` (a set whose right alternative is shown in another place
+  than first: wrong when the stored alternative is wrong, right when it is right, and unchanged for every other
+  type) and `apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts` (a real «Kolonne» with a Single
+  Choice Set and a pinned shuffle, one question answered wrong and one right, as a learner and as an author);
+  `apps/server/test/h5p/hvlThemeAssets.test.ts` (the load order) and `[H5P-009]` in
+  `apps/server/test/http/playerXapiBridge.int.test.ts` (an author's page gets the correction and no bridge).
+
+### D-210 · Step 97: four texts of the help page and the Canvas picker say what the teacher meets (PROD-018, LTI-005, LTI-012; amends D-115, D-198, D-201)
+- **Context:** the same review found four texts that were untrue or of no help.
+  1. The help page (D-198) tells every teacher to choose «Lag ny aktivitet» in the Canvas picker. The picker
+     offers it only where the platform links Canvas users to Feide (`feideLinking`, off by default), and the web
+     app does not know that setting.
+  2. The picker's note for a «Forgreina scenario» without scoring (D-115) names the editor's English labels,
+     «No scoring» under «Scoring options». Since the editor was translated it shows «Ingen poeng» under «Poengval»
+     (nb «Poengvalg»).
+  3. When the picker's list cannot be updated, the message always says to try again, also when the visit from
+     Canvas has ended (401 or 403), where trying again cannot help.
+  4. An activity chosen in the picker and then archived or handed over in the other tab stays chosen (D-201 keeps
+     a chosen activity the list no longer holds). Placing it is refused with «Valet kunne ikkje sendast til
+     Canvas. Prøv igjen.», which names neither the activity nor what to do.
+- **Decision:**
+  1. A sentence above the four steps says when they apply: where the list in Canvas has «Lag ny aktivitet»;
+     otherwise the teacher makes the activity in HVL Interaktiv first and places it as the section above says.
+  2. The note names the labels of the editor's own text file in nn and nb (the English text is unchanged), and a
+     test reads those labels from `content/h5p-tekstar/` so the two cannot drift.
+  3. A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
+     closed and opened again from Canvas; every other failure keeps «Prøv igjen». Placing a choice follows the
+     same rule: before, a placing refused with 401 or 403 also said «Prøv igjen» (found by the review of this
+     step), so every picker page now carries the one text, and the two messages on a page cannot disagree.
+  4. A chosen activity the author may not place now (archived or handed over after the page was drawn, someone
+     else's, or unknown) is refused with an error of its own, `hvl:deep-link-choice-gone`, still 404 and the same
+     answer whether the activity exists or not. The answer carries no title; of its body the page reads only the
+     code, beside the status. The page names the activity by the label of its own ticked choice when exactly one
+     is ticked, and says to update the list and choose again; where the picker has no update button, it says to
+     close the window and open it again from Canvas. Where several can be ticked, ticking another activity does
+     not untick the refused one; with several ticked the page cannot tell which one is refused; and an update
+     keeps a ticked activity the list no longer holds. There, where the page has the update button, the advice
+     is to clear the choices, update the list and choose again: the update then leaves out what is no longer
+     offered.
+- **Rejected:** telling the web app the setting through a new route (one sentence is true in both states);
+  hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
+  tell an archived activity from an old one without a new answer from the server, for a rare case); naming the
+  refused IDs in the answer, so the page could mark the one among several (the error answer has one fixed shape
+  for every refusal, and the advice above gets the teacher there without widening it).
+- **Consequences:** nine new or changed texts (`help.canvasCreateWhen`; `deepLinkGrading.noScore.noScoring` in
+  nn and nb; `deepLink.visitEnded`; five `deepLink.gone.*` texts; `error.deepLinkChoiceGone`) and one new
+  error code. After a refused update for an ended visit the page stops asking on its own. No route, status code
+  or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the refused
+  one must lose its tick before the teacher places again: where one can be chosen, choosing another does that;
+  where several can be ticked, the message says to clear the choices.
+- **Test:** `[PROD-018]` the help page's blocks and texts; `[LTI-012]` the note against the editor's texts;
+  `[LTI-005]` the update script's two messages, the refusal of a choice that is no longer offered, the advice
+  with several ticked and a placing refused with 401 or 403.
+
+### D-211 · Step 98: the papers and the privacy page say what the browser does with the «came from Canvas» marker (DATA-006; amends D-201)
+- **Context:** D-201, the privacy page (`privacy.staff5`), the header of `canvasReturnFlag.ts`, the DPIA input's
+  browser-storage row and the hand-off page on Canvas said that the marker `hvli-fra-canvas` is gone when the tab
+  closes. `sessionStorage` is deleted when a tab closes, but a tab the browser duplicates, or restores after it was
+  closed, starts with a copy. The marker is one fixed value and says nothing about the person.
+- **Decision:** the five places say that: the browser deletes the marker when the tab closes, and a duplicated or
+  restored tab keeps a copy. The code does not change: a copy of a tab that came from Canvas may rightly show the
+  way back.
+- **Rejected:** removing the marker on `pagehide` (the line would vanish on every reload and on the back button);
+  a time limit in the value (more stored, for a marker that carries nothing).
+- **Consequences:** none for what is stored. The DPO brief needs no new line: the residual list is unchanged.
+- **Test:** `[DATA-006]` in `apps/web/test/features/privacyNoticeTabMemory.test.ts` (the row and the three texts
+  name the tab's close and the copy).

@@ -22,6 +22,7 @@
     "fileGrantInvalid": "Lenken til filen har utløpt. Last inn siden på nytt.",
     "sharingNotAllowed": "Som student kan du foreløpig bare ha aktivitetene dine private.",
     "deepLinkChoiceInvalid": "Canvas tar ikke imot dette valget her.",
+    "deepLinkChoiceGone": "En aktivitet du har valgt, er ikke lenger tilgjengelig. Lukk dette vinduet og åpne det på nytt fra Canvas.",
     "sharingChanged": "Delingen ble endret av noen andre i mellomtiden. Last siden på nytt og prøv igjen.",
     "acknowledgementInvalid": "En begrunnelse gjelder en feil som ikke finnes lenger. Last inn siden på nytt og prøv igjen.",
     "editNotAllowed": "Du har ikke tillatelse til å endre denne aktiviteten.",
@@ -159,6 +160,14 @@
       "updated": "Listen er oppdatert.",
       "unchanged": "Listen er oppdatert. Det er ingen nye aktiviteter.",
       "failed": "Listen kunne ikke oppdateres. Prøv igjen med «Oppdater listen»."
+    },
+    "visitEnded": "Besøket fra Canvas er avsluttet. Lukk dette vinduet og åpne det på nytt fra Canvas.",
+    "gone": {
+      "titled": "Aktiviteten «{{title}}» er ikke lenger tilgjengelig.",
+      "untitled": "En aktivitet du har valgt, er ikke lenger tilgjengelig.",
+      "refresh": "Velg «Oppdater listen» og velg på nytt.",
+      "refreshMultiple": "Fjern valgene dine, velg «Oppdater listen» og velg på nytt.",
+      "reopen": "Lukk dette vinduet og åpne det på nytt fra Canvas."
     }
   },
   "notice": {
@@ -281,7 +290,7 @@
     "noScore": {
       "noStatements": "Ingen poeng til karakterboken: bilde med klikkpunkter sender ingen resultater, så kolonnen for denne oppgaven i Canvas blir stående tom.",
       "noSubmitScreen": "Ingen poeng til karakterboken: videoen har ingen innsendingsside, så kolonnen for denne oppgaven i Canvas blir stående tom. Legg til en innsendingsside i videoen hvis du vil ha poeng.",
-      "noScoring": "Ingen poeng til karakterboken: scenarioet er satt opp uten poeng («No scoring» under «Scoring options»), så kolonnen for denne oppgaven i Canvas blir stående tom. Velg et annet alternativ der hvis du vil ha poeng.",
+      "noScoring": "Ingen poeng til karakterboken: scenarioet er satt opp uten poeng («Ingen poeng» under «Poengvalg»), så kolonnen for denne oppgaven i Canvas blir stående tom. Velg et annet alternativ der hvis du vil ha poeng.",
       "summaryHidden": "Ingen poeng til karakterboken: presentasjonen sender poengene fra oppsummeringslysbildet, men «Skjul sammendrag» er slått på, så kolonnen for denne oppgaven i Canvas blir stående tom. Slå av «Skjul sammendrag» hvis du vil ha poeng.",
       "activeSurface": "Ingen poeng til karakterboken: presentasjonen er i modus for aktiv flate, og i den modusen sender den aldri poeng, så kolonnen for denne oppgaven i Canvas blir stående tom."
     }

@@ -123,7 +123,7 @@ describeWithBrowser('[LTI-005] when the picker updates its list, in Chromium', (
       { html: '<div id="elsewhere"><form id="deep-link-form"></form></div>' },
     ],
     ['an answer without the region', 200, { html: 42 }],
-    ['a refusal', 403, { errorCode: 'hvl:deep-link-not-allowed' }],
+    ['a server fault', 500, { errorCode: 'hvl:internal' }],
   ])(
     '[LTI-005] %s leaves the list as it was and says the update failed',
     async (_name, status, body) => {

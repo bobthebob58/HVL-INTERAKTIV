@@ -13,7 +13,9 @@
  *     new tab of the portal's making route, not a view in the picker (D-201).
  *   - Every route needs the ltik of a Deep Linking launch by an author (./deepLinkRequest.ts); any other ltik is 403
  *     `hvl:deep-link-not-allowed`. The page takes it from the query (D-058), the APIs only as a Bearer token.
- *   - Only own or co-authored published activities are signed (404 for anything else, 409 for a draft).
+ *   - Only own or co-authored published activities are signed. An ID the author may not place now is 404
+ *     `hvl:deep-link-choice-gone`, the same answer whether the activity exists or not (D-210); no ID or a malformed
+ *     one is 404 `hvl:activity-unavailable`; a draft is 409 `hvl:deep-link-draft` (./deepLinkActivities.ts).
  *   - The return URL must be absolute http(s); the page's CSP lets forms go only to it and to us.
  *   - Responses are `no-store` with `Referrer-Policy: no-referrer`, framed only by `CANVAS_ORIGINS`.
  *   - Graded items say their points are formative as `AGS_LABEL_MODE` chooses (D-105, `suffix` unless the app

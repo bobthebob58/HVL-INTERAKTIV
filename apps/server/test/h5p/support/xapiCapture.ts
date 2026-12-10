@@ -8,12 +8,14 @@
  *      from its own iframes, finding F3).
  * Spec: H5P-009
  * Invariants:
- *   - The init script runs in every frame before any page script and only listens; H5P runs unchanged.
+ *   - The init script runs in every frame before any page script and only listens; H5P runs unchanged, unless the
+ *     test passes a script of its own (`initScript`), such as one that fixes a shuffle.
  *   - Each statement is recorded with its view (page load), the learner step current when it arrived, and its frame.
  *   - The host page is answered by the browser itself, so the server under test is not changed.
  * Collaborators: ../../support/realTypesPlayer.ts (the server), ./xapiCapturePage.ts (what runs in the browser),
  *   ./xapiStatementShape.ts, playwright-core.
- * Tests: ../xapiQuestionTypes.browser.int.test.ts, ../xapiContainerTypes.browser.int.test.ts
+ * Tests: ../xapiQuestionTypes.browser.int.test.ts, ../xapiContainerTypes.browser.int.test.ts,
+ *   ../taskReviewSingleChoiceSet.browser.int.test.ts
  */
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Browser, Frame, Page } from 'playwright-core';
@@ -76,6 +78,8 @@ const POLL_MS = 50;
  * @param server - From `openRealTypesServer`.
  * @param contentId - The activity.
  * @param actor - Who plays it; the server's learner by default.
+ * @param initScript - A script to run in every frame after the capture's and before the page's own, e.g. one that
+ *   fixes H5P's shuffle.
  * @returns The session at step `load` of view 1, once H5P has started the activity.
  */
 export async function openXapiPlay(
@@ -83,6 +87,7 @@ export async function openXapiPlay(
   server: RealTypesServer,
   contentId: string,
   actor = server.learner,
+  initScript?: string,
 ): Promise<XapiPlay> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
   await context.setExtraHTTPHeaders({ [actor.header[0]]: actor.header[1] });
@@ -108,6 +113,7 @@ export async function openXapiPlay(
     },
   );
   await context.addInitScript(CAPTURE_SCRIPT);
+  if (initScript) await context.addInitScript(initScript);
   await context.route(`${server.base}/xapi-host`, (route) =>
     route.fulfill({ contentType: 'text/html', body: hostPage(contentId) }),
   );

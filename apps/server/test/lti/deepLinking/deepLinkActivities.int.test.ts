@@ -51,13 +51,17 @@ describeWithServices('[LTI-005] Deep Linking picker activities', () => {
     ]);
   });
 
-  it('[PROD-004] refuses a draft with 409, and a foreign, unknown or malformed ID as not available', async () => {
+  it('[PROD-004] refuses a draft with 409, a foreign or unknown ID as no longer offered, a malformed one as not available', async () => {
     // Arrange
     const refusal = async (contentIds: string[]) =>
       chosenActivities(db, author, contentIds).catch((e: unknown) => e);
     // Act and assert
     expect(isAuthError(await refusal([ids.own, ids.draft]), 'hvl:deep-link-draft')).toBe(true);
-    for (const bad of [[ids.foreign], [crypto.randomUUID()], ['not-a-uuid'], []]) {
+    // SECURITY: one answer for an activity that is someone else's and one that does not exist (D-210).
+    for (const gone of [[ids.foreign], [crypto.randomUUID()], [ids.own, ids.foreign]]) {
+      expect(isAuthError(await refusal(gone), 'hvl:deep-link-choice-gone'), JSON.stringify(gone)).toBe(true);
+    }
+    for (const bad of [['not-a-uuid'], []]) {
       expect(isAuthError(await refusal(bad), 'hvl:activity-unavailable'), JSON.stringify(bad)).toBe(true);
     }
   });

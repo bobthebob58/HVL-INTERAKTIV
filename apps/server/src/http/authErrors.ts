@@ -26,6 +26,7 @@ export const AUTH_ERRORS = {
   'hvl:login-failed': [400, 'error.loginFailed'],
   'hvl:launch-malformed': [400, 'error.launchFailed'],
   'hvl:deep-link-choice-invalid': [400, 'error.deepLinkChoiceInvalid'],
+  'hvl:deep-link-choice-gone': [404, 'error.deepLinkChoiceGone'],
   'hvl:acknowledgement-invalid': [400, 'error.acknowledgementInvalid'],
   'hvl:no-feide-id': [403, 'error.noFeideId'],
   'hvl:deployment-not-allowed': [403, 'error.deploymentNotAllowed'],

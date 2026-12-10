@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>12 <span class="sub">11 of 12 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>13 <span class="sub">12 of 13 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -289,7 +289,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
 <tr>
-<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; steps 85 and 86–93 merged; step 94, eight renamed files (D-208), in its pull request)</td></tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
+<tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) in their pull request; the second repair pull request is planned when the first is merged)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -913,7 +915,9 @@ page's sections at its top links to each. «ny aktivitet» links to the section 
 - **added (d-198, 2026-12-03):** at the owner's request. canvas's own menu names are left out until hvl's are
   confirmed (q40); the advice texts are drafts for alu (`docs/reference/alu-review-s5.md` §9b).
 - **amended (d-201, 2026-12-04, step 83):** the canvas text also says that the picker's «lag ny aktivitet» opens
-  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.">
+  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.
+- **amended (d-210):** the canvas text says that its part on «lag ny aktivitet» applies where
+  the list in canvas offers that choice, and that the teacher otherwise makes the activity in hvl interaktiv first.">
 <summary><span class="req-id">PROD-018</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Help that guides the choice</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The help page (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>) says, in nn, nb and en: which of the ten content types suits which purpose; which types
 put several tasks together, and when to pick which; how to bring in an activity made elsewhere as an <code>.h5p</code> file,
@@ -933,6 +937,8 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 <li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
 the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
+<li><strong>Amended (D-210):</strong> the Canvas text says that its part on «Lag ny aktivitet» applies where
+the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-018">00 Product and pedagogy, PROD-018</a> · Product</p></div>
 </details>
@@ -954,7 +960,11 @@ score or grade (`prod-011`).
   scripts' source (no request, no storage, no markup); a browser test that plays a real kolonne as a learner and as an
   author's preview and a real spørsmålssett, and finds no request of a kind h5p's own play does not make; the
   accessibility suite on the list, which also finds the frame grown to show it.
-- **added (d-200, 2026-12-03):** at the owner's request.">
+- **added (d-200, 2026-12-03):** at the owner's request.
+- **amended (d-209):** a question of a single choice set is judged by the alternative the set
+  itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+  (d-151). verify adds a script test of such a set and a browser test of a real kolonne that holds one, its order
+  pinned, as a learner and as an author.">
 <summary><span class="req-id">PROD-019</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
 short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
@@ -976,6 +986,10 @@ scripts&#39; source (no request, no storage, no markup); a browser test that pla
 author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
 accessibility suite on the list, which also finds the frame grown to show it.</li>
 <li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+<li><strong>Amended (D-209):</strong> a question of a Single Choice Set is judged by the alternative the set
+itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+(D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
+pinned, as a learner and as an author.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-019">00 Product and pedagogy, PROD-019</a> · Product</p></div>
 </details>
@@ -2243,7 +2257,14 @@ for `assignment_selection`). returned resource links always point to `https://in
   `no-store`), marks the new activities «ny» and chooses the newest published one if nothing was chosen. a teacher
   whose canvas account is not yet joined to feide reopens the picker once. &quot;e2e in j1&quot; is
   `e2e/pickercreatenew.e2e.test.ts`, from the picker to the signed answer. (a), the content bank, stays with the
-  students under d-101.">
+  students under d-101.
+- **amended (d-210):** when the list cannot be updated because the visit from canvas has ended
+  (401 or 403), the picker says so and stops asking on its own; a choice that cannot be placed for the same reason
+  gets the same message. a chosen activity the author may not place now (archived or handed over after the page
+  was drawn, someone else's, or unknown) is refused with `hvl:deep-link-choice-gone`: 404, the same answer whether
+  the activity exists or not, and no title; the page names the activity from its own list when one is ticked.
+  where the page has «oppdater lista» it says to update the list and choose again, after clearing the choices
+  where several can be ticked; otherwise it says to close the window and open it again from canvas.">
 <summary><span class="req-id">LTI-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Deep Linking 2.0 picker</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>onDeepLinking</code> redirects to <code>/app/deeplink</code>. There the author can (a) choose existing activities
 (own, co-authored or from the content bank), or (b) create a new one from a pattern (<a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>) and
@@ -2268,6 +2289,13 @@ picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik a
 whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
 <code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
 students under D-101.</li>
+<li><strong>Amended (D-210):</strong> when the list cannot be updated because the visit from Canvas has ended
+(401 or 403), the picker says so and stops asking on its own; a choice that cannot be placed for the same reason
+gets the same message. A chosen activity the author may not place now (archived or handed over after the page
+was drawn, someone else&#39;s, or unknown) is refused with <code>hvl:deep-link-choice-gone</code>: 404, the same answer whether
+the activity exists or not, and no title; the page names the activity from its own list when one is ticked.
+Where the page has «Oppdater lista» it says to update the list and choose again, after clearing the choices
+where several can be ticked; otherwise it says to close the window and open it again from Canvas.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-005">02 Feide, LTI and grades, LTI-005</a> · Canvas LTI and grades</p></div>
 </details>
@@ -2409,7 +2437,11 @@ in-memory queue. they never block or slow down the activity.
   limits. the flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
   back with the server's pause or the backoff. a leave while a flush is on its way sends it again only with newer
   statements that fit beside it in the 64 kib a browser lets `keepalive` bodies on their way carry together. a hidden
-  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapisending.js`).">
+  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapisending.js`).
+- **amended (d-209):** the script that corrects a single choice set's answer
+  (`xapisinglechoiceset.js`, d-151) loads with the theme's scripts in every player page, because «ting å sjå på
+  att» reads it too (`prod-019`). it only reads the set's record. the bridge is the five scripts after it, still
+  in a learner's page only.">
 <summary><span class="req-id">LTI-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Capture xAPI in the player</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The injected client script (<code>packages/hvl-h5p-theme/src/xapiBridge.ts</code>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>) subscribes with
 <code>H5P.externalDispatcher.on(&#39;xAPI&#39;, …)</code>. It POSTs each statement to <code>/api/h5p/xapi</code>, batched every
@@ -2460,6 +2492,10 @@ limits. The flush is the batch in flight, so newer statements wait until it is a
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
 statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
 page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+<li><strong>Amended (D-209):</strong> the script that corrects a Single Choice Set&#39;s answer
+(<code>xapiSingleChoiceSet.js</code>, D-151) loads with the theme&#39;s scripts in every player page, because «Ting å sjå på
+att» reads it too (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>). It only reads the set&#39;s record. The bridge is the five scripts after it, still
+in a learner&#39;s page only.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-010">02 Feide, LTI and grades, LTI-010</a> · Canvas LTI and grades</p></div>
 </details>
@@ -2627,7 +2663,9 @@ a new client-credentials token itself, or is marked failed for the author to ret
   `h5p.exportabletextarea` element (there is no summary slide; such an element brings it back, and with it the root
   `completed` when a slide holds a scored task). the picker reads both settings, never `hidesummaryslide` alone, and fetches from the database only the settings that
   decide a reason, not the whole presentation. not deviated: d-115's table for every
-  other coursepresentation.">
+  other coursepresentation.
+- **amended (d-210):** the picker's note for a scenario set up without scoring names the
+  editor's labels as the editor shows them in nn and nb, and a test holds the note to the editor's text files.">
 <summary><span class="req-id">LTI-012</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Publish scores to the Canvas gradebook (AGS)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a statement concerns the <strong>root</strong> content (no <code>subContentId</code>), has the verb <code>completed</code> or
 <code>answered</code>, and carries <code>result.score</code>, the server applies the activity&#39;s attempt policy:</p>
@@ -2705,6 +2743,8 @@ lysbilete» link reaches that slide), and one with <code>override.hideSummarySli
 <code>completed</code> when a slide holds a scored task). The picker reads both settings, never <code>hideSummarySlide</code> alone, and fetches from the database only the settings that
 decide a reason, not the whole presentation. Not deviated: D-115&#39;s table for every
 other CoursePresentation.</li>
+<li><strong>Amended (D-210):</strong> the picker&#39;s note for a scenario set up without scoring names the
+editor&#39;s labels as the editor shows them in nn and nb, and a test holds the note to the editor&#39;s text files.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-012">02 Feide, LTI and grades, LTI-012</a> · Canvas LTI and grades</p></div>
 </details>
@@ -4871,6 +4911,8 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 <li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
 the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
+<li><strong>Amended (D-210):</strong> the Canvas text says that its part on «Lag ny aktivitet» applies where
+the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.</li>
 </ul>
 <h4 id="r-PROD-019" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-019">PROD-019</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span></h4>
 <p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
@@ -4893,6 +4935,10 @@ scripts&#39; source (no request, no storage, no markup); a browser test that pla
 author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
 accessibility suite on the list, which also finds the frame grown to show it.</li>
 <li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+<li><strong>Amended (D-209):</strong> a question of a Single Choice Set is judged by the alternative the set
+itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+(D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
+pinned, as a learner and as an author.</li>
 </ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
@@ -5892,6 +5938,13 @@ picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik a
 whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
 <code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
 students under D-101.</li>
+<li><strong>Amended (D-210):</strong> when the list cannot be updated because the visit from Canvas has ended
+(401 or 403), the picker says so and stops asking on its own; a choice that cannot be placed for the same reason
+gets the same message. A chosen activity the author may not place now (archived or handed over after the page
+was drawn, someone else&#39;s, or unknown) is refused with <code>hvl:deep-link-choice-gone</code>: 404, the same answer whether
+the activity exists or not, and no title; the page names the activity from its own list when one is ticked.
+Where the page has «Oppdater lista» it says to update the list and choose again, after clearing the choices
+where several can be ticked; otherwise it says to close the window and open it again from Canvas.</li>
 </ul>
 <h4 id="r-LTI-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-006">LTI-006</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Resource-link launch</span></h4>
 <p><code>onResourceLink</code> reads <code>contentId</code> from the custom claim. It records or updates an <code>LtiPlacement</code>
@@ -5994,6 +6047,10 @@ limits. The flush is the batch in flight, so newer statements wait until it is a
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
 statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
 page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+<li><strong>Amended (D-209):</strong> the script that corrects a Single Choice Set&#39;s answer
+(<code>xapiSingleChoiceSet.js</code>, D-151) loads with the theme&#39;s scripts in every player page, because «Ting å sjå på
+att» reads it too (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>). It only reads the set&#39;s record. The bridge is the five scripts after it, still
+in a learner&#39;s page only.</li>
 </ul>
 <h4 id="r-LTI-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-011">LTI-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Validate and store statements</span></h4>
 <p><code>/api/h5p/xapi</code> validates statements with a zod schema. It accepts only verbs it uses
@@ -6118,6 +6175,8 @@ lysbilete» link reaches that slide), and one with <code>override.hideSummarySli
 <code>completed</code> when a slide holds a scored task). The picker reads both settings, never <code>hideSummarySlide</code> alone, and fetches from the database only the settings that
 decide a reason, not the whole presentation. Not deviated: D-115&#39;s table for every
 other CoursePresentation.</li>
+<li><strong>Amended (D-210):</strong> the picker&#39;s note for a scenario set up without scoring names the
+editor&#39;s labels as the editor shows them in nn and nb, and a test holds the note to the editor&#39;s text files.</li>
 </ul>
 <h4 id="r-LTI-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-013">LTI-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Score integrity is honest</span></h4>
 <p>H5P computes scores in the browser, so a determined student can forge them. The system therefore
@@ -18551,6 +18610,8 @@ says one sentence, a Spørsmålssett lists its two wrong questions in order, an 
 right shows the one line, and the page makes no request of a kind H5P&#39;s own play does not make) and
 <code>apps/server/a11y/taskReview.a11y.test.ts</code> (axe light and forced colours, the edge and icon in forced colours, 320 px
 with the frame grown to show the list, reduced motion).</li>
+<li><strong>Amended by D-209 (2026-12-10):</strong> a question of a Single Choice Set is judged by the set&#39;s own record of the
+answer (D-151&#39;s correction), not by the score in its statement; the correction&#39;s script loads with the list.</li>
 </ul>
 <h3 id="decisions--d-201--step-83-lag-ny-aktivitet-in-the-canvas-picker-opens-the-portals-making-route-in-a-new-tab-and-the-list-updates-itself-lti-005-prod-001-amends-d-101" tabindex="-1">D-201 · Step 83: «Lag ny aktivitet» in the Canvas picker opens the portal&#39;s making route in a new tab, and the list updates itself (LTI-005, PROD-001; amends D-101)</h3>
 <ul>
@@ -18670,6 +18731,10 @@ verifies the JWT; a first-time teacher who reopens once), <code>apps/server/a11y
 update found a new activity: «Ny», the choice and the status, the link&#39;s name with its new tab, focus kept on
 «Oppdater lista»), and the catalogue with the Canvas line in the accessibility suite&#39;s routes
 (<code>apps/server/a11y/support/catalogue.ts</code>).</li>
+<li><strong>Amended by D-210 (2026-12-10):</strong> the picker&#39;s update tells a visit that has ended apart from another failure,
+and a chosen activity that is no longer offered is refused by name when it is placed.</li>
+<li><strong>Amended by D-211 (2026-12-10):</strong> the marker is not always gone when the tab closes: the browser deletes it
+then, but a tab the browser duplicates or restores starts with a copy. The papers and the privacy page say so.</li>
 </ul>
 <h3 id="decisions--d-202--step-84-the-patterns-guidance-beside-the-editor-on-rediger-ped-012" tabindex="-1">D-202 · Step 84: the pattern&#39;s guidance beside the editor on «Rediger» (PED-012)</h3>
 <ul>
@@ -19191,6 +19256,98 @@ renamed files follow. Two of the files belong to a check and to a workflow, so t
 outside the session log and the decision log names an old file.</p>
 </li>
 </ul>
+<h3 id="decisions--d-209--step-96-ting-a-sja-pa-att-judges-a-single-choice-sets-question-by-the-sets-own-record-prod-019-h5p-009-amends-d-151-d-200" tabindex="-1">D-209 · Step 96: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (PROD-019, H5P-009; amends D-151, D-200)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s Single Choice Set shows the alternatives of a question in a shuffled order, and its statement
+for a question carries the score of the place on screen, not of the stored alternative (D-151 has the upstream
+line). D-151 corrects this in what the bridge sends to the server, from the set&#39;s own record of the answer. The
+list «Ting å sjå på att» (D-200) reads the same statements in the player page but took the score as written, so
+it could name a question the learner answered right and leave out one answered wrong. A review of the code since
+pull request #67 found it (step 95); no test of the list used a Single Choice Set.</li>
+<li><strong>Decision:</strong> the list asks the same correction (<code>xapiSingleChoiceSet.js</code>, <code>result</code>) before it reads a question&#39;s
+score, with the instance that raised the statement, as the bridge does. The correction&#39;s script is loaded with
+the theme&#39;s scripts in every player page, before the list&#39;s rules, and no longer only with the bridge: a teacher
+who tries an activity gets the same list as a learner. The script reads the set&#39;s record and returns a value; it
+sends nothing, stores nothing and does nothing in the editor. The bridge still loads only for learners (D-102).</li>
+<li><strong>Rejected:</strong> a second copy of the correction inside the list&#39;s rules (two places to remove when H5P repairs
+the set); loading the list only for learners (D-200 shows it to everyone who plays); leaving a Single Choice Set&#39;s
+questions out of the list.</li>
+<li><strong>Consequences:</strong> CLAUDE.md §2 and the theme&#39;s README list the script with the theme&#39;s player scripts. When H5P
+repairs the set, the correction goes from one file, for the bridge and the list together.</li>
+<li><strong>Test:</strong> <code>[PROD-019]</code> in <code>packages/hvl-h5p-theme/test/</code> (a set whose right alternative is shown in another place
+than first: wrong when the stored alternative is wrong, right when it is right, and unchanged for every other
+type) and <code>apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts</code> (a real «Kolonne» with a Single
+Choice Set and a pinned shuffle, one question answered wrong and one right, as a learner and as an author);
+<code>apps/server/test/h5p/hvlThemeAssets.test.ts</code> (the load order) and <code>[H5P-009]</code> in
+<code>apps/server/test/http/playerXapiBridge.int.test.ts</code> (an author&#39;s page gets the correction and no bridge).</li>
+</ul>
+<h3 id="decisions--d-210--step-97-four-texts-of-the-help-page-and-the-canvas-picker-say-what-the-teacher-meets-prod-018-lti-005-lti-012-amends-d-115-d-198-d-201" tabindex="-1">D-210 · Step 97: four texts of the help page and the Canvas picker say what the teacher meets (PROD-018, LTI-005, LTI-012; amends D-115, D-198, D-201)</h3>
+<ul>
+<li><strong>Context:</strong> the same review found four texts that were untrue or of no help.<ol>
+<li>The help page (D-198) tells every teacher to choose «Lag ny aktivitet» in the Canvas picker. The picker
+offers it only where the platform links Canvas users to Feide (<code>feideLinking</code>, off by default), and the web
+app does not know that setting.</li>
+<li>The picker&#39;s note for a «Forgreina scenario» without scoring (D-115) names the editor&#39;s English labels,
+«No scoring» under «Scoring options». Since the editor was translated it shows «Ingen poeng» under «Poengval»
+(nb «Poengvalg»).</li>
+<li>When the picker&#39;s list cannot be updated, the message always says to try again, also when the visit from
+Canvas has ended (401 or 403), where trying again cannot help.</li>
+<li>An activity chosen in the picker and then archived or handed over in the other tab stays chosen (D-201 keeps
+a chosen activity the list no longer holds). Placing it is refused with «Valet kunne ikkje sendast til
+Canvas. Prøv igjen.», which names neither the activity nor what to do.</li>
+</ol>
+</li>
+<li><strong>Decision:</strong><ol>
+<li>A sentence above the four steps says when they apply: where the list in Canvas has «Lag ny aktivitet»;
+otherwise the teacher makes the activity in HVL Interaktiv first and places it as the section above says.</li>
+<li>The note names the labels of the editor&#39;s own text file in nn and nb (the English text is unchanged), and a
+test reads those labels from <code>content/h5p-tekstar/</code> so the two cannot drift.</li>
+<li>A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
+closed and opened again from Canvas; every other failure keeps «Prøv igjen». Placing a choice follows the
+same rule: before, a placing refused with 401 or 403 also said «Prøv igjen» (found by the review of this
+step), so every picker page now carries the one text, and the two messages on a page cannot disagree.</li>
+<li>A chosen activity the author may not place now (archived or handed over after the page was drawn, someone
+else&#39;s, or unknown) is refused with an error of its own, <code>hvl:deep-link-choice-gone</code>, still 404 and the same
+answer whether the activity exists or not. The answer carries no title; of its body the page reads only the
+code, beside the status. The page names the activity by the label of its own ticked choice when exactly one
+is ticked, and says to update the list and choose again; where the picker has no update button, it says to
+close the window and open it again from Canvas. Where several can be ticked, ticking another activity does
+not untick the refused one; with several ticked the page cannot tell which one is refused; and an update
+keeps a ticked activity the list no longer holds. There, where the page has the update button, the advice
+is to clear the choices, update the list and choose again: the update then leaves out what is no longer
+offered.</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong> telling the web app the setting through a new route (one sentence is true in both states);
+hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
+tell an archived activity from an old one without a new answer from the server, for a rare case); naming the
+refused IDs in the answer, so the page could mark the one among several (the error answer has one fixed shape
+for every refusal, and the advice above gets the teacher there without widening it).</li>
+<li><strong>Consequences:</strong> nine new or changed texts (<code>help.canvasCreateWhen</code>; <code>deepLinkGrading.noScore.noScoring</code> in
+nn and nb; <code>deepLink.visitEnded</code>; five <code>deepLink.gone.*</code> texts; <code>error.deepLinkChoiceGone</code>) and one new
+error code. After a refused update for an ended visit the page stops asking on its own. No route, status code
+or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the refused
+one must lose its tick before the teacher places again: where one can be chosen, choosing another does that;
+where several can be ticked, the message says to clear the choices.</li>
+<li><strong>Test:</strong> <code>[PROD-018]</code> the help page&#39;s blocks and texts; <code>[LTI-012]</code> the note against the editor&#39;s texts;
+<code>[LTI-005]</code> the update script&#39;s two messages, the refusal of a choice that is no longer offered, the advice
+with several ticked and a placing refused with 401 or 403.</li>
+</ul>
+<h3 id="decisions--d-211--step-98-the-papers-and-the-privacy-page-say-what-the-browser-does-with-the-came-from-canvas-marker-data-006-amends-d-201" tabindex="-1">D-211 · Step 98: the papers and the privacy page say what the browser does with the «came from Canvas» marker (DATA-006; amends D-201)</h3>
+<ul>
+<li><strong>Context:</strong> D-201, the privacy page (<code>privacy.staff5</code>), the header of <code>canvasReturnFlag.ts</code>, the DPIA input&#39;s
+browser-storage row and the hand-off page on Canvas said that the marker <code>hvli-fra-canvas</code> is gone when the tab
+closes. <code>sessionStorage</code> is deleted when a tab closes, but a tab the browser duplicates, or restores after it was
+closed, starts with a copy. The marker is one fixed value and says nothing about the person.</li>
+<li><strong>Decision:</strong> the five places say that: the browser deletes the marker when the tab closes, and a duplicated or
+restored tab keeps a copy. The code does not change: a copy of a tab that came from Canvas may rightly show the
+way back.</li>
+<li><strong>Rejected:</strong> removing the marker on <code>pagehide</code> (the line would vanish on every reload and on the back button);
+a time limit in the value (more stored, for a marker that carries nothing).</li>
+<li><strong>Consequences:</strong> none for what is stored. The DPO brief needs no new line: the residual list is unchanged.</li>
+<li><strong>Test:</strong> <code>[DATA-006]</code> in <code>apps/web/test/features/privacyNoticeTabMemory.test.ts</code> (the row and the three texts
+name the tab&#39;s close and the copy).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -19226,7 +19383,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>CA</td><td>Making an activity from Canvas, the owner&#39;s plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal&#39;s making route in a new tab, and the picker&#39;s list shows the new activity when the teacher comes back (step 83); the pattern&#39;s guidance beside the editor on «Rediger», in the portal and in Canvas (step 84)</td><td>02 <a class="req-ref" href="#r-LTI-005"><code>LTI-005</code></a>, <a class="req-ref" href="#r-AUTH-005"><code>AUTH-005</code></a>; 00 J1, <a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>; 04 <a class="req-ref" href="#r-PED-012"><code>PED-012</code></a></td><td>✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on <code>main</code> the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log)</td></tr>
 <tr>
-<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>🟨 In progress (started 2026-12-04; steps 85 and 86–93 merged; step 94, eight renamed files (D-208), in its pull request)</td></tr>
+<td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
+<tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) in their pull request; the second repair pull request is planned when the first is merged)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19309,7 +19468,7 @@ session gates, and dates that are evidence of when something was checked (for ex
 change calls for, but not the web app&#39;s tests that read the server&#39;s source files; until it does, a clean-up
 step runs the whole web and package suites. <code>docs/assurance/test-environment.md</code> says that no commit with the
 newest controls has passed the whole gate yet; this is to be checked against GitHub&#39;s latest full run.</li>
-<li><em>Step 94, in its pull request (the full gate passed here):</em> eight source files have names that say what they do
+<li><em>Done, step 94 (#78, merged on 2026-12-10):</em> eight source files have names that say what they do
 (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.</li>
 <li><em>Seen in step 85, proposed for a later step:</em><ul>
 <li>the end-to-end test «the formative notice closes» (<code>e2e/deepLinking.e2e.test.ts</code>) can click before the
@@ -19321,14 +19480,37 @@ D-203, D-207).</li>
 </li>
 </ul>
 </li>
-<li><strong>Asked for by the owner on 2026-12-03:</strong> from 2026-12-09, a fresh review of the code written since pull request
-#67 was merged (<code>cb11ae1</code>), and a review of the test suites: whether every test is needed, and where more are.</li>
+<li><strong>The review of 2026-12-10 and its repairs (asked for by the owner on 2026-12-03; row RV):</strong><ul>
+<li><em>Done, step 95:</em> a review of the code written since pull request #67 was merged (<code>cb11ae1</code>) and of the test
+suites. It read and measured and changed nothing; the session log has what it found.</li>
+<li><em>Steps 96–98, in their pull request (the targeted check with the whole accessibility suite passed here):</em> the
+six faults a teacher or a learner can meet (D-209, D-210, D-211).</li>
+<li><em>Next, one pull request with one full gate, planned when the first is merged (the owner&#39;s choice on
+2026-12-10):</em><ul>
+<li>checks for the fixed rules no test guards: a text that is empty in any of the three languages, on the server
+and in the web app; a raw colour, <code>uppercase</code> or <code>text-justify</code> written as a class in a web page; the white
+tone of the web app&#39;s focus ring; the body&#39;s line height; every test title with its ID; the root settings
+files and <code>deploy/*.sh</code> in the header and size checks, or their exemption stated;</li>
+<li>tests that wait for the page instead of the clock: the three browser helpers that sleep a fixed time (the
+editor&#39;s frame, the Branching Scenario tour, the count of roster requests), the plain accessibility scans
+made to check that the page showed its content, the two tests that run nowhere automatically, and the six
+that assert too little or wait a short fixed time for «nothing happened»; and the recorder of the xAPI
+bridge&#39;s browser tests (<code>test/h5p/support/xapiBridgeEndpoint.ts</code>), which counts a request the browser
+cancelled as a batch: with every answer 1.5 s late, «leaving the page right after «Avslutt»» in
+<code>xapiBridge.browser.int.test.ts</code> fails on it, on <code>main</code> as in steps 96–98;</li>
+<li>more recorded when a wait inside the mock Canvas&#39;s frame fails (unanswered requests, each frame&#39;s state, the
+server&#39;s last log lines), and those tests run under load until one fails.</li>
+</ul>
+</li>
+<li><em>Seen in steps 96–98, proposed for a later step:</em> with several activities ticked the picker cannot name the
+one that is refused, because the error answer has one fixed shape (D-210); the advice gets the teacher there.</li>
+</ul>
+</li>
 <li><strong>Seen in GitHub&#39;s runs of #73 and #74:</strong> two end-to-end tests that wait for a page inside the mock Canvas&#39;s frame
 timed out once each and passed when run again: <code>e2e/archiveInCanvas.e2e.test.ts</code> (it waited 45 s for «Ikkje
 tilgjengeleg», not available) and <code>e2e/pickerCreateNew.e2e.test.ts</code> (it waited 30 s for the picker&#39;s list,
-<code>e2e/support/pickerCreateFlow.ts</code>). Both changes were comments only. A step of its own is to find the cause: what
-the frame shows when the awaited page does not come, kept as a screenshot and the frame&#39;s address when the wait
-fails, and then the wait or the page repaired, with the three-way runs.</li>
+<code>e2e/support/pickerCreateFlow.ts</code>). Both changes were comments only. Step 95 read GitHub&#39;s logs of both and did
+not find the cause; the recording named above is the next move.</li>
 <li><strong>Seen in pull request #68&#39;s GitHub run:</strong> the editor&#39;s browser test <code>editorBlockedSave</code> failed once on GitHub
 (the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
 depend on timing.</li>
@@ -27108,6 +27290,241 @@ $ npm run test:e2e                                   51 passed, 1 skipped; 1 fil
 $ npx vitest run --project server                    27635 passed, 35 skipped; 1 failed in 5 files: a privileged
                                                      database (four files) and the seccomp PDF sandbox (taggedPdf),
                                                      limits of this container (DATA-010, DATA-007, MAPPE-004)</code></pre>
+</li>
+<li><p><strong>2026-12-10 · Step 95: a review of the code written since pull request #67 and of the test suites</strong> — asked for
+by the owner on 2026-12-03 and planned on 2026-12-10. The step read and measured; it changed nothing in the
+repository. Its findings are repaired in steps of their own (96–98 below, and a second pull request).</p>
+<ul>
+<li><strong>GitHub&#39;s result for the last pull request (#78, step 94):</strong> all ten check runs passed at the first attempt
+(CI, run 48505713310; Docker, run 48505713365), and the owner merged it as <code>4d142f6</code>. On <code>main</code> after the merge
+everything passed at the first attempt (CI, run 48516994552; Docker, run 48516994516).</li>
+<li><strong>How.</strong> Three runs of helpers, each finding given to a second helper whose job was to refute it, and the
+results that the repairs rest on run again by the main session.<ol>
+<li><em>The code of steps 78 and 80–85</em> (130 code files of <code>cb11ae1..dbbc66d</code>), read in four areas: the server,
+the web app, the H5P theme with the other packages, and the tools.</li>
+<li><em>Do the tests notice a broken fixed rule?</em> For each rule of CLAUDE.md §1 the code that enforces it was
+broken in a throw-away copy of the repository, one way at a time, and the rule&#39;s tests were run: 59 breaks.</li>
+<li><em>The test suites:</em> a script listed every fixed wait (115 in 67 files), every test skipped under a condition
+(28 files) and tests with little in them; helpers read the browser tests behind the list, a sample of 56
+files for tests that prove little, and GitHub&#39;s logs of the two Canvas-frame timeouts.</li>
+</ol>
+</li>
+<li><strong>Faults in the code (six, none of security or privacy):</strong><ol>
+<li>«Ting å sjå på att» took the score of a Single Choice Set&#39;s question as H5P reports it, which follows the
+place on screen, so the list could name a question answered right and leave out one answered wrong (step 96).</li>
+<li>The help page told every teacher to use «Lag ny aktivitet», which the picker shows only where Canvas users
+are linked to Feide (step 97).</li>
+<li>The picker&#39;s note for a scenario without scoring named the editor&#39;s English labels (step 97).</li>
+<li>An activity archived or handed over in the other tab stayed chosen in the picker, and placing it was refused
+without saying why (step 97).</li>
+<li>A list update refused because the visit from Canvas had ended said «try again» (step 97).</li>
+<li>The privacy page and four other places said the «came from Canvas» marker is gone when the tab closes; a
+duplicated or restored tab keeps a copy (step 98).</li>
+</ol>
+</li>
+<li><strong>The fixed rules.</strong> Guarded by a test, for every break tried: SVG refused on both ways in and the file type
+read from the content; the files address&#39;s sandbox headers; library installation for an admin only, and H5P&#39;s
+allow-all permission system refused; <code>H5P.DragQuestion</code> never offered; the H5P settings; an LTI launch never
+gives admin, with the deployment and the inactive platform checked; the ltik kept in memory and taken out of the
+address; pseudonyms, groups under five hidden and the log&#39;s redaction; the formative label (unit tests); the
+feedback prefix in H5P, the tokens&#39; contrast and exact pins; file size and header inside <code>apps</code>, <code>packages</code> and
+<code>tools</code>; the write lock behind a save, a publish and an archive (the race tests fail without it, also with
+every processor busy). <strong>Not guarded:</strong><ul>
+<li>an empty text passes every check, in any language in the web app and in nb and en on the server (run);</li>
+<li>a raw colour, <code>uppercase</code> or <code>text-justify</code> written as a class in a web page passes the lint (read from the
+lint rules, not run);</li>
+<li>the white tone of the web app&#39;s focus ring has no test (the H5P theme&#39;s has one), and no test holds the body
+line height to 1.5 (both read from the tests, not run);</li>
+<li>one titled test in a file is enough for the title rule (run), and the root settings files and <code>deploy/*.sh</code>
+are outside the header and size checks.</li>
+</ul>
+</li>
+<li><strong>The test suites.</strong> Three browser helpers sleep a fixed time instead of waiting for the page (the editor&#39;s
+frame, the Branching Scenario tour, a count of roster requests); the plain accessibility scans do not check
+that the page showed its content; the secret scan of installed H5P libraries and the PDF sandbox test «as root»
+run nowhere automatically; six tests assert too little or wait a short fixed time for «nothing happened».</li>
+<li><strong>The two Canvas-frame timeouts: the cause was not found.</strong> Both waits are for the first page inside the mock
+Canvas&#39;s frame in a fresh browser context, just after another closed; GitHub&#39;s logs show no refused request and
+no console error, so they cannot say where the launch stopped. The next move is to make those tests record more
+when the wait fails (unanswered requests, each frame&#39;s state, the server&#39;s last log lines) and run them under
+load until one fails.</li>
+<li><strong>Not read:</strong> 19 files of the document checker and 10 server files were read as changes only; about 20 of the
+35 end-to-end files and most accessibility scan files were not read in full; the weak-test read was a sample;
+no browser test ran in the broken-rule runs, and «teachers see aggregates only» and the web app&#39;s own feedback
+notices were not broken.</li>
+<li><strong>One thing outside the repository:</strong> a helper&#39;s run stopped a test before its clean-up and left one test row
+(a platform with a <code>https://test-dsr-…</code> address) in this container&#39;s test database, which made other tests
+fail; the main session looked at the row and deleted that one row.</li>
+<li><strong>Check:</strong> none; nothing in the repository changed. This entry is committed with steps 96–98.</li>
+</ul>
+</li>
+<li><p><strong>2026-12-10 · Step 96 (D-209; PROD-019, H5P-009): «Ting å sjå på att» judges a Single Choice Set&#39;s question by
+the set&#39;s own record</strong> — the first of three steps that repair the six faults of step 95, in one pull request
+(the plan the owner approved on 2026-12-10).</p>
+<ul>
+<li><strong>The fault.</strong> H5P&#39;s Single Choice Set shuffles a question&#39;s alternatives on screen and reports the score of
+the place on screen. What the bridge sends to the server was already corrected (D-151); the learner&#39;s own list
+under the activity read the same statements uncorrected, so it could name a question answered right and leave
+out one answered wrong.</li>
+<li><strong>What changed.</strong> The list&#39;s rules (<code>taskReviewTasks.js</code>, <code>judgedScore</code>) ask the correction
+(<code>xapiSingleChoiceSet.js</code>, <code>result</code>) before they read a question&#39;s score, with the instance that raised the
+statement, which the listener in <code>taskReview.js</code> now passes on. Without the set&#39;s record the statement&#39;s own
+score stands. <code>h5pAssets.ts</code> loads the correction&#39;s script with the theme&#39;s scripts in every player page,
+before the list&#39;s rules, and no longer with the bridge only, so a teacher who tries an activity sees the same
+list as a learner. The script reads and returns a value; it sends and stores nothing.</li>
+<li><strong>Tests first.</strong> <code>packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts</code> (a set whose right alternative
+is shown in another place than first) and <code>apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts</code>
+(a real «Kolonne» with a Single Choice Set and a pinned shuffle, one question answered wrong and one right, as
+a learner and as an author) failed on the old code: the list named the wrong question. <code>hvlThemeAssets.test.ts</code>
+(the load order) failed 7 tests before the file moved. A second helper then broke the repair eight ways, one at
+a time; a test failed for each. The learner case of the browser test passes with the file moved back, because
+the bridge loads it for learners; the author case fails.</li>
+<li><strong>Pictures</strong> of the list before and after (nn, 1280 and 390 px) went to the owner.</li>
+</ul>
+</li>
+<li><p><strong>2026-12-10 · Step 97 (D-210; PROD-018, LTI-005, LTI-012): four texts of the help page and the Canvas picker say
+what the teacher meets</strong> — the second step of the same pull request.</p>
+<ul>
+<li><strong>The faults and what changed</strong> (each text in nn, nb and en):<ol>
+<li><em>The help page</em> told every teacher to choose «Lag ny aktivitet» in Canvas, which the picker offers only
+where Canvas users are linked to Feide. A sentence above the four steps (<code>help.canvasCreateWhen</code>) says when
+they apply and what to do otherwise.</li>
+<li><em>The picker&#39;s note for a «Forgreina scenario» without scoring</em> named the editor&#39;s English labels. It names
+«Ingen poeng» under «Poengval» (nb «Poengvalg»), and <code>noScoringEditorLabels.test.ts</code> reads those labels from
+the editor&#39;s own text files in <code>content/h5p-tekstar/</code>.</li>
+<li><em>«Oppdater lista» after the visit from Canvas has ended</em> (the server answers 401 or 403) said «Prøv igjen».
+It says that the visit has ended and that the window is to be closed and opened again from Canvas, and the
+page stops asking on its own (<code>deepLinkRefresh.js</code>). «Legg inn i Canvas» said the same «Prøv igjen» after
+an ended visit; it gives the same message (<code>deepLink.visitEnded</code>, on every picker page; <code>deepLinkPicker.js</code>).</li>
+<li><em>A ticked activity that was archived or handed over in the other tab</em> was refused with «Valet kunne ikkje
+sendast til Canvas. Prøv igjen.». The server refuses it with an error code of its own
+(<code>hvl:deep-link-choice-gone</code>), still 404 and the same answer whether the activity exists or not, with no
+title in it. The page (<code>deepLinkPicker.js</code>) names the activity by the label of its own ticked choice when
+exactly one is ticked, and gives the advice that works on that page: where one activity is chosen, «Vel
+«Oppdater lista» og vel på nytt»; where several can be ticked, «Fjern vala dine, vel «Oppdater lista» og
+vel på nytt», because an update keeps a ticked activity; where the picker has no update button, to close
+the window and open it again from Canvas.</li>
+</ol>
+</li>
+<li><strong>Not done, as planned:</strong> the tick is not removed (D-201 keeps a chosen activity the list no longer holds).
+With several ticked the page cannot say which one was refused: the answer names no activity, so that it is the
+same for an archived activity, someone else&#39;s and one that does not exist.</li>
+<li><strong>Tests first.</strong> One per text, each failing on the old code: <code>apps/web/test/features/HelpCanvasCreate.test.tsx</code>;
+<code>noScoringEditorLabels.test.ts</code>; <code>deepLinkRefreshEnded.browser.test.ts</code>; <code>deepLinkChoiceGone.int.test.ts</code>,
+<code>deepLinkPickerGone.browser.test.ts</code> and <code>deepLinkPickerMessages.test.ts</code>. A second helper broke the repair
+fourteen ways; a test failed for each but one: the error page&#39;s own row for the new code
+(<code>ltiErrorPages.ts</code>), whose removal changes nothing a test can see because the general row gives the same
+answer. The row stays, so the page&#39;s table names every code.</li>
+<li><strong>A correction by the main session.</strong> The builder had changed the refusal&#39;s status from 404 to 400; D-210 says
+no status code changes, so 404 was restored in the code, three comments and the tests.</li>
+<li><strong>Pictures</strong> of the help section and the two picker messages (nn, 1280 and 390 px) went to the owner.</li>
+</ul>
+</li>
+<li><p><strong>2026-12-10 · Step 98 (D-211; DATA-006): the privacy page and the papers say what the browser does with the
+«came from Canvas» marker</strong> — the third step of the same pull request; texts, one comment and documents.</p>
+<ul>
+<li><strong>The fault.</strong> The privacy page (<code>privacy.staff5</code>), the header of <code>canvasReturnFlag.ts</code>, the browser-storage row
+of <code>docs/privacy/DPIA-INPUT.md</code>, the hand-off page on Canvas and D-201 said the marker is gone when the tab
+closes. A tab the browser duplicates or restores starts with a copy. The marker is one fixed value and says
+nothing about the person.</li>
+<li><strong>What changed.</strong> The five places say that the browser deletes the marker when the tab closes and that a
+duplicated or restored tab keeps a copy. No code changed. The plan&#39;s draft sentence also said the marker «is
+not sent to HVL Interaktiv»; that was left out, because the address the teacher arrives on carries
+<code>?kjelde=canvas</code> to the server once.</li>
+<li><strong>Tests first.</strong> <code>apps/web/test/features/privacyNoticeTabMemory.test.ts</code> was changed first to require the new
+wording in the three languages and in the DPIA row; 4 tests failed on the old texts.</li>
+</ul>
+</li>
+<li><p><strong>2026-12-10 · Steps 96–98: the reviews, the browser tests&#39; three runs, the documents and the check</strong> — shared
+by the three steps above, which go in one pull request.</p>
+<ul>
+<li><strong>Reviews before the push.</strong> Six helpers: a code review of step 96, a code review of steps 97 and 98, a
+security review of everything that runs, an independent second read that got the plan and the repository and
+not the builders&#39; conclusions, and two helpers that tried to refute each finding.<ul>
+<li><em>Security review:</em> no finding. The new refusal gives the same status and the same body for an archived
+activity, someone else&#39;s and one that does not exist, and carries no title; the page writes the activity&#39;s
+name from its own label as text.</li>
+<li><em>Code review of step 96:</em> no finding.</li>
+<li><em>Code review of steps 97 and 98:</em> two findings, both confirmed. (1) Where the picker lets several be ticked,
+the advice «Vel «Oppdater lista» og vel på nytt» could not work: an update keeps a ticked activity, and
+ticking another does not untick the refused one. (2) «Legg inn i Canvas» after an ended visit still said
+«Prøv igjen»; that was so before the step, and the step had corrected only the update button.</li>
+<li><em>Second read:</em> seven points, six confirmed and one refuted (the theme&#39;s script list in its README is held by
+a test). Confirmed: the two above; the LTI-005 amendment gave the advice without its condition; D-210 said
+the answer «carries the code only»; five headers and the server README&#39;s row did not name the new tests; two
+wordings told the build&#39;s history.</li>
+<li><em>Corrected, tests first where code changed:</em> the advice follows the page (<code>deepLink.gone.refreshMultiple</code>
+where several can be ticked), with a browser test of the whole loop: refused, choices cleared, list updated,
+chosen again, placed. A placing refused with 401 or 403 says that the visit has ended; the text is
+<code>deepLink.visitEnded</code> on every picker page, read by both scripts. On the unchanged code 15 of the new and
+changed tests failed. D-210, the LTI-005 amendment, the headers and the README row were made true.</li>
+<li><em>Read once more</em> by one helper: six points, all acted on (two sentences of D-210 that were untrue of a page
+where several can be ticked or of the status the script reads, one comma splice, one test title, stale
+generated files, and the loop test now shows that an update keeps a ticked activity). It found the code
+paths, the three languages, the amendment and the fixed rules sound.</li>
+<li><em>A fault of the main session, caught before the push:</em> a formatter run from the wrong folder had padded the
+index table of <code>docs/DECISIONS.md</code> (about 1,100 lines); the file was restored to its hand formatting with
+only the step&#39;s lines changed.</li>
+</ul>
+</li>
+<li><strong>Browser tests three ways</strong> (as written, every answer 1.5 s late, every processor busy; §5.1):<ul>
+<li>the picker&#39;s five browser files (<code>deepLinkPickerGone</code>, <code>deepLinkRefreshEnded</code>, <code>deepLinkRefreshTriggers</code>,
+<code>deepLinkPicker</code>, <code>deepLinkRefreshChoice</code>; two new, the others run the changed scripts): 25 tests passed
+each way;</li>
+<li><code>taskReviewSingleChoiceSet.browser.int.test.ts</code> (new): 2 tests passed each way;</li>
+<li>five H5P browser files whose shared support changed (<code>taskReview</code>, <code>xapiBridge</code>, <code>xapiBridgeHidden</code>,
+<code>xapiBranchingChoices</code>, <code>coursePresentationSummary</code>): 16 tests passed as written and with every processor
+busy. With every answer late 15 passed and one failed: «leaving the page right after «Avslutt»» in
+<code>xapiBridge.browser.int.test.ts</code>. The test file is not changed by these steps, and the same test fails the
+same way on <code>main</code> (<code>4d142f6</code>, run twice): the delay lets a request the browser cancelled on leaving reach
+the test&#39;s recorder without a body, and the recorder reads it as a batch. Nothing in the product is wrong;
+the recorder&#39;s repair is in «Planned next» with the other timing repairs.</li>
+</ul>
+</li>
+<li><strong>Documents:</strong> D-209, D-210 and D-211, with amendments under PROD-018 and PROD-019 (spec 00) and under
+LTI-005, LTI-010 and LTI-012 (spec 02), and notes at the decisions they amend; CLAUDE.md §2 (the correction is
+one of the theme&#39;s scripts, which the bridge and the list read); <code>packages/hvl-h5p-theme/README.md</code>;
+<code>apps/server/README.md</code> (the LTI-005 row); <code>docs/privacy/DPIA-INPUT.md</code> (the browser-storage row) and
+<code>docs/handoff/canvas-studio.md</code>; the hand-off index (D-001…D-211); the status table (row DO done, row RV) and
+«Planned next»; <code>docs/TRACEABILITY.md</code>, the spec site and the WCAG report regenerated. No row of
+<code>docs/assurance/compared-with-h5p.md</code> changes: what the service does about security and privacy is the same.</li>
+<li><strong>After the first push: GitHub&#39;s code scanning</strong> marked four lines of the new
+<code>deepLinkPickerGone.browser.test.ts</code>: its stub server sent the tokens&#39; stylesheet and the picker&#39;s three
+scripts from disk in each request, without a rate limit. The shared picker stub
+(<code>test/support/pickerRefreshStub.ts</code>) already reads those files once and sends them from memory; the test now
+takes its routes from there (<code>addPickerAssets</code>). The six browser files that use the stub passed three ways
+(37 tests each).</li>
+<li><strong>Check: the targeted check</strong> (D-160: none of the three steps changes security, privacy, sign-in, the launch,
+grades, the database or a check), with the whole accessibility suite because the H5P theme is shared by every
+activity (D-180). The suite&#39;s files that open the changed views are <code>taskReview.a11y</code>, <code>axePickerCreate</code>,
+<code>keyboardPickerCreate</code>, <code>axeServerPages</code> and <code>keyboardJourneys</code>. GitHub runs the rest of the server project.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 99, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run build                                      exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         12 checks passed; file-size passed
+$ npm run pointers:check                             every pointer to a file and line points at its recorded text
+$ npm run privacy:inventory-check                    exit 0
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run content:check                              exit 0
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project web                       945 passed (141 files)
+$ npx vitest run --project hvl-h5p-theme --project design-tokens --project api-contract
+                                                     822 passed (60 files)
+$ npx vitest run --project tools                     1798 passed (177 files)
+In apps/server:
+$ npx vitest run test/h5p                            19580 passed (144 files); run before the review's
+                                                     corrections, which change no file these tests read
+$ npx vitest run test/lti test/web test/i18n test/http/authErrors.test.ts \
+    test/http/playerXapiBridge.int.test.ts test/http/signedFiles.int.test.ts
+                                                     770 passed (103 files)
+$ npx vitest run --config vitest.e2e.config.ts e2e/pickerCreateNew… e2e/deepLinking… e2e/archiveInCanvas… \
+    e2e/singleChoiceSetInsight… e2e/journeyPlaceInCanvas… e2e/pickerHelpLink…
+                                                     9 passed (6 files)
+$ npm run a11y:report -- --run                       726 passed (31 files); recorded on 21a298f (clean)
+$ npm run a11y:report -- --check                     exit 0 (after the run above)</code></pre>
 </li>
 </ul>
 

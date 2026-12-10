@@ -9,16 +9,20 @@
  *   - SPEC-DEVIATION: D-101 — no content bank in the list; it passes to HVL's
  *     bachelor students (docs/handoff/canvas-studio.md). A new activity is made in a new tab of the portal and comes
  *     back to this list (D-201).
- *   - Only activities the author owns or co-authors are listed or accepted; anything else is "not available" (404),
- *     whether it exists or not. An archived activity is neither listed nor accepted (PROD-016, D-181).
+ *   - Only activities the author owns or co-authors are listed or accepted, and an answer never tells whether
+ *     anything else exists. An archived activity is neither listed nor accepted (PROD-016, D-181).
  *   - A chosen draft is refused with 409 `hvl:deep-link-draft`, before any JWT is signed.
+ *   - A chosen ID the author may not place (archived or handed over after the page was drawn, someone else's, or
+ *     unknown) is refused with 404 `hvl:deep-link-choice-gone` (D-210). SECURITY: the answer is the same whether
+ *     the activity exists or not, and carries no title; the page names the activity from its own list.
  *   - The list is bounded and ordered by last change, newest first.
  *   - For a graded placement each activity that can never send Canvas a score carries the reason (D-115,
  *     ./noScoreActivities.ts); it stays selectable, since the teacher may still want the assignment.
  * Collaborators: ./deepLinkRoutes.ts, ./deepLinkItems.ts, ./noScoreActivities.ts, ../../http/authErrors.ts,
  *   ../../h5p/contentIds.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinkActivities.int.test.ts,
- *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts
+ *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts,
+ *   apps/server/test/lti/deepLinking/deepLinkChoiceGone.int.test.ts
  */
 import { isContentUuid } from '../../h5p/contentIds.js';
 import { authError } from '../../http/authErrors.js';
@@ -86,8 +90,8 @@ export async function listPickerActivities(
  * @param userId - The author's `User.id`.
  * @param contentIds - The chosen activity IDs.
  * @returns ID and title of each.
- * @throws HttpError 404 `hvl:activity-unavailable` for an unknown or foreign ID, 409 `hvl:deep-link-draft` for a
- *   draft.
+ * @throws HttpError 404 `hvl:activity-unavailable` for no ID or one that is not an activity ID, 404
+ *   `hvl:deep-link-choice-gone` for an ID the author may not place now, 409 `hvl:deep-link-draft` for a draft.
  */
 export async function chosenActivities(
   db: Database,
@@ -104,7 +108,7 @@ export async function chosenActivities(
   return unique.map((id) => {
     const row = byId.get(id);
     // SECURITY: an ID that exists but is someone else's gets the same answer as one that does not exist.
-    if (!row) throw authError('hvl:activity-unavailable');
+    if (!row) throw authError('hvl:deep-link-choice-gone');
     if (row.status !== 'published') throw authError('hvl:deep-link-draft');
     return { id: row.id, title: row.title };
   });

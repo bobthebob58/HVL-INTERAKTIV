@@ -2,7 +2,7 @@
  * Integration tests for the xAPI bridge on the portal's player page (`/h5p/play/:contentId`): a learner's page carries
  * the bridge's scripts after the theme's, its configuration with the session's CSRF token and the version the page
  * was rendered with, and `reportingIsEnabled`; an author's preview, also of their own activity, and an admin's page
- * carry none of them.
+ * carry none of them, but keep the theme's Single Choice Set correction, which the list «Ting å sjå på att» reads.
  *
  * Spec: LTI-010, H5P-009
  */
@@ -14,7 +14,6 @@ import { describeWithServices } from '../support/services.js';
 
 const CSRF = 'csrf-token-of-the-portal-session';
 const BRIDGE = [
-  'xapiSingleChoiceSet.js',
   'xapiBranchingChoices.js',
   'xapiStatements.js',
   'xapiBatching.js',
@@ -53,7 +52,7 @@ describeWithServices('[LTI-010] the xAPI bridge on the portal’s player page', 
       token: { name: 'csrf', value: CSRF },
     });
     expect(bridge.scripts).toEqual(BRIDGE);
-    expect(bridge.coreScripts).toHaveLength(6);
+    expect(bridge.coreScripts).toHaveLength(5);
     expect(bridge.bridgeAfterTheme).toBe(true);
     expect(bridge.reporting).toBe(true);
     // PRIVACY: the configuration names no person (D-115)
@@ -66,8 +65,11 @@ describeWithServices('[LTI-010] the xAPI bridge on the portal’s player page', 
     const admin = await tb.actor('admin', { urlToken: { name: 'csrf', value: CSRF } });
     for (const viewer of [author, admin]) {
       // Act
-      const { bridge } = await page(viewer);
-      // Assert
+      const { html, bridge } = await page(viewer);
+      // Assert: the list «Ting å sjå på att» still gets the Single Choice Set correction, before its rules (D-209)
+      const at = (name: string) => html.search(new RegExp(`<script src="[^"]*/h5p/theme/${name}\\?version=`));
+      expect(at('xapiSingleChoiceSet\\.js'), viewer.actor.role).toBeGreaterThan(0);
+      expect(at('xapiSingleChoiceSet\\.js')).toBeLessThan(at('taskReviewTasks\\.js'));
       expect(bridge, viewer.actor.role).toEqual({
         config: null,
         scripts: [],

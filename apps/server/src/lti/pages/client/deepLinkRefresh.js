@@ -14,6 +14,8 @@
  *   - Coming back (visible again, or focused) asks only after the box's link was used (click or middle click); one
  *     request at a time; none while a choice is being sent. The button always asks.
  *   - An answer that is refused or is not the list region leaves the list as it was and says the update failed.
+ *     A 401 or 403 says instead that the visit from Canvas has ended (D-210): trying again cannot help, so the page
+ *     asks no more, and a press of the button is answered with the same message.
  *   - If nothing is chosen, the first (newest) activity that is new since the page opened and just became choosable
  *     is chosen. The status says, once: which was chosen; that new ones are marked; that the list changed; or, after
  *     a press of the button only, that nothing is new.
@@ -24,6 +26,7 @@
  * Collaborators: ./deepLinkListMerge.js, ./deepLinkPicker.js, ../deepLinkCreateBox.ts (link and button),
  *   ../deepLinkPickerPage.ts (data attributes), ../../deepLinking/deepLinkListRoute.ts.
  * Tests: apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkRefreshEnded.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshTriggers.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts, apps/server/e2e/pickerCreateNew.e2e.test.ts
@@ -46,6 +49,7 @@
     var armed = false;
     var busy = false;
     var pressed = false;
+    var ended = false;
     var repeat = null;
 
     function mark(li) {
@@ -108,6 +112,12 @@
     /** Asks for the list; `press` is true for the button, which always gets an answer. */
     function refresh(press) {
       if (sending()) return;
+      // WHY: once the visit has ended no answer can come, so nothing is asked; a press is told so again (`say`
+      //      empties the same message first, so it is read out again).
+      if (ended) {
+        if (press) say(data.msgEnded);
+        return;
+      }
       if (press) {
         pressed = true;
         // A11Y: emptied at the press, so the answer is read out even when it is the same as the last one.
@@ -123,6 +133,8 @@
         cache: 'no-store',
       })
         .then(function (response) {
+          // WHY: 401 or 403 means the ltik no longer opens the list: the visit from Canvas has ended.
+          if (response.status === 401 || response.status === 403) ended = true;
           if (!response.ok) throw new Error('refused');
           return response.json();
         })
@@ -130,7 +142,7 @@
           apply(lists.parse(answer, region.id));
         })
         .catch(function () {
-          say(data.msgRefreshFailed);
+          say(ended ? data.msgEnded : data.msgRefreshFailed);
         })
         .finally(function () {
           busy = false;

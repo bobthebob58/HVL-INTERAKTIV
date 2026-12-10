@@ -1,7 +1,8 @@
 /**
  * Content test for the privacy notice's sentence on the «came from Canvas» marker (D-201): it is shown on /personvern
  * in the staff section, names the picker's box by the server's own text, and says what the DPIA's browser-storage
- * row says: one fixed marker, in that tab only, nothing about the person, gone when the tab closes.
+ * row says: one fixed marker, in that tab only, nothing about the person, deleted by the browser when the tab closes,
+ * and kept by a copy of the tab (D-211).
  *
  * Spec: DATA-006, LTI-005
  */
@@ -32,11 +33,25 @@ const boxLink = (locale: Locale): string =>
 /** A name as the page quotes it: «…» in Norwegian, “…” in English. */
 const quoted = (name: string, locale: Locale): string => (locale === 'en' ? `“${name}”` : `«${name}»`);
 
-/** The words each language's sentence must hold: one tab, nothing about the person, gone when the tab closes. */
+/** The words each language's sentence must hold: one tab, nothing about the person, the tab's close, a copy of it. */
 const SAYS: Readonly<Record<Locale, readonly string[]>> = {
-  nn: ['Canvas', 'berre den fana', 'ikkje noko om deg', 'lukkar fana'],
-  nb: ['Canvas', 'bare den fanen', 'ikke noe om deg', 'lukker fanen'],
-  en: ['Canvas', 'that tab only', 'nothing about you', 'close the tab'],
+  nn: [
+    'Canvas',
+    'berre den fana',
+    'ikkje noko om deg',
+    'lukkar fana',
+    'kopierer du fana',
+    'hentar ho fram att',
+  ],
+  nb: [
+    'Canvas',
+    'bare den fanen',
+    'ikke noe om deg',
+    'lukker fanen',
+    'kopierer du fanen',
+    'henter den fram igjen',
+  ],
+  en: ['Canvas', 'that tab only', 'nothing about you', 'close the tab', 'duplicate the tab', 'reopen it'],
 };
 
 describe('[DATA-006] the privacy notice says what the tab remembers after «Lag ny aktivitet»', () => {
@@ -44,7 +59,8 @@ describe('[DATA-006] the privacy notice says what the tab remembers after «Lag 
     const row = storageRow();
     expect(row).toContain(`\`${CANVAS_RETURN_KEY}\``);
     expect(row).toContain('`sessionStorage`');
-    expect(row).toMatch(/closes/);
+    expect(row).toMatch(/deletes it when the tab closes/);
+    expect(row).toMatch(/duplicated or restored tab keeps a copy/);
   });
 
   it.each(LOCALES)(

@@ -20,11 +20,13 @@
  *   - A11Y: an icon and words, never colour alone (UD-003). A finish that changes nothing leaves the page and the
  *     status region as they were. After a change, H5P is asked to resize, so the frame fits the list.
  *   - A static same-origin file with no inline code and no eval (D-070); never throws into H5P.
- * Collaborators: ./taskReviewTasks.js (loaded before it), apps/server/src/h5p/h5pAssets.ts (loads both into player
- *   and editor documents), ../scripts/taskReviewTexts.mjs (its words and look).
+ * Collaborators: ./taskReviewTasks.js (loaded before it; given each statement with the instance that raised it),
+ *   ./xapiSingleChoiceSet.js (read by those rules), apps/server/src/h5p/h5pAssets.ts (loads them into player and
+ *   editor documents), ../scripts/taskReviewTexts.mjs (its words and look).
  * Tests: packages/hvl-h5p-theme/test/taskReview.test.ts, packages/hvl-h5p-theme/test/taskReviewNames.test.ts,
  *   packages/hvl-h5p-theme/test/taskReviewGuards.test.ts, packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts,
- *   apps/server/test/h5p/taskReview.browser.int.test.ts, apps/server/a11y/taskReview.a11y.test.ts
+ *   packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts, apps/server/test/h5p/taskReview.browser.int.test.ts,
+ *   apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts, apps/server/a11y/taskReview.a11y.test.ts
  */
 (function hvlTaskReview() {
   'use strict';
@@ -179,12 +181,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', makeRegion);
   else makeRegion();
 
+  // WHY: H5P calls the listener on the instance that raised the statement; the rules judge a Single Choice Set by it.
   dispatcher.on('xAPI', function onStatement(event) {
     try {
       var data = event && typeof event === 'object' ? event.data : undefined;
       var outcome = window.H5PEditor
         ? null
-        : answers.read(data && typeof data === 'object' ? data.statement : null);
+        : answers.read(data && typeof data === 'object' ? data.statement : null, this);
       if (outcome) show(outcome);
     } catch {
       // WHY: nothing this list does may stop the activity.

@@ -53,9 +53,10 @@ would own drafts nobody finds in the portal. It is built with the portal's own m
 2. **The new tab** opens `/laeringsdesign?lang=<locale>&kjelde=canvas`, with no ltik. The teacher signs in with Feide
    there and uses the catalogue, a pattern's page, «Lag aktivitet», **Rediger** and **Sjekk og publiser**, as in the
    portal (`PROD-001`).
-3. **The line in the tab.** The tab keeps a fixed marker in `sessionStorage` (nothing personal; gone when the tab
-   closes), and every portal page in it says the teacher came from Canvas; after publishing, it says to go back to the
-   Canvas tab (`apps/web/src/features/canvasReturn/`). The DPIA's browser-storage row says what it keeps.
+3. **The line in the tab.** The tab keeps a fixed marker in `sessionStorage` (nothing personal; the browser deletes
+   it when the tab closes, and a duplicated or restored tab keeps a copy), and every portal page in it says the
+   teacher came from Canvas; after publishing, it says to go back to the Canvas tab
+   (`apps/web/src/features/canvasReturn/`). The DPIA's browser-storage row says what it keeps.
 4. **Back in Canvas**, the picker asks `GET /lti/deeplink/list` for its list region when its tab is shown again after
    the link was used, or when the teacher presses «Oppdater lista». The route takes the ltik as a Bearer token only and
    makes the page's own checks (`src/lti/deepLinking/deepLinkListRoute.ts`). The answer is merged by activity, so

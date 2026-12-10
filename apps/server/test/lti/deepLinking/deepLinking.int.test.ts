@@ -145,10 +145,12 @@ describeWithServices('LTI Deep Linking', () => {
       expect(res.body.errorCode).toBe('hvl:deep-link-choice-invalid');
     });
 
-    it('[LTI-005] a draft is refused with 409 and someone else’s activity with 404', async () => {
+    it('[LTI-005] a draft is refused with 409 and someone else’s activity with 404, as no longer offered', async () => {
       const ltik = await deepLink();
       expect((await answer(ltik, [own.draft])).status).toBe(409);
-      expect((await answer(ltik, [foreign])).status).toBe(404);
+      const refused = await answer(ltik, [foreign]);
+      expect(refused.status).toBe(404);
+      expect(refused.body.errorCode).toBe('hvl:deep-link-choice-gone');
     });
   });
 
