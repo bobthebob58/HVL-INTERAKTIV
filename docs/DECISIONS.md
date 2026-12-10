@@ -10185,3 +10185,94 @@ loading of one spec per session are kept.
 - **Consequences:** none for what is stored. The DPO brief needs no new line: the residual list is unchanged.
 - **Test:** `[DATA-006]` in `apps/web/test/features/privacyNoticeTabMemory.test.ts` (the row and the three texts
   name the tab's close and the copy).
+
+### D-212 · Step 99: six fixed rules get a check of their own, and the checker reads the settings files and `deploy/` (DOC-001, DOC-004, DOC-007, DOC-009, UD-001, UD-002, UD-004)
+- **Context:** the review of 2026-12-10 broke each fixed rule of CLAUDE.md §1 in a throw-away copy and ran the
+  rule's tests. Six breaks passed every check: an empty text in one language; a raw colour written inside a
+  Tailwind class (`text-[#ff9e1b]`); the classes `uppercase` and `text-justify` in a web page; the web app's focus
+  ring without its white tone; a body line height under 1.5; a test title without its requirement ID beside a
+  titled one. The header and size checks read `apps/`, `packages/` and `tools/` only, so the three settings files
+  at the repository's top (`eslint.config.mjs`, `stylelint.config.mjs`, `vitest.config.mjs`) and the scripts under
+  `deploy/` were held to neither rule; the lint settings file had grown to 267 lines. Today's code keeps all six
+  rules, so the step adds checks and changes nothing a user meets.
+- **Decision:**
+  1. The locale check (`locale-parity`, DOC-009) also refuses a text that is empty or only white space, in every
+     `locales` folder and in all three languages.
+  2. The lint's colour ban also reads a colour after `[`, the form Tailwind's own-value classes take, and a new
+     ban refuses the classes `uppercase` and `text-justify` wherever the colour ban applies (UD-001, UD-002).
+  3. A test holds the web app's `:focus-visible` rule to the three focus tokens, the white tone among them, and
+     to the wider outline in forced-colours mode (UD-004, UD-012). Another holds the body and H5P line-height
+     tokens to 1.5 or more (UD-002).
+  4. The title rule holds for every running test: its title starts with a requirement ID in brackets or with
+     `upstream pin: ` (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
+     a call on a variable named `test` for a test.
+  5. The checker reads `deploy/` and the settings files at the repository's top (`<name>.config.<ext>`) as it
+     reads the other source folders. The lint settings file is split so that it keeps the 200-line rule: the bans
+     it applies sit in `tools/lint-config/restrictedSyntax.mjs`, a folder the code owners file covers as it covers
+     the other checks (DOC-001, DOC-007).
+- **Rejected:** a written exemption for the settings files and `deploy/` (all ten already carry a header, and one
+  file over the limit is cheaper to split than a rule with an exception is to remember); a non-empty test per app
+  (three tests to keep alike, and the H5P theme's texts would still be unread); tightening the accessibility
+  suite's focus reader to demand a box shadow everywhere (H5P's own controls draw their ring in other ways, and
+  the rule is the web app's stylesheet, which a unit test reads in milliseconds).
+- **Consequences:** a pull request that breaks one of the six rules fails `npm run doc:lint`, `npm run lint` or a
+  unit test here and on GitHub. A new script under `deploy/` needs a header from its first commit.
+- **Test:** `[DOC-009]` in `tools/doc-lint/test/docLint.repo.test.mjs` (an empty value); `[UD-001]` and `[UD-002]`
+  in `packages/design-tokens/test/styleRules.test.ts` (the lint on samples) and `buildTokens.test.ts` (the line
+  heights); `[UD-004]` and `[UD-012]` in `apps/web/test/styles/focusRing.test.ts`; `[DOC-004]` in
+  `tools/doc-lint/test/docLint.code.test.mjs` and `tools/spec-trace/test/testTitles.test.mjs`; `[DOC-001]` in
+  `tools/doc-lint/test/docLint.headers.test.mjs` (a settings file and a `deploy/` script without a header).
+
+### D-213 · Step 100: a test waits for what it needs, and a wait for «nothing happened» is fenced (NFR-004, UD-030)
+- **Context:** the same review listed every fixed wait in the test suites and read the tests behind the list. A
+  second reader tried to refute each finding. Confirmed: three shared helpers sleep a fixed time (the editor's
+  frame, the Branching Scenario tour, the roster count); the plain accessibility scans never check that the page
+  showed its content; nine tests assert less than their title says or give «nothing happened» a short fixed time;
+  the recorder of the xAPI bridge's browser tests counts a request the browser cancelled as a delivery, which
+  fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
+  a fixed wait fails a sound product, or passes a broken one.
+- **Decision:**
+  1. A test waits for the condition it needs: the editor's own count of what is loading, the server's answer, a
+     poll with a deadline that fails the test when it runs out.
+  2. «Nothing happened» is shown by a fence: the test makes something that must come after happen and waits for
+     it, or reads the cause (no request reached the mock Canvas, no row was written). Where only time can show
+     an absence, the wait is a named constant with its reason beside it.
+  3. A repaired test is shown to fail with the one product line it guards broken; the step's `PROGRESS.md` entry
+     lists the lines.
+  4. A test that runs on no machine automatically says so in its header, so nobody counts it as evidence from
+     GitHub: the secret scan of this machine's installed library folder (the seed command runs the same scan
+     each time it fills the folder) and the PDF sandbox case that needs root.
+- **Rejected:** longer sleeps (slower on every run and still a guess); a retry of the failed test (it hides the
+  cause and doubles the time); removing the absence checks (each guards a real rule, among them the editor's
+  check of who sent a message).
+- **Consequences:** no product code changes. The mock Canvas keeps a list of roster requests, as it keeps one of
+  token requests. The findings the second reader refuted or could not settle stay as they are, and so do three
+  accessibility waits that are the subject of their test («nothing moves for 1.5 s»). The manual test protocol
+  gives its optional set-ups the IDs FC, TB and VO-MAC in the text under its table of set-ups, since the
+  accessibility issue form offers one choice per row of that table and a test holds the two alike.
+- **Test:** the repaired tests themselves, each with its mutation; the three-way runs of
+  `docs/EVALUATOR-GUIDE.md` §5.1 (as written, every answer 1.5 s late, every processor busy).
+
+### D-214 · Step 101: a failed end-to-end run keeps a record of the launch inside the mock Canvas's frame (NFR-004, LTI-003)
+- **Context:** `e2e/archiveInCanvas.e2e.test.ts` and `e2e/pickerCreateNew.e2e.test.ts` each timed out once on
+  GitHub while waiting for the first page inside the mock Canvas's frame, and passed when run again. GitHub's logs
+  held no refused request and no console error, so they could not say where the launch stopped: at the login
+  request, at Canvas's answer, at the launch's storage messages or at the page itself.
+- **Decision:** when a step of such a flow fails, the test's message holds every request of the launch with the
+  unanswered ones marked, the mock Canvas's refusals, what each frame showed (host and path, the heading, the
+  first words) and which storage messages arrived. The test also writes a screenshot and the server's last 80
+  log lines to `apps/server/var/e2e-artifacts/`, and GitHub's end-to-end part keeps that folder for 14 days when
+  the part fails. `archiveInCanvas` uses the recorder the picker test uses.
+- **Rejected:** a retry of the launch inside the test (the fault would pass unseen); Playwright's trace of every
+  run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub's Postgres
+  service (a service container takes no start-up options there).
+- **Consequences:** the record holds test data only: the mock platform's made-up users, log lines the server's
+  own logger has already cleaned, and addresses with tokens removed (`redactTokens`). The kept files can be read
+  by whoever can read the repository's Actions runs, and GitHub deletes them after 14 days. The upload step uses
+  the action and commit the accessibility report's step uses, and needs no new permission.
+  Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
+  also pass the server's log.
+- **Test:** `[NFR-004]` in `apps/server/test/support/flowRecorder.browser.test.ts` (unanswered requests marked,
+  tokens removed, the files written) and `canvasFrameFacts.browser.test.ts` (the frame facts);
+  `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
+  `tools/doc-lint/test/ciGateParts.test.mjs` that the upload step runs in the end-to-end part only.

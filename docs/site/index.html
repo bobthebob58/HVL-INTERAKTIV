@@ -2787,13 +2787,15 @@ the label in both modes.</li>
 </details>
 <details class="req" id="x-UD-001" data-area="UD" data-priority="MUST" data-session="S4" data-status="tested" data-text="ud-001 tokens are the only source of colour, and contrast is tested - **acceptance:** `packages/design-tokens/test/contrast.test.ts` declares every foreground and background
   pairing actually used and asserts ≥ 4.5 : 1 for text, ≥ 3 : 1 for large text and non-text ui. a
-  stylelint rule fails on hex, `rgb()` or `hsl()` literals outside `packages/design-tokens/`.
+  stylelint rule fails on hex, `rgb()` or `hsl()` literals outside `packages/design-tokens/`. eslint refuses the
+  same literals in a string of application code, also inside a tailwind class such as `text-[#ff9e1b]` (d-212).
 - **verify:** unit test; lint in ci.">
 <summary><span class="req-id">UD-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Tokens are the only source of colour, and contrast is tested</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li><strong>Acceptance:</strong> <code>packages/design-tokens/test/contrast.test.ts</code> declares every foreground and background
 pairing actually used and asserts ≥ 4.5 : 1 for text, ≥ 3 : 1 for large text and non-text UI. A
-Stylelint rule fails on hex, <code>rgb()</code> or <code>hsl()</code> literals outside <code>packages/design-tokens/</code>.</li>
+Stylelint rule fails on hex, <code>rgb()</code> or <code>hsl()</code> literals outside <code>packages/design-tokens/</code>. ESLint refuses the
+same literals in a string of application code, also inside a Tailwind class such as <code>text-[#ff9e1b]</code> (D-212).</li>
 <li><strong>Verify:</strong> Unit test; lint in CI.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-001">03 Universal design, UD-001</a> · Universal design</p></div>
@@ -2806,7 +2808,9 @@ licences for nb akademie std and lyon text, they may be self-hosted ahead of the
 for paragraphs. `text-transform: uppercase` and `text-align: justify` are forbidden by a stylelint
 rule. underline is used only for links. all sizes are in `rem` or `em`. layout survives 200 % text
 resize (1.4.4) and the text-spacing overrides of 1.4.12.
-- **verify:** stylelint rules; a playwright test applies the 1.4.12 bookmarklet styles and checks for clipped text.
+- **verify:** stylelint rules; eslint refuses the classes `uppercase` and `text-justify` in application code, and a
+  unit test holds the body and h5p line-height tokens to 1.5 or more (d-212); a playwright test applies the 1.4.12
+  bookmarklet styles and checks for clipped text.
 - **amended (d-183, 2026-12-01):** the large page headings (`h1`) use georgia through the token `font.display`, as
   the owner's mock-ups do; every other heading, control and caption keeps arial. a deviation from d-018 until hvl's
   profile office and alu agree (q35); going back is that one token.">
@@ -2820,7 +2824,9 @@ for paragraphs. <code>text-transform: uppercase</code> and <code>text-align: jus
 rule. Underline is used only for links. All sizes are in <code>rem</code> or <code>em</code>. Layout survives 200 % text
 resize (1.4.4) and the text-spacing overrides of 1.4.12.</p>
 <ul>
-<li><strong>Verify:</strong> Stylelint rules; a Playwright test applies the 1.4.12 bookmarklet styles and checks for clipped text.</li>
+<li><strong>Verify:</strong> Stylelint rules; ESLint refuses the classes <code>uppercase</code> and <code>text-justify</code> in application code, and a
+unit test holds the body and H5P line-height tokens to 1.5 or more (D-212); a Playwright test applies the 1.4.12
+bookmarklet styles and checks for clipped text.</li>
 <li><strong>Amended (D-183, 2026-12-01):</strong> the large page headings (<code>h1</code>) use Georgia through the token <code>font.display</code>, as
 the owner&#39;s mock-ups do; every other heading, control and caption keeps Arial. A deviation from D-018 until HVL&#39;s
 profile office and ALU agree (Q35); going back is that one token.</li>
@@ -2868,14 +2874,16 @@ each task in text, and uses no colour to say right or wrong.</li>
 this is applied in the web app and inside h5p iframes. sticky headers set `scroll-padding-top` so a
 focused element is never hidden behind them.
 - **verify:** playwright test tabs through each route and asserts that the focused element is in
-  the viewport and not covered (by `elementfrompoint`).">
+  the viewport and not covered (by `elementfrompoint`). a unit test holds the web app's `:focus-visible` rule to
+  both tones of the ring, and the h5p theme has its own (d-212).">
 <summary><span class="req-id">UD-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Visible, unobscured focus (2.4.7, 2.4.11, 1.4.11)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>:focus-visible { outline: 3px solid var(--hvl-focus-outer); outline-offset: 2px; box-shadow: 0 0 0 2px var(--hvl-focus-inner); }</code>.
 This is applied in the web app and inside H5P iframes. Sticky headers set <code>scroll-padding-top</code> so a
 focused element is never hidden behind them.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright test tabs through each route and asserts that the focused element is in
-the viewport and not covered (by <code>elementFromPoint</code>).</li>
+the viewport and not covered (by <code>elementFromPoint</code>). A unit test holds the web app&#39;s <code>:focus-visible</code> rule to
+both tones of the ring, and the H5P theme has its own (D-212).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-004">03 Universal design, UD-004</a> · Universal design</p></div>
 </details>
@@ -4219,9 +4227,10 @@ rendered with, and an older one only for a learner who was already in it.</li>
  */
 ```
 
-*checked by:* `tools/doc-lint`. it fails if a file under `apps/`, `packages/`
-or `tools/` lacks a header, or if a `spec:` id does not exist in `docs/specs/`. react components
-and css files use the same header in their language's comment syntax.">
+*checked by:* `tools/doc-lint`. it fails if a source file under `apps/`, `packages/`, `tools/` or `deploy/`, or a
+settings file at the top of the repository named `&lt;name&gt;.config.&lt;ext&gt;`, lacks a header, or if a `spec:` id does
+not exist in `docs/specs/`. react components, css files and shell scripts use the same header in their language's
+comment syntax (d-212).">
 <summary><span class="req-id">DOC-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Every source file starts with a module header</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use exactly these labels. Omit a label only when it truly does not apply, never &quot;TODO&quot;.</p>
 <pre class="code" tabindex="0" role="region" aria-label="Code 1, DOC-001 Every source file starts with a module header"><code>/**
@@ -4245,9 +4254,10 @@ and css files use the same header in their language's comment syntax.">
  *   (../h5p/libraries/packageContentFileTypes.ts). Uses file-type 22.
  * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */</code></pre>
-<p><em>Checked by:</em> <code>tools/doc-lint</code>. It fails if a file under <code>apps/</code>, <code>packages/</code>
-or <code>tools/</code> lacks a header, or if a <code>Spec:</code> ID does not exist in <code>docs/specs/</code>. React components
-and CSS files use the same header in their language&#39;s comment syntax.</p>
+<p><em>Checked by:</em> <code>tools/doc-lint</code>. It fails if a source file under <code>apps/</code>, <code>packages/</code>, <code>tools/</code> or <code>deploy/</code>, or a
+settings file at the top of the repository named <code>&lt;name&gt;.config.&lt;ext&gt;</code>, lacks a header, or if a <code>Spec:</code> ID does
+not exist in <code>docs/specs/</code>. React components, CSS files and shell scripts use the same header in their language&#39;s
+comment syntax (D-212).</p>
 <p class="req-source">Defined in <a href="#r-DOC-001">Documentation standard, DOC-001</a> · Documentation</p></div>
 </details>
 <details class="req" id="x-DOC-002" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-002 every exported symbol has tsdoc each exported function, class, method, type and constant has a one-sentence summary. add
@@ -4348,7 +4358,8 @@ complete tour of the security-relevant lines.</p>
   mentions in comments, strings, `describe` titles and skipped tests do not count (d-033). a test that pins a
   bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
   with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
-  workaround protects.
+  workaround protects. *checked by:* `npm run doc:lint` (`test-readability`), which reads every running title and
+  names the line of one that starts with neither (d-212).
 - `node tools/spec-trace/spectrace.mjs` (`npm run spec:trace`) regenerates
   `docs/traceability.md`. with `--check` it fails ci on: duplicate ids, references to unknown ids,
   and **must** requirements of completed sessions that have no test reference.">
@@ -4360,7 +4371,8 @@ complete tour of the security-relevant lines.</p>
 Mentions in comments, strings, <code>describe</code> titles and skipped tests do not count (D-033). A test that pins a
 bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
 with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
-workaround protects.</li>
+workaround protects. <em>Checked by:</em> <code>npm run doc:lint</code> (<code>test-readability</code>), which reads every running title and
+names the line of one that starts with neither (D-212).</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (<code>npm run spec:trace</code>) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -4415,12 +4427,12 @@ test matches the table in the spec.</li>
 <details class="req" id="x-DOC-007" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-007 small, explicitly named files source files have **≤ 200 lines** and one responsibility. names say what the file is
 (`hvltop10contenttypefilter.ts`, not `utils.ts`). pascalcase is used for files exporting a class or
 component, and camelcase for files exporting functions.
-*checked by:* `npm run check:filesize`.">
+*checked by:* `npm run check:filesize`, on the files `doc-001` names.">
 <summary><span class="req-id">DOC-007</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Small, explicitly named files</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Source files have <strong>≤ 200 lines</strong> and one responsibility. Names say what the file is
 (<code>HvlTop10ContentTypeFilter.ts</code>, not <code>utils.ts</code>). PascalCase is used for files exporting a class or
 component, and camelCase for files exporting functions.
-<em>Checked by:</em> <code>npm run check:filesize</code>.</p>
+<em>Checked by:</em> <code>npm run check:filesize</code>, on the files <a class="req-ref" href="#r-DOC-001"><code>DOC-001</code></a> names.</p>
 <p class="req-source">Defined in <a href="#r-DOC-007">Documentation standard, DOC-007</a> · Documentation</p></div>
 </details>
 <details class="req" id="x-DOC-008" data-area="DOC" data-priority="MUST" data-session="S1" data-status="tested" data-text="doc-008 configuration is documented where it is defined every environment variable appears in `.env.example` with: a purpose comment, whether it is secret,
@@ -4438,7 +4450,9 @@ variable and pointing to <code>.env.example</code>.</p>
   `laeringsutbytte`, `mappe`) and are explained in [glossary.md](glossary.md). do not
   invent english translations that a teacher at hvl would not recognise.
 - **no user-facing string is hard-coded.** ui text lives in `nn`/`nb`/`en` locale files.
-  *checked by:* `eslint-plugin-i18next` (`no-literal-string` in jsx) and the key-parity test (`prod-012`).">
+  *checked by:* `eslint-plugin-i18next` (`no-literal-string` in jsx), the key-parity test (`prod-012`), and
+  `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
+  and refuses a text that is empty or only white space in any of them (d-212).">
 <summary><span class="req-id">DOC-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Language conventions</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>Code, comments and developer docs are in <strong>English</strong>, so international reviewers and the
@@ -4447,7 +4461,9 @@ open-source community can read them.</li>
 <code>laeringsutbytte</code>, <code>mappe</code>) and are explained in <a href="#glossary">GLOSSARY.md</a>. Do not
 invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
-<em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX) and the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>).</li>
+<em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
+<code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
+and refuses a text that is empty or only white space in any of them (D-212).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DOC-009">Documentation standard, DOC-009</a> · Documentation</p></div>
 </details>
@@ -6381,7 +6397,8 @@ proposed name <em>Universitetet på Vestlandet</em>. The Norwegian (Nynorsk-name
 <ul>
 <li><strong>Acceptance:</strong> <code>packages/design-tokens/test/contrast.test.ts</code> declares every foreground and background
 pairing actually used and asserts ≥ 4.5 : 1 for text, ≥ 3 : 1 for large text and non-text UI. A
-Stylelint rule fails on hex, <code>rgb()</code> or <code>hsl()</code> literals outside <code>packages/design-tokens/</code>.</li>
+Stylelint rule fails on hex, <code>rgb()</code> or <code>hsl()</code> literals outside <code>packages/design-tokens/</code>. ESLint refuses the
+same literals in a string of application code, also inside a Tailwind class such as <code>text-[#ff9e1b]</code> (D-212).</li>
 <li><strong>Verify:</strong> Unit test; lint in CI.</li>
 </ul>
 <h4 id="r-UD-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-002">UD-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Typography and reading comfort</span></h4>
@@ -6394,7 +6411,9 @@ for paragraphs. <code>text-transform: uppercase</code> and <code>text-align: jus
 rule. Underline is used only for links. All sizes are in <code>rem</code> or <code>em</code>. Layout survives 200 % text
 resize (1.4.4) and the text-spacing overrides of 1.4.12.</p>
 <ul>
-<li><strong>Verify:</strong> Stylelint rules; a Playwright test applies the 1.4.12 bookmarklet styles and checks for clipped text.</li>
+<li><strong>Verify:</strong> Stylelint rules; ESLint refuses the classes <code>uppercase</code> and <code>text-justify</code> in application code, and a
+unit test holds the body and H5P line-height tokens to 1.5 or more (D-212); a Playwright test applies the 1.4.12
+bookmarklet styles and checks for clipped text.</li>
 <li><strong>Amended (D-183, 2026-12-01):</strong> the large page headings (<code>h1</code>) use Georgia through the token <code>font.display</code>, as
 the owner&#39;s mock-ups do; every other heading, control and caption keeps Arial. A deviation from D-018 until HVL&#39;s
 profile office and ALU agree (Q35); going back is that one token.</li>
@@ -6424,7 +6443,8 @@ This is applied in the web app and inside H5P iframes. Sticky headers set <code>
 focused element is never hidden behind them.</p>
 <ul>
 <li><strong>Verify:</strong> Playwright test tabs through each route and asserts that the focused element is in
-the viewport and not covered (by <code>elementFromPoint</code>).</li>
+the viewport and not covered (by <code>elementFromPoint</code>). A unit test holds the web app&#39;s <code>:focus-visible</code> rule to
+both tones of the ring, and the H5P theme has its own (D-212).</li>
 </ul>
 <h4 id="r-UD-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-005">UD-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Target size ≥ 24 × 24 CSS px (2.5.8) and no drag-only actions (2.5.7)</span></h4>
 <p>Every pointer target in the web app meets 2.5.8. Every drag interaction has a single-pointer
@@ -7377,7 +7397,7 @@ At the yearly purge: rows deleted; after the real run, operations destroy secret
 <h2 id="doc-standard-h" tabindex="-1">Documentation Standard</h2>
 <div class="table-wrap" role="region" aria-label="Table 1, Documentation standard details" tabindex="0"><table><tbody><tr><th scope="row"><strong>Status</strong></th><td>Mandatory (v1.0)</td></tr>
 <tr><th scope="row"><strong>Owns requirement IDs</strong></th><td><code>DOC-*</code></td></tr>
-<tr><th scope="row"><strong>Applies to</strong></th><td>Every file in <code>apps/</code>, <code>packages/</code>, <code>tools/</code> and <code>content/</code></td></tr>
+<tr><th scope="row"><strong>Applies to</strong></th><td>Every file in <code>apps/</code>, <code>packages/</code>, <code>tools/</code>, <code>content/</code> and <code>deploy/</code>, and the settings files at the top of the repository (<code>eslint.config.mjs</code>, <code>stylelint.config.mjs</code>, <code>vitest.config.mjs</code>)</td></tr>
 </tbody></table></div>
 <h3 id="doc-standard--why-this-standard-exists" tabindex="-1">Why this standard exists</h3>
 <p>HVL Interaktiv will be reviewed by people who did not write it: ALU learning designers, TeCopp
@@ -7439,9 +7459,10 @@ them, so the documentation cannot quietly rot.</p>
  *   (../h5p/libraries/packageContentFileTypes.ts). Uses file-type 22.
  * Tests: apps/server/test/security/FileTypeSniffer.test.ts, apps/server/test/security/FileTypeSniffer.bypass.test.ts
  */</code></pre>
-<p><em>Checked by:</em> <code>tools/doc-lint</code>. It fails if a file under <code>apps/</code>, <code>packages/</code>
-or <code>tools/</code> lacks a header, or if a <code>Spec:</code> ID does not exist in <code>docs/specs/</code>. React components
-and CSS files use the same header in their language&#39;s comment syntax.</p>
+<p><em>Checked by:</em> <code>tools/doc-lint</code>. It fails if a source file under <code>apps/</code>, <code>packages/</code>, <code>tools/</code> or <code>deploy/</code>, or a
+settings file at the top of the repository named <code>&lt;name&gt;.config.&lt;ext&gt;</code>, lacks a header, or if a <code>Spec:</code> ID does
+not exist in <code>docs/specs/</code>. React components, CSS files and shell scripts use the same header in their language&#39;s
+comment syntax (D-212).</p>
 <h4 id="r-DOC-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-002">DOC-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Every exported symbol has TSDoc</span></h4>
 <p>Each exported function, class, method, type and constant has a one-sentence summary. Add
 <code>@param</code> and <code>@returns</code> where they add meaning beyond the type. Use <code>@throws</code> for every error a
@@ -7494,7 +7515,8 @@ complete tour of the security-relevant lines.</p>
 Mentions in comments, strings, <code>describe</code> titles and skipped tests do not count (D-033). A test that pins a
 bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
 with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
-workaround protects.</li>
+workaround protects. <em>Checked by:</em> <code>npm run doc:lint</code> (<code>test-readability</code>), which reads every running title and
+names the line of one that starts with neither (D-212).</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (<code>npm run spec:trace</code>) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -7526,7 +7548,7 @@ test matches the table in the spec.</li>
 <p>Source files have <strong>≤ 200 lines</strong> and one responsibility. Names say what the file is
 (<code>HvlTop10ContentTypeFilter.ts</code>, not <code>utils.ts</code>). PascalCase is used for files exporting a class or
 component, and camelCase for files exporting functions.
-<em>Checked by:</em> <code>npm run check:filesize</code>.</p>
+<em>Checked by:</em> <code>npm run check:filesize</code>, on the files <a class="req-ref" href="#r-DOC-001"><code>DOC-001</code></a> names.</p>
 <h4 id="r-DOC-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-008">DOC-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Configuration is documented where it is defined</span></h4>
 <p>Every environment variable appears in <code>.env.example</code> with: a purpose comment, whether it is secret,
 its default, and an example value. Startup validation (zod) fails with a message naming the
@@ -7539,7 +7561,9 @@ open-source community can read them.</li>
 <code>laeringsutbytte</code>, <code>mappe</code>) and are explained in <a href="#glossary">GLOSSARY.md</a>. Do not
 invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
-<em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX) and the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>).</li>
+<em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
+<code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
+and refuses a text that is empty or only white space in any of them (D-212).</li>
 </ul>
 <h4 id="r-DOC-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-010">DOC-010</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Decisions and deviations are logged</span></h4>
 <p>Record a decision in <a href="#decisions">DECISIONS.md</a> whenever you: choose between real alternatives,
@@ -7990,6 +8014,18 @@ here: as it is, with every answer to the browser delayed by about 1.5 s, and wit
 that waits for the thing itself (an element, a stored row, an answer) passes all three. A test that waits a fixed
 time, or relies on a helper&#39;s default wait of one second, fails one of them. A delayed run has found such a wait
 before anything was pushed.</p>
+<p><strong>How a test waits (D-213).</strong> A test waits for the condition it needs: the editor&#39;s own count of what is still
+loading, the server&#39;s answer, or a poll with a deadline that fails the test when it runs out. To show that
+something did <em>not</em> happen, a test makes a later thing happen and waits for that, or reads the cause (no request
+reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
+with its reason beside it.</p>
+<p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow fails, the test&#39;s message
+lists every request of the flow with the unanswered ones marked, what each frame was showing and which of the
+launch&#39;s storage messages arrived. The test also writes a screenshot, and for the flows that pass the server&#39;s log,
+its last 80 lines, to <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
+when it fails: open the failed run of «CI», then «Artifacts», then <code>e2e-artifacts</code>. The files hold test data only:
+the mock platform&#39;s made-up users, log lines the server&#39;s logger has already cleaned, and addresses with tokens
+removed.</p>
 <p><strong>When GitHub fails and the container passed:</strong> read the failed check&#39;s log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to
 get a green check.</p>
@@ -19347,6 +19383,104 @@ a time limit in the value (more stored, for a marker that carries nothing).</li>
 <li><strong>Consequences:</strong> none for what is stored. The DPO brief needs no new line: the residual list is unchanged.</li>
 <li><strong>Test:</strong> <code>[DATA-006]</code> in <code>apps/web/test/features/privacyNoticeTabMemory.test.ts</code> (the row and the three texts
 name the tab&#39;s close and the copy).</li>
+</ul>
+<h3 id="decisions--d-212--step-99-six-fixed-rules-get-a-check-of-their-own-and-the-checker-reads-the-settings-files-and-deploy-doc-001-doc-004-doc-007-doc-009-ud-001-ud-002-ud-004" tabindex="-1">D-212 · Step 99: six fixed rules get a check of their own, and the checker reads the settings files and <code>deploy/</code> (DOC-001, DOC-004, DOC-007, DOC-009, UD-001, UD-002, UD-004)</h3>
+<ul>
+<li><strong>Context:</strong> the review of 2026-12-10 broke each fixed rule of CLAUDE.md §1 in a throw-away copy and ran the
+rule&#39;s tests. Six breaks passed every check: an empty text in one language; a raw colour written inside a
+Tailwind class (<code>text-[#ff9e1b]</code>); the classes <code>uppercase</code> and <code>text-justify</code> in a web page; the web app&#39;s focus
+ring without its white tone; a body line height under 1.5; a test title without its requirement ID beside a
+titled one. The header and size checks read <code>apps/</code>, <code>packages/</code> and <code>tools/</code> only, so the three settings files
+at the repository&#39;s top (<code>eslint.config.mjs</code>, <code>stylelint.config.mjs</code>, <code>vitest.config.mjs</code>) and the scripts under
+<code>deploy/</code> were held to neither rule; the lint settings file had grown to 267 lines. Today&#39;s code keeps all six
+rules, so the step adds checks and changes nothing a user meets.</li>
+<li><strong>Decision:</strong><ol>
+<li>The locale check (<code>locale-parity</code>, DOC-009) also refuses a text that is empty or only white space, in every
+<code>locales</code> folder and in all three languages.</li>
+<li>The lint&#39;s colour ban also reads a colour after <code>[</code>, the form Tailwind&#39;s own-value classes take, and a new
+ban refuses the classes <code>uppercase</code> and <code>text-justify</code> wherever the colour ban applies (UD-001, UD-002).</li>
+<li>A test holds the web app&#39;s <code>:focus-visible</code> rule to the three focus tokens, the white tone among them, and
+to the wider outline in forced-colours mode (UD-004, UD-012). Another holds the body and H5P line-height
+tokens to 1.5 or more (UD-002).</li>
+<li>The title rule holds for every running test: its title starts with a requirement ID in brackets or with
+<code>upstream pin: </code> (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
+a call on a variable named <code>test</code> for a test.</li>
+<li>The checker reads <code>deploy/</code> and the settings files at the repository&#39;s top (<code>&lt;name&gt;.config.&lt;ext&gt;</code>) as it
+reads the other source folders. The lint settings file is split so that it keeps the 200-line rule: the bans
+it applies sit in <code>tools/lint-config/restrictedSyntax.mjs</code>, a folder the code owners file covers as it covers
+the other checks (DOC-001, DOC-007).</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong> a written exemption for the settings files and <code>deploy/</code> (all ten already carry a header, and one
+file over the limit is cheaper to split than a rule with an exception is to remember); a non-empty test per app
+(three tests to keep alike, and the H5P theme&#39;s texts would still be unread); tightening the accessibility
+suite&#39;s focus reader to demand a box shadow everywhere (H5P&#39;s own controls draw their ring in other ways, and
+the rule is the web app&#39;s stylesheet, which a unit test reads in milliseconds).</li>
+<li><strong>Consequences:</strong> a pull request that breaks one of the six rules fails <code>npm run doc:lint</code>, <code>npm run lint</code> or a
+unit test here and on GitHub. A new script under <code>deploy/</code> needs a header from its first commit.</li>
+<li><strong>Test:</strong> <code>[DOC-009]</code> in <code>tools/doc-lint/test/docLint.repo.test.mjs</code> (an empty value); <code>[UD-001]</code> and <code>[UD-002]</code>
+in <code>packages/design-tokens/test/styleRules.test.ts</code> (the lint on samples) and <code>buildTokens.test.ts</code> (the line
+heights); <code>[UD-004]</code> and <code>[UD-012]</code> in <code>apps/web/test/styles/focusRing.test.ts</code>; <code>[DOC-004]</code> in
+<code>tools/doc-lint/test/docLint.code.test.mjs</code> and <code>tools/spec-trace/test/testTitles.test.mjs</code>; <code>[DOC-001]</code> in
+<code>tools/doc-lint/test/docLint.headers.test.mjs</code> (a settings file and a <code>deploy/</code> script without a header).</li>
+</ul>
+<h3 id="decisions--d-213--step-100-a-test-waits-for-what-it-needs-and-a-wait-for-nothing-happened-is-fenced-nfr-004-ud-030" tabindex="-1">D-213 · Step 100: a test waits for what it needs, and a wait for «nothing happened» is fenced (NFR-004, UD-030)</h3>
+<ul>
+<li><strong>Context:</strong> the same review listed every fixed wait in the test suites and read the tests behind the list. A
+second reader tried to refute each finding. Confirmed: three shared helpers sleep a fixed time (the editor&#39;s
+frame, the Branching Scenario tour, the roster count); the plain accessibility scans never check that the page
+showed its content; nine tests assert less than their title says or give «nothing happened» a short fixed time;
+the recorder of the xAPI bridge&#39;s browser tests counts a request the browser cancelled as a delivery, which
+fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
+a fixed wait fails a sound product, or passes a broken one.</li>
+<li><strong>Decision:</strong><ol>
+<li>A test waits for the condition it needs: the editor&#39;s own count of what is loading, the server&#39;s answer, a
+poll with a deadline that fails the test when it runs out.</li>
+<li>«Nothing happened» is shown by a fence: the test makes something that must come after happen and waits for
+it, or reads the cause (no request reached the mock Canvas, no row was written). Where only time can show
+an absence, the wait is a named constant with its reason beside it.</li>
+<li>A repaired test is shown to fail with the one product line it guards broken; the step&#39;s <code>PROGRESS.md</code> entry
+lists the lines.</li>
+<li>A test that runs on no machine automatically says so in its header, so nobody counts it as evidence from
+GitHub: the secret scan of this machine&#39;s installed library folder (the seed command runs the same scan
+each time it fills the folder) and the PDF sandbox case that needs root.</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong> longer sleeps (slower on every run and still a guess); a retry of the failed test (it hides the
+cause and doubles the time); removing the absence checks (each guards a real rule, among them the editor&#39;s
+check of who sent a message).</li>
+<li><strong>Consequences:</strong> no product code changes. The mock Canvas keeps a list of roster requests, as it keeps one of
+token requests. The findings the second reader refuted or could not settle stay as they are, and so do three
+accessibility waits that are the subject of their test («nothing moves for 1.5 s»). The manual test protocol
+gives its optional set-ups the IDs FC, TB and VO-MAC in the text under its table of set-ups, since the
+accessibility issue form offers one choice per row of that table and a test holds the two alike.</li>
+<li><strong>Test:</strong> the repaired tests themselves, each with its mutation; the three-way runs of
+<code>docs/EVALUATOR-GUIDE.md</code> §5.1 (as written, every answer 1.5 s late, every processor busy).</li>
+</ul>
+<h3 id="decisions--d-214--step-101-a-failed-end-to-end-run-keeps-a-record-of-the-launch-inside-the-mock-canvass-frame-nfr-004-lti-003" tabindex="-1">D-214 · Step 101: a failed end-to-end run keeps a record of the launch inside the mock Canvas&#39;s frame (NFR-004, LTI-003)</h3>
+<ul>
+<li><strong>Context:</strong> <code>e2e/archiveInCanvas.e2e.test.ts</code> and <code>e2e/pickerCreateNew.e2e.test.ts</code> each timed out once on
+GitHub while waiting for the first page inside the mock Canvas&#39;s frame, and passed when run again. GitHub&#39;s logs
+held no refused request and no console error, so they could not say where the launch stopped: at the login
+request, at Canvas&#39;s answer, at the launch&#39;s storage messages or at the page itself.</li>
+<li><strong>Decision:</strong> when a step of such a flow fails, the test&#39;s message holds every request of the launch with the
+unanswered ones marked, the mock Canvas&#39;s refusals, what each frame showed (host and path, the heading, the
+first words) and which storage messages arrived. The test also writes a screenshot and the server&#39;s last 80
+log lines to <code>apps/server/var/e2e-artifacts/</code>, and GitHub&#39;s end-to-end part keeps that folder for 14 days when
+the part fails. <code>archiveInCanvas</code> uses the recorder the picker test uses.</li>
+<li><strong>Rejected:</strong> a retry of the launch inside the test (the fault would pass unseen); Playwright&#39;s trace of every
+run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub&#39;s Postgres
+service (a service container takes no start-up options there).</li>
+<li><strong>Consequences:</strong> the record holds test data only: the mock platform&#39;s made-up users, log lines the server&#39;s
+own logger has already cleaned, and addresses with tokens removed (<code>redactTokens</code>). The kept files can be read
+by whoever can read the repository&#39;s Actions runs, and GitHub deletes them after 14 days. The upload step uses
+the action and commit the accessibility report&#39;s step uses, and needs no new permission.
+Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
+also pass the server&#39;s log.</li>
+<li><strong>Test:</strong> <code>[NFR-004]</code> in <code>apps/server/test/support/flowRecorder.browser.test.ts</code> (unanswered requests marked,
+tokens removed, the files written) and <code>canvasFrameFacts.browser.test.ts</code> (the frame facts);
+<code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
+<code>tools/doc-lint/test/ciGateParts.test.mjs</code> that the upload step runs in the end-to-end part only.</li>
 </ul>
 
 </section>

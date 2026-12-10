@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Mandatory (v1.0) |
 | **Owns requirement IDs** | `DOC-*` |
-| **Applies to** | Every file in `apps/`, `packages/`, `tools/` and `content/` |
+| **Applies to** | Every file in `apps/`, `packages/`, `tools/`, `content/` and `deploy/`, and the settings files at the top of the repository (`eslint.config.mjs`, `stylelint.config.mjs`, `vitest.config.mjs`) |
 
 ## Why this standard exists
 
@@ -68,9 +68,10 @@ Use exactly these labels. Omit a label only when it truly does not apply, never 
  */
 ```
 
-*Checked by:* `tools/doc-lint`. It fails if a file under `apps/`, `packages/`
-or `tools/` lacks a header, or if a `Spec:` ID does not exist in `docs/specs/`. React components
-and CSS files use the same header in their language's comment syntax.
+*Checked by:* `tools/doc-lint`. It fails if a source file under `apps/`, `packages/`, `tools/` or `deploy/`, or a
+settings file at the top of the repository named `<name>.config.<ext>`, lacks a header, or if a `Spec:` ID does
+not exist in `docs/specs/`. React components, CSS files and shell scripts use the same header in their language's
+comment syntax (D-212).
 
 #### DOC-002 · MUST · S1 · Every exported symbol has TSDoc
 Each exported function, class, method, type and constant has a one-sentence summary. Add
@@ -127,7 +128,8 @@ complete tour of the security-relevant lines.
   Mentions in comments, strings, `describe` titles and skipped tests do not count (D-033). A test that pins a
   bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
   with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
-  workaround protects.
+  workaround protects. *Checked by:* `npm run doc:lint` (`test-readability`), which reads every running title and
+  names the line of one that starts with neither (D-212).
 - `node tools/spec-trace/specTrace.mjs` (`npm run spec:trace`) regenerates
   `docs/TRACEABILITY.md`. With `--check` it fails CI on: duplicate IDs, references to unknown IDs,
   and **MUST** requirements of completed sessions that have no test reference.
@@ -158,7 +160,7 @@ Sections, in order:
 Source files have **≤ 200 lines** and one responsibility. Names say what the file is
 (`HvlTop10ContentTypeFilter.ts`, not `utils.ts`). PascalCase is used for files exporting a class or
 component, and camelCase for files exporting functions.
-*Checked by:* `npm run check:filesize`.
+*Checked by:* `npm run check:filesize`, on the files `DOC-001` names.
 
 #### DOC-008 · MUST · S1 · Configuration is documented where it is defined
 Every environment variable appears in `.env.example` with: a purpose comment, whether it is secret,
@@ -172,7 +174,9 @@ variable and pointing to `.env.example`.
   `laeringsutbytte`, `mappe`) and are explained in [GLOSSARY.md](GLOSSARY.md). Do not
   invent English translations that a teacher at HVL would not recognise.
 - **No user-facing string is hard-coded.** UI text lives in `nn`/`nb`/`en` locale files.
-  *Checked by:* `eslint-plugin-i18next` (`no-literal-string` in JSX) and the key-parity test (`PROD-012`).
+  *Checked by:* `eslint-plugin-i18next` (`no-literal-string` in JSX), the key-parity test (`PROD-012`), and
+  `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
+  and refuses a text that is empty or only white space in any of them (D-212).
 
 #### DOC-010 · MUST · S1 · Decisions and deviations are logged
 Record a decision in [DECISIONS.md](DECISIONS.md) whenever you: choose between real alternatives,

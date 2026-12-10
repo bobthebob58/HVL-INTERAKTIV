@@ -34,10 +34,10 @@ major version of the browser (`NFR-003`); record the exact versions.
 | **KB** | Keyboard only, no pointer | Edge or Chrome on Windows, Firefox on macOS | Mouse/trackpad disconnected or not touched |
 | **Z400** | Browser zoom 400 % | Chrome or Edge on a 1280 × 1024 window | Zoom 400 % (320 CSS px wide); Windows text size 100 % |
 
-Optional, recorded when available: Windows contrast themes (forced colours) in Edge, TalkBack with Chrome on
-Android, VoiceOver with Safari on macOS.
+Optional, recorded when available, each with its ID: **FC**, Windows contrast themes (forced colours) in Edge;
+**TB**, TalkBack with Chrome on Android; **VO-MAC**, VoiceOver with Safari on macOS.
 
-The portfolio PDF (`MAPPE-004`) has one more set-up, **PDF**, which is a check of a file rather than
+The portfolio PDF (`MAPPE-004`) has one more set-up, ID **PDF**, which is a check of a file rather than
 of a browser: PAC 2024 (or PAC 3, the PDF Accessibility Checker of the PDF/UA Foundation) on Windows 11, and NVDA
 (current release) with Adobe Acrobat Reader (current release; in its reading preferences, «Override the reading
 order in tagged documents» off). Record the versions of all three. Its steps are J4.5–J4.10.

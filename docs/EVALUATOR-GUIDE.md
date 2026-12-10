@@ -324,6 +324,20 @@ that waits for the thing itself (an element, a stored row, an answer) passes all
 time, or relies on a helper's default wait of one second, fails one of them. A delayed run has found such a wait
 before anything was pushed.
 
+**How a test waits (D-213).** A test waits for the condition it needs: the editor's own count of what is still
+loading, the server's answer, or a poll with a deadline that fails the test when it runs out. To show that
+something did *not* happen, a test makes a later thing happen and waits for that, or reads the cause (no request
+reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
+with its reason beside it.
+
+**The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow fails, the test's message
+lists every request of the flow with the unanswered ones marked, what each frame was showing and which of the
+launch's storage messages arrived. The test also writes a screenshot, and for the flows that pass the server's log,
+its last 80 lines, to `apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
+when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:
+the mock platform's made-up users, log lines the server's logger has already cleaned, and addresses with tokens
+removed.
+
 **When GitHub fails and the container passed:** read the failed check's log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to
 get a green check.
