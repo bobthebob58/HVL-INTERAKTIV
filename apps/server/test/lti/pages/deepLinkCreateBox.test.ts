@@ -72,9 +72,15 @@ describe('[LTI-005] the «Lag ny aktivitet» box', () => {
       'deepLink.refresh.updated',
       'deepLink.refresh.unchanged',
       'deepLink.refresh.failed',
+      'deepLink.refresh.ended',
+      'deepLink.gone.titled',
+      'deepLink.gone.untitled',
+      'deepLink.gone.refresh',
+      'deepLink.gone.reopen',
     ] as const;
     // Act and assert
     for (const key of keys) expect(t(key, {}, locale)).not.toBe(key);
     expect(t('deepLink.refresh.chosen', {}, locale)).toContain('{{title}}');
+    expect(t('deepLink.gone.titled', {}, locale)).toContain('{{title}}');
   });
 });

@@ -22,6 +22,7 @@
     "fileGrantInvalid": "The link to this file has expired. Reload the page.",
     "sharingNotAllowed": "As a student you can only keep your activities private for now.",
     "deepLinkChoiceInvalid": "Canvas does not accept this choice here.",
+    "deepLinkChoiceGone": "An activity you chose is no longer available. Close this window and open it again from Canvas.",
     "sharingChanged": "Someone else changed the sharing in the meantime. Reload the page and try again.",
     "acknowledgementInvalid": "A reason refers to an error that no longer exists. Reload the page and try again.",
     "editNotAllowed": "You are not allowed to change this activity.",
@@ -158,7 +159,14 @@
       "updatedNew": "The list is updated. New activities are marked “New”.",
       "updated": "The list is updated.",
       "unchanged": "The list is updated. There are no new activities.",
-      "failed": "The list could not be updated. Try again with “Update the list”."
+      "failed": "The list could not be updated. Try again with “Update the list”.",
+      "ended": "The visit from Canvas has ended. Close this window and open it again from Canvas."
+    },
+    "gone": {
+      "titled": "The activity “{{title}}” is no longer available.",
+      "untitled": "An activity you chose is no longer available.",
+      "refresh": "Choose “Update the list” and choose again.",
+      "reopen": "Close this window and open it again from Canvas."
     }
   },
   "notice": {

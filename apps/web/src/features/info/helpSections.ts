@@ -145,6 +145,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
       ),
       paragraphs('help.canvasAssignmentNote'),
       subheading('help.canvasCreateHeading'),
+      paragraphs('help.canvasCreateWhen'),
       steps('help.canvasCreate1', 'help.canvasCreate2', 'help.canvasCreate3', 'help.canvasCreate4'),
       paragraphs('help.canvasCreateNote'),
       subheading('help.canvasSeeHeading'),

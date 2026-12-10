@@ -280,6 +280,11 @@ for `assignment_selection`). Returned resource links always point to `https://in
   whose Canvas account is not yet joined to Feide reopens the picker once. "E2e in J1" is
   `e2e/pickerCreateNew.e2e.test.ts`, from the picker to the signed answer. (a), the content bank, stays with the
   students under D-101.
+- **Amended (D-210):** when the list cannot be updated because the visit from Canvas has ended
+  (401 or 403), the picker says so and stops asking on its own. A chosen activity the author may not place now
+  (archived or handed over after the page was drawn, someone else's, or unknown) is refused with
+  `hvl:deep-link-choice-gone`: 404, the same answer whether the activity exists or not, and no title; the page
+  names the activity from its own list and says to update the list and choose again.
 
 #### LTI-006 · MUST · S3 · Resource-link launch
 `onResourceLink` reads `contentId` from the custom claim. It records or updates an `LtiPlacement`
@@ -382,6 +387,10 @@ in-memory queue. They never block or slow down the activity.
   back with the server's pause or the backoff. A leave while a flush is on its way sends it again only with newer
   statements that fit beside it in the 64 KiB a browser lets `keepalive` bodies on their way carry together. A hidden
   page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapiSending.js`).
+- **Amended (D-209):** the script that corrects a Single Choice Set's answer
+  (`xapiSingleChoiceSet.js`, D-151) loads with the theme's scripts in every player page, because «Ting å sjå på
+  att» reads it too (`PROD-019`). It only reads the set's record. The bridge is the five scripts after it, still
+  in a learner's page only.
 
 #### LTI-011 · MUST · S6 · Validate and store statements
 `/api/h5p/xapi` validates statements with a zod schema. It accepts only verbs it uses
@@ -503,6 +512,8 @@ a new client-credentials token itself, or is marked failed for the author to ret
   `completed` when a slide holds a scored task). The picker reads both settings, never `hideSummarySlide` alone, and fetches from the database only the settings that
   decide a reason, not the whole presentation. Not deviated: D-115's table for every
   other CoursePresentation.
+- **Amended (D-210):** the picker's note for a scenario set up without scoring names the
+  editor's labels as the editor shows them in nn and nb, and a test holds the note to the editor's text files.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore

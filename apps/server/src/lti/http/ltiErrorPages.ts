@@ -122,6 +122,7 @@ const BY_AUTH_CODE: Record<string, LtiFailure> = {
   'hvl:deep-link-not-allowed': failure(403, 'page.error.title', 'error.deepLinkNotAllowed'),
   'hvl:deep-link-draft': failure(409, 'page.error.title', 'error.deepLinkDraft'),
   'hvl:deep-link-choice-invalid': failure(400, 'page.error.title', 'error.deepLinkChoiceInvalid'),
+  'hvl:deep-link-choice-gone': failure(404, 'page.error.title', 'error.deepLinkChoiceGone'),
 };
 
 /** The 4xx status a body parser, serve-static or other middleware set on its error (not ours, not an ltijs code). */

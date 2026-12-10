@@ -101,6 +101,18 @@ function errorSummary(locale: Locale): SafeHtml {
 </div>`;
 }
 
+/**
+ * The two messages for a chosen activity that is no longer offered (D-210), with and without its title, which the
+ * picker's script takes from the page's own list. They say to update the list only where the box has the button.
+ */
+function goneTexts(locale: Locale, refresh: boolean): Record<string, string> {
+  const next = t(refresh ? 'deepLink.gone.refresh' : 'deepLink.gone.reopen', {}, locale);
+  return {
+    'msg-gone': `${t('deepLink.gone.untitled', {}, locale)} ${next}`,
+    'msg-gone-titled': `${t('deepLink.gone.titled', {}, locale)} ${next}`,
+  };
+}
+
 /** The texts the update script shows, from the locale files (./client/deepLinkRefresh.js). */
 const refreshTexts = (locale: Locale): Record<string, string> => ({
   'list-url': DEEP_LINK_LIST_PATH,
@@ -110,6 +122,7 @@ const refreshTexts = (locale: Locale): Record<string, string> => ({
   'msg-updated': t('deepLink.refresh.updated', {}, locale),
   'msg-unchanged': t('deepLink.refresh.unchanged', {}, locale),
   'msg-refresh-failed': t('deepLink.refresh.failed', {}, locale),
+  'msg-refresh-ended': t('deepLink.refresh.ended', {}, locale),
 });
 
 /**
@@ -147,6 +160,7 @@ ${pickerListRegion({ locale, activities, multiple })}
         'msg-sending': t('deepLink.sending', {}, locale),
         'msg-none': t('deepLink.noneChosen', {}, locale),
         'msg-failed': t('deepLink.failed', {}, locale),
+        ...goneTexts(locale, !!create),
         ...(create ? refreshTexts(locale) : {}),
       },
     },

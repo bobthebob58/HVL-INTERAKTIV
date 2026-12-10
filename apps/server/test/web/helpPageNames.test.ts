@@ -105,6 +105,7 @@ describe('[PROD-018] the help page names what the server shows by the server’s
       const help = helpTexts(locale);
       const named = (key: Parameters<typeof t>[0]) => quoted(t(key, {}, locale), locale);
       // Assert
+      expect(help.canvasCreateWhen).toContain(named('deepLink.create.link'));
       expect(help.canvasCreate1).toContain(named('deepLink.create.link'));
       expect(help.canvasCreate3).toContain(named('deepLink.newTag'));
       expect(help.canvasCreate3).toContain(named('deepLink.create.refresh'));

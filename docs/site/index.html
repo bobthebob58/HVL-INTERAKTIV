@@ -913,7 +913,9 @@ page's sections at its top links to each. «ny aktivitet» links to the section 
 - **added (d-198, 2026-12-03):** at the owner's request. canvas's own menu names are left out until hvl's are
   confirmed (q40); the advice texts are drafts for alu (`docs/reference/alu-review-s5.md` §9b).
 - **amended (d-201, 2026-12-04, step 83):** the canvas text also says that the picker's «lag ny aktivitet» opens
-  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.">
+  the pattern catalogue in a new tab, and that the new activity is then in the picker's list.
+- **amended (d-210):** the canvas text says that its part on «lag ny aktivitet» applies where
+  the list in canvas offers that choice, and that the teacher otherwise makes the activity in hvl interaktiv first.">
 <summary><span class="req-id">PROD-018</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Help that guides the choice</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The help page (<a class="req-ref" href="#r-UD-013"><code>UD-013</code></a>) says, in nn, nb and en: which of the ten content types suits which purpose; which types
 put several tasks together, and when to pick which; how to bring in an activity made elsewhere as an <code>.h5p</code> file,
@@ -933,6 +935,8 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 <li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
 the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
+<li><strong>Amended (D-210):</strong> the Canvas text says that its part on «Lag ny aktivitet» applies where
+the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-018">00 Product and pedagogy, PROD-018</a> · Product</p></div>
 </details>
@@ -954,7 +958,11 @@ score or grade (`prod-011`).
   scripts' source (no request, no storage, no markup); a browser test that plays a real kolonne as a learner and as an
   author's preview and a real spørsmålssett, and finds no request of a kind h5p's own play does not make; the
   accessibility suite on the list, which also finds the frame grown to show it.
-- **added (d-200, 2026-12-03):** at the owner's request.">
+- **added (d-200, 2026-12-03):** at the owner's request.
+- **amended (d-209):** a question of a single choice set is judged by the alternative the set
+  itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+  (d-151). verify adds a script test of such a set and a browser test of a real kolonne that holds one, its order
+  pinned, as a learner and as an author.">
 <summary><span class="req-id">PROD-019</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
 short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
@@ -976,6 +984,10 @@ scripts&#39; source (no request, no storage, no markup); a browser test that pla
 author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
 accessibility suite on the list, which also finds the frame grown to show it.</li>
 <li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+<li><strong>Amended (D-209):</strong> a question of a Single Choice Set is judged by the alternative the set
+itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+(D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
+pinned, as a learner and as an author.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-019">00 Product and pedagogy, PROD-019</a> · Product</p></div>
 </details>
@@ -2243,7 +2255,12 @@ for `assignment_selection`). returned resource links always point to `https://in
   `no-store`), marks the new activities «ny» and chooses the newest published one if nothing was chosen. a teacher
   whose canvas account is not yet joined to feide reopens the picker once. &quot;e2e in j1&quot; is
   `e2e/pickercreatenew.e2e.test.ts`, from the picker to the signed answer. (a), the content bank, stays with the
-  students under d-101.">
+  students under d-101.
+- **amended (d-210):** when the list cannot be updated because the visit from canvas has ended
+  (401 or 403), the picker says so and stops asking on its own. a chosen activity the author may not place now
+  (archived or handed over after the page was drawn, someone else's, or unknown) is refused with
+  `hvl:deep-link-choice-gone`: 404, the same answer whether the activity exists or not, and no title; the page
+  names the activity from its own list and says to update the list and choose again.">
 <summary><span class="req-id">LTI-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Deep Linking 2.0 picker</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>onDeepLinking</code> redirects to <code>/app/deeplink</code>. There the author can (a) choose existing activities
 (own, co-authored or from the content bank), or (b) create a new one from a pattern (<a class="req-ref" href="#r-PROD-001"><code>PROD-001</code></a>) and
@@ -2268,6 +2285,11 @@ picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik a
 whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
 <code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
 students under D-101.</li>
+<li><strong>Amended (D-210):</strong> when the list cannot be updated because the visit from Canvas has ended
+(401 or 403), the picker says so and stops asking on its own. A chosen activity the author may not place now
+(archived or handed over after the page was drawn, someone else&#39;s, or unknown) is refused with
+<code>hvl:deep-link-choice-gone</code>: 404, the same answer whether the activity exists or not, and no title; the page
+names the activity from its own list and says to update the list and choose again.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-005">02 Feide, LTI and grades, LTI-005</a> · Canvas LTI and grades</p></div>
 </details>
@@ -2409,7 +2431,11 @@ in-memory queue. they never block or slow down the activity.
   limits. the flush is the batch in flight, so newer statements wait until it is answered, and one that fails goes
   back with the server's pause or the backoff. a leave while a flush is on its way sends it again only with newer
   statements that fit beside it in the 64 kib a browser lets `keepalive` bodies on their way carry together. a hidden
-  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapisending.js`).">
+  page sends on the tick with `keepalive`; a page shown again goes on sending every 2 s (`xapisending.js`).
+- **amended (d-209):** the script that corrects a single choice set's answer
+  (`xapisinglechoiceset.js`, d-151) loads with the theme's scripts in every player page, because «ting å sjå på
+  att» reads it too (`prod-019`). it only reads the set's record. the bridge is the five scripts after it, still
+  in a learner's page only.">
 <summary><span class="req-id">LTI-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Capture xAPI in the player</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The injected client script (<code>packages/hvl-h5p-theme/src/xapiBridge.ts</code>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>) subscribes with
 <code>H5P.externalDispatcher.on(&#39;xAPI&#39;, …)</code>. It POSTs each statement to <code>/api/h5p/xapi</code>, batched every
@@ -2460,6 +2486,10 @@ limits. The flush is the batch in flight, so newer statements wait until it is a
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
 statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
 page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+<li><strong>Amended (D-209):</strong> the script that corrects a Single Choice Set&#39;s answer
+(<code>xapiSingleChoiceSet.js</code>, D-151) loads with the theme&#39;s scripts in every player page, because «Ting å sjå på
+att» reads it too (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>). It only reads the set&#39;s record. The bridge is the five scripts after it, still
+in a learner&#39;s page only.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-010">02 Feide, LTI and grades, LTI-010</a> · Canvas LTI and grades</p></div>
 </details>
@@ -2627,7 +2657,9 @@ a new client-credentials token itself, or is marked failed for the author to ret
   `h5p.exportabletextarea` element (there is no summary slide; such an element brings it back, and with it the root
   `completed` when a slide holds a scored task). the picker reads both settings, never `hidesummaryslide` alone, and fetches from the database only the settings that
   decide a reason, not the whole presentation. not deviated: d-115's table for every
-  other coursepresentation.">
+  other coursepresentation.
+- **amended (d-210):** the picker's note for a scenario set up without scoring names the
+  editor's labels as the editor shows them in nn and nb, and a test holds the note to the editor's text files.">
 <summary><span class="req-id">LTI-012</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Publish scores to the Canvas gradebook (AGS)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a statement concerns the <strong>root</strong> content (no <code>subContentId</code>), has the verb <code>completed</code> or
 <code>answered</code>, and carries <code>result.score</code>, the server applies the activity&#39;s attempt policy:</p>
@@ -2705,6 +2737,8 @@ lysbilete» link reaches that slide), and one with <code>override.hideSummarySli
 <code>completed</code> when a slide holds a scored task). The picker reads both settings, never <code>hideSummarySlide</code> alone, and fetches from the database only the settings that
 decide a reason, not the whole presentation. Not deviated: D-115&#39;s table for every
 other CoursePresentation.</li>
+<li><strong>Amended (D-210):</strong> the picker&#39;s note for a scenario set up without scoring names the
+editor&#39;s labels as the editor shows them in nn and nb, and a test holds the note to the editor&#39;s text files.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-012">02 Feide, LTI and grades, LTI-012</a> · Canvas LTI and grades</p></div>
 </details>
@@ -4871,6 +4905,8 @@ test that an in-page link moves to its section; the accessibility suites on <cod
 confirmed (Q40); the advice texts are drafts for ALU (<code>docs/reference/alu-review-s5.md</code> §9b).</li>
 <li><strong>Amended (D-201, 2026-12-04, step 83):</strong> the Canvas text also says that the picker&#39;s «Lag ny aktivitet» opens
 the pattern catalogue in a new tab, and that the new activity is then in the picker&#39;s list.</li>
+<li><strong>Amended (D-210):</strong> the Canvas text says that its part on «Lag ny aktivitet» applies where
+the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.</li>
 </ul>
 <h4 id="r-PROD-019" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-019">PROD-019</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span></h4>
 <p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
@@ -4893,6 +4929,10 @@ scripts&#39; source (no request, no storage, no markup); a browser test that pla
 author&#39;s preview and a real Spørsmålssett, and finds no request of a kind H5P&#39;s own play does not make; the
 accessibility suite on the list, which also finds the frame grown to show it.</li>
 <li><strong>Added (D-200, 2026-12-03):</strong> at the owner&#39;s request.</li>
+<li><strong>Amended (D-209):</strong> a question of a Single Choice Set is judged by the alternative the set
+itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
+(D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
+pinned, as a learner and as an author.</li>
 </ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
@@ -5892,6 +5932,11 @@ picker, the list updates itself (<code>GET /lti/deeplink/list</code>, the ltik a
 whose Canvas account is not yet joined to Feide reopens the picker once. &quot;E2e in J1&quot; is
 <code>e2e/pickerCreateNew.e2e.test.ts</code>, from the picker to the signed answer. (a), the content bank, stays with the
 students under D-101.</li>
+<li><strong>Amended (D-210):</strong> when the list cannot be updated because the visit from Canvas has ended
+(401 or 403), the picker says so and stops asking on its own. A chosen activity the author may not place now
+(archived or handed over after the page was drawn, someone else&#39;s, or unknown) is refused with
+<code>hvl:deep-link-choice-gone</code>: 404, the same answer whether the activity exists or not, and no title; the page
+names the activity from its own list and says to update the list and choose again.</li>
 </ul>
 <h4 id="r-LTI-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-006">LTI-006</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Resource-link launch</span></h4>
 <p><code>onResourceLink</code> reads <code>contentId</code> from the custom claim. It records or updates an <code>LtiPlacement</code>
@@ -5994,6 +6039,10 @@ limits. The flush is the batch in flight, so newer statements wait until it is a
 back with the server&#39;s pause or the backoff. A leave while a flush is on its way sends it again only with newer
 statements that fit beside it in the 64 KiB a browser lets <code>keepalive</code> bodies on their way carry together. A hidden
 page sends on the tick with <code>keepalive</code>; a page shown again goes on sending every 2 s (<code>xapiSending.js</code>).</li>
+<li><strong>Amended (D-209):</strong> the script that corrects a Single Choice Set&#39;s answer
+(<code>xapiSingleChoiceSet.js</code>, D-151) loads with the theme&#39;s scripts in every player page, because «Ting å sjå på
+att» reads it too (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>). It only reads the set&#39;s record. The bridge is the five scripts after it, still
+in a learner&#39;s page only.</li>
 </ul>
 <h4 id="r-LTI-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-011">LTI-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Validate and store statements</span></h4>
 <p><code>/api/h5p/xapi</code> validates statements with a zod schema. It accepts only verbs it uses
@@ -6118,6 +6167,8 @@ lysbilete» link reaches that slide), and one with <code>override.hideSummarySli
 <code>completed</code> when a slide holds a scored task). The picker reads both settings, never <code>hideSummarySlide</code> alone, and fetches from the database only the settings that
 decide a reason, not the whole presentation. Not deviated: D-115&#39;s table for every
 other CoursePresentation.</li>
+<li><strong>Amended (D-210):</strong> the picker&#39;s note for a scenario set up without scoring names the
+editor&#39;s labels as the editor shows them in nn and nb, and a test holds the note to the editor&#39;s text files.</li>
 </ul>
 <h4 id="r-LTI-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-013">LTI-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Score integrity is honest</span></h4>
 <p>H5P computes scores in the browser, so a determined student can forge them. The system therefore
@@ -19217,8 +19268,10 @@ questions out of the list.</li>
 repairs the set, the correction goes from one file, for the bridge and the list together.</li>
 <li><strong>Test:</strong> <code>[PROD-019]</code> in <code>packages/hvl-h5p-theme/test/</code> (a set whose right alternative is shown in another place
 than first: wrong when the stored alternative is wrong, right when it is right, and unchanged for every other
-type) and <code>apps/server/test/h5p/taskReview.browser.int.test.ts</code> (a real «Kolonne» with a Single Choice Set, one
-question answered wrong and one right); <code>apps/server/test/h5p/hvlThemeAssets.test.ts</code> (the load order).</li>
+type) and <code>apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts</code> (a real «Kolonne» with a Single
+Choice Set and a pinned shuffle, one question answered wrong and one right, as a learner and as an author);
+<code>apps/server/test/h5p/hvlThemeAssets.test.ts</code> (the load order) and <code>[H5P-009]</code> in
+<code>apps/server/test/http/playerXapiBridge.int.test.ts</code> (an author&#39;s page gets the correction and no bridge).</li>
 </ul>
 <h3 id="decisions--d-210--step-97-four-texts-of-the-help-page-and-the-canvas-picker-say-what-the-teacher-meets-prod-018-lti-005-lti-012-amends-d-115-d-198-d-201" tabindex="-1">D-210 · Step 97: four texts of the help page and the Canvas picker say what the teacher meets (PROD-018, LTI-005, LTI-012; amends D-115, D-198, D-201)</h3>
 <ul>
@@ -19232,8 +19285,8 @@ app does not know that setting.</li>
 <li>When the picker&#39;s list cannot be updated, the message always says to try again, also when the visit from
 Canvas has ended (401 or 403), where trying again cannot help.</li>
 <li>An activity chosen in the picker and then archived or handed over in the other tab stays chosen (D-201 keeps
-a chosen activity the list no longer holds). Placing it is refused with «Canvas tek ikkje imot dette valet
-her», which names neither the activity nor what to do.</li>
+a chosen activity the list no longer holds). Placing it is refused with «Valet kunne ikkje sendast til
+Canvas. Prøv igjen.», which names neither the activity nor what to do.</li>
 </ol>
 </li>
 <li><strong>Decision:</strong><ol>
@@ -19243,14 +19296,22 @@ otherwise the teacher makes the activity in HVL Interaktiv first and places it a
 test reads those labels from <code>content/h5p-tekstar/</code> so the two cannot drift.</li>
 <li>A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
 closed and opened again from Canvas; every other failure keeps «Prøv igjen».</li>
-<li>A choice that is no longer offered is refused with a message that names the activity where the server knows
-its title, and says to update the list and choose again.</li>
+<li>A chosen activity the author may not place now (archived or handed over after the page was drawn, someone
+else&#39;s, or unknown) is refused with an error of its own, <code>hvl:deep-link-choice-gone</code>, still 404 and the same
+answer whether the activity exists or not. The answer carries the code only, never a title. The page names
+the activity by the label of its own ticked choice when exactly one is ticked, and says to update the list
+and choose again; where the picker has no update button, it says to close the window and open it again from
+Canvas.</li>
 </ol>
 </li>
 <li><strong>Rejected:</strong> telling the web app the setting through a new route (one sentence is true in both states);
 hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
 tell an archived activity from an old one without a new answer from the server, for a rare case).</li>
-<li><strong>Consequences:</strong> nine new or changed texts in nn, nb and en. No route, status code or stored value changes.</li>
+<li><strong>Consequences:</strong> eight new or changed texts (<code>help.canvasCreateWhen</code>; <code>deepLinkGrading.noScore.noScoring</code> in
+nn and nb; <code>deepLink.refresh.ended</code>; four <code>deepLink.gone.*</code> texts; <code>error.deepLinkChoiceGone</code>) and one new
+error code. After a refused update for an ended visit the page stops asking on its own. No route, status code
+or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the teacher
+must choose another before placing again; the message says so.</li>
 <li><strong>Test:</strong> <code>[PROD-018]</code> the help page&#39;s blocks and texts; <code>[LTI-012]</code> the note against the editor&#39;s texts;
 <code>[LTI-005]</code> the update script&#39;s two messages and the refusal of a choice that is no longer offered.</li>
 </ul>

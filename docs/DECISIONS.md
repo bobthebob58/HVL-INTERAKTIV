@@ -10120,8 +10120,10 @@ loading of one spec per session are kept.
   repairs the set, the correction goes from one file, for the bridge and the list together.
 - **Test:** `[PROD-019]` in `packages/hvl-h5p-theme/test/` (a set whose right alternative is shown in another place
   than first: wrong when the stored alternative is wrong, right when it is right, and unchanged for every other
-  type) and `apps/server/test/h5p/taskReview.browser.int.test.ts` (a real «Kolonne» with a Single Choice Set, one
-  question answered wrong and one right); `apps/server/test/h5p/hvlThemeAssets.test.ts` (the load order).
+  type) and `apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts` (a real «Kolonne» with a Single
+  Choice Set and a pinned shuffle, one question answered wrong and one right, as a learner and as an author);
+  `apps/server/test/h5p/hvlThemeAssets.test.ts` (the load order) and `[H5P-009]` in
+  `apps/server/test/http/playerXapiBridge.int.test.ts` (an author's page gets the correction and no bridge).
 
 ### D-210 · Step 97: four texts of the help page and the Canvas picker say what the teacher meets (PROD-018, LTI-005, LTI-012; amends D-115, D-198, D-201)
 - **Context:** the same review found four texts that were untrue or of no help.
@@ -10134,8 +10136,8 @@ loading of one spec per session are kept.
   3. When the picker's list cannot be updated, the message always says to try again, also when the visit from
      Canvas has ended (401 or 403), where trying again cannot help.
   4. An activity chosen in the picker and then archived or handed over in the other tab stays chosen (D-201 keeps
-     a chosen activity the list no longer holds). Placing it is refused with «Canvas tek ikkje imot dette valet
-     her», which names neither the activity nor what to do.
+     a chosen activity the list no longer holds). Placing it is refused with «Valet kunne ikkje sendast til
+     Canvas. Prøv igjen.», which names neither the activity nor what to do.
 - **Decision:**
   1. A sentence above the four steps says when they apply: where the list in Canvas has «Lag ny aktivitet»;
      otherwise the teacher makes the activity in HVL Interaktiv first and places it as the section above says.
@@ -10143,12 +10145,20 @@ loading of one spec per session are kept.
      test reads those labels from `content/h5p-tekstar/` so the two cannot drift.
   3. A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
      closed and opened again from Canvas; every other failure keeps «Prøv igjen».
-  4. A choice that is no longer offered is refused with a message that names the activity where the server knows
-     its title, and says to update the list and choose again.
+  4. A chosen activity the author may not place now (archived or handed over after the page was drawn, someone
+     else's, or unknown) is refused with an error of its own, `hvl:deep-link-choice-gone`, still 404 and the same
+     answer whether the activity exists or not. The answer carries the code only, never a title. The page names
+     the activity by the label of its own ticked choice when exactly one is ticked, and says to update the list
+     and choose again; where the picker has no update button, it says to close the window and open it again from
+     Canvas.
 - **Rejected:** telling the web app the setting through a new route (one sentence is true in both states);
   hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
   tell an archived activity from an old one without a new answer from the server, for a rare case).
-- **Consequences:** nine new or changed texts in nn, nb and en. No route, status code or stored value changes.
+- **Consequences:** eight new or changed texts (`help.canvasCreateWhen`; `deepLinkGrading.noScore.noScoring` in
+  nn and nb; `deepLink.refresh.ended`; four `deepLink.gone.*` texts; `error.deepLinkChoiceGone`) and one new
+  error code. After a refused update for an ended visit the page stops asking on its own. No route, status code
+  or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the teacher
+  must choose another before placing again; the message says so.
 - **Test:** `[PROD-018]` the help page's blocks and texts; `[LTI-012]` the note against the editor's texts;
   `[LTI-005]` the update script's two messages and the refusal of a choice that is no longer offered.
 
