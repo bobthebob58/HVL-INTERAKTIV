@@ -1,7 +1,7 @@
 /**
  * reviewDocument — opens a simulated player document (jsdom) with the generated stylesheet, H5P's dispatcher and the
- * activity's element, runs src/taskReviewTasks.js and src/taskReview.js in it, in the player's order, and reads the
- * list «Ting å sjå på att» back as words.
+ * activity's element, runs src/xapiSingleChoiceSet.js, src/taskReviewTasks.js and src/taskReview.js in it, in the
+ * player's order, and reads the list «Ting å sjå på att» back as words.
  *
  * Why: the list's tests (PROD-019) drive H5P's xAPI events by hand, with P1's recorded statements
  *      (apps/server/test/fixtures/xapi/), so each test states what a student sees, not how the page is put together.
@@ -10,21 +10,23 @@
  *   - Scripts run only through `window.eval` of the package's own files (`runScripts: 'outside-only'`).
  *   - The page has the shape of apps/server/src/h5p/render/playerPage.ts: `<html lang>` in the interface language,
  *     the activity's element with the content's `lang`, and `H5PIntegration.contents` keyed `cid-<id>`.
- * Collaborators: ../../src/taskReviewTasks.js, ../../src/taskReview.js, ../../scripts/buildFeedbackPrefixes.mjs,
- *   ./bridgeDocument.ts (`CONTENT_ID`).
+ * Collaborators: ../../src/xapiSingleChoiceSet.js, ../../src/taskReviewTasks.js, ../../src/taskReview.js,
+ *   ../../scripts/buildFeedbackPrefixes.mjs, ./bridgeDocument.ts (`CONTENT_ID`).
  * Tests: packages/hvl-h5p-theme/test/taskReview.test.ts, packages/hvl-h5p-theme/test/taskReviewNames.test.ts,
  *   packages/hvl-h5p-theme/test/taskReviewRoot.test.ts, packages/hvl-h5p-theme/test/taskReviewGuards.test.ts,
- *   packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts
+ *   packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts,
+ *   packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts
  */
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { prefixCss, readInputs } from '../../scripts/buildFeedbackPrefixes.mjs';
 import { CONTENT_ID, type Statement } from './bridgeDocument.js';
 
+const source = (name: string) => readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 /** The list's scripts, in load order (rules, then drawing). */
-export const REVIEW_SCRIPTS = ['taskReviewTasks.js', 'taskReview.js'].map((name) =>
-  readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8'),
-);
+export const REVIEW_SCRIPTS = ['taskReviewTasks.js', 'taskReview.js'].map(source);
+/** The Single Choice Set correction the player loads before the list's rules. */
+const CORRECTION_SCRIPT = source('xapiSingleChoiceSet.js');
 const STYLESHEET = prefixCss(readInputs());
 
 /** Options of `openReviewDocument`; each has a learner's default in the portal. */
@@ -43,6 +45,8 @@ export interface ReviewOptions {
   readonly externalEmbed?: boolean;
   /** The page holds a second activity (two `cid-` entries). */
   readonly secondContent?: boolean;
+  /** The Single Choice Set correction runs before the list, as in the player (true by default). */
+  readonly correction?: boolean;
 }
 
 /** What the list shows: its heading, its lines and its tasks, with each task's language. */
@@ -70,7 +74,7 @@ export function openReviewDocument(options: ReviewOptions = {}) {
     },
   );
   const window = dom.window as unknown as Record<string, unknown>;
-  const listeners: ((event: unknown) => void)[] = [];
+  const listeners: ((this: unknown, event: unknown) => void)[] = [];
   let resizes = 0;
   const instance = {};
   window.H5P = {
@@ -78,7 +82,8 @@ export function openReviewDocument(options: ReviewOptions = {}) {
     externalEmbed: options.externalEmbed,
     instances: [instance],
     externalDispatcher: {
-      on: (type: string, fn: (event: unknown) => void) => type === 'xAPI' && listeners.push(fn),
+      on: (type: string, fn: (this: unknown, event: unknown) => void) =>
+        type === 'xAPI' && listeners.push(fn),
     },
     trigger: (target: unknown, type: string) => {
       if (target === instance && type === 'resize') resizes += 1;
@@ -96,14 +101,16 @@ export function openReviewDocument(options: ReviewOptions = {}) {
     frame.className = options.frameClass;
     Object.defineProperty(dom.window, 'frameElement', { get: () => frame });
   }
+  if (options.correction !== false) dom.window.eval(CORRECTION_SCRIPT);
   for (const script of REVIEW_SCRIPTS) dom.window.eval(script);
   const document = dom.window.document;
   const words = (node: Element | null | undefined) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
   return {
     dom,
     document,
-    /** Raises H5P's `xAPI` event with this statement. */
-    dispatch: (statement: Statement) => listeners.forEach((fn) => fn({ data: { statement } })),
+    /** Raises H5P's `xAPI` event with this statement, from `source` (the instance H5P calls the listener on). */
+    dispatch: (statement: Statement, source?: unknown) =>
+      listeners.forEach((fn) => fn.call(source, { data: { statement } })),
     /** The list under the activity, or null when none shows. */
     shown: (): ShownReview | null => {
       const box = document.querySelector('.hvl-review');

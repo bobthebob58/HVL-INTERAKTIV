@@ -12,6 +12,9 @@
  *     two together.
  *   - A task is an `answered` of a piece of this activity (`<url>?subContentId=`) with a maximum above 0, kept in the
  *     order first answered, with its latest score. A piece named as another's parent holds tasks and is not listed.
+ *   - A Single Choice Set's question is judged by the set's own record (./xapiSingleChoiceSet.js, D-151, D-209): its
+ *     statement scores the place on screen of a shuffled alternative. Every other answer, and every answer when that
+ *     global is missing or cannot read the set, is judged by the score as written.
  *   - At the end: the wrong tasks that have a name; else «Alt var rett» when no task is wrong and the activity's score
  *     is full, or it has none and a task was answered; else nothing.
  *   - A name is the first part of the question (an element or text, never a comment) that holds text, its lines and
@@ -21,11 +24,14 @@
  *     `noscript` give no text, and only text leaves it.
  *   - Keeps only its own record of answers, in memory; never throws on any value. Defined once per window, as a
  *     read-only global, before ./taskReview.js reads it.
- * Collaborators: ./taskReview.js (the only reader; loaded after this file), ./xapiStatements.js (the root test it
- *   repeats), apps/server/src/h5p/h5pAssets.ts (loads both).
+ * Collaborators: ./taskReview.js (the only reader; loaded after this file; hands on the raising instance),
+ *   ./xapiSingleChoiceSet.js (the set's correction; loaded before this file), ./xapiStatements.js (the root test it
+ *   repeats), apps/server/src/h5p/h5pAssets.ts (loads all three).
  * Tests: packages/hvl-h5p-theme/test/taskReview.test.ts, packages/hvl-h5p-theme/test/taskReviewNames.test.ts,
  *   packages/hvl-h5p-theme/test/taskReviewRoot.test.ts, packages/hvl-h5p-theme/test/taskReviewGuards.test.ts,
- *   packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts
+ *   packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts,
+ *   packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts,
+ *   apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts
  */
 (function hvlTaskReviewTasks() {
   'use strict';
@@ -53,6 +59,25 @@
     var valid =
       typeof raw === 'number' && isFinite(raw) && typeof max === 'number' && isFinite(max) && max > 0;
     return valid ? { raw: raw, max: max } : null;
+  }
+
+  /**
+   * The score of an answer as the list judges it: for a Single Choice Set's question, by the set's own record of
+   * the stored alternative chosen (./xapiSingleChoiceSet.js, raised by `source`), else as the statement says.
+   */
+  function judgedScore(statement, source) {
+    var score = scoreOf(statement);
+    var sets = window.hvliXapiSingleChoiceSet;
+    if (!score || !sets || typeof sets.result !== 'function') return score;
+    try {
+      var extensions = field(field(field(statement, 'object'), 'definition'), 'extensions');
+      var given = field(statement, 'result');
+      var corrected = sets.result(given, source, field(extensions, SUBCONTENT_ID));
+      // WHY: without the set's record the correction keeps no score; then the statement is all there is.
+      return corrected === given ? score : scoreOf({ result: corrected }) || score;
+    } catch {
+      return score;
+    }
   }
 
   /** A language map's text (H5P writes `en-US`), else its first text. */
@@ -100,9 +125,9 @@
   /**
    * A record of one activity's answers.
    * @param {string} rootId - The activity's object ID (`H5PIntegration.contents[…].url`).
-   * @returns {{read: function(unknown): ({state: string, names: string[]} | null)}} `read` takes in one statement
-   *   and, at the activity's own `completed`, gives back what the list shows: `list` (with the names), `right` or
-   *   `none`.
+   * @returns {{read: function(unknown, unknown=): ({state: string, names: string[]} | null)}} `read` takes in one
+   *   statement and the instance that raised it, and, at the activity's own `completed`, gives back what the list
+   *   shows: `list` (with the names), `right` or `none`.
    */
   function record(rootId) {
     var tasks = new Map(); // object ID → { wrong, name }, in the order first answered
@@ -115,10 +140,10 @@
       return field(object, 'id') === rootId && field(extensions, SUBCONTENT_ID) === undefined && noParent;
     }
 
-    function note(statement) {
+    function note(statement, source) {
       var object = field(statement, 'object');
       var id = field(object, 'id');
-      var score = scoreOf(statement);
+      var score = judgedScore(statement, source);
       if (typeof id !== 'string' || id.indexOf(rootId + '?subContentId=') !== 0 || !score) return;
       var definition = field(object, 'definition');
       var name =
@@ -141,14 +166,14 @@
     }
 
     return {
-      read: function read(statement) {
+      read: function read(statement, source) {
         parentsOf(statement).forEach(function remember(parent) {
           var id = field(parent, 'id');
           if (typeof id === 'string' && id !== rootId) parents.add(id);
         });
         var verb = field(field(statement, 'verb'), 'id');
         if (verb === VERBS + 'completed' && isRoot(statement)) return outcome(scoreOf(statement));
-        if (verb === VERBS + 'answered') note(statement);
+        if (verb === VERBS + 'answered') note(statement, source);
         return null;
       },
     };

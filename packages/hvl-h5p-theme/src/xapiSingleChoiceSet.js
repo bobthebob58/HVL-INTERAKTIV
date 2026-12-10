@@ -1,6 +1,7 @@
 /**
  * xapiSingleChoiceSet — the answer of one question of an H5P.SingleChoiceSet as the set itself recorded it, for the
- * one statement the xAPI bridge does not send as the library wrote it.
+ * one statement the xAPI bridge does not send as the library wrote it and the list «Ting å sjå på att» does not judge
+ * as written.
  *
  * Why: H5P.SingleChoiceSet 1.11 shuffles a question's alternatives and keeps two records of an answer: the place on
  *      screen of the chosen alternative (`userResponses`) and its stored index (`userAnswerIndex`, 0 is the right
@@ -8,8 +9,9 @@
  *      `success` and `score` say "right" when the alternative shown first was chosen. Insight (INS-002, INS-003)
  *      counts by the stored index, so a statement sent as written would show a share right that follows the
  *      shuffle. The bridge sends the stored index, read from the instance that raised the event, or no answer at
- *      all when it cannot read it: never the library's (D-151).
- * Spec: LTI-010, INS-002, INS-003, DATA-012
+ *      all when it cannot read it: never the library's (D-151). The list «Ting å sjå på att» under a finished
+ *      activity judges the question by the same record, for every viewer (D-209).
+ * Spec: LTI-010, INS-002, INS-003, DATA-012, PROD-019
  * Invariants:
  *   - Only a statement that an H5P.SingleChoiceSet instance raised (`libraryInfo.machineName`, which
  *     H5P.newRunnable sets) and that carries a `subContentId` of its own is touched; every other result, the set's
@@ -18,13 +20,16 @@
  *     (index 0 is right). Without it (another version of the library, a question the set does not hold): the result
  *     keeps only `completion` and `duration`.
  *   - PRIVACY: nothing new leaves the page: an index replaces an index in the same fields (DATA-012, D-115).
- *   - Pure: reads only its arguments, changes neither, never throws. Defined once per window, as a read-only
- *     global, before ./xapiStatements.js reads it.
- * Collaborators: ./xapiStatements.js (`cut`, the only reader), ./xapiBridge.js (hands the raising instance on),
- *   apps/server/src/h5p/h5pAssets.ts (lists it first of the player-only scripts),
+ *   - Pure: reads only its arguments, changes neither, never throws; it sends, stores and draws nothing, so in the
+ *     editor, which also gets the theme's scripts, it only defines its global. Defined once per window, as a
+ *     read-only global, before ./taskReviewTasks.js and ./xapiStatements.js read it.
+ * Collaborators: ./xapiStatements.js (`cut`) and ./taskReviewTasks.js (`judgedScore`), its two readers;
+ *   ./xapiBridge.js and ./taskReview.js (hand the raising instance on); apps/server/src/h5p/h5pAssets.ts (lists it
+ *   with the theme's scripts, for every player page, before the list's rules),
  *   apps/server/src/insight/content/questionShapes.ts (`singleChoiceQuestions` reads the same index).
  * Tests: packages/hvl-h5p-theme/test/xapiSingleChoiceSet.test.ts,
- *   apps/server/e2e/singleChoiceSetInsight.e2e.test.ts
+ *   packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts, apps/server/e2e/singleChoiceSetInsight.e2e.test.ts,
+ *   apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts
  */
 (function hvlXapiSingleChoiceSet() {
   'use strict';

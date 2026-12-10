@@ -42,7 +42,8 @@ const STYLE_ORDER = [
 ];
 /** The answer prefixes (UD-003), the content and editor markup repairs (D-080), the editor's message boxes (D-158)
  * and their links to the fields (D-165), HVL's texts for the editor (D-166) and the player (D-171), the jQuery
- * half of reduced motion (UD-009), and the list «Ting å sjå på att» with its rules first (D-200). */
+ * half of reduced motion (UD-009), and the list «Ting å sjå på att» (D-200) after the Single Choice Set correction
+ * it reads (D-151, D-209) and its rules. */
 const SCRIPT_ORDER = [
   'feedbackPrefixes.js',
   'a11yRepairs.js',
@@ -52,12 +53,12 @@ const SCRIPT_ORDER = [
   'editorTexts.js',
   'playerTexts.js',
   'reducedMotion.js',
+  'xapiSingleChoiceSet.js',
   'taskReviewTasks.js',
   'taskReview.js',
 ];
 /** The xAPI bridge: its rules, its batch rules and the bridge, after every theme script, in the player only. */
 const BRIDGE_ORDER = [
-  'xapiSingleChoiceSet.js',
   'xapiBranchingChoices.js',
   'xapiStatements.js',
   'xapiBatching.js',
@@ -103,6 +104,7 @@ describe('the HVL theme files', () => {
     expect(names(bridge)).toEqual(BRIDGE_ORDER);
     expect(SERVED_THEME_FILES.map((f) => f.name)).toEqual([...STYLE_ORDER, ...SCRIPT_ORDER, ...BRIDGE_ORDER]);
     expect(isXapiBridgeUrl('/h5p/theme/reducedMotion.js?version=1')).toBe(false);
+    expect(isXapiBridgeUrl('/h5p/theme/xapiSingleChoiceSet.js?version=1')).toBe(false);
     expect(isXapiBridgeUrl('/h5p/theme/xapiBridge.js?version=1')).toBe(true);
   });
 

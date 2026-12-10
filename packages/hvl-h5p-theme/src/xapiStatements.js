@@ -23,8 +23,9 @@
  *     value, never changes what it is given. Defined once per window, as a read-only global, before
  *     ./xapiBridge.js reads it.
  * SPEC-DEVIATION: D-115 — LTI-010 posts each statement; the bridge sends only what the server stores, cut down.
- * Collaborators: ./xapiBridge.js (the only reader; loaded after this file), ./xapiSingleChoiceSet.js (loaded before
- *   it), apps/server/src/h5p/h5pAssets.ts (lists them as player-only scripts).
+ * Collaborators: ./xapiBridge.js (the only reader; loaded after this file), ./xapiSingleChoiceSet.js (loaded earlier
+ *   with the theme's scripts), apps/server/src/h5p/h5pAssets.ts (lists this file among the bridge's player-only
+ *   scripts and ./xapiSingleChoiceSet.js among the theme's).
  * Tests: packages/hvl-h5p-theme/test/xapiStatements.test.ts, packages/hvl-h5p-theme/test/xapiSingleChoiceSet.test.ts
  */
 (function hvlXapiStatements() {

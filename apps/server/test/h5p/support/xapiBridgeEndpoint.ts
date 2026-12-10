@@ -150,6 +150,9 @@ export function resentAsExactCopies(items: readonly SentItem[]): boolean {
   return [...copies.values()].every((sent) => sent.length <= 2 && new Set(sent).size === 1);
 }
 
+/** The bridge's scripts; the Single Choice Set correction is one of the theme's, which every player page loads. */
+const BRIDGE_SCRIPT = /\/theme\/xapi(BranchingChoices|Statements|Batching|Sending|Bridge)\.js/;
+
 /**
  * What a player document says about the bridge: whether it started, its configuration block and scripts (also in
  * `H5PIntegration.core.scripts`, which H5P copies into its iframes) and `reportingIsEnabled`.
@@ -157,7 +160,8 @@ export function resentAsExactCopies(items: readonly SentItem[]): boolean {
  * @returns The facts.
  */
 export const bridgeFacts = (frame: Frame) =>
-  frame.evaluate(() => {
+  frame.evaluate((pattern) => {
+    const bridge = new RegExp(pattern);
     const w = window as unknown as {
       hvliXapiBridgeStarted?: boolean;
       H5PIntegration: { reportingIsEnabled?: boolean; core: { scripts: string[] } };
@@ -165,8 +169,8 @@ export const bridgeFacts = (frame: Frame) =>
     return {
       started: w.hvliXapiBridgeStarted === true,
       config: document.getElementById('hvl-xapi-bridge') !== null,
-      scripts: [...document.scripts].filter((s) => /\/theme\/xapi/.test(s.src)).length,
-      coreScripts: w.H5PIntegration.core.scripts.filter((src) => src.includes('/theme/xapi')).length,
+      scripts: [...document.scripts].filter((s) => bridge.test(s.src)).length,
+      coreScripts: w.H5PIntegration.core.scripts.filter((src) => bridge.test(src)).length,
       reporting: w.H5PIntegration.reportingIsEnabled,
     };
-  });
+  }, BRIDGE_SCRIPT.source);

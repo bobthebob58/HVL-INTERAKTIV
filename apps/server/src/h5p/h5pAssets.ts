@@ -5,19 +5,19 @@
  * boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
  * Why: Lumi 10.0.4's asset lists were written for Core 1.27. Core 1.28 adds the theme ("Daylight") styles and
  *      fonts (F3 in spec 01 §1). The editor list also lacks the tooltip and table styles and two core scripts
- *      that the player list has. Without them content types render unstyled or call a missing
- *      H5P.Tooltip. The editor's picture tool loads its script (`libs/cropper.js`) on demand as inline script,
- *      which no H5P page of ours allows (D-070), so that file is one of the editor frame's scripts from the start
- *      (D-153). HVL's theme must reach every document H5P renders in (UD-011): files in Lumi's
- *      `customization.global` lists go into the player page, into `H5PIntegration.core`, which H5P Core copies
- *      into the iframes it writes for iframe content (`H5P.getHeadTags`), and into
- *      `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme is added here too, after the
- *      core files and before the libraries' own styles.
+ *      that the player list has. Without them content types render unstyled or call a missing H5P.Tooltip. The
+ *      editor's picture tool loads its script (`libs/cropper.js`) on demand as inline script, which no H5P page of
+ *      ours allows (D-070), so that file is one of the editor frame's scripts from the start (D-153). HVL's theme
+ *      must reach every document H5P renders in (UD-011): files in Lumi's `customization.global` lists go into the
+ *      player page, into `H5PIntegration.core`, which H5P Core copies into the iframes it writes for iframe content
+ *      (`H5P.getHeadTags`), and into `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme
+ *      is added here too, after the core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The markup
  *      repairs (D-080), the editor's messages and texts (D-158, D-165, D-166), reduced motion (UD-009) and the list
- *      «Ting å sjå på att» (D-200, for every viewer) load like the prefix script. The xAPI bridge (LTI-010) runs only
- *      in the player and only for learners (D-102): its scripts come last, never in the editor, and the player page
- *      drops them for anyone else (./render/xapiBridgeConfig.ts).
+ *      «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set correction it reads (D-151, D-209)
+ *      load like the prefix script. The xAPI bridge (LTI-010) runs only in the player and only for learners (D-102):
+ *      its scripts come last, never in the editor, and the player page drops them for anyone else
+ *      (./render/xapiBridgeConfig.ts).
  * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009, PROD-019
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own
@@ -27,7 +27,7 @@
  *   - Theme URLs are `<baseUrl>/theme/<name>?version=<content hash>`; only the names in `HVL_THEME_FILES` are served
  *     there (../http/routes/staticRoutes.ts). The tokens come before the Daylight mapping, which comes before the
  *     theme, the feedback styles, the indicator styles (drop zones, task dots) and the prefixes; the theme's scripts
- *     come after every core script, and the list's rules (`taskReviewTasks.js`) before the list.
+ *     come after every core script, and the correction and the list's rules (`taskReviewTasks.js`) before the list.
  *   - The bridge's files (`XAPI_BRIDGE_FILES`) are never in `HVL_THEME_FILES`, which also feeds the editor; they come
  *     last in the player's scripts, after the theme's, and are served under the same `/theme/` path (D-115).
  *   - The files are resolved through the packages' `exports` at start-up; a missing file stops the server.
@@ -103,13 +103,13 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['editorTexts.js', '@hvl-interaktiv/hvl-h5p-theme/editorTexts.js'],
   ['playerTexts.js', '@hvl-interaktiv/hvl-h5p-theme/playerTexts.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
+  ['xapiSingleChoiceSet.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSingleChoiceSet.js'],
   ['taskReviewTasks.js', '@hvl-interaktiv/hvl-h5p-theme/taskReviewTasks.js'],
   ['taskReview.js', '@hvl-interaktiv/hvl-h5p-theme/taskReview.js'],
 ];
 
 /** Served name → package export of the xAPI bridge's scripts, in load order (rules, sender, bridge; D-115, D-177). */
 const XAPI_BRIDGE_SOURCES: readonly (readonly [string, string])[] = [
-  ['xapiSingleChoiceSet.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSingleChoiceSet.js'],
   ['xapiBranchingChoices.js', '@hvl-interaktiv/hvl-h5p-theme/xapiBranchingChoices.js'],
   ['xapiStatements.js', '@hvl-interaktiv/hvl-h5p-theme/xapiStatements.js'],
   ['xapiBatching.js', '@hvl-interaktiv/hvl-h5p-theme/xapiBatching.js'],
