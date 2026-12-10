@@ -19,6 +19,8 @@
  *     out, as Canvas's NRPS does (C:`…/providers/memberships_provider.rb:24,234-249`); the links are built by
  *     ./canvasServiceHttp.mjs. A `Deleted` member is never listed.
  *   - `rlid` (resource-link memberships) is not served: the mock lists the whole course.
+ *   - Every roster request is recorded in `requests` with its answer's status and time only: no token, course or
+ *     member, so a test can see that a roster request came, or that none did.
  * Collaborators: ./canvasServices.mjs, ./canvasScores.mjs, ./canvasTokenEndpoint.mjs, ./canvasFaults.mjs,
  *   ./canvasServiceHttp.mjs, ./ltiVocabulary.mjs.
  * Tests: tools/mock-platform/test/canvasNrps.test.mjs
@@ -91,11 +93,15 @@ export function createMemberships() {
  * @param {{add: Function}} router - The mock Canvas router.
  * @param {{memberships: object, tokens: {authorize: Function}, faults: {take: Function}, origin: string}} services -
  *   The rosters, the token service, the fault queues (target `memberships`) and the mock Canvas's origin.
+ * @returns {{requests: {status: number, receivedAt: string}[]}} Every roster request the route answered.
  */
 export function registerMembershipRoute(router, { memberships, tokens, faults, origin }) {
+  const requests = [];
   router.add('GET', '/api/lti/courses/:course/names_and_roles', async (req, res, { url, params }) => {
-    if (await applyFault(res, faults.take('memberships'))) return;
-    if (!tokens.authorize(req, res, [LTI_SCOPE.contextMembershipReadonly])) return;
+    const receivedAt = new Date().toISOString();
+    const record = () => void requests.push({ status: res.statusCode, receivedAt });
+    if (await applyFault(res, faults.take('memberships'))) return record();
+    if (!tokens.authorize(req, res, [LTI_SCOPE.contextMembershipReadonly])) return record();
     const wanted = url.searchParams.get('role');
     const listed = memberships
       .members(params.course)
@@ -108,5 +114,7 @@ export function registerMembershipRoute(router, { memberships, tokens, faults, o
       members: page.items,
     };
     sendMedia(res, 200, LTI_MEDIA_TYPE.membershipContainer, container, page.headers);
+    record();
   });
+  return { requests };
 }

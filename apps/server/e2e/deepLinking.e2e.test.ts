@@ -44,6 +44,10 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
     const picker = page.frameLocator('#tool_content');
     const notice = picker.locator('#formative-notice');
     await notice.waitFor({ timeout: 30_000 });
+    // WHY: the picker's deferred script takes the ltik out of the address in the same task in which it attaches the
+    // close handler; a click before that does nothing (D-213).
+    const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
+    await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
     // Act
     await picker.getByRole('button', { name: t('notice.formativeUse.dismiss', {}, 'nn') }).click();
     // Assert

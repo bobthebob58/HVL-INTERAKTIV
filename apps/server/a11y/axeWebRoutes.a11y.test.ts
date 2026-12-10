@@ -6,24 +6,44 @@
  * an activity page on each of its three tabs (the formative-use notice showing on Rediger) and with the publish
  * dialog open, and the Canvas page of a student's launch and of a teacher's launch of their own activity, on Spel and
  * on Rediger with its notice. No serious or critical violation besides the recorded H5P upstream problems; lower-impact findings
- * and checks to review are printed.
+ * and checks to review are printed. Before each scan of a plain route the page must show its level-1 heading, with
+ * no «could not load» alert and, signed in, no sign-in prompt, so a scan never passes on a page without its content.
  *
  * Spec: UD-030, UD-012, UD-013, UD-011, PROD-011
  */
+import type { Page } from 'playwright-core';
 import { describe, expect, it } from 'vitest';
+import { webText } from '../test/support/webAppTexts.js';
 import { describeA11y } from './support/a11ySuite.js';
 import { mergeReports, scanPage } from './support/axeScan.js';
-import { COLOUR_MODES, PLAIN_ROUTES } from './support/catalogue.js';
+import { COLOUR_MODES, PLAIN_ROUTE_HEADINGS, PLAIN_ROUTES, type PlainRoute } from './support/catalogue.js';
 import { noticeRegion } from './support/formativeNotice.js';
 import { editorFrame, openLaunch, openWebPage } from './support/pages.js';
 import { expectOnlyRecorded, recordedFor } from './support/upstreamFindings.js';
 import { openView } from './support/views.js';
 
+/**
+ * Waits until a plain route shows its content: its level-1 heading, and no «could not load» alert; signed in, also no
+ * sign-in prompt. WHY: a page that failed to load its data or lost its session is still a page axe can pass (D-213).
+ */
+async function expectContentShown(page: Page, route: PlainRoute, signedIn: boolean): Promise<void> {
+  const key = signedIn && route === '/' ? 'home.welcomeBack' : PLAIN_ROUTE_HEADINGS[route];
+  const name = webText(key);
+  await page.getByRole('heading', { level: 1, name, exact: true }).waitFor({ timeout: 15_000 });
+  const alerts = page.locator('[role=alert]').filter({ visible: true });
+  expect(
+    await alerts.filter({ hasText: webText('common.loadFailed') }).count(),
+    `${route}: load failed`,
+  ).toBe(0);
+  if (signedIn)
+    expect(await page.getByText(webText('login.required')).count(), `${route}: signed out`).toBe(0);
+}
+
 describeA11y('[UD-030] axe on the web routes', (env) => {
   describe.each(COLOUR_MODES)('%s', (mode, forcedColors) => {
     const forced = forcedColors === 'active';
 
-    it.each([...PLAIN_ROUTES, '/aktivitet/<id>'])(
+    it.each([...PLAIN_ROUTES, '/aktivitet/<id>' as const])(
       '[UD-030] signed out: %s has no serious or critical violation',
       async (route) => {
         // Arrange
@@ -31,6 +51,7 @@ describeA11y('[UD-030] axe on the web routes', (env) => {
         const context = await browser.newContext({ forcedColors });
         const path = route === '/aktivitet/<id>' ? `/aktivitet/${app.draftId}` : route;
         const page = await openWebPage(context, app.base, path);
+        if (route !== '/aktivitet/<id>') await expectContentShown(page, route, false);
         // Act
         const report = await scanPage(page, `${mode}, signed out: ${route}`);
         // Assert
@@ -44,6 +65,7 @@ describeA11y('[UD-030] axe on the web routes', (env) => {
       const { app, browser } = env();
       const context = await browser.newContext({ forcedColors, storageState: app.authorStorage });
       const page = await openView(app, context, { kind: 'route', path }, { signedIn: true });
+      await expectContentShown(page, path, true);
       // Act
       const report = await scanPage(page, `${mode}, signed in: ${path}`);
       // Assert

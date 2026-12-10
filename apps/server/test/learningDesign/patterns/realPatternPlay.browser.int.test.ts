@@ -2,7 +2,7 @@
  * Browser integration test that plays every real pattern's created activity once in the player, in Nynorsk: each
  * content type in each phase the pattern allows, created through the route on the real content types (D-084, D-085),
  * opened at `/h5p/play/<id>` by its signed-in author in Chromium. H5P must start an instance, and the page may raise
- * no page error and log no console error, also where a pattern's media is still missing (probe P1: the type shows its
+ * no page error, log no console error, get no error answer and lose no request, also where a pattern's media is still missing (probe P1: the type shows its
  * own notice instead). The patterns are ALU's drafts, so the test names no pattern and reads none of their texts.
  *
  * Spec: PED-010, PROD-001
@@ -10,7 +10,7 @@
 import type { Browser } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { describeWithBrowser } from '../../support/browser.js';
-import { isPageError } from '../../support/browserConsole.js';
+import { collectPageProblems } from '../../support/pageProblems.js';
 import { describeWithRealPackages } from '../../support/realPackages.js';
 import { signInRunAuthor, type BrowserStorage } from '../../support/runFeideAuthor.js';
 import { describeWithServices } from '../../support/services.js';
@@ -29,7 +29,7 @@ interface Played {
   readonly status: number;
   /** How many H5P instances the page started. */
   readonly instances: number;
-  /** Page errors and console errors, in order. */
+  /** Page errors, console errors, error answers and failed requests, in order. */
   readonly problems: readonly string[];
 }
 
@@ -42,15 +42,16 @@ async function play(
 ): Promise<Played> {
   const context = await browser.newContext({ storageState: storage });
   const page = await context.newPage();
-  const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
-  page.on('console', (m) => void (isPageError(m) && problems.push(`console: ${m.text()}`)));
+  const collector = collectPageProblems(page);
   const response = await page.goto(`${base}/h5p/play/${creation.contentId}`);
   // WHY: H5P.init marks the container, then builds the activity in the same task (h5p.js). Once the mark shows,
   // the activity's constructor has run to its end or failed, so a crash shows at once, as in probe P3's player.
   await page.waitForSelector('.h5p-content.h5p-initialized', { timeout: 60_000 });
-  // WHY: absence: an error the player raises after it started (a timer, a late request) must still be reported.
+  await page.waitForLoadState('networkidle');
+  // WHY: absence: an error the player raises after its requests have settled (a timer) must still be reported.
   await page.waitForTimeout(LATE_ERROR_WINDOW_MS);
+  collector.stop();
+  const problems = collector.problems;
   const instances = await page.evaluate(
     () => (window as unknown as { H5P?: { instances?: unknown[] } }).H5P?.instances?.length ?? 0,
   );

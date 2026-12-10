@@ -1,6 +1,7 @@
 /**
  * Tests for the mock Canvas's Names and Role Provisioning Service: the membership container, rosters from launches,
- * Canvas's role filter (full role URIs only), paging with Canvas's Link header, scopes and injected faults.
+ * Canvas's role filter (full role URIs only), paging with Canvas's Link header, scopes, injected faults and the
+ * record of roster requests.
  *
  * Spec: LTI-008
  */
@@ -127,6 +128,23 @@ describe('[LTI-008] mock Canvas NRPS', () => {
     }
     // Assert
     expect(statuses).toEqual([503, 401, 200]);
+  });
+
+  it('[LTI-008] records every roster request with its status and time only, faults and refusals included', async () => {
+    // Arrange
+    const scoreOnly = await bench.token(LTI_SCOPE.score);
+    const before = bench.canvas.nrps.requests.length;
+    bench.canvas.nrps.failNext({ status: 503 });
+    // Act
+    for (const accessToken of [token, scoreOnly, token])
+      await bench.get(rosterUrl('course-record'), accessToken);
+    // Assert
+    const recorded = bench.canvas.nrps.requests.slice(before);
+    expect(recorded.map((request) => request.status)).toEqual([503, 401, 200]);
+    expect(recorded.every((request) => Object.keys(request).sort().join() === 'receivedAt,status')).toBe(
+      true,
+    );
+    expect(JSON.stringify(recorded)).not.toContain(token);
   });
 
   it('[LTI-008] refuses a roster member without user_id or with an unknown status', () => {

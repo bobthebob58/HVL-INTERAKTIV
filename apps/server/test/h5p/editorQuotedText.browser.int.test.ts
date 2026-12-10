@@ -13,6 +13,7 @@ import { closeLoopbackServers, listenOnLoopback } from '../support/loopbackServe
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
+import { builtEditor } from '../learningDesign/patterns/skeletonCreationSettling.js';
 
 const LABEL = 'Vis "fasit" no';
 const TITLE = 'Kva er "celle"?';
@@ -48,16 +49,19 @@ describeWithServices('[H5P-006] the editor on text with a double quote', () => {
         await page.setExtraHTTPHeaders({ [author.header[0]]: author.header[1] });
         // Act
         await page.goto(`${base}/h5p/edit/${contentId}`);
-        const form = page.frameLocator('iframe.h5p-editor-iframe').locator('.h5peditor-form').first();
-        await form.waitFor({ timeout: 30_000 });
-        await page.waitForTimeout(1_000);
-        const fields = await form.locator('input[type=text]').evaluateAll((inputs) =>
-          inputs.map((input) => ({
-            value: (input as HTMLInputElement).value,
-            attributes: input.getAttributeNames(),
-          })),
-        );
+        const editor = await builtEditor(page);
+        const readFields = () =>
+          editor.locator('.h5peditor-form input[type=text]').evaluateAll((inputs) =>
+            inputs.map((input) => ({
+              value: (input as HTMLInputElement).value,
+              attributes: input.getAttributeNames(),
+            })),
+          );
         // Assert: both texts are in a field, whole
+        await expect
+          .poll(async () => (await readFields()).map((field) => field.value))
+          .toEqual(expect.arrayContaining([LABEL, TITLE]));
+        const fields = await readFields();
         const values = fields.map((field) => field.value);
         expect(values).toContain(LABEL);
         expect(values).toContain(TITLE);

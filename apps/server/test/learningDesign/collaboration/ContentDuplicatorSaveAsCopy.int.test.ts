@@ -74,12 +74,15 @@ describeWithServices('[PROD-013] saving an edit as a copy', () => {
       await bench.tb.db.h5PContent.update({ where: { id: sourceId }, data: { bankListedAt: null } });
       const params = await bench.paramsOf(sourceId);
       const metadata = await bench.metadataOf(sourceId);
+      const copies = () => bench.tb.db.h5PContent.count({ where: { sourceContentId: sourceId } });
+      const before = await copies();
       // Act
       const error = await bench.duplicator
         .saveAsCopy(sourceId, params, metadata, bench.copier.actor)
         .catch((e: unknown) => e);
-      // Assert
+      // Assert: refused, and no copy of the activity was written
       expect(error).toMatchObject({ status: 403, errorCode: 'hvl:duplicate-not-allowed' });
+      expect(await copies()).toBe(before);
     }, 60_000);
 
     it('[PROD-013] an h5p.json Lumi’s schema refuses stays the author’s 400 and writes nothing', async () => {

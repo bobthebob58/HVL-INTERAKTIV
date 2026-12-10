@@ -33,6 +33,14 @@ const wayBackKept = (editor: Frame) =>
     ),
   );
 
+/** Records each field taking focus in H5P's editor frame. WHY: one read of focus shows only where it is now. */
+const recordFocus = (editor: Frame) =>
+  editor.evaluate(() => {
+    document.body.dataset.hvlSeen = '';
+    document.addEventListener('focusin', (e) => {
+      document.body.dataset.hvlSeen += ` ${(e.target as Element).closest('.field')?.className ?? ''}`;
+    });
+  });
 /** The path of an InteractiveVideo interaction's question. */
 const IV_QUESTION = (n: number) => `interactiveVideo.assets.interactions[${n}].action.params.question`;
 
@@ -174,13 +182,17 @@ describeWithServices('the editor page and "Gå til feltet"', () => {
         // Arrange
         const page = await browser().newPage();
         const { editorPage, editor } = await openFramed(page, ids.MultiChoice ?? '');
-        // Act
+        await recordFocus(editor);
+        // Act: the editor page posts one field to itself, then its parent posts another
         await editorPage.evaluate(() =>
           window.postMessage({ type: 'hvli:go-to-field', path: 'answers[1].text' }, location.origin),
         );
-        await page.waitForTimeout(1_000);
-        // Assert
-        expect((await focusedField(editor)).field).toBeNull();
+        await goTo(page, 'overallFeedback[0].feedback');
+        // Assert: the parent's message, handled after the page's own, is the fence for the absence (D-213)
+        await expect
+          .poll(() => focusedField(editor), { timeout: 30_000 })
+          .toMatchObject({ field: 'field-name-feedback' });
+        expect(await editor.getAttribute('body', 'data-hvl-seen')).not.toMatch(/\bfield-name-text\b/);
         await page.close();
       }, 90_000);
     });

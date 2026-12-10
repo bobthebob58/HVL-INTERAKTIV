@@ -15,12 +15,14 @@ import {
 import { isAuthError } from '../../src/http/authErrors.js';
 import { connectRedis, type Redis } from '../../src/infra/redisClient.js';
 import { openApiTestbed, type TestPrincipal } from '../support/apiTestbed.js';
+import { refusedTakes, type WatchedRedis } from '../support/lockWaits.js';
 import { pausePoint } from '../support/pausePoints.js';
 import { describeWithServices, serviceEnv } from '../support/services.js';
 
 describeWithServices('[PROD-017] a hand-over and the activity’s write lock', () => {
   const tb = openApiTestbed();
   let redis: Redis;
+  let watched: WatchedRedis<Redis>;
   let lock: ContentWriteLock;
   let admin: TestPrincipal;
   let owner: TestPrincipal;
@@ -33,7 +35,9 @@ describeWithServices('[PROD-017] a hand-over and the activity’s write lock', (
 
   beforeAll(async () => {
     redis = await connectRedis(serviceEnv().REDIS_URL);
-    lock = new RedisContentWriteLock(redis);
+    // WHY: the lock runs on a watched client, so the test lets the save go only once the hand-over waits.
+    watched = refusedTakes(redis);
+    lock = new RedisContentWriteLock(watched.redis);
     admin = await tb.principal('admin');
     owner = await tb.principal('author');
     colleague = await tb.principal('author');
@@ -57,7 +61,7 @@ describeWithServices('[PROD-017] a hand-over and the activity’s write lock', (
     await saving.hasReached;
     // Act
     const handing = handOver(lock).handOver(id, colleague.principal.userId, admin.principal.userId);
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await watched.refused(id);
     const during = await ownerOf(id);
     saving.release();
     await Promise.all([save, handing]);

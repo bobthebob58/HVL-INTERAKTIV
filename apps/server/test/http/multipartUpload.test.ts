@@ -10,7 +10,6 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { connect, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import express from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
@@ -42,12 +41,6 @@ async function leftovers(act: (dir: string) => Promise<unknown>): Promise<string
     else process.env.TMPDIR = previous;
     rmSync(dir, { recursive: true, force: true });
   }
-}
-
-/** Waits until `met` holds; gives up after `withinMs` (the caller's assertions then say what is missing). */
-async function until(met: () => boolean, withinMs: number): Promise<void> {
-  const deadline = Date.now() + withinMs;
-  while (!met() && Date.now() < deadline) await delay(10);
 }
 
 /** An app that reads one upload, records what it saw, and cleans up. */
@@ -162,19 +155,20 @@ describe('readMultipart', () => {
     const part = '--xyz\r\nContent-Disposition: form-data; name="file"; filename="a.png"\r\n\r\n';
     const written = (dir: string) =>
       readdirSync(dir).some((folder) => existsSync(join(dir, folder, 'upload.png')));
-    let sawFile = false;
     // Act: break the connection once the file is being written
     const left = await leftovers(async (dir) => {
       const socket = connect(port, '127.0.0.1');
       socket.write(head + part + 'x'.repeat(70_000));
-      await until(() => written(dir), 2000);
-      sawFile = written(dir);
+      // WHY: each wait fails the test at its deadline, naming what did not happen (D-213).
+      await expect
+        .poll(() => written(dir), { timeout: 2000, message: 'the upload file was never written' })
+        .toBe(true);
       socket.destroy();
-      await until(() => seen.error !== undefined, 1000);
-    });
-    server.close();
+      await expect
+        .poll(() => seen.error, { timeout: 1000, message: 'the broken request was never answered for' })
+        .toBeDefined();
+    }).finally(() => server.close());
     // Assert
-    expect(sawFile).toBe(true);
     expect(seen.error).toEqual({ status: 400, key: 'error.badRequest' });
     expect(left).toEqual([]);
     if (canListOpenFiles) expect(openFilesUnder('multipart-probe-')).toEqual([]);

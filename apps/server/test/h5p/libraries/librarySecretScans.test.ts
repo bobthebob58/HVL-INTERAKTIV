@@ -4,6 +4,10 @@
  * maps to 400 with its own message in nn, nb and en. The ten real packages and this machine's library folder pass.
  * Every secret here is made up (D-110).
  *
+ * The case for this machine's library folder runs only where `apps/server/var/h5p/libraries` has been filled, so it
+ * never runs on GitHub, whose check does not fill that folder; the seed command (src/h5p/libraries/seedCli.ts) runs
+ * the same scan each time it fills the folder and stops on a finding.
+ *
  * Spec: H5P-003, H5P-011
  */
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';

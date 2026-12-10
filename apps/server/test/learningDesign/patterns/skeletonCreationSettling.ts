@@ -15,8 +15,8 @@
  *   apps/server/h5p/editor/scripts/h5peditor.js (the loading state it reads).
  * Tests: apps/server/test/learningDesign/patterns/skeletonCreation.browser.int.test.ts,
  *   apps/server/test/learningDesign/patterns/placeholderMarker.browser.int.test.ts; also used by
- *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts and
- *   apps/server/e2e/support/portalFrames.ts
+ *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts,
+ *   apps/server/e2e/support/portalFrames.ts and apps/server/a11y/support/pages.ts
  */
 import type { Frame, Page } from 'playwright-core';
 import { expect } from 'vitest';
@@ -63,8 +63,12 @@ export async function settled<T>(read: () => Promise<T | null>, what: string): P
   return value as T;
 }
 
-/** In H5P's editor frame: null while a library, a script or a request is loading, else the number of elements. */
-function editorProgress(): number | null {
+/**
+ * Runs in H5P's editor frame (pass it to `frame.evaluate`): null while the form is missing or a library, a script or
+ * a request is loading, else the number of elements in the frame's document.
+ * @returns The element count once nothing loads, else null.
+ */
+export function editorProgress(): number | null {
   type Namespace = { $?: { active: number }; libraryCache?: object; libraryLoaded?: Record<string, boolean> };
   const ns = (window as unknown as { H5PEditor?: Namespace }).H5PEditor;
   if (!ns?.$ || !document.querySelector('.h5peditor-form')) return null;

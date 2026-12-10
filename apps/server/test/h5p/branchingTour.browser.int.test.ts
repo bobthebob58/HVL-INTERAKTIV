@@ -16,6 +16,9 @@ import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/ht
 import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
 
+/** The request in which H5P asks the server for one of BranchingScenario's tour flags. */
+const TOUR_FLAG_REQUEST = /^\/h5p\/contentUserData\/0\/h5p-editor-branching-scenario-[a-z-]*tour-v1-seen\//;
+
 describeWithServices('the editor’s own UI state in the browser', () => {
   describeWithRealPackages('[UD-006] the editor’s tour and flags in the real editor', () => {
     let tb: HttpTestbed;
@@ -65,14 +68,21 @@ describeWithServices('the editor’s own UI state in the browser', () => {
         const editor = page.frameLocator('iframe.h5p-editor-iframe');
         await editor.locator('.tour-button').click({ timeout: 60_000 });
         await expect.poll(() => editor.locator('[inert]').count()).toBe(0);
+        // WHY: H5P asks the server for the tour's flag before it starts the tour, so the awaited answer fences the
+        // absence below: once it has arrived, a tour that was coming would show, and "0" cannot pass early (D-213).
+        const tourFlag = page.waitForResponse(
+          (response) => TOUR_FLAG_REQUEST.test(new URL(response.url()).pathname),
+          {
+            timeout: 60_000,
+          },
+        );
         // Act
         await page.reload();
+        await tourFlag;
         await editor.locator('.bswrapper').waitFor({ timeout: 60_000 });
-        // WHY: H5P asks the server for the flag before it starts the tour; this leaves time for that answer.
-        await page.waitForTimeout(3_000);
         // Assert
-        expect(await editor.locator('.tour-button').count()).toBe(0);
-        expect(await editor.locator('[inert], .tour-fade').count()).toBe(0);
+        await expect.poll(() => editor.locator('.tour-button').count()).toBe(0);
+        await expect.poll(() => editor.locator('[inert], .tour-fade').count()).toBe(0);
         await context.close();
       }, 150_000);
 
@@ -86,13 +96,11 @@ describeWithServices('the editor’s own UI state in the browser', () => {
           await page.goto(`${base}/h5p/edit/${ids[type] ?? ''}`);
           const editor = page.frameLocator('iframe.h5p-editor-iframe');
           await editor.locator('.has-important-description').first().waitFor({ timeout: 60_000 });
-          // WHY: each description asks the server for its flag; this leaves time for the answers.
-          await page.waitForTimeout(3_000);
-          // Assert
+          // Assert: each description opens once the server's answer to its flag has arrived
           const described = await editor.locator('.has-important-description').count();
           expect(described).toBeGreaterThan(0);
           const open = editor.locator('.has-important-description.important-description-visible');
-          expect(await open.count()).toBe(described);
+          await expect.poll(() => open.count()).toBe(described);
           await context.close();
         },
         150_000,

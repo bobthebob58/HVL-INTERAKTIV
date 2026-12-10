@@ -40,7 +40,9 @@ export interface ReceivedBatch {
   /** The `x-test-actor` header, or else the cookie of that name: whose page sent it. */
   readonly actor: string;
   readonly headers: Record<string, string | undefined>;
-  readonly body: { contentId: string; contentVersion: number; statements: SentItem[] };
+  /** True when the browser cancelled the request before its body was read; `body` is then undefined. */
+  readonly aborted: boolean;
+  readonly body: { contentId: string; contentVersion: number; statements: SentItem[] } | undefined;
 }
 
 /**
@@ -60,6 +62,12 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
         csrf: header('x-csrf-token'),
         contentType: header('content-type'),
       },
+      // WHY: body-parser leaves the body undefined without reading it when the request has already ended, as one
+      // the browser cancelled (a keepalive flush of a page being left) has: its socket is then destroyed and no longer
+      // readable. A live request without a JSON body (no content, another content type) also has no body, but its
+      // socket is still open, so it is not marked and itemsFrom refuses it. `req.complete` tells neither case apart:
+      // body-parser does not read a body it skips.
+      aborted: req.body === undefined && (req.destroyed || !req.socket?.readable),
       body: req.body as ReceivedBatch['body'],
     });
     res.status(202).end();
@@ -68,13 +76,23 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
 }
 
 /**
- * The items one person's pages sent, in arrival order.
+ * The items one person's pages sent, in arrival order; a request the browser cancelled carries none.
  * @param received - From `recordXapiBatches`.
  * @param actor - The test person.
  * @returns Every item of every batch from that person.
+ * @throws Error naming a batch that arrived whole but without a JSON body (a sender's fault, never skipped).
  */
-export const itemsFrom = (received: readonly ReceivedBatch[], actor: TestActor): SentItem[] =>
-  received.filter((batch) => batch.actor === actor.header[1]).flatMap((batch) => batch.body.statements);
+export function itemsFrom(received: readonly ReceivedBatch[], actor: TestActor): SentItem[] {
+  const batches = received.filter((batch) => batch.actor === actor.header[1] && !batch.aborted);
+  const bodiless = batches.findIndex((batch) => batch.body === undefined);
+  if (bodiless >= 0) {
+    const contentType = batches[bodiless]?.headers.contentType ?? 'none';
+    throw new Error(
+      `batch ${bodiless} of ${actor.header[1]} has no JSON body (content type: ${contentType})`,
+    );
+  }
+  return batches.flatMap((batch) => batch.body?.statements ?? []);
+}
 
 /**
  * Waits until one person's pages have sent `count` distinct statements (the bridge sends every 2 s).

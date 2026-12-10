@@ -19,6 +19,26 @@ import { describeWithServices } from '../support/services.js';
 import { focusedField, openFramedEditor, postGoToField, serveFrameHost } from './support/editorFrameHost.js';
 
 const status = (editorPage: Frame) => editorPage.textContent('#hvl-editor-status');
+/** The record {@link recordStatus} keeps in the editor page. */
+type RecordedStatus = { __hvlStatus: string[] };
+
+/**
+ * Records every text the editor page's status shows from now on.
+ * WHY: one read of the status after a pause shows only what it says at that moment, not what it has said.
+ */
+const recordStatus = (editorPage: Frame) =>
+  editorPage.evaluate(() => {
+    const record = window as unknown as RecordedStatus;
+    const region = document.querySelector('#hvl-editor-status');
+    record.__hvlStatus = [];
+    if (!region) throw new Error('#hvl-editor-status not found');
+    new MutationObserver(() => record.__hvlStatus.push(region.textContent ?? '')).observe(region, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
+
 /** BranchingScenario's guided tours still up, and the parts of its editor they keep inert. */
 const tourLeft = (editor: Frame) =>
   editor.evaluate(() => document.querySelectorAll('.bswrapper .tour-button, .bswrapper [inert]').length);
@@ -105,13 +125,20 @@ describeWithServices('the editor page and "Gå til feltet", early and at a list'
           .poll(() => status(editorPage), { timeout: 30_000 })
           .toBe(t('page.editor.fieldNotReached', {}, 'nn'));
         expect(await focusedField(editor)).toMatchObject({ list: 'answers' });
+        await recordStatus(editorPage);
         // Act
         await postGoToField(page, 'answers[1].text');
         // Assert
         await expect
           .poll(() => focusedField(editor), { timeout: 30_000 })
           .toMatchObject({ field: 'field-name-text' });
-        await page.waitForTimeout(500);
+        // WHY: one more reachable path, handled after the first, fences the absence of a late status (D-213).
+        await postGoToField(page, 'overallFeedback[0].feedback');
+        await expect
+          .poll(() => focusedField(editor), { timeout: 30_000 })
+          .toMatchObject({ field: 'field-name-feedback' });
+        const shown = await editorPage.evaluate(() => (window as unknown as RecordedStatus).__hvlStatus);
+        expect(shown).not.toContain(t('page.editor.fieldNotReached', {}, 'nn'));
         expect(await status(editorPage)).toBe('');
         await page.close();
       }, 90_000);

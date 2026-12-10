@@ -19,6 +19,8 @@ import {
   type PackageExample,
 } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
+import { collectPageProblems } from '../support/pageProblems.js';
+import { builtEditor } from '../learningDesign/patterns/skeletonCreationSettling.js';
 
 /** What the browser reported on one editor page. */
 interface EditorReport {
@@ -29,24 +31,17 @@ interface EditorReport {
 
 /** Opens the editor page and records every problem the browser reports in it and its frames. */
 async function openEditor(page: Page, url: string): Promise<EditorReport> {
-  const problems: string[] = [];
   const refusedFrames: string[] = [];
   page.on('console', (m) => {
-    if (!isPageError(m)) return;
-    const refused = refusedFrame(m.text());
+    const refused = isPageError(m) ? refusedFrame(m.text()) : undefined;
     if (refused) refusedFrames.push(refused);
-    else problems.push(`console: ${m.text()}`);
   });
-  page.on('pageerror', (e) => problems.push(`page: ${e.message}`));
-  page.on('response', (r) => void (r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`)));
+  const collector = collectPageProblems(page, { setAside: (text) => refusedFrame(text) !== undefined });
   await page.goto(url);
-  await page
-    .frameLocator('iframe.h5p-editor-iframe')
-    .locator('.h5peditor-form')
-    .first()
-    .waitFor({ timeout: 30_000 });
-  await page.waitForTimeout(1_000);
-  return { problems, refusedFrames };
+  // WHY: the editor counts as built once nothing loads in its frame and its form has stopped growing (D-213).
+  await builtEditor(page);
+  collector.stop();
+  return { problems: collector.problems, refusedFrames };
 }
 
 describeWithServices('the editor page', () => {

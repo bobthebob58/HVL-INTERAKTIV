@@ -34,16 +34,24 @@ describe('[UD-031] the manual accessibility documents', () => {
       expect(protocol).toMatch(new RegExp(`^### ${journey} — `, 'm'));
   });
 
-  it('[UD-031] every file in the results folder is a dated result of a known set-up', () => {
+  it('[UD-031] every file in the results folder is a dated result of a set-up the protocol lists', () => {
     // Arrange
+    const setUpSection = /^## 3\..*$([\s\S]*?)(?=^## )/m.exec(read('manual-test-protocol.md'))?.[1] ?? '';
+    // WHY: the IDs are read from §3 (its table and the optional and PDF set-ups below it), so a result file can
+    // name only a set-up the protocol describes, and the list cannot drift from it.
+    const ids = [...setUpSection.matchAll(/\*\*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)\*\*/g)].map((m) => m[1] ?? '');
+    const dated = new RegExp(`^\\d{4}-\\d{2}-\\d{2}-[\\w.-]+-(${ids.join('|')})\\.md$`);
     const files = readdirSync(`${DOCS}results`).filter((name) => name !== 'README.md');
+    const unknownSetUp = '2026-11-20-v0.4.0-NVDA.md';
     // Act
-    const undated = files.filter(
-      (name) => !/^\d{4}-\d{2}-\d{2}-[\w.-]+-(AT-\d|KB|Z400|[A-Z][\w-]*)\.md$/.test(name),
-    );
+    const undated = files.filter((name) => !dated.test(name));
+    const refused = [...files, unknownSetUp].filter((name) => !dated.test(name));
     // Assert
+    expect(ids).toEqual(['AT-1', 'AT-2', 'AT-3', 'KB', 'Z400', 'FC', 'TB', 'VO-MAC', 'PDF']);
     expect(read('results/README.md')).toContain('YYYY-MM-DD-<release>-<set-up>.md');
     expect(undated).toEqual([]);
+    expect(refused).toEqual([unknownSetUp]);
+    expect(dated.test('2026-11-20-v0.4.0-VO-MAC.md')).toBe(true);
   });
 
   it('[NFR-003] the matrix covers every browser and screen reader and names only suites that exist', () => {

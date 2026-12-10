@@ -5,7 +5,6 @@
  *
  * Spec: PROD-003
  */
-import { setTimeout as delay } from 'node:timers/promises';
 import type { Express } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -21,6 +20,7 @@ import { connectRedis, type Redis } from '../../src/infra/redisClient.js';
 import type { ValidationInput } from '../../src/validation/types.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { pausePoint, pausing } from '../support/pausePoints.js';
+import { refusedTakes, type WatchedRedis } from '../support/lockWaits.js';
 import { altError } from '../support/publishFixtures.js';
 import { describeWithServices, serviceEnv } from '../support/services.js';
 
@@ -30,6 +30,7 @@ const missingAlt = (input: ValidationInput) =>
 describeWithServices('[PROD-003] a save and a publish at the same time', () => {
   let tb: HttpTestbed;
   let redis: Redis;
+  let watched: WatchedRedis<Redis>;
   let author: TestActor;
   let deps: PublishingDeps;
   let by: Publisher;
@@ -59,13 +60,15 @@ describeWithServices('[PROD-003] a save and a publish at the same time', () => {
   beforeAll(async () => {
     tb = await openHttpTestbed();
     redis = await connectRedis(serviceEnv().REDIS_URL);
+    // WHY: the lock runs on a watched client, so a test lets the first operation go only once the second waits.
+    watched = refusedTakes(redis);
     author = await tb.actor('author');
     by = { userId: author.actor.accountId, mode: 'portal', locale: 'nn' };
     deps = {
       db: tb.db,
       validator: missingAlt,
       clock: () => new Date(),
-      writeLock: new RedisContentWriteLock(redis),
+      writeLock: new RedisContentWriteLock(watched.redis),
     };
   }, 60_000);
   afterAll(async () => {
@@ -91,7 +94,7 @@ describeWithServices('[PROD-003] a save and a publish at the same time', () => {
       const publishing = new ContentPublisher(deps)
         .publish(id, by, { updatedAt: checked, acknowledgements: [] })
         .catch((error: unknown) => error);
-      await delay(150);
+      await watched.refused(id);
       editorPause.current.release();
       const [saved, published] = await Promise.all([saving, publishing]);
       editorPause.current = undefined;
@@ -132,7 +135,7 @@ describeWithServices('[PROD-003] a save and a publish at the same time', () => {
     });
     await publishPause.hasReached;
     const saving = save(app, id, 'Bilete utan alt');
-    await delay(150);
+    await watched.refused(id);
     publishPause.release();
     const [published, saved] = await Promise.all([publishing, saving]);
     // Assert
