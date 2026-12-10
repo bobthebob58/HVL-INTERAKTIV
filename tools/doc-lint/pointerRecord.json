@@ -587,7 +587,7 @@
     "apps/server/src/xapi/XapiRateLimit.ts:22": " *   - Redis being unreachable fails the request; the limit is never skipped.",
     "apps/server/src/xapi/xapiRoutes.ts:1-20": "/**\nimport { XAPI_BATCH_MAX_BYTES, xapiBatchEnvelopeSchema } from '@hvl-interaktiv/api-contract';",
     "apps/server/src/xapi/xapiRoutes.ts:7-15": " * Auth: either — the portal session with `X-CSRF-Token` (D-057) or the ltik as `Authorization: Bearer` (LTI-003);\n *   - PRIVACY: the answer carries nothing about which items were stored, nor whether the sender is a learner (D-102).",
-    "apps/server/test/h5p/realTypes.browser.int.test.ts:100": "        // Arrange: a container type, whose sub-content may sit in frames of the same document",
+    "apps/server/test/h5p/realTypes.browser.int.test.ts:105": "        // Arrange: a container type, whose sub-content may sit in frames of the same document",
     "apps/server/test/lti/ltiLaunch.int.test.ts:74": "    it('[LTI-001] a replayed launch is refused with a page, not a second ltik', async () => {",
     "deploy/Dockerfile:13-14": "#   - SECURITY: the proxy CA (this sandbox only) is an optional BuildKit secret and never a layer; no other secret\n#     is used, and none is baked in.",
     "deploy/Dockerfile:22": "FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node",
