@@ -122,6 +122,18 @@ describe('[DOC-009] locale parity', () => {
       'apps/server/src/i18n/locales/en.json:1 empty value for key a',
     ]);
   });
+
+  it('[DOC-009] reports an empty object, an empty array and a text of only zero-width characters', () => {
+    const messages = (b) => JSON.stringify({ a: { x: 'x' }, b, c: [], d: '​‌‍﻿ ' });
+    const root = makeRepo({
+      'apps/server/src/i18n/locales/nn.json': messages({}),
+      'apps/server/src/i18n/locales/nb.json': JSON.stringify({ a: { x: 'x' }, b: 'y', c: 'z', d: 'w' }),
+      'apps/server/src/i18n/locales/en.json': JSON.stringify({ a: { x: 'x' }, b: 'y', c: 'z', d: 'w' }),
+    });
+    expect(
+      problems(root, 'locale-parity').filter((p) => p.startsWith('apps/server/src/i18n/locales/nn.json')),
+    ).toEqual(['b', 'c', 'd'].map((k) => `apps/server/src/i18n/locales/nn.json:1 empty value for key ${k}`));
+  });
 });
 
 describe('[DOC-010] deviations point to decisions', () => {

@@ -128,7 +128,7 @@ platform.canvas.tokens.requests; // every token request with its problem codes (
 platform.canvas.tokens.revokeAll(); // the next service call answers 401
 platform.canvas.nrps.setMembers('mock-course-1', [{ user_id: 'learner-1', roles: [LTI_ROLE.learner] }]);
 platform.canvas.nrps.failNext({ status: 503 });
-platform.canvas.nrps.requests; // every roster request: { status, receivedAt } (no token, course or member)
+platform.canvas.nrps.requests; // every roster request on arrival: { status, receivedAt }; status null until answered (no token, course or member)
 platform.canvas.clearFaults();
 await platform.close();
 ```

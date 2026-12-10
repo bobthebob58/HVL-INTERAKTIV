@@ -14,7 +14,7 @@
 import type { Browser, Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { t, type MessageKey } from '../src/i18n/translate.js';
-import { canvasFrameFacts } from '../test/support/canvasFrameFacts.js';
+import { browserTargets, canvasFrameFacts } from '../test/support/canvasFrameFacts.js';
 import { recordFlow, type FlowRecord } from '../test/support/flowRecorder.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
@@ -52,7 +52,10 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
     return { page, flow };
   };
 
-  /** Where each tab of the flow is, what the newest one says and what each frame of the Canvas tab shows. */
+  /**
+   * Where each tab of the flow is, what the newest one says, what each frame of the Canvas tab shows to the driver,
+   * and where the browser itself lists the pages and frames.
+   */
   const tabFacts = (page: Page) => async () => {
     const tabs = page.context().pages();
     const text = await tabs
@@ -60,8 +63,9 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
       ?.locator('main')
       .textContent({ timeout: 1_000 })
       .catch(() => 'unreadable');
-    const frames = await canvasFrameFacts(page);
-    return { tabs: tabs.map((tab) => new URL(tab.url()).pathname), text: text?.slice(0, 600), frames };
+    const [frames, browserLists] = await Promise.all([canvasFrameFacts(page), browserTargets(page)]);
+    const places = tabs.map((tab) => new URL(tab.url()).pathname);
+    return { tabs: places, text: text?.slice(0, 600), frames, browserLists };
   };
 
   it('[LTI-005][PROD-001][PED-012] a joined teacher makes, publishes and places a new activity, and edits it in Canvas', async () => {

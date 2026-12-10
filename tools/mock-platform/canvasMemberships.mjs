@@ -19,8 +19,9 @@
  *     out, as Canvas's NRPS does (C:`…/providers/memberships_provider.rb:24,234-249`); the links are built by
  *     ./canvasServiceHttp.mjs. A `Deleted` member is never listed.
  *   - `rlid` (resource-link memberships) is not served: the mock lists the whole course.
- *   - Every roster request is recorded in `requests` with its answer's status and time only: no token, course or
- *     member, so a test can see that a roster request came, or that none did.
+ *   - Every roster request is recorded in `requests` when it arrives, with `status: null` until its answer is
+ *     written and that answer's status after, and the time it arrived: no token, course or member, so a test can
+ *     see that a roster request came, or that none did, also while an injected late fault still holds it.
  * Collaborators: ./canvasServices.mjs, ./canvasScores.mjs, ./canvasTokenEndpoint.mjs, ./canvasFaults.mjs,
  *   ./canvasServiceHttp.mjs, ./ltiVocabulary.mjs.
  * Tests: tools/mock-platform/test/canvasNrps.test.mjs
@@ -93,13 +94,15 @@ export function createMemberships() {
  * @param {{add: Function}} router - The mock Canvas router.
  * @param {{memberships: object, tokens: {authorize: Function}, faults: {take: Function}, origin: string}} services -
  *   The rosters, the token service, the fault queues (target `memberships`) and the mock Canvas's origin.
- * @returns {{requests: {status: number, receivedAt: string}[]}} Every roster request the route answered.
+ * @returns {{requests: {status: number | null, receivedAt: string}[]}} Every roster request the route received,
+ *   oldest first; `status` is null while the request is still being answered.
  */
 export function registerMembershipRoute(router, { memberships, tokens, faults, origin }) {
   const requests = [];
   router.add('GET', '/api/lti/courses/:course/names_and_roles', async (req, res, { url, params }) => {
-    const receivedAt = new Date().toISOString();
-    const record = () => void requests.push({ status: res.statusCode, receivedAt });
+    const entry = { status: null, receivedAt: new Date().toISOString() };
+    requests.push(entry);
+    const record = () => void (entry.status = res.statusCode);
     if (await applyFault(res, faults.take('memberships'))) return record();
     if (!tokens.authorize(req, res, [LTI_SCOPE.contextMembershipReadonly])) return record();
     const wanted = url.searchParams.get('role');

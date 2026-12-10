@@ -1,7 +1,8 @@
 /**
  * Browser tests of what ./canvasFrameFacts.ts reports about the frames of a Canvas page: each frame's place, state,
- * heading and text without an ltik or a JWT, and the mock platform's storage log as subjects only, never keys. A
- * small local site frames a tool page and the mock Canvas's real storage frame.
+ * heading and text without an ltik or a JWT, and the mock platform's storage log as subjects only, never keys; and
+ * about the browser's own list of pages and frames, which names a frame on another site by host and path. A small
+ * local site frames a tool page and the mock Canvas's real storage frame.
  *
  * Spec: NFR-004, DATA-009
  */
@@ -9,7 +10,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { describeWithBrowser } from './browser.js';
-import { canvasFrameFacts } from './canvasFrameFacts.js';
+import { browserTargets, canvasFrameFacts } from './canvasFrameFacts.js';
+import { launchCookieTestChromium } from './thirdPartyCookies.js';
 
 /** A JWT-shaped value (not a real one), as an ltik is. */
 const FAKE_LTIK = ['{"alg":"RS256"}', '{"tid":"frame-facts"}', 'signature']
@@ -85,5 +87,32 @@ describeWithBrowser('[NFR-004] the facts of a Canvas page’s frames', (browser)
     expect(facts[2]?.storage).toEqual([{ subject: 'lti.put_data', origin: site.origin }]);
     expect(reported).not.toContain(STORAGE_KEY);
     for (const part of FAKE_LTIK.split('.')) expect(reported).not.toContain(part);
+  });
+
+  it('[NFR-004][DATA-009] the browser’s own list names the page and a frame on another site, with no ltik', async () => {
+    // Arrange: the same tool page framed from another site (`localhost` beside `127.0.0.1`), as the tool is in Canvas.
+    // WHY: the full Chromium build of the end-to-end flows gives such a frame a process of its own, which is what
+    // the browser lists; the headless shell of the other browser tests does not.
+    const port = new URL(site.origin).port;
+    const full = await launchCookieTestChromium();
+    let targets: Awaited<ReturnType<typeof browserTargets>>;
+    try {
+      const page = await full.newPage();
+      await page.goto(`${site.origin}/storage`);
+      await page.evaluate((src) => {
+        const frame = document.createElement('iframe');
+        frame.src = src;
+        document.body.append(frame);
+      }, `http://localhost:${port}/tool/${FAKE_LTIK}?ltik=${FAKE_LTIK}`);
+      await page.frameLocator('iframe').locator('h1').waitFor();
+      // Act
+      targets = await browserTargets(page);
+    } finally {
+      await full.close();
+    }
+    // Assert
+    expect(targets).toContainEqual({ type: 'page', address: `127.0.0.1:${port}/storage` });
+    expect(targets).toContainEqual({ type: 'iframe', address: `localhost:${port}/tool/[redacted JWT]` });
+    for (const part of FAKE_LTIK.split('.')) expect(JSON.stringify(targets)).not.toContain(part);
   });
 });

@@ -2,8 +2,9 @@
  * Tests that GitHub's check runs in parallel parts and still decides as one (D-161): five parts of one matrix job run
  * side by side and all to the end, the unit and integration tests are split into halves that together cover every
  * test, each long suite runs in its own part, every step's condition names a real part and every command runs in
- * one, every job has a time limit, and the job named «Session gate», which `main`'s ruleset requires, runs whatever
- * happened and passes only when every part passed. The commands CI runs are tested in ./ciWorkflow.test.mjs.
+ * one, every job has a time limit, the end-to-end part keeps its record when it fails, and the job named «Session
+ * gate», which `main`'s ruleset requires, runs whatever happened and passes only when every part passed. The
+ * commands CI runs are tested in ./ciWorkflow.test.mjs.
  *
  * Spec: NFR-004
  */
@@ -39,6 +40,29 @@ function partsOf(step) {
 /** The `if:` of the parts job's step that runs a command, or undefined when no step runs it. */
 const conditionOf = (command) =>
   (parts.steps ?? []).find((step) => String(step.run ?? '').includes(command))?.if;
+
+const E2E_RECORD = 'apps/server/var/e2e-artifacts';
+
+/**
+ * What is wrong with how the parts job keeps the record of a failed end-to-end run: exactly one upload step of
+ * that folder, run only on failure and only in the e2e part, after the end-to-end tests, kept 14 days.
+ */
+function e2eRecordProblems(steps) {
+  const uploads = steps.filter(
+    (step) =>
+      String(step.uses ?? '').startsWith('actions/upload-artifact@') && step.with?.path === E2E_RECORD,
+  );
+  if (uploads.length !== 1) return [`${uploads.length} upload steps of ${E2E_RECORD}`];
+  const [upload] = uploads;
+  const problems = [];
+  if (!String(upload.if ?? '').includes('failure()')) problems.push('not run on failure');
+  if (JSON.stringify(partsOf(upload).runsIn) !== JSON.stringify(['e2e'])) problems.push('not only in e2e');
+  if (upload.with['if-no-files-found'] !== 'ignore') problems.push('a missing folder fails the step');
+  if (upload.with['retention-days'] !== 14) problems.push('not kept 14 days');
+  const tests = steps.findIndex((step) => step.run === 'npm run test:e2e');
+  if (tests < 0 || steps.indexOf(upload) < tests) problems.push('not after the end-to-end tests');
+  return problems;
+}
 
 describe('[NFR-004] GitHub runs its check in parallel parts and decides as one (D-161)', () => {
   it('[NFR-004] runs the five parts side by side, and every part to the end when another fails', () => {
@@ -83,6 +107,19 @@ describe('[NFR-004] GitHub runs its check in parallel parts and decides as one (
     // Assert
     for (const [name, job] of Object.entries(jobs)) expect(job['timeout-minutes'], name).toBeGreaterThan(0);
     expect(parts['timeout-minutes']).toBeGreaterThanOrEqual(60);
+  });
+
+  it('[NFR-004] keeps the record of a failed end-to-end run, from the e2e part only, for 14 days', () => {
+    // Arrange: a copy whose upload runs whatever happened, as a broken condition would
+    const steps = parts.steps ?? [];
+    const broken = structuredClone(steps);
+    const upload = broken.find((step) => step.with?.path === E2E_RECORD) ?? {};
+    upload.if = "always() && matrix.part == 'e2e'";
+    // Act
+    const [real, changed] = [e2eRecordProblems(steps), e2eRecordProblems(broken)];
+    // Assert
+    expect(real).toEqual([]);
+    expect(changed).toEqual(['not run on failure']);
   });
 
   it('[NFR-004] «Session gate» waits for every part, runs whatever happened, and passes only when all of them passed', () => {

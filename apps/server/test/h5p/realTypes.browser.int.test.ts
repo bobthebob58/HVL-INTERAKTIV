@@ -85,8 +85,8 @@ describeWithServices('real H5P content types', () => {
             return (h5p?.instances?.length ?? 0) > 0;
           });
           await page.waitForLoadState('networkidle');
-          // WHY: absence. An error the player raises after its requests have settled (a timer) must still be
-          // reported, and only waiting shows that none comes (D-213).
+          // WHY: absence. `networkidle` means only that no request was open for half a second; an error the player
+          // raises after that (from a timer) must still be reported, and only waiting shows that none comes (D-213).
           await page.waitForTimeout(LATE_ERROR_WINDOW_MS);
           collector.stop();
           report[example.library] = collector.problems;

@@ -8,7 +8,7 @@
  *   - Every test file has at least one running it()/test() title, and every running it()/test() title opens
  *     with a requirement ID in brackets or with `upstream pin: ` (DOC-004); a file may hold both kinds. A title
  *     that opens with neither is reported at its own line. Every bracketed ID opening any describe/it/test
- *     title exists.
+ *     title exists. Only a title written as a string or template literal is read.
  *   - An it()/test() whose function body is longer than 10 lines has comments inside that body that name its
  *     Act and Assert steps (`// Act`, `// Assert`, or `// Act and assert`), as DOC-006 asks. Tables of
  *     `it.each` and the title do not count as body lines.
@@ -83,7 +83,7 @@ export function run({ root, files, ids }) {
       problems.push({
         file,
         line: 1,
-        message: 'no running it()/test() title starts with "[<requirement ID>] "',
+        message: 'the file runs no it()/test() (every one is skipped, or there is none)',
       });
     }
     // WHY: a pin of an upstream bug passes while the upstream code is unsafe, so it proves no requirement and

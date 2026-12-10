@@ -1,12 +1,16 @@
 /**
  * canvasFrameFacts — what each frame of a mock Canvas page shows at the moment a flow fails: its place, whether it
  * is still attached, how far its document loaded, its first heading, the mock Canvas's error text, the start of its
- * text, and the subjects the mock platform's storage frame handled.
+ * text, and the subjects the mock platform's storage frame handled; and, beside it, the browser's own list of pages
+ * and frames.
  *
  * Why: a wait for the first page inside the mock Canvas's frame (`#tool_content`) can time out with nothing to say
  *      where the launch stopped: on the platform's own error page, in a frame that never finished loading, in one
  *      that crashed, or before the storage frame was asked anything. These facts name the page each frame is on
  *      (D-214). They go into test output that CI keeps, so no ltik, JWT, query string or storage key is reported.
+ *      The driver's record of a frame can stand still while the browser has moved on: the frame then reports an
+ *      earlier address and cannot be read, although the page is drawn. The browser's own list shows where the
+ *      frame really is, which tells such a failure from a page that did not load.
  * Spec: NFR-004, DATA-009
  * Invariants:
  *   - Addresses are host and path only, through `redactTokens`; headings and text pass `redactTokens` before they
@@ -14,6 +18,8 @@
  *   - The storage log is read as subject and origin; its keys never leave the frame.
  *   - Every read of a frame gives up after {@link READ_TIMEOUT_MS}, so a hung frame cannot hang the record; a frame
  *     that cannot be read reports the error's first line as its `readyState`.
+ *   - The browser's list is read over the DevTools protocol, which names a frame only when it runs in a process
+ *     of its own, as a frame on another site does; an unreadable list is reported as its reason, never thrown.
  * Collaborators: ./flowRecorder.ts (`redactTokens`), tools/mock-platform/platformStorageFrame.mjs (the storage log),
  *   tools/mock-platform/canvasPages.mjs (`#tool_content`, `#mock-error`).
  * Tests: apps/server/test/support/canvasFrameFacts.browser.test.ts; used by apps/server/e2e/pickerCreateNew.e2e.test.ts
@@ -118,4 +124,35 @@ async function frameFacts(frame: Frame): Promise<FrameFacts> {
  */
 export function canvasFrameFacts(page: Page): Promise<FrameFacts[]> {
   return Promise.all(page.frames().map(frameFacts));
+}
+
+/** A page, or a frame on another site, as the browser itself lists it. */
+export interface BrowserTarget {
+  /** `page` or `iframe`. */
+  readonly type: string;
+  /** Host and path of its address, without the query, redacted. */
+  readonly address: string;
+}
+
+/**
+ * Reads the browser's own list of pages and of frames that run in a process of their own, beside what the driver
+ * holds in {@link canvasFrameFacts}. WHY: when the tool's frame is listed here at the page it was sent to while
+ * the driver reports an earlier address and no answer, the driver lost the frame and the page is not at fault.
+ * @param page - Any page of the browser context to list.
+ * @returns The targets of type `page` and `iframe`, or the reason the list could not be read.
+ * @spec NFR-004
+ * @spec DATA-009
+ */
+export async function browserTargets(page: Page): Promise<BrowserTarget[] | string> {
+  try {
+    const session = await within(page.context().newCDPSession(page), READ_TIMEOUT_MS);
+    const listed = await within(session.send('Target.getTargets'), READ_TIMEOUT_MS);
+    void session.detach().catch(() => undefined);
+    return listed.targetInfos
+      .filter((target) => target.type === 'page' || target.type === 'iframe')
+      .map((target) => ({ type: target.type, address: frameAddress(target.url) }));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return redactTokens(reason.split('\n')[0] ?? '');
+  }
 }

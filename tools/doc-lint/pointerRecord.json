@@ -287,19 +287,19 @@
     ".github/workflows/ci.yml:104-106": "      CLAMAV_TEST_HOST: 127.0.0.1\n      CLAMAV_TEST_LAX_PORT: '3311'",
     ".github/workflows/ci.yml:11-21": "on:\n  workflow_dispatch:",
     ".github/workflows/ci.yml:115-117": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n          persist-credentials: false",
-    ".github/workflows/ci.yml:115-257": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        run: npm run boot-check --workspace apps/server",
+    ".github/workflows/ci.yml:115-258": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        run: npm run boot-check --workspace apps/server",
     ".github/workflows/ci.yml:126-127": "      - name: Install dependencies (exact lockfile)\n        run: npm ci",
     ".github/workflows/ci.yml:150-151": "      - name: Generate the Prisma client and apply migrations\n        run: npm run db:generate --workspace apps/server && npm run db:migrate",
     ".github/workflows/ci.yml:157-162": "      - name: Allow Chromium's sandbox for the non-root runner (MAPPE-004, D-096)\n          fi",
     ".github/workflows/ci.yml:169-171": "      - name: The build left the committed token and theme files unchanged (D-072)\n        run: git diff --exit-code -- packages/design-tokens/dist packages/hvl-h5p-theme/dist",
-    ".github/workflows/ci.yml:236-242": "      - name: Keep the accessibility report\n          if-no-files-found: ignore",
-    ".github/workflows/ci.yml:248": "        run: npm run spec:trace -- --check --done-through=S6",
+    ".github/workflows/ci.yml:237-243": "      - name: Keep the accessibility report\n          if-no-files-found: ignore",
+    ".github/workflows/ci.yml:249": "        run: npm run spec:trace -- --check --done-through=S6",
     ".github/workflows/ci.yml:26-30": {
       "text": "concurrency:\n  cancel-in-progress: true",
       "places": 2
     },
-    ".github/workflows/ci.yml:263-275": "  gate:\n          [ \"$RESULT\" = success ]",
-    ".github/workflows/ci.yml:268": "    timeout-minutes: 5",
+    ".github/workflows/ci.yml:264-276": "  gate:\n          [ \"$RESULT\" = success ]",
+    ".github/workflows/ci.yml:269": "    timeout-minutes: 5",
     ".github/workflows/ci.yml:33-35": "  parts:\n    runs-on: ubuntu-24.04",
     ".github/workflows/ci.yml:37-38": "    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured\n    # durations on one run of the whole gate, one after another (GitHub Actions run 46266957357): setup,",
     ".github/workflows/ci.yml:49": "    timeout-minutes: 60",
@@ -422,7 +422,7 @@
       "text": "on:\n  pull_request:",
       "places": 2
     },
-    ".github/workflows/ci.yml:248": "        run: npm run spec:trace -- --check --done-through=S6",
+    ".github/workflows/ci.yml:249": "        run: npm run spec:trace -- --check --done-through=S6",
     ".github/workflows/ci.yml:26-30": "concurrency:\n  cancel-in-progress: true",
     "apps/server/package.json:23": "    \"privacy:purge\": \"tsx --env-file-if-exists=.env src/privacy/purge/purgeCli.ts\",",
     "apps/server/src/auth/feide/FeideRoleMapper.ts:164-166": "  // SECURITY: reached only for an HVL member, so a listed Feide ID of another organisation never becomes admin (D-059).\n  return freeze({ roles: admin ? [base, 'admin'] : [base], hvlMember, studentAuthor, realm });",
@@ -627,6 +627,6 @@
     "SECURITY.md:43-44": "GitHub's private vulnerability reporting («Report a vulnerability» on the repository's Security tab, which is\nturned on for this repository), or by e-mail to HVL: **[HVL to fill in: e-mail address for security reports]**.",
     "tools/h5p-bundle/README.md:17": "| A package with a text file (scripts, JSON, HTML, CSS, Markdown, SVG, source maps and other text) that holds a build machine's secrets, by the rules every way in shares (`apps/server/src/h5p/libraries/libraryBuildSecrets.ts`): a variable whose name says secret (upper-case anywhere, such as `GH_TOKEN`, `PGPASSWORD`, `URL_SIGNING_KEYS`, `SENTRY_DSN`, `GH_PAT`; other names by their last word, such as `GhToken` or `npm_config__authtoken`) with a string, template or number; a URL with a password under any name (`https_proxy`); a value shaped like a known credential; or, in a dumped environment, any variable the minimal build environment does not set (D-110's amendments on the build-secret scan) | **SECURITY:** a library build that bakes its build machine's environment into JavaScript ships it to every learner and into every image. A third-party library's own build did this (reported upstream privately, D-112); the message names the package, the file and the variable, never the value. The seed command and an administrator's import run the same rules on library folders |",
     "tools/h5p-bundle/README.md:21": "The SHA-256 list that D-110 keeps **in the repository** waits until the packages are reproducible across machines,",
-    "tools/lint-config/restrictedSyntax.mjs:32": "      importNames: ['RedisCacheManager', 'ExpressHttpHandler', 'MongoLegacyDatabaseManager'],"
+    "tools/lint-config/restrictedSyntax.mjs:35": "      importNames: ['RedisCacheManager', 'ExpressHttpHandler', 'MongoLegacyDatabaseManager'],"
   }
 }

@@ -147,6 +147,25 @@ describe('[LTI-008] mock Canvas NRPS', () => {
     expect(JSON.stringify(recorded)).not.toContain(token);
   });
 
+  it('[LTI-008] records a roster request when it arrives, with status null until its answer is written', async () => {
+    // Arrange
+    const before = bench.canvas.nrps.requests.length;
+    bench.canvas.nrps.failNext({ delayMs: 400, status: 503 });
+    // Act
+    const answer = bench.get(rosterUrl('course-late'), token);
+    const deadline = Date.now() + 2000;
+    while (bench.canvas.nrps.requests.length === before && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    const whileHeld = bench.canvas.nrps.requests.slice(before).map((request) => request.status);
+    const status = (await answer).status;
+    // Assert
+    expect(whileHeld).toEqual([null]);
+    expect([status, bench.canvas.nrps.requests.slice(before).map((request) => request.status)]).toEqual([
+      503,
+      [503],
+    ]);
+  });
+
   it('[LTI-008] refuses a roster member without user_id or with an unknown status', () => {
     expect(() => bench.canvas.nrps.setMembers('c', [{ roles: [] }])).toThrow(TypeError);
     expect(() => bench.canvas.nrps.setMembers('c', [{ user_id: 'x', roles: [], status: 'Away' }])).toThrow(

@@ -4359,7 +4359,8 @@ complete tour of the security-relevant lines.</p>
   bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
   with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
   workaround protects. *checked by:* `npm run doc:lint` (`test-readability`), which reads every running title and
-  names the line of one that starts with neither (d-212).
+  names the line of one that starts with neither (d-212). it reads a title written as a string or a template
+  literal; a title built from a variable or a call is not read, so write titles as literals.
 - `node tools/spec-trace/spectrace.mjs` (`npm run spec:trace`) regenerates
   `docs/traceability.md`. with `--check` it fails ci on: duplicate ids, references to unknown ids,
   and **must** requirements of completed sessions that have no test reference.">
@@ -4372,7 +4373,8 @@ Mentions in comments, strings, <code>describe</code> titles and skipped tests do
 bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
 with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
 workaround protects. <em>Checked by:</em> <code>npm run doc:lint</code> (<code>test-readability</code>), which reads every running title and
-names the line of one that starts with neither (D-212).</li>
+names the line of one that starts with neither (D-212). It reads a title written as a string or a template
+literal; a title built from a variable or a call is not read, so write titles as literals.</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (<code>npm run spec:trace</code>) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -4452,7 +4454,8 @@ variable and pointing to <code>.env.example</code>.</p>
 - **no user-facing string is hard-coded.** ui text lives in `nn`/`nb`/`en` locale files.
   *checked by:* `eslint-plugin-i18next` (`no-literal-string` in jsx), the key-parity test (`prod-012`), and
   `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
-  and refuses a text that is empty or only white space in any of them (d-212).">
+  and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
+  list or group in a text's place (d-212).">
 <summary><span class="req-id">DOC-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Language conventions</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>Code, comments and developer docs are in <strong>English</strong>, so international reviewers and the
@@ -4463,7 +4466,8 @@ invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
 <em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
 <code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
-and refuses a text that is empty or only white space in any of them (D-212).</li>
+and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
+list or group in a text&#39;s place (D-212).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DOC-009">Documentation standard, DOC-009</a> · Documentation</p></div>
 </details>
@@ -7516,7 +7520,8 @@ Mentions in comments, strings, <code>describe</code> titles and skipped tests do
 bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
 with <code>upstream pin: </code> instead, and its <code>describe</code> title and module header name the requirement the
 workaround protects. <em>Checked by:</em> <code>npm run doc:lint</code> (<code>test-readability</code>), which reads every running title and
-names the line of one that starts with neither (D-212).</li>
+names the line of one that starts with neither (D-212). It reads a title written as a string or a template
+literal; a title built from a variable or a call is not read, so write titles as literals.</li>
 <li><code>node tools/spec-trace/specTrace.mjs</code> (<code>npm run spec:trace</code>) regenerates
 <code>docs/TRACEABILITY.md</code>. With <code>--check</code> it fails CI on: duplicate IDs, references to unknown IDs,
 and <strong>MUST</strong> requirements of completed sessions that have no test reference.</li>
@@ -7563,7 +7568,8 @@ invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
 <em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
 <code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
-and refuses a text that is empty or only white space in any of them (D-212).</li>
+and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
+list or group in a text&#39;s place (D-212).</li>
 </ul>
 <h4 id="r-DOC-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-010">DOC-010</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Decisions and deviations are logged</span></h4>
 <p>Record a decision in <a href="#decisions">DECISIONS.md</a> whenever you: choose between real alternatives,
@@ -8020,9 +8026,11 @@ something did <em>not</em> happen, a test makes a later thing happen and waits f
 reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
 with its reason beside it.</p>
 <p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow fails, the test&#39;s message
-lists every request of the flow with the unanswered ones marked, what each frame was showing and which of the
-launch&#39;s storage messages arrived. The test also writes a screenshot, and for the flows that pass the server&#39;s log,
-its last 80 lines, to <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
+lists the flow&#39;s requests: every one still without an answer, marked, and the last 60 answered ones. The two flows
+that run inside the mock Canvas&#39;s frame (<code>pickerCreateNew</code>, <code>archiveInCanvas</code>) add what each frame was showing as
+the test&#39;s browser driver read it, the browser&#39;s own list of its pages and frames, and which of the launch&#39;s storage
+messages arrived. The test also writes a screenshot, and for the flows that pass the server&#39;s log, its last 80
+lines, to <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then <code>e2e-artifacts</code>. The files hold test data only:
 the mock platform&#39;s made-up users, log lines the server&#39;s logger has already cleaned, and addresses with tokens
 removed.</p>
@@ -19395,16 +19403,25 @@ at the repository&#39;s top (<code>eslint.config.mjs</code>, <code>stylelint.con
 <code>deploy/</code> were held to neither rule; the lint settings file had grown to 267 lines. Today&#39;s code keeps all six
 rules, so the step adds checks and changes nothing a user meets.</li>
 <li><strong>Decision:</strong><ol>
-<li>The locale check (<code>locale-parity</code>, DOC-009) also refuses a text that is empty or only white space, in every
-<code>locales</code> folder and in all three languages.</li>
-<li>The lint&#39;s colour ban also reads a colour after <code>[</code>, the form Tailwind&#39;s own-value classes take, and a new
-ban refuses the classes <code>uppercase</code> and <code>text-justify</code> wherever the colour ban applies (UD-001, UD-002).</li>
+<li>The locale check (<code>locale-parity</code>, DOC-009) also refuses a text that is empty, only white space or only
+characters that show nothing (zero-width), and an empty list or group in a text&#39;s place, in every <code>locales</code>
+folder and in all three languages.</li>
+<li>The lint&#39;s colour ban also reads a colour after <code>[</code> or <code>_</code>, the forms Tailwind&#39;s own-value classes take
+(<code>text-[#ff9e1b]</code>, <code>shadow-[0_0_0_3px_#ff9e1b]</code>). A new ban refuses the classes <code>uppercase</code> and
+<code>text-justify</code> wherever the colour ban applies, also behind a variant (<code>md:uppercase</code>), with the important
+mark (<code>!uppercase</code>) and written as a property (<code>[text-transform:uppercase]</code>, <code>[text-align:justify]</code>)
+(UD-001, UD-002).</li>
 <li>A test holds the web app&#39;s <code>:focus-visible</code> rule to the three focus tokens, the white tone among them, and
-to the wider outline in forced-colours mode (UD-004, UD-012). Another holds the body and H5P line-height
-tokens to 1.5 or more (UD-002).</li>
+to the wider outline in forced-colours mode; no other <code>:focus-visible</code> rule of the stylesheet may take the
+outline or the shadow away (UD-004, UD-012). Two tests hold the line height: the body and H5P tokens are 1.5
+or more, and the web app&#39;s <code>body</code> rule uses the body token, with no rule for <code>body</code>, <code>html</code>, <code>p</code> or <code>:root</code>
+under 1.5 (UD-002). A tighter line height set on one element by a class or an inline style is not read by
+these tests; that stays with review.</li>
 <li>The title rule holds for every running test: its title starts with a requirement ID in brackets or with
 <code>upstream pin: </code> (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
-a call on a variable named <code>test</code> for a test.</li>
+a call on a variable named <code>test</code> for a test, and reads vitest&#39;s <code>shuffle</code> modifier and the group forms
+<code>test.describe</code> and <code>test.suite</code>. It reads a title written as a string or a template literal; a title built
+from a variable or a call is not read.</li>
 <li>The checker reads <code>deploy/</code> and the settings files at the repository&#39;s top (<code>&lt;name&gt;.config.&lt;ext&gt;</code>) as it
 reads the other source folders. The lint settings file is split so that it keeps the 200-line rule: the bans
 it applies sit in <code>tools/lint-config/restrictedSyntax.mjs</code>, a folder the code owners file covers as it covers
@@ -19419,9 +19436,11 @@ the rule is the web app&#39;s stylesheet, which a unit test reads in millisecond
 <li><strong>Consequences:</strong> a pull request that breaks one of the six rules fails <code>npm run doc:lint</code>, <code>npm run lint</code> or a
 unit test here and on GitHub. A new script under <code>deploy/</code> needs a header from its first commit.</li>
 <li><strong>Test:</strong> <code>[DOC-009]</code> in <code>tools/doc-lint/test/docLint.repo.test.mjs</code> (an empty value); <code>[UD-001]</code> and <code>[UD-002]</code>
-in <code>packages/design-tokens/test/styleRules.test.ts</code> (the lint on samples) and <code>buildTokens.test.ts</code> (the line
-heights); <code>[UD-004]</code> and <code>[UD-012]</code> in <code>apps/web/test/styles/focusRing.test.ts</code>; <code>[DOC-004]</code> in
-<code>tools/doc-lint/test/docLint.code.test.mjs</code> and <code>tools/spec-trace/test/testTitles.test.mjs</code>; <code>[DOC-001]</code> in
+in <code>packages/design-tokens/test/styleRules.test.ts</code> and <code>tailwindClassForms.test.ts</code> (the lint on samples) and
+<code>buildTokens.test.ts</code> (the line-height tokens); <code>[UD-002]</code> in <code>apps/web/test/styles/bodyLineHeight.test.ts</code>;
+<code>[UD-004]</code> and <code>[UD-012]</code> in <code>apps/web/test/styles/focusRing.test.ts</code>; the title rule under <code>[DOC-006]</code> in
+<code>tools/doc-lint/test/docLint.code.test.mjs</code> and its reader under <code>[DOC-004]</code> in
+<code>tools/spec-trace/test/testTitles.test.mjs</code>; <code>[DOC-001]</code> in
 <code>tools/doc-lint/test/docLint.headers.test.mjs</code> (a settings file and a <code>deploy/</code> script without a header).</li>
 </ul>
 <h3 id="decisions--d-213--step-100-a-test-waits-for-what-it-needs-and-a-wait-for-nothing-happened-is-fenced-nfr-004-ud-030" tabindex="-1">D-213 · Step 100: a test waits for what it needs, and a wait for «nothing happened» is fenced (NFR-004, UD-030)</h3>
@@ -19463,11 +19482,14 @@ accessibility issue form offers one choice per row of that table and a test hold
 GitHub while waiting for the first page inside the mock Canvas&#39;s frame, and passed when run again. GitHub&#39;s logs
 held no refused request and no console error, so they could not say where the launch stopped: at the login
 request, at Canvas&#39;s answer, at the launch&#39;s storage messages or at the page itself.</li>
-<li><strong>Decision:</strong> when a step of such a flow fails, the test&#39;s message holds every request of the launch with the
-unanswered ones marked, the mock Canvas&#39;s refusals, what each frame showed (host and path, the heading, the
-first words) and which storage messages arrived. The test also writes a screenshot and the server&#39;s last 80
-log lines to <code>apps/server/var/e2e-artifacts/</code>, and GitHub&#39;s end-to-end part keeps that folder for 14 days when
-the part fails. <code>archiveInCanvas</code> uses the recorder the picker test uses.</li>
+<li><strong>Decision:</strong> when a step of such a flow fails, the test&#39;s message holds the flow&#39;s requests (every one still
+without an answer, marked, and the last 60 answered ones), the mock Canvas&#39;s refusals, what each frame showed
+as the test&#39;s browser driver read it (host and path, the heading, the first words), the browser&#39;s own list of
+its pages and of the frames it runs apart from their page, and which storage messages arrived. The driver&#39;s
+reading and the browser&#39;s list are kept side by side because a failure can lie between them: the page is drawn
+and the driver cannot read it. The test also writes a screenshot and the server&#39;s last 80 log lines to
+<code>apps/server/var/e2e-artifacts/</code>, and GitHub&#39;s end-to-end part keeps that folder for 14 days when the part
+fails. <code>archiveInCanvas</code> uses the recorder the picker test uses.</li>
 <li><strong>Rejected:</strong> a retry of the launch inside the test (the fault would pass unseen); Playwright&#39;s trace of every
 run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub&#39;s Postgres
 service (a service container takes no start-up options there).</li>
@@ -19478,9 +19500,10 @@ the action and commit the accessibility report&#39;s step uses, and needs no new
 Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
 also pass the server&#39;s log.</li>
 <li><strong>Test:</strong> <code>[NFR-004]</code> in <code>apps/server/test/support/flowRecorder.browser.test.ts</code> (unanswered requests marked,
-tokens removed, the files written) and <code>canvasFrameFacts.browser.test.ts</code> (the frame facts);
-<code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
-<code>tools/doc-lint/test/ciGateParts.test.mjs</code> that the upload step runs in the end-to-end part only.</li>
+tokens removed, the files written) and <code>canvasFrameFacts.browser.test.ts</code> (the frame facts and the browser&#39;s
+own list); <code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
+an <code>[NFR-004]</code> test in <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds the upload step: in the end-to-end part
+only, on failure only, after the end-to-end run, kept 14 days.</li>
 </ul>
 
 </section>

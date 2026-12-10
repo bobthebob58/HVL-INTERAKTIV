@@ -48,7 +48,8 @@ async function play(
   // the activity's constructor has run to its end or failed, so a crash shows at once, as in probe P3's player.
   await page.waitForSelector('.h5p-content.h5p-initialized', { timeout: 60_000 });
   await page.waitForLoadState('networkidle');
-  // WHY: absence: an error the player raises after its requests have settled (a timer) must still be reported.
+  // WHY: absence. `networkidle` means only that no request was open for half a second; an error the player raises
+  // after that (from a timer) must still be reported, and only waiting shows that none comes.
   await page.waitForTimeout(LATE_ERROR_WINDOW_MS);
   collector.stop();
   const problems = collector.problems;

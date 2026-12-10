@@ -2,10 +2,10 @@
  * pageProblems — collects what goes wrong on a page in Chromium for the browser tests that require a page without
  * errors: page errors, console errors, answers with an error status and requests that failed.
  *
- * Why: several tests open an H5P player or editor page and fail on any problem the browser reports. Each kept its own
- *      listeners, and some missed failed requests or error answers. One collector makes "no errors on the page" mean
- *      the same in every test, and its `stop()` ends the listening at a point the test chooses, so what a closing
- *      page cancels is not counted (D-213).
+ * Why: several tests open an H5P player or editor page and fail on any problem the browser reports. One collector
+ *      makes "no errors on the page" mean the same in every test: failed requests and error answers count as well
+ *      as script errors. Its `stop()` ends the listening at a point the test chooses, so what a closing page cancels
+ *      is not counted (D-213).
  * Spec: H5P-001, H5P-002, PED-010
  * Invariants:
  *   - A console message counts only when `isPageError` says it is an error of the page (./browserConsole.ts).
@@ -13,9 +13,8 @@
  *   - An answer counts when its status is 400 or higher; a request counts when Chromium reports it failed.
  *   - After `stop()` nothing more is added.
  * Collaborators: ./browserConsole.ts, playwright-core (`Page` events).
- * Tests: used by apps/server/test/h5p/realTypes.browser.int.test.ts, apps/server/test/h5p/editorPage.browser.int.test.ts,
- *   apps/server/test/h5p/editorQuotedText.browser.int.test.ts and
- *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts.
+ * Tests: used by apps/server/test/h5p/realTypes.browser.int.test.ts, apps/server/test/h5p/editorPage.browser.int.test.ts
+ *   and apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts.
  */
 import type { ConsoleMessage, Page, Request, Response } from 'playwright-core';
 import { isPageError } from './browserConsole.js';

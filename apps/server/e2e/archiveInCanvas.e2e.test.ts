@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import type { Browser, Frame, Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CANVAS_USERS, type LaunchSpec } from '../../../tools/mock-platform/mockPlatform.mjs';
-import { canvasFrameFacts, frameAddress } from '../test/support/canvasFrameFacts.js';
+import { browserTargets, canvasFrameFacts, frameAddress } from '../test/support/canvasFrameFacts.js';
 import { recordFlow, redactTokens, type FlowRecord } from '../test/support/flowRecorder.js';
 import { openRealWebApp, type BrowserStorage, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
@@ -80,7 +80,10 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     const context = await browser.newContext(storage ? { storageState: storage } : {});
     const page = await context.newPage();
     const flow: FlowRecord = await recordFlow(page, app.base, { serverLogs: app.tb.logs });
-    const facts = async () => ({ frames: await canvasFrameFacts(page) });
+    const facts = async () => ({
+      frames: await canvasFrameFacts(page),
+      browserLists: await browserTargets(page),
+    });
     return { context, page, flow, facts };
   };
   const state = () => app.tb.db.h5PUserData.findMany({ where: { contentId, dataType: 'state' } });

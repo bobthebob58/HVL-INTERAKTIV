@@ -73,6 +73,34 @@ describe('[DOC-004] which test titles count', () => {
     expect(running(source)).toEqual(['[TST-001] inner']);
   });
 
+  it('[DOC-004] reads describe.shuffle.skip as a skipped group', () => {
+    const source = `describe.shuffle.skip('g', () => { ${testCall('it', '[TST-001] x')} });\n`;
+    expect(testTitles(source).map(({ fn, title, active }) => ({ fn, title, active }))).toEqual([
+      { fn: 'describe', title: 'g', active: false },
+      { fn: 'it', title: '[TST-001] x', active: false },
+    ]);
+  });
+
+  it('[DOC-004] reads test.describe.skip and test.suite.skip as skipped groups', () => {
+    // Arrange
+    const inner = testCall('it', '[TST-002] inner');
+    const source =
+      `test.describe.skip('g', () => { ${inner} });\n` +
+      `test.suite.skip('h', () => { ${inner} });\n` +
+      `test.describe('runs', () => { ${testCall('it', '[TST-001] inner')} });\n`;
+    // Act and assert
+    expect(
+      testTitles(source)
+        .filter((t) => t.fn === 'describe')
+        .map((t) => [t.title, t.active]),
+    ).toEqual([
+      ['g', false],
+      ['h', false],
+      ['runs', true],
+    ]);
+    expect(running(source)).toEqual(['[TST-001] inner']);
+  });
+
   it('[DOC-004] keeps offsets when blanking, and reads only the opening ID group', () => {
     const source = "it('a(b', () => {}); // (\n/* ) */ const x = `${'('}`;\n";
     expect(blankLiterals(source).code).toHaveLength(source.length);

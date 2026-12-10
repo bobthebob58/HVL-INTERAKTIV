@@ -10,6 +10,7 @@
 import { join } from 'node:path';
 import type { Browser } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { builtEditor } from '../learningDesign/patterns/skeletonCreationSettling.js';
 import { describeWithBrowser } from '../support/browser.js';
 import { closeLoopbackServers, listenOnLoopback } from '../support/loopbackServers.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
@@ -70,11 +71,12 @@ describeWithServices('the editor’s own UI state in the browser', () => {
         await expect.poll(() => editor.locator('[inert]').count()).toBe(0);
         // WHY: H5P asks the server for the tour's flag before it starts the tour, so the awaited answer fences the
         // absence below: once it has arrived, a tour that was coming would show, and "0" cannot pass early (D-213).
+        // Only the question (a GET) counts: the click above stores the flag with a POST to the same address, and
+        // that answer may still be on its way when the wait starts.
         const tourFlag = page.waitForResponse(
-          (response) => TOUR_FLAG_REQUEST.test(new URL(response.url()).pathname),
-          {
-            timeout: 60_000,
-          },
+          (response) =>
+            response.request().method() === 'GET' && TOUR_FLAG_REQUEST.test(new URL(response.url()).pathname),
+          { timeout: 60_000 },
         );
         // Act
         await page.reload();
@@ -94,8 +96,9 @@ describeWithServices('the editor’s own UI state in the browser', () => {
           const page = await context.newPage();
           // Act
           await page.goto(`${base}/h5p/edit/${ids[type] ?? ''}`);
-          const editor = page.frameLocator('iframe.h5p-editor-iframe');
-          await editor.locator('.has-important-description').first().waitFor({ timeout: 60_000 });
+          // WHY: the fields are counted once the whole form is built; a count taken when the first one shows could
+          // miss a field H5P adds later, and "every description" would then mean fewer (D-213).
+          const editor = await builtEditor(page);
           // Assert: each description opens once the server's answer to its flag has arrived
           const described = await editor.locator('.has-important-description').count();
           expect(described).toBeGreaterThan(0);

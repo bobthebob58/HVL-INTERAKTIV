@@ -15,8 +15,9 @@
  *   apps/server/h5p/editor/scripts/h5peditor.js (the loading state it reads).
  * Tests: apps/server/test/learningDesign/patterns/skeletonCreation.browser.int.test.ts,
  *   apps/server/test/learningDesign/patterns/placeholderMarker.browser.int.test.ts; also used by
- *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts,
- *   apps/server/e2e/support/portalFrames.ts and apps/server/a11y/support/pages.ts
+ *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts, the browser tests of the real
+ *   types and of the editor in apps/server/test/h5p/ (realTypes, editorPage, editorQuotedText, editorBlockedSave,
+ *   branchingTour), apps/server/e2e/support/portalFrames.ts and apps/server/a11y/support/pages.ts
  */
 import type { Frame, Page } from 'playwright-core';
 import { expect } from 'vitest';

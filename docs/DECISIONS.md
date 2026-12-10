@@ -10196,16 +10196,25 @@ loading of one spec per session are kept.
   `deploy/` were held to neither rule; the lint settings file had grown to 267 lines. Today's code keeps all six
   rules, so the step adds checks and changes nothing a user meets.
 - **Decision:**
-  1. The locale check (`locale-parity`, DOC-009) also refuses a text that is empty or only white space, in every
-     `locales` folder and in all three languages.
-  2. The lint's colour ban also reads a colour after `[`, the form Tailwind's own-value classes take, and a new
-     ban refuses the classes `uppercase` and `text-justify` wherever the colour ban applies (UD-001, UD-002).
+  1. The locale check (`locale-parity`, DOC-009) also refuses a text that is empty, only white space or only
+     characters that show nothing (zero-width), and an empty list or group in a text's place, in every `locales`
+     folder and in all three languages.
+  2. The lint's colour ban also reads a colour after `[` or `_`, the forms Tailwind's own-value classes take
+     (`text-[#ff9e1b]`, `shadow-[0_0_0_3px_#ff9e1b]`). A new ban refuses the classes `uppercase` and
+     `text-justify` wherever the colour ban applies, also behind a variant (`md:uppercase`), with the important
+     mark (`!uppercase`) and written as a property (`[text-transform:uppercase]`, `[text-align:justify]`)
+     (UD-001, UD-002).
   3. A test holds the web app's `:focus-visible` rule to the three focus tokens, the white tone among them, and
-     to the wider outline in forced-colours mode (UD-004, UD-012). Another holds the body and H5P line-height
-     tokens to 1.5 or more (UD-002).
+     to the wider outline in forced-colours mode; no other `:focus-visible` rule of the stylesheet may take the
+     outline or the shadow away (UD-004, UD-012). Two tests hold the line height: the body and H5P tokens are 1.5
+     or more, and the web app's `body` rule uses the body token, with no rule for `body`, `html`, `p` or `:root`
+     under 1.5 (UD-002). A tighter line height set on one element by a class or an inline style is not read by
+     these tests; that stays with review.
   4. The title rule holds for every running test: its title starts with a requirement ID in brackets or with
      `upstream pin: ` (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
-     a call on a variable named `test` for a test.
+     a call on a variable named `test` for a test, and reads vitest's `shuffle` modifier and the group forms
+     `test.describe` and `test.suite`. It reads a title written as a string or a template literal; a title built
+     from a variable or a call is not read.
   5. The checker reads `deploy/` and the settings files at the repository's top (`<name>.config.<ext>`) as it
      reads the other source folders. The lint settings file is split so that it keeps the 200-line rule: the bans
      it applies sit in `tools/lint-config/restrictedSyntax.mjs`, a folder the code owners file covers as it covers
@@ -10218,9 +10227,11 @@ loading of one spec per session are kept.
 - **Consequences:** a pull request that breaks one of the six rules fails `npm run doc:lint`, `npm run lint` or a
   unit test here and on GitHub. A new script under `deploy/` needs a header from its first commit.
 - **Test:** `[DOC-009]` in `tools/doc-lint/test/docLint.repo.test.mjs` (an empty value); `[UD-001]` and `[UD-002]`
-  in `packages/design-tokens/test/styleRules.test.ts` (the lint on samples) and `buildTokens.test.ts` (the line
-  heights); `[UD-004]` and `[UD-012]` in `apps/web/test/styles/focusRing.test.ts`; `[DOC-004]` in
-  `tools/doc-lint/test/docLint.code.test.mjs` and `tools/spec-trace/test/testTitles.test.mjs`; `[DOC-001]` in
+  in `packages/design-tokens/test/styleRules.test.ts` and `tailwindClassForms.test.ts` (the lint on samples) and
+  `buildTokens.test.ts` (the line-height tokens); `[UD-002]` in `apps/web/test/styles/bodyLineHeight.test.ts`;
+  `[UD-004]` and `[UD-012]` in `apps/web/test/styles/focusRing.test.ts`; the title rule under `[DOC-006]` in
+  `tools/doc-lint/test/docLint.code.test.mjs` and its reader under `[DOC-004]` in
+  `tools/spec-trace/test/testTitles.test.mjs`; `[DOC-001]` in
   `tools/doc-lint/test/docLint.headers.test.mjs` (a settings file and a `deploy/` script without a header).
 
 ### D-213 · Step 100: a test waits for what it needs, and a wait for «nothing happened» is fenced (NFR-004, UD-030)
@@ -10258,11 +10269,14 @@ loading of one spec per session are kept.
   GitHub while waiting for the first page inside the mock Canvas's frame, and passed when run again. GitHub's logs
   held no refused request and no console error, so they could not say where the launch stopped: at the login
   request, at Canvas's answer, at the launch's storage messages or at the page itself.
-- **Decision:** when a step of such a flow fails, the test's message holds every request of the launch with the
-  unanswered ones marked, the mock Canvas's refusals, what each frame showed (host and path, the heading, the
-  first words) and which storage messages arrived. The test also writes a screenshot and the server's last 80
-  log lines to `apps/server/var/e2e-artifacts/`, and GitHub's end-to-end part keeps that folder for 14 days when
-  the part fails. `archiveInCanvas` uses the recorder the picker test uses.
+- **Decision:** when a step of such a flow fails, the test's message holds the flow's requests (every one still
+  without an answer, marked, and the last 60 answered ones), the mock Canvas's refusals, what each frame showed
+  as the test's browser driver read it (host and path, the heading, the first words), the browser's own list of
+  its pages and of the frames it runs apart from their page, and which storage messages arrived. The driver's
+  reading and the browser's list are kept side by side because a failure can lie between them: the page is drawn
+  and the driver cannot read it. The test also writes a screenshot and the server's last 80 log lines to
+  `apps/server/var/e2e-artifacts/`, and GitHub's end-to-end part keeps that folder for 14 days when the part
+  fails. `archiveInCanvas` uses the recorder the picker test uses.
 - **Rejected:** a retry of the launch inside the test (the fault would pass unseen); Playwright's trace of every
   run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub's Postgres
   service (a service container takes no start-up options there).
@@ -10273,6 +10287,7 @@ loading of one spec per session are kept.
   Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
   also pass the server's log.
 - **Test:** `[NFR-004]` in `apps/server/test/support/flowRecorder.browser.test.ts` (unanswered requests marked,
-  tokens removed, the files written) and `canvasFrameFacts.browser.test.ts` (the frame facts);
-  `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
-  `tools/doc-lint/test/ciGateParts.test.mjs` that the upload step runs in the end-to-end part only.
+  tokens removed, the files written) and `canvasFrameFacts.browser.test.ts` (the frame facts and the browser's
+  own list); `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
+  an `[NFR-004]` test in `tools/doc-lint/test/ciGateParts.test.mjs` holds the upload step: in the end-to-end part
+  only, on failure only, after the end-to-end run, kept 14 days.

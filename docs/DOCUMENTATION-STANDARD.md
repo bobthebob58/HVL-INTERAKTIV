@@ -129,7 +129,8 @@ complete tour of the security-relevant lines.
   bug in an upstream library passes while the upstream code is unsafe, so it proves nothing: its title starts
   with `upstream pin: ` instead, and its `describe` title and module header name the requirement the
   workaround protects. *Checked by:* `npm run doc:lint` (`test-readability`), which reads every running title and
-  names the line of one that starts with neither (D-212).
+  names the line of one that starts with neither (D-212). It reads a title written as a string or a template
+  literal; a title built from a variable or a call is not read, so write titles as literals.
 - `node tools/spec-trace/specTrace.mjs` (`npm run spec:trace`) regenerates
   `docs/TRACEABILITY.md`. With `--check` it fails CI on: duplicate IDs, references to unknown IDs,
   and **MUST** requirements of completed sessions that have no test reference.
@@ -176,7 +177,8 @@ variable and pointing to `.env.example`.
 - **No user-facing string is hard-coded.** UI text lives in `nn`/`nb`/`en` locale files.
   *Checked by:* `eslint-plugin-i18next` (`no-literal-string` in JSX), the key-parity test (`PROD-012`), and
   `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
-  and refuses a text that is empty or only white space in any of them (D-212).
+  and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
+  list or group in a text's place (D-212).
 
 #### DOC-010 · MUST · S1 · Decisions and deviations are logged
 Record a decision in [DECISIONS.md](DECISIONS.md) whenever you: choose between real alternatives,

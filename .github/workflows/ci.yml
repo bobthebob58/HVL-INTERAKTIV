@@ -213,8 +213,9 @@ jobs:
       - name: End-to-end flows in Chromium with third-party cookies blocked (LTI-003, LTI-005, LTI-006, PROD-003, PROD-006, UD-022, D-065)
         if: matrix.part == 'e2e'
         run: npm run test:e2e
-      # WHY: a flow that fails writes a full-page screenshot and the server's last 80 log lines (already redacted) to
-      # apps/server/var/e2e-artifacts/; kept here, a timeout on this runner can be read without a local re-run (D-214).
+      # WHY: a flow that fails writes a full-page screenshot to apps/server/var/e2e-artifacts/, and a flow that hands
+      # the recorder the server's log also its last 80 lines (already redacted); kept here, a timeout on this runner
+      # can be read without a local re-run (D-214).
       - name: Keep the record of a failed end-to-end run
         if: failure() && matrix.part == 'e2e'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

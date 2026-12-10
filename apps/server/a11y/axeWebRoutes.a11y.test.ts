@@ -7,7 +7,8 @@
  * dialog open, and the Canvas page of a student's launch and of a teacher's launch of their own activity, on Spel and
  * on Rediger with its notice. No serious or critical violation besides the recorded H5P upstream problems; lower-impact findings
  * and checks to review are printed. Before each scan of a plain route the page must show its level-1 heading, with
- * no «could not load» alert and, signed in, no sign-in prompt, so a scan never passes on a page without its content.
+ * no «could not load» alert and, signed in, no sign-in prompt and no «authors only» refusal, so a scan never passes on
+ * a page without its content.
  *
  * Spec: UD-030, UD-012, UD-013, UD-011, PROD-011
  */
@@ -24,7 +25,8 @@ import { openView } from './support/views.js';
 
 /**
  * Waits until a plain route shows its content: its level-1 heading, and no «could not load» alert; signed in, also no
- * sign-in prompt. WHY: a page that failed to load its data or lost its session is still a page axe can pass (D-213).
+ * sign-in prompt and no «authors only» refusal. WHY: a page that failed to load its data, lost its session or
+ * refused its reader is still a page axe can pass (D-213).
  */
 async function expectContentShown(page: Page, route: PlainRoute, signedIn: boolean): Promise<void> {
   const key = signedIn && route === '/' ? 'home.welcomeBack' : PLAIN_ROUTE_HEADINGS[route];
@@ -35,8 +37,12 @@ async function expectContentShown(page: Page, route: PlainRoute, signedIn: boole
     await alerts.filter({ hasText: webText('common.loadFailed') }).count(),
     `${route}: load failed`,
   ).toBe(0);
-  if (signedIn)
-    expect(await page.getByText(webText('login.required')).count(), `${route}: signed out`).toBe(0);
+  if (!signedIn) return;
+  expect(await page.getByText(webText('login.required')).count(), `${route}: signed out`).toBe(0);
+  expect(
+    await alerts.filter({ hasText: webText('studio.authorsOnly') }).count(),
+    `${route}: refused as not an author`,
+  ).toBe(0);
 }
 
 describeA11y('[UD-030] axe on the web routes', (env) => {
