@@ -21,7 +21,8 @@
  * Collaborators: ./deepLinkRoutes.ts, ./deepLinkItems.ts, ./noScoreActivities.ts, ../../http/authErrors.ts,
  *   ../../h5p/contentIds.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinkActivities.int.test.ts,
- *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts
+ *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts,
+ *   apps/server/test/lti/deepLinking/deepLinkChoiceGone.int.test.ts
  */
 import { isContentUuid } from '../../h5p/contentIds.js';
 import { authError } from '../../http/authErrors.js';

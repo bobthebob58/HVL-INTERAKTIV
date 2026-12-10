@@ -65,7 +65,7 @@ describe('[PROD-019] a Single Choice Set’s question in the list is judged by t
     expect(page.shown()).toEqual({ heading: 'Ting å sjå på att', lines: [ALL_RIGHT], tasks: [] });
   });
 
-  it('[PROD-019] a statement another type raised is judged by its score, as before', async () => {
+  it('[PROD-019] a statement another type raised is judged by the score in the statement', async () => {
     // Arrange
     const other = { ...setInstance([0, 0]), libraryInfo: { machineName: 'H5P.MultiChoice' } };
     // Act

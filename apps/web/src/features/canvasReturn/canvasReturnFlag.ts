@@ -14,7 +14,8 @@
  *   - A browser that refuses the memory throws on any use of it; the address alone then decides, and nothing fails.
  *     The line keeps itself while the page frame stays (./CanvasReturnLine.tsx), until the next full page load.
  * Collaborators: ./CanvasReturnLine.tsx, apps/server/src/lti/pages/deepLinkCreateBox.ts (the link that sets it).
- * Tests: apps/web/test/features/canvasReturn.test.tsx, apps/server/test/lint/webStorage.test.ts
+ * Tests: apps/web/test/features/canvasReturn.test.tsx, apps/server/test/lint/webStorage.test.ts,
+ *   apps/web/test/features/privacyNoticeTabMemory.test.ts
  */
 
 /** The name the marker is kept under in the tab's memory. */

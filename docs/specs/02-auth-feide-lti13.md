@@ -281,10 +281,12 @@ for `assignment_selection`). Returned resource links always point to `https://in
   `e2e/pickerCreateNew.e2e.test.ts`, from the picker to the signed answer. (a), the content bank, stays with the
   students under D-101.
 - **Amended (D-210):** when the list cannot be updated because the visit from Canvas has ended
-  (401 or 403), the picker says so and stops asking on its own. A chosen activity the author may not place now
-  (archived or handed over after the page was drawn, someone else's, or unknown) is refused with
-  `hvl:deep-link-choice-gone`: 404, the same answer whether the activity exists or not, and no title; the page
-  names the activity from its own list and says to update the list and choose again.
+  (401 or 403), the picker says so and stops asking on its own; a choice that cannot be placed for the same reason
+  gets the same message. A chosen activity the author may not place now (archived or handed over after the page
+  was drawn, someone else's, or unknown) is refused with `hvl:deep-link-choice-gone`: 404, the same answer whether
+  the activity exists or not, and no title; the page names the activity from its own list when one is ticked.
+  Where the page has «Oppdater lista» it says to update the list and choose again, after clearing the choices
+  where several can be ticked; otherwise it says to close the window and open it again from Canvas.
 
 #### LTI-006 · MUST · S3 · Resource-link launch
 `onResourceLink` reads `contentId` from the custom claim. It records or updates an `LtiPlacement`

@@ -159,13 +159,14 @@
       "updatedNew": "The list is updated. New activities are marked “New”.",
       "updated": "The list is updated.",
       "unchanged": "The list is updated. There are no new activities.",
-      "failed": "The list could not be updated. Try again with “Update the list”.",
-      "ended": "The visit from Canvas has ended. Close this window and open it again from Canvas."
+      "failed": "The list could not be updated. Try again with “Update the list”."
     },
+    "visitEnded": "The visit from Canvas has ended. Close this window and open it again from Canvas.",
     "gone": {
       "titled": "The activity “{{title}}” is no longer available.",
       "untitled": "An activity you chose is no longer available.",
       "refresh": "Choose “Update the list” and choose again.",
+      "refreshMultiple": "Clear your choices, choose “Update the list” and choose again.",
       "reopen": "Close this window and open it again from Canvas."
     }
   },

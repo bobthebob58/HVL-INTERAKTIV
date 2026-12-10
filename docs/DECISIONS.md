@@ -10144,23 +10144,33 @@ loading of one spec per session are kept.
   2. The note names the labels of the editor's own text file in nn and nb (the English text is unchanged), and a
      test reads those labels from `content/h5p-tekstar/` so the two cannot drift.
   3. A refused update with 401 or 403 says that the visit from Canvas has ended and that the window is to be
-     closed and opened again from Canvas; every other failure keeps «Prøv igjen».
+     closed and opened again from Canvas; every other failure keeps «Prøv igjen». Placing a choice follows the
+     same rule: before, a placing refused with 401 or 403 also said «Prøv igjen» (found by the review of this
+     step), so every picker page now carries the one text, and the two messages on a page cannot disagree.
   4. A chosen activity the author may not place now (archived or handed over after the page was drawn, someone
      else's, or unknown) is refused with an error of its own, `hvl:deep-link-choice-gone`, still 404 and the same
-     answer whether the activity exists or not. The answer carries the code only, never a title. The page names
-     the activity by the label of its own ticked choice when exactly one is ticked, and says to update the list
-     and choose again; where the picker has no update button, it says to close the window and open it again from
-     Canvas.
+     answer whether the activity exists or not. The answer carries no title; of its body the page reads only the
+     code, beside the status. The page names the activity by the label of its own ticked choice when exactly one
+     is ticked, and says to update the list and choose again; where the picker has no update button, it says to
+     close the window and open it again from Canvas. Where several can be ticked, ticking another activity does
+     not untick the refused one; with several ticked the page cannot tell which one is refused; and an update
+     keeps a ticked activity the list no longer holds. There, where the page has the update button, the advice
+     is to clear the choices, update the list and choose again: the update then leaves out what is no longer
+     offered.
 - **Rejected:** telling the web app the setting through a new route (one sentence is true in both states);
   hiding the help section; removing the tick in the browser (the list holds the newest 200, so the page cannot
-  tell an archived activity from an old one without a new answer from the server, for a rare case).
-- **Consequences:** eight new or changed texts (`help.canvasCreateWhen`; `deepLinkGrading.noScore.noScoring` in
-  nn and nb; `deepLink.refresh.ended`; four `deepLink.gone.*` texts; `error.deepLinkChoiceGone`) and one new
+  tell an archived activity from an old one without a new answer from the server, for a rare case); naming the
+  refused IDs in the answer, so the page could mark the one among several (the error answer has one fixed shape
+  for every refusal, and the advice above gets the teacher there without widening it).
+- **Consequences:** nine new or changed texts (`help.canvasCreateWhen`; `deepLinkGrading.noScore.noScoring` in
+  nn and nb; `deepLink.visitEnded`; five `deepLink.gone.*` texts; `error.deepLinkChoiceGone`) and one new
   error code. After a refused update for an ended visit the page stops asking on its own. No route, status code
-  or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the teacher
-  must choose another before placing again; the message says so.
+  or stored value changes. An update keeps a ticked activity the list no longer holds (D-201), so the refused
+  one must lose its tick before the teacher places again: where one can be chosen, choosing another does that;
+  where several can be ticked, the message says to clear the choices.
 - **Test:** `[PROD-018]` the help page's blocks and texts; `[LTI-012]` the note against the editor's texts;
-  `[LTI-005]` the update script's two messages and the refusal of a choice that is no longer offered.
+  `[LTI-005]` the update script's two messages, the refusal of a choice that is no longer offered, the advice
+  with several ticked and a placing refused with 401 or 403.
 
 ### D-211 · Step 98: the papers and the privacy page say what the browser does with the «came from Canvas» marker (DATA-006; amends D-201)
 - **Context:** D-201, the privacy page (`privacy.staff5`), the header of `canvasReturnFlag.ts`, the DPIA input's

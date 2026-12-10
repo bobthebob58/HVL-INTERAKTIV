@@ -72,10 +72,11 @@ describe('[LTI-005] the «Lag ny aktivitet» box', () => {
       'deepLink.refresh.updated',
       'deepLink.refresh.unchanged',
       'deepLink.refresh.failed',
-      'deepLink.refresh.ended',
+      'deepLink.visitEnded',
       'deepLink.gone.titled',
       'deepLink.gone.untitled',
       'deepLink.gone.refresh',
+      'deepLink.gone.refreshMultiple',
       'deepLink.gone.reopen',
     ] as const;
     // Act and assert

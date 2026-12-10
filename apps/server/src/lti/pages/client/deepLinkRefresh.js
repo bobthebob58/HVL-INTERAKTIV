@@ -115,7 +115,7 @@
       // WHY: once the visit has ended no answer can come, so nothing is asked; a press is told so again (`say`
       //      empties the same message first, so it is read out again).
       if (ended) {
-        if (press) say(data.msgRefreshEnded);
+        if (press) say(data.msgEnded);
         return;
       }
       if (press) {
@@ -142,7 +142,7 @@
           apply(lists.parse(answer, region.id));
         })
         .catch(function () {
-          say(ended ? data.msgRefreshEnded : data.msgRefreshFailed);
+          say(ended ? data.msgEnded : data.msgRefreshFailed);
         })
         .finally(function () {
           busy = false;

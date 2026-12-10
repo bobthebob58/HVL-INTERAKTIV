@@ -159,13 +159,14 @@
       "updatedNew": "Lista er oppdatert. Nye aktivitetar er merkte «Ny».",
       "updated": "Lista er oppdatert.",
       "unchanged": "Lista er oppdatert. Det er ingen nye aktivitetar.",
-      "failed": "Lista kunne ikkje oppdaterast. Prøv igjen med «Oppdater lista».",
-      "ended": "Besøket frå Canvas er avslutta. Lukk dette vindauget og opne det på nytt frå Canvas."
+      "failed": "Lista kunne ikkje oppdaterast. Prøv igjen med «Oppdater lista»."
     },
+    "visitEnded": "Besøket frå Canvas er avslutta. Lukk dette vindauget og opne det på nytt frå Canvas.",
     "gone": {
       "titled": "Aktiviteten «{{title}}» er ikkje lenger tilgjengeleg.",
       "untitled": "Ein aktivitet du har valt, er ikkje lenger tilgjengeleg.",
       "refresh": "Vel «Oppdater lista» og vel på nytt.",
+      "refreshMultiple": "Fjern vala dine, vel «Oppdater lista» og vel på nytt.",
       "reopen": "Lukk dette vindauget og opne det på nytt frå Canvas."
     }
   },

@@ -2,7 +2,7 @@
  * Browser tests for the picker's update when the visit from Canvas has ended (D-210), with the real page, scripts
  * and policy: the list route answers 401 or 403 then, and trying again cannot help. The status says that the visit
  * has ended and that the window is to be opened again from Canvas; the page stops asking on its own; a press of
- * «Oppdater lista» (Update the list) gets the same answer; every other failure keeps «Prøv igjen» (Try again).
+ * «Oppdater lista» (Update the list) gets the same answer; every other failure says «Prøv igjen» (Try again).
  *
  * Spec: LTI-005, UD-013
  */
@@ -14,7 +14,7 @@ import { closeLoopbackServers } from '../../support/loopbackServers.js';
 import { published, startPickerStub, type PickerStubState } from '../../support/pickerRefreshStub.js';
 
 const ACTIVITY_A = published('a1', 'Brøkar');
-const ENDED = t('deepLink.refresh.ended', {}, 'nn');
+const ENDED = t('deepLink.visitEnded', {}, 'nn');
 
 describeWithBrowser(
   '[LTI-005] the picker’s update when the visit from Canvas has ended, in Chromium',

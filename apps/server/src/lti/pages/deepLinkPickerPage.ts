@@ -28,7 +28,9 @@
  *   ./client/deepLinkPicker.js, ./client/deepLinkRefresh.js, ./client/deepLinkListMerge.js, ../../http/pages/htmlPage.ts,
  *   ../../http/pages/helpLink.ts, ../../http/pages/assets/deepLinkCreate.css.
  * Tests: apps/server/test/lti/pages/deepLinkPickerPage.test.ts, apps/server/test/lti/pages/deepLinkPicker.browser.test.ts,
- *   apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts, apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts
+ *   apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts, apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerMessages.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts
  */
 import type { HelpLink } from '../../http/pages/helpLink.js';
 import { htmlPage, markup, type SafeHtml } from '../../http/pages/htmlPage.js';
@@ -104,9 +106,12 @@ function errorSummary(locale: Locale): SafeHtml {
 /**
  * The two messages for a chosen activity that is no longer offered (D-210), with and without its title, which the
  * picker's script takes from the page's own list. They say to update the list only where the box has the button.
+ * WHY: where several can be ticked, ticking another activity does not untick the refused one, and an update keeps
+ *      a ticked activity the list no longer holds; so there the advice starts with clearing the choices.
  */
-function goneTexts(locale: Locale, refresh: boolean): Record<string, string> {
-  const next = t(refresh ? 'deepLink.gone.refresh' : 'deepLink.gone.reopen', {}, locale);
+function goneTexts(locale: Locale, refresh: boolean, multiple: boolean): Record<string, string> {
+  const advice = multiple ? 'deepLink.gone.refreshMultiple' : 'deepLink.gone.refresh';
+  const next = t(refresh ? advice : 'deepLink.gone.reopen', {}, locale);
   return {
     'msg-gone': `${t('deepLink.gone.untitled', {}, locale)} ${next}`,
     'msg-gone-titled': `${t('deepLink.gone.titled', {}, locale)} ${next}`,
@@ -122,7 +127,6 @@ const refreshTexts = (locale: Locale): Record<string, string> => ({
   'msg-updated': t('deepLink.refresh.updated', {}, locale),
   'msg-unchanged': t('deepLink.refresh.unchanged', {}, locale),
   'msg-refresh-failed': t('deepLink.refresh.failed', {}, locale),
-  'msg-refresh-ended': t('deepLink.refresh.ended', {}, locale),
 });
 
 /**
@@ -160,7 +164,9 @@ ${pickerListRegion({ locale, activities, multiple })}
         'msg-sending': t('deepLink.sending', {}, locale),
         'msg-none': t('deepLink.noneChosen', {}, locale),
         'msg-failed': t('deepLink.failed', {}, locale),
-        ...goneTexts(locale, !!create),
+        // WHY: placing a choice and updating the list can both meet a visit that has ended (401 or 403).
+        'msg-ended': t('deepLink.visitEnded', {}, locale),
+        ...goneTexts(locale, !!create, multiple),
         ...(create ? refreshTexts(locale) : {}),
       },
     },

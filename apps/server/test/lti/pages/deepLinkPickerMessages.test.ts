@@ -1,6 +1,7 @@
 /**
  * Unit tests for the texts the Deep Linking picker hands its scripts for two refusals: a chosen activity that is no
- * longer offered (with or without its title, and with the advice that fits the page) and a visit that has ended.
+ * longer offered (with or without its title, and with the advice that fits the page) and a visit that has ended,
+ * which every picker page gets because placing a choice can meet it too.
  *
  * Spec: LTI-005
  */
@@ -45,15 +46,34 @@ describe('[LTI-005] the picker’s texts for refusals its scripts show', () => {
   );
 
   it.each(LOCALES)(
-    '[LTI-005] in %s, hands the update script the text for a visit that has ended',
+    '[LTI-005] in %s, where several can be ticked the advice starts with clearing the choices',
+    (locale) => {
+      // WHY: an update keeps a ticked activity the list no longer holds, and ticking another does not untick it.
+      // Act
+      const several = goneOf(page({ create, locale, multiple: true }));
+      const one = goneOf(page({ create, locale }));
+      // Assert
+      const cleared = t('deepLink.gone.refreshMultiple', {}, locale);
+      const plain = t('deepLink.gone.refresh', {}, locale);
+      expect(several.untitled).toBe(`${t('deepLink.gone.untitled', {}, locale)} ${cleared}`);
+      expect(several.titled).toBe(`${t('deepLink.gone.titled', {}, locale)} ${cleared}`);
+      expect(one.titled).toBe(`${t('deepLink.gone.titled', {}, locale)} ${plain}`);
+      expect(cleared).toContain(t('deepLink.create.refresh', {}, locale));
+      expect(cleared).not.toBe(plain);
+    },
+  );
+
+  it.each(LOCALES)(
+    '[LTI-005] in %s, every picker page hands its scripts the text for a visit that has ended',
     (locale) => {
       // Act
-      const html = page({ create, locale });
+      const pages = [page({ create, locale }), page({ locale })];
       // Assert
-      expect(html).toContain(`data-msg-refresh-ended="${t('deepLink.refresh.ended', {}, locale)}"`);
-      expect(t('deepLink.refresh.ended', {}, locale)).toMatch(/Canvas/);
-      expect(t('deepLink.refresh.ended', {}, locale)).not.toBe(t('deepLink.refresh.failed', {}, locale));
-      expect(page({ locale })).not.toContain('data-msg-refresh-ended');
+      const ended = t('deepLink.visitEnded', {}, locale);
+      for (const html of pages) expect(html).toContain(`data-msg-ended="${ended}"`);
+      expect(ended).toMatch(/Canvas/);
+      expect(ended).not.toBe(t('deepLink.refresh.failed', {}, locale));
+      expect(ended).not.toBe(t('deepLink.failed', {}, locale));
     },
   );
 });
