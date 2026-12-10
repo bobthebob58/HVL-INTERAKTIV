@@ -20,6 +20,7 @@ import {
 import { describeWithServices } from '../support/services.js';
 import { collectPageProblems } from '../support/pageProblems.js';
 import { LATE_ERROR_WINDOW_MS } from '../learningDesign/patterns/skeletonCreationSettling.js';
+import { recordXapiBatches } from './support/xapiBridgeEndpoint.js';
 
 describeWithServices('real H5P content types', () => {
   describeWithRealPackages('[H5P-002] the real content types', () => {
@@ -29,6 +30,10 @@ describeWithServices('real H5P content types', () => {
     let examples: (PackageExample & { contentId: string })[];
     beforeAll(async () => {
       tb = await openHttpTestbed([], { seedFrom: REAL_PACKAGES_DIR });
+      // WHY: a learner's page sends its results on a two-second tick (the xAPI bridge), and this testbed has no
+      // route for them. Without an endpoint the play test below would pass or fail by whether a page closed before
+      // that tick: the unanswered send is an error answer on the page (D-213).
+      recordXapiBatches({ tb });
       const author = await tb.actor('author');
       learner = await tb.actor('learner');
       examples = [];

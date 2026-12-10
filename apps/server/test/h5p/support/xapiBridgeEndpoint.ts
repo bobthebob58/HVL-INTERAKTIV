@@ -14,7 +14,7 @@
  *     ours embeds this way, so the server's policy allows no inline script (D-140); a page that did would have to
  *     allow that script. Scripts, the integration and every other header stay as the server sent them.
  * Collaborators: ../../support/realTypesPlayer.ts, ../../support/httpTestbed.ts, playwright-core.
- * Tests: ../xapiBridge.browser.int.test.ts
+ * Tests: ../xapiBridge.browser.int.test.ts; ../realTypes.browser.int.test.ts uses the endpoint alone
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -47,10 +47,10 @@ export interface ReceivedBatch {
 
 /**
  * Adds the recording endpoint to the server's app.
- * @param server - From `openRealTypesServer`, listening.
+ * @param server - From `openRealTypesServer`, or any holder of a testbed; it may already be listening.
  * @returns The list the endpoint appends to, in arrival order.
  */
-export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
+export function recordXapiBatches(server: Pick<RealTypesServer, 'tb'>): ReceivedBatch[] {
   const received: ReceivedBatch[] = [];
   server.tb.app.post('/api/h5p/xapi', express.json({ limit: '64kb' }), (req, res) => {
     const header = (name: string) => (typeof req.headers[name] === 'string' ? req.headers[name] : undefined);
