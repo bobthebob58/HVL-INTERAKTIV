@@ -80,6 +80,8 @@ describeWithBrowser('[NFR-004] the facts of a Canvas page’s frames', (browser)
       `${host}/storage`,
     ]);
     expect(facts.map((frame) => frame.readyState)).toEqual(['complete', 'complete', 'complete']);
+    expect(facts.map((frame) => frame.visibility)).toEqual(['visible', 'visible', 'visible']);
+    expect(facts.map((frame) => typeof frame.focused)).toEqual(['boolean', 'boolean', 'boolean']);
     expect(facts[0]).toMatchObject({ detached: false, h1: 'Veke 49', mockError: 'Launch refused' });
     expect(facts[1]?.h1).toBe('Feil ltik=[redacted]');
     expect(facts[1]?.text).toContain('Token [redacted JWT] her.');

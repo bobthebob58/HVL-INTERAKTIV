@@ -38,7 +38,7 @@ const originAndPath = (url: string): string => {
 
 /** The requests of a flow, as {@link trackRequests} keeps them. */
 export interface FlowRequests {
-  /** Requests to the tool, as `<method> <path>`. */
+  /** Requests to the tool, as `<method> <path>`, redacted. */
   readonly requests: readonly string[];
   /** Refusals (status 400 or above) and failed requests from any origin but the tool's, as `<status> <origin><path>`. */
   readonly platformFailed: readonly string[];
@@ -79,7 +79,7 @@ export function trackRequests(
   };
   page.on('request', (r) => {
     if (!web(r.url())) return;
-    if (fromTool(r.url())) requests.push(`${r.method()} ${pathOnly(r.url())}`);
+    if (fromTool(r.url())) requests.push(redact(`${r.method()} ${pathOnly(r.url())}`));
     followed.set(r, { label: redact(`${r.method()} ${place(r.url())}`) });
   });
   page.on('response', (r) => {

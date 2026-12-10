@@ -1,7 +1,7 @@
 /**
  * Browser tests of what the flow record (./flowRecorder.ts) tells about a failed flow: the requests still waiting
  * for an answer, the refusals from an origin that is not the tool's, and the screenshot and server log lines a failed
- * step keeps. Two small local sites stand in for the tool and the platform.
+ * step keeps (one screenshot per open tab). Two small local sites stand in for the tool and the platform.
  *
  * Spec: NFR-004, DATA-009
  */
@@ -99,6 +99,42 @@ describeWithBrowser('[NFR-004] the flow record of requests and of a failed step'
     expect(log).toContain('"msg":"line 20"');
     expect(log).not.toContain('"msg":"line 19"');
     expect(log).toContain('Bearer [redacted]');
+  });
+
+  it('[NFR-004] a failed run pictures every open tab of the flow, the flow’s own page first', async () => {
+    // Arrange: the flow's page and a second tab the flow opened
+    const folder = await mkdtemp(join(tmpdir(), 'flow-tabs-'));
+    const context = await browser().newContext();
+    const page = await context.newPage();
+    const flow = await recordFlow(page, tool.origin, { artifactDir: folder });
+    await page.goto(`${tool.origin}/start`);
+    await (await context.newPage()).goto(`${tool.origin}/second`);
+    // Act
+    const failure = await flow
+      .run(async () => {
+        flow.step = 'second tab';
+        throw new Error('the list never changed');
+      })
+      .catch((error: unknown) => error as Error);
+    await context.close();
+    const files = (await readdir(folder)).sort();
+    await rm(folder, { recursive: true, force: true });
+    // Assert
+    expect(files).toHaveLength(2);
+    expect(files[1]).toBe(files[0]!.replace(/-tab2\.png$/, '.png'));
+    expect(files[0]).toMatch(/-tab2\.png$/);
+    for (const file of files) expect(failure.message).toContain(file);
+  });
+
+  it('[DATA-009] the list of the tool’s requests holds no token that travels in a path', async () => {
+    // Arrange
+    const page = await browser().newPage();
+    const flow = await recordFlow(page, tool.origin);
+    // Act: an address that carries a JWT-shaped value as a path segment
+    await page.goto(`${tool.origin}/launch/${FAKE_LTIK}`);
+    await page.close();
+    // Assert
+    expect(flow.requests).toEqual(['GET /launch/[redacted JWT]']);
   });
 
   it('[NFR-004] a screenshot that cannot be taken is named in the message, which keeps the step’s error', async () => {

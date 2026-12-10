@@ -10239,8 +10239,8 @@ loading of one spec per session are kept.
   second reader tried to refute each finding. Confirmed: three shared helpers sleep a fixed time (the editor's
   frame, the Branching Scenario tour, the roster count); the plain accessibility scans never check that the page
   showed its content; nine tests assert less than their title says or give «nothing happened» a short fixed time;
-  the recorder of the xAPI bridge's browser tests counts a request the browser cancelled as a delivery, which
-  fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
+  the recorder of the xAPI bridge's browser tests counts a request whose connection had closed before the server
+  read it as a delivery, which fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
   a fixed wait fails a sound product, or passes a broken one.
 - **Decision:**
   1. A test waits for the condition it needs: the editor's own count of what is loading, the server's answer, a
@@ -10271,10 +10271,12 @@ loading of one spec per session are kept.
   request, at Canvas's answer, at the launch's storage messages or at the page itself.
 - **Decision:** when a step of such a flow fails, the test's message holds the flow's requests (every one still
   without an answer, marked, and the last 60 answered ones), the mock Canvas's refusals, what each frame showed
-  as the test's browser driver read it (host and path, the heading, the first words), the browser's own list of
-  its pages and of the frames it runs apart from their page, and which storage messages arrived. The driver's
-  reading and the browser's list are kept side by side because a failure can lie between them: the page is drawn
-  and the driver cannot read it. The test also writes a screenshot and the server's last 80 log lines to
+  as the test's browser driver read it (host and path, the heading, the first words, and whether the frame counts
+  itself as visible and focused), the browser's own list of its pages and of the frames it runs apart from their
+  page, and which storage messages arrived. The driver's reading and the browser's list are kept side by side
+  because a failure can lie between them: the page is drawn and the driver cannot read it. Visibility and focus
+  are kept because the picker updates its list when its tab comes back, and learns that from those two alone. The
+  test also writes a screenshot of each open tab and the server's last 80 log lines to
   `apps/server/var/e2e-artifacts/`, and GitHub's end-to-end part keeps that folder for 14 days when the part
   fails. `archiveInCanvas` uses the recorder the picker test uses.
 - **Rejected:** a retry of the launch inside the test (the fault would pass unseen); Playwright's trace of every
@@ -10284,10 +10286,10 @@ loading of one spec per session are kept.
   own logger has already cleaned, and addresses with tokens removed (`redactTokens`). The kept files can be read
   by whoever can read the repository's Actions runs, and GitHub deletes them after 14 days. The upload step uses
   the action and commit the accessibility report's step uses, and needs no new permission.
-  Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
+  Every end-to-end flow that runs through the recorder writes the screenshots when it fails; the two flows above
   also pass the server's log.
-- **Test:** `[NFR-004]` in `apps/server/test/support/flowRecorder.browser.test.ts` (unanswered requests marked,
-  tokens removed, the files written) and `canvasFrameFacts.browser.test.ts` (the frame facts and the browser's
-  own list); `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
+- **Test:** `[NFR-004]` and `[DATA-009]` in `apps/server/test/support/flowRecorder.browser.test.ts` (unanswered
+  requests marked, tokens removed, the files written, one picture per open tab) and
+  `canvasFrameFacts.browser.test.ts` (the frame facts and the browser's own list); `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
   an `[NFR-004]` test in `tools/doc-lint/test/ciGateParts.test.mjs` holds the upload step: in the end-to-end part
   only, on failure only, after the end-to-end run, kept 14 days.

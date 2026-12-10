@@ -40,7 +40,7 @@ export interface ReceivedBatch {
   /** The `x-test-actor` header, or else the cookie of that name: whose page sent it. */
   readonly actor: string;
   readonly headers: Record<string, string | undefined>;
-  /** True when the browser cancelled the request before its body was read; `body` is then undefined. */
+  /** True when the request's connection had closed before the server read its JSON body; `body` is then undefined. */
   readonly aborted: boolean;
   readonly body: { contentId: string; contentVersion: number; statements: SentItem[] } | undefined;
 }
@@ -55,6 +55,7 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
   server.tb.app.post('/api/h5p/xapi', express.json({ limit: '64kb' }), (req, res) => {
     const header = (name: string) => (typeof req.headers[name] === 'string' ? req.headers[name] : undefined);
     const cookie = new RegExp(`(?:^|; )${ACTOR_COOKIE}=([^;]+)`).exec(header('cookie') ?? '')?.[1];
+    const isJson = /^application\/json\b/i.test(header('content-type') ?? '');
     received.push({
       actor: header('x-test-actor') ?? cookie ?? '',
       headers: {
@@ -62,12 +63,13 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
         csrf: header('x-csrf-token'),
         contentType: header('content-type'),
       },
-      // WHY: body-parser leaves the body undefined without reading it when the request has already ended, as one
-      // the browser cancelled (a keepalive flush of a page being left) has: its socket is then destroyed and no longer
-      // readable. A live request without a JSON body (no content, another content type) also has no body, but its
-      // socket is still open, so it is not marked and itemsFrom refuses it. `req.complete` tells neither case apart:
-      // body-parser does not read a body it skips.
-      aborted: req.body === undefined && (req.destroyed || !req.socket?.readable),
+      // WHY: body-parser reads no body from a request whose connection has already closed, so `body` is undefined
+      // although the browser sent the batch whole (`req.complete` is true, so that flag cannot tell the cases
+      // apart). It happens when the server comes to the request late and the page that sent it is gone; the bridge
+      // sends those statements again, and the tests count statements, not requests. A request on an open
+      // connection without a JSON body, or one that does not say it is JSON, is a sender's fault: it is not marked,
+      // and itemsFrom refuses it.
+      aborted: req.body === undefined && isJson && (req.destroyed || !req.socket?.readable),
       body: req.body as ReceivedBatch['body'],
     });
     res.status(202).end();
@@ -76,7 +78,7 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
 }
 
 /**
- * The items one person's pages sent, in arrival order; a request the browser cancelled carries none.
+ * The items one person's pages sent, in arrival order; a request whose connection had closed carries none.
  * @param received - From `recordXapiBatches`.
  * @param actor - The test person.
  * @returns Every item of every batch from that person.

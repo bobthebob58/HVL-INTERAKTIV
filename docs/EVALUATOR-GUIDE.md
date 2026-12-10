@@ -333,9 +333,10 @@ with its reason beside it.
 **The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow fails, the test's message
 lists the flow's requests: every one still without an answer, marked, and the last 60 answered ones. The two flows
 that run inside the mock Canvas's frame (`pickerCreateNew`, `archiveInCanvas`) add what each frame was showing as
-the test's browser driver read it, the browser's own list of its pages and frames, and which of the launch's storage
-messages arrived. The test also writes a screenshot, and for the flows that pass the server's log, its last 80
-lines, to `apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
+the test's browser driver read it (with whether the frame counted itself as visible and focused), the browser's own
+list of its pages and frames, and which of the launch's storage messages arrived. The test also writes a screenshot
+of each open tab, and for the flows that pass the server's log, its last 80 lines, to
+`apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:
 the mock platform's made-up users, log lines the server's logger has already cleaned, and addresses with tokens
 removed.

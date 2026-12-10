@@ -8028,9 +8028,10 @@ with its reason beside it.</p>
 <p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow fails, the test&#39;s message
 lists the flow&#39;s requests: every one still without an answer, marked, and the last 60 answered ones. The two flows
 that run inside the mock Canvas&#39;s frame (<code>pickerCreateNew</code>, <code>archiveInCanvas</code>) add what each frame was showing as
-the test&#39;s browser driver read it, the browser&#39;s own list of its pages and frames, and which of the launch&#39;s storage
-messages arrived. The test also writes a screenshot, and for the flows that pass the server&#39;s log, its last 80
-lines, to <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
+the test&#39;s browser driver read it (with whether the frame counted itself as visible and focused), the browser&#39;s own
+list of its pages and frames, and which of the launch&#39;s storage messages arrived. The test also writes a screenshot
+of each open tab, and for the flows that pass the server&#39;s log, its last 80 lines, to
+<code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then <code>e2e-artifacts</code>. The files hold test data only:
 the mock platform&#39;s made-up users, log lines the server&#39;s logger has already cleaned, and addresses with tokens
 removed.</p>
@@ -19449,8 +19450,8 @@ in <code>packages/design-tokens/test/styleRules.test.ts</code> and <code>tailwin
 second reader tried to refute each finding. Confirmed: three shared helpers sleep a fixed time (the editor&#39;s
 frame, the Branching Scenario tour, the roster count); the plain accessibility scans never check that the page
 showed its content; nine tests assert less than their title says or give «nothing happened» a short fixed time;
-the recorder of the xAPI bridge&#39;s browser tests counts a request the browser cancelled as a delivery, which
-fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
+the recorder of the xAPI bridge&#39;s browser tests counts a request whose connection had closed before the server
+read it as a delivery, which fails one test when every answer is 1.5 s late; two tests run on no machine automatically. On a slower machine
 a fixed wait fails a sound product, or passes a broken one.</li>
 <li><strong>Decision:</strong><ol>
 <li>A test waits for the condition it needs: the editor&#39;s own count of what is loading, the server&#39;s answer, a
@@ -19484,10 +19485,12 @@ held no refused request and no console error, so they could not say where the la
 request, at Canvas&#39;s answer, at the launch&#39;s storage messages or at the page itself.</li>
 <li><strong>Decision:</strong> when a step of such a flow fails, the test&#39;s message holds the flow&#39;s requests (every one still
 without an answer, marked, and the last 60 answered ones), the mock Canvas&#39;s refusals, what each frame showed
-as the test&#39;s browser driver read it (host and path, the heading, the first words), the browser&#39;s own list of
-its pages and of the frames it runs apart from their page, and which storage messages arrived. The driver&#39;s
-reading and the browser&#39;s list are kept side by side because a failure can lie between them: the page is drawn
-and the driver cannot read it. The test also writes a screenshot and the server&#39;s last 80 log lines to
+as the test&#39;s browser driver read it (host and path, the heading, the first words, and whether the frame counts
+itself as visible and focused), the browser&#39;s own list of its pages and of the frames it runs apart from their
+page, and which storage messages arrived. The driver&#39;s reading and the browser&#39;s list are kept side by side
+because a failure can lie between them: the page is drawn and the driver cannot read it. Visibility and focus
+are kept because the picker updates its list when its tab comes back, and learns that from those two alone. The
+test also writes a screenshot of each open tab and the server&#39;s last 80 log lines to
 <code>apps/server/var/e2e-artifacts/</code>, and GitHub&#39;s end-to-end part keeps that folder for 14 days when the part
 fails. <code>archiveInCanvas</code> uses the recorder the picker test uses.</li>
 <li><strong>Rejected:</strong> a retry of the launch inside the test (the fault would pass unseen); Playwright&#39;s trace of every
@@ -19497,11 +19500,11 @@ service (a service container takes no start-up options there).</li>
 own logger has already cleaned, and addresses with tokens removed (<code>redactTokens</code>). The kept files can be read
 by whoever can read the repository&#39;s Actions runs, and GitHub deletes them after 14 days. The upload step uses
 the action and commit the accessibility report&#39;s step uses, and needs no new permission.
-Every end-to-end flow that runs through the recorder writes the screenshot when it fails; the two flows above
+Every end-to-end flow that runs through the recorder writes the screenshots when it fails; the two flows above
 also pass the server&#39;s log.</li>
-<li><strong>Test:</strong> <code>[NFR-004]</code> in <code>apps/server/test/support/flowRecorder.browser.test.ts</code> (unanswered requests marked,
-tokens removed, the files written) and <code>canvasFrameFacts.browser.test.ts</code> (the frame facts and the browser&#39;s
-own list); <code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
+<li><strong>Test:</strong> <code>[NFR-004]</code> and <code>[DATA-009]</code> in <code>apps/server/test/support/flowRecorder.browser.test.ts</code> (unanswered
+requests marked, tokens removed, the files written, one picture per open tab) and
+<code>canvasFrameFacts.browser.test.ts</code> (the frame facts and the browser&#39;s own list); <code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
 an <code>[NFR-004]</code> test in <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds the upload step: in the end-to-end part
 only, on failure only, after the end-to-end run, kept 14 days.</li>
 </ul>

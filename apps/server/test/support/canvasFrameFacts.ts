@@ -1,8 +1,8 @@
 /**
  * canvasFrameFacts — what each frame of a mock Canvas page shows at the moment a flow fails: its place, whether it
- * is still attached, how far its document loaded, its first heading, the mock Canvas's error text, the start of its
- * text, and the subjects the mock platform's storage frame handled; and, beside it, the browser's own list of pages
- * and frames.
+ * is still attached, how far its document loaded, whether it counts itself as visible and focused, its first
+ * heading, the mock Canvas's error text, the start of its text, and the subjects the mock platform's storage frame
+ * handled; and, beside it, the browser's own list of pages and frames.
  *
  * Why: a wait for the first page inside the mock Canvas's frame (`#tool_content`) can time out with nothing to say
  *      where the launch stopped: on the platform's own error page, in a frame that never finished loading, in one
@@ -10,7 +10,8 @@
  *      (D-214). They go into test output that CI keeps, so no ltik, JWT, query string or storage key is reported.
  *      The driver's record of a frame can stand still while the browser has moved on: the frame then reports an
  *      earlier address and cannot be read, although the page is drawn. The browser's own list shows where the
- *      frame really is, which tells such a failure from a page that did not load.
+ *      frame really is, which tells such a failure from a page that did not load. A page that acts when its tab
+ *      comes back (the picker's list update) learns that from the browser's visibility and focus, so both are read.
  * Spec: NFR-004, DATA-009
  * Invariants:
  *   - Addresses are host and path only, through `redactTokens`; headings and text pass `redactTokens` before they
@@ -40,6 +41,10 @@ export interface FrameFacts {
   readonly detached: boolean;
   /** `document.readyState`, or why the frame could not be read. */
   readonly readyState?: string;
+  /** `document.visibilityState`: whether the frame counts its tab as shown. */
+  readonly visibility?: string;
+  /** `document.hasFocus()`: whether the frame counts itself as the one the keyboard is in. */
+  readonly focused?: boolean;
   /** The first `h1`'s text, redacted. */
   readonly h1?: string | null;
   /** The mock Canvas's `#mock-error` text, redacted. */
@@ -53,6 +58,8 @@ export interface FrameFacts {
 /** What the page script returns; the text is cut only after redaction. */
 interface Read {
   readyState: string;
+  visibility: string;
+  focused: boolean;
   h1: string | null;
   mockError: string | null;
   text: string;
@@ -90,6 +97,8 @@ async function frameFacts(frame: Frame): Promise<FrameFacts> {
       .mockPlatformStorage?.log;
     return {
       readyState: document.readyState,
+      visibility: document.visibilityState,
+      focused: document.hasFocus(),
       h1: textOf('h1'),
       mockError: textOf('#mock-error'),
       // WHY: enough text that a token starting in the first 300 characters is whole when it is redacted.
@@ -104,6 +113,8 @@ async function frameFacts(frame: Frame): Promise<FrameFacts> {
       ...place,
       detached: false,
       readyState: seen.readyState,
+      visibility: seen.visibility,
+      focused: seen.focused,
       h1: clean(seen.h1),
       mockError: clean(seen.mockError),
       text: redactTokens(seen.text).slice(0, 300),
