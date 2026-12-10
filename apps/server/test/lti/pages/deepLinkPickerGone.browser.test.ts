@@ -9,8 +9,6 @@
  *
  * Spec: LTI-005, UD-013
  */
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Page } from 'playwright-core';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -20,18 +18,13 @@ import { ltiPageCsp, setLtiPageHeaders } from '../../../src/lti/http/ltiPageHead
 import { pickerListRegion } from '../../../src/lti/pages/deepLinkPickerList.js';
 import {
   DEEP_LINK_LIST_PATH,
-  DEEP_LINK_MERGE_SCRIPT,
-  DEEP_LINK_PICKER_SCRIPT,
-  DEEP_LINK_REFRESH_SCRIPT,
   DEEP_LINK_RESPONSE_PATH,
   deepLinkPickerPage,
 } from '../../../src/lti/pages/deepLinkPickerPage.js';
 import { describeWithBrowser } from '../../support/browser.js';
 import { closeLoopbackServers, listenOnLoopback } from '../../support/loopbackServers.js';
+import { addPickerAssets } from '../../support/pickerRefreshStub.js';
 
-const TOKENS = createRequire(import.meta.url).resolve('@hvl-interaktiv/design-tokens/tokens.css');
-const client = (name: string) =>
-  fileURLToPath(new URL(`../../../src/lti/pages/client/${name}`, import.meta.url));
 const ACTIVITIES = [
   { id: 'a1', title: 'Brøkar', mainLibrary: 'H5P.MultiChoice', selectable: true },
   { id: 'a2', title: 'Desimaltal', mainLibrary: 'H5P.Blanks', selectable: true },
@@ -57,10 +50,7 @@ describeWithBrowser('[LTI-005] a chosen activity that is no longer offered, in C
   beforeAll(async () => {
     const app = express();
     app.use(pageAssetRoutes());
-    app.get('/h5p/theme/tokens.css', (_req, res) => res.sendFile(TOKENS));
-    app.get(DEEP_LINK_PICKER_SCRIPT, (_req, res) => res.sendFile(client('deepLinkPicker.js')));
-    app.get(DEEP_LINK_MERGE_SCRIPT, (_req, res) => res.sendFile(client('deepLinkListMerge.js')));
-    app.get(DEEP_LINK_REFRESH_SCRIPT, (_req, res) => res.sendFile(client('deepLinkRefresh.js')));
+    addPickerAssets(app);
     app.get('/lti/deeplink', (req, res) => {
       setLtiPageHeaders(res, ltiPageCsp(['https://hvl.instructure.com']));
       const input = { locale: 'nn' as const, activities: ACTIVITIES, graded: false };

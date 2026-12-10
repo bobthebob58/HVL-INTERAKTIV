@@ -20,7 +20,9 @@
  * Tests: apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshTriggers.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
- *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts
+ *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkRefreshEnded.browser.test.ts; `addPickerAssets` also serves
+ *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts, which has a stub of its own.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -53,6 +55,17 @@ const sendsFile = (type: string, path: string) => {
   return (_req: express.Request, res: express.Response) => void res.type(type).send(body);
 };
 const script = (name: string) => sendsFile('js', fileURLToPath(new URL(name, CLIENT)));
+
+/**
+ * Adds the routes of the tokens' stylesheet and the picker's three scripts, each file read once.
+ * @param app - A stub's app, before it listens.
+ */
+export function addPickerAssets(app: express.Express): void {
+  app.get('/h5p/theme/tokens.css', sendsFile('css', TOKENS));
+  app.get(DEEP_LINK_PICKER_SCRIPT, script('deepLinkPicker.js'));
+  app.get(DEEP_LINK_MERGE_SCRIPT, script('deepLinkListMerge.js'));
+  app.get(DEEP_LINK_REFRESH_SCRIPT, script('deepLinkRefresh.js'));
+}
 
 /** One request the list route received. */
 export interface ListRequest {
@@ -124,10 +137,7 @@ export async function startPickerStub(): Promise<{ base: string; state: PickerSt
   };
   const app = express();
   app.use(pageAssetRoutes());
-  app.get('/h5p/theme/tokens.css', sendsFile('css', TOKENS));
-  app.get(DEEP_LINK_PICKER_SCRIPT, script('deepLinkPicker.js'));
-  app.get(DEEP_LINK_MERGE_SCRIPT, script('deepLinkListMerge.js'));
-  app.get(DEEP_LINK_REFRESH_SCRIPT, script('deepLinkRefresh.js'));
+  addPickerAssets(app);
   app.get('/lti/deeplink', (_req, res) => {
     setLtiPageHeaders(res, ltiPageCsp(['https://hvl.instructure.com']));
     const input = { locale: 'nn' as const, activities: state.page, multiple: false, graded: false };

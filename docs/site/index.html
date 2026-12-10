@@ -27488,6 +27488,12 @@ one of the theme&#39;s scripts, which the bridge and the list read); <code>packa
 <code>docs/handoff/canvas-studio.md</code>; the hand-off index (D-001…D-211); the status table (row DO done, row RV) and
 «Planned next»; <code>docs/TRACEABILITY.md</code>, the spec site and the WCAG report regenerated. No row of
 <code>docs/assurance/compared-with-h5p.md</code> changes: what the service does about security and privacy is the same.</li>
+<li><strong>After the first push: GitHub&#39;s code scanning</strong> marked four lines of the new
+<code>deepLinkPickerGone.browser.test.ts</code>: its stub server sent the tokens&#39; stylesheet and the picker&#39;s three
+scripts from disk in each request, without a rate limit. The shared picker stub
+(<code>test/support/pickerRefreshStub.ts</code>) already reads those files once and sends them from memory; the test now
+takes its routes from there (<code>addPickerAssets</code>). The six browser files that use the stub passed three ways
+(37 tests each).</li>
 <li><strong>Check: the targeted check</strong> (D-160: none of the three steps changes security, privacy, sign-in, the launch,
 grades, the database or a check), with the whole accessibility suite because the H5P theme is shared by every
 activity (D-180). The suite&#39;s files that open the changed views are <code>taskReview.a11y</code>, <code>axePickerCreate</code>,

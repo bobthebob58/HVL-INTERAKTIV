@@ -7871,6 +7871,12 @@ Append one entry per session: date, session, what was done, gate output, and any
     `docs/handoff/canvas-studio.md`; the hand-off index (D-001…D-211); the status table (row DO done, row RV) and
     «Planned next»; `docs/TRACEABILITY.md`, the spec site and the WCAG report regenerated. No row of
     `docs/assurance/compared-with-h5p.md` changes: what the service does about security and privacy is the same.
+  - **After the first push: GitHub's code scanning** marked four lines of the new
+    `deepLinkPickerGone.browser.test.ts`: its stub server sent the tokens' stylesheet and the picker's three
+    scripts from disk in each request, without a rate limit. The shared picker stub
+    (`test/support/pickerRefreshStub.ts`) already reads those files once and sends them from memory; the test now
+    takes its routes from there (`addPickerAssets`). The six browser files that use the stub passed three ways
+    (37 tests each).
   - **Check: the targeted check** (D-160: none of the three steps changes security, privacy, sign-in, the launch,
     grades, the database or a check), with the whole accessibility suite because the H5P theme is shared by every
     activity (D-180). The suite's files that open the changed views are `taskReview.a11y`, `axePickerCreate`,
