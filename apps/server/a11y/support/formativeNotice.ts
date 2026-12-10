@@ -10,8 +10,8 @@
  * Invariants:
  *   - The strings come from apps/web/src/i18n/locales/nn.json through the suites' one reader
  *     (../../test/support/webAppTexts.ts), so a reworded notice needs no change here.
- * Collaborators: apps/web/src/components/Notice.tsx, ../../test/support/webAppTexts.ts, ../axeWebRoutes.a11y.test.ts,
- *   ../keyboardJourneys.a11y.test.ts.
+ * Collaborators: apps/web/src/components/FormativeUseNotice.tsx, ../../test/support/webAppTexts.ts,
+ *   ../axeWebRoutes.a11y.test.ts, ../keyboardJourneys.a11y.test.ts.
  * Tests: apps/server/a11y/axeWebRoutes.a11y.test.ts, apps/server/a11y/keyboardJourneys.a11y.test.ts
  */
 import type { Locator, Page } from 'playwright-core';

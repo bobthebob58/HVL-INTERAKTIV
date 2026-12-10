@@ -14,7 +14,7 @@
  *     person's copy limit (`editor.copyLimit`, ./CopyRateLimit.ts): past it, 429 `hvl:rate-limited` (D-092).
  *   - The copy is saved through `HvlH5PEditor.saveOrUpdateContent` as a new activity of the source's main library,
  *     with the source's h5p.json (its `defaultLanguage` and `language` included), so every editor check runs; the
- *     editor's paste-source guard admits the paths because the same rule allowed them. «Lagre som ny versjon» may
+ *     editor's saved-file-path guard admits the paths because the same rule allowed them. «Lagre som ny versjon» may
  *     name the editor's minor version of that library instead (./copyLibraryChoice.ts; D-093).
  *   - Any failure after the editor created a row removes every row it created (with its files), and answers 500
  *     `hvl:duplicate-failed` with the cause attached; a refusal (4xx) raised before any row was written is passed on.

@@ -73,7 +73,7 @@ describe('[NFR-009] GitHub runs the checks on main every week', () => {
     }
     expect(text).not.toMatch(/secrets\./);
     expect(runs.filter((run) => /\bnpm (ci|install|i)\b|\bnpx\b|\byarn\b/.test(run))).toEqual([]);
-    expect(runs).toContainEqual(expect.stringMatching(/^node tools\/factory\/cli\.mjs\b/));
+    expect(runs).toContainEqual(expect.stringMatching(/^node tools\/factory\/weeklyCli\.mjs\b/));
     expect(scorecard.uses).toMatch(/^docker:\/\/ghcr\.io\/ossf\/scorecard-action@sha256:[0-9a-f]{64}$/);
     expect(scorecard.with.publish_results).toBe(false);
   });

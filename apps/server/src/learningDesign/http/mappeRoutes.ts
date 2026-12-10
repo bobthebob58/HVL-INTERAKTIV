@@ -23,7 +23,7 @@
  *   - Registered with full paths below `/api` and the body parser on the route itself (no path-less `use`).
  *   - Every route here is listed in packages/api-contract/src/routes/mappeRoutes.ts (DOC-012).
  * Collaborators: ../../http/api/studioRouter.ts (mounts it), ./studioRouteDeps.ts, ./studioPrincipal.ts,
- *   ./mappeAnswers.ts, ../mappe/MappeRenderer.ts, ../../http/api/apiBodies.ts, @hvl-interaktiv/api-contract.
+ *   ./mappeAnswers.ts, ../mappe/MappeService.ts, ../../http/api/apiBodies.ts, @hvl-interaktiv/api-contract.
  * Tests: apps/server/test/learningDesign/mappe/mappeRoutes.int.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeExport.int.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeSession.int.test.ts, apps/server/test/http/api/studioRouter.test.ts,
@@ -39,7 +39,7 @@ import { Router, type Request, type Response } from 'express';
 import { apiJson, parseBody } from '../../http/api/apiBodies.js';
 import { refuseWhenLimited } from '../../http/h5pRouteLimits.js';
 import { learningDesignError } from '../../http/learningDesignErrors.js';
-import type { RenderedMappe } from '../mappe/MappeRenderer.js';
+import type { RenderedMappe } from '../mappe/MappeService.js';
 import { mappePreviewOf, sendMappeFile } from './mappeAnswers.js';
 import { requirePortalAuthor, type PortalPrincipal } from './studioPrincipal.js';
 import type { StudioRouteDeps } from './studioRouteDeps.js';
@@ -63,13 +63,13 @@ function mappeRequestOf(body: unknown): MappeRequest {
 
 /**
  * Builds the mappe routes.
- * @param deps - The studio's route inputs; this area uses `studio.mappeRenderer`, `studio.pdfRenderer` and `clock`.
+ * @param deps - The studio's route inputs; this area uses `studio.mappeService`, `studio.pdfRenderer` and `clock`.
  * @returns A router to mount at the root of the studio router.
  * @spec MAPPE-001
  */
 export function mappeRoutes(deps: StudioRouteDeps): Router {
   const router = Router();
-  const mappe = () => deps.studio.mappeRenderer;
+  const mappe = () => deps.studio.mappeService;
   const rendered = async (req: Request, principal: PortalPrincipal, now: Date): Promise<RenderedMappe> => {
     const request = mappeRequestOf(req.body);
     return mappe().render({

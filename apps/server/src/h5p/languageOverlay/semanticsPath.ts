@@ -10,7 +10,7 @@
  *   - A segment is a field name; `name[]` names a list's item field (whose own name is not written).
  *   - Resolution only reads the semantics; it never changes them and never throws.
  *   - A path that does not lead to a field, through groups and lists only, resolves to undefined.
- * Collaborators: ./applyLanguageOverlay.ts, ../semantics/videoGuidance.ts,
+ * Collaborators: ./applyLanguageOverlay.ts, ../semantics/editorSemanticsHook.ts,
  *   ../../learningDesign/content/h5pTextsLibraryChecks.ts.
  * Tests: apps/server/test/h5p/languageOverlay/semanticsPath.test.ts
  */

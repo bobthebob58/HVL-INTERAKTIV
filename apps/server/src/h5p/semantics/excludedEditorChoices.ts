@@ -1,6 +1,6 @@
 /**
- * removeDragQuestion — takes H5P.DragQuestion, and the six other types HVL does not accept as sub-content, out of
- * every sub-content choice in the editor, and the sound recorder out of every sound field.
+ * excludedEditorChoices — takes the seven types HVL does not accept as sub-content (H5P.DragQuestion among them) out
+ * of every sub-content choice in the editor, and the sound recorder out of every sound field.
  *
  * Why: free 2-D drag and drop is a serious barrier for keyboard, switch and screen-reader users (D-006), so
  *      it is not offered at the top level and not inside containers either (`H5P-002` (c)). The library stays
@@ -19,9 +19,11 @@
  *   - The other sub-content types the containers offer beside the ten stay: TrueFalse, SingleChoiceSet,
  *     MarkTheWords, Summary, MultiMediaChoice and Dialogcards (D-123), and MemoryGame (D-204).
  *   - Every other widget extension, and every other setting of a field, stays as the library wrote it.
- * Collaborators: ../H5pEditorFactory.ts via `customization.alterLibrarySemantics`; ./SubContentPolicy.ts
- *   enforces the same rule on save, where list items need our own walk (D-039).
- * Tests: apps/server/test/h5p/semantics/removeDragQuestion.test.ts,
+ * Collaborators: ./editorSemanticsHook.ts (the editor's one `alterLibrarySemantics` hook, which
+ *   ../H5pEditorFactory.ts hands to Lumi, runs this filter first);
+ *   ../../learningDesign/content/installedLibraries.ts (filters the installed semantics the same way);
+ *   ./SubContentPolicy.ts enforces the same rule on save, where list items need our own walk (D-039).
+ * Tests: apps/server/test/h5p/semantics/excludedEditorChoices.test.ts,
  *   apps/server/test/h5p/semantics/excludedSubContent.test.ts, apps/server/test/h5p/semantics/recorderHidden.test.ts
  */
 import type { ILibraryName } from '@lumieducation/h5p-server';
@@ -78,6 +80,9 @@ function filterEntry(entry: ISemanticsEntry): ISemanticsEntry {
  * @param semantics - Lumi's semantics for that library.
  * @returns A copy without any excluded sub-content option or recorder tab.
  */
-export function removeDragQuestion(_library: ILibraryName, semantics: ISemanticsEntry[]): ISemanticsEntry[] {
+export function removeExcludedChoices(
+  _library: ILibraryName,
+  semantics: ISemanticsEntry[],
+): ISemanticsEntry[] {
   return semantics.map(filterEntry);
 }

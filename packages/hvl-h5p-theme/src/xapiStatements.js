@@ -5,7 +5,7 @@
  * Why: D-115 lets the bridge send only what the server may store, each statement cut down, so that no question text,
  *      choice, feedback or actor leaves the page and a batch stays small: H5P does not bound answers (probe P1: one
  *      gap of 5 000 characters made a statement of 7 967 B), and the `keepalive` flush has 64 KiB. The bridge's
- *      attempt counter needs D-115's root tests, so they are repeated here from the server's module.
+ *      attempt counter needs D-115's root rules, so they are repeated here from the server's module.
  * Spec: LTI-010, DATA-012
  * Invariants:
  *   - PRIVACY: a cut statement holds only `verb.id`, `object.id`, `object.definition.interactionType`, the extensions

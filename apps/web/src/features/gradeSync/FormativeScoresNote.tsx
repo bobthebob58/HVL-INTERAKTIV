@@ -11,13 +11,14 @@
  * Invariants:
  *   - A11Y: a region named by its own heading, as the notice is; the ℹ︎ icon is `aria-hidden`.
  *   - The colours are the notice's information tokens (D-017).
- * Collaborators: ./GradeSyncPanel.tsx, ../../components/Notice.tsx (`INFO_ICON`, the same texts).
+ * Collaborators: ./GradeSyncPanel.tsx, ../../components/infoIcon.ts (`INFO_ICON`),
+ *   ../../components/FormativeUseNotice.tsx (shows the same `notice.formativeUse` texts).
  * Tests: apps/web/test/features/gradeSync/GradeSyncPanel.test.tsx
  */
 'use client';
 
 import { useId } from 'react';
-import { INFO_ICON } from '../../components/Notice';
+import { INFO_ICON } from '../../components/infoIcon';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
 

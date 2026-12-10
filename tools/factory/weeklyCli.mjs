@@ -1,6 +1,6 @@
 /**
- * cli — `npm run factory:weekly`: one run of the weekly facts (D-185) from the command line, printed, with the run's
- * exit code.
+ * weeklyCli — `npm run factory:weekly`: one run of the weekly facts (D-185) from the command line, printed, with the
+ * run's exit code. The monthly report has its own command line, ./monthlyCli.mjs.
  *
  * Why: NFR-009's «Weekly facts» workflow runs this every Monday with Node alone; a person can run it the same way.
  * Spec: NFR-009
@@ -9,7 +9,8 @@
  *   - The token is read from `GITHUB_TOKEN` and handed to ./factorySources.mjs, which sends it to GitHub's API only.
  *   - Exit 1 when «Needs a decision» has an entry, after the files and the summary are written (./weeklyRun.mjs).
  * Collaborators: ./weeklyRun.mjs, ./factorySources.mjs, .github/workflows/factory.yml.
- * Tests: tools/factory/test/weeklyReport.test.mjs (./weeklyRun.mjs); the workflow's own run.
+ * Tests: tools/factory/test/weeklyReport.test.mjs (./weeklyRun.mjs), tools/factory/test/factoryWorkflows.test.mjs (the
+ *   workflow calls this file); the workflow's own run.
  */
 import { parseArgs } from 'node:util';
 import { commitExists, githubJson, gitHead, gitTagCommits, npmLatest } from './factorySources.mjs';

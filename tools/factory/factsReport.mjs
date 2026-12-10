@@ -9,7 +9,7 @@
  *   - The three sections always appear, in that order; an empty one says «Nothing.».
  *   - Each line is `- **<topic>:** <text>`, in the order the facts came.
  *   - It prints what the facts say and nothing else: counts, versions, dates and repository files, no person.
- * Collaborators: ./weeklyFacts.mjs, ./cli.mjs.
+ * Collaborators: ./weeklyFacts.mjs, ./weeklyCli.mjs.
  * Tests: tools/factory/test/weeklyReport.test.mjs
  */
 

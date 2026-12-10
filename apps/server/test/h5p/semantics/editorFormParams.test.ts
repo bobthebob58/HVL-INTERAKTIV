@@ -9,7 +9,7 @@ import { LibraryManager, fsImplementations } from '@lumieducation/h5p-server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { editorSavedForm } from '../../../src/content/savedForm.js';
 import { EditorFormParams, editorText } from '../../../src/h5p/semantics/editorFormParams.js';
-import { removeDragQuestion } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { removeExcludedChoices } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { removeSyntheticLibraryDirs, syntheticLibraryDir } from '../../support/syntheticLibraries.js';
 import { MARKUP, UNDECLARED_KEY } from '../../support/undeclaredKeys.js';
 
@@ -36,7 +36,7 @@ const LIBRARIES = [
 const manager = new LibraryManager(
   new fsImplementations.FileLibraryStorage(syntheticLibraryDir(LIBRARIES)),
   undefined,
-  removeDragQuestion,
+  removeExcludedChoices,
 );
 const form = new EditorFormParams(manager);
 const ID = '5f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b';

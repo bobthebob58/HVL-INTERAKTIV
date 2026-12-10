@@ -14,7 +14,7 @@
  *   - PRIVACY: of an acknowledgement only the rule, path, reason and date are read, never who gave it; of the
  *     collaborators only whether there are any; nothing about learners is read here.
  *   - The rationale is read only for the author, who may edit the activity (D-087).
- * Collaborators: ./MappeRenderer.ts, ../metadata/authorScope.ts, ../metadata/learningDesignRecord.ts,
+ * Collaborators: ./MappeService.ts, ../metadata/authorScope.ts, ../metadata/learningDesignRecord.ts,
  *   ../../validation/activityLanguage.ts, ../../http/authErrors.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeExport.int.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeRoutes.int.test.ts

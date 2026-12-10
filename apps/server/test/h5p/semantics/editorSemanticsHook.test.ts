@@ -1,6 +1,7 @@
 /**
- * Tests for the editor's semantics hook: the DragQuestion filter still runs, the listed video fields get the English
- * guidance on a copy, and with the real texts the guidance reaches InteractiveVideo's and H5P.Video's upload fields.
+ * Tests for editorSemanticsHook: the excluded-choices filter still runs (shown with H5P.DragQuestion), the listed
+ * video fields get the English guidance on a copy, and with the real texts the guidance reaches InteractiveVideo's
+ * and H5P.Video's upload fields.
  *
  * Spec: H5P-010, H5P-002
  */
@@ -10,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 import { LibraryName } from '@lumieducation/h5p-server';
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
 import { resolveSemanticsPath } from '../../../src/h5p/languageOverlay/semanticsPath.js';
-import { editorSemanticsHook } from '../../../src/h5p/semantics/videoGuidance.js';
-import { removeDragQuestion } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { editorSemanticsHook } from '../../../src/h5p/semantics/editorSemanticsHook.js';
+import { removeExcludedChoices } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import { loadLanguageOverlay } from '../../../src/learningDesign/content/h5pTextsContent.js';
 import { PINNED_LIBRARIES_DIR } from '../../../src/learningDesign/content/installedLibraries.js';
 import { describeWithRealPackages } from '../../support/realPackages.js';
@@ -47,11 +48,11 @@ describe('[H5P-010] the editor semantics hook', () => {
     });
     // Act and assert
     for (const library of [new LibraryName('H5P.Fixture', 1, 1), new LibraryName('H5P.Other', 1, 0)])
-      expect(hook(library, SEMANTICS)).toEqual(removeDragQuestion(library, SEMANTICS));
+      expect(hook(library, SEMANTICS)).toEqual(removeExcludedChoices(library, SEMANTICS));
   });
 
   it('[H5P-002] without guidance the hook is the DragQuestion filter itself', () => {
-    expect(editorSemanticsHook(undefined)).toBe(removeDragQuestion);
+    expect(editorSemanticsHook(undefined)).toBe(removeExcludedChoices);
   });
 });
 

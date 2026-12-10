@@ -17,7 +17,7 @@
  *     `https://github.com/<owner>/<repo>` address (a `.git` ending allowed), so an address in a manifest cannot become
  *     an option or a git transport.
  *   - Every request has a time limit; an answer that is not 2xx is an error, which the caller treats as «not read».
- * Collaborators: ./weeklyFacts.mjs, ./cli.mjs, ./monthlyCli.mjs (`npmTimes`, D-187).
+ * Collaborators: ./weeklyFacts.mjs, ./weeklyCli.mjs, ./monthlyCli.mjs (`npmTimes`, D-187).
  * Tests: tools/factory/test/factorySources.test.mjs
  */
 import { execFile } from 'node:child_process';

@@ -1,5 +1,5 @@
 /**
- * MappeRenderer — the pedagogisk mappe service: the activities an author can pick, the criteria sets, and the
+ * MappeService — the pedagogisk mappe service: the activities an author can pick, the criteria sets, and the
  * portfolio itself as Markdown with its Del 1 word count and attachment count, made on demand and never stored.
  *
  * Why: MAPPE-001 exports a draft teaching portfolio from the author's own and co-authored activities; MAPPE-002 takes
@@ -49,7 +49,7 @@ import { renderMappe, type RenderedMappeMarkdown } from './mappeRender.js';
 import { mappeView } from './mappeView.js';
 
 /** What the service is built from. */
-export interface MappeRendererDeps {
+export interface MappeServiceDeps {
   readonly db: Database;
   /** The studio content loaded at start-up: the mappe, the phases, the patterns and the references. */
   readonly content: StudioContent;
@@ -81,9 +81,9 @@ export interface RenderedMappe extends RenderedMappeMarkdown {
   readonly locale: Locale;
 }
 
-/** Makes pedagogisk mappe drafts. */
-export class MappeRenderer {
-  constructor(private readonly deps: MappeRendererDeps) {}
+/** The mappe's service: the activities an author can pick, the criteria sets and the pedagogisk mappe drafts. */
+export class MappeService {
+  constructor(private readonly deps: MappeServiceDeps) {}
 
   /**
    * The activities an author can pick.

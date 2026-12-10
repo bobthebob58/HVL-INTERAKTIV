@@ -13,7 +13,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EXCLUDED_SUB_CONTENT } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import { EXCLUDED_SUB_CONTENT } from '../../../src/h5p/semantics/excludedEditorChoices.js';
 import type { InstalledLibraryCatalogue } from '../../../src/learningDesign/content/installedLibraries.js';
 import { needs, reachableLibraries, type AuthorText, type TextLanguage } from './h5pTextsReach.js';
 

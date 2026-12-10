@@ -1567,15 +1567,15 @@ description with nn/nb/en guidance. it recommends hvl's panopto streaming url wi
 track, and allows direct `.mp4` uploads only up to 50 mb (enforced in `sec-005`).
 - **verify:** unit test on the altered semantics.
 - **amended (d-111, 2026-10-30):** the `language/nn.json` and `nb.json` of h5p.interactivevideo and h5p.video
-  override a description set in the semantics, so `alterlibrarysemantics` (composed with the dragquestion filter) sets
-  the english guidance, and the hvl language overlay (`h5p-008`'s amendment) sets the `nn` and `nb` guidance. the
+  override a description set in the semantics, so `alterlibrarysemantics` (composed with the excluded-choices filter)
+  sets the english guidance, and the hvl language overlay (`h5p-008`'s amendment) sets the `nn` and `nb` guidance. the
   texts live in `content/`, where `npm run content:check` checks them (d-082); hvl's panopto host name and the
   wording are for hvl and alu to confirm.
-- **built (s6 step 7, 2026-11-05; d-111's amendments):** `apps/server/src/h5p/semantics/videoguidance.ts` (english,
+- **built (s6 step 7, 2026-11-05; d-111's amendments):** `apps/server/src/h5p/semantics/editorsemanticshook.ts` (english,
   on `h5p.interactivevideo 1.28` `interactivevideo.video.files` and `h5p.video 1.6` `sources`) and the overlay's
   `content/h5p-tekstar/video-guidance.yaml` (nn, nb), a draft until hvl and alu review it (q2, q17).
   `content:check` refuses guidance on a field that is not a video field. tests: `[h5p-010]` in
-  `test/h5p/semantics/videoguidance.test.ts`, `test/h5p/languageoverlay/languageoverlay.int.test.ts` and
+  `test/h5p/semantics/editorsemanticshook.test.ts`, `test/h5p/languageoverlay/languageoverlay.int.test.ts` and
   `test/learningdesign/content/h5ptexts*.test.ts`.
 - **amended (d-196, 2026-12-03):** h5p's own dialog for adding a video named youtube first; its nynorsk and bokmål
   texts now name panopto (`content/h5p-tekstar/editor-texts.*.yaml`). the publish check names a video the page
@@ -1588,15 +1588,15 @@ track, and allows direct <code>.mp4</code> uploads only up to 50 MB (enforced in
 <ul>
 <li><strong>Verify:</strong> Unit test on the altered semantics.</li>
 <li><strong>Amended (D-111, 2026-10-30):</strong> the <code>language/nn.json</code> and <code>nb.json</code> of H5P.InteractiveVideo and H5P.Video
-override a description set in the semantics, so <code>alterLibrarySemantics</code> (composed with the DragQuestion filter) sets
-the English guidance, and the HVL language overlay (<a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment) sets the <code>nn</code> and <code>nb</code> guidance. The
+override a description set in the semantics, so <code>alterLibrarySemantics</code> (composed with the excluded-choices filter)
+sets the English guidance, and the HVL language overlay (<a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment) sets the <code>nn</code> and <code>nb</code> guidance. The
 texts live in <code>content/</code>, where <code>npm run content:check</code> checks them (D-082); HVL&#39;s Panopto host name and the
 wording are for HVL and ALU to confirm.</li>
-<li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>apps/server/src/h5p/semantics/videoGuidance.ts</code> (English,
+<li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>apps/server/src/h5p/semantics/editorSemanticsHook.ts</code> (English,
 on <code>H5P.InteractiveVideo 1.28</code> <code>interactiveVideo.video.files</code> and <code>H5P.Video 1.6</code> <code>sources</code>) and the overlay&#39;s
 <code>content/h5p-tekstar/video-guidance.yaml</code> (nn, nb), a draft until HVL and ALU review it (Q2, Q17).
 <code>content:check</code> refuses guidance on a field that is not a video field. Tests: <code>[H5P-010]</code> in
-<code>test/h5p/semantics/videoGuidance.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
+<code>test/h5p/semantics/editorSemanticsHook.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
 <code>test/learningDesign/content/h5pTexts*.test.ts</code>.</li>
 <li><strong>Amended (D-196, 2026-12-03):</strong> H5P&#39;s own dialog for adding a video named YouTube first; its Nynorsk and Bokmål
 texts now name Panopto (<code>content/h5p-tekstar/editor-texts.*.yaml</code>). The publish check names a video the page
@@ -5125,14 +5125,14 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
     applyLanguageOverlay.ts        sets defaults, labels, descriptions and libraryStrings on a copy; stale `en` skipped
     overlaidLanguageFile.ts        the base file Lumi would serve (nn → nb → en → {}), so no key is dropped
   HvlH5PEditor.ts              editor subclass: ten-type filter, save order, package rules  H5P-002, SEC-003 (S2)
-  semantics/                   DragQuestion removal, params walker, sub-content policy H5P-002, SEC-008 (S2, D-039)
+  semantics/                   excluded editor choices, params walker, sub-content policy H5P-002, SEC-008 (S2, D-039)
     libraryReferences.ts           every `library` value Lumi would load            H5P-002, SEC-008 (S2)
     rightsOfUse.ts                 what the &quot;Rights of use&quot; dialog renders, anywhere SEC-008 (S2, D-039)
     lumiTextSanitizer.ts           one rule for a text value: tags by its field, else plain  SEC-008 (S2, D-140)
     textLengthCut.ts               cuts a text to its field's length, whole          SEC-008 (D-140)
     linkAddressConformance.ts      a link field's address cannot end its attribute   SEC-008 (D-140)
     nestingDepth.ts                refuses nesting Lumi's recursive walks cannot follow  PROD-012 (S2, D-039)
-    videoGuidance.ts               the English Panopto guidance on the listed video fields  H5P-010 (S6, D-111)
+    editorSemanticsHook.ts         the one semantics hook: excluded choices, video guidance  H5P-002, H5P-010 (S6, D-111)
   permissions/                 content facts and the rule tables for HvlPermissionSystem  H5P-006 (S2)
   libraries/                   seeder, audited library installer, package manifest checks  H5P-003, H5P-011, SEC-003 (S2, D-042)
     auditBeforeInstall.ts          records planned library changes before Lumi installs  H5P-011 (S2)
@@ -5420,15 +5420,15 @@ track, and allows direct <code>.mp4</code> uploads only up to 50 MB (enforced in
 <ul>
 <li><strong>Verify:</strong> Unit test on the altered semantics.</li>
 <li><strong>Amended (D-111, 2026-10-30):</strong> the <code>language/nn.json</code> and <code>nb.json</code> of H5P.InteractiveVideo and H5P.Video
-override a description set in the semantics, so <code>alterLibrarySemantics</code> (composed with the DragQuestion filter) sets
-the English guidance, and the HVL language overlay (<a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment) sets the <code>nn</code> and <code>nb</code> guidance. The
+override a description set in the semantics, so <code>alterLibrarySemantics</code> (composed with the excluded-choices filter)
+sets the English guidance, and the HVL language overlay (<a class="req-ref" href="#r-H5P-008"><code>H5P-008</code></a>&#39;s amendment) sets the <code>nn</code> and <code>nb</code> guidance. The
 texts live in <code>content/</code>, where <code>npm run content:check</code> checks them (D-082); HVL&#39;s Panopto host name and the
 wording are for HVL and ALU to confirm.</li>
-<li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>apps/server/src/h5p/semantics/videoGuidance.ts</code> (English,
+<li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>apps/server/src/h5p/semantics/editorSemanticsHook.ts</code> (English,
 on <code>H5P.InteractiveVideo 1.28</code> <code>interactiveVideo.video.files</code> and <code>H5P.Video 1.6</code> <code>sources</code>) and the overlay&#39;s
 <code>content/h5p-tekstar/video-guidance.yaml</code> (nn, nb), a draft until HVL and ALU review it (Q2, Q17).
 <code>content:check</code> refuses guidance on a field that is not a video field. Tests: <code>[H5P-010]</code> in
-<code>test/h5p/semantics/videoGuidance.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
+<code>test/h5p/semantics/editorSemanticsHook.test.ts</code>, <code>test/h5p/languageOverlay/languageOverlay.int.test.ts</code> and
 <code>test/learningDesign/content/h5pTexts*.test.ts</code>.</li>
 <li><strong>Amended (D-196, 2026-12-03):</strong> H5P&#39;s own dialog for adding a video named YouTube first; its Nynorsk and Bokmål
 texts now name Panopto (<code>content/h5p-tekstar/editor-texts.*.yaml</code>). The publish check names a video the page
@@ -19139,6 +19139,56 @@ meeting brief name three advisories that end on 2027-01-31.</p>
 </li>
 <li><p><strong>Test:</strong> <code>npm run check:audit</code> passes; the exception rules&#39; tests (<code>tools/dependency-check/test/</code>) and
 <code>tools/doc-lint/test/handoffFacts.test.mjs</code> pass.</p>
+</li>
+</ul>
+<h3 id="decisions--d-208--step-94-eight-source-files-get-names-that-say-what-they-do-doc-015-nfr-004" tabindex="-1">D-208 · Step 94: eight source files get names that say what they do (DOC-015, NFR-004)</h3>
+<ul>
+<li><p><strong>Context:</strong> CLAUDE.md §1 asks for one responsibility per file and explicit names. Some files grew past their
+names: a developer who searches by file name is sent to the wrong place, or passes the right one. D-206 planned
+the renames as the last step of the clean-up, after a list to the owner. Helpers compared the name of each of
+1,143 source files (the server, the web app, the packages and the tools; tests left out) with the file&#39;s header
+and exports, and proposed 17 renames; a second helper tried to refute each one and counted what a rename
+touches. Nine were refuted, because the name still says the file&#39;s main job or the rename costs more than it
+clarifies (<code>authErrors.ts</code>, imported by 46 files, among them). The owner chose all eight that survived, on
+2026-12-10.</p>
+</li>
+<li><p><strong>Decision:</strong> these files are renamed, with the test file named after each, every import, the exported names
+that repeated the old name, and the documents that name them.</p>
+<div class="table-wrap" role="region" aria-label="Table 4, D-208 · Step 94: eight source files get names that say what they do (DOC-015, NFR-004)" tabindex="0"><table><thead><tr>
+<th scope="col">Was</th><th scope="col">Is</th><th scope="col">Why</th></tr>
+</thead><tbody><tr>
+<td><code>apps/server/src/h5p/semantics/removeDragQuestion.ts</code></td><td><code>excludedEditorChoices.ts</code></td><td>it takes seven kinds of piece and the sound recorder out of the editor&#39;s choices, not one</td></tr>
+<tr>
+<td><code>apps/server/src/h5p/semantics/videoGuidance.ts</code></td><td><code>editorSemanticsHook.ts</code></td><td>it is the one hook that adjusts every editor form; the video guidance is one optional part of it</td></tr>
+<tr>
+<td><code>apps/server/src/h5p/pasteSourceGuard.ts</code></td><td><code>savedFilePathGuard.ts</code></td><td>it checks every local file path of a save, uploads included, not only a pasted piece&#39;s</td></tr>
+<tr>
+<td><code>apps/server/src/learningDesign/mappe/MappeRenderer.ts</code></td><td><code>MappeService.ts</code></td><td>it is the mappe&#39;s service (the activity list, the criteria sets and the export); <code>mappeRender.ts</code> beside it does the rendering</td></tr>
+<tr>
+<td><code>apps/server/src/xapi/xapiRootTests.ts</code></td><td><code>xapiRootRules.ts</code></td><td>it holds production rules, and «Tests» reads as a test file</td></tr>
+<tr>
+<td><code>apps/web/src/components/Notice.tsx</code></td><td><code>FormativeUseNotice.tsx</code></td><td>it shows one notice, the one on formative use; the information icon other components took from it gets a file of its own</td></tr>
+<tr>
+<td><code>tools/factory/cli.mjs</code></td><td><code>weeklyCli.mjs</code></td><td>it runs the weekly facts only, beside <code>monthlyCli.mjs</code></td></tr>
+<tr>
+<td><code>tools/doc-lint/lib/buildHistoryStorage.mjs</code></td><td><code>buildHistoryS3Label.mjs</code></td><td>it tells the storage service «S3» from a build session&#39;s label; it stores nothing</td></tr>
+</tbody></table></div>
+<p>The information icon&#39;s file is <code>apps/web/src/components/infoIcon.ts</code>. Two fields that held the renamed classes
+follow them, so that a search for the new name finds its use: <code>mappeRenderer</code> on the studio&#39;s services is
+<code>mappeService</code>, and the save steps&#39; private <code>pasteSources</code> is <code>savedFilePaths</code>. No behaviour changes: no route,
+message, setting or stored value has a new name. The session log and this file keep the old names where they
+tell what happened.</p>
+</li>
+<li><p><strong>Rejected:</strong> renaming the nine refuted files; keeping the old exported names beside the new ones (two names for
+one thing); renaming the tests&#39; titles or the requirement IDs (they name behaviour, not files).</p>
+</li>
+<li><p><strong>Consequences:</strong> <code>npm run factory:weekly</code> and the workflow «Weekly facts» call <code>tools/factory/weeklyCli.mjs</code>;
+the owner&#39;s scheduled weekly report names the same file as its fallback command. The papers&#39; pointers to the
+renamed files follow. Two of the files belong to a check and to a workflow, so the step gets the full gate
+(D-160).</p>
+</li>
+<li><p><strong>Test:</strong> the full gate; <code>npm run pointers:check</code>; the workflow tests in <code>tools/factory/test/</code>; no source file
+outside the session log and the decision log names an old file.</p>
 </li>
 </ul>
 

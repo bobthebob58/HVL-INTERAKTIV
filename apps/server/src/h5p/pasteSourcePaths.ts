@@ -10,7 +10,7 @@
  *   - `parsePasteSourcePath` matches what Lumi matches, `../content/<id>/…` included, and nothing else.
  *   - `fitsLumiFilePattern` is Lumi's own file-name pattern: a stored name outside it (spaces, æøå from an imported
  *     package) is never copied by Lumi, so the duplicator copies it itself (D-092).
- * Collaborators: ./pasteSourceGuard.ts, ../learningDesign/collaboration/pasteSourceRewrite.ts.
+ * Collaborators: ./savedFilePathGuard.ts, ../learningDesign/collaboration/pasteSourceRewrite.ts.
  * Tests: apps/server/test/h5p/pasteSourcePaths.test.ts
  */
 

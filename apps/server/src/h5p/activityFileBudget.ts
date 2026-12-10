@@ -10,7 +10,7 @@
  * Spec: SEC-005, PROD-007
  * Invariants:
  *   - At most `ACTIVITY_FILE_LIMITS.files` files and `ACTIVITY_FILE_LIMITS.bytes` bytes in one activity.
- *   - The check reads the file references with Lumi's own ContentFileScanner, as ./pasteSourceGuard.ts does, so it
+ *   - The check reads the file references with Lumi's own ContentFileScanner, as ./savedFilePathGuard.ts does, so it
  *     counts exactly the files the saved activity would hold: uploads in temporary storage, files pasted from
  *     another activity, and files the activity keeps. A web address is no file. A reference counts once.
  *   - Sizes are read through Lumi's managers with the saver's rights; a file that cannot be read weighs nothing,

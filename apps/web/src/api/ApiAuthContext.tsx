@@ -7,8 +7,8 @@
  * Invariants:
  *   - Without a provider requests are portal requests without a CSRF token, so unsafe requests fail closed (401).
  *   - The ltik lives only in this React state and the Authorization header; never in storage or a URL we write.
- * Collaborators: ./apiRequest.ts, ../components/Notice.tsx, ../components/PublishDialog.tsx, ../features/*.
- * Tests: apps/web/test/components/Notice.test.tsx
+ * Collaborators: ./apiRequest.ts, ../components/FormativeUseNotice.tsx, ../components/PublishDialog.tsx, ../features/*.
+ * Tests: apps/web/test/components/FormativeUseNotice.test.tsx
  */
 'use client';
 

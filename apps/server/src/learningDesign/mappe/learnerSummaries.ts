@@ -25,12 +25,12 @@
  *     given only to a learner with two or more scored results in the group, since one attempt has no change
  *     (MAPPE-002), and a single attempt's 0 would let one retrying learner's change show through the mean.
  * Collaborators: ./storedActivityResults.ts (the caller), ./activityResults.ts, ./resultSemesters.ts,
- *   ../../xapi/xapiRootTests.ts (`isStoredRootResult`, `isGradableResult`), ../../privacy/minimumGroupSize.ts.
+ *   ../../xapi/xapiRootRules.ts (`isStoredRootResult`, `isGradableResult`), ../../privacy/minimumGroupSize.ts.
  * Tests: apps/server/test/learningDesign/mappe/learnerSummaries.test.ts,
  *   apps/server/test/learningDesign/mappe/storedActivityResults.int.test.ts
  */
 import { visibleCount, type MinimumGroupSize } from '../../privacy/minimumGroupSize.js';
-import { isGradableResult, isStoredRootResult } from '../../xapi/xapiRootTests.js';
+import { isGradableResult, isStoredRootResult } from '../../xapi/xapiRootRules.js';
 import type { LearnerAttemptSummary } from './activityResults.js';
 import { semesterStartOf } from './resultSemesters.js';
 

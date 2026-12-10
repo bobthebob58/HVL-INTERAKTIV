@@ -1,5 +1,5 @@
 /**
- * buildHistoryStorage — tells the label of the third build session from the storage service of the same name, S3.
+ * buildHistoryS3Label — tells the label of the third build session from the storage service of the same name, S3.
  *
  * Why: comments and documents name the storage service S3 hundreds of times, in the present tense, and the third
  *      build session by the same two characters. The session's label is build history and must count, or it stays
@@ -33,7 +33,7 @@
  *   - Comment and quote markers at the start of a line are read as spaces.
  * Collaborators: ./buildHistorySessions.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryEdges.test.mjs,
- *   tools/doc-lint/test/buildHistoryStorage.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
+ *   tools/doc-lint/test/buildHistoryS3Label.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 
 const LINE_MARKERS = /\n[ \t]*(?:\/\/+|\*+(?!\/)|#+|>+)?/g;

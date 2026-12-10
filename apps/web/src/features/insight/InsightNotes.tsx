@@ -15,15 +15,16 @@
  *     period note is plain text read right after the scope line it qualifies, so it adds no landmark or heading.
  *   - k is the view's (`scope.k`), never a number written in the text; the period note's dates are the view's own.
  *   - The colours are the notice's information tokens and the band (D-017).
- * Collaborators: ../../components/Notice.tsx (`INFO_ICON`, the same texts), ./insightPeriods.ts,
- *   ../../i18n/formatDate.ts, ./InsightPanel.tsx, ./InsightReportView.tsx.
+ * Collaborators: ../../components/infoIcon.ts (`INFO_ICON`), ../../components/FormativeUseNotice.tsx (shows the
+ *   same `notice.formativeUse` texts), ./insightPeriods.ts, ../../i18n/formatDate.ts, ./InsightPanel.tsx,
+ *   ./InsightReportView.tsx.
  * Tests: apps/web/test/features/insight/InsightPanel.test.tsx, apps/web/test/features/insight/InsightPeriodNote.test.tsx
  */
 'use client';
 
 import type { InsightScope } from '@hvl-interaktiv/api-contract';
 import { useId } from 'react';
-import { INFO_ICON } from '../../components/Notice';
+import { INFO_ICON } from '../../components/infoIcon';
 import { formatDate } from '../../i18n/formatDate';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';

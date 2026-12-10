@@ -7,7 +7,7 @@
  * Spec: H5P-002, H5P-006, H5P-007, H5P-008, H5P-010, SEC-001, SEC-002, SEC-005, SEC-008, SEC-006
  * Invariants:
  *   - `options.permissionSystem` and the editor policy hold the same HvlPermissionSystem instance, and the policy's
- *     activity facts are the ones that permission system reads (the paste-source guard, D-092).
+ *     activity facts are the ones that permission system reads (the saved-file-path guard, D-092).
  *   - Every URL comes from the HvlUrlGenerator passed in (tokens on H5P's AJAX URLs, H5P-007, D-058).
  *   - The library storage is HVL's language overlay over the language-fallback wrapper (D-111 over D-046);
  *     DragQuestion is removed from every semantics, and the video fields get `H5P-010`'s English guidance.
@@ -19,7 +19,7 @@
  *   - Every package importer unpacks with the reader of the archive check (./libraries/checkedPackageReading.ts).
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
  *   (cleans what the editor's form is handed on opening and on import, D-124),
- *   ./h5pStorage.ts, ./semantics/videoGuidance.ts, ./storage/LanguageFallbackLibraryStorage.ts,
+ *   ./h5pStorage.ts, ./semantics/editorSemanticsHook.ts, ./storage/LanguageFallbackLibraryStorage.ts,
  *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts,
  *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168), ./libraries/packageFileRefusals.ts (names
  *   a package's refused content file, D-172).
@@ -49,7 +49,7 @@ import { useEditorFormParams } from './editorFormReads.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
 import type { ContentAccessRepository } from './permissions/ContentAccessRepository.js';
-import { editorSemanticsHook } from './semantics/videoGuidance.js';
+import { editorSemanticsHook } from './semantics/editorSemanticsHook.js';
 import { withLanguageFallback } from './storage/LanguageFallbackLibraryStorage.js';
 import { withLanguageOverlay } from './storage/LanguageOverlayLibraryStorage.js';
 
@@ -63,7 +63,7 @@ export interface EditorFactoryInputs {
   readonly storages: EditorStorages;
   readonly permissionSystem: IPermissionSystem<HvlH5pUser>;
   readonly audit: LibraryAuditSink;
-  /** The activity facts the permission system reads, for the editor's paste-source guard (D-092). */
+  /** The activity facts the permission system reads, for the editor's saved-file-path guard (D-092). */
   readonly contentFacts: ContentAccessRepository;
   /** The learner-state rows a structural save checks and resets (D-093). */
   readonly learnerStates: LearnerStateStore;

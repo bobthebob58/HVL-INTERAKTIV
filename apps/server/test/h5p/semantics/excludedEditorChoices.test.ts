@@ -1,11 +1,16 @@
 /**
- * Tests for removing H5P.DragQuestion from sub-content choices in the editor.
+ * Tests for excludedEditorChoices, shown with H5P.DragQuestion: the type is removed from every library field at any
+ * depth, other fields and the input semantics stay unchanged, and option names are read in both forms. The other
+ * excluded types and the sound recorder are tested in excludedSubContent.test.ts and recorderHidden.test.ts.
  *
  * Spec: H5P-002
  */
 import { describe, it, expect } from 'vitest';
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
-import { optionMachineName, removeDragQuestion } from '../../../src/h5p/semantics/removeDragQuestion.js';
+import {
+  optionMachineName,
+  removeExcludedChoices,
+} from '../../../src/h5p/semantics/excludedEditorChoices.js';
 
 const LIB = { machineName: 'H5P.Column', majorVersion: 1, minorVersion: 18 };
 const OPTIONS = [
@@ -49,7 +54,7 @@ function libraryOptions(entries: ISemanticsEntry[]): unknown[][] {
 
 describe('[H5P-002] no container offers H5P.DragQuestion', () => {
   it('[H5P-002] removes it from library fields at the top, in groups, in lists and in nested lists', () => {
-    const altered = removeDragQuestion(LIB, SEMANTICS);
+    const altered = removeExcludedChoices(LIB, SEMANTICS);
     const all = libraryOptions(altered);
     expect(all).toHaveLength(4);
     for (const options of all) expect(options).toEqual(['H5P.MultiChoice 1.16', 'H5P.Text 1.1']);
@@ -57,7 +62,7 @@ describe('[H5P-002] no container offers H5P.DragQuestion', () => {
 
   it('[H5P-002] leaves other field types and the original semantics unchanged', () => {
     const before = JSON.stringify(SEMANTICS);
-    const altered = removeDragQuestion(LIB, SEMANTICS);
+    const altered = removeExcludedChoices(LIB, SEMANTICS);
     expect(altered[4]).toEqual(SEMANTICS[4]);
     expect(JSON.stringify(SEMANTICS)).toBe(before);
   });

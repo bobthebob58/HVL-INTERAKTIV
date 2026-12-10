@@ -10,18 +10,18 @@
  *   - Counts the word session or milestone, in any case, with one digit or a range of them («Milestones 1–5»); and a
  *     capital S with one digit, alone, with a plus or in a range.
  *   - The third session's label alone shares its name with the storage service; the words around it decide, as
- *     ./buildHistoryStorage.mjs describes. In a range or with a plus it is always the session.
+ *     ./buildHistoryS3Label.mjs describes. In a range or with a plus it is always the session.
  *   - In a document, the session column of a requirement heading passes, and so does every S-label of a document that
  *     also numbers them past nine (its own list, such as a list of sources). A label before MUST, SHOULD or MAY names
  *     the specs' requirements of that session, as the traceability tool reads them, and passes.
  *   - A longer word holding S and digits, a path, a class name and an identifier pass.
- * Collaborators: ./buildHistorySteps.mjs (the number parts), ./buildHistoryStorage.mjs (the third session or the
+ * Collaborators: ./buildHistorySteps.mjs (the number parts), ./buildHistoryS3Label.mjs (the third session or the
  *   storage service), ./buildHistoryForms.mjs (the only caller).
  * Tests: tools/doc-lint/test/buildHistorySessions.test.mjs, tools/doc-lint/test/buildHistoryForms.test.mjs,
  *   tools/doc-lint/test/buildHistoryEdges.test.mjs, tools/doc-lint/test/buildHistoryExports.test.mjs
  */
 import { DASH, UNITS } from './buildHistorySteps.mjs';
-import { isSessionS3 } from './buildHistoryStorage.mjs';
+import { isSessionS3 } from './buildHistoryS3Label.mjs';
 
 // WHY: a key name, a class name and a setting (ES256, .stack-S2, S3_ENDPOINT) hold a label's letters and digits
 // without being one, so a label is never part of a longer word, path or identifier.

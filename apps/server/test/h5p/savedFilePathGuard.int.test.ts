@@ -1,8 +1,8 @@
 /**
- * Integration tests of the editor's paste-source guard (D-092 amendment) on the real content types: a save whose
- * file paths copy from an activity the saver may not duplicate (nested sub-content and updates included), or name a
- * file the storage would refuse, is refused before Lumi writes anything; an author's paste from their own activity
- * still copies the files.
+ * Integration tests of savedFilePathGuard, the editor's check of every local file path of a save (D-092), on the
+ * real content types: a save whose file paths copy from an activity the saver may not duplicate (nested sub-content
+ * and updates included), or name a file the storage would refuse, is refused before Lumi writes anything; an
+ * author's paste from their own activity still copies the files.
  *
  * Spec: PROD-007, SEC-008, H5P-006
  */

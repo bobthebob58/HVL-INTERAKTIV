@@ -80,7 +80,7 @@ describe('deepLinkPickerPage', () => {
   it.each(LOCALES)(
     '[PROD-011] in %s, names the dismissal for good, as the web app’s notice does',
     (locale) => {
-      // WHY: the picker records the same per-user dismissal as the web Notice, so the label must not say "close".
+      // WHY: the picker records the same per-user dismissal as the web app's FormativeUseNotice, so the label must not say "close".
       const web = JSON.parse(
         readFileSync(new URL(`../../../../web/src/i18n/locales/${locale}.json`, import.meta.url), 'utf8'),
       ) as { notice: { formativeUse: { dismiss: string } } };

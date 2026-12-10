@@ -9,7 +9,7 @@
  * Invariants:
  *   - Before Lumi's write, in this order: permission and main library (./saveAdmission.ts) → the files the stored
  *     version references → sub-content policy, which ends by fitting the parameters to their semantics (D-039,
- *     D-123) → paste-source guard (D-092) → the limit for one activity's files (D-139) → learner-state check
+ *     D-123) → saved-file-path guard (D-092) → the limit for one activity's files (D-139) → learner-state check
  *     (D-093).
  *     Any refusal is thrown here, so a refused save changes neither the parameters, nor the files, nor the state.
  *   - Lumi's write runs through `write`: a structural edit's learner-state reset (state rows deleted, version
@@ -20,8 +20,8 @@
  *     none. The save is stored by then: a clean-up that fails is reported to `onCleanupFailed` and never turns the
  *     stored save into an error answer (D-139).
  * Collaborators: ./HvlH5PEditor.ts, ./saveAdmission.ts, ./contentFileCleanup.ts, ./semantics/SubContentPolicy.ts,
- *   ./pasteSourceGuard.ts, ./activityFileBudget.ts, ../learningDesign/safeEditing/LearnerStateGate.ts.
- * Tests: apps/server/test/h5p/HvlH5PEditor.test.ts, apps/server/test/h5p/pasteSourceGuard.int.test.ts,
+ *   ./savedFilePathGuard.ts, ./activityFileBudget.ts, ../learningDesign/safeEditing/LearnerStateGate.ts.
+ * Tests: apps/server/test/h5p/HvlH5PEditor.test.ts, apps/server/test/h5p/savedFilePathGuard.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts
  */
@@ -43,7 +43,7 @@ import {
 import { ActivityFileBudget, type ActivityFileLimits } from './activityFileBudget.js';
 import { ContentFileCleanup } from './contentFileCleanup.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
-import { PasteSourceGuard } from './pasteSourceGuard.js';
+import { SavedFilePathGuard } from './savedFilePathGuard.js';
 import type { ContentAccessRepository } from './permissions/ContentAccessRepository.js';
 import { admitSave } from './saveAdmission.js';
 import { SubContentPolicy } from './semantics/SubContentPolicy.js';
@@ -51,7 +51,7 @@ import { SubContentPolicy } from './semantics/SubContentPolicy.js';
 /** What the save steps read besides Lumi's managers. */
 export interface SaveStepPolicy {
   readonly permissionSystem: IPermissionSystem<HvlH5pUser>;
-  /** The activity facts the paste-source guard decides duplicates on (D-092). */
+  /** The activity facts the saved-file-path guard decides duplicates on (D-092). */
   readonly contentFacts: ContentAccessRepository;
   /** The learner-state rows a structural save checks and resets (D-093). */
   readonly learnerStates: LearnerStateStore;
@@ -88,7 +88,7 @@ export interface CheckedSave {
 /** HVL's steps of an editor save. */
 export class EditorSaveSteps {
   private readonly subContent: SubContentPolicy;
-  private readonly pasteSources: PasteSourceGuard;
+  private readonly savedFilePaths: SavedFilePathGuard;
   private readonly learnerState: LearnerStateGate;
   private readonly files: ContentFileCleanup;
   private readonly fileBudget: ActivityFileBudget;
@@ -106,7 +106,7 @@ export class EditorSaveSteps {
     const { libraryManager, contentManager } = editor;
     this.libraryManager = libraryManager;
     this.subContent = new SubContentPolicy(libraryManager);
-    this.pasteSources = new PasteSourceGuard(libraryManager, policy.contentFacts);
+    this.savedFilePaths = new SavedFilePathGuard(libraryManager, policy.contentFacts);
     this.learnerState = new LearnerStateGate(contentManager, policy.learnerStates);
     this.files = new ContentFileCleanup(libraryManager, contentManager);
     this.fileBudget = ActivityFileBudget.onScanner(libraryManager, editor, policy.fileLimits);
@@ -126,7 +126,7 @@ export class EditorSaveSteps {
     const filesBefore = contentId === undefined ? [] : await this.files.storedFiles(contentId, main, user);
     const fitted = await this.subContent.enforce(parameters as Record<string, unknown>, save.metadata, main);
     if (fitted > 0) this.policy.onParamsFitted?.(fitted);
-    await this.pasteSources.enforce(parameters, main, user);
+    await this.savedFilePaths.enforce(parameters, main, user);
     await this.fileBudget.enforce(contentId, parameters, main, user);
     const learnerState = await this.learnerState.admit(
       contentId,

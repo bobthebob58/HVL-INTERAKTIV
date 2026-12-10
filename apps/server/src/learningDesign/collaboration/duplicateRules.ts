@@ -4,7 +4,7 @@
  * Why: a duplicate copies another person's parameters and files, and Lumi does not refuse a paste source the saver
  *      may not see: it silently saves a copy with the files emptied (D-092 amendment, probe P2). The rule therefore
  *      decides before anything is copied, both for the duplicator and for the editor's own copy-and-paste paths
- *      (../../h5p/pasteSourceGuard.ts). Keeping it free of I/O lets a table test cover every combination.
+ *      (../../h5p/savedFilePathGuard.ts). Keeping it free of I/O lets a table test cover every combination.
  * Spec: PROD-007, H5P-006
  * Invariants:
  *   - A copy is a new activity, so only someone who may create activities (`ContentPermission.Create`: an author or
@@ -21,7 +21,7 @@
  * Collaborators: ../../h5p/permissions/contentRules.ts (`decideContent`), ./staffEligibility.ts
  *   (`isBankReaderActor`), ../../h5p/permissions/ContentAccessRepository.ts (facts, including `bankListed`),
  *   ./ContentDuplicator.ts,
- *   ../../h5p/pasteSourceGuard.ts.
+ *   ../../h5p/savedFilePathGuard.ts.
  * Tests: apps/server/test/learningDesign/collaboration/duplicateRules.test.ts
  */
 import { ContentPermission } from '@lumieducation/h5p-server';

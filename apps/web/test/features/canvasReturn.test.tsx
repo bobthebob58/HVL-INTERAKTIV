@@ -11,7 +11,7 @@
 // @vitest-environment jsdom
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { INFO_ICON } from '../../src/components/Notice';
+import { INFO_ICON } from '../../src/components/infoIcon';
 import { CanvasReturnLine } from '../../src/features/canvasReturn/CanvasReturnLine';
 import { CANVAS_RETURN_KEY, readCanvasReturn } from '../../src/features/canvasReturn/canvasReturnFlag';
 import {

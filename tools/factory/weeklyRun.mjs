@@ -10,7 +10,7 @@
  *   - The files and the summary are written before the exit code is decided, so a failed run still shows its facts.
  *   - Exit code 1 when «Needs a decision» has an entry, 0 otherwise.
  *   - Writes only into the output folder and the summary file it is given.
- * Collaborators: ./weeklyFacts.mjs, ./factsReport.mjs, ./cli.mjs.
+ * Collaborators: ./weeklyFacts.mjs, ./factsReport.mjs, ./weeklyCli.mjs.
  * Tests: tools/factory/test/weeklyReport.test.mjs
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';

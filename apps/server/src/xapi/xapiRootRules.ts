@@ -1,12 +1,12 @@
 /**
- * xapiRootTests — D-115's tests on one statement: which activity and part it is about, whether it is the root
+ * xapiRootRules — the rules D-115 sets for one statement: which activity and part it is about, whether it is the root
  * activity's, whether it is a root result, and whether a stored row is a gradable result.
  *
  * Why: H5P marks neither the root nor attempts, and probe P1 found that no single test finds the root: H5P's own (no
  *      parent) takes InteractiveBook's chapter `completed`, and LTI-012's (no `subContentId`) takes DragText's
  *      context-less `interacted` and every child of content saved without `subContentId`s. D-115 combines three
- *      structural tests, adds the main library's category for a result, and keeps them in this one server module,
- *      which the mapper, the replay rule and the grade enqueuer all read.
+ *      structural conditions, adds the main library's category for a result, and keeps them in this one server
+ *      module, which the mapper, the replay rule and the grade enqueuer all read.
  * Spec: DATA-012, LTI-011, LTI-012
  * Invariants:
  *   - SPEC-DEVIATION: D-115 — root means: `object.id` is the content ID with no `?subContentId=`, no
@@ -19,7 +19,7 @@
  *   - Content IDs compare without regard to case: H5P writes them as stored (lower case), a UUID in any case is one.
  * Collaborators: ./xapiStatementRow.ts, ./xapiReplayRule.ts, @hvl-interaktiv/api-contract (`xapi.ts`), the grade
  *   enqueuer (../grades/GradeJobEnqueuer.ts, through `isGradableResult`).
- * Tests: apps/server/test/xapi/xapiRootTests.test.ts, apps/server/test/xapi/xapiBatchPlan.test.ts
+ * Tests: apps/server/test/xapi/xapiRootRules.test.ts, apps/server/test/xapi/xapiBatchPlan.test.ts
  */
 import {
   H5P_LOCAL_CONTENT_ID_EXTENSION,

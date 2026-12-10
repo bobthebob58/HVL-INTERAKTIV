@@ -15,13 +15,13 @@
  *     wording is read out when it comes, once (`role="status"`, polite). The line before it is plain text.
  *   - A11Y: words carry the meaning; the info colours and the icon only group it (UD-003). Text in the page's language.
  * Collaborators: ./canvasReturnFlag.ts, ./useCanvasPublishedSignal.ts, ../../components/PortalChrome.tsx,
- *   ../../components/Notice.tsx (`INFO_ICON`).
+ *   ../../components/infoIcon.ts (`INFO_ICON`).
  * Tests: apps/web/test/features/canvasReturn.test.tsx
  */
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { INFO_ICON } from '../../components/Notice';
+import { INFO_ICON } from '../../components/infoIcon';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
 import { readCanvasReturn } from './canvasReturnFlag';

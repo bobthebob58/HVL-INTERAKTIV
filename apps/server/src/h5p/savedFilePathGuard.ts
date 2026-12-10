@@ -1,5 +1,5 @@
 /**
- * pasteSourceGuard — refuses, before Lumi writes anything, a save whose file paths would copy files from an
+ * savedFilePathGuard — refuses, before Lumi writes anything, a save whose file paths would copy files from an
  * activity the saver may not duplicate, or name a file the storage cannot hold.
  *
  * Why: Lumi copies the file behind every `../<id>/<file>` path in a saved activity (H5P's copy and paste, and our
@@ -20,10 +20,10 @@
  *     exception is a web address whose scheme has capitals (`Https://…`, e.g. from a tablet keyboard): Lumi's scanner
  *     skips only a lower-case scheme, but H5P plays it as a web address and Lumi never stores it, so it is left to
  *     ./semantics/rightsOfUse.ts, as before. A `#tmp` path is always checked.
- * Collaborators: ./HvlH5PEditor.ts (calls `enforce`), ./pasteSourcePaths.ts, ./storage/s3Objects.ts,
- *   ./permissions/ContentAccessRepository.ts, ../learningDesign/collaboration/duplicateRules.ts,
- *   ../http/h5pErrorResponse.ts (translates both codes).
- * Tests: apps/server/test/h5p/pasteSourceGuard.int.test.ts,
+ * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./pasteSourcePaths.ts,
+ *   ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
+ *   ../learningDesign/collaboration/duplicateRules.ts, ../http/h5pErrorResponse.ts (translates both codes).
+ * Tests: apps/server/test/h5p/savedFilePathGuard.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts
  */
 import {
@@ -59,7 +59,7 @@ const isStorableName = (name: string): boolean => {
 };
 
 /** Checks the file paths of a save against the paste-source rules and the storage's name rules. */
-export class PasteSourceGuard {
+export class SavedFilePathGuard {
   private readonly scanner: ContentFileScanner;
 
   /**

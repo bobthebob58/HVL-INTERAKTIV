@@ -95,7 +95,7 @@ number, stops with exit code 2. The report folder (`monthly-report/`, like `week
 
 | File | What it does |
 |---|---|
-| `cli.mjs` | `npm run factory:weekly`: the options and the real sources |
+| `weeklyCli.mjs` | `npm run factory:weekly`: the weekly facts' command line, its options and the real sources |
 | `weeklyRun.mjs` | One run: gathers, writes the two files, adds to the run's summary, and says whether a decision is due |
 | `weeklyFacts.mjs` | Reads the repository's files and asks the sources, one kind after another, eight at a time |
 | `factsReport.mjs` | The Markdown report in its three sections |

@@ -10081,8 +10081,11 @@ loading of one spec per session are kept.
   | `tools/factory/cli.mjs` | `weeklyCli.mjs` | it runs the weekly facts only, beside `monthlyCli.mjs` |
   | `tools/doc-lint/lib/buildHistoryStorage.mjs` | `buildHistoryS3Label.mjs` | it tells the storage service «S3» from a build session's label; it stores nothing |
 
-  No behaviour changes: no route, message, setting or stored value has a new name. The session log and this
-  file keep the old names where they tell what happened.
+  The information icon's file is `apps/web/src/components/infoIcon.ts`. Two fields that held the renamed classes
+  follow them, so that a search for the new name finds its use: `mappeRenderer` on the studio's services is
+  `mappeService`, and the save steps' private `pasteSources` is `savedFilePaths`. No behaviour changes: no route,
+  message, setting or stored value has a new name. The session log and this file keep the old names where they
+  tell what happened.
 - **Rejected:** renaming the nine refuted files; keeping the old exported names beside the new ones (two names for
   one thing); renaming the tests' titles or the requirement IDs (they name behaviour, not files).
 - **Consequences:** `npm run factory:weekly` and the workflow «Weekly facts» call `tools/factory/weeklyCli.mjs`;
