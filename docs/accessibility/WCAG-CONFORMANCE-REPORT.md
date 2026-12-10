@@ -12,7 +12,7 @@
 |---|---|
 | Product | HVL Interaktiv: the web app, the server-rendered pages, the Canvas views and the ten H5P content types with the HVL theme |
 | Standard | WCAG 2.2, Level A and AA: 56 success criteria (4.1.1 *Parsing* included for WCAG 2.1 and EN 301 549) |
-| Last automated run | 2026-12-05, commit `40a69d00e763` (clean): 726 passed, 0 failed, 0 skipped (appendix A) |
+| Last automated run | 2026-12-10, commit `3bfcf966b174` (clean): 726 passed, 0 failed, 0 skipped (appendix A) |
 | Manual results | none recorded yet (*not yet tested by HVL*) |
 | Automated tools | axe-core 4.14.1 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`; Playwright in Chromium (D-079) |
 
@@ -1292,7 +1292,7 @@ their issue links once they are filed (D-112).
 
 ## Appendix A. The last automated run
 
-`npm run test:a11y` on 2026-12-05, commit `40a69d00e763` (clean), axe-core 4.14.1: 31 files, 0 of them failed; 726 tests passed, 0 failed, 0 skipped.
+`npm run test:a11y` on 2026-12-10, commit `3bfcf966b174` (clean), axe-core 4.14.1: 31 files, 0 of them failed; 726 tests passed, 0 failed, 0 skipped.
 
 | Suite file | File | Passed | Failed | Skipped |
 |---|---|---|---|---|
