@@ -127,7 +127,10 @@ has a plan, tests first, a check and a decision; the owner merges.
     - tests that wait for the page instead of the clock: the three browser helpers that sleep a fixed time (the
       editor's frame, the Branching Scenario tour, the count of roster requests), the plain accessibility scans
       made to check that the page showed its content, the two tests that run nowhere automatically, and the six
-      that assert too little or wait a short fixed time for «nothing happened»;
+      that assert too little or wait a short fixed time for «nothing happened»; and the recorder of the xAPI
+      bridge's browser tests (`test/h5p/support/xapiBridgeEndpoint.ts`), which counts a request the browser
+      cancelled as a batch: with every answer 1.5 s late, «leaving the page right after «Avslutt»» in
+      `xapiBridge.browser.int.test.ts` fails on it, on `main` as in steps 96–98;
     - more recorded when a wait inside the mock Canvas's frame fails (unanswered requests, each frame's state, the
       server's last log lines), and those tests run under load until one fails.
   - *Seen in steps 96–98, proposed for a later step:* with several activities ticked the picker cannot name the
@@ -7692,3 +7695,212 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        limits of this container (DATA-010, DATA-007, MAPPE-004)
   ```
 
+- **2026-12-10 · Step 95: a review of the code written since pull request #67 and of the test suites** — asked for
+  by the owner on 2026-12-03 and planned on 2026-12-10. The step read and measured; it changed nothing in the
+  repository. Its findings are repaired in steps of their own (96–98 below, and a second pull request).
+  - **GitHub's result for the last pull request (#78, step 94):** all ten check runs passed at the first attempt
+    (CI, run 48505713310; Docker, run 48505713365), and the owner merged it as `4d142f6`. On `main` after the merge
+    everything passed at the first attempt (CI, run 48516994552; Docker, run 48516994516).
+  - **How.** Three runs of helpers, each finding given to a second helper whose job was to refute it, and the
+    results that the repairs rest on run again by the main session.
+    1. *The code of steps 78 and 80–85* (130 code files of `cb11ae1..dbbc66d`), read in four areas: the server,
+       the web app, the H5P theme with the other packages, and the tools.
+    2. *Do the tests notice a broken fixed rule?* For each rule of CLAUDE.md §1 the code that enforces it was
+       broken in a throw-away copy of the repository, one way at a time, and the rule's tests were run: 59 breaks.
+    3. *The test suites:* a script listed every fixed wait (115 in 67 files), every test skipped under a condition
+       (28 files) and tests with little in them; helpers read the browser tests behind the list, a sample of 56
+       files for tests that prove little, and GitHub's logs of the two Canvas-frame timeouts.
+  - **Faults in the code (six, none of security or privacy):**
+    1. «Ting å sjå på att» took the score of a Single Choice Set's question as H5P reports it, which follows the
+       place on screen, so the list could name a question answered right and leave out one answered wrong (step 96).
+    2. The help page told every teacher to use «Lag ny aktivitet», which the picker shows only where Canvas users
+       are linked to Feide (step 97).
+    3. The picker's note for a scenario without scoring named the editor's English labels (step 97).
+    4. An activity archived or handed over in the other tab stayed chosen in the picker, and placing it was refused
+       without saying why (step 97).
+    5. A list update refused because the visit from Canvas had ended said «try again» (step 97).
+    6. The privacy page and four other places said the «came from Canvas» marker is gone when the tab closes; a
+       duplicated or restored tab keeps a copy (step 98).
+  - **The fixed rules.** Guarded by a test, for every break tried: SVG refused on both ways in and the file type
+    read from the content; the files address's sandbox headers; library installation for an admin only, and H5P's
+    allow-all permission system refused; `H5P.DragQuestion` never offered; the H5P settings; an LTI launch never
+    gives admin, with the deployment and the inactive platform checked; the ltik kept in memory and taken out of the
+    address; pseudonyms, groups under five hidden and the log's redaction; the formative label (unit tests); the
+    feedback prefix in H5P, the tokens' contrast and exact pins; file size and header inside `apps`, `packages` and
+    `tools`; the write lock behind a save, a publish and an archive (the race tests fail without it, also with
+    every processor busy). **Not guarded:**
+    - an empty text passes every check, in any language in the web app and in nb and en on the server (run);
+    - a raw colour, `uppercase` or `text-justify` written as a class in a web page passes the lint (read from the
+      lint rules, not run);
+    - the white tone of the web app's focus ring has no test (the H5P theme's has one), and no test holds the body
+      line height to 1.5 (both read from the tests, not run);
+    - one titled test in a file is enough for the title rule (run), and the root settings files and `deploy/*.sh`
+      are outside the header and size checks.
+  - **The test suites.** Three browser helpers sleep a fixed time instead of waiting for the page (the editor's
+    frame, the Branching Scenario tour, a count of roster requests); the plain accessibility scans do not check
+    that the page showed its content; the secret scan of installed H5P libraries and the PDF sandbox test «as root»
+    run nowhere automatically; six tests assert too little or wait a short fixed time for «nothing happened».
+  - **The two Canvas-frame timeouts: the cause was not found.** Both waits are for the first page inside the mock
+    Canvas's frame in a fresh browser context, just after another closed; GitHub's logs show no refused request and
+    no console error, so they cannot say where the launch stopped. The next move is to make those tests record more
+    when the wait fails (unanswered requests, each frame's state, the server's last log lines) and run them under
+    load until one fails.
+  - **Not read:** 19 files of the document checker and 10 server files were read as changes only; about 20 of the
+    35 end-to-end files and most accessibility scan files were not read in full; the weak-test read was a sample;
+    no browser test ran in the broken-rule runs, and «teachers see aggregates only» and the web app's own feedback
+    notices were not broken.
+  - **One thing outside the repository:** a helper's run stopped a test before its clean-up and left one test row
+    (a platform with a `https://test-dsr-…` address) in this container's test database, which made other tests
+    fail; the main session looked at the row and deleted that one row.
+  - **Check:** none; nothing in the repository changed. This entry is committed with steps 96–98.
+
+- **2026-12-10 · Step 96 (D-209; PROD-019, H5P-009): «Ting å sjå på att» judges a Single Choice Set's question by
+  the set's own record** — the first of three steps that repair the six faults of step 95, in one pull request
+  (the plan the owner approved on 2026-12-10).
+  - **The fault.** H5P's Single Choice Set shuffles a question's alternatives on screen and reports the score of
+    the place on screen. What the bridge sends to the server was already corrected (D-151); the learner's own list
+    under the activity read the same statements uncorrected, so it could name a question answered right and leave
+    out one answered wrong.
+  - **What changed.** The list's rules (`taskReviewTasks.js`, `judgedScore`) ask the correction
+    (`xapiSingleChoiceSet.js`, `result`) before they read a question's score, with the instance that raised the
+    statement, which the listener in `taskReview.js` now passes on. Without the set's record the statement's own
+    score stands. `h5pAssets.ts` loads the correction's script with the theme's scripts in every player page,
+    before the list's rules, and no longer with the bridge only, so a teacher who tries an activity sees the same
+    list as a learner. The script reads and returns a value; it sends and stores nothing.
+  - **Tests first.** `packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts` (a set whose right alternative
+    is shown in another place than first) and `apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts`
+    (a real «Kolonne» with a Single Choice Set and a pinned shuffle, one question answered wrong and one right, as
+    a learner and as an author) failed on the old code: the list named the wrong question. `hvlThemeAssets.test.ts`
+    (the load order) failed 7 tests before the file moved. A second helper then broke the repair eight ways, one at
+    a time; a test failed for each. The learner case of the browser test passes with the file moved back, because
+    the bridge loads it for learners; the author case fails.
+  - **Pictures** of the list before and after (nn, 1280 and 390 px) went to the owner.
+
+- **2026-12-10 · Step 97 (D-210; PROD-018, LTI-005, LTI-012): four texts of the help page and the Canvas picker say
+  what the teacher meets** — the second step of the same pull request.
+  - **The faults and what changed** (each text in nn, nb and en):
+    1. *The help page* told every teacher to choose «Lag ny aktivitet» in Canvas, which the picker offers only
+       where Canvas users are linked to Feide. A sentence above the four steps (`help.canvasCreateWhen`) says when
+       they apply and what to do otherwise.
+    2. *The picker's note for a «Forgreina scenario» without scoring* named the editor's English labels. It names
+       «Ingen poeng» under «Poengval» (nb «Poengvalg»), and `noScoringEditorLabels.test.ts` reads those labels from
+       the editor's own text files in `content/h5p-tekstar/`.
+    3. *«Oppdater lista» after the visit from Canvas has ended* (the server answers 401 or 403) said «Prøv igjen».
+       It says that the visit has ended and that the window is to be closed and opened again from Canvas, and the
+       page stops asking on its own (`deepLinkRefresh.js`). «Legg inn i Canvas» said the same «Prøv igjen» after
+       an ended visit; it gives the same message (`deepLink.visitEnded`, on every picker page; `deepLinkPicker.js`).
+    4. *A ticked activity that was archived or handed over in the other tab* was refused with «Valet kunne ikkje
+       sendast til Canvas. Prøv igjen.». The server refuses it with an error code of its own
+       (`hvl:deep-link-choice-gone`), still 404 and the same answer whether the activity exists or not, with no
+       title in it. The page (`deepLinkPicker.js`) names the activity by the label of its own ticked choice when
+       exactly one is ticked, and gives the advice that works on that page: where one activity is chosen, «Vel
+       «Oppdater lista» og vel på nytt»; where several can be ticked, «Fjern vala dine, vel «Oppdater lista» og
+       vel på nytt», because an update keeps a ticked activity; where the picker has no update button, to close
+       the window and open it again from Canvas.
+  - **Not done, as planned:** the tick is not removed (D-201 keeps a chosen activity the list no longer holds).
+    With several ticked the page cannot say which one was refused: the answer names no activity, so that it is the
+    same for an archived activity, someone else's and one that does not exist.
+  - **Tests first.** One per text, each failing on the old code: `apps/web/test/features/HelpCanvasCreate.test.tsx`;
+    `noScoringEditorLabels.test.ts`; `deepLinkRefreshEnded.browser.test.ts`; `deepLinkChoiceGone.int.test.ts`,
+    `deepLinkPickerGone.browser.test.ts` and `deepLinkPickerMessages.test.ts`. A second helper broke the repair
+    fourteen ways; a test failed for each but one: the error page's own row for the new code
+    (`ltiErrorPages.ts`), whose removal changes nothing a test can see because the general row gives the same
+    answer. The row stays, so the page's table names every code.
+  - **A correction by the main session.** The builder had changed the refusal's status from 404 to 400; D-210 says
+    no status code changes, so 404 was restored in the code, three comments and the tests.
+  - **Pictures** of the help section and the two picker messages (nn, 1280 and 390 px) went to the owner.
+
+- **2026-12-10 · Step 98 (D-211; DATA-006): the privacy page and the papers say what the browser does with the
+  «came from Canvas» marker** — the third step of the same pull request; texts, one comment and documents.
+  - **The fault.** The privacy page (`privacy.staff5`), the header of `canvasReturnFlag.ts`, the browser-storage row
+    of `docs/privacy/DPIA-INPUT.md`, the hand-off page on Canvas and D-201 said the marker is gone when the tab
+    closes. A tab the browser duplicates or restores starts with a copy. The marker is one fixed value and says
+    nothing about the person.
+  - **What changed.** The five places say that the browser deletes the marker when the tab closes and that a
+    duplicated or restored tab keeps a copy. No code changed. The plan's draft sentence also said the marker «is
+    not sent to HVL Interaktiv»; that was left out, because the address the teacher arrives on carries
+    `?kjelde=canvas` to the server once.
+  - **Tests first.** `apps/web/test/features/privacyNoticeTabMemory.test.ts` was changed first to require the new
+    wording in the three languages and in the DPIA row; 4 tests failed on the old texts.
+
+- **2026-12-10 · Steps 96–98: the reviews, the browser tests' three runs, the documents and the check** — shared
+  by the three steps above, which go in one pull request.
+  - **Reviews before the push.** Six helpers: a code review of step 96, a code review of steps 97 and 98, a
+    security review of everything that runs, an independent second read that got the plan and the repository and
+    not the builders' conclusions, and two helpers that tried to refute each finding.
+    - *Security review:* no finding. The new refusal gives the same status and the same body for an archived
+      activity, someone else's and one that does not exist, and carries no title; the page writes the activity's
+      name from its own label as text.
+    - *Code review of step 96:* no finding.
+    - *Code review of steps 97 and 98:* two findings, both confirmed. (1) Where the picker lets several be ticked,
+      the advice «Vel «Oppdater lista» og vel på nytt» could not work: an update keeps a ticked activity, and
+      ticking another does not untick the refused one. (2) «Legg inn i Canvas» after an ended visit still said
+      «Prøv igjen»; that was so before the step, and the step had corrected only the update button.
+    - *Second read:* seven points, six confirmed and one refuted (the theme's script list in its README is held by
+      a test). Confirmed: the two above; the LTI-005 amendment gave the advice without its condition; D-210 said
+      the answer «carries the code only»; five headers and the server README's row did not name the new tests; two
+      wordings told the build's history.
+    - *Corrected, tests first where code changed:* the advice follows the page (`deepLink.gone.refreshMultiple`
+      where several can be ticked), with a browser test of the whole loop: refused, choices cleared, list updated,
+      chosen again, placed. A placing refused with 401 or 403 says that the visit has ended; the text is
+      `deepLink.visitEnded` on every picker page, read by both scripts. On the unchanged code 15 of the new and
+      changed tests failed. D-210, the LTI-005 amendment, the headers and the README row were made true.
+    - *Read once more* by one helper: six points, all acted on (two sentences of D-210 that were untrue of a page
+      where several can be ticked or of the status the script reads, one comma splice, one test title, stale
+      generated files, and the loop test now shows that an update keeps a ticked activity). It found the code
+      paths, the three languages, the amendment and the fixed rules sound.
+    - *A fault of the main session, caught before the push:* a formatter run from the wrong folder had padded the
+      index table of `docs/DECISIONS.md` (about 1,100 lines); the file was restored to its hand formatting with
+      only the step's lines changed.
+  - **Browser tests three ways** (as written, every answer 1.5 s late, every processor busy; §5.1):
+    - the picker's five browser files (`deepLinkPickerGone`, `deepLinkRefreshEnded`, `deepLinkRefreshTriggers`,
+      `deepLinkPicker`, `deepLinkRefreshChoice`; two new, the others run the changed scripts): 25 tests passed
+      each way;
+    - `taskReviewSingleChoiceSet.browser.int.test.ts` (new): 2 tests passed each way;
+    - five H5P browser files whose shared support changed (`taskReview`, `xapiBridge`, `xapiBridgeHidden`,
+      `xapiBranchingChoices`, `coursePresentationSummary`): 16 tests passed as written and with every processor
+      busy. With every answer late 15 passed and one failed: «leaving the page right after «Avslutt»» in
+      `xapiBridge.browser.int.test.ts`. The test file is not changed by these steps, and the same test fails the
+      same way on `main` (`4d142f6`, run twice): the delay lets a request the browser cancelled on leaving reach
+      the test's recorder without a body, and the recorder reads it as a batch. Nothing in the product is wrong;
+      the recorder's repair is in «Planned next» with the other timing repairs.
+  - **Documents:** D-209, D-210 and D-211, with amendments under PROD-018 and PROD-019 (spec 00) and under
+    LTI-005, LTI-010 and LTI-012 (spec 02), and notes at the decisions they amend; CLAUDE.md §2 (the correction is
+    one of the theme's scripts, which the bridge and the list read); `packages/hvl-h5p-theme/README.md`;
+    `apps/server/README.md` (the LTI-005 row); `docs/privacy/DPIA-INPUT.md` (the browser-storage row) and
+    `docs/handoff/canvas-studio.md`; the hand-off index (D-001…D-211); the status table (row DO done, row RV) and
+    «Planned next»; `docs/TRACEABILITY.md`, the spec site and the WCAG report regenerated. No row of
+    `docs/assurance/compared-with-h5p.md` changes: what the service does about security and privacy is the same.
+  - **Check: the targeted check** (D-160: none of the three steps changes security, privacy, sign-in, the launch,
+    grades, the database or a check), with the whole accessibility suite because the H5P theme is shared by every
+    activity (D-180). The suite's files that open the changed views are `taskReview.a11y`, `axePickerCreate`,
+    `keyboardPickerCreate`, `axeServerPages` and `keyboardJourneys`. GitHub runs the rest of the server project.
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run build                                      exit 0
+  $ npm run doc:lint && npm run check:filesize         12 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer to a file and line points at its recorded text
+  $ npm run privacy:inventory-check                    exit 0
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run content:check                              exit 0
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project web                       945 passed (141 files)
+  $ npx vitest run --project hvl-h5p-theme --project design-tokens --project api-contract
+                                                       822 passed (60 files)
+  $ npx vitest run --project tools                     1798 passed (177 files)
+  In apps/server:
+  $ npx vitest run test/h5p                            19580 passed (144 files); run before the review's
+                                                       corrections, which change no file these tests read
+  $ npx vitest run test/lti test/web test/i18n test/http/authErrors.test.ts \
+      test/http/playerXapiBridge.int.test.ts test/http/signedFiles.int.test.ts
+                                                       770 passed (103 files)
+  $ npx vitest run --config vitest.e2e.config.ts e2e/pickerCreateNew… e2e/deepLinking… e2e/archiveInCanvas… \
+      e2e/singleChoiceSetInsight… e2e/journeyPlaceInCanvas… e2e/pickerHelpLink…
+                                                       9 passed (6 files)
+  $ npm run a11y:report -- --run                       726 passed (31 files); recorded on 21a298f (clean)
+  $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  ```
