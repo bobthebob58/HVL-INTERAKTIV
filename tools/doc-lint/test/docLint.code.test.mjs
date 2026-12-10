@@ -30,7 +30,7 @@ describe('[DOC-006] test titles and fixtures', () => {
       'apps/server/test/widget.test.ts': TEST_HEADER + testCall('it.skip', '[TST-001] x'),
     });
     expect(problems(root, 'test-readability')).toEqual([
-      'apps/server/test/widget.test.ts:1 the file runs no it()/test() (every one is skipped, or there is none)',
+      'apps/server/test/widget.test.ts:1 the file runs no it()/test() with a title written as text (every one is skipped, there is none, or no title is a string)',
     ]);
   });
 

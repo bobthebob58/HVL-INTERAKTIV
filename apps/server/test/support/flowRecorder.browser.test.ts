@@ -102,13 +102,15 @@ describeWithBrowser('[NFR-004] the flow record of requests and of a failed step'
   });
 
   it('[NFR-004] a failed run pictures every open tab of the flow, the flow’s own page first', async () => {
-    // Arrange: the flow's page and a second tab the flow opened
+    // Arrange: the flow's page and a second, narrower tab the flow opened
     const folder = await mkdtemp(join(tmpdir(), 'flow-tabs-'));
     const context = await browser().newContext();
     const page = await context.newPage();
     const flow = await recordFlow(page, tool.origin, { artifactDir: folder });
     await page.goto(`${tool.origin}/start`);
-    await (await context.newPage()).goto(`${tool.origin}/second`);
+    const second = await context.newPage();
+    await second.setViewportSize({ width: 400, height: 300 });
+    await second.goto(`${tool.origin}/second`);
     // Act
     const failure = await flow
       .run(async () => {
@@ -118,11 +120,17 @@ describeWithBrowser('[NFR-004] the flow record of requests and of a failed step'
       .catch((error: unknown) => error as Error);
     await context.close();
     const files = (await readdir(folder)).sort();
+    // WHY: a PNG file states its width in bytes 16 to 19, so the width tells which tab a file pictures.
+    const widths = await Promise.all(
+      files.map(async (file) => (await readFile(join(folder, file))).readUInt32BE(16)),
+    );
     await rm(folder, { recursive: true, force: true });
-    // Assert
+    // Assert: the narrow second tab is the file marked as tab 2, and the flow's own page has the plain name
     expect(files).toHaveLength(2);
     expect(files[1]).toBe(files[0]!.replace(/-tab2\.png$/, '.png'));
     expect(files[0]).toMatch(/-tab2\.png$/);
+    expect(widths[0]).toBe(400);
+    expect(widths[1]).toBeGreaterThan(400);
     for (const file of files) expect(failure.message).toContain(file);
   });
 

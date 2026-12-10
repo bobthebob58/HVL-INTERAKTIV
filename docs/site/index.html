@@ -4454,8 +4454,8 @@ variable and pointing to <code>.env.example</code>.</p>
 - **no user-facing string is hard-coded.** ui text lives in `nn`/`nb`/`en` locale files.
   *checked by:* `eslint-plugin-i18next` (`no-literal-string` in jsx), the key-parity test (`prod-012`), and
   `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
-  and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
-  list or group in a text's place (d-212).">
+  and refuses a text that is empty, or only white space, soft hyphens and zero-width characters, in any of them,
+  and an empty list or group in a text's place (d-212).">
 <summary><span class="req-id">DOC-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Language conventions</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><ul>
 <li>Code, comments and developer docs are in <strong>English</strong>, so international reviewers and the
@@ -4466,8 +4466,8 @@ invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
 <em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
 <code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
-and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
-list or group in a text&#39;s place (D-212).</li>
+and refuses a text that is empty, or only white space, soft hyphens and zero-width characters, in any of them,
+and an empty list or group in a text&#39;s place (D-212).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DOC-009">Documentation standard, DOC-009</a> · Documentation</p></div>
 </details>
@@ -7568,8 +7568,8 @@ invent English translations that a teacher at HVL would not recognise.</li>
 <li><strong>No user-facing string is hard-coded.</strong> UI text lives in <code>nn</code>/<code>nb</code>/<code>en</code> locale files.
 <em>Checked by:</em> <code>eslint-plugin-i18next</code> (<code>no-literal-string</code> in JSX), the key-parity test (<a class="req-ref" href="#r-PROD-012"><code>PROD-012</code></a>), and
 <code>npm run doc:lint</code> (<code>locale-parity</code>), which compares the keys of the three languages in every <code>locales</code> folder
-and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
-list or group in a text&#39;s place (D-212).</li>
+and refuses a text that is empty, or only white space, soft hyphens and zero-width characters, in any of them,
+and an empty list or group in a text&#39;s place (D-212).</li>
 </ul>
 <h4 id="r-DOC-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DOC-010">DOC-010</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Decisions and deviations are logged</span></h4>
 <p>Record a decision in <a href="#decisions">DECISIONS.md</a> whenever you: choose between real alternatives,
@@ -8025,8 +8025,9 @@ loading, the server&#39;s answer, or a poll with a deadline that fails the test 
 something did <em>not</em> happen, a test makes a later thing happen and waits for that, or reads the cause (no request
 reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
 with its reason beside it.</p>
-<p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow fails, the test&#39;s message
-lists the flow&#39;s requests: every one still without an answer, marked, and the last 60 answered ones. The two flows
+<p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow that runs inside the
+recorder&#39;s <code>run</code> fails, the test&#39;s message lists the flow&#39;s requests: every one still without an answer, marked,
+and the last 60 answered ones. The two flows
 that run inside the mock Canvas&#39;s frame (<code>pickerCreateNew</code>, <code>archiveInCanvas</code>) add what each frame was showing as
 the test&#39;s browser driver read it (with whether the frame counted itself as visible and focused), the browser&#39;s own
 list of its pages and frames, and which of the launch&#39;s storage messages arrived. The test also writes a screenshot
@@ -8034,7 +8035,7 @@ of each open tab, and for the flows that pass the server&#39;s log, its last 80 
 <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then <code>e2e-artifacts</code>. The files hold test data only:
 the mock platform&#39;s made-up users, log lines the server&#39;s logger has already cleaned, and addresses with tokens
-removed.</p>
+removed. A screenshot is the test page as it was drawn and is not cleaned.</p>
 <p><strong>When GitHub fails and the container passed:</strong> read the failed check&#39;s log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to
 get a green check.</p>
@@ -19405,19 +19406,22 @@ at the repository&#39;s top (<code>eslint.config.mjs</code>, <code>stylelint.con
 rules, so the step adds checks and changes nothing a user meets.</li>
 <li><strong>Decision:</strong><ol>
 <li>The locale check (<code>locale-parity</code>, DOC-009) also refuses a text that is empty, only white space or only
-characters that show nothing (zero-width), and an empty list or group in a text&#39;s place, in every <code>locales</code>
-folder and in all three languages.</li>
-<li>The lint&#39;s colour ban also reads a colour after <code>[</code> or <code>_</code>, the forms Tailwind&#39;s own-value classes take
-(<code>text-[#ff9e1b]</code>, <code>shadow-[0_0_0_3px_#ff9e1b]</code>). A new ban refuses the classes <code>uppercase</code> and
-<code>text-justify</code> wherever the colour ban applies, also behind a variant (<code>md:uppercase</code>), with the important
-mark (<code>!uppercase</code>) and written as a property (<code>[text-transform:uppercase]</code>, <code>[text-align:justify]</code>)
-(UD-001, UD-002).</li>
-<li>A test holds the web app&#39;s <code>:focus-visible</code> rule to the three focus tokens, the white tone among them, and
-to the wider outline in forced-colours mode; no other <code>:focus-visible</code> rule of the stylesheet may take the
-outline or the shadow away (UD-004, UD-012). Two tests hold the line height: the body and H5P tokens are 1.5
-or more, and the web app&#39;s <code>body</code> rule uses the body token, with no rule for <code>body</code>, <code>html</code>, <code>p</code> or <code>:root</code>
-under 1.5 (UD-002). A tighter line height set on one element by a class or an inline style is not read by
-these tests; that stays with review.</li>
+characters that show nothing (the zero-width ones and the soft hyphen), and an empty list or group in a
+text&#39;s place, in every <code>locales</code> folder and in all three languages.</li>
+<li>The lint&#39;s colour ban also reads a colour after <code>[</code> and one before or after <code>_</code>, the forms Tailwind&#39;s
+own-value classes take (<code>text-[#ff9e1b]</code>, <code>shadow-[0_0_0_3px_#ff9e1b_inset]</code>). A new ban refuses the classes
+<code>uppercase</code> and <code>text-justify</code> wherever the colour ban applies, also behind a variant (<code>md:uppercase</code>), with
+the important mark (<code>!uppercase</code>) and written as a property in any letter case
+(<code>[text-transform:uppercase]</code>, <code>[text-align:justify!important]</code>) (UD-001, UD-002).</li>
+<li>A test holds the web app&#39;s <code>:focus-visible</code> rule in <code>globals.css</code> to the three focus tokens, the white tone
+among them, and to the wider outline in forced-colours mode. No <code>:focus-visible</code> rule there, or in a
+stylesheet <code>globals.css</code> imports from the app, may take the ring away: no shadow or outline set to <code>none</code>,
+<code>unset</code> or <code>initial</code>, no outline of zero width, no transparent outline (UD-004, UD-012). Two tests hold the
+line height: the body and H5P tokens are 1.5 or more, and the web app&#39;s <code>body</code> rule uses the body token,
+with no rule for <code>body</code>, <code>html</code>, <code>p</code> or <code>:root</code> in the same stylesheets set to <code>normal</code> or to a number, an
+em or rem length or a percentage under 1.5 (UD-002). What these tests do not read stays with review: a rule
+for another selector, a line height in px or a calculated one, the <code>font</code> shorthand, and a ring or a line
+height changed on one element by a class or an inline style.</li>
 <li>The title rule holds for every running test: its title starts with a requirement ID in brackets or with
 <code>upstream pin: </code> (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
 a call on a variable named <code>test</code> for a test, and reads vitest&#39;s <code>shuffle</code> modifier and the group forms
@@ -19497,15 +19501,19 @@ fails. <code>archiveInCanvas</code> uses the recorder the picker test uses.</li>
 run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub&#39;s Postgres
 service (a service container takes no start-up options there).</li>
 <li><strong>Consequences:</strong> the record holds test data only: the mock platform&#39;s made-up users, log lines the server&#39;s
-own logger has already cleaned, and addresses with tokens removed (<code>redactTokens</code>). The kept files can be read
-by whoever can read the repository&#39;s Actions runs, and GitHub deletes them after 14 days. The upload step uses
+own logger has already cleaned, and addresses with tokens removed (<code>redactTokens</code>). A screenshot is the page as
+it was drawn and is not cleaned; it pictures the page and not the address bar, and a token a page itself
+printed would belong to the test&#39;s own server or mock Canvas, which are gone when the run ends. The kept files can be read by
+whoever can read the repository&#39;s Actions runs, and GitHub deletes them after 14 days. The upload step uses
 the action and commit the accessibility report&#39;s step uses, and needs no new permission.
-Every end-to-end flow that runs through the recorder writes the screenshots when it fails; the two flows above
+The files are written by a flow whose steps run inside the recorder&#39;s <code>run</code> (the two flows above and the
+others written that way); a flow that only reads the record with <code>explain</code> writes none. The two flows above
 also pass the server&#39;s log.</li>
 <li><strong>Test:</strong> <code>[NFR-004]</code> and <code>[DATA-009]</code> in <code>apps/server/test/support/flowRecorder.browser.test.ts</code> (unanswered
 requests marked, tokens removed, the files written, one picture per open tab) and
-<code>canvasFrameFacts.browser.test.ts</code> (the frame facts and the browser&#39;s own list); <code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and
-an <code>[NFR-004]</code> test in <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds the upload step: in the end-to-end part
+<code>canvasFrameFacts.browser.test.ts</code> (the frame facts and the browser&#39;s own list);
+<code>tools/dependency-check/test/checkWorkflows.test.mjs</code> holds the workflow&#39;s pins and permissions, and an
+<code>[NFR-004]</code> test in <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds the upload step: in the end-to-end part
 only, on failure only, after the end-to-end run, kept 14 days.</li>
 </ul>
 

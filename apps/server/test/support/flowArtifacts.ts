@@ -5,17 +5,20 @@
  * Why: a wait that times out leaves a message, but not what the pages looked like or what the server was doing at
  *      that moment. A flow can have more than one tab open (the Canvas tab, and the portal tab a teacher makes an
  *      activity in), and the tab the flow did not fail in often holds the reason. CI keeps the folder for a failed
- *      end-to-end part (D-214), so the files hold test data only and no token.
+ *      end-to-end part (D-214). The files hold test data only; the log lines and the reasons have their tokens
+ *      removed, and a screenshot is the page as it was drawn, which nothing can clean afterwards.
  * Spec: NFR-004, DATA-009
  * Invariants:
  *   - Writing never throws: a file that could not be written is named with its reason, so the step's own error is
  *     never hidden.
- *   - The flow's own page is `<name>.png`; every other open tab of its context is `<name>-tab<n>.png`, counted in
- *     the order the tabs were opened. At most {@link MAX_TABS} tabs are pictured.
+ *   - The flow's own page is `<name>.png`; every other open tab of its context is `<name>-tab<n>.png`, numbered
+ *     from 2 in the order those other tabs were opened. At most {@link MAX_TABS} tabs are pictured.
+ *   - A screenshot is not redacted. It pictures the page and not the address bar, and a token a page itself
+ *     printed would be the test server's or the mock Canvas's own, which no longer exists when the run has ended.
  *   - Every log line passes the caller's redaction before it is written.
  * Collaborators: ./flowRecorder.ts (the only user; it passes `redactTokens`), vitest (`expect.getState()` names the
  *   test), .github/workflows/ci.yml (uploads the folder when the end-to-end part fails).
- * Tests: apps/server/test/support/flowRecorder.browser.test.ts, apps/server/e2e/flowRecord.e2e.test.ts
+ * Tests: apps/server/test/support/flowRecorder.browser.test.ts
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

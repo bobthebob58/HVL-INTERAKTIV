@@ -8,8 +8,9 @@
  *   - Every folder named `locales` under apps/ and packages/ contains nn.json, nb.json and en.json.
  *   - Nested keys are compared as dotted paths; `nn` is the reference locale (Nynorsk first).
  *   - An empty object `{}` or empty array `[]` is a leaf, so its key is compared and reported as empty.
- *   - In every locale file, each leaf is a string with at least one character that is neither white space nor
- *     zero-width (U+200B, U+200C, U+200D, U+FEFF); any other leaf is reported by its dotted key as empty.
+ *   - In every locale file, each leaf is a string with at least one character that is neither white space nor one
+ *     that shows nothing (the soft hyphen U+00AD; the zero-width U+200B, U+200C, U+200D, U+2060 and U+FEFF); any
+ *     other leaf is reported by its dotted key as empty.
  * Collaborators: ../lib/repo.mjs, apps/server/src/i18n (runtime lookup).
  * Tests: tools/doc-lint/test/docLint.repo.test.mjs
  */
@@ -22,8 +23,8 @@ export const name = 'locale-parity';
 /** Required locales, reference first. */
 export const LOCALES = ['nn', 'nb', 'en'];
 
-// WHY: a text of only zero-width characters renders as a blank label, just as an empty one does.
-const INVISIBLE = /\s|\u200b|\u200c|\u200d|\ufeff/g;
+// WHY: a text of only characters that show nothing renders as a blank label, just as an empty one does.
+const INVISIBLE = /\s|\u00ad|\u200b|\u200c|\u200d|\u2060|\ufeff/g;
 /** A value that holds keys of its own: an object or array with at least one entry. */
 const isBranch = (v) => Boolean(v) && typeof v === 'object' && Object.keys(v).length > 0;
 

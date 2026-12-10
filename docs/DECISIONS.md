@@ -10197,19 +10197,22 @@ loading of one spec per session are kept.
   rules, so the step adds checks and changes nothing a user meets.
 - **Decision:**
   1. The locale check (`locale-parity`, DOC-009) also refuses a text that is empty, only white space or only
-     characters that show nothing (zero-width), and an empty list or group in a text's place, in every `locales`
-     folder and in all three languages.
-  2. The lint's colour ban also reads a colour after `[` or `_`, the forms Tailwind's own-value classes take
-     (`text-[#ff9e1b]`, `shadow-[0_0_0_3px_#ff9e1b]`). A new ban refuses the classes `uppercase` and
-     `text-justify` wherever the colour ban applies, also behind a variant (`md:uppercase`), with the important
-     mark (`!uppercase`) and written as a property (`[text-transform:uppercase]`, `[text-align:justify]`)
-     (UD-001, UD-002).
-  3. A test holds the web app's `:focus-visible` rule to the three focus tokens, the white tone among them, and
-     to the wider outline in forced-colours mode; no other `:focus-visible` rule of the stylesheet may take the
-     outline or the shadow away (UD-004, UD-012). Two tests hold the line height: the body and H5P tokens are 1.5
-     or more, and the web app's `body` rule uses the body token, with no rule for `body`, `html`, `p` or `:root`
-     under 1.5 (UD-002). A tighter line height set on one element by a class or an inline style is not read by
-     these tests; that stays with review.
+     characters that show nothing (the zero-width ones and the soft hyphen), and an empty list or group in a
+     text's place, in every `locales` folder and in all three languages.
+  2. The lint's colour ban also reads a colour after `[` and one before or after `_`, the forms Tailwind's
+     own-value classes take (`text-[#ff9e1b]`, `shadow-[0_0_0_3px_#ff9e1b_inset]`). A new ban refuses the classes
+     `uppercase` and `text-justify` wherever the colour ban applies, also behind a variant (`md:uppercase`), with
+     the important mark (`!uppercase`) and written as a property in any letter case
+     (`[text-transform:uppercase]`, `[text-align:justify!important]`) (UD-001, UD-002).
+  3. A test holds the web app's `:focus-visible` rule in `globals.css` to the three focus tokens, the white tone
+     among them, and to the wider outline in forced-colours mode. No `:focus-visible` rule there, or in a
+     stylesheet `globals.css` imports from the app, may take the ring away: no shadow or outline set to `none`,
+     `unset` or `initial`, no outline of zero width, no transparent outline (UD-004, UD-012). Two tests hold the
+     line height: the body and H5P tokens are 1.5 or more, and the web app's `body` rule uses the body token,
+     with no rule for `body`, `html`, `p` or `:root` in the same stylesheets set to `normal` or to a number, an
+     em or rem length or a percentage under 1.5 (UD-002). What these tests do not read stays with review: a rule
+     for another selector, a line height in px or a calculated one, the `font` shorthand, and a ring or a line
+     height changed on one element by a class or an inline style.
   4. The title rule holds for every running test: its title starts with a requirement ID in brackets or with
      `upstream pin: ` (DOC-004). The reader of test titles, which the traceability table shares, no longer takes
      a call on a variable named `test` for a test, and reads vitest's `shuffle` modifier and the group forms
@@ -10283,13 +10286,17 @@ loading of one spec per session are kept.
   run (about a third more processor time for a failure seen twice); lock-wait logging in GitHub's Postgres
   service (a service container takes no start-up options there).
 - **Consequences:** the record holds test data only: the mock platform's made-up users, log lines the server's
-  own logger has already cleaned, and addresses with tokens removed (`redactTokens`). The kept files can be read
-  by whoever can read the repository's Actions runs, and GitHub deletes them after 14 days. The upload step uses
+  own logger has already cleaned, and addresses with tokens removed (`redactTokens`). A screenshot is the page as
+  it was drawn and is not cleaned; it pictures the page and not the address bar, and a token a page itself
+  printed would belong to the test's own server or mock Canvas, which are gone when the run ends. The kept files can be read by
+  whoever can read the repository's Actions runs, and GitHub deletes them after 14 days. The upload step uses
   the action and commit the accessibility report's step uses, and needs no new permission.
-  Every end-to-end flow that runs through the recorder writes the screenshots when it fails; the two flows above
+  The files are written by a flow whose steps run inside the recorder's `run` (the two flows above and the
+  others written that way); a flow that only reads the record with `explain` writes none. The two flows above
   also pass the server's log.
 - **Test:** `[NFR-004]` and `[DATA-009]` in `apps/server/test/support/flowRecorder.browser.test.ts` (unanswered
   requests marked, tokens removed, the files written, one picture per open tab) and
-  `canvasFrameFacts.browser.test.ts` (the frame facts and the browser's own list); `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and
-  an `[NFR-004]` test in `tools/doc-lint/test/ciGateParts.test.mjs` holds the upload step: in the end-to-end part
+  `canvasFrameFacts.browser.test.ts` (the frame facts and the browser's own list);
+  `tools/dependency-check/test/checkWorkflows.test.mjs` holds the workflow's pins and permissions, and an
+  `[NFR-004]` test in `tools/doc-lint/test/ciGateParts.test.mjs` holds the upload step: in the end-to-end part
   only, on failure only, after the end-to-end run, kept 14 days.

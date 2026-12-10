@@ -10,12 +10,15 @@
  * Invariants:
  *   - `COLOUR_LITERAL` matches a hex colour after the start of a string, white space, `:`, `,`, `(`, `=`, a quote,
  *     `[` (a Tailwind arbitrary value such as `text-[#ff9e1b]`) or `_` (a space inside one, as in
- *     `shadow-[0_0_0_3px_#ff9e1b]`), and every CSS colour function; a selector such as `#main` or an anchor such as
+ *     `shadow-[0_0_0_3px_#ff9e1b]`), and every CSS colour function. The colour ends where no letter or digit
+ *     follows, so one before `_` counts too (`#fff_0%`). A selector such as `#main` or an anchor such as
  *     `#section_2` does not match, since its letters are not a hex number of three, four, six or eight digits.
+ *     An anchor whose name starts with such a number and then `_` (`#add_item`) is refused; write it with `-`.
  *   - `CASING_BANS` matches the class `uppercase` or `text-justify` alone, behind variants (`md:uppercase`) or with
  *     the important mark on either side (`!uppercase`, `uppercase!`), and the arbitrary properties
- *     `[text-transform:uppercase]` and `[text-align:justify]`; a longer name such as `justify-between`,
- *     `text-justify-none` or `toUppercase` passes.
+ *     `[text-transform:uppercase` and `[text-align:justify` in any letter case and whatever follows the value
+ *     (`!important`, `justify-all`); a longer name such as `justify-between`, `text-justify-none` or `toUppercase`
+ *     passes.
  *   - Every message names the requirement or decision it enforces.
  * Collaborators: eslint.config.mjs (imports every export), packages/design-tokens (the one place for colours),
  *   stylelint.config.mjs (the same colour and typography rules for CSS).
@@ -78,10 +81,11 @@ export const LAISSEZ_FAIRE = {
 };
 
 // UD-001: a hex value after a quote or `=` (HTML and SVG attributes in markup strings), `[` (a Tailwind arbitrary
-// value) or `_` (Tailwind's stand-in for a space inside an arbitrary value) counts too, and so do the CSS colour functions Stylelint bans; named colours are left to Stylelint (too
-// many words collide with them).
+// value) or `_` (Tailwind's stand-in for a space inside an arbitrary value) counts too, and so do the CSS colour
+// functions Stylelint bans; named colours are left to Stylelint (too many words collide with them).
+// WHY: the value ends where no letter or digit follows, so `#fff_0%` counts although `_` is a word character.
 const COLOUR_LITERAL =
-  '/(?:^|[\\s:,(="\\x27\\[_])#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(/';
+  '/(?:^|[\\s:,(="\\x27\\[_])#(?:[0-9A-Fa-f]{3,4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})(?![0-9A-Za-z])|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\\(/';
 const COLOUR_LITERAL_MESSAGE = 'UD-001: use a design token, not a colour literal.';
 
 /** UD-001, D-072: colours come only from packages/design-tokens; no colour literal and no style attribute. */
@@ -96,8 +100,10 @@ export const COLOUR_BANS = [
 
 // UD-002: the Tailwind classes that set ALL CAPS or justified text, matched as a whole class in a class list: the
 // class may follow a variant's `:` or the important mark `!`, may end in `!`, or be written as an arbitrary property.
+// WHY: CSS reads a keyword in any letter case and Tailwind passes an arbitrary property through as written, so that
+// form is matched in any case and whatever follows the value (`!important`, `justify-all`).
 const CASING_CLASS =
-  '/(?:^|[\\s:!])(?:uppercase|text-justify)!?(?:\\s|$)|\\[text-(?:transform:uppercase|align:justify)\\]/';
+  '/(?:^|[\\s:!])(?:uppercase|text-justify)!?(?:\\s|$)|\\[text-(?:transform:[Uu][Pp][Pp][Ee][Rr][Cc][Aa][Ss][Ee]|align:[Jj][Uu][Ss][Tt][Ii][Ff][Yy])/';
 const CASING_MESSAGE = 'UD-002: body text is never in capitals (uppercase) or justified (text-justify).';
 
 /** UD-002: no class that turns text into capitals or justifies it, in a string or a template. */

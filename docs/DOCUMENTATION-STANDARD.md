@@ -177,8 +177,8 @@ variable and pointing to `.env.example`.
 - **No user-facing string is hard-coded.** UI text lives in `nn`/`nb`/`en` locale files.
   *Checked by:* `eslint-plugin-i18next` (`no-literal-string` in JSX), the key-parity test (`PROD-012`), and
   `npm run doc:lint` (`locale-parity`), which compares the keys of the three languages in every `locales` folder
-  and refuses a text that is empty, only white space or only zero-width characters in any of them, and an empty
-  list or group in a text's place (D-212).
+  and refuses a text that is empty, or only white space, soft hyphens and zero-width characters, in any of them,
+  and an empty list or group in a text's place (D-212).
 
 #### DOC-010 · MUST · S1 · Decisions and deviations are logged
 Record a decision in [DECISIONS.md](DECISIONS.md) whenever you: choose between real alternatives,

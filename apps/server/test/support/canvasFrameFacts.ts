@@ -157,11 +157,14 @@ export interface BrowserTarget {
 export async function browserTargets(page: Page): Promise<BrowserTarget[] | string> {
   try {
     const session = await within(page.context().newCDPSession(page), READ_TIMEOUT_MS);
-    const listed = await within(session.send('Target.getTargets'), READ_TIMEOUT_MS);
-    void session.detach().catch(() => undefined);
-    return listed.targetInfos
-      .filter((target) => target.type === 'page' || target.type === 'iframe')
-      .map((target) => ({ type: target.type, address: frameAddress(target.url) }));
+    try {
+      const listed = await within(session.send('Target.getTargets'), READ_TIMEOUT_MS);
+      return listed.targetInfos
+        .filter((target) => target.type === 'page' || target.type === 'iframe')
+        .map((target) => ({ type: target.type, address: frameAddress(target.url) }));
+    } finally {
+      void session.detach().catch(() => undefined);
+    }
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return redactTokens(reason.split('\n')[0] ?? '');

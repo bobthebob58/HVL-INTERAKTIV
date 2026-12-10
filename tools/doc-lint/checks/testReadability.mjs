@@ -83,7 +83,8 @@ export function run({ root, files, ids }) {
       problems.push({
         file,
         line: 1,
-        message: 'the file runs no it()/test() (every one is skipped, or there is none)',
+        message:
+          'the file runs no it()/test() with a title written as text (every one is skipped, there is none, or no title is a string)',
       });
     }
     // WHY: a pin of an upstream bug passes while the upstream code is unsafe, so it proves no requirement and

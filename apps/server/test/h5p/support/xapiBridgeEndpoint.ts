@@ -65,10 +65,11 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
       },
       // WHY: body-parser reads no body from a request whose connection has already closed, so `body` is undefined
       // although the browser sent the batch whole (`req.complete` is true, so that flag cannot tell the cases
-      // apart). It happens when the server comes to the request late and the page that sent it is gone; the bridge
-      // sends those statements again, and the tests count statements, not requests. A request on an open
-      // connection without a JSON body, or one that does not say it is JSON, is a sender's fault: it is not marked,
-      // and itemsFrom refuses it.
+      // apart). It happens when the server comes to the request late and the page that sent it is gone. The
+      // bridge's send on leaving the page carries everything not yet acknowledged, the batch on its way among it,
+      // in a `keepalive` request of its own, so the same statements arrive again and the tests count statements,
+      // not requests. A request on an open connection without a JSON body, or one that does not say it is JSON, is
+      // a sender's fault: it is not marked, and itemsFrom refuses it.
       aborted: req.body === undefined && isJson && (req.destroyed || !req.socket?.readable),
       body: req.body as ReceivedBatch['body'],
     });

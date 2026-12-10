@@ -330,8 +330,9 @@ something did *not* happen, a test makes a later thing happen and waits for that
 reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
 with its reason beside it.
 
-**The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow fails, the test's message
-lists the flow's requests: every one still without an answer, marked, and the last 60 answered ones. The two flows
+**The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow that runs inside the
+recorder's `run` fails, the test's message lists the flow's requests: every one still without an answer, marked,
+and the last 60 answered ones. The two flows
 that run inside the mock Canvas's frame (`pickerCreateNew`, `archiveInCanvas`) add what each frame was showing as
 the test's browser driver read it (with whether the frame counted itself as visible and focused), the browser's own
 list of its pages and frames, and which of the launch's storage messages arrived. The test also writes a screenshot
@@ -339,7 +340,7 @@ of each open tab, and for the flows that pass the server's log, its last 80 line
 `apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:
 the mock platform's made-up users, log lines the server's logger has already cleaned, and addresses with tokens
-removed.
+removed. A screenshot is the test page as it was drawn and is not cleaned.
 
 **When GitHub fails and the container passed:** read the failed check's log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to

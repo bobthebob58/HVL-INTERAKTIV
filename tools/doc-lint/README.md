@@ -12,10 +12,10 @@ tagged with the requirement it enforces.
 | `export-docs` | DOC-002 | an exported TypeScript symbol without a TSDoc comment, or an `@spec` tag naming an unknown ID |
 | `rationale-tags` | DOC-003 | a `WHY:`/`SECURITY:`/… tag with under 15 characters, `UPSTREAM:` without a link, `SPEC-DEVIATION:` without `D-xxx` |
 | `package-readme` | DOC-005 | an app or package README without its six sections, or a tool README without Purpose and How to run |
-| `test-readability` | DOC-006 | a test file that runs no `it()`/`test()` (every one is skipped, or there is none), a running `it()`/`test()` title that opens neither with an `[ID]` nor with `upstream pin: ` (at that title's line), or a fixture folder without a README. The rule reads titles written as a string or template literal; a title built from a variable or a call is not read. |
+| `test-readability` | DOC-006 | a test file that runs no `it()`/`test()` with a title written as text (every one is skipped, there is none, or no title is a string), a running `it()`/`test()` title that opens neither with an `[ID]` nor with `upstream pin: ` (at that title's line), or a fixture folder without a README. The rule reads titles written as a string or template literal; a title built from a variable or a call is not read. |
 | `file-size` | DOC-007 | a source or `.prisma` file over 200 lines |
 | `env-documented` | DOC-008 | a variable in `apps/*/src/config/env.ts` that `.env.example` does not explain, or the reverse |
-| `locale-parity` | DOC-009 | `nn.json`, `nb.json` and `en.json` in a `locales/` folder with different keys, or a message that is empty, only white space or zero-width characters, an empty object or array, or not text |
+| `locale-parity` | DOC-009 | `nn.json`, `nb.json` and `en.json` in a `locales/` folder with different keys, or a message that is empty, only white space, soft hyphens or zero-width characters, an empty object or array, or not text |
 | `deviations` | DOC-010 | a `SPEC-DEVIATION:` naming a decision that `docs/DECISIONS.md` does not have |
 | `leftovers` | DOC-013 | a `TODO:` without a requirement such as `(UD-012)` or a URL (a build session is not a reference); commented-out code |
 | `content-guides` | DOC-014 | a folder in `content/` without a README |

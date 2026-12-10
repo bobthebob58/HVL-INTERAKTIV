@@ -1,8 +1,9 @@
 /**
  * Proves that the ESLint colour and casing bans (`COLOUR_BANS`, `CASING_BANS` in tools/lint-config/restrictedSyntax.mjs)
  * also refuse Tailwind's other ways of writing a banned class: a variant prefix (`md:uppercase`), the important mark
- * on either side (`!uppercase`, `uppercase!`), an arbitrary property (`[text-transform:uppercase]`) and a hex colour
- * after `_`, which stands for a space inside an arbitrary value (`shadow-[0_0_0_3px_#ff9e1b]`). Names that only
+ * on either side (`!uppercase`, `uppercase!`), an arbitrary property in any letter case and with anything after its
+ * value (`[text-transform:uppercase]`, `[text-align:justify!important]`) and a hex colour before or after `_`, which
+ * stands for a space inside an arbitrary value (`shadow-[0_0_0_3px_#ff9e1b_inset]`). Names that only
  * contain a banned word, and selectors or anchors that are not hex numbers, still pass.
  *
  * Spec: UD-001, UD-002
@@ -38,6 +39,10 @@ describe('the ESLint bans on Tailwind class forms', () => {
     ['text-justify behind a variant', 'lg:text-justify'],
     ['the arbitrary text-transform property', '[text-transform:uppercase]'],
     ['the arbitrary text-align property', 'md:[text-align:justify]'],
+    ['the arbitrary property in capitals', '[text-transform:UPPERCASE]'],
+    ['the arbitrary property marked important', '[text-align:justify!important]'],
+    ['the arbitrary property with a second word', '[text-align:justify_!important]'],
+    ['justify-all as an arbitrary property', '[text-align:justify-all]'],
   ])('[UD-002] refuses %s', async (_label, classes) => {
     expect((await restrictedMessages(withClasses(classes))).join('\n')).toMatch(/UD-002/);
   });
@@ -59,7 +64,10 @@ describe('the ESLint bans on Tailwind class forms', () => {
     ['a shadow arbitrary value', 'shadow-[0_0_0_3px_#ff9e1b]'],
     ['a ring arbitrary value', 'ring-[0_0_0_2px_#fff]'],
     ['an outline arbitrary value', 'outline-[2px_solid_#004357]'],
-  ])('[UD-001] refuses a hex colour after `_` in %s', async (_label, classes) => {
+    ['a gradient with stops', 'bg-[linear-gradient(#fff_0%,#000_100%)]'],
+    ['a shadow with a word after the colour', 'shadow-[0_0_0_3px_#ff9e1b_inset]'],
+    ['an outline that starts with the colour', 'outline-[#004357_solid_2px]'],
+  ])('[UD-001] refuses a hex colour beside `_` in %s', async (_label, classes) => {
     expect((await restrictedMessages(withClasses(classes))).join('\n')).toMatch(/UD-001/);
   });
 

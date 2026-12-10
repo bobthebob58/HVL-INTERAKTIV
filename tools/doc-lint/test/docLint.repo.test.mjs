@@ -123,8 +123,9 @@ describe('[DOC-009] locale parity', () => {
     ]);
   });
 
-  it('[DOC-009] reports an empty object, an empty array and a text of only zero-width characters', () => {
-    const messages = (b) => JSON.stringify({ a: { x: 'x' }, b, c: [], d: '​‌‍﻿ ' });
+  it('[DOC-009] reports an empty object, an empty array and a text of only characters that show nothing', () => {
+    const messages = (b) =>
+      JSON.stringify({ a: { x: 'x' }, b, c: [], d: '\u200b\u200c\u200d\u2060\u00ad\ufeff\u00a0' });
     const root = makeRepo({
       'apps/server/src/i18n/locales/nn.json': messages({}),
       'apps/server/src/i18n/locales/nb.json': JSON.stringify({ a: { x: 'x' }, b: 'y', c: 'z', d: 'w' }),
