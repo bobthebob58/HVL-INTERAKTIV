@@ -14,6 +14,7 @@
 import type { Browser, Page } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { t, type MessageKey } from '../src/i18n/translate.js';
+import { canvasFrameFacts } from '../test/support/canvasFrameFacts.js';
 import { recordFlow, type FlowRecord } from '../test/support/flowRecorder.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
@@ -36,18 +37,22 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
     await browser?.close();
   });
 
-  /** A Canvas tab with its flow record; the mock Canvas's own console is not the tool's. */
+  /**
+   * A Canvas tab with its flow record; the mock Canvas's own console is not the tool's. A failed step keeps the
+   * server's last log lines beside its screenshot (D-214).
+   */
   const canvasTab = async (): Promise<{ page: Page; flow: FlowRecord }> => {
     const page = await (await browser.newContext()).newPage();
     const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
     const flow = await recordFlow(page, app.base, {
       ignoreConsole: (m) =>
         m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
+      serverLogs: app.tb.logs,
     });
     return { page, flow };
   };
 
-  /** Where each tab of the flow is, and what the newest one says, when a step fails. */
+  /** Where each tab of the flow is, what the newest one says and what each frame of the Canvas tab shows. */
   const tabFacts = (page: Page) => async () => {
     const tabs = page.context().pages();
     const text = await tabs
@@ -55,7 +60,8 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
       ?.locator('main')
       .textContent({ timeout: 1_000 })
       .catch(() => 'unreadable');
-    return { tabs: tabs.map((tab) => new URL(tab.url()).pathname), text: text?.slice(0, 600) };
+    const frames = await canvasFrameFacts(page);
+    return { tabs: tabs.map((tab) => new URL(tab.url()).pathname), text: text?.slice(0, 600), frames };
   };
 
   it('[LTI-005][PROD-001][PED-012] a joined teacher makes, publishes and places a new activity, and edits it in Canvas', async () => {

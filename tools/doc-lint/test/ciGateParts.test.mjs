@@ -29,7 +29,11 @@ function partsOf(step) {
   let runsIn = PARTS;
   for (const [, op, name] of named)
     runsIn = runsIn.filter((part) => (op === '==' ? part === name : part !== name));
-  return { runsIn, unknown, other: condition.replace(/matrix\.part (==|!=) '[^']*'|always\(\)|&&|\s/g, '') };
+  return {
+    runsIn,
+    unknown,
+    other: condition.replace(/matrix\.part (==|!=) '[^']*'|always\(\)|failure\(\)|&&|\s/g, ''),
+  };
 }
 
 /** The `if:` of the parts job's step that runs a command, or undefined when no step runs it. */
