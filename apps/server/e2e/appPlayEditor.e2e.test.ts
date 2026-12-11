@@ -40,11 +40,16 @@ async function frameAt(page: Page, path: string): Promise<Frame> {
   await expect.poll(() => find() !== undefined, { timeout: 30_000 }).toBe(true);
   const frame = find() as Frame;
   if (path === '/lti/play') {
-    await frame.waitForFunction(
-      () => (window as unknown as { H5P?: { instances?: unknown[] } }).H5P?.instances?.length,
-      undefined,
-      { timeout: 30_000 },
-    );
+    // WHY: asked from the test, not with a wait that runs inside the frame. After a save the player starts again
+    // behind the open «Rediger» tab, and a wait inside a frame that is not shown did not notice that H5P had
+    // started (D-213). A frame that is still loading has no answer yet, which counts as not started.
+    const started = () =>
+      frame
+        .evaluate(
+          () => (window as unknown as { H5P?: { instances?: unknown[] } }).H5P?.instances?.length ?? 0,
+        )
+        .catch(() => 0);
+    await expect.poll(started, { timeout: 30_000 }).toBeGreaterThan(0);
   }
   return frame;
 }
