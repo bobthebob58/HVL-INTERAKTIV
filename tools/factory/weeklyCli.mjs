@@ -6,14 +6,20 @@
  * Spec: NFR-009
  * Invariants:
  *   - Options: `--out <folder>` (default `weekly-facts`), `--repository <owner/repo>` (default `GITHUB_REPOSITORY`).
- *   - The token is read from `GITHUB_TOKEN` and handed to ./factorySources.mjs, which sends it to GitHub's API only.
+ *   - The token is read from `GITHUB_TOKEN` and handed to ./factorySources.mjs, which sends it to GitHub's API only;
+ *     it reads `main`'s rules, asks whether the pinned commits exist, lists this repository's open pull requests
+ *     and asks for the release dates of the pinned actions (./updateFacts.mjs).
+ *   - The sources of «Updates waiting» (the registry's dates, git's tags, the actions' release dates and the open
+ *     pull requests) are tools/dependency-update/updateSources.mjs `realSources`, the same as `npm run deps:sort`.
  *   - Exit 1 when «Needs a decision» has an entry, after the files and the summary are written (./weeklyRun.mjs).
- * Collaborators: ./weeklyRun.mjs, ./factorySources.mjs, .github/workflows/factory.yml.
+ * Collaborators: ./weeklyRun.mjs, ./factorySources.mjs, tools/dependency-update/updateSources.mjs,
+ *   .github/workflows/factory.yml.
  * Tests: tools/factory/test/weeklyReport.test.mjs (./weeklyRun.mjs), tools/factory/test/factoryWorkflows.test.mjs (the
  *   workflow calls this file); the workflow's own run.
  */
 import { parseArgs } from 'node:util';
-import { commitExists, githubJson, gitHead, gitTagCommits, npmLatest } from './factorySources.mjs';
+import { realSources } from '../dependency-update/updateSources.mjs';
+import { commitExists, githubJson, gitHead, npmLatest } from './factorySources.mjs';
 import { runWeekly } from './weeklyRun.mjs';
 
 const { values } = parseArgs({
@@ -21,6 +27,7 @@ const { values } = parseArgs({
 });
 const repository = values.repository ?? process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
+const updates = realSources({ token, repository });
 
 const run = await runWeekly({
   root: new URL('../../', import.meta.url),
@@ -28,8 +35,8 @@ const run = await runWeekly({
   out: values.out,
   summaryFile: process.env.GITHUB_STEP_SUMMARY,
   sources: {
+    ...updates,
     npmLatest: (name) => npmLatest(name),
-    gitTagCommits: (address) => gitTagCommits(address),
     gitHead: (address) => gitHead(address),
     commitExists: (address, commit) => commitExists(address, commit, { token }),
     mainRules: () => {

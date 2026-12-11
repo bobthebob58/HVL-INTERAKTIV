@@ -11,7 +11,7 @@
  *     every label passes the caller's redaction, so no ltik, JWT or cookie value is kept.
  *   - `listed()` is bounded: the last {@link LISTED} requests, plus every request still without an answer.
  *   - Only `http:` and `https:` requests are followed (no `data:` or `blob:` addresses).
- * Collaborators: ./flowRecorder.ts (the only user; it passes `redactTokens`), playwright-core 1.65.1 page events.
+ * Collaborators: ./flowRecorder.ts (the only user; it passes `redactTokens`), playwright-core 1.65.2 page events.
  * Tests: apps/server/test/support/flowRecorder.browser.test.ts, apps/server/e2e/flowRecord.e2e.test.ts
  */
 import type { Page, Request } from 'playwright-core';

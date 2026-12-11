@@ -30,20 +30,27 @@ jobs:
   facts:
     name: Facts for the weekly report
     runs-on: ubuntu-24.04
-    # WHY: about a hundred tag listings, eight at a time, two registry reads and four commit lookups take a minute
-    # or two.
+    # SECURITY: both only read. Listing the open pull requests (Dependabot's, for «Updates waiting») of a private
+    # repository needs pull-requests: read; nothing in this job writes.
+    permissions:
+      contents: read
+      pull-requests: read
+    # WHY: about seventy registry reads, eight at a time, besides about a hundred and five tag listings, four branch
+    # heads, four commit lookups, the release dates of the pinned actions' newer tags and one list of pull requests
+    # take a few minutes.
     timeout-minutes: 15
     steps:
       # SECURITY: no step pushes or fetches with the job's token, so checkout leaves none on disk.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Gather the week's facts (NFR-009)
-        # SECURITY: the token reads main's rules and asks whether four pinned commits exist; tools/factory sends it
-        # to api.github.com only.
+        # SECURITY: the token reads main's rules, asks whether four pinned commits exist, lists this repository's open
+        # pull requests and asks for the release dates of the pinned actions; tools/factory and
+        # tools/dependency-update send it to api.github.com only.
         run: node tools/factory/weeklyCli.mjs --out weekly-facts
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -76,7 +83,7 @@ jobs:
           results_format: json
           publish_results: false
           repo_token: ${{ github.token }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: always()
         with:
           node-version-file: .nvmrc

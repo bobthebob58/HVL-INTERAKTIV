@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>13 <span class="sub">12 of 13 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>14 <span class="sub">14 of 14 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -291,7 +291,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) in their pull request)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80)</td></tr>
+<tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; in its pull request; the scheduled task that follows the recipe is made after the merge, with the owner&#39;s go-ahead)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1152,7 +1154,13 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
 - **amended (d-187, 2026-12-02):** a monthly health report (`npm run factory:monthly`): the pull requests merged,
   the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
   the dpia residuals and the questions waiting on hvl, and for security only «see the private channel». it is built
-  from files and passed-in sources by tested code and holds no personal data.">
+  from files and passed-in sources by tested code and holds no personal data.
+- **amended (d-215):** the weekly facts also list the package updates that wait (`npm run deps:sort`:
+  the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
+  runs, and build steps and images). once the owner says so, the ai's scheduled run takes them on the first
+  monday of a month with `npm run deps:apply` and opens one pull request, «månadleg oppdatering yyyy-mm»; the
+  owner's merge approves it. the command refuses a major version, a release younger than 7 days, the held
+  libraries and the other cases `tools/dependency-update/readme.md` lists.">
 <summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
 and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
@@ -1171,6 +1179,12 @@ read is a decision, and the Scorecard result&#39;s scores are printed in the run
 the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
 the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
 from files and passed-in sources by tested code and holds no personal data.</li>
+<li><strong>Amended (D-215):</strong> the weekly facts also list the package updates that wait (<code>npm run deps:sort</code>:
+the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
+runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
+Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
+owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
+libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
 </details>
@@ -5055,6 +5069,12 @@ read is a decision, and the Scorecard result&#39;s scores are printed in the run
 the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
 the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
 from files and passed-in sources by tested code and holds no personal data.</li>
+<li><strong>Amended (D-215):</strong> the weekly facts also list the package updates that wait (<code>npm run deps:sort</code>:
+the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
+runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
+Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
+owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
+libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <h4 id="r-NFR-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-010">NFR-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span></h4>
 <p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
@@ -8047,12 +8067,26 @@ get a green check.</p>
 <p>The check a step runs here before its first push follows its risk. A milestone session still runs its row of the
 table above. GitHub&#39;s «Session gate» runs on every pull request, and the owner merges only when it is green (§5.1).</p>
 <ul>
-<li><p><strong>The step&#39;s full gate</strong> is this list, as each step&#39;s gate output in <code>PROGRESS.md</code> shows it: <code>npm run build</code>,
-the Docker smoke test with the sandbox (<code>HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh</code>), the quick
-checks below, <code>npm run privacy:dpia-check</code>, <code>npm run check:workflows</code>, <code>node tools/deploy-check/checkDeployFiles.mjs</code>,
-every vitest project (<code>web</code>, <code>api-contract</code>, <code>tools</code>, <code>design-tokens</code>, <code>hvl-h5p-theme</code>, <code>server</code>),
-<code>LIVE_TARGET=mock npm run test:live</code>, <code>npm run test:a11y</code> recorded in the conformance report, and <code>npm run test:e2e</code>.
-A step gets it when it:</p>
+<li><p><strong>The step&#39;s full gate</strong> has two halves (D-216). GitHub runs every test on the pull request anyway, so the half
+that runs here is what GitHub&#39;s run does not do, or would show only after the push.</p>
+<ul>
+<li><strong>Here, before the first push:</strong> <code>npm run build</code>; the quick checks below with the pin, lock-file, licence,
+advisory and SBOM checks; <code>npm run privacy:dpia-check</code>, <code>npm run check:workflows</code> and
+<code>node tools/deploy-check/checkDeployFiles.mjs</code>; the vitest projects <code>web</code>, <code>api-contract</code>, <code>tools</code>,
+<code>design-tokens</code> and <code>hvl-h5p-theme</code>, whole; of the <code>server</code> project, the tests the targeted check below picks
+(each new or changed test file, the tests that import the changed code, the files a changed text is named in);
+each new or changed browser test three ways (§5.1); <code>LIVE_TARGET=mock npm run test:live</code>; and
+<code>npm run test:a11y</code>, recorded in the conformance report.</li>
+<li><strong>On GitHub, on the pull request:</strong> the <code>server</code> project whole, <code>npm run test:e2e</code> whole, and the Docker smoke
+test. A fault in a test that neither imports the changed code nor names a changed text first shows there: a red
+run, a fix, and a rerun of about 25 minutes.</li>
+<li><strong>Two kinds of change still run whole here first:</strong> a change to the test support every server test starts from,
+or to a test configuration, runs the whole <code>server</code> project; a change to the image or the deploy files runs the
+Docker smoke test with the sandbox (<code>HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh</code>).</li>
+<li><strong>For a package update,</strong> «the code the step changes» is the repository&#39;s code that imports the package;
+<code>npm run deps:apply</code> lists it (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/dependency-update/README.md" rel="noopener" class="ext">tools/dependency-update<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</li>
+</ul>
+<p>A step gets it when it:</p>
 <ul>
 <li>changes what the service does about security or privacy, so that a row of
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/compared-with-h5p.md" rel="noopener" class="ext">assurance/compared-with-h5p.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> or of
@@ -8118,7 +8152,8 @@ changed document. The integration and browser suites are not run again here, sin
 unchanged. GitHub runs everything on its pull request.</p>
 </li>
 </ul>
-<p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
+<p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here; for a full gate it
+also says which parts were left to GitHub&#39;s run, and the pull request says so under its first box. GitHub&#39;s result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
 that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
 request would need a commit after the green run, and that commit would start GitHub&#39;s run again.</p>
@@ -8239,7 +8274,7 @@ Møgelvang &amp; Isaksen (2025), and some criteria are translations or paraphras
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> lists each; the review is required before the pilot.
 The English guide keeps Norwegian terms such as <em>kontekst</em> and <em>samskaping</em> in running text, which its Markdown
 cannot mark with their own language (WCAG 3.1.2 allows such terms).</li>
-<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.65.1 prints it with the server&#39;s
+<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.65.2 prints it with the server&#39;s
 own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
 <code>PDF_MAX_CONCURRENCY</code> exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
 export answers 503 and the page points to the Markdown export, which always works. The Docker image carries
@@ -16485,6 +16520,9 @@ end-to-end and accessibility tests of a change outside their own files, and the 
 first shows in GitHub&#39;s run, about an hour after the push. Nothing the service does changes.</li>
 <li><strong>Amended by D-180 (2026-12-01):</strong> the accessibility run here follows what a change touches: a change inside one
 page runs that page&#39;s accessibility files and regenerates the report; a shared change runs the whole suite.</li>
+<li><strong>Amended by D-216 (2026-12-11):</strong> a full-gate step runs here the tests of the code it changes and of the code
+that uses it, and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub&#39;s
+run; a change to the shared test support or to the image and deploy files still runs them whole here.</li>
 </ul>
 <h3 id="decisions--d-161--step-45-githubs-check-runs-in-five-parallel-parts-and-session-gate-passes-only-when-all-of-them-passed-process-nfr-004" tabindex="-1">D-161 · Step 45: GitHub&#39;s check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)</h3>
 <ul>
@@ -17562,6 +17600,9 @@ missed, tests that would break when the exception list changes, the CLI untested
 Its second reading of the corrections found three more, also corrected: a yearly step not done turned «fine» when
 the year changed, two tests still needed an exception in the committed list, and one message named the old date
 format.</li>
+<li><strong>Amended by D-215 (2026-12-11):</strong> «It opens no pull request and changes nothing» stays true of the weekly
+report&#39;s run. A second scheduled run, on the first Monday of a month, takes the month&#39;s package updates with
+<code>npm run deps:apply</code> and opens one pull request, which the owner merges or closes.</li>
 </ul>
 <h3 id="decisions--d-186--step-67-problem-reports-become-tickets-without-personal-data-nfr-010" tabindex="-1">D-186 · Step 67: problem reports become tickets without personal data (NFR-010)</h3>
 <ul>
@@ -19543,6 +19584,139 @@ requests marked, tokens removed, the files written, one picture per open tab) an
 <code>[NFR-004]</code> test in <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds the upload step: in the end-to-end part
 only, on failure only, after the end-to-end run, kept 14 days.</li>
 </ul>
+<h3 id="decisions--d-215--step-102-the-monthly-update-is-part-of-the-software-factory-a-sorter-an-apply-command-and-one-pull-request-a-month-nfr-009" tabindex="-1">D-215 · Step 102: the monthly update is part of the software factory: a sorter, an apply command and one pull request a month (NFR-009)</h3>
+<ul>
+<li><strong>Context:</strong> Dependabot proposes updates once a month (D-148); on 2026-12-10 it proposed twelve, in three pull
+requests. Its pull requests are not merged as they are: its lock file writes a loose version (<code>^</code>) into the
+workspace entries, which the pin check refuses, and it resolves some packages differently from npm (D-159,
+D-162). Steps 32, 43 and 46 therefore took the updates by hand, each time with the same commands. Nothing in the
+repository sorted an update by what it touches, listed which published files of a package changed (the question
+D-147 asks before a full gate), or looked at the age of the packages an update brings with it: Dependabot&#39;s
+7-day wait covers the named package only (D-163). The weekly facts listed newer releases of the held libraries
+only, and the AI&#39;s scheduled run opened no pull request (D-185). The owner asked on 2026-12-11 for the monthly
+update to become part of the software factory.</li>
+<li><strong>Decision:</strong><ol>
+<li><strong>One rule file</strong> (<code>tools/dependency-update/updateRules.json</code>) holds the minimum age of a release, 7 days,
+and the hold list: <code>@lumieducation/h5p-server</code> (D-003), <code>ltijs</code> (D-005), H5P Core and the editor (D-022) and
+the Ubuntu image (D-148). A held item changes only in a step the owner has approved a plan for. A test holds
+the 7 days equal to the cooldown in <code>.github/dependabot.yml</code>.</li>
+<li><strong>A sorter</strong> (<code>npm run deps:sort</code>) reads every direct pin and names the newest release that stays in the
+pinned major version, is at least 7 days old, is no pre-release and is not held. For a <code>0.x</code> package the
+release must also stay in the pinned minor version: before version 1 a minor version may break what uses
+the package, so it counts as a major one. It sorts each into one of three classes: <strong>tools only</strong> (used by
+the checks, the tests and the build, never in the image), <strong>code that runs</strong> (a package the image holds:
+the lock file keeps a copy of it in a production install, whether the server or the web app names it or
+another package brings it) and <strong>build steps and images</strong> (GitHub&#39;s actions; the sorter reads no container
+image: Dependabot proposes new digests of the base images in <code>deploy/Dockerfile</code>, and the images the
+workflows name, the test services and Scorecard, are updated by hand). The
+weekly facts gain a section «Updates waiting» from the same code, with Dependabot&#39;s open pull requests.
+<strong>An action&#39;s age</strong> is GitHub&#39;s release date. A run that may read only this repository cannot ask for it;
+there, Dependabot&#39;s open pull request for exactly that version counts instead, because Dependabot keeps the
+same wait; the apply command then takes the action only when the commit that pull request pins is the
+commit the tag names today. A date that can be read always decides. With neither, the release is not taken.</li>
+<li><strong>An apply command</strong> (<code>npm run deps:apply -- &lt;name&gt;@&lt;version&gt; …</code>) writes the exact version into every
+manifest that pins the package, refreshes the lock file without running install scripts and without
+<code>npm dedupe</code> (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. The
+refresh asks npm for releases from before the day that lies 7 days back (<code>--before</code>), so the packages an
+update brings with it have waited as long as the update itself; when that refresh fails, it
+runs once more without the limit and the command says so. It
+prints what a reviewer needs: every other lock-file entry the update changed, with its age; for code that
+runs, the published files that differ between the two versions; and the repository&#39;s own files that import
+the package, whose tests are the ones to run. It refuses a major version (for <code>0.x</code>, a minor version), a
+version range, a release younger than 7 days or of unknown age, a version newer than the registry&#39;s
+<code>latest</code>, a <code>--today</code> later than the clock&#39;s day, and a held package. npm and the checks it
+starts run without the GitHub token, which goes to GitHub&#39;s API only.</li>
+<li><strong>The recipe.</strong> On the first Monday of a month the AI&#39;s scheduled run sorts, applies, runs the check D-216
+describes and opens one pull request, «Månadleg oppdatering YYYY-MM» (monthly update). The owner&#39;s merge
+approves it, as with a ticket fix (D-186); no plan is approved first, because the recipe is the plan. A
+Next.js minor version gets before and after screenshots of the main pages in the pull request; a Playwright
+update gets the browser tests three ways (Evaluator Guide §5.1). An update that needs more than the recipe
+(a failing test that is not a one-line fix, a changed page, a refused licence) is left out and named in the
+pull request. After two failed fixes for the same error the run stops and says what failed. The run never
+merges, never changes a setting, a scheduled task or the hold list, and does not close Dependabot&#39;s pull
+requests: Dependabot closes its own when <code>main</code> holds the version.</li>
+<li><strong>Amends D-185:</strong> «It opens no pull request and changes nothing» stays true of the weekly report&#39;s run. The
+monthly update is a second scheduled task, made with the owner&#39;s go-ahead after this step is merged, and it
+opens that one pull request. Its instructions are private like the weekly run&#39;s (software-factory.md §5);
+the rules it follows are the public ones above.</li>
+<li>December&#39;s twelve updates are the command&#39;s first use, taken by hand in this step.</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong> merging Dependabot&#39;s pull requests as they are (loose pins, and no sorted check of what changed);
+a GitHub workflow that opens the pull request (it needs a token that writes, which the workflow check refuses,
+D-145); merging by itself on a green run (a person approves every merge, NFR-009); the newest release
+whatever its age (the wait is what lets a bad release be found by others first, D-163); one pull request per
+package (twelve runs of GitHub&#39;s check for one month&#39;s updates).</li>
+<li><strong>Consequences:</strong> the monthly pull request is opened under the owner&#39;s account, like every pull request of the
+AI (D-185), so «never merges» rests on the standing rules and on the owner&#39;s click. A package that an update
+brings with it is held to the same 7 days whenever npm&#39;s refresh with that limit passes (for December&#39;s two
+storage packages that left 3 brought-along entries where an unlimited refresh chose 18, each 1 to 6 days old).
+When it fails, for whatever reason npm prints, the young package is named in the pull request, not refused:
+holding it back would take an override per package. A scheduled run that starts when the account&#39;s usage limit
+is reached fails at once, and nothing in the repository notices: the owner looks for the month&#39;s pull request,
+and the weekly report&#39;s private instructions are changed, with the owner&#39;s go-ahead after this step is merged,
+to say whether it exists.
+<code>typescript</code> and the type packages count as code that runs, because another package names them as a peer and
+the image keeps them: the printed lists get longer, and the class cannot drift from what the image holds.
+The Dependabot evidence for an action rests on a pull request&#39;s title and files, which whoever may write to
+the repository can change; the same people can change the rule file, and the update still waits for the owner&#39;s
+merge. That evidence is tied to one commit: the pull request must pin the commit the tag names on the day of
+the update. Where GitHub&#39;s release date is read instead, a tag moved after its release is not noticed; the
+command pins the commit the tag names that day, as Dependabot does, and the pull request shows it (a review
+finding of this step, like the refusal of a later <code>--today</code> and the <code>latest</code> bound in the apply command). The
+commit is read from the added lines of the pull request&#39;s first 30 files; a quoted line counts, and a line
+that names a tag or a short commit beside it refuses the action. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub&#39;s
+release date cannot be read.</li>
+<li><strong>Test:</strong> <code>[NFR-009]</code> and <code>[SEC-007]</code> in <code>tools/dependency-update/test/</code> (the candidates with fixed dates, the
+classes, the refusals, the lock-file comparison, the rule file against <code>dependabot.yml</code>) and in
+<code>tools/factory/test/</code> (the «Updates waiting» section).</li>
+</ul>
+<h3 id="decisions--d-216--step-102-a-full-gate-step-leaves-the-whole-server-suite-the-whole-end-to-end-suite-and-the-docker-smoke-to-githubs-run-process-amends-d-160" tabindex="-1">D-216 · Step 102: a full-gate step leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub&#39;s run (process; amends D-160)</h3>
+<ul>
+<li><p><strong>Context:</strong> under D-160 a step that needs the full gate ran, in the development container before its push,
+everything GitHub then runs again on the pull request. The owner asked on 2026-12-11 what the local run had
+caught. Read from <code>PROGRESS.md</code>: 16 steps or groups of steps ran the full gate here since D-160. In 13 the
+whole server suite, the whole end-to-end suite and the Docker smoke found nothing, or only this container&#39;s
+noise (test data left by a stopped run, a full disk, a time-out while something else ran beside it). In two
+they found a real fault in a test that imports the code the step changed, which the smaller run below also
+selects (judged from the imports, not from a run). In one (steps 76 and 77) they found a real fault the
+smaller run would have missed: a test that still expected the old refusal text. GitHub&#39;s run would have shown
+it after the push. In the same period GitHub&#39;s run found two things the local full gate had not; neither was
+a test of the server, the end-to-end suite or the smoke. The whole local runs take one to two hours and must
+be cut into parts that fit this container&#39;s two-hour limit for a background command.</p>
+</li>
+<li><p><strong>Decision:</strong> a step that needs the full gate (D-160&#39;s list is unchanged) runs here, before its first push:</p>
+<ul>
+<li>every quick check and every dependency, privacy, workflow and deploy-file check, as before;</li>
+<li>the test projects <code>web</code>, <code>api-contract</code>, <code>tools</code>, <code>design-tokens</code> and <code>hvl-h5p-theme</code>, whole;</li>
+<li>of the <code>server</code> project: each new or changed test file, the tests that import the code the step changes
+(<code>vitest related</code>), and the tests the text search of D-197 names. For a package update «the code the step
+changes» is the repository&#39;s code that imports the package, which the apply command lists (D-215);</li>
+<li>each new or changed browser test three ways, and the mutation proofs, as before;</li>
+<li>the accessibility suite as D-180 says (whole and recorded for a full-gate step), and the live test against
+the mock Canvas and Feide.</li>
+</ul>
+<p>It leaves to GitHub&#39;s run on the pull request: the <code>server</code> project whole, the end-to-end suite whole and the
+Docker smoke. Two kinds of change still run whole here first: a change to the test support every server test
+starts from or to a test configuration (the whole <code>server</code> project), and a change to the image or the deploy
+files (the Docker smoke). The step&#39;s <code>PROGRESS.md</code> entry says what ran here and what GitHub ran, and the pull
+request says so under the template&#39;s first box. GitHub&#39;s «checks» part also runs <code>npm run sbom -- --check</code>,
+which ran only here.</p>
+</li>
+<li><p><strong>Rejected:</strong> keeping D-160 as it was (one to two hours per full-gate step for one fault in sixteen runs that
+GitHub shows anyway); leaving every test to GitHub (D-160&#39;s option (b): the three-way browser runs and the
+mutation proofs run nowhere else, and a fault in the changed code would first show after the push); one shard
+of the server suite as a sample (it finds a fault outside the changed code by luck only).</p>
+</li>
+<li><p><strong>Consequences:</strong> a fault in a test that neither imports the changed code nor names a changed text first shows
+in GitHub&#39;s run: a red run on the pull request, a fix, and about 25 minutes for the rerun; from the count,
+about once in sixteen full-gate steps. The tests this container cannot run (a privileged database, the seccomp
+PDF sandbox) ran only on GitHub before as well. Step 102 is the first step under this rule.</p>
+</li>
+<li><p><strong>Test:</strong> none of its own (a rule for how steps are checked); <code>tools/doc-lint/test/ciGateParts.test.mjs</code> holds
+the SBOM check in GitHub&#39;s «checks» part.</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -19580,7 +19754,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) in their pull request)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80)</td></tr>
+<tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; in its pull request; the scheduled task that follows the recipe is made after the merge, with the owner&#39;s go-ahead)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19674,8 +19850,7 @@ wait, ends all three of its exceptions (D-178, D-203, D-207).</li>
 suites. It read and measured and changed nothing; the session log has what it found.</li>
 <li><em>Done, steps 96–98 (#79, merged on 2026-12-10):</em> the six faults a teacher or a learner can meet (D-209,
 D-210, D-211).</li>
-<li><em>Steps 99–101, in their pull request (one full gate, the owner&#39;s choice on 2026-12-10; it passed here, with
-the Docker smoke and a second whole end-to-end run left to GitHub):</em><ul>
+<li><em>Done, steps 99–101 (#80, merged on 2026-12-11; one full gate, the owner&#39;s choice on 2026-12-10):</em><ul>
 <li>step 99 (D-212): checks for the fixed rules no test guarded: a text that is empty in any of the three
 languages; a raw colour, <code>uppercase</code> or <code>text-justify</code> written as a class in a web page; both tones of the
 web app&#39;s focus ring; the body&#39;s line height; every test title with its ID; the root settings files and
@@ -19697,8 +19872,9 @@ round in 42; the session log of step 101 has the record). This is the likely cau
 failures in GitHub&#39;s runs of #73 and #74. The whole end-to-end suite&#39;s busy run showed the same symptom once
 in a third test, <code>e2e/branchingInsight.e2e.test.ts</code>: its helper waited 45 s for the driver to report the
 player&#39;s frame at <code>/lti/play</code>. That test keeps no record, so its cause is not shown; alone under load it
-then passed five times of five. The step would try a newer Playwright, or report it to its makers with the
-record, and give every launch helper of the end-to-end tests the record (<code>startedPlayer</code> in
+then passed five times of five. A newer Playwright alone does not cure it: on 1.65.2 (step 102) the same
+symptom came in one of eight busy rounds of the two tests. The step would report it to Playwright&#39;s makers
+with the record, and give every launch helper of the end-to-end tests the record (<code>startedPlayer</code> in
 <code>e2e/support/gradeBridgeFlow.ts</code> has none). Until then the record tells such a failure from a real one where
 a test keeps it, and one re-run is the answer.</li>
 <li><em>Seen in steps 99–101, a small candidate for the owner:</em> the Canvas picker&#39;s buttons work fully only once
@@ -19716,23 +19892,25 @@ figures). The step would choose between longer limits (a broken editor then take
 and a browser that keeps the editor&#39;s files between the tests of one file, as a teacher&#39;s browser does.</li>
 </ul>
 </li>
-<li><strong>Next, chosen by the owner on 2026-12-11 (a plan for approval once steps 99–101 are merged):</strong> Dependabot&#39;s
-three open proposals of 2026-12-10 taken together in one step with one full gate (#75, a build step; #76,
-Playwright 1.65.2; #77, ten packages, among them Next.js 16.5.0 and four server packages), and the monthly
-update made a part of the software factory in the same step: a script that sorts each proposed update by what
-it touches (tools only, code that runs, build steps and images), a command that applies the updates as the
-rules want them (exact pins, the lock file, the package list, the pin, licence and advisory checks, and a list
-of the published files that changed), and a standing recipe by which the AI&#39;s run on the first Monday of a
-month opens one pull request for the owner to merge. The recipe keeps to minor and patch versions that are 7
-days old, leaves a hold list to the owner (the H5P server, H5P Core and editor, the LTI library, the Ubuntu
-image) and stops after two failed attempts. The Playwright update is also the first try at the lost frame
-named above: the same 40 busy rounds on the new version.
-The same plan proposes a change to the rule on checks (D-160), for the owner to approve there: the whole
-server suite, the whole end-to-end suite and the Docker smoke are left to GitHub&#39;s run also for a full-gate
-step, and the container keeps what GitHub does not do (the quick checks, the tests of what the step changed,
-the three runs of changed browser tests, the proofs that a repaired test can fail, and the accessibility run
-the report is written from). The plan counts from this log how often the whole local run caught what the
-smaller run would have missed.</li>
+<li><strong>Step 102 (done 2026-12-11, in its pull request; the owner&#39;s plan of the same day):</strong> December&#39;s twelve
+updates are taken, the upload library&#39;s security release among them; the monthly update is a part of the
+software factory (a sorter, an apply command, a rule file with the hold list and the 7 days, the section
+«Updates waiting» in the weekly facts, and the recipe for one pull request a month; D-215); and a full-gate
+step leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub (D-216).<ul>
+<li><em>After the merge, with the owner&#39;s go-ahead:</em> the scheduled task «HVL Interaktiv: monthly update» is made
+(its stored instructions are shown to the owner first), the weekly report&#39;s instructions get one line (say
+whether the month&#39;s pull request exists), and the owner chooses between one trial run by hand and waiting
+for the first Monday of January.</li>
+<li><em>Waiting for the next monthly run:</em> <code>prettier</code> 3.10.2 (old enough on 2026-12-11, not among Dependabot&#39;s
+twelve), and the newer releases that were too young, among them Next.js 16.5.1 and Playwright 1.66.0.</li>
+<li><em>Seen in step 102, small and not blocking:</em> for a package whose published files include its own tests,
+<code>deps:apply</code> lists those test files among the code that changed, and the tool&#39;s own test fixture among the
+repository&#39;s files that import a package. Both make a list longer, not wrong.</li>
+<li><em>To watch on GitHub&#39;s first run:</em> the package-list check (<code>npm run sbom -- --check</code>) is new in GitHub&#39;s
+«checks» part. If it cannot pass on GitHub&#39;s runner, the step takes it out again in the same pull request
+and records why.</li>
+</ul>
+</li>
 <li><strong>Seen in step 80, not checked here:</strong> Firefox may draw an activity card&#39;s focus ring around the whole card (the
 test container has only Chromium).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -28129,6 +28307,203 @@ $ npx vitest run --project server (four shards)      27671 passed, 35 skipped; 1
                                                      database (four files) and the seccomp PDF sandbox (taggedPdf),
                                                      limits of this container (DATA-010, DATA-007, MAPPE-004). The
                                                      third shard is counted from its second run (above)</code></pre>
+</li>
+<li><p><strong>2026-12-11 · Step 102 (D-215, D-216; NFR-009, SEC-007): December&#39;s updates, the monthly update as part of the
+software factory, and what a full-gate step runs here</strong> — one step and one pull request, as the owner asked.</p>
+<ul>
+<li><strong>GitHub&#39;s result for the last pull request (#80, steps 99–101):</strong> green on its first run for the head
+<code>f14ec0b</code>: all ten checks passed (CI run 48770941957, Docker run 48770941953, CodeQL run 48770935665). The
+owner merged it on 2026-12-11 as <code>315c174</code>.</li>
+<li><strong>The need.</strong> Three things came together.<ul>
+<li>Dependabot had three proposals open (#75, #76, #77), twelve updates in all. One is a security release:
+<code>@fastify/busboy</code> 3.2.7, the library that reads file uploads, repairs a fault by which a crafted upload
+could make the server hold too much memory.</li>
+<li>Steps 32, 43 and 46 took the month&#39;s updates by hand with the same commands each time, and nothing in the
+repository sorted an update by what it touches or looked at the age of the packages it brings with it.</li>
+<li>Before every push of a full-gate step this container ran the whole server suite, the whole end-to-end
+suite and the Docker smoke, and GitHub then ran all of it again. The owner asked what the local runs had
+caught. Read from this log: of 16 full gates since D-160, 13 found nothing or only this container&#39;s noise,
+two found a fault the smaller run also selects, and one found a fault the smaller run would have missed.</li>
+</ul>
+</li>
+<li><strong>What changed.</strong><ul>
+<li><p><em>D-216 (amends D-160):</em> a full-gate step runs here every quick, dependency, privacy, workflow and
+deploy-file check, the <code>web</code>, <code>api-contract</code>, <code>tools</code>, <code>design-tokens</code> and <code>hvl-h5p-theme</code> projects whole,
+the server tests of the code it changes, new browser tests three ways and the whole accessibility suite.
+The whole server suite, the whole end-to-end suite and the Docker smoke are GitHub&#39;s, except after a change
+to the shared server test support or a test configuration, or to the image or the deploy files. GitHub&#39;s
+«checks» part now also runs <code>npm run sbom -- --check</code>. This step is the first under the rule.</p>
+</li>
+<li><p><em>D-215 (amends D-185), <code>tools/dependency-update/</code>:</em> a rule file (7 days&#39; minimum age; the held libraries:
+Lumi&#39;s H5P server library, ltijs, H5P Core and its editor, the Ubuntu image); a sorter, <code>npm run deps:sort</code>,
+which lists the newest release of every direct pin and every pinned action that stays in its major version
+(before version 1, its minor version) and is old enough, as «Tools only», «Code that runs» or «Build steps
+and images»; and an apply command, <code>npm run deps:apply</code>, which writes exact versions, refreshes the lock
+file with npm held to releases at least 7 days old, prints the other lock-file entries with their age, the
+published files that differ and the repository&#39;s files that import the package, and runs <code>npm ci</code>, the
+package list and the dependency checks. The weekly facts gain the section «Updates waiting». The recipe for
+one monthly pull request, «Månadleg oppdatering YYYY-MM», is in <code>docs/ops/software-factory.md</code> §2 and the
+step routine; the scheduled task that follows it is made with the owner&#39;s go-ahead after the merge.</p>
+</li>
+<li><p><em>December&#39;s twelve updates, taken with the new command,</em> each at the version Dependabot proposes:</p>
+<ul>
+<li>code that runs: <code>@fastify/busboy</code> 3.2.7 (first); <code>@aws-sdk/client-s3</code> and <code>@aws-sdk/lib-storage</code>
+3.1184.0; <code>jose</code> 6.2.19 (the lock file keeps it in a production install, so it is not «tools only» as the
+plan said); <code>playwright-core</code> 1.65.2 (it expects the Chromium build the image holds, 1255); <code>next</code> 16.5.0;</li>
+<li>tools only: <code>eslint</code> 10.16.0, <code>eslint-plugin-jsdoc</code> 65.6.3, <code>globals</code> 17.15.0, <code>lint-staged</code> 17.6.3 and
+the Next.js lint plugin 16.5.0;</li>
+<li>build steps: <code>actions/setup-node</code> 7.2.0, by commit in four workflows.</li>
+</ul>
+<p>Every package the updates brought with them is at least 7 days old (the AWS pair brought 3 entries where a
+refresh without the limit chose 18; Next.js brought 49, among them the new, optional
+<code>@next/safe-image-optimization</code>, MIT, without an install script). Every package entry of the lock file
+equals the one in Dependabot&#39;s #76 and #77. <code>prettier</code> 3.10.2 is not among Dependabot&#39;s twelve; the sorter
+lists it as 7 days old on 2026-12-11, and it waits for the next monthly run, with the newer releases that
+are still too young (Next.js 16.5.1, Playwright 1.66.0 and nine others).
+Next.js: 26 pictures of the main pages (<code>nn</code>, 1280 and 390 px, the preview&#39;s built mode) before and after,
+compared pixel by pixel: all identical, so Next.js stays in this pull request.</p>
+</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> The tool&#39;s parts were written by helpers in separate copies of the repository, each test
+file before its code: the candidates with fixed dates, the classes, the refusals (a major version, a <code>0.x</code>
+minor version, a young or undated release, a held package, a range), the lock-file comparison, the rule file
+against <code>.github/dependabot.yml</code>, the action pins and their rewrite, and the «Updates waiting» section. The
+dated lock refresh: six tests failed before the code; without <code>--before</code> six fail again, and without the
+second try three. The corrections after the reviews: eleven tests failed first, and eleven mutation proofs
+(each check taken out in turn) each fail at least one test; the corrections after the re-read: three tests
+failed first (the two refusals&#39; wording and the quoted and tag lines).</li>
+<li><strong>Reviews before the push.</strong> Four read-only helpers: a code review of the sorter and the weekly section, a
+code review of the apply command, a security review, and an independent second read of the documents
+against the code. Each finding was checked against the code before it was acted on.<ul>
+<li><em>Found and corrected (the commit «ties an action&#39;s age to one commit»):</em><ul>
+<li>nine tests of the sorter and the weekly section read the repository&#39;s own pins and broke when the twelve
+updates landed; they now read a small repository of fixed pins (<code>test/sortFixture.mjs</code>);</li>
+<li>a <code>--today</code> later than the clock&#39;s day made a young release look old and moved the lock refresh&#39;s limit;
+both commands now refuse it;</li>
+<li>the apply command did not hold a version to the registry&#39;s <code>latest</code>, which the README&#39;s rule table and
+the sorter did; it now refuses a newer one;</li>
+<li>the security review&#39;s one finding: where Dependabot&#39;s pull request stands in for an action&#39;s release
+date, the evidence was about a version, while the command pins whatever commit the tag names that day.
+The command now reads that pull request&#39;s files and takes the action only at the commit Dependabot
+pins. Where GitHub&#39;s release date is read instead, a tag moved after its release is still not noticed;
+T-90 and the tool&#39;s README say so;</li>
+<li>the sentence after a lock refresh without the limit claimed to know why the dated refresh failed; four
+document sentences stated the monthly run or the weekly report&#39;s notice as present fact, named the
+container images as sorted, or left out the two exceptions of D-216; the token test did not cover
+<code>SSH_ASKPASS</code>.</li>
+</ul>
+</li>
+<li><em>Read once more</em> by one helper, which got the corrections. It found the code sound and no way to make the
+apply command take an action wrongly, and named six points, all acted on (the commit «a quoted or tag
+reference»):<ul>
+<li>four places said that Dependabot proposes every container image&#39;s digest. Its settings cover only the
+base images of <code>deploy/Dockerfile</code>; the workflows&#39; service images and the Scorecard image are updated by
+hand, and the papers and <code>updateClass.mjs</code> now say so;</li>
+<li>the header of <code>applySteps.mjs</code> still gave one reason for the second lock refresh; it now says «when the
+refresh with that limit fails»;</li>
+<li>NFR-009&#39;s amendment stated the monthly run in the present and listed only some refusals; it now says the
+run starts once the owner says so and points to the tool&#39;s README;</li>
+<li>a quoted <code>uses:</code> line and a tag after the <code>@</code> were passed over when Dependabot&#39;s lines were read. That
+was not unsafe (the one commit read must still equal the commit the tag names), but silent; such a line
+now counts, so a second reference or a tag refuses the action;</li>
+<li>the refusal of a later <code>--today</code> now names UTC, the day it compares in;</li>
+<li>the sorter&#39;s test repository is removed when the test process ends.</li>
+</ul>
+</li>
+<li><em>Seen while acting on it:</em> the pinned Playwright version was named as 1.65.1 in fifteen comments (module
+headers of the PDF code and of the browser test support, the settings example, one line of the
+Dockerfile) and in six papers (<code>CLAUDE.md</code>, the evaluator guide, the architecture page, the threat model,
+the NFR-003 matrix, the Docker page). All say 1.65.2 now. <code>npm run check:comment-only -- --base b4aa228</code>
+proves the two commits of comments: 15 source files compared, no line of code differs. Left as they are:
+the upstream reports under <code>docs/upstream/</code>, which record the version a fault was seen on, the sandbox
+profile&#39;s README (it compares the bytes of two named releases) and one <code>WHY:</code> line about release 1.65.1.</li>
+</ul>
+</li>
+<li><strong>Browser tests.</strong> The step adds or changes no browser test, so the three-ways rule does not apply. Because
+<code>playwright-core</code> drives every browser test and prints the mappe PDF, the server tests of the code that
+imports the twelve packages ran on the new versions: 38 files and 291 tests passed (the upload, storage, LTI
+and PDF tests, the third-party cookie canary and the record of a Canvas frame&#39;s facts). Three failed in that
+run: the known seccomp case of <code>taggedPdf.browser.test.ts</code>, and two that ran out of time with 41 files and
+Chromium at once, <code>mappePdf.browser.int.test.ts</code> and <code>ltijsResumedLaunch.int.test.ts</code>, which then passed
+alone (5 and 3 tests).<ul>
+<li><em>The lost frame (step 101):</em> the two tests that wait inside the mock Canvas&#39;s frame (<code>archiveInCanvas</code>,
+<code>pickerCreateNew</code>) ran with every processor busy on Playwright 1.65.2. The fourth round failed with the
+symptom step 101 recorded: the driver did not see the picker&#39;s frame arrive, while the record shows the
+picker&#39;s page and all its scripts answered. So the update does not cure it. Eight rounds ran (seven
+passed); the 40 planned were stopped there, because the question was answered and the rounds shared the
+machine with the reviews and the checks. «Planned next» keeps the item.</li>
+</ul>
+</li>
+<li><strong>Documents:</strong> D-215 and D-216; NFR-009&#39;s amendment in spec 00; <code>docs/ops/software-factory.md</code> (§2 «Monthly
+update», the status row, the guardrails); <code>docs/EVALUATOR-GUIDE.md</code> §5.2 (the two halves of the full gate,
+what «the code the step changes» is for a package update); the step routine («When a step is the monthly
+update») and <code>CLAUDE.md</code> (the commands, the tools list, two operational rules); the README (the scheduled
+work); the new <code>tools/dependency-update/README.md</code> and <code>tools/factory/README.md</code>; <code>.github/CODEOWNERS</code> (the
+new folder); row 14 of <code>docs/assurance/compared-with-h5p.md</code> and T-90 of the threat model (how the month&#39;s
+updates are taken, and what the 7-day wait does not hold); <code>docs/assurance/human-review.md</code> and
+<code>how-it-was-built.md</code> (which runs are GitHub&#39;s alone); ROS-24 and T-90 follow the lock file&#39;s 959 packages;
+the hand-off index (D-001…D-216); the six papers that name the Playwright version; the status table (row
+MU) and «Planned next»; <code>docs/TRACEABILITY.md</code>, the spec site, the package list and the WCAG report
+regenerated. No DPIA residual changes.</li>
+<li><strong>Failures this container always has</strong> (they pass on GitHub): one test of
+<code>test/learningDesign/mappe/taggedPdf.browser.test.ts</code> (the seccomp PDF sandbox, MAPPE-004), in the server
+tests of the code the updates touch. The four files that need a privileged database are not among the tests
+this step runs here.</li>
+<li><strong>Check: the full gate under D-216</strong> (workflows, checks and code that runs change), with the whole
+accessibility suite recorded. Left to GitHub&#39;s run on the pull request: the whole server suite, the whole
+end-to-end suite and the Docker smoke. Neither exception applies: the step changes no test configuration,
+and in the shared server test support, the Dockerfile and <code>deploy/smoke/sandboxProof.mjs</code> only comments
+change (the Playwright version they name; the proof above). The proof&#39;s advice to run the server&#39;s unit
+tests is met by a search of the server&#39;s tests for the changed text (none reads it) and by GitHub&#39;s run.
+The whole accessibility suite ran before the corrections of the re-read; after it only the update tool, its
+tests, comments and documents changed.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 101, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0
+$ npm run lint:css                                   exit 0
+$ npm run doc:lint &amp;&amp; npm run check:filesize         12 checks passed; file-size passed
+$ npm run pointers:check                             every pointer to a file and line points at its recorded text
+$ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+$ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+$ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+$ npm run check:pins &amp;&amp; npm run check:licences       every version pinned; 455 production packages compatible
+$ npm run check:lockfile                             959 packages from the registry with sha512; 4 install scripts reviewed
+$ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                     2 dev containers by digest
+$ npm run check:audit                                5 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 445 npm packages, 12 H5P components, 3 images
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run libraries:check                            77 library folders, no build machine's secrets in them
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run docs:api                                   exit 0
+$ npm run check:comment-only -- --base b4aa228       on the two commits of comments: 15 source files compared, 0
+                                                     documents changed, no line of code differs
+$ npx vitest run --project web --project api-contract --project tools --project design-tokens
+    --project hvl-h5p-theme                          3773 passed (404 files): web 971 (143), api-contract 131 (17),
+                                                     tools 1953 (200), design-tokens 358 (9), hvl-h5p-theme 360 (35)
+$ npx vitest run --project server &lt;the tests of the code the twelve updates touch&gt;
+                                                     291 passed (38 files); 3 failed: the seccomp PDF sandbox
+                                                     (taggedPdf, a limit of this container, MAPPE-004), and two that
+                                                     ran out of time beside 41 files and Chromium and passed alone
+                                                     (mappePdf.browser.int 5 tests, ltijsResumedLaunch.int 3 tests)
+$ LIVE_TARGET=mock npm run test:live                 36 passed (6 files)
+$ npm run factory:weekly                             exit 0: nothing needs a decision; updates waiting: prettier
+                                                     3.10.1 → 3.10.2 (tools only, 7 days old); 118 pinned tags and
+                                                     commits are upstream as pinned; 4 pins not proven from this
+                                                     container; Dependabot's open pull requests and main's rules are
+                                                     not read from this container; to watch:
+                                                     @lumieducation/h5p-server 11.0.10 (we pin 10.0.4), H5P Core
+                                                     moodle-1.28.2 (we pin 1.28.0), Scorecard v2.6.0 (we pin
+                                                     v2.5.0), 14 of 100 H5P libraries with a newer release, the
+                                                     three cross-spawn exceptions end in 51 days
+$ npm run a11y:report -- --run                       726 passed (31 files); recorded on b4aa228 (clean)
+$ npm run a11y:report -- --check                     exit 0 (after the run above)
+$ npx vitest run --project server (whole)            not run here (D-216); GitHub's four server parts run it
+$ npm run test:e2e                                   not run here (D-216); GitHub's end-to-end part runs it
+$ bash deploy/smoke/dockerSmoke.sh                   not run here (D-216); GitHub's Docker job runs it</code></pre>
 </li>
 </ul>
 

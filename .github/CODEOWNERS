@@ -33,6 +33,7 @@
 # The check tools
 /tools/a11y-report/ @bobthebob58
 /tools/dependency-check/ @bobthebob58
+/tools/dependency-update/ @bobthebob58
 /tools/deploy-check/ @bobthebob58
 /tools/doc-lint/ @bobthebob58
 /tools/factory/ @bobthebob58
@@ -43,6 +44,7 @@
 /tools/lint-config/ @bobthebob58
 /tools/mock-platform/ @bobthebob58
 /tools/privacy/ @bobthebob58
+/tools/sbom/ @bobthebob58
 /tools/spec-site/ @bobthebob58
 /tools/spec-trace/ @bobthebob58
 /tools/ticket-check/ @bobthebob58

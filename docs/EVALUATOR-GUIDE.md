@@ -355,11 +355,24 @@ get a green check.
 The check a step runs here before its first push follows its risk. A milestone session still runs its row of the
 table above. GitHub's «Session gate» runs on every pull request, and the owner merges only when it is green (§5.1).
 
-- **The step's full gate** is this list, as each step's gate output in `PROGRESS.md` shows it: `npm run build`,
-  the Docker smoke test with the sandbox (`HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh`), the quick
-  checks below, `npm run privacy:dpia-check`, `npm run check:workflows`, `node tools/deploy-check/checkDeployFiles.mjs`,
-  every vitest project (`web`, `api-contract`, `tools`, `design-tokens`, `hvl-h5p-theme`, `server`),
-  `LIVE_TARGET=mock npm run test:live`, `npm run test:a11y` recorded in the conformance report, and `npm run test:e2e`.
+- **The step's full gate** has two halves (D-216). GitHub runs every test on the pull request anyway, so the half
+  that runs here is what GitHub's run does not do, or would show only after the push.
+  - **Here, before the first push:** `npm run build`; the quick checks below with the pin, lock-file, licence,
+    advisory and SBOM checks; `npm run privacy:dpia-check`, `npm run check:workflows` and
+    `node tools/deploy-check/checkDeployFiles.mjs`; the vitest projects `web`, `api-contract`, `tools`,
+    `design-tokens` and `hvl-h5p-theme`, whole; of the `server` project, the tests the targeted check below picks
+    (each new or changed test file, the tests that import the changed code, the files a changed text is named in);
+    each new or changed browser test three ways (§5.1); `LIVE_TARGET=mock npm run test:live`; and
+    `npm run test:a11y`, recorded in the conformance report.
+  - **On GitHub, on the pull request:** the `server` project whole, `npm run test:e2e` whole, and the Docker smoke
+    test. A fault in a test that neither imports the changed code nor names a changed text first shows there: a red
+    run, a fix, and a rerun of about 25 minutes.
+  - **Two kinds of change still run whole here first:** a change to the test support every server test starts from,
+    or to a test configuration, runs the whole `server` project; a change to the image or the deploy files runs the
+    Docker smoke test with the sandbox (`HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh`).
+  - **For a package update,** «the code the step changes» is the repository's code that imports the package;
+    `npm run deps:apply` lists it ([tools/dependency-update](../tools/dependency-update/README.md)).
+
   A step gets it when it:
   - changes what the service does about security or privacy, so that a row of
     [assurance/compared-with-h5p.md](assurance/compared-with-h5p.md) or of
@@ -419,7 +432,8 @@ table above. GitHub's «Session gate» runs on every pull request, and the owner
   changed document. The integration and browser suites are not run again here, since the code they run is
   unchanged. GitHub runs everything on its pull request.
 
-The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here. GitHub's result for
+The step's entry in `PROGRESS.md` names the check it got and holds the output of what ran here; for a full gate it
+also says which parts were left to GitHub's run, and the pull request says so under its first box. GitHub's result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
 that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
 request would need a commit after the green run, and that commit would start GitHub's run again.
@@ -544,7 +558,7 @@ minutes after the push, the time of its longest part (D-161).
     [reference/alu-review-s5.md](reference/alu-review-s5.md) lists each; the review is required before the pilot.
     The English guide keeps Norwegian terms such as *kontekst* and *samskaping* in running text, which its Markdown
     cannot mark with their own language (WCAG 3.1.2 allows such terms).
-17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.65.1 prints it with the server's
+17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.65.2 prints it with the server's
     own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
     `PDF_MAX_CONCURRENCY` exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
     export answers 503 and the page points to the Markdown export, which always works. The Docker image carries

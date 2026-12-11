@@ -47,7 +47,8 @@
 - `content/`: ALU-editable YAML/Markdown (phases, patterns, guide text, portfolio templates; D-083). No code.
 - `tools/`: `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy`, `h5p-core`, `seed`,
   `mock-platform` (mock OIDC + LTI platform for tests), `factory` (the weekly facts and the monthly report, D-185,
-  D-187), `ticket-check` (problem tickets checked for personal data before the AI reads them, D-186).
+  D-187), `ticket-check` (problem tickets checked for personal data before the AI reads them, D-186),
+  `dependency-update` (the monthly package update: what waits, and a command that takes it, D-215).
 - `docs/specs/`: 00 product/pedagogy · 01 H5P/security · 02 auth/LTI/AGS · 03 WCAG/validator ·
   04 læringsdesign/mappe · 05 insight/privacy. **Load ONLY the specs named for the active session in PROGRESS.md.**
 
@@ -63,6 +64,8 @@
 - Studio and mappe content (`content/`): `npm run content:check` · Seed content types (offline): `npm run seed:libraries` · Library folder build-secret check: `npm run libraries:check` · clamd settings check: `npm run clamd:check` · API docs: `npm run docs:api` · Hub probe (spike, on demand): `NODE_USE_ENV_PROXY=1 npm run hub:check`
 - Spec website: `node tools/spec-site/buildSpecSite.mjs` (regenerate after any doc change; `--check` in CI)
 - Weekly facts (newer releases, ending exceptions and dates, `main`'s rules; D-185): `NODE_USE_ENV_PROXY=1 npm run factory:weekly`
+- Package updates (D-215): what waits `NODE_USE_ENV_PROXY=1 npm run deps:sort` · take them
+  `NODE_USE_ENV_PROXY=1 npm run deps:apply -- <name>@<version> …` (exact pins, lock file, SBOM and the dependency checks)
 - Monthly health report (D-187): `NODE_USE_ENV_PROXY=1 npm run factory:monthly -- --month YYYY-MM` · Ticket check (D-186):
   `npm run ticket:check -- --ticket <file> --events <file> --comments <file> --accepters <file>`
 - Local services: `docker compose up -d`
@@ -98,6 +101,13 @@ Operational rules:
   accessibility files that open it, named in `PROGRESS.md`, and still regenerates the report (`npm run a11y:report`);
   a change to anything shared, a full-gate step or a change to the suite runs the whole suite here
   (`docs/EVALUATOR-GUIDE.md` §5.2).
+- **Full gate, two halves (D-216):** a full-gate step runs here the build, the quick
+  and dependency checks, the small test projects whole, the server tests of the code it changes, new browser tests
+  three ways and the whole accessibility suite; the whole server suite, the whole end-to-end suite and the Docker
+  smoke are GitHub's, except after a change to the shared test support or to the image (`docs/EVALUATOR-GUIDE.md` §5.2).
+- **Monthly update (D-215):** the month's package updates follow the step skill's «When a
+  step is the monthly update»: `deps:sort`, `deps:apply`, one pull request «Månadleg oppdatering YYYY-MM» without
+  plan mode; the owner's merge approves it. A major version and the held libraries wait for a planned step.
 - **Ticket fixes (D-186):** a step that starts from an accepted problem ticket follows
   the step skill's «When a step starts from a ticket». A small fix inside the fixed rules goes straight to a pull request
   named «Sak T-n» without plan mode, and the owner's merge approves it; anything else is planned as above.
@@ -126,7 +136,7 @@ Operational rules:
 - ltijs 7 does NOT validate the deployment ID, and `getLaunchContext(ltik)` ignores `platform.active`: both are our
   checks (D-050, D-051). `LaunchContext.contextId` is the ID-token record, not the course (`idToken.launch.context.id`).
   Never call `Provider.listen()` (it installs a SIGINT `process.exit`); ltijs runs on our router.
-- Playwright 1.65.1 turns off Chromium's third-party storage partitioning, and its default headless shell ignores
+- Playwright 1.65.2 turns off Chromium's third-party storage partitioning, and its default headless shell ignores
   cookie blocking: start full Chromium with `launchCookieTestChromium` (`test/support/thirdPartyCookies.ts`; it sets the
   profile's «Block third-party cookies», D-065, D-149) and assert a canary. A blocked frame's `localStorage` getter throws.
 - H5P sub-content is nested in `params` as `{ library: "H5P.Name 1.2", params, subContentId }`. Validator rules must walk it recursively.

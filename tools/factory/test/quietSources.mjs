@@ -7,14 +7,16 @@
  * Spec: NFR-009
  * Invariants:
  *   - `quietSources` answers each repository's pinned tags with their pinned commits, read from the real pins, says
- *     every pinned commit exists, and gives `main`'s rules as recorded from GitHub.
- *   - `quietRoot()` copies the real files the facts read and replaces the runbook with one far date. WHY: on the
+ *     every pinned commit exists, and gives `main`'s rules as recorded from GitHub. The registry lists no newer
+ *     release of any direct pin, no action has a newer tag or a release date, and no pull request is open.
+ *   - `quietRoot()` copies the real files the facts read (the manifests, the lock file and the update rules among
+ *     them, for «Updates waiting») and replaces the runbook with one far date. WHY: on the
  *     quiet day (2000-01-01) a real row «yearly 08-01, done 2026» names a year still to come, which is a typing error
  *     and so a decision (D-188).
  * Collaborators: ./weeklyReport.test.mjs, ./weeklyPins.test.mjs.
  * Tests: this file is test support.
  */
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,6 +37,13 @@ const COPIED = [
   'tools/h5p-libraries/libraries.manifest.json',
   'tools/dependency-check/audit-exceptions.json',
   'docs/upstream/README.md',
+  'package.json',
+  'apps/web/package.json',
+  'package-lock.json',
+  'tools/dependency-update/updateRules.json',
+  ...readdirSync(new URL('packages/', ROOT), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `packages/${entry.name}/package.json`),
 ];
 const RUNBOOK = [
   '### 4.1 The operations calendar',
@@ -64,6 +73,9 @@ export const quietSources = {
   gitTagCommits: async (repository) => pinnedTags(repository),
   gitHead: async () => undefined,
   commitExists: async () => true,
+  npmTimes: async () => ({ latest: undefined, time: {}, versions: [] }),
+  releaseTime: async () => undefined,
+  openPulls: async () => [],
   mainRules: async () => [
     { type: 'deletion' },
     { type: 'non_fast_forward' },

@@ -18,7 +18,7 @@
  *     browser closes. Chromium's processes still write into it for a moment after the connection is gone, so a
  *     removal is tried again, and one that still fails is reported and never thrown: an exception in the close
  *     handler would fail a whole run in which every test passed.
- * Collaborators: playwright-core 1.65.1 (the switches it starts Chromium with, read for `partitionedStorage`),
+ * Collaborators: playwright-core 1.65.2 (the switches it starts Chromium with, read for `partitionedStorage`),
  *   ./thirdPartyCookieCanary.ts.
  * Tests: apps/server/test/browser/thirdPartyCookies.browser.test.ts
  */

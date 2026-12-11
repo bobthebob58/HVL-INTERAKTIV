@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8497c402-d901-57a9-9bb5-2aee64b31280",
+  "serialNumber": "urn:uuid:b42359bc-376c-5bdb-9840-03faf4798913",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -90,19 +90,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/client-s3@3.1178.0",
+      "bom-ref": "@aws-sdk/client-s3@3.1184.0",
       "type": "library",
       "name": "@aws-sdk/client-s3",
-      "version": "3.1178.0",
+      "version": "3.1184.0",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "AWS SDK for JavaScript S3 Client for Node.js, Browser and React Native",
-      "purl": "pkg:npm/%40aws-sdk/client-s3@3.1178.0",
+      "purl": "pkg:npm/%40aws-sdk/client-s3@3.1184.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1178.0.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/client-s3/-/client-s3-3.1184.0.tgz"
         },
         {
           "type": "vcs",
@@ -116,7 +116,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4fbd401a4ca1413c7c97435e6fbf5db4cfb71ce4888c8c167cf5d6a0d11278317ba22260455d879390828c35f97cad4b84f8f01779adafae775c3241f539c725"
+          "content": "a512e075eed2f9eae1d5722897526b515cd2bc85ae7c02f09c453f79674e43f975471fab9585641d032c1291476d295ddebd88ecf0ee88217b6d792f55463d9a"
         }
       ],
       "licenses": [
@@ -204,19 +204,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/credential-provider-http@3.972.88",
+      "bom-ref": "@aws-sdk/credential-provider-http@3.972.89",
       "type": "library",
       "name": "@aws-sdk/credential-provider-http",
-      "version": "3.972.88",
+      "version": "3.972.89",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "AWS credential provider for containers and HTTP sources",
-      "purl": "pkg:npm/%40aws-sdk/credential-provider-http@3.972.88",
+      "purl": "pkg:npm/%40aws-sdk/credential-provider-http@3.972.89",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.88.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-http/-/credential-provider-http-3.972.89.tgz"
         },
         {
           "type": "vcs",
@@ -230,7 +230,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f767693379700b20e370323747ea25508d881bc47ea9f51d9cc420c56641e17337ecff8dfa805a45de7119ceee387ec5a8c418d375ecad52907ae59b3df22b2a"
+          "content": "bf160d2ab2dda47cfb3c5ea0ac10400bd4080b96caeec3fbfd215dc743dec09c1b41b8e98e247f26e343cd7410afe8b1f4f6f9001466e8770eebc56ee34d49b9"
         }
       ],
       "licenses": [
@@ -242,19 +242,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/credential-provider-ini@3.973.32",
+      "bom-ref": "@aws-sdk/credential-provider-ini@3.973.33",
       "type": "library",
       "name": "@aws-sdk/credential-provider-ini",
-      "version": "3.973.32",
+      "version": "3.973.33",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "AWS credential provider that sources credentials from ~/.aws/credentials and ~/.aws/config",
-      "purl": "pkg:npm/%40aws-sdk/credential-provider-ini@3.973.32",
+      "purl": "pkg:npm/%40aws-sdk/credential-provider-ini@3.973.33",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.32.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-ini/-/credential-provider-ini-3.973.33.tgz"
         },
         {
           "type": "vcs",
@@ -268,7 +268,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "31d2007fbd1def4d478f4e18a3b00aa88d517e34d6e5d15ffad12f522ad814c6ecdcd4475a2c2a423fc2f70185a6d66d997fb3fdce7b1f78107f34ede41b27f0"
+          "content": "e61dddf6422191405683338c7260d2a673f138a5568afc2b7497b62b813b0fb9f9b1226c62e04590ae83e66dbf2819cfa5f72a61cfc72187de4694031465673a"
         }
       ],
       "licenses": [
@@ -318,19 +318,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/credential-provider-node@3.972.99",
+      "bom-ref": "@aws-sdk/credential-provider-node@3.972.100",
       "type": "library",
       "name": "@aws-sdk/credential-provider-node",
-      "version": "3.972.99",
+      "version": "3.972.100",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "AWS credential provider that sources credentials from a Node.JS environment. ",
-      "purl": "pkg:npm/%40aws-sdk/credential-provider-node@3.972.99",
+      "purl": "pkg:npm/%40aws-sdk/credential-provider-node@3.972.100",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.99.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/credential-provider-node/-/credential-provider-node-3.972.100.tgz"
         },
         {
           "type": "vcs",
@@ -344,7 +344,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0204b6a95f0ff57993e0ce382df19c16d29b6edff22e00727444cac4fbea37dcbb80c9ca62ff0663e41f1fb26c36fbba79080397ad34b808efcc2e8aee296425"
+          "content": "ed5084e2d252adee31b82d4cefb025799bf430fc1087f29fbe8ce06046dfa8a01b7cc8546004d1bf4d7535982a567e0c7fee0d795649d0d0b70a2f0e6a0c07ae"
         }
       ],
       "licenses": [
@@ -470,19 +470,19 @@
       ]
     },
     {
-      "bom-ref": "@aws-sdk/lib-storage@3.1178.0",
+      "bom-ref": "@aws-sdk/lib-storage@3.1184.0",
       "type": "library",
       "name": "@aws-sdk/lib-storage",
-      "version": "3.1178.0",
+      "version": "3.1184.0",
       "scope": "required",
       "author": "AWS SDK for JavaScript Team",
       "description": "Storage higher order operation",
-      "purl": "pkg:npm/%40aws-sdk/lib-storage@3.1178.0",
+      "purl": "pkg:npm/%40aws-sdk/lib-storage@3.1184.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@aws-sdk/lib-storage/-/lib-storage-3.1178.0.tgz"
+          "url": "https://registry.npmjs.org/@aws-sdk/lib-storage/-/lib-storage-3.1184.0.tgz"
         },
         {
           "type": "vcs",
@@ -496,7 +496,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8db86134b8664956a5137fa8a664fbccfa69b1615173fd7a77ba7f76ab818e6228a69b2a3fff26dff4d94b0f5d47a74d893da110079064d0e7304763afc389f7"
+          "content": "97a020a983e1309a08ed4547d9aff4791f8f54e4bea282a99b84b15c14487f6689c2b71094fc885a68919d2e28f33044b5dacb3b17341d8147a1b4d34fbe7fdc"
         }
       ],
       "licenses": [
@@ -995,19 +995,19 @@
       ]
     },
     {
-      "bom-ref": "@fastify/busboy@3.2.6",
+      "bom-ref": "@fastify/busboy@3.2.7",
       "type": "library",
       "name": "@fastify/busboy",
-      "version": "3.2.6",
+      "version": "3.2.7",
       "scope": "required",
       "author": "Brian White <mscdex@mscdex.net>",
       "description": "A streaming parser for HTML form data for node.js",
-      "purl": "pkg:npm/%40fastify/busboy@3.2.6",
+      "purl": "pkg:npm/%40fastify/busboy@3.2.7",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@fastify/busboy/-/busboy-3.2.6.tgz"
+          "url": "https://registry.npmjs.org/@fastify/busboy/-/busboy-3.2.7.tgz"
         },
         {
           "type": "vcs",
@@ -1025,7 +1025,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "50f5ddc8031bcff80dbe34bc1ce369251d930da1ccdf040a32d4913c59288762d379146d9e6f8809560a8016244f094f395cc33729ce777e041fca9aa707de95"
+          "content": "21547e79ca520095f554e9f456c0dc713f1d22a81e92ba73c600eb671759a33f830988773b26326814b9db3b33faabbaaee3de32b168d9f8d9a0cbe9f122d89d"
         }
       ],
       "licenses": [
@@ -1180,19 +1180,19 @@
       ]
     },
     {
-      "bom-ref": "@img/sharp-libvips-linux-x64@1.3.4",
+      "bom-ref": "@img/sharp-libvips-linux-x64@1.3.5",
       "type": "library",
       "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "author": "Lovell Fuller <npm@lovell.info>",
       "description": "Prebuilt libvips and dependencies for use with sharp on Linux (glibc) x64",
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz"
         },
         {
           "type": "vcs",
@@ -1206,7 +1206,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "189fff4925db9f04837acd36ba60779c324b15c433c3c6b5f15f1fca1aabead579d79b4e10c7489a38f18f502869f311cf9e85dcf1e07ed9e3d5010a494d7393"
+          "content": "dd5183b1118519589dcfa00878b598c4d968eb2662cd5904af43b77607b1eabb0d1ed0a6ea38088fa6ec7927ce6a69fc36afc7730e8967d4f14d3e404a3cbe4a"
         }
       ],
       "licenses": [
@@ -1218,19 +1218,19 @@
       ]
     },
     {
-      "bom-ref": "@img/sharp-linux-x64@0.35.5",
+      "bom-ref": "@img/sharp-linux-x64@0.35.6",
       "type": "library",
       "name": "@img/sharp-linux-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "author": "Lovell Fuller <npm@lovell.info>",
       "description": "Prebuilt sharp for use with Linux (glibc) x64",
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz"
         },
         {
           "type": "vcs",
@@ -1244,7 +1244,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4b116d2d378922784003d43cdfa92ec76bd935e381404c7ae7caaf6dba1949caf4c08011ca6dc8706996ecaa550f9b1b560d0e8f2fae74541d6b2608672a0da2"
+          "content": "cf7fd3cd5ec75b2d38bb260a27064fa1421b88a7858436427c36e74acf1089d717353f842169b94eabde60246a729377a6b759b06e2ba79f0899d3d95e678a41"
         }
       ],
       "licenses": [
@@ -1439,19 +1439,19 @@
       ]
     },
     {
-      "bom-ref": "@next/env@16.4.6",
+      "bom-ref": "@next/env@16.5.0",
       "type": "library",
       "name": "@next/env",
-      "version": "16.4.6",
+      "version": "16.5.0",
       "scope": "required",
       "author": "Next.js Team <support@vercel.com>",
       "description": "Next.js dotenv file loading",
-      "purl": "pkg:npm/%40next/env@16.4.6",
+      "purl": "pkg:npm/%40next/env@16.5.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@next/env/-/env-16.4.6.tgz"
+          "url": "https://registry.npmjs.org/@next/env/-/env-16.5.0.tgz"
         },
         {
           "type": "vcs",
@@ -1461,7 +1461,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4ae9c18c9eadfa806d79c4b77538dd56e32152880fe700ffbeb18be4456e418335892e0ee6294be751e4889dec3e33334478820a1bebe1d6da4896d1ec5de5c4"
+          "content": "3a327be993694ea8a8007bbc0c8d8c131e49d21987c1a447abfacdeca1dbd07923362af2170bdc43eea18375abac568806b03b0b2c9e626d126eccb6150c39b8"
         }
       ],
       "licenses": [
@@ -1473,17 +1473,91 @@
       ]
     },
     {
-      "bom-ref": "@next/swc-linux-x64-gnu@16.4.6",
+      "bom-ref": "@next/safe-image-optimization-linux-x64-gnu@0.0.5",
       "type": "library",
-      "name": "@next/swc-linux-x64-gnu",
-      "version": "16.4.6",
+      "name": "@next/safe-image-optimization-linux-x64-gnu",
+      "version": "0.0.5",
       "scope": "optional",
-      "purl": "pkg:npm/%40next/swc-linux-x64-gnu@16.4.6",
+      "description": "The linux-x64-gnu worker binary for @next/safe-image-optimization.",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-x64-gnu@0.0.5",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz"
+          "url": "https://registry.npmjs.org/@next/safe-image-optimization-linux-x64-gnu/-/safe-image-optimization-linux-x64-gnu-0.0.5.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/vercel-labs/next-safe-image-optimization.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/vercel-labs/next-safe-image-optimization#readme"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af104611205341d7e2b119a8f8581e4025653d6e4c40d2c6dc0e92491b1736f40a3bb2bde2379571ab8a342fead5754b6cbc4448123208497c1a7efae88a998b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@next/safe-image-optimization@0.0.5",
+      "type": "library",
+      "name": "@next/safe-image-optimization",
+      "version": "0.0.5",
+      "scope": "required",
+      "description": "A safer image optimization library for Node.js, built on memory-safe Rust decoders",
+      "purl": "pkg:npm/%40next/safe-image-optimization@0.0.5",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@next/safe-image-optimization/-/safe-image-optimization-0.0.5.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/vercel-labs/next-safe-image-optimization.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/vercel-labs/next-safe-image-optimization#readme"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a5625184628f0973cd27d3440df5dd9400b3b957ddac93cfdbee2475fc0160544b6653e8172b9396092048b7e6b7fa350f7b8725397122f0b690b9754a11b2f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@next/swc-linux-x64-gnu@16.5.0",
+      "type": "library",
+      "name": "@next/swc-linux-x64-gnu",
+      "version": "16.5.0",
+      "scope": "optional",
+      "purl": "pkg:npm/%40next/swc-linux-x64-gnu@16.5.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.5.0.tgz"
         },
         {
           "type": "vcs",
@@ -1493,7 +1567,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a0ea5b35af17396d6a08677d56fcc2e1f6e4911c4496ceff588eadcfe6070b4c5103b2a957553b0eb02708f8f35723a4fe46abcd611ea4239c4c80e6c0af05c1"
+          "content": "bfb77ecad3950b016ce1c154c24a65d2769ccc9c3559e30bdb725450f7f90dbed0d1ba860008796e67502530f26260943241f7c7c618f70564242411df95a6c3"
         }
       ],
       "licenses": [
@@ -3010,19 +3084,19 @@
       ]
     },
     {
-      "bom-ref": "@swc/helpers@0.5.23",
+      "bom-ref": "@swc/helpers@0.5.24",
       "type": "library",
       "name": "@swc/helpers",
-      "version": "0.5.23",
+      "version": "0.5.24",
       "scope": "required",
       "author": "강동윤 <kdy1997.dev@gmail.com>",
       "description": "External helpers for the swc project.",
-      "purl": "pkg:npm/%40swc/helpers@0.5.23",
+      "purl": "pkg:npm/%40swc/helpers@0.5.24",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.23.tgz"
+          "url": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.24.tgz"
         },
         {
           "type": "vcs",
@@ -3040,7 +3114,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e654ac30e4d751178f8250dfbee01052a9067a4f47836924b0e61acb69b4f9747ef9bd8d5982ffe2c5b2baf54122cf282a725ac64762f7085a2ffb2a375dda7f"
+          "content": "ead717a38900f078063bb01599ac01e7b4588bfa6204f6151d570ee9d5e35fe499c3c1a81e68b6eb6b29e2fd876b690d3fd0b1f38a9e8b6ef24fe7e34b597182"
         }
       ],
       "licenses": [
@@ -9524,19 +9598,19 @@
       ]
     },
     {
-      "bom-ref": "jose@6.2.18",
+      "bom-ref": "jose@6.2.19",
       "type": "library",
       "name": "jose",
-      "version": "6.2.18",
+      "version": "6.2.19",
       "scope": "required",
       "author": "Filip Skokan <panva.ip@gmail.com>",
       "description": "JWA, JWS, JWE, JWT, JWK, JWKS for Node.js, Browser, Cloudflare Workers, Deno, Bun, and other Web-interoperable runtimes",
-      "purl": "pkg:npm/jose@6.2.18",
+      "purl": "pkg:npm/jose@6.2.19",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/jose/-/jose-6.2.18.tgz"
+          "url": "https://registry.npmjs.org/jose/-/jose-6.2.19.tgz"
         },
         {
           "type": "website",
@@ -9546,7 +9620,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "768578b61530824af27091f8c8b7aac13188219a611e5fa993b08f45eb8c2216219dc9a0cdd928f3931a086e184054f1a8c16bd7fa041f7dad66e28aa2f70312"
+          "content": "3674e12b374ae1d253510381a0c0746c5dd79b0e04b5b153a38c7378b6a807072e39d0550d070a077ffce835135a354c5e464e75aa99568d8e53a0e59614bef5"
         }
       ],
       "licenses": [
@@ -11015,18 +11089,22 @@
       ]
     },
     {
-      "bom-ref": "next@16.4.6",
+      "bom-ref": "next@16.5.0",
       "type": "library",
       "name": "next",
-      "version": "16.4.6",
+      "version": "16.5.0",
       "scope": "required",
       "description": "The React Framework",
-      "purl": "pkg:npm/next@16.4.6",
+      "purl": "pkg:npm/next@16.5.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+          "url": "https://registry.npmjs.org/next/-/next-16.5.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "vercel/next.js"
         },
         {
           "type": "website",
@@ -11036,7 +11114,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4192626216992c9328d8aa64406408c2f99defd595b0059e608539e786bc77bcc0ad2dec8bf211cb7941355febb58844ef4a0bc1d2d884f0172cfc7c1f0730b4"
+          "content": "2f71ac442471cb1cd04bb4d292bfeb1d8eb985483bbff19d1c48721ee5c9d124859024db2f8f76824d8e51455973afb6848508767e964da16e4c7f8ba2044537"
         }
       ],
       "licenses": [
@@ -12674,19 +12752,19 @@
       ]
     },
     {
-      "bom-ref": "playwright-core@1.65.1",
+      "bom-ref": "playwright-core@1.65.2",
       "type": "library",
       "name": "playwright-core",
-      "version": "1.65.1",
+      "version": "1.65.2",
       "scope": "required",
       "author": "Microsoft Corporation",
       "description": "A high-level API to automate web browsers",
-      "purl": "pkg:npm/playwright-core@1.65.1",
+      "purl": "pkg:npm/playwright-core@1.65.2",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz"
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz"
         },
         {
           "type": "vcs",
@@ -12700,7 +12778,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "86a3e9cfb6e548c3f1595768784d728814b35ec2a254e77693e9230af994cb00f618f3b60ddf477dc5a7abd34dd061db3590c5819f497c116bf97e7f04ba34ab"
+          "content": "687bbd178e8cc7985af62881f952d931452d7b1dcf070e1a9bd307a6d734217689873fbee985ec1fde9e1324e1c02c0c90852207c4dd65cc17aa76f7c4a0f398"
         }
       ],
       "licenses": [
@@ -14423,19 +14501,19 @@
       ]
     },
     {
-      "bom-ref": "sharp@0.35.5",
+      "bom-ref": "sharp@0.35.6",
       "type": "library",
       "name": "sharp",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "author": "Lovell Fuller <npm@lovell.info>",
       "description": "High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images",
-      "purl": "pkg:npm/sharp@0.35.5",
+      "purl": "pkg:npm/sharp@0.35.6",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/sharp/-/sharp-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz"
         },
         {
           "type": "vcs",
@@ -14449,7 +14527,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6309f83a7cc6ba4a7b08332ba74f11439d182a6bb01b8edbad980854f4ef05a6807d095197282b46a4abc5d0a22fd33e2e5ccb06227af0847542abf31f28c2ee"
+          "content": "e8c4f1dbf0622ad288aa6606e3d468be36b0f694a4fc233cc380f2ea03023c52b0f99a4afe2730209427106964233091f874b86ab501cf134ceac13d0a037278"
         }
       ],
       "licenses": [
@@ -16611,11 +16689,11 @@
       ]
     },
     {
-      "ref": "@aws-sdk/client-s3@3.1178.0",
+      "ref": "@aws-sdk/client-s3@3.1184.0",
       "dependsOn": [
         "@aws-sdk/checksums@3.1002.7",
         "@aws-sdk/core@3.981.2",
-        "@aws-sdk/credential-provider-node@3.972.99",
+        "@aws-sdk/credential-provider-node@3.972.100",
         "@aws-sdk/middleware-sdk-s3@3.972.92",
         "@aws-sdk/signature-v4-multi-region@3.996.52",
         "@aws-sdk/types@3.975.1",
@@ -16650,7 +16728,7 @@
       ]
     },
     {
-      "ref": "@aws-sdk/credential-provider-http@3.972.88",
+      "ref": "@aws-sdk/credential-provider-http@3.972.89",
       "dependsOn": [
         "@aws-sdk/core@3.981.2",
         "@aws-sdk/types@3.975.1",
@@ -16662,11 +16740,11 @@
       ]
     },
     {
-      "ref": "@aws-sdk/credential-provider-ini@3.973.32",
+      "ref": "@aws-sdk/credential-provider-ini@3.973.33",
       "dependsOn": [
         "@aws-sdk/core@3.981.2",
         "@aws-sdk/credential-provider-env@3.972.86",
-        "@aws-sdk/credential-provider-http@3.972.88",
+        "@aws-sdk/credential-provider-http@3.972.89",
         "@aws-sdk/credential-provider-login@3.972.94",
         "@aws-sdk/credential-provider-process@3.972.86",
         "@aws-sdk/credential-provider-sso@3.973.30",
@@ -16691,11 +16769,11 @@
       ]
     },
     {
-      "ref": "@aws-sdk/credential-provider-node@3.972.99",
+      "ref": "@aws-sdk/credential-provider-node@3.972.100",
       "dependsOn": [
         "@aws-sdk/credential-provider-env@3.972.86",
-        "@aws-sdk/credential-provider-http@3.972.88",
-        "@aws-sdk/credential-provider-ini@3.973.32",
+        "@aws-sdk/credential-provider-http@3.972.89",
+        "@aws-sdk/credential-provider-ini@3.973.33",
         "@aws-sdk/credential-provider-process@3.972.86",
         "@aws-sdk/credential-provider-sso@3.973.30",
         "@aws-sdk/credential-provider-web-identity@3.972.92",
@@ -16740,9 +16818,9 @@
       ]
     },
     {
-      "ref": "@aws-sdk/lib-storage@3.1178.0",
+      "ref": "@aws-sdk/lib-storage@3.1184.0",
       "dependsOn": [
-        "@aws-sdk/client-s3@3.1178.0",
+        "@aws-sdk/client-s3@3.1184.0",
         "@smithy/core@3.41.1",
         "@smithy/types@4.20.0",
         "buffer@5.6.0",
@@ -16844,7 +16922,7 @@
       "dependsOn": []
     },
     {
-      "ref": "@fastify/busboy@3.2.6",
+      "ref": "@fastify/busboy@3.2.7",
       "dependsOn": []
     },
     {
@@ -16866,9 +16944,9 @@
     {
       "ref": "@hvl-interaktiv/server@0.1.0",
       "dependsOn": [
-        "@aws-sdk/client-s3@3.1178.0",
-        "@aws-sdk/lib-storage@3.1178.0",
-        "@fastify/busboy@3.2.6",
+        "@aws-sdk/client-s3@3.1184.0",
+        "@aws-sdk/lib-storage@3.1184.0",
+        "@fastify/busboy@3.2.7",
         "@hvl-interaktiv/api-contract@0.1.0",
         "@hvl-interaktiv/design-tokens@0.1.0",
         "@hvl-interaktiv/hvl-h5p-theme@0.1.0",
@@ -16886,10 +16964,10 @@
         "ltijs@7.0.7",
         "markdown-it@14.3.3",
         "mustache@4.2.0",
-        "next@16.4.6",
+        "next@16.5.0",
         "openid-client@6.9.1",
         "pino@10.4.0",
-        "playwright-core@1.65.1",
+        "playwright-core@1.65.2",
         "prisma@7.10.1",
         "redis@4.7.1",
         "sanitize-html@2.18.2",
@@ -16906,7 +16984,7 @@
         "@hvl-interaktiv/api-contract@0.1.0",
         "@hvl-interaktiv/design-tokens@0.1.0",
         "@types/react-dom@19.3.0",
-        "next@16.4.6",
+        "next@16.5.0",
         "react-dom@19.3.1",
         "react@19.3.1"
       ]
@@ -16916,13 +16994,13 @@
       "dependsOn": []
     },
     {
-      "ref": "@img/sharp-libvips-linux-x64@1.3.4",
+      "ref": "@img/sharp-libvips-linux-x64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "@img/sharp-linux-x64@0.35.5",
+      "ref": "@img/sharp-linux-x64@0.35.6",
       "dependsOn": [
-        "@img/sharp-libvips-linux-x64@1.3.4"
+        "@img/sharp-libvips-linux-x64@1.3.5"
       ]
     },
     {
@@ -16977,11 +17055,21 @@
       ]
     },
     {
-      "ref": "@next/env@16.4.6",
+      "ref": "@next/env@16.5.0",
       "dependsOn": []
     },
     {
-      "ref": "@next/swc-linux-x64-gnu@16.4.6",
+      "ref": "@next/safe-image-optimization-linux-x64-gnu@0.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@next/safe-image-optimization@0.0.5",
+      "dependsOn": [
+        "@next/safe-image-optimization-linux-x64-gnu@0.0.5"
+      ]
+    },
+    {
+      "ref": "@next/swc-linux-x64-gnu@16.5.0",
       "dependsOn": []
     },
     {
@@ -17280,10 +17368,8 @@
       "dependsOn": []
     },
     {
-      "ref": "@swc/helpers@0.5.23",
-      "dependsOn": [
-        "tslib@2.8.1"
-      ]
+      "ref": "@swc/helpers@0.5.24",
+      "dependsOn": []
     },
     {
       "ref": "@tokenizer/inflate@0.6.1",
@@ -18260,7 +18346,7 @@
         "@hvl-interaktiv/server@0.1.0",
         "@hvl-interaktiv/web@0.1.0",
         "@types/node@24.19.4",
-        "jose@6.2.18",
+        "jose@6.2.19",
         "pkg:github/h5p/h5p-blanks@5fc308e6ea96331aee6412366c6477498c21c341",
         "pkg:github/h5p/h5p-branching-scenario@6860e97e916054c09e9f2c4bb824ca958521213a",
         "pkg:github/h5p/h5p-column@c8586b59bbc41c50bd46ddbf538bde4aafab700b",
@@ -18356,7 +18442,7 @@
       "dependsOn": []
     },
     {
-      "ref": "jose@6.2.18",
+      "ref": "jose@6.2.19",
       "dependsOn": []
     },
     {
@@ -18604,17 +18690,18 @@
       ]
     },
     {
-      "ref": "next@16.4.6",
+      "ref": "next@16.5.0",
       "dependsOn": [
-        "@next/env@16.4.6",
-        "@next/swc-linux-x64-gnu@16.4.6",
-        "@swc/helpers@0.5.23",
+        "@next/env@16.5.0",
+        "@next/safe-image-optimization@0.0.5",
+        "@next/swc-linux-x64-gnu@16.5.0",
+        "@swc/helpers@0.5.24",
         "baseline-browser-mapping@2.11.32",
         "caniuse-lite@1.0.30001819",
         "postcss@8.5.23",
         "react-dom@19.3.1",
         "react@19.3.1",
-        "sharp@0.35.5",
+        "sharp@0.35.6",
         "styled-jsx@5.1.6"
       ]
     },
@@ -18661,7 +18748,7 @@
     {
       "ref": "openid-client@6.9.1",
       "dependsOn": [
-        "jose@6.2.18",
+        "jose@6.2.19",
         "oauth4webapi@3.8.9"
       ]
     },
@@ -18847,7 +18934,7 @@
       "dependsOn": []
     },
     {
-      "ref": "playwright-core@1.65.1",
+      "ref": "playwright-core@1.65.2",
       "dependsOn": []
     },
     {
@@ -19125,11 +19212,11 @@
       "dependsOn": []
     },
     {
-      "ref": "sharp@0.35.5",
+      "ref": "sharp@0.35.6",
       "dependsOn": [
         "@img/colour@1.1.0",
-        "@img/sharp-libvips-linux-x64@1.3.4",
-        "@img/sharp-linux-x64@0.35.5",
+        "@img/sharp-libvips-linux-x64@1.3.5",
+        "@img/sharp-linux-x64@0.35.6",
         "detect-libc@2.1.2",
         "semver@7.8.6"
       ]
