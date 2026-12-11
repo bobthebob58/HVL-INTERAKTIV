@@ -291,9 +291,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and is in its pull request)</td></tr>
 <tr>
-<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and is in its pull request)</td></tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -19768,6 +19768,61 @@ comma or at an end of a part);
 files still among the running ones); <code>tools/dependency-update/test/packageUsers.test.mjs</code> (the tool&#39;s own test
 folder left out, a test elsewhere kept).</li>
 </ul>
+<h3 id="decisions--d-218--step-104-the-deep-linking-pickers-scripts-load-in-the-pages-head-and-run-before-the-page-is-drawn-so-its-buttons-work-from-the-moment-they-show-lti-005-lti-003-prod-011-ud-013" tabindex="-1">D-218 · Step 104: the Deep Linking picker&#39;s scripts load in the page&#39;s head and run before the page is drawn, so its buttons work from the moment they show (LTI-005, LTI-003, PROD-011, UD-013)</h3>
+<ul>
+<li><p><strong>Context:</strong> the picker (LTI-005) is a server-rendered page whose scripts were loaded with <code>defer</code> at the end of
+the body, like every script of <code>htmlPage</code>. A browser draws such a page before the scripts have arrived, and on a
+slow network a teacher could press a control in that moment:</p>
+<ul>
+<li>«Legg inn i Canvas» (Place in Canvas): the browser posted the form itself to the picker&#39;s own address, the
+server answered 404 with a page that may not be framed, and the teacher had to open the picker again;</li>
+<li>«Lag ny aktivitet» (Create a new activity): the new tab opened, but the list did not update itself when the
+teacher came back, because the update script had not seen the press;</li>
+<li>«Oppdater lista» (Update the list) and the button that closes the formative-use notice (PROD-011) did nothing.</li>
+</ul>
+<p>The end-to-end tests met the same gap: one failed on a busy machine when its click came before the script, and
+since D-213 they wait until the picker&#39;s address holds no ltik before they press anything.</p>
+</li>
+<li><p><strong>Decision:</strong></p>
+<ul>
+<li><code>htmlPage</code> takes <code>headScripts</code>: same-origin static scripts written into <code>&lt;head&gt;</code> without <code>defer</code> or <code>async</code>.
+The browser fetches and runs them before it reads the body, so the page is not drawn before they have run.
+They pass the same path check as <code>scripts</code>. Only the picker uses them; every other page keeps <code>defer</code>.</li>
+<li>The picker&#39;s three scripts (<code>deepLinkListMerge.js</code>, <code>deepLinkRefresh.js</code>, <code>deepLinkPicker.js</code>, in that order)
+run before the body exists, so they listen on <code>document</code> for the presses they handle. The picker&#39;s script
+looks up the form, the notice, the status line and the page&#39;s <code>data-msg-*</code> texts when a press uses them. The
+update script reads the list region, its status line and the page&#39;s texts once, when the document has been
+parsed, and remembers the first list from then.</li>
+<li>A browser draws the body while it is still arriving. A choice sent, or «Oppdater lista» pressed, before the
+whole document has been parsed is therefore held and carried out when it has been; a press of «Lag ny
+aktivitet» in that moment is seen at once.</li>
+<li>The ltik (the LTI launch token, LTI-003) is taken into memory and removed from the address before the page is
+drawn. The rule is unchanged: in memory only, sent only as <code>Authorization: Bearer</code>.</li>
+</ul>
+</li>
+<li><p><strong>Rejected:</strong> showing the two buttons disabled until the scripts are ready (a disabled button gives a
+screen-reader user no reason, the «Lag ny aktivitet» link cannot be disabled, and a script that never arrives
+would leave the page greyed for good); keeping <code>defer</code> and answering the browser&#39;s own form post on the server
+(a second, script-less way through the picker that would have to carry the ltik in a form field or the
+address, against LTI-003); waiting in the tests only (the teacher&#39;s fault would remain).</p>
+</li>
+<li><p><strong>Consequences:</strong> on a slow network the picker shows a moment later than before, and works when it shows. The
+three scripts are small static files of our own. A script that is slow to arrive holds the whole page back until
+it has arrived or the browser has given up on it. When a script does not arrive at all (the connection drops),
+the browser draws the page without it, as it did before: «Legg inn i Canvas» then does the browser&#39;s own form
+post and gets the 404 the context describes, and the other three controls do nothing beyond what the browser
+does itself («Lag ny aktivitet» still opens its tab; the list does not update). The
+end-to-end tests still wait until the picker&#39;s address holds no ltik before they press anything; that wait
+shows that the script has run (LTI-003) and is not what makes a press count.</p>
+</li>
+<li><p><strong>Test:</strong> <code>apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts</code> (each control pressed as soon as
+it shows, with the scripts held back); <code>apps/server/test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts</code> (a
+press made while the rest of the page is still arriving); <code>apps/server/test/lti/pages/deepLinkPickerPage.test.ts</code>
+(the three scripts in the head, in order, not deferred); <code>apps/server/test/http/pages/htmlPage.test.ts</code>
+(<code>headScripts</code> and its path check; <code>scripts</code> still deferred);
+<code>apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts</code> (the tag as the running server writes it).</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -19805,9 +19860,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and is in its pull request)</td></tr>
 <tr>
-<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and is in its pull request)</td></tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19928,13 +19983,14 @@ symptom came in one of eight busy rounds of the two tests. The step would report
 with the record, and give every launch helper of the end-to-end tests the record (<code>startedPlayer</code> in
 <code>e2e/support/gradeBridgeFlow.ts</code> has none). Until then the record tells such a failure from a real one where
 a test keeps it, and one re-run is the answer.</li>
-<li><em>Seen in steps 99–101, a small candidate for the owner:</em> the Canvas picker&#39;s buttons work fully only once
-its script has loaded, which on a slow network is a moment after the page shows. A teacher who presses
-«Lag ny aktivitet» in that moment gets the new tab, but the list does not update itself when the teacher
-comes back; «Oppdater lista» (Update the list) still does. A teacher who presses «Legg inn i Canvas» in that
-moment gets the browser&#39;s broken-page sign where the picker was (the browser posts the form itself, and the
-server answers 404 with a page that may not be framed), and has to open the picker again. The step would
-make the two buttons usable only when the script is ready, or make the page work from its first moment.</li>
+<li><em>Done, step 104 (D-218; in its pull request):</em> the Canvas picker&#39;s scripts run before the page is drawn, so
+«Legg inn i Canvas», «Lag ny aktivitet», «Oppdater lista» and the notice&#39;s button work from the moment they
+show, also on a slow network.</li>
+<li><em>Seen in step 104, a small candidate for the owner:</em> a picker script that does not arrive at all (the
+connection drops while the picker loads). The browser then draws the page without it, and a teacher who
+presses «Legg inn i Canvas» gets the browser&#39;s broken-page sign where the picker was (the browser posts the
+form itself, and the server answers 404 with a page that may not be framed). The step would answer that
+post with a page that tells the teacher to open the picker again.</li>
 <li><em>Seen in steps 99–101, proposed for a step of its own:</em> the browser tests that open H5P&#39;s editor, or a page
 that frames it or an Interactive Video, cannot finish with every answer 1.5 s late, so that run says nothing
 about them. The editor fetches 170 to 354 files each time it opens, six at a time: under 2 s as written, 42 to
@@ -19961,12 +20017,16 @@ Playwright 1.66.0 (<code>prettier</code> 3.10.2 was taken by the scheduled run&#
 passed there on #81 and on #83.</li>
 </ul>
 </li>
-<li><strong>Step 103 (D-217; in its pull request, the targeted check passed here):</strong> four small faults in what the
+<li><strong>Step 103 (D-217; merged as #85):</strong> four small faults in what the
 factory&#39;s two tools print, and one paper brought up to date. The monthly report names each answerer once
 («Owner» and «The owner» are one, and a pointer to other questions is no answerer); <code>deps:apply</code> prints a
 package&#39;s own test files in a group of their own, still counted as code that runs, and leaves its own test
 folder out of the repository&#39;s files that import a package; <code>docs/assurance/test-environment.md</code> and the
 risk table&#39;s row ROS-04 name the commit to deploy as one on <code>main</code> where GitHub&#39;s two checks have passed.</li>
+<li><strong>Step 104 (D-218; in its pull request, the full gate&#39;s first half passed here):</strong> the Canvas picker loads
+its three scripts in the page&#39;s head, so they run before the page is drawn and its four controls work from
+the moment they show. A press made while the rest of the page is still arriving is held and carried out when
+it has arrived. Nothing looks different; on a slow network the picker shows a moment later than before.</li>
 <li><strong>Seen in step 80, not checked here:</strong> Firefox may draw an activity card&#39;s focus ring around the whole card (the
 test container has only Chromium).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -28779,6 +28839,154 @@ $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceabil
 $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
 $ npx vitest run tools/factory tools/dependency-update   39 files, 236 tests passed
 $ npx vitest run --project tools                     201 files, 1961 tests passed (after `npm ci`, above)</code></pre>
+</li>
+<li><p><strong>2026-12-11 · Step 104 (D-218; LTI-005, LTI-003, PROD-011, UD-013): the Canvas picker&#39;s buttons work from the
+moment they show</strong> — the candidate seen in steps 99–101, in a pull request of its own as the owner&#39;s plan of the
+same day says.</p>
+<ul>
+<li><strong>GitHub&#39;s result for the last pull request (#85, step 103):</strong> green for the head <code>d38d391</code>: all ten checks
+passed (CI run 48844679402 with «Session gate», Docker run 48844679375, CodeQL run 48844672767). The owner
+merged it on 2026-12-11 as <code>b1002b9</code>, and <code>main</code>&#39;s own runs on that merge passed (CI run 48862866413, Docker
+run 48862866444, and CodeQL).</li>
+<li><strong>The fault.</strong> The picker is the page a teacher meets in Canvas when placing an activity. Its three scripts
+were loaded with <code>defer</code>, so the browser drew the page first and ran them a moment later. On a slow network a
+quick teacher met controls that were on the screen and not yet connected:<ul>
+<li>«Legg inn i Canvas» (Place in Canvas) made the browser post the form itself to the picker&#39;s own address,
+which answers 404 with a page that may not be framed, so the teacher saw the browser&#39;s broken-page sign and
+had to open the picker again;</li>
+<li>«Lag ny aktivitet» (Create a new activity) opened the new tab, but the list did not update itself when the
+teacher came back;</li>
+<li>«Oppdater lista» (Update the list) and the «Lukk» button of the notice about formative use did nothing.</li>
+</ul>
+</li>
+<li><strong>A sentence of the approved plan was out of date.</strong> The plan said that the same gap is why the end-to-end
+test of the notice&#39;s button «has failed now and then». That was true until step 100: since D-213 the
+end-to-end tests wait until the picker&#39;s address holds no ltik before they press anything, so the test no
+longer failed for this reason. The teacher&#39;s fault was real and is what the step repairs; the tests keep
+their wait, which now shows that the ltik has left the address (LTI-003).</li>
+<li><strong>What changed (D-218).</strong><ul>
+<li><code>apps/server/src/http/pages/htmlPage.ts</code>: a new option <code>headScripts</code>. Its files pass the same path check as
+<code>scripts</code> (one of our own static <code>.js</code> files, no <code>..</code>) and are written into <code>&lt;head&gt;</code> as plain
+<code>&lt;script src&gt;</code> tags, without <code>defer</code> or <code>async</code>. <code>scripts</code> is unchanged, and every other server page loads
+its script as before.</li>
+<li><code>apps/server/src/lti/pages/deepLinkPickerPage.ts</code>: the picker passes its scripts as <code>headScripts</code>, in the
+order <code>deepLinkListMerge.js</code>, <code>deepLinkRefresh.js</code>, <code>deepLinkPicker.js</code> (the picker&#39;s script alone where no
+«Lag ny aktivitet» box is offered). The browser draws nothing of the page before they have run.</li>
+<li><code>client/deepLinkPicker.js</code>: reads the ltik and removes it from the address before the page is drawn;
+listens on <code>document</code> for the notice&#39;s button and for the form&#39;s submit, and looks the elements up at a
+press. A submit made while the document is still being parsed is held and carried out once, when it has
+been parsed.</li>
+<li><code>client/deepLinkRefresh.js</code>: listens on <code>document</code> from the head. A press on «Lag ny aktivitet» is seen at
+once (in the capture phase, so that a press which does not bubble counts too). The list region, the status
+line and the texts are read once, when the document has been parsed; a press on «Oppdater lista» before
+that is answered then.</li>
+<li>Nothing looks different and no text changes. On a slow network the picker shows a moment later than
+before, and works when it shows.</li>
+</ul>
+</li>
+<li><strong>Not covered, a candidate for a later step:</strong> a script that does not arrive at all (the connection drops
+while the picker loads). The browser then draws the page without it, and «Legg inn i Canvas» gets the same
+404 as before. That is rare; a remedy would be a server answer to the browser&#39;s own form post that tells the
+teacher to open the picker again.</li>
+<li><strong>Tests first.</strong> Each new or changed test failed on the unchanged code:<ul>
+<li><code>test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts</code> (new; the scripts held back about 2 s and each
+control pressed as soon as it shows): the submit (<code>expected +0 to be 1</code>, no POST to
+<code>/lti/deeplink/response</code>), the notice&#39;s button (no PUT to <code>/api/me/notices/formative-use</code>), «Lag ny
+aktivitet» and «Oppdater lista» (no GET of <code>/lti/deeplink/list</code>), and the address (it still held
+<code>?ltik=…</code> when the first control showed);</li>
+<li><code>test/lti/pages/deepLinkPickerPage.test.ts</code>: the three scripts in the head, in order, not deferred (the
+page matched <code>/ defer| async/</code>);</li>
+<li><code>test/http/pages/htmlPage.test.ts</code>: <code>headScripts</code> in the head and <code>scripts</code> still deferred at the end of
+the body (<code>expected -1 to be greater than -1</code>); a head script from another address refused (the page was
+built where the test expects a throw).</li>
+<li><strong>Mutation proofs:</strong> <code>defer</code> put back on the head scripts fails all five first-moment tests; the hold of
+an early submit switched off fails the early-press test of the submit (below).</li>
+</ul>
+</li>
+<li><strong>Reviews before the push</strong> (three read-only helpers; none saw another&#39;s conclusions):<ul>
+<li><em>Code review:</em> one real fault and three smaller points, all corrected.<ul>
+<li>The fault: the picker&#39;s status line comes after the form in the page. A submit made after the button had
+shown and before the status line had arrived stopped with an error after the browser&#39;s own post had been
+cancelled: nothing was sent and the button stayed disabled. Corrected with a test first, by the hold
+described above. <code>test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts</code> (new) serves the page in two
+pieces and presses between them: the submit (before the correction a time-out waiting for the error
+summary; after it, one POST with the Bearer ltik), «Oppdater lista» and «Lag ny aktivitet».</li>
+<li>The first-moment test could not reach that moment (scripts held back in the head hold the whole page
+back), which is why the early-press test serves the page in two pieces; and two comments were stale.</li>
+</ul>
+</li>
+<li><em>Security review:</em> no finding. The ltik is still read first, kept in memory and sent only as
+<code>Authorization: Bearer</code>; it leaves the address earlier than before; the head scripts pass the same path
+check, and the page&#39;s script policy is unchanged.</li>
+<li><em>The independent second read:</em> four points that mattered and six smaller ones, all corrected.<ul>
+<li><code>test/lti/deepLinking/deepLinkCreateOffer.int.test.ts</code> still expected the deferred tag and would have
+failed on GitHub; it failed here first and now expects the tag in the head.</li>
+<li>Three comments in the end-to-end tests (<code>e2e/deepLinking.e2e.test.ts</code>,
+<code>e2e/journeyPlaceInCanvas.e2e.test.ts</code>, <code>e2e/support/pickerCreateFlow.ts</code>) still said that an early press
+is lost; they now say what the wait shows.</li>
+<li>D-218&#39;s wording about what is looked up when, the «Tests:» lists of the changed files, the shared test
+server&#39;s header and one count in the first-moment test that a real focus event could have doubled.</li>
+<li>It then read the corrections once more: all seven hold, and it found three new small things, corrected:
+an over-long header line, a loose sentence in D-218 about a script that never arrives, and the
+early-press test&#39;s «sent once», which now waits until the network is quiet before it counts.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Browser tests, three ways</strong> (the two new files, eight tests): as written, with every answer 1.5 s late,
+and with all four processors busy; the check block has the three results. No picture: no page looks
+different, so the screenshot rule does not apply.</li>
+<li><strong>Accessibility:</strong> a full-gate step runs the whole suite (the check block has the result), and the report
+is regenerated. The four accessibility files that open the picker (<code>axePickerCreate</code>, <code>axeServerPages</code>,
+<code>keyboardJourneys</code> and <code>keyboardPickerCreate</code>) are unchanged and pass.</li>
+<li><strong>Documents:</strong> D-218; the headers of the changed files; the server README (the picker&#39;s folder line, the
+launch sequence and the requirement table&#39;s tests); the hand-off index (D-001…D-218); this entry, the
+status rows MU and RV and «Planned next»; the pointer record; <code>docs/TRACEABILITY.md</code>, the WCAG report and the
+spec site regenerated. No row of <code>docs/assurance/compared-with-h5p.md</code>, no line of the threat model and no
+DPIA residual changes: the rule for the ltik (in memory only, removed from the address, sent as a header) is
+as before, and row T-13 of the threat model is still true as written.</li>
+<li><strong>Check: the full gate, in its two halves (D-216).</strong> The scripts handle the launch token, so the step takes
+the full gate. Here: the build, the quick and dependency checks, the small test projects whole, the server
+tests of the picker and of the page builder, the new browser tests three ways, the picker&#39;s three end-to-end
+files, the mock live run and the whole accessibility suite. GitHub runs the whole server suite, the whole
+end-to-end suite and the image test on the pull request.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 104, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0 (all matched files use Prettier code style)
+$ npm run lint:css &amp;&amp; npm run check:filesize         exit 0
+$ npm run content:check &amp;&amp; npm run tokens:check      exit 0
+$ npm run privacy:inventory-check                    exit 0
+$ npm run privacy:dpia-check                         exit 0
+$ npm run check:workflows                            exit 0
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile       exit 0
+$ npm run check:licences                             exit 0
+$ NODE_USE_ENV_PROXY=1 npm run check:audit           5 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            current: 445 npm packages, 12 H5P components, 3 container images
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     204 files, 1820 tests passed
+$ npx vitest run apps/server/test/lti/pages apps/server/test/http/pages apps/server/test/lti/deepLinking
+                                                     32 files, 224 tests passed
+$ npx vitest related --run &lt;htmlPage.ts, deepLinkPickerPage.ts, pickerRefreshStub.ts&gt;
+                                                     200 files, 1111 tests passed
+$ npx vitest run &lt;the two new browser test files&gt;    2 files, 8 tests passed (as written)
+$ NODE_OPTIONS=&quot;--import &lt;1.5 s late&gt;&quot; npx vitest run &lt;the same&gt;
+                                                     2 files, 8 tests passed (every answer 1.5 s late)
+$ npx vitest run &lt;the same&gt;, four busy loops         2 files, 8 tests passed (every processor busy)
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts e2e/deepLinking.e2e.test.ts
+    e2e/pickerCreateNew.e2e.test.ts e2e/journeyPlaceInCanvas.e2e.test.ts
+                                                     3 files, 5 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files, 36 tests passed
+$ npm run test:a11y                                  31 files, 726 tests passed
+$ npm run a11y:report                                written; the report is unchanged
+$ npm run pointers:fix                               71 pointers re-pointed; every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools                     201 files, 1961 tests passed</code></pre>
 </li>
 </ul>
 

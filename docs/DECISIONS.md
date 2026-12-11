@@ -10496,3 +10496,49 @@ loading of one spec per session are kept.
   `tools/dependency-update/test/publishedFiles.test.mjs` and `applyReport.test.mjs` (the third group, and the test
   files still among the running ones); `tools/dependency-update/test/packageUsers.test.mjs` (the tool's own test
   folder left out, a test elsewhere kept).
+
+### D-218 · Step 104: the Deep Linking picker's scripts load in the page's head and run before the page is drawn, so its buttons work from the moment they show (LTI-005, LTI-003, PROD-011, UD-013)
+- **Context:** the picker (LTI-005) is a server-rendered page whose scripts were loaded with `defer` at the end of
+  the body, like every script of `htmlPage`. A browser draws such a page before the scripts have arrived, and on a
+  slow network a teacher could press a control in that moment:
+  - «Legg inn i Canvas» (Place in Canvas): the browser posted the form itself to the picker's own address, the
+    server answered 404 with a page that may not be framed, and the teacher had to open the picker again;
+  - «Lag ny aktivitet» (Create a new activity): the new tab opened, but the list did not update itself when the
+    teacher came back, because the update script had not seen the press;
+  - «Oppdater lista» (Update the list) and the button that closes the formative-use notice (PROD-011) did nothing.
+
+  The end-to-end tests met the same gap: one failed on a busy machine when its click came before the script, and
+  since D-213 they wait until the picker's address holds no ltik before they press anything.
+- **Decision:**
+  - `htmlPage` takes `headScripts`: same-origin static scripts written into `<head>` without `defer` or `async`.
+    The browser fetches and runs them before it reads the body, so the page is not drawn before they have run.
+    They pass the same path check as `scripts`. Only the picker uses them; every other page keeps `defer`.
+  - The picker's three scripts (`deepLinkListMerge.js`, `deepLinkRefresh.js`, `deepLinkPicker.js`, in that order)
+    run before the body exists, so they listen on `document` for the presses they handle. The picker's script
+    looks up the form, the notice, the status line and the page's `data-msg-*` texts when a press uses them. The
+    update script reads the list region, its status line and the page's texts once, when the document has been
+    parsed, and remembers the first list from then.
+  - A browser draws the body while it is still arriving. A choice sent, or «Oppdater lista» pressed, before the
+    whole document has been parsed is therefore held and carried out when it has been; a press of «Lag ny
+    aktivitet» in that moment is seen at once.
+  - The ltik (the LTI launch token, LTI-003) is taken into memory and removed from the address before the page is
+    drawn. The rule is unchanged: in memory only, sent only as `Authorization: Bearer`.
+- **Rejected:** showing the two buttons disabled until the scripts are ready (a disabled button gives a
+  screen-reader user no reason, the «Lag ny aktivitet» link cannot be disabled, and a script that never arrives
+  would leave the page greyed for good); keeping `defer` and answering the browser's own form post on the server
+  (a second, script-less way through the picker that would have to carry the ltik in a form field or the
+  address, against LTI-003); waiting in the tests only (the teacher's fault would remain).
+- **Consequences:** on a slow network the picker shows a moment later than before, and works when it shows. The
+  three scripts are small static files of our own. A script that is slow to arrive holds the whole page back until
+  it has arrived or the browser has given up on it. When a script does not arrive at all (the connection drops),
+  the browser draws the page without it, as it did before: «Legg inn i Canvas» then does the browser's own form
+  post and gets the 404 the context describes, and the other three controls do nothing beyond what the browser
+  does itself («Lag ny aktivitet» still opens its tab; the list does not update). The
+  end-to-end tests still wait until the picker's address holds no ltik before they press anything; that wait
+  shows that the script has run (LTI-003) and is not what makes a press count.
+- **Test:** `apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts` (each control pressed as soon as
+  it shows, with the scripts held back); `apps/server/test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts` (a
+  press made while the rest of the page is still arriving); `apps/server/test/lti/pages/deepLinkPickerPage.test.ts`
+  (the three scripts in the head, in order, not deferred); `apps/server/test/http/pages/htmlPage.test.ts`
+  (`headScripts` and its path check; `scripts` still deferred);
+  `apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts` (the tag as the running server writes it).

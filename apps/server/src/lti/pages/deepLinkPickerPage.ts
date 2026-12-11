@@ -23,6 +23,8 @@
  *     runs, UD-013).
  *   - The box, its stylesheet and its update scripts come only with `create` (../deepLinking/deepLinkCreateOffer.ts);
  *     the scripts load before the picker script, which hands the update script the ltik.
+ *   - The scripts load in the head, not deferred, so they run before the page is drawn and every control works
+ *     from the moment it shows (D-218).
  *   - Every text comes from the locale files; every value is escaped (`markup`).
  * Collaborators: ../deepLinking/deepLinkRoutes.ts, ./deepLinkPickerList.ts, ./deepLinkCreateBox.ts,
  *   ./client/deepLinkPicker.js, ./client/deepLinkRefresh.js, ./client/deepLinkListMerge.js, ../../http/pages/htmlPage.ts,
@@ -30,7 +32,10 @@
  * Tests: apps/server/test/lti/pages/deepLinkPickerPage.test.ts, apps/server/test/lti/pages/deepLinkPicker.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts, apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkPickerMessages.test.ts,
- *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts
+ *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts,
+ *   apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts
  */
 import type { HelpLink } from '../../http/pages/helpLink.js';
 import { htmlPage, markup, type SafeHtml } from '../../http/pages/htmlPage.js';
@@ -156,7 +161,8 @@ ${pickerListRegion({ locale, activities, multiple })}
       main,
       help: input.help,
       stylesheets: create ? [DEEP_LINK_CREATE_STYLESHEET] : undefined,
-      scripts: create
+      // WHY: a deferred script would run after the page is drawn, and a control pressed before it would not work.
+      headScripts: create
         ? [DEEP_LINK_MERGE_SCRIPT, DEEP_LINK_REFRESH_SCRIPT, DEEP_LINK_PICKER_SCRIPT]
         : [DEEP_LINK_PICKER_SCRIPT],
       bodyData: {

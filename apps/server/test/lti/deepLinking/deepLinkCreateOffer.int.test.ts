@@ -3,8 +3,8 @@
  * (a stub) and the mock Canvas, which links Feide accounts (`feideLinking: true`): a teacher's first Deep Linking
  * launch, before any Feide login, shows the box with the line that the first time needs one reopening; after a Feide
  * login, the next launch joins the accounts, and the line is gone; and the server serves the update script the box
- * needs. Where no box is offered is held by the unit test of the offer (deepLinkCreateOffer.test.ts) and by the list
- * route's test without the web app.
+ * needs, which the page loads in its head. Where no box is offered is held by the unit test of the offer
+ * (deepLinkCreateOffer.test.ts) and by the list route's test without the web app.
  *
  * Spec: LTI-005, AUTH-005, PROD-001
  */
@@ -60,7 +60,8 @@ describeWithServices('[LTI-005] the «Lag ny aktivitet» box in the picker', () 
     expect(page.text).toContain(t('deepLink.create.title', {}, 'nn'));
     expect(page.text).toContain('href="/laeringsdesign?lang=nn&amp;kjelde=canvas"');
     expect(page.text).toContain(FIRST_TIME);
-    expect(page.text).toContain('<script src="/static/lti/deepLinkRefresh.js" defer></script>');
+    // WHY: in the head and not deferred, so the update script listens before any control shows (D-218).
+    expect(page.text.split('</head>')[0]).toContain('<script src="/static/lti/deepLinkRefresh.js"></script>');
     expect(page.text).toContain(t('deepLink.empty', {}, 'nn'));
   });
 

@@ -64,6 +64,45 @@ describe('[LTI-003] page template', () => {
     expect(page({ bodyData: { 'x" onload="alert(1)': 'v' } })).toThrow('invalid data attribute name');
   });
 
+  it('[LTI-003] writes headScripts into the head in order, not deferred; scripts stay deferred at the end of the body', () => {
+    // Act
+    const page = htmlPage(
+      {
+        locale: 'nn',
+        title: 't',
+        main: markup`<h1>t</h1>`,
+        headScripts: ['/static/lti/first.js', '/static/lti/second.js'],
+        scripts: ['/static/lti/ltikLanding.js'],
+      },
+      'HVL Interaktiv',
+    );
+    // Assert
+    const head = page.slice(0, page.indexOf('</head>'));
+    const first = head.indexOf('<script src="/static/lti/first.js"></script>');
+    expect(first).toBeGreaterThan(-1);
+    expect(head.indexOf('<script src="/static/lti/second.js"></script>')).toBeGreaterThan(first);
+    expect(page).not.toMatch(/(first|second)\.js"[^>]*(defer|async)/);
+    expect(page).toMatch(/<\/main>\n<script src="\/static\/lti\/ltikLanding\.js" defer><\/script>\n<\/body>/);
+  });
+
+  it('[LTI-003] refuses a head script that is not one of our static files', () => {
+    // Arrange
+    const page = (src: string) => () =>
+      htmlPage(
+        { locale: 'nn', title: 't', main: new SafeHtml('<h1>t</h1>'), headScripts: [src] },
+        'HVL Interaktiv',
+      );
+    // Act and assert
+    for (const src of [
+      'https://evil.example/x.js',
+      '//evil.example/x.js',
+      '/static/../x.js',
+      'javascript:x',
+    ]) {
+      expect(page(src), src).toThrow('invalid script path');
+    }
+  });
+
   it('[UD-001] links a page’s own stylesheet after the server pages’ one, and only one of our static files', () => {
     // Arrange
     const page = (stylesheets: string[]) => () =>
