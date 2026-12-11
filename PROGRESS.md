@@ -21,7 +21,7 @@ what is done, what is verified, and what is blocked.
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 | DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | ✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on `main` since pull requests #72, #73, #74 and #78) |
-| RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | 🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) in their pull request; the second repair pull request is planned when the first is merged) |
+| RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | 🟨 In progress (started 2026-12-10; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) in their pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -107,42 +107,68 @@ has a plan, tests first, a check and a decision; the owner merges.
     newest controls has passed the whole gate yet; this is to be checked against GitHub's latest full run.
   - *Done, step 94 (#78, merged on 2026-12-10):* eight source files have names that say what they do
     (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.
-  - *Seen in step 85, proposed for a later step:*
-    - the end-to-end test «the formative notice closes» (`e2e/deepLinking.e2e.test.ts`) can click before the
-      picker's deferred script has attached its handler; it is to wait until the frame's document is complete, with
-      the three-way runs;
-    - `cross-spawn` 7.1.1 or later, which arrives after the D-163 wait, ends all three of its exceptions (D-178,
-      D-203, D-207).
+  - *Seen in step 85, proposed for a later step:* `cross-spawn` 7.1.1 or later, which arrives after the D-163
+    wait, ends all three of its exceptions (D-178, D-203, D-207).
 - **The review of 2026-12-10 and its repairs (asked for by the owner on 2026-12-03; row RV):**
   - *Done, step 95:* a review of the code written since pull request #67 was merged (`cb11ae1`) and of the test
     suites. It read and measured and changed nothing; the session log has what it found.
-  - *Steps 96–98, in their pull request (the targeted check with the whole accessibility suite passed here):* the
-    six faults a teacher or a learner can meet (D-209, D-210, D-211).
-  - *Next, one pull request with one full gate, planned when the first is merged (the owner's choice on
-    2026-12-10):*
-    - checks for the fixed rules no test guards: a text that is empty in any of the three languages, on the server
-      and in the web app; a raw colour, `uppercase` or `text-justify` written as a class in a web page; the white
-      tone of the web app's focus ring; the body's line height; every test title with its ID; the root settings
-      files and `deploy/*.sh` in the header and size checks, or their exemption stated;
-    - tests that wait for the page instead of the clock: the three browser helpers that sleep a fixed time (the
-      editor's frame, the Branching Scenario tour, the count of roster requests), the plain accessibility scans
-      made to check that the page showed its content, the two tests that run nowhere automatically, and the six
-      that assert too little or wait a short fixed time for «nothing happened»; and the recorder of the xAPI
-      bridge's browser tests (`test/h5p/support/xapiBridgeEndpoint.ts`), which counts a request the browser
-      cancelled as a batch: with every answer 1.5 s late, «leaving the page right after «Avslutt»» in
-      `xapiBridge.browser.int.test.ts` fails on it, on `main` as in steps 96–98;
-    - more recorded when a wait inside the mock Canvas's frame fails (unanswered requests, each frame's state, the
-      server's last log lines), and those tests run under load until one fails.
+  - *Done, steps 96–98 (#79, merged on 2026-12-10):* the six faults a teacher or a learner can meet (D-209,
+    D-210, D-211).
+  - *Steps 99–101, in their pull request (one full gate, the owner's choice on 2026-12-10; it passed here, with
+    the Docker smoke and a second whole end-to-end run left to GitHub):*
+    - step 99 (D-212): checks for the fixed rules no test guarded: a text that is empty in any of the three
+      languages; a raw colour, `uppercase` or `text-justify` written as a class in a web page; both tones of the
+      web app's focus ring; the body's line height; every test title with its ID; the root settings files and
+      `deploy/` in the header and size checks;
+    - step 100 (D-213): tests that wait for the page instead of the clock and prove what their title says, each
+      with a mutation proof; the recorder of the xAPI bridge's browser tests no longer counts a batch whose
+      connection had closed before the server read it, so «leaving the page right after «Avslutt»» passes with
+      every answer 1.5 s late; `editorBlockedSave` and «the formative notice closes» wait for the page;
+    - step 101 (D-214): a failed end-to-end run keeps a record (requests, the mock Canvas's refusals, each
+      frame's state, a screenshot of each tab, the server's last log lines), and GitHub keeps it for 14 days.
   - *Seen in steps 96–98, proposed for a later step:* with several activities ticked the picker cannot name the
     one that is refused, because the error answer has one fixed shape (D-210); the advice gets the teacher there.
-- **Seen in GitHub's runs of #73 and #74:** two end-to-end tests that wait for a page inside the mock Canvas's frame
-  timed out once each and passed when run again: `e2e/archiveInCanvas.e2e.test.ts` (it waited 45 s for «Ikkje
-  tilgjengeleg», not available) and `e2e/pickerCreateNew.e2e.test.ts` (it waited 30 s for the picker's list,
-  `e2e/support/pickerCreateFlow.ts`). Both changes were comments only. Step 95 read GitHub's logs of both and did
-  not find the cause; the recording named above is the next move.
-- **Seen in pull request #68's GitHub run:** the editor's browser test `editorBlockedSave` failed once on GitHub
-  (the press on «Gå til feltet» timed out) and passed when run again; its wait is to be split so that it does not
-  depend on timing.
+  - *Seen in steps 99–101, proposed for a step of its own:* under load the test's browser driver (Playwright
+    1.65.1) once lost track of the mock Canvas's inner frame after the launch's hops between the two sites: the
+    page was drawn and every request answered, and the driver still held the frame's earlier address (one busy
+    round in 42; the session log of step 101 has the record). This is the likely cause of the two one-off
+    failures in GitHub's runs of #73 and #74. The whole end-to-end suite's busy run showed the same symptom once
+    in a third test, `e2e/branchingInsight.e2e.test.ts`: its helper waited 45 s for the driver to report the
+    player's frame at `/lti/play`. That test keeps no record, so its cause is not shown; alone under load it
+    then passed five times of five. The step would try a newer Playwright, or report it to its makers with the
+    record, and give every launch helper of the end-to-end tests the record (`startedPlayer` in
+    `e2e/support/gradeBridgeFlow.ts` has none). Until then the record tells such a failure from a real one where
+    a test keeps it, and one re-run is the answer.
+  - *Seen in steps 99–101, a small candidate for the owner:* the Canvas picker's buttons work fully only once
+    its script has loaded, which on a slow network is a moment after the page shows. A teacher who presses
+    «Lag ny aktivitet» in that moment gets the new tab, but the list does not update itself when the teacher
+    comes back; «Oppdater lista» (Update the list) still does. A teacher who presses «Legg inn i Canvas» in that
+    moment gets the browser's broken-page sign where the picker was (the browser posts the form itself, and the
+    server answers 404 with a page that may not be framed), and has to open the picker again. The step would
+    make the two buttons usable only when the script is ready, or make the page work from its first moment.
+  - *Seen in steps 99–101, proposed for a step of its own:* the browser tests that open H5P's editor, or a page
+    that frames it or an Interactive Video, cannot finish with every answer 1.5 s late, so that run says nothing
+    about them. The editor fetches 170 to 354 files each time it opens, six at a time: under 2 s as written, 42 to
+    85 s with the delay, against limits of 30 to 60 s in the tests (measured in the step; the session log has the
+    figures). The step would choose between longer limits (a broken editor then takes longer to fail on GitHub)
+    and a browser that keeps the editor's files between the tests of one file, as a teacher's browser does.
+- **Next, chosen by the owner on 2026-12-11 (a plan for approval once steps 99–101 are merged):** Dependabot's
+  three open proposals of 2026-12-10 taken together in one step with one full gate (#75, a build step; #76,
+  Playwright 1.65.2; #77, ten packages, among them Next.js 16.5.0 and four server packages), and the monthly
+  update made a part of the software factory in the same step: a script that sorts each proposed update by what
+  it touches (tools only, code that runs, build steps and images), a command that applies the updates as the
+  rules want them (exact pins, the lock file, the package list, the pin, licence and advisory checks, and a list
+  of the published files that changed), and a standing recipe by which the AI's run on the first Monday of a
+  month opens one pull request for the owner to merge. The recipe keeps to minor and patch versions that are 7
+  days old, leaves a hold list to the owner (the H5P server, H5P Core and editor, the LTI library, the Ubuntu
+  image) and stops after two failed attempts. The Playwright update is also the first try at the lost frame
+  named above: the same 40 busy rounds on the new version.
+  The same plan proposes a change to the rule on checks (D-160), for the owner to approve there: the whole
+  server suite, the whole end-to-end suite and the Docker smoke are left to GitHub's run also for a full-gate
+  step, and the container keeps what GitHub does not do (the quick checks, the tests of what the step changed,
+  the three runs of changed browser tests, the proofs that a repaired test can fail, and the accessibility run
+  the report is written from). The plan counts from this log how often the whole local run caught what the
+  smaller run would have missed.
 - **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
   test container has only Chromium).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -150,7 +176,10 @@ has a plan, tests first, a check and a decision; the owner merges.
   can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
   D-189); the mock-ups' new numbers (answers this week, new answers since yesterday, activities per phase), which
   need server work and a privacy check (D-183); HVL's answer on the headings in Georgia (Q35); «Gå til feltet» on a
-  slow network, where H5P's own focus on its first field can win (found in step 65's slowed run).
+  slow network: H5P's own focus on its first field can win (found in step 65's slowed run), and for a field that
+  H5P builds late in a Column, a Question Set or an Interactive Book the editor says that it could not open the
+  field and puts focus on the nearest part (the late runs of steps 99–101, in the editor's browser tests and end to
+  end in `patternToPublish` and `publishWithReason`).
 
 ---
 
@@ -7909,4 +7938,349 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        9 passed (6 files)
   $ npm run a11y:report -- --run                       726 passed (31 files); recorded on 21a298f (clean)
   $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  ```
+- **2026-12-10 · Step 99 (D-212; DOC-001, DOC-004, DOC-007, DOC-009, UD-001, UD-002, UD-004): six fixed rules get
+  a check of their own, and the checker reads the settings files and `deploy/`** — the first of three steps in one
+  pull request, the review's remaining repairs (row RV).
+  - **GitHub's result for pull request #79** (steps 96–98): the first head `fc9ca2c` (CI run 48576247719) was
+    cancelled by the next push, after code scanning had marked four lines of a test stub that read a file in each
+    request. On the head `dea78d8` all ten checks passed at the first attempt (CI run 48578273896, Docker run
+    48578273903, CodeQL run 48578262479). The owner merged it on 2026-12-10 as `b913057`.
+  - **The need.** Step 95 broke each fixed rule of CLAUDE.md §1 in a throw-away copy and ran the rule's tests. Six
+    breaks passed every check. Today's code keeps all six rules, so this step adds checks and changes nothing a
+    user meets.
+  - **What changed, each with a test that failed first:**
+    - *An empty text in one language.* The locale check (`tools/doc-lint/checks/localeParity.mjs`) refuses a text
+      that is empty or holds only characters that show nothing (white space, soft hyphens, zero-width characters),
+      and an empty list or group, in every `locales` folder and in nn, nb and en. The server's own test
+      (`test/i18n/translate.test.ts`) reads all three languages too; with one English text blanked it failed.
+    - *A raw colour inside a Tailwind class.* The lint's colour ban also reads a colour after `[` and one beside
+      `_`, on either side (`text-[#ff9e1b]`, `shadow-[0_0_#ff9e1b]`, `outline-[#004357_solid_2px]`). The cost: a
+      text that looks like one, such as the anchor `#add_item`, is refused too; none exists today.
+    - *Capitals and justified text as classes.* A new ban refuses `uppercase` and `text-justify` wherever the
+      colour ban applies: alone, behind a variant (`md:uppercase`), marked important, and written as a property
+      in any letter case and whatever follows the value (`[text-transform:UPPERCASE]`,
+      `[text-align:justify!important]`); `justify-between` still passes. The sample rows are in
+      `packages/design-tokens/test/styleRules.test.ts` and `tailwindClassForms.test.ts`; they failed on the old
+      settings.
+    - *The focus ring's white tone.* `apps/web/test/styles/focusRing.test.ts` holds every `:focus-visible` rule of
+      the web app's style sheet to the three focus tokens, and the forced-colours block to the wider outline. With
+      the box-shadow line removed from `globals.css` it failed. It also reads the style sheets `globals.css`
+      imports from the app (`apps/web/test/styles/appStylesheets.ts` lists them) and refuses a `:focus-visible`
+      rule there that takes the ring away (no shadow, no outline, an outline of no width or no colour). With
+      `outline-width: 0` added to the pill button's rule in `warmLook.css` it failed and named the rule.
+    - *Line height.* A test in `buildTokens.test.ts` holds the body and H5P tokens to 1.5 or more (with the body
+      token set to 1.2 it failed), and `apps/web/test/styles/bodyLineHeight.test.ts` holds the web app's `body`
+      rule to that token and refuses a `body`, `html`, `p` or `:root` rule under 1.5 or set to `normal`, in
+      `globals.css` and in the style sheets it imports. A tighter line height set on one element by a class or an
+      inline style is not read by these tests; that stays with review.
+    - *Every test title.* `tools/doc-lint/checks/testReadability.mjs` reads every running title: one that starts
+      with neither a requirement ID in brackets nor `upstream pin: ` is named at its own line. The title reader
+      that the traceability table shares (`tools/spec-trace/testTitles.mjs`) skips a call whose modifier is not one
+      of vitest's (it knows `shuffle`, `test.describe` and `test.suite` too), so a request built on a variable
+      named `test` is not taken for a test (17 lines in two upload tests were). Only titles written as a string or
+      a template are read; a title held in a variable is not. All titles in the repository pass.
+    - *The checker's reach.* `tools/doc-lint/lib/repo.mjs` also yields the source files under `deploy/` and the
+      settings files at the top named `<name>.config.<ext>`: ten more files, all with a header already.
+      `eslint.config.mjs` was 267 lines; its bans moved to `tools/lint-config/restrictedSyntax.mjs` (with a
+      README), and it is 191. The code owners file covers the new folder, and the test of that file requires it.
+      The threat model's pointer to the ltijs ban follows the move.
+- **2026-12-10 · Step 100 (D-213; NFR-004, UD-030): tests wait for the page instead of the clock, and prove what
+  their title says** — no product code changes. For each repaired test the one product line it guards was broken
+  on disk, the test was shown to fail, and the file was restored (`git diff` on `apps/*/src` and `packages/*/src`
+  is empty).
+  - **Three helpers that slept a fixed time:**
+    - *The editor's frame* (`a11y/support/pages.ts`, used by ten accessibility and end-to-end files) waits until
+      H5P's editor reports nothing left to load; the new-activity view, which has no form, waits until its list
+      has entries, shows no placeholder and stops changing. This is a wait, not a rule: with the request counter
+      ignored the scans gave the same result.
+    - *The Branching Scenario tour* waits for the server's answer to the page's read of the tour flag (a GET; the
+      tour's own write of the flag does not count), and the second test counts its fields only in the built
+      editor. Mutations: `userDataRoutes.ts:100` (tour flags answered like the others) and `:102`
+      (`data: 'false'`).
+    - *«No roster is counted».* The mock Canvas keeps a list of roster requests (`canvas.nrps.requests`: the time
+      it arrived, and the status once answered, so a request still open shows too), and the test asserts that none
+      arrived and that no roster token was asked for. Mutation:
+      `createApp.ts:144` given a counter.
+  - **The plain accessibility scans** (`axeWebRoutes.a11y.test.ts`) first wait for the page's own heading and
+    assert that no «could not load» alert shows and, signed in, no «for authors only» alert. Mutations: the start
+    page's heading key, changed in the built app; the session answered without the author role
+    (`feideLoginRoutes.ts:167`), two scans failed with «refused as not an author».
+  - **Tests that asserted too little or gave «nothing happened» a short fixed time:**
+    - *Lock races* (`saveRace`, `deleteRace`, `handOverRace`) wait until the second operation has been refused the
+      lock (`test/support/lockWaits.ts`). Mutations: the lock removed in `PublishedSaveGate.ts:85`,
+      `ContentPublisher.ts:84`, `ContentArchiver.ts:85` and `ContentHandOver.ts:54`.
+    - *«Rights of use»* checks the page's content: no handler attribute, no image, the text shown as text.
+      Mutation: `SubContentPolicy.ts:74`.
+    - *A message from the editor page itself* (`editorGoToField`, `editorGoToFieldEarly`): a valid message sent
+      afterwards moves the focus, and only that one did. Mutations: `editorPage.js:173` and `:161`.
+    - *«No errors on the page»* (`realTypes`, `editorPage`, `realPatternPlay`) share one collector
+      (`test/support/pageProblems.ts`) and wait until the page has had no request open for half a second, then a
+      named window for late errors; `editorQuotedText` waits for the built editor. Mutation: a
+      Core style file renamed in `h5pAssets.ts:49`; the test named the 404 and the failed request.
+      The longer window showed one more thing in `realTypes`: a learner's page sends its results every two
+      seconds, and that test's server had no route for them, so the test passed only while each page closed
+      before the send. With every answer late seven of the ten types reported the unanswered send. The test now
+      mounts the recording endpoint of the xAPI bridge's tests, and passes all three ways.
+    - *Silent waits.* `malwareScanTurns` and `multipartUpload` fail when their wait runs out. The scan test also
+      asserts how many scans ran at once: the poll alone passed with one scan at a time. Mutation:
+      `FailClosedMalwareScanner.ts:91`.
+    - *«Stores nothing».* `xapiLimits` reads the database after each refusal; the refused copy in
+      `ContentDuplicatorSaveAsCopy` counts the copies before and after. Mutations: `xapiRoutes.ts:46` (stored
+      before the envelope is read) and `ContentDuplicator.ts:155`; the second is caught by the test's existing
+      assertion, so the count is a second fence.
+    - *The cache's expiry* is read from Redis's own clock. Mutation: `LtiCacheManager.ts:72` without its time
+      limit.
+    - *Saved progress* has a second learner. Mutation: `PrismaContentUserDataStorage.ts:120` without the learner.
+    - *The manual results' file names* are held to the protocol's set-ups; the protocol gives the optional ones
+      the IDs FC, TB and VO-MAC. The old pattern accepted `…-NVDA.md`.
+  - **The xAPI test's recorder** (`test/h5p/support/xapiBridgeEndpoint.ts`) marks a batch whose connection had
+    closed before the server read it (it says it is JSON, yet no content was read), leaves it out of the count,
+    and fails on any other request without content. The browser had sent such a batch whole, so the bridge sends
+    its statements again and the tests count statements. Node's own «request complete» flag is true for these
+    batches too and cannot tell them apart (tried: two of three late runs failed). Mutation: `xapiSending.js:63`
+    with another content type; three tests failed and named the batch.
+  - **Two from the earlier notes.** «The formative notice closes» (`e2e/deepLinking.e2e.test.ts`) waits until the
+    picker's script has run; mutation `deepLinkPicker.js:43`. `editorBlockedSave` waits in three steps: the editor
+    built, the save answered, the findings shown; mutation `editorPage.js:88`.
+  - **Two tests that run on no machine automatically** say so in their headers: the secret scan of this machine's
+    installed library folder, and the PDF sandbox case that needs root.
+  - **Left as they are:** the twelve findings the second readers refuted in step 95, the six they could not
+    settle, and three accessibility waits that are the subject of their test.
+- **2026-12-10 · Step 101 (D-214; NFR-004, LTI-003, DATA-009): a failed end-to-end run keeps a record of the launch
+  inside the mock Canvas's frame, and the two tests were run under load until they failed** — the third step of
+  the pull request.
+  - **The need.** `e2e/archiveInCanvas.e2e.test.ts` and `e2e/pickerCreateNew.e2e.test.ts` each timed out once on
+    GitHub while waiting for a page inside the mock Canvas's frame (#73, #74). GitHub's logs could not say where
+    the launch had stopped.
+  - **The record** (`test/support/flowRecorder.ts`, `flowRequests.ts`, `flowArtifacts.ts`, `canvasFrameFacts.ts`).
+    When a step of a flow fails, the test's message lists the flow's requests (every one still without an answer,
+    marked, and the last 60 answered ones) and the refusals from the mock Canvas's side. The two flows in the
+    mock Canvas's frame add what each frame showed as the test's browser driver read it (host and path, heading,
+    first words, whether the frame counted itself as visible and focused), the browser's own list of its pages
+    and frames, and which storage messages of the launch arrived. A screenshot of each open tab and the server's
+    last 80 log lines go to `apps/server/var/e2e-artifacts/`; GitHub's end-to-end part keeps that folder for 14
+    days when it fails. `archiveInCanvas` now runs through the same recorder as the picker test. Every line
+    passes the token redaction; the tests of the recorder hold that with a made-up token.
+  - **The load runs** (`archiveInCanvas` and `pickerCreateNew` together, every processor busy for up to 40 rounds,
+    then every answer 1.5 s late for up to 10; stopped at the first failure):
+    - *First run: busy round 2 failed.* «A first-time teacher … reopens the picker» waited 30 s for the picker's
+      list after the second launch. The record: every request of that launch was answered, the mock Canvas refused
+      nothing, the storage messages arrived, the server's log shows the launch finished in about 200 ms, and the
+      screenshot shows the picker drawn in the frame. The driver's own record of the frame still held the address
+      of the step before (`/api/lti/authorize_redirect`) and gave no answer within 1.5 s. So the server and the
+      page did their part, and the test's browser driver (Playwright 1.65.1) lost track of the frame after the
+      hops between the two sites. The browser's own list of pages and frames was added to the record after this
+      round, so that such a failure shows at a glance: the driver's entry stands still, the browser's has moved.
+    - *Second run: 40 busy rounds passed (120 tests); late round 1 failed in another place.* «A joined teacher
+      makes, publishes and places a new activity» waited 20 s for the picker's list to update itself after the
+      teacher came back to the Canvas tab. The record: the picker never asked for its list; every frame was
+      readable and complete, and the browser's list agreed with the driver's. The cause is in the test: with
+      every answer late it pressed «Lag ny aktivitet» before the picker's script had loaded. That script notes
+      the press, and only then updates the list when the tab comes back. Shown by holding the script back 4 s:
+      the old test failed in the same step with no list request, and the repaired test passed. The repair is in
+      the test's helper (`e2e/support/pickerCreateFlow.ts`): `openPicker` hands the picker back only when its
+      script has run, the same wait `e2e/deepLinking.e2e.test.ts` got in step 100. The frame facts gained
+      visibility and focus, and a failed flow a picture of every tab, because this failure needed both.
+    - *After the repair:* the ten late rounds passed, each with both files (3 tests; `archiveInCanvas` in 180 to
+      210 s, `pickerCreateNew` in 255 to 262 s): the first inside the whole end-to-end suite's late run, the
+      other nine alone, one after the other.
+  - **What the two failures say.**
+    - The first is not in the product and not in the mock Canvas, and it is not small: one busy round in 42 lost
+      the frame in the driver. It stays for a step of its own (a newer Playwright, or a report to its makers with
+      the record); «Planned next» names it. Until then such a failure on GitHub can be told from a real one by
+      the record, and one re-run is the answer the step routine already gives.
+    - The second showed one thing about the product, which this pull request does not change: a teacher who
+      presses «Lag ny aktivitet» in the moment before the picker's script has loaded gets the new tab, but the
+      list does not update itself afterwards. «Oppdater lista» (Update the list) still does. The late run of
+      the whole end-to-end suite showed the same moment for «Legg inn i Canvas» (Place in Canvas): pressed
+      before the script has loaded, the browser sends the form itself and the frame shows a refused page.
+      «Planned next» has the two as one small candidate for the owner.
+- **2026-12-11 · Steps 99–101: the reviews, the browser tests' three runs, the documents and the check** — shared
+  by the three steps above, which go in one pull request with one full gate (the owner's choice; D-212 records
+  it).
+  - **Reviews before the push.** Five read-only helpers: three code reviews (the checks; the server tests; the
+    accessibility and end-to-end tests with the record), a security review, and an independent second read of the
+    documents against the code. Each finding was checked against the code before it was acted on.
+    - *Security review:* no finding. It read what a failed run writes and GitHub keeps (the server's lines pass
+      the production redaction and then the tests' token redaction; request lists hold paths without query
+      strings; cookie names only; every launch, key and user comes from the mock Canvas), the workflow step (the
+      same pinned upload action, no new permission or secret, a fixed path, a file name that cannot leave the
+      folder) and the lint split (no ban weaker, none on fewer files).
+    - *Code review of the checks:* seven findings. The title reader did not know vitest's `shuffle`; the casing
+      ban missed a class behind a variant or marked important; the colour ban missed a colour after `_`; the
+      focus-ring test read only the first rule; nothing held the web app's `body` rule to the line-height token;
+      a title held in a variable is not read; an empty list or group passed the empty-text check.
+    - *Code review of the server tests:* six findings. The tour test's wait could be met by the tour's own write
+      of its flag; the xAPI recorder's mark for a closed connection also fitted a batch that had arrived whole;
+      a wait for «no request open» is met at once on a page that went quiet earlier; the tour test counted its
+      fields before the editor was built; a stray comment in the mock Canvas's types; a roster request was listed
+      only once answered.
+    - *Code review of the browser tests and the record:* five findings. Four plain scans could still pass on a
+      page that showed only its heading and an «authors only» notice; a failure in a second tab left no picture
+      of that tab; the request list was not passed through the redaction; the message keeps the last 60 answered
+      requests, not all; D-214 named a test that did not hold the workflow step.
+    - *Second read of the documents:* eight points: two decision entries named the wrong test, two headers named
+      the wrong users of a helper, and four wordings said more than the code does.
+    - *Corrected, tests first where a check or a helper changed* (the commits «act on the reviews» and «picture
+      every tab»): step 99's and step 100's entries above describe the code after these corrections. New tests
+      that failed first: the title reader's two, the empty list and zero-width text, the roster request listed on
+      arrival, the workflow's upload step held to the end-to-end part, on failure, for 14 days.
+    - *Read once more* by one helper, which got the corrections and the plan: fourteen points, all acted on (the
+      commit «act on the second read»). Seven sample rows of the lint bans failed first (a colour before `_`, a
+      property in another letter case or with something after its value); the empty-text check counts the soft
+      hyphen and the word joiner; the focus-ring and line-height tests read the stylesheets `globals.css`
+      imports; the tab test tells the two pictures apart by width; D-214, the guide, the workflow comment and two
+      headers say which flows write the files and that a screenshot is not cleaned.
+    - *After that read:* five test changes that the late run asked for (`realTypes` gets an endpoint for the
+      learner page's results, and four end-to-end files wait for the page; all below) and the documents'
+      sentences about the late run. No helper has read those; the three runs below are their check.
+  - **Browser tests three ways** (as written, every answer 1.5 s late, every processor busy; §5.1). The late run
+    was read test by test, because it found more than the other two.
+    - *The 18 browser files of the server tests that the steps change or whose helper they change:* 98 tests
+      passed as written and with every processor busy. With every answer late 56 passed and 42 failed:
+      - one was a weak test. `realTypes.browser.int.test.ts` gave the learner page no endpoint for its results, so
+        seven of the ten types reported an unanswered send once the answer came late; step 100's entry has the
+        repair. The file then passed all three ways, with the two tests of the record
+        (`flowRecorder.browser.test.ts`, `canvasFrameFacts.browser.test.ts`): 11 tests each way.
+      - 41 ran out of time while H5P's editor opened (`editorGoToField` 17, `editorGoToTitle` 11,
+        `editorGoToFieldEarly` 8, `branchingTour` 2, `editorPage` 1, `placeholderMarker` 1, `skeletonCreation` 1);
+        a second late run with nothing else on the machine gave the same 41. Measured for each of the ten types:
+        the editor fetches 170 to 354 files each time it opens, six at a time. As written the form is there in
+        0.7 to 1.3 s and the editor has settled in 1.1 to 1.7 s; with every answer late the form takes 32 to 80 s
+        and the editor 42 to 85 s. The tests allow 30 s for the form and 60 s to settle (45 s for the form in the
+        accessibility files). With only those limits lengthened, in a run that was not committed, `branchingTour`
+        and `editorPage` passed late, `editorGoToField` passed 9 of 17 and `editorGoToFieldEarly` 4 of 8; the 12
+        left are each test's own 90 s limit, which that run did not lengthen, and «Gå til feltet» giving up on a
+        field that H5P builds late (Column, Question Set and Interactive Book), which «Planned next» already
+        names. So the late run says nothing about the tests that open the editor on a page of their own; the
+        guide (§5.1) now says so, and «Planned next» has the step that would change it.
+    - *The whole end-to-end suite* (35 files; four are changed by the steps, and the record's helper is used by
+      more), on the commit before the four test repairs below:
+      - as written: 34 files passed and one failed, the known `learnerDataRights` (the privileged database); 51
+        tests passed, 1 skipped;
+      - every processor busy: 33 files passed; besides the known one, `branchingInsight` failed once: its helper
+        waited 45 s for the driver to report the player's frame at `/lti/play`. Neither the test nor its helper
+        is changed by the steps, and it keeps no record. Alone with every processor busy it then passed five
+        times of five. It is the symptom step 101 recorded, in a third test; «Planned next» has it;
+      - every answer late, one file at a time: 23 files passed and 12 failed. One is the known file. The other
+        eleven, read one by one:
+        - *four were weak waits in the test, repaired here* (D-213; no assertion changes).
+          `deepLinking`: its second test read the picker's address before the picker's script had taken the
+          token out of it, and its first waited the default second for the stored choice.
+          `journeyPlaceInCanvas` pressed «Legg inn i Canvas» before that script had taken over the form.
+          `journeySeminarInsight` waited the default second for the list of courses. `appPlayEditor` waited
+          inside the player's frame for H5P to start again after a save; the player is then behind the open
+          «Rediger» tab, and the wait did not notice a player that had started, even with 150 s allowed. A
+          probe listed every frame at that moment: the player was there, started, with its content. The test
+          now asks the frame from outside. The four files then passed all three ways (6 tests each way).
+        - *one measures time:* `journeyPhoneResume` asserts that the activity opens in under 3 s (NFR-001), which
+          a run that delays every answer cannot meet.
+        - *three are the editor's opening time or «Gå til feltet» on a slow network, as above:*
+          `journeyVideoPattern` (the editor did not settle in 60 s), `patternToPublish` and `publishWithReason`
+          (the editor said it could not open the field itself and put focus on the nearest part).
+        - *two only ran out of time:* `sessionChanged` (30 s for a sign-in in a second tab while the editor
+          opens in the first) and `filesOrigin` (the test's 60 s for two players, one of them Interactive
+          Video). With only their limits lengthened, in a run that was not committed, both passed late.
+      - *What the late run showed about the product,* which this pull request does not change: when a teacher
+        presses «Legg inn i Canvas» in the moment before the picker's script has loaded, the browser posts the
+        form itself. The server answers 404 with a page that may not be shown in a frame, so the teacher sees
+        the browser's broken-page sign where the picker was, and has to open the picker again. The failed run's
+        picture and request list show it. It is the same moment as the «Lag ny aktivitet» finding of step 101;
+        «Planned next» has both as one small candidate for the owner.
+    - *The 13 accessibility files that the steps change or that use the changed editor helper* (559 tests): all
+      passed with every processor busy, and as written in the whole suite's recorded run below. With every
+      answer late 523 passed and 36 failed:
+      - 35 ran out of time on a page that frames H5P's editor or an Interactive Video. 25 waited Playwright's
+        default 30 s for the network to go quiet: 13 on `/aktivitet/ny`, 8 on an Interactive Video launched in
+        Canvas and 4 on its page in the portal. 10 waited 45 s for the editor's form (Course Presentation and
+        Branching Scenario). The other editor tests of these files passed late, so the wait step 100 gave the
+        editor's frame (H5P's own count of what is still loading) holds where the page arrives inside the
+        limits.
+      - one was caused by this session, not by late answers: `language`'s test of a learner purpose found the
+        same content-bank entry twice. The late run before it had been stopped in the middle of a file by this
+        container's two-hour limit on a background command, and a file removes its seeded rows only when it
+        closes, so that file's rows stayed in the test database. With those rows taken off the list the test
+        passed late. The runs after it were sized to end inside the limit.
+    - *The two tests that wait inside the mock Canvas's frame* (`archiveInCanvas`, `pickerCreateNew`; step 101's
+      entry has the rounds): 42 rounds with every processor busy, of which one failed in the driver, and after
+      the repair of the test's helper ten rounds with every answer late, all passed.
+  - **Documents:** D-212, D-213 and D-214; `docs/DOCUMENTATION-STANDARD.md` (which files the checker reads, every
+    test title, a text in all three languages); `docs/EVALUATOR-GUIDE.md` §5.1 (a test waits for a condition, what
+    the late run can and cannot say, where a failed run's record is); spec 03 (UD-001, UD-002 and UD-010 name the
+    new checks); the manual test protocol and the results' README (IDs for the three optional set-ups);
+    `tools/doc-lint/README.md`, the new `tools/lint-config/README.md` and `tools/mock-platform/README.md`;
+    `.github/CODEOWNERS` (the lint bans' folder); pointers in `docs/assurance/human-review.md`,
+    `threat-model.md` and `how-it-was-built.md` that follow moved lines; the hand-off index (D-001…D-214); the
+    status table (row RV) and «Planned next»; `docs/TRACEABILITY.md`, the spec site and the WCAG report
+    regenerated. No row of `docs/assurance/compared-with-h5p.md` changes: what the service does about security
+    and privacy is the same, and no code of the server, the web app or the packages changes.
+  - **Failures this container always has** (they pass on GitHub): the tests that need a privileged database
+    (`test/db/auditRetentionGrant.int.test.ts`, `test/db/databaseRoles.int.test.ts`,
+    `test/db/databaseRolesDeploy.int.test.ts` and `test/privacy/operationsClis.int.test.ts` in the server project,
+    and `e2e/learnerDataRights.e2e.test.ts`) and the PDF sandbox's seccomp case (`taggedPdf.browser.test.ts`, one
+    test). The server's tests showed these and one more: in the third of the four shards,
+    `test/auth/identity/accountLinking.int.test.ts` «`feide_login` is never stored with the launch» ran out of
+    its 20 s, and the file's closing step out of its 10 s. In those minutes a second web server and a browser ran
+    beside the shard here (screenshots of the problem form for the owner), which the run is not sized for. The
+    step does not touch the file. It then passed alone three times in about 5 s (7 tests each), and the whole
+    shard passed when run again with nothing beside it (176 files, 1,367 tests). The block below counts that
+    second run.
+  - **Check: the full gate** (a workflow and checks themselves change), with the whole accessibility suite, and
+    with two parts left to GitHub by the owner's choice on 2026-12-11, to shorten the wait:
+    - *the whole end-to-end suite was not run a second time.* It ran as written on `e8f17d2` (above). After that
+      commit only four end-to-end test files changed, and each passed alone three ways. GitHub runs the whole
+      suite;
+    - *the Docker smoke was not run here.* The steps change nothing in the image, the deploy files or the
+      packages, and GitHub's Docker job runs the same smoke.
+
+    `npm run clamd:check`, a deployment check that is not part of the gate, was also tried and cannot pass
+    here: this container has no virus scanner.
+
+  ```
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         12 checks passed; file-size passed
+  $ npm run pointers:check                             every pointer to a file and line points at its recorded text
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run privacy:dpia-check                         13 sections, the developer key, the residuals and the DPO's brief agree
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+  $ npm run check:pins && npm run check:licences       every version pinned; 453 production packages compatible
+  $ npm run check:lockfile                             947 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                5 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 443 npm packages, 12 H5P components, 3 images
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run libraries:check                            77 library folders, no build machine's secrets in them
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project web                       971 passed (143 files)
+  $ npx vitest run --project api-contract              131 passed (17 files)
+  $ npx vitest run --project tools                     1810 passed (177 files)
+  $ npx vitest run --project design-tokens             358 passed (9 files)
+  $ npx vitest run --project hvl-h5p-theme             360 passed (35 files)
+  $ LIVE_TARGET=mock npm run test:live                 36 passed (6 files)
+  $ npm run factory:weekly                             exit 0: nothing needs a decision; 118 pinned tags and commits are
+                                                       upstream as pinned; 4 pins not proven from this container; to
+                                                       watch: @lumieducation/h5p-server 11.0.10 (we pin 10.0.4), H5P
+                                                       Core moodle-1.28.2 (we pin 1.28.0), Scorecard v2.6.0 (we pin
+                                                       v2.5.0), 14 of 100 H5P libraries with a newer release, the
+                                                       three cross-spawn exceptions end in 51 days
+  $ bash deploy/smoke/dockerSmoke.sh                   not run here (the owner's choice, above); GitHub's Docker job
+                                                       runs it
+  $ npm run a11y:report -- --run                       726 passed (31 files); recorded on 3acdb96 (clean)
+  $ npm run a11y:report -- --check                     exit 0 (after the run above)
+  $ npm run test:e2e                                   on e8f17d2, before the four end-to-end repairs: 51 passed,
+                                                       1 skipped; 1 file failed, learnerDataRights (needs the
+                                                       privileged database; passes on GitHub). Not run again on the
+                                                       last commit (the owner's choice, above): the four changed
+                                                       files passed alone, 6 tests, three ways
+  $ npx vitest run --project server (four shards)      27671 passed, 35 skipped; 1 failed in 5 files: a privileged
+                                                       database (four files) and the seccomp PDF sandbox (taggedPdf),
+                                                       limits of this container (DATA-010, DATA-007, MAPPE-004). The
+                                                       third shard is counted from its second run (above)
   ```
