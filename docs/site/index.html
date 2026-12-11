@@ -8062,12 +8062,26 @@ get a green check.</p>
 <p>The check a step runs here before its first push follows its risk. A milestone session still runs its row of the
 table above. GitHub&#39;s «Session gate» runs on every pull request, and the owner merges only when it is green (§5.1).</p>
 <ul>
-<li><p><strong>The step&#39;s full gate</strong> is this list, as each step&#39;s gate output in <code>PROGRESS.md</code> shows it: <code>npm run build</code>,
-the Docker smoke test with the sandbox (<code>HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh</code>), the quick
-checks below, <code>npm run privacy:dpia-check</code>, <code>npm run check:workflows</code>, <code>node tools/deploy-check/checkDeployFiles.mjs</code>,
-every vitest project (<code>web</code>, <code>api-contract</code>, <code>tools</code>, <code>design-tokens</code>, <code>hvl-h5p-theme</code>, <code>server</code>),
-<code>LIVE_TARGET=mock npm run test:live</code>, <code>npm run test:a11y</code> recorded in the conformance report, and <code>npm run test:e2e</code>.
-A step gets it when it:</p>
+<li><p><strong>The step&#39;s full gate</strong> has two halves (D-216). GitHub runs every test on the pull request anyway, so the half
+that runs here is what GitHub&#39;s run does not do, or would show only after the push.</p>
+<ul>
+<li><strong>Here, before the first push:</strong> <code>npm run build</code>; the quick checks below with the pin, lock-file, licence,
+advisory and SBOM checks; <code>npm run privacy:dpia-check</code>, <code>npm run check:workflows</code> and
+<code>node tools/deploy-check/checkDeployFiles.mjs</code>; the vitest projects <code>web</code>, <code>api-contract</code>, <code>tools</code>,
+<code>design-tokens</code> and <code>hvl-h5p-theme</code>, whole; of the <code>server</code> project, the tests the targeted check below picks
+(each new or changed test file, the tests that import the changed code, the files a changed text is named in);
+each new or changed browser test three ways (§5.1); <code>LIVE_TARGET=mock npm run test:live</code>; and
+<code>npm run test:a11y</code>, recorded in the conformance report.</li>
+<li><strong>On GitHub, on the pull request:</strong> the <code>server</code> project whole, <code>npm run test:e2e</code> whole, and the Docker smoke
+test. A fault in a test that neither imports the changed code nor names a changed text first shows there: a red
+run, a fix, and a rerun of about 25 minutes.</li>
+<li><strong>Two kinds of change still run whole here first:</strong> a change to the test support every server test starts from,
+or to a test configuration, runs the whole <code>server</code> project; a change to the image or the deploy files runs the
+Docker smoke test with the sandbox (<code>HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh</code>).</li>
+<li><strong>For a package update,</strong> «the code the step changes» is the repository&#39;s code that imports the package;
+<code>npm run deps:apply</code> lists it (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/tools/dependency-update/README.md" rel="noopener" class="ext">tools/dependency-update<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>).</li>
+</ul>
+<p>A step gets it when it:</p>
 <ul>
 <li>changes what the service does about security or privacy, so that a row of
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/assurance/compared-with-h5p.md" rel="noopener" class="ext">assurance/compared-with-h5p.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> or of
@@ -8133,7 +8147,8 @@ changed document. The integration and browser suites are not run again here, sin
 unchanged. GitHub runs everything on its pull request.</p>
 </li>
 </ul>
-<p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here. GitHub&#39;s result for
+<p>The step&#39;s entry in <code>PROGRESS.md</code> names the check it got and holds the output of what ran here; for a full gate it
+also says which parts were left to GitHub&#39;s run, and the pull request says so under its first box. GitHub&#39;s result for
 a pull request (the run IDs of «Session gate» and of the image smoke test) is written into the first entry made after
 that run has finished, usually the first step of the next pull request: writing it into an entry of the same pull
 request would need a commit after the green run, and that commit would start GitHub&#39;s run again.</p>
@@ -19581,18 +19596,24 @@ and the hold list: <code>@lumieducation/h5p-server</code> (D-003), <code>ltijs</
 the Ubuntu image (D-148). A held item changes only in a step the owner has approved a plan for. A test holds
 the 7 days equal to the cooldown in <code>.github/dependabot.yml</code>.</li>
 <li><strong>A sorter</strong> (<code>npm run deps:sort</code>) reads every direct pin and names the newest release that stays in the
-pinned major version, is at least 7 days old, is no pre-release and is not held. It sorts each into one of
-three classes: <strong>tools only</strong> (used by the checks, the tests and the build, never by the running service),
-<strong>code that runs</strong> (a package the production install keeps for the server or the web app) and <strong>build steps
-and images</strong> (GitHub&#39;s actions and the container images). The weekly facts gain a section «Updates waiting»
-from the same code, with Dependabot&#39;s open pull requests.</li>
+pinned major version, is at least 7 days old, is no pre-release and is not held. For a <code>0.x</code> package the
+release must also stay in the pinned minor version: before version 1 a minor version may break what uses
+the package, so it counts as a major one. It sorts each into one of three classes: <strong>tools only</strong> (used by
+the checks, the tests and the build, never in the image), <strong>code that runs</strong> (a package the image holds:
+the lock file keeps a copy of it in a production install, whether the server or the web app names it or
+another package brings it) and <strong>build steps and images</strong> (GitHub&#39;s actions and the container images). The
+weekly facts gain a section «Updates waiting» from the same code, with Dependabot&#39;s open pull requests.
+<strong>An action&#39;s age</strong> is GitHub&#39;s release date. A run that may read only this repository cannot ask for it;
+there, Dependabot&#39;s open pull request for exactly that version counts instead, because Dependabot keeps the
+same wait. A date that can be read always decides. With neither, the release is not taken.</li>
 <li><strong>An apply command</strong> (<code>npm run deps:apply -- &lt;name&gt;@&lt;version&gt; …</code>) writes the exact version into every
 manifest that pins the package, refreshes the lock file without running install scripts and without
 <code>npm dedupe</code> (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. It
 prints what a reviewer needs: every other lock-file entry the update changed, with its age; for code that
 runs, the published files that differ between the two versions; and the repository&#39;s own files that import
-the package, whose tests are the ones to run. It refuses a major version, a version range, a release younger
-than 7 days and a held package.</li>
+the package, whose tests are the ones to run. It refuses a major version (for <code>0.x</code>, a minor version), a
+version range, a release younger than 7 days or of unknown age, and a held package. npm and the checks it
+starts run without the GitHub token, which goes to GitHub&#39;s API only.</li>
 <li><strong>The recipe.</strong> On the first Monday of a month the AI&#39;s scheduled run sorts, applies, runs the check D-216
 describes and opens one pull request, «Månadleg oppdatering YYYY-MM» (monthly update). The owner&#39;s merge
 approves it, as with a ticket fix (D-186); no plan is approved first, because the recipe is the plan. A
@@ -19618,7 +19639,13 @@ package (twelve runs of GitHub&#39;s check for one month&#39;s updates).</li>
 AI (D-185), so «never merges» rests on the standing rules and on the owner&#39;s click. A package that an update
 brings with it and that is younger than 7 days is named in the pull request, not refused: npm chooses it, and
 holding it back would take an override per package. A scheduled run that starts when the account&#39;s usage limit
-is reached fails at once; the weekly report therefore says whether the month&#39;s pull request exists.</li>
+is reached fails at once; the weekly report therefore says whether the month&#39;s pull request exists.
+<code>typescript</code> and the type packages count as code that runs, because another package names them as a peer and
+the image keeps them: the printed lists get longer, and the class cannot drift from what the image holds.
+The Dependabot evidence for an action rests on a pull request&#39;s title, which whoever may write to the
+repository can edit; the same people can change the rule file, and the update still waits for the owner&#39;s
+merge. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub&#39;s
+release date cannot be read.</li>
 <li><strong>Test:</strong> <code>[NFR-009]</code> and <code>[SEC-007]</code> in <code>tools/dependency-update/test/</code> (the candidates with fixed dates, the
 classes, the refusals, the lock-file comparison, the rule file against <code>dependabot.yml</code>) and in
 <code>tools/factory/test/</code> (the «Updates waiting» section).</li>

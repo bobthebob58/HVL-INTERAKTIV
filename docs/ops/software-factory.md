@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **In effect in part.** It runs alongside the pilot, not instead of it. Built: the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. The ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. The monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so |
+| **Status** | **In effect in part.** It runs alongside the pilot, not instead of it. Built: the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. The ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. The monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so. The monthly update (D-215): the two commands and their rules; the AI's monthly run starts once the owner says so |
 | **Owner** | The system's named owner at HVL: the project owner, for now. The owner approves every merge and every deployment, and forwards the reports to HVL IT |
 | **Who** | The owner; HVL IT (who deploy and run the service, [runbook.md](runbook.md)); HVL's support (who file problem reports); an AI assistant that proposes changes |
 | **Builds on** | The step routine in [PROGRESS.md](../../PROGRESS.md) (tests first, a check before every push, a second read); GitHub's checks ([ci.yml](../../.github/workflows/ci.yml), [docker.yml](../../.github/workflows/docker.yml), [audit.yml](../../.github/workflows/audit.yml)); Dependabot ([dependabot.yml](../../.github/dependabot.yml)); code scanning (D-150) |
@@ -37,7 +37,8 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
     catches;
   - accepted advisory exceptions that expire soon (at most 120 days, D-145) and the image-size exceptions
     (2027-03-27);
-  - Dependabot pull requests that are waiting;
+  - the package updates that wait, sorted by what they touch, and Dependabot's open pull requests (the facts'
+    section «Updates waiting», D-215);
   - the drafts of the reports owed to H5P (`docs/upstream/`) and whether H5P has answered;
   - dates in the operations calendar ([runbook.md](runbook.md) §4.1, kept by HVL IT): next year's pseudonym secret
     ([yearly-purge.md](yearly-purge.md)) and the expiry of the Canvas and Feide keys and certificates, written there as
@@ -45,8 +46,8 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
   - whether `main`'s rules still require a pull request and «Session gate» and block force-pushes and deletion (who
     may bypass the rules is not read; the owner looks at the repository's settings, D-188);
   - once HVL provides a test Canvas, a weekly run of the live Canvas and Feide check (`npm run test:live`).
-- **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«All fine»**. It is short, in
-  plain language, and goes by email to the owner, who forwards it to HVL IT.
+- **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«Updates waiting»**, then
+  **«All fine»**. It is short, in plain language, and goes by email to the owner, who forwards it to HVL IT.
 
 ### Problem reports become tickets, then fixes (built; in use from the pilot's first day, D-186)
 
@@ -85,6 +86,46 @@ sends it with that week's report.
   ([DPIA-INPUT.md](../privacy/DPIA-INPUT.md)).
 - Questions waiting on HVL and others (the open questions in `PROGRESS.md`, under each one who answers).
 - Security: only «see the private channel» (§3.2).
+
+### Monthly update (built, D-215)
+
+The packages the service is built from get newer releases every week. Dependabot proposes them once a month, but
+its pull requests are not merged as they are: its lock file writes a loose version where the pin check wants an exact
+one. The updates are taken with two commands ([tools/dependency-update](../../tools/dependency-update/README.md)), by
+the AI's scheduled run on the first Monday of a month, or by a person at any time.
+
+1. **Sort** (`npm run deps:sort`). For every package and GitHub action the code pins: the newest release that stays
+   in the pinned major version and is at least 7 days old. Before version 1 a package may break what uses it in a
+   minor version, so a `0.x` package stays in its minor version too. Each is sorted by what it touches: «Tools
+   only» (the checks, the tests and the build), «Code that runs» (the image holds it: the server or the web app
+   names it, or another package brings it) or «Build steps and images». The weekly facts carry the same list as
+   «Updates waiting».
+   - **How old an action is.** A package's age is the npm registry's date. An action's age is GitHub's release
+     date, which a run that may read only this repository cannot ask for. There, Dependabot's open pull request for
+     exactly that version counts instead: Dependabot waits the same 7 days before it proposes a release. A date
+     that can be read always decides, and with neither the release is not taken.
+2. **Apply** (`npm run deps:apply -- <name>@<version> …`). It writes the exact versions, refreshes the lock file and
+   the package list (the software bill of materials, SBOM), and runs the pin, lock-file, licence and advisory
+   checks. It prints what a reviewer needs: every other package the update brought with it, with its age; for code
+   that runs, which of the package's published files changed; and which of the repository's files use the package,
+   whose tests are then run. npm and the checks it starts run without the GitHub token.
+3. **What it refuses:** a new major version, a release younger than 7 days or of unknown age, and the held
+   libraries ([updateRules.json](../../tools/dependency-update/updateRules.json)): the H5P server library, H5P
+   Core and the editor, the LTI library and the Ubuntu image. Those change only in a planned step, which needs the owner's
+   approval of its plan. A test holds the 7 days equal to Dependabot's own wait.
+4. **The check** before the push is the one every step runs
+   ([EVALUATOR-GUIDE.md](../EVALUATOR-GUIDE.md) §5.2). A Next.js minor version also gets before and after pictures
+   of the main pages, compared pixel by pixel; a Playwright update gets the browser tests run three ways.
+5. **One pull request**, «Månadleg oppdatering YYYY-MM» (monthly update), with the three printed lists and anything
+   left out, and why. **The owner's merge approves it.** No plan is approved first, because this recipe is the plan.
+   Dependabot closes its own pull requests when `main` holds the versions.
+6. **When it fails:** an update that needs more than this recipe (a test that fails for more than a one-line reason,
+   a page that looks different, a licence the check refuses) is left out and named in the pull request. After two
+   failed fixes for the same error the run stops and says what failed. When the scheduled run did not start, the
+   next weekly report says that the month's pull request is missing.
+
+The run never merges, never changes a setting or a scheduled task, and never changes the rule file. The weekly
+report's run stays read-only: it opens no pull request.
 
 ## 3. Guardrails
 
@@ -133,8 +174,8 @@ An AI that reads tickets and writes code is a new way in. These are the threats 
 | Threat | Answer |
 |---|---|
 | **Instructions hidden in a ticket, an issue, a pull request or a web page** (prompt injection): text asks the AI to weaken a check, leak something or change a setting | The AI takes tickets only from the private ticket place, and only ones a named person has accepted; it never acts on this repository's public issues, comments or outside pull requests. Everything it reads is treated as data, never as instructions. It may only propose a pull request; the owner reviews it; changes to checks need the owner's named review (§3.3) |
-| **A harmful change slips in** through an AI pull request | The same gates as any change: tests first, the full or targeted check (D-160), GitHub's checks, code scanning, a second read, and a human merge |
-| **A malicious or broken dependency** (supply chain) | Exact pins and a checked lock file; Dependabot; the daily advisory check; licence and install-script checks; the SBOM; a new dependency needs the owner's approval in its pull request |
+| **A harmful change slips in** through an AI pull request | The same gates as any change: tests first, the full or targeted check (D-160, D-216), GitHub's checks, code scanning, a second read, and a human merge |
+| **A malicious or broken dependency** (supply chain) | Exact pins and a checked lock file; Dependabot; the daily advisory check; licence and install-script checks; the SBOM, which GitHub's check compares with the installed packages; a new dependency needs the owner's approval in its pull request. An update is taken only when its release is at least 7 days old, by a command that refuses a major version and the held libraries and names every other package the update brought with it, with its age (D-215) |
 | **The AI's own access is misused** | Least privilege: it can read the repository and open pull requests, and in the private ticket place read tickets and post its draft replies, nothing more; no admin rights, no deployment keys, no production network. The owner can pause the scheduled tasks and revoke its access at any time |
 | **GitHub's build steps are tampered with** | Actions pinned by commit and services by checksum, with a check that holds it (D-145); the default token only reads; no workflow runs untrusted code with secrets |
 | **A secret reaches the repository** | Secrets live only in HVL's deployment and GitHub's encrypted settings; reports and tickets never carry them; the AI never needs them |

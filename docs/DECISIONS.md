@@ -10344,18 +10344,24 @@ loading of one spec per session are kept.
      the Ubuntu image (D-148). A held item changes only in a step the owner has approved a plan for. A test holds
      the 7 days equal to the cooldown in `.github/dependabot.yml`.
   2. **A sorter** (`npm run deps:sort`) reads every direct pin and names the newest release that stays in the
-     pinned major version, is at least 7 days old, is no pre-release and is not held. It sorts each into one of
-     three classes: **tools only** (used by the checks, the tests and the build, never by the running service),
-     **code that runs** (a package the production install keeps for the server or the web app) and **build steps
-     and images** (GitHub's actions and the container images). The weekly facts gain a section «Updates waiting»
-     from the same code, with Dependabot's open pull requests.
+     pinned major version, is at least 7 days old, is no pre-release and is not held. For a `0.x` package the
+     release must also stay in the pinned minor version: before version 1 a minor version may break what uses
+     the package, so it counts as a major one. It sorts each into one of three classes: **tools only** (used by
+     the checks, the tests and the build, never in the image), **code that runs** (a package the image holds:
+     the lock file keeps a copy of it in a production install, whether the server or the web app names it or
+     another package brings it) and **build steps and images** (GitHub's actions and the container images). The
+     weekly facts gain a section «Updates waiting» from the same code, with Dependabot's open pull requests.
+     **An action's age** is GitHub's release date. A run that may read only this repository cannot ask for it;
+     there, Dependabot's open pull request for exactly that version counts instead, because Dependabot keeps the
+     same wait. A date that can be read always decides. With neither, the release is not taken.
   3. **An apply command** (`npm run deps:apply -- <name>@<version> …`) writes the exact version into every
      manifest that pins the package, refreshes the lock file without running install scripts and without
      `npm dedupe` (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. It
      prints what a reviewer needs: every other lock-file entry the update changed, with its age; for code that
      runs, the published files that differ between the two versions; and the repository's own files that import
-     the package, whose tests are the ones to run. It refuses a major version, a version range, a release younger
-     than 7 days and a held package.
+     the package, whose tests are the ones to run. It refuses a major version (for `0.x`, a minor version), a
+     version range, a release younger than 7 days or of unknown age, and a held package. npm and the checks it
+     starts run without the GitHub token, which goes to GitHub's API only.
   4. **The recipe.** On the first Monday of a month the AI's scheduled run sorts, applies, runs the check D-216
      describes and opens one pull request, «Månadleg oppdatering YYYY-MM» (monthly update). The owner's merge
      approves it, as with a ticket fix (D-186); no plan is approved first, because the recipe is the plan. A
@@ -10380,6 +10386,12 @@ loading of one spec per session are kept.
   brings with it and that is younger than 7 days is named in the pull request, not refused: npm chooses it, and
   holding it back would take an override per package. A scheduled run that starts when the account's usage limit
   is reached fails at once; the weekly report therefore says whether the month's pull request exists.
+  `typescript` and the type packages count as code that runs, because another package names them as a peer and
+  the image keeps them: the printed lists get longer, and the class cannot drift from what the image holds.
+  The Dependabot evidence for an action rests on a pull request's title, which whoever may write to the
+  repository can edit; the same people can change the rule file, and the update still waits for the owner's
+  merge. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub's
+  release date cannot be read.
 - **Test:** `[NFR-009]` and `[SEC-007]` in `tools/dependency-update/test/` (the candidates with fixed dates, the
   classes, the refusals, the lock-file comparison, the rule file against `dependabot.yml`) and in
   `tools/factory/test/` (the «Updates waiting» section).

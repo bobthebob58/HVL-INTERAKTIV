@@ -37,6 +37,31 @@ A problem ticket from the private ticket place (D-186, `docs/ops/software-factor
    (what was wrong, when the fix arrives). It changes the ticket, so the ticket is not read again until a person
    accepts it again. Never hold or write the person's address.
 
+### When a step is the monthly update
+
+The month's package updates (D-215, `docs/ops/software-factory.md` §2) are taken like this, by the scheduled run on
+the first Monday of a month or when the owner asks:
+
+1. **Sort.** `NODE_USE_ENV_PROXY=1 npm run deps:sort` lists what waits: the newest release in the pinned major
+   version that is at least 7 days old, as «Tools only», «Code that runs» or «Build steps and images».
+2. **Apply, one class at a time.** `NODE_USE_ENV_PROXY=1 npm run deps:apply -- <name>@<version> …`, security releases
+   first, Next.js last. Never work around a refusal (a major version, a young release, a held library): name it
+   in the pull request. Never run `npm dedupe` or edit the lock file by hand.
+3. **Read what it prints.** Another package younger than 7 days is named in the pull request. Changed published
+   files that are code the service runs make the step a full-gate step (section 4). The files of ours that import
+   the package say which tests to run.
+4. **Extra checks:** a Next.js minor version gets before and after pictures of the main pages (`nn`, 1280 and
+   390 px, the preview's built mode), compared pixel by pixel; a Playwright update gets the browser tests three ways
+   and a look at the Chromium build the image names.
+5. **Leave out what needs more than this.** A test that fails for more than a one-line reason, a page that looks
+   different, a licence the check refuses: take the update out, and name it and the reason in the pull request.
+   Two failed fixes for the same error: stop and report.
+6. **One pull request,** «Månadleg oppdatering YYYY-MM», without plan mode: the owner's merge approves it. Its text
+   holds the three printed lists in short. Sections 3 and 5 to 9 apply as for any step (a decision entry only when
+   something was decided; the reviews; the `PROGRESS.md` entry). Never merge, never change a setting or a scheduled
+   task, never touch `tools/dependency-update/updateRules.json`, and leave Dependabot's pull requests alone: it
+   closes them itself.
+
 ## 2. Plan, and wait for approval
 
 Write the plan in plan mode and ask for approval with ExitPlanMode. Nothing changes before the owner approves.
@@ -72,6 +97,16 @@ The check runs here before the step's first push ([docs/EVALUATOR-GUIDE.md](../.
   `docs/privacy/DPIA-INPUT.md` changes because the code does), the database, sign-in, the LTI launch or grades, the
   image, the deploy files, a workflow or a check itself, takes a major update, or takes an update whose published
   files change code the server or the browser runs (D-147). When in doubt, the full gate.
+  - **Here, before the first push (D-216):** the build, every quick check and the dependency, privacy, workflow and
+    deploy-file checks; the `web`, `api-contract`, `tools`, `design-tokens` and `hvl-h5p-theme` test projects whole;
+    of the `server` project the tests the targeted check picks (new and changed test files, `vitest related`, the
+    text search); new and changed browser tests three ways; the live test against the mocks; the whole
+    accessibility suite, recorded.
+  - **Left to GitHub's run on the pull request:** the whole `server` project, the whole end-to-end suite and the
+    Docker smoke test. Say so in the step's entry and under the pull request's first box.
+  - **Still whole here first:** the `server` project when the step changes the test support every server test
+    starts from or a test configuration; the Docker smoke test when it changes the image or the deploy files.
+  - **For a package update** the changed code is our code that imports the package; `npm run deps:apply` lists it.
 - **Otherwise the targeted check:** the quick checks, the tests of each changed file and of the code it touches
   (`npx vitest related --run <files>`), the `tools` tests when a document changes, `npm run build` when `apps/web` or
   a package changes, and the pin, lock-file, licence, advisory and SBOM checks when a manifest or the lock file
