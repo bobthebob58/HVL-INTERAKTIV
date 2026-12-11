@@ -77,19 +77,19 @@ describe('[NFR-009] the actions the workflows pin', () => {
   });
 
   it('[SEC-007] a rewrite refuses anything but a full commit and a plain version, and an action the file lacks', () => {
+    // Act: one rewrite per thing that can be wrong
     const pin = { commit: NEW, version: '7.2.0' };
-    expect(() => withActionPin(WORKFLOW, 'actions/setup-node', { ...pin, commit: 'v7.2.0' })).toThrow(
-      /commit/,
-    );
-    expect(() =>
-      withActionPin(WORKFLOW, 'actions/setup-node', { ...pin, commit: NEW.slice(0, 12) }),
-    ).toThrow();
-    expect(() => withActionPin(WORKFLOW, 'actions/setup-node', { ...pin, version: 'v7' })).toThrow(/version/);
-    expect(() =>
-      withActionPin(WORKFLOW, 'actions/setup-node', { ...pin, version: '7.2.0\n- run: x' }),
-    ).toThrow();
-    expect(() => withActionPin(WORKFLOW, 'actions/cache', pin)).toThrow(/does not use/);
-    expect(() => withActionPin(WORKFLOW, 'actions/setup-node$(x)', pin)).toThrow(/not an action/);
+    const rewrite =
+      (change, action = 'actions/setup-node') =>
+      () =>
+        withActionPin(WORKFLOW, action, { ...pin, ...change });
+    // Assert
+    expect(rewrite({ commit: 'v7.2.0' })).toThrow(/commit/);
+    expect(rewrite({ commit: NEW.slice(0, 12) })).toThrow(/commit/);
+    expect(rewrite({ version: 'v7' })).toThrow(/version/);
+    expect(rewrite({ version: '7.2.0\n- run: x' })).toThrow(/version/);
+    expect(rewrite({}, 'actions/cache')).toThrow(/does not use/);
+    expect(rewrite({}, 'actions/setup-node$(x)')).toThrow(/not an action/);
   });
 
   it('[NFR-009] an action’s repository is its first two parts', () => {
