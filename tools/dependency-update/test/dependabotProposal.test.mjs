@@ -1,11 +1,11 @@
 /**
  * Tests which open pull request counts as Dependabot proposing one version (D-215): the bot's own, with the exact
- * name and version in its title, and nothing else.
+ * name and version in its title, and nothing else; and which commit that pull request pins an action to.
  *
  * Spec: NFR-009, SEC-007
  */
 import { describe, expect, it } from 'vitest';
-import { dependabotProposal } from '../dependabotProposal.mjs';
+import { dependabotProposal, proposedCommit } from '../dependabotProposal.mjs';
 
 const bot = { login: 'dependabot[bot]', type: 'Bot' };
 const TITLE = 'build(deps): Bump actions/setup-node from 7.1.0 to 7.2.0 in the minor-and-patch group';
@@ -46,5 +46,44 @@ describe('[NFR-009] the pull request in which Dependabot proposes a version', ()
     expect(
       dependabotProposal([pull({ title: undefined }), null], 'actions/setup-node', '7.2.0'),
     ).toBeUndefined();
+  });
+});
+
+describe('[SEC-007] the commit Dependabot’s pull request pins an action to', () => {
+  const [OLD, NEW, OTHER] = ['a', 'b', 'c'].map((digit) => digit.repeat(40));
+  const file = (lines, filename = '.github/workflows/ci.yml') => ({
+    filename,
+    patch: ['@@ -31,7 +31,7 @@ jobs:', ...lines].join('\n'),
+  });
+  const step = (sign, commit, name = 'actions/setup-node') =>
+    `${sign}      - uses: ${name}@${commit} # v7.2.0`;
+
+  it('[SEC-007] the one commit on the added lines that use the action is the proposal', () => {
+    // Act
+    const files = [
+      file([step('-', OLD), step('+', NEW), step(' ', OTHER, 'actions/checkout')]),
+      file(
+        [step('-', OLD), `+        uses: actions/setup-node@${NEW} # v7.2.0`],
+        '.github/workflows/docker.yml',
+      ),
+    ];
+    // Assert
+    expect(proposedCommit(files, 'actions/setup-node')).toBe(NEW);
+  });
+
+  it('[SEC-007] two commits, another action’s line, a short commit or files that could not be read give none', () => {
+    // Act
+    const none = [
+      [file([step('+', NEW)]), file([step('+', OTHER)])],
+      [file([step('+', NEW, 'actions/setup-node-x')])],
+      [file([step('+', NEW, 'actions/setup-node/sub')])],
+      [file([step('-', NEW), step(' ', NEW)])],
+      [file([step('+', 'abc1234')])],
+      [file([step('+', `${NEW}0`)])],
+      ...[undefined, { message: 'Not Found' }, [], [null, { filename: 'x' }]],
+    ].map((files) => proposedCommit(files, 'actions/setup-node'));
+    // Assert
+    expect(none).toEqual(none.map(() => undefined));
+    expect(none).toHaveLength(10);
   });
 });

@@ -5,8 +5,9 @@
 Takes the month's package updates in a way a reviewer can check (`NFR-009`, `SEC-007`, D-215,
 [docs/ops/software-factory.md](../../docs/ops/software-factory.md) §2 «Monthly update»). Two commands do it: a
 sorter that lists which newer releases may be taken, and an apply command that writes them in as exact versions and
-prints what the update changed. The AI's scheduled run uses them on the first Monday of a month and opens one pull request,
-which the repository owner merges or closes; a person can run both at any time.
+prints what the update changed. A person can run both at any time. The monthly recipe has the AI's scheduled run
+use them on the first Monday of a month and open one pull request, which the repository owner merges or closes;
+that run starts once the owner says so.
 
 Dependabot proposes the same updates once a month, but its pull requests are not merged as they are: its lock file
 writes a loose version (`^1.2.3`) where the pin check wants an exact one. Dependabot closes its own pull requests
@@ -27,7 +28,9 @@ They live in [updateRules.json](updateRules.json), which a code owner reviews, n
 **How old a release is.** For a package it is the npm registry's date. For a GitHub action it is GitHub's release
 date. A run that may read only this repository cannot ask GitHub about another repository; there, Dependabot's open
 pull request for exactly that version counts instead, because Dependabot waits the same 7 days before it proposes a
-release. A date that can be read always decides. With neither, the age is not known and the release is not taken.
+release. The apply command then reads that pull request's files and takes the action only when the commit
+Dependabot pins is the commit the tag names today. A date that can be read always decides. With neither, the age is
+not known and the release is not taken.
 
 ## How to run
 
@@ -40,7 +43,8 @@ npx vitest run --project tools tools/dependency-update      # the tests
 ```
 
 `NODE_USE_ENV_PROXY=1` is needed only behind a proxy. Both commands read `GITHUB_TOKEN` when it is set and send it to
-GitHub's API only. `--today YYYY-MM-DD` counts the ages to another day.
+GitHub's API only. `--today YYYY-MM-DD` counts the ages to an earlier day; a day later than today is refused,
+because it would make a young release look old.
 
 ### `npm run deps:sort`
 
@@ -51,7 +55,8 @@ GitHub, and prints:
 - **Code that runs**: the image holds the package. The lock file keeps a copy of it in a production install, whether
   the server or the web app names it or another package brings it. `typescript` and the type packages are here for
   that reason.
-- **Build steps and images**: GitHub's actions.
+- **Build steps and images**: GitHub's actions. The container images are not read here: Dependabot proposes their
+  new digests in pull requests of its own, and the Ubuntu image is held.
 - **Held**, **Too young**, **A new major version exists** (information only) and **Not read** (a source that did
   not answer; what it would have said is unknown, never «nothing waits»).
 
@@ -68,7 +73,8 @@ waiting» ([tools/factory](../factory/README.md)).
 3. **Refreshes the lock file** with `npm install --package-lock-only --ignore-scripts`. It never runs `npm dedupe`,
    which would move packages the update did not name. npm is first asked for releases from before the day that
    lies 7 days back (`--before`), so the packages an update brings with it have waited as long as the update
-   itself. When npm finds no such set, the refresh runs once more without that limit, and the command says so.
+   itself. When that refresh fails (most often because a package has no release that old), it runs once more
+   without that limit, and the command says so under npm's own message.
 4. **Prints three lists for the reviewer:**
    - every other lock-file entry the update changed, with its age. After a refresh without the limit, an entry
      younger than 7 days is marked, not refused: npm chose it, and the pull request names it;
@@ -94,11 +100,18 @@ manifests are written, the message names the changed files and the `git checkout
   name must match their plain forms before they are handed on.
 - **A tag with two meanings.** When a repository has both `v1.2.0` and `1.2.0` at different commits, that version
   is not taken.
+- **A tag that moved, where Dependabot shows the age.** The action is taken only when the commit in Dependabot's
+  pull request is the commit the tag names today; a pull request whose files cannot be read counts as no evidence.
+- **A day that makes a release look older.** `--today` later than the clock's day is refused by both commands.
+- **A release offered to nobody yet.** A version newer than the one the registry names as `latest` is refused, and
+  so is every version of a package whose `latest` is not a plain release.
 
 What it does not do: it does not decide whether an update is good. The tests, the screenshots a Next.js update
-gets and the review before the merge do that ([docs/EVALUATOR-GUIDE.md](../../docs/EVALUATOR-GUIDE.md) §5.2). The Dependabot
-evidence for an action rests on a pull request's title, which whoever may write to the repository can edit; the same
-people can change the rule file.
+gets and the review before the merge do that ([docs/EVALUATOR-GUIDE.md](../../docs/EVALUATOR-GUIDE.md) §5.2). Where GitHub's
+release date was read, a tag that was moved after its release is not noticed: the command pins the commit the tag
+names today, as Dependabot does, and the pull request shows that commit to the reviewer. The Dependabot evidence
+for an action rests on a pull request's title and files, which whoever may write to the repository can change; the
+same people can change the rule file.
 
 ## Files
 
@@ -106,8 +119,8 @@ people can change the rule file.
 |---|---|
 | `updateRules.json`, `updateRules.mjs` | The minimum age and the hold list, their reader, and how an age is counted |
 | `versionSteps.mjs` | What a plain version is, and which step may be taken (numbers compared as numbers) |
-| `updateSources.mjs` | The npm registry, git, GitHub's release dates and this repository's open pull requests |
-| `dependabotProposal.mjs` | Dependabot's open pull request for exactly one version |
+| `updateSources.mjs` | The npm registry, git, GitHub's release dates, this repository's open pull requests and their files |
+| `dependabotProposal.mjs` | Dependabot's open pull request for exactly one version, and the commit it pins an action to |
 | `actionPins.mjs` | The actions the workflows pin, and the rewrite of one pin |
 | `updateCandidates.mjs`, `updateClass.mjs` | Which release of one pin may be taken, and the class of a pin |
 | `sortGather.mjs`, `sortCli.mjs` | The sorter: gathering, and the command with its text |
@@ -117,4 +130,4 @@ people can change the rule file.
 | `lockChanges.mjs`, `publishedFiles.mjs`, `packageUsers.mjs` | The three lists: lock-file entries, published files, our files that import the package |
 | `applyReview.mjs`, `applyReport.mjs`, `applyPrintable.mjs` | The lists put together, their text, and text made safe to print |
 | `applyCli.mjs` | `npm run deps:apply`: the order of the steps and the exit code |
-| `test/` | A test file per part; `applyFixture.mjs` is a made-up repository for the command's tests |
+| `test/` | A test file per part; `applyFixture.mjs` and `sortFixture.mjs` are made-up repositories for the two commands' tests |

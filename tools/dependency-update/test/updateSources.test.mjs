@@ -52,17 +52,23 @@ describe('[NFR-009] the sources of the monthly update', () => {
     const sources = realSources({ token: 'job-token', repository: 'hvl/interaktiv', github });
     const time = await sources.releaseTime('actions/setup-node', 'v7.2.0');
     const pulls = await sources.openPulls();
+    await sources.pullFiles(75);
     // Assert
     expect(time).toBe('2026-11-28T10:00:00Z');
     expect(pulls).toEqual([{ number: 75 }]);
     expect(asked).toEqual([
       ['/repos/actions/setup-node/releases/tags/v7.2.0', 'job-token'],
       ['/repos/hvl/interaktiv/pulls', 'job-token'],
+      ['/repos/hvl/interaktiv/pulls/75/files', 'job-token'],
     ]);
   });
 
   it('[NFR-009] without a repository name the pull requests are not read', async () => {
     const sources = realSources({ github: async () => [] });
     await expect(sources.openPulls()).rejects.toThrow(/name on GitHub is not known/);
+    await expect(sources.pullFiles(75)).rejects.toThrow(/name on GitHub is not known/);
+    const named = realSources({ repository: 'hvl/interaktiv', github: async () => [] });
+    for (const number of ['75/../../x', 7.5, -1, undefined])
+      await expect(named.pullFiles(number)).rejects.toThrow(/is not a pull request's number/);
   });
 });

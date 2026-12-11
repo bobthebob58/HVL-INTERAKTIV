@@ -92,26 +92,30 @@ sends it with that week's report.
 The packages the service is built from get newer releases every week. Dependabot proposes them once a month, but
 its pull requests are not merged as they are: its lock file writes a loose version where the pin check wants an exact
 one. The updates are taken with two commands ([tools/dependency-update](../../tools/dependency-update/README.md)), by
-the AI's scheduled run on the first Monday of a month, or by a person at any time.
+a person at any time and, once the owner says so, by the AI's scheduled run on the first Monday of a month.
 
 1. **Sort** (`npm run deps:sort`). For every package and GitHub action the code pins: the newest release that stays
    in the pinned major version and is at least 7 days old. Before version 1 a package may break what uses it in a
    minor version, so a `0.x` package stays in its minor version too. Each is sorted by what it touches: «Tools
    only» (the checks, the tests and the build), «Code that runs» (the image holds it: the server or the web app
-   names it, or another package brings it) or «Build steps and images». The weekly facts carry the same list as
-   «Updates waiting».
+   names it, or another package brings it) or «Build steps and images» (GitHub's actions; new digests of the
+   container images come in Dependabot's own pull requests). The weekly facts carry the same list as «Updates
+   waiting».
    - **How old an action is.** A package's age is the npm registry's date. An action's age is GitHub's release
      date, which a run that may read only this repository cannot ask for. There, Dependabot's open pull request for
-     exactly that version counts instead: Dependabot waits the same 7 days before it proposes a release. A date
+     exactly that version counts instead: Dependabot waits the same 7 days before it proposes a release. The apply
+     command takes the action only when the commit in that pull request is the commit the tag names today. A date
      that can be read always decides, and with neither the release is not taken.
 2. **Apply** (`npm run deps:apply -- <name>@<version> …`). It writes the exact versions, refreshes the lock file and
    the package list (the software bill of materials, SBOM), and runs the pin, lock-file, licence and advisory
    checks. npm is asked for releases that are at least 7 days old, so the packages an update brings with it have
-   waited too; when npm finds no such set, the command says so and marks the young ones. It prints what a reviewer
+   waited too; when that refresh fails, it runs once more without the limit, and the command says so and marks
+   the young ones. It prints what a reviewer
    needs: every other package the update brought with it, with its age; for code
    that runs, which of the package's published files changed; and which of the repository's files use the package,
    whose tests are then run. npm and the checks it starts run without the GitHub token.
-3. **What it refuses:** a new major version, a release younger than 7 days or of unknown age, and the held
+3. **What it refuses:** a new major version, a release younger than 7 days or of unknown age, a version newer than
+   the one the registry names as its latest, a day later than today to count the ages to, and the held
    libraries ([updateRules.json](../../tools/dependency-update/updateRules.json)): the H5P server library, H5P
    Core and the editor, the LTI library and the Ubuntu image. Those change only in a planned step, which needs the owner's
    approval of its plan. A test holds the 7 days equal to Dependabot's own wait.
@@ -123,8 +127,9 @@ the AI's scheduled run on the first Monday of a month, or by a person at any tim
    Dependabot closes its own pull requests when `main` holds the versions.
 6. **When it fails:** an update that needs more than this recipe (a test that fails for more than a one-line reason,
    a page that looks different, a licence the check refuses) is left out and named in the pull request. After two
-   failed fixes for the same error the run stops and says what failed. When the scheduled run did not start, the
-   next weekly report says that the month's pull request is missing.
+   failed fixes for the same error the run stops and says what failed. Nothing in the repository notices a
+   scheduled run that did not start (the account's usage limit can stop one within seconds): when the first
+   Monday of a month brings no pull request, the owner starts the run by hand or runs the two commands.
 
 The run never merges, never changes a setting or a scheduled task, and never changes the rule file. The weekly
 report's run stays read-only: it opens no pull request.

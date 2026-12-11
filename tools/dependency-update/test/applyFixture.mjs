@@ -117,10 +117,15 @@ export function fakeSeams(root, { failing, newLock = NEW_LOCK, output, sources =
     return output ?? 'dist/main.js\nREADME.md\n';
   };
   const fake = {
-    npmTimes: async (name) => ({ time: TIMES[name], versions: Object.keys(TIMES[name] ?? {}) }),
+    npmTimes: async (name) => ({
+      latest: Object.keys(TIMES[name] ?? {}).at(-1),
+      time: TIMES[name],
+      versions: Object.keys(TIMES[name] ?? {}),
+    }),
     releaseTime: async () => '2026-11-20T00:00:00Z',
     gitTagCommits: async () => new Map([['v7.2.0', NEW]]),
     openPulls: async () => [],
+    pullFiles: async () => [],
     ...sources,
   };
   const recorded = Object.fromEntries(

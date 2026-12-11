@@ -62,8 +62,8 @@ export async function refreshLock(runStep, today, minimumAgeDays) {
 export const lockRefreshLine = (way, minimumAgeDays) =>
   way === 'aged'
     ? `Every package npm chose for the lock file is at least ${minimumAgeDays} days old.`
-    : `npm found no set of packages that are all at least ${minimumAgeDays} days old, so the lock file was ` +
-      'refreshed without that limit. The young packages are marked in the list below.';
+    : `The lock refresh held to releases at least ${minimumAgeDays} days old failed (npm's output is above), so ` +
+      'the lock file was refreshed without that limit. The young packages are marked in the list below.';
 
 /**
  * A runner for the steps: no shell, the output shown, the repository as its folder, no token.

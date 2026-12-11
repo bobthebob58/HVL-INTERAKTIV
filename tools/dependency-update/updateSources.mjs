@@ -1,7 +1,7 @@
 /**
  * updateSources — where the sorter and the apply command look (D-215): the npm registry for when each release of a
  * package came out, git for an action's tags, GitHub's API for an action's release date, and this repository's open
- * pull requests for Dependabot's proposals.
+ * pull requests, with the files one of them changes, for Dependabot's proposals.
  *
  * Why: both commands must ask the same places in the same way, and both need this repository's name to list its
  *      pull requests: GitHub's runner gives it in `GITHUB_REPOSITORY`; a person's checkout gives it as the address
@@ -50,7 +50,8 @@ export async function ownRepository({ env = process.env, run = runProgram, folde
  *   repository's name (`ownRepository`), and how to ask GitHub's API.
  * @returns {{ npmTimes: (name: string) => Promise<object>, gitTagCommits: (address: string) => Promise<Map<string,
  *   string>>, releaseTime: (repository: string, tag: string) => Promise<string | undefined>, openPulls: () =>
- *   Promise<unknown> }} The registry, git, an action's release date and this repository's open pull requests.
+ *   Promise<unknown>, pullFiles: (number: number) => Promise<unknown> }} The registry, git, an action's release
+ *   date, this repository's open pull requests and the files one of them changes.
  */
 export const realSources = ({ token, repository, github = githubJson } = {}) => ({
   npmTimes: (name) => npmTimes(name),
@@ -60,5 +61,10 @@ export const realSources = ({ token, repository, github = githubJson } = {}) => 
   openPulls: async () => {
     if (!repository) throw new Error('this repository’s name on GitHub is not known');
     return github(`/repos/${repository}/pulls`, { token });
+  },
+  pullFiles: async (number) => {
+    if (!repository) throw new Error('this repository’s name on GitHub is not known');
+    if (!Number.isInteger(number) || number < 1) throw new Error(`${number} is not a pull request's number`);
+    return github(`/repos/${repository}/pulls/${number}/files`, { token });
   },
 });

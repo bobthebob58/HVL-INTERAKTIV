@@ -1,5 +1,5 @@
 /**
- * Tests how the monthly update's candidates are gathered (D-215) on the real pins with made-up sources: an action's
+ * Tests how the monthly update's candidates are gathered (D-215) on a small repository of fixed pins with made-up sources: an action's
  * release dates are asked newest first and no further once one is old enough, and where a date cannot be read,
  * Dependabot's open pull request for exactly that version stands in for it, asked for at most once.
  *
@@ -7,8 +7,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { gatherUpdates } from '../sortGather.mjs';
+import { sortRepository } from './sortFixture.mjs';
 
-const ROOT = new URL('../../../', import.meta.url);
+const ROOT = sortRepository();
 const TODAY = '2026-12-11';
 const at = (day) => `${day}T00:00:00.000Z`;
 const commit = (digit) => digit.repeat(40);

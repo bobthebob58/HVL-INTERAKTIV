@@ -14,7 +14,8 @@ import { fakeRepository, fakeSeams } from './applyFixture.mjs';
 
 const SEEN = [
   'const e = process.env;',
-  "const seen = ['GITHUB_TOKEN', 'GH_TOKEN', 'GIT_ASKPASS'].filter((name) => e[name] !== undefined);",
+  "const names = ['GITHUB_TOKEN', 'GH_TOKEN', 'GIT_ASKPASS', 'SSH_ASKPASS'];",
+  'const seen = names.filter((name) => e[name] !== undefined);',
   "require('node:fs').writeFileSync('seen.txt', seen.join(',') || 'none');",
 ].join(' ');
 
@@ -22,7 +23,13 @@ describe('[SEC-007] the programs the apply command starts', () => {
   it('[SEC-007] a step runs in the repository and is handed no GitHub token, though the environment holds one', async () => {
     // Act
     const folder = mkdtempSync(join(tmpdir(), 'apply-steps-'));
-    const env = { ...process.env, GITHUB_TOKEN: 'ghs_secret', GH_TOKEN: 'gho_secret', GIT_ASKPASS: '/x' };
+    const secrets = {
+      GITHUB_TOKEN: 'ghs_secret',
+      GH_TOKEN: 'gho_secret',
+      GIT_ASKPASS: '/x',
+      SSH_ASKPASS: '/y',
+    };
+    const env = { ...process.env, ...secrets };
     const code = await runVisible(folder, env)(process.execPath, ['-e', SEEN]);
     // Assert
     expect(code).toBe(0);
@@ -86,7 +93,7 @@ describe('[SEC-007] the lock refresh takes only releases that are old enough', (
     expect(run.calls).toEqual([['npm', ...LOCK_REFRESH, '--before=2026-12-04T00:00:00.000Z']]);
   });
 
-  it('[NFR-009] when no set of old enough releases exists, the refresh runs once more without the limit', async () => {
+  it('[NFR-009] when the refresh held to old enough releases fails, it runs once more without the limit', async () => {
     // Act
     const run = recording([1, 0]);
     const result = await refreshLock(run.runStep, '2026-12-11', 7);
@@ -114,7 +121,7 @@ describe('[SEC-007] the lock refresh takes only releases that are old enough', (
     expect(aged.out.join('\n')).toMatch(/Every package npm chose for the lock file is at least 7 days old\./);
     expect(code).toBe(0);
     expect(young.out.join('\n')).toMatch(
-      /npm found no set of packages that are all at least 7 days old, so the lock file was refreshed without that limit\./,
+      /The lock refresh held to releases at least 7 days old failed \(npm's output is above\), so the lock file was refreshed without that limit\./,
     );
     expect(young.out.join('\n')).not.toMatch(/Every package npm chose/);
   });

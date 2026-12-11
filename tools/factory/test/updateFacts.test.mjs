@@ -8,7 +8,9 @@
 import { describe, expect, it } from 'vitest';
 import { renderReport } from '../factsReport.mjs';
 import { dependabotFact, updateFacts } from '../updateFacts.mjs';
-import { ROOT } from './quietSources.mjs';
+import { sortRepository } from '../../dependency-update/test/sortFixture.mjs';
+
+const ROOT = sortRepository();
 
 const TODAY = '2026-12-11';
 const at = (day) => `${day}T00:00:00.000Z`;

@@ -13,20 +13,22 @@
  *     by a manifest. A name neither pins is refused.
  *   - Refused, each with a sentence that names the package and the rule: a held name, a name asked for twice, a
  *     version that is not newer than the pin, another major version, another minor version of a `0.x` package
- *     (before version 1 that counts as a major version), a version the registry does not list, a release younger
+ *     (before version 1 that counts as a major version), a version the registry does not list, a version newer
+ *     than the registry's `latest` release (or any version when it names no plain one), a release younger
  *     than the minimum age or whose age cannot be read, an action without a tag `v<version>` or `<version>` that
  *     names a full 40-digit commit, and an action whose two tags name different commits. Versions are compared as
  *     numbers (./versionSteps.mjs).
  *   - SECURITY: a date that can be read decides the age. Only for an action whose release date cannot be read does
  *     Dependabot's open pull request for exactly that version count as old enough, since Dependabot waits the same
- *     minimum age before it proposes a release (./dependabotProposal.mjs); the update then carries a sentence that
- *     says so. For an npm package the registry's date is the only evidence.
+ *     minimum age before it proposes a release (./dependabotProposal.mjs), and only when that pull request pins
+ *     the commit the tag names today: a tag moved since Dependabot read it is refused. The update then carries a
+ *     sentence that says so. For an npm package the registry's date is the only evidence.
  *   - Pure: the pins, the registry's and GitHub's answers, the rules and today are passed in; nothing is read here.
  * Collaborators: ./updateRules.mjs (held items, the age count), ./versionSteps.mjs, ./dependabotProposal.mjs,
  *   ./applyPins.mjs (the pins), ./applyAnswers.mjs (the answers), ./applyCli.mjs.
  * Tests: tools/dependency-update/test/applyRequests.test.mjs
  */
-import { dependabotProposal } from './dependabotProposal.mjs';
+import { dependabotEvidence } from './dependabotProposal.mjs';
 import { ageInDays, heldItem } from './updateRules.mjs';
 import { isNewer, sameLine, versionParts } from './versionSteps.mjs';
 
@@ -97,6 +99,14 @@ function checkPackage(name, version, from, context) {
     return { problem: `${name}: the npm registry could not be read, so ${name}@${version} is not taken.` };
   if (!answer.versions.includes(version))
     return { problem: `${name}@${version} is not a version the npm registry lists.` };
+  if (!versionParts(answer.latest))
+    return {
+      problem: `The npm registry names no plain latest release of ${name}, so ${name}@${version} is not taken.`,
+    };
+  if (isNewer(version, answer.latest))
+    return {
+      problem: `${name}@${version} is newer than ${answer.latest}, the release the npm registry names as the latest, so it is not taken.`,
+    };
   const problem = ageProblem(name, version, answer.time[version], context, "the registry's time");
   const pins = context.pins.packages.get(name);
   return problem ? { problem } : { update: { kind: 'package', name, from, to: version, pins } };
@@ -132,7 +142,8 @@ function checkAction(name, version, from, context) {
   const files = [...new Set(context.pins.actions.get(name).flatMap((pin) => pin.files))];
   const update = { kind: 'action', name, from, to: version, commit: found.commit, files };
   const unread = Number.isNaN(ageInDays(published, context.today));
-  const proposal = unread ? dependabotProposal(context.answers.pulls, name, version) : undefined;
+  const proposal = unread ? dependabotEvidence(context.answers, name, version, found) : undefined;
+  if (proposal?.problem) return proposal;
   if (proposal)
     return {
       update,
@@ -169,11 +180,12 @@ function checkOne(text, seen, context) {
  * Checks every request.
  * @param {string[]} texts - The requests as given on the command line.
  * @param {{ pins: object, answers: { npm: Map<string, { time: Record<string, string>, versions: string[] }>,
- *   releases: Map<string, string>, tags: Map<string, Map<string, string>>, pulls?: unknown },
+ *   releases: Map<string, string>, tags: Map<string, Map<string, string>>, pulls?: unknown,
+ *   pullFiles?: Map<number, unknown> },
  *   rules: { minimumAgeDays: number, held: object[] }, today: string }} context - The pins
  *   (applyPins.readRepositoryPins); the answers by package name, the release dates that could be read by
- *   `<action>@<version>`, the tags by action and this repository's open pull requests (none when not read); the rules
- *   and today (`YYYY-MM-DD`).
+ *   `<action>@<version>`, the tags by action, this repository's open pull requests (none when not read) and the
+ *   files of Dependabot's pull requests by number; the rules and today (`YYYY-MM-DD`).
  * @returns {{ updates: object[], problems: string[], notes: string[] }} The updates to make, one sentence per refused
  *   request, and one per action whose age Dependabot's pull request shows.
  */

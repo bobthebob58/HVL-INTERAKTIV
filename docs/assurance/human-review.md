@@ -106,7 +106,9 @@ that depended on test order (`92ca2c5`, `5a5b8c3`), and CI's fresh runner found 
   (D-160). A full-gate step runs here the build, the quick and dependency checks, the small test projects, the
   server tests of the code it changes, its new browser tests and the whole accessibility suite. The whole server
   suite, the whole end-to-end suite and the Docker smoke run on GitHub only, so for those GitHub's run on the pull
-  request is the only run before the merge (D-216).
+  request is the only run before the merge. Two kinds of change run whole here first: one to the shared server
+  test support or a test configuration (the whole server suite), and one to the image or the deploy files (the
+  Docker smoke) (D-216).
 - **GitHub CI:** GitHub runs the committed workflow on fresh runners for every pull request and push to `main`, each
   command once (in five parts at the same time, `npm test` in two halves split by file; D-161), and keeps the result
   and logs under a run ID that anyone with access can check; `main` accepts only a pull request with a green

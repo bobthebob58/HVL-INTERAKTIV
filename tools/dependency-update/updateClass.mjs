@@ -1,7 +1,7 @@
 /**
  * updateClass — the class of an update (D-215): code that runs (a package the image keeps), tools only (a direct
- * pin used only by the checks, the tests and the build), or build steps and images (GitHub's actions and the
- * container images).
+ * pin used only by the checks, the tests and the build), or build steps and images (GitHub's actions; the sorter
+ * reads no container image, whose new digests Dependabot proposes in pull requests of its own).
  *
  * Why: an update of code that runs needs more care than one of a tool: the published files that changed are read,
  *      and the tests of the files that import the package are run (D-215). The class is read from the lock file, so

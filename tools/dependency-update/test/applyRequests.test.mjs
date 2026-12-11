@@ -37,7 +37,11 @@ const PINS = {
     ['actions/setup-node', [{ commit: 'b'.repeat(40), version: '7.1.0', files: ['ci.yml'] }]],
   ]),
 };
-const times = (entries) => ({ time: Object.fromEntries(entries), versions: entries.map(([v]) => v) });
+const times = (entries, latest = entries.at(-1)[0]) => ({
+  latest,
+  time: Object.fromEntries(entries),
+  versions: entries.map(([v]) => v),
+});
 const ANSWERS = {
   npm: new Map([
     [
@@ -143,6 +147,21 @@ describe('[NFR-009] checking the requests', () => {
     expect(check(['@fastify/busboy@3.2.9']).problems[0]).toMatch(/is not a version the npm registry lists/);
     expect(check(['@fastify/busboy@3.2.7'], unread).problems[0]).toMatch(/could not be read/);
     expect(check(['zod@4.2.0', 'zod@4.2.0']).problems[0]).toMatch(/zod is requested more than once/);
+  });
+
+  it('[SEC-007] a version above the registry’s latest release, or a registry that names no plain one, is refused', () => {
+    // Act
+    const zod = ANSWERS.npm.get('zod');
+    const latest = (version) => ({ ...ANSWERS, npm: new Map([['zod', { ...zod, latest: version }]]) });
+    // Assert
+    expect(check(['zod@4.2.0'], latest('4.2.0')).problems).toEqual([]);
+    expect(check(['zod@4.2.0'], latest('4.1.9')).problems).toEqual([
+      'zod@4.2.0 is newer than 4.1.9, the release the npm registry names as the latest, so it is not taken.',
+    ]);
+    for (const none of [null, '5.0.0-beta.1'])
+      expect(check(['zod@4.2.0'], latest(none)).problems).toEqual([
+        'The npm registry names no plain latest release of zod, so zod@4.2.0 is not taken.',
+      ]);
   });
 
   it('[SEC-007] an action needs a tag that exists and a release whose age can be read', () => {

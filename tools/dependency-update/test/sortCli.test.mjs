@@ -1,13 +1,14 @@
 /**
- * Tests the sorter (`npm run deps:sort`, D-215) on the real pins with made-up sources: each candidate in its class,
+ * Tests the sorter (`npm run deps:sort`, D-215) on a small repository of fixed pins with made-up sources: each candidate in its class,
  * the held, too young, new major and unread lists, as text and as the JSON document the apply step is fed from.
  *
  * Spec: NFR-009, SEC-007
  */
 import { describe, expect, it } from 'vitest';
 import { renderSort, runSort } from '../sortCli.mjs';
+import { sortRepository } from './sortFixture.mjs';
 
-const ROOT = new URL('../../../', import.meta.url);
+const ROOT = sortRepository();
 const TODAY = '2026-12-11';
 const at = (day) => `${day}T00:00:00.000Z`;
 const commit = (digit) => digit.repeat(40);
@@ -153,6 +154,18 @@ describe('[NFR-009] the sorter', () => {
       expect(errors.join('')).toMatch(/--today must be a day written as YYYY-MM-DD/);
     },
   );
+
+  it('[SEC-007] a --today later than the clock’s day is refused, so a release cannot be made to look older', async () => {
+    // Arrange
+    const errors = [];
+    const [write, warn] = [() => {}, (text) => errors.push(text)];
+    const clock = () => new Date('2026-12-11T09:00:00Z');
+    // Act
+    const exitCode = await runSort(['--today', '2026-12-12'], { root: ROOT, sources, write, warn, clock });
+    // Assert
+    expect(exitCode).toBe(2);
+    expect(errors.join('')).toMatch(/--today 2026-12-12 is later than today \(2026-12-11\)/);
+  });
 
   it('[SEC-007] a candidate shown by Dependabot’s pull request names it and the wait it keeps', () => {
     // Act

@@ -10349,21 +10349,24 @@ loading of one spec per session are kept.
      the package, so it counts as a major one. It sorts each into one of three classes: **tools only** (used by
      the checks, the tests and the build, never in the image), **code that runs** (a package the image holds:
      the lock file keeps a copy of it in a production install, whether the server or the web app names it or
-     another package brings it) and **build steps and images** (GitHub's actions and the container images). The
+     another package brings it) and **build steps and images** (GitHub's actions; the sorter reads no container
+     image, whose new digests Dependabot proposes in pull requests of its own). The
      weekly facts gain a section «Updates waiting» from the same code, with Dependabot's open pull requests.
      **An action's age** is GitHub's release date. A run that may read only this repository cannot ask for it;
      there, Dependabot's open pull request for exactly that version counts instead, because Dependabot keeps the
-     same wait. A date that can be read always decides. With neither, the release is not taken.
+     same wait; the apply command then takes the action only when the commit that pull request pins is the
+     commit the tag names today. A date that can be read always decides. With neither, the release is not taken.
   3. **An apply command** (`npm run deps:apply -- <name>@<version> …`) writes the exact version into every
      manifest that pins the package, refreshes the lock file without running install scripts and without
      `npm dedupe` (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. The
      refresh asks npm for releases from before the day that lies 7 days back (`--before`), so the packages an
-     update brings with it have waited as long as the update itself; when npm finds no such set, the refresh
+     update brings with it have waited as long as the update itself; when that refresh fails, it
      runs once more without the limit and the command says so. It
      prints what a reviewer needs: every other lock-file entry the update changed, with its age; for code that
      runs, the published files that differ between the two versions; and the repository's own files that import
      the package, whose tests are the ones to run. It refuses a major version (for `0.x`, a minor version), a
-     version range, a release younger than 7 days or of unknown age, and a held package. npm and the checks it
+     version range, a release younger than 7 days or of unknown age, a version newer than the registry's
+     `latest`, a `--today` later than the clock's day, and a held package. npm and the checks it
      starts run without the GitHub token, which goes to GitHub's API only.
   4. **The recipe.** On the first Monday of a month the AI's scheduled run sorts, applies, runs the check D-216
      describes and opens one pull request, «Månadleg oppdatering YYYY-MM» (monthly update). The owner's merge
@@ -10386,16 +10389,21 @@ loading of one spec per session are kept.
   package (twelve runs of GitHub's check for one month's updates).
 - **Consequences:** the monthly pull request is opened under the owner's account, like every pull request of the
   AI (D-185), so «never merges» rests on the standing rules and on the owner's click. A package that an update
-  brings with it is held to the same 7 days whenever npm can find such a set (for December's two storage
-  packages that left 3 brought-along entries where an unlimited refresh chose 18, each 1 to 6 days old). When
-  npm cannot, the young package is named in the pull request, not refused: holding it back would take an
-  override per package. A scheduled run that starts when the account's usage limit
-  is reached fails at once; the weekly report therefore says whether the month's pull request exists.
+  brings with it is held to the same 7 days whenever npm's refresh with that limit passes (for December's two
+  storage packages that left 3 brought-along entries where an unlimited refresh chose 18, each 1 to 6 days old).
+  When it fails, for whatever reason npm prints, the young package is named in the pull request, not refused:
+  holding it back would take an override per package. A scheduled run that starts when the account's usage limit
+  is reached fails at once, and nothing in the repository notices: the owner looks for the month's pull request,
+  and the weekly report's private instructions are changed, with the owner's go-ahead after this step is merged,
+  to say whether it exists.
   `typescript` and the type packages count as code that runs, because another package names them as a peer and
   the image keeps them: the printed lists get longer, and the class cannot drift from what the image holds.
-  The Dependabot evidence for an action rests on a pull request's title, which whoever may write to the
-  repository can edit; the same people can change the rule file, and the update still waits for the owner's
-  merge. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub's
+  The Dependabot evidence for an action rests on a pull request's title and files, which whoever may write to
+  the repository can change; the same people can change the rule file, and the update still waits for the owner's
+  merge. That evidence is tied to one commit: the pull request must pin the commit the tag names on the day of
+  the update. Where GitHub's release date is read instead, a tag moved after its release is not noticed; the
+  command pins the commit the tag names that day, as Dependabot does, and the pull request shows it (a review
+  finding of this step, like the refusal of a later `--today` and the `latest` bound in the apply command). An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub's
   release date cannot be read.
 - **Test:** `[NFR-009]` and `[SEC-007]` in `tools/dependency-update/test/` (the candidates with fixed dates, the
   classes, the refusals, the lock-file comparison, the rule file against `dependabot.yml`) and in

@@ -131,6 +131,21 @@ describe('[NFR-009] the apply command', () => {
     expect(await main([], seams(root).seams)).toBe(1);
   });
 
+  it('[SEC-007] a --today later than the clock’s day is refused, so a release cannot be made to look older', async () => {
+    // Act
+    const root = fakeRepository();
+    const run = seams(root, { now: () => new Date('2026-12-05T23:00:00Z') });
+    const code = await main(['--today', '2026-12-06', '@fastify/busboy@3.2.7'], run.seams);
+    const sameDay = seams(root, { now: () => new Date('2026-12-08T00:30:00Z') });
+    // Assert
+    expect(code).toBe(1);
+    expect(run.err.join('\n')).toMatch(/--today 2026-12-06 is later than today \(2026-12-05\)/);
+    expect([run.asked, run.calls]).toEqual([[], []]);
+    expect(await main(['--dry-run', '--today', '2026-12-08', '@fastify/busboy@3.2.7'], sameDay.seams)).toBe(
+      0,
+    );
+  });
+
   it('[NFR-009] without --today the ages are counted to the clock’s day', async () => {
     // Act
     const root = fakeRepository();

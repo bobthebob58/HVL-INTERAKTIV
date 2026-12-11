@@ -18,6 +18,7 @@
  *   - SECURITY: every printed line passes through printable (./applyPrintable.mjs), since it can hold text from
  *     npm, the lock file, GitHub or the command line.
  *   - The day ages are counted to is `--today`, which must be a day the calendar has, or else the clock's day (UTC).
+ *     SECURITY: a `--today` later than the clock's day is refused, since it would make a young release look old.
  *   - The list of files is headed «Would write:» with `--dry-run`, which writes and runs nothing, and «Writes:»
  *     otherwise. When the lock refresh fails after the manifests are written, the message names the written files
  *     and the `git checkout -- …` that undoes them.
@@ -61,6 +62,10 @@ function readOptions(argv, now) {
   }
   if (!isDay(options.today))
     return { problem: 'The day after --today must be a day the calendar has, written YYYY-MM-DD.' };
+  // SECURITY: a later day would make every release look older and move the lock refresh's limit forward.
+  const clockDay = now.toISOString().slice(0, 10);
+  if (options.today > clockDay)
+    return { problem: `--today ${options.today} is later than today (${clockDay}), so it is refused.` };
   if (options.requests.length === 0)
     return { problem: 'Name at least one update: npm run deps:apply -- <name>@<version> …' };
   return options;
@@ -78,8 +83,8 @@ async function commandSources(root, token) {
  * @param {string[]} argv - The arguments after the script.
  * @param {object} [seams] - Replaceable parts, for the tests.
  * @param {string} [seams.root] - The repository's root folder.
- * @param {{ npmTimes: Function, gitTagCommits: Function, releaseTime: Function, openPulls: Function }}
- *   [seams.sources] - Where the registry's and GitHub's answers come from (updateSources.realSources).
+ * @param {{ npmTimes: Function, gitTagCommits: Function, releaseTime: Function, openPulls: Function, pullFiles:
+ *   Function }} [seams.sources] - Where the registry's and GitHub's answers come from (updateSources.realSources).
  * @param {(program: string, args: string[]) => Promise<number>} [seams.runStep] - Runs a step, its output shown.
  * @param {(program: string, args: string[]) => Promise<string>} [seams.runOutput] - Runs npm for its output.
  * @param {(line: string) => void} [seams.print] - Writes a line to standard output.

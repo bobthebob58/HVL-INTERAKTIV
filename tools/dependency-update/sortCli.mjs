@@ -10,7 +10,8 @@
  *   - Options: `--json`, `--today YYYY-MM-DD` (default: today in UTC). Anything else is refused with exit code 2.
  *   - Reads only: it changes no file and installs nothing. Exit code 0 when the list is printed, 1 when the rules,
  *     a manifest or the lock file cannot be read.
- *   - `--today` must be a day the calendar has (./updateRules.mjs `isDay`): `2026-02-30` is refused.
+ *   - `--today` must be a day the calendar has (./updateRules.mjs `isDay`): `2026-02-30` is refused. SECURITY: a
+ *     day later than the clock's day (UTC) is refused too, since it would make a young release look old.
  *   - SECURITY: the token (`GITHUB_TOKEN`, else `GH_TOKEN`) is handed to ./updateSources.mjs, which sends it to
  *     GitHub's API only; npm and git get none. This repository's name comes from `ownRepository`, for the list of
  *     its open pull requests.
@@ -118,9 +119,15 @@ export async function runSort(
     warn(`deps:sort: ${error.message}. The options are --json and --today YYYY-MM-DD.\n`);
     return 2;
   }
-  const today = values.today ?? clock().toISOString().slice(0, 10);
+  const clockDay = clock().toISOString().slice(0, 10);
+  const today = values.today ?? clockDay;
   if (!isDay(today)) {
     warn('deps:sort: --today must be a day written as YYYY-MM-DD.\n');
+    return 2;
+  }
+  // SECURITY: a later day would make every release look older than it is.
+  if (today > clockDay) {
+    warn(`deps:sort: --today ${today} is later than today (${clockDay}), so it is refused.\n`);
     return 2;
   }
   try {
