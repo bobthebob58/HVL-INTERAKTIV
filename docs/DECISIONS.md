@@ -10222,6 +10222,12 @@ loading of one spec per session are kept.
      reads the other source folders. The lint settings file is split so that it keeps the 200-line rule: the bans
      it applies sit in `tools/lint-config/restrictedSyntax.mjs`, a folder the code owners file covers as it covers
      the other checks (DOC-001, DOC-007).
+  - **Deviation from D-160:** steps 99 to 101 share one pull request and one full gate, by the owner's decision of
+    2026-12-10 (the approved plan), as steps 69 to 73 did: step 99 changes checks, step 101 changes a workflow,
+    and step 100 changes tests only. By the owner's decision of 2026-12-11, two parts of that gate were left to
+    GitHub's run to shorten the wait: a second run of the whole end-to-end suite, after four of its test files
+    got a repaired wait and passed alone, and the Docker smoke, since the steps change nothing in the image, the
+    deploy files or the packages.
 - **Rejected:** a written exemption for the settings files and `deploy/` (all ten already carry a header, and one
   file over the limit is cheaper to split than a rule with an exception is to remember); a non-empty test per app
   (three tests to keep alike, and the H5P theme's texts would still be unread); tightening the accessibility

@@ -19436,6 +19436,14 @@ reads the other source folders. The lint settings file is split so that it keeps
 it applies sit in <code>tools/lint-config/restrictedSyntax.mjs</code>, a folder the code owners file covers as it covers
 the other checks (DOC-001, DOC-007).</li>
 </ol>
+<ul>
+<li><strong>Deviation from D-160:</strong> steps 99 to 101 share one pull request and one full gate, by the owner&#39;s decision of
+2026-12-10 (the approved plan), as steps 69 to 73 did: step 99 changes checks, step 101 changes a workflow,
+and step 100 changes tests only. By the owner&#39;s decision of 2026-12-11, two parts of that gate were left to
+GitHub&#39;s run to shorten the wait: a second run of the whole end-to-end suite, after four of its test files
+got a repaired wait and passed alone, and the Docker smoke, since the steps change nothing in the image, the
+deploy files or the packages.</li>
+</ul>
 </li>
 <li><strong>Rejected:</strong> a written exemption for the settings files and <code>deploy/</code> (all ten already carry a header, and one
 file over the limit is cheaper to split than a rule with an exception is to remember); a non-empty test per app
