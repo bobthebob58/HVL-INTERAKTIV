@@ -1,0 +1,35 @@
+{
+  "minimumAgeDays": 7,
+  "held": [
+    {
+      "name": "@lumieducation/h5p-server",
+      "kind": "npm",
+      "decision": "D-003",
+      "why": "The H5P engine; the service carries its own protections around this exact version."
+    },
+    {
+      "name": "ltijs",
+      "kind": "npm",
+      "decision": "D-005",
+      "why": "The LTI library; the launch checks the service adds are written against this exact version."
+    },
+    {
+      "name": "H5P Core",
+      "kind": "upstream",
+      "decision": "D-022",
+      "why": "The player's files, fetched by tag and commit; the theme and the tests follow this version."
+    },
+    {
+      "name": "H5P editor",
+      "kind": "upstream",
+      "decision": "D-022",
+      "why": "The editor's files, fetched from one reviewed commit."
+    },
+    {
+      "name": "ubuntu",
+      "kind": "image",
+      "decision": "D-148",
+      "why": "The image's operating system version names the Chromium build the image copies."
+    }
+  ]
+}

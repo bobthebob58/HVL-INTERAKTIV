@@ -33,6 +33,7 @@
 # The check tools
 /tools/a11y-report/ @bobthebob58
 /tools/dependency-check/ @bobthebob58
+/tools/dependency-update/ @bobthebob58
 /tools/deploy-check/ @bobthebob58
 /tools/doc-lint/ @bobthebob58
 /tools/factory/ @bobthebob58

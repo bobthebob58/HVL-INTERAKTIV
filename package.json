@@ -63,6 +63,8 @@
     "load:smoke": "node tools/load/runLoad.mjs --profile smoke",
     "load:full": "node tools/load/runLoad.mjs --profile full",
     "deploy:check": "node tools/deploy-check/checkDeployFiles.mjs",
+    "deps:sort": "node tools/dependency-update/sortCli.mjs",
+    "deps:apply": "node tools/dependency-update/applyCli.mjs",
     "factory:weekly": "node tools/factory/weeklyCli.mjs",
     "factory:monthly": "node tools/factory/monthlyCli.mjs",
     "ticket:check": "node tools/ticket-check/cli.mjs",
