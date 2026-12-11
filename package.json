@@ -84,7 +84,7 @@
     "jose": "6.2.19",
     "lint-staged": "17.6.3",
     "oauth2-mock-server": "9.3.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "stylelint": "17.16.0",
     "typedoc": "0.28.20",
     "typescript": "6.0.3",
