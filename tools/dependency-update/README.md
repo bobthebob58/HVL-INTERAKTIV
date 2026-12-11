@@ -66,10 +66,12 @@ waiting» ([tools/factory](../factory/README.md)).
 2. **Writes** the exact version into every manifest that pins the package, and the commit and version of an action
    into every workflow that uses it.
 3. **Refreshes the lock file** with `npm install --package-lock-only --ignore-scripts`. It never runs `npm dedupe`,
-   which would move packages the update did not name.
+   which would move packages the update did not name. npm is first asked for releases from before the day that
+   lies 7 days back (`--before`), so the packages an update brings with it have waited as long as the update
+   itself. When npm finds no such set, the refresh runs once more without that limit, and the command says so.
 4. **Prints three lists for the reviewer:**
-   - every other lock-file entry the update changed, with its age. One that is younger than 7 days is marked, not
-     refused: npm chose it, and the pull request names it;
+   - every other lock-file entry the update changed, with its age. After a refresh without the limit, an entry
+     younger than 7 days is marked, not refused: npm chose it, and the pull request names it;
    - for code that runs, the package's published files that differ between the two versions, split into code the
      service runs and other files (licences, read-me files, type declarations, source maps). A file is «other»
      only by its name and ending; anything else counts as running code. When the list cannot be read, the update

@@ -10356,7 +10356,10 @@ loading of one spec per session are kept.
      same wait. A date that can be read always decides. With neither, the release is not taken.
   3. **An apply command** (`npm run deps:apply -- <name>@<version> …`) writes the exact version into every
      manifest that pins the package, refreshes the lock file without running install scripts and without
-     `npm dedupe` (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. It
+     `npm dedupe` (D-159), regenerates the SBOM, and runs the pin, lock-file, licence and advisory checks. The
+     refresh asks npm for releases from before the day that lies 7 days back (`--before`), so the packages an
+     update brings with it have waited as long as the update itself; when npm finds no such set, the refresh
+     runs once more without the limit and the command says so. It
      prints what a reviewer needs: every other lock-file entry the update changed, with its age; for code that
      runs, the published files that differ between the two versions; and the repository's own files that import
      the package, whose tests are the ones to run. It refuses a major version (for `0.x`, a minor version), a
@@ -10383,8 +10386,10 @@ loading of one spec per session are kept.
   package (twelve runs of GitHub's check for one month's updates).
 - **Consequences:** the monthly pull request is opened under the owner's account, like every pull request of the
   AI (D-185), so «never merges» rests on the standing rules and on the owner's click. A package that an update
-  brings with it and that is younger than 7 days is named in the pull request, not refused: npm chooses it, and
-  holding it back would take an override per package. A scheduled run that starts when the account's usage limit
+  brings with it is held to the same 7 days whenever npm can find such a set (for December's two storage
+  packages that left 3 brought-along entries where an unlimited refresh chose 18, each 1 to 6 days old). When
+  npm cannot, the young package is named in the pull request, not refused: holding it back would take an
+  override per package. A scheduled run that starts when the account's usage limit
   is reached fails at once; the weekly report therefore says whether the month's pull request exists.
   `typescript` and the type packages count as code that runs, because another package names them as a peer and
   the image keeps them: the printed lists get longer, and the class cannot drift from what the image holds.

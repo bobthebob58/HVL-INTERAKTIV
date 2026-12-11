@@ -11,6 +11,10 @@
  *     `GIT_ASKPASS` and `SSH_ASKPASS`.
  *   - SECURITY: the lock file is refreshed with `npm install --package-lock-only --ignore-scripts`, so no install
  *     script runs, and never with `npm dedupe` (D-159).
+ *   - SECURITY: the refresh first asks npm for releases from before the day that is the minimum age back
+ *     (`--before`), so the packages an update brings with it have waited as long as the update itself (D-163).
+ *     Only when npm finds no such set does it run once more without the limit, and the result says which way it
+ *     went; the command then marks each young package.
  *   - The checks run in order (`npm ci`, `npm run sbom`, `check:pins`, `check:lockfile`, `check:licences`,
  *     `check:audit`, and `check:workflows` when an action changed) and stop at the first that fails.
  * Collaborators: tools/factory/factorySources.mjs (gitEnvironment), ./applyCli.mjs, npm.
@@ -23,6 +27,43 @@ import { gitEnvironment } from '../factory/factorySources.mjs';
 export const LOCK_REFRESH = ['install', '--package-lock-only', '--ignore-scripts'];
 
 const CHECK_NAMES = ['pins', 'lockfile', 'licences', 'audit'];
+const DAY_MS = 86_400_000;
+
+/**
+ * The lock refresh's arguments with the age limit.
+ * @param {string} today - Today, `YYYY-MM-DD`.
+ * @param {number} minimumAgeDays - How old a release must be, in whole days.
+ * @returns {string[]} LOCK_REFRESH and `--before=` the start of the day that many days back (UTC).
+ */
+export function lockRefreshArguments(today, minimumAgeDays) {
+  const limit = new Date(Date.parse(`${today}T00:00:00.000Z`) - minimumAgeDays * DAY_MS).toISOString();
+  return [...LOCK_REFRESH, `--before=${limit}`];
+}
+
+/**
+ * Refreshes the lock file, with the age limit when npm can keep it.
+ * @param {(program: string, args: string[]) => Promise<number>} runStep - Runs one step (runVisible).
+ * @param {string} today - Today, `YYYY-MM-DD`.
+ * @param {number} minimumAgeDays - How old a release must be, in whole days.
+ * @returns {Promise<'aged' | 'any age' | undefined>} `aged` when every chosen release is old enough, `any age` when
+ *   the refresh passed only without the limit, none when it failed both ways.
+ */
+export async function refreshLock(runStep, today, minimumAgeDays) {
+  if ((await runStep('npm', lockRefreshArguments(today, minimumAgeDays))) === 0) return 'aged';
+  return (await runStep('npm', LOCK_REFRESH)) === 0 ? 'any age' : undefined;
+}
+
+/**
+ * What to say about the way the lock file was refreshed.
+ * @param {'aged' | 'any age'} way - What refreshLock returned.
+ * @param {number} minimumAgeDays - How old a release must be, in whole days.
+ * @returns {string} One line for the reviewer.
+ */
+export const lockRefreshLine = (way, minimumAgeDays) =>
+  way === 'aged'
+    ? `Every package npm chose for the lock file is at least ${minimumAgeDays} days old.`
+    : `npm found no set of packages that are all at least ${minimumAgeDays} days old, so the lock file was ` +
+      'refreshed without that limit. The young packages are marked in the list below.';
 
 /**
  * A runner for the steps: no shell, the output shown, the repository as its folder, no token.

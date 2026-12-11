@@ -106,7 +106,9 @@ the AI's scheduled run on the first Monday of a month, or by a person at any tim
      that can be read always decides, and with neither the release is not taken.
 2. **Apply** (`npm run deps:apply -- <name>@<version> …`). It writes the exact versions, refreshes the lock file and
    the package list (the software bill of materials, SBOM), and runs the pin, lock-file, licence and advisory
-   checks. It prints what a reviewer needs: every other package the update brought with it, with its age; for code
+   checks. npm is asked for releases that are at least 7 days old, so the packages an update brings with it have
+   waited too; when npm finds no such set, the command says so and marks the young ones. It prints what a reviewer
+   needs: every other package the update brought with it, with its age; for code
    that runs, which of the package's published files changed; and which of the repository's files use the package,
    whose tests are then run. npm and the checks it starts run without the GitHub token.
 3. **What it refuses:** a new major version, a release younger than 7 days or of unknown age, and the held

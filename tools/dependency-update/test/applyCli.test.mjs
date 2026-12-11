@@ -54,7 +54,7 @@ describe('[NFR-009] the apply command', () => {
     // Assert
     expect(code).toBe(0);
     expect(run.calls).toEqual([
-      ['npm', 'install', '--package-lock-only', '--ignore-scripts'],
+      ['npm', 'install', '--package-lock-only', '--ignore-scripts', '--before=2026-12-04T00:00:00.000Z'],
       ['npm', 'diff', '--diff=@fastify/busboy@3.2.6', '--diff=@fastify/busboy@3.2.7', '--diff-name-only'],
       ['npm', 'ci'],
       ['npm', 'run', 'sbom'],

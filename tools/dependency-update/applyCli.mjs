@@ -42,7 +42,7 @@ import { printable } from './applyPrintable.mjs';
 import { plannedWriteLines } from './applyReport.mjs';
 import { checkRequests } from './applyRequests.mjs';
 import { reviewLines } from './applyReview.mjs';
-import { LOCK_REFRESH, lockRefreshFailure, runChecks, runVisible } from './applySteps.mjs';
+import { lockRefreshFailure, lockRefreshLine, refreshLock, runChecks, runVisible } from './applySteps.mjs';
 import { npmDiffRunner } from './publishedFiles.mjs';
 import { isDay, readUpdateRules } from './updateRules.mjs';
 import { ownRepository, realSources } from './updateSources.mjs';
@@ -114,8 +114,9 @@ export async function main(argv, seams = {}) {
   writePlanned(root, writes);
   say(`Wrote ${writes.map((write) => write.file).join(', ')}.`);
   if (packages.length > 0) {
-    if ((await runStep('npm', LOCK_REFRESH)) !== 0)
-      return (lockRefreshFailure(writes.map((write) => write.file)).forEach(fail), 1);
+    const way = await refreshLock(runStep, options.today, rules.minimumAgeDays);
+    if (!way) return (lockRefreshFailure(writes.map((write) => write.file)).forEach(fail), 1);
+    say(lockRefreshLine(way, rules.minimumAgeDays));
     const review = { before, after: readLock(root), root, today: options.today, rules, sources, runOutput };
     (await reviewLines(packages, review)).forEach(say);
   }

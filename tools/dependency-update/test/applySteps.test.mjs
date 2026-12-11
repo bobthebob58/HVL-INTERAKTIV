@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main } from '../applyCli.mjs';
-import { runVisible } from '../applySteps.mjs';
+import { LOCK_REFRESH, lockRefreshArguments, refreshLock, runVisible } from '../applySteps.mjs';
 import { fakeRepository, fakeSeams } from './applyFixture.mjs';
 
 const SEEN = [
@@ -55,6 +55,67 @@ describe('[NFR-009] what a real run says', () => {
     );
     expect(text).toMatch(/These files are changed: apps\/server\/package\.json\./);
     expect(text).toMatch(/Undo them with: git checkout -- apps\/server\/package\.json package-lock\.json/);
-    expect(run.calls).toEqual([['npm', 'install', '--package-lock-only', '--ignore-scripts']]);
+    expect(run.calls).toEqual([
+      ['npm', 'install', '--package-lock-only', '--ignore-scripts', '--before=2026-12-04T00:00:00.000Z'],
+      ['npm', 'install', '--package-lock-only', '--ignore-scripts'],
+    ]);
+  });
+});
+
+describe('[SEC-007] the lock refresh takes only releases that are old enough', () => {
+  const recording = (codes) => {
+    const calls = [];
+    return { calls, runStep: async (program, args) => (calls.push([program, ...args]), codes.shift()) };
+  };
+
+  it('[SEC-007] npm is asked for releases from before the day that is the minimum age back', () => {
+    expect(lockRefreshArguments('2026-12-11', 7)).toEqual([
+      ...LOCK_REFRESH,
+      '--before=2026-12-04T00:00:00.000Z',
+    ]);
+    expect(lockRefreshArguments('2027-01-04', 7)).toEqual([
+      ...LOCK_REFRESH,
+      '--before=2026-12-28T00:00:00.000Z',
+    ]);
+    expect(LOCK_REFRESH).toEqual(['install', '--package-lock-only', '--ignore-scripts']);
+  });
+
+  it('[SEC-007] a refresh that passes with the age limit is not repeated without it', async () => {
+    const run = recording([0]);
+    expect(await refreshLock(run.runStep, '2026-12-11', 7)).toBe('aged');
+    expect(run.calls).toEqual([['npm', ...LOCK_REFRESH, '--before=2026-12-04T00:00:00.000Z']]);
+  });
+
+  it('[NFR-009] when no set of old enough releases exists, the refresh runs once more without the limit', async () => {
+    // Act
+    const run = recording([1, 0]);
+    const result = await refreshLock(run.runStep, '2026-12-11', 7);
+    const both = recording([1, 1]);
+    // Assert
+    expect(result).toBe('any age');
+    expect(run.calls).toEqual([
+      ['npm', ...LOCK_REFRESH, '--before=2026-12-04T00:00:00.000Z'],
+      ['npm', ...LOCK_REFRESH],
+    ]);
+    expect(await refreshLock(both.runStep, '2026-12-11', 7)).toBeUndefined();
+  });
+
+  it('[NFR-009] the command says which way the lock file was refreshed', async () => {
+    // Act
+    const aged = fakeSeams(fakeRepository());
+    await main(['--no-install', '--today', '2026-12-11', '@fastify/busboy@3.2.7'], aged.seams);
+    const root = fakeRepository();
+    const young = fakeSeams(root);
+    const plain = young.seams.runStep;
+    young.seams.runStep = async (program, args) =>
+      args.some((arg) => arg.startsWith('--before=')) ? 1 : plain(program, args);
+    const code = await main(['--no-install', '--today', '2026-12-11', '@fastify/busboy@3.2.7'], young.seams);
+    // Assert
+    expect(aged.out.join('\n')).toMatch(/Every package npm chose for the lock file is at least 7 days old\./);
+    expect(code).toBe(0);
+    expect(young.out.join('\n')).toMatch(
+      /npm found no set of packages that are all at least 7 days old, so the lock file was refreshed without that limit\./,
+    );
+    expect(young.out.join('\n')).not.toMatch(/Every package npm chose/);
   });
 });
