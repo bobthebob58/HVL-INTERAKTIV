@@ -14,7 +14,7 @@
  *   - Prints one JSON line (counts and kernel fields only, no paths or command lines); exit code 0 only when there is
  *     at least one renderer and every renderer is in its own PID namespace with an extra seccomp filter.
  * Collaborators: apps/server/src/learningDesign/mappe/pdf/SharedChromium.ts, ./smokeChecks.sh
- *   (`check_sandbox_processes`), playwright-core 1.65.1.
+ *   (`check_sandbox_processes`), playwright-core 1.65.2.
  * Tests: it is a check of the smoke test (./dockerSmoke.sh); its two outcomes can be checked by hand with the
  *   sandbox on and off (D-110).
  */
