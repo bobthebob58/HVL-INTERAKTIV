@@ -1,8 +1,9 @@
 /**
  * Tests for the token generator: deterministic output, committed files in step with tokens.json, `--check` drift
- * detection, refusal of malformed tokens, forced colours and the complete H5P Daylight mapping.
+ * detection, refusal of malformed tokens, forced colours, the complete H5P Daylight mapping and the smallest line
+ * heights.
  *
- * Spec: UD-001, UD-011, UD-012
+ * Spec: UD-001, UD-002, UD-011, UD-012
  */
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -153,5 +154,14 @@ describe('the generated CSS', () => {
     // Assert
     expect(themed.length).toBeGreaterThan(30);
     expect(themed.filter((name) => !mapped.has(name!))).toEqual([]);
+  });
+});
+
+describe('[UD-002] line heights', () => {
+  it('[UD-002] body and H5P line heights are at least 1.5', () => {
+    const { lineHeight } = readTokens() as Tokens;
+    const value = (name: string) => Number((lineHeight?.[name] as { value?: string } | undefined)?.value);
+    expect(value('body')).toBeGreaterThanOrEqual(1.5);
+    expect(value('h5p')).toBeGreaterThanOrEqual(1.5);
   });
 });

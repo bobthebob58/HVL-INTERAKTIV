@@ -12,7 +12,7 @@
 |---|---|
 | Product | HVL Interaktiv: the web app, the server-rendered pages, the Canvas views and the ten H5P content types with the HVL theme |
 | Standard | WCAG 2.2, Level A and AA: 56 success criteria (4.1.1 *Parsing* included for WCAG 2.1 and EN 301 549) |
-| Last automated run | 2026-12-10, commit `21a298fe8030` (clean): 726 passed, 0 failed, 0 skipped (appendix A) |
+| Last automated run | 2026-12-11, commit `3acdb967c2e6` (clean): 726 passed, 0 failed, 0 skipped (appendix A) |
 | Manual results | none recorded yet (*not yet tested by HVL*) |
 | Automated tools | axe-core 4.14.1 with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`; Playwright in Chromium (D-079) |
 
@@ -417,7 +417,7 @@ Level AA · since WCAG 2.0 · [Understanding 1.4.3](https://www.w3.org/WAI/WCAG2
 
 **Automated evidence (generated):**
 
-- axe [`color-contrast`](https://dequeuniversity.com/rules/axe/4.14/color-contrast). Views: every page and frame the axe suites scan (284 scans). Last run: serious or critical: `color-contrast` (serious): 2 elements in 2 scans; lower impact: none; left to review by hand: `color-contrast` (serious): 1991 elements in 206 scans.
+- axe [`color-contrast`](https://dequeuniversity.com/rules/axe/4.14/color-contrast). Views: every page and frame the axe suites scan (284 scans). Last run: serious or critical: `color-contrast` (serious): 2 elements in 2 scans; lower impact: none; left to review by hand: `color-contrast` (serious): 1990 elements in 205 scans.
 - `UD-001`: Every foreground and background pairing of the design tokens is computed (≥ 4.5 : 1 for text, 3 : 1 for large text). Runs in `npm test`: [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (7 test titles).
 - `UD-011`: H5P Core 1.28’s Daylight colours point at the HVL tokens and pass with them. Runs in `npm test`: [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (1 test title).
 - `UD-001`: Every pairing the web app draws in dark mode is computed (D-176). Runs in `npm test`: [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (2 test titles).
@@ -502,8 +502,8 @@ Level AA · since WCAG 2.1 · [Understanding 1.4.11](https://www.w3.org/WAI/WCAG
 **Automated evidence (generated):**
 
 - `UD-001`: Non-text token pairings are at least 3 : 1. Runs in `npm test`: [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (7 test titles).
-- `UD-004`: The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P. Runs in `npm test`: [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (2 test titles), [`packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts`](../../packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (1 test title).
-- `UD-012`: Under forced colours, focus rings, tabs and feedback borders use system colours. Runs in `npm test`: [`apps/server/test/h5p/hvlFeedbackHotspot.browser.int.test.ts`](../../apps/server/test/h5p/hvlFeedbackHotspot.browser.int.test.ts) (1 test title), [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`apps/server/test/h5p/hvlThemeIndicators.browser.int.test.ts`](../../apps/server/test/h5p/hvlThemeIndicators.browser.int.test.ts) (1 test title), [`apps/server/test/web/webChrome.browser.int.test.ts`](../../apps/server/test/web/webChrome.browser.int.test.ts) (1 test title), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (2 test titles).
+- `UD-004`: The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P. Runs in `npm test`: [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`apps/web/test/styles/focusRing.test.ts`](../../apps/web/test/styles/focusRing.test.ts) (5 test titles), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (2 test titles), [`packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts`](../../packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (1 test title).
+- `UD-012`: Under forced colours, focus rings, tabs and feedback borders use system colours. Runs in `npm test`: [`apps/server/test/h5p/hvlFeedbackHotspot.browser.int.test.ts`](../../apps/server/test/h5p/hvlFeedbackHotspot.browser.int.test.ts) (1 test title), [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`apps/server/test/h5p/hvlThemeIndicators.browser.int.test.ts`](../../apps/server/test/h5p/hvlThemeIndicators.browser.int.test.ts) (1 test title), [`apps/server/test/web/webChrome.browser.int.test.ts`](../../apps/server/test/web/webChrome.browser.int.test.ts) (1 test title), [`apps/web/test/styles/focusRing.test.ts`](../../apps/web/test/styles/focusRing.test.ts) (2 test titles), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (2 test titles).
 - `UD-004`, accessibility suite: In dark mode the focus ring is white outside and #004357 inside (D-176). Views: the start page with the device set to dark. Last run: 1 passed. Tests: [`apps/server/a11y/darkMode.a11y.test.ts`](../../apps/server/a11y/darkMode.a11y.test.ts) (1 test title).
 
 **Manual protocol:** §7 Forced colours; §7 Dark mode
@@ -803,7 +803,7 @@ Level AA · since WCAG 2.0 · [Understanding 2.4.7](https://www.w3.org/WAI/WCAG2
 **Automated evidence (generated):**
 
 - `UD-004`, accessibility suite: Every element that takes focus from the keyboard shows a ring that differs from its unfocused look. Views: the web app’s pages signed out and as the author, an activity’s «Spel», «Rediger», «Sjekk og publiser», «Poeng til Canvas» and «Innsikt» tabs, the Canvas page `/app/play` and its tabs, the studio’s seeded pages; the player of each of the ten content types in Canvas. Last run: 37 passed. Tests: [`apps/server/a11y/keyboardFocus.a11y.test.ts`](../../apps/server/a11y/keyboardFocus.a11y.test.ts) (3 test titles).
-- `UD-004`: The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P. Runs in `npm test`: [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (2 test titles), [`packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts`](../../packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (1 test title).
+- `UD-004`: The two-tone focus ring (#004357 outside and white inside; swapped in dark mode, D-176) in the web app and in H5P. Runs in `npm test`: [`apps/server/test/h5p/hvlTheme.browser.int.test.ts`](../../apps/server/test/h5p/hvlTheme.browser.int.test.ts) (1 test title), [`apps/web/test/styles/focusRing.test.ts`](../../apps/web/test/styles/focusRing.test.ts) (5 test titles), [`packages/design-tokens/test/buildTokens.test.ts`](../../packages/design-tokens/test/buildTokens.test.ts) (1 test title), [`packages/design-tokens/test/contrast.test.ts`](../../packages/design-tokens/test/contrast.test.ts) (1 test title), [`packages/design-tokens/test/darkTokens.test.ts`](../../packages/design-tokens/test/darkTokens.test.ts) (2 test titles), [`packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts`](../../packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts) (1 test title), [`packages/hvl-h5p-theme/test/themeStructure.test.ts`](../../packages/hvl-h5p-theme/test/themeStructure.test.ts) (1 test title).
 - `UD-004`, accessibility suite: In dark mode the focus ring is white outside and #004357 inside (D-176). Views: the start page with the device set to dark. Last run: 1 passed. Tests: [`apps/server/a11y/darkMode.a11y.test.ts`](../../apps/server/a11y/darkMode.a11y.test.ts) (1 test title).
 
 **Manual protocol:** J2.6 «Complete the activity with the keyboard only (KB) and with NVDA (AT-1).»; §7 Dark mode
@@ -1292,7 +1292,7 @@ their issue links once they are filed (D-112).
 
 ## Appendix A. The last automated run
 
-`npm run test:a11y` on 2026-12-10, commit `21a298fe8030` (clean), axe-core 4.14.1: 31 files, 0 of them failed; 726 tests passed, 0 failed, 0 skipped.
+`npm run test:a11y` on 2026-12-11, commit `3acdb967c2e6` (clean), axe-core 4.14.1: 31 files, 0 of them failed; 726 tests passed, 0 failed, 0 skipped.
 
 | Suite file | File | Passed | Failed | Skipped |
 |---|---|---|---|---|
@@ -1351,7 +1351,7 @@ Left to review by hand (axe’s *incomplete* results, e.g. contrast over a gradi
 | `aria-allowed-attr` | critical | 36 | 4 |
 | `aria-prohibited-attr` | serious | 12 | 4 |
 | `aria-valid-attr-value` | critical | 6 | 6 |
-| `color-contrast` | serious | 1991 | 206 |
+| `color-contrast` | serious | 1990 | 205 |
 | `form-field-multiple-labels` | moderate | 4 | 4 |
 | `video-caption` | critical | 4 | 4 |
 

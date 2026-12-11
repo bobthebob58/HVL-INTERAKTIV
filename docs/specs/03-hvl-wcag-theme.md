@@ -96,7 +96,8 @@ proposed name *Universitetet på Vestlandet*. The Norwegian (Nynorsk-name) logo 
 #### UD-001 · MUST · S4 · Tokens are the only source of colour, and contrast is tested
 - **Acceptance:** `packages/design-tokens/test/contrast.test.ts` declares every foreground and background
   pairing actually used and asserts ≥ 4.5 : 1 for text, ≥ 3 : 1 for large text and non-text UI. A
-  Stylelint rule fails on hex, `rgb()` or `hsl()` literals outside `packages/design-tokens/`.
+  Stylelint rule fails on hex, `rgb()` or `hsl()` literals outside `packages/design-tokens/`. ESLint refuses the
+  same literals in a string of application code, also inside a Tailwind class such as `text-[#ff9e1b]` (D-212).
 - **Verify:** Unit test; lint in CI.
 
 #### UD-002 · MUST · S4 · Typography and reading comfort
@@ -108,7 +109,9 @@ licences for NB Akademie Std and Lyon Text, they may be self-hosted ahead of the
 for paragraphs. `text-transform: uppercase` and `text-align: justify` are forbidden by a Stylelint
 rule. Underline is used only for links. All sizes are in `rem` or `em`. Layout survives 200 % text
 resize (1.4.4) and the text-spacing overrides of 1.4.12.
-- **Verify:** Stylelint rules; a Playwright test applies the 1.4.12 bookmarklet styles and checks for clipped text.
+- **Verify:** Stylelint rules; ESLint refuses the classes `uppercase` and `text-justify` in application code, and a
+  unit test holds the body and H5P line-height tokens to 1.5 or more (D-212); a Playwright test applies the 1.4.12
+  bookmarklet styles and checks for clipped text.
 - **Amended (D-183, 2026-12-01):** the large page headings (`h1`) use Georgia through the token `font.display`, as
   the owner's mock-ups do; every other heading, control and caption keeps Arial. A deviation from D-018 until HVL's
   profile office and ALU agree (Q35); going back is that one token.
@@ -136,7 +139,8 @@ readers announce them consistently. Icons are `aria-hidden="true"`.
 This is applied in the web app and inside H5P iframes. Sticky headers set `scroll-padding-top` so a
 focused element is never hidden behind them.
 - **Verify:** Playwright test tabs through each route and asserts that the focused element is in
-  the viewport and not covered (by `elementFromPoint`).
+  the viewport and not covered (by `elementFromPoint`). A unit test holds the web app's `:focus-visible` rule to
+  both tones of the ring, and the H5P theme has its own (D-212).
 
 #### UD-005 · MUST · S4 · Target size ≥ 24 × 24 CSS px (2.5.8) and no drag-only actions (2.5.7)
 Every pointer target in the web app meets 2.5.8. Every drag interaction has a single-pointer

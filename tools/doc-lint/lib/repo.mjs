@@ -5,6 +5,9 @@
  *      otherwise one check could pass a file another check rejects.
  * Spec: DOC-001
  * Invariants:
+ *   - Source files are the files under apps/, packages/ and tools/ (SOURCE_ROOTS, also the package roots), the
+ *     settings files at the top named `<name>.config.<ext>` (eslint.config.mjs, stylelint.config.mjs,
+ *     vitest.config.mjs) and the files under deploy/, each with a source extension.
  *   - Vendored, generated and fetched third-party files are never checked (they are not ours).
  *   - Requirement IDs are read with the same heading pattern as tools/spec-trace.
  * Collaborators: every module in ../checks, ../docLint.mjs.
@@ -15,6 +18,10 @@ import { join, extname } from 'node:path';
 
 /** Directories that hold our own code and therefore must follow the Documentation Standard. */
 export const SOURCE_ROOTS = ['apps', 'packages', 'tools'];
+/** Folders outside SOURCE_ROOTS whose files the checks read too: the deployment files are code of ours. */
+export const EXTRA_SOURCE_DIRS = ['deploy'];
+/** The settings files at the repository's top that the checks read: `<name>.config.<source extension>`. */
+const ROOT_SETTINGS_FILE = /^[\w-]+\.config\.[cm]?[jt]s$/;
 /** File extensions treated as source code. */
 export const SOURCE_EXTENSIONS = new Set(['.ts', '.mts', '.tsx', '.js', '.mjs', '.cjs', '.css', '.sh']);
 
@@ -53,14 +60,23 @@ export function listFiles(root, dir) {
 }
 
 /**
- * Lists our own source files, excluding test fixtures (which may be broken on purpose).
+ * Lists our own source files (see the header's Invariants), excluding test fixtures (which may be broken on
+ * purpose).
  * @param {string} root - Absolute repository root.
  * @returns {string[]} Repository-relative paths.
  */
 export function sourceFiles(root) {
-  return SOURCE_ROOTS.flatMap((d) => listFiles(root, d)).filter(
-    (f) => SOURCE_EXTENSIONS.has(extname(f)) && !f.includes('/fixtures/'),
-  );
+  // WHY: the lint and test settings at the top and the deployment scripts are code people read and change, so
+  // they follow the same Documentation Standard as apps/, packages/ and tools/ (D-212).
+  const settings = readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && ROOT_SETTINGS_FILE.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  return [
+    ...SOURCE_ROOTS.flatMap((d) => listFiles(root, d)),
+    ...settings,
+    ...EXTRA_SOURCE_DIRS.flatMap((d) => listFiles(root, d)),
+  ].filter((f) => SOURCE_EXTENSIONS.has(extname(f)) && !f.includes('/fixtures/'));
 }
 
 /** True for test files, which follow lighter header rules but must name requirements. */

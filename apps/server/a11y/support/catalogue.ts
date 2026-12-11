@@ -70,6 +70,28 @@ export const PLAIN_ROUTES = [
   '/mappe',
 ] as const;
 
+/** One of the plain routes. */
+export type PlainRoute = (typeof PLAIN_ROUTES)[number];
+
+/**
+ * The key in apps/web/src/i18n/locales/nn.json of each plain route's level-1 heading, which shows once the page has
+ * its content; the start page greets a signed-in author with `home.welcomeBack` instead
+ * (../axeWebRoutes.a11y.test.ts).
+ */
+export const PLAIN_ROUTE_HEADINGS: Readonly<Record<PlainRoute, string>> = {
+  '/': 'site.name',
+  '/hjelp': 'help.title',
+  '/hjelp/problem': 'problem.title',
+  '/personvern': 'privacy.title',
+  '/aktivitet/ny': 'newActivity.title',
+  [NOT_FOUND_PATH]: 'notFound.title',
+  '/laeringsdesign': 'studio.heading',
+  [CANVAS_CREATE_PATH]: 'studio.heading',
+  '/laeringsdesign/planlegg': 'planner.heading',
+  '/laeringsdesign/innhaldsbank': 'bank.heading',
+  '/mappe': 'mappe.heading',
+};
+
 /** The studio's views that need the seed or a step after loading (./studioViews.ts), besides the plain routes. */
 export const STUDIO_VIEWS = [
   'pattern',
@@ -115,7 +137,7 @@ export type DataTabPlace = 'portal' | 'canvas';
  * tab that shows learning data.
  */
 export type WebView =
-  | { readonly kind: 'route'; readonly path: (typeof PLAIN_ROUTES)[number] }
+  | { readonly kind: 'route'; readonly path: PlainRoute }
   | { readonly kind: 'activity'; readonly tab: 'play' | 'edit' | 'check' }
   | { readonly kind: 'canvas' }
   | { readonly kind: 'studio'; readonly view: StudioView }

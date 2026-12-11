@@ -40,18 +40,24 @@ describeWithServices('[LTI-011] limits of the xAPI route', () => {
     return (as ? req.set(...as) : req).send(body as object);
   };
 
+  // WHY: each case posts to an activity of its own, so «stores nothing» reads only that case's rows.
   it.each([
-    ['no statements', () => ({ contentId, contentVersion: 1, statements: [] })],
-    ['51 statements', () => ({ contentId, contentVersion: 1, statements: attempts(contentId, 51) })],
-    ['no version', () => ({ contentId, statements: attempts(contentId, 1) })],
+    ['no statements', (id: string) => ({ contentId: id, contentVersion: 1, statements: [] })],
+    ['51 statements', (id: string) => ({ contentId: id, contentVersion: 1, statements: attempts(id, 51) })],
+    ['no version', (id: string) => ({ contentId: id, statements: attempts(id, 1) })],
     ['an activity ID that is not a UUID', () => ({ contentId: 'x', contentVersion: 1, statements: [{}] })],
     [
       'a field the envelope does not have',
-      () => ({ contentId, contentVersion: 1, statements: [{}], actor: {} }),
+      (id: string) => ({ contentId: id, contentVersion: 1, statements: attempts(id, 1), actor: {} }),
     ],
   ])('[LTI-011] refuses a batch with %s as 400 and stores nothing', async (_case, body) => {
-    const res = await post(body());
+    // Arrange
+    const activity = await bench.activity(MC);
+    // Act
+    const res = await post(body(activity));
+    // Assert
     expect([res.status, res.body.errorCode]).toEqual([400, 'error.badRequest']);
+    expect(await bench.rowsOf(activity)).toEqual([]);
   });
 
   it('[LTI-011] refuses a body that is not JSON as 400', async () => {

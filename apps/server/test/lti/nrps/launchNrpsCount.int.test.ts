@@ -1,13 +1,14 @@
 /**
  * Integration test of the NRPS learner count as the app wires it (LTI-008): a learner's resource-link launch from the
  * mock Canvas, through `createApp` with the counter main.ts passes, stores the course's active learners under D-103's
- * key after the redirect; a bed without the counter stores nothing.
+ * key after the redirect; a bed without the counter stores nothing and asks the mock Canvas for no roster and no
+ * roster token.
  *
  * Spec: LTI-008, INS-001
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { LTI_ROLE } from '../../../../../tools/mock-platform/mockPlatform.mjs';
+import { LTI_ROLE, LTI_SCOPE } from '../../../../../tools/mock-platform/mockPlatform.mjs';
 import {
   NRPS_COUNT_KEY_PREFIX,
   NRPS_FRESH_KEY_PREFIX,
@@ -17,6 +18,13 @@ import { platformContextKey } from '../../../src/xapi/platformContextKey.js';
 import { openAppTestbed, type AppTestbed } from '../../support/appTestbed.js';
 import { launchFromCanvas } from '../../support/ltiLaunchDriver.js';
 import { describeWithServices } from '../../support/services.js';
+
+/**
+ * How long the background learner counter has to ask the mock Canvas after a launch has answered.
+ * WHY: the counter runs after the launch's answer, so an absence can only be read after its budget; with the mock
+ * Canvas on this machine a counter that runs asks within a few milliseconds (D-213).
+ */
+const COUNTER_BUDGET_MS = 500;
 
 describeWithServices('[LTI-008] the NRPS count after a launch, as the app wires it', () => {
   let tb: AppTestbed;
@@ -65,13 +73,18 @@ describeWithServices('[LTI-008] the NRPS count after a launch, as the app wires 
     expect(stored).not.toMatch(/user_id|[0-9a-f]{8}-[0-9a-f]{4}-/);
   });
 
-  it('[LTI-008] the app without a counter (a bed that does not ask for one) stores no count', async () => {
+  it('[LTI-008] the app without a counter (a bed that does not ask for one) asks Canvas for no roster and stores no count', async () => {
     // Arrange
     const plain = await openAppTestbed();
     const content = await plain.activity(await plain.staffAccount(), { published: true });
     const courseId = `launch-nrps-${randomUUID()}`;
     plain.mock.canvas.nrps.setMembers(courseId, [{ user_id: randomUUID(), roles: [LTI_ROLE.learner] }]);
     const key = platformContextKey(plain.platformId, courseId);
+    const roster = plain.mock.canvas.nrps;
+    const rosterTokens = () =>
+      plain.mock.canvas.tokens.requests.filter((request) =>
+        request.scopes.includes(LTI_SCOPE.contextMembershipReadonly),
+      );
     try {
       // Act
       const run = await launchFromCanvas(plain.app, plain.mock.canvas, {
@@ -79,9 +92,11 @@ describeWithServices('[LTI-008] the NRPS count after a launch, as the app wires 
         resourceLinkId: `nrps-${randomUUID()}`,
         course: { id: courseId },
       });
+      await new Promise((resolve) => setTimeout(resolve, COUNTER_BUDGET_MS));
       // Assert
       expect(run.ltik).toBeTruthy();
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(roster.requests).toEqual([]);
+      expect(rosterTokens()).toEqual([]);
       expect(await plain.redis.exists(`${NRPS_COUNT_KEY_PREFIX}${key}`)).toBe(0);
     } finally {
       await plain.close();

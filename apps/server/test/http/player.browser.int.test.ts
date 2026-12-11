@@ -20,6 +20,12 @@ import {
 } from '../support/rightsOfUsePayloads.js';
 import { PROBE_LIBRARIES } from '../support/probeContentType.js';
 
+/**
+ * What a reader sees of RIGHTS_PAYLOAD once its markup is gone: the title, the content type's and the author's
+ * text in front of the injected `<img>`.
+ */
+const RIGHTS_VISIBLE_TEXT = [RIGHTS_PAYLOAD.title, 'Quiz', 'Ola'];
+
 describeWithServices('H5P player in a browser', () => {
   let tb: HttpTestbed;
   let base: string;
@@ -91,11 +97,21 @@ describeWithServices('H5P player in a browser', () => {
 
     it('[SEC-008] author metadata shown in the "Rights of use" dialog never runs as script', async () => {
       const { page } = await openPlayer(rightsId); // Arrange
-      // Act: open the "Rights of use" dialog and give any injected handler time to fire
+      // Act: open the "Rights of use" dialog
       await page.click('.h5p-copyrights button');
       await page.waitForSelector('.h5p-popup-dialog', { state: 'visible' });
-      await page.waitForTimeout(300);
-      // Assert: no payload set its flag
+      // Assert: the dialog holds no element the payload would have made, only the payload's visible text.
+      // WHY: the page's content policy would block an injected handler anyway, so a window flag alone proves
+      // nothing about the server's cleaning; what the dialog's markup holds does.
+      const dialog = await page.$eval('.h5p-popup-dialog', (root) => ({
+        handlers: [...root.querySelectorAll('*')].filter((el) =>
+          [...el.attributes].some((a) => a.name.startsWith('on')),
+        ).length,
+        images: root.querySelectorAll('img').length,
+        text: root.textContent ?? '',
+      }));
+      expect({ handlers: dialog.handlers, images: dialog.images }).toEqual({ handlers: 0, images: 0 });
+      for (const visible of RIGHTS_VISIBLE_TEXT) expect(dialog.text).toContain(visible);
       const fired = await page.evaluate((flags) => flags.filter((flag) => flag in window), RIGHTS_FLAGS);
       expect(fired).toEqual([]);
       await page.close();
@@ -103,13 +119,13 @@ describeWithServices('H5P player in a browser', () => {
 
     it('[SEC-008] copyright data, source links and alt texts never run as script in that dialog, and what no field defines is not stored', async () => {
       const { page } = await openPlayer(copyrightId); // Arrange
-      // Act: open the "Rights of use" dialog, hover every link, and give any injected handler time to fire
+      // Act: open the "Rights of use" dialog and hover every link
+      // WHY: dispatchEvent runs an inline handler synchronously, so no wait is needed before the flags are read.
       await page.click('.h5p-copyrights button');
       await page.waitForSelector('.h5p-popup-dialog', { state: 'visible' });
       await page.$$eval('.h5p-popup-dialog a', (links) =>
         links.forEach((a) => a.dispatchEvent(new MouseEvent('mouseover'))),
       );
-      await page.waitForTimeout(300);
       // Assert: no flag, event-handler attribute or script link in the dialog
       const result = await page.evaluate((flags) => {
         const inDialog = [...document.querySelectorAll('.h5p-popup-dialog *')];

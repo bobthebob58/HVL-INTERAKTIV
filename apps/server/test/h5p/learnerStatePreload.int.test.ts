@@ -1,6 +1,7 @@
 /**
  * Integration test for what the player preloads of a learner's state: only states marked for it, the main one
- * first, and never more rows or bytes than one learner may store (D-120), whatever the table holds.
+ * first, never another learner's, and never more rows or bytes than one learner may store (D-120), whatever the
+ * table holds.
  *
  * Spec: H5P-005
  */
@@ -21,15 +22,15 @@ describeWithServices('[H5P-005] learner state on PostgreSQL: the preload is boun
   });
   afterAll(() => fx.close());
 
-  it('[H5P-005] the preload holds only states marked for it, the main one first, within the row and byte limits', async () => {
-    // Arrange: more rows and bytes than a learner may store, put straight into the table
+  it('[H5P-005] the preload holds only this learner’s states marked for it, the main one first, within the row and byte limits', async () => {
+    // Arrange: more rows and bytes than a learner may store, and another learner's main state, straight into the table
     const content = await fx.newContent();
-    const amina = newLearner();
-    const row = (subContentId: string, data: string, preload = true) => ({
+    const [amina, ola] = [newLearner(), newLearner()];
+    const row = (subContentId: string, data: string, preload = true, learnerKey = amina) => ({
       contentId: content,
       subContentId,
       dataType: 'state',
-      learnerKey: amina,
+      learnerKey,
       contextId: '',
       data,
       preload,
@@ -39,7 +40,14 @@ describeWithServices('[H5P-005] learner state on PostgreSQL: the preload is boun
       row(`0000000${n}-0000-4000-8000-000000000000`, 'x'.repeat(400 * 1024)),
     );
     await fx.db.h5PUserData.createMany({
-      data: [...large, ...small, row('0', '{"main":true}'), row(randomUUID(), '{"hidden":1}', false)],
+      data: [
+        ...large,
+        ...small,
+        row('0', '{"main":true}'),
+        row(randomUUID(), '{"hidden":1}', false),
+        // WHY: the same activity, context and sub-content; only the learner differs.
+        row('0', '{"ola":true}', true, ola),
+      ],
     });
     // Act
     const preload = await fx.storage.getContentUserDataByContentIdAndUser(content, amina);
@@ -49,6 +57,7 @@ describeWithServices('[H5P-005] learner state on PostgreSQL: the preload is boun
     expect(preload.length).toBeLessThanOrEqual(LEARNER_STATE_LIMITS.rows);
     expect(bytes).toBeLessThanOrEqual(LEARNER_STATE_LIMITS.totalBytes);
     expect(preload.some((state) => state.userState === '{"hidden":1}')).toBe(false);
+    expect(preload.some((state) => state.userState === '{"ola":true}')).toBe(false);
     expect(preload.filter((state) => String(state.userState).length > 1000)).toHaveLength(2);
   });
 });

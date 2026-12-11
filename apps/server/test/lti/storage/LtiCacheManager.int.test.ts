@@ -14,7 +14,8 @@ import {
 } from '../../../src/lti/storage/LtiCacheManager.js';
 import { describeWithServices, serviceEnv, uniqueName } from '../../support/services.js';
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A value's TTL in the expiry test: long enough that only the test's own shortening ends it. */
+const VALUE_TTL_MS = 60_000;
 /** What ltijs caches: a platform's public JWKS (`oidc:jwks:<url>`) or the tool's keyset (`keyset:default`). */
 const JWKS = [{ kty: 'RSA', kid: 'canvas-2026', n: 'AQAB-modulus', e: 'AQAB', alg: 'RS256', use: 'sig' }];
 
@@ -55,15 +56,18 @@ describeWithServices('[LTI-001] LtiCacheManager on Redis', () => {
   it('[LTI-001] a value is gone once its TTL has passed', async () => {
     // Arrange
     const key = uniqueKey();
-    // WHY: 400 ms leaves the first read time to finish on a busy machine; the sleep then outlasts the TTL.
-    await cache.set(key, JWKS, 400);
+    await cache.set(key, JWKS, VALUE_TTL_MS);
     // Act
     const before = await cache.get(key);
-    await sleep(600);
-    const after = await cache.get(key);
+    const ttl = await redis.pTTL(LTI_CACHE_PREFIX + key);
+    // WHY: the TTL is Redis's own; the test shortens it to one millisecond instead of waiting for it (D-213).
+    await redis.pExpire(LTI_CACHE_PREFIX + key, 1);
     // Assert
     expect(before).toEqual(JWKS);
-    expect(after).toBeUndefined();
+    expect(ttl).toBeGreaterThan(0);
+    expect(ttl).toBeLessThanOrEqual(VALUE_TTL_MS);
+    await expect.poll(() => cache.get(key), { timeout: 5000 }).toBeUndefined();
+    await redis.del(freshMark(key));
   });
 
   it('[LTI-001] never stores a value without a positive, finite TTL, nor an undefined value', async () => {

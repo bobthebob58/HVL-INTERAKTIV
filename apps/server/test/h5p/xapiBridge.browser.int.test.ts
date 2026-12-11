@@ -99,7 +99,9 @@ describeWithServices('[LTI-010] the xAPI bridge in the real player', () => {
         '[LTI-010] QuestionSet: leaving the page right after «Avslutt» still delivers the root completed',
         async () => {
           // Arrange
-          const before = itemsFrom(received, learner).length;
+          // WHY: waitForStatements counts distinct statements, so the earlier ones are counted the same way.
+          const earlier = itemsFrom(received, learner);
+          const before = new Set(earlier.map((item) => item.statementId)).size;
           const play = await openXapiPlay(browser(), server, id('H5P.QuestionSet'), learner);
           try {
             // Act: four answers and «Avslutt», then away before the next 2-second batch
@@ -113,7 +115,7 @@ describeWithServices('[LTI-010] the xAPI bridge in the real player', () => {
             await play.page.goto('about:blank');
             await waitForStatements(received, learner, before + 6);
             // Assert: sub attempted, interacted and progressed are never sent (D-115)
-            const items = itemsFrom(received, learner).slice(before);
+            const items = itemsFrom(received, learner).slice(earlier.length);
             const once = [...new Map(items.map((i) => [i.statementId, i])).values()];
             expect(describeItems(once, id('H5P.QuestionSet'))).toEqual([
               'attempted root 1',

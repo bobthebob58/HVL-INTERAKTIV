@@ -43,6 +43,14 @@ describe('[DOC-004] which test titles count', () => {
     expect(running(source)).toEqual(['[TST-001] real']);
   });
 
+  it('[DOC-004] ignores a method call on a variable named test or it', () => {
+    const source =
+      "const pick = (test) => test.field('text', 1);\n" +
+      "const name = it.name('label');\n" +
+      testCall('it.concurrent.only', '[TST-001] real');
+    expect(testTitles(source).map((t) => t.title)).toEqual(['[TST-001] real']);
+  });
+
   it('[DOC-004] treats skipped, todo, failing and x-prefixed tests as not running', () => {
     const source =
       testCall('it.skip', '[TST-002] skip') +
@@ -62,6 +70,34 @@ describe('[DOC-004] which test titles count', () => {
       `describe.skipIf(ci)('[TST-002] local', () => { ${inner} });\n` +
       `xdescribe('[TST-002] x', () => { ${inner} });\n` +
       `describe('[TST-001] runs', () => { ${testCall('it', '[TST-001] inner')} });\n`;
+    expect(running(source)).toEqual(['[TST-001] inner']);
+  });
+
+  it('[DOC-004] reads describe.shuffle.skip as a skipped group', () => {
+    const source = `describe.shuffle.skip('g', () => { ${testCall('it', '[TST-001] x')} });\n`;
+    expect(testTitles(source).map(({ fn, title, active }) => ({ fn, title, active }))).toEqual([
+      { fn: 'describe', title: 'g', active: false },
+      { fn: 'it', title: '[TST-001] x', active: false },
+    ]);
+  });
+
+  it('[DOC-004] reads test.describe.skip and test.suite.skip as skipped groups', () => {
+    // Arrange
+    const inner = testCall('it', '[TST-002] inner');
+    const source =
+      `test.describe.skip('g', () => { ${inner} });\n` +
+      `test.suite.skip('h', () => { ${inner} });\n` +
+      `test.describe('runs', () => { ${testCall('it', '[TST-001] inner')} });\n`;
+    // Act and assert
+    expect(
+      testTitles(source)
+        .filter((t) => t.fn === 'describe')
+        .map((t) => [t.title, t.active]),
+    ).toEqual([
+      ['g', false],
+      ['h', false],
+      ['runs', true],
+    ]);
     expect(running(source)).toEqual(['[TST-001] inner']);
   });
 

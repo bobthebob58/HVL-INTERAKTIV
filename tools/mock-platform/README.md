@@ -26,8 +26,8 @@ the tool the variables that point at itself.
   `POST /login/oauth2/token` (a JWT client assertion verified against `<toolUrl>/lti/keys`), AGS line items
   (`GET`/`POST /api/lti/courses/:course/line_items`, `GET …/line_items/:id`) and scores (`POST …/:id/scores`), and
   NRPS (`GET /api/lti/courses/:course/names_and_roles`), all in memory, with fault injection (the next N requests
-  answer an error, a 429 with `Retry-After`, or arrive late) and a record of every token request, score post and
-  accepted score. A launch that names a line item by ID creates it; every launched user joins the course roster.
+  answer an error, a 429 with `Retry-After`, or arrive late) and a record of every token request, score post,
+  accepted score and roster request. A launch that names a line item by ID creates it; every launched user joins the course roster.
 
 The mock Canvas listens on `127.0.0.1` and its origin and issuer are `http://127.0.0.1:<port>`. The mock Feide
 also listens on `127.0.0.1`, but its issuer is `http://localhost:<port>`, the name oauth2-mock-server gives a
@@ -128,6 +128,7 @@ platform.canvas.tokens.requests; // every token request with its problem codes (
 platform.canvas.tokens.revokeAll(); // the next service call answers 401
 platform.canvas.nrps.setMembers('mock-course-1', [{ user_id: 'learner-1', roles: [LTI_ROLE.learner] }]);
 platform.canvas.nrps.failNext({ status: 503 });
+platform.canvas.nrps.requests; // every roster request on arrival: { status, receivedAt }; status null until answered (no token, course or member)
 platform.canvas.clearFaults();
 await platform.close();
 ```

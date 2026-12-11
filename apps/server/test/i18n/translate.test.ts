@@ -50,10 +50,9 @@ describe('[DOC-009] messages come from locale files', () => {
   it('[DOC-009] every message is non-empty and has the same placeholders in every language', () => {
     const placeholders = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
     for (const key of keysOf(nn)) {
-      const [base, ...others] = (['nn', 'nb', 'en'] as const).map((l) =>
-        t(key as Parameters<typeof t>[0], {}, l),
-      );
-      expect(base?.trim(), key).not.toBe('');
+      const texts = (['nn', 'nb', 'en'] as const).map((l) => t(key as Parameters<typeof t>[0], {}, l));
+      for (const text of texts) expect(text?.trim(), key).not.toBe('');
+      const [base, ...others] = texts;
       for (const text of others) expect(placeholders(text ?? ''), key).toEqual(placeholders(base ?? ''));
     }
   });

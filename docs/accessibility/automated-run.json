@@ -1,8 +1,8 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2026-12-10",
-  "commit": "21a298fe80304227ce6006bda9c3c6aaa00b2517",
+  "date": "2026-12-11",
+  "commit": "3acdb967c2e68b1610940ff04464077b5e6aecaf",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
@@ -16,7 +16,7 @@
   "files": {
     "accessibilityDocs.a11y.test.ts": [
       {"group":"[UD-031] the manual accessibility documents","title":"[NFR-003] the matrix covers every browser and screen reader and names only suites that exist","status":"passed"},
-      {"group":"[UD-031] the manual accessibility documents","title":"[UD-031] every file in the results folder is a dated result of a known set-up","status":"passed"},
+      {"group":"[UD-031] the manual accessibility documents","title":"[UD-031] every file in the results folder is a dated result of a set-up the protocol lists","status":"passed"},
       {"group":"[UD-031] the manual accessibility documents","title":"[UD-031] the protocol scripts J1 to J4 for NVDA + Firefox, JAWS + Chrome, VoiceOver + iOS, keyboard and 400 %","status":"passed"}
     ],
     "axeArchiveAdmin.a11y.test.ts": [
@@ -1099,7 +1099,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1991,"scans":206},
+      {"rule":"color-contrast","impact":"serious","elements":1990,"scans":205},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
     ]

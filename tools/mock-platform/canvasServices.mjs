@@ -65,7 +65,7 @@ export function createCanvasServices(router, platform) {
   router.add('POST', '/login/oauth2/token', tokenService.handle);
   registerLineItemRoutes(router, { ...services, store });
   router.add('POST', '/api/lti/courses/:course/line_items/:id/scores', scoreService.handle);
-  registerMembershipRoute(router, { ...services, memberships });
+  const membershipRoute = registerMembershipRoute(router, { ...services, memberships });
   const controls = {
     tokens: {
       requests: tokenService.requests,
@@ -82,6 +82,7 @@ export function createCanvasServices(router, platform) {
       failNextLineItemReads: (fault) => void faults.add('lineItems', fault),
     },
     nrps: {
+      requests: membershipRoute.requests,
       members: (courseId) => memberships.members(courseId),
       setMembers: (courseId, members) => memberships.setMembers(courseId, members),
       failNext: (fault) => void faults.add('memberships', fault),

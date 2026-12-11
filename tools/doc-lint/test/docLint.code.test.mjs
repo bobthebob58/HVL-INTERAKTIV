@@ -21,8 +21,30 @@ describe('[DOC-006] test titles and fixtures', () => {
   it('[DOC-006] rejects a test file without any [ID] title', () => {
     const root = makeRepo({ 'apps/server/test/widget.test.ts': TEST_HEADER + testCall('it', 'works') });
     expect(problems(root, 'test-readability')).toEqual([
-      'apps/server/test/widget.test.ts:1 no running it()/test() title starts with "[<requirement ID>] "',
+      'apps/server/test/widget.test.ts:6 test title "works" starts neither with "[<requirement ID>] " nor with "upstream pin: "',
     ]);
+  });
+
+  it('[DOC-006] rejects a test file that runs no titled test at all', () => {
+    const root = makeRepo({
+      'apps/server/test/widget.test.ts': TEST_HEADER + testCall('it.skip', '[TST-001] x'),
+    });
+    expect(problems(root, 'test-readability')).toEqual([
+      'apps/server/test/widget.test.ts:1 the file runs no it()/test() with a title written as text (every one is skipped, there is none, or no title is a string)',
+    ]);
+  });
+
+  it('[DOC-006] names every bare title, even beside a title with an ID', () => {
+    const text = TEST_HEADER + testCall('it', '[TST-001] works') + testCall('test', 'also works');
+    expect(problems(makeRepo({ 'apps/server/test/widget.test.ts': text }), 'test-readability')).toEqual([
+      'apps/server/test/widget.test.ts:7 test title "also works" starts neither with "[<requirement ID>] " nor with "upstream pin: "',
+    ]);
+  });
+
+  it('[DOC-006] accepts a title with an ID beside an upstream pin', () => {
+    const text =
+      TEST_HEADER + testCall('it', '[TST-001] works') + testCall('it', 'upstream pin: Lumi skips items');
+    expect(problems(makeRepo({ 'apps/server/test/widget.test.ts': text }), 'test-readability')).toEqual([]);
   });
 
   it('[DOC-006] accepts a file of upstream pins without IDs, but not pins mixed with untagged tests', () => {
@@ -32,7 +54,7 @@ describe('[DOC-006] test titles and fixtures', () => {
     );
     const mixed = pins + testCall('it', 'works');
     expect(problems(makeRepo({ 'apps/server/test/upstream/b.test.ts': mixed }), 'test-readability')).toEqual([
-      'apps/server/test/upstream/b.test.ts:1 no running it()/test() title starts with "[<requirement ID>] "',
+      'apps/server/test/upstream/b.test.ts:7 test title "works" starts neither with "[<requirement ID>] " nor with "upstream pin: "',
     ]);
   });
 

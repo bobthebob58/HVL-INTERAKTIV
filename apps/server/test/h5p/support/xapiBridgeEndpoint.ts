@@ -14,7 +14,7 @@
  *     ours embeds this way, so the server's policy allows no inline script (D-140); a page that did would have to
  *     allow that script. Scripts, the integration and every other header stay as the server sent them.
  * Collaborators: ../../support/realTypesPlayer.ts, ../../support/httpTestbed.ts, playwright-core.
- * Tests: ../xapiBridge.browser.int.test.ts
+ * Tests: ../xapiBridge.browser.int.test.ts; ../realTypes.browser.int.test.ts uses the endpoint alone
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -40,19 +40,22 @@ export interface ReceivedBatch {
   /** The `x-test-actor` header, or else the cookie of that name: whose page sent it. */
   readonly actor: string;
   readonly headers: Record<string, string | undefined>;
-  readonly body: { contentId: string; contentVersion: number; statements: SentItem[] };
+  /** True when the request's connection had closed before the server read its JSON body; `body` is then undefined. */
+  readonly aborted: boolean;
+  readonly body: { contentId: string; contentVersion: number; statements: SentItem[] } | undefined;
 }
 
 /**
  * Adds the recording endpoint to the server's app.
- * @param server - From `openRealTypesServer`, listening.
+ * @param server - From `openRealTypesServer`, or any holder of a testbed; it may already be listening.
  * @returns The list the endpoint appends to, in arrival order.
  */
-export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
+export function recordXapiBatches(server: Pick<RealTypesServer, 'tb'>): ReceivedBatch[] {
   const received: ReceivedBatch[] = [];
   server.tb.app.post('/api/h5p/xapi', express.json({ limit: '64kb' }), (req, res) => {
     const header = (name: string) => (typeof req.headers[name] === 'string' ? req.headers[name] : undefined);
     const cookie = new RegExp(`(?:^|; )${ACTOR_COOKIE}=([^;]+)`).exec(header('cookie') ?? '')?.[1];
+    const isJson = /^application\/json\b/i.test(header('content-type') ?? '');
     received.push({
       actor: header('x-test-actor') ?? cookie ?? '',
       headers: {
@@ -60,6 +63,14 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
         csrf: header('x-csrf-token'),
         contentType: header('content-type'),
       },
+      // WHY: body-parser reads no body from a request whose connection has already closed, so `body` is undefined
+      // although the browser sent the batch whole (`req.complete` is true, so that flag cannot tell the cases
+      // apart). It happens when the server comes to the request late and the page that sent it is gone. The
+      // bridge's send on leaving the page carries everything not yet acknowledged, the batch on its way among it,
+      // in a `keepalive` request of its own, so the same statements arrive again and the tests count statements,
+      // not requests. A request on an open connection without a JSON body, or one that does not say it is JSON, is
+      // a sender's fault: it is not marked, and itemsFrom refuses it.
+      aborted: req.body === undefined && isJson && (req.destroyed || !req.socket?.readable),
       body: req.body as ReceivedBatch['body'],
     });
     res.status(202).end();
@@ -68,13 +79,23 @@ export function recordXapiBatches(server: RealTypesServer): ReceivedBatch[] {
 }
 
 /**
- * The items one person's pages sent, in arrival order.
+ * The items one person's pages sent, in arrival order; a request whose connection had closed carries none.
  * @param received - From `recordXapiBatches`.
  * @param actor - The test person.
  * @returns Every item of every batch from that person.
+ * @throws Error naming a batch that arrived whole but without a JSON body (a sender's fault, never skipped).
  */
-export const itemsFrom = (received: readonly ReceivedBatch[], actor: TestActor): SentItem[] =>
-  received.filter((batch) => batch.actor === actor.header[1]).flatMap((batch) => batch.body.statements);
+export function itemsFrom(received: readonly ReceivedBatch[], actor: TestActor): SentItem[] {
+  const batches = received.filter((batch) => batch.actor === actor.header[1] && !batch.aborted);
+  const bodiless = batches.findIndex((batch) => batch.body === undefined);
+  if (bodiless >= 0) {
+    const contentType = batches[bodiless]?.headers.contentType ?? 'none';
+    throw new Error(
+      `batch ${bodiless} of ${actor.header[1]} has no JSON body (content type: ${contentType})`,
+    );
+  }
+  return batches.flatMap((batch) => batch.body?.statements ?? []);
+}
 
 /**
  * Waits until one person's pages have sent `count` distinct statements (the bridge sends every 2 s).

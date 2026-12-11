@@ -18,6 +18,7 @@ import { closeLoopbackServers, listenOnLoopback } from '../support/loopbackServe
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
+import { builtEditor } from '../learningDesign/patterns/skeletonCreationSettling.js';
 
 describeWithServices('the editor page and a refused save', () => {
   describeWithRealPackages('[PROD-003] a refused save of a published activity in the real editor', () => {
@@ -53,18 +54,21 @@ describeWithServices('the editor page and a refused save', () => {
         const page = await browser().newPage();
         await page.setExtraHTTPHeaders({ [author.header[0]]: author.header[1] });
         await page.goto(`${base}/h5p/edit/${contentId}`);
-        const editor = page.frameLocator('iframe.h5p-editor-iframe');
+        // WHY: the field is edited only once H5P has built the whole form, so no later default overwrites it (D-213).
+        const editor = await builtEditor(page);
         const alt = editor.locator('.field-name-alt input').first();
         await alt.evaluate((input: HTMLInputElement) => {
           input.value = 'diagram.png';
           input.dispatchEvent(new Event('change', { bubbles: true }));
         });
         const refused = page.waitForResponse((r) => r.url().endsWith(`/h5p/content/${contentId}`));
-        // Act
+        // Act: each stage has its own wait, so a slow one is named where it stalls
         await page.click('#hvl-editor-save');
-        await page.locator('#hvl-editor-findings button').click({ timeout: 20_000 });
-        // Assert
         expect((await refused).status()).toBe(409);
+        const goToField = page.locator('#hvl-editor-findings button');
+        await goToField.waitFor({ state: 'visible' });
+        await goToField.click();
+        // Assert
         expect(await page.textContent('#hvl-editor-status')).toBe(
           `${t('page.editor.blockedSave', {}, 'nn')} ${t('page.editor.blockedErrors', { count: 1 }, 'nn')}`,
         );

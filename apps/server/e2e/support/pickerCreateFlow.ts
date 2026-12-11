@@ -12,6 +12,7 @@
  *   - A new teacher keeps the demo author's realm, affiliations and groups, so the same roles apply (AUTH-002); its
  *     Feide ID and subject belong to this run, so the test bed's close removes the account.
  *   - The new tab's address is read as the teacher's browser opened it, before any navigation.
+ *   - The picker is handed back only when its script has run, so a click is never lost to a page still loading.
  * Collaborators: ../pickerCreateNew.e2e.test.ts, ../../test/support/realWebApp.ts,
  *   ../../../../tools/mock-platform/mockPlatform.mjs.
  * Tests: apps/server/e2e/pickerCreateNew.e2e.test.ts
@@ -19,6 +20,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { StudioOverview } from '@hvl-interaktiv/api-contract';
 import type { FrameLocator, Page } from 'playwright-core';
+import { expect } from 'vitest';
 import { CANVAS_USERS, FEIDE_DEMO_USERS } from '../../../../tools/mock-platform/mockPlatform.mjs';
 import { t } from '../../src/i18n/translate.js';
 import type { RealWebApp } from '../../test/support/realWebApp.js';
@@ -62,11 +64,11 @@ export function addNewcomer(app: RealWebApp, key: string): string {
 }
 
 /**
- * Opens the picker as Canvas's *Add item → External tool* does, and waits for its form.
+ * Opens the picker as Canvas's *Add item → External tool* does, and waits for its list and for its script.
  * @param page - The Canvas tab.
  * @param app - The running server.
  * @param teacher - Who launches.
- * @returns The picker's frame.
+ * @returns The picker's frame, with its link and buttons ready to use.
  */
 export async function openPicker(page: Page, app: RealWebApp, teacher: CanvasTeacher): Promise<FrameLocator> {
   await page.goto(
@@ -81,6 +83,11 @@ export async function openPicker(page: Page, app: RealWebApp, teacher: CanvasTea
   const picker = page.frameLocator('#tool_content');
   // WHY: an empty list has no form; the list region is always there.
   await picker.locator('#deep-link-list').waitFor({ timeout: 30_000 });
+  // WHY: the list is in the page before the picker's script has run. That script takes the ltik out of the address
+  // in the same task in which it starts the list update, which notes a use of «Lag ny aktivitet»; a click before
+  // that opens the new tab, and the list then does not update itself when the teacher comes back (D-213).
+  const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
+  await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
   return picker;
 }
 

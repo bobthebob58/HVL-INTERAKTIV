@@ -157,8 +157,17 @@ export interface NrpsMember {
   roles: string[];
 }
 
+/** One roster request as the mock recorded it: its answer's status and when it arrived, nothing about who asked. */
+export interface RosterRequestRecord {
+  /** The answer's status, or null while the request is still being answered (for example held by a late fault). */
+  status: number | null;
+  receivedAt: string;
+}
+
 /** The NRPS controls. */
 export interface MockCanvasNrps {
+  /** Every roster request, recorded on arrival, oldest first; a test reads it to show that none was made. */
+  readonly requests: readonly RosterRequestRecord[];
   /** A copy of the course roster (default: the demo teacher and student, plus everyone launched there). */
   members(courseId: string): Required<NrpsMember>[];
   /** Replaces a course roster. Throws a TypeError for a member without `user_id` or with an unknown status. */

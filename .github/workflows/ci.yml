@@ -213,6 +213,17 @@ jobs:
       - name: End-to-end flows in Chromium with third-party cookies blocked (LTI-003, LTI-005, LTI-006, PROD-003, PROD-006, UD-022, D-065)
         if: matrix.part == 'e2e'
         run: npm run test:e2e
+      # WHY: a flow that fails inside the recorder's `run` writes a screenshot of each open tab to
+      # apps/server/var/e2e-artifacts/, and one that hands the recorder the server's log also its last 80 lines
+      # (already redacted); kept here, a timeout on this runner can be read without a local re-run (D-214).
+      - name: Keep the record of a failed end-to-end run
+        if: failure() && matrix.part == 'e2e'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-artifacts
+          path: apps/server/var/e2e-artifacts
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Live-contract seam against the mock Canvas and mock Feide, so its checks work before they meet Canvas (D-101)
         if: matrix.part == 'e2e'
         run: npm run test:live

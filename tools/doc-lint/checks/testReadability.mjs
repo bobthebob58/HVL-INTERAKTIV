@@ -5,9 +5,10 @@
  *      tests that prove it, and must be able to tell why each fixture exists.
  * Spec: DOC-006
  * Invariants:
- *   - Every test file has at least one running it()/test() title that opens with a requirement ID in
- *     brackets, unless all its running titles open with `upstream pin: ` (DOC-004); every bracketed ID
- *     opening any describe/it/test title exists.
+ *   - Every test file has at least one running it()/test() title, and every running it()/test() title opens
+ *     with a requirement ID in brackets or with `upstream pin: ` (DOC-004); a file may hold both kinds. A title
+ *     that opens with neither is reported at its own line. Every bracketed ID opening any describe/it/test
+ *     title exists. Only a title written as a string or template literal is read.
  *   - An it()/test() whose function body is longer than 10 lines has comments inside that body that name its
  *     Act and Assert steps (`// Act`, `// Assert`, or `// Act and assert`), as DOC-006 asks. Tables of
  *     `it.each` and the title do not count as body lines.
@@ -74,22 +75,31 @@ export const name = 'test-readability';
 export function run({ root, files, ids }) {
   const problems = [];
   for (const file of files.filter(isTestFile)) {
-    const titles = testTitles(read(root, file));
+    const text = read(root, file);
+    const titles = testTitles(text);
     const running = titles.filter((t) => t.active && t.fn !== 'describe');
-    // WHY: a pin of an upstream bug passes while the upstream code is unsafe, so it proves no requirement.
-    const pinsOnly = running.length > 0 && running.every((t) => UPSTREAM_PIN.test(t.title));
     // WHY: the same rule as tools/spec-trace (D-033): only a running it()/test() title proves a requirement.
-    if (!pinsOnly && !running.some((t) => leadingIds(t.title).length > 0)) {
+    if (running.length === 0) {
       problems.push({
         file,
         line: 1,
-        message: 'no running it()/test() title starts with "[<requirement ID>] "',
+        message:
+          'the file runs no it()/test() with a title written as text (every one is skipped, there is none, or no title is a string)',
+      });
+    }
+    // WHY: a pin of an upstream bug passes while the upstream code is unsafe, so it proves no requirement and
+    // needs no ID; every other running test names the requirement it proves (D-212).
+    for (const t of running.filter((r) => leadingIds(r.title).length === 0 && !UPSTREAM_PIN.test(r.title))) {
+      problems.push({
+        file,
+        line: lineOf(text, t.start),
+        message: `test title "${t.title}" starts neither with "[<requirement ID>] " nor with "upstream pin: "`,
       });
     }
     for (const ref of titles.flatMap((t) => leadingIds(t.title)).filter((r) => !ids.has(r))) {
       problems.push({ file, line: 1, message: `test title names unknown requirement ${ref}` });
     }
-    for (const { line, lines } of unmarkedLongTests(read(root, file))) {
+    for (const { line, lines } of unmarkedLongTests(text)) {
       problems.push({
         file,
         line,

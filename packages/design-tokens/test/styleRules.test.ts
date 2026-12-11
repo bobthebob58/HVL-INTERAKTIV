@@ -1,7 +1,7 @@
 /**
- * Proves the colour and typography lint rules: Stylelint (stylelint.config.mjs) and ESLint (eslint.config.mjs,
- * `COLOUR_BANS`) refuse colour literals, ALL CAPS, justified text and px font sizes outside the tokens package, and
- * accept token references.
+ * Proves the colour and typography lint rules: Stylelint (stylelint.config.mjs) and ESLint (eslint.config.mjs, with
+ * `COLOUR_BANS` and `CASING_BANS` from tools/lint-config/restrictedSyntax.mjs) refuse colour literals, ALL CAPS,
+ * justified text and px font sizes outside the tokens package, and accept token references.
  *
  * Spec: UD-001, UD-002
  */
@@ -130,6 +130,12 @@ describe('the ESLint colour rules', () => {
       /UD-001/,
     ],
     [
+      'a hex colour in a Tailwind arbitrary-value class',
+      'export function Box() {\n  return <div className="text-[#ff9e1b]" />;\n}\n',
+      'apps/web/src/components/Fixture.tsx',
+      /UD-001/,
+    ],
+    [
       'a JSX style attribute',
       'export function Box() {\n  return <div style={{ color: "var(--hvl-ink)" }} />;\n}\n',
       'apps/web/src/components/Fixture.tsx',
@@ -139,6 +145,26 @@ describe('the ESLint colour rules', () => {
     const messages = await colourMessages(code, path);
     expect(messages.length).toBeGreaterThan(0);
     expect(messages.join('\n')).toMatch(message);
+  });
+
+  it.each([
+    [
+      'the uppercase class',
+      'export function Box() {\n  return <p className="uppercase" />;\n}\n',
+      'apps/web/src/components/Fixture.tsx',
+    ],
+    [
+      'text-justify in a template string',
+      'export const c = `p-2 text-justify`;\n',
+      'apps/web/src/lib/fixture.ts',
+    ],
+  ])('[UD-002] refuses %s', async (_label, code, path) => {
+    expect((await colourMessages(code, path)).join('\n')).toMatch(/UD-002/);
+  });
+
+  it('[UD-002] accepts a class that only contains a banned word', async () => {
+    const tsx = 'export function Box() {\n  return <div className="flex justify-between" />;\n}\n';
+    expect(await colourMessages(tsx, 'apps/web/src/components/Fixture.tsx')).toEqual([]);
   });
 
   it('[UD-001] accepts a token reference and a token class', async () => {

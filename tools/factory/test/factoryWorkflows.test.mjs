@@ -155,6 +155,8 @@ describe('[NFR-009] CODEOWNERS names the owner for the checks themselves', () =>
       'vitest.config.mjs',
       'eslint.config.mjs',
       'stylelint.config.mjs',
+      // WHY: the bans eslint.config.mjs applies live in this folder; a change there changes what the lint refuses.
+      'tools/lint-config/',
       '.husky/',
       'tools/factory/',
       // WHY: the server's tests, the end-to-end flows and the live-contract seam run against the mock Canvas and Feide.

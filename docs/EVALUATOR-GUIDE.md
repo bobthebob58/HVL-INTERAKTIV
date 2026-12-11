@@ -322,7 +322,29 @@ or changed browser test (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/serv
 here: as it is, with every answer to the browser delayed by about 1.5 s, and with every processor busy. A test
 that waits for the thing itself (an element, a stored row, an answer) passes all three. A test that waits a fixed
 time, or relies on a helper's default wait of one second, fails one of them. A delayed run has found such a wait
-before anything was pushed.
+before anything was pushed. One failure of the delayed run is not a fault of timing: a time limit shorter than the
+page's delayed load. H5P's editor fetches 170 to 354 files each time it opens, six at a time, so with the delay it
+needs 42 to 85 s where it otherwise needs under 2 s, and the browser tests that open it, or a page that frames it
+or an Interactive Video, allow 30 to 60 s. Such a test stops at its wait for the page, which says nothing about
+the lines after it.
+
+**How a test waits (D-213).** A test waits for the condition it needs: the editor's own count of what is still
+loading, the server's answer, or a poll with a deadline that fails the test when it runs out. To show that
+something did *not* happen, a test makes a later thing happen and waits for that, or reads the cause (no request
+reached the mock Canvas, no row was written). Where only time can show an absence, the wait is a named constant
+with its reason beside it.
+
+**The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow that runs inside the
+recorder's `run` fails, the test's message lists the flow's requests: every one still without an answer, marked,
+and the last 60 answered ones. The two flows
+that run inside the mock Canvas's frame (`pickerCreateNew`, `archiveInCanvas`) add what each frame was showing as
+the test's browser driver read it (with whether the frame counted itself as visible and focused), the browser's own
+list of its pages and frames, and which of the launch's storage messages arrived. The test also writes a screenshot
+of each open tab, and for the flows that pass the server's log, its last 80 lines, to
+`apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
+when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:
+the mock platform's made-up users, log lines the server's logger has already cleaned, and addresses with tokens
+removed. A screenshot is the test page as it was drawn and is not cleaned.
 
 **When GitHub fails and the container passed:** read the failed check's log, reproduce it here with the delay or
 the load, and correct the cause. A wait is never just made longer, and a test is never skipped or switched off to

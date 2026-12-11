@@ -5,7 +5,6 @@
  *
  * Spec: H5P-006, PROD-016, PROD-007, DATA-007
  */
-import { setTimeout as delay } from 'node:timers/promises';
 import type { Express } from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -14,12 +13,14 @@ import { RedisContentWriteLock, type ContentWriteLock } from '../../src/content/
 import type { HvlH5PEditor } from '../../src/h5p/HvlH5PEditor.js';
 import { connectRedis, type Redis } from '../../src/infra/redisClient.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
+import { refusedTakes, type WatchedRedis } from '../support/lockWaits.js';
 import { pausePoint, pausing, type PausePoint } from '../support/pausePoints.js';
 import { describeWithServices, serviceEnv } from '../support/services.js';
 
 describeWithServices('[H5P-006] a delete, which archives, and saves of one activity at the same time', () => {
   let tb: HttpTestbed;
   let redis: Redis;
+  let watched: WatchedRedis<Redis>;
   let app: Express;
   let owner: TestActor;
   let coAuthor: TestActor;
@@ -60,13 +61,15 @@ describeWithServices('[H5P-006] a delete, which archives, and saves of one activ
   beforeAll(async () => {
     tb = await openHttpTestbed();
     redis = await connectRedis(serviceEnv().REDIS_URL);
+    // WHY: the lock runs on a watched client, so a test lets the first operation go only once the second waits.
+    watched = refusedTakes(redis);
     owner = await tb.actor('author');
     coAuthor = await tb.actor('author');
     const publishing = {
       db: tb.db,
       validator: () => [],
       clock: () => new Date(),
-      writeLock: pausingInside(new RedisContentWriteLock(redis)),
+      writeLock: pausingInside(new RedisContentWriteLock(watched.redis)),
     };
     // WHY: the editor's save waits here while the test sends the delete.
     const editor = pausing(
@@ -92,7 +95,7 @@ describeWithServices('[H5P-006] a delete, which archives, and saves of one activ
     const saving = save(coAuthor, id, 'Ny tekst');
     await pause.save.hasReached;
     const deleting = remove(owner, id);
-    await delay(150);
+    await watched.refused(id);
     const during = await stored(id);
     pause.save.release();
     const [saved, deleted] = await Promise.all([saving, deleting]);
@@ -120,7 +123,7 @@ describeWithServices('[H5P-006] a delete, which archives, and saves of one activ
     const deleting = remove(owner, id);
     await pause.locked.hasReached;
     const saving = save(coAuthor, id, 'Ny tekst');
-    await delay(150);
+    await watched.refused(id);
     pause.locked.release();
     const [deleted, saved] = await Promise.all([deleting, saving]);
     pause.locked = undefined;

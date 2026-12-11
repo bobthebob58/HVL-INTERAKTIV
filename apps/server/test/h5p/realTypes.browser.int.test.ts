@@ -1,7 +1,7 @@
 /**
  * Browser tests with the real content types built from GitHub (D-078): each package installs through the seed
  * path (with its package checks), and its example activity plays on our player page with H5P Core 1.28 in
- * Chromium without console errors, page errors or failed requests. This confirms that Core 1.28 and Lumi
+ * Chromium without console errors, page errors, error answers or failed requests. This confirms that Core 1.28 and Lumi
  * 10.0.4 run the real types (risk R-01, D-047).
  *
  * Spec: H5P-001, H5P-002, H5P-003
@@ -9,7 +9,6 @@
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { describeWithBrowser } from '../support/browser.js';
-import { isPageError } from '../support/browserConsole.js';
 import { closeLoopbackServers, listenOnLoopback } from '../support/loopbackServers.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
 import {
@@ -19,6 +18,9 @@ import {
   type PackageExample,
 } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
+import { collectPageProblems } from '../support/pageProblems.js';
+import { LATE_ERROR_WINDOW_MS } from '../learningDesign/patterns/skeletonCreationSettling.js';
+import { recordXapiBatches } from './support/xapiBridgeEndpoint.js';
 
 describeWithServices('real H5P content types', () => {
   describeWithRealPackages('[H5P-002] the real content types', () => {
@@ -28,6 +30,10 @@ describeWithServices('real H5P content types', () => {
     let examples: (PackageExample & { contentId: string })[];
     beforeAll(async () => {
       tb = await openHttpTestbed([], { seedFrom: REAL_PACKAGES_DIR });
+      // WHY: a learner's page sends its results on a two-second tick (the xAPI bridge), and this testbed has no
+      // route for them. Without an endpoint the play test below would pass or fail by whether a page closed before
+      // that tick: the unanswered send is an error answer on the page (D-213).
+      recordXapiBatches({ tb });
       const author = await tb.actor('author');
       learner = await tb.actor('learner');
       examples = [];
@@ -76,18 +82,19 @@ describeWithServices('real H5P content types', () => {
           // Arrange
           const page = await browser().newPage();
           await page.setExtraHTTPHeaders({ [learner.header[0]]: learner.header[1] });
-          const problems: string[] = [];
-          page.on('console', (m) => void (isPageError(m) && problems.push(`console: ${m.text()}`)));
-          page.on('pageerror', (e) => problems.push(`page: ${e.message}`));
-          page.on('response', (r) => void (r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`)));
+          const collector = collectPageProblems(page);
           // Act
           await page.goto(`${base}/h5p/play/${example.contentId}`);
           await page.waitForFunction(() => {
             const h5p = (window as unknown as { H5P?: { instances?: unknown[] } }).H5P;
             return (h5p?.instances?.length ?? 0) > 0;
           });
-          await page.waitForTimeout(500);
-          report[example.library] = problems;
+          await page.waitForLoadState('networkidle');
+          // WHY: absence. `networkidle` means only that no request was open for half a second; an error the player
+          // raises after that (from a timer) must still be reported, and only waiting shows that none comes (D-213).
+          await page.waitForTimeout(LATE_ERROR_WINDOW_MS);
+          collector.stop();
+          report[example.library] = collector.problems;
           await page.close();
         }
         // Assert

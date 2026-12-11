@@ -23,8 +23,9 @@ result files; it is never ticked from the automated suite.
 ## One file per set-up and run
 
 - Name: `YYYY-MM-DD-<release>-<set-up>.md`, for example `2026-11-20-v0.4.0-AT-1.md`. `<release>` is the git tag,
-  or the first 8 characters of the commit SHA when there is no tag. `<set-up>` is an ID from §3 of the protocol
-  (`AT-1`, `AT-2`, `AT-3`, `KB`, `Z400`, or an optional one).
+  or the first 8 characters of the commit SHA when there is no tag. `<set-up>` is an ID from §3 of the protocol:
+  `AT-1`, `AT-2`, `AT-3`, `KB`, `Z400`, `PDF`, or one of the optional `FC`, `TB` and `VO-MAC`. A test of this
+  folder refuses any other.
 - A file is never edited after the run, except to add issue links. A re-test is a new file.
 - Tester: a role and initials (for example "ALU, KH"), not a full name. Results contain no student data.
 

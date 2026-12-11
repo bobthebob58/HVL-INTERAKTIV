@@ -2,8 +2,8 @@
  * Probe P4 (D-096): Chromium prints the pedagogisk mappe as a tagged, accessible PDF on the server. pdf.js reads the
  * result back: structure tree, outline, catalog /Lang, info Title, DisplayDocTitle, real text with æøå in embedded
  * fonts. The export context has JavaScript off, is offline and aborts every request; the browser gets a scrubbed
- * environment; and Chromium's sandbox works for a normal user (not for root, which this container uses).
- *
+ * environment; and Chromium's sandbox works for a normal user, not for root. The root case runs only as root on
+ * Linux: in a root development container, and never on GitHub's runner, which runs the tests as an ordinary user.
  * Why: D-096's renderer is written from these facts; a Chromium or pdf.js upgrade that changes them fails here first.
  * Spec: MAPPE-004
  * Collaborators: ./taggedPdfDocument.ts (HTML), ./taggedPdfReader.ts (pdf.js), ./taggedPdfLaunchRunner.ts and

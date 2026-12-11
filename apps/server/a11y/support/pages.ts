@@ -11,13 +11,15 @@
  *     by their translated titles, so the same helpers work in nn, nb and en.
  *   - `openFramed` and `openServerAnswer` serve their page only to the test's own browser context (Playwright
  *     routing) on the server's origin; the server is unchanged, and the framed page is a real same-origin load.
- * Collaborators: ../../test/support/realWebApp.ts, ./loadingState.ts, the suites in ../.
+ * Collaborators: ../../test/support/realWebApp.ts, ./loadingState.ts,
+ *   ../../test/learningDesign/patterns/skeletonCreationSettling.ts (when H5P's editor has settled), the suites in ../.
  * Tests: apps/server/a11y/axeWebRoutes.a11y.test.ts and the other suites in apps/server/a11y/.
  */
 import type { BrowserContext, Frame, Page } from 'playwright-core';
 import type { RealWebApp, UiLocale } from '../../test/support/realWebApp.js';
 import { waitUntilLoaded } from './loadingState.js';
 import { openLanding } from '../../test/support/openLanding.js';
+import { editorProgress, settled } from '../../test/learningDesign/patterns/skeletonCreationSettling.js';
 
 /** The activity page's tabs by their Nynorsk names (apps/web `activity.tab*`). */
 export const ACTIVITY_TABS = { play: 'Spel', edit: 'Rediger', check: 'Sjekk og publiser' } as const;
@@ -78,8 +80,20 @@ export async function playerFrame(page: Page): Promise<Frame> {
 }
 
 /**
- * Waits for the H5P editor framed in a page: the editor page, then H5P's own editor iframe with its form or, for a
- * new activity, the content-type list.
+ * Runs in H5P's editor frame showing the new-activity view (pass it to `frame.evaluate`): null while the content-type
+ * list has no entries or a loading placeholder of the Hub shows, else the number of elements in the frame's document.
+ * @returns The element count once the list is filled, else null.
+ */
+function hubListProgress(): number | null {
+  if (document.querySelectorAll('.h5p-hub-content-type-list li').length === 0) return null;
+  const placeholders = document.querySelectorAll('.h5p-hub-loading, .h5p-hub-loading-block');
+  if ([...placeholders].some((element) => element.getClientRects().length > 0)) return null;
+  return document.getElementsByTagName('*').length;
+}
+
+/**
+ * Waits for the H5P editor framed in a page: the editor page, then H5P's own editor iframe with its form built or,
+ * for a new activity, the content-type list filled.
  * @param page - A chrome page with an editor frame.
  * @returns H5P's editor iframe.
  */
@@ -87,15 +101,13 @@ export async function editorFrame(page: Page): Promise<Frame> {
   const outer = await frameOf(page, EDITOR_FRAME);
   const inner = await frameOf(outer, 'iframe.h5p-editor-iframe');
   // WHY: an existing activity's editor keeps the content-type list in the page, hidden; only one of them shows.
-  await inner
-    .locator('.h5peditor-form, .h5p-hub-media')
-    .filter({ visible: true })
-    .first()
-    .waitFor({ timeout: 45_000 });
-  // WHY: some editors (Blanks' rich-text fields) keep requesting, so the network never goes quiet; the form is built
-  // once it is visible, and a second lets its late widgets settle.
-  await inner.waitForLoadState('load');
-  await page.waitForTimeout(1000);
+  const shown = inner.locator('.h5peditor-form, .h5p-hub-media').filter({ visible: true }).first();
+  await shown.waitFor({ timeout: 45_000 });
+  // WHY: the network never goes quiet in some editors, so the wait is for H5P's own state: nothing loading in the
+  // editor (libraries, scripts, its request counter, its throbber) and a document that has stopped growing (D-213).
+  const isForm = await shown.evaluate((element) => element.classList.contains('h5peditor-form'));
+  if (isForm) await settled(() => inner.evaluate(editorProgress), "H5P's editor");
+  else await settled(() => inner.evaluate(hubListProgress), "H5P's content-type list");
   return inner;
 }
 

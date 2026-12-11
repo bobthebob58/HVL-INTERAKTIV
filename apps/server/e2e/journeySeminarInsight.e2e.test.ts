@@ -90,7 +90,10 @@ describeWithRealWebApp('[INS-003] a teacher prepares the seminar from the classâ
         .waitFor({ timeout: 30_000 });
       const courseOption = webText('insight.query.contextCourse', { label: COURSE_LABEL });
       const select = page.getByRole('combobox', { name: webText('insight.query.context') });
-      await expect.poll(() => select.locator('option', { hasText: courseOption }).count()).toBe(1);
+      // WHY: the heading is shown before the server has answered with the courses the list offers (D-213).
+      await expect
+        .poll(() => select.locator('option', { hasText: courseOption }).count(), { timeout: 15_000 })
+        .toBe(1);
       await select.selectOption({ label: courseOption });
       await page.getByRole('button', { name: webText('insight.query.submit') }).click();
       await expect
