@@ -73,7 +73,7 @@ NODE_USE_ENV_PROXY=1 npm run factory:monthly -- --month 2026-11 --merged pulls.j
 | **Accessibility** | `docs/accessibility/automated-run.json`, and the dated manual result files in `docs/accessibility/results/` |
 | **Dependencies** | The exact pins of the server, the web app, and the tools and packages, against the npm registry: how many have a newer release (not a pre-release) and how long the one furthest behind has been behind; a package the registry did not answer for is named |
 | **Privacy risks** | The residuals in `docs/privacy/DPIA-INPUT.md` §12, and those added in the month |
-| **Waiting on HVL and others** | The open questions in `PROGRESS.md`, under each one who answers; struck-through ones are resolved |
+| **Waiting on HVL and others** | The open questions in `PROGRESS.md`, under each one who answers (the «Owner» cell is split at `,` and `/`, a part starting «with» is left out, and what is left is split at the word «and»; «Owner», «The owner» and «Repository owner» are one); struck-through ones are resolved |
 | **Security** | Always «Security: see the private channel.» (software-factory.md §3.2) |
 
 Without `--month` it covers the month before today's. A wrong option, or an `--open-tickets` that is not a whole
@@ -111,5 +111,5 @@ number, stops with exit code 2. The report folder (`monthly-report/`, like `week
 | `upstreamDrafts.mjs` | The upstream drafts not yet filed (`docs/upstream/README.md`) |
 | `monthlyCli.mjs`, `monthlyRun.mjs` | `npm run factory:monthly`: the options, and one run that gathers, writes and returns the monthly report |
 | `monthlyReport.mjs` | The monthly report in Markdown, the tickets' count and the fixed security line |
-| `monthlyMerged.mjs`, `monthlyAccessibility.mjs`, `monthlyDependencies.mjs`, `monthlyPapers.mjs` | The monthly sections (tests: `monthlySections.test.mjs`, `monthlyDependencies.test.mjs`, `monthlyReport.test.mjs`) |
+| `monthlyMerged.mjs`, `monthlyAccessibility.mjs`, `monthlyDependencies.mjs`, `monthlyPapers.mjs` | The monthly sections (tests: `monthlySections.test.mjs`, `monthlyAnswerers.test.mjs`, `monthlyDependencies.test.mjs`, `monthlyReport.test.mjs`) |
 | `test/` | A test file per part, `weeklyReport.test.mjs` and `weeklyPins.test.mjs` for a whole run (with `quietSources.mjs`, sources that answer as pinned and a copy of the files on which nothing is due), and `factoryWorkflows.test.mjs` for the weekly schedules, the runs' concurrency, the facts workflow and `.github/CODEOWNERS` |

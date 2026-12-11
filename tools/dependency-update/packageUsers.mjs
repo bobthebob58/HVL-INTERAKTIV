@@ -7,6 +7,8 @@
  * Invariants:
  *   - Searches `apps/`, `packages/` and `tools/`, without `node_modules`, `dist`, `.next`, `coverage`, `var` (the
  *     server's runtime storage, which git ignores) and hidden folders.
+ *   - Leaves out `tools/dependency-update/test`, this tool's own tests, whose files hold import lines as sample
+ *     text (D-217). A test elsewhere that imports the package is kept, as is a source in `tools/dependency-update`.
  *   - A file uses a package when it names it exactly, or a path inside it, in `from '…'`, `import '…'`,
  *     `require('…')`, `import('…')`, or a mock of it (`vi.mock`, `vi.doMock`, `jest.mock`, `jest.doMock`), with
  *     single, double or back quotes in a call. A test that only mocks the package is among the tests to run. A name
@@ -22,6 +24,7 @@ import { join } from 'node:path';
 
 const FOLDERS = ['apps', 'packages', 'tools'];
 const SKIPPED = new Set(['node_modules', 'dist', '.next', 'coverage', 'var']);
+const OWN_TESTS = 'tools/dependency-update/test';
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_FOLDER = /(^|\/)(test|tests|__tests__|e2e|a11y)\//;
 const TEST_NAME = /\.(test|spec)\.[^/]+$/;
@@ -52,7 +55,8 @@ function codeFiles(root, folder) {
   const walk = (relative) => {
     for (const item of readdirSync(join(root, relative), { withFileTypes: true })) {
       const path = `${relative}/${item.name}`;
-      if (item.isDirectory() && !SKIPPED.has(item.name) && !item.name.startsWith('.')) walk(path);
+      const searched = !SKIPPED.has(item.name) && !item.name.startsWith('.') && path !== OWN_TESTS;
+      if (item.isDirectory() && searched) walk(path);
       else if (item.isFile() && CODE.test(item.name)) found.push(path);
     }
   };

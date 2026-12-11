@@ -22,7 +22,7 @@ what is done, what is verified, and what is blocked.
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 | DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | ✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on `main` since pull requests #72, #73, #74 and #78) |
 | RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | ✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80) |
-| MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run's first pull request, «Månadleg oppdatering 2026-12» with `prettier` 3.10.2, was opened the same day in a trial the owner started) |
+| MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run's first pull request, «Månadleg oppdatering 2026-12» with `prettier` 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and is in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -104,8 +104,8 @@ has a plan, tests first, a check and a decision; the owner merges.
     (verified 2026-10-16)»).
   - *Seen in steps 90–93, proposed for a later step:* the comment-only proof names the packages whose unit tests a
     change calls for, but not the web app's tests that read the server's source files; until it does, a clean-up
-    step runs the whole web and package suites. `docs/assurance/test-environment.md` says that no commit with the
-    newest controls has passed the whole gate yet; this is to be checked against GitHub's latest full run.
+    step runs the whole web and package suites. (`docs/assurance/test-environment.md` no longer says that no
+    commit with the newest controls has passed the whole gate: step 103, D-217.)
   - *Done, step 94 (#78, merged on 2026-12-10):* eight source files have names that say what they do
     (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.
   - *Seen in step 85, proposed for a later step:* `cross-spawn` 7.1.1 or later, which arrives after the D-163
@@ -159,17 +159,22 @@ has a plan, tests first, a check and a decision; the owner merges.
   «Updates waiting» in the weekly facts, and the recipe for one pull request a month; D-215); and a full-gate
   step leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub (D-216).
   - *After the merge:* the scheduled task for the monthly update is made, and the owner started one trial run
-    by hand on 2026-12-11 (the line below). Not known to that run: whether the weekly report's instructions
-    have their one line (say whether the month's pull request exists). The next monthly run is on the first
-    Monday of January.
+    by hand on 2026-12-11 (the line below; merged as #83). The weekly report's instructions have their one
+    line (say whether the month's pull request exists). The task's environment has a start-up script with the
+    packages, the generated database client and the Chromium build the pinned Playwright starts, and the
+    task's instructions let a run start Docker itself (`docs/ops/software-factory.md`, «Monthly update», point
+    7). The script has not yet run in a fresh session: the weekly report of Monday 2026-12-14 is its first.
+    The next monthly run is on the first Monday of January.
   - *Waiting for the next monthly run:* the releases too young on 2026-12-11, among them Next.js 16.5.1 and
     Playwright 1.66.0 (`prettier` 3.10.2 was taken by the scheduled run's trial, «Månadleg oppdatering 2026-12»).
-  - *Seen in step 102, small and not blocking:* for a package whose published files include its own tests,
-    `deps:apply` lists those test files among the code that changed, and the tool's own test fixture among the
-    repository's files that import a package. Both make a list longer, not wrong.
-  - *To watch on GitHub's first run:* the package-list check (`npm run sbom -- --check`) is new in GitHub's
-    «checks» part. If it cannot pass on GitHub's runner, the step takes it out again in the same pull request
-    and records why.
+  - *GitHub's first run:* the package-list check (`npm run sbom -- --check`), new in GitHub's «checks» part,
+    passed there on #81 and on #83.
+- **Step 103 (D-217; in its pull request, the targeted check passed here):** four small faults in what the
+  factory's two tools print, and one paper brought up to date. The monthly report names each answerer once
+  («Owner» and «The owner» are one, and a pointer to other questions is no answerer); `deps:apply` prints a
+  package's own test files in a group of their own, still counted as code that runs, and leaves its own test
+  folder out of the repository's files that import a package; `docs/assurance/test-environment.md` and the
+  risk table's row ROS-04 name the commit to deploy as one on `main` where GitHub's two checks have passed.
 - **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
   test container has only Chromium).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -8554,4 +8559,104 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project tools                     1946 passed, 7 skipped (198 files); 1 file failed:
                                                        webPreview.browser.int cannot start Chromium here (above).
                                                        buildHistoryAllowance, the test that imports prettier, passed
+  ```
+
+- **2026-12-11 · Step 103 (D-217; NFR-009, SEC-007): the factory's two tools name each answerer once and print a
+  package's own tests apart; two papers name the commit to deploy as GitHub shows it** — a tidy-up after step 102
+  and the scheduled run's trial, in a pull request of its own as the owner's plan of the same day says.
+  - **GitHub's result for the last pull request (#83, «Månadleg oppdatering 2026-12»):** green for the head
+    `1c968e8`: all ten checks passed (CI run 48824437413 with «Session gate», Docker run 48824437455, and
+    CodeQL). The owner merged it on 2026-12-11 as `d861248`, and `main`'s own runs on that merge passed (CI run
+    48830153853, Docker run 48830153980). Dependabot closed its own #82.
+  - **The faults.** The first real uses of the monthly health report and of `deps:apply` showed four:
+    - the report's list of who owes an answer had «Owner» and «The owner» as two answerers, so the owner's
+      questions were on two lines;
+    - the same list had the line «with Q2 and Q17: Q38»: a pointer to two other questions read as a name, and
+      «ALU and HVL's language advisers» as a group of its own beside «ALU»;
+    - for a package that publishes its own tests, `deps:apply` listed those test files among «Code the service
+      runs», mixed with the files a reviewer has to read;
+    - among the repository's files that import a package it listed two files of its own test folder, which hold
+      import lines only as sample text.
+
+    And one paper was behind: `docs/assurance/test-environment.md` said that no commit with the newest controls
+    had passed the whole gate, with a list of runs from November. The risk table's row ROS-04
+    (`docs/assurance/ros-analyse.md`) asked for «the whole local gate», which a full-gate step does not run
+    whole here (D-216).
+  - **What changed (D-217).**
+    - `tools/factory/monthlyPapers.mjs`: the «Owner» cell of the question table is split at `,` and `/`; a part
+      that starts with «with» is dropped whole; what is left is split at the word «and», read word by word;
+      «Owner», «The owner» and «Repository owner», in any case, are one answerer. On today's table the list has eleven answerers, the
+      owner once with 16 questions, and no line for «with …».
+    - `tools/dependency-update/publishedFiles.mjs` and `applyReport.mjs`: `splitPublishedFiles` also returns
+      `ownTests` (a file under a `test`, `tests` or `__tests__` folder, or with `.test.` or `.spec.` in its name),
+      a part of `running`, which holds exactly the files it held; the report prints three groups: «Code the
+      service runs», «The package's own test files (they count as code that runs)» and «Other files». The rule
+      that decides between the targeted check and the full gate is unchanged.
+    - `tools/dependency-update/packageUsers.mjs`: the search leaves out `tools/dependency-update/test`.
+    - `docs/assurance/test-environment.md`: the commit to build from is one on `main` on which «Session gate»
+      and «Image build and app stack smoke test» have passed, with where that is seen. ROS-04's measure and its
+      line in the list of measures say the same; the row's record of the earlier runs stays.
+    - `docs/ops/software-factory.md`: the weekly report says whether the month's update pull request exists,
+      and «Monthly update» has a point 7: what the scheduled run's machine needs (the packages, the generated
+      database client, the pinned Chromium, Docker), and who sets that up.
+  - **Outside the repository, the same day (the owner's «prepare it»):** the scheduled runs' cloud environment
+    has a start-up script (`npm ci`, `npm run db:generate --workspace apps/server`,
+    `npx playwright-core install chromium`; a failed step prints a line and the session still starts), and the
+    monthly task's instructions say how a run starts Docker and that Chromium is installed again after a
+    Playwright update. The script ran here three times without error; no fresh session has run it yet.
+  - **Tests first.** Each new test failed on the unchanged code:
+    - `tools/factory/test/monthlyAnswerers.test.mjs`: one answerer for the three spellings of the owner («The
+      owner: Q2» was a line of its own); no answerer from a «with» part («with Q2 and Q17: Q1» was a line); «A and
+      B» under both. A fourth, a name that only holds the letters «and», passed before as well and guards the
+      split.
+    - `tools/dependency-update/test/publishedFiles.test.mjs`, `applyReport.test.mjs`, `packageUsers.test.mjs`:
+      the test files named apart and still running (`ownTests` was undefined); the third printed group (five and
+      six lines against seven); the tool's own test folder left out (its files were listed).
+    - **Mutation proofs:** the owner pattern put back, the «with» filter removed, the split at «and» removed, a
+      split at the bare letters «and», and the two steps in the other order each fail a named test;
+      `ownTests` emptied, the test files taken out of `running` (the rejected option; it also fails the earlier
+      `[SEC-007]` test that holds `test/a.test.js` among the running files), the third group removed, and the
+      folder searched again each fail a named test.
+  - **Reviews before the push** (three read-only helpers; none saw another's conclusions):
+    - *Code review:* one point, corrected with a test first. «and» was split only between spaces, so «HVL IT,
+      and ALU» gave an answerer named «and ALU». The cell's parts are read word by word, which also keeps the
+      time linear in a long cell; `[NFR-009] reads «and» after a comma, or at an end of a part, as the word and
+      not as a name` failed before the change (`'and ALU: Q1'`).
+    - *Security review:* no finding. A package's test files stay among the running files, so a file's name or
+      folder cannot lower the check an update gets; the search leaves out one exact folder; the report still
+      writes numbers and IDs only.
+    - *The independent second read:* four points, all corrected: `test-environment.md` said that «Session gate»
+      runs every check and every test, which is more than `ci.yml` shows (it has no load run), so it names what
+      the workflow runs; D-217 and the factory tool's README gave the cell's rule in an order that, read
+      literally, would make «Q17» an answerer; D-217 did not name the change to ROS-04; and point 7 of the
+      factory page named one host where Docker also needs its three images. It then read the corrections once
+      more: all five hold, and it found one new thing, corrected: the added test had taken
+      `monthlySections.test.mjs` to 206 lines, past the 200 the file-size check allows, so the tests of who
+      answers are in a file of their own, `monthlyAnswerers.test.mjs` (60 lines; the other is back at 156).
+  - **Browser tests:** the step adds or changes none, and no page looks different, so the three-ways rule and
+    the screenshots do not apply. **Accessibility:** no page or shared part changes, so no accessibility file ran
+    and the report is unchanged.
+  - **Documents:** D-217; the two tools' READMEs; `docs/assurance/test-environment.md` and
+    `docs/assurance/ros-analyse.md`; `docs/ops/software-factory.md`; the hand-off index (D-001…D-217); this
+    entry, the status row MU and «Planned next»; the pointer record (71 pointers re-pointed after the lines
+    moved); `docs/TRACEABILITY.md` and the spec site regenerated. No row of
+    `docs/assurance/compared-with-h5p.md` and no DPIA residual changes: what the service does about security and
+    privacy is as before.
+  - **A failure of this session's container, not the step's:** the first run of the `tools` project failed
+    `tools/sbom/test/buildSbom.test.mjs` («the real npm sbom»), because the installed packages were from before
+    #83 was merged (`prettier` 3.10.1 against the lock file's 3.10.2). After `npm ci` it passes.
+  - **Check: the targeted check** (tools and documents only: no code of the service, no page, no workflow, no
+    manifest). GitHub runs everything on the pull request.
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0 (all matched files use Prettier code style)
+  $ npm run lint:css                                   exit 0
+  $ npm run pointers:fix                               71 pointers re-pointed; every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+  $ npm run doc:lint && npm run check:filesize         12 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run tools/factory tools/dependency-update   39 files, 236 tests passed
+  $ npx vitest run --project tools                     201 files, 1961 tests passed (after `npm ci`, above)
   ```

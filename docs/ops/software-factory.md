@@ -45,6 +45,9 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
     dates, never read from the settings or the secrets themselves;
   - whether `main`'s rules still require a pull request and «Session gate» and block force-pushes and deletion (who
     may bypass the rules is not read; the owner looks at the repository's settings, D-188);
+  - whether the month's update pull request exists («Månadleg oppdatering YYYY-MM», the monthly update below):
+    open, it is named under «Needs a decision»; missing after the first Monday while updates wait, it comes
+    first there, because the monthly run did not start or did not finish;
   - once HVL provides a test Canvas, a weekly run of the live Canvas and Feide check (`npm run test:live`).
 - **The weekly report** opens with **«Needs a decision»**, then **«Watch»**, then **«Updates waiting»**, then
   **«All fine»**. It is short, in plain language, and goes by email to the owner, who forwards it to HVL IT.
@@ -129,7 +132,17 @@ a person at any time and, once the owner says so, by the AI's scheduled run on t
    a page that looks different, a licence the check refuses) is left out and named in the pull request. After two
    failed fixes for the same error the run stops and says what failed. Nothing in the repository notices a
    scheduled run that did not start (the account's usage limit can stop one within seconds): when the first
-   Monday of a month brings no pull request, the owner starts the run by hand or runs the two commands.
+   Monday of a month brings no pull request, the owner starts the run by hand or runs the two commands. The
+   weekly report says each Monday whether the month's pull request exists («Weekly» above).
+7. **What the scheduled run's machine needs.** A run can check an update only on a machine that has the packages
+   (`npm ci`), the generated database client (`npm run db:generate --workspace apps/server`), the Chromium build
+   the pinned Playwright starts (`npx playwright-core install chromium`, run again after a Playwright update,
+   which starts another build) and Docker for the database, Redis and the storage emulator
+   (`docker compose up -d`, then `npm run db:migrate`). Whoever sets up the scheduled task puts the first three in
+   the start-up script of the task's environment, allows the host the browser is downloaded from
+   (`cdn.playwright.dev`), and lets the run start Docker itself; Docker has to reach Docker Hub for the three
+   images `docker-compose.yml` names, or hold them already. A run that cannot start one of them leaves out
+   the updates whose check needs it and names them in the pull request.
 
 The run never merges, never changes a setting or a scheduled task, and never changes the rule file. The weekly
 report's run stays read-only: it opens no pull request.

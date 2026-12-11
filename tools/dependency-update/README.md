@@ -81,9 +81,14 @@ waiting» ([tools/factory](../factory/README.md)).
      younger than 7 days is marked, not refused: npm chose it, and the pull request names it;
    - for code that runs, the package's published files that differ between the two versions, split into code the
      service runs and other files (licences, read-me files, type declarations, source maps). A file is «other»
-     only by its name and ending; anything else counts as running code. When the list cannot be read, the update
-     counts as changing running code;
+     only by its name and ending; anything else counts as running code. The package's own test files (under a
+     `test`, `tests` or `__tests__` folder, or with `.test.` or `.spec.` in the name) are printed in a group of their
+     own, «The package's own test files (they count as code that runs)», and still count as running code, so they
+     never lower how much checking an update gets. When the list cannot be read, the update counts as changing
+     running code;
    - the repository's own files that import the package, sources and tests apart. Their tests are the ones to run.
+     The search leaves out `tools/dependency-update/test`, this tool's own tests, whose files hold import lines
+     only as sample text.
 5. **Runs** `npm ci`, `npm run sbom` and the pin, lock-file, licence and advisory checks (and the workflow check
    when an action changed). It stops at the first that fails and names it. `--no-install` skips this step.
 
