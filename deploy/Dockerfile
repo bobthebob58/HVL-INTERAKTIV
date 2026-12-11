@@ -67,7 +67,7 @@ RUN npm query '#tsx, #tsx *' \
  && test -f node_modules/prisma/build/index.js \
  && test -f node_modules/playwright-core/cli.js
 
-# Full Chromium as Playwright 1.65.1 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host
+# Full Chromium as Playwright 1.65.2 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host
 # is refused (D-110). Never the headless shell.
 FROM deps AS pwbrowsers-download
 RUN --mount=type=secret,id=proxy_ca,required=false \

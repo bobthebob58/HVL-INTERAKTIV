@@ -1,5 +1,5 @@
 /**
- * browser — gives tests a headless Chromium (playwright-core 1.65.1) to see what a browser really renders.
+ * browser — gives tests a headless Chromium (playwright-core 1.65.2) to see what a browser really renders.
  *
  * Why: what a player or a page really shows and does (focus, layout, what a script may reach) only a real
  *      renderer can tell. Locally the tests are skipped when no browser can start; in CI (`CI=true`) a missing

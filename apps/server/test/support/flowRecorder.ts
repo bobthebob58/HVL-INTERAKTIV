@@ -20,7 +20,7 @@
  *   - Only responses from the tool's origin count as failed requests or cookies; other origins' refusals go to
  *     `platformFailed`, as origin and path.
  *   - Writing the screenshot or the log never hides the step's error; a file that could not be written is named.
- * Collaborators: playwright-core 1.65.1 (`Response.headerValue` reads the raw headers, Set-Cookie included),
+ * Collaborators: playwright-core 1.65.2 (`Response.headerValue` reads the raw headers, Set-Cookie included),
  *   ./flowRequests.ts (requests and their answers), ./flowArtifacts.ts (the screenshots and the log lines).
  * Tests: apps/server/e2e/flowRecord.e2e.test.ts, apps/server/test/support/flowRecorder.browser.test.ts; used by
  *   apps/server/e2e/appPlayEditor.e2e.test.ts and the other flows in apps/server/e2e/

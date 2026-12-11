@@ -14,7 +14,7 @@
  *     beside `pagehide`; Chromium no longer allows `unload` (https://developer.chrome.com/docs/web-platform/deprecating-unload).
  *     The other two listeners still save a learner's progress; apps/server/test/http/player.browser.int.test.ts
  *     pins the notice, so the day H5P or Chromium changes it the exception goes.
- *   - The wording is that of the pinned Chromium only (playwright-core 1.65.1); another wording is not recognised,
+ *   - The wording is that of the pinned Chromium only (playwright-core 1.65.2); another wording is not recognised,
  *     so a test fails instead of passing on a message nobody read.
  * Collaborators: playwright-core (`ConsoleMessage`).
  * Tests: used by the browser tests under apps/server/test and apps/server/e2e; pinned in

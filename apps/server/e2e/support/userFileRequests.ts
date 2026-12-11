@@ -13,7 +13,7 @@
  *   - Only `GET` and `HEAD` count: a save (`PUT /h5p/content/<id>`) is not a request for a file. A request the
  *     page gave up itself (a video still loading when the test opens the next page) is not an answer and is left out.
  *   - An entry holds the origin, the kind and the status only: never the grant, the activity or the file name.
- * Collaborators: playwright-core 1.65.1.
+ * Collaborators: playwright-core 1.65.2.
  * Tests: used by apps/server/e2e/editorImageTool.e2e.test.ts and apps/server/e2e/editorFilesOrigin.e2e.test.ts
  */
 import type { Page } from 'playwright-core';
