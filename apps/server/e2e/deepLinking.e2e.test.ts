@@ -5,7 +5,7 @@
  * Spec: LTI-005, PROD-005, LTI-003
  */
 import { randomUUID } from 'node:crypto';
-import type { Browser } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 import { t } from '../src/i18n/translate.js';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CANVAS_USERS, type CanvasUser } from '../../../tools/mock-platform/mockPlatform.mjs';
@@ -35,6 +35,14 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
     await browser?.close();
     await tb?.close();
   });
+  // WHY: the picker's form and notice are in the page before its deferred script has run. The script takes the
+  // ltik out of the address in the same task in which it attaches the handlers of the notice's button and of the
+  // form; a click before that closes nothing, and sends the choice without the ltik (D-213).
+  const scriptHasRun = async (page: Page): Promise<string> => {
+    const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
+    await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
+    return toolAddress();
+  };
 
   it('[PROD-011] the formative notice closes, gives focus to the heading and stays closed for this teacher', async () => {
     // Arrange
@@ -44,17 +52,17 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
     const picker = page.frameLocator('#tool_content');
     const notice = picker.locator('#formative-notice');
     await notice.waitFor({ timeout: 30_000 });
-    // WHY: the picker's deferred script takes the ltik out of the address in the same task in which it attaches the
-    // close handler; a click before that does nothing (D-213).
-    const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
-    await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
+    await scriptHasRun(page);
     // Act
     await picker.getByRole('button', { name: t('notice.formativeUse.dismiss', {}, 'nn') }).click();
     // Assert
     await expect.poll(() => notice.isHidden()).toBe(true);
     expect(await picker.locator('h1').evaluate((h1) => h1 === document.activeElement)).toBe(true);
     const fromThisTest = { noticeId: 'formative-use', noticeVersion: 1, at: { gte: startedAt } };
-    await expect.poll(() => tb.db.noticeDismissal.count({ where: fromThisTest })).toBe(1);
+    // WHY: the page hides the notice before the server has answered the request that stores the choice (D-213).
+    await expect
+      .poll(() => tb.db.noticeDismissal.count({ where: fromThisTest }), { timeout: 15_000 })
+      .toBe(1);
     await tb.db.noticeDismissal.deleteMany({ where: fromThisTest });
     await page.close();
   });
@@ -71,7 +79,7 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
     );
     const picker = page.frameLocator('#tool_content');
     await picker.locator('#deep-link-form').waitFor({ timeout: 30_000 });
-    const pickerUrl = page.frame({ name: 'tool_content' })?.url() ?? '';
+    const pickerUrl = await scriptHasRun(page);
     const draftDisabled = await picker.getByLabel('Utkast').isDisabled();
     // Act
     await picker.getByLabel('Brøkar').check();

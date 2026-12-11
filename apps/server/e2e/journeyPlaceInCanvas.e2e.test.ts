@@ -92,6 +92,11 @@ describeWithRealWebApp(
         );
         const picker = page.frameLocator('#tool_content');
         await picker.locator('#deep-link-form').waitFor({ timeout: 30_000 });
+        // WHY: the form is in the page before the picker's script has run. That script takes the ltik out of the
+        // address in the same task in which it takes over the form; a submit before that goes without the ltik and
+        // is refused (D-213).
+        const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
+        await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
         const listed = await picker.getByRole('radio').count();
         // WHY: the author's draft copy has the same title; the published one is picked, the draft must be disabled.
         const draftDisabled = await picker.locator(`input[value="${app.draftId}"]`).isDisabled();
