@@ -3,10 +3,11 @@
  * side by side and all to the end, the unit and integration tests are split into halves that together cover every
  * test, each long suite runs in its own part, every step's condition names a real part and every command runs in
  * one, every job has a time limit, the end-to-end part keeps its record when it fails, and the job named «Session
- * gate», which `main`'s ruleset requires, runs whatever happened and passes only when every part passed. The
- * commands CI runs are tested in ./ciWorkflow.test.mjs.
+ * gate», which `main`'s ruleset requires, runs whatever happened and passes only when every part passed. The checks
+ * part also compares the committed package list (SBOM) with the installed packages (D-216). The commands CI runs
+ * are tested in ./ciWorkflow.test.mjs.
  *
- * Spec: NFR-004
+ * Spec: NFR-004, SEC-007
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -89,6 +90,14 @@ describe('[NFR-004] GitHub runs its check in parallel parts and decides as one (
     expect(conditionOf('npm run test:live')).toBe("matrix.part == 'e2e'");
     expect(conditionOf('npm run test:a11y')).toBe("matrix.part == 'a11y'");
     expect(conditionOf('npm run typecheck')).toBe("matrix.part == 'checks'");
+  });
+
+  it('[SEC-007] the checks part compares the committed package list with the installed packages (D-216)', () => {
+    // Act
+    const runs = (parts.steps ?? []).map((step) => String(step.run ?? ''));
+    // Assert: after the install, since the list is made from the installed packages
+    expect(conditionOf('npm run sbom -- --check')).toBe("matrix.part == 'checks'");
+    expect(runs.indexOf('npm run sbom -- --check')).toBeGreaterThan(runs.indexOf('npm ci'));
   });
 
   it('[NFR-004] every condition names one of the five parts, and every command runs in at least one part', () => {

@@ -68,6 +68,9 @@ describe('[NFR-009] GitHub runs the checks on main every week', () => {
     const scorecard = steps(doc).find((step) => String(step.uses).includes('scorecard'));
     // Assert
     expect(doc.permissions).toEqual({ contents: 'read' });
+    // WHY: the facts job lists this repository's open pull requests (Dependabot's), which a private repository
+    // answers only for a token that may read pull requests.
+    expect(doc.jobs.facts.permissions).toEqual({ contents: 'read', 'pull-requests': 'read' });
     for (const job of Object.values(doc.jobs)) {
       expect(Object.values(job.permissions ?? {}).every((level) => level === 'read')).toBe(true);
     }

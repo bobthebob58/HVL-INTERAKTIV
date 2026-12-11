@@ -199,6 +199,11 @@ jobs:
       - name: Audit with reviewed exceptions (SEC-007)
         if: matrix.part == 'checks'
         run: npm run check:audit
+      # WHY: the package list (SBOM) is made from the installed packages; a lock file changed without a new list
+      # shows here, on the same platform (linux-x64) the committed list was made on (D-216).
+      - name: The committed package list matches the installed packages (SEC-007)
+        if: matrix.part == 'checks'
+        run: npm run sbom -- --check
       - name: Data inventory (DATA-001)
         if: matrix.part == 'checks'
         run: npm run privacy:inventory-check

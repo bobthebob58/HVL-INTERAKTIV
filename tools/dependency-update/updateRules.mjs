@@ -10,7 +10,7 @@
  *   - SECURITY: the minimum age is a whole number of days, at least 1; a test holds it equal to the wait in
  *     `.github/dependabot.yml` (D-163), so a release withdrawn within those days is not taken by either route.
  *   - SECURITY: a release's age is counted in whole days, rounded down, up to the start of today (UTC); a date that
- *     cannot be read is never old enough.
+ *     cannot be read is never old enough, and «today» must be a day the calendar has (`isDay`).
  *   - A held item is matched by its exact name: `@lumieducation/h5p-server` (D-003), `ltijs` (D-005), H5P Core and
  *     the editor (D-022) and the Ubuntu image (D-148). Each gives its decision and its reason.
  *   - A rule file with a problem stops the command; it is never read as «no rules».
@@ -81,13 +81,25 @@ export function readUpdateRules(root) {
 export const heldItem = (rules, name) => rules.held.find((item) => item.name === name);
 
 /**
+ * Whether a text names a day the calendar has.
+ * @param {unknown} day - A day, `YYYY-MM-DD`.
+ * @returns {boolean} False for another form and for a day that does not exist, such as `2026-02-30`.
+ */
+export function isDay(day) {
+  if (typeof day !== 'string' || !DAY.test(day)) return false;
+  const time = Date.parse(`${day}T00:00:00.000Z`);
+  // WHY: Date.parse reads 30 February as 2 March instead of refusing it; the day read back shows the difference.
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === day;
+}
+
+/**
  * How many whole days a release has been out at the start of today.
  * @param {string} published - When the release came out, as the registry gives it (an ISO time).
  * @param {string} today - Today, `YYYY-MM-DD`.
  * @returns {number} Whole days, rounded down; `NaN` when either date cannot be read.
  */
 export function ageInDays(published, today) {
-  if (typeof published !== 'string' || !DAY.test(today ?? '')) return Number.NaN;
+  if (typeof published !== 'string' || !isDay(today)) return Number.NaN;
   return Math.floor((Date.parse(`${today}T00:00:00.000Z`) - Date.parse(published)) / DAY_MS);
 }
 

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { readPins } from '../../factory/upstreamPins.mjs';
-import { ageInDays, heldItem, oldEnough, readUpdateRules, ruleProblems } from '../updateRules.mjs';
+import { ageInDays, heldItem, isDay, oldEnough, readUpdateRules, ruleProblems } from '../updateRules.mjs';
 
 const ROOT = new URL('../../../', import.meta.url);
 
@@ -77,5 +77,13 @@ describe('[NFR-009] the rules of the monthly update', () => {
     expect(oldEnough('soon', '2026-12-11', { minimumAgeDays: 7 })).toBe(false);
     expect(oldEnough(undefined, '2026-12-11', { minimumAgeDays: 7 })).toBe(false);
     expect(oldEnough('2026-12-01T00:00:00.000Z', 'today', { minimumAgeDays: 7 })).toBe(false);
+  });
+
+  it('[SEC-007] a day the calendar does not have is not «today», so no age is counted from it', () => {
+    expect(isDay('2026-12-11')).toBe(true);
+    expect(isDay('2028-02-29')).toBe(true);
+    for (const day of ['2026-02-30', '2026-13-01', '2026-12-32', '11.12.2026', '2026-12-11T00:00', undefined])
+      expect(isDay(day)).toBe(false);
+    expect(ageInDays('2026-02-01T00:00:00.000Z', '2026-02-30')).toBeNaN();
   });
 });

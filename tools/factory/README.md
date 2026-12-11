@@ -7,12 +7,13 @@ The fixed part of the software factory ([docs/ops/software-factory.md](../../doc
 the weekly report with Node alone, after CI and Docker have run their weekly checks on `main`. The AI's weekly run
 starts from these facts, adds its judgement and sends the report to the owner; it changes nothing.
 
-The facts come in three sections, in this order:
+The facts come in four sections, in this order:
 
 | Section | What goes there |
 |---|---|
 | **Needs a decision** | An advisory exception or a date in the operations calendar that has passed or falls due within 30 days, or whose date cannot be read; a yearly step whose day, in the year after its `done` year, has passed; a rule on `main` that is gone (a pull request, «Session gate» from GitHub Actions, no force-push, no deletion); a pinned H5P tag that is gone upstream or points at another commit than the pin's, or a pinned commit GitHub no longer has (D-188) |
 | **Watch** | The same dates within 60 days; a newer release than a pin, with the decision whose local fixes it would need rechecked; upstream drafts not yet filed (a draft is filed when its status starts with «Filed»); a source, a pin or a table that could not be read; a pin that could not be proven because its source was not read |
+| **Updates waiting** | The package updates the monthly update may take, one line per class («Tools only», «Code that runs», «Build steps and images») with the count and the names, and Dependabot's open pull requests (D-215). The list is the one `npm run deps:sort` prints ([tools/dependency-update](../dependency-update/README.md)). It is information: an entry here never fails the run |
 | **All fine** | Everything else, one line per topic |
 
 The run fails when «Needs a decision» has an entry, so GitHub's notice of a failed scheduled run reaches the owner even
@@ -98,7 +99,9 @@ number, stops with exit code 2. The report folder (`monthly-report/`, like `week
 | `weeklyCli.mjs` | `npm run factory:weekly`: the weekly facts' command line, its options and the real sources |
 | `weeklyRun.mjs` | One run: gathers, writes the two files, adds to the run's summary, and says whether a decision is due |
 | `weeklyFacts.mjs` | Reads the repository's files and asks the sources, one kind after another, eight at a time |
-| `factsReport.mjs` | The Markdown report in its three sections |
+| `factsReport.mjs` | The Markdown report in its four sections |
+| `updateFacts.mjs` | The section «Updates waiting»: the sorter's candidates by class, and Dependabot's open pull requests (tests: `updateFacts.test.mjs`) |
+| `readAll.mjs` | Asks one source about many keys, at most eight at a time, and keeps the answers it got |
 | `factorySources.mjs` | The npm registry, git (tags with their commits, heads) and GitHub's API (`main`'s rules, whether a commit exists), with the address and token rules above |
 | `exceptionDates.mjs`, `operationsCalendar.mjs`, `dueDates.mjs` | The advisory exceptions and the runbook's calendar (§4.1), by how soon they fall due |
 | `mainRules.mjs` | `main`'s rules |

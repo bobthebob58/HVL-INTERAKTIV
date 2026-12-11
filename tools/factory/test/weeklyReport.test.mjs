@@ -1,6 +1,6 @@
 /**
  * Tests the weekly facts as a whole (D-185): gathered from the repository with the sources passed in, rendered in
- * three sections in a fixed order, with no e-mail address, and a run that fails when a decision is due. The proof of
+ * four sections in a fixed order, with no e-mail address, and a run that fails when a decision is due. The proof of
  * the pins as a whole is in ./weeklyPins.test.mjs.
  *
  * Spec: NFR-009
@@ -18,7 +18,7 @@ const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 const QUIET_ROOT = quietRoot();
 
 describe('[NFR-009] the weekly facts as a whole', () => {
-  it('[NFR-009] the report has its three sections in order, and an empty one says so', () => {
+  it('[NFR-009] the report has its four sections in order, and an empty one says so', () => {
     // Act
     const report = renderReport(
       [
@@ -39,6 +39,10 @@ describe('[NFR-009] the weekly facts as a whole', () => {
         '## Watch',
         '',
         '- **A:** Watch thing.',
+        '',
+        '## Updates waiting',
+        '',
+        'Nothing.',
         '',
         '## All fine',
         '',
@@ -61,9 +65,14 @@ describe('[NFR-009] the weekly facts as a whole', () => {
         'Upstream drafts',
         'Newer releases',
         'Pinned versions',
+        'Tools only',
+        'Code that runs',
+        'Build steps and images',
+        'Dependabot',
       ]),
     );
     expect(report).not.toMatch(EMAIL);
+    expect(facts.find((fact) => fact.topic === 'Build steps and images').text).toBe('No update waits.');
     // WHY: on the quiet day a real yearly row names a year still to come, which is a decision (D-188).
     expect(facts.filter((fact) => fact.section === 'decide' && fact.topic !== 'Operations calendar')).toEqual(
       [],
