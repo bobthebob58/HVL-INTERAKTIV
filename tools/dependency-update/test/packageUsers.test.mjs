@@ -1,7 +1,7 @@
 /**
  * Tests how the apply command finds the repository's own files that import a package (D-215): sources and tests
- * apart, the real users of a package found, and a name that is only the start of another package's name never
- * matching.
+ * apart, the real users of a package found, a name that is only the start of another package's name never
+ * matching, and this tool's own test folder left out (D-217).
  *
  * Spec: NFR-009
  */
@@ -99,6 +99,21 @@ describe('[NFR-009] the files that import a package', () => {
     expect(packageUsers(root, 'zod')).toEqual({
       sources: ['apps/server/src/x.ts'],
       tests: ['apps/server/e2e/y.spec.ts', 'packages/p/src/c.test.ts', 'tools/a/test/b.test.mjs'],
+    });
+  });
+
+  it("[NFR-009] the apply command's own test folder is left out; a test elsewhere and a source of the tool are kept", () => {
+    // Act
+    const root = fakeRepository({
+      'tools/dependency-update/test/sample.test.mjs': 'const text = "import z from \'zod\';";\n',
+      'tools/dependency-update/test/deeper/b.mjs': "import z from 'zod';\n",
+      'tools/dependency-update/user.mjs': "import z from 'zod';\n",
+      'tools/other/test/c.test.mjs': "import z from 'zod';\n",
+    });
+    // Assert
+    expect(packageUsers(root, 'zod')).toEqual({
+      sources: ['tools/dependency-update/user.mjs'],
+      tests: ['tools/other/test/c.test.mjs'],
     });
   });
 });

@@ -1,6 +1,6 @@
 /**
  * publishedFiles — the published files that differ between two versions of a package, from `npm diff`, split into
- * code the service runs and the rest (D-215).
+ * code the service runs and the rest, with the package's own test files named apart (D-215, D-217).
  *
  * Why: for a package a production install keeps, whether any file the service runs changed decides whether the step
  *      needs the full gate (D-147). A change of documents, type declarations, source maps or licence files alone does
@@ -16,6 +16,9 @@
  *     its ending is none or `.md`, `.markdown`, `.txt` or `.rst`; or (b) it ends in `.md`, `.markdown` or `.txt` (a
  *     document), `.d.ts`, `.d.mts` or `.d.cts` (a type declaration) or `.map` (a source map). A folder never makes a
  *     file «other»: `docs/index.js` and `test/a.test.js` run. Every other file, `package.json` included, runs.
+ *   - The package's own test files (under a `test`, `tests` or `__tests__` folder at any depth, or with `.test.` or
+ *     `.spec.` in the file name) are named in `ownTests` and stay in `running`, so they never lower how much checking
+ *     an update gets (D-217). A file that is «other» is never among them.
  * Collaborators: tools/factory/factorySources.mjs (gitEnvironment), ./versionSteps.mjs, ./applyReview.mjs,
  *   ./applyCli.mjs, npm.
  * Tests: tools/dependency-update/test/publishedFiles.test.mjs
@@ -30,6 +33,8 @@ const OUTPUT_LIMIT = 64 * 1024 * 1024;
 const NOTICE_NAME = /^(licen[cs]e|readme|changelog|changes|history|authors|notice)([.-].*)?$/i;
 const NOTICE_ENDING = /^(|\.md|\.markdown|\.txt|\.rst)$/i;
 const NOT_RUNNING_ENDING = /(\.md|\.markdown|\.txt|\.d\.[cm]?ts|\.map)$/i;
+const TEST_FOLDER = /(^|\/)(test|tests|__tests__)\//;
+const TEST_NAME = /\.(test|spec)\.[^/]*$/;
 
 /**
  * A runner for `npm diff`: no shell, the repository as its folder, long enough for a large package, no token.
@@ -84,12 +89,17 @@ function notRunning(file) {
   return (NOTICE_NAME.test(base) && NOTICE_ENDING.test(ending)) || NOT_RUNNING_ENDING.test(base);
 }
 
+/** Whether a published file is one of the package's own tests, by its folder or its name. */
+const ownTest = (file) => TEST_FOLDER.test(file) || TEST_NAME.test(file);
+
 /**
- * Splits files into code the service runs and the rest.
+ * Splits files into code the service runs and the rest, and names the package's own test files among the running.
  * @param {string[]} files - Paths inside a package.
- * @returns {{ running: string[], other: string[] }} The two groups, each in the given order.
+ * @returns {{ running: string[], other: string[], ownTests: string[] }} The running files (own tests included) and
+ *   the rest, each in the given order, and the running files that are the package's own tests.
  */
 export function splitPublishedFiles(files) {
   const other = files.filter(notRunning);
-  return { running: files.filter((file) => !other.includes(file)), other };
+  const running = files.filter((file) => !other.includes(file));
+  return { running, other, ownTests: running.filter(ownTest) };
 }

@@ -1,6 +1,7 @@
 /**
  * Tests how the apply command lists the published files that differ between two versions of a package (D-215), and
- * splits them into code the service runs and the rest, which decides whether a step needs the full gate.
+ * splits them into code the service runs and the rest, which decides whether a step needs the full gate. The
+ * package's own test files are named apart and stay among the running files (D-217).
  *
  * Spec: NFR-009, SEC-007
  */
@@ -82,6 +83,31 @@ describe('[NFR-009] the published files an update changes', () => {
     // Assert
     expect(split.running).toEqual(running);
     expect(split.other).toEqual(other);
+  });
+
+  it("[NFR-009] the package's own test files are named apart and stay among the running files, in the same order", () => {
+    // Act
+    const files = [
+      'dist/index.js',
+      'test/a.test.js',
+      'lib/deep/__tests__/b.js',
+      'src/c.spec.ts',
+      'tests/fixture.json',
+      'lib/testing.js',
+      'test/README.md',
+      'test/types.d.ts',
+    ];
+    const split = splitPublishedFiles(files);
+    // Assert
+    expect(split.running).toEqual(files.slice(0, 6));
+    expect(split.ownTests).toEqual([
+      'test/a.test.js',
+      'lib/deep/__tests__/b.js',
+      'src/c.spec.ts',
+      'tests/fixture.json',
+    ]);
+    expect(split.ownTests.every((file) => split.running.includes(file))).toBe(true);
+    expect(split.other).toEqual(['test/README.md', 'test/types.d.ts']);
   });
 
   it('[SEC-007] npm diff runs in the repository with a time limit, an output limit and no token', async () => {

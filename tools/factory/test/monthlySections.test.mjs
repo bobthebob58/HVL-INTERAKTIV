@@ -127,7 +127,7 @@ describe('[NFR-009] the privacy risks and the questions waiting on HVL', () => {
     // Arrange
     const progress = [
       '## Open questions and blockers',
-      '| # | Question | Who | Blocks |',
+      '| # | Question | Owner | Blocks |',
       '|---|---|---|---|',
       '| Q1 | ~~Confirm the licence~~ Resolved 2026-10-16 | Owner | — |',
       '| Q3 | Feide registration | HVL IT | S3 |',

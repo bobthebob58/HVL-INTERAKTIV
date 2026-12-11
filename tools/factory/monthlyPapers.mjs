@@ -9,12 +9,14 @@
  *   - A residual is a row `| R<n> |` in the DPIA's section 12, and it was added in the month when its row says
  *     `(added YYYY-MM-DD)` with that month.
  *   - A question is a row `| Q<n> |` in PROGRESS.md's «Open questions and blockers»; one whose text starts struck
- *     through (`~~`) is resolved and left out. Each one named in its «Owner» cell (who answers) (split at `,` and `/`) lists it, so a
- *     question with two answerers is under both; «owner» and «Repository owner» are one, «Owner». The largest group
- *     comes first, and each lists its questions by number.
+ *     through (`~~`) is resolved and left out. Its «Owner» cell (who answers) is split at `,` and `/`; a part that
+ *     starts with the word «with» points at other questions and is dropped whole; the rest is split at the word
+ *     «and», read word by word, so «Sandra» stays one name (D-217). Each answerer left lists the question, so a
+ *     question with two answerers is under both; «Owner», «The owner» and «Repository owner», in any case, are
+ *     one, «Owner». The largest group comes first, and each lists its questions by number.
  *   - Only numbers and IDs are written, never a residual's or a question's text.
  * Collaborators: ./monthlyRun.mjs, docs/privacy/DPIA-INPUT.md, PROGRESS.md.
- * Tests: tools/factory/test/monthlySections.test.mjs
+ * Tests: tools/factory/test/monthlySections.test.mjs, tools/factory/test/monthlyAnswerers.test.mjs
  */
 
 /** The lines of a Markdown file from the heading that starts with `heading` to the next heading of its level. */
@@ -37,8 +39,34 @@ const cells = (row) =>
 /** One answerer's name as the report groups it: trimmed, and the owner under one name. */
 function answerer(name) {
   const trimmed = name.trim();
-  return /^(?:repository )?owner$/i.test(trimmed) ? 'Owner' : trimmed;
+  return /^(?:the |repository )?owner$/i.test(trimmed) ? 'Owner' : trimmed;
 }
+
+/**
+ * The names in one part of a cell, split at the word «and». WHY: the part is read word by word, so «and» at the
+ * start or the end of a part names no one, and the time is linear in the part's length.
+ */
+function namesIn(part) {
+  const names = [[]];
+  for (const word of part.split(/\s+/)) {
+    if (word.toLowerCase() === 'and') names.push([]);
+    else if (word !== '') names.at(-1).push(word);
+  }
+  return names.map((words) => words.join(' '));
+}
+
+/**
+ * The answerers an «Owner» cell names. WHY: the «with» part is dropped before the split at «and», so the question
+ * numbers in «with Q2 and Q17» never become answerers of their own.
+ */
+const answerers = (cell) =>
+  cell
+    .split(/[,/]/)
+    .map((part) => part.trim())
+    .filter((part) => !/^with\b/i.test(part))
+    .flatMap(namesIn)
+    .map(answerer)
+    .filter(Boolean);
 
 /**
  * The «Privacy risks» section.
@@ -70,7 +98,7 @@ export function questionSection(progress) {
     .filter(([, question]) => !question.startsWith('~~'));
   const byWho = new Map();
   for (const [id, , who] of open) {
-    for (const name of new Set(who.split(/[,/]/).map(answerer).filter(Boolean))) {
+    for (const name of new Set(answerers(who))) {
       byWho.set(name, [...(byWho.get(name) ?? []), id]);
     }
   }

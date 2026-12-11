@@ -1,7 +1,7 @@
 /**
  * Tests the lists the apply command prints for a reviewer (D-215): what it would write, the other lock-file entries
- * with their age and a mark on a young one, the published files split by whether the service runs them, and our
- * files that import the package.
+ * with their age and a mark on a young one, the published files split by whether the service runs them with the
+ * package's own test files in a group of their own (D-217), and our files that import the package.
  *
  * Spec: NFR-009
  */
@@ -67,7 +67,7 @@ describe('[NFR-009] the printed lists', () => {
     expect(lockChangeLines([], new Map(), 7)).toEqual(['No other lock-file entry changed.']);
   });
 
-  it('[NFR-009] published files and users are listed in two groups each, with (none) for an empty group', () => {
+  it('[NFR-009] published files are listed in three groups and users in two, with (none) for an empty group', () => {
     // Act
     const files = publishedFileLines('x', '1.0.0', '1.0.1', { running: [], other: ['README.md'] });
     const users = userLines('x', { sources: ['a.ts'], tests: [] });
@@ -76,9 +76,31 @@ describe('[NFR-009] the printed lists', () => {
       'Published files of x that differ between 1.0.0 and 1.0.1:',
       '  Code the service runs:',
       '    (none)',
+      "  The package's own test files (they count as code that runs):",
+      '    (none)',
       '  Other files:',
       '    README.md',
     ]);
     expect(users).toEqual(['Our files that import x:', '  Sources:', '    a.ts', '  Tests:', '    (none)']);
+  });
+
+  it("[NFR-009] the package's own test files are printed in a third group, after the other running files", () => {
+    // Act
+    const split = {
+      running: ['dist/a.js', 'test/a.test.js'],
+      other: ['README.md'],
+      ownTests: ['test/a.test.js'],
+    };
+    const lines = publishedFileLines('x', '1.0.0', '1.0.1', split);
+    // Assert
+    expect(lines).toEqual([
+      'Published files of x that differ between 1.0.0 and 1.0.1:',
+      '  Code the service runs:',
+      '    dist/a.js',
+      "  The package's own test files (they count as code that runs):",
+      '    test/a.test.js',
+      '  Other files:',
+      '    README.md',
+    ]);
   });
 });

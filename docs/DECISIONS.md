@@ -10450,3 +10450,49 @@ loading of one spec per session are kept.
   PDF sandbox) ran only on GitHub before as well. Step 102 is the first step under this rule.
 - **Test:** none of its own (a rule for how steps are checked); `tools/doc-lint/test/ciGateParts.test.mjs` holds
   the SBOM check in GitHub's «checks» part.
+
+### D-217 · Step 103: the factory's two reports name each answerer once, and a package's own tests are printed apart without changing what counts as running (NFR-009, SEC-007)
+- **Context:** the first real uses of the monthly health report (D-187) and of the apply command (D-215) showed
+  four small faults in what they print, and one paper had fallen behind.
+  - The monthly report groups the open questions of `PROGRESS.md` by who answers. It listed «Owner» and «The
+    owner» as two answerers, read «with Q2 and Q17» (a pointer to two other questions) as a third, and kept «ALU
+    and HVL's language advisers» as a group of its own beside «ALU».
+  - For a package that publishes its own tests, the apply command listed those test files among «Code the service
+    runs», mixed with the files a reviewer has to read.
+  - Among the repository's files that import a package it listed two files of its own test folder, which hold
+    import lines only as sample text.
+  - `docs/assurance/test-environment.md` said that no commit with the newest controls had passed the whole gate,
+    and row ROS-04 of `docs/assurance/ros-analyse.md` asked for a commit that had passed «the whole local gate».
+    Many commits have passed since, and since D-216 the whole gate is split between the development container
+    and GitHub.
+- **Decision:**
+  - *The monthly report.* An answerer's cell is split at `,` and `/`; a part that starts with «with» points at
+    other questions and names no answerer, so it is left out whole; then what is left is split at the word
+    «and», read word by word. «Owner», «The owner» and «Repository owner», in any case, are one answerer,
+    «Owner». The table in `PROGRESS.md` is read as it is written.
+  - *The changed files.* `splitPublishedFiles` also names the package's own test files: a file under a `test`,
+    `tests` or `__tests__` folder, or with `.test.` or `.spec.` in its name. **They stay among the files that count
+    as running**, so the rule that decides between the targeted check and the full gate (D-147, D-215) is
+    unchanged; the report prints them in a group of their own, «The package's own test files (they count as code
+    that runs)», after the other running files.
+  - *Our files.* The search for the repository's files that import a package leaves out
+    `tools/dependency-update/test`, the apply command's own tests.
+  - *The papers.* `test-environment.md` names the commit to build from as one on `main` where GitHub's «Session
+    gate» and the image's smoke test have passed, and says where that is seen. The list of earlier runs is in
+    `PROGRESS.md`. The risk table's row ROS-04 (`ros-analyse.md`) recommends the same commit as its measure,
+    in the row and in the list of measures; the row keeps its record of the earlier runs.
+- **Rejected:** counting a package's test files as «Other files» (a shorter list, but a file's folder or name
+  would then lower how much checking an update gets, and a package can load a file from any folder; D-215 counts
+  a file in doubt as running); rewriting the question table's cells to fit the tool (the table is written by
+  hand at every step, and the next «the owner» would split the list again); leaving out every test folder named
+  `test` from the search for our files (the tests that import a package are exactly the ones to run after its
+  update).
+- **Consequences:** the monthly report's list has one line for the owner, and a question for two answerers joined
+  by «and» is under both. A reviewer of an update reads a shorter first group; the choice of check is as before.
+  A new way of writing an answerer in the table (for example a name with «and» in it) would be split; the
+  module's header and the tool's README say how the cells are read.
+- **Test:** `tools/factory/test/monthlyAnswerers.test.mjs` (one owner, no «with» group, «and» splits, also after a
+  comma or at an end of a part);
+  `tools/dependency-update/test/publishedFiles.test.mjs` and `applyReport.test.mjs` (the third group, and the test
+  files still among the running ones); `tools/dependency-update/test/packageUsers.test.mjs` (the tool's own test
+  folder left out, a test elsewhere kept).

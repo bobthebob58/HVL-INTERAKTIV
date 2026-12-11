@@ -13,6 +13,9 @@
  *   - A lock-file entry younger than the minimum age carries the mark «younger than N days: named here, not
  *     refused»; an entry whose age cannot be read says so.
  *   - The list of files is headed «Would write:» in a dry run and «Writes:» in a run that writes them.
+ *   - The published files are printed in three groups: the running files that are not the package's own tests, the
+ *     package's own test files (which count as running, D-217), and the other files. A split without `ownTests`
+ *     prints «(none)» in the second group.
  *   - Pure: builds lines of text only. The lines carry names and versions from the lock file and file names from
  *     npm as they are; ./applyCli.mjs passes every line through printable (./applyPrintable.mjs) before it prints.
  * Collaborators: ./applyCli.mjs, ./applyReview.mjs.
@@ -68,17 +71,23 @@ export function lockChangeLines(changes, ages, minimumAgeDays) {
 }
 
 /**
- * The published files of a package that differ between two versions, in two groups.
+ * The published files of a package that differ between two versions, in three groups.
  * @param {string} name - The package's name.
  * @param {string} from - The version before.
  * @param {string} to - The version after.
- * @param {{ running: string[], other: string[] }} split - The files (publishedFiles.splitPublishedFiles).
+ * @param {{ running: string[], other: string[], ownTests?: string[] }} split - The files
+ *   (publishedFiles.splitPublishedFiles); `ownTests` is a part of `running`.
  * @returns {string[]} The lines.
  */
 export function publishedFileLines(name, from, to, split) {
+  const ownTests = split.ownTests ?? [];
   return [
     `Published files of ${name} that differ between ${from} and ${to}:`,
-    ...group('Code the service runs', split.running),
+    ...group(
+      'Code the service runs',
+      split.running.filter((file) => !ownTests.includes(file)),
+    ),
+    ...group("The package's own test files (they count as code that runs)", ownTests),
     ...group('Other files', split.other),
   ];
 }
