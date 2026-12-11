@@ -194,7 +194,7 @@
     "deploy/Dockerfile:25-29": "COPY --from=node /usr/local/bin/node /usr/local/bin/node\n && node --version",
     "deploy/Dockerfile:30-32": "# PRIVACY: Next.js (D-068) and Prisma's CLI (its \"checkpoint\", in `prisma generate` and `migrate deploy`) report usage\nENV NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1",
     "deploy/Dockerfile:46-48": "RUN --mount=type=secret,id=proxy_ca,required=false \\\n    npm ci --no-audit --no-fund --logs-max=0 --cache /tmp/npm-cache && rm -rf /tmp/npm-cache",
-    "deploy/Dockerfile:70-75": "# Full Chromium as Playwright 1.65.1 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host\n    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright node node_modules/playwright-core/cli.js install --no-shell chromium",
+    "deploy/Dockerfile:70-75": "# Full Chromium as Playwright 1.65.2 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host\n    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright node node_modules/playwright-core/cli.js install --no-shell chromium",
     "deploy/Dockerfile:88-105": "# SECURITY: every input from outside the repository is checked against its hashes before it reaches the image.\n && node tools/h5p-bundle/bundleCli.mjs verify /inputs/h5p-bundle",
     "deploy/Dockerfile:99-104": "RUN node tools/h5p-core/verifyClientFiles.mjs verify /inputs/h5p/core \\\n      --prefix=h5p-editor-php-library-ab2daa18/ \\",
     "deploy/smoke/smokeChecks.sh:147-150": "check_chromium() {\n    sed 's/^/  chromium: /'",

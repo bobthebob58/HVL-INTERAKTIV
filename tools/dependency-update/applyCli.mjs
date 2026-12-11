@@ -65,7 +65,9 @@ function readOptions(argv, now) {
   // SECURITY: a later day would make every release look older and move the lock refresh's limit forward.
   const clockDay = now.toISOString().slice(0, 10);
   if (options.today > clockDay)
-    return { problem: `--today ${options.today} is later than today (${clockDay}), so it is refused.` };
+    return {
+      problem: `--today ${options.today} is later than today in UTC (${clockDay}), so it is refused.`,
+    };
   if (options.requests.length === 0)
     return { problem: 'Name at least one update: npm run deps:apply -- <name>@<version> …' };
   return options;

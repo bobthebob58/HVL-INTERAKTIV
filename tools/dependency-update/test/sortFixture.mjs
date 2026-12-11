@@ -14,7 +14,7 @@
  * Tests: this is test support; tools/dependency-update/test/sortGather.test.mjs, sortCli.test.mjs and
  *   tools/factory/test/updateFacts.test.mjs use it.
  */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -65,5 +65,6 @@ export function sortRepository() {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
+  process.once('exit', () => rmSync(root, { recursive: true, force: true }));
   return pathToFileURL(`${root}/`);
 }

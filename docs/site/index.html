@@ -1157,9 +1157,10 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   from files and passed-in sources by tested code and holds no personal data.
 - **amended (d-215):** the weekly facts also list the package updates that wait (`npm run deps:sort`:
   the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
-  runs, and build steps and images). on the first monday of a month the ai's scheduled run takes them with
-  `npm run deps:apply` and opens one pull request, «månadleg oppdatering yyyy-mm»; the owner's merge approves it.
-  the command refuses a major version, a release younger than 7 days and the held libraries.">
+  runs, and build steps and images). once the owner says so, the ai's scheduled run takes them on the first
+  monday of a month with `npm run deps:apply` and opens one pull request, «månadleg oppdatering yyyy-mm»; the
+  owner's merge approves it. the command refuses a major version, a release younger than 7 days, the held
+  libraries and the other cases `tools/dependency-update/readme.md` lists.">
 <summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
 and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
@@ -1180,9 +1181,10 @@ the DPIA residuals and the questions waiting on HVL, and for security only «see
 from files and passed-in sources by tested code and holds no personal data.</li>
 <li><strong>Amended (D-215):</strong> the weekly facts also list the package updates that wait (<code>npm run deps:sort</code>:
 the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
-runs, and build steps and images). On the first Monday of a month the AI&#39;s scheduled run takes them with
-<code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the owner&#39;s merge approves it.
-The command refuses a major version, a release younger than 7 days and the held libraries.</li>
+runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
+Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
+owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
+libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
 </details>
@@ -5069,9 +5071,10 @@ the DPIA residuals and the questions waiting on HVL, and for security only «see
 from files and passed-in sources by tested code and holds no personal data.</li>
 <li><strong>Amended (D-215):</strong> the weekly facts also list the package updates that wait (<code>npm run deps:sort</code>:
 the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
-runs, and build steps and images). On the first Monday of a month the AI&#39;s scheduled run takes them with
-<code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the owner&#39;s merge approves it.
-The command refuses a major version, a release younger than 7 days and the held libraries.</li>
+runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
+Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
+owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
+libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <h4 id="r-NFR-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-010">NFR-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span></h4>
 <p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
@@ -8271,7 +8274,7 @@ Møgelvang &amp; Isaksen (2025), and some criteria are translations or paraphras
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> lists each; the review is required before the pilot.
 The English guide keeps Norwegian terms such as <em>kontekst</em> and <em>samskaping</em> in running text, which its Markdown
 cannot mark with their own language (WCAG 3.1.2 allows such terms).</li>
-<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.65.1 prints it with the server&#39;s
+<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.65.2 prints it with the server&#39;s
 own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
 <code>PDF_MAX_CONCURRENCY</code> exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
 export answers 503 and the page points to the Markdown export, which always works. The Docker image carries
@@ -19604,7 +19607,8 @@ the package, so it counts as a major one. It sorts each into one of three classe
 the checks, the tests and the build, never in the image), <strong>code that runs</strong> (a package the image holds:
 the lock file keeps a copy of it in a production install, whether the server or the web app names it or
 another package brings it) and <strong>build steps and images</strong> (GitHub&#39;s actions; the sorter reads no container
-image, whose new digests Dependabot proposes in pull requests of its own). The
+image: Dependabot proposes new digests of the base images in <code>deploy/Dockerfile</code>, and the images the
+workflows name, the test services and Scorecard, are updated by hand). The
 weekly facts gain a section «Updates waiting» from the same code, with Dependabot&#39;s open pull requests.
 <strong>An action&#39;s age</strong> is GitHub&#39;s release date. A run that may read only this repository cannot ask for it;
 there, Dependabot&#39;s open pull request for exactly that version counts instead, because Dependabot keeps the
@@ -19659,7 +19663,9 @@ the repository can change; the same people can change the rule file, and the upd
 merge. That evidence is tied to one commit: the pull request must pin the commit the tag names on the day of
 the update. Where GitHub&#39;s release date is read instead, a tag moved after its release is not noticed; the
 command pins the commit the tag names that day, as Dependabot does, and the pull request shows it (a review
-finding of this step, like the refusal of a later <code>--today</code> and the <code>latest</code> bound in the apply command). An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub&#39;s
+finding of this step, like the refusal of a later <code>--today</code> and the <code>latest</code> bound in the apply command). The
+commit is read from the added lines of the pull request&#39;s first 30 files; a quoted line counts, and a line
+that names a tag or a short commit beside it refuses the action. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub&#39;s
 release date cannot be read.</li>
 <li><strong>Test:</strong> <code>[NFR-009]</code> and <code>[SEC-007]</code> in <code>tools/dependency-update/test/</code> (the candidates with fixed dates, the
 classes, the refusals, the lock-file comparison, the rule file against <code>dependabot.yml</code>) and in

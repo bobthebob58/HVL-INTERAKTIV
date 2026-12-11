@@ -139,7 +139,7 @@ describe('[NFR-009] the apply command', () => {
     const sameDay = seams(root, { now: () => new Date('2026-12-08T00:30:00Z') });
     // Assert
     expect(code).toBe(1);
-    expect(run.err.join('\n')).toMatch(/--today 2026-12-06 is later than today \(2026-12-05\)/);
+    expect(run.err.join('\n')).toMatch(/--today 2026-12-06 is later than today in UTC \(2026-12-05\)/);
     expect([run.asked, run.calls]).toEqual([[], []]);
     expect(await main(['--dry-run', '--today', '2026-12-08', '@fastify/busboy@3.2.7'], sameDay.seams)).toBe(
       0,

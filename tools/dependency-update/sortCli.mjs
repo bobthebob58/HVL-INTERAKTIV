@@ -127,7 +127,7 @@ export async function runSort(
   }
   // SECURITY: a later day would make every release look older than it is.
   if (today > clockDay) {
-    warn(`deps:sort: --today ${today} is later than today (${clockDay}), so it is refused.\n`);
+    warn(`deps:sort: --today ${today} is later than today in UTC (${clockDay}), so it is refused.\n`);
     return 2;
   }
   try {

@@ -164,7 +164,7 @@ describe('[NFR-009] the sorter', () => {
     const exitCode = await runSort(['--today', '2026-12-12'], { root: ROOT, sources, write, warn, clock });
     // Assert
     expect(exitCode).toBe(2);
-    expect(errors.join('')).toMatch(/--today 2026-12-12 is later than today \(2026-12-11\)/);
+    expect(errors.join('')).toMatch(/--today 2026-12-12 is later than today in UTC \(2026-12-11\)/);
   });
 
   it('[SEC-007] a candidate shown by Dependabot’s pull request names it and the wait it keeps', () => {

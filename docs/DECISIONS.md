@@ -10350,7 +10350,8 @@ loading of one spec per session are kept.
      the checks, the tests and the build, never in the image), **code that runs** (a package the image holds:
      the lock file keeps a copy of it in a production install, whether the server or the web app names it or
      another package brings it) and **build steps and images** (GitHub's actions; the sorter reads no container
-     image, whose new digests Dependabot proposes in pull requests of its own). The
+     image: Dependabot proposes new digests of the base images in `deploy/Dockerfile`, and the images the
+     workflows name, the test services and Scorecard, are updated by hand). The
      weekly facts gain a section «Updates waiting» from the same code, with Dependabot's open pull requests.
      **An action's age** is GitHub's release date. A run that may read only this repository cannot ask for it;
      there, Dependabot's open pull request for exactly that version counts instead, because Dependabot keeps the
@@ -10403,7 +10404,9 @@ loading of one spec per session are kept.
   merge. That evidence is tied to one commit: the pull request must pin the commit the tag names on the day of
   the update. Where GitHub's release date is read instead, a tag moved after its release is not noticed; the
   command pins the commit the tag names that day, as Dependabot does, and the pull request shows it (a review
-  finding of this step, like the refusal of a later `--today` and the `latest` bound in the apply command). An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub's
+  finding of this step, like the refusal of a later `--today` and the `latest` bound in the apply command). The
+  commit is read from the added lines of the pull request's first 30 files; a quoted line counts, and a line
+  that names a tag or a short commit beside it refuses the action. An action that Dependabot has not proposed by itself (its title names a group) waits where GitHub's
   release date cannot be read.
 - **Test:** `[NFR-009]` and `[SEC-007]` in `tools/dependency-update/test/` (the candidates with fixed dates, the
   classes, the refusals, the lock-file comparison, the rule file against `dependabot.yml`) and in

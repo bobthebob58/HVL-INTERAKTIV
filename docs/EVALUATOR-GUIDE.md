@@ -558,7 +558,7 @@ minutes after the push, the time of its longest part (D-161).
     [reference/alu-review-s5.md](reference/alu-review-s5.md) lists each; the review is required before the pilot.
     The English guide keeps Norwegian terms such as *kontekst* and *samskaping* in running text, which its Markdown
     cannot mark with their own language (WCAG 3.1.2 allows such terms).
-17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.65.1 prints it with the server's
+17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.65.2 prints it with the server's
     own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
     `PDF_MAX_CONCURRENCY` exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
     export answers 503 and the page points to the Markdown export, which always works. The Docker image carries

@@ -13,8 +13,8 @@
  *     script runs, and never with `npm dedupe` (D-159).
  *   - SECURITY: the refresh first asks npm for releases from before the day that is the minimum age back
  *     (`--before`), so the packages an update brings with it have waited as long as the update itself (D-163).
- *     Only when npm finds no such set does it run once more without the limit, and the result says which way it
- *     went; the command then marks each young package.
+ *     Only when the refresh with that limit fails does it run once more without the limit, and the result says
+ *     which way it went; the command then marks each young package.
  *   - The checks run in order (`npm ci`, `npm run sbom`, `check:pins`, `check:lockfile`, `check:licences`,
  *     `check:audit`, and `check:workflows` when an action changed) and stop at the first that fails.
  * Collaborators: tools/factory/factorySources.mjs (gitEnvironment), ./applyCli.mjs, npm.
@@ -41,7 +41,7 @@ export function lockRefreshArguments(today, minimumAgeDays) {
 }
 
 /**
- * Refreshes the lock file, with the age limit when npm can keep it.
+ * Refreshes the lock file, with the age limit when that refresh passes.
  * @param {(program: string, args: string[]) => Promise<number>} runStep - Runs one step (runVisible).
  * @param {string} today - Today, `YYYY-MM-DD`.
  * @param {number} minimumAgeDays - How old a release must be, in whole days.

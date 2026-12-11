@@ -66,12 +66,13 @@ describe('[SEC-007] the commit Dependabot’s pull request pins an action to', (
         [step('-', OLD), `+        uses: actions/setup-node@${NEW} # v7.2.0`],
         '.github/workflows/docker.yml',
       ),
+      file([`+      - uses: "actions/setup-node@${NEW}" # v7.2.0`], '.github/workflows/audit.yml'),
     ];
     // Assert
     expect(proposedCommit(files, 'actions/setup-node')).toBe(NEW);
   });
 
-  it('[SEC-007] two commits, another action’s line, a short commit or files that could not be read give none', () => {
+  it('[SEC-007] two commits (one quoted), a tag beside a commit, another action’s line or unread files give none', () => {
     // Act
     const none = [
       [file([step('+', NEW)]), file([step('+', OTHER)])],
@@ -79,11 +80,13 @@ describe('[SEC-007] the commit Dependabot’s pull request pins an action to', (
       [file([step('+', NEW, 'actions/setup-node/sub')])],
       [file([step('-', NEW), step(' ', NEW)])],
       [file([step('+', 'abc1234')])],
+      [file([step('+', NEW), `+      - uses: 'actions/setup-node@${OTHER}' # v7.2.0`])],
+      [file([step('+', NEW), step('+', 'v7.2.0')])],
       [file([step('+', `${NEW}0`)])],
       ...[undefined, { message: 'Not Found' }, [], [null, { filename: 'x' }]],
     ].map((files) => proposedCommit(files, 'actions/setup-node'));
     // Assert
     expect(none).toEqual(none.map(() => undefined));
-    expect(none).toHaveLength(10);
+    expect(none).toHaveLength(12);
   });
 });

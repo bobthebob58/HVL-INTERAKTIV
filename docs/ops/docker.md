@@ -18,7 +18,7 @@ One multi-stage `deploy/Dockerfile`, built from the repository root. Only its la
 | The server's TypeScript, the Prisma client, the built web app, the tokens and the theme | The repository | The build (`prisma generate`, `npm run build`) |
 | H5P core 1.28.0 and the pinned editor | Build context `h5pcore` (`apps/server/h5p`, from `npm run h5p:fetch-core`) | Every file against the committed hash lists, in stage `inputs` |
 | The ten content types | Build context `h5pbundle` (from `tools/h5p-bundle`) | Their `SHA256SUMS`, the ten names and the build-secret scan, in stage `inputs` (its rules file, `apps/server/src/h5p/libraries/libraryBuildSecrets.ts`, is copied there too); the seeder checks the hashes and scans each package again, then scans the library volume |
-| Full Chromium 159 (`chromium-1255`) | Playwright 1.65.1's download host, or build context `pwbrowsers` where that host is refused | `chrome --version` and its SHA-256, printed by the smoke test |
+| Full Chromium 159 (`chromium-1255`) | Playwright 1.65.2's download host, or build context `pwbrowsers` where that host is refused | `chrome --version` and its SHA-256, printed by the smoke test |
 | Chromium's system libraries, `fonts-dejavu-core`, `tini` | Ubuntu's archive (`install-deps chromium`) | The PDF check (æ, ø and å embedded) |
 
 The server runs as `hvli` (uid and gid 10001) under `tini`, as `node --import tsx src/server/main.ts` in

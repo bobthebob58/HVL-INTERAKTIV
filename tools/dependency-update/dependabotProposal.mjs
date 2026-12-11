@@ -57,8 +57,8 @@ export function dependabotProposal(pulls, name, version) {
   return found ? { number: found.number } : undefined;
 }
 
-/** An added line of a workflow that pins an action: `+ - uses: <name>@<commit>`. */
-const ADDED_STEP = /^\+\s*(?:-\s*)?uses:\s*([^@\s]+)@([0-9a-f]+)(?=\s|$)/;
+/** An added line of a workflow that uses an action: `+ - uses: <name>@<reference>`, quoted or not. */
+const ADDED_STEP = /^\+\s*(?:-\s*)?uses:\s*["']?([^@\s"']+)@([^\s"'#]+)/;
 const FULL_COMMIT = /^[0-9a-f]{40}$/;
 
 /**
@@ -66,7 +66,8 @@ const FULL_COMMIT = /^[0-9a-f]{40}$/;
  * @param {unknown} files - GitHub's list of the pull request's files (`filename`, `patch`).
  * @param {string} name - The action's name, as pinned.
  * @returns {string | undefined} The full commit on every added line that uses the action; none when the files
- *   could not be read, no added line uses the action, a commit is not 40 hex digits, or the lines name two commits.
+ *   could not be read, no added line uses the action, or the lines name two references or one that is not 40 hex
+ *   digits (a tag or a short commit).
  */
 export function proposedCommit(files, name) {
   if (!Array.isArray(files)) return undefined;
@@ -74,8 +75,8 @@ export function proposedCommit(files, name) {
   for (const file of files) {
     const lines = typeof file?.patch === 'string' ? file.patch.split('\n') : [];
     for (const line of lines) {
-      const [, action, commit] = ADDED_STEP.exec(line) ?? [];
-      if (action === name) commits.add(commit);
+      const [, action, reference] = ADDED_STEP.exec(line) ?? [];
+      if (action === name) commits.add(reference);
     }
   }
   const [commit] = commits;

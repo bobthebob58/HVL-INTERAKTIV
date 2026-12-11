@@ -98,9 +98,9 @@ a person at any time and, once the owner says so, by the AI's scheduled run on t
    in the pinned major version and is at least 7 days old. Before version 1 a package may break what uses it in a
    minor version, so a `0.x` package stays in its minor version too. Each is sorted by what it touches: «Tools
    only» (the checks, the tests and the build), «Code that runs» (the image holds it: the server or the web app
-   names it, or another package brings it) or «Build steps and images» (GitHub's actions; new digests of the
-   container images come in Dependabot's own pull requests). The weekly facts carry the same list as «Updates
-   waiting».
+   names it, or another package brings it) or «Build steps and images» (GitHub's actions; the sorter reads no
+   container image: Dependabot proposes new digests of the base images in `deploy/Dockerfile`, and the images
+   the workflows name are updated by hand). The weekly facts carry the same list as «Updates waiting».
    - **How old an action is.** A package's age is the npm registry's date. An action's age is GitHub's release
      date, which a run that may read only this repository cannot ask for. There, Dependabot's open pull request for
      exactly that version counts instead: Dependabot waits the same 7 days before it proposes a release. The apply

@@ -55,8 +55,9 @@ GitHub, and prints:
 - **Code that runs**: the image holds the package. The lock file keeps a copy of it in a production install, whether
   the server or the web app names it or another package brings it. `typescript` and the type packages are here for
   that reason.
-- **Build steps and images**: GitHub's actions. The container images are not read here: Dependabot proposes their
-  new digests in pull requests of its own, and the Ubuntu image is held.
+- **Build steps and images**: GitHub's actions. The container images are not read here. Dependabot proposes new
+  digests of the image's base images in `deploy/Dockerfile` (the Ubuntu version is held); the images the workflows
+  name (the test services and Scorecard) are updated by hand, and the weekly facts list a newer Scorecard release.
 - **Held**, **Too young**, **A new major version exists** (information only) and **Not read** (a source that did
   not answer; what it would have said is unknown, never «nothing waits»).
 
