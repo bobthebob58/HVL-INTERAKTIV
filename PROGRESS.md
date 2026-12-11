@@ -22,7 +22,7 @@ what is done, what is verified, and what is blocked.
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 | DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | ✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on `main` since pull requests #72, #73, #74 and #78) |
 | RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | ✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80) |
-| MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; in its pull request; the scheduled task that follows the recipe is made after the merge, with the owner's go-ahead) |
+| MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run's first pull request, «Månadleg oppdatering 2026-12» with `prettier` 3.10.2, was opened the same day in a trial the owner started) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -153,17 +153,17 @@ has a plan, tests first, a check and a decision; the owner merges.
     85 s with the delay, against limits of 30 to 60 s in the tests (measured in the step; the session log has the
     figures). The step would choose between longer limits (a broken editor then takes longer to fail on GitHub)
     and a browser that keeps the editor's files between the tests of one file, as a teacher's browser does.
-- **Step 102 (done 2026-12-11, in its pull request; the owner's plan of the same day):** December's twelve
+- **Step 102 (done 2026-12-11, merged as #81; the owner's plan of the same day):** December's twelve
   updates are taken, the upload library's security release among them; the monthly update is a part of the
   software factory (a sorter, an apply command, a rule file with the hold list and the 7 days, the section
   «Updates waiting» in the weekly facts, and the recipe for one pull request a month; D-215); and a full-gate
   step leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub (D-216).
-  - *After the merge, with the owner's go-ahead:* the scheduled task «HVL Interaktiv: monthly update» is made
-    (its stored instructions are shown to the owner first), the weekly report's instructions get one line (say
-    whether the month's pull request exists), and the owner chooses between one trial run by hand and waiting
-    for the first Monday of January.
-  - *Waiting for the next monthly run:* `prettier` 3.10.2 (old enough on 2026-12-11, not among Dependabot's
-    twelve), and the newer releases that were too young, among them Next.js 16.5.1 and Playwright 1.66.0.
+  - *After the merge:* the scheduled task for the monthly update is made, and the owner started one trial run
+    by hand on 2026-12-11 (the line below). Not known to that run: whether the weekly report's instructions
+    have their one line (say whether the month's pull request exists). The next monthly run is on the first
+    Monday of January.
+  - *Waiting for the next monthly run:* the releases too young on 2026-12-11, among them Next.js 16.5.1 and
+    Playwright 1.66.0 (`prettier` 3.10.2 was taken by the scheduled run's trial, «Månadleg oppdatering 2026-12»).
   - *Seen in step 102, small and not blocking:* for a package whose published files include its own tests,
     `deps:apply` lists those test files among the code that changed, and the tool's own test fixture among the
     repository's files that import a package. Both make a list longer, not wrong.
@@ -8465,4 +8465,93 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server (whole)            not run here (D-216); GitHub's four server parts run it
   $ npm run test:e2e                                   not run here (D-216); GitHub's end-to-end part runs it
   $ bash deploy/smoke/dockerSmoke.sh                   not run here (D-216); GitHub's Docker job runs it
+  ```
+- **2026-12-11 · Månadleg oppdatering 2026-12 (D-215; NFR-009): the scheduled run's trial takes `prettier`
+  3.10.2** — the first pull request made by the monthly update run, started by the owner by hand («Run now»).
+  - **GitHub's result for the last pull request (#81, step 102):** green for the head `1267ac6`: all ten checks
+    passed (CI run 48806295612 with «Session gate», Docker run 48806295482, CodeQL run 48806288581). The owner
+    merged it on 2026-12-11 as `41c8684`, and `main`'s own run on that merge (48816711819) passed.
+  - **The need.** The owner started the monthly update run by hand, to see whether a fresh scheduled session can
+    do the whole recipe. December's twelve updates were taken in #81, so the run takes what
+    `npm run deps:sort` lists today.
+  - **What the sorter listed** (2026-12-11):
+    - *Tools only:* `prettier` 3.10.1 → 3.10.2, 7 days old. *Code that runs:* none. *Build steps and images:*
+      none.
+    - *Held:* Lumi's H5P server library 10.0.4 (D-003; its newest release is 11.0.10) and `ltijs` 7.0.7 (D-005).
+    - *Too young (under 7 days), left for the next run:* `@aws-sdk/client-s3` and `@aws-sdk/lib-storage`
+      3.1185.0 to 3.1189.0, the Next.js lint plugin and `next` 16.5.1, `@types/node` 24.19.5,
+      `eslint-plugin-jsdoc` 65.7.0 to 65.8.0, `jose` 6.3.0 and 6.3.1, `lint-staged` 17.7.0, `oauth2-mock-server`
+      9.4.0, `playwright-core` 1.66.0 and `typescript-eslint` 8.75.0.
+    - *A new major version exists (information only, each waits for a planned step):* the Lumi virus-scanner and
+      Redis-lock libraries 11.0.10, `@types/cache-manager` 5, `@types/jsdom` 30, `@types/node` 26,
+      `@types/yauzl` 3.4, `cache-manager` 7, `i18next` 27, `jsdom` 31, `markdown-it` 15, `redis` 6, `stylelint`
+      18 and `typescript` 7.
+  - **What changed.** `npm run deps:apply -- prettier@3.10.2` wrote the exact pin in the root `package.json` and
+    one entry of the lock file. Its three lists:
+    - every package npm chose for the lock file is at least 7 days old;
+    - no other lock-file entry changed;
+    - `prettier` is not kept by a production install, so its published files are not listed. Of our files only
+      one test imports it, `tools/doc-lint/test/buildHistoryAllowance.test.mjs`.
+
+    The command refused nothing. Nothing was left out for a failing check. `prettier` is the formatter the
+    developers' machines and GitHub's «checks» part run over the files; the service does not run it. The new
+    version asks for no file to be formatted differently (`npm run format:check` passes on the unchanged files).
+  - **Tests first:** does not apply; the step writes no code and no test.
+  - **Reviews before the push.** The diff is three changed lines of the lock file and one of `package.json`. One
+    read-only helper read it as a code review and as the independent second read, with this entry and the pull
+    request's text against the repository. It found the change itself right (one exact pin, one lock entry from
+    the registry with its checksum, the targeted check the right one) and named four points, all corrected:
+    - the spec site was regenerated before the last change to this entry, so its check failed; it is
+      regenerated after the last change now;
+    - this entry said that `main`'s run on #81's merge was still running; it has passed;
+    - the «Step 102» lines of «Planned next» still said «in its pull request» and that the owner had yet to
+      choose a trial run; they now say what is so;
+    - the pull request's text said that every quick check passed while the spec site's check did not.
+
+    The helper then read the corrections once more and found nothing further.
+    No security review: no code that runs changes (the skill's rule for a step of tools and documents alone).
+  - **Browser tests:** the step adds or changes none, and no browser test imports `prettier`, so the three-ways
+    rule does not apply. No page looks different.
+  - **Documents:** this entry, the status row MU and «Planned next»; `docs/TRACEABILITY.md` is unchanged and the
+    spec site is regenerated. The package list (`docs/assurance/sbom.cdx.json`) is unchanged, because it holds
+    only what a production install keeps. No decision entry: nothing was decided. No row of the two papers and
+    no DPIA residual changes.
+  - **What this fresh session could do** (the owner asked): `gh api` read the repository's pull requests and
+    check runs; the clone was in place and `npm ci` passed on Node 24.22.3; the registry was read through the
+    session's proxy; the Docker service was not running and started by hand (`dockerd`), after which
+    `docker compose up -d` started PostgreSQL, Redis and the S3 emulator, and the backup tests of the `tools`
+    project passed against them. It could not start a browser test: the container holds Chromium build 1243,
+    and Playwright 1.65.2 starts only build 1255, the one the image names. A month whose updates need browser
+    tests (Playwright, Next.js) needs that build in the scheduled session first.
+    Two things a fresh clone needs before the quick checks pass: `npm run db:generate --workspace apps/server`
+    (without the generated database client `npm run typecheck` and `npm run docs:api` fail) and
+    `npm run build`.
+  - **A failure of this session's container** (it passes on GitHub): the one test of
+    `tools/web-preview/test/webPreview.browser.int.test.mjs` cannot start its browser (Chromium build 1243
+    here, 1255 expected, above). It does not import `prettier`.
+  - **Check: the targeted check** (a tools-only update: a manifest and the lock file change, no code that runs).
+    GitHub runs everything on the pull request.
+
+  ```
+  $ npm run deps:apply -- prettier@3.10.2              exit 0: the update is written and every check passed (npm ci,
+                                                       the package list, pins, lock file, licences, advisories)
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0 (all matched files use Prettier code style)
+  $ npm run lint:css                                   exit 0
+  $ npm run doc:lint && npm run check:filesize         12 checks passed; file-size passed
+  $ npm run spec:trace -- --check --done-through=S6    exit 0 (137 requirements, traceability up to date)
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run content:check && npm run tokens:check      exit 0
+  $ npm run privacy:inventory-check                    22 models, 183 fields, all documented
+  $ npm run docs:api                                   exit 0
+  $ npm run check:pins && npm run check:licences       every version pinned; 455 production packages compatible
+  $ npm run check:lockfile                             959 packages from the registry with sha512; 4 install scripts reviewed
+  $ npm run check:workflows                            4 workflows: actions by commit, images by digest, tokens that read;
+                                                       2 dev containers by digest
+  $ npm run check:audit                                5 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            current: 445 npm packages, 12 H5P components, 3 images
+  $ npx vitest run --project tools                     1946 passed, 7 skipped (198 files); 1 file failed:
+                                                       webPreview.browser.int cannot start Chromium here (above).
+                                                       buildHistoryAllowance, the test that imports prettier, passed
   ```
