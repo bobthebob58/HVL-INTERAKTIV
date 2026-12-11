@@ -202,7 +202,7 @@
     "docker-compose.yml:27": "    image: redis:7-alpine",
     "docs/DECISIONS.md:3709-3713": "  above (\"written here, and GitHub CI runs them\") is not needed. What changes:\n    (`/usr/local/bin/node` and `/usr/local/lib/node_modules`, with links for `npm` and `npx`). That digest holds",
     "docs/DECISIONS.md:3727-3735": "  - **Egress:** a build fetches only from Ubuntu's archive (`archive.ubuntu.com`, `security.ubuntu.com`),\n    direct egress (Q21).",
-    "docs/DECISIONS.md:7746-7750": "### D-167 · Step 50: Node 24.22.3 in the image, taken by hand from Dependabot's pull request (SEC-007; follows D-150)\n  v24.22.3; the old one (`sha256:c86ecead…`) held v24.22.2. Node 24.22.3 is a security release of 2026-11-11 with",
+    "docs/DECISIONS.md:7749-7753": "### D-167 · Step 50: Node 24.22.3 in the image, taken by hand from Dependabot's pull request (SEC-007; follows D-150)\n  v24.22.3; the old one (`sha256:c86ecead…`) held v24.22.2. Node 24.22.3 is a security release of 2026-11-11 with",
     "docs/ops/clamav.md:171-174": "## Signature updates\nunless `CLAMAV_NO_FRESHCLAMD=true`), allow it to reach `database.clamav.net` (or HVL's own mirror), and watch its log.",
     "docs/ops/clamav.md:205": "# wait until `docker inspect <name> --format '{{.State.Health.Status}}'` says healthy (about 30 s, 1 GB memory each)",
     "docs/ops/clamav.md:63-75": "- **`CLAMAV_ALLOW_UNSCANNED_UPLOADS` never lets a file through when clamd fails.** It only allows a production start\n  every upload is then refused with `reason: \"tls\"` (it fails closed, never open).",

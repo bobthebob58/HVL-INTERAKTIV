@@ -439,6 +439,11 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   the tickets still open, the automated and manual accessibility results, how far the direct dependencies are behind,
   the DPIA residuals and the questions waiting on HVL, and for security only «see the private channel». It is built
   from files and passed-in sources by tested code and holds no personal data.
+- **Amended (D-215):** the weekly facts also list the package updates that wait (`npm run deps:sort`:
+  the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
+  runs, and build steps and images). On the first Monday of a month the AI's scheduled run takes them with
+  `npm run deps:apply` and opens one pull request, «Månadleg oppdatering YYYY-MM»; the owner's merge approves it.
+  The command refuses a major version, a release younger than 7 days and the held libraries.
 
 #### NFR-010 · SHOULD · S6 · Problem reports become tickets without personal data
 A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data

@@ -96,7 +96,7 @@ file does not list»).
 | Component | Version or pin | What it does here | Evidence |
 |---|---|---|---|
 | Base image | `ubuntu:24.04` by digest `sha256:562111b88caa…` | Every image stage | `deploy/Dockerfile:24`; D-110 (P3 amendment) |
-| Node.js | 24; the image copies it from `node:24-bookworm-slim` by digest `sha256:873f586f3794…` (v24.22.3, D-167) | Runtime; engines `>=24.0.0 <25` | `deploy/Dockerfile:22,25-29`; `package.json` `engines`; `docs/DECISIONS.md:3709-3713, 7746-7750` |
+| Node.js | 24; the image copies it from `node:24-bookworm-slim` by digest `sha256:873f586f3794…` (v24.22.3, D-167) | Runtime; engines `>=24.0.0 <25` | `deploy/Dockerfile:22,25-29`; `package.json` `engines`; `docs/DECISIONS.md:3709-3713, 7749-7753` |
 | tsx | 4.23.15 | Runs the server's TypeScript directly; there is no compile step | `deploy/Dockerfile:141`; `apps/server/package.json` |
 | Express | 5.3.0 | HTTP routing; `X-Powered-By` off | `apps/server/package.json`; `src/server/createApp.ts:159` |
 | Next.js, React | `next` 16.4.6, `react`/`react-dom` 19.3.1 | Web app, in the server process (`WEB_APP=prod`); image optimiser off | `apps/web/package.json`; `apps/web/next.config.mjs:23-24`; D-068, D-135 |
