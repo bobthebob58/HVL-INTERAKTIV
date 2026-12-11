@@ -12,7 +12,8 @@
  *   - A new teacher keeps the demo author's realm, affiliations and groups, so the same roles apply (AUTH-002); its
  *     Feide ID and subject belong to this run, so the test bed's close removes the account.
  *   - The new tab's address is read as the teacher's browser opened it, before any navigation.
- *   - The picker is handed back only when its script has run, so a click is never lost to a page still loading.
+ *   - The picker is handed back once its list shows and the ltik has left the frame's address (LTI-003); its scripts
+ *     run in the head, before the list is parsed, so every control works from the moment it shows (D-218).
  * Collaborators: ../pickerCreateNew.e2e.test.ts, ../../test/support/realWebApp.ts,
  *   ../../../../tools/mock-platform/mockPlatform.mjs.
  * Tests: apps/server/e2e/pickerCreateNew.e2e.test.ts
@@ -64,7 +65,8 @@ export function addNewcomer(app: RealWebApp, key: string): string {
 }
 
 /**
- * Opens the picker as Canvas's *Add item → External tool* does, and waits for its list and for its script.
+ * Opens the picker as Canvas's *Add item → External tool* does, and waits for its list and for the ltik to leave
+ * the frame's address.
  * @param page - The Canvas tab.
  * @param app - The running server.
  * @param teacher - Who launches.
@@ -83,9 +85,9 @@ export async function openPicker(page: Page, app: RealWebApp, teacher: CanvasTea
   const picker = page.frameLocator('#tool_content');
   // WHY: an empty list has no form; the list region is always there.
   await picker.locator('#deep-link-list').waitFor({ timeout: 30_000 });
-  // WHY: the list is in the page before the picker's script has run. That script takes the ltik out of the address
-  // in the same task in which it starts the list update, which notes a use of «Lag ny aktivitet»; a click before
-  // that opens the new tab, and the list then does not update itself when the teacher comes back (D-213).
+  // WHY: the picker's scripts run in the head, before the list is parsed, so the list update notes a use of «Lag ny
+  // aktivitet» from the moment the link shows (D-218). This wait shows that the ltik has left the frame's address
+  // (LTI-003).
   const toolAddress = () => page.frame({ name: 'tool_content' })?.url() ?? 'ltik=';
   await expect.poll(toolAddress, { timeout: 15_000 }).not.toContain('ltik=');
   return picker;

@@ -9,6 +9,9 @@
  *      ./deepLinkListMerge.js; this script decides when to ask, asks, and reports.
  * Spec: LTI-005, LTI-003, UD-013
  * Invariants:
+ *   - It runs in the head, before `<body>` exists (D-218): `start` listens on `document` at once; the region, status
+ *     line, `document.body.dataset` and the first list (`known`, `last`) are read once the document is parsed, and a
+ *     press made before that is answered then. Without the box (link, button, status line) it does nothing.
  *   - The ltik reaches this script only through `start(ltik)`, called once by ./deepLinkPicker.js; it is kept in
  *     this closure and sent only as `Authorization: Bearer`, without cookies (ESLint forbids storage in this folder).
  *   - Coming back (visible again, or focused) asks only after the box's link was used (click or middle click); one
@@ -29,23 +32,40 @@
  *   apps/server/test/lti/pages/deepLinkRefreshEnded.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshTriggers.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
- *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts, apps/server/e2e/pickerCreateNew.e2e.test.ts
+ *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts, apps/server/e2e/pickerCreateNew.e2e.test.ts
  */
 (function deepLinkRefresh() {
   'use strict';
   var lists = window.hvliDeepLinkListMerge;
-  var region = document.getElementById('deep-link-list');
-  var link = document.querySelector('a[data-create-link]');
-  var button = document.getElementById('deep-link-refresh');
-  var status = document.getElementById('deep-link-refresh-status');
-  var data = document.body.dataset;
   var started = false;
 
+  /** Runs `then` once the document has been parsed: at once if it is, else at DOMContentLoaded. */
+  function whenParsed(then) {
+    if (document.readyState !== 'loading') then();
+    else document.addEventListener('DOMContentLoaded', then, { once: true });
+  }
+
+  /** Whether an event's target is, or is inside, an element matching `selector`. */
+  function on(event, selector) {
+    return event.target instanceof Element && event.target.closest(selector) !== null;
+  }
+
   function start(ltik) {
-    if (started || !ltik || !lists || !region || !link || !button || !status) return;
+    if (started || !ltik || !lists) return;
     started = true;
-    var known = lists.idsOf(region);
-    var last = region.cloneNode(true);
+    // WHY: this script runs before the body exists (D-218); these are set once the document has been parsed.
+    var region, status, data, known, last;
+    whenParsed(function () {
+      var box = document.querySelector('a[data-create-link]') && document.getElementById('deep-link-refresh');
+      region = document.getElementById('deep-link-list');
+      status = document.getElementById('deep-link-refresh-status');
+      if (!box || !region || !status) return;
+      data = document.body.dataset;
+      known = lists.idsOf(region);
+      last = region.cloneNode(true);
+    });
     var armed = false;
     var busy = false;
     var pressed = false;
@@ -111,6 +131,14 @@
 
     /** Asks for the list; `press` is true for the button, which always gets an answer. */
     function refresh(press) {
+      if (!last) {
+        // WHY: a press before the document is parsed is answered once it is, and the first list is known.
+        if (document.readyState === 'loading')
+          whenParsed(function () {
+            refresh(press);
+          });
+        return;
+      }
       if (sending()) return;
       // WHY: once the visit has ended no answer can come, so nothing is asked; a press is told so again (`say`
       //      empties the same message first, so it is read out again).
@@ -150,19 +178,20 @@
         });
     }
 
-    function arm() {
-      armed = true;
+    function arm(event) {
+      if (on(event, 'a[data-create-link]')) armed = true;
     }
     function comeBack() {
       // WHY: nothing can be new before the teacher went to make it; no asking while the tab is hidden (D-201).
       if (armed && document.visibilityState === 'visible') refresh(false);
     }
-    link.addEventListener('click', arm);
-    link.addEventListener('auxclick', arm);
+    // WHY: in the capture phase, so a press is seen even when its event does not bubble or is stopped below.
+    document.addEventListener('click', arm, true);
+    document.addEventListener('auxclick', arm, true);
     document.addEventListener('visibilitychange', comeBack);
     window.addEventListener('focus', comeBack);
-    button.addEventListener('click', function () {
-      refresh(true);
+    document.addEventListener('click', function (event) {
+      if (on(event, '#deep-link-refresh')) refresh(true);
     });
   }
 

@@ -66,7 +66,7 @@ describe('deepLinkPickerPage', () => {
     const html = page({ locale: 'en' });
     expect(html).toContain('<html lang="en">');
     expect(html).toContain(`data-msg-failed="${t('deepLink.failed', {}, 'en')}"`);
-    expect(html).toContain('<script src="/static/lti/deepLinkPicker.js" defer></script>');
+    expect(html).toContain('<script src="/static/lti/deepLinkPicker.js"></script>');
   });
 
   it('[PROD-011] shows the formative-use notice with its version, and none once it is dismissed', () => {
@@ -154,12 +154,15 @@ describe('[LTI-005] the «Lag ny aktivitet» box in the picker (D-201)', () => {
     expect(plain).not.toContain('hvl-create-box');
   });
 
-  it('[LTI-005] loads the merge and update scripts before the picker script, and only with the box', () => {
+  it('[LTI-005] runs its scripts in the head, not deferred: merge and update before the picker, and only with the box', () => {
     // Act
     const offered = page({ create });
     const plain = page();
-    // Assert
-    const at = (name: string) => offered.indexOf(`<script src="/static/lti/${name}.js" defer></script>`);
+    // Assert: D-218: they run before the body is drawn, so every control works from the moment it shows
+    const head = (html: string) => html.slice(0, html.indexOf('</head>'));
+    const at = (name: string) => head(offered).indexOf(`<script src="/static/lti/${name}.js"></script>`);
+    expect(offered).not.toMatch(/ defer| async/);
+    expect(head(plain)).toContain('<script src="/static/lti/deepLinkPicker.js"></script>');
     expect(at('deepLinkListMerge')).toBeGreaterThan(-1);
     expect(at('deepLinkListMerge')).toBeLessThan(at('deepLinkRefresh'));
     expect(at('deepLinkRefresh')).toBeLessThan(at('deepLinkPicker'));

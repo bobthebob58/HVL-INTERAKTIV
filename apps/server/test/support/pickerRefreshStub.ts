@@ -22,7 +22,9 @@
  *   apps/server/test/lti/pages/deepLinkRefreshChoice.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshStatus.browser.test.ts,
  *   apps/server/test/lti/pages/deepLinkRefreshEnded.browser.test.ts; `addPickerAssets` also serves
- *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts, which has a stub of its own.
+ *   apps/server/test/lti/pages/deepLinkPickerGone.browser.test.ts, which has a stub of its own, and, through
+ *   ./pickerPressStub.ts, apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts and
+ *   apps/server/test/lti/pages/deepLinkPickerEarlyPress.browser.test.ts.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

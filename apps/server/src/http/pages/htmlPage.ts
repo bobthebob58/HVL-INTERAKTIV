@@ -12,6 +12,8 @@
  *     and `undefined`, `null` and `false` render as nothing.
  *   - The page declares its language and a viewport, has one `<main>` and one `<h1>` (A11Y), and loads no
  *     inline script or style: scripts are static files from our own origin (`script-src 'self'`, D-048).
+ *   - `scripts` load with `defer` at the end of the body; `headScripts` load in `<head>` without `defer` or
+ *     `async`, so they run before the body is drawn (D-218). Both pass the same path check.
  *   - Styles are the design tokens and the server pages' stylesheets, all same-origin files (D-067).
  *   - With a `help` link the page starts like the web app's: a skip link to `<main>`, then the `banner` header with
  *     the site name and **Hjelp** in a labelled `nav` (UD-013, UD-006); texts come from the locale files. Hjelp
@@ -20,7 +22,8 @@
  *     attributes only where D-058 allows.
  * Collaborators: ./messagePage.ts, ./portalHomeRoutes.ts, ../../lti/pages/deepLinkPickerPage.ts, ./helpLink.ts,
  *   ./pageAssetRoutes.ts (the stylesheet), ../routes/staticRoutes.ts (`/h5p/theme/tokens.css`).
- * Tests: apps/server/test/http/pages/htmlPage.test.ts, apps/server/test/http/pages/serverPages.browser.test.ts
+ * Tests: apps/server/test/http/pages/htmlPage.test.ts, apps/server/test/http/pages/serverPages.browser.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerFirstMoment.browser.test.ts (`headScripts` in a browser)
  */
 import { t, type Locale } from '../../i18n/translate.js';
 import { HELP_PATH, type HelpLink } from './helpLink.js';
@@ -89,6 +92,11 @@ export interface PageInput {
   readonly main: SafeHtml;
   /** Same-origin paths of static scripts, loaded with `defer` at the end of the body. */
   readonly scripts?: readonly string[];
+  /**
+   * Same-origin paths of static scripts, loaded in order in `<head>` without `defer` or `async`: they run before the
+   * body is drawn, for a page whose controls must work from the moment they show (D-218).
+   */
+  readonly headScripts?: readonly string[] | undefined;
   /** The page's own stylesheets in ./assets, linked after the shared ones (./pageAssetRoutes.ts). */
   readonly stylesheets?: readonly string[] | undefined;
   /** Attributes for `<body>` (data attributes for page scripts), as name → value. */
@@ -121,6 +129,17 @@ function siteHeader(locale: Locale, siteName: string, help: HelpLink): SafeHtml 
 }
 
 /**
+ * Checks that a script path is one of our own static files.
+ * @param src - The path a page asks to load.
+ * @returns The path, unchanged.
+ */
+function staticScript(src: string): string {
+  // SECURITY: only our own static files (D-048: script-src 'self'), never a URL from input.
+  if (!/^\/static\/(?!.*\.\.)[a-zA-Z0-9/_.-]+\.js$/.test(src)) throw new Error(`invalid script path: ${src}`);
+  return src;
+}
+
+/**
  * Builds a complete HTML document.
  * @param input - Language, title, main content, scripts and body data attributes.
  * @param siteName - The site name for the title.
@@ -131,12 +150,13 @@ export function htmlPage(input: PageInput, siteName: string): string {
     if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new Error(`invalid data attribute name: ${name}`);
     return markup` data-${new SafeHtml(name)}="${value}"`;
   });
-  const scripts = (input.scripts ?? []).map((src) => {
-    // SECURITY: only our own static files (D-048: script-src 'self'), never a URL from input.
-    if (!/^\/static\/(?!.*\.\.)[a-zA-Z0-9/_.-]+\.js$/.test(src))
-      throw new Error(`invalid script path: ${src}`);
-    return markup`<script src="${src}" defer></script>`;
-  });
+  const scripts = (input.scripts ?? []).map(
+    (src) => markup`<script src="${staticScript(src)}" defer></script>`,
+  );
+  // WHY: no `defer` or `async`: the browser runs them before it reads the body (D-218).
+  const headScripts = (input.headScripts ?? []).map(
+    (src) => markup`<script src="${staticScript(src)}"></script>\n`,
+  );
   const sheets = (input.stylesheets ?? []).map((href) => {
     // SECURITY: only a file of ./assets (D-048: style-src 'self'), never a URL from input.
     if (!/^\/static\/pages\/[a-zA-Z0-9_-]+\.css$/.test(href))
@@ -156,7 +176,7 @@ export function htmlPage(input: PageInput, siteName: string): string {
 <title>${input.title} – ${siteName}</title>
 <link rel="stylesheet" href="${TOKENS_STYLESHEET}">
 <link rel="stylesheet" href="${SERVER_PAGES_STYLESHEET}">
-${chrome?.style}${sheets}</head>
+${chrome?.style}${sheets}${headScripts}</head>
 <body${data}>
 ${chrome?.header}<main id="main">
 ${input.main}
