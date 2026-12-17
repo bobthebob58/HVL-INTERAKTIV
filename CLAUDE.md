@@ -124,6 +124,9 @@ Operational rules:
 
 - Lumi h5p-server's DEFAULTS are Core 1.27 and `api.h5p.org`. Always build the config via `H5pConfigFactory`.
 - There is no h5p-server 10.1.0. Do not "upgrade" to it. Fixing CVE-2025-7062 is our job (D-003).
+- h5p-server 11 exists (since December 2026) and is HELD: it does not remove CVE-2025-7062 and breaks our Redis,
+  ClamAV and cache clients. Take it only through planned full-gate steps, the Redis client first (D-219). The weekly
+  facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
 - 10.0.4 vs the new Hub: `local_id` must be ≤ 15 chars (`getLocalIdOverride`), `/v1/sites` returns a non-200 2xx
   (pre-set `uuid`), and Core 1.28 theme CSS is missing from the asset lists (inject it). See spec 01 §1.
 - Library installation is `GeneralPermission.*`, not `ContentPermission.*` (D-004).

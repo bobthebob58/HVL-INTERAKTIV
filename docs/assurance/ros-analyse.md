@@ -31,7 +31,7 @@ ROS work *(IT to fill in where)*.
 
 **Related registers, kept separate:**
 
-- `PROGRESS.md`, «Risk register» (`R-01`…`R-09`): build risks, for example the Lumi release lag (`R-09`).
+- `PROGRESS.md`, «Risk register» (`R-01`…`R-09`): build risks, for example the held upgrade of Lumi's H5P server (`R-09`).
 - `docs/privacy/DPIA-INPUT.md` §12 (residuals `R1`…`R46`): privacy residuals for the DPO to decide.
 
 This draft uses its own IDs, `ROS-01`…`ROS-26`, and cites those registers where they overlap.
@@ -133,7 +133,7 @@ is item n of `docs/EVALUATOR-GUIDE.md` §6, and "R" followed by a number is a re
 
 | ID | Risk | Cause | Consequence, for whom | L | C | Score | Measures in place (evidence) | Further measures | Proposed owner |
 |---|---|---|---|---|---|---|---|---|---|
-| ROS-22 | Lumi's H5P server has stalled upstream, and CI fails from 2027-03-27 | Lumi's newest npm release is 10.0.4 (2025-03-08) ([lumi-path.md](../handoff/lumi-path.md)); CVE-2025-7062 is unpatched (D-003); two `image-size` advisories are accepted until 2027-03-27 (renewed under D-148; `tools/dependency-check/audit-exceptions.json`, D-030); Lumi bugs are worked around (D-108, D-110, D-111) | The maintainer: from that date no fix can merge until a choice is made. Learners and teachers: no upstream security fixes | 5 / 5 | 2 / 3 | 10 High / 15 High | Our own file security (D-003); `image-size` reached only through authenticated uploads, after sniffing has refused JXL, HEIF and ICNS (D-030); three choices set out (D-112, lumi-path.md); the release request drafted (`docs/upstream/lumi-release-request.md`) | The owner files the release request now; a D-112 choice before early March 2027 (lumi-path.md); stage 1 ends by 2027-03-27 or is extended only after that choice ([test-environment.md](test-environment.md) §4) | Repository owner, then the maintainer |
+| ROS-22 | The service runs an older major version of Lumi's H5P server, and CI fails from 2027-03-27 | The service runs 10.0.4 (2025-03-08); Lumi has released version 11 (11.0.10, released 2026-12-10), and the upgrade is held for planned steps because it needs changes in our Redis client, virus-scanner client, cache and H5P texts (D-219; [lumi-path.md](../handoff/lumi-path.md)); CVE-2025-7062 is unpatched in 10.0.4 and not removed by version 11 (D-003, D-219); two `image-size` advisories are accepted until 2027-03-27 (renewed under D-148; `tools/dependency-check/audit-exceptions.json`, D-030); Lumi bugs are worked around (D-108, D-110, D-111) | The maintainer: from that date no fix can merge until a choice is made. Learners and teachers: Lumi's fixes since 10.0.4 do not reach them until the upgrade | 5 / 5 | 2 / 3 | 10 High / 15 High | Our own file security (D-003); `image-size` reached only through authenticated uploads, after sniffing has refused JXL, HEIF and ICNS (D-030); version 11 studied and a trial install measured, and the two choices set out (D-219, lumi-path.md) | The upgrade planned so that it is done before 2027-03-27, or the exceptions renewed after a new review (lumi-path.md); stage 1 ends by 2027-03-27 or is extended only after that choice ([test-environment.md](test-environment.md) §4) | Repository owner, then the maintainer |
 | ROS-23 | A flaw or leak in an H5P content type reaches every learner | The ten types and their 120 libraries are built from GitHub at pinned commits, three libraries at untagged commits (D-078; `tools/h5p-libraries/libraries.manifest.json`); the bundle's SHA-256 list is not committed (`tools/h5p-bundle/README.md`); a third-party library's build once put build-machine values into learner JavaScript (R39); upstream bugs such as QuestionSet's retry (Q20) | Learners: the flaw is in every player. Authors: activities break after an update | 3 / 3 | 2 / 3 | 6 Medium / 9 Medium | Core and editor fetched at proved commits and checked file by file against committed SHA-256 lists (`tools/h5p-core/fetchCoreClients.sh`); libraries built in a minimal environment, and the bundle, the seed step and an admin's package import refuse build secrets, as does the check of the installed library folder (D-110 and its amendments); only admins install libraries, and each change is audited (`SEC-003`, `H5P-011`); `apps/server/test/h5p/realTypes.browser.int.test.ts` | Build packages only in CI (R39); a human review of each library update; commit the bundle's hash list once builds are reproducible; file the upstream drafts | Maintainer |
 | ROS-24 | A vulnerable or compromised npm package | 959 registry packages and our 5 workspaces in `package-lock.json`, 445 of them in a production install on linux-x64 ([sbom.cdx.json](sbom.cdx.json)); Dependabot proposes minor and patch updates only (`.github/dependabot.yml` ignores major versions); ltijs 7 is a recent rewrite (`PROGRESS.md`, R-02) and loads database drivers it never uses (limitation 12); four packages have an install script: `allowScripts` in the root `package.json` allows three at their versions and skips the fourth, and `.npmrc` sets `strict-allow-scripts=true`, so npm 11.19.1 stops an install that meets any other (tried: with one entry removed, `npm ci` ends with `ESTRICTALLOWSCRIPTS`; D-145) | Everyone: a flaw or malicious code in the server | 2 / 3 | 2 / 3 | 4 Low / 9 Medium | Every version pinned exactly (`npm run check:pins`); the lock file held to the npm registry and SHA-512 before `npm ci` (`npm run check:lockfile`); install scripts only from the reviewed list; `npm run check:audit` fails on high or critical advisories, on every push and once a day, and an exception is dated at most 120 days ahead (`SEC-007`, D-145); licence check; Dependabot monthly, an npm package only 7 days after its release (D-163); the SBOM | Run IT's own dependency scanning on the SBOM; name who receives the daily run's failure notices *(verify how GitHub addresses them)* | Maintainer |
 
@@ -174,7 +174,7 @@ ROS-11 applies to stage 1 only, and ROS-16 to stage 2 only.
 
 **Before stage 1** (one High, several Medium; proposals for IT to confirm):
 
-- **ROS-22 (High):** set stage 1's end date no later than 2027-03-27, or make one of D-112's choices first.
+- **ROS-22 (High):** set stage 1's end date no later than 2027-03-27, or make one of the two choices first (D-219, lumi-path.md).
 - **ROS-19 (Q31):** name the system owner, and who owns the test install and rebuilds its image.
 - **ROS-04:** deploy only a commit on `main` on which GitHub's «Session gate» and `docker.yml` have passed.
 - **ROS-09:** a working private route for security reports.
@@ -191,7 +191,8 @@ ROS-11 applies to stage 1 only, and ROS-16 to stage 2 only.
 - **ROS-17 (High):** the manual accessibility run recorded in `docs/accessibility/results/`.
 - **ROS-14 (High):** a routine for the yearly purge and the secret's destruction, and a decision on Q27 (Q26 is
   decided: audit records are deleted after 2 years by the server, D-157).
-- **ROS-22 (High):** one of D-112's choices made and carried out.
+- **ROS-22 (High):** one of the two choices carried out: the upgrade to Lumi's version 11, or the `image-size`
+  exceptions renewed after a new review (D-219, lumi-path.md).
 - Every other Medium risk: reduced or accepted in writing by the system owner.
 
 ## 6. Taking this draft over

@@ -6,7 +6,7 @@
 | **Channel** | A public GitHub issue, or one issue per item if the maintainers prefer |
 | **Status** | Needs the owner's check: whether to file these at all (each is worked around and none is urgent), and whether as one issue or several |
 | **Our records** | The `UPSTREAM:` tags in the files named below; D-039, D-043, D-092 (its probe P2 amendment), D-110; D-112 |
-| **Checked** | 2026-11-05: 10.0.4 from npm; `master` at 493cd3e (items 1–6 and 8 read there; item 7 from our probe of 2026-10-28 on 10.0.4) |
+| **Checked** | 2026-11-05: 10.0.4 from npm; `master` at 493cd3e (items 1–6 and 8 read there; item 7 from our probe of 2026-10-28 on 10.0.4). The same code is at the tag `v11.0.10` (read), with two differences: item 1's error now carries a `cause` and is still a plain `Error`, and item 5's private constructor takes a second argument |
 
 ---
 

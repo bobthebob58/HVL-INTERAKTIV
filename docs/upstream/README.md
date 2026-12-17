@@ -1,9 +1,10 @@
 # Upstream reports: drafts for the owner to file
 
-This folder holds the reports HVL Interaktiv owes the projects it builds on: a release request and bug reports for
+This folder holds the reports HVL Interaktiv owes the projects it builds on: bug reports for
 Lumi's H5P server (`@lumieducation/h5p-server`), accessibility reports for H5P's libraries, and a few smaller
 reports. They are **drafts**. The owner files them, from an account of the owner's choice; no agent files anything
-(D-112). Decisions: D-112 and its amendment of 2026-11-05, D-080 (the barrier register), D-081, D-111, D-115.
+(D-112). Decisions: D-112 and its amendment of 2026-11-05, D-080 (the barrier register), D-081, D-111, D-115, and D-219
+(Lumi's version 11, which makes the release request unnecessary).
 
 Rules for every draft:
 
@@ -38,11 +39,14 @@ owner's check** means a decision or a fact only the owner can settle comes first
 
 | Draft | What it asks | Status |
 |---|---|---|
-| [lumi-release-request.md](lumi-release-request.md) | A release with `master`'s file-security and Core 1.28 work, which also ends the `image-size` audit exceptions | Ready (the owner fills in two brackets) |
 | [lumi-delete-user-data-acting-user.md](lumi-delete-user-data-acting-user.md) | `deleteAllContentUserDataByUser` deletes the acting user's state (D-108) | Ready |
 | [lumi-alter-language-file.md](lumi-alter-language-file.md) | `alterLibraryLanguageFile` drops `libraryStrings` and every other key (D-111) | Ready |
-| [lumi-core128-new-hub.md](lumi-core128-new-hub.md) | A 10.0.x backport of `master`'s three Core 1.28 and new-Hub fixes (spec 01 §1, F1–F3) | Needs the owner's check: only if the release request is declined or not answered in about four weeks |
 | [lumi-small-api-issues.md](lumi-small-api-issues.md) | Eight small API, typing and save-order gaps our `UPSTREAM:` tags work around | Needs the owner's check: whether to file, and as one issue or several |
+
+Two more texts in this folder are **not to be filed**: [lumi-release-request.md](lumi-release-request.md) asked Lumi
+for a release, and [lumi-core128-new-hub.md](lumi-core128-new-hub.md) asked for a 10.0.x release with the three
+Core 1.28 and new-Hub fixes (spec 01 §1, F1–F3). Lumi published that work as version 11 in December 2026 (D-219).
+The code the three drafts in the table report is in version 11.0.10 too, so they still apply.
 
 ### H5P (one GitHub repository per library)
 
@@ -113,8 +117,7 @@ Put the issue's link where the next reader looks for it; until then the code say
 | A register entry (Paste, hub, the three English texts) | Its `UPSTREAM:` comment in `apps/server/a11y/support/upstreamRegister.ts`, as the second link; `npm run a11y:report` then shows it in the `UD-040` report |
 | A run-time repair | Its `UPSTREAM:` tag in `packages/hvl-h5p-theme/src/a11yRepairs.js` or `a11yEditorRepairs.js`, in place of "no issue filed yet" (D-080's DOC-13 amendment); for the contrast and size rules, the tags in `hvl-h5p-indicators.css` and `hvl-h5p-targets.css` |
 | QuestionSet | D-115 (an amendment) and the header of `apps/server/test/learningDesign/patterns/uvModuleBookRetry.browser.int.test.ts` |
-| Lumi's release request | D-112 (an amendment) and R-09 in `PROGRESS.md` |
-| A Lumi issue | The `UPSTREAM:` tags of its workaround: `apps/server/src/privacy/dsr/subjectErasure.ts`; `apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts` (its `UPSTREAM:` tag names the bug: add the link there); `apps/server/src/h5p/H5pConfigFactory.ts` and `h5pAssets.ts`; the files named in the small-issues draft |
+| A Lumi issue | The `UPSTREAM:` tags of its workaround: `apps/server/src/privacy/dsr/subjectErasure.ts`; `apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts` (its `UPSTREAM:` tag names the bug: add the link there); the files named in the small-issues draft |
 | `clamscan` or ltijs | `apps/server/src/security/malware/clamdClient.ts`, `docs/ops/clamav.md`; `apps/server/src/lti/http/ExpressRouterHttpHandler.ts` |
 
 Then mark the draft here as filed: its Status cell starts with «Filed», then the date and the link (for example
@@ -132,5 +135,5 @@ Each draft says what it was checked against. To check again:
 - The barriers: `npm run test:a11y` (the register's entries print in every run) and the browser tests named in each
   draft.
 
-Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), HVL or the bachelor students choose how the `image-size` audit exceptions end: a Lumi release
-(the release request), a reviewed Lumi commit pinned by a decision of its own, or a reviewed renewal (D-112).
+Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), HVL or the bachelor students choose how the `image-size` audit exceptions end: the upgrade to
+Lumi's version 11, which does not use `image-size`, or a reviewed renewal (D-219, `docs/handoff/lumi-path.md`).

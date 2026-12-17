@@ -858,8 +858,10 @@ already give beside the code that carries it out is not repeated here.
   `@lumieducation/h5p-express`, whose Express 4 layer let a failed promise end the process, sent internal error
   messages to the browser, served content files without safe headers, left its administration routes without
   authorisation and let downloads skip the permission system (D-035).
-- Lumi's `@lumieducation/h5p-server` stays at 10.0.4, its newest release: pinning an unreleased commit would mean
-  reviewing hundreds of commits of a security-critical dependency, so the fixes the server needs are its own (D-112).
+- Lumi's `@lumieducation/h5p-server` stays at 10.0.4, although Lumi released version 11 in December 2026. Version 11
+  does not remove the flaw in uploaded files, and it needs changes in the Redis client, the virus-scanner client, the
+  cache and the H5P texts before the server can run it. It is taken only by planned steps with the full gate, so
+  the fixes the server needs are its own (D-219).
 - The real content types are cloned from their GitHub repositories at pinned commits and built here, because the H5P
   Hub cannot be reached from the build environment and the accessibility tests need the real types, not stand-ins
   (D-078).

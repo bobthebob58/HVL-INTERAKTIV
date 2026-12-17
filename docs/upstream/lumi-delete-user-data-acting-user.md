@@ -6,7 +6,7 @@
 | **Channel** | A public GitHub issue. It deletes the wrong person's data, but it gives no one access to anything, so it is a bug, not a vulnerability |
 | **Status** | Ready |
 | **Our records** | D-108 (the data-subject tool), D-112; PROGRESS S6 step 5 |
-| **Checked** | 2026-11-05: 10.0.4 from npm (reproduced) and `master` at 493cd3e (same code, read) |
+| **Checked** | 2026-11-05: 10.0.4 from npm (reproduced) and `master` at 493cd3e (same code, read). The same code is at the tag `v11.0.10` (read) |
 
 ---
 
