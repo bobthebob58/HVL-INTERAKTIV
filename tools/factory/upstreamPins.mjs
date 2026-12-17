@@ -14,7 +14,8 @@
  *   - A pin that cannot be read is listed in `unreadable` with its file, never dropped and never a crash.
  *   - Repository addresses lose a trailing `.git`, so one repository has one address.
  *   - Only release versions count (`1.2.3` or `v1.2.3`); a tag such as `wp-1.9.0` or `1.3.0-beta.1` is not one. H5P
- *     Core also publishes its releases as `moodle-1.28.2`, so that prefix counts for Core.
+ *     Core's tags for Moodle (`moodle-1.28.2`) count for Core too, although such a tag may change no file a browser
+ *     loads (D-219): a reader of the weekly facts checks what it changes.
  *   - A library is compared within its pinned major version, since H5P names a library by major and minor version and
  *     a stray tag of another major (H5P.Collage's `1.3.17` beside its 0.3 line) is no release of it; a library pinned
  *     at several versions is asked about by its newest pin (`newestPins`).

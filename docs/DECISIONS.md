@@ -10542,3 +10542,148 @@ loading of one spec per session are kept.
   (the three scripts in the head, in order, not deferred); `apps/server/test/http/pages/htmlPage.test.ts`
   (`headScripts` and its path check; `scripts` still deferred);
   `apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts` (the tag as the running server writes it).
+
+### D-219 · Step 105: Lumi has released h5p-server 11; a study of it and of the newer H5P Core tag, and the upgrade held (SEC-007, NFR-009)
+- **Context:** the service runs H5P with `@lumieducation/h5p-server` 10.0.4 (published 2025-03-08) and its two
+  companion packages, `h5p-redis-lock` and `h5p-clamav-scanner`, at the same version; with H5P Core at tag `1.28.0`;
+  and with H5P's editor at a pinned commit (D-022). All of them are on the hold list of the monthly update, so no
+  automatic update takes them (D-215). When the newest versions were last read, on 2026-11-26, 10.0.4 was still
+  Lumi's newest (D-147). Since then:
+  - Lumi published seven releases of `@lumieducation/h5p-server` 11 to npm between 3 and 10 December 2026:
+    11.0.1 to 11.0.6, then 11.0.10, which is npm's `latest`. Lumi's repository also carries the tags 11.0.0 and
+    11.0.7 to 11.0.9; they were not published for this package, and the last three change nothing in the three
+    packages the service uses;
+  - the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)».
+
+  A Lumi release was the first of the three choices D-112 set out for the time before 2027-03-27, when the audit
+  exceptions for the image library `image-size` end (D-030, D-148). Nobody had read what the new versions change.
+  This step read them and changed no code that runs. Its sources were the packages as published on npm (10.0.4 and
+  11.0.10 of the three packages we use), Lumi's repository at the tags `v10.0.4` and `v11.0.10`, and H5P's core and
+  editor repositories. Five readers each took one question; a sixth then tried to disprove their main claims
+  against the same sources, and what it corrected is corrected below. A trial install was made in a throw-away
+  copy of the repository, never committed.
+- **What the study found:**
+  - **The flaw in uploaded files (CVE-2025-7062) is not removed by version 11.** Version 11 adds a check that a
+    file's first bytes fit the type its name claims (`packages/h5p-server/src/contentFileValidation.ts`). It runs
+    on files uploaded in the editor and on the content files of an imported package, not on library files. A real
+    SVG named `.svg` passes it on purpose; the default list of allowed content types has no `svg`, as in 10.0.4;
+    the separate SVG cleaner is optional, and existed for 10.0.4 too. Lumi's Express adapter now sends `nosniff`,
+    but no `sandbox` policy, and files are still served from the application's own address. Lumi's change log,
+    its `SECURITY.md` and its commit messages name neither the CVE nor a GitHub advisory, and `SECURITY.md` at
+    `v11.0.10` still lists 10.0.x as the supported line. npm's advisory data holds no advisory against
+    `h5p-server` itself, for either version. The public CVE record could not be read from the build environment,
+    so this finding rests on Lumi's code and notes. The service's own four layers therefore stay needed after an
+    upgrade: SVG refused by name (D-155), the type read from the content (`SEC-002`), uploaded files served from
+    a separate sandboxed address (`SEC-004`), and library installation for administrators only (D-004). Lumi's
+    new check would run before ours as a second layer.
+  - **What version 11 would change for our code.**
+    - *It does not install as it is.* `h5p-redis-lock` 11 requires the Redis client `redis` in version 6; the
+      service pins 4.7.1. The same client carries the sign-in sessions, the rate limits and the background jobs.
+      Version 6 has no `multiExecutor`, which `apps/server/src/infra/redisClient.ts` wraps when it connects
+      (D-144), so the server would most likely not start until that file is adapted. This was read in the
+      client's code; the server was not run.
+    - *Every upload would be refused.* `h5p-clamav-scanner` 11 calls `scanFile()` on the client it is given and
+      takes a second argument; `apps/server/src/security/malware/clamdClient.ts` gives it a client that has only
+      `isInfected()`. Every scan would then end without a verdict, and the service's own scanner wrapper refuses
+      a file without a verdict. It fails closed: nothing would be stored unscanned, and nobody could upload.
+    - *The cache library* moves from `cache-manager` 4 to 7; the cache that
+      `apps/server/src/h5p/storage/libraryStorageFactory.ts` hands to Lumi no longer fits.
+    - *A new check of library dependencies* comes with the one change in 11.0.0 that Lumi marks as breaking
+      (commit 13f700a; the change log's list of breaking changes also names the need for Node.js 22.12 and a new
+      required member of `IH5PConfig`, which the service's `new H5PConfig()` already has): a
+      package whose libraries need a library that is neither installed nor in the package is refused. It is on
+      by default, and `H5pConfigFactory` would leave it on. It runs only when libraries are installed (an
+      administrator's upload, the seed script), not on an author's upload. Lumi's change log warns that
+      `H5P.BranchingScenario`, one of our ten types, can no longer be installed from the H5P Hub on a fresh
+      system. Whether our own offline install of the 120 libraries passes the check was not tested.
+    - *Texts.* Lumi changed some of its English texts and its Nynorsk and Bokmål translations. 17 entries in
+      `content/h5p-tekstar` then no longer match, and the start-up check of that folder stops the server until
+      they are brought up to date.
+    - *What stays.* The interfaces the service implements itself (the storages, the permission system, the user,
+      the address generator, the lock) gain only optional members; the permission lists are identical; the
+      packages are still CommonJS; version 11 needs Node.js 22.12 or later, and the service runs Node.js 24.
+  - **Which of our workarounds version 11 makes unnecessary.** Four: the defaults are now Core API 1.28 and
+    `hub-api.h5p.org`; the site's `local_id` is cut to 15 characters (F1 in spec 01 §1); any 2xx answer from the
+    Hub is accepted (F2); and the player's and the editor's lists of core files hold Core 1.28's theme styles,
+    the editor's also the tooltip and table styles (F3). Lumi 11 also compares the libraries a package needs by
+    major and minor version itself, which the service added in D-195. One addition of ours stays needed: the
+    editor's list of core scripts still lacks `js/request-queue.js` and `js/h5p-tooltip.js`
+    (`apps/server/src/h5p/h5pAssets.ts`). Lumi joins its own lists and ours without removing duplicates, so with
+    an upgrade our added styles must go, or the core styles load twice. Not repaired: the two faults
+    our drafts report (`deleteAllContentUserDataByUser` deletes the acting user's state, D-108;
+    `alterLibraryLanguageFile` drops every key but `semantics`, D-111), both read in `v11.0.10`'s source, and
+    the other adapters tagged `UPSTREAM:` under `apps/server/src`.
+  - **There is no H5P Core release named 1.28.2.** `moodle-1.28.2` is a tag on the core repository's `moodle`
+    branch. From `1.28.0` to it there are three commits, which change two PHP files that only a PHP host runs.
+    Every file a browser loads is identical to `1.28.0`, and nothing in the three commits is a security repair.
+    The weekly facts report the tag because `tools/factory/upstreamPins.mjs` reads a `moodle-` tag as a Core
+    release. Lumi 11.0.10 is itself built on core commit `2aeb0b83` (tag `1.28.0`) and editor commit
+    `ab2daa18`, the two the service pins. The core's main branch is 38 commits past `1.28.0`, carries no
+    release tag and raises the core's API number to 1.29; it holds an escaping repair in `js/h5p-data-view.js`, a
+    script this service does not load. The editor's main branch is 92 commits past our pin and is written for
+    that unreleased core. One of its commits narrows which attributes the editor's text field keeps on a `div`
+    (`scripts/h5peditor-html.js`, a file our editor loads). The server cleans saved text by the field's own rule
+    whatever the editor sends: plain text for a field without a `tags` list, and for one with it Lumi's list of
+    tags and attributes, which keeps no attribute on a `div` but a filtered `style` (`SEC-008`,
+    `apps/server/src/h5p/semantics/lumiTextSanitizer.ts`). So what is stored does not depend on that setting;
+    the commit is noted for the next review of the editor pin (D-022). There is no released Core or editor newer
+    than the ones the service pins.
+  - **The trial, in numbers.** With only the three Lumi pins raised to 11.0.10, `npm install` stops on the Redis
+    requirement. With `redis` also raised to 6.4.0 it installs; `npm run typecheck` then reports 4 errors in 2
+    files (`libraryStorageFactory.ts`, `redisClient.ts`), and the unit tests under `apps/server/test/h5p` fail in
+    10 of 19 342 tests, where today's code in the same copy fails in 4 (the copy had no core files fetched). So
+    at least 6 tests in 4 files fail because of the upgrade: the changed translations, the 17 texts, the library
+    comparison Lumi now does itself, and a guard test that pins how Lumi opens a package (`SEC-005`). The number
+    is a lower bound: with the core files in place, at least the test that watches for the theme styles in Lumi's
+    own list would fail too, as it is meant to. No integration, browser, end-to-end or Docker test was run.
+  - **What an upgrade would take.** It is an estimate, not a measurement: two to four planned steps, each with the
+    full gate. The Redis client's move from 4 to 6 is a step of its own, because it touches sign-in, the rate
+    limits and the jobs. Then the three Lumi packages with the scanner client, the cache, the texts, the list of
+    core files and the guard tests; then the removal of the workarounds that are no longer needed, with their
+    `UPSTREAM:` tags, and the papers. An upgrade would end the two `image-size` exceptions, because version 11
+    does not depend on that library.
+- **Decision (the owner's choice of 2026-12-16):**
+  - **The versions stay.** `@lumieducation/h5p-server`, `h5p-redis-lock` and `h5p-clamav-scanner` stay at 10.0.4,
+    H5P Core at tag `1.28.0` and the editor at its pinned commit. They stay on the monthly update's hold list.
+    Version 11 is taken only by planned steps with the full gate, never by the monthly update or an automatic
+    pull request.
+  - **Look again after one week, on 2026-12-23.** The look reads what Lumi has published since 11.0.10 (npm, the
+    change log, `SECURITY.md`) and puts the choice to the owner again: plan the upgrade, wait until a named date,
+    or stay and renew the exception.
+  - **The date that forces a choice is unchanged:** 2027-03-27, when the two `image-size` exceptions end and
+    `npm run check:audit` fails by design (D-030, D-148).
+  - **Two drafts are not to be filed.** The release request to Lumi and the request for a 10.0.x release with the
+    Core 1.28 fixes (D-112) asked for what version 11 now is. The two bug reports stay ready to file, and the
+    draft of eight smaller gaps still waits for the owner's check; all three now say that the same code is in
+    11.0.10.
+- **Rejected:**
+  - *Planning the upgrade now.* Version 11 was two weeks old and had seven releases on npm in eight days; it
+    does not remove the flaw the service defends against; and nothing forces the move before March.
+  - *Waiting until 1 February 2027,* which the study recommended: the owner chose to look sooner.
+  - *Staying with no date and renewing the exception:* the March date would then be the only prompt, and a
+    renewal would be made without knowing what version 11 had become.
+  - *Pinning a reviewed Lumi commit* (D-112's second choice): there is a release now, so a commit is not needed.
+  - *Taking the `moodle-1.28.2` tag or the core's main branch:* the tag changes nothing a browser loads, and the
+    main branch is an unreleased 1.29 that fails the start-up check of the Core API version and the file hash
+    lists.
+- **Consequences:**
+  - The papers that said 10.0.4 was Lumi's newest release, or named D-112's three choices, now say that version 11
+    exists and is held: spec 01 §1; the server README and the root README; `docs/handoff/lumi-path.md`, the
+    hand-off index and the meeting brief; risk R-09 and a note in the S6 checklist of PROGRESS.md; row ROS-22 of
+    the risk analysis and its lines that name R-09 and the two choices; rows T-30 and T-34 of the threat model;
+    the Lumi row of `docs/assurance/architecture.md`; the end-date proposal of
+    `docs/assurance/test-environment.md`; row 1 of `docs/assurance/compared-with-h5p.md`; the seed-package notes
+    in `docs/reference/` (their summary and F4); in `docs/upstream/` the two texts not to be filed, the
+    «Checked» rows of the three Lumi drafts and the index; one bullet of CLAUDE.md §5; and three comments in
+    the code (`H5pConfigFactory.ts`, `h5pAssets.ts`, `tools/factory/upstreamPins.mjs`), changed in their words
+    only.
+  - The weekly facts go on saying each week that a newer `h5p-server` and a newer Core tag are out. For
+    `h5p-server` that is right, and it points here. The Core line reads a platform tag as a release; correcting
+    it is a small change to `tools/factory` for a later step.
+  - The weekly facts count two fewer upstream drafts as not filed: one fewer ready, one fewer waiting for the
+    owner's check.
+  - Until an upgrade, the service misses nothing it relies on: its own file checks are stricter than Lumi's new
+    one, and it already has the four repairs through its own workarounds.
+- **Test:** no code that runs changes; `npm run check:comment-only` shows that the three code files changed in
+  comments only. `tools/factory/test/upstreamDrafts.test.mjs` reads the committed list of
+  drafts, and `tools/doc-lint/test/handoffFacts.test.mjs` holds the hand-off index to the number of decisions.

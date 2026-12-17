@@ -6,7 +6,7 @@
 | **Channel** | A public GitHub issue |
 | **Status** | Ready |
 | **Our records** | D-111 (the HVL language overlay), D-112 |
-| **Checked** | 2026-11-05: 10.0.4 from npm (reproduced) and `master` at 493cd3e (same code, read) |
+| **Checked** | 2026-11-05: 10.0.4 from npm (reproduced) and `master` at 493cd3e (same code, read). The same code is at the tag `v11.0.10` (read) |
 
 ---
 

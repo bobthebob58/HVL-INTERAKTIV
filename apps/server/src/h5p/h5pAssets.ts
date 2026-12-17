@@ -42,7 +42,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import type { IUrlGenerator } from '@lumieducation/h5p-server';
 
-// UPSTREAM: Lumi master adds these, unreleased; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/playerAssetList.json
+// UPSTREAM: Lumi 11 lists these, and the service runs 10.0.4 (D-219); see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/playerAssetList.json
 // Remove when a pinned h5p-server release lists these files; the first test in H5pFactories.test.ts then fails.
 /** Core 1.28 styles missing from Lumi 10.0.4's player list. */
 export const PLAYER_MISSING_CORE_STYLES: readonly string[] = [

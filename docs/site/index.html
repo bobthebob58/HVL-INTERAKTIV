@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>14 <span class="sub">14 of 14 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>15 <span class="sub">15 of 15 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -291,9 +291,11 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and is in its pull request)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and was merged as #86)</td></tr>
 <tr>
 <td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
+<tr>
+<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -5147,7 +5149,7 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <div class="table-wrap" role="region" aria-label="Table 2, 1. Verified facts this spec relies on" tabindex="0"><table><thead><tr>
 <th scope="col">Fact</th><th scope="col">Value (2026-10-16)</th><th scope="col">Consequence</th></tr>
 </thead><tbody><tr>
-<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0.</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002)</td></tr>
+<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (11.0.10, released 2026-12-10).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is held until planned steps take it: it needs changes in our Redis client, virus-scanner client, cache and H5P texts (D-219).</td></tr>
 <tr>
 <td>Latest <code>@lumieducation/h5p-express</code></td><td><strong>10.0.5</strong></td><td>Not used: its Express 4 routers are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
 <tr>
@@ -5155,17 +5157,17 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <tr>
 <td>h5p-server default Hub endpoints</td><td><code>https://api.h5p.org/v1/content-types/</code>, <code>https://api.h5p.org/v1/sites</code></td><td>Override to <code>hub-api.h5p.org</code> (<a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>). H5P announced in February 2026 that the old Hub no longer receives updates.</td></tr>
 <tr>
-<td>H5P Core 1.28</td><td>Announced February 2026; <code>h5p-php-library</code> tag <strong><code>1.28.0</code></strong> (commit <code>2aeb0b83</code>, 2026-03-03). Its &quot;new look and feel&quot; uses the <strong>Daylight</strong> theme. The blog&#39;s &quot;Wide&quot; density does not appear in the code, which defaults to <code>large</code> (<code>js/h5p.js:108</code>).</td><td>Our theme (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) layers on Daylight. Pin core to tag <code>1.28.0</code> and check files against <code>docs/reference/h5p-core-1.28-seed-packages/h5p-php-library-1.28.0.files.sha256</code>.</td></tr>
+<td>H5P Core 1.28</td><td>Announced February 2026; <code>h5p-php-library</code> tag <strong><code>1.28.0</code></strong> (commit <code>2aeb0b83</code>, 2026-03-03). Its &quot;new look and feel&quot; uses the <strong>Daylight</strong> theme. The blog&#39;s &quot;Wide&quot; density does not appear in the code, which defaults to <code>large</code> (<code>js/h5p.js:108</code>).</td><td>Our theme (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) layers on Daylight. Pin core to tag <code>1.28.0</code> and check files against <code>docs/reference/h5p-core-1.28-seed-packages/h5p-php-library-1.28.0.files.sha256</code>. The tag <code>moodle-1.28.2</code> is no newer Core release: it changes two PHP files and no file a browser loads (D-219).</td></tr>
 <tr>
-<td>H5P editor 1.28 client</td><td><strong>No 1.28 release tag exists</strong> (newest semver tag <code>1.25</code>; platform tags such as <code>moodle-1.28.2</code>). Lumi&#39;s own <code>master</code> pins editor commit <code>ab2daa18</code>.</td><td>Pin a reviewed commit with recorded file hashes (D-022).</td></tr>
+<td>H5P editor 1.28 client</td><td><strong>No 1.28 release tag exists</strong> (newest semver tag <code>1.25</code>; platform tags such as <code>moodle-1.28.2</code>). Lumi&#39;s own <code>master</code> pins editor commit <code>ab2daa18</code>, and so does its release 11.0.10 (D-219).</td><td>Pin a reviewed commit with recorded file hashes (D-022).</td></tr>
 <tr>
-<td>h5p-server 10.0.4 vs the new Hub</td><td>(F1) the Hub limits <code>local_id</code> to 15 characters, but 10.0.4 sends 64; (F2) <code>/v1/sites</code> answers with a 2xx other than 200, which 10.0.4 treats as an error; (F3) 10.0.4&#39;s player and editor asset lists lack Core 1.28&#39;s theme CSS (<code>h5p-theme.css</code>, <code>h5p-theme-variables.css</code>, <code>h5p-fonts.css</code>). Lumi <code>master</code> fixes all three, <strong>unreleased</strong>.</td><td>Workarounds without patching: <code>getLocalIdOverride</code>, a pre-set <code>config.uuid</code>, and injecting the three CSS files through the customisation hooks. Details in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext"><code>docs/reference/h5p-core-1.28-seed-packages/README.md</code><span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §4.</td></tr>
+<td>h5p-server 10.0.4 vs the new Hub</td><td>(F1) the Hub limits <code>local_id</code> to 15 characters, but 10.0.4 sends 64; (F2) <code>/v1/sites</code> answers with a 2xx other than 200, which 10.0.4 treats as an error; (F3) 10.0.4&#39;s player and editor asset lists lack Core 1.28&#39;s theme CSS (<code>h5p-theme.css</code>, <code>h5p-theme-variables.css</code>, <code>h5p-fonts.css</code>). Lumi fixes all three in version 11, which the service does not run (D-219).</td><td>Workarounds without patching: <code>getLocalIdOverride</code>, a pre-set <code>config.uuid</code>, and injecting the three CSS files through the customisation hooks. Details in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext"><code>docs/reference/h5p-core-1.28-seed-packages/README.md</code><span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §4.</td></tr>
 <tr>
 <td>Hub download request</td><td><code>GET https://hub-api.h5p.org/v1/content-types/&lt;machineName&gt;</code>, no body, no site UUID (Lumi 10.0.4, the PHP editor, and the WordPress plugin agree)</td><td><code>tools/seed/fetch-seed-packages.sh</code> downloads and hashes the ten packages once the host is reachable.</td></tr>
 <tr>
 <td>CVE-2025-47828 (plain-text strings not sanitised; XSS)</td><td>Fixed in h5p-server <strong>9.3.3</strong>.</td><td>Covered by our pin. A regression test is still required (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>).</td></tr>
 <tr>
-<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td>Affects versions <strong>up to and including 10.0.4</strong>. 10.0.4 removed <code>svg</code> from the default content allowlist but still trusts file extensions.</td><td><strong>No fixed release is published.</strong> We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
+<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td>Affects versions <strong>up to and including 10.0.4</strong>. 10.0.4 removed <code>svg</code> from the default content allowlist but still trusts file extensions.</td><td><strong>No release removes it.</strong> Version 11 checks a file&#39;s first bytes against its name, but still accepts a real SVG and serves files from the application&#39;s own address (D-219). We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
 <tr>
 <td>Permission enum for library installation</td><td><code>GeneralPermission.InstallRecommended</code> / <code>UpdateAndInstallLibraries</code> / <code>CreateRestricted</code></td><td>The plan&#39;s <code>ContentPermission.InstallRecommended</code> does not exist. (D-004)</td></tr>
 <tr>
@@ -19823,6 +19825,169 @@ press made while the rest of the page is still arriving); <code>apps/server/test
 <code>apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts</code> (the tag as the running server writes it).</p>
 </li>
 </ul>
+<h3 id="decisions--d-219--step-105-lumi-has-released-h5p-server-11-a-study-of-it-and-of-the-newer-h5p-core-tag-and-the-upgrade-held-sec-007-nfr-009" tabindex="-1">D-219 · Step 105: Lumi has released h5p-server 11; a study of it and of the newer H5P Core tag, and the upgrade held (SEC-007, NFR-009)</h3>
+<ul>
+<li><p><strong>Context:</strong> the service runs H5P with <code>@lumieducation/h5p-server</code> 10.0.4 (published 2025-03-08) and its two
+companion packages, <code>h5p-redis-lock</code> and <code>h5p-clamav-scanner</code>, at the same version; with H5P Core at tag <code>1.28.0</code>;
+and with H5P&#39;s editor at a pinned commit (D-022). All of them are on the hold list of the monthly update, so no
+automatic update takes them (D-215). When the newest versions were last read, on 2026-11-26, 10.0.4 was still
+Lumi&#39;s newest (D-147). Since then:</p>
+<ul>
+<li>Lumi published seven releases of <code>@lumieducation/h5p-server</code> 11 to npm between 3 and 10 December 2026:
+11.0.1 to 11.0.6, then 11.0.10, which is npm&#39;s <code>latest</code>. Lumi&#39;s repository also carries the tags 11.0.0 and
+11.0.7 to 11.0.9; they were not published for this package, and the last three change nothing in the three
+packages the service uses;</li>
+<li>the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)».</li>
+</ul>
+<p>A Lumi release was the first of the three choices D-112 set out for the time before 2027-03-27, when the audit
+exceptions for the image library <code>image-size</code> end (D-030, D-148). Nobody had read what the new versions change.
+This step read them and changed no code that runs. Its sources were the packages as published on npm (10.0.4 and
+11.0.10 of the three packages we use), Lumi&#39;s repository at the tags <code>v10.0.4</code> and <code>v11.0.10</code>, and H5P&#39;s core and
+editor repositories. Five readers each took one question; a sixth then tried to disprove their main claims
+against the same sources, and what it corrected is corrected below. A trial install was made in a throw-away
+copy of the repository, never committed.</p>
+</li>
+<li><p><strong>What the study found:</strong></p>
+<ul>
+<li><strong>The flaw in uploaded files (CVE-2025-7062) is not removed by version 11.</strong> Version 11 adds a check that a
+file&#39;s first bytes fit the type its name claims (<code>packages/h5p-server/src/contentFileValidation.ts</code>). It runs
+on files uploaded in the editor and on the content files of an imported package, not on library files. A real
+SVG named <code>.svg</code> passes it on purpose; the default list of allowed content types has no <code>svg</code>, as in 10.0.4;
+the separate SVG cleaner is optional, and existed for 10.0.4 too. Lumi&#39;s Express adapter now sends <code>nosniff</code>,
+but no <code>sandbox</code> policy, and files are still served from the application&#39;s own address. Lumi&#39;s change log,
+its <code>SECURITY.md</code> and its commit messages name neither the CVE nor a GitHub advisory, and <code>SECURITY.md</code> at
+<code>v11.0.10</code> still lists 10.0.x as the supported line. npm&#39;s advisory data holds no advisory against
+<code>h5p-server</code> itself, for either version. The public CVE record could not be read from the build environment,
+so this finding rests on Lumi&#39;s code and notes. The service&#39;s own four layers therefore stay needed after an
+upgrade: SVG refused by name (D-155), the type read from the content (<a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>), uploaded files served from
+a separate sandboxed address (<a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>), and library installation for administrators only (D-004). Lumi&#39;s
+new check would run before ours as a second layer.</li>
+<li><strong>What version 11 would change for our code.</strong><ul>
+<li><em>It does not install as it is.</em> <code>h5p-redis-lock</code> 11 requires the Redis client <code>redis</code> in version 6; the
+service pins 4.7.1. The same client carries the sign-in sessions, the rate limits and the background jobs.
+Version 6 has no <code>multiExecutor</code>, which <code>apps/server/src/infra/redisClient.ts</code> wraps when it connects
+(D-144), so the server would most likely not start until that file is adapted. This was read in the
+client&#39;s code; the server was not run.</li>
+<li><em>Every upload would be refused.</em> <code>h5p-clamav-scanner</code> 11 calls <code>scanFile()</code> on the client it is given and
+takes a second argument; <code>apps/server/src/security/malware/clamdClient.ts</code> gives it a client that has only
+<code>isInfected()</code>. Every scan would then end without a verdict, and the service&#39;s own scanner wrapper refuses
+a file without a verdict. It fails closed: nothing would be stored unscanned, and nobody could upload.</li>
+<li><em>The cache library</em> moves from <code>cache-manager</code> 4 to 7; the cache that
+<code>apps/server/src/h5p/storage/libraryStorageFactory.ts</code> hands to Lumi no longer fits.</li>
+<li><em>A new check of library dependencies</em> comes with the one change in 11.0.0 that Lumi marks as breaking
+(commit 13f700a; the change log&#39;s list of breaking changes also names the need for Node.js 22.12 and a new
+required member of <code>IH5PConfig</code>, which the service&#39;s <code>new H5PConfig()</code> already has): a
+package whose libraries need a library that is neither installed nor in the package is refused. It is on
+by default, and <code>H5pConfigFactory</code> would leave it on. It runs only when libraries are installed (an
+administrator&#39;s upload, the seed script), not on an author&#39;s upload. Lumi&#39;s change log warns that
+<code>H5P.BranchingScenario</code>, one of our ten types, can no longer be installed from the H5P Hub on a fresh
+system. Whether our own offline install of the 120 libraries passes the check was not tested.</li>
+<li><em>Texts.</em> Lumi changed some of its English texts and its Nynorsk and Bokmål translations. 17 entries in
+<code>content/h5p-tekstar</code> then no longer match, and the start-up check of that folder stops the server until
+they are brought up to date.</li>
+<li><em>What stays.</em> The interfaces the service implements itself (the storages, the permission system, the user,
+the address generator, the lock) gain only optional members; the permission lists are identical; the
+packages are still CommonJS; version 11 needs Node.js 22.12 or later, and the service runs Node.js 24.</li>
+</ul>
+</li>
+<li><strong>Which of our workarounds version 11 makes unnecessary.</strong> Four: the defaults are now Core API 1.28 and
+<code>hub-api.h5p.org</code>; the site&#39;s <code>local_id</code> is cut to 15 characters (F1 in spec 01 §1); any 2xx answer from the
+Hub is accepted (F2); and the player&#39;s and the editor&#39;s lists of core files hold Core 1.28&#39;s theme styles,
+the editor&#39;s also the tooltip and table styles (F3). Lumi 11 also compares the libraries a package needs by
+major and minor version itself, which the service added in D-195. One addition of ours stays needed: the
+editor&#39;s list of core scripts still lacks <code>js/request-queue.js</code> and <code>js/h5p-tooltip.js</code>
+(<code>apps/server/src/h5p/h5pAssets.ts</code>). Lumi joins its own lists and ours without removing duplicates, so with
+an upgrade our added styles must go, or the core styles load twice. Not repaired: the two faults
+our drafts report (<code>deleteAllContentUserDataByUser</code> deletes the acting user&#39;s state, D-108;
+<code>alterLibraryLanguageFile</code> drops every key but <code>semantics</code>, D-111), both read in <code>v11.0.10</code>&#39;s source, and
+the other adapters tagged <code>UPSTREAM:</code> under <code>apps/server/src</code>.</li>
+<li><strong>There is no H5P Core release named 1.28.2.</strong> <code>moodle-1.28.2</code> is a tag on the core repository&#39;s <code>moodle</code>
+branch. From <code>1.28.0</code> to it there are three commits, which change two PHP files that only a PHP host runs.
+Every file a browser loads is identical to <code>1.28.0</code>, and nothing in the three commits is a security repair.
+The weekly facts report the tag because <code>tools/factory/upstreamPins.mjs</code> reads a <code>moodle-</code> tag as a Core
+release. Lumi 11.0.10 is itself built on core commit <code>2aeb0b83</code> (tag <code>1.28.0</code>) and editor commit
+<code>ab2daa18</code>, the two the service pins. The core&#39;s main branch is 38 commits past <code>1.28.0</code>, carries no
+release tag and raises the core&#39;s API number to 1.29; it holds an escaping repair in <code>js/h5p-data-view.js</code>, a
+script this service does not load. The editor&#39;s main branch is 92 commits past our pin and is written for
+that unreleased core. One of its commits narrows which attributes the editor&#39;s text field keeps on a <code>div</code>
+(<code>scripts/h5peditor-html.js</code>, a file our editor loads). The server cleans saved text by the field&#39;s own rule
+whatever the editor sends: plain text for a field without a <code>tags</code> list, and for one with it Lumi&#39;s list of
+tags and attributes, which keeps no attribute on a <code>div</code> but a filtered <code>style</code> (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>,
+<code>apps/server/src/h5p/semantics/lumiTextSanitizer.ts</code>). So what is stored does not depend on that setting;
+the commit is noted for the next review of the editor pin (D-022). There is no released Core or editor newer
+than the ones the service pins.</li>
+<li><strong>The trial, in numbers.</strong> With only the three Lumi pins raised to 11.0.10, <code>npm install</code> stops on the Redis
+requirement. With <code>redis</code> also raised to 6.4.0 it installs; <code>npm run typecheck</code> then reports 4 errors in 2
+files (<code>libraryStorageFactory.ts</code>, <code>redisClient.ts</code>), and the unit tests under <code>apps/server/test/h5p</code> fail in
+10 of 19 342 tests, where today&#39;s code in the same copy fails in 4 (the copy had no core files fetched). So
+at least 6 tests in 4 files fail because of the upgrade: the changed translations, the 17 texts, the library
+comparison Lumi now does itself, and a guard test that pins how Lumi opens a package (<a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>). The number
+is a lower bound: with the core files in place, at least the test that watches for the theme styles in Lumi&#39;s
+own list would fail too, as it is meant to. No integration, browser, end-to-end or Docker test was run.</li>
+<li><strong>What an upgrade would take.</strong> It is an estimate, not a measurement: two to four planned steps, each with the
+full gate. The Redis client&#39;s move from 4 to 6 is a step of its own, because it touches sign-in, the rate
+limits and the jobs. Then the three Lumi packages with the scanner client, the cache, the texts, the list of
+core files and the guard tests; then the removal of the workarounds that are no longer needed, with their
+<code>UPSTREAM:</code> tags, and the papers. An upgrade would end the two <code>image-size</code> exceptions, because version 11
+does not depend on that library.</li>
+</ul>
+</li>
+<li><p><strong>Decision (the owner&#39;s choice of 2026-12-16):</strong></p>
+<ul>
+<li><strong>The versions stay.</strong> <code>@lumieducation/h5p-server</code>, <code>h5p-redis-lock</code> and <code>h5p-clamav-scanner</code> stay at 10.0.4,
+H5P Core at tag <code>1.28.0</code> and the editor at its pinned commit. They stay on the monthly update&#39;s hold list.
+Version 11 is taken only by planned steps with the full gate, never by the monthly update or an automatic
+pull request.</li>
+<li><strong>Look again after one week, on 2026-12-23.</strong> The look reads what Lumi has published since 11.0.10 (npm, the
+change log, <code>SECURITY.md</code>) and puts the choice to the owner again: plan the upgrade, wait until a named date,
+or stay and renew the exception.</li>
+<li><strong>The date that forces a choice is unchanged:</strong> 2027-03-27, when the two <code>image-size</code> exceptions end and
+<code>npm run check:audit</code> fails by design (D-030, D-148).</li>
+<li><strong>Two drafts are not to be filed.</strong> The release request to Lumi and the request for a 10.0.x release with the
+Core 1.28 fixes (D-112) asked for what version 11 now is. The two bug reports stay ready to file, and the
+draft of eight smaller gaps still waits for the owner&#39;s check; all three now say that the same code is in
+11.0.10.</li>
+</ul>
+</li>
+<li><p><strong>Rejected:</strong></p>
+<ul>
+<li><em>Planning the upgrade now.</em> Version 11 was two weeks old and had seven releases on npm in eight days; it
+does not remove the flaw the service defends against; and nothing forces the move before March.</li>
+<li><em>Waiting until 1 February 2027,</em> which the study recommended: the owner chose to look sooner.</li>
+<li><em>Staying with no date and renewing the exception:</em> the March date would then be the only prompt, and a
+renewal would be made without knowing what version 11 had become.</li>
+<li><em>Pinning a reviewed Lumi commit</em> (D-112&#39;s second choice): there is a release now, so a commit is not needed.</li>
+<li><em>Taking the <code>moodle-1.28.2</code> tag or the core&#39;s main branch:</em> the tag changes nothing a browser loads, and the
+main branch is an unreleased 1.29 that fails the start-up check of the Core API version and the file hash
+lists.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li>The papers that said 10.0.4 was Lumi&#39;s newest release, or named D-112&#39;s three choices, now say that version 11
+exists and is held: spec 01 §1; the server README and the root README; <code>docs/handoff/lumi-path.md</code>, the
+hand-off index and the meeting brief; risk R-09 and a note in the S6 checklist of PROGRESS.md; row ROS-22 of
+the risk analysis and its lines that name R-09 and the two choices; rows T-30 and T-34 of the threat model;
+the Lumi row of <code>docs/assurance/architecture.md</code>; the end-date proposal of
+<code>docs/assurance/test-environment.md</code>; row 1 of <code>docs/assurance/compared-with-h5p.md</code>; the seed-package notes
+in <code>docs/reference/</code> (their summary and F4); in <code>docs/upstream/</code> the two texts not to be filed, the
+«Checked» rows of the three Lumi drafts and the index; one bullet of CLAUDE.md §5; and three comments in
+the code (<code>H5pConfigFactory.ts</code>, <code>h5pAssets.ts</code>, <code>tools/factory/upstreamPins.mjs</code>), changed in their words
+only.</li>
+<li>The weekly facts go on saying each week that a newer <code>h5p-server</code> and a newer Core tag are out. For
+<code>h5p-server</code> that is right, and it points here. The Core line reads a platform tag as a release; correcting
+it is a small change to <code>tools/factory</code> for a later step.</li>
+<li>The weekly facts count two fewer upstream drafts as not filed: one fewer ready, one fewer waiting for the
+owner&#39;s check.</li>
+<li>Until an upgrade, the service misses nothing it relies on: its own file checks are stricter than Lumi&#39;s new
+one, and it already has the four repairs through its own workarounds.</li>
+</ul>
+</li>
+<li><p><strong>Test:</strong> no code that runs changes; <code>npm run check:comment-only</code> shows that the three code files changed in
+comments only. <code>tools/factory/test/upstreamDrafts.test.mjs</code> reads the committed list of
+drafts, and <code>tools/doc-lint/test/handoffFacts.test.mjs</code> holds the hand-off index to the number of decisions.</p>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -19860,9 +20025,11 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>DO</td><td>Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a> and <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>, a document check that refuses the build&#39;s history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94)</td><td>DOCUMENTATION-STANDARD <a class="req-ref" href="#r-DOC-013"><code>DOC-013</code></a>, <a class="req-ref" href="#r-DOC-015"><code>DOC-015</code></a>, <a class="req-ref" href="#r-DOC-016"><code>DOC-016</code></a>; 00 <a class="req-ref" href="#r-NFR-004"><code>NFR-004</code></a></td><td>✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on <code>main</code> since pull requests #72, #73, #74 and #78)</td></tr>
 <tr>
-<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and is in its pull request)</td></tr>
+<td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and was merged as #86)</td></tr>
 <tr>
 <td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
+<tr>
+<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -19983,7 +20150,7 @@ symptom came in one of eight busy rounds of the two tests. The step would report
 with the record, and give every launch helper of the end-to-end tests the record (<code>startedPlayer</code> in
 <code>e2e/support/gradeBridgeFlow.ts</code> has none). Until then the record tells such a failure from a real one where
 a test keeps it, and one re-run is the answer.</li>
-<li><em>Done, step 104 (D-218; in its pull request):</em> the Canvas picker&#39;s scripts run before the page is drawn, so
+<li><em>Done, step 104 (D-218; merged as #86):</em> the Canvas picker&#39;s scripts run before the page is drawn, so
 «Legg inn i Canvas», «Lag ny aktivitet», «Oppdater lista» and the notice&#39;s button work from the moment they
 show, also on a slow network.</li>
 <li><em>Seen in step 104, a small candidate for the owner:</em> a picker script that does not arrive at all (the
@@ -20023,10 +20190,35 @@ factory&#39;s two tools print, and one paper brought up to date. The monthly rep
 package&#39;s own test files in a group of their own, still counted as code that runs, and leaves its own test
 folder out of the repository&#39;s files that import a package; <code>docs/assurance/test-environment.md</code> and the
 risk table&#39;s row ROS-04 name the commit to deploy as one on <code>main</code> where GitHub&#39;s two checks have passed.</li>
-<li><strong>Step 104 (D-218; in its pull request, the full gate&#39;s first half passed here):</strong> the Canvas picker loads
+<li><strong>Step 104 (D-218; merged as #86):</strong> the Canvas picker loads
 its three scripts in the page&#39;s head, so they run before the page is drawn and its four controls work from
 the moment they show. A press made while the rest of the page is still arriving is held and carried out when
 it has arrived. Nothing looks different; on a slow network the picker shows a moment later than before.</li>
+<li><strong>Step 105 (D-219; in its pull request, documents only):</strong> a study of Lumi&#39;s <code>h5p-server</code> 11 (11.0.10 is the
+newest) and of the H5P Core tag the weekly facts report. The owner&#39;s choice of 2026-12-16: the versions stay, and
+a new look after one week.<ul>
+<li><em>Next, on 2026-12-23:</em> read what Lumi has published since 11.0.10 (npm, the change log, <code>SECURITY.md</code>) and put
+the choice to the owner again: plan the upgrade, wait until a named date, or stay and renew the <code>image-size</code>
+exceptions, which end on 2027-03-27.</li>
+<li><em>If the upgrade is planned,</em> by D-219&#39;s estimate two to four steps with the full gate: the Redis client from 4
+to 6 first (sign-in sessions, rate limits and jobs use it); then the three Lumi packages with the
+virus-scanner client, the cache, the 17 H5P texts, the list of core files and the guard tests; then the
+workarounds version 11 makes unnecessary. Still to test first: whether the offline install of the 120
+libraries passes version 11&#39;s new check of library dependencies (Branching Scenario).</li>
+<li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
+because <code>tools/factory/upstreamPins.mjs</code> reads a <code>moodle-</code> tag as a Core release. The tag changes two PHP
+files and nothing a browser loads. The step would make the line say so, or leave platform tags out.</li>
+<li><em>Seen in step 105, for the next review of the editor pin (D-022):</em> H5P&#39;s editor repository has a commit of
+October 2026, after our pin, that narrows which attributes the editor&#39;s text field keeps on a <code>div</code>
+(<code>scripts/h5peditor-html.js</code>). The server cleans saved text by the field&#39;s own rule whatever the editor sends
+(<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>). The editor&#39;s main branch is written for the unreleased Core 1.29, so the commit cannot be taken
+by moving the pin without a review.</li>
+<li><em>Seen in step 104&#39;s pull request, a small candidate for the owner:</em> GitHub&#39;s image job refreshes the runner&#39;s
+package list before it installs <code>poppler-utils</code>, and once failed in its first minute because a package
+source of the runner itself (Microsoft&#39;s) answered 403. One re-run passed. The step would refresh the list
+without that source; it changes a workflow, so it takes the full gate.</li>
+</ul>
+</li>
 <li><strong>Seen in step 80, not checked here:</strong> Firefox may draw an activity card&#39;s focus ring around the whole card (the
 test container has only Chromium).</li>
 <li><strong>Later:</strong> each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -20896,7 +21088,8 @@ reports, one per library, including InteractiveVideo&#39;s untranslatable end-sc
 integration, and QuestionSet&#39;s retry, Q20), and drafts for clamscan and ltijs; the two security reports
 (one to H5P Group, one to Lumi) are held outside the public repository for the
 owner to send privately (D-112&#39;s amendment). Nothing is filed; <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/lumi-path.md" rel="noopener" class="ext">lumi-path.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> has
-the three choices before 2027-03-27</li>
+the three choices before 2027-03-27 (since D-219 two: Lumi released version 11, so the release request
+and the backport draft are not to be filed)</li>
 <li><span class="task">✓ Done:</span> Problem reporting for the pilot (owner decision 2026-10-24): a short tester guide in Nynorsk in <code>docs/</code> and
 GitHub issue templates in <code>.github/ISSUE_TEMPLATE/</code> (a fault; an accessibility barrier) asking for the steps,
 what was expected and what happened, device, browser, assistive technology and zoom, the activity type or
@@ -21176,7 +21369,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-08</td><td><code>image-size</code> (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Medium</td><td>Only reachable through authenticated uploads; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing in S2; <code>check:audit</code> fails at expiry</td></tr>
 <tr>
-<td>R-09</td><td>Lumi&#39;s npm releases lag its repository: none since 10.0.4 (2025-03-08), while <code>master</code> carries file-security work we would want (D-081)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; S6 asks for a release or pins a reviewed commit (D-081); the revisit triggers in D-081. The release request is drafted for the owner to file (<code>docs/upstream/lumi-release-request.md</code>, D-112); the choice before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
+<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (11.0.10, 2026-12-10). Version 11 does not remove CVE-2025-7062, and it needs changes in our Redis client, virus-scanner client, cache and H5P texts before it can be taken (D-219)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the upgrade is held for planned steps with the full gate, and the owner looks again on 2026-12-23 (D-219); the choice before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
@@ -28987,6 +29180,113 @@ $ npm run doc:lint                                   12 checks passed
 $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
 $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
 $ npx vitest run --project tools                     201 files, 1961 tests passed</code></pre>
+</li>
+<li><p><strong>2026-12-16 · Step 105 (D-219; SEC-007, NFR-009): a study of Lumi&#39;s h5p-server 11 and of the newer H5P Core
+tag; the versions stay</strong> — documents only, in a pull request of its own, as the owner&#39;s plan of the same day
+says.</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for the last pull request (#86, step 104):</strong> green for the head <code>7d51ce6</code>: all ten checks
+passed (CI run 48886188236 with «Session gate», Docker run 48886188407, CodeQL run 48886184382). The Docker
+run passed on its second attempt: the first stopped in its first minute, in «Install poppler-utils», because
+a package source of GitHub&#39;s runner itself (Microsoft&#39;s) answered 403 to <code>apt-get update</code>. The pull request
+changed no workflow and no image, so the failure was not its own: one comment on the pull request and one
+re-run of the failed job, as the rule says. The owner merged it on 2026-12-11 as <code>c85531f</code>, and <code>main</code>&#39;s own
+runs on that merge passed.</p>
+</li>
+<li><p><strong>The need.</strong> The weekly facts said for two weeks that a newer <code>h5p-server</code> (11.0.6, then 11.0.10) and «H5P
+Core 1.28.2» are out. Both are on the monthly update&#39;s hold list, so nothing takes them by itself, and nobody
+had read what they change. A Lumi release was also the first of D-112&#39;s three choices before 2027-03-27.</p>
+</li>
+<li><p><strong>How it was done.</strong> Five readers, each with one question (the changed interfaces against our imports; the
+flaw in uploaded files and the new file check; our workarounds; Core and the editor; a trial install in a
+throw-away copy of the repository), and a sixth that tried to disprove their main claims against the same
+sources. The sources were the packages on npm, and Lumi&#39;s and H5P&#39;s repositories at their tags. The trial
+copy was a git worktree outside the repository, removed before the commit.</p>
+</li>
+<li><p><strong>What it found (D-219 has it in full).</strong></p>
+<ul>
+<li>Version 11 does not remove CVE-2025-7062: its new check of a file&#39;s first bytes still accepts a real SVG,
+and files are still served from the application&#39;s own address. All four of our layers stay needed.</li>
+<li>It does not install as it is (it needs the Redis client in version 6; we pin 4.7.1), and it would refuse
+every upload until our virus-scanner client is rewritten. The cache library and 17 H5P texts must follow.</li>
+<li>With the Redis client raised in the trial: 4 type errors in 2 files, and at least 6 failing unit tests in 4
+files of 19 342. No integration, browser, end-to-end or Docker test was run.</li>
+<li>It makes four of our workarounds unnecessary and ends the two <code>image-size</code> exceptions.</li>
+<li>There is no H5P Core release named 1.28.2: <code>moodle-1.28.2</code> changes two PHP files and nothing a browser
+loads, and Lumi 11.0.10 is built on the core and editor commits we already pin.</li>
+</ul>
+</li>
+<li><p><strong>The owner&#39;s choice (2026-12-16):</strong> the versions stay, and a new look after one week, on 2026-12-23. The
+study had recommended to look again on 1 February 2027. A reminder for the look is set in the session.</p>
+</li>
+<li><p><strong>A figure corrected on the way.</strong> The plan and the first report to the owner said «ten releases in eight
+days». npm has seven releases of version 11 (11.0.1 to 11.0.6 and 11.0.10); the other numbers are tags in
+Lumi&#39;s repository that were not published for this package. The owner was told, and the papers hold seven.</p>
+</li>
+<li><p><strong>Reviews.</strong> No code that runs changed, so there was no code review and no security review of code. An
+independent second read by three read-only helpers (the facts against the sources; what else in the
+repository had become untrue; a first-time reader&#39;s view) found 24 points, all acted on. Among them:</p>
+<ul>
+<li>two factual slips in D-219: the escaping repair in a data-view script is in H5P&#39;s core, not its editor,
+and the editor&#39;s main branch has a commit that narrows the attributes its text field keeps on a <code>div</code>,
+which D-219 had not named (the server&#39;s own cleaning of saved text does not depend on it; noted for the
+next review of the editor pin);</li>
+<li>version 11 repairs F3 for both lists; what the editor&#39;s list still lacks is two core scripts;</li>
+<li>stale lines the first pass had missed: two rows of the threat model, the «before stage 2» list of the
+risk analysis, the summary of the seed-package notes, the drafts index&#39;s row of where links go, and
+three code comments that still said «unreleased» or called a Moodle tag a Core release;</li>
+<li>the third Lumi draft (eight smaller gaps) read against <code>v11.0.10</code>: all eight are still there;</li>
+<li><code>docs/handoff/lumi-path.md</code>&#39;s «Tests it needs» now names a test for each thing version 11 changes.</li>
+</ul>
+<p>Two helpers then read the corrections once more and found six smaller points, all acted on: one status line
+that brought the F3 mix-up back, «a planned step» where the estimate is two to four steps (eight places),
+two wordings of D-219 that said more than their source, and two gaps in its list of changed papers.</p>
+</li>
+<li><p><strong>Three code files changed, in comments only:</strong> <code>apps/server/src/h5p/H5pConfigFactory.ts</code>,
+<code>apps/server/src/h5p/h5pAssets.ts</code> and <code>tools/factory/upstreamPins.mjs</code>. <code>npm run check:comment-only</code> proves
+it on the commit (below). The plan named documents only; a comment that says «unreleased» about a fix Lumi
+has released is a document&#39;s fault in a code file, and it is corrected with the papers.</p>
+</li>
+<li><p><strong>No browser test is added or changed, and no page looks different,</strong> so the three-ways rule, the
+screenshots and the accessibility run do not apply.</p>
+</li>
+<li><p><strong>Documents:</strong> D-219; spec 01 §1 (five rows of the fact table); the README (one clause) and the server
+README (one bullet); <code>docs/handoff/lumi-path.md</code> rewritten in place, the hand-off index (D-001…D-219, the
+2027-03-27 paragraph, two rows) and the meeting brief (item 6); <code>docs/assurance/</code>: row 1 of
+<code>compared-with-h5p.md</code> (what version 11 does and does not do about uploaded files), row ROS-22 and three
+lines of <code>ros-analyse.md</code>, rows T-30 and T-34 of <code>threat-model.md</code>, the Lumi row of <code>architecture.md</code>, the
+end-date proposal of <code>test-environment.md</code>; <code>docs/upstream/</code>: the release request and the 10.0.x request
+marked not to be filed and taken out of the drafts table, the three Lumi drafts&#39; «Checked» rows, the index;
+the seed-package notes in <code>docs/reference/</code> (summary and F4); one bullet in CLAUDE.md §5; this file: row HV,
+risk R-09, «Planned next», the S6 checklist&#39;s note, and step 104&#39;s three wordings («in its pull request»
+is now «merged as #86»); the pointer record and the spec site regenerated (<code>docs/TRACEABILITY.md</code> and the
+history allowance are unchanged). No DPIA residual changes.</p>
+</li>
+<li><p><strong>Check: the targeted check.</strong> Documents and the words of three comments changed: no code of the service,
+no page, no workflow, no package. Here: the quick checks, the documents&#39; checks, the comment-only proof, the
+tests the proof names for the changed documents, and the whole <code>tools</code> test project. The local database, Redis and storage emulator had to be started first: this
+session&#39;s machine was new, and three backup tests of the <code>tools</code> project need them. Eight tests in four
+files skip themselves here, because the new machine has no built web app, no fetched content types and no
+load-test data (<code>webPreview.browser.int</code>, <code>previewSafety</code>, <code>bundleSecretGuard</code>, <code>loadBench</code>). None of them
+reads a document, and GitHub runs them.</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 105, Session log"><code>$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check               exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize                             exit 0
+$ npm run pointers:fix                               73 pointers re-pointed; every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools                     201 files: 199 passed, 2 skipped; 1961 tests: 1953 passed, 8 skipped
+$ npm run check:comment-only -- --base c85531f --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
+                                                     comment-only: 3 source files compared, 22 documents changed
+$ npx vitest run &lt;the four tests that name the changed documents or files: contentFixtures,
+    HvlTop10ContentTypeFilter, hubCheck, H5pConfigFactory&gt;
+                                                     4 files, 138 tests passed
+$ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/accessibilityDocs.a11y.test.ts
+                                                     1 file, 3 tests passed</code></pre>
 </li>
 </ul>
 

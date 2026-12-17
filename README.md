@@ -37,7 +37,8 @@ it in GitHub Codespaces ([.devcontainer/README.md](.devcontainer/README.md)).
   ([hand-off index](docs/handoff/README.md) §3).
 - **A known vulnerability with no upstream fix:** CVE-2025-7062, stored cross-site scripting through uploaded files,
   in Lumi Education's H5P server library (`@lumieducation/h5p-server` 10.0.4, the open-source Node.js library this
-  server runs H5P with). The server defends itself: it refuses every SVG file an author adds, in the editor or inside an
+  server runs H5P with). Lumi's version 11, released in December 2026 and not yet used here, does not remove it
+  (D-219). The server defends itself: it refuses every SVG file an author adds, in the editor or inside an
   imported `.h5p` file (the H5P content types' own library files keep their `.svg` icons; those libraries come from
   the checked bundle the deployment installs, or from an administrator),
   checks each upload's first bytes against its type, and serves uploaded files only from a separate, sandboxed

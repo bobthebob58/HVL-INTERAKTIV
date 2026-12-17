@@ -62,8 +62,9 @@ export interface H5pConfigOptions {
  * @param seed - A stable installation value, e.g. the site UUID.
  * @returns 15 lowercase hex characters.
  *
- * UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/commit/fcc7063 fixes this, unreleased
- *   (docs/reference/h5p-core-1.28-seed-packages/README.md §4). Remove the override when a pinned release has it.
+ * UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/commit/fcc7063 fixes this in Lumi 11, which the
+ *   service does not run (D-219; docs/reference/h5p-core-1.28-seed-packages/README.md §4). Remove the override
+ *   when the pinned release has it.
  */
 export function localIdFor(seed: string): string {
   return createHash('sha256').update(seed).digest('hex').slice(0, LOCAL_ID_MAX_LENGTH);

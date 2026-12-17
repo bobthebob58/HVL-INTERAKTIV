@@ -145,8 +145,8 @@ deployment checklist).
 6. **An end date** for the test install. test-environment.md §4 proposes 2027-03-27 at the latest. On that day the
    reviewed exceptions for two denial-of-service advisories in `image-size`, a dependency of the H5P server library
    (Lumi's `@lumieducation/h5p-server`), expire (D-030, D-148). The audit check, and so CI, then fails until one of
-   three choices is made: a new Lumi release, a reviewed Lumi commit pinned, or the exceptions renewed after a new
-   review ([lumi-path.md](lumi-path.md)). An earlier date comes first: on 2027-01-31 the exceptions for
+   two choices is made: the upgrade to Lumi's version 11, released in December 2026 and held for planned steps
+   (D-219), or the exceptions renewed after a new review ([lumi-path.md](lumi-path.md)). An earlier date comes first: on 2027-01-31 the exceptions for
    `cross-spawn`'s three Windows-only advisories end (D-178, D-203, D-207), and CI fails until the update is taken or
    the exceptions reviewed again.
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;

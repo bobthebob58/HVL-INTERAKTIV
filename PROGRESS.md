@@ -21,8 +21,9 @@ what is done, what is verified, and what is blocked.
 | CO | Carried over and asked for after the old app (April 2026) was read again, the owner's plan of 2026-12-03, steps 76–82: a teacher's `.h5p` file from H5P.com comes in when its content types have our major and minor versions, content only (step 76); the publish check names a video whose address the pages will not play, YouTube above all (step 77); a fuller help page (step 78); a working rule for changed texts (step 79); more colour and small interaction touches (step 80); the pieces inside a «Kolonne» tested, then kept or removed (step 81); «Ting å sjå på att» (step 82) | The spec a step names | ✅ Done (2026-12-03 to 2026-12-04; D-195 to D-200, D-204 and D-205; on `main` since pull requests #67, #68, #69 and #71) |
 | CA | Making an activity from Canvas, the owner's plan of 2026-12-04: «Lag ny aktivitet» in the Deep Linking picker opens the portal's making route in a new tab, and the picker's list shows the new activity when the teacher comes back (step 83); the pattern's guidance beside the editor on «Rediger», in the portal and in Canvas (step 84) | 02 `LTI-005`, `AUTH-005`; 00 J1, `PROD-001`; 04 `PED-012` | ✅ Done (2026-12-04; D-201, D-202, and D-203 for two advisories found on `main` the same day; one pull request with one full gate, before pull request 4; gate passed 2026-12-04, output in the session log) |
 | DO | Documents a first-time reader can follow (step 85, D-206): the README and the hand-off pages rewritten to describe the present, the writing rules `DOC-015` and `DOC-016`, a document check that refuses the build's history with an allowance list that may only shrink, and a tool that proves a change touched comments only; then the comment clean-up, folder by folder (steps 86–93), and the renames (step 94) | DOCUMENTATION-STANDARD `DOC-013`, `DOC-015`, `DOC-016`; 00 `NFR-004` | ✅ Done (2026-12-04 to 2026-12-10; D-206 to D-208; on `main` since pull requests #72, #73, #74 and #78) |
-| RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | ✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker's buttons work from the moment they show and is in its pull request) |
+| RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | ✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker's buttons work from the moment they show and was merged as #86) |
 | MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run's first pull request, «Månadleg oppdatering 2026-12» with `prettier` 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85) |
+| HV | The versions the monthly update holds, read when a newer one is out (step 105): Lumi's `h5p-server` 11 and the H5P Core tag `moodle-1.28.2` studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release | 01 §1, `SEC-007`; 00 `NFR-009` | ✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner's choice: the versions stay, and a new look on 2026-12-23; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -140,7 +141,7 @@ has a plan, tests first, a check and a decision; the owner merges.
     with the record, and give every launch helper of the end-to-end tests the record (`startedPlayer` in
     `e2e/support/gradeBridgeFlow.ts` has none). Until then the record tells such a failure from a real one where
     a test keeps it, and one re-run is the answer.
-  - *Done, step 104 (D-218; in its pull request):* the Canvas picker's scripts run before the page is drawn, so
+  - *Done, step 104 (D-218; merged as #86):* the Canvas picker's scripts run before the page is drawn, so
     «Legg inn i Canvas», «Lag ny aktivitet», «Oppdater lista» and the notice's button work from the moment they
     show, also on a slow network.
   - *Seen in step 104, a small candidate for the owner:* a picker script that does not arrive at all (the
@@ -176,10 +177,33 @@ has a plan, tests first, a check and a decision; the owner merges.
   package's own test files in a group of their own, still counted as code that runs, and leaves its own test
   folder out of the repository's files that import a package; `docs/assurance/test-environment.md` and the
   risk table's row ROS-04 name the commit to deploy as one on `main` where GitHub's two checks have passed.
-- **Step 104 (D-218; in its pull request, the full gate's first half passed here):** the Canvas picker loads
+- **Step 104 (D-218; merged as #86):** the Canvas picker loads
   its three scripts in the page's head, so they run before the page is drawn and its four controls work from
   the moment they show. A press made while the rest of the page is still arriving is held and carried out when
   it has arrived. Nothing looks different; on a slow network the picker shows a moment later than before.
+- **Step 105 (D-219; in its pull request, documents only):** a study of Lumi's `h5p-server` 11 (11.0.10 is the
+  newest) and of the H5P Core tag the weekly facts report. The owner's choice of 2026-12-16: the versions stay, and
+  a new look after one week.
+  - *Next, on 2026-12-23:* read what Lumi has published since 11.0.10 (npm, the change log, `SECURITY.md`) and put
+    the choice to the owner again: plan the upgrade, wait until a named date, or stay and renew the `image-size`
+    exceptions, which end on 2027-03-27.
+  - *If the upgrade is planned,* by D-219's estimate two to four steps with the full gate: the Redis client from 4
+    to 6 first (sign-in sessions, rate limits and jobs use it); then the three Lumi packages with the
+    virus-scanner client, the cache, the 17 H5P texts, the list of core files and the guard tests; then the
+    workarounds version 11 makes unnecessary. Still to test first: whether the offline install of the 120
+    libraries passes version 11's new check of library dependencies (Branching Scenario).
+  - *Seen in step 105, a small candidate for the owner:* the weekly facts report «H5P Core moodle-1.28.2 is out»,
+    because `tools/factory/upstreamPins.mjs` reads a `moodle-` tag as a Core release. The tag changes two PHP
+    files and nothing a browser loads. The step would make the line say so, or leave platform tags out.
+  - *Seen in step 105, for the next review of the editor pin (D-022):* H5P's editor repository has a commit of
+    October 2026, after our pin, that narrows which attributes the editor's text field keeps on a `div`
+    (`scripts/h5peditor-html.js`). The server cleans saved text by the field's own rule whatever the editor sends
+    (`SEC-008`). The editor's main branch is written for the unreleased Core 1.29, so the commit cannot be taken
+    by moving the pin without a review.
+  - *Seen in step 104's pull request, a small candidate for the owner:* GitHub's image job refreshes the runner's
+    package list before it installs `poppler-utils`, and once failed in its first minute because a package
+    source of the runner itself (Microsoft's) answered 403. One re-run passed. The step would refresh the list
+    without that source; it changes a workflow, so it takes the full gate.
 - **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
   test container has only Chromium).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -971,7 +995,8 @@ under the step that does it):
         integration, and QuestionSet's retry, Q20), and drafts for clamscan and ltijs; the two security reports
         (one to H5P Group, one to Lumi) are held outside the public repository for the
         owner to send privately (D-112's amendment). Nothing is filed; [lumi-path.md](docs/handoff/lumi-path.md) has
-        the three choices before 2027-03-27
+        the three choices before 2027-03-27 (since D-219 two: Lumi released version 11, so the release request
+        and the backport draft are not to be filed)
   - [x] Problem reporting for the pilot (owner decision 2026-10-24): a short tester guide in Nynorsk in `docs/` and
         GitHub issue templates in `.github/ISSUE_TEMPLATE/` (a fault; an accessibility barrier) asking for the steps,
         what was expected and what happened, device, browser, assistive technology and zoom, the activity type or
@@ -1184,7 +1209,7 @@ under the step that does it):
 | R-05 | A session runs out of usage quota mid-milestone | Medium | Low | One milestone per session; commit early; update this file before stopping |
 | R-06 | Upstream H5P accessibility barriers | High | Medium | Theme fixes where possible; report upstream; document in `UD-040` |
 | R-08 | `image-size` (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Medium | Only reachable through authenticated uploads; `SEC-002` sniffing in S2; `check:audit` fails at expiry |
-| R-09 | Lumi's npm releases lag its repository: none since 10.0.4 (2025-03-08), while `master` carries file-security work we would want (D-081) | High | Medium | Our own file security (D-003) and adapters in our code; S6 asks for a release or pins a reviewed commit (D-081); the revisit triggers in D-081. The release request is drafted for the owner to file (`docs/upstream/lumi-release-request.md`, D-112); the choice before 2027-03-27 is in `docs/handoff/lumi-path.md` |
+| R-09 | The service runs Lumi's `h5p-server` 10.0.4 (2025-03-08) while Lumi has released version 11 (11.0.10, 2026-12-10). Version 11 does not remove CVE-2025-7062, and it needs changes in our Redis client, virus-scanner client, cache and H5P texts before it can be taken (D-219) | High | Medium | Our own file security (D-003) and adapters in our code; the upgrade is held for planned steps with the full gate, and the owner looks again on 2026-12-23 (D-219); the choice before 2027-03-27 is in `docs/handoff/lumi-path.md` |
 | R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest |
 | R-11 | `cross-spawn` 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three accepted until 2027-01-31 (D-178, D-203, D-207) | Low | Low | No code here hands it an outside argument, and everything runs on Linux; Dependabot's 7.1.x is taken once settled, before the date |
 
@@ -8801,4 +8826,97 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
   $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
   $ npx vitest run --project tools                     201 files, 1961 tests passed
+  ```
+- **2026-12-16 · Step 105 (D-219; SEC-007, NFR-009): a study of Lumi's h5p-server 11 and of the newer H5P Core
+  tag; the versions stay** — documents only, in a pull request of its own, as the owner's plan of the same day
+  says.
+  - **GitHub's result for the last pull request (#86, step 104):** green for the head `7d51ce6`: all ten checks
+    passed (CI run 48886188236 with «Session gate», Docker run 48886188407, CodeQL run 48886184382). The Docker
+    run passed on its second attempt: the first stopped in its first minute, in «Install poppler-utils», because
+    a package source of GitHub's runner itself (Microsoft's) answered 403 to `apt-get update`. The pull request
+    changed no workflow and no image, so the failure was not its own: one comment on the pull request and one
+    re-run of the failed job, as the rule says. The owner merged it on 2026-12-11 as `c85531f`, and `main`'s own
+    runs on that merge passed.
+  - **The need.** The weekly facts said for two weeks that a newer `h5p-server` (11.0.6, then 11.0.10) and «H5P
+    Core 1.28.2» are out. Both are on the monthly update's hold list, so nothing takes them by itself, and nobody
+    had read what they change. A Lumi release was also the first of D-112's three choices before 2027-03-27.
+  - **How it was done.** Five readers, each with one question (the changed interfaces against our imports; the
+    flaw in uploaded files and the new file check; our workarounds; Core and the editor; a trial install in a
+    throw-away copy of the repository), and a sixth that tried to disprove their main claims against the same
+    sources. The sources were the packages on npm, and Lumi's and H5P's repositories at their tags. The trial
+    copy was a git worktree outside the repository, removed before the commit.
+  - **What it found (D-219 has it in full).**
+    - Version 11 does not remove CVE-2025-7062: its new check of a file's first bytes still accepts a real SVG,
+      and files are still served from the application's own address. All four of our layers stay needed.
+    - It does not install as it is (it needs the Redis client in version 6; we pin 4.7.1), and it would refuse
+      every upload until our virus-scanner client is rewritten. The cache library and 17 H5P texts must follow.
+    - With the Redis client raised in the trial: 4 type errors in 2 files, and at least 6 failing unit tests in 4
+      files of 19 342. No integration, browser, end-to-end or Docker test was run.
+    - It makes four of our workarounds unnecessary and ends the two `image-size` exceptions.
+    - There is no H5P Core release named 1.28.2: `moodle-1.28.2` changes two PHP files and nothing a browser
+      loads, and Lumi 11.0.10 is built on the core and editor commits we already pin.
+  - **The owner's choice (2026-12-16):** the versions stay, and a new look after one week, on 2026-12-23. The
+    study had recommended to look again on 1 February 2027. A reminder for the look is set in the session.
+  - **A figure corrected on the way.** The plan and the first report to the owner said «ten releases in eight
+    days». npm has seven releases of version 11 (11.0.1 to 11.0.6 and 11.0.10); the other numbers are tags in
+    Lumi's repository that were not published for this package. The owner was told, and the papers hold seven.
+  - **Reviews.** No code that runs changed, so there was no code review and no security review of code. An
+    independent second read by three read-only helpers (the facts against the sources; what else in the
+    repository had become untrue; a first-time reader's view) found 24 points, all acted on. Among them:
+    - two factual slips in D-219: the escaping repair in a data-view script is in H5P's core, not its editor,
+      and the editor's main branch has a commit that narrows the attributes its text field keeps on a `div`,
+      which D-219 had not named (the server's own cleaning of saved text does not depend on it; noted for the
+      next review of the editor pin);
+    - version 11 repairs F3 for both lists; what the editor's list still lacks is two core scripts;
+    - stale lines the first pass had missed: two rows of the threat model, the «before stage 2» list of the
+      risk analysis, the summary of the seed-package notes, the drafts index's row of where links go, and
+      three code comments that still said «unreleased» or called a Moodle tag a Core release;
+    - the third Lumi draft (eight smaller gaps) read against `v11.0.10`: all eight are still there;
+    - `docs/handoff/lumi-path.md`'s «Tests it needs» now names a test for each thing version 11 changes.
+
+    Two helpers then read the corrections once more and found six smaller points, all acted on: one status line
+    that brought the F3 mix-up back, «a planned step» where the estimate is two to four steps (eight places),
+    two wordings of D-219 that said more than their source, and two gaps in its list of changed papers.
+  - **Three code files changed, in comments only:** `apps/server/src/h5p/H5pConfigFactory.ts`,
+    `apps/server/src/h5p/h5pAssets.ts` and `tools/factory/upstreamPins.mjs`. `npm run check:comment-only` proves
+    it on the commit (below). The plan named documents only; a comment that says «unreleased» about a fix Lumi
+    has released is a document's fault in a code file, and it is corrected with the papers.
+  - **No browser test is added or changed, and no page looks different,** so the three-ways rule, the
+    screenshots and the accessibility run do not apply.
+  - **Documents:** D-219; spec 01 §1 (five rows of the fact table); the README (one clause) and the server
+    README (one bullet); `docs/handoff/lumi-path.md` rewritten in place, the hand-off index (D-001…D-219, the
+    2027-03-27 paragraph, two rows) and the meeting brief (item 6); `docs/assurance/`: row 1 of
+    `compared-with-h5p.md` (what version 11 does and does not do about uploaded files), row ROS-22 and three
+    lines of `ros-analyse.md`, rows T-30 and T-34 of `threat-model.md`, the Lumi row of `architecture.md`, the
+    end-date proposal of `test-environment.md`; `docs/upstream/`: the release request and the 10.0.x request
+    marked not to be filed and taken out of the drafts table, the three Lumi drafts' «Checked» rows, the index;
+    the seed-package notes in `docs/reference/` (summary and F4); one bullet in CLAUDE.md §5; this file: row HV,
+    risk R-09, «Planned next», the S6 checklist's note, and step 104's three wordings («in its pull request»
+    is now «merged as #86»); the pointer record and the spec site regenerated (`docs/TRACEABILITY.md` and the
+    history allowance are unchanged). No DPIA residual changes.
+  - **Check: the targeted check.** Documents and the words of three comments changed: no code of the service,
+    no page, no workflow, no package. Here: the quick checks, the documents' checks, the comment-only proof, the
+    tests the proof names for the changed documents, and the whole `tools` test project. The local database, Redis and storage emulator had to be started first: this
+    session's machine was new, and three backup tests of the `tools` project need them. Eight tests in four
+    files skip themselves here, because the new machine has no built web app, no fetched content types and no
+    load-test data (`webPreview.browser.int`, `previewSafety`, `bundleSecretGuard`, `loadBench`). None of them
+    reads a document, and GitHub runs them.
+
+  ```
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check               exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize                             exit 0
+  $ npm run pointers:fix                               73 pointers re-pointed; every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools                     201 files: 199 passed, 2 skipped; 1961 tests: 1953 passed, 8 skipped
+  $ npm run check:comment-only -- --base c85531f --allow docs/site/ --allow tools/doc-lint/pointerRecord.json
+                                                       comment-only: 3 source files compared, 22 documents changed
+  $ npx vitest run <the four tests that name the changed documents or files: contentFixtures,
+      HvlTop10ContentTypeFilter, hubCheck, H5pConfigFactory>
+                                                       4 files, 138 tests passed
+  $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/accessibilityDocs.a11y.test.ts
+                                                       1 file, 3 tests passed
   ```
