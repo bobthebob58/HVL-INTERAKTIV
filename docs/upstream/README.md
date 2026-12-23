@@ -135,5 +135,6 @@ Each draft says what it was checked against. To check again:
 - The barriers: `npm run test:a11y` (the register's entries print in every run) and the browser tests named in each
   draft.
 
-Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), HVL or the bachelor students choose how the `image-size` audit exceptions end: the upgrade to
-Lumi's version 11, which does not use `image-size`, or a reviewed renewal (D-219, `docs/handoff/lumi-path.md`).
+Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), the `image-size` audit exceptions must have ended: by the upgrade to
+Lumi's version 11, which does not use `image-size` and is being planned, or, if the upgrade is not finished in time, by a reviewed renewal (D-219,
+`docs/handoff/lumi-path.md`).

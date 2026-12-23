@@ -142,13 +142,12 @@ deployment checklist).
    clamd (Q5).
 4. **Feide.** Who registers the tool, with which test users, and who may log in (Q3, Q29).
 5. **The image.** Who builds it and where, and whether it is signed (Q33).
-6. **An end date** for the test install. test-environment.md §4 proposes 2027-03-27 at the latest. On that day the
-   reviewed exceptions for two denial-of-service advisories in `image-size`, a dependency of the H5P server library
-   (Lumi's `@lumieducation/h5p-server`), expire (D-030, D-148). The audit check, and so CI, then fails until one of
-   two choices is made: the upgrade to Lumi's version 11, released in December 2026 and held for planned steps
-   (D-219), or the exceptions renewed after a new review ([lumi-path.md](lumi-path.md)). An earlier date comes first: on 2027-01-31 the exceptions for
-   `cross-spawn`'s three Windows-only advisories end (D-178, D-203, D-207), and CI fails until the update is taken or
-   the exceptions reviewed again.
+6. **An end date** for the test install. test-environment.md §4 proposes 2027-03-27 at the latest. That is the last
+   day the reviewed exceptions for two denial-of-service advisories in `image-size`, a dependency of the H5P server
+   library (Lumi's `@lumieducation/h5p-server`), are valid (D-030, D-148). From the next day the audit check, and so
+   CI, fails until one of two things is done: the upgrade to Lumi's version 11, released in December 2026 and now
+   being planned as steps, each run through the project's whole list of checks (D-219), or the exceptions renewed
+   after a new review ([lumi-path.md](lumi-path.md)).
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;
    human-review.md §4, §5).
 8. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan

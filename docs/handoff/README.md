@@ -27,7 +27,7 @@ document answer "why is it like this?":
 | Question | Where |
 |---|---|
 | What must the system do? | `docs/specs/00`–`05`, each requirement with an ID such as `LTI-012`, a priority and testable acceptance criteria |
-| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-219. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
+| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-220. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
 | Which code and which tests belong to a requirement? | [docs/TRACEABILITY.md](../TRACEABILITY.md) (generated), and the spec site `docs/site/index.html` (open it in a browser) |
 | How is a package laid out? | The module map in each README: [apps/server](../../apps/server/README.md), [apps/web](../../apps/web/README.md), `packages/*/README.md`, `tools/*/README.md`, [content/README.md](../../content/README.md) |
 | What is open, and what did each check prove? | [PROGRESS.md](../../PROGRESS.md): the open questions Q1–Q40, the risk register (risks `R-01` onwards), and the build's log with every check's output |
@@ -85,20 +85,19 @@ tampering, repudiation, information disclosure, denial of service, elevation of 
 | **The repository owner** (whose GitHub account holds this repository and merges its pull requests, and who makes the product decisions until HVL names a system owner and a maintainer, Q31) | Network access for the build (Q7), committing seed packages (Q10), container builds outside the proxy (Q21), whether a graded Canvas link's score counts a learner's plays of the same activity through every link in the course or only through that link (Q23); before the pilot: the GitHub labels, HVL's security contact in [SECURITY.md](../../SECURITY.md) (GitHub's private vulnerability reporting is on), the pilot's contact person for testers, and the two GitHub claims marked *(verify)* in [labels-and-triage.md](../testing/labels-and-triage.md); filing the drafts in [docs/upstream/](../upstream/README.md) and sending the security reports held outside the repository privately; naming a system owner and a maintainer at HVL | Q7, Q10, Q21, Q23, Q31; problem reporting for the pilot (D-101's amendments) and the upstream drafts (D-112) |
 | **HVL, by hand** | The manual accessibility run with screen readers and browsers, and the 56 verdicts of the conformance report; the 200-learner load test on HVL's hardware; the restore drill; during the pilot, the server's log lines for problems seen only in HVL's Canvas or Feide (HVL IT), a re-test of each issue labelled `treng HVL-test` (needs a test at HVL: only HVL's Canvas, Feide, devices or screen readers can confirm it) before it closes, and the review and merge of every fix's pull request | `UD-031`, `NFR-003`, `UD-040`, `NFR-001`, `NFR-002`; [docs/accessibility/manual-test-protocol.md](../accessibility/manual-test-protocol.md), `npm run load:full`, [docs/ops/runbook.md](../ops/runbook.md) |
 
-Two dates matter to everyone. Each ends reviewed exceptions in `tools/dependency-check/audit-exceptions.json`, the
-list of known advisories that `npm run check:audit` accepts until a set date:
-- **2027-01-31**: the exceptions for `cross-spawn`'s three Windows-only advisories end (D-178, D-203, D-207; risk
-  R-11 in PROGRESS.md's risk register). The service, CI and the development container run Linux. Before then, take
-  the update the exceptions name or review them again.
+One date matters to everyone. It ends the reviewed exceptions in `tools/dependency-check/audit-exceptions.json`,
+the list of known advisories that `npm run check:audit` accepts until a set date:
 - **2027-03-27**: the exceptions for two denial-of-service advisories in `image-size` end (D-030; risk R-08), during
   your term. Lumi's server library uses `image-size` to read image sizes, and a crafted file makes its parser loop;
   only a signed-in author's upload reaches it, and the check of each file's first bytes refuses those formats first.
-  Before then one of two choices must be made ([lumi-path.md](lumi-path.md), D-219): the upgrade to Lumi's version
-  11, which does not use `image-size` and is held for planned steps, or a renewed exception.
+  Before then one of two things must be done ([lumi-path.md](lumi-path.md), D-219): the upgrade to Lumi's version
+  11, which does not use `image-size` and is being planned as steps with the full gate, or a renewed exception.
 
-From the day after each date, `npm run check:audit` fails, and with it the gate, until the exception is renewed, or
+From the day after that date, `npm run check:audit` fails, and with it the gate, until the exception is renewed, or
 the package is updated and the exception removed (the check also fails on an exception that no longer matches an
-advisory). A renewed exception can run 120 days at most (D-145). The workflow «Advisories»
+advisory). A renewed exception can run 120 days at most (D-145). The root `package.json` also pins three packages
+that arrive through others, by `overrides`; no check says when such a pin can go, so
+[tools/dependency-check/README.md](../../tools/dependency-check/README.md) lists when each is removed. The workflow «Advisories»
 (`.github/workflows/audit.yml`) runs the check every day on `main`, so the failure shows on the Actions tab without a
 push (section 5 says whom GitHub tells).
 
@@ -119,7 +118,7 @@ owner, or HVL's system owner once named, approves decisions that change what the
 | **Insight's freshness** (Q24) | [insight-freshness.md](insight-freshness.md) | Only if the owner and ALU choose the note's alternative: a new view only once *k* new learners have played, instead of the current view, which shows the data up to yesterday |
 | **The research export** (Q25), designed in [docs/privacy/research-export.md](../privacy/research-export.md) | [research-export.md](research-export.md) | Only after the DPO's approval |
 | **The simplification check**: a review that removes what an AI tends to leave in code (comments that restate it, repeated checks, copied boilerplate) without changing behaviour; PROGRESS.md lists it as open before the pilot | [simplification-check.md](simplification-check.md) | Fits your review project directly |
-| **The Lumi path** before 2027-03-27 (D-219) | [lumi-path.md](lumi-path.md) | The gate turns red the day after that date unless a choice is made |
+| **The Lumi path** before 2027-03-27 (D-219) | [lumi-path.md](lumi-path.md) | The upgrade to Lumi's version 11 is being planned. The gate turns red the day after that date unless the upgrade is finished or the exceptions are renewed |
 | **The pilot's issues**: triage and fixes of what testers report | [docs/testing/labels-and-triage.md](../testing/labels-and-triage.md), [docs/testing/rapportere-problem.md](../testing/rapportere-problem.md) | Privacy first (health text, image attachments), then the severity label, a reproduction with test data, a failing test, the gate, a pull request with `Refs:` and `Fixes #n`. Accessibility barriers in H5P's own markup are repaired in the page where changing attributes removes them (`a11yRepairs.js`, `a11yEditorRepairs.js`); otherwise a barrier that the axe accessibility scanner reports gets an entry in the accessibility suite's register of H5P barriers (`a11y/support/upstreamRegister.ts`), and one axe cannot see gets an amendment to the decision on H5P's own barriers (D-080) and an `upstream pin:` test (a test that records how the unchanged H5P code behaves, so a change upstream is noticed). `tools/issue-forms` keeps the forms, labels and guides in step |
 | **HVL's language overlay** (D-111): the `nn` and `nb` texts | [content/h5p-tekstar/README.md](../../content/h5p-tekstar/README.md) | The editor, its fields, the server's texts and the learners' texts are translated (D-166, D-168 to D-171), as drafts for HVL's language advisers; keep the entries current when a pinned library changes (`content:check` names each changed English text); once HVL has reviewed them, offer the texts to H5P's own language files (D-112) and remove the entries H5P then ships |
 | **Upstream links after filing** (D-112) | [docs/upstream/README.md](../upstream/README.md) | Once the owner has filed a draft, its link goes where that README says (the register, the repairs' and workarounds' `UPSTREAM:` tags); InteractiveVideo's untranslatable end-screen summary is one of them. When Lumi fixes `alterLibraryLanguageFile`, consider replacing the overlay's storage wrapper with Lumi's hook (its `UPSTREAM:` tag) |

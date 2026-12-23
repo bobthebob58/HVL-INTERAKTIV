@@ -2,49 +2,56 @@
 
 | | |
 |---|---|
-| **Status** | Open. Lumi released version 11 in December 2026. The service stays at `@lumieducation/h5p-server@10.0.4`, and the upgrade waits for planned steps (D-219) |
-| **Deadline** | **2027-03-27**: the reviewed audit exceptions for `image-size` (D-030, R-08) expire (their renewal is D-148), and `npm run check:audit`, and so CI, fails |
-| **Decisions to read first** | D-219 (the study of version 11 and the choice to hold it), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned editor commit), D-030, D-112 (the three choices as they stood before the release), D-215 (the hold list of the monthly update) |
+| **Status** | Decided, not yet done. The upgrade to Lumi's version 11 is chosen and is being planned, step by step (D-219's amendment). No upgrade step is made yet: the service runs `@lumieducation/h5p-server@10.0.4` until then. Still open: whether the steps are finished before 2027-03-27; if not, the exceptions must be renewed |
+| **Deadline** | **2027-03-27**: the reviewed audit exceptions for `image-size` (D-030, R-08) expire at the end of that day (their renewal is D-148). From the next day `npm run check:audit`, and so CI, fails |
+| **Decisions to read first** | D-219 (the study of version 11; its amendment holds the choice to plan the upgrade), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned editor commit), D-030, D-112 (the three choices as they stood before the release), D-215 (the hold list of the monthly update) |
 | **Drafts** | [docs/upstream/README.md](../upstream/README.md): two bug reports for Lumi ready to file, and a draft of eight smaller gaps that waits for the owner's check. Two older texts there are not to be filed |
 | **Risk register** | R-08, R-09 in PROGRESS.md |
 
 ## The situation
 
 The service runs `@lumieducation/h5p-server` 10.0.4 (2025-03-08) with `h5p-redis-lock` and `h5p-clamav-scanner`
-at the same version. Lumi published version 11 in December 2026: seven releases on npm in eight days, up to 11.0.10
-(2026-12-10). D-219 holds what a study of 11.0.10 found. In short:
+at the same version. Lumi published version 11 in December 2026 and still publishes
+new releases of it often. D-219 holds what a study of 11.0.10 found, and its amendment what a second read at 11.0.15
+added. In short:
 
 - **It does not remove CVE-2025-7062.** Version 11 adds a check that a file's first bytes fit its name, but a real
   SVG still passes, and files are still served from the application's own address. Our own file security stays
   (D-003, D-155).
 - **It ends the `image-size` exceptions.** Version 11 does not depend on `image-size`, so the deadline above goes
-  away with the upgrade (not the `cross-spawn` exceptions, D-178, D-203, D-207).
-- **It makes four of our workarounds unnecessary** (spec 01 §1: the defaults, F1, F2 and F3). The two core scripts
-  we add to the editor's list are still needed.
+  away with the upgrade.
+- **It makes four of our workarounds unnecessary:** our own settings for the Core version and the H5P Hub's
+  address, the shortened site ID (F1), accepting any successful answer from the Hub (F2), and adding Core 1.28's
+  theme styles (F3; spec 01 §1 describes all four). The two core scripts we add to the editor's list are still
+  needed.
 - **It still has the two bugs our adapters work around** (`deleteAllContentUserDataByUser` deleting the acting
   user's state, `alterLibraryLanguageFile` dropping `libraryStrings`); their drafts are ready to file.
 - **It breaks four things in our code:** the Redis client must move from version 4 to 6, which also carries the
   sign-in sessions, the rate limits and the background jobs; the virus-scanner client must be rewritten, or every
   upload is refused; the cache handed to Lumi must move from `cache-manager` 4 to 7; and 17 H5P texts in
   `content/h5p-tekstar` must be brought up to date.
-- **One thing is untested:** whether our offline install of the 120 libraries passes version 11's new check of
-  library dependencies. Lumi warns that Branching Scenario no longer installs from the Hub on a fresh system.
+- **Three things are untested:** whether our offline install of the 120 libraries passes version 11's new check
+  of library dependencies (Lumi warns that Branching Scenario no longer installs from the Hub on a fresh system);
+  whether a saved list item that holds content and names no content type exists, in what H5P's editor sends or
+  in a stored activity (version 11 refuses the save, where 10.0.4 keeps the item as it is); and whether a learner
+  still resumes a piece inside an activity, because version 11 puts fewer stored states in the player page.
+- **Five new messages have no Nynorsk or Bokmål text** and need one (D-219's amendment names them).
 
 H5P Core has no newer release than `1.28.0`: the tag `moodle-1.28.2` changes only two PHP files, and Lumi 11.0.10 is
 built on the core and editor commits the service already pins (D-219). CLAUDE.md names 10.0.4 as an invariant, and
 the monthly update never takes a held package (D-215).
 
-## The choices
+## The chosen way, and the fallback
 
-| Choice | What it takes | Then |
+The `image-size` exceptions can end in two ways. The upgrade is the one being planned (D-219's amendment). Each
+step gets its own plan and reads Lumi's newest release when it is planned, because Lumi still publishes new
+releases of version 11 often. If the steps cannot be finished before 2027-03-27, renew the exceptions with a short
+new expiry rather than rush the upgrade.
+
+| Way | What it takes | Then |
 |---|---|---|
-| **Upgrade to version 11** | A plan the owner approves; by D-219's estimate two to four steps, each with the full gate: the Redis client from 4 to 6 first, then the three Lumi packages with the scanner client, the cache, the texts and the list of core files, then the removal of each workaround that is no longer needed, with its `UPSTREAM:` tag | CLAUDE.md §1 and §5, spec 01 §1 and `docs/assurance/compared-with-h5p.md` name the new version; the `image-size` exceptions and R-08 are removed |
-| **A renewed exception** | A review of the two `image-size` advisories again (only authenticated uploads reach it; our magic-byte checks run first), a new expiry date | The exception's entry and R-08 updated; the next deadline written down |
-
-These are the two ways the `image-size` exceptions can end. Neither is chosen yet: the owner looks again at what
-version 11 has become on the date D-219 records, and may also choose to wait until a named date. A sound order is
-to upgrade once version 11 has settled, with time left for the steps before 2027-03-27; if that cannot be done,
-renew the exception with a short new expiry rather than rush the upgrade.
+| **Upgrade to version 11** (chosen) | A plan the owner approves; by D-219's estimate two to four steps, each with the full gate (the whole list of checks, [Evaluator Guide](../EVALUATOR-GUIDE.md) §5.2): the Redis client from 4 to 6 first, then the three Lumi packages with the scanner client, the cache, the texts and the list of core files, then the removal of each workaround that is no longer needed, with its `UPSTREAM:` tag | CLAUDE.md §1 and §5, spec 01 §1 and `docs/assurance/compared-with-h5p.md` name the new version; the `image-size` exceptions and R-08 are removed |
+| **A renewed exception** (only if the upgrade is not finished in time) | A review of the two `image-size` advisories again (only authenticated uploads reach it; our magic-byte checks run first), a new expiry date at most 120 days ahead (D-145) | The exception's entry and R-08 updated; the next deadline written down |
 
 ## Tests it needs
 
@@ -62,4 +69,11 @@ of Lumi's bugs; and the full gate. For what version 11 changes, also:
   Lumi's own list holds the theme styles;
 - the tests that pin Lumi's code: `apps/server/test/h5p/upstream/`;
 - the new check of library dependencies: `npm run seed:libraries` on an empty library folder, Branching Scenario
-  above all.
+  above all;
+- the stricter check of a saved form: a save from the real editor of each type that holds a list of pieces
+  (`apps/server/test/h5p/`, the browser tests of the editor), and a search of the stored activities for a list
+  item that holds content and names no content type;
+- a learner's stored state: a test that leaves a piece inside an activity half done, opens the activity again and
+  finds the piece as it was left;
+- the export of an activity: `apps/server/src/h5p/permissionCheckedExporter.ts` builds Lumi's exporter itself, so
+  its tests show whether the constructor and the field it replaces are still there.

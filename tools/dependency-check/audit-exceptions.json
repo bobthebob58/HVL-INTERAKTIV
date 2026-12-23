@@ -12,26 +12,5 @@
     "decision": "D-030",
     "expires": "2027-03-27",
     "mitigation": "ICNS parser loop. Same path and same mitigation as GHSA-5p2g-fcmc-qvqq. Read again 2026-11-27 (D-148)."
-  },
-  {
-    "advisory": "GHSA-ghv9-86vm-4v8m",
-    "package": "cross-spawn",
-    "decision": "D-178",
-    "expires": "2027-01-31",
-    "mitigation": "Command injection when a batch file is spawned on Windows with arguments an attacker shapes. No code here hands cross-spawn such an argument: eslint calls it only for --inspect-config (with the local configuration's paths) and --env-info, which a developer types and no script runs, and @prisma/dev loads only foreground-child's signal proxy, not its spawning. The service, CI and the development container also run Linux. The fixed 7.1.x is three days old (three releases in nine hours); taken through Dependabot once settled, before this date (D-178)."
-  },
-  {
-    "advisory": "GHSA-m6qr-m48x-3xhh",
-    "package": "cross-spawn",
-    "decision": "D-203",
-    "expires": "2027-01-31",
-    "mitigation": "Argument injection on Windows through backslashes before a double quote: the same Windows-only command line as GHSA-ghv9-86vm-4v8m (D-178). No code here hands cross-spawn an argument from outside (eslint's --inspect-config and --env-info, which a developer types; @prisma/dev loads only foreground-child's signal proxy), and the service, CI and the development container run Linux. The fixed 7.1.2 is 5 days old, inside the 7-day wait (D-163); taken through Dependabot with GHSA-ghv9's fix, before this date (D-203)."
-  },
-  {
-    "advisory": "GHSA-w3gc-668g-rf8f",
-    "package": "cross-spawn",
-    "decision": "D-207",
-    "expires": "2027-01-31",
-    "mitigation": "Command injection on Windows when the command given to cross-spawn is not a plain program name or path, or PATHEXT is passed in the child's environment: the same Windows-only command line as GHSA-ghv9-86vm-4v8m (D-178). eslint gives cross-spawn only plain program names (npx, npm, node) and no PATHEXT, for --inspect-config, --init, --mcp and --env-info, which a developer types; @prisma/dev loads only foreground-child's signal proxy; no code here hands cross-spawn an argument from outside; and the service, CI and the development container run Linux. The fixed 7.1.1 and 7.1.2 are inside the 7-day wait (D-163); taken through Dependabot with the other two fixes, before this date (D-207)."
   }
 ]
