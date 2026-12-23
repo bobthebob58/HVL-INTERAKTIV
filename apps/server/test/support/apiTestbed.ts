@@ -34,7 +34,7 @@ import { insightApi } from '../../src/insight/http/insightApi.js';
 import { h5pErrorHandler } from '../../src/http/h5pErrorHandler.js';
 import { HttpError } from '../../src/http/HttpError.js';
 import { createPrismaClient, type Database } from '../../src/infra/prismaClient.js';
-import type { Redis } from '../../src/infra/redisClient.js';
+import { redisClientSettings, type Redis } from '../../src/infra/redisClient.js';
 import { loadStudioContent, type StudioContent } from '../../src/learningDesign/content/loadStudioContent.js';
 import { createLogger } from '../../src/logging/logger.js';
 import { closeStudioServices, type StudioServices } from '../../src/server/studioServices.js';
@@ -87,8 +87,12 @@ export interface ApiTestbed {
  */
 export function openApiTestbed(options: { studioContent?: StudioContent; logger?: Logger } = {}): ApiTestbed {
   const db = createPrismaClient(serviceEnv().DATABASE_URL);
-  // WHY: the testbed is built synchronously at collection time; the client queues commands until it is connected.
-  const redis = createClient({ url: serviceEnv().REDIS_URL }) as Redis;
+  // WHY: the testbed is built synchronously at collection time, so this client alone queues commands until it is
+  // connected; everything else is the server's own settings.
+  const redis: Redis = createClient({
+    ...redisClientSettings(serviceEnv().REDIS_URL),
+    disableOfflineQueue: false,
+  });
   redis.on('error', () => undefined);
   const connecting = redis.connect();
   const principals = new Map<string, Principal>();

@@ -145,8 +145,9 @@ deployment checklist).
 6. **An end date** for the test install. test-environment.md §4 proposes 2027-03-27 at the latest. That is the last
    day the reviewed exceptions for two denial-of-service advisories in `image-size`, a dependency of the H5P server
    library (Lumi's `@lumieducation/h5p-server`), are valid (D-030, D-148). From the next day the audit check, and so
-   CI, fails until one of two things is done: the upgrade to Lumi's version 11, released in December 2026 and now
-   being planned as steps, each run through the project's whole list of checks (D-219), or the exceptions renewed
+   CI, fails until one of two things is done: the upgrade to Lumi's version 11, released in December 2026 and
+   taken in steps, each run through the project's whole list of checks (D-219; the Redis client it asks for is in
+   place, D-221), or the exceptions renewed
    after a new review ([lumi-path.md](lumi-path.md)).
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;
    human-review.md §4, §5).

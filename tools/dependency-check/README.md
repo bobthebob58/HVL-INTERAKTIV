@@ -6,7 +6,7 @@ Keeps dependencies reviewable and lawful to ship (`SEC-007`, `NFR-005`, decision
 
 | Script | Fails when |
 |---|---|
-| `checkPins.mjs` | any `package.json` in the workspace uses a range (`^`, `~`, `*`, `>=`, a tag or a URL) instead of an exact version |
+| `checkPins.mjs` | any `package.json` in the workspace uses a range (`^`, `~`, `*`, `>=`, a tag or a URL) instead of an exact version, or a root override differs from the version a manifest names for the same package |
 | `checkLicences.mjs` | a production dependency's licence is not on the GPL-3.0-compatible allow-list, or is unknown; or the production set it checked lacks a workspace or a declared runtime dependency (`productionSetGuard.mjs`) |
 | `checkAudit.mjs` | `npm audit --omit=dev` reports a high or critical advisory without a valid exception, or an exception is incomplete, undated, dated too far ahead or written for another package (`auditExceptionRules.mjs`) |
 | `checkLockfile.mjs` | a package of `package-lock.json` does not come from the npm registry's own address for its name and version, or has no SHA-512 checksum; a package with an install script is not in `allowScripts` of the root `package.json` at its exact version, or the list holds a stale entry; `.npmrc` does not set `strict-allow-scripts=true` (`installScriptRules.mjs`) |
@@ -51,6 +51,20 @@ The overrides today, and when each is removed (check after every update of the p
 | `effect` 3.22.4 | `@prisma/config`, which `prisma` brings, names 3.20.0 exactly (D-145) | the installed `@prisma/config` names `effect` 3.22.1 or later itself (`npm view @prisma/config@<version> dependencies.effect`) |
 | `mysql2` 3.26.1 | `prisma` names 3.24.4 exactly (D-220) | the installed `prisma` names `mysql2` 3.25.0 or later itself (`npm view prisma@<version> dependencies.mysql2`) |
 | `underscore` 1.13.8 | `jsonpath` names 1.13.6 exactly (D-030) | `jsonpath` names 1.13.8 or later, or is no longer installed |
+| `redis` 6.4.0 | `@lumieducation/h5p-redis-lock` 10.0.4 states the peer range `^4.7.0`, so npm would install a second, unused client beside the one `apps/server` pins (D-221) | the installed `@lumieducation/h5p-redis-lock` asks for `redis` 6 itself (`npm view @lumieducation/h5p-redis-lock@<version> peerDependencies.redis`) |
+
+To remove an override: delete the entry from the root `package.json`, refresh the lock file with
+`npm install --package-lock-only --ignore-scripts`, then run `npm ci`, `npm run sbom`, the checks above and
+`npm ls <name>`, which must show one version without «invalid». The `redis` entry goes in the same step that
+raises `@lumieducation/h5p-redis-lock` to version 11; the pin in `apps/server` stays.
+
+`redis` is the one override for a package a manifest also names (`apps/server/package.json`). npm installs the
+override and reports nothing when the two differ, so `npm run check:pins` refuses a difference. To take a newer
+`redis`, set the override in the root `package.json` to the new version by hand first, then run
+`npm run deps:apply -- redis@<version>` as for any package: the command writes the pin, refreshes the lock file
+with the override in force and runs the checks. When the override is forgotten, the command stops at
+`check:pins` with the lock file still on the old version; set the override, refresh the lock file as above and
+run `npm ci`, `npm run sbom` and the checks.
 
 ## Accepting an advisory
 

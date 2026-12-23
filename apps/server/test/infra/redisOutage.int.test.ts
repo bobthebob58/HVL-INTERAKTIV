@@ -5,63 +5,15 @@
  *
  * Spec: H5P-004, LTI-011, NFR-002
  */
-import { createServer, connect, type Server, type Socket } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { connectRedis, type Redis } from '../../src/infra/redisClient.js';
 import { XapiRateLimit } from '../../src/xapi/XapiRateLimit.js';
 import { serviceEnv } from '../support/services.js';
+import { outcomeWithin, Relay, until } from './support/redisRelay.js';
 
 const KEY = `hvli:test:redis-outage:${process.pid}`;
 const XAPI_KEYS = [`hvli:xapi:outage-${process.pid}:c`, `hvli:xapi-day:outage-${process.pid}:c`];
-
-/** A TCP relay to the real Redis that can be cut and restored on the same port. */
-class Relay {
-  private server: Server | undefined;
-  private readonly sockets = new Set<Socket>();
-  port = 0;
-
-  constructor(private readonly target: URL) {}
-
-  async open(): Promise<void> {
-    if (this.server) return;
-    this.server = createServer((client) => {
-      const upstream = connect(Number(this.target.port || 6379), this.target.hostname);
-      for (const socket of [client, upstream]) {
-        this.sockets.add(socket);
-        socket.on('error', () => undefined).on('close', () => this.sockets.delete(socket));
-      }
-      client.pipe(upstream).pipe(client);
-    });
-    const server = this.server;
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject).listen(this.port, '127.0.0.1', resolve);
-    });
-    const address = server.address();
-    if (address && typeof address === 'object') this.port = address.port;
-  }
-
-  async cut(): Promise<void> {
-    for (const socket of this.sockets) socket.destroy();
-    await new Promise<void>((resolve) => (this.server ? this.server.close(() => resolve()) : resolve()));
-    this.server = undefined;
-  }
-}
-
-const until = async (condition: () => boolean, ms = 5000): Promise<void> => {
-  for (const end = Date.now() + ms; !condition() && Date.now() < end;) await delay(20);
-  if (!condition()) throw new Error('the condition did not come true in time');
-};
-
-/** How a command ended within `ms`: answered, refused, or still waiting. */
-const outcomeWithin = (command: Promise<unknown>, ms: number): Promise<string> =>
-  Promise.race([
-    command.then(
-      () => 'answered',
-      () => 'refused',
-    ),
-    delay(ms).then(() => 'waiting'),
-  ]);
 
 describe('[H5P-004] the Redis client while Redis cannot be reached', () => {
   let relay: Relay | undefined;

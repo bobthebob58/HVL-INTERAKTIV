@@ -17,7 +17,6 @@
  */
 import { randomUUID } from 'node:crypto';
 import express, { type Express } from 'express';
-import { createClient } from 'redis';
 import type { Principal } from '../../../src/auth/Principal.js';
 import { setPrincipal } from '../../../src/auth/principalLocals.js';
 import type { HvlH5pActor } from '../../../src/h5p/HvlH5pUser.js';
@@ -27,7 +26,7 @@ import { gradeBridgeApi } from '../../../src/server/gradeBridgeApi.js';
 import { insightApi } from '../../../src/insight/http/insightApi.js';
 import { h5pErrorHandler } from '../../../src/http/h5pErrorHandler.js';
 import { HttpError } from '../../../src/http/HttpError.js';
-import type { Redis } from '../../../src/infra/redisClient.js';
+import { connectRedis } from '../../../src/infra/redisClient.js';
 import { loadStudioContent } from '../../../src/learningDesign/content/loadStudioContent.js';
 import { createLogger } from '../../../src/logging/logger.js';
 import { IdentityHasher } from '../../../src/security/keys/IdentityHasher.js';
@@ -68,8 +67,7 @@ export async function openDuplicateRouteBench(): Promise<DuplicateRouteBench> {
   const bench = await openDuplicatorBench();
   const { db, runtime } = bench.tb;
   const env = serviceEnv();
-  const redis = createClient({ url: env.REDIS_URL }) as Redis;
-  await redis.connect();
+  const redis = await connectRedis(env.REDIS_URL);
   const access = new PrismaContentAccessRepository(db);
   const publishing = { db, validator: () => [], clock: () => new Date() };
   const logger = createLogger({ level: 'silent' });

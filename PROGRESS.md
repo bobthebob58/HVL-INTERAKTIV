@@ -24,7 +24,8 @@ what is done, what is verified, and what is blocked.
 | RV | A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set's question by the set's own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails | The spec a step names | ✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker's buttons work from the moment they show and was merged as #86) |
 | MU | The monthly update as part of the software factory (step 102, the owner's plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI's scheduled run opens one pull request a month that the owner merges; December's twelve updates taken with the new command, the upload library's security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub | 00 `NFR-009`; 01 `SEC-007`; EVALUATOR-GUIDE §5.2 | ✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run's first pull request, «Månadleg oppdatering 2026-12» with `prettier` 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85) |
 | HV | The versions the monthly update holds, read when a newer one is out (step 105): Lumi's `h5p-server` 11 and the H5P Core tag `moodle-1.28.2` studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release | 01 §1, `SEC-007`; 00 `NFR-009` | ✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner's choice: the versions stay, and a new look on 2026-12-23; merged as #87. After that look the owner chose to plan the upgrade, D-219's amendment) |
-| AR | Advisories in packages that arrive through other packages, repaired by taking the repaired release (step 106): `axios` and `domutils` refreshed in the lock file, `mysql2` pinned by an override because Prisma names an older version exactly, and `cross-spawn` refreshed so that its three exceptions end; the rule for such a repair written into the dependency check's README | 01 `SEC-007` | ✅ Done (2026-12-23; D-220; the full gate's half that runs here passed; in its pull request) |
+| AR | Advisories in packages that arrive through other packages, repaired by taking the repaired release (step 106): `axios` and `domutils` refreshed in the lock file, `mysql2` pinned by an override because Prisma names an older version exactly, and `cross-spawn` refreshed so that its three exceptions end; the rule for such a repair written into the dependency check's README | 01 `SEC-007` | ✅ Done (2026-12-23; D-220; the full gate's half that runs here passed; merged as #88) |
+| RC | The Redis client moved from version 4 to version 6, the first step of the upgrade to Lumi's `h5p-server` 11 (step 107): `redis` 6.4.0 as one installed copy, by a root override that the pin check holds to the same version as the server's own pin; our repair of version 4 for transactions during an outage deleted, because version 6 refuses them itself; the protocol version and the wait between reconnection tries of version 4 kept; the tests' own clients on the server's settings | 01 `H5P-004`, `SEC-007`; 02 `LTI-011`; 00 `NFR-002` | ✅ Done (2026-12-23; D-221; the full gate's half that runs here passed; the whole server suite ran here too, where one file fails on this machine with and without the change; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -190,10 +191,11 @@ has a plan, tests first, a check and a decision; the owner merges.
     client, the virus-scanner client, the cache and 17 H5P texts). **The owner chose to plan the upgrade,** with
     the advisory repair of step 106 first.
   - *The upgrade, next:* by D-219's estimate two to four steps with the full gate, each with its own plan for
-    the owner's approval: the Redis client from 4 to 6 first (sign-in sessions, rate limits and jobs use it);
-    then the three Lumi packages with the virus-scanner client, the cache, the 17 H5P texts and five new
-    messages, the list of core files and the guard tests; then the workarounds version 11 makes unnecessary.
-    Each plan reads Lumi's newest release first. Still to test before the Lumi packages are taken: whether the
+    the owner's approval. The Redis client is at version 6 (step 107, D-221). Next, step 108: the three Lumi
+    packages with the virus-scanner client, the cache, the 17 H5P texts and the new messages, the list of core
+    files and the guard tests, and with them the removal of the `redis` override; then the workarounds version
+    11 makes unnecessary.
+    Each plan reads Lumi's newest release first (11.0.22 came on 2026-12-23, after 11.0.20). Still to test before the Lumi packages are taken: whether the
     offline install of the 120 libraries passes version 11's new check of library dependencies (Branching
     Scenario); whether H5P's editor ever sends, or a stored activity holds, a list item with content and no
     named content type, which version 11 refuses to save and 10.0.4 keeps as it is; and whether a learner still
@@ -214,16 +216,43 @@ has a plan, tests first, a check and a decision; the owner merges.
     package list before it installs `poppler-utils`, and once failed in its first minute because a package
     source of the runner itself (Microsoft's) answered 403. One re-run passed. The step would refresh the list
     without that source; it changes a workflow, so it takes the full gate.
-- **Step 106 (D-220; in its pull request, the full gate):** the four advisories that turned the daily check red
+- **Step 106 (D-220; merged as #88, the full gate):** the four advisories that turned the daily check red
   on 2026-12-22 are repaired by taking repaired releases: `axios` 1.22.0 and `domutils` 4.1.1 in the lock file,
   `mysql2` 3.26.1 by an override, and `cross-spawn` 7.1.2 with its three exceptions deleted. The only exceptions
   left are the two for `image-size`, to 2027-03-27.
   - *To remember:* **remove the `mysql2` override from the root `package.json` when the installed Prisma names
     `mysql2` 3.25.0 or later itself** (D-220). No check asks for it.
   - *Not taken, for a planned step if wanted:* Prisma 8 (a new major version, 8.0.1 of 2026-12-22).
-  - *To remember too:* the dependency check's README now lists all three overrides and when each is removed.
-  - *After the merge:* see that the next daily «Advisories» run on `main` is green; then the plan for step 107,
-    the first step of the upgrade.
+  - *To remember too:* the dependency check's README lists every override and when each is removed.
+  - *After the merge:* see that the next daily «Advisories» run on `main` is green.
+- **Step 107 (D-221; in its pull request, the full gate):** the Redis client is `redis` 6.4.0, and the service
+  behaves as before: a command during an outage is refused at once, the client tries to reconnect at most half a
+  second apart, probes an idle connection after five seconds and speaks version 2 of Redis's protocol. Two
+  differences stay: a command that cannot be sent within five seconds is refused, where the old client let it
+  wait; and a stop of the server while a connection attempt to Redis hangs waits until the process is killed,
+  where the old client gave up when the attempt timed out.
+  - *To remember:* **remove the `redis` override from the root `package.json` when the installed
+    `@lumieducation/h5p-redis-lock` asks for `redis` 6 itself** (version 11; D-221). Until then, for a newer `redis`, the override is raised by hand first and `npm run deps:apply` then raises the
+    pin in `apps/server/package.json`; `npm run check:pins` refuses a difference.
+  - *Not covered by a permanent test:* an encrypted connection to Redis (`rediss://`), which production
+    requires. It was tried by hand on both client versions. A small candidate for the owner: a test with a TLS
+    relay in front of the test Redis.
+  - *Seen in step 107, small candidates for the owner:*
+    - a start while Redis cannot be reached, or with a wrong password, waits and logs `redis connection error`
+      instead of stopping, with the old client and the new one alike; a time limit at start would be a choice;
+    - a stop of the server that always ends: `quit()` waits for Redis's answer, so a stop while Redis is away
+      waits until the process is killed (both client versions; version 6 in one more case). Version 6's
+      `close()` was tried here and taken out: it waits without end when a command is on its way as the
+      connection breaks. The step would give the stop a time limit, with tests of each case;
+    - `quit()` and the `NX`, `XX`, `PX` and `EX` options of `SET` are marked as deprecated in version 6 and still
+      work;
+    - with `WEB_APP=dev` the server process does not end after «HVL Interaktiv server stopped», with the old
+      client and the new one alike (file watchers of the web app's development mode stay open), so
+      `main.smoke.test.ts` fails in a container whose `.env` sets it; GitHub runs the test with the web app off;
+    - for step 108's plan: count again how many of version 11's messages have no Nynorsk or Bokmål text in the
+      two namespaces the service loads (a reader counted ten at `v11.0.20`, where D-219's amendment says five),
+      and note that `clamscan` stays at 2.4.0 for both Lumi versions, so the scanner client's `scanFile` can be
+      added ahead of the Lumi packages.
 - **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
   test container has only Chromium).
 - **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
@@ -1230,7 +1259,7 @@ under the step that does it):
 | R-05 | A session runs out of usage quota mid-milestone | Medium | Low | One milestone per session; commit early; update this file before stopping |
 | R-06 | Upstream H5P accessibility barriers | High | Medium | Theme fixes where possible; report upstream; document in `UD-040` |
 | R-08 | `image-size` (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Medium | Only reachable through authenticated uploads; `SEC-002` sniffing in S2; `check:audit` fails at expiry |
-| R-09 | The service runs Lumi's `h5p-server` 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our Redis client, virus-scanner client, cache and H5P texts before it can be taken (D-219) | High | Medium | Our own file security (D-003) and adapters in our code; the owner chose on 2026-12-23 to plan the upgrade, as steps with the full gate, the Redis client first (D-219's amendment); what must be done before 2027-03-27 is in `docs/handoff/lumi-path.md` |
+| R-09 | The service runs Lumi's `h5p-server` 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our virus-scanner client, cache and H5P texts before it can be taken (D-219); the Redis client it asks for is in place (D-221) | High | Medium | Our own file security (D-003) and adapters in our code; the owner chose the upgrade on 2026-12-23, and it is taken as steps with the full gate (D-219's amendment), of which the first, the Redis client, is made; what must be done before 2027-03-27 is in `docs/handoff/lumi-path.md` |
 | R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest |
 | R-11 | **Settled 2026-12-23 (D-220):** `cross-spawn` 7.1.2 is taken and the three exceptions are deleted. Before that: `cross-spawn` 7.0.6 (via eslint and prisma) had a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three were accepted until 2027-01-31 (D-178, D-203, D-207) | Low | Low | No code here handed it an outside argument, and everything runs on Linux; the repaired release was taken in step 106 |
 
@@ -9079,5 +9108,150 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        30 files passed; 337 tests passed
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
   $ npm run test:a11y                                  31 files passed; 726 tests passed (34 minutes)
+  $ npm run a11y:report                                the report is unchanged
+  ```
+
+- **2026-12-23 · Step 107 (D-221; H5P-004, LTI-011, NFR-002, SEC-007): the Redis client from version 4 to
+  version 6, the first step of the upgrade to Lumi's `h5p-server` 11.**
+  - **GitHub's result for #88 (step 106):** all ten checks passed at the first attempt on `1b4e8a5`: «Session
+    gate» with its five parts (a11y, checks, e2e, tests-1, tests-2) in CI run 51302231866, the image build and
+    app-stack smoke test in Docker run 51302232233, and CodeQL with its two analyses. The owner merged it on
+    2026-12-23 as `d803df3`; on `main` the CI run 51409984010 and the Docker run 51409983500 passed. The daily
+    «Advisories» run on `main` last ran before the merge (red, on `f3d14ce`); the next one is the first on the
+    repaired lock file.
+  - **The need.** Lumi's version 11 asks for `redis` 6 (D-219's amendment), and the service pinned 4.7.1. The
+    client carries the sign-in sessions, the rate limits, the jobs' leases and the locks, so it moves in a step of
+    its own, before anything of H5P changes. The rule of the step: the service behaves as before.
+  - **The study first** (five readers and one who tried to disprove them; both client versions run side by
+    side against a Redis 7.4): one file of ours fails on version 6 (`redisClient.ts`, whose repair of version 4
+    for transactions during an outage is no longer needed); every answer the code reads is the same; Lumi's
+    lock 10.0.4 runs on the new client; a pin alone installs the old client beside the new one; and the new
+    client's defaults differ (below).
+  - **What changed.** `redis` 6.4.0, pinned in `apps/server` and, so that npm installs one copy, by an exact
+    entry in the root `overrides`, to be removed when Lumi's lock is 11. `npm run check:pins` refuses a root
+    override that differs from the version a manifest names for the same package. `redisClient.ts`: the repair
+    deleted; the settings in one exported function (`redisClientSettings`): the offline queue off as before,
+    protocol version 2, at most half a second between tries to reconnect, and an idle connection probed after
+    five seconds, the last three being what version 4 did by itself. The tests' shared client
+    (`test/support/apiTestbed.ts`) and `duplicateRouteBench.ts` take the same settings. Nothing else that uses
+    Redis is changed.
+  - **Three departures from the approved plan, with their reasons (D-221):**
+    - no setting for the client's maintenance notices: with protocol version 2 the client leaves them off by
+      itself (read in its code, and the greeting test passes with and without the setting);
+    - a fourth setting, the keep-alive of five seconds: the first review found that version 6 waits half a
+      minute where version 4 waited five seconds;
+    - the tests' shared client changed (the plan said the tests' helper clients stay): with the library's
+      defaults, 39 test files would have spoken another protocol version to Redis than the server does.
+  - **Two differences that stay,** both recorded in D-221 and in «Planned next»: a command that cannot be sent
+    within five seconds is refused (the old client let it wait); and a stop of the server while a connection
+    attempt to Redis hangs waits until the process is killed, where the old client gave up when the attempt
+    timed out (tried on both versions). Ending the client with version 6's `close()` was built for this and
+    taken out again after the second review: it waits without end when a command is on its way as the
+    connection breaks (tried), so a stop that always ends is a step of its own.
+  - **Tests first.**
+    - *The evidence that today's code fails on version 6:* `npm run typecheck` exit 2 with three errors on the
+      two lines of the old repair (`src/infra/redisClient.ts(39,26)`, `(40,10)`, `(40,27)`), and both outage
+      tests fail with `TypeError: Cannot read properties of undefined (reading 'bind')`.
+    - *New, `apps/server/test/infra/redisConnection.int.test.ts` (five tests), each shown to fail without what
+      it holds:* the wait between tries is capped at half a second for any number of tries and the keep-alive
+      is five seconds (fails without the cap, and without the setting); during a real outage of four seconds
+      the client tries at most about half a second apart (fails with the library's default: a gap of 1.8 s);
+      the tests' shared client has the server's settings (fails when the testbed drops them); the client signs
+      in with `AUTH` to a stand-in server that refuses `HELLO`, `CLIENT SETINFO` and a request for maintenance
+      notices (fails without protocol version 2: it never connects); and it signs in to the real test Redis as
+      a user whose password holds characters with a meaning in an address, with that user's rights only (the
+      first test of a password; it holds no setting of ours).
+    - *The pin rule:* fourteen cases in `tools/dependency-check/test/checkPins.test.mjs`; each part of the rule
+      removed in turn makes one fail. By hand: with the server's pin at 6.3.1 the command
+      prints the difference and exits 1.
+    - *Strengthened:* the lock test of `sharedState.int.test.ts` also holds that the second node gets the lock
+      when the first gives it back, not when it runs out.
+    - *Unchanged and passing:* `redisOutage.int.test.ts` without the deleted repair (a command, a count of the
+      xAPI limit, a transaction, a script and a ping are refused at once while Redis is away, none sent later).
+    - No browser test is new or changed and no page looks different, so the three-ways rule and the
+      screenshots do not apply.
+  - **Reviews.** Code review, security review, a reader of the tests and two independent second readers
+    (helpers, repository files only): 35 points. Then a second read of the corrections by three readers (13
+    points) and a third by two (5 points). All acted on. The ones that changed something a reader would meet:
+    - two more defaults differ in version 6 (the keep-alive, set; the five-second limit for a command waiting
+      to be sent, kept and recorded), and `quit()` waits in one more case (recorded; see above);
+    - the reconnect test passed with the cap removed, so a test of the setting itself was added; the lock test
+      proved only exclusion; the password test left its user behind when sign-in failed and gave it every
+      command (it has five now, and the user is removed first); the stand-in server answered `CLIENT SETINFO`,
+      which an old Redis refuses;
+    - the pin rule missed three ways an override can name a package (`"name@range"`, `"name": { ".": … }`, an
+      entry under the workspace's own name) and, once widened, refused two setups npm accepts; its message was
+      untrue for the root manifest;
+    - untrue or stale text: five `@redis/*` packages move, not four; 39 test files, not 44; the SBOM's README
+      and `architecture.md` still said 443 packages; risk R-09, the threat model's T-34, the meeting brief, the
+      upstream page and CLAUDE.md §5 still said the upgrade was only being planned; the hand-off page did not
+      say how the `redis` override is removed or raised;
+    - the keep-alive was described as noticing any lost Redis within seconds; it is an idle connection that is
+      given up after about fifteen seconds.
+  - **Seen on the way, not the step's:** `apps/server/test/server/main.smoke.test.ts` fails here (two of four)
+    because this machine's `.env` has `WEB_APP=dev`, and in that mode the server process does not end after
+    «HVL Interaktiv server stopped». The same happens on the commit before this step with the old client (tried
+    in a separate copy), and with `WEB_APP=off`, GitHub's setting, the file passes (4 of 4). «Planned next»
+    names it with the other small candidates.
+  - **Documents:** D-221; NFR-002's amendment line in spec 00 and one row of spec 01 §1;
+    `tools/dependency-check/README.md` (the `redis` row of the override table, how an override is removed, how
+    a newer `redis` is taken), `tools/dependency-update/README.md`, `tools/sbom/README.md` (counts) and one
+    sentence in the step skill; `docs/assurance/`: the Lumi and server-package rows and the SBOM count of
+    `architecture.md`, ROS-22 and ROS-24 of `ros-analyse.md`, T-34 and T-90 of `threat-model.md`, the
+    regenerated `sbom.cdx.json`; `docs/handoff/lumi-path.md`, the hand-off index (D-001…D-221) and the meeting
+    brief; `docs/upstream/README.md`; the server's README; CLAUDE.md §5; this file: rows AR and RC, «Planned
+    next», risk R-09; the pointer record, `docs/TRACEABILITY.md` and the spec site regenerated. No row of
+    `docs/assurance/compared-with-h5p.md` changes (none names the client or the deleted repair), and no DPIA
+    residual changes.
+  - **Check: the full gate, the half that runs here (D-216), and the whole server suite.** A major version of
+    a package the server runs gets the full gate (D-147). Here: the build, the quick and dependency checks,
+    the five small test projects whole, the live-contract tests against the mocks and the whole accessibility
+    suite. Because the client that 39 test files share changed, the whole server suite ran here too, on the
+    finished code, and not only the tests of the code that uses Redis. One of its 710 files fails on this
+    machine, with and without the change (`main.smoke.test.ts`, see «Seen on the way»); it passes with GitHub's
+    setting. Two files are skipped here as always (they need a running virus scanner). The whole end-to-end
+    suite and the Docker smoke are GitHub's, which also runs the whole server suite again.
+
+  ```
+  $ npm run typecheck        (redis 6.4.0, the code before the change)
+                                                       exit 2: three errors in src/infra/redisClient.ts
+  $ npm ci                                             exit 0
+  $ npm ls redis --all                                 redis@6.4.0 only (overridden; deduped under Lumi's lock)
+  $ npm run sbom                                       439 npm packages (5 of them our workspaces), 12 H5P components
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             953 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             449 production packages, all GPL-3.0-compatible
+  $ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       22 models, 183 fields; the DPIA input and the DPO's brief agree
+  $ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+  $ npm run docs:api                                   exit 0
+  $ npm run pointers:fix                               every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       405 files passed; 3792 tests passed
+  $ npx vitest run --project server                    707 files passed, 1 failed, 2 skipped (710);
+                                                       27714 tests passed, 2 failed, 6 skipped (56 minutes)
+      the failed file: test/server/main.smoke.test.ts, 2 of its 4 tests
+  $ npx vitest run apps/server/test/server/main.smoke.test.ts      (the commit before this step, redis 4.7.1)
+                                                       the same 2 of 4 fail
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       1 file passed; 4 tests passed
+  $ npx vitest run apps/server/test/infra              (every processor busy)
+                                                       4 files passed; 14 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (37 minutes)
   $ npm run a11y:report                                the report is unchanged
   ```

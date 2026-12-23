@@ -87,12 +87,15 @@ describeWithServices('[H5P-004] state shared by several server nodes', () => {
     };
     const options = { timeout: 5_000, maxOccupationTime: 5_000 };
     // Act: both nodes take the same lock at once
+    const started = performance.now();
     await Promise.all([
       nodeA.lockProvider.acquire(key, work('a'), options),
       nodeB.lockProvider.acquire(key, work('b'), options),
     ]);
     // Assert: whoever started first also ended before the other started
     expect(order[1]).toBe(`${order[0]?.split(':')[0]}:end`);
+    // Assert: the second got the lock when the first gave it back, not when it ran out after five seconds
+    expect(performance.now() - started).toBeLessThan(2500);
   });
 
   it('[H5P-004] the temporary file cleanup runs once per interval across nodes', async () => {
