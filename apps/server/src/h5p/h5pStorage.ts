@@ -74,7 +74,10 @@ export function createH5pStorage(deps: H5pStorageDeps): H5pStorage {
       new S3ContentFileStore(deps.s3, deps.env.S3_CONTENT_BUCKET, MAX_FILE_SIZE),
     ),
     temporaryStorage: new S3TemporaryFileStorage(deps.s3, deps.env.S3_TEMPORARY_BUCKET, MAX_FILE_SIZE),
-    // WHY: h5p-redis-lock types its client with @redis/client generics; the `redis` package client is the same object.
+    // WHY: h5p-redis-lock 10.0.4 states `redis` ^4.7.0 as its peer and is handed this version 6 client; its
+    // parameter is the client library's default client type, not the type for our settings, hence the cast. It
+    // only calls the client it is handed and loads no `redis` of its own; the lock test in
+    // sharedState.int.test.ts runs it on this client (D-221).
     lockProvider: new RedisLockProvider(
       deps.redis as unknown as ConstructorParameters<typeof RedisLockProvider>[0],
     ),

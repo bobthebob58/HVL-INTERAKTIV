@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:690fcbd1-966c-566a-8b73-69677f6c36f7",
+  "serialNumber": "urn:uuid:2c676e80-16cc-5f1e-b6d8-0cb325e5c0f5",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -2592,23 +2592,35 @@
       ]
     },
     {
-      "bom-ref": "@redis/bloom@1.2.0",
+      "bom-ref": "@redis/bloom@6.4.0",
       "type": "library",
       "name": "@redis/bloom",
-      "version": "1.2.0",
+      "version": "6.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40redis/bloom@1.2.0",
+      "purl": "pkg:npm/%40redis/bloom@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/bloom/-/bloom-1.2.0.tgz"
+          "url": "https://registry.npmjs.org/@redis/bloom/-/bloom-6.4.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git://github.com/redis/node-redis.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/redis/node-redis/tree/master/packages/bloom"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/redis/node-redis/issues"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1c6d8316360a6e9366557b1ad2478b1e9ff795e189cf59a3874f5fd912c618b419cd21e9926656bb025b02fa3741c458f29f349b9f9975765d60e4812e5a7b0a"
+          "content": "85a06fd4e29e2682b1a00c702841cf0ca76865a2c8b9600a36be151511760b74638e7ec4b1ee5f8a3116eb6f79acc048c9d7597ee20e72f1f5699ff22b3cbcbd"
         }
       ],
       "licenses": [
@@ -2620,17 +2632,17 @@
       ]
     },
     {
-      "bom-ref": "@redis/client@1.6.1",
+      "bom-ref": "@redis/client@6.4.0",
       "type": "library",
       "name": "@redis/client",
-      "version": "1.6.1",
+      "version": "6.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40redis/client@1.6.1",
+      "purl": "pkg:npm/%40redis/client@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/client/-/client-1.6.1.tgz"
+          "url": "https://registry.npmjs.org/@redis/client/-/client-6.4.0.tgz"
         },
         {
           "type": "vcs",
@@ -2648,7 +2660,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fca0ac837c52951fa708af3ff19612927631bd71f0b9b26b53cd85dcb9b5169ebbf3d550d3fdd124a7ec9915e3a9f69303efb6dc2bc2de1aa6a9eff6184b7a2b"
+          "content": "5c41525f45b5054545c2d582e35be4e4ffd4e42aaf69c056ca915b9981dd1758097886165a6133b0cd91e663dbfbae5274e0c5424ef1bae30f14feacd6df6787"
         }
       ],
       "licenses": [
@@ -2660,57 +2672,17 @@
       ]
     },
     {
-      "bom-ref": "@redis/graph@1.1.1",
-      "type": "library",
-      "name": "@redis/graph",
-      "version": "1.1.1",
-      "scope": "required",
-      "purl": "pkg:npm/%40redis/graph@1.1.1",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/graph/-/graph-1.1.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/redis/node-redis.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/redis/node-redis/tree/master/packages/graph"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/redis/node-redis/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1443137131d9a3365c88b465e868a2201e331a6e73e45dc5e9ae85642cab7f174a3a11651a4880aa57b158c0730a2e03711a3288eb2e2df5be7239465b21313b"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "@redis/json@1.0.7",
+      "bom-ref": "@redis/json@6.4.0",
       "type": "library",
       "name": "@redis/json",
-      "version": "1.0.7",
+      "version": "6.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40redis/json@1.0.7",
+      "purl": "pkg:npm/%40redis/json@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/json/-/json-1.0.7.tgz"
+          "url": "https://registry.npmjs.org/@redis/json/-/json-6.4.0.tgz"
         },
         {
           "type": "vcs",
@@ -2728,7 +2700,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e94c977e355a4c14c9b4a346e3ff59f0f4a9284e97812c846fc8b06aa0dccbeb8aaddfc31981d35a451d9d00f2ce6ef6ed5ee9db5594321b2acf9a32eb990f71"
+          "content": "0edc67ddcdaee47e6bdcc03a90cac523a8923a8e0123089bc247a9f7804c043e5b6b51229355182302275fd959d7445d513e3e043ed94bd940a0e441bd750462"
         }
       ],
       "licenses": [
@@ -2740,17 +2712,17 @@
       ]
     },
     {
-      "bom-ref": "@redis/search@1.2.0",
+      "bom-ref": "@redis/search@6.4.0",
       "type": "library",
       "name": "@redis/search",
-      "version": "1.2.0",
+      "version": "6.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40redis/search@1.2.0",
+      "purl": "pkg:npm/%40redis/search@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/search/-/search-1.2.0.tgz"
+          "url": "https://registry.npmjs.org/@redis/search/-/search-6.4.0.tgz"
         },
         {
           "type": "vcs",
@@ -2768,7 +2740,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b58a0305bb6a3958a01033007131ac465332708223c0c0a00fc791dadd0d00d7909a02bf96fc4d02f6326fa6d90c3e1fac7461207909bb64c146f07411190e9b"
+          "content": "0782f6383e413306ce61ec10f4a1897ee90b524450cf581cf754c43b1cfbe8a2de26c2db1c1d175daeec28c36807725444f5af86e6343c4d387c74156193d92a"
         }
       ],
       "licenses": [
@@ -2780,17 +2752,17 @@
       ]
     },
     {
-      "bom-ref": "@redis/time-series@1.1.0",
+      "bom-ref": "@redis/time-series@6.4.0",
       "type": "library",
       "name": "@redis/time-series",
-      "version": "1.1.0",
+      "version": "6.4.0",
       "scope": "required",
-      "purl": "pkg:npm/%40redis/time-series@1.1.0",
+      "purl": "pkg:npm/%40redis/time-series@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@redis/time-series/-/time-series-1.1.0.tgz"
+          "url": "https://registry.npmjs.org/@redis/time-series/-/time-series-6.4.0.tgz"
         },
         {
           "type": "vcs",
@@ -2808,7 +2780,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "73543df4ce658ec22e73861d682c1f5045eca1f6a46fd73cf99b1edaac5369dbbc4da94b5ee0044b32ef140bcd55b9264a5be5cc840e2e904299623dc133adfa"
+          "content": "e50a5e2255ffaf4874fff25f27c878fc897d8b44861e19ce91d72870e8450e9d296fc560542124c5e0a4531f08477837ae5abeba23c87f8342b9ebde1d2f556f"
         }
       ],
       "licenses": [
@@ -5370,48 +5342,6 @@
         {
           "alg": "SHA-512",
           "content": "af01f051f5cbe340a19b5af4f32ae1537aa952f75596090a35ec9e18f3b19d6f3f4b2543be045a79dfd4cf9e00a9635a4c20138658fa400b374d970a234c4313"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "cluster-key-slot@1.1.2",
-      "type": "library",
-      "name": "cluster-key-slot",
-      "version": "1.1.2",
-      "scope": "required",
-      "author": "Mike Diarmid",
-      "description": "Generates CRC hashes for strings - for use by node redis clients to determine key slots.",
-      "purl": "pkg:npm/cluster-key-slot@1.1.2",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/cluster-key-slot/-/cluster-key-slot-1.1.2.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/Salakar/cluster-key-slot.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/Salakar/cluster-key-slot#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Salakar/cluster-key-slot/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "44caf4161b5f5de9b28a7a262f886b59c609c665fa75e15d0b1a49ce10edb7180ed7e6dc0a7924fbd76bc9d2d50e600c1bb344e9a37f7e5e05eee714ffdd2000"
         }
       ],
       "licenses": [
@@ -8320,48 +8250,6 @@
         {
           "alg": "SHA-512",
           "content": "79e07919f30d79ebe6fc6458ab6d12866b1a19c988f359085f62bd5d0c799a20bc29d1da0ba266d2a43c64d7863a2ef0601f0eb1dc4ab3e636a15b9316e57029"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "generic-pool@3.9.0",
-      "type": "library",
-      "name": "generic-pool",
-      "version": "3.9.0",
-      "scope": "required",
-      "author": "James Cooper",
-      "description": "Generic resource pooling for Node.JS",
-      "purl": "pkg:npm/generic-pool@3.9.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/generic-pool/-/generic-pool-3.9.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+ssh://git@github.com/coopernurse/node-pool.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/coopernurse/node-pool#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/coopernurse/node-pool/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "8729833aee41e775ef378413f5d0666713d7e025a104f3cb82e4d9f4c3057856bf2a0d315957f294e54d9498e2fc4ef24d958577fabd18ee53c432ead79e83ee"
         }
       ],
       "licenses": [
@@ -13797,18 +13685,18 @@
       ]
     },
     {
-      "bom-ref": "redis@4.7.1",
+      "bom-ref": "redis@6.4.0",
       "type": "library",
       "name": "redis",
-      "version": "4.7.1",
+      "version": "6.4.0",
       "scope": "required",
       "description": "A modern, high performance Redis client",
-      "purl": "pkg:npm/redis@4.7.1",
+      "purl": "pkg:npm/redis@6.4.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/redis/-/redis-4.7.1.tgz"
+          "url": "https://registry.npmjs.org/redis/-/redis-6.4.0.tgz"
         },
         {
           "type": "vcs",
@@ -13826,7 +13714,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4b56c90e7a8b7edcc75c73fc26c4f9208fc2b47590ac0497e4af7a4448d68e59962abbe248e2d698ced09d12ecb405acbb5541055d5f7d5e83cc2bf134fd1425"
+          "content": "f1793dcd1a2f04d0f320edf1462d37e901608a321929e20f8d027956183157c9f19310cfe46944e6c7bbd46d48e139d44e88db0ad99f2b35e98a8c650e11c9be"
         }
       ],
       "licenses": [
@@ -16340,40 +16228,6 @@
       ]
     },
     {
-      "bom-ref": "yallist@4.0.0",
-      "type": "library",
-      "name": "yallist",
-      "version": "4.0.0",
-      "scope": "required",
-      "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me/)",
-      "description": "Yet Another Linked List",
-      "purl": "pkg:npm/yallist@4.0.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/yallist/-/yallist-4.0.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/isaacs/yallist.git"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "df074689d672ab93c1d3ce172c44b94e9392440df08d7025216321ba6da445cbffe354a7d9e990d1dc9c416e2e6572de8f02af83a12cbdb76554bf8560472dec"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ]
-    },
-    {
       "bom-ref": "yaml@2.9.1",
       "type": "library",
       "name": "yaml",
@@ -16893,7 +16747,7 @@
         "pino@10.4.0",
         "playwright-core@1.65.2",
         "prisma@7.10.1",
-        "redis@4.7.1",
+        "redis@6.4.0",
         "sanitize-html@2.18.2",
         "tsx@4.23.15",
         "yaml@2.9.1",
@@ -16943,7 +16797,7 @@
       "ref": "@lumieducation/h5p-redis-lock@10.0.4",
       "dependsOn": [
         "@lumieducation/h5p-server@10.0.4",
-        "redis@4.7.1",
+        "redis@6.4.0",
         "simple-redis-mutex@2.1.0"
       ]
     },
@@ -17205,41 +17059,31 @@
       ]
     },
     {
-      "ref": "@redis/bloom@1.2.0",
+      "ref": "@redis/bloom@6.4.0",
       "dependsOn": [
-        "@redis/client@1.6.1"
+        "@redis/client@6.4.0"
       ]
     },
     {
-      "ref": "@redis/client@1.6.1",
+      "ref": "@redis/client@6.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@redis/json@6.4.0",
       "dependsOn": [
-        "cluster-key-slot@1.1.2",
-        "generic-pool@3.9.0",
-        "yallist@4.0.0"
+        "@redis/client@6.4.0"
       ]
     },
     {
-      "ref": "@redis/graph@1.1.1",
+      "ref": "@redis/search@6.4.0",
       "dependsOn": [
-        "@redis/client@1.6.1"
+        "@redis/client@6.4.0"
       ]
     },
     {
-      "ref": "@redis/json@1.0.7",
+      "ref": "@redis/time-series@6.4.0",
       "dependsOn": [
-        "@redis/client@1.6.1"
-      ]
-    },
-    {
-      "ref": "@redis/search@1.2.0",
-      "dependsOn": [
-        "@redis/client@1.6.1"
-      ]
-    },
-    {
-      "ref": "@redis/time-series@1.1.0",
-      "dependsOn": [
-        "@redis/client@1.6.1"
+        "@redis/client@6.4.0"
       ]
     },
     {
@@ -17675,10 +17519,6 @@
     },
     {
       "ref": "cluster-key-slot@1.1.1",
-      "dependsOn": []
-    },
-    {
-      "ref": "cluster-key-slot@1.1.2",
       "dependsOn": []
     },
     {
@@ -18140,10 +17980,6 @@
       "dependsOn": [
         "is-property@1.0.2"
       ]
-    },
-    {
-      "ref": "generic-pool@3.9.0",
-      "dependsOn": []
     },
     {
       "ref": "get-all-files@5.0.0",
@@ -19017,14 +18853,13 @@
       ]
     },
     {
-      "ref": "redis@4.7.1",
+      "ref": "redis@6.4.0",
       "dependsOn": [
-        "@redis/bloom@1.2.0",
-        "@redis/client@1.6.1",
-        "@redis/graph@1.1.1",
-        "@redis/json@1.0.7",
-        "@redis/search@1.2.0",
-        "@redis/time-series@1.1.0"
+        "@redis/bloom@6.4.0",
+        "@redis/client@6.4.0",
+        "@redis/json@6.4.0",
+        "@redis/search@6.4.0",
+        "@redis/time-series@6.4.0"
       ]
     },
     {
@@ -19198,7 +19033,7 @@
     {
       "ref": "simple-redis-mutex@2.1.0",
       "dependsOn": [
-        "redis@4.7.1"
+        "redis@6.4.0"
       ]
     },
     {
@@ -19404,10 +19239,6 @@
     },
     {
       "ref": "xtend@4.0.2",
-      "dependsOn": []
-    },
-    {
-      "ref": "yallist@4.0.0",
       "dependsOn": []
     },
     {

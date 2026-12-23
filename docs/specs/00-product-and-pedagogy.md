@@ -370,6 +370,8 @@ A documented restore is tested once per semester.
 - **Amended (D-144, 2026-11-26):** a server that stands still is marked unhealthy within half a minute (a health
   check try has 3 seconds, tries come every 5 seconds, and the third failed one counts), and when it runs again it
   writes how long it stood still; while Redis cannot be reached, a request that needs it fails at once.
+- **Amended (D-221):** while Redis cannot be reached, the server tries to reconnect at most half a
+  second apart; and it connects to a Redis that knows only version 2 of Redis's protocol.
 
 #### NFR-003 · MUST · S4 · Mobile and assistive technology
 Works on the last two versions of Chrome, Edge, Firefox and Safari, on iOS Safari and on Android

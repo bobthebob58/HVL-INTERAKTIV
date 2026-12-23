@@ -10832,3 +10832,135 @@ loading of one spec per session are kept.
   reports the override. The tests of the code that uses the packages' parents pass (the text checks, the editor
   and Hub tests, the database-role tests), and `tools/doc-lint/test/handoffFacts.test.mjs` holds the hand-off
   papers' figures.
+
+### D-221 · Step 107: the Redis client moves from version 4 to version 6 and behaves as before, ahead of Lumi's version 11 (H5P-004, LTI-011, NFR-002, SEC-007)
+- **Context:** the upgrade to Lumi's version 11 is taken step by step (D-219 and its amendment), the Redis
+  client first: `@lumieducation/h5p-redis-lock` 11 asks for `redis` `^6.0.0`, and the service pinned 4.7.1. The
+  client is not only H5P's: one client, made in `apps/server/src/infra/redisClient.ts`, carries the sign-in
+  sessions, the Feide login transactions, the rate limits, the leases of the background jobs, the write lock of an
+  activity, the LTI cache, H5P's settings and Lumi's lock. A study on 2026-12-23 read the client's two migration
+  guides and ran versions 4.7.1 and 6.4.0 side by side against a Redis 7.4:
+  - **One file of ours fails.** `redisClient.ts` wrapped the client's `multiExecutor`, because 4.7.1 kept a
+    transaction in its queue while the connection was down although `disableOfflineQueue` was set (D-144).
+    Version 6 has no `multiExecutor`: `npm run typecheck` reports three errors on those two lines, and every
+    test that connects stops with `TypeError: Cannot read properties of undefined (reading 'bind')`, as the
+    server would at start. Version 6 refuses `multi().exec()` itself with `ClientOfflineError` while the
+    connection is down.
+  - **Every answer the code reads is the same** in both versions: `SET` with `NX`, `XX`, `PX` and `EX`,
+    `GET`, `GETDEL`, `DEL`, `EVAL`, `PING`, and `INCR`, `INCRBY` and `TTL` inside a transaction. Only
+    `EXPIRE` answers with a number where it answered with true or false, and no code reads it.
+  - **Four defaults change what the service does.** Version 6 waits up to about two seconds between two tries to
+    reconnect (4.7.1: at most half a second). It speaks version 3 of Redis's protocol, which opens with the
+    command `HELLO`: against a server that does not know `HELLO` it never finishes connecting, where 4.7.1
+    connected. It probes an idle connection after 30 seconds (4.7.1: after 5), so an idle connection to a Redis
+    that went away without a word is given up later. And it gives a command 5 seconds to be sent, then rejects it (4.7.1
+    had no such limit); the limit ends when the command is on its way.
+  - **`quit()` waits for ever in one more case.** `quit()` sends a `QUIT` command and waits for its answer.
+    While Redis refuses connections, both versions wait without end. While a connection attempt hangs (a host
+    that answers nothing), 4.7.1 rejected `quit()` when the attempt timed out, and 6.4.0 goes on waiting (tried
+    on both). The server's stop awaits that call, so it does not finish until the process is killed. Version 6's
+    `close()` ends at once in both cases, but waits without end in another: when a command is on its way and
+    the connection then breaks, where `quit()` ends (tried).
+  - **Lumi's lock at 10.0.4 runs on the new client.** `h5p-redis-lock` 10.0.4 states the peer range `redis`
+    `^4.7.0`, but neither it nor `simple-redis-mutex` 2.1.0 under it loads `redis`: they call the client they
+    are handed. On a 6.4.0 client the lock stayed exclusive among eight holders, woke a waiting holder when the
+    first let go, expired, and came back after a cut connection.
+  - **A pin alone installs two clients.** With `redis` 6.4.0 in `apps/server` and nothing else, npm keeps
+    `redis` 4.7.1, its six `@redis/*` packages and three packages under them for the lock's peer range: ten
+    packages no code loads, in the image, in the SBOM (software bill of materials) and under the daily advisory
+    check.
+- **Decision (SEC-007, H5P-004, LTI-011, NFR-002):** take the new client and keep what the service does.
+  - **`redis` 6.4.0** (published 2026-11-23, past the 7-day wait of D-163), pinned in `apps/server`. Version 5
+    is a maintenance line and does not meet `^6.0.0`.
+  - **One copy, by an exact `overrides` entry `redis` 6.4.0** in the root `package.json`, in its whole form.
+    The form scoped to `@lumieducation/h5p-redis-lock` leaves 4.7.1 installed on this lock file, and
+    `npm ls redis` then reports it invalid. **Remove the override when the installed
+    `@lumieducation/h5p-redis-lock` asks for `redis` 6 itself** (its version 11).
+  - **A rule in `npm run check:pins`:** a root override for a package that a manifest also names must be the
+    same version, in each form npm lets an override name the package itself (`"name"`, `"name@range"` when the
+    range begins in the pin's major version, `"name": { ".": … }`, and these inside an entry keyed by the
+    workspace's own name, which, when it applies to the pin, counts in place of the general entry). npm installs the
+    override and reports nothing when a workspace's pin differs (tried: pin 6.3.1, override 6.4.0, `npm ci` and
+    `npm ls` without an error), so a manifest could name a version nobody runs.
+    `npm run deps:apply` changes pins and never overrides, so the monthly update would meet exactly this; the
+    check's message says to change both.
+  - **`redisClient.ts`:** the wrapper, its `UPSTREAM` note and the `ClientOfflineError` import are deleted.
+    The settings are stated in one exported function, `redisClientSettings`: `disableOfflineQueue` as before;
+    `RESP: 2`, the protocol 4.7.1 spoke, because nothing the service reads needs version 3 and which Redis HVL
+    runs, and whether a proxy stands before it, is not decided; and `socket.reconnectStrategy`
+    `min(retries × 50, 500)` milliseconds, 4.7.1's own rule, so the promise of D-144 (at most half a second
+    between tries) stays true; and `socket.keepAliveInitialDelay` 5000, 4.7.1's value, so an idle connection to
+    a lost Redis is given up after about fifteen seconds (a command already sent waits for the operating
+    system, as with 4.7.1). The client's notices
+    about a server's maintenance need protocol version 3, so with version 2 the client leaves them off by itself
+    and no setting is needed. The 5-second limit for a command that waits to be sent stays: with the offline
+    queue off, a command waits to be sent only while a connected socket does not take it, and a refusal after
+    five seconds fits D-144 better than a wait without end.
+  - **`quit()` stays at the server's stop** and at the end of the seed command. A stop while Redis is away
+    waits until the process is killed, as with 4.7.1, and in one more case (a hanging connection attempt, where
+    4.7.1 gave up when the attempt timed out and ended with an error). A stop that always ends needs a time
+    limit and a design of its own; «Planned next» in `PROGRESS.md` names it.
+  - **The tests' own clients take the same settings.** `apps/server/test/support/apiTestbed.ts` made a client
+    with the library's defaults; it now takes `redisClientSettings` and changes one thing, the offline queue,
+    which it needs because it is built before it is connected. `duplicateRouteBench.ts` calls `connectRedis`.
+    Otherwise 39 test files (36 through `apiTestbed.ts`, three through `duplicateRouteBench.ts`) would speak
+    protocol version 3 to Redis while the server speaks version 2. The compiler accepts a client with the
+    library's defaults where the server's client type is asked for, so a test holds the shared client's
+    protocol version, queue setting, keep-alive and wait between tries.
+  - **Left as it is:** every other file that uses Redis; `quit()` and the `NX`, `XX`, `PX` and `EX` options of
+    `SET`, which version 6 marks as deprecated and still accepts; the three Lumi packages, `cache-manager` and
+    `clamscan`.
+- **Rejected:**
+  - *Two installed clients* (the pin without the override): it runs the same, but a high or critical advisory
+    against the unused 4.x client would stop every pull request, and the image and the SBOM would list a client nobody runs.
+  - *Redis 6 together with Lumi 11 in one step:* a fault in sign-in, the limits or the jobs would be mixed with
+    changes to uploads, the cache and the texts; and the wrapper cannot be removed earlier, because 4.7.1 needs
+    it.
+  - *`h5p-redis-lock` 11 with `h5p-server` 10.0.4:* the lock package asks for `h5p-server` 11 (release 11.0.22
+    for `^11.0.22`), so
+    npm installs a second `h5p-server`, or an override must reach into Lumi's own dependency; its newest
+    releases are inside the 7-day wait.
+  - *Protocol version 3,* the library's default: it gains nothing the service uses and changes which servers the
+    client can reach.
+  - *The library's default wait between tries:* while the client waits, sign-in and the limits refuse every
+    request, so an outage would last up to two seconds longer after Redis is back.
+  - *`close()` at the server's stop, in this step:* it was built and taken out again after review. It ends at
+    once while Redis refuses connections, but with a command on its way when the connection breaks it waits
+    without end where `quit()` ends, so it trades one stop that waits for another.
+  - *Putting `redis` on the monthly update's hold list:* the check's message does the same without holding
+    back a client's repairs.
+- **Consequences:**
+  - The lock file holds 953 registry packages, where it held 957, and a production install 439 npm packages,
+    where it held 443: `redis` and five `@redis/*` packages move to 6.4.0; `@redis/graph`, `generic-pool`
+    and the root copies of `cluster-key-slot` and `yallist` leave.
+  - `h5p-redis-lock` 10.0.4 is handed a client outside the peer range it states; the comment at the cast in
+    `apps/server/src/h5p/h5pStorage.ts` says so. The lock test of `sharedState.int.test.ts` runs the lock on the
+    server's own client between two nodes: one holder at a time, and the second gets the lock when the first
+    gives it back. That a lock runs out and that the lock works again after a cut connection were tried by hand
+    in the study and have no permanent test.
+  - For a package pinned in a manifest and in `overrides`, the override is raised by hand first, and
+    `npm run deps:apply` then raises the pin; the dependency check's README and the monthly update's README say
+    so.
+  - A major version of a package the server runs gets the full gate (D-147). Because the tests' shared client
+    changed, the whole server suite ran here before the push as well as on GitHub (D-216); one file of it,
+    the start-up smoke test, fails on this machine with and without the change and passes with GitHub's setting.
+  - **Not covered by a permanent test:** an encrypted connection to Redis (`rediss://`, which production
+    requires, `DATA-004`). It was tried by hand through a relay with TLS on both versions, with a trusted and
+    with an untrusted certificate, and behaved the same. Which Redis HVL runs is still HVL IT's to say
+    (`docs/assurance/architecture.md`); protocol version 2 and the short wait are chosen with that in mind.
+  - NFR-002 gets an amendment line (spec 00). `docs/assurance/architecture.md`, the package counts of the risk
+    analysis, the threat model and `tools/sbom/README.md`, `docs/handoff/lumi-path.md`, the hand-off index and
+    the meeting brief, `docs/upstream/README.md`, spec 01 §1, the server's README, risk R-09 and CLAUDE.md §5
+    follow.
+- **Test:** `apps/server/test/infra/redisOutage.int.test.ts` passes without the wrapper: a command, a count of
+  the xAPI limit, a transaction, a script and a ping are refused at once while Redis is away, and none is sent
+  later. `apps/server/test/infra/redisConnection.int.test.ts` is new: the wait between tries never passes half a second
+  for any number of tries, and the keep-alive setting is 5 seconds; the client tries again at most about half a
+  second apart during a real outage (it fails with the library's default wait, 1.8 s); the tests' shared client
+  has the server's settings; it signs in
+  with `AUTH` to a stand-in server that refuses `HELLO`, `CLIENT SETINFO` and a request for maintenance notices,
+  and sends neither the first nor the last (it fails without `RESP: 2`); and it signs in to the real test Redis
+  with a user name and a password that holds characters with a meaning in an address, as that user and with
+  that user's rights only (the first test of a password; it holds no setting of ours).
+  `tools/dependency-check/test/checkPins.test.mjs` holds the new rule in each of its forms. `npm run check:pins`, `check:lockfile`,
+  `check:licences`, `check:audit` and `npm run sbom -- --check` pass, and `npm ls redis` shows one version.
