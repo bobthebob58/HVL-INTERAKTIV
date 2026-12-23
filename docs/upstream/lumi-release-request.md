@@ -8,7 +8,7 @@
 | **Our records** | D-002, D-030, D-081, D-112, D-155, D-219; risks R-01, R-08, R-09; spec 01 §1 (F1–F3) |
 | **Checked** | 2026-11-05: npm `latest` is 10.0.4; `master` at 493cd3e (2026-10-13) |
 
-A release has appeared: version 11, in December 2026 (11.0.10, released 2026-12-10). D-219 holds the study of version 11 and the choice
+A release has appeared: version 11, in December 2026. D-219 holds the study of version 11 and the choice
 about the upgrade. The text below says what the service needed from a release while 10.0.4 was the newest.
 
 The SVG items were dropped on 2026-11-28 (D-155): we no longer accept SVG uploads or use Lumi's SVG sanitiser.

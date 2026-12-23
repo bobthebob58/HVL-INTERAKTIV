@@ -95,6 +95,10 @@ waiting» ([tools/factory](../factory/README.md)).
 Exit code 0 when everything passed, 1 for a refusal or a failed step. When the lock refresh fails after the
 manifests are written, the message names the changed files and the `git checkout` that undoes them.
 
+The command does not change the `overrides` of the root `package.json`, which pin three packages that arrive through
+others. After an update of the package that brings one (`prisma`, above all), look whether its override can go:
+[tools/dependency-check/README.md](../dependency-check/README.md) lists when each is removed.
+
 ## What it is safe against
 
 - **A token that travels.** npm, `npm ci` (which runs the install scripts the repository approves) and the checks

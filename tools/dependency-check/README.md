@@ -27,6 +27,31 @@ CI runs all five on every pull request and push to `main` (`.github/workflows/ci
 `.github/workflows/audit.yml` runs `check:lockfile` and `check:audit` on the default branch without installing
 anything, so an advisory published between two pushes fails a run on the day it is published (D-145).
 
+## Repairing an advisory in a package that arrives through another package
+
+Most packages in the lock file are named by no manifest of ours: another package asks for them. `npm run deps:apply`
+takes only packages a manifest names, so an advisory in one of the others is repaired by hand, when a repaired
+release exists that is at least 7 days old (D-163):
+
+- **Inside the range the parent asks for:** refresh that one package in the lock file. No manifest changes. D-203
+  gives the two commands (install the exact version in `apps/server` with `--package-lock-only`, then uninstall it
+  the same way). Add `--before=<the date 7 days ago>`, so that nothing younger comes along, and `--ignore-scripts`
+  (D-220).
+- **Outside it** (the parent names an exact, older version): add an exact `overrides` entry to the root
+  `package.json`, then `npm update <name> --package-lock-only` with the same two options. Write in the decision when
+  the entry is to be removed, because no check asks.
+
+Read what the new version publishes before taking it, and read the lock file's difference afterwards: only the
+packages you meant may move. Then run the checks above and `npm run sbom`.
+
+The overrides today, and when each is removed (check after every update of the parent):
+
+| Override | Why | Remove it when |
+|---|---|---|
+| `effect` 3.22.4 | `@prisma/config`, which `prisma` brings, names 3.20.0 exactly (D-145) | the installed `@prisma/config` names `effect` 3.22.1 or later itself (`npm view @prisma/config@<version> dependencies.effect`) |
+| `mysql2` 3.26.1 | `prisma` names 3.24.4 exactly (D-220) | the installed `prisma` names `mysql2` 3.25.0 or later itself (`npm view prisma@<version> dependencies.mysql2`) |
+| `underscore` 1.13.8 | `jsonpath` names 1.13.6 exactly (D-030) | `jsonpath` names 1.13.8 or later, or is no longer installed |
+
 ## Accepting an advisory
 
 Only when no fixed version can be used. Write a decision in `docs/DECISIONS.md` (context, why the
@@ -44,8 +69,6 @@ date fails instead of counting as "not yet expired". An exception covers its adv
 names: an advisory that npm reports for two packages needs an entry for each, and two entries for the same advisory
 and package are refused (D-145). If `npm audit` cannot run (for example, the registry is unreachable),
 the check fails with exit code 2 instead of reporting zero advisories.
-A transitive advisory with a compatible fixed release is fixed with an exact `overrides` entry in the
-root `package.json` instead (for example `underscore` 1.13.8, see D-030).
 
 ## The lock file and install scripts
 

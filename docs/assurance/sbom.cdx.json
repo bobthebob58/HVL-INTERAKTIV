@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:b42359bc-376c-5bdb-9840-03faf4798913",
+  "serialNumber": "urn:uuid:690fcbd1-966c-566a-8b73-69677f6c36f7",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -4611,19 +4611,19 @@
       ]
     },
     {
-      "bom-ref": "axios@1.20.0",
+      "bom-ref": "axios@1.22.0",
       "type": "library",
       "name": "axios",
-      "version": "1.20.0",
+      "version": "1.22.0",
       "scope": "required",
       "author": "Matt Zabriskie",
       "description": "Promise based HTTP client for the browser and node.js",
-      "purl": "pkg:npm/axios@1.20.0",
+      "purl": "pkg:npm/axios@1.22.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/axios/-/axios-1.20.0.tgz"
+          "url": "https://registry.npmjs.org/axios/-/axios-1.22.0.tgz"
         },
         {
           "type": "vcs",
@@ -4641,7 +4641,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "afc68e87c8fd7062a981002aa73ad41e748873a6b9f58dd77ff72ff2ccb50eb1c29191f340612ea2ad6d01193aa92c8376d4064838296fd90596bbb33efae0c2"
+          "content": "9556aca04d18bc8e9ea7b8e8d5d02cba407b955e953bbbaa419bf4df294873883b63655a9a79741629be1013e0a76e2050f82a6c35d100cbf29c05b828ad75f6"
         }
       ],
       "licenses": [
@@ -5677,19 +5677,19 @@
       ]
     },
     {
-      "bom-ref": "cross-spawn@7.0.6",
+      "bom-ref": "cross-spawn@7.1.2",
       "type": "library",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "scope": "optional",
       "author": "André Cruz <andre@moxy.studio>",
       "description": "Cross platform child_process#spawn and child_process#spawnSync",
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
         },
         {
           "type": "vcs",
@@ -5703,7 +5703,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ],
       "licenses": [
@@ -6729,19 +6729,19 @@
       ]
     },
     {
-      "bom-ref": "domutils@4.0.2",
+      "bom-ref": "domutils@4.1.1",
       "type": "library",
       "name": "domutils",
-      "version": "4.0.2",
+      "version": "4.1.1",
       "scope": "required",
       "author": "Felix Boehm <me@feedic.com>",
       "description": "Utilities for working with htmlparser2's dom",
-      "purl": "pkg:npm/domutils@4.0.2",
+      "purl": "pkg:npm/domutils@4.1.1",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/domutils/-/domutils-4.0.2.tgz"
+          "url": "https://registry.npmjs.org/domutils/-/domutils-4.1.1.tgz"
         },
         {
           "type": "vcs",
@@ -6751,7 +6751,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a88e092d12a74b3a85aabee10254b9c500eeb010a3292106e2de3eeda36b21030705cb02d9318486ec8004975892049ec0be7b3cd2d812289b63688f2a12a968"
+          "content": "fb6c2763b2ad2916ddfec1f32acacd1caece66b9b292456b64c6d7a4114403e2830f1700cd504087dbc40e4710245a3a3515ce34533d382aa0775beef0a1e762"
         }
       ],
       "licenses": [
@@ -10958,19 +10958,19 @@
       ]
     },
     {
-      "bom-ref": "mysql2@3.24.4",
+      "bom-ref": "mysql2@3.26.1",
       "type": "library",
       "name": "mysql2",
-      "version": "3.24.4",
+      "version": "3.26.1",
       "scope": "optional",
       "author": "Andrey Sidorov <andrey.sidorov@gmail.com>",
       "description": "fast mysql driver. Implements core protocol, prepared statements, ssl and compression in native JS",
-      "purl": "pkg:npm/mysql2@3.24.4",
+      "purl": "pkg:npm/mysql2@3.26.1",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/mysql2/-/mysql2-3.24.4.tgz"
+          "url": "https://registry.npmjs.org/mysql2/-/mysql2-3.26.1.tgz"
         },
         {
           "type": "vcs",
@@ -10984,41 +10984,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "036a2596e5658f49af83221144848c1335dce759bedb5991b5c3158c9c88a6dd861bdf3e5eb0bd9bd1f3b2a70cb17d8b7277dc709bd8e4d076da0f1f10d06738"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "named-placeholders@1.1.6",
-      "type": "library",
-      "name": "named-placeholders",
-      "version": "1.1.6",
-      "scope": "optional",
-      "author": "Andrey Sidorov <sidorares@yandex.com>",
-      "description": "sql named placeholders to unnamed compiler",
-      "purl": "pkg:npm/named-placeholders@1.1.6",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/named-placeholders/-/named-placeholders-1.1.6.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/mysqljs/named-placeholders"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "4f3d3db042f6104bafe5f168c26e35f5cd7e6bf8d232206323d807c552eb55d6d492435451f8ec558b3da5566ee680a89ff926461f537cb10e6c5b64571998d3"
+          "content": "a1a286ce2a330955e7dff510c8622fb52a9d5b28db3f1d38fbbfe9f500163a63e45154a2ad0a7361a893eacb50cacd9d39e6a4ac7bcce2ae3a6145e999492df3"
         }
       ],
       "licenses": [
@@ -13236,48 +13202,6 @@
       ]
     },
     {
-      "bom-ref": "proxy-from-env@2.1.0",
-      "type": "library",
-      "name": "proxy-from-env",
-      "version": "2.1.0",
-      "scope": "required",
-      "author": "Rob Wu <rob@robwu.nl> (https://robwu.nl/)",
-      "description": "Offers getProxyForUrl to get the proxy URL for a URL, respecting the *_PROXY (e.g. HTTP_PROXY) and NO_PROXY environment variables.",
-      "purl": "pkg:npm/proxy-from-env@2.1.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/proxy-from-env/-/proxy-from-env-2.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/Rob--W/proxy-from-env.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/Rob--W/proxy-from-env#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Rob--W/proxy-from-env/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "709fa81d35b554011af1c26c96099466b73eb2344a8002a5dd9cac7baf8f577f2165efd5e99d784db0ae5dc6a7f45f60865cf842b16bd9cf764cd17cd949181c"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
       "bom-ref": "punycode.js@2.3.1",
       "type": "library",
       "name": "punycode.js",
@@ -15173,19 +15097,19 @@
       ]
     },
     {
-      "bom-ref": "sql-escaper@1.5.2",
+      "bom-ref": "sql-escaper@1.10.5",
       "type": "library",
       "name": "sql-escaper",
-      "version": "1.5.2",
+      "version": "1.10.5",
       "scope": "optional",
       "author": "https://github.com/mysqljs",
       "description": "🛡️ Faster SQL escape and format for JavaScript (Node.js, Bun, and Deno).",
-      "purl": "pkg:npm/sql-escaper@1.5.2",
+      "purl": "pkg:npm/sql-escaper@1.10.5",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/sql-escaper/-/sql-escaper-1.5.2.tgz"
+          "url": "https://registry.npmjs.org/sql-escaper/-/sql-escaper-1.10.5.tgz"
         },
         {
           "type": "vcs",
@@ -15199,7 +15123,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e82283dfc737d5210d8afc4e00378c34b76e90e9d4c5471f94ab73556cda71eed18afd6fedc004ca6e42c7d43b8186777b320923b669a9e710abc72a35e49216"
+          "content": "0e8b4d80ddccdb7ff7bea667af2630a61291c7983328b81cffd8d543bdd9683dc99204efa8b261d9d73ea571fffc46cb6ef39153d89b79d5856ca50ddfcf4416"
         }
       ],
       "licenses": [
@@ -17029,7 +16953,7 @@
         "ajv-keywords@5.1.0",
         "ajv@8.20.0",
         "async-lock@1.4.1",
-        "axios@1.20.0",
+        "axios@1.22.0",
         "cache-manager@4.1.0",
         "debug@4.4.3",
         "flat@5.0.2",
@@ -17628,12 +17552,11 @@
       "dependsOn": []
     },
     {
-      "ref": "axios@1.20.0",
+      "ref": "axios@1.22.0",
       "dependsOn": [
         "follow-redirects@1.16.2",
         "form-data@4.0.6",
-        "https-proxy-agent@5.0.1",
-        "proxy-from-env@2.1.0"
+        "https-proxy-agent@5.0.1"
       ]
     },
     {
@@ -17796,7 +17719,7 @@
       ]
     },
     {
-      "ref": "cross-spawn@7.0.6",
+      "ref": "cross-spawn@7.1.2",
       "dependsOn": [
         "path-key@3.1.1",
         "shebang-command@2.0.0",
@@ -17956,7 +17879,7 @@
       ]
     },
     {
-      "ref": "domutils@4.0.2",
+      "ref": "domutils@4.1.1",
       "dependsOn": [
         "dom-serializer@3.1.1",
         "domelementtype@3.0.0",
@@ -18186,7 +18109,7 @@
     {
       "ref": "foreground-child@3.3.1",
       "dependsOn": [
-        "cross-spawn@7.0.6",
+        "cross-spawn@7.1.2",
         "signal-exit@4.1.0"
       ]
     },
@@ -18316,7 +18239,7 @@
       "dependsOn": [
         "domelementtype@3.0.0",
         "domhandler@6.0.1",
-        "domutils@4.0.2",
+        "domutils@4.1.1",
         "entities@8.1.0"
       ]
     },
@@ -18661,7 +18584,7 @@
       "dependsOn": []
     },
     {
-      "ref": "mysql2@3.24.4",
+      "ref": "mysql2@3.26.1",
       "dependsOn": [
         "@types/node@24.19.4",
         "aws-ssl-profiles@1.1.2",
@@ -18669,14 +18592,7 @@
         "iconv-lite@0.7.3",
         "long@5.3.2",
         "lru.min@1.1.5",
-        "named-placeholders@1.1.6",
-        "sql-escaper@1.5.2"
-      ]
-    },
-    {
-      "ref": "named-placeholders@1.1.6",
-      "dependsOn": [
-        "lru.min@1.1.5"
+        "sql-escaper@1.10.5"
       ]
     },
     {
@@ -18986,7 +18902,7 @@
         "@prisma/dev@0.24.17",
         "@prisma/engines@7.10.1",
         "@prisma/studio-core@0.33.0",
-        "mysql2@3.24.4",
+        "mysql2@3.26.1",
         "postgres@3.4.7",
         "typescript@6.0.3"
       ]
@@ -19013,10 +18929,6 @@
         "forwarded@0.2.0",
         "ipaddr.js@1.9.1"
       ]
-    },
-    {
-      "ref": "proxy-from-env@2.1.0",
-      "dependsOn": []
     },
     {
       "ref": "punycode.js@2.3.1",
@@ -19320,7 +19232,7 @@
       ]
     },
     {
-      "ref": "sql-escaper@1.5.2",
+      "ref": "sql-escaper@1.10.5",
       "dependsOn": []
     },
     {

@@ -90,7 +90,7 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     ['the index’s question range', 'index', /Q1–Q\d+/, 'Q1–Q3'],
     ['the index’s residual range', 'index', /R1–R\d+/, 'R1–R4'],
     ['the index’s verdict count', 'index', /\d+ verdicts/, '5 verdicts'],
-    ['an exception’s end date in the index', 'index', /2027-01-31/g, '2099-01-01'],
+    ['an exception’s end date in the index', 'index', /2027-03-27/g, '2099-01-01'],
     ['the index’s bullet for the image-size date', 'index', /\n- \*\*2027-03-27\*\*[^\n]*\n[^\n]*\n/, '\n'],
   ])('[NFR-004] a changed copy fails on %s', (_what, doc, pattern, replacement) => {
     // Arrange
@@ -116,6 +116,20 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     expect(problems).toEqual([expect.stringContaining(`${path} does not exist`)]);
   });
 
+  it('[NFR-004] each exception is judged on its own: one that is named does not excuse another', () => {
+    // Arrange
+    const text =
+      '- **2027-03-27**: the exceptions for `first-package` end.\n- **2027-05-01**: a date alone.\n';
+    const list = [
+      { package: 'first-package', expires: '2027-03-27' },
+      { package: 'second-package', expires: '2027-05-01' },
+    ];
+    // Act
+    const problems = exceptionDateProblems(text, list);
+    // Assert
+    expect(problems).toEqual(['names no end date 2027-05-01 beside second-package']);
+  });
+
   it('[NFR-004] the requirement count adds every row of the summary, so a status added later counts too', () => {
     // Arrange
     const matrix = read('docs/TRACEABILITY.md');
@@ -131,9 +145,9 @@ describe('[DOC-016] each rule the hand-off pages keep names its problem on a cha
     [
       'the brief’s end date of an exception',
       'brief',
-      /2027-01-31/g,
+      /2027-03-27/g,
       '2099-01-01',
-      'brief: names no end date 2027-01-31',
+      'brief: names no end date 2027-03-27',
     ],
     [
       'the index’s question range, left out',

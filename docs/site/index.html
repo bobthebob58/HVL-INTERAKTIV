@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>15 <span class="sub">15 of 15 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>16 <span class="sub">16 of 16 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -295,7 +295,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
 <tr>
-<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; in its pull request)</td></tr>
+<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; merged as #87. After that look the owner chose to plan the upgrade, D-219&#39;s amendment)</td></tr>
+<tr>
+<td>AR</td><td>Advisories in packages that arrive through other packages, repaired by taking the repaired release (step 106): <code>axios</code> and <code>domutils</code> refreshed in the lock file, <code>mysql2</code> pinned by an override because Prisma names an older version exactly, and <code>cross-spawn</code> refreshed so that its three exceptions end; the rule for such a repair written into the dependency check&#39;s README</td><td>01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a></td><td>✅ Done (2026-12-23; D-220; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -5149,7 +5151,7 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <div class="table-wrap" role="region" aria-label="Table 2, 1. Verified facts this spec relies on" tabindex="0"><table><thead><tr>
 <th scope="col">Fact</th><th scope="col">Value (2026-10-16)</th><th scope="col">Consequence</th></tr>
 </thead><tbody><tr>
-<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (11.0.10, released 2026-12-10).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is held until planned steps take it: it needs changes in our Redis client, virus-scanner client, cache and H5P texts (D-219).</td></tr>
+<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (first released 2026-12-03, with new releases since).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is taken only by planned steps with the full gate, which are being planned: it needs changes in our Redis client, virus-scanner client, cache and H5P texts (D-219).</td></tr>
 <tr>
 <td>Latest <code>@lumieducation/h5p-express</code></td><td><strong>10.0.5</strong></td><td>Not used: its Express 4 routers are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
 <tr>
@@ -19987,6 +19989,177 @@ one, and it already has the four repairs through its own workarounds.</li>
 comments only. <code>tools/factory/test/upstreamDrafts.test.mjs</code> reads the committed list of
 drafts, and <code>tools/doc-lint/test/handoffFacts.test.mjs</code> holds the hand-off index to the number of decisions.</p>
 </li>
+<li><p><strong>Amendment (2026-12-23): the look after one week, and the owner&#39;s choice to plan the upgrade.</strong></p>
+<ul>
+<li><strong>What was read.</strong> npm, and Lumi&#39;s repository at the tag <code>v11.0.19</code> (2026-12-23), 56 commits after <code>v11.0.10</code>.
+Nothing was installed or run. The figures are as read on 2026-12-23 at about 09:00 UTC.<ul>
+<li><p><code>@lumieducation/h5p-server</code> has five more releases on npm, 11.0.11 to 11.0.15 (2026-12-19 and
+2026-12-20), twelve in all since 2026-12-03; <code>latest</code> is 11.0.15. The tags <code>v11.0.16</code> to <code>v11.0.19</code> change
+nothing in the sources of the three packages the service uses.</p>
+</li>
+<li><p>While this was written Lumi tagged <code>v11.0.20</code> (2026-12-23, 09:11 UTC), and by 09:17 UTC all three
+packages were on npm at 11.0.20: the thirteenth release of <code>h5p-server</code> 11, and npm&#39;s <code>latest</code>. The look
+read 11.0.15 in full; of 11.0.20 only this was read. Its one source commit:</p>
+<ul>
+<li>makes Lumi&#39;s own library-administration routes and its exporter ask its permission system. The service
+has its own routes and its own permission-checked exporter;</li>
+<li>makes <code>H5PEditor.uploadPackage</code> check permission when only libraries are installed, a mode our editor
+refuses, and gives the editor a public <code>permissionSystem</code>, which our start-up guard
+(<code>apps/server/src/h5p/permissionSystemGuard.ts</code>) will then check too;</li>
+<li>makes Lumi&#39;s file storage for content refuse a content ID that is not a plain folder name. The service
+has its own storage for content, temporary files and learner state;</li>
+<li>makes Lumi&#39;s check of a file name refuse backslashes that point outside the folder. That check is shared
+with Lumi&#39;s file storage for installed libraries, which the service does use
+(<code>apps/server/src/h5p/storage/libraryStorageFactory.ts</code>);</li>
+<li>adds two messages, in English and German (<code>library-administration-missing-permission</code>,
+<code>illegal-content-id</code>).</li>
+</ul>
+<p>It names neither the CVE nor SVG. The first upgrade step reads it in full.</p>
+</li>
+<li><p>The changes are repairs and stricter input checks: 15 source files of <code>h5p-server</code> and <code>h5p-express</code>,
+299 lines added and 116 removed. <code>h5p-server</code>&#39;s list of dependencies is the same.</p>
+</li>
+</ul>
+</li>
+<li><strong>What has not changed.</strong><ul>
+<li>No commit message, change log or <code>SECURITY.md</code> names CVE-2025-7062 or SVG. <code>contentFileValidation.ts</code> and
+the source of <code>h5p-svg-sanitizer</code> are unchanged, and <code>SECURITY.md</code> still lists only 10.0.x as supported.</li>
+<li><code>h5p-redis-lock</code> asks for <code>redis</code> ^6, <code>h5p-clamav-scanner</code> calls <code>scanFile()</code> on its client, and
+<code>h5p-server</code> depends on <code>cache-manager</code> ^7. <code>validateLibraryDependencies</code> is on by default.</li>
+<li>The editor&#39;s asset list still lacks the two core scripts the service adds, and the two faults our adapters
+work around are still there (<code>deleteAllContentUserDataByUser</code>, D-108; <code>alterLibraryLanguageFile</code>, D-111).</li>
+<li>Lumi builds on the same H5P Core and editor commits, the ones the service pins, and asks for Node.js 22.12
+or newer.</li>
+</ul>
+</li>
+<li><strong>New, for the plan of the upgrade.</strong><ul>
+<li>Lumi&#39;s check of a saved form now refuses, with status 400, a list item that holds content and names no
+content type. 10.0.4 leaves such an item in the list as it is (our test
+<code>apps/server/test/h5p/upstream/semanticsEnforcerListGap.test.ts</code> pins that), and removes only a piece that
+is not a list item. Our own check lets an item with no named type through
+(<code>apps/server/src/h5p/semantics/SubContentPolicy.ts</code>), so such an item can be stored today. Two things
+must be known before the upgrade: whether H5P&#39;s editor ever sends such an item (a test with the real
+editor), and whether any stored activity holds one, because saving it again would then be refused.</li>
+<li><code>ContentFileScanner.scanForFiles</code>, which the service calls in six places, now throws on a file path that
+is not text. Our save and import paths already refuse such a path (<code>paramsWalker.ts</code>).</li>
+<li>Three new messages have no Nynorsk or Bokmål text (<code>missing-library-name</code>, <code>invalid-content-parameters</code>,
+<code>error-checking-library-installation</code>; Lumi ships the first two in English only and the third in English
+and German); they need <code>nn</code> and <code>nb</code> texts in <code>content/h5p-tekstar</code>. With the two of <code>v11.0.20</code> that
+makes five.</li>
+<li>Version 11 places a learner&#39;s stored state in the player page by its sub-content ID; 10.0.4 places it by
+its position in the list. Our storage returns the main state first
+(<code>apps/server/src/h5p/storage/PrismaContentUserDataStorage.ts</code>), which is the place 10.0.4 gives it.
+Version 11 puts only a state whose sub-content ID is a small whole number in the page; any other ID, such
+as the UUIDs H5P gives pieces inside an activity, is left out and fetched when the content asks for it.
+Resuming a piece inside an activity is therefore a thing to test in the upgrade.</li>
+<li>The service builds Lumi&#39;s <code>PackageExporter</code> itself (<code>apps/server/src/h5p/permissionCheckedExporter.ts</code>),
+so the upgrade must also check that class&#39;s constructor and the private field the service replaces.</li>
+</ul>
+</li>
+<li><strong>The owner&#39;s choice (2026-12-23): plan the upgrade now.</strong> It replaces «the versions stay» above for the
+work ahead; until a planned step takes them, the three Lumi packages stay at 10.0.4. The monthly update
+cannot take version 11 by itself: <code>@lumieducation/h5p-server</code> is on its hold list, and it refuses a new
+major version of any package, which covers <code>h5p-redis-lock</code> and <code>h5p-clamav-scanner</code> (those two are not on
+the hold list, though the decision above says «they»). The upgrade is taken in planned steps with the full gate, the Redis client first, each
+with its own plan for the owner&#39;s approval. The advisory repair of D-220 comes before the first of them,
+because the advisory check fails every pull request until it is made.</li>
+<li><strong>Rejected on 2026-12-23:</strong> <em>waiting until 2027-01-20</em>, which the look recommended because version 11 still
+gets new releases often (thirteen on npm in its first three weeks); <em>staying on 10.0.4 and renewing the <code>image-size</code> exceptions.</em></li>
+<li><strong>Consequences.</strong> <code>docs/handoff/lumi-path.md</code> and «Planned next» in PROGRESS.md say that the upgrade is being
+planned. The date that forces the matter is unchanged, 2027-03-27. No new look is scheduled: each upgrade
+step reads Lumi&#39;s newest release when it is planned.</li>
+<li><strong>Test:</strong> documents only; <code>tools/doc-lint/test/handoffFacts.test.mjs</code> and <code>npm run doc:lint</code> hold them.</li>
+</ul>
+</li>
+</ul>
+<h3 id="decisions--d-220--step-106-four-new-advisories-repaired-by-taking-repaired-releases-and-cross-spawns-exceptions-ended-sec-007" tabindex="-1">D-220 · Step 106: four new advisories repaired by taking repaired releases, and cross-spawn&#39;s exceptions ended (SEC-007)</h3>
+<ul>
+<li><p><strong>Context:</strong> on 2026-12-22 the daily advisory run on <code>main</code> failed, and on 2026-12-23 <code>npm run check:audit</code>
+named four advisories rated high that nobody had reviewed. Every pull request fails the check until they are
+handled. All four are in packages no manifest of ours names; they arrive through another package:</p>
+<ul>
+<li>GHSA-6746-99mh-37fc in <code>axios</code> 1.20.0, through <code>@lumieducation/h5p-server</code> 10.0.4, which asks for <code>^1.4.0</code>.
+When another fault has already altered JavaScript&#39;s shared base object, tidying up after a request sent
+through axios&#39;s <code>fetch</code> adapter raises an error nobody catches. Lumi creates its client when the editor is
+built; the service has switched the H5P Hub off, and no path was found on which it sends a request through
+it.</li>
+<li>GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr in <code>domutils</code> 4.0.2, through our own pin <code>htmlparser2</code> 12.0.0,
+which asks for <code>^4.0.2</code>. Two functions over a built document tree (<code>removeSubsets</code>, <code>getFeed</code>) take far too
+long or return far too much for unusual documents. The service uses only htmlparser2&#39;s <code>Parser</code>, which
+builds no tree (<code>markupDepth.ts</code>, <code>richText.ts</code>, and <code>sanitize-html</code>), and calls neither function. npm lists
+four more advisories rated moderate for the same versions; the check stops only on high and critical.</li>
+<li>GHSA-f763-mv98-7rv9 in <code>mysql2</code> 3.24.4, which <code>prisma</code> 7.10.1 names exactly. The driver&#39;s escaping of text
+does not hold for a MySQL server in one non-default mode. Prisma&#39;s command-line tool is in the image for
+<code>prisma migrate deploy</code> (D-110) and loads <code>mysql2</code> only for Prisma Studio with a MySQL address; the service
+uses PostgreSQL.</li>
+</ul>
+<p>None of the four can be reached in the service as it stands. A repaired release older than the 7-day wait
+(D-163) exists for each, so nothing has to be accepted as a risk. <code>npm run deps:apply</code> (D-215) takes only
+packages a manifest names and refuses these, so the step does by hand what that command does.</p>
+</li>
+<li><p><strong>Decision (SEC-007):</strong> take the repaired releases, the smallest change that ends each advisory.</p>
+<ul>
+<li><strong><code>axios</code> 1.22.0</strong> (published 2026-12-02) and <strong><code>domutils</code> 4.1.1</strong> (2026-12-03), in the lock file only. Both
+are inside the range their parent asks for, so no manifest changes: npm writes the lock file by installing
+the exact version in <code>apps/server</code> with <code>--package-lock-only</code> and uninstalling it again, the way D-203
+records. <code>proxy-from-env</code> leaves the lock file, because axios 1.22.0 carries that code itself.</li>
+<li><strong><code>mysql2</code> 3.26.1</strong> (2026-12-03) by an exact <code>overrides</code> entry in the root <code>package.json</code>, beside <code>effect</code>
+(D-145) and <code>underscore</code> (D-030). Prisma 7.10.1 is the newest 7.x and names 3.24.4 exactly, so no refresh of
+the lock file can reach a repaired version. 3.26.1 is the version Prisma names in Prisma 8.0.1. With it
+<code>sql-escaper</code> moves from 1.5.2 to 1.10.5 (2026-12-12) and <code>named-placeholders</code> leaves. <strong>Remove the override
+when the installed Prisma names <code>mysql2</code> 3.25.0 or later itself.</strong></li>
+<li><strong><code>cross-spawn</code> 7.1.2</strong> (2026-11-29), in the lock file only, and the three exceptions of D-178, D-203 and
+D-207 deleted. They would have ended on 2027-01-31; both parents ask for <code>^7.0.6</code>; and neither the monthly
+update nor Dependabot&#39;s open pull requests take a package no manifest names.</li>
+<li><strong>An age limit on every refresh:</strong> <code>--before=2026-12-16T00:00:00.000Z</code>, so a package that comes along is at
+least 7 days old too, and <code>--ignore-scripts</code>, so nothing a package brings is run while the lock file is
+written.</li>
+<li><strong>The rule, as the dependency check&#39;s README now states it:</strong> a repair inside the range the parent asks for
+is taken in the lock file; outside it, by an exact <code>overrides</code> entry; an exception only when no repaired
+version that is at least 7 days old can be used. The README lists the three overrides and when each is
+removed: <code>effect</code> (D-145) and <code>mysql2</code> when Prisma&#39;s packages name a repaired version themselves, and <code>underscore</code>
+(D-030, which names no condition) when <code>jsonpath</code> names 1.13.8 or later or is no longer installed.</li>
+</ul>
+</li>
+<li><p><strong>Rejected:</strong></p>
+<ul>
+<li><em>Prisma 8.0.1,</em> which names a repaired <code>mysql2</code>: a new major version, published on 2026-12-22, with a
+different command file and no stable version 8 of <code>@prisma/client</code> yet. It is taken only by a planned step.</li>
+<li><em><code>axios</code> 1.23.0</em> (2026-12-22): inside the wait.</li>
+<li><em><code>domutils</code> 4.1.2:</em> its code is 4.1.1&#39;s; it only asks for a newer <code>dom-serializer</code>, which would bring a
+further copy of <code>entities</code> (version 9) into the production set.</li>
+<li><em>Dated exceptions.</em> Each would be true, since nothing reaches the faults, but the rule keeps an exception
+for a fault with no usable repair.</li>
+<li><em><code>overrides</code> for <code>axios</code>, <code>domutils</code> and <code>cross-spawn</code>:</em> not needed inside the parent&#39;s range (D-203), and a
+pin nothing reminds anyone to remove.</li>
+<li><em>Leaving it to January&#39;s monthly update:</em> that update takes only packages a manifest names, and every pull
+request would fail until then.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li><code>npm run check:audit</code> reports no unreviewed advisory. The two <code>image-size</code> exceptions are the only ones left
+(to 2027-03-27, D-030 and D-148); the date 2027-01-31 no longer forces anything.</li>
+<li>Five packages move (the four named and <code>sql-escaper</code>) and two leave: the lock file holds 957 registry
+packages, where it held 959.</li>
+<li>Code the server loads changes (axios&#39;s Node build through Lumi&#39;s client; domutils through htmlparser2), so
+the step gets the full gate (D-147). No test sends a request through axios or uses <code>mysql2</code>: the tests show
+that the packages install, that the server starts, that text is read and cleaned as before, and that
+Prisma&#39;s tool validates, generates and migrates.</li>
+<li>An override stays until someone removes it, and no check asks for its reason. The removal condition above is
+repeated in the dependency check&#39;s README and in «Planned next» of PROGRESS.md; the monthly update&#39;s README,
+where whoever raises Prisma reads, points to the first.</li>
+<li>The hand-off index, the meeting brief, <code>docs/handoff/lumi-path.md</code>, row 14 of
+<code>docs/assurance/compared-with-h5p.md</code>, the package counts of the risk analysis and the threat model, and
+risk R-11 follow.</li>
+</ul>
+</li>
+<li><p><strong>Test:</strong> <code>npm run check:audit</code>, which failed with four unreviewed advisories before the change, passes;
+<code>npm run check:pins</code>, <code>check:lockfile</code>, <code>check:licences</code> and <code>npm run sbom -- --check</code> pass; <code>npm ls mysql2</code>
+reports the override. The tests of the code that uses the packages&#39; parents pass (the text checks, the editor
+and Hub tests, the database-role tests), and <code>tools/doc-lint/test/handoffFacts.test.mjs</code> holds the hand-off
+papers&#39; figures.</p>
+</li>
 </ul>
 
 </section>
@@ -20029,7 +20202,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
 <tr>
-<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; in its pull request)</td></tr>
+<td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; merged as #87. After that look the owner chose to plan the upgrade, D-219&#39;s amendment)</td></tr>
+<tr>
+<td>AR</td><td>Advisories in packages that arrive through other packages, repaired by taking the repaired release (step 106): <code>axios</code> and <code>domutils</code> refreshed in the lock file, <code>mysql2</code> pinned by an override because Prisma names an older version exactly, and <code>cross-spawn</code> refreshed so that its three exceptions end; the rule for such a repair written into the dependency check&#39;s README</td><td>01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a></td><td>✅ Done (2026-12-23; D-220; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20114,8 +20289,8 @@ step runs the whole web and package suites. (<code>docs/assurance/test-environme
 commit with the newest controls has passed the whole gate: step 103, D-217.)</li>
 <li><em>Done, step 94 (#78, merged on 2026-12-10):</em> eight source files have names that say what they do
 (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.</li>
-<li><em>Seen in step 85, proposed for a later step:</em> <code>cross-spawn</code> 7.1.1 or later, which arrives after the D-163
-wait, ends all three of its exceptions (D-178, D-203, D-207).</li>
+<li><em>Seen in step 85 and done in step 106:</em> <code>cross-spawn</code> 7.1.2 is taken and its three exceptions are deleted
+(D-220).</li>
 </ul>
 </li>
 <li><strong>The review of 2026-12-10 and its repairs (asked for by the owner on 2026-12-03; row RV):</strong><ul>
@@ -20194,17 +20369,26 @@ risk table&#39;s row ROS-04 name the commit to deploy as one on <code>main</code
 its three scripts in the page&#39;s head, so they run before the page is drawn and its four controls work from
 the moment they show. A press made while the rest of the page is still arriving is held and carried out when
 it has arrived. Nothing looks different; on a slow network the picker shows a moment later than before.</li>
-<li><strong>Step 105 (D-219; in its pull request, documents only):</strong> a study of Lumi&#39;s <code>h5p-server</code> 11 (11.0.10 is the
-newest) and of the H5P Core tag the weekly facts report. The owner&#39;s choice of 2026-12-16: the versions stay, and
-a new look after one week.<ul>
-<li><em>Next, on 2026-12-23:</em> read what Lumi has published since 11.0.10 (npm, the change log, <code>SECURITY.md</code>) and put
-the choice to the owner again: plan the upgrade, wait until a named date, or stay and renew the <code>image-size</code>
-exceptions, which end on 2027-03-27.</li>
-<li><em>If the upgrade is planned,</em> by D-219&#39;s estimate two to four steps with the full gate: the Redis client from 4
-to 6 first (sign-in sessions, rate limits and jobs use it); then the three Lumi packages with the
-virus-scanner client, the cache, the 17 H5P texts, the list of core files and the guard tests; then the
-workarounds version 11 makes unnecessary. Still to test first: whether the offline install of the 120
-libraries passes version 11&#39;s new check of library dependencies (Branching Scenario).</li>
+<li><strong>Step 105 (D-219; merged as #87, documents only):</strong> a study of Lumi&#39;s <code>h5p-server</code> 11 and of the H5P Core tag
+the weekly facts report. The owner&#39;s choice of 2026-12-16: the versions stay, and a new look after one week.<ul>
+<li><em>The look of 2026-12-23 (D-219&#39;s amendment):</em> five more releases on npm when it was read, 11.0.15 the
+newest, and 11.0.20 later the same morning; the flaw
+in uploaded files is still not removed, and it still breaks the same four things in our code (the Redis
+client, the virus-scanner client, the cache and 17 H5P texts). <strong>The owner chose to plan the upgrade,</strong> with
+the advisory repair of step 106 first.</li>
+<li><em>The upgrade, next:</em> by D-219&#39;s estimate two to four steps with the full gate, each with its own plan for
+the owner&#39;s approval: the Redis client from 4 to 6 first (sign-in sessions, rate limits and jobs use it);
+then the three Lumi packages with the virus-scanner client, the cache, the 17 H5P texts and five new
+messages, the list of core files and the guard tests; then the workarounds version 11 makes unnecessary.
+Each plan reads Lumi&#39;s newest release first. Still to test before the Lumi packages are taken: whether the
+offline install of the 120 libraries passes version 11&#39;s new check of library dependencies (Branching
+Scenario); whether H5P&#39;s editor ever sends, or a stored activity holds, a list item with content and no
+named content type, which version 11 refuses to save and 10.0.4 keeps as it is; and whether a learner still
+resumes a piece inside an activity (D-219&#39;s amendment). The comment at
+<code>apps/server/src/h5p/semantics/SubContentPolicy.ts:103</code> says Lumi removes such entries, which holds only
+outside a list; the step that takes the Lumi packages rewrites that check and its comment.</li>
+<li><em>Seen in the look, a small candidate for the owner:</em> compare our checks of an imported package with the
+input checks Lumi added in version 11 (to the tag <code>v11.0.20</code>), one by one, and write a test for each case.</li>
 <li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
 because <code>tools/factory/upstreamPins.mjs</code> reads a <code>moodle-</code> tag as a Core release. The tag changes two PHP
 files and nothing a browser loads. The step would make the line say so, or leave platform tags out.</li>
@@ -20217,6 +20401,18 @@ by moving the pin without a review.</li>
 package list before it installs <code>poppler-utils</code>, and once failed in its first minute because a package
 source of the runner itself (Microsoft&#39;s) answered 403. One re-run passed. The step would refresh the list
 without that source; it changes a workflow, so it takes the full gate.</li>
+</ul>
+</li>
+<li><strong>Step 106 (D-220; in its pull request, the full gate):</strong> the four advisories that turned the daily check red
+on 2026-12-22 are repaired by taking repaired releases: <code>axios</code> 1.22.0 and <code>domutils</code> 4.1.1 in the lock file,
+<code>mysql2</code> 3.26.1 by an override, and <code>cross-spawn</code> 7.1.2 with its three exceptions deleted. The only exceptions
+left are the two for <code>image-size</code>, to 2027-03-27.<ul>
+<li><em>To remember:</em> <strong>remove the <code>mysql2</code> override from the root <code>package.json</code> when the installed Prisma names
+<code>mysql2</code> 3.25.0 or later itself</strong> (D-220). No check asks for it.</li>
+<li><em>Not taken, for a planned step if wanted:</em> Prisma 8 (a new major version, 8.0.1 of 2026-12-22).</li>
+<li><em>To remember too:</em> the dependency check&#39;s README now lists all three overrides and when each is removed.</li>
+<li><em>After the merge:</em> see that the next daily «Advisories» run on <code>main</code> is green; then the plan for step 107,
+the first step of the upgrade.</li>
 </ul>
 </li>
 <li><strong>Seen in step 80, not checked here:</strong> Firefox may draw an activity card&#39;s focus ring around the whole card (the
@@ -21089,7 +21285,8 @@ integration, and QuestionSet&#39;s retry, Q20), and drafts for clamscan and ltij
 (one to H5P Group, one to Lumi) are held outside the public repository for the
 owner to send privately (D-112&#39;s amendment). Nothing is filed; <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/lumi-path.md" rel="noopener" class="ext">lumi-path.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> has
 the three choices before 2027-03-27 (since D-219 two: Lumi released version 11, so the release request
-and the backport draft are not to be filed)</li>
+and the backport draft are not to be filed; since D-219&#39;s amendment of 2026-12-23 the upgrade is being
+planned)</li>
 <li><span class="task">✓ Done:</span> Problem reporting for the pilot (owner decision 2026-10-24): a short tester guide in Nynorsk in <code>docs/</code> and
 GitHub issue templates in <code>.github/ISSUE_TEMPLATE/</code> (a fault; an accessibility barrier) asking for the steps,
 what was expected and what happened, device, browser, assistive technology and zoom, the activity type or
@@ -21369,11 +21566,11 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-08</td><td><code>image-size</code> (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Medium</td><td>Only reachable through authenticated uploads; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing in S2; <code>check:audit</code> fails at expiry</td></tr>
 <tr>
-<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (11.0.10, 2026-12-10). Version 11 does not remove CVE-2025-7062, and it needs changes in our Redis client, virus-scanner client, cache and H5P texts before it can be taken (D-219)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the upgrade is held for planned steps with the full gate, and the owner looks again on 2026-12-23 (D-219); the choice before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
+<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our Redis client, virus-scanner client, cache and H5P texts before it can be taken (D-219)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the owner chose on 2026-12-23 to plan the upgrade, as steps with the full gate, the Redis client first (D-219&#39;s amendment); what must be done before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
-<td>R-11</td><td><code>cross-spawn</code> 7.0.6 (via eslint and prisma) has a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three accepted until 2027-01-31 (D-178, D-203, D-207)</td><td>Low</td><td>Low</td><td>No code here hands it an outside argument, and everything runs on Linux; Dependabot&#39;s 7.1.x is taken once settled, before the date</td></tr>
+<td>R-11</td><td><strong>Settled 2026-12-23 (D-220):</strong> <code>cross-spawn</code> 7.1.2 is taken and the three exceptions are deleted. Before that: <code>cross-spawn</code> 7.0.6 (via eslint and prisma) had a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three were accepted until 2027-01-31 (D-178, D-203, D-207)</td><td>Low</td><td>Low</td><td>No code here handed it an outside argument, and everything runs on Linux; the repaired release was taken in step 106</td></tr>
 </tbody></table></div>
 <h3 id="progress--session-log" tabindex="-1">Session log</h3>
 <p>Append one entry per session: date, session, what was done, gate output, and any decisions added.</p>
@@ -29287,6 +29484,164 @@ $ npx vitest run &lt;the four tests that name the changed documents or files: co
                                                      4 files, 138 tests passed
 $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/accessibilityDocs.a11y.test.ts
                                                      1 file, 3 tests passed</code></pre>
+</li>
+<li><p><strong>2026-12-23 · Step 106 (D-220; SEC-007): four new advisories repaired by taking repaired releases, and
+<code>cross-spawn</code>&#39;s three exceptions ended; the owner&#39;s choice to plan the h5p-server upgrade recorded</strong> — a
+full-gate step in a pull request of its own, as the owner&#39;s plan of the same day says.</p>
+<ul>
+<li><p><strong>GitHub&#39;s result for the last pull request (#87, step 105):</strong> green for the head <code>68d3614</code> at the first
+attempt: all ten checks passed (CI run 49939549979 with «Session gate» and its five parts, Docker run
+49939550075, CodeQL run 49939545257). The owner merged it on 2026-12-17 as <code>f3d14ce</code>, and <code>main</code>&#39;s own runs
+on that merge passed (CI 50010885389, Docker 50010885381, CodeQL).</p>
+</li>
+<li><p><strong>The look of 2026-12-23 (D-219&#39;s amendment).</strong> Two readers and a checker read what Lumi has published since
+11.0.10: five more releases on npm, 11.0.15 the newest when it was read (11.0.20 came while the amendment was
+written, and its one source commit is described there). The flaw in uploaded files is still not
+removed, the same four things in our code break, and three points are new for the upgrade&#39;s plan: a saved
+list item that holds content and names no content type is now refused, where 10.0.4 keeps it as it is;
+three new messages have no Nynorsk or Bokmål text; and fewer stored states are put in the player page. The owner was asked again and chose <strong>to plan the upgrade now</strong>, with this repair first.</p>
+</li>
+<li><p><strong>The fault.</strong> The daily «Advisories» run on <code>main</code> failed on 2026-12-22 (run 51050321170), and here on
+2026-12-23 <code>npm run check:audit</code> named four advisories nobody had reviewed: one in <code>mysql2</code> (through
+Prisma&#39;s command-line tool), one in <code>axios</code> (through Lumi&#39;s server library) and two in <code>domutils</code> (through
+the HTML reader that checks authors&#39; text). No path in the service reaches any of them (D-220 says why for
+each). But every new pull request fails its «checks» part until the list is clean, the upgrade&#39;s steps
+included.</p>
+</li>
+<li><p><strong>What changed.</strong> A repaired release of each package is older than seven days, so nothing is accepted as a
+risk:</p>
+<ul>
+<li><code>axios</code> 1.20.0 → 1.22.0 and <code>domutils</code> 4.0.2 → 4.1.1, in the lock file only (they are inside the ranges
+their parents ask for; D-203&#39;s pair of commands);</li>
+<li><code>mysql2</code> 3.24.4 → 3.26.1 by an exact <code>overrides</code> entry in the root <code>package.json</code>, because Prisma 7.10.1
+names 3.24.4 exactly; <code>sql-escaper</code> follows it (1.5.2 → 1.10.5);</li>
+<li><code>cross-spawn</code> 7.0.6 → 7.1.2, and its three exceptions deleted from
+<code>tools/dependency-check/audit-exceptions.json</code>, 39 days before they would have ended;</li>
+<li>two packages are no longer needed and leave the lock file (<code>proxy-from-env</code>, <code>named-placeholders</code>): 957
+registry packages where there were 959, and 443 in a production install where there were 445.</li>
+</ul>
+<p>Every command ran with npm&#39;s age limit at 2026-12-16 and without install scripts, one package at a time, and
+the lock file&#39;s difference was read after each: nothing else moved. A second refresh, with and without the
+age limit, changes nothing. The same four changes had first been tried in a throw-away copy outside the
+repository, and the two lock files are identical.</p>
+</li>
+<li><p><strong>Not taken:</strong> Prisma 8.0.1 (a new major version, one day old), <code>axios</code> 1.23.0 (one day old), <code>domutils</code>
+4.1.2 (the same code as 4.1.1, but it brings a further copy of another package).</p>
+</li>
+<li><p><strong>The published changes were read before they were taken (D-147).</strong> Four readers, one per package named above (the reader of <code>mysql2</code> also read <code>sql-escaper</code>), compared the files
+npm publishes for the old and the new version. None found anything that speaks against taking it:
+no install script, no new network call, no changed publisher; the files the server loads from <code>axios</code>
+(<code>dist/node/axios.cjs</code>) and <code>domutils</code> (<code>dist/</code>) were read in full.</p>
+</li>
+<li><p><strong>Tests first.</strong> The failing evidence is the advisory check itself: red with four advisories on today&#39;s
+code (kept from before the change), green after. No new test is written: the check that failed is the test.</p>
+</li>
+<li><p><strong>No browser test is added or changed, and no page looks different,</strong> so the three-ways rule and the
+screenshots do not apply.</p>
+</li>
+<li><p><strong>Honest limits.</strong> No test sends a real request through <code>axios</code> (the service has the H5P Hub switched off)
+and none uses <code>mysql2</code> (the service uses PostgreSQL). The tests show that everything still installs, builds,
+starts, validates the schema, migrates, and checks authors&#39; text as before.</p>
+</li>
+<li><p><strong>Reviews.</strong> Code that runs changed, so all three were held, by read-only helpers that saw repository
+files, the public registry and Lumi&#39;s public repository only.</p>
+<ul>
+<li><em>Code review:</em> the lock file&#39;s difference is exactly the seven entries named, every changed entry agrees
+with the registry (dependencies, engines, licence, address, checksum), nothing still asks for the two
+packages that left, and the override reaches the one place <code>mysql2</code> is installed. Four points on the
+papers and the test, all acted on: with one package left on the exception list, no case of
+<code>handoffFacts.test.mjs</code> showed any more that each exception is judged on its own, so a case with two
+made-up entries is added (shown to fail against a rule that is content when any one exception is named);
+the README&#39;s new rule now has its own section, names the 7-day wait and the two npm options, and lists the
+three overrides with the condition that removes each.</li>
+<li><em>Security review:</em> no finding in the change. Addresses and checksums equal the registry&#39;s; every release
+is older than the age limit; no install script; the same maintainers as before, and provenance where the
+old version had it; the new versions are outside all seven advisory ranges; <code>npm audit</code> for the production
+set lists <code>image-size</code> as the only high one, with its exceptions; and the three claims that nothing
+reaches the faults hold against the code (only <code>Parser</code> is used; <code>mysql2</code> is loaded only by Prisma Studio
+for a MySQL address; Lumi&#39;s client sends nothing with the Hub switched off). One point for the record:
+this entry did not say who read <code>sql-escaper</code>&#39;s published change; it now does.</li>
+<li><em>Independent second read</em> (facts against the sources; what else had become untrue; a first-time reader&#39;s
+view): 28 points, all acted on. The ones that mattered:<ul>
+<li>the amendment said 10.0.4 removes a list item that holds content and names no content type. It keeps
+it, as our own test of Lumi&#39;s behaviour shows, so such an item can be stored today, and the upgrade
+must look for stored ones too;</li>
+<li>version 11 puts only some stored learner states in the player page: one more thing to test;</li>
+<li>only <code>h5p-server</code> is on the monthly update&#39;s hold list; the two other Lumi packages are kept from
+version 11 by the rule against major versions (D-219&#39;s first text said all three);</li>
+<li>«a release most days» was more than npm shows; the count is now given;</li>
+<li>the Lumi page still read as if nothing were chosen, and several pages said «until a choice is made»
+where the choice is made and the work is what remains; several other papers still said «held»;</li>
+<li>the pages disagreed on the day the check starts to fail: it is the day after 2027-03-27.</li>
+</ul>
+</li>
+<li><em>The corrections read once more</em> by two helpers: eleven further points, all acted on. Lumi published
+11.0.20 while the papers were written, so its one source commit is described in the amendment and the
+hand-off pages no longer carry a release count that ages; the override table named the wrong parent for
+<code>effect</code> (<code>@prisma/config</code>, not <code>prisma</code>); and CLAUDE.md §5 and spec 01 still said «held».</li>
+</ul>
+</li>
+<li><p><strong>Seen on the way, for the upgrade&#39;s plan:</strong> the comment at
+<code>apps/server/src/h5p/semantics/SubContentPolicy.ts:103</code> says Lumi removes an entry with no named type, which
+holds only outside a list. No code is changed for it here; «Planned next» names it.</p>
+</li>
+<li><p><strong>Documents:</strong> D-220 and the amendment under D-219; <code>tools/dependency-check/README.md</code> (a new section on
+repairing an advisory in a package that arrives through another, with the three overrides) and one paragraph
+in <code>tools/dependency-update/README.md</code>; <code>docs/handoff/lumi-path.md</code> rewritten in place (decided, not yet
+done; the chosen way and the fallback), the hand-off index (D-001…D-220; one date, not two; the overrides)
+and the meeting brief (item 6); <code>docs/assurance/</code>: row 14 of <code>compared-with-h5p.md</code> (two accepted
+advisories, not five), ROS-22, ROS-24 and three lines of <code>ros-analyse.md</code>, T-34 and T-90 of
+<code>threat-model.md</code>, the Lumi row of <code>architecture.md</code>, and the regenerated package list <code>sbom.cdx.json</code>;
+spec 01 §1 (one row); two pages in <code>docs/upstream/</code>; one bullet in CLAUDE.md §5; this file: row AR, row HV
+(«merged as #87»), «Planned next», risks R-09 and R-11 and the S6 checklist&#39;s note; the pointer record and the
+spec site regenerated (<code>docs/TRACEABILITY.md</code>, the history allowance and the accessibility report are
+unchanged). No DPIA residual changes.</p>
+</li>
+<li><p><strong>Check: the full gate, the half that runs here (D-216).</strong> Code the server loads changed, so the step gets
+the full gate (D-147). Here: the build, the quick and dependency checks, the five small test projects
+whole, the server tests of the code that uses the packages, the mock live test and the whole accessibility
+suite. The whole server suite, the whole end-to-end suite and the Docker smoke are GitHub&#39;s. This session&#39;s
+machine was new, so the local services were started and the H5P client files and content types fetched
+first. Two commands outside the gate were tried and cannot pass on this machine: <code>npm run seed:libraries</code>
+(the seed packages are not in the repository, and this machine has no copy) and <code>npm run clamd:check</code> (a
+deployment check that needs a running scanner). <code>seedLibraries.int.test.ts</code> passes.</p>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 106, Session log"><code>$ npm run check:audit      (before the change)       exit 1: 4 unreviewed advisories (domutils ×2, axios, mysql2)
+$ npm ci                                             exit 0
+$ npm run sbom                                       443 npm packages (5 of them our workspaces), 12 H5P components
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             957 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             453 production packages, all GPL-3.0-compatible
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm ls mysql2 --all                                prisma@7.10.1 └── mysql2@3.26.1 overridden
+$ npx prisma validate &amp;&amp; npm run db:generate &amp;&amp; npm run db:migrate
+                                                     the schemas are valid; no pending migrations to apply
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts (unchanged)
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3782 tests passed
+$ npx vitest run &lt;30 server test files: the text checks, the editor and Hub tests, the tests that pin Lumi's
+    behaviour, the exporter and permission guard, the database-role tests, the operations CLIs&gt;
+                                                     30 files passed; 337 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (34 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>
 
