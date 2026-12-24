@@ -31,7 +31,7 @@ Would you consider publishing a release from `master`?
 
 ### Environment
 
-- `@lumieducation/h5p-server` 10.0.4 with `h5p-clamav-scanner` and `h5p-redis-lock` 10.0.4, on Node.js 24 and Express 5 with our own routes on `H5PAjaxEndpoint` (we do not use
+- `@lumieducation/h5p-server` 10.0.4 with `h5p-clamav-scanner` 10.0.4, on Node.js 24 and Express 5 with our own routes on `H5PAjaxEndpoint` (we do not use
   `h5p-express`).
 - H5P Core `h5p-php-library` tag 1.28.0 (commit 2aeb0b83) and the editor client at
   `h5p-editor-php-library` commit ab2daa18, the commit `master`'s own setup uses.

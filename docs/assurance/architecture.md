@@ -88,7 +88,7 @@ Runtime dependencies are pinned to exact versions, and `npm run check:pins` chec
 `tools/dependency-check/checkPins.mjs`). `npm run check:lockfile` holds the lock file to the npm registry and SHA-512
 checksums and the install scripts to the reviewed list, and `npm run check:workflows` holds the workflows to
 commits and digests (D-145). The SBOM ([sbom.cdx.json](sbom.cdx.json)) lists the npm production packages
-(439, our five workspaces among them), H5P core and editor, the ten root content types and three container images
+(437, our five workspaces among them), H5P core and editor, the ten root content types and three container images
 (the `ubuntu` and `node` base images, and the local stack's `clamav`). It does **not** list the Ubuntu packages or
 the Chromium build in the image, nor the other 110 H5P libraries in the manifest (`tools/sbom/README.md`, «What the
 file does not list»).
@@ -99,17 +99,17 @@ file does not list»).
 | Node.js | 24; the image copies it from `node:24-bookworm-slim` by digest `sha256:873f586f3794…` (v24.22.3, D-167) | Runtime; engines `>=24.0.0 <25` | `deploy/Dockerfile:22,25-29`; `package.json` `engines`; `docs/DECISIONS.md:3709-3713, 7749-7753` |
 | tsx | 4.23.15 | Runs the server's TypeScript directly; there is no compile step | `deploy/Dockerfile:141`; `apps/server/package.json` |
 | Express | 5.3.0 | HTTP routing; `X-Powered-By` off | `apps/server/package.json`; `src/server/createApp.ts:159` |
-| Next.js, React | `next` 16.4.6, `react`/`react-dom` 19.3.1 | Web app, in the server process (`WEB_APP=prod`); image optimiser off | `apps/web/package.json`; `apps/web/next.config.mjs:23-24`; D-068, D-135 |
-| Lumi H5P engine | `@lumieducation/h5p-server` 10.0.4, plus `h5p-clamav-scanner`, `h5p-redis-lock` 10.0.4. **CVE-2025-7062 is unpatched in 10.0.4.** Lumi's version 11, released in December 2026, is taken only by planned steps; the Redis client it needs is in place (D-219, D-221) | H5P player, editor and storage | `apps/server/package.json`; CLAUDE.md §1; D-003; D-219 |
+| Next.js, React | `next` 16.5.0, `react`/`react-dom` 19.3.1 | Web app, in the server process (`WEB_APP=prod`); image optimiser off | `apps/web/package.json`; `apps/web/next.config.mjs:23-24`; D-068, D-135 |
+| Lumi H5P engine | `@lumieducation/h5p-server` 10.0.4, plus `h5p-clamav-scanner` 10.0.4. The lock Lumi takes around a library install is the service's own class, not Lumi's lock package (`src/h5p/storage/RedisLeaseLock.ts`, D-222). **CVE-2025-7062 is unpatched in 10.0.4.** Lumi's version 11, released in December 2026, is taken only by planned steps; the Redis client it needs is in place (D-219, D-221) | H5P player, editor and storage | `apps/server/package.json`; CLAUDE.md §1; D-003; D-219 |
 | H5P core (client files) | Tag `1.28.0`, commit `2aeb0b83fa60…`, every file hash-checked | Player JavaScript and CSS | `tools/h5p-core/fetchCoreClients.sh:23-26`; D-027 |
 | H5P editor (client files) | Commit `ab2daa18bd61…` (there is no 1.28 release), every file hash-checked | Editor JavaScript and CSS | `tools/h5p-core/fetchCoreClients.sh:28-30`; D-022 |
 | Ten content types | Pinned commits; see section 10 | The authorable activity types | `tools/h5p-libraries/libraries.manifest.json`; D-078 |
-| H5P core API version | `{ major: 1, minor: 28 }`; Hub endpoints on `hub-api.h5p.org`; usage statistics and Content Hub off | Engine configuration | `src/h5p/H5pConfigFactory.ts:24-30,114-116` |
+| H5P core API version | `{ major: 1, minor: 28 }`; Hub endpoints on `hub-api.h5p.org`; usage statistics and Content Hub off | Engine configuration | `src/h5p/H5pConfigFactory.ts:26-32,123-125` |
 | ltijs | 7.0.7. Its `mongoose`, `mongodb` and `ioredis` are installed and loaded but never connected | LTI 1.3 launch, Deep Linking, NRPS | `apps/server/package.json`; `src/lti/LtiProviderFactory.ts:1-20`; D-050 |
 | openid-client | 6.9.1 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
 | Prisma, pg | `@prisma/client`, `@prisma/adapter-pg`, `prisma` 7.10.1; `pg` 8.23.1 | Database access and migrations | `apps/server/package.json`; `package-lock.json` |
 | Other server packages | `redis` 6.4.0 (protocol version 2, D-221), `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1184.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, S3, clamd client, logs, validation | `apps/server/package.json` |
-| playwright-core and Chromium | `playwright-core` 1.65.2; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3703-3704`; D-096, D-149 |
+| playwright-core and Chromium | `playwright-core` 1.65.2; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3730-3731`; D-096, D-149 |
 | tini, fonts, Chromium's system libraries | From Ubuntu's archive at build time, **versions not pinned** | PID 1; æ, ø and å in the PDF | `deploy/Dockerfile:107-112,140` |
 | Seccomp profile | Docker Engine 29.9.2's default profile (SHA-256 `785b24292643…`) with one rule added (D-144); the file's SHA-256 is `42127de905b5…` | Lets Chromium keep its sandbox as non-root | `deploy/seccomp/README.md`; `tools/deploy-check/seccompRules.mjs` |
 | Browser-side scripts | H5P core and content-type JavaScript, and our theme scripts including the xAPI bridge | Run in users' browsers, served from the app origin | `packages/hvl-h5p-theme/`; D-102; `src/http/h5pPageCsp.ts:91` |
@@ -117,7 +117,7 @@ file does not list»).
 | Redis | 7. The app stack and CI by the same digest (D-145); the root compose file by tag. Must run with `maxmemory-policy noeviction`. **HVL's server: (IT to fill in)** | Sessions, caches, locks, leases, rate limits | `deploy/compose.app.yml:87`; `docker-compose.yml:27`; `.github/workflows/ci.yml:61`; `apps/server/.env.example:36-39` |
 | Object storage | Any S3-compatible store in the EEA. Local and CI use the moto emulator 5.1.16. **Which store: (IT to fill in)** | Content files and temporary uploads | `src/config/storageResidency.ts:28-45`; `deploy/compose.app.yml:94`; D-023 |
 | ClamAV (clamd) | Local stack and CI: `clamav/clamav:1.4` by digest (ClamAV 1.4.6); CI runs it twice, once without the alert settings, to show that uploads are then refused. **HVL's clamd: (IT to fill in)** | Scans every upload before it is stored (`SEC-006`), once its alert settings are proven | `deploy/compose.app.yml:101-116`; `.github/workflows/ci.yml:70-71,82-83`; `docs/ops/clamav.md` |
-| Reverse proxy | **(IT to fill in)** | TLS, compression, request ID, access log | `docs/ops/runbook.md:26,346-350` |
+| Reverse proxy | **(IT to fill in)** | TLS, compression, request ID, access log | `docs/ops/runbook.md:26,384-388` |
 
 ## 4. Trust boundaries
 
@@ -127,7 +127,7 @@ file does not list»).
 | TB2 | **Canvas frame (cross-site)** | Canvas shows the tool in an iframe of another site; the browser posts the launch to `/lti/login` and `/lti/launch` | ltijs checks the launch token's signature against Canvas's JWKS, its audience and its nonce (used once). The last step of a launch is taken only from our own page (D-141). We check the deployment ID and the platform's active flag, which ltijs does not. The portal cookie is `SameSite=Lax`, so it is not sent in the frame: the ltik is kept in page memory and sent as a bearer token; a query ltik is accepted only on the two H5P addresses in `LTIK_QUERY_PATHS` and on the pages a launch lands on (`/app/play`, `/lti/play`, `/lti/edit`, `/lti/deeplink`), and there only when the browser came from our own pages, or, from a browser that sends no fetch metadata, within ten minutes of the launch (D-130); on `/app/play` the LTI router checks it before the web app sees it. LTI pages may be framed only by `CANVAS_ORIGINS`; `/lti/play` and `/lti/edit` may also be framed by the app's own `/app/play` page. An LTI launch never grants `admin` | `src/lti/LtiProviderFactory.ts:38-42`; `src/lti/platforms/LtiDeploymentGuard.ts`; `src/auth/requestPrincipal.ts:34-38`; `src/lti/landingLtik.ts:5-18`; `src/lti/play/appLaunchRoutes.ts:1-10`; `src/lti/http/ltiPageHeaders.ts:1-20`; `src/lti/LtiRoleMapper.ts:9`; D-050, D-051, D-058; `apps/server/e2e/ltiIframe.e2e.test.ts` (a launch with third-party cookies blocked) |
 | TB3 | **Feide** | The browser is redirected to Feide to log in; the server exchanges the code and reads the user's groups | Authorization Code with PKCE `S256`, `state` and `nonce`; the ID token's `iss`, `aud`, `nonce`, `exp` and signature (Feide's JWKS) are checked; the client secret is sent by POST and never logged. Login fails if the Groups API fails | `src/auth/feide/FeideClient.ts:1-16,70-84,102-106`; `src/auth/feide/feideGroups.ts:44`; `AUTH-001`; D-054 |
 | TB4 | **App host and files host** | Uploaded files that authors put into activities | One process, told apart by `Host`. A files-host request meets a files-only router before any session, LTI, API or web code; that router reads no cookie, ltik or `Authorization` header and sets no cookie. It serves a file only for `GET`/`HEAD` with a signed grant of the path's own kind (the player's files, the editor's files, an author's fresh uploads), answers CORS preflights (`OPTIONS`) on those paths, and answers 404 to everything else; every answer gets `CSP: sandbox; default-src 'none'; …` and `nosniff`. The app host serves no uploaded file: it answers 404 on those paths whatever the grant. **Limits:** `files.<host>` is the same *site* as the app (a separate registrable domain would isolate more, HVL's choice, Q5) | `src/http/filesOriginRouter.ts:1-31`; `src/config/filesOrigin.ts:1-20`; `src/security/ContentFileHeaders.ts:76`; `src/h5p/createH5pRuntime.ts:13-17`; `src/http/createH5pRouter.ts:56-63`; `SEC-004`; D-012, D-045, D-110, D-153 |
-| TB5 | **Reverse proxy to app** | All inbound traffic, in plain HTTP behind the proxy | The app trusts `X-Forwarded-*` only from `TRUST_PROXY` proxies (0–5, usually 1); it writes the number at every start and warns when production trusts none (`src/server/proxyTrustWarning.ts`, D-153). The proxy must terminate TLS for both names, set `X-Forwarded-Host` itself, pass `Host` on, and **leave the query string out of its access log**, because a few routes accept `?ltik=` | `src/server/createApp.ts:160-161`; `apps/server/.env.example:112-116`; `docs/ops/runbook.md:346-359`; DPIA input R26 |
+| TB5 | **Reverse proxy to app** | All inbound traffic, in plain HTTP behind the proxy | The app trusts `X-Forwarded-*` only from `TRUST_PROXY` proxies (0–5, usually 1); it writes the number at every start and warns when production trusts none (`src/server/proxyTrustWarning.ts`, D-153). The proxy must terminate TLS for both names, set `X-Forwarded-Host` itself, pass `Host` on, and **leave the query string out of its access log**, because a few routes accept `?ltik=` | `src/server/createApp.ts:160-161`; `apps/server/.env.example:112-116`; `docs/ops/runbook.md:384-397`; DPIA input R26 |
 | TB6 | **App to internal services** | SQL, Redis commands, S3 objects, uploads to clamd | In production the server refuses to start unless PostgreSQL uses `sslmode` `require`/`verify-ca`/`verify-full`, Redis uses `rediss://`, S3 uses https in an EEA region or on an allowed domain, and clamd is reached over TLS (unless on the loopback). The database has three roles; the app's role cannot change the schema or rewrite audit rows | `src/config/connectionEncryption.ts:8-11,48-59`; `src/config/storageResidency.ts:1-45`; `src/config/malwareScanConfig.ts:1-17`; `docs/ops/database-roles.md`; `DATA-004`, `DATA-010`; D-109 |
 | TB7 | **App to Canvas services (outbound)** | Client-credentials token requests, scores (AGS), roster reads (NRPS) | AGS tokens are requested with a JWT signed by the tool's own key. Our AGS client never follows a redirect; NRPS roster reads go through ltijs's own HTTP client, whose redirect handling this document has not checked. A line item or roster URL must be on an origin in `CANVAS_ORIGINS` or the platform's own, over https in production, checked when the launch records it and again before each send | `src/grades/AgsAccessTokens.ts:1-20,148-149`; `src/grades/AgsScoreClient.ts:18,128-131`; `src/grades/lineItemUrlPolicy.ts:1-15`; `src/server/main.ts:138-147`; D-104 |
 | TB8 | **App to Chromium (inside the container)** | HTML of the mappe for printing | Each export runs in a fresh context with JavaScript off, `offline: true`, and every request aborted. Chromium keeps its own sandbox through the seccomp profile and `CAP_SYS_CHROOT` | `src/learningDesign/mappe/pdf/PdfRenderer.ts:105,118-119`; `docs/ops/docker.md:73-81`; D-096 |
@@ -145,7 +145,7 @@ and scanner start checks apply. Ports for HVL's services are **(IT to fill in)**
 | N2 | In | Users' browsers | Proxy, then app: files host (`FILES_BASE_URL`) | HTTPS 443, same app port | Every uploaded file (the player's, the editor's, fresh uploads), each with a signed grant of its own kind (D-153) | Yes | `src/http/filesOriginRouter.ts`; `apps/server/.env.example:100-106` |
 | N3 | In | Browser in the Canvas frame, sent by Canvas | `/lti/login`, `/lti/launch` | HTTPS 443 (form posts) | LTI 1.3 login and launch | Yes (HVL's test Canvas) | `src/lti/LtiProviderFactory.ts:38-42`; `docs/reference/canvas-lti13-developer-key.json:4-5` |
 | N4 | In | Canvas servers | `/lti/keys` | HTTPS 443 | Canvas reads the tool's public keys (the developer key's `public_jwk_url`) | Yes | `docs/reference/canvas-lti13-developer-key.json:6`; `src/lti/LtiProviderFactory.ts:41` |
-| N5 | In | HVL monitoring | `GET /healthz` | HTTP or HTTPS | Health check: 200 or 503 with the failing service; no login | Yes | `src/server/healthRoutes.ts:1-17`; `docs/ops/runbook.md:233-238` |
+| N5 | In | HVL monitoring | `GET /healthz` | HTTP or HTTPS | Health check: 200 or 503 with the failing service; no login | Yes | `src/server/healthRoutes.ts:1-17`; `docs/ops/runbook.md:271-276` |
 | N6 | Out | App | PostgreSQL | TCP, port in `DATABASE_URL` (5432 locally); TLS required in production | All relational data | Yes | `src/config/connectionEncryption.ts:8-11`; `apps/server/.env.example:29-34` |
 | N7 | Out | App | Redis | TCP, port in `REDIS_URL` (6379 locally); `rediss://` required in production | Sessions, caches, locks, leases | Yes | `src/config/connectionEncryption.ts:54-55`; `apps/server/.env.example:36-41` |
 | N8 | Out | App | S3-compatible store (`S3_ENDPOINT`, or AWS S3 in `S3_REGION`) | HTTPS 443; EEA allow-list; the SDK's own endpoint variables refused | Content files and temporary uploads | Yes | `src/config/storageResidency.ts:1-51`; `apps/server/.env.example:43-70` |
@@ -155,7 +155,7 @@ and scanner start checks apply. Ports for HVL's services are **(IT to fill in)**
 | N12 | Browser | Users' browsers | Feide | HTTPS 443 | Login and logout pages (the app allows Feide as a form target) | Yes | `src/server/createApp.ts:174`; `src/auth/feide/feideLoginRoutes.ts` |
 | N13 | Out | App (ltijs) | Canvas platform JWKS (`LTI_PLATFORMS[].jwksUrl`) | HTTPS 443 | Check launch-token signatures; cached 5 minutes in Redis and fetched at most once a minute (D-141) | Yes | `src/lti/platforms/syncLtiPlatforms.ts:38`; `docs/reference/canvas-platform-values.md:30`; `docs/privacy/DATA-INVENTORY.md` (Redis keys) |
 | N14 | Out | App | Canvas token endpoint (`LTI_PLATFORMS[].tokenEndpoint`) | HTTPS 443 | Client-credentials tokens for AGS (our client, which follows no redirect) and NRPS (ltijs's client on our request handler: the platforms' own origins, no redirect, 10 seconds; D-141) | Yes, to test grades and insight counts | `src/grades/AgsAccessTokens.ts:1-20`; `docs/reference/canvas-platform-values.md:31` |
-| N15 | Out | App (grade worker, every 15 s) | Canvas AGS line items on the institution's Canvas domain | HTTPS 443 | Send formative scores; retried for 24 h | Yes, if graded placements are tested | `src/grades/AgsScoreClient.ts`; `src/grades/GradeSyncWorker.ts:28`; `docs/ops/runbook.md:267-268` |
+| N15 | Out | App (grade worker, every 15 s) | Canvas AGS line items on the institution's Canvas domain | HTTPS 443 | Send formative scores; retried for 24 h | Yes, if graded placements are tested | `src/grades/AgsScoreClient.ts`; `src/grades/GradeSyncWorker.ts:28`; `docs/ops/runbook.md:305-306` |
 | N16 | Out | App | Canvas NRPS roster URL from the launch | HTTPS 443 | Count a course's active learners (pages of 50, 60 s limit); only the count is stored | Yes | `src/lti/nrps/nrpsRosterRead.ts:1-31`; `apps/server/.env.example:179-183` |
 | N17 | Browser | Author's browser | Canvas's Deep Linking return URL | HTTPS 443 (form post) | Hand the chosen activity back to Canvas | Yes | D-061 |
 | N18 | Browser | Learners' browsers | HVL's Panopto site and `developers.panopto.com` (one file) | HTTPS 443 | Outside video, **only** when a Panopto site is in `EXTERNAL_MEDIA_ORIGINS`. YouTube must never be listed, because it loads its own scripts and tracks viewers (D-070); the code does not refuse it, so this is a configuration rule | No (off by default) | `src/http/h5pPageCsp.ts:47-51`; `apps/server/.env.example:132-139`; D-070 |
@@ -168,7 +168,7 @@ and scanner start checks apply. Ports for HVL's services are **(IT to fill in)**
   (`src/h5p/offlineContentTypeCache.ts:1-18`; `src/h5p/HvlH5PEditor.ts:72,190-193`; D-041).
 - **Vendor telemetry.** Off for Next.js and Prisma (`NEXT_TELEMETRY_DISABLED=1`, `CHECKPOINT_DISABLE=1`;
   `deploy/Dockerfile:30-32`; `src/web/nextWebApp.ts:56`). H5P usage statistics are off
-  (`src/h5p/H5pConfigFactory.ts:114-116`).
+  (`src/h5p/H5pConfigFactory.ts:123-125`).
 - **MongoDB.** ltijs's database drivers are loaded but never connected (D-050).
 - **Anything from Chromium.** The PDF renderer runs offline with every request aborted (TB8).
 - **GitHub.** Not at runtime, and not during the image build either (below).
@@ -197,21 +197,21 @@ database schema (`DATA-001`).
 
 | Store | What it holds | Personal data? | Retention | In the backup? | Evidence |
 |---|---|---|---|---|---|
-| **PostgreSQL 16** | Activities and their settings; staff accounts (display name, keyed hash of the Feide ID); learner data under the pseudonym `learnerKey` (xAPI statements, saved progress, grade jobs); LTI records; audit tables; *k*-suppressed insight snapshots | **Yes.** Staff personal data; pseudonymous learner data; launch ID-token claims (an allowlist that **includes the raw Canvas `sub` in clear**) for 24 h; beyond 24 h the raw `sub` is kept only **encrypted**, in grade jobs; LTI tool private keys encrypted | Learner rows: yearly purge, default 31 August. Encrypted `sub`: 30 days after the job stops. LTI ID tokens 24 h, nonces 10 min. Audit: 2 years, then deleted by a database function the server runs every hour (D-157). Staff accounts: until deleted by hand (DPIA input R28) | Yes: `pg_dump`, daily, kept 30 days | `docs/privacy/DATA-INVENTORY.md`; `src/grades/GradeSubjectCleanupJob.ts:25-27`; `docs/ops/runbook.md:177-202`; D-052, D-107 |
-| **Redis 7** | Portal sessions, login transactions, public-key caches, locks, job leases, rate-limit counters, courses' learner counts | **Yes, by reference:** user IDs and `learnerKey` in sessions; the session's Feide ID token only encrypted. Session keys are a SHA-256 of the cookie value | Sessions: logout, 2 h idle or 12 h total. Counters 1–10 min. Learner counts 30 days | **No.** Losing it logs everyone out | `docs/privacy/DATA-INVENTORY.md:377-426`; `src/auth/session/SessionStore.ts:35-45`; `docs/ops/runbook.md:23` |
-| **S3 content bucket** (`S3_CONTENT_BUCKET`) | The media files of activities: images, video, audio, documents | **Can be:** an upload can hold personal data (a photo, a document); the app does not classify it | With the activity | Yes: every object, under its SHA-256 | `docs/privacy/DATA-INVENTORY.md:101-113`; DPIA input R38; `docs/ops/runbook.md:179-183` |
-| **S3 temporary bucket** (`S3_TEMPORARY_BUCKET`) | Editor uploads not yet saved | Can be, as above | A 1-day lifecycle rule that **HVL sets** | No | `apps/server/.env.example:68-70`; `docs/ops/runbook.md:24,181` |
-| **H5P library volume** (`H5P_LIBRARY_DIR`) | Installed H5P libraries (code), shared by all nodes | No | Until replaced | No: the seed step installs them again from the bundle | `apps/server/.env.example:80-82`; `deploy/compose.app.yml:138-146,162-163`; `docs/ops/runbook.md:181-183` |
+| **PostgreSQL 16** | Activities and their settings; staff accounts (display name, keyed hash of the Feide ID); learner data under the pseudonym `learnerKey` (xAPI statements, saved progress, grade jobs); LTI records; audit tables; *k*-suppressed insight snapshots | **Yes.** Staff personal data; pseudonymous learner data; launch ID-token claims (an allowlist that **includes the raw Canvas `sub` in clear**) for 24 h; beyond 24 h the raw `sub` is kept only **encrypted**, in grade jobs; LTI tool private keys encrypted | Learner rows: yearly purge, default 31 August. Encrypted `sub`: 30 days after the job stops. LTI ID tokens 24 h, nonces 10 min. Audit: 2 years, then deleted by a database function the server runs every hour (D-157). Staff accounts: until deleted by hand (DPIA input R28) | Yes: `pg_dump`, daily, kept 30 days | `docs/privacy/DATA-INVENTORY.md`; `src/grades/GradeSubjectCleanupJob.ts:25-27`; `docs/ops/runbook.md:215-240`; D-052, D-107 |
+| **Redis 7** | Portal sessions, login transactions, public-key caches, locks, job leases, rate-limit counters, courses' learner counts | **Yes, by reference:** user IDs and `learnerKey` in sessions; the session's Feide ID token only encrypted. Session keys are a SHA-256 of the cookie value | Sessions: logout, 2 h idle or 12 h total. Counters 1–10 min. Learner counts 30 days | **No.** Losing it logs everyone out | `docs/privacy/DATA-INVENTORY.md:377-425`; `src/auth/session/SessionStore.ts:35-45`; `docs/ops/runbook.md:23` |
+| **S3 content bucket** (`S3_CONTENT_BUCKET`) | The media files of activities: images, video, audio, documents | **Can be:** an upload can hold personal data (a photo, a document); the app does not classify it | With the activity | Yes: every object, under its SHA-256 | `docs/privacy/DATA-INVENTORY.md:101-113`; DPIA input R38; `docs/ops/runbook.md:217-221` |
+| **S3 temporary bucket** (`S3_TEMPORARY_BUCKET`) | Editor uploads not yet saved | Can be, as above | A 1-day lifecycle rule that **HVL sets** | No | `apps/server/.env.example:68-70`; `docs/ops/runbook.md:24,219` |
+| **H5P library volume** (`H5P_LIBRARY_DIR`) | Installed H5P libraries (code), shared by all nodes | No | Until replaced | No: the seed step installs them again from the bundle | `apps/server/.env.example:80-82`; `deploy/compose.app.yml:138-146,162-163`; `docs/ops/runbook.md:219-221` |
 | **Container `/tmp`** (tmpfs, 512 MB in the local stack) | One upload at a time per request, in a fresh folder, while it is checked and scanned | Can be | Removed when the request ends | No | `src/http/multipartUpload.ts:12,98-99`; `deploy/compose.app.yml:68-71` |
-| **Logs** (stdout to HVL's log store) | One request line per request (route pattern, status, time, request ID) and event lines | Not by design: redaction by key name, no paths, queries, user IDs or IP addresses. Names typed into free text cannot be detected | 30 days, in HVL's log store **(IT to fill in)** | HVL's choice | `src/logging/logger.ts:1-17`; `src/http/requestLog.ts:1-27`; `docs/privacy/DATA-INVENTORY.md:428-449`; `DATA-009` |
-| **Backups** (`npm run ops:backup`) | The database dump, every content object, `MANIFEST.json` and `SHA256SUMS` | **Yes:** everything in PostgreSQL and the content bucket | 30 days; an encrypted copy off the server, in the EEA **(IT to fill in: tool and place)** | — | `docs/ops/runbook.md:177-202`; `tools/ops/README.md`; `NFR-002` |
+| **Logs** (stdout to HVL's log store) | One request line per request (route pattern, status, time, request ID) and event lines | Not by design: redaction by key name, no paths, queries, user IDs or IP addresses. Names typed into free text cannot be detected | 30 days, in HVL's log store **(IT to fill in)** | HVL's choice | `src/logging/logger.ts:1-17`; `src/http/requestLog.ts:1-27`; `docs/privacy/DATA-INVENTORY.md:427-448`; `DATA-009` |
+| **Backups** (`npm run ops:backup`) | The database dump, every content object, `MANIFEST.json` and `SHA256SUMS` | **Yes:** everything in PostgreSQL and the content bucket | 30 days; an encrypted copy off the server, in the EEA **(IT to fill in: tool and place)** | — | `docs/ops/runbook.md:215-240`; `tools/ops/README.md`; `NFR-002` |
 | **Outside the app** | The proxy's access log; clamd's log; Canvas's gradebook (scores the app sends) | Can be | **(IT to fill in)** | — | DPIA input R26, R38; `src/grades/AgsScoreClient.ts` |
 
 The backup tools are **not in the image** (`tools/` is excluded by `deploy/Dockerfile.dockerignore`); they run from a
 repository checkout with Node 24 and PostgreSQL 16's client tools (`docs/ops/runbook.md:32`; `tools/ops/README.md`).
 The repository does not set up encryption at rest for the database, Redis or S3: the deployment checklist asks for
 the provider's facts on it, and the runbook asks for encrypted backup copies (`docs/ops/database-roles.md:125-127`;
-`docs/ops/runbook.md:28,184`). Whether and how HVL encrypts these stores: **(IT to fill in)**.
+`docs/ops/runbook.md:28,222`). Whether and how HVL encrypts these stores: **(IT to fill in)**.
 
 ## 7. Secrets and keys
 
@@ -219,25 +219,25 @@ Names only; no value appears in this pack. Each variable marked `Secret: yes` in
 in a secret store, never in the image, a compose file or a log (`docs/ops/runbook.md:27`). In production, and in any other mode off a local address (D-133), the server
 refuses a key that decodes to readable text, has fewer than 16 distinct byte values, or is used in two places; the
 runbook asks that every key be made with `openssl rand -base64 32` (`src/config/keyStrengthRules.ts:11-16`;
-`docs/ops/runbook.md:129-130`).
+`docs/ops/runbook.md:167-168`).
 The image holds no secret (`docs/ops/docker.md:27`; `deploy/Dockerfile.dockerignore` excludes `.env` files and `.git`).
 
 | Name | Purpose | Where kept | Rotation | Evidence |
 |---|---|---|---|---|
-| `DATABASE_URL` (holds the `hvli_app` password) | The server's database role | Secret store **(IT to fill in)** | `ALTER ROLE … PASSWORD`, update the store, restart | `apps/server/.env.example:29-34`; `docs/ops/runbook.md:139` |
+| `DATABASE_URL` (holds the `hvli_app` password) | The server's database role | Secret store **(IT to fill in)** | `ALTER ROLE … PASSWORD`, update the store, restart | `apps/server/.env.example:29-34`; `docs/ops/runbook.md:177` |
 | Migration URL (`hvli_migrator`) | Migrations and grants, in the migrate step only | CI/CD secret | As above | `apps/server/.env.example:31-32`; `docs/ops/database-roles.md:17` |
 | `hvli_analytics` password | The read-only analytics role | **To define** | As above | `docs/ops/database-roles.md:19,41` |
-| `REDIS_URL` (holds a password, if any) | Redis | Secret store | Change at Redis and in the store together, restart | `apps/server/.env.example:36-41`; `docs/ops/runbook.md:141` |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The server's storage user | Secret store | New key, restart, revoke the old one | `apps/server/.env.example:51-57`; `docs/ops/runbook.md:140` |
-| `FEIDE_CLIENT_SECRET` | Feide client authentication (`FEIDE_CLIENT_ID` is not secret) | Secret store | New secret in Feide's customer portal, restart, revoke the old one | `apps/server/.env.example:189-195`; `docs/ops/runbook.md:138` |
-| `PSEUDONYM_SECRETS` | HMAC key for learner pseudonyms, one per academic year | Secret store | Never changed during its year; add next year's before 1 August; **destroy** the ended year's after its purge (a manual step, DPIA input R15) | `apps/server/.env.example:88-93`; `docs/ops/runbook.md:137`; D-107 |
+| `REDIS_URL` (holds a password, if any) | Redis | Secret store | Change at Redis and in the store together, restart | `apps/server/.env.example:36-41`; `docs/ops/runbook.md:179` |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The server's storage user | Secret store | New key, restart, revoke the old one | `apps/server/.env.example:51-57`; `docs/ops/runbook.md:178` |
+| `FEIDE_CLIENT_SECRET` | Feide client authentication (`FEIDE_CLIENT_ID` is not secret) | Secret store | New secret in Feide's customer portal, restart, revoke the old one | `apps/server/.env.example:189-195`; `docs/ops/runbook.md:176` |
+| `PSEUDONYM_SECRETS` | HMAC key for learner pseudonyms, one per academic year | Secret store | Never changed during its year; add next year's before 1 August; **destroy** the ended year's after its purge (a manual step, DPIA input R15) | `apps/server/.env.example:88-93`; `docs/ops/runbook.md:175`; D-107 |
 | `IDENTITY_HASH_KEYS` | Keyed hashes of identities and login IP addresses | Secret store | Three steps; remove the old key at least 13 months after step 2 | `apps/server/.env.example:216-224`; D-055 |
 | `DATA_ENCRYPTION_KEYS` | AES-256-GCM at rest: LTI tool private keys, LTI access tokens, the session's Feide ID token, grade jobs' Canvas `sub` | Secret store | Three steps; remove the old key at least 31 days after step 2 | `apps/server/.env.example:226-234`; D-056 |
 | `URL_SIGNING_KEYS` | Signed file and upload URLs (valid 12–13 h) | Secret store | Three steps; remove the old key at least 13 h 5 min after step 2 | `apps/server/.env.example:236-242`; D-058 |
-| LTI tool key pair, one per Canvas platform | Signs Deep Linking responses and AGS client assertions | Made by the server; stored **encrypted in PostgreSQL**; re-encrypted at start-up | Replacing the pair is **not automated: to define**. A suspected leak is an incident | `docs/ops/runbook.md:143-144`; `src/server/main.ts:152-154` |
+| LTI tool key pair, one per Canvas platform | Signs Deep Linking responses and AGS client assertions | Made by the server; stored **encrypted in PostgreSQL**; re-encrypted at start-up | Replacing the pair is **not automated: to define**. A suspected leak is an incident | `docs/ops/runbook.md:181-182`; `src/server/main.ts:152-154` |
 | TLS certificates for the app and files hosts | HTTPS | Reverse proxy **(IT to fill in)** | **(IT to fill in)** | `docs/ops/runbook.md:25` |
 | clamd TLS proxy certificate; a private CA through `NODE_EXTRA_CA_CERTS` | TLS to clamd | **(IT to fill in)** | **(IT to fill in)** | `docs/ops/clamav.md:67-70` |
-| Backup encryption key (for example restic's) | The off-server backup copy | **(IT to fill in)** | **(IT to fill in)** | `docs/ops/runbook.md:184-186,201` |
+| Backup encryption key (for example restic's) | The off-server backup copy | **(IT to fill in)** | **(IT to fill in)** | `docs/ops/runbook.md:222-224,239` |
 | Local only: `HVLI_DB_PASSWORD`, `HVLI_S3_ACCESS_KEY_ID`, `HVLI_S3_SECRET_ACCESS_KEY` | The local stack; never production | The environment; the smoke test makes random throwaway values | — | `deploy/compose.app.yml:14-15,38-51` |
 | Build only: BuildKit secret `proxy_ca` | The development sandbox's proxy CA; never enters a layer; not used in CI | — | — | `deploy/Dockerfile:13-14,46-48` |
 
@@ -261,7 +261,7 @@ repository checks that it does **(IT to fill in)**.
 | Static checks | `tools/deploy-check` refuses privileged or unconfined services, host namespaces, unpinned images and any added capability but the app's one | `tools/deploy-check/deployRules.mjs:1-19` |
 | Start-up signal | The server logs `PDF export availability` with a reason code; without a working sandbox the PDF export answers 503 and the Markdown export still works | `src/learningDesign/mappe/pdf/pdfAvailability.ts:128-129`; `docs/ops/docker.md:89-104` |
 
-**What IT must check** (Q5, `PROGRESS.md:1223`):
+**What IT must check** (Q5, `PROGRESS.md:1250`):
 
 - **Does HVL's runtime allow a custom seccomp profile and `CAP_SYS_CHROOT`?** OpenShift's `restricted-v2` allows
   neither. If not, the PDF export needs a renderer container of its own (`docs/ops/docker.md:89-92`) **(IT to fill
@@ -269,7 +269,7 @@ repository checks that it does **(IT to fill in)**.
 - **The image is not byte-reproducible.** Ubuntu packages (Chromium's libraries, fonts, `tini`) are not version-pinned,
   and Chromium's version and SHA-256 are printed by the smoke test, not compared with a pinned value
   (`deploy/Dockerfile:107-112`; `deploy/smoke/smokeChecks.sh:147-150`). Two earlier builds show it: the same Chromium
-  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1750`) and
+  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1777`) and
   `85918a99…1a95` on GitHub's runner (logs of jobs 127722905949 and 127736690022).
 - **No image is published or signed.** No workflow pushes, signs or attests an image (searched `.github/` and
   `deploy/`; Q33). GitHub Actions are named by commit, with the version as a comment, and the gate's service images
@@ -278,18 +278,18 @@ repository checks that it does **(IT to fill in)**.
   ([run 42165369079](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369079)) was cancelled by the next
   push, and [run 42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745) (on `3eeea8d`) and
   [run 42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045) (on `8d4eaf0`) passed. They
-  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:993-994,1742-1750`), without the
+  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:1020-1021,1769-1777`), without the
   sandbox's proxy extras (the logs say `sandbox extras: off`): among them EICAR refused by clamd, the files origin's
   headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow runs on `main` too and has passed there
   ([run 42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) on `38b1743`,
   [run 42266303382](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303382) on `43c6673`); it builds an
   image only to test it.
-- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1743`) and 1 994 MB when built
+- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1770`) and 1 994 MB when built
   on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not record why they differ. A build needs
-  about 8 GB free disk at its peak (`docs/ops/docker.md:191-193`; the sandbox run's disk line, `PROGRESS.md:1750`).
+  about 8 GB free disk at its peak (`docs/ops/docker.md:191-193`; the sandbox run's disk line, `PROGRESS.md:1777`).
   clamd needs about 1 GB of memory (`docs/ops/clamav.md:205`).
 - **Never run the root `docker-compose.yml` on a server**: its PostgreSQL has a fixed development password and its
-  Redis has none (`docs/ops/runbook.md:281-285`).
+  Redis has none (`docs/ops/runbook.md:319-323`).
 
 ## 9. Logging and monitoring
 
@@ -307,15 +307,15 @@ repository checks that it does **(IT to fill in)**.
 - **Health.** `GET /healthz` answers 200, or 503 with `failing: ["database"]` or `["redis"]`, each checked within 2 s.
   **It does not check S3 or clamd** (`src/server/healthRoutes.ts:1-17`; `src/server/createApp.ts:165`).
 - **Alerts the runbook names.** Every `error` line; `retention purge` lines that are not `done`; the start-up warning
-  about pseudonym secrets of purged years; API p95 against 300 ms; the 5xx rate (`docs/ops/runbook.md:240-255`).
+  about pseudonym secrets of purged years; API p95 against 300 ms; the 5xx rate (`docs/ops/runbook.md:278-293`).
 - **Outside the app.** The proxy's access log must leave out the query string (R26). Production does not start
   with `DEBUG` or `NODE_DEBUG` set, and a fault nothing handled is one `fatal` line of the logger
   (`src/config/debugOutput.ts`; `src/server/processFaults.ts`; D-133). Log store, retention (30 days asked) and
   monitoring tool: **(IT to fill in)**.
 - **Load.** Measured only as a smoke test with 20 learners on one 4-CPU machine with every service on it (page-ready
   p95 1 506 ms, API p95 22 ms, 0 % failures). The 200-learner test that sizes a node has **not been run**; it is HVL's
-  to run on a production-like node (`docs/ops/runbook.md:288-317`; `NFR-001`). The app sends about 1.5 MiB per
-  empty-cache visit uncompressed, so the proxy must compress (`docs/ops/runbook.md:320-322`).
+  to run on a production-like node (`docs/ops/runbook.md:326-355`; `NFR-001`). The app sends about 1.5 MiB per
+  empty-cache visit uncompressed, so the proxy must compress (`docs/ops/runbook.md:358-360`).
 
 ## 10. H5P content-type supply chain (short)
 
@@ -345,7 +345,7 @@ H5P content types are JavaScript that runs in every learner's browser, so how th
    and that a new version goes through a manifest change whose diff a person reviews, CI, staging and then
    production with the same image digest. Hub installs are refused in code, but an `admin`'s package import can
    still install libraries (with an audit row, after the same scan), so "not by hand" is a procedure, not a technical
-   block (`deploy/compose.app.yml:138-146`; `docs/ops/runbook.md:58-74`; `H5P-003`, `H5P-011`; D-041).
+   block (`deploy/compose.app.yml:138-146`; `docs/ops/runbook.md:95-111`; `H5P-003`, `H5P-011`; D-041).
 
 The ten roots (CLAUDE.md §1; `tools/h5p-libraries/resolveManifest.mjs:32-44`):
 
@@ -382,7 +382,7 @@ HVL facts this document needs **(IT to fill in)**:
   its TLS proxy.
 - The reverse proxy, the secret store, the log store, monitoring and the backup target.
 - Where the image is built and stored, and whether it should be signed.
-- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1217-1221`).
+- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1244-1248`).
 - Who at HVL is the system owner, who owns the test install, and who maintains the service (Q31; D-116).
 
 Known technical gaps from the repository, for the [threat model](threat-model.md) and the

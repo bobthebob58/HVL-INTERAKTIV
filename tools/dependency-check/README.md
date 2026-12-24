@@ -51,17 +51,15 @@ The overrides today, and when each is removed (check after every update of the p
 | `effect` 3.22.4 | `@prisma/config`, which `prisma` brings, names 3.20.0 exactly (D-145) | the installed `@prisma/config` names `effect` 3.22.1 or later itself (`npm view @prisma/config@<version> dependencies.effect`) |
 | `mysql2` 3.26.1 | `prisma` names 3.24.4 exactly (D-220) | the installed `prisma` names `mysql2` 3.25.0 or later itself (`npm view prisma@<version> dependencies.mysql2`) |
 | `underscore` 1.13.8 | `jsonpath` names 1.13.6 exactly (D-030) | `jsonpath` names 1.13.8 or later, or is no longer installed |
-| `redis` 6.4.0 | `@lumieducation/h5p-redis-lock` 10.0.4 states the peer range `^4.7.0`, so npm would install a second, unused client beside the one `apps/server` pins (D-221) | the installed `@lumieducation/h5p-redis-lock` asks for `redis` 6 itself (`npm view @lumieducation/h5p-redis-lock@<version> peerDependencies.redis`) |
 
 To remove an override: delete the entry from the root `package.json`, refresh the lock file with
 `npm install --package-lock-only --ignore-scripts`, then run `npm ci`, `npm run sbom`, the checks above and
-`npm ls <name>`, which must show one version without «invalid». The `redis` entry goes in the same step that
-raises `@lumieducation/h5p-redis-lock` to version 11; the pin in `apps/server` stays.
+`npm ls <name>`, which must show one version without «invalid».
 
-`redis` is the one override for a package a manifest also names (`apps/server/package.json`). npm installs the
-override and reports nothing when the two differ, so `npm run check:pins` refuses a difference. To take a newer
-`redis`, set the override in the root `package.json` to the new version by hand first, then run
-`npm run deps:apply -- redis@<version>` as for any package: the command writes the pin, refreshes the lock file
+No override today pins a package that a manifest also names. If one is added, npm installs the override and
+reports nothing when the two differ, so `npm run check:pins` refuses a difference. To take a newer version of such
+a package, set the override in the root `package.json` to the new version by hand first, then run
+`npm run deps:apply -- <name>@<version>` as for any package: the command writes the pin, refreshes the lock file
 with the override in force and runs the checks. When the override is forgotten, the command stops at
 `check:pins` with the lock file still on the old version; set the override, refresh the lock file as above and
 run `npm ci`, `npm run sbom` and the checks.

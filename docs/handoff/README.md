@@ -27,7 +27,7 @@ document answer "why is it like this?":
 | Question | Where |
 |---|---|
 | What must the system do? | `docs/specs/00`–`05`, each requirement with an ID such as `LTI-012`, a priority and testable acceptance criteria |
-| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-221. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
+| Why was it built this way? | [docs/DECISIONS.md](../DECISIONS.md), D-001…D-222. Nearly every entry gives the context and the decision; most also give the consequences, some the alternatives weighed, and many carry later amendments |
 | Which code and which tests belong to a requirement? | [docs/TRACEABILITY.md](../TRACEABILITY.md) (generated), and the spec site `docs/site/index.html` (open it in a browser) |
 | How is a package laid out? | The module map in each README: [apps/server](../../apps/server/README.md), [apps/web](../../apps/web/README.md), `packages/*/README.md`, `tools/*/README.md`, [content/README.md](../../content/README.md) |
 | What is open, and what did each check prove? | [PROGRESS.md](../../PROGRESS.md): the open questions Q1–Q40, the risk register (risks `R-01` onwards), and the build's log with every check's output |
@@ -91,14 +91,13 @@ the list of known advisories that `npm run check:audit` accepts until a set date
   your term. Lumi's server library uses `image-size` to read image sizes, and a crafted file makes its parser loop;
   only a signed-in author's upload reaches it, and the check of each file's first bytes refuses those formats first.
   Before then one of two things must be done ([lumi-path.md](lumi-path.md), D-219): the upgrade to Lumi's version
-  11, which does not use `image-size` and is taken as steps with the full gate (the first, the Redis client, is
-  made, D-221), or a renewed exception.
+  11, which does not use `image-size` and is taken as steps with the full gate (two are made: the Redis client at
+  version 6, D-221, and the service's own lock around a library install, D-222), or a renewed exception.
 
 From the day after that date, `npm run check:audit` fails, and with it the gate, until the exception is renewed, or
 the package is updated and the exception removed (the check also fails on an exception that no longer matches an
-advisory). A renewed exception can run 120 days at most (D-145). The root `package.json` also pins four packages
-by `overrides`: three that arrive through others, and the Redis client, which `apps/server` names too (the pin
-check holds those two to the same version). No check says when such a pin can go, so
+advisory). A renewed exception can run 120 days at most (D-145). The root `package.json` also pins three packages
+that arrive through others, by `overrides`. No check says when such a pin can go, so
 [tools/dependency-check/README.md](../../tools/dependency-check/README.md) lists when each is removed. The workflow «Advisories»
 (`.github/workflows/audit.yml`) runs the check every day on `main`, so the failure shows on the Actions tab without a
 push (section 5 says whom GitHub tells).

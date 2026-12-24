@@ -119,7 +119,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     ...(inputs.root ? { root: inputs.root } : {}),
   });
   const storages = {
-    ...createH5pStorage({ env, db, redis, s3: inputs.s3, libraryDir: paths.libraryDir }),
+    ...createH5pStorage({ env, db, redis, s3: inputs.s3, libraryDir: paths.libraryDir, logger }),
     keyValueStorage,
   };
   await keepContentTypeCacheOffline(keyValueStorage);

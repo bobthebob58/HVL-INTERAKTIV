@@ -10964,3 +10964,132 @@ loading of one spec per session are kept.
   that user's rights only (the first test of a password; it holds no setting of ours).
   `tools/dependency-check/test/checkPins.test.mjs` holds the new rule in each of its forms. `npm run check:pins`, `check:lockfile`,
   `check:licences`, `check:audit` and `npm run sbom -- --check` pass, and `npm ls redis` shows one version.
+
+### D-222 · Step 108: the lock around a library install is the service's own, Lumi's lock package is removed, and an install is no longer cut off after ten seconds (H5P-004, NFR-002, SEC-007)
+- **Context:** Lumi's engine takes a lock when it installs or updates an H5P library, so that only one server
+  node writes one library's folder at a time. It asks the lock provider it is handed (`ILockProvider.acquire`)
+  in two places, both in its `LibraryManager`: `install-from-directory:<library>` and, inside that work for a
+  new library, `install-library:<library>`. Only two paths reach them: an admin's import of a package with
+  libraries (`POST …/ajax?action=library-upload`) and the seed command (`npm run seed:libraries`). The service
+  handed Lumi the provider of `@lumieducation/h5p-redis-lock` 10.0.4, which is built on `simple-redis-mutex`
+  2.1.0 (spec 01 §1 says to reuse Lumi's add-ons where possible). A study on 2026-12-23 read both packages and
+  ran the provider against a stand-in for Redis:
+  - **A wait that runs out does not refuse: the work runs without the lock.** The provider recognises a
+    timed-out wait by a message that starts with `Lock could not be acquire for`; the library under it says
+    `Lock "<name>" could not be acquired after <n> millis`. The provider's `catch` has no other branch, so the
+    error is dropped and the work is started. Lumi's own answer for this case, `install-library-lock-timeout`,
+    can never come.
+  - **A Redis command that is refused while the provider asks for the lock is a promise rejection nobody
+    handles.** The service ends its process on one (`apps/server/src/server/processFaults.ts`), so a Redis that
+    goes away while an import waits for a lock stops that node.
+  - **The lock is let go when the limit for the work passes, although the work goes on.** Lumi passes ten
+    seconds (`installLibraryLockMaxOccupationTime`); the key runs out then and the provider frees it, while the
+    files are still being copied. A second import finds the folder there, sees no higher patch version and
+    answers «already installed» for a library that is half copied.
+  - **A release that fails replaces the work's outcome:** a finished install is reported as failed.
+  - It opens a second connection to Redis whose errors go to `console.error`, past the redacting logger; it asks
+    Redis every 5 ms while it waits; and it counts in a key that never runs out.
+  - **What Lumi does with the limit.** The libraries of one package are installed at the same time, so the ten
+    seconds are in practice the limit for the package. When the provider reports that the limit passed, Lumi
+    fails the import and removes the folder the package was unpacked into, while the work that could not be
+    stopped still copies from it; a copy that fails then deletes the library, also one that was installed
+    before the update began. The largest seed package, Branching Scenario, holds 70 libraries; measured in
+    this step on a local disk it installs in 6.6 seconds, and the ten packages together in 19.
+  - All of this is the same in the package's version 11 (read in 11.0.20) and in Lumi's `LibraryManager` 11.
+- **Decision (H5P-004, NFR-002):** the lock provider is a class of the service,
+  `apps/server/src/h5p/storage/RedisLeaseLock.ts`, and the two packages are removed.
+  - **Taking the lock:** `SET <key> <token> NX PX <lease>` on the shared client, asked again every 50 ms. The
+    key is `hvli:h5p:lock:` and Lumi's name; the token is a new random value for each call, so two calls in one
+    process exclude each other as two nodes do. The wait limit Lumi passes (`timeout`, 20 seconds) is a timer of
+    its own: when it passes, the call is refused with an error whose message is `timeout`, the word Lumi's code
+    compares with, **and the work is never started**. An answer that comes after that and gives the lock is
+    answered by giving it back. So is an answer that took longer than three seconds, a renewal interval: the
+    lease runs from the moment Redis set the key, so such a lock may be over before it is first renewed. The
+    caller, still inside its wait, then asks again.
+  - **Redis away:** a `SET` that is refused ends the wait at once with the client's own error, and the work is
+    never started. That is the service's rule for every request that needs Redis (D-144). No rejection is left
+    without a handler, at the wait, at a renewal or at the release.
+  - **Holding it:** the lease is ten seconds and is renewed every three seconds while the work runs, by the
+    renewal the activity write lock already uses (compare the token, then `PEXPIRE`; D-179). A node that stops
+    no longer renews, so its lock runs out within ten seconds, which is less than the wait of the next caller.
+  - **The limit for the work** (`maxOccupationTime`) counts from the moment the lock is got. When it passes,
+    the call is refused with `occupation-time-exceeded`, renewal stops and the lock runs out within a lease: the
+    work cannot be stopped, and work that hangs must not hold a library for ever. One error line says so. When
+    such work ends later, its key is deleted if it is still there. Lumi's two locks are nested, so the outer
+    work ends as soon as the inner call is refused, and the outer key is given back while the copy may still
+    run under the inner one.
+  - **Letting go:** when the work ends, the key is deleted if it still holds this call's token. The call waits
+    at most one second for that answer, and neither a failure nor an answer that the lock was lost replaces the
+    work's value or error; each is one warning line. The work's value and its own error object pass through
+    unchanged.
+  - **The shared part** of the two locks is `apps/server/src/infra/LeaseRenewal.ts`: the two Lua scripts and the
+    renewal timer. `src/content/RenewedLease.ts` keeps what belongs to an activity (the confirmation before a
+    write and its 409). The activity write lock behaves as before.
+  - **The limit for the work is ten minutes, not ten seconds.** `H5pConfigFactory` sets
+    `installLibraryLockMaxOccupationTime` to 600 000 ms; the wait stays Lumi's 20 seconds. Ten seconds for a
+    whole package is short on a shared folder, and what Lumi does when the limit passes does more harm than a
+    slow import. Ten minutes is the ceiling the activity write lock uses for the same reason: far longer than
+    the work takes, and work that hangs frees the library then.
+  - **The packages:** `@lumieducation/h5p-redis-lock` leaves `apps/server/package.json`, and with it
+    `simple-redis-mutex` leaves the lock file. The root `overrides` entry for `redis` (D-221) is removed: only
+    `apps/server` names `redis` then, so its pin alone decides the one installed copy. The rule of
+    `npm run check:pins` for an override that a manifest also names stays, as a rule without a present case.
+- **Amends:** spec 01 §1 (the add-ons row) and H5P-004 (the adapter table and an amendment line); D-221, whose
+  override was to go when Lumi's lock reached version 11; D-219's amendment, whose upgrade now moves two Lumi
+  packages (`h5p-server` and `h5p-clamav-scanner`), not three.
+- **Rejected:**
+  - *Lumi's lock package at version 11:* it has the same faults, and it asks for `h5p-server` 11.
+  - *A report to Lumi and waiting for a repair:* the faults would stay in the service for a time nobody knows.
+    The repository owner chose the service's own lock on 2026-12-23.
+  - *Waiting on through a Redis outage until the wait limit:* the client reconnects within half a second, so a
+    short break would then pass unnoticed; but D-144 fails every request that needs Redis at once, and a lock
+    that waits while it cannot ask would be the one exception.
+  - *Refusing the caller at the limit while keeping the lock until the work ends*, as Lumi's in-memory provider
+    does: with Lumi's nested locks the outer work ends as soon as the inner call is refused, so the outer lock
+    would be freed while the inner work still writes. A long limit that is seldom reached is simpler and true.
+  - *Giving the lock back after a `SET` that was refused:* the client refuses the next command too while it is
+    not connected, so the step could never work; such a key runs out within one lease.
+  - *Fencing tokens:* Lumi's writes to the library folder cannot carry one (D-179 rejected them for the same
+    reason). *A PostgreSQL advisory lock:* it would hold a pooled connection for the whole install (the reason
+    the activity lock is in Redis).
+- **Consequences:**
+  - A second import of one library while the first runs waits up to 20 seconds and is then refused; the admin
+    sees the general error text. A text of its own is a candidate («Planned next» in `PROGRESS.md`).
+  - **Limits that stay.** A lock in one Redis does not hold across a failover to a replica; the same is true of
+    the activity write lock, and HVL's Redis is not chosen. The lock is lost while the work runs when no renewal
+    reaches Redis within a lease of the last one: with renewals three seconds apart, a little over six seconds
+    without Redis can be enough (about three, after a `SET` whose answer took seconds), and more than ten
+    always is. The same holds if the client is closed under it.
+    A warning line for each lock then says that the lock was lost or, with Redis still away when the work ends,
+    that it could not be released. Lumi keeps, on each node, a five-minute memory of which
+    libraries are installed, so a second node can act on old knowledge whatever the lock does. And when one
+    library of a package fails, Lumi removes the unpacked folder while the others are still copied; both are
+    candidates in `PROGRESS.md`.
+  - **At an update of the service:** servers of the version before this step lock under another key
+    (`@simple-redis-mutex:lock-…`), so the two do not exclude each other. No administrator imports a package
+    with libraries from before the new image's seed step until every server runs the new image
+    (`docs/ops/runbook.md` §2 says so). The old counter `@simple-redis-mutex:fencing-tokens` stays in a Redis that ran the
+    old version; it is one integer and may be deleted (`DEL @simple-redis-mutex:fencing-tokens`).
+  - A package the server runs is replaced by code of the service, so the step gets the full gate (D-147).
+- **Test:** `apps/server/test/h5p/storage/` holds the lock's tests, seven files.
+  - *Run on Lumi's package first,* through `createH5pStorage(…).lockProvider`, where they fail: a caller whose
+    wait ran out had its work run; the text `occupation-time-exceeded` returned by the work became an error;
+    the three outage tests failed with 105 rejections without a handler; an admin's import answered 200 while
+    another node held the library's lock; and the limit was ten seconds.
+  - *On the service's lock:* waiting, exclusion on one client and across two, and values and errors passed
+    through (`leaseLockWait.int.test.ts`); Redis away before the call, while a caller waits and when the work
+    ends (`leaseLockOutage.int.test.ts`, through a relay the test cuts); a lease kept through 21 renewals, a
+    stopped node's key that runs out, and another holder's key neither deleted nor extended
+    (`leaseLockRenewal.int.test.ts`); an admin's import refused while another node holds the lock
+    (`leaseLockInstall.int.test.ts`); Lumi's two errors, `install-library-lock-timeout` and
+    `install-library-lock-max-time-exceeded`, through the engine as the server builds it, with the lock's
+    error lines in the server's log (`leaseLockLumiWords.int.test.ts`); and, on a stand-in client with a clock
+    the test moves, each command, each timer and each log line (`redisLeaseLock.test.ts`,
+    `leaseLockTimers.test.ts`).
+  - *A mutation check:* each promise of the class was removed in turn and the tests run (45 changes; the two
+    that no test noticed change nothing a caller can see); the step's entry in `PROGRESS.md` says more.
+  - *From the reviews,* three rounds: the late answer above (a lock whose `SET` was answered after its lease
+    could be over was used); the nested locks' order and the outage of six seconds stated here; tests whose
+    waits were shorter than a slow machine's stall; and the runbook's paragraph for an operator, whose first
+    form said that importing a package again is safe and that the seed step repairs a half-copied library,
+    neither of which holds.

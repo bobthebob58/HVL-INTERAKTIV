@@ -126,8 +126,8 @@ Operational rules:
 - There is no h5p-server 10.1.0. Do not "upgrade" to it. Fixing CVE-2025-7062 is our job (D-003).
 - h5p-server 11 exists (since December 2026). The upgrade is chosen and taken in planned steps; the monthly update
   still HOLDS the package. It does not remove CVE-2025-7062 and breaks our ClamAV and cache clients. Take it only
-  through planned full-gate steps (D-219 and its amendment). The Redis client it needs is in place: `redis` 6,
-  pinned in `apps/server` AND in the root `overrides` until Lumi's lock is 11; raise both together (D-221). The weekly
+  through planned full-gate steps (D-219 and its amendment). The Redis client it needs is in place (`redis` 6,
+  D-221). Lumi's lock package is gone: the lock around a library install is our `RedisLeaseLock` (D-222). The weekly
   facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
 - 10.0.4 vs the new Hub: `local_id` must be ≤ 15 chars (`getLocalIdOverride`), `/v1/sites` returns a non-200 2xx
   (pre-set `uuid`), and Core 1.28 theme CSS is missing from the asset lists (inject it). See spec 01 §1.

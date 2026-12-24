@@ -7,7 +7,8 @@
  * Invariants:
  *   - A paused method runs with its real object as `this`, and returns what the real method returns.
  * Collaborators: none.
- * Tests: used by apps/server/test/content/saveRace.int.test.ts and apps/server/test/content/deleteRace.int.test.ts
+ * Tests: used by apps/server/test/content/saveRace.int.test.ts, apps/server/test/content/deleteRace.int.test.ts and
+ *   the lock tests in apps/server/test/h5p/storage/
  */
 
 /** A step that stops until the test lets it go on, and tells the test when it has stopped. */
