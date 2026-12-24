@@ -11093,3 +11093,161 @@ loading of one spec per session are kept.
     waits were shorter than a slow machine's stall; and the runbook's paragraph for an operator, whose first
     form said that importing a package again is safe and that the seed step repairs a half-copied library,
     neither of which holds.
+
+### D-223 · Step 109: a piece that names no content type is emptied by the fitting, and the virus-scan client answers under both names Lumi's two versions use (SEC-008, H5P-002, SEC-006)
+- **Context:** D-219 and its amendment chose to move to version 11 of Lumi's engine in planned steps. D-221
+  moved the Redis client and D-222 replaced Lumi's lock package. On 2026-12-24 the study for the packages
+  themselves read Lumi's newest release, tried it in a throw-away copy of the repository and found two things
+  that are right on the version the service runs today.
+  - **Lumi's newest release.** npm's newest `@lumieducation/h5p-server` is 11.0.23, published 2026-12-23; the
+    tags after it (to v11.0.25) change no source of `h5p-server` or `h5p-clamav-scanner`. Its one source commit
+    escapes an activity's metadata before the player page is built and makes the data of inline scripts safe
+    in Lumi's default page templates; the commit names two GitHub advisories. The service builds both pages
+    itself and writes their data as inert JSON with its own escaping (`render/scriptJson.ts`), so the template
+    fault is not in its pages, and every save through the service stores metadata as plain text
+    (`lumiTextSanitizer.ts`, D-140). Lumi's `SECURITY.md` now lists only 11.x as supported: D-219's sentence
+    that it lists only 10.0.x no longer holds. Nothing in the release names CVE-2025-7062. Ten of Lumi's error
+    messages have no Nynorsk or Bokmål text (D-219 counted five); none is shown, because the service answers
+    by error ID.
+  - **A piece the walk does not enter.** A piece of sub-content is stored as
+    `{ library: "H5P.Name 1.2", params, subContentId, metadata }`. The walk (`paramsWalker.ts`) goes into a
+    piece's `params` only when `library` is text that reads as a name with a version. A piece without such a
+    name was passed over: its `params` were not fitted, its text was not cleaned and its file values were not
+    checked, on a save, when the editor opens an activity, on an upload and when an activity is played. H5P's
+    editor writes no such piece with content (a type set back to «none» leaves an empty entry), so it comes
+    only from a package made by hand or from a row stored before the fitting. H5P's own server software sets
+    such a piece to nothing (`H5PContentValidator::validateLibrary`) and takes it out of its list. Lumi 10.0.4
+    deletes it when it sits under a key of an object and leaves it when it is an item of a list. H5P's editor
+    shows the content of such a piece where its field offers one type only (a chapter of Interactive Book, a
+    panel of Accordion): it names the piece itself and keeps the `params`. Of H5P's players, Question Set
+    passes over an entry without a name. Column's stops with a script error on one, and so does Interactive
+    Book's on a chapter without a name that holds content (it leaves out only a chapter whose content is
+    empty), and Course Presentation's on an element whose piece has no name: the activity stays blank.
+  - **Version 11 refuses it.** Lumi 11 refuses a save with 400 `missing-library-name` when a piece in a list
+    (an item, or a field of a list's group) of a field that is not optional has `params` with content and no
+    name. The message carries a JSON path only.
+  - **The virus scan.** Lumi's scanner class asks the clamd client it is given for its verdict: 10.0.4 calls
+    `isInfected(path)`, version 11 calls `scanFile(path)`. The service gives it a strict client that offers
+    `isInfected` only (D-110, D-157), so on version 11 every scan would end as «not scanned» and every upload
+    would be refused. In `clamscan` 2.4.0 `scanFile` is another name for `isInfected`.
+  - **The owner's choice (2026-12-24):** two steps. This one, on the version in use; the two Lumi packages
+    from 2026-12-31, when 11.0.23 is seven days old, as the earlier planned steps waited (D-220, D-221).
+- **Decision:**
+  - **A piece the walk cannot enter is emptied by the fitting** (`semantics/unreadablePiece.ts`, called by
+    `semanticsConformance.ts`; amends D-123 and D-124). Such a piece is the value of a library field whose
+    `library` is not text that reads as a name with a version (absent, `null`, empty, another type, a list
+    that holds a name, a name without a version).
+    - *An item of a list* stays in its place, so the items after it keep their positions and learners'
+      stored state still fits: its `params` and its `metadata` become `{}` when they are there and are
+      anything but an empty object, and a `library` value that cannot be read is removed, with every key a
+      piece may not have. An entry without a `library` key whose `params` and `metadata` are absent or empty
+      objects is not changed.
+    - *Under a key of an object* the whole value is removed, as Lumi removes it on a save.
+  - **Where it runs.** With the rest of the fitting: on every save, before Lumi's enforcer; on what the editor
+    is handed when an activity is opened or a package is uploaded; on what the player is handed. A stored row
+    is changed only by its next save.
+  - **What a save still refuses.** The refusals of D-039 and D-123 come before the fitting and are unchanged:
+    a `library` value that is not text, or names a type its field does not offer, is refused with 403, and so
+    is a named piece that sits inside a piece without a name (it is «a `library` value outside any library
+    field»); an unsafe file path is refused with 400 wherever it sits. So on a save only a piece without any
+    `library` key is emptied. The editor's form and the player refuse no sub-content (D-124): there every
+    piece the walk cannot enter is emptied, and the walk reads nothing inside it (the editor's limits on
+    depth and size, which come before the walk, still count it). The walker therefore
+    asks that `params` be an object only of a piece whose name it can read; it refused (400) any piece with a
+    `library` key and other `params` before. One whose `library` cannot be read now meets the 403 above on a
+    save instead; one with a readable name is still refused with 400.
+  - **What an upload still refuses.** A package whose content holds a `library` value that is set and cannot
+    be read is refused with 400 before anything is handed to the editor: by the service's own check for an
+    author (`packageContentCheck.ts`), by Lumi's importer for an administrator. A piece without a `library`
+    key passes both and is emptied. One shape more passes for an administrator: a list that holds one name,
+    which Lumi reads as that name and the walk does not; it is emptied too.
+  - **The scanner client answers under both names.** `strictVerdicts` (`security/malware/clamdClient.ts`)
+    returns one strict function as `isInfected` and as `scanFile`: an error is thrown on, and an answer without
+    a verdict that is `true` or `false` is an error, under either name. Lumi's scanner is built with
+    `{ clamdServiceEnabled: false }`,
+    which version 11 reads and 10.0.4 ignores: the strict client offers no scan of a stream, so Lumi must ask
+    by file path. `FailClosedMalwareScanner` offers no `scanBuffer`, so Lumi hands it a file path on both
+    versions and its own `scan` decides.
+- **Rejected:**
+  - *Refusing the save, as Lumi 11 does.* The author gets a JSON path to content the editor may not show, and
+    opening and playing would still hand the content over unfitted.
+  - *Naming the piece with its field's only type,* as H5P's editor does for a one-type field. The server would
+    guess what the content is, and would then have to hold it to that type's rules on four paths; H5P's own
+    server software does not do it, and no H5P editor writes such a piece.
+  - *Taking the item out of its list,* as H5P's own server software does. Positions in a list carry learners'
+    stored state and the answers of «Ting å sjå på att»; an empty entry is what the editor itself leaves.
+  - *Adding an empty `metadata` where there is none.* It would change the empty entries the editor writes
+    every day, on every save.
+  - *Taking 11.0.23 now,* one day old. Nothing in it is needed before the wait is over (above); if npm lists
+    its advisories as high or critical against 10.0.4 before then, the choice is put to the owner again.
+  - *Moving more of the upgrade ahead:* Lumi 11's patterns for pasted files and web addresses, and its new
+    error IDs, are wrong or unused on 10.0.4, and the texts, the cache and the style lists follow the
+    installed version.
+- **Consequences:**
+  - Content inside a piece without a name is discarded when the activity is opened, also where H5P's editor
+    would have shown it (a one-type field); the next save makes that permanent. In such a field the editor
+    names the emptied entry itself, so an emptied chapter of an Interactive Book is saved as an empty Column.
+  - *A fault that goes away.* H5P's editor sends `{ params: {} }` for an optional piece field the author left
+    unused (the picture of a True/False), and Lumi deletes it from what is stored. For a type whose whole
+    parameters the learner-state check compares, the two differed on every save, and the author was asked
+    whether learners' progress should be reset although nothing had changed (D-093). The fitting removes the
+    entry before that check, so the question is no longer asked. Such a save now counts one fitted value, so
+    the log line `content parameters fitted to their semantics` also appears on ordinary saves.
+  - *The first save of a stored row that held such a piece with content asks the learner-state question*
+    where the piece is part of what that check compares: a chapter of an Interactive Book (its number of
+    pieces), an element of a Course Presentation, a node of a Branching Scenario with its alternatives, the
+    summary of an Interactive Video, and any type the check compares on all its parameters. The fitting comes
+    before the check, so the save is a change of structure; the author is asked once, and learners' progress
+    is reset only when the author confirms (D-093). A Question Set and a Column are not asked, unless the
+    nameless piece held a named piece, which the check counts and the emptying takes away.
+  - *In a Course Presentation* an element whose piece is removed is, to H5P's player and editor, a link to
+    another slide: H5P reads an element without a piece that way. The element shows as a link to the first
+    slide until the author deletes it. It is so after any save, since Lumi removes such a piece too; as it
+    was stored, the element stopped the player with a script error.
+  - *A row with a `library` value that is set and cannot be read* opens and plays, emptied, but cannot be
+    saved or copied: Lumi's scan of the stored row's files, which runs before the fitting, refuses the name
+    (400). The list that holds one name is the exception: Lumi reads it, so the activity can be saved once
+    it has been opened, and a copy is refused with 403 until then. No save and no upload by an author writes
+    such a row. A copy of a row whose nameless piece holds a named piece is refused (403) until the activity
+    has been opened and saved once. All of it was so before.
+  - *Not repaired:* a Question Set stops on its result page with a script error in H5P's `questionset.js`,
+    which reads one title for each named question from the start of the list, unguarded: an entry without a
+    type and without `metadata` (what the editor leaves when a question's type is set back to «-») that sits
+    that near the start of the list stops it. An entry that had `metadata` keeps an empty one, so it does not
+    meet the fault.
+  - A stored row keeps such content until its next save, and an export made before that carries it. Until
+    then the check before publishing («Ting å sjå på att») and the list of questions in «Innsikt» still read
+    the stored row, so they can name a fault or a question inside a piece that neither the editor nor the
+    player shows; opening the activity and saving it once ends that.
+  - Files that only an emptied piece pointed to stay in storage until the activity is deleted: the clean-up
+    compares scans that never read such a piece.
+  - An activity whose editor opens with an unsafe file path inside such a piece now opens (the piece is
+    emptied before the path is read); a direct save of the same parameters is still refused.
+  - Step 110 takes the two packages, with the cache, the texts, the style lists and the papers that name the
+    version; step 111 removes what version 11 makes unnecessary, among it the `isInfected` name.
+- **Test:** run on the code as it was, eight of the nine new files fail and the ninth cannot load, since it
+  imports the new module: 66 of their 89 tests fail. By file: the editor's form and the player 36 of 36, what
+  a save refuses 4 of 14, Lumi's enforcer 3 of 5, the scanner client 4 of 11, save and copy through the
+  routes 4 of 4, the learner-state question 3 of 3, open, upload and play through the routes 9 of 13, the
+  browser 3 of 3. The 23 that pass pin what holds before and after (the refusals, entries that are empty
+  already, what the installed scanner reads). The cases the reviews added were each shown to fail with their
+  line of the fix removed (`PROGRESS.md`, the step's entry).
+  - *The shapes,* on a made-up content type with a piece in every kind of place:
+    `test/h5p/semantics/unreadablePiece.test.ts` (a save), `unreadablePieceRefusals.test.ts` (what a save still
+    refuses) and `unreadablePieceShown.test.ts` (the editor's form and the player).
+  - *The real content types through the routes* (Question Set, Column, Interactive Book, Course
+    Presentation, True/False):
+    `test/http/unreadablePieceSave.int.test.ts` (save and copy), `unreadablePieceLearnerState.int.test.ts`
+    (the learner-state question) and `unreadablePieceShown.int.test.ts` (open, upload, play; the stored row is
+    not changed).
+  - *H5P's real editor and players in a browser:* `test/h5p/unreadablePiece.browser.int.test.ts`.
+  - *Lumi's installed enforcer on what the fitting leaves:*
+    `test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`.
+  - *The scanner client:* `test/security/malware/strictClientContract.test.ts`: the strict verdict under both
+    names, and Lumi's installed scanner reading nothing of the client but those two.
+  - *On version 11:* the same tests, with the service's other scanner tests, were run in a throw-away copy of
+    the repository with 11.0.23 and drafts of step 110's cache and text changes. All pass but one case, which
+    pins that Lumi 10.0.4's importer refuses an administrator's package with an empty `library` value;
+    version 11 lets it through to the fitting. That case is a test of its own, marked as a pin of the
+    installed version. That copy is not in the repository; step 110 runs these tests
+    as part of its own check.

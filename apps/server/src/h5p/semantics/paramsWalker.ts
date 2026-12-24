@@ -16,14 +16,18 @@
  *   - `container[key]` is the visited value at the moment of the visit. `onFields`, when given, is called with
  *     every object whose keys a list of fields defines (the parameters of a library, a group with several fields)
  *     before its fields are visited.
+ *   - A piece is entered only when its `library` is text that reads as a name with a version
+ *     (`readableLibraryName`). The visitor sees every piece, entered or not; ./unreadablePiece.ts empties the
+ *     ones that are not entered (D-223).
  *   - Nesting deeper than `MAX_LIBRARY_DEPTH` libraries is refused instead of walked (no stack exhaustion).
  *   - A value whose JSON type Lumi's ContentScanner and SemanticsEnforcer cannot read is refused with 400
  *     `hvl:invalid-params` (they would throw a TypeError, a 500): text must be a string, number or null; a list
  *     an array; a group an object (not null when it has one field); a library entry an object whose `params` is
- *     an object once `library` is set; a file or image an object whose `path` (and `originalImage.path`) is a
+ *     an object when its `library` reads as a name (the `params` of any other entry are never read); a file or image an object whose `path` (and `originalImage.path`) is a
  *     string or null; video and audio sources objects with such a path. Select, number and boolean values are
  *     never refused for their type: Lumi neither walks nor changes them.
- * Collaborators: ./SubContentPolicy.ts, Lumi's LibraryManager.getSemantics (the semantics lookup).
+ * Collaborators: ./SubContentPolicy.ts, ./unreadablePiece.ts, Lumi's LibraryManager.getSemantics (the semantics
+ *   lookup).
  * Tests: apps/server/test/h5p/semantics/paramsWalker.test.ts
  */
 import { H5pError, LibraryName, type ILibraryName } from '@lumieducation/h5p-server';
@@ -76,7 +80,8 @@ function fitsField(semantics: ISemanticsEntry, value: unknown): boolean {
     case 'group':
       return (semantics.fields ?? []).length === 1 ? value !== null : isObject(value);
     case 'library':
-      return isObject(value) && (value.library === undefined || isObject(value.params));
+      // WHY: only a piece that is entered has its `params` read; one without a readable name is emptied.
+      return isObject(value) && (readableLibraryName(value.library) === undefined || isObject(value.params));
     case 'image':
     case 'file':
       return fileFits(value);
@@ -85,6 +90,21 @@ function fitsField(semantics: ISemanticsEntry, value: unknown): boolean {
       return !Array.isArray(value) || value.every(fileFits);
     default:
       return true;
+  }
+}
+
+/**
+ * The library a `library` value names, as the walk reads it.
+ * @param ubername - The value of a piece's `library` key.
+ * @returns The name, or undefined for anything but text of the form "H5P.Name 1.2": the walk does not enter
+ *   such a piece.
+ */
+export function readableLibraryName(ubername: unknown): ILibraryName | undefined {
+  if (typeof ubername !== 'string') return undefined;
+  try {
+    return LibraryName.fromUberName(ubername, { useWhitespace: true });
+  } catch {
+    return undefined;
   }
 }
 
@@ -132,19 +152,16 @@ class Walk {
       for (let index = 0; index < value.length; index += 1) {
         await this.entry(semantics.field, value, index, `${path}[${index}]`, depth);
       }
-    } else if (semantics.type === 'library' && isObject(value) && typeof value.library === 'string') {
-      await this.library(value.library, value.params, `${path}.params`, depth + 1);
+    } else if (semantics.type === 'library' && isObject(value)) {
+      // WHY: the visitor already saw this value: a save refuses a name it cannot read, and the fitting empties
+      // a piece that has none (./unreadablePiece.ts), so nothing unread is left behind (D-223).
+      const name = readableLibraryName(value.library);
+      if (name) await this.library(name, value.params, `${path}.params`, depth + 1);
     }
   }
 
-  async library(ubername: string, params: unknown, path: string, depth: number): Promise<void> {
+  async library(name: ILibraryName, params: unknown, path: string, depth: number): Promise<void> {
     if (depth > MAX_LIBRARY_DEPTH) throw new H5pError('hvl:content-too-deep', { path }, 400);
-    let name: ILibraryName;
-    try {
-      name = LibraryName.fromUberName(ubername, { useWhitespace: true });
-    } catch {
-      return; // WHY: the visitor already saw this value; policies refuse names they cannot read.
-    }
     await this.fields(await this.getSemantics(name), params, path, depth);
   }
 }

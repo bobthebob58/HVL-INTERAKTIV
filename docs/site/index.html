@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>18 <span class="sub">18 of 18 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>19 <span class="sub">19 of 19 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -301,7 +301,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>RC</td><td>The Redis client moved from version 4 to version 6, the first step of the upgrade to Lumi&#39;s <code>h5p-server</code> 11 (step 107): <code>redis</code> 6.4.0 as one installed copy, by a root override that the pin check holds to the same version as the server&#39;s own pin; our repair of version 4 for transactions during an outage deleted, because version 6 refuses them itself; the protocol version and the wait between reconnection tries of version 4 kept; the tests&#39; own clients on the server&#39;s settings</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 02 <a class="req-ref" href="#r-LTI-011"><code>LTI-011</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-23; D-221; the full gate&#39;s half that runs here passed; the whole server suite ran here too, where one file fails on this machine with and without the change; merged as #89; the root override went with Lumi&#39;s lock package in step 108)</td></tr>
 <tr>
-<td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
+<td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; merged as #90)</td></tr>
+<tr>
+<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1267,6 +1269,9 @@ every container's sub-content selector (via `alterlibrarysemantics`).
 
 - **amended (d-142, 2026-11-25):** the editor's ajax endpoint takes a request that names exactly one action its
   library knows for the method; a missing, repeated or unknown action is 400 before any body is read.
+- **amended (d-223):** a piece without a `library` key is not refused: a save empties it, and so do the
+  editor's form and the player (`sec-008`). a save still refuses a `library` value that is set and is no name
+  of a type its field offers, and a named piece that sits inside a piece without a name.
 - **amended (d-204, 2026-12-04):** a register, `tools/h5p-libraries/piece-register.json`, lists every piece
   that the six containers (column, questionset, coursepresentation, interactivebook, interactivevideo,
   branchingscenario) name in a `library` field at their pinned versions, each marked tested, untested, not installed
@@ -1293,6 +1298,10 @@ constant, <code>HVL_TOP10_CONTENT_TYPES</code>, with a comment linking here.</p>
 </li>
 <li><p><strong>Amended (D-142, 2026-11-25):</strong> the editor&#39;s AJAX endpoint takes a request that names exactly one action its
 library knows for the method; a missing, repeated or unknown action is 400 before any body is read.</p>
+</li>
+<li><p><strong>Amended (D-223):</strong> a piece without a <code>library</code> key is not refused: a save empties it, and so do the
+editor&#39;s form and the player (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>). A save still refuses a <code>library</code> value that is set and is no name
+of a type its field offers, and a named piece that sits inside a piece without a name.</p>
 </li>
 <li><p><strong>Amended (D-204, 2026-12-04):</strong> a register, <code>tools/h5p-libraries/piece-register.json</code>, lists every piece
 that the six containers (Column, QuestionSet, CoursePresentation, InteractiveBook, InteractiveVideo,
@@ -1901,7 +1910,12 @@ stored and rendered value is escaped.
 - **amended (d-140, 2026-11-23):** a &quot;plain-text field&quot; is every text field whose semantics give no `tags` list.
   such a field is stored, shown and handed to the editor without markup (tags removed, `&lt;`, `&gt;` and `&amp;` as
   references); a field with a list keeps the tags of its list. a text past its field's `maxlength` is cut as plain
-  text and ends whole, and the address of a link field holds no character that can end an html attribute.">
+  text and ends whole, and the address of a link field holds no character that can end an html attribute.
+- **amended (d-223):** a piece of sub-content whose `library` cannot be read as a name with a version
+  has no semantics to be cleaned by. its content is emptied in what the editor is handed (an opened activity, an
+  uploaded package) and in what the player is handed: an item of a list stays in its place with empty `params` and
+  `metadata`, and a piece under a key of an object is removed. a save empties a piece that has no `library` key the
+  same way, and refuses one whose `library` value is set and cannot be read (`h5p-002`).">
 <summary><span class="req-id">SEC-008</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Regression test for CVE-2025-47828</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A test saves content with <code>&lt;img src=x onerror=alert(1)&gt;</code> in a plain-text field. It asserts that the
 stored and rendered value is escaped.</p>
@@ -1911,6 +1925,11 @@ stored and rendered value is escaped.</p>
 Such a field is stored, shown and handed to the editor without markup (tags removed, <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code> as
 references); a field with a list keeps the tags of its list. A text past its field&#39;s <code>maxLength</code> is cut as plain
 text and ends whole, and the address of a link field holds no character that can end an HTML attribute.</li>
+<li><strong>Amended (D-223):</strong> a piece of sub-content whose <code>library</code> cannot be read as a name with a version
+has no semantics to be cleaned by. Its content is emptied in what the editor is handed (an opened activity, an
+uploaded package) and in what the player is handed: an item of a list stays in its place with empty <code>params</code> and
+<code>metadata</code>, and a piece under a key of an object is removed. A save empties a piece that has no <code>library</code> key the
+same way, and refuses one whose <code>library</code> value is set and cannot be read (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-008">01 H5P engine and security, SEC-008</a> · Upload security</p></div>
 </details>
@@ -5173,7 +5192,7 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <div class="table-wrap" role="region" aria-label="Table 2, 1. Verified facts this spec relies on" tabindex="0"><table><thead><tr>
 <th scope="col">Fact</th><th scope="col">Value (2026-10-16)</th><th scope="col">Consequence</th></tr>
 </thead><tbody><tr>
-<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (first released 2026-12-03, with new releases since).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is taken only by planned steps with the full gate: it needs changes in our virus-scanner client, cache and H5P texts (D-219); the Redis client it asks for is in place (D-221).</td></tr>
+<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (first released 2026-12-03, with new releases since).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is taken only by planned steps with the full gate: it needs changes in our cache and H5P texts (D-219); the Redis client it asks for (D-221), the service&#39;s own lock around a library install (D-222) and a virus-scanner client that answers under the name version 11 asks by (D-223) are in place.</td></tr>
 <tr>
 <td>Latest <code>@lumieducation/h5p-express</code></td><td><strong>10.0.5</strong></td><td>Not used: its Express 4 routers are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
 <tr>
@@ -5354,6 +5373,10 @@ constant, <code>HVL_TOP10_CONTENT_TYPES</code>, with a comment linking here.</p>
 </li>
 <li><p><strong>Amended (D-142, 2026-11-25):</strong> the editor&#39;s AJAX endpoint takes a request that names exactly one action its
 library knows for the method; a missing, repeated or unknown action is 400 before any body is read.</p>
+</li>
+<li><p><strong>Amended (D-223):</strong> a piece without a <code>library</code> key is not refused: a save empties it, and so do the
+editor&#39;s form and the player (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>). A save still refuses a <code>library</code> value that is set and is no name
+of a type its field offers, and a named piece that sits inside a piece without a name.</p>
 </li>
 <li><p><strong>Amended (D-204, 2026-12-04):</strong> a register, <code>tools/h5p-libraries/piece-register.json</code>, lists every piece
 that the six containers (Column, QuestionSet, CoursePresentation, InteractiveBook, InteractiveVideo,
@@ -5688,6 +5711,11 @@ stored and rendered value is escaped.</p>
 Such a field is stored, shown and handed to the editor without markup (tags removed, <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code> as
 references); a field with a list keeps the tags of its list. A text past its field&#39;s <code>maxLength</code> is cut as plain
 text and ends whole, and the address of a link field holds no character that can end an HTML attribute.</li>
+<li><strong>Amended (D-223):</strong> a piece of sub-content whose <code>library</code> cannot be read as a name with a version
+has no semantics to be cleaned by. Its content is emptied in what the editor is handed (an opened activity, an
+uploaded package) and in what the player is handed: an item of a list stays in its place with empty <code>params</code> and
+<code>metadata</code>, and a piece under a key of an object is removed. A save empties a piece that has no <code>library</code> key the
+same way, and refuses one whose <code>library</code> value is set and cannot be read (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</li>
 </ul>
 <hr>
 <h3 id="spec-01--6-logical-data-owned-by-this-module" tabindex="-1">6. Logical data owned by this module</h3>
@@ -20471,6 +20499,177 @@ neither of which holds.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-223--step-109-a-piece-that-names-no-content-type-is-emptied-by-the-fitting-and-the-virus-scan-client-answers-under-both-names-lumis-two-versions-use-sec-008-h5p-002-sec-006" tabindex="-1">D-223 · Step 109: a piece that names no content type is emptied by the fitting, and the virus-scan client answers under both names Lumi&#39;s two versions use (SEC-008, H5P-002, SEC-006)</h3>
+<ul>
+<li><strong>Context:</strong> D-219 and its amendment chose to move to version 11 of Lumi&#39;s engine in planned steps. D-221
+moved the Redis client and D-222 replaced Lumi&#39;s lock package. On 2026-12-24 the study for the packages
+themselves read Lumi&#39;s newest release, tried it in a throw-away copy of the repository and found two things
+that are right on the version the service runs today.<ul>
+<li><strong>Lumi&#39;s newest release.</strong> npm&#39;s newest <code>@lumieducation/h5p-server</code> is 11.0.23, published 2026-12-23; the
+tags after it (to v11.0.25) change no source of <code>h5p-server</code> or <code>h5p-clamav-scanner</code>. Its one source commit
+escapes an activity&#39;s metadata before the player page is built and makes the data of inline scripts safe
+in Lumi&#39;s default page templates; the commit names two GitHub advisories. The service builds both pages
+itself and writes their data as inert JSON with its own escaping (<code>render/scriptJson.ts</code>), so the template
+fault is not in its pages, and every save through the service stores metadata as plain text
+(<code>lumiTextSanitizer.ts</code>, D-140). Lumi&#39;s <code>SECURITY.md</code> now lists only 11.x as supported: D-219&#39;s sentence
+that it lists only 10.0.x no longer holds. Nothing in the release names CVE-2025-7062. Ten of Lumi&#39;s error
+messages have no Nynorsk or Bokmål text (D-219 counted five); none is shown, because the service answers
+by error ID.</li>
+<li><strong>A piece the walk does not enter.</strong> A piece of sub-content is stored as
+<code>{ library: &quot;H5P.Name 1.2&quot;, params, subContentId, metadata }</code>. The walk (<code>paramsWalker.ts</code>) goes into a
+piece&#39;s <code>params</code> only when <code>library</code> is text that reads as a name with a version. A piece without such a
+name was passed over: its <code>params</code> were not fitted, its text was not cleaned and its file values were not
+checked, on a save, when the editor opens an activity, on an upload and when an activity is played. H5P&#39;s
+editor writes no such piece with content (a type set back to «none» leaves an empty entry), so it comes
+only from a package made by hand or from a row stored before the fitting. H5P&#39;s own server software sets
+such a piece to nothing (<code>H5PContentValidator::validateLibrary</code>) and takes it out of its list. Lumi 10.0.4
+deletes it when it sits under a key of an object and leaves it when it is an item of a list. H5P&#39;s editor
+shows the content of such a piece where its field offers one type only (a chapter of Interactive Book, a
+panel of Accordion): it names the piece itself and keeps the <code>params</code>. Of H5P&#39;s players, Question Set
+passes over an entry without a name. Column&#39;s stops with a script error on one, and so does Interactive
+Book&#39;s on a chapter without a name that holds content (it leaves out only a chapter whose content is
+empty), and Course Presentation&#39;s on an element whose piece has no name: the activity stays blank.</li>
+<li><strong>Version 11 refuses it.</strong> Lumi 11 refuses a save with 400 <code>missing-library-name</code> when a piece in a list
+(an item, or a field of a list&#39;s group) of a field that is not optional has <code>params</code> with content and no
+name. The message carries a JSON path only.</li>
+<li><strong>The virus scan.</strong> Lumi&#39;s scanner class asks the clamd client it is given for its verdict: 10.0.4 calls
+<code>isInfected(path)</code>, version 11 calls <code>scanFile(path)</code>. The service gives it a strict client that offers
+<code>isInfected</code> only (D-110, D-157), so on version 11 every scan would end as «not scanned» and every upload
+would be refused. In <code>clamscan</code> 2.4.0 <code>scanFile</code> is another name for <code>isInfected</code>.</li>
+<li><strong>The owner&#39;s choice (2026-12-24):</strong> two steps. This one, on the version in use; the two Lumi packages
+from 2026-12-31, when 11.0.23 is seven days old, as the earlier planned steps waited (D-220, D-221).</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ul>
+<li><strong>A piece the walk cannot enter is emptied by the fitting</strong> (<code>semantics/unreadablePiece.ts</code>, called by
+<code>semanticsConformance.ts</code>; amends D-123 and D-124). Such a piece is the value of a library field whose
+<code>library</code> is not text that reads as a name with a version (absent, <code>null</code>, empty, another type, a list
+that holds a name, a name without a version).<ul>
+<li><em>An item of a list</em> stays in its place, so the items after it keep their positions and learners&#39;
+stored state still fits: its <code>params</code> and its <code>metadata</code> become <code>{}</code> when they are there and are
+anything but an empty object, and a <code>library</code> value that cannot be read is removed, with every key a
+piece may not have. An entry without a <code>library</code> key whose <code>params</code> and <code>metadata</code> are absent or empty
+objects is not changed.</li>
+<li><em>Under a key of an object</em> the whole value is removed, as Lumi removes it on a save.</li>
+</ul>
+</li>
+<li><strong>Where it runs.</strong> With the rest of the fitting: on every save, before Lumi&#39;s enforcer; on what the editor
+is handed when an activity is opened or a package is uploaded; on what the player is handed. A stored row
+is changed only by its next save.</li>
+<li><strong>What a save still refuses.</strong> The refusals of D-039 and D-123 come before the fitting and are unchanged:
+a <code>library</code> value that is not text, or names a type its field does not offer, is refused with 403, and so
+is a named piece that sits inside a piece without a name (it is «a <code>library</code> value outside any library
+field»); an unsafe file path is refused with 400 wherever it sits. So on a save only a piece without any
+<code>library</code> key is emptied. The editor&#39;s form and the player refuse no sub-content (D-124): there every
+piece the walk cannot enter is emptied, and the walk reads nothing inside it (the editor&#39;s limits on
+depth and size, which come before the walk, still count it). The walker therefore
+asks that <code>params</code> be an object only of a piece whose name it can read; it refused (400) any piece with a
+<code>library</code> key and other <code>params</code> before. One whose <code>library</code> cannot be read now meets the 403 above on a
+save instead; one with a readable name is still refused with 400.</li>
+<li><strong>What an upload still refuses.</strong> A package whose content holds a <code>library</code> value that is set and cannot
+be read is refused with 400 before anything is handed to the editor: by the service&#39;s own check for an
+author (<code>packageContentCheck.ts</code>), by Lumi&#39;s importer for an administrator. A piece without a <code>library</code>
+key passes both and is emptied. One shape more passes for an administrator: a list that holds one name,
+which Lumi reads as that name and the walk does not; it is emptied too.</li>
+<li><strong>The scanner client answers under both names.</strong> <code>strictVerdicts</code> (<code>security/malware/clamdClient.ts</code>)
+returns one strict function as <code>isInfected</code> and as <code>scanFile</code>: an error is thrown on, and an answer without
+a verdict that is <code>true</code> or <code>false</code> is an error, under either name. Lumi&#39;s scanner is built with
+<code>{ clamdServiceEnabled: false }</code>,
+which version 11 reads and 10.0.4 ignores: the strict client offers no scan of a stream, so Lumi must ask
+by file path. <code>FailClosedMalwareScanner</code> offers no <code>scanBuffer</code>, so Lumi hands it a file path on both
+versions and its own <code>scan</code> decides.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Refusing the save, as Lumi 11 does.</em> The author gets a JSON path to content the editor may not show, and
+opening and playing would still hand the content over unfitted.</li>
+<li><em>Naming the piece with its field&#39;s only type,</em> as H5P&#39;s editor does for a one-type field. The server would
+guess what the content is, and would then have to hold it to that type&#39;s rules on four paths; H5P&#39;s own
+server software does not do it, and no H5P editor writes such a piece.</li>
+<li><em>Taking the item out of its list,</em> as H5P&#39;s own server software does. Positions in a list carry learners&#39;
+stored state and the answers of «Ting å sjå på att»; an empty entry is what the editor itself leaves.</li>
+<li><em>Adding an empty <code>metadata</code> where there is none.</em> It would change the empty entries the editor writes
+every day, on every save.</li>
+<li><em>Taking 11.0.23 now,</em> one day old. Nothing in it is needed before the wait is over (above); if npm lists
+its advisories as high or critical against 10.0.4 before then, the choice is put to the owner again.</li>
+<li><em>Moving more of the upgrade ahead:</em> Lumi 11&#39;s patterns for pasted files and web addresses, and its new
+error IDs, are wrong or unused on 10.0.4, and the texts, the cache and the style lists follow the
+installed version.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>Content inside a piece without a name is discarded when the activity is opened, also where H5P&#39;s editor
+would have shown it (a one-type field); the next save makes that permanent. In such a field the editor
+names the emptied entry itself, so an emptied chapter of an Interactive Book is saved as an empty Column.</li>
+<li><em>A fault that goes away.</em> H5P&#39;s editor sends <code>{ params: {} }</code> for an optional piece field the author left
+unused (the picture of a True/False), and Lumi deletes it from what is stored. For a type whose whole
+parameters the learner-state check compares, the two differed on every save, and the author was asked
+whether learners&#39; progress should be reset although nothing had changed (D-093). The fitting removes the
+entry before that check, so the question is no longer asked. Such a save now counts one fitted value, so
+the log line <code>content parameters fitted to their semantics</code> also appears on ordinary saves.</li>
+<li><em>The first save of a stored row that held such a piece with content asks the learner-state question</em>
+where the piece is part of what that check compares: a chapter of an Interactive Book (its number of
+pieces), an element of a Course Presentation, a node of a Branching Scenario with its alternatives, the
+summary of an Interactive Video, and any type the check compares on all its parameters. The fitting comes
+before the check, so the save is a change of structure; the author is asked once, and learners&#39; progress
+is reset only when the author confirms (D-093). A Question Set and a Column are not asked, unless the
+nameless piece held a named piece, which the check counts and the emptying takes away.</li>
+<li><em>In a Course Presentation</em> an element whose piece is removed is, to H5P&#39;s player and editor, a link to
+another slide: H5P reads an element without a piece that way. The element shows as a link to the first
+slide until the author deletes it. It is so after any save, since Lumi removes such a piece too; as it
+was stored, the element stopped the player with a script error.</li>
+<li><em>A row with a <code>library</code> value that is set and cannot be read</em> opens and plays, emptied, but cannot be
+saved or copied: Lumi&#39;s scan of the stored row&#39;s files, which runs before the fitting, refuses the name
+(400). The list that holds one name is the exception: Lumi reads it, so the activity can be saved once
+it has been opened, and a copy is refused with 403 until then. No save and no upload by an author writes
+such a row. A copy of a row whose nameless piece holds a named piece is refused (403) until the activity
+has been opened and saved once. All of it was so before.</li>
+<li><em>Not repaired:</em> a Question Set stops on its result page with a script error in H5P&#39;s <code>questionset.js</code>,
+which reads one title for each named question from the start of the list, unguarded: an entry without a
+type and without <code>metadata</code> (what the editor leaves when a question&#39;s type is set back to «-») that sits
+that near the start of the list stops it. An entry that had <code>metadata</code> keeps an empty one, so it does not
+meet the fault.</li>
+<li>A stored row keeps such content until its next save, and an export made before that carries it. Until
+then the check before publishing («Ting å sjå på att») and the list of questions in «Innsikt» still read
+the stored row, so they can name a fault or a question inside a piece that neither the editor nor the
+player shows; opening the activity and saving it once ends that.</li>
+<li>Files that only an emptied piece pointed to stay in storage until the activity is deleted: the clean-up
+compares scans that never read such a piece.</li>
+<li>An activity whose editor opens with an unsafe file path inside such a piece now opens (the piece is
+emptied before the path is read); a direct save of the same parameters is still refused.</li>
+<li>Step 110 takes the two packages, with the cache, the texts, the style lists and the papers that name the
+version; step 111 removes what version 11 makes unnecessary, among it the <code>isInfected</code> name.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> run on the code as it was, eight of the nine new files fail and the ninth cannot load, since it
+imports the new module: 66 of their 89 tests fail. By file: the editor&#39;s form and the player 36 of 36, what
+a save refuses 4 of 14, Lumi&#39;s enforcer 3 of 5, the scanner client 4 of 11, save and copy through the
+routes 4 of 4, the learner-state question 3 of 3, open, upload and play through the routes 9 of 13, the
+browser 3 of 3. The 23 that pass pin what holds before and after (the refusals, entries that are empty
+already, what the installed scanner reads). The cases the reviews added were each shown to fail with their
+line of the fix removed (<code>PROGRESS.md</code>, the step&#39;s entry).<ul>
+<li><em>The shapes,</em> on a made-up content type with a piece in every kind of place:
+<code>test/h5p/semantics/unreadablePiece.test.ts</code> (a save), <code>unreadablePieceRefusals.test.ts</code> (what a save still
+refuses) and <code>unreadablePieceShown.test.ts</code> (the editor&#39;s form and the player).</li>
+<li><em>The real content types through the routes</em> (Question Set, Column, Interactive Book, Course
+Presentation, True/False):
+<code>test/http/unreadablePieceSave.int.test.ts</code> (save and copy), <code>unreadablePieceLearnerState.int.test.ts</code>
+(the learner-state question) and <code>unreadablePieceShown.int.test.ts</code> (open, upload, play; the stored row is
+not changed).</li>
+<li><em>H5P&#39;s real editor and players in a browser:</em> <code>test/h5p/unreadablePiece.browser.int.test.ts</code>.</li>
+<li><em>Lumi&#39;s installed enforcer on what the fitting leaves:</em>
+<code>test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts</code>.</li>
+<li><em>The scanner client:</em> <code>test/security/malware/strictClientContract.test.ts</code>: the strict verdict under both
+names, and Lumi&#39;s installed scanner reading nothing of the client but those two.</li>
+<li><em>On version 11:</em> the same tests, with the service&#39;s other scanner tests, were run in a throw-away copy of
+the repository with 11.0.23 and drafts of step 110&#39;s cache and text changes. All pass but one case, which
+pins that Lumi 10.0.4&#39;s importer refuses an administrator&#39;s package with an empty <code>library</code> value;
+version 11 lets it through to the fitting. That case is a test of its own, marked as a pin of the
+installed version. That copy is not in the repository; step 110 runs these tests
+as part of its own check.</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -20518,7 +20717,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>RC</td><td>The Redis client moved from version 4 to version 6, the first step of the upgrade to Lumi&#39;s <code>h5p-server</code> 11 (step 107): <code>redis</code> 6.4.0 as one installed copy, by a root override that the pin check holds to the same version as the server&#39;s own pin; our repair of version 4 for transactions during an outage deleted, because version 6 refuses them itself; the protocol version and the wait between reconnection tries of version 4 kept; the tests&#39; own clients on the server&#39;s settings</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 02 <a class="req-ref" href="#r-LTI-011"><code>LTI-011</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-23; D-221; the full gate&#39;s half that runs here passed; the whole server suite ran here too, where one file fails on this machine with and without the change; merged as #89; the root override went with Lumi&#39;s lock package in step 108)</td></tr>
 <tr>
-<td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
+<td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; merged as #90)</td></tr>
+<tr>
+<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20690,19 +20891,11 @@ newest, and 11.0.20 later the same morning; the flaw
 in uploaded files is still not removed, and it still breaks the same four things in our code (the Redis
 client, the virus-scanner client, the cache and 17 H5P texts). <strong>The owner chose to plan the upgrade,</strong> with
 the advisory repair of step 106 first.</li>
-<li><em>The upgrade, next:</em> by D-219&#39;s estimate two to four steps with the full gate, each with its own plan for
-the owner&#39;s approval. The Redis client is at version 6 (step 107, D-221), and the lock around a library
-install is the service&#39;s own, so Lumi&#39;s lock package is no longer installed (step 108, D-222). Next, step
-109: the two Lumi packages (<code>h5p-server</code> and <code>h5p-clamav-scanner</code>) with the virus-scanner client, the cache,
-the 17 H5P texts and the new messages, the list of core files and the guard tests; then, step 110, the
-workarounds version 11 makes unnecessary.
-Each plan reads Lumi&#39;s newest release first (11.0.22 came on 2026-12-23, after 11.0.20). Still to test before the Lumi packages are taken: whether the
-offline install of the 120 libraries passes version 11&#39;s new check of library dependencies (Branching
-Scenario); whether H5P&#39;s editor ever sends, or a stored activity holds, a list item with content and no
-named content type, which version 11 refuses to save and 10.0.4 keeps as it is; and whether a learner still
-resumes a piece inside an activity (D-219&#39;s amendment). The comment at
-<code>apps/server/src/h5p/semantics/SubContentPolicy.ts:103</code> says Lumi removes such entries, which holds only
-outside a list; the step that takes the Lumi packages rewrites that check and its comment.</li>
+<li><em>The upgrade, in steps:</em> each step has the full gate and its own plan for the owner&#39;s approval. Made: the
+Redis client at version 6 (step 107, D-221); the service&#39;s own lock around a library install (step 108,
+D-222); the virus-scan client under both names and the emptying of a piece that names no content type
+(step 109, D-223). Next: step 110, the two Lumi packages, and step 111, the workarounds version 11 makes
+unnecessary. «Step 109» below has what step 110 must do.</li>
 <li><em>Seen in the look, a small candidate for the owner:</em> compare our checks of an imported package with the
 input checks Lumi added in version 11 (to the tag <code>v11.0.20</code>), one by one, and write a test for each case.</li>
 <li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
@@ -20753,15 +20946,13 @@ work;</li>
 <li>with <code>WEB_APP=dev</code> the server process does not end after «HVL Interaktiv server stopped», with the old
 client and the new one alike (file watchers of the web app&#39;s development mode stay open), so
 <code>main.smoke.test.ts</code> fails in a container whose <code>.env</code> sets it; GitHub runs the test with the web app off;</li>
-<li>for step 109&#39;s plan: count again how many of version 11&#39;s messages have no Nynorsk or Bokmål text in the
-two namespaces the service loads (a reader counted ten at <code>v11.0.20</code>, where D-219&#39;s amendment says five),
-and note that <code>clamscan</code> stays at 2.4.0 for both Lumi versions, so the scanner client&#39;s <code>scanFile</code> can be
-added ahead of the Lumi packages.</li>
+<li>counted again for step 109 (D-223): ten of version 11&#39;s messages have no Nynorsk or Bokmål text in the
+two namespaces the service loads, and none of the ten is shown to a user.</li>
 </ul>
 </li>
 </ul>
 </li>
-<li><strong>Step 108 (D-222; in its pull request, the full gate):</strong> the lock Lumi takes around a library install is
+<li><strong>Step 108 (D-222; merged as #90, the full gate):</strong> the lock Lumi takes around a library install is
 <code>RedisLeaseLock</code>, a class of the service, and <code>@lumieducation/h5p-redis-lock</code> is no longer installed. Only an
 admin&#39;s package import and the seed command reach the lock.<ul>
 <li><em>To remember at an update of a server that ran an earlier version:</em> <strong>no administrator imports a package
@@ -20787,6 +20978,75 @@ lock the same two limits, with tests;</li>
 <li>GitHub&#39;s «tests-1» part failed once on #89 because a test of <code>tools/doc-lint/test/commentOnlyGitErrors.test.mjs</code>
 that starts <code>git</code> took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
 step would give that file&#39;s git tests a longer limit.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Step 109 (D-223; in its pull request, the full gate):</strong> a piece of an activity that names no content type
+is emptied by the cleaning, and the virus-scan client answers under both names Lumi&#39;s two versions ask by.
+The owner&#39;s choice of 2026-12-24: the upgrade in two steps, this one on the version in use, and the Lumi
+packages when the release to take is seven days old (11.0.23 on 2026-12-31).<ul>
+<li><em>Limits that stay</em> (D-223): content inside such a piece is discarded, also where H5P&#39;s editor would have
+shown it; a stored activity keeps it until its next save, and an export made before that carries it; files
+that only an emptied piece pointed to stay in storage until the activity is deleted; a save sent directly
+with a named piece inside a nameless one is refused until the activity has been opened in the editor;
+the first save of a stored row that held such a piece asks the learner-state question in an Interactive
+Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
+on all its parameters, and in any type when the piece held a named piece; and until that save the check
+before publishing and «Innsikt»&#39;s list of questions still read the stored row.</li>
+<li><em>Step 110, the Lumi packages (a plan on or after 2026-12-31; it reads Lumi&#39;s newest release first).</em> What
+the study and the trial copy on 11.0.23 found that the step must do:<ul>
+<li><code>@lumieducation/h5p-server</code> and <code>h5p-clamav-scanner</code> together, exactly pinned; <code>clamscan</code> stays at 2.4.0;</li>
+<li>the cache: version 11 wants <code>cache-manager</code> 7, whose time to live is in milliseconds and whose <code>Cache</code>
+type differs between its two module forms; the pins are the service&#39;s own
+(<code>apps/server/src/h5p/storage/libraryStorageFactory.ts</code>, two tests of <code>libraryStorageFactory.test.ts</code>);</li>
+<li>the texts: the server does not start until 17 <code>en</code> values in <code>content/h5p-tekstar</code> match version 11&#39;s
+English texts; six <code>nb</code> entries are missing (<code>h5pTextsCoverage.test.ts</code>), and two new texts of the
+player (<code>invalidAge</code>, <code>offlineDialogRetryMessage</code>) need <code>nn</code> and <code>nb</code>;</li>
+<li>the lists of core styles the service adds because Lumi 10.0.4 leaves them out
+(<code>PLAYER_MISSING_CORE_STYLES</code>, <code>EDITOR_MISSING_CORE_STYLES</code>): compare with what version 11 lists
+(<code>H5pFactories.test.ts</code>);</li>
+<li>version 11&#39;s check of what a library needs (<code>validateLibraryDependencies</code>): decide on or off, with the
+offline install of the 120 libraries (Branching Scenario) as the test;</li>
+<li>the tests that pin Lumi 10.0.4 and fail on 11.0.23 in the trial copy, each to be read and rewritten:
+<code>upstream/lumiRenderer.test.ts</code> (version 11 escapes a title in the integration script),
+<code>upstream/lumiPackageReading.test.ts</code>, <code>libraries/packageLibraryCheck.test.ts</code>,
+<code>libraries/checkedPackageReading.test.ts</code>, <code>HvlTranslationCallback.test.ts</code> (three),
+<code>PrismaContentUserDataStorage.int.test.ts</code> (the order of a learner&#39;s saved states),
+<code>http/contentBudget.int.test.ts</code>, and one case of <code>http/unreadablePieceShown.int.test.ts</code> (version 11&#39;s
+importer lets an administrator&#39;s package with an empty <code>library</code> value through to the cleaning);</li>
+<li>a title with a quotation mark: version 11 hands it to the player as <code>&amp;quot;</code>. A question for the owner:
+how such a title is shown;</li>
+<li>files that start with a byte-order mark, which version 11 reads differently; <code>tmp-promise</code>, which
+version 11 no longer brings in at the place the service&#39;s code finds it;</li>
+<li>the two <code>image-size</code> exceptions (to 2027-03-27): version 11 does not use <code>image-size</code>, so they are
+deleted with the upgrade once the lock file no longer holds the package;</li>
+<li>the papers that name the version: <code>CLAUDE.md</code> §1 and §5, the README, the architecture page, the
+threat model&#39;s rows that say «Lumi 10.0.4», ROS-22, the comparison&#39;s header, <code>docs/handoff/lumi-path.md</code>,
+the runbook&#39;s sentence about a second server during an update (D-222);</li>
+<li>a question for the owner: whether the monthly update holds the scanner package together with
+<code>h5p-server</code> (<code>tools/dependency-update/updateRules.json</code>).</li>
+</ul>
+</li>
+<li><em>Step 111:</em> the workarounds version 11 makes unnecessary, among them the <code>isInfected</code> name of the
+virus-scan client and the <code>local_id</code> and <code>/v1/sites</code> workarounds, each only after a test shows it is unused.</li>
+<li><em>Seen in step 109, small candidates for the owner:</em><ul>
+<li>H5P&#39;s Question Set stops on its result page with a script error when an entry without a type and
+without <code>metadata</code>, which is what its editor leaves when an author sets a question&#39;s type back to «-»,
+sits near the start of the list (<code>questionset.js</code> reads one title for each named question from the
+start of the list, unguarded). The step would give such an entry an empty
+<code>metadata</code> on a save, or keep it out of what the player is handed, with a browser test;</li>
+<li>a stored activity whose piece has a <code>library</code> value that is set and cannot be read opens and plays,
+emptied, but cannot be saved or copied, because Lumi&#39;s scan of the stored row&#39;s files refuses the name
+first (a list that holds one name is the exception, D-223). No save and no upload by an author writes
+such a row. The step would fit the stored row before that
+scan;</li>
+<li>GitHub&#39;s «tests-1» part failed once on <code>main</code> after #90 in <code>apps/web/test/features/AdminFocus.test.tsx</code>
+(«on the last page «Neste side» is gone, and the focus is on the table&#39;s caption»), and passed on the
+one re-run; it passes 25 times of 25 here. By reading, not reproduced: <code>useFocusAfterAction.ts</code> forgets a
+focus move it was asked for when the effect of the list that was on screen before the press runs after
+the press. The step would remember which list was shown when the move was asked for and act only on a
+later one, with a test that orders the two that way.</li>
 </ul>
 </li>
 </ul>
@@ -21942,7 +22202,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-08</td><td><code>image-size</code> (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Medium</td><td>Only reachable through authenticated uploads; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing in S2; <code>check:audit</code> fails at expiry</td></tr>
 <tr>
-<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our virus-scanner client, cache and H5P texts before it can be taken (D-219); the Redis client it asks for is in place (D-221)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the owner chose the upgrade on 2026-12-23, and it is taken as steps with the full gate (D-219&#39;s amendment), of which two are made (the Redis client, D-221, and the service&#39;s own lock around a library install, D-222); what must be done before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
+<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our cache and H5P texts before it can be taken (D-219); the Redis client it asks for is in place (D-221)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the owner chose the upgrade on 2026-12-23, and it is taken as steps with the full gate (D-219&#39;s amendment), of which three are made (the Redis client, D-221; the service&#39;s own lock around a library install, D-222; and the virus-scanner client and the emptying of a piece that names no content type, D-223); what must be done before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
@@ -30304,6 +30564,164 @@ $ npx vitest run &lt;the lock, the storage, library installs and imports, the ac
 $ WEB_APP=off npx vitest run apps/server/test/server 12 files passed; 51 tests passed
 $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
 $ npm run test:a11y                                  31 files passed; 726 tests passed (30 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
+</li>
+<li><p><strong>2026-12-24 · Step 109 (D-223; SEC-008, H5P-002, SEC-006): a piece that names no content type is emptied
+by the cleaning, and the virus-scan client answers under both names Lumi&#39;s two versions ask by.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #90 (step 108):</strong> all ten checks passed on <code>d73298c</code>: «Session gate» with its five
+parts in CI run 51580266379, the image build and app-stack smoke test in Docker run 51580266345, and CodeQL
+with its two analyses. The owner merged it on 2026-12-24 as <code>8971129</code>. On <code>main</code> the Docker run
+51596743334 and «Push on main» 51596742819 passed; the CI run 51596743418 failed at its first attempt in
+the part «tests-1», in one test of <code>apps/web/test/features/AdminFocus.test.tsx</code> («on the last page «Neste
+side» is gone, and the focus is on the table&#39;s caption»: the wait ran out with the focus on the page&#39;s
+body). The same tree had passed on the pull request, and the test passes 25 times of 25 here. The failed
+part was run again once and passed, with the whole run. The cause, by reading, and the repair are a
+candidate in «Planned next».</li>
+<li><strong>The fault and the need.</strong> The owner chose on 2026-12-24 to take the upgrade to Lumi&#39;s version 11 in two
+steps: this one on the version in use, and the two Lumi packages when the release to take is seven days
+old. The study for the packages (nine readers, a throw-away copy of the repository on 11.0.23, three who
+tried to break the design) found two things to do now. <em>One:</em> the cleaning of an activity&#39;s content walks
+into each piece that names its content type; a piece that names none was passed over, so its text was not
+cleaned and its files were not checked, on a save, when the editor opens the activity, on an upload and
+when it is played. H5P&#39;s editor writes no such piece with content, so it comes only from a package made by
+hand or from an old row; but where a field offers one type only (a chapter of an Interactive Book), the
+editor shows what such a piece holds. Version 11 also refuses to save an activity with such a piece in a
+list. <em>Two:</em> version 11 asks the virus-scan client by another name than 10.0.4 does, so every upload would
+be refused after the upgrade.</li>
+<li><strong>What changed.</strong> <code>apps/server/src/h5p/semantics/unreadablePiece.ts</code> gives the fixes for a piece whose
+<code>library</code> cannot be read as a name with a version, and <code>semanticsConformance.ts</code> makes them with its own:
+an item of a list stays in its place with empty <code>params</code> and <code>metadata</code> and without an unusable <code>library</code>
+key or any key a piece may not have; a piece under a key of an object is removed whole. It runs wherever
+the fitting runs: on a save before Lumi&#39;s enforcer, in the editor&#39;s form (an opened activity, an uploaded
+package) and in what the player is handed; the stored row changes only at its next save. The walker reads
+the name once (<code>readableLibraryName</code>, shared by the walk and the fix) and no longer refuses a piece
+without a readable name for its <code>params</code>. What a save refuses is unchanged: a <code>library</code> value that is set
+and is no name its field offers (403), a named piece inside a nameless one (403), an unsafe file path
+(400). <code>strictVerdicts</code> in <code>security/malware/clamdClient.ts</code> returns its one strict function as
+<code>isInfected</code> and as <code>scanFile</code>, and Lumi&#39;s scanner is told that it may not scan bytes in memory through
+the client. No package changes.</li>
+<li><strong>Tests first.</strong> Five helpers wrote the tests from the decision, each in its own files; run on the code
+as it was, eight of the nine files fail and the ninth cannot load (66 of 89 tests). They also compared the
+decision with the code and found six places where the two disagreed. Two were faults in the first form of
+the change and are repaired: a piece with a <code>library</code> key that cannot be read and <code>params</code> that are no
+object was refused with 400 on open and play instead of emptied, and an emptied list item kept the keys
+its field&#39;s <code>extraAttributes</code> allow. The others corrected the decision&#39;s text (below).</li>
+<li><strong>On version 11.</strong> The same tests and the service&#39;s other scanner tests ran in the throw-away copy on
+11.0.23, which also has drafts of step 110&#39;s cache and text changes, since version 11 does not start
+without them: 180 pass, and one fails as it should, the case that pins that Lumi 10.0.4&#39;s importer refuses
+an administrator&#39;s package with an empty <code>library</code> value. The whole server suite in that copy: 704 of 717
+files pass, 2 are skipped (the tests that need a running clamd) and 11 fail: ten are step 110&#39;s list in
+«Planned next», and one always fails in this container (the PDF sandbox).</li>
+<li><strong>Reviews.</strong> A code review (correctness, and what the change removes), a security review, a second read of
+the papers and a read of the tests, each by a read-only helper, and each finding then challenged by
+another: no fault in the code and no security finding; 27 points on text and tests, 23 confirmed and 4
+partly, all acted on. Those that changed something a reader would meet:<ul>
+<li>the decision said that Interactive Book&#39;s player passes over a chapter without a name. It stops on one
+that holds content, as Column&#39;s and Course Presentation&#39;s do; only Question Set passes over. The browser
+test now also plays the book;</li>
+<li>the first save of a stored row that held such a piece asks the learner-state question also in a Course
+Presentation, a Branching Scenario and an Interactive Video, not only in an Interactive Book. D-223 says
+so, with a route test for the Course Presentation;</li>
+<li>a Course Presentation element whose piece is removed shows as a link to another slide, which is how H5P
+reads an element without a piece; until the next save the check before publishing and «Innsikt»&#39;s list
+of questions still read the stored row. Both are in D-223&#39;s consequences;</li>
+<li>spec 01&#39;s line under <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a> said a save empties every such piece; a save refuses one whose <code>library</code>
+value is set and cannot be read. Corrected, with the stale sentences that still listed the virus-scanner
+client among what version 11 needs (spec 01 §1, the server README, risk R-09) and that counted two steps
+as made (the threat model&#39;s T-34, <code>docs/upstream/README.md</code>);</li>
+<li>an administrator&#39;s package whose piece names its type inside a list is not refused but emptied; the
+Question Set&#39;s result-page fault needs the entry to sit near the start of the list;</li>
+<li>tests added: an ID that is none on an emptied entry; a keyed piece with keys of its own (the count of
+fixes); a name in a list, in all three unit files; every answer of the scanner that is no yes or no
+(<code>undefined</code>, text, a number), not <code>null</code> alone; what Lumi&#39;s scanner is told; the save itself emptying a
+Question Set&#39;s entry while a learner has progress; a wait for a late script error after the book&#39;s
+save. The case that pins Lumi 10.0.4&#39;s importer is a test of its own, marked as an upstream pin.</li>
+</ul>
+</li>
+<li><strong>A second read of the corrections,</strong> by three readers who got the list of corrections and were told not
+to take it as true, each point again challenged by another: no fault in the code; 16 points, 14 confirmed
+and 2 partly, all acted on. One reader tried further shapes of a piece in memory (a list of lists, a group
+in a group, a name with stray spaces, very large content) and found each handled as D-223 says. What
+changed:<ul>
+<li>a Question Set and a Column are asked the learner-state question after all when the nameless piece held
+a named piece, which the check counts; the Question Set&#39;s result-page fault depends on where the entry
+sits in the list, not on the order played; a piece with a readable name and <code>params</code> that are no object
+is still refused with 400. D-223 says each now;</li>
+<li>the comparison&#39;s row 4 and the threat model&#39;s T-03 said a save empties every such piece; they now say
+what the spec says. <code>CLAUDE.md</code>, the header of <code>unreadablePiece.ts</code> and D-223 give version 11&#39;s refusal
+with the same conditions; the hand-off page no longer gives an estimate of steps beside a longer list;</li>
+<li>the browser test of the book&#39;s save removes a learner&#39;s saved progress first, which the test that
+plays the book can leave, and checks the save&#39;s answer before it waits for «Lagra.»; an administrator&#39;s
+package with a name in a list is part of the test that pins the installed Lumi; a number, a boolean and
+empty text as <code>params</code> are held; the test of the scanner&#39;s options is titled for what it can show;</li>
+<li>not changed: a name that reads but names no installed library fails to open and to play with Lumi&#39;s
+404, as before this step; a save refuses it.</li>
+</ul>
+</li>
+<li><strong>A mutation check, after the reviews.</strong> Fifteen one-line changes to the four source files, one at a
+time, each against the five unit files: every one fails at least one test, and six of them fail only
+cases the reviews added. With the emptying switched off, 21 of the 26 route and browser tests fail; the
+five that pass pin the refusals of an upload and an activity without such a piece.</li>
+<li><strong>Browser tests, three ways</strong> (<code>test/h5p/unreadablePiece.browser.int.test.ts</code>, four tests): as written,
+with every answer 1.5 s late, and with all four processors busy. The first late run found a test that
+read whether the Column&#39;s picture was visible at once; it now waits for the picture. No page looks
+different, so the screenshot rule does not apply.</li>
+<li><strong>Documents:</strong> D-223; spec 01 (§1&#39;s version row and an amendment line under <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a> and under
+<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>); <code>docs/assurance/compared-with-h5p.md</code> row 4 and the threat model&#39;s T-03 and T-34 (the row and
+its tests); ROS-22; <code>docs/handoff/lumi-path.md</code> and the hand-off index (D-001…D-223, three steps made);
+<code>docs/upstream/README.md</code>; the server README; <code>CLAUDE.md</code> §5; the headers of the changed files; this
+entry, the status row and «Planned next» (step 110&#39;s list from the study, step 111, three candidates).
+No row of the DPIA input changes: the step stores and sends no new data.</li>
+<li><strong>The check: the full gate</strong> (D-160, D-216), because the step changes what the service does about
+security: the cleaning of content and the virus scan. Here: the build, the quick and dependency checks,
+the small test projects whole, the server tests of the cleaning, the save, the editor, uploads and
+imports, the player, copies, learners&#39; progress and the virus scan, the new browser test three ways and
+the whole accessibility suite. GitHub runs the whole server suite, the whole end-to-end suite and the
+Docker smoke. Not run here: the two tests that need a running clamd (skipped without one; GitHub&#39;s image
+job has one). <code>npm run clamd:check</code> answers «no scanner» here for the same reason.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 109, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run libraries:check &amp;&amp; npm run docs:api        exit 0
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3792 tests passed
+$ npx vitest run &lt;the nine new files&gt; on the code as it was
+                                                     8 files failed, 1 could not load; 66 of 89 tests failed
+$ npx vitest run &lt;the five unit files&gt;, fifteen one-line changes to the source, one at a time
+                                                     each time at least one test failed
+$ npx vitest run &lt;the three route files and the browser file&gt;, the emptying switched off
+                                                     4 files failed; 21 of 26 tests failed
+$ npx vitest run apps/server/test/h5p/unreadablePiece.browser.int.test.ts
+                                                     1 file, 4 tests passed (as written)
+$ NODE_OPTIONS=&quot;--import &lt;1.5 s late&gt;&quot; npx vitest run &lt;the same&gt;
+                                                     1 file, 4 tests passed (every answer 1.5 s late)
+$ npx vitest run &lt;the same&gt;, four busy loops         1 file, 4 tests passed (every processor busy)
+$ npx vitest run apps/server/test/h5p/semantics apps/server/test/h5p/upstream apps/server/test/h5p/libraries
+    apps/server/test/security/malware apps/server/test/http apps/server/test/learningDesign/safeEditing
+    apps/server/test/learningDesign/collaboration apps/server/test/h5p/learnerState
+                                                     180 files passed, 2 skipped; 4700 tests passed, 6 skipped
+$ WEB_APP=off npx vitest run apps/server/test/server 12 files passed; 51 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (37 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>

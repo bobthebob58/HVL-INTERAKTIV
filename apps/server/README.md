@@ -859,8 +859,9 @@ already give beside the code that carries it out is not repeated here.
   messages to the browser, served content files without safe headers, left its administration routes without
   authorisation and let downloads skip the permission system (D-035).
 - Lumi's `@lumieducation/h5p-server` stays at 10.0.4, although Lumi released version 11 in December 2026. Version 11
-  does not remove the flaw in uploaded files, and it needs changes in the virus-scanner client, the cache and the
-  H5P texts before the server can run it; the Redis client it asks for, version 6, is in place (D-221). It is taken
+  does not remove the flaw in uploaded files, and it needs changes in the cache and the H5P texts before the server
+  can run it; the Redis client it asks for (version 6, D-221), the service's own lock around a library install
+  (D-222) and a virus-scanner client that answers under the name version 11 asks by (D-223) are in place. It is taken
   only by planned steps with the full gate, so the fixes the server needs are its own (D-219).
 - The real content types are cloned from their GitHub repositories at pinned commits and built here, because the H5P
   Hub cannot be reached from the build environment and the accessibility tests need the real types, not stand-ins
