@@ -23,8 +23,8 @@
  *     fails fast rather than waiting.
  *   - `IN_PROCESS_WRITE_LOCK` serialises within one process only, and its lease is never lost; createApp passes the
  *     Redis lock.
- * Collaborators: ./RenewedLease.ts, ./PublishedSaveGate.ts, ./ContentPublisher.ts, ./ContentDeleter.ts,
- *   ./publishingDeps.ts, ../server/createApp.ts, ../infra/redisClient.ts.
+ * Collaborators: ./RenewedLease.ts, ../infra/LeaseRenewal.ts, ./PublishedSaveGate.ts, ./ContentPublisher.ts,
+ *   ./ContentDeleter.ts, ./publishingDeps.ts, ../server/createApp.ts, ../infra/redisClient.ts.
  * Tests: apps/server/test/content/ContentWriteLock.int.test.ts, apps/server/test/content/writeLockRenewal.int.test.ts,
  *   apps/server/test/content/lostWriteLease.int.test.ts, apps/server/test/content/saveRace.int.test.ts
  */
@@ -32,6 +32,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { authError } from '../http/authErrors.js';
 import type { Redis } from '../infra/redisClient.js';
+import { RELEASE_SCRIPT } from '../infra/LeaseRenewal.js';
 import { ALWAYS_HELD, RenewedLease, type HeldLease, type LeaseRenewalTiming } from './RenewedLease.js';
 
 export type { HeldLease } from './RenewedLease.js';
@@ -83,9 +84,6 @@ export const DEFAULT_WRITE_LOCK_TIMING: WriteLockTiming = {
   renewMs: 20_000,
   maxHoldMs: MAX_HOLD_MS,
 };
-
-const RELEASE_SCRIPT =
-  "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
 
 /** The lock on Redis, shared by every node. */
 export class RedisContentWriteLock implements ContentWriteLock {

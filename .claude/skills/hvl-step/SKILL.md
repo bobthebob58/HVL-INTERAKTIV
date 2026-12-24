@@ -46,7 +46,7 @@ the first Monday of a month or when the owner asks:
    version that is at least 7 days old, as «Tools only», «Code that runs» or «Build steps and images».
 2. **Apply, one class at a time.** `NODE_USE_ENV_PROXY=1 npm run deps:apply -- <name>@<version> …`, security releases
    first, Next.js last. Never work around a refusal (a major version, a young release, a held library): name it
-   in the pull request. A package that the root `overrides` also pins (`redis`) gets its override raised by hand
+   in the pull request. A package that the root `overrides` also pins (none today) gets its override raised by hand
    first, as `tools/dependency-check/README.md` says. Never run `npm dedupe` or edit the lock file by hand.
 3. **Read what it prints.** Another package younger than 7 days is named in the pull request. Changed published
    files that are code the service runs make the step a full-gate step (section 4). The files of ours that import

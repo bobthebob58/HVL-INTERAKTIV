@@ -7,8 +7,9 @@
  * Invariants:
  *   - `cut()` closes every open connection and stops listening; `open()` listens again on the same port.
  *   - The relay changes no byte: what the client sends reaches Redis as it is, and the answer comes back as it is.
- * Collaborators: ../redisOutage.int.test.ts, ../redisConnection.int.test.ts
- * Tests: none of its own; the two test files above run it.
+ * Collaborators: ../redisOutage.int.test.ts, ../redisConnection.int.test.ts, and the lock tests in
+ *   ../../h5p/storage/ (leaseLockOutage, leaseLockRenewal, leaseLockWait, leaseLockLumiWords).
+ * Tests: none of its own; the test files above run it.
  */
 import { createServer, connect, type Server, type Socket } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';

@@ -136,5 +136,5 @@ Each draft says what it was checked against. To check again:
   draft.
 
 Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), the `image-size` audit exceptions must have ended: by the upgrade to
-Lumi's version 11, which does not use `image-size` and is taken in steps (the first, the Redis client at version 6, is in place, D-221), or, if the upgrade is not finished in time, by a reviewed renewal (D-219,
+Lumi's version 11, which does not use `image-size` and is taken in steps (two are in place: the Redis client at version 6, D-221, and the service's own lock around a library install, D-222), or, if the upgrade is not finished in time, by a reviewed renewal (D-219,
 `docs/handoff/lumi-path.md`).

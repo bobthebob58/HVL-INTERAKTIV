@@ -40,6 +40,8 @@ const staleStorage = (): IKeyValueStorage => {
     uuid: 'stored-uuid',
     contentUserStateSaveInterval: 15_000,
     setFinishedEnabled: true,
+    installLibraryLockMaxOccupationTime: 1,
+    installLibraryLockTimeout: 3_600_000,
   };
   return { load: async (key) => values[key], save: async (key, value) => (values[key] = value) };
 };
@@ -66,6 +68,14 @@ describe('[H5P-001] Core API 1.28 and the new Hub', () => {
   it('[H5P-005] saves learner state every 5 s, whatever the stored settings say', async () => {
     expect((await createH5pConfig(undefined, OPTIONS)).contentUserStateSaveInterval).toBe(5000);
     expect((await createH5pConfig(staleStorage(), OPTIONS)).contentUserStateSaveInterval).toBe(5000);
+  });
+
+  it('[H5P-004] a library install may hold its lock ten minutes and waits 20 s, whatever is stored', async () => {
+    for (const storage of [undefined, staleStorage()]) {
+      const config = await createH5pConfig(storage, OPTIONS);
+      expect(config.installLibraryLockMaxOccupationTime).toBe(600_000);
+      expect(config.installLibraryLockTimeout).toBe(20_000);
+    }
   });
 
   it('[H5P-005] keeps finished data off, whatever the stored settings say (D-037)', async () => {

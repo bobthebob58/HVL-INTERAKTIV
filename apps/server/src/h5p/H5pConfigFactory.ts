@@ -12,6 +12,8 @@
  *   - `libraryWhitelist` adds web fonts for library folders only; content files never accept fonts or scripts.
  *   - Usage statistics and the H5P Content Hub (sharing to h5p.com) are off: no learner or author data
  *     leaves HVL without a decision. Finished data is off and state is saved every 5 s (D-037).
+ *   - A library install may hold its lock for ten minutes, not Lumi's ten seconds, and waits 20 seconds for a lock
+ *     another node holds (D-222; ./storage/RedisLeaseLock.ts).
  *   - Only the settings in `STORAGE_LOADABLE_SETTINGS` keep a stored value; URLs, library config,
  *     customisation, add-ons, proxy and allowlists always come from Lumi's defaults or from this file.
  * Collaborators: ./h5pServerInit.ts, ./storage/RedisKeyValueStorage.ts, ../config/env.ts.
@@ -32,6 +34,13 @@ export const HUB_REGISTRATION_ENDPOINT = 'https://hub-api.h5p.org/v1/sites';
 export const MAX_FILE_SIZE = 50 * 1024 * 1024;
 /** Largest unpacked package: 200 MB (SEC-005). */
 export const MAX_TOTAL_SIZE = 200 * 1024 * 1024;
+/** How long an install waits for the lock of a library another node is installing: Lumi's 20 seconds. */
+export const INSTALL_LOCK_WAIT_MS = 20_000;
+/**
+ * How long a library install may hold its lock: ten minutes, the ceiling the activity write lock uses. Lumi's ten
+ * seconds are in practice the limit for a whole package, and work that hangs frees the library then (D-222).
+ */
+export const INSTALL_LOCK_MAX_HOLD_MS = 600_000;
 /**
  * File extensions allowed in content, narrowed to what the ten types need (SEC-002).
  * SECURITY: no `svg`: an SVG can carry script, so it is refused on both upload paths (SEC-001, D-155).
@@ -118,6 +127,10 @@ export function applyEnforcedSettings(config: H5PConfig, options: H5pConfigOptio
   // learner's xAPI statements through LTI Assignment and Grade Services (AGS) (D-037, DATA-012).
   config.setFinishedEnabled = false;
   config.contentUserStateSaveInterval = CONTENT_USER_STATE_SAVE_INTERVAL_MS;
+  // WHY: when the limit for the work passes, Lumi fails the import and removes the unpacked folder while the copy
+  // still runs, so the limit is one that only work that hangs reaches (D-222).
+  config.installLibraryLockMaxOccupationTime = INSTALL_LOCK_MAX_HOLD_MS;
+  config.installLibraryLockTimeout = INSTALL_LOCK_WAIT_MS;
   // UPSTREAM: finding F2, https://github.com/h5p/h5p-wordpress-plugin/commit/79235d0 — a known UUID skips registration.
   // Keep until a pinned h5p-server release accepts the Hub's non-200 2xx registration answer (spec 01 §1).
   if (options.siteUuid) config.uuid = options.siteUuid;

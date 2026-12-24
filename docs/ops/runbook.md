@@ -51,6 +51,43 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 4. Start the app. Its first log line, `deployment locations`, names the database and Redis hosts and the S3 region and
    endpoint host: check them against the checklist (section 9). `GET /healthz` must answer 200.
 
+**Library installs and the lock around them.** A lock in Redis keeps two servers from installing the same library at
+the same time, as long as the servers reach Redis: the seed step and an administrator's package import take one for
+each library (`hvli:h5p:lock:…`, a ten-second lease that is renewed while the install runs, for at most ten minutes;
+`H5P-004`). The libraries of one package are installed side by side, so several such keys can exist at once.
+`redis-cli --scan --pattern 'hvli:h5p:lock:*'` lists them. A key's name ends with the library's name and version
+(`…install-library:H5P.Blanks-1.14`), which is also the name of the library's folder in the library volume.
+
+- **During an upgrade,** no administrator imports a package with libraries from before the new image's seed step
+  until every server runs the new image. An image that still holds Lumi's lock package keeps its lock under another
+  key (`@simple-redis-mutex:lock-…`), so a server of that image and the new seed step would not see each other's
+  lock. A Redis such an image has used holds one leftover key, `@simple-redis-mutex:fencing-tokens`, which may be
+  deleted.
+- **An install can take minutes** on a slow library folder. If a proxy in front ends the request first, the install
+  goes on. While an install runs as it should, its keys are in Redis: do not import the same package again, and do
+  not stop a server or the seed step, while they are there. With more than one server, wait five minutes more
+  before importing the package again, because each server remembers for five minutes which libraries are installed
+  and could install one a second time over the first. An import or a seed step that meets a held lock waits up to
+  20 seconds. If the lock is not free by then, the import is refused with the general error message, and the seed
+  step prints `seed:libraries failed` and ends with exit 1: run it again when the other install is done. The seed
+  step logs `seed libraries finished` when it has succeeded.
+- **A library that may be half copied.** Lumi counts a library as installed as soon as its folder holds
+  `library.json`, which is written first. Three things can leave such a folder with only some of its files:
+  - a server or the seed step was stopped or killed during an install. No log line says so;
+  - the log line `library lock: the lock was lost while its work ran` (the lock ran out during an install because
+    the server could not reach Redis for some seconds, and another server may have installed the same library
+    meanwhile) or `library lock: the work passed its limit` (an install ran for more than ten minutes, was refused,
+    and its lock was left to run out while the copy went on);
+  - the log lines `library lock: the lock could not be released` or `library lock: the release was not answered in
+    time`, if Redis was away for more than a few seconds before them. By themselves these two say only that Redis
+    could not be reached, or did not answer within a second, when an install ended or when a server gave back a
+    lock it did not use; the lock then runs out within ten seconds, and nothing needs doing.
+
+  Each of these lines names the library in its `lock` field. To repair the library: stop the app on every server,
+  delete the library's folder from the library volume, run the seed step again and start the app; if the
+  interrupted install was an administrator's import, import that package again afterwards. The seed step alone
+  does not repair it: it leaves a library whose folder is there with the same patch version as it is.
+
 The image and its compose file are in `deploy/` ([docker.md](docker.md)). Without Docker, on a host with Node 24:
 `npm ci`, `npm run h5p:fetch-core`, `npm run build`, then `npm start` (the server runs its TypeScript through `tsx`,
 D-110).
@@ -103,7 +140,8 @@ version:
 **Stop** with SIGTERM (`docker stop`, a Kubernetes rollout): the server stops its jobs, stops accepting connections,
 closes the PDF browser and its clients, and exits 0 (or 1 if a service failed to close). Allow 30 seconds. The jobs
 (the grade worker, the cleanups, the yearly purge, the hourly deletion of audit rows past 2 years) each run on one
-node per interval through a lease, so nodes can be stopped and started in any order.
+node per interval through a lease, so nodes can be stopped and started in any order. The one thing to wait for is
+a library install: do not stop a server while it installs one (*Library installs and the lock around them* above).
 
 ## 3. Configuration
 

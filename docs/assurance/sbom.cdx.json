@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:2c676e80-16cc-5f1e-b6d8-0cb325e5c0f5",
+  "serialNumber": "urn:uuid:cfb0c034-04ce-57b5-bd2f-08a026b1002b",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -1320,39 +1320,6 @@
         {
           "alg": "SHA-512",
           "content": "24f2f8f5bafc1bafc057178639ec74e347ad984e1079057db32cdaee32ff1b1a3567463c9fde28404de1db71f12516841dc2d65b290f5917fd447871a8f3a900"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "GPL-3.0-or-later"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "@lumieducation/h5p-redis-lock@10.0.4",
-      "type": "library",
-      "name": "@lumieducation/h5p-redis-lock",
-      "version": "10.0.4",
-      "scope": "required",
-      "description": "A simple Redis-based lock",
-      "purl": "pkg:npm/%40lumieducation/h5p-redis-lock@10.0.4",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@lumieducation/h5p-redis-lock/-/h5p-redis-lock-10.0.4.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/Lumieducation/H5P-Nodejs-library"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "43602463142ffc9552193802696c48b832b55a471af37af491d63bccc5b12200767733d261eaf8f781704f6f5d642dde0721faca0e60ed20698756801a6c99c1"
         }
       ],
       "licenses": [
@@ -14723,36 +14690,6 @@
       ]
     },
     {
-      "bom-ref": "simple-redis-mutex@2.1.0",
-      "type": "library",
-      "name": "simple-redis-mutex",
-      "version": "2.1.0",
-      "scope": "required",
-      "author": "Amr Saber",
-      "description": "Mutex lock implemented using redis",
-      "purl": "pkg:npm/simple-redis-mutex@2.1.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/simple-redis-mutex/-/simple-redis-mutex-2.1.0.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "afb643237f0503be38712dc43f07161d45ec177b7e667ee8dc8b428d6ee0184a7f0cf7cec0f41505d9781f8bc92f46ec525b53b0360751033446d6b0f97d7f2c"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ]
-    },
-    {
       "bom-ref": "sonic-boom@4.2.1",
       "type": "library",
       "name": "sonic-boom",
@@ -16729,7 +16666,6 @@
         "@hvl-interaktiv/design-tokens@0.1.0",
         "@hvl-interaktiv/hvl-h5p-theme@0.1.0",
         "@lumieducation/h5p-clamav-scanner@10.0.4",
-        "@lumieducation/h5p-redis-lock@10.0.4",
         "@lumieducation/h5p-server@10.0.4",
         "@prisma/adapter-pg@7.10.1",
         "@prisma/client@7.10.1",
@@ -16791,14 +16727,6 @@
         "@lumieducation/h5p-server@10.0.4",
         "clamscan@2.4.0",
         "ts-deepmerge@7.0.3"
-      ]
-    },
-    {
-      "ref": "@lumieducation/h5p-redis-lock@10.0.4",
-      "dependsOn": [
-        "@lumieducation/h5p-server@10.0.4",
-        "redis@6.4.0",
-        "simple-redis-mutex@2.1.0"
       ]
     },
     {
@@ -19029,12 +18957,6 @@
     {
       "ref": "simple-invariant@2.0.1",
       "dependsOn": []
-    },
-    {
-      "ref": "simple-redis-mutex@2.1.0",
-      "dependsOn": [
-        "redis@6.4.0"
-      ]
     },
     {
       "ref": "sonic-boom@4.2.1",
