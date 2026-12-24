@@ -11,6 +11,8 @@
  *   - An object whose keys a field list defines (a library's parameters, a group with several fields) keeps only
  *     those keys, and a `subContentId` that is a UUID. A sub-content entry keeps `library`, `params`, `subContentId`
  *     (a UUID), `metadata` (an object) and its field's `extraAttributes`.
+ *   - A sub-content entry whose `library` cannot be read as a name is emptied (./unreadablePiece.ts, D-223): the
+ *     walk does not enter it, so nothing in it could be fitted.
  *   - A number is a finite number within the field's `min` and `max` (a numeric string becomes a number); a boolean
  *     a boolean; a select one of its option values (each of them, when it takes several); a file value as
  *     ./fileValueConformance.ts says; video and audio a list of such values.
@@ -23,14 +25,16 @@
  *   - Nothing changes before `apply`: the fixes are collected during the walk, so a refusal the walk or the checks
  *     after it raise leaves the parameters as they came.
  * Collaborators: ./paramsWalker.ts (calls `visit` and `onFields`), ./fileValueConformance.ts,
- *   ./linkAddressConformance.ts, ./SubContentPolicy.ts (runs it on every save).
+ *   ./linkAddressConformance.ts, ./unreadablePiece.ts, ./SubContentPolicy.ts (runs it on every save).
  * Tests: apps/server/test/h5p/semantics/semanticsConformance.test.ts,
- *   apps/server/test/h5p/semantics/semanticsConformance.property.test.ts
+ *   apps/server/test/h5p/semantics/semanticsConformance.property.test.ts,
+ *   apps/server/test/h5p/semantics/unreadablePiece.test.ts
  */
 import type { ISemanticsEntry } from '@lumieducation/h5p-server/build/src/types.js';
 import { fileValueFixes, finiteNumber, type ConformanceFix, type FileKind } from './fileValueConformance.js';
 import { fitLinkAddress, isLinkField } from './linkAddressConformance.js';
 import type { FieldsVisitor, ParamsVisit, ParamsVisitor } from './paramsWalker.js';
+import { unreadablePieceFixes } from './unreadablePiece.js';
 
 // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/SemanticsEnforcer.ts lists these checks as not yet done ("Filter out params that are not valid per se").
 // Remove this module when Lumi's enforcer removes undeclared keys and fits values as H5P's PHP validator does.
@@ -117,11 +121,19 @@ export function semanticsConformance(): SemanticsConformance {
   const visit = ({ semantics, value, container, key }: ParamsVisit): void | 'skip' => {
     const { type } = semantics;
     if (type === 'library' && isObject(value)) {
-      removeUndeclared(value, new Set([...SUB_CONTENT_KEYS, ...(semantics.extraAttributes ?? [])]));
+      // SECURITY: the walk does not enter a piece without a readable name, so its content is emptied (D-223).
+      const emptied = unreadablePieceFixes(value, container, key);
+      if (emptied) fixes.push(...emptied);
+      if (emptied && !Array.isArray(container)) return; // WHY: removed whole; its own keys need no fitting.
+      // WHY: a field's `extraAttributes` belong to a piece of one of its types; an emptied entry keeps none.
+      const extra = emptied ? [] : (semantics.extraAttributes ?? []);
+      removeUndeclared(value, new Set([...SUB_CONTENT_KEYS, ...extra]));
       if ('subContentId' in value && !isSubContentId(value.subContentId)) {
         fixes.push({ remove: 'subContentId', from: value });
       }
-      if ('metadata' in value && !isObject(value.metadata)) fixes.push({ remove: 'metadata', from: value });
+      if (!emptied && 'metadata' in value && !isObject(value.metadata)) {
+        fixes.push({ remove: 'metadata', from: value });
+      }
     } else if (type === 'list' && Array.isArray(value)) {
       const items = withinMax(semantics, value as unknown[]);
       const field = semantics.field as ISemanticsEntry | undefined;

@@ -17,14 +17,18 @@
  *     by ./rightsOfUse.ts; an unsafe file path is refused with 400 `hvl:unsafe-file-path`.
  *   - Once every refusal has had its say, the parameters are fitted to their semantics, last of all: keys no
  *     field list names are removed, and numbers, booleans, selects and file values get their field's type
- *     (./semanticsConformance.ts, D-123). So what is stored holds nothing the semantics do not describe.
+ *     (./semanticsConformance.ts, D-123), and a piece without a `library` key is emptied, since the walk cannot
+ *     enter it (./unreadablePiece.ts, D-223). So what is stored holds nothing the semantics do not describe.
  *   - Content nested deeper than ./nestingDepth.ts allows, or past a limit of ./contentBudget.ts, is refused (400)
  *     before anything else runs.
- *   - The parameters and metadata are changed in place; nothing else is. A refused save changes neither.
+ *   - The parameters and metadata are changed in place; nothing else is. A refused save stores nothing; text
+ *     that was cleaned before the refusal stays cleaned in the request's own copy, and no fitting is made.
  * Collaborators: ./paramsWalker.ts, ./nestingDepth.ts, ./contentBudget.ts, ./libraryReferences.ts, ./lumiTextSanitizer.ts, ./rightsOfUse.ts,
  *   ./excludedEditorChoices.ts, ./semanticsConformance.ts, ../HvlH5PEditor.ts.
  * Tests: apps/server/test/h5p/semantics/SubContentPolicy.test.ts, apps/server/test/h5p/semantics/rightsOfUse.test.ts,
- *   apps/server/test/h5p/semantics/semanticsConformance.test.ts
+ *   apps/server/test/h5p/semantics/semanticsConformance.test.ts,
+ *   apps/server/test/h5p/semantics/unreadablePiece.test.ts,
+ *   apps/server/test/h5p/semantics/unreadablePieceRefusals.test.ts
  */
 import { H5pError, type ILibraryName, type LibraryManager } from '@lumieducation/h5p-server';
 import { assertContentBudget } from './contentBudget.js';
@@ -100,7 +104,8 @@ export class SubContentPolicy {
     if (semantics.type === 'library') {
       if (typeof value !== 'object' || value === null) return;
       const entry = value as Record<string, unknown>;
-      if (entry.library === undefined) return; // WHY: the editor leaves empty entries; Lumi removes them.
+      // WHY: the editor leaves entries without a type; the fitting empties what such an entry holds (D-223).
+      if (entry.library === undefined) return;
       // WHY: String() throws on an object from JSON whose `toString` is not a function (500 instead of 403).
       if (typeof entry.library !== 'string')
         throw notAllowed(typeof entry.library === 'object' ? '[object]' : String(entry.library));

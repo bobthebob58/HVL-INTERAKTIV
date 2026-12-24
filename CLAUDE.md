@@ -125,10 +125,14 @@ Operational rules:
 - Lumi h5p-server's DEFAULTS are Core 1.27 and `api.h5p.org`. Always build the config via `H5pConfigFactory`.
 - There is no h5p-server 10.1.0. Do not "upgrade" to it. Fixing CVE-2025-7062 is our job (D-003).
 - h5p-server 11 exists (since December 2026). The upgrade is chosen and taken in planned steps; the monthly update
-  still HOLDS the package. It does not remove CVE-2025-7062 and breaks our ClamAV and cache clients. Take it only
-  through planned full-gate steps (D-219 and its amendment). The Redis client it needs is in place (`redis` 6,
-  D-221). Lumi's lock package is gone: the lock around a library install is our `RedisLeaseLock` (D-222). The weekly
-  facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
+  still HOLDS the package. It does not remove CVE-2025-7062, it breaks our cache client, and the server does not
+  start on it until the `en` values in `content/h5p-tekstar` match its English texts. Take it only through planned
+  full-gate steps, and no release younger than seven days (D-219 and its amendment, D-223). In place for it: the
+  Redis client (`redis` 6, D-221); our own lock around a library install (`RedisLeaseLock`, D-222; Lumi's lock
+  package is gone); a ClamAV client that answers under both names Lumi asks by (`isInfected` in 10.0.4, `scanFile`
+  in 11) and the emptying of a piece that names no content type, which version 11 refuses to save when its
+  `params` have content and it sits in a list of a field that is not optional (D-223). The
+  weekly facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
 - 10.0.4 vs the new Hub: `local_id` must be ≤ 15 chars (`getLocalIdOverride`), `/v1/sites` returns a non-200 2xx
   (pre-set `uuid`), and Core 1.28 theme CSS is missing from the asset lists (inject it). See spec 01 §1.
 - Library installation is `GeneralPermission.*`, not `ContentPermission.*` (D-004).

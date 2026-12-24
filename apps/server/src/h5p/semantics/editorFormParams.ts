@@ -13,7 +13,9 @@
  *     save (./lumiTextSanitizer.ts), and what the "Rights of use" dialog renders is cleaned and an unsafe file path
  *     refused (./rightsOfUse.ts), as `SubContentPolicy.enforce` and Lumi's enforcer do together on a save.
  *   - No sub-content is refused here: a package or a stored activity with a type the save refuses still opens, so
- *     the author can take the piece out; the save decides.
+ *     the author can take the piece out; the save decides. A piece whose `library` cannot be read as a name is
+ *     emptied by the fitting (./unreadablePiece.ts, D-223), before the "Rights of use" pass reads file paths: an
+ *     unsafe path inside such a piece is gone by then and does not stop the editor from opening.
  *   - In every text field that is not rich text (`widget: 'html'`), and in every string of a `metadata` or
  *     `copyright` object and of the content's own metadata, `"` is `&quot;` and `'` is `&#039;`: the form the editor
  *     writes itself (`H5PEditor.htmlspecialchars`). A save reads both forms alike, so what is stored does not change.
@@ -22,7 +24,8 @@
  * Collaborators: ./semanticsConformance.ts, ./paramsWalker.ts, ./lumiTextSanitizer.ts, ./rightsOfUse.ts,
  *   ./nestingDepth.ts, ../editorFormReads.ts (hands it what the editor reads).
  * Tests: apps/server/test/h5p/semantics/editorFormParams.test.ts,
- *   apps/server/test/h5p/semantics/editorFormParams.int.test.ts
+ *   apps/server/test/h5p/semantics/editorFormParams.int.test.ts,
+ *   apps/server/test/h5p/semantics/unreadablePieceShown.test.ts
  */
 import type { ILibraryName, LibraryManager } from '@lumieducation/h5p-server';
 import { LumiTextSanitizer } from './lumiTextSanitizer.js';

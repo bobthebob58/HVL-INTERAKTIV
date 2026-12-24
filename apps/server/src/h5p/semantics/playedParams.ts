@@ -16,12 +16,18 @@
  *     a value of such a field that holds a `<` is cleaned as on save. No other text is cleaned again.
  *   - Nothing else is judged here: no sub-content is refused, so an activity that was allowed to be stored
  *     still plays.
+ *   - A piece whose `library` cannot be read as a name is emptied (./unreadablePiece.ts, D-223): the walk cannot
+ *     enter it, so its content would otherwise reach the page unfitted. Question Set passes over an entry
+ *     without a name; the players of Column and Course Presentation stop on any such piece, and Interactive
+ *     Book's on such a chapter that holds content, so emptying or removing it also lets the activity start. A
+ *     Course Presentation element whose piece is removed is, to H5P, a link to another slide.
  *   - A row the walker cannot read as its semantics describe fails the render with 400 `hvl:invalid-params`
  *     (./paramsWalker.ts); the editor's save never stores such a row.
  *   - The stored row is not changed; the model handed on is a copy.
  * Collaborators: ./semanticsConformance.ts, ./lumiTextSanitizer.ts, ./paramsWalker.ts, ../H5pPlayerFactory.ts (installs it),
  *   ../../http/routes/playerRoutes.ts (renders the model).
- * Tests: apps/server/test/h5p/semantics/playedParams.test.ts, apps/server/test/h5p/semantics/playedParams.int.test.ts
+ * Tests: apps/server/test/h5p/semantics/playedParams.test.ts, apps/server/test/h5p/semantics/playedParams.int.test.ts,
+ *   apps/server/test/h5p/semantics/unreadablePieceShown.test.ts
  */
 import { LibraryName, type H5PPlayer, type IPlayerModel } from '@lumieducation/h5p-server';
 import { isPlainTextField, plainText } from './lumiTextSanitizer.js';
