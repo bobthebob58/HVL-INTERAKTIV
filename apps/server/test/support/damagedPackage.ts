@@ -7,6 +7,8 @@
  * Invariants:
  *   - `damageEntry` changes only the first bytes of the named entry's compressed data; names, sizes and every
  *     other entry stay. `declareSize` changes only the size the directory declares for the named entry.
+ *     `breakLocalHeader` changes only the four bytes that begin the named entry's own header, so the entry is
+ *     listed but cannot be opened.
  * Collaborators: ./h5pPackageBuilder.ts (builds the package), ../../src/security/zipEntryGuard.ts (finds the entry).
  * Tests: used by apps/server/test/http/packageImportOpenFiles.int.test.ts and
  *   apps/server/test/h5p/libraries/checkedPackageReading.test.ts
@@ -16,13 +18,8 @@ import { openZip, readEntries } from '../../src/security/zipEntryGuard.js';
 
 const LOCAL_HEADER_BYTES = 30;
 
-/**
- * Overwrites the start of an entry's compressed data with bytes no deflate stream can begin with.
- * @param path - The .h5p file, changed in place.
- * @param name - The entry to damage, e.g. `content/content.json`.
- * @throws Error when the package has no such entry.
- */
-export async function damageEntry(path: string, name: string): Promise<void> {
+/** Finds where the named entry's own header starts in the package file. */
+async function localHeaderAt(path: string, name: string): Promise<number> {
   const zip = await openZip(path);
   let headerAt: number | undefined;
   try {
@@ -33,6 +30,30 @@ export async function damageEntry(path: string, name: string): Promise<void> {
     zip.close();
   }
   if (headerAt === undefined) throw new Error(`no entry ${name} in ${path}`);
+  return headerAt;
+}
+
+/**
+ * Overwrites the signature that begins an entry's own header, so the entry is listed but cannot be opened.
+ * @param path - The .h5p file, changed in place.
+ * @param name - The entry to break, e.g. `content/images/large.bin`.
+ * @throws Error when the package has no such entry.
+ */
+export async function breakLocalHeader(path: string, name: string): Promise<void> {
+  const headerAt = await localHeaderAt(path, name);
+  const bytes = readFileSync(path);
+  bytes.fill(0xff, headerAt, headerAt + 4);
+  writeFileSync(path, bytes);
+}
+
+/**
+ * Overwrites the start of an entry's compressed data with bytes no deflate stream can begin with.
+ * @param path - The .h5p file, changed in place.
+ * @param name - The entry to damage, e.g. `content/content.json`.
+ * @throws Error when the package has no such entry.
+ */
+export async function damageEntry(path: string, name: string): Promise<void> {
+  const headerAt = await localHeaderAt(path, name);
   const bytes = readFileSync(path);
   const dataAt =
     headerAt + LOCAL_HEADER_BYTES + bytes.readUInt16LE(headerAt + 26) + bytes.readUInt16LE(headerAt + 28);

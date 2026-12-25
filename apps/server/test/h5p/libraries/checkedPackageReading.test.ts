@@ -1,8 +1,8 @@
 /**
  * Tests for unpacking a package with the reader of the archive check: Lumi's choice of entries is kept, the files
  * are the ones Lumi's own unpacking writes for an ordinary package, a damaged or mis-declared entry stops the
- * unpacking, the total limit holds, and the package file is closed within seconds of a refusal: the zip reader
- * closes it in the background, so the tests wait for the close.
+ * unpacking, the total limit holds, and the package file is closed within seconds of a refusal, also when an
+ * entry's file cannot be created: the zip reader closes it in the background, so the tests wait for the close.
  *
  * Spec: SEC-005, SEC-003
  */
@@ -16,7 +16,7 @@ import {
   type PackageParts,
 } from '../../../src/h5p/libraries/checkedPackageReading.js';
 import { PackageImporter } from '../../../src/h5p/lumiInternals.js';
-import { damageEntry, declareSize } from '../../support/damagedPackage.js';
+import { breakLocalHeader, damageEntry, declareSize } from '../../support/damagedPackage.js';
 import { buildH5pPackage, removeBuiltPackages } from '../../support/h5pPackageBuilder.js';
 import { canListOpenFiles, expectNoOpenFiles } from '../../support/openFiles.js';
 
@@ -130,5 +130,62 @@ describe('[SEC-005] unpacking a package with the reader that checked it', () => 
     const written = Object.values(filesIn(dir)).reduce((sum, text) => sum + text.length, 0);
     expect(written).toBeLessThanOrEqual(1000);
     if (canListOpenFiles) await expectNoOpenFiles('.h5p');
+  });
+
+  it('[SEC-005] an entry that cannot be opened leaves no file of the target folder open', async () => {
+    // Arrange: the entry is listed, but the header before its data is broken
+    const files = { 'content/images/large.bin': randomBytes(512 * 1024) };
+    const pkg = await buildH5pPackage({ main: MC, files }, 'unopenable.h5p');
+    await breakLocalHeader(pkg, 'content/images/large.bin');
+    // Act
+    const unpacking = extractCheckedPackage(pkg, target(), ALL);
+    // Assert
+    await expect(unpacking).rejects.toMatchObject({ messageKey: 'upload.archive.unreadable' });
+    if (canListOpenFiles) await expectNoOpenFiles('checked-unpack-');
+    if (canListOpenFiles) await expectNoOpenFiles('unopenable.h5p');
+  });
+
+  it('[SEC-005] a name too long for the file system stays a server error and leaves the package closed', async () => {
+    const files = { [`content/images/${'a'.repeat(300)}.png`]: randomBytes(1024 * 1024) };
+    const pkg = await buildH5pPackage({ main: MC, files }, 'long-name.h5p');
+    await expect(extractCheckedPackage(pkg, target(), ALL)).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
+    if (canListOpenFiles) await expectNoOpenFiles('long-name.h5p');
+  });
+
+  it('[SEC-005] an entry whose file cannot be created leaves the package closed', async () => {
+    // Arrange
+    // WHY: random and 1 MB large, because zeros compress to nothing and the reader takes in a small entry at once,
+    // to its end; the abandoned stream then holds nothing open.
+    const files = { 'content/images/a\0b.png': randomBytes(1024 * 1024) };
+    const pkg = await buildH5pPackage({ main: MC, files }, 'zero-byte.h5p');
+    // Act
+    const unpacking = extractCheckedPackage(pkg, target(), ALL);
+    // Assert
+    await expect(unpacking).rejects.toMatchObject({ messageKey: 'upload.archive.unreadable' });
+    if (canListOpenFiles) await expectNoOpenFiles('zero-byte.h5p');
+  });
+
+  it('[SEC-005] an entry whose file cannot be created leaves no error of its data unhandled', async () => {
+    // Arrange: the entry unpacks to more bytes than it declares, so its stream fails when it is read
+    const name = 'content/files/a\0b.txt';
+    const files = { [name]: randomBytes(2000) };
+    const pkg = await buildH5pPackage({ main: MC, files }, 'zero-byte-damaged.h5p');
+    declareSize(pkg, name, 100);
+    // WHY: Vitest reports an unhandled error as an error of the run, not of the test, so the test listens itself.
+    const unhandled: string[] = [];
+    const collect = (error: Error) => void unhandled.push(String(error.message));
+    const others = process.listeners('uncaughtException');
+    process.removeAllListeners('uncaughtException').on('uncaughtException', collect);
+    try {
+      // Act
+      const unpacking = extractCheckedPackage(pkg, target(), ALL);
+      // Assert
+      await expect(unpacking).rejects.toMatchObject({ messageKey: 'upload.archive.unreadable' });
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    } finally {
+      process.off('uncaughtException', collect);
+      others.forEach((listener) => process.on('uncaughtException', listener));
+    }
+    expect(unhandled).toEqual([]);
   });
 });

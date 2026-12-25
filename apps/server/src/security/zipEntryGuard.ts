@@ -8,8 +8,8 @@
  * Invariants:
  *   - Only the central directory is read; no entry is extracted or decompressed here.
  *   - Rejected: absolute paths, `..`, `.` and empty segments (only a directory's trailing `/` is allowed),
- *     backslash paths that become any of these, a name that occurs twice, symbolic links, more than
- *     `maxEntries` entries, any entry above `maxFileSize`, a declared total above `maxTotalSize`.
+ *     backslash paths that become any of these, a zero byte in a name, a name that occurs twice, symbolic links,
+ *     more than `maxEntries` entries, any entry above `maxFileSize`, a declared total above `maxTotalSize`.
  *   - So every name is in the one form Lumi writes it to disk (`path.join`), and later checks that match a
  *     name exactly (h5p.json, content/content.json, library.json) see the file Lumi will read.
  *   - Declared sizes are trustworthy for extraction because yauzl verifies them while unpacking.
@@ -58,10 +58,10 @@ const S_IFMT = 0o170000;
 const S_IFLNK = 0o120000;
 const MB = 1024 * 1024;
 
-/** Checks one entry name; returns true when it is safe. */
+/** Checks one entry name; returns true when it is safe. No file system can hold a name with a zero byte. */
 const isSafeName = (name: string): boolean => {
   const normalised = name.replace(/\\/g, '/');
-  if (normalised.startsWith('/') || /^[A-Za-z]:/.test(normalised)) return false;
+  if (name.includes('\0') || normalised.startsWith('/') || /^[A-Za-z]:/.test(normalised)) return false;
   // SECURITY: `content/./content.json` or `content//content.json` would be written over `content/content.json`
   // when Lumi extracts the package, after our checks had read the harmless entry with the exact name.
   const segments = normalised.replace(/\/$/, '').split('/');

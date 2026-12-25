@@ -1,12 +1,14 @@
 /**
- * Tests for package inspection before extraction: zip-slip, absolute paths, symlinks, entry and size limits.
+ * Tests for package inspection before extraction: zip-slip, absolute paths, zero bytes in names, symlinks, entry
+ * and size limits.
  *
  * Spec: SEC-005
  */
 import { describe, it, expect, afterAll } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createWriteStream, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import yazl from 'yazl';
 import { inspectZip, ZipRejectedError, type ZipLimits } from '../../src/security/zipEntryGuard.js';
 import { t } from '../../src/i18n/translate.js';
@@ -86,6 +88,37 @@ describe('[SEC-005] package archive safety', () => {
     expect(twice.params).toEqual({ entry: 'h5p.json' });
     const folders = await writeZip([{ name: 'content/' }, { name: 'content/a.json' }]);
     expect(await inspectZip(folders)).toEqual({ entries: 2, totalSize: 2 });
+  });
+
+  it('[SEC-005] refuses a zero byte in an entry’s name, in a file, a folder, a library or a directory entry', async () => {
+    // Arrange: no file system can hold such a name, so the entry's file could not be created when it is unpacked
+    const inFile = 'content/images/a\0b.png';
+    const inLibrary = 'H5P.MultiChoice-1.16/js/a\0b.js';
+    const names = [inFile, inLibrary, 'content/im\0ages/a.png', 'content/im\0ages/', '\0content/a.png'];
+    const paths = await Promise.all(names.map((name) => writeZip([{ name: 'h5p.json' }, { name }])));
+    // Act
+    const outcomes = await Promise.allSettled(paths.map((path) => inspectZip(path)));
+    // Assert
+    const reason = { name: 'ZipRejectedError', messageKey: 'upload.archive.unsafePath' };
+    expect(outcomes).toMatchObject(
+      names.map((entry) => ({ status: 'rejected', reason: { ...reason, params: { entry } } })),
+    );
+  });
+
+  it('[SEC-005] accepts names with Norwegian letters, an emoji, spaces, 240 characters or a control character that is no zero byte', async () => {
+    // Arrange: written by yazl directly, since writeZip patches names one byte per character
+    const zip = new yazl.ZipFile();
+    // WHY: a file system holds these, and macOS writes a folder's icon as a file named `Icon` and a carriage return.
+    const controls = ['next\u0085line.png', 'Icon\r', 'line\nfeed.png', 'a\ttab.png'];
+    const names = ['blåbær og fløte.png', '🎓.png', `${'a'.repeat(236)}.png`, ...controls];
+    for (const name of names) zip.addBuffer(Buffer.from('x'), `content/images/${name}`);
+    zip.end();
+    const path = join(dir, 'unusual-names.zip');
+    await pipeline(zip.outputStream, createWriteStream(path));
+    // Act
+    const found = await inspectZip(path);
+    // Assert
+    expect(found).toEqual({ entries: names.length, totalSize: names.length });
   });
 
   it('[SEC-005] rejects symbolic links', async () => {

@@ -15,7 +15,8 @@
  *     same rule to the file-type check (./packageContentFileTypes.ts), so that check reads exactly the content
  *     files that are unpacked.
  *   - Nothing is written outside the target folder, and never more bytes in all than `DEFAULT_ZIP_LIMITS` allows.
- *   - The package file is closed, and a half-written file's streams destroyed, when unpacking ends or fails.
+ *   - The package file is closed, and every entry's stream destroyed, when unpacking ends or fails, also when the
+ *     file an entry is to be written to cannot be created.
  *   - An entry that cannot be read, or whose name is at once a file and a folder of the package, is 400
  *     `upload.archive.unreadable`; a failure of the disk or the temporary area stays a server error.
  *   - `useCheckedPackageReading` replaces `PackageImporter.extractPackage` and
@@ -116,8 +117,15 @@ export async function extractCheckedPackage(
       });
       try {
         await mkdir(dirname(target), { recursive: true });
-        // WHY: pipeline destroys every stream when one fails, which also releases the reader's hold on the file.
-        await pipeline(await openEntryStream(zip, entry), meter, createWriteStream(target));
+        const source = await openEntryStream(zip, entry);
+        try {
+          await pipeline(source, meter, createWriteStream(target));
+        } finally {
+          // WHY: pipeline destroys its streams when one fails, but it never starts when createWriteStream refuses the
+          // name. An abandoned entry stream keeps the package open, and its own error would be unhandled and end the
+          // server. After a pipeline that ran, this does nothing.
+          source.destroy();
+        }
       } catch (error) {
         throw asAnswer(error);
       }

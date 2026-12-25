@@ -210,7 +210,8 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 - [ ] A `.svg` still in storage is served as `application/octet-stream`, an attachment, with `nosniff` and the
       `sandbox` policy (`security/ContentFileHeaders.ts`).
 - [ ] A file whose bytes do not match its extension is refused (`SEC-002`).
-- [ ] Zip-slip, absolute paths, links, duplicate names and size bombs are refused before extraction (`SEC-005`).
+- [ ] Zip-slip, absolute paths, names with a zero byte, links, duplicate names and size bombs are refused before
+      extraction, and the uploaded package is closed after a refusal or a failed unpacking (`SEC-005`).
 - [ ] An author's package cannot install or change library code, whatever version it carries (`SEC-003`, D-195).
 - [ ] The files host serves only `GET` and `HEAD` with a signed grant of the path's own kind (player, editor, upload;
       and the CORS preflight), reads no cookie, session, ltik or `Authorization` header, and answers 404 to everything
