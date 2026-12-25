@@ -1,6 +1,7 @@
 /**
  * Integration tests for how a package import reads the package and what it leaves behind: one zip reader only,
- * and after a refusal or a failure no open file and no upload folder, however often it is repeated (D-118).
+ * and after a refusal or a failure no upload folder and, within seconds, no open file, however often it is
+ * repeated (D-118). The zip reader closes the package in the background, so the tests wait for the close.
  *
  * Spec: SEC-005
  */
@@ -12,7 +13,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { damageEntry, declareSize } from '../support/damagedPackage.js';
 import { buildH5pPackage, removeBuiltPackages } from '../support/h5pPackageBuilder.js';
 import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/httpTestbed.js';
-import { canListOpenFiles, openFilesUnder } from '../support/openFiles.js';
+import { canListOpenFiles, expectNoOpenFiles } from '../support/openFiles.js';
 import { requestAs } from '../support/requestAs.js';
 import { describeWithServices } from '../support/services.js';
 import { libraryFolder } from '../support/syntheticLibraries.js';
@@ -72,7 +73,7 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
       // Assert
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({ errorCode: 'upload.archive.unreadable' });
-      expect(openFilesUnder(UPLOAD)).toEqual([]);
+      await expectNoOpenFiles(UPLOAD);
     },
   );
 
@@ -89,7 +90,7 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
       // Assert
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({ errorCode: 'upload.package.notH5p' });
-      expect(openFilesUnder(UPLOAD)).toEqual([]);
+      await expectNoOpenFiles(UPLOAD);
       expect(uploadFolders()).toBe(folders);
     },
   );
@@ -106,7 +107,7 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
       // Assert
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({ errorCode: 'upload.archive.unreadable' });
-      expect(openFilesUnder(UPLOAD)).toEqual([]);
+      await expectNoOpenFiles(UPLOAD);
       expect(await tb.db.libraryAuditEvent.count({ where: { actorUserId: admin.actor.accountId } })).toBe(0);
     },
   );
@@ -126,8 +127,8 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
         expect(res.status).toBe(400);
         expect(res.body).toMatchObject({ errorCode: 'upload.archive.unsafePath' });
       }
-      expect(openFilesUnder('drawing.png')).toEqual([]);
-      expect(openFilesUnder(UPLOAD)).toEqual([]);
+      await expectNoOpenFiles('drawing.png');
+      await expectNoOpenFiles(UPLOAD);
     },
   );
 });

@@ -23,8 +23,9 @@
  *     of its own, as a frame on another site does; an unreadable list is reported as its reason, never thrown.
  * Collaborators: ./flowRecorder.ts (`redactTokens`), tools/mock-platform/platformStorageFrame.mjs (the storage log),
  *   tools/mock-platform/canvasPages.mjs (`#tool_content`, `#mock-error`).
- * Tests: apps/server/test/support/canvasFrameFacts.browser.test.ts; used by apps/server/e2e/pickerCreateNew.e2e.test.ts
- *   and apps/server/e2e/archiveInCanvas.e2e.test.ts.
+ * Tests: apps/server/test/support/canvasFrameFacts.browser.test.ts; used by apps/server/e2e/pickerCreateNew.e2e.test.ts,
+ *   apps/server/e2e/archiveInCanvas.e2e.test.ts, apps/server/e2e/ltiEditor.e2e.test.ts and
+ *   apps/server/e2e/ltiIframe.e2e.test.ts.
  */
 import type { Frame, Page } from 'playwright-core';
 import { redactTokens } from './flowRecorder.js';

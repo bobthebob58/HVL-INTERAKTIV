@@ -14,7 +14,8 @@
  *   - The fake answers pass through promise steps only; `holdAnswer` adds none of its own timers.
  * Collaborators: ./fakeFetch.ts (`holdAnswer` wraps the `fetch` it installed), React's `Profiler` and its
  *   `onPostCommit` (development build).
- * Tests: used by apps/web/test/features/sharingFocusRace.test.tsx, apps/web/test/features/BankListingOrder.test.tsx.
+ * Tests: used by apps/web/test/features/sharingFocusRace.test.tsx, apps/web/test/features/BankListingOrder.test.tsx,
+ *   apps/web/test/features/AdminFocus.test.tsx.
  */
 import { Profiler, type ComponentType, type ProfilerProps, type ReactElement } from 'react';
 import { vi } from 'vitest';

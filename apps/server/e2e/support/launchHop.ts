@@ -1,0 +1,38 @@
+/**
+ * launchHop — holds the launch request a mock Canvas frame posts to the tool until the browser driver has let go of
+ * the page the frame is leaving, so that the driver cannot lose the frame on the way.
+ *
+ * Why: the mock Canvas submits the launch form as soon as its page loads, so the tool's frame moves from one site to
+ *      another within milliseconds. The driver can then forget the frame's new page: the browser loads and draws the
+ *      activity, but every wait inside the frame runs out its time. A test of the launch should fail only when the
+ *      launch does.
+ * Spec: LTI-003, NFR-004
+ * Invariants:
+ *   - The request goes on unchanged: same method, cookies, headers and body.
+ *   - A question to the page that fails is not hidden; the request then stays unsent and the flow fails.
+ *   - A page with a route has its browser cache turned off by Playwright, so a test about caching must not use this.
+ *   - The helper can go when a Playwright release deletes only a session's own entry.
+ * Collaborators: playwright-core 1.65.2 (`Page.route`), tools/mock-platform/canvasPages.mjs (the page that submits
+ *   the launch form).
+ * Tests: apps/server/e2e/ltiEditor.e2e.test.ts, apps/server/e2e/ltiIframe.e2e.test.ts
+ */
+import type { Page } from 'playwright-core';
+
+/**
+ * Holds every launch POST of `page` until the page has answered one question from the driver; call it before the
+ * first navigation.
+ * @param page - The page that shows the mock Canvas's course page.
+ * @param toolUrl - The tool's origin, e.g. `http://localhost:<port>`.
+ * @spec LTI-003
+ */
+export async function holdLaunchForDriver(page: Page, toolUrl: string): Promise<void> {
+  await page.route(`${toolUrl}/lti/launch`, async (route) => {
+    // UPSTREAM: https://github.com/microsoft/playwright/blob/v1.65.2/packages/playwright-core/src/server/chromium/crPage.ts
+    // (`FrameSession.dispose`): when a frame leaves a site, Playwright 1.65.2 drops the frame's earlier session only
+    // when the main page has answered its `Page.enable`, and then deletes whatever session the frame has. A question
+    // asked on the same page session is answered after that, so the frame's next session can no longer be the one
+    // deleted. Remove the hold when a release deletes only a session's own entry.
+    if (route.request().method() === 'POST') await page.evaluate(() => 0);
+    await route.fallback();
+  });
+}

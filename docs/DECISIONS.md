@@ -11251,3 +11251,105 @@ loading of one spec per session are kept.
     version 11 lets it through to the fitting. That case is a test of its own, marked as a pin of the
     installed version. That copy is not in the repository; step 110 runs these tests
     as part of its own check.
+
+### D-224 · Step 109a: four tests that failed by chance; the admin page's focus is repaired in the page, the other three in the tests (UD-006, LTI-003, LTI-006, SEC-005)
+- **Context:** four of the repository's own tests failed once and passed when run again, two of them on
+  `main`. Each was studied until its failure could be produced on demand, and each finding was then read by
+  someone who tried to refute it.
+  - **The admin page's focus (`apps/web/test/features/AdminFocus.test.tsx`).** After «Neste side» (next page)
+    on the last page the test found the focus on `body`, not on the table's caption. The test waits
+    correctly; the fault is in the page. `useFocusAfterAction` keeps the request «move the focus when the
+    next list is shown» in a ref, and a passive effect (`useEffect`) keyed on the list used it. React runs a
+    passive effect in a later task than the commit that shows the list. A button pressed in between had its
+    request used up by the effect of the list already on screen: that effect found the pressed button still
+    focused and did nothing, and the list that removed the button found no request. An administrator who
+    presses «Neste side» or «Førre side» (previous page) with the keyboard in that moment loses their place
+    and must find the table again (WCAG 2.4.3). It was shown with the real components by pressing in the
+    microtask after a list's commit, not observed in a browser.
+  - **The editor and the player inside the mock Canvas (`apps/server/e2e/ltiEditor.e2e.test.ts`).** The wait
+    for the player in the frame ran its 30 seconds although the browser had loaded and drawn the page. The
+    browser driver, Playwright 1.65.2, lost the frame: each stay of the frame on another site gets a session
+    of its own, all kept under the frame's one key; when the frame leaves a site the driver sends
+    `Page.enable` on the main page and drops the old session only when the answer arrives, by deleting
+    whatever session is then stored under the key. The mock Canvas's page submits the launch at once, so the
+    next session can be attached before that answer and is then the one deleted; from then on the driver
+    treats the live frame's events as stale. With the driver's answers delayed by 15 ms the tests of the
+    file fail with exactly the message GitHub's run gave, and three of four in `ltiIframe.e2e.test.ts` fail
+    with the same timeout at their own waits inside the frame; with the delete limited to the session's own
+    entry they pass. That this caused GitHub's one failure is inferred: the run kept no record, and a
+    refused launch would have given the same message.
+  - **The limits of one activity (`apps/server/test/http/contentBudget.int.test.ts`).** The test compared two
+    counts of every row of the activity table. The server project runs its files one at a time
+    (`fileParallelism: false`), so another file of the same run cannot write between the counts; a second
+    process on the same database can (another run in this container). On GitHub each job has its own
+    database.
+  - **A refused package's open file (`apps/server/test/h5p/libraries/checkedPackageReading.test.ts`,
+    `apps/server/test/http/packageImportOpenFiles.int.test.ts`).** The tests list the process's open files
+    right after a refusal and expect none under the package's name. The zip reader's `close()` only asks for
+    the file to be closed; Node's thread pool closes it a moment after the refusal has been answered.
+- **Decision:**
+  1. `useFocusAfterAction` handles the request in a layout effect (`useLayoutEffect`), which runs inside the
+     commit that shows the list, after the document has changed and before any key press can be handled.
+     The rule that only a lost focus is moved, the choice of target and the effect's key stay.
+  2. The two end-to-end files hold the launch's POST until the main page has answered one question
+     (`e2e/support/launchHop.ts`): that answer comes after the driver has dropped the old session, so the
+     frame's next session cannot be the one deleted. The request then goes on unchanged. Both files also
+     run their steps inside the flow record (D-214) with the frames' facts and the browser's own list, so a
+     failure names the step, keeps a screenshot and the server's log lines, and tells a frame the driver
+     lost from a launch that was refused.
+  3. `contentBudget.int.test.ts` counts the activities of the author the file created, and the test of an
+     accepted save shows that this count rises by one.
+  4. `expectNoOpenFiles` (`test/support/openFiles.ts`) waits, for at most five seconds, until no open file
+     carries the marker. The tests of the zip reader use it. `multipartUpload.test.ts` keeps the immediate
+     list, because the code it tests awaits its own close.
+- **Rejected:**
+  - *A longer wait in the admin test, or a wait for React's effects before the press.* The request is
+    already gone, so no wait finds the focus; and a wait before the press would hide the fault from the one
+    test that met it.
+  - *Remembering, with the request, the list it was made from.* It passes the same forced orders, but the
+    function that makes the request closes over the list of the render that built it, so an answer that
+    arrives later can carry an older list.
+  - *A longer limit, a retry or a reload of the launch in the end-to-end tests.* The driver never finds the
+    frame again, and D-214 rejected a retry that hides what happened.
+  - *The hold inside `recordFlow`.* It would change every recorded flow at once and turn the browser's cache
+    off in all of them.
+  - *A patched Playwright.* The pins and the lock file stay; the helper is marked `UPSTREAM:` and goes when
+    a release drops only a session's own entry.
+  - *Making the unpacking wait for the zip reader's `close` event.* No caller needs it, and an entry stream
+    that is never finished would make the import hang instead of answer.
+  - *Changing how the server project runs its files.* One file at a time is right; the second writer is
+    another process.
+- **Consequences:**
+  - One order still loses the focus on the admin page: a list from an earlier fetch that arrives before
+    the action's own fetch has started (a list fetched before «Neste side» was pressed, or a search's answer
+    that comes just after an archive's or a restore's) uses the request up; if a later list then removes
+    the button, the focus is lost. It was produced on demand for «Neste side» and is rarer than the order
+    repaired here; closing it means carrying the request to the list it belongs to, which is a larger
+    change. It is on the list of candidates in `PROGRESS.md`.
+  - The hold covers the two files that launch the editor and the player in the frame. The other end-to-end
+    files that launch through the mock Canvas's course page can still lose the frame; there one re-run
+    stays the answer, and with the record a failure now says so where the record is used.
+  - A page with a route has its browser cache turned off by Playwright, so a later test about caching must
+    not use the hold. Each launch therefore fetches the player's files again. With every answer made 1.5
+    seconds late the two-launch test of `ltiIframe.e2e.test.ts` took about 53 seconds before and about 61
+    after, against a limit of 60; its limit is 90 seconds, as the editor's test has.
+  - Counts that are not limited to what the file owns remain in other test files, among them: three that
+    compare exact counts of a whole table (`feideLogin.int`, `ltiMalformedInput.int`, `ltiAccount.int`), two
+    that count every account's audit rows of one kind (`feideLogout.int`, `feideLoginCeiling.int`), and four
+    that count the upload folders in the machine's temporary folder (`packageImportOpenFiles.int`,
+    `packageImport.int`, `editorUpload.int`, `uploadLimits.int`). They can fail only beside a second process
+    on the same database or machine.
+  - The open-file tests accept a close that finishes within five seconds of the refusal. A file that is left
+    open for good never leaves the list, so they still fail for it.
+- **Test:**
+  - *The admin page:* `apps/web/test/features/AdminFocus.test.tsx`, «[UD-006] «Neste side» pressed before
+    the list's effects have run». It presses in the microtask after the list's commit, asserts that React
+    had not yet run that commit's effects, and expects the focus on the caption. It fails on the passive
+    effect and passes on the layout effect.
+  - *The launch:* `apps/server/e2e/ltiEditor.e2e.test.ts` and `ltiIframe.e2e.test.ts`. The forced order needs
+    a change of Playwright in memory, so it is not a permanent test; the step's entry in `PROGRESS.md` holds
+    the runs before and after.
+  - *The count and the open files:* the changed test files themselves; the step's entry holds the runs in
+    which the old tests fail on demand (a save between the counts, a close delayed by 200 ms) and the new
+    ones pass, and the runs in which the new tests still fail for the real fault (a refused save that is
+    stored, a file that is never closed).

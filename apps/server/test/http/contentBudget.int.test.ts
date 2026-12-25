@@ -4,7 +4,12 @@
  * back to be fitted to the installed type, and a stored row opened for editing; that a save request over 6 MB is
  * refused by its size; and that the largest content inside the limits is saved in good time.
  *
+ * Why: "stores nothing" is shown by counting the activities of the author this file creates, before and after.
  * Spec: SEC-005, PROD-012
+ * Invariants: every request and save here acts as that one author, and the accepted save raises the same count by
+ *   one, so an unchanged count means that nothing was stored; what other processes save does not change it.
+ * Collaborators: ../../src/h5p/semantics/contentBudget.ts, ../support/httpTestbed.ts.
+ * Tests: is a test file.
  */
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { PrismaContentAccessRepository } from '../../src/h5p/permissions/ContentAccessRepository.js';
@@ -26,7 +31,8 @@ const REFUSED = { errorCode: 'hvl:content-too-large', httpStatusCode: 400 };
 describeWithServices('[SEC-005] the limits for one activity at every door', () => {
   let tb: HttpTestbed;
   let author: TestActor;
-  const count = () => tb.db.h5PContent.count();
+  // WHY: this author's activities only; another process on the same database may save or remove its own meanwhile.
+  const count = () => tb.db.h5PContent.count({ where: { ownerUserId: author.actor.accountId } });
   const body = (params: object) => ({ library: LIBRARY, params: { params, metadata } });
   beforeAll(async () => {
     tb = await openHttpTestbed();
@@ -153,12 +159,16 @@ describeWithServices('[SEC-005] the limits for one activity at every door', () =
     const head = '<span>'.repeat(openTags);
     const dense = head + pair.repeat(Math.floor((textLength - head.length) / pair.length));
     const params = { question: 'Kva?', answers: Array.from({ length: 19 }, () => dense) };
+    const before = await count();
     // Act
     const started = performance.now();
     const res = await requestAs(tb.app, author, 'post', '/h5p/content').send(body(params));
     const elapsed = performance.now() - started;
     // Assert
     expect(res.status).toBe(201);
+    // WHY: shows that `count` sees this author's saves, so the unchanged counts in the refusals mean that nothing
+    // was stored.
+    expect(await count()).toBe(before + 1);
     expect(elapsed).toBeLessThan(10_000);
   }, 30_000);
 });

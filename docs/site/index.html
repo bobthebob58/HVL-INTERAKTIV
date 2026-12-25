@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>19 <span class="sub">19 of 19 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>20 <span class="sub">20 of 20 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -303,7 +303,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; merged as #90)</td></tr>
 <tr>
-<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
+<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; merged as #91)</td></tr>
+<tr>
+<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -8112,10 +8114,16 @@ reached the mock Canvas, no row was written). Where only time can show an absenc
 with its reason beside it.</p>
 <p><strong>The record of a failed end-to-end run (D-214).</strong> When a step of an end-to-end flow that runs inside the
 recorder&#39;s <code>run</code> fails, the test&#39;s message lists the flow&#39;s requests: every one still without an answer, marked,
-and the last 60 answered ones. The two flows
-that run inside the mock Canvas&#39;s frame (<code>pickerCreateNew</code>, <code>archiveInCanvas</code>) add what each frame was showing as
+and the last 60 answered ones. Four of the flows
+that run inside the mock Canvas&#39;s frame (<code>pickerCreateNew</code>, <code>archiveInCanvas</code>, <code>ltiEditor</code>, <code>ltiIframe</code>) add what
+each frame was showing as
 the test&#39;s browser driver read it (with whether the frame counted itself as visible and focused), the browser&#39;s own
-list of its pages and frames, and which of the launch&#39;s storage messages arrived. The test also writes a screenshot
+list of its pages and frames, and which of the launch&#39;s storage messages arrived. When the browser&#39;s list has the
+frame on the tool&#39;s page while the driver still holds an earlier address and gets no answer from it, the launch went
+through and the driver lost the frame: Playwright 1.65.2 can delete the frame&#39;s new session together with its old
+one when the frame changes site twice in quick succession (D-224). <code>ltiEditor</code> and <code>ltiIframe</code> hold the launch&#39;s
+request until the main page has answered once (<code>apps/server/e2e/support/launchHop.ts</code>), which closes that gap for
+them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
 of each open tab, and for the flows that pass the server&#39;s log, its last 80 lines, to
 <code>apps/server/var/e2e-artifacts/</code>. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then <code>e2e-artifacts</code>. The files hold test data only:
@@ -20670,6 +20678,119 @@ as part of its own check.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-224--step-109a-four-tests-that-failed-by-chance-the-admin-pages-focus-is-repaired-in-the-page-the-other-three-in-the-tests-ud-006-lti-003-lti-006-sec-005" tabindex="-1">D-224 · Step 109a: four tests that failed by chance; the admin page&#39;s focus is repaired in the page, the other three in the tests (UD-006, LTI-003, LTI-006, SEC-005)</h3>
+<ul>
+<li><strong>Context:</strong> four of the repository&#39;s own tests failed once and passed when run again, two of them on
+<code>main</code>. Each was studied until its failure could be produced on demand, and each finding was then read by
+someone who tried to refute it.<ul>
+<li><strong>The admin page&#39;s focus (<code>apps/web/test/features/AdminFocus.test.tsx</code>).</strong> After «Neste side» (next page)
+on the last page the test found the focus on <code>body</code>, not on the table&#39;s caption. The test waits
+correctly; the fault is in the page. <code>useFocusAfterAction</code> keeps the request «move the focus when the
+next list is shown» in a ref, and a passive effect (<code>useEffect</code>) keyed on the list used it. React runs a
+passive effect in a later task than the commit that shows the list. A button pressed in between had its
+request used up by the effect of the list already on screen: that effect found the pressed button still
+focused and did nothing, and the list that removed the button found no request. An administrator who
+presses «Neste side» or «Førre side» (previous page) with the keyboard in that moment loses their place
+and must find the table again (WCAG 2.4.3). It was shown with the real components by pressing in the
+microtask after a list&#39;s commit, not observed in a browser.</li>
+<li><strong>The editor and the player inside the mock Canvas (<code>apps/server/e2e/ltiEditor.e2e.test.ts</code>).</strong> The wait
+for the player in the frame ran its 30 seconds although the browser had loaded and drawn the page. The
+browser driver, Playwright 1.65.2, lost the frame: each stay of the frame on another site gets a session
+of its own, all kept under the frame&#39;s one key; when the frame leaves a site the driver sends
+<code>Page.enable</code> on the main page and drops the old session only when the answer arrives, by deleting
+whatever session is then stored under the key. The mock Canvas&#39;s page submits the launch at once, so the
+next session can be attached before that answer and is then the one deleted; from then on the driver
+treats the live frame&#39;s events as stale. With the driver&#39;s answers delayed by 15 ms the tests of the
+file fail with exactly the message GitHub&#39;s run gave, and three of four in <code>ltiIframe.e2e.test.ts</code> fail
+with the same timeout at their own waits inside the frame; with the delete limited to the session&#39;s own
+entry they pass. That this caused GitHub&#39;s one failure is inferred: the run kept no record, and a
+refused launch would have given the same message.</li>
+<li><strong>The limits of one activity (<code>apps/server/test/http/contentBudget.int.test.ts</code>).</strong> The test compared two
+counts of every row of the activity table. The server project runs its files one at a time
+(<code>fileParallelism: false</code>), so another file of the same run cannot write between the counts; a second
+process on the same database can (another run in this container). On GitHub each job has its own
+database.</li>
+<li><strong>A refused package&#39;s open file (<code>apps/server/test/h5p/libraries/checkedPackageReading.test.ts</code>,
+<code>apps/server/test/http/packageImportOpenFiles.int.test.ts</code>).</strong> The tests list the process&#39;s open files
+right after a refusal and expect none under the package&#39;s name. The zip reader&#39;s <code>close()</code> only asks for
+the file to be closed; Node&#39;s thread pool closes it a moment after the refusal has been answered.</li>
+</ul>
+</li>
+<li><strong>Decision:</strong><ol>
+<li><code>useFocusAfterAction</code> handles the request in a layout effect (<code>useLayoutEffect</code>), which runs inside the
+commit that shows the list, after the document has changed and before any key press can be handled.
+The rule that only a lost focus is moved, the choice of target and the effect&#39;s key stay.</li>
+<li>The two end-to-end files hold the launch&#39;s POST until the main page has answered one question
+(<code>e2e/support/launchHop.ts</code>): that answer comes after the driver has dropped the old session, so the
+frame&#39;s next session cannot be the one deleted. The request then goes on unchanged. Both files also
+run their steps inside the flow record (D-214) with the frames&#39; facts and the browser&#39;s own list, so a
+failure names the step, keeps a screenshot and the server&#39;s log lines, and tells a frame the driver
+lost from a launch that was refused.</li>
+<li><code>contentBudget.int.test.ts</code> counts the activities of the author the file created, and the test of an
+accepted save shows that this count rises by one.</li>
+<li><code>expectNoOpenFiles</code> (<code>test/support/openFiles.ts</code>) waits, for at most five seconds, until no open file
+carries the marker. The tests of the zip reader use it. <code>multipartUpload.test.ts</code> keeps the immediate
+list, because the code it tests awaits its own close.</li>
+</ol>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>A longer wait in the admin test, or a wait for React&#39;s effects before the press.</em> The request is
+already gone, so no wait finds the focus; and a wait before the press would hide the fault from the one
+test that met it.</li>
+<li><em>Remembering, with the request, the list it was made from.</em> It passes the same forced orders, but the
+function that makes the request closes over the list of the render that built it, so an answer that
+arrives later can carry an older list.</li>
+<li><em>A longer limit, a retry or a reload of the launch in the end-to-end tests.</em> The driver never finds the
+frame again, and D-214 rejected a retry that hides what happened.</li>
+<li><em>The hold inside <code>recordFlow</code>.</em> It would change every recorded flow at once and turn the browser&#39;s cache
+off in all of them.</li>
+<li><em>A patched Playwright.</em> The pins and the lock file stay; the helper is marked <code>UPSTREAM:</code> and goes when
+a release drops only a session&#39;s own entry.</li>
+<li><em>Making the unpacking wait for the zip reader&#39;s <code>close</code> event.</em> No caller needs it, and an entry stream
+that is never finished would make the import hang instead of answer.</li>
+<li><em>Changing how the server project runs its files.</em> One file at a time is right; the second writer is
+another process.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>One order still loses the focus on the admin page: a list from an earlier fetch that arrives before
+the action&#39;s own fetch has started (a list fetched before «Neste side» was pressed, or a search&#39;s answer
+that comes just after an archive&#39;s or a restore&#39;s) uses the request up; if a later list then removes
+the button, the focus is lost. It was produced on demand for «Neste side» and is rarer than the order
+repaired here; closing it means carrying the request to the list it belongs to, which is a larger
+change. It is on the list of candidates in <code>PROGRESS.md</code>.</li>
+<li>The hold covers the two files that launch the editor and the player in the frame. The other end-to-end
+files that launch through the mock Canvas&#39;s course page can still lose the frame; there one re-run
+stays the answer, and with the record a failure now says so where the record is used.</li>
+<li>A page with a route has its browser cache turned off by Playwright, so a later test about caching must
+not use the hold. Each launch therefore fetches the player&#39;s files again. With every answer made 1.5
+seconds late the two-launch test of <code>ltiIframe.e2e.test.ts</code> took about 53 seconds before and about 61
+after, against a limit of 60; its limit is 90 seconds, as the editor&#39;s test has.</li>
+<li>Counts that are not limited to what the file owns remain in other test files, among them: three that
+compare exact counts of a whole table (<code>feideLogin.int</code>, <code>ltiMalformedInput.int</code>, <code>ltiAccount.int</code>), two
+that count every account&#39;s audit rows of one kind (<code>feideLogout.int</code>, <code>feideLoginCeiling.int</code>), and four
+that count the upload folders in the machine&#39;s temporary folder (<code>packageImportOpenFiles.int</code>,
+<code>packageImport.int</code>, <code>editorUpload.int</code>, <code>uploadLimits.int</code>). They can fail only beside a second process
+on the same database or machine.</li>
+<li>The open-file tests accept a close that finishes within five seconds of the refusal. A file that is left
+open for good never leaves the list, so they still fail for it.</li>
+</ul>
+</li>
+<li><strong>Test:</strong><ul>
+<li><em>The admin page:</em> <code>apps/web/test/features/AdminFocus.test.tsx</code>, «[UD-006] «Neste side» pressed before
+the list&#39;s effects have run». It presses in the microtask after the list&#39;s commit, asserts that React
+had not yet run that commit&#39;s effects, and expects the focus on the caption. It fails on the passive
+effect and passes on the layout effect.</li>
+<li><em>The launch:</em> <code>apps/server/e2e/ltiEditor.e2e.test.ts</code> and <code>ltiIframe.e2e.test.ts</code>. The forced order needs
+a change of Playwright in memory, so it is not a permanent test; the step&#39;s entry in <code>PROGRESS.md</code> holds
+the runs before and after.</li>
+<li><em>The count and the open files:</em> the changed test files themselves; the step&#39;s entry holds the runs in
+which the old tests fail on demand (a save between the counts, a close delayed by 200 ms) and the new
+ones pass, and the runs in which the new tests still fail for the real fault (a refused save that is
+stored, a file that is never closed).</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -20719,7 +20840,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>LL</td><td>The lock around a library install is the service&#39;s own (step 108), in place of Lumi&#39;s lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work&#39;s outcome; an install may hold its lock for ten minutes, not Lumi&#39;s ten seconds; <code>@lumieducation/h5p-redis-lock</code>, <code>simple-redis-mutex</code> and the root <code>redis</code> override removed; the activity write lock shares the two scripts and the renewal timer</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a></td><td>✅ Done (2026-12-24; D-222; merged as #90)</td></tr>
 <tr>
-<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; in its pull request)</td></tr>
+<td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; merged as #91)</td></tr>
+<tr>
+<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -20982,7 +21105,7 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 109 (D-223; in its pull request, the full gate):</strong> a piece of an activity that names no content type
+<li><strong>Step 109 (D-223; merged as #91, the full gate):</strong> a piece of an activity that names no content type
 is emptied by the cleaning, and the virus-scan client answers under both names Lumi&#39;s two versions ask by.
 The owner&#39;s choice of 2026-12-24: the upgrade in two steps, this one on the version in use, and the Lumi
 packages when the release to take is seven days old (11.0.23 on 2026-12-31).<ul>
@@ -21011,10 +21134,12 @@ offline install of the 120 libraries (Branching Scenario) as the test;</li>
 <li>the tests that pin Lumi 10.0.4 and fail on 11.0.23 in the trial copy, each to be read and rewritten:
 <code>upstream/lumiRenderer.test.ts</code> (version 11 escapes a title in the integration script),
 <code>upstream/lumiPackageReading.test.ts</code>, <code>libraries/packageLibraryCheck.test.ts</code>,
-<code>libraries/checkedPackageReading.test.ts</code>, <code>HvlTranslationCallback.test.ts</code> (three),
-<code>PrismaContentUserDataStorage.int.test.ts</code> (the order of a learner&#39;s saved states),
-<code>http/contentBudget.int.test.ts</code>, and one case of <code>http/unreadablePieceShown.int.test.ts</code> (version 11&#39;s
-importer lets an administrator&#39;s package with an empty <code>library</code> value through to the cleaning);</li>
+<code>HvlTranslationCallback.test.ts</code> (three),
+<code>PrismaContentUserDataStorage.int.test.ts</code> (the order of a learner&#39;s saved states), and one case of
+<code>http/unreadablePieceShown.int.test.ts</code> (version 11&#39;s importer lets an administrator&#39;s package with an
+empty <code>library</code> value through to the cleaning). Two files that failed in the first trial run,
+<code>libraries/checkedPackageReading.test.ts</code> and <code>http/contentBudget.int.test.ts</code>, failed by chance and not
+because of version 11; step 109a repaired them (D-224);</li>
 <li>a title with a quotation mark: version 11 hands it to the player as <code>&amp;quot;</code>. A question for the owner:
 how such a title is shown;</li>
 <li>files that start with a byte-order mark, which version 11 reads differently; <code>tmp-promise</code>, which
@@ -21041,12 +21166,42 @@ emptied, but cannot be saved or copied, because Lumi&#39;s scan of the stored ro
 first (a list that holds one name is the exception, D-223). No save and no upload by an author writes
 such a row. The step would fit the stored row before that
 scan;</li>
-<li>GitHub&#39;s «tests-1» part failed once on <code>main</code> after #90 in <code>apps/web/test/features/AdminFocus.test.tsx</code>
-(«on the last page «Neste side» is gone, and the focus is on the table&#39;s caption»), and passed on the
-one re-run; it passes 25 times of 25 here. By reading, not reproduced: <code>useFocusAfterAction.ts</code> forgets a
-focus move it was asked for when the effect of the list that was on screen before the press runs after
-the press. The step would remember which list was shown when the move was asked for and act only on a
-later one, with a test that orders the two that way.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Step 109a (D-224; in its pull request, the targeted check):</strong> four tests that failed by chance, each
+studied until a failure with the same message could be produced on demand. One fault was in the admin page
+(the keyboard focus after «Neste side», next page), repaired in the page. One was in the browser driver
+(Playwright loses the frame during a launch inside the mock Canvas), worked around in the two test files
+that launch the editor and the player in the frame (<code>ltiEditor</code>, which failed, and <code>ltiIframe</code>, which
+fails the same way on demand); that it caused GitHub&#39;s one failure is inferred, since that run kept no
+record. Two were in the
+tests (a count of a whole table, a look at the open files a moment too early). The owner&#39;s choice of
+2026-12-25: two small steps, this one and step 109b.<ul>
+<li><em>Step 109b (next; its own plan for the owner&#39;s approval, its own pull request, the full gate):</em> a repair
+found while step 109a&#39;s tests were studied. Its entry describes it when it is made.</li>
+<li><em>Limits that stay, and small candidates for the owner</em> (D-224):<ul>
+<li>the admin page can still lose the focus in one rarer order: a list from an earlier fetch that arrives
+before the action&#39;s own fetch has started uses the request up, and a later list then removes the
+button. The step would carry the request to the list it belongs to, with a test that orders the two
+that way;</li>
+<li>the 14 other end-to-end tests that launch through the mock Canvas&#39;s course page, and the two helpers
+that open it for two of them (<code>e2e/support/insightFlow.ts</code>, <code>e2e/support/pickerCreateFlow.ts</code>), do not
+hold the launch, so the browser driver can still lose the frame there and one re-run is the answer.
+All 14 open the course page themselves, and seven of them then wait with <code>startedPlayer</code>
+(<code>e2e/support/gradeBridgeFlow.ts</code>); the hold must be in place before that page is opened. The step
+would give them one shared helper that sets the hold and then opens the course page, and put the hold
+into the two helpers;</li>
+<li>Playwright&#39;s fault itself (1.65.2 deletes a frame&#39;s new session with its old one) is not reported
+upstream; whether to report it is the owner&#39;s choice. The monthly update&#39;s Playwright releases are the
+moment to test whether the hold can go;</li>
+<li>other test files count more than they own, among them: three that compare exact counts of a whole
+table (<code>feideLogin.int</code>, <code>ltiMalformedInput.int</code>, <code>ltiAccount.int</code>), two that count every account&#39;s
+audit rows of one kind (<code>feideLogout.int</code>, <code>feideLoginCeiling.int</code>), and four that count the upload
+folders in the machine&#39;s temporary folder (<code>packageImportOpenFiles.int</code>, <code>packageImport.int</code>,
+<code>editorUpload.int</code>, <code>uploadLimits.int</code>). They can fail only beside a second process on the same database
+or machine, which GitHub&#39;s jobs do not have. The step would count what each file owns.</li>
 </ul>
 </li>
 </ul>
@@ -30723,6 +30878,139 @@ $ npx vitest run apps/server/test/h5p/semantics apps/server/test/h5p/upstream ap
 $ WEB_APP=off npx vitest run apps/server/test/server 12 files passed; 51 tests passed
 $ npm run test:a11y                                  31 files passed; 726 tests passed (37 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
+</li>
+<li><p><strong>2026-12-25 · Step 109a (D-224; UD-006, LTI-003, LTI-006, SEC-005): four tests that failed by chance; the
+admin page&#39;s focus is repaired in the page, the other three in the tests.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #91 (step 109):</strong> all ten checks passed on <code>378bc16</code>: «Session gate» with its five
+parts in CI run 51629883922, the image build and app-stack smoke test in Docker run 51629884000, and CodeQL
+with its two analyses. The owner merged it on 2026-12-24 as <code>17618d1</code>. On <code>main</code> the Docker run
+51638281466 and «Push on main» 51638280837 passed; the CI run 51638281525 failed at its first attempt in
+the end-to-end part, in the first of the two variants of <code>apps/server/e2e/ltiEditor.e2e.test.ts</code> (the wait
+for the player inside the mock Canvas&#39;s frame ran its 30 seconds; the second variant passed a second
+later, and the same tree had passed on the pull request). The run kept no record files. The failed part
+was run again once and passed, with the whole run. This step is about that failure and three like it.</li>
+<li><strong>The fault and the need.</strong> Four of the repository&#39;s own tests had failed once and passed when run again:
+the admin page&#39;s focus test and the editor&#39;s end-to-end test on <code>main</code>, and two server tests in the trial
+runs for the upgrade of Lumi&#39;s engine. The owner chose on 2026-12-25 to repair them before that upgrade,
+so that its long runs fail only for a reason. Eight readers studied them: four looked for each cause and
+made the failure happen on demand, and four tried to refute what the first four found. One fault was in
+the page, one in the browser driver, two in the tests (D-224 has each in full).</li>
+<li><strong>What changed.</strong><ul>
+<li><em>The admin page.</em> <code>apps/web/src/features/admin/useFocusAfterAction.ts</code> handles a request for the focus
+in a layout effect, inside the commit that shows a list, where it was a passive effect that React runs
+in a later task. An administrator who pressed «Neste side» (next page) with the keyboard in the moment
+between a list appearing and that later task could lose their place: the focus stayed on the page&#39;s
+body. One rarer order still loses it and is stated in the hook&#39;s header, in D-224 and in «Planned next».</li>
+<li><em>The launch inside the mock Canvas.</em> <code>apps/server/e2e/support/launchHop.ts</code> holds the launch&#39;s request
+until the main page has answered one question from the driver, which is after Playwright has dropped
+the frame&#39;s earlier session; <code>ltiEditor.e2e.test.ts</code> and <code>ltiIframe.e2e.test.ts</code> use it and run their
+steps inside the flow record with the frames&#39; facts, the browser&#39;s own list and the server&#39;s log lines.
+The two-launch test of <code>ltiIframe</code> has a limit of 90 seconds (see the three runs).</li>
+<li><em>The count.</em> <code>apps/server/test/http/contentBudget.int.test.ts</code> counts the activities of the author the
+file creates, and its test of an accepted save expects that count to rise by one.</li>
+<li><em>The open files.</em> <code>expectNoOpenFiles</code> in <code>apps/server/test/support/openFiles.ts</code> waits at most five
+seconds for a refused package&#39;s file to be closed; <code>checkedPackageReading.test.ts</code> (three places) and
+<code>packageImportOpenFiles.int.test.ts</code> (five) use it.</li>
+</ul>
+</li>
+<li><strong>Tests first, and each failure on demand.</strong><ul>
+<li><em>The admin page:</em> the new test, which presses in the microtask after the list&#39;s commit and asserts that
+React had not yet run that commit&#39;s effects, failed on the passive effect in three runs of three (the
+focus on <code>body</code>) and passes on the layout effect. The unchanged test file, run with the thread kept busy
+for 4 ms after every zero-length timer, failed in the one test GitHub&#39;s run failed in, with the same
+message; with the repair it passes.</li>
+<li><em>The launch:</em> with the driver&#39;s answers made 15 ms late in memory (a load hook that is not in the
+repository), the unchanged <code>ltiEditor</code> failed two of two and one of two tests with GitHub&#39;s message, and
+<code>ltiIframe</code> three of four, twice. With the hold, three runs of each pass under the same delay. With the
+hold taken out and the record kept, the failure names the step «launch», shows the frame at the
+platform&#39;s redirect page with no answer to the driver while the browser&#39;s own list has it on
+<code>/lti/play</code>, and lists every request as answered; the screenshot and the log were written, and neither
+they nor the message held an ltik or a signed token.</li>
+<li><em>The count:</em> with another author&#39;s save put between the two counts, four of the old tests fail and all
+eight of the new pass; with a save by the file&#39;s own author put there, the new test fails.</li>
+<li><em>The open files:</em> with the zip reader&#39;s close made 200 ms late, three of five and four of five of the
+old tests fail and all of the new pass; with the close never carried out, the new tests fail at their
+five seconds and list the open files. With four busy processors the old unit file failed in five runs
+of twelve, the new one in none.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> Code review from three angles (the web change, the end-to-end changes, the server tests with
+the conventions of the whole change), the security review and an independent second read, all read-only.
+No fault in the code and no security finding: the one line that runs for users moves a focus, and what
+the record keeps passes the same cleaning as before. Corrected after them:<ul>
+<li>the limit that stays on the admin page is worded by when the request is made, since a list that
+arrives just after an archive&#39;s or a restore&#39;s answer can use the request up too (the hook&#39;s header,
+D-224, «Planned next»);</li>
+<li>the editor&#39;s own error «editor did not start» carries the first line of the wait&#39;s error, because the
+flow record keeps an error&#39;s first line and not its cause;</li>
+<li>the helper&#39;s <code>UPSTREAM:</code> comment links Playwright&#39;s source and says when the hold can go;</li>
+<li>the guide says «four of the flows» keep the frames&#39; facts, since other recorded flows run in the frame
+too; the list of tests that count more than they own names what each counts (three whole tables, two
+kinds of audit rows, the upload folders of the whole machine in four files); 14 other end-to-end tests
+launch through the course page, not «about 17», and all of them open it themselves, seven before
+<code>startedPlayer</code> waits; «Planned next» says where each fault was and that the link to GitHub&#39;s failure
+is inferred.
+The second reader then read the corrections and this entry. It confirmed them and found the last of the
+points above still inexact (the count of launching tests, how many wait with <code>startedPlayer</code>, four more
+files that count more than they own) and the limit on the admin page better stated by the fetch than by
+the drawing: «a list from an earlier fetch that arrives before the action&#39;s own fetch has started». All
+are corrected as they stand here. The document check then asked for the helper&#39;s upstream link on the
+line of its tag.</li>
+</ul>
+</li>
+<li><strong>Browser tests, three ways</strong> (<code>ltiEditor.e2e.test.ts</code>, two tests; <code>ltiIframe.e2e.test.ts</code>, four): as
+written, with every answer 1.5 s late, and with all four processors busy. The first late run of
+<code>ltiIframe</code> ran its two-launch test out of its 60 seconds: the unchanged test took about 53 seconds that
+way, and a page with a route has no browser cache, so each launch fetches the player&#39;s files again
+(about 61 seconds). Its limit is 90 seconds, as the editor&#39;s test has, with the reason beside it. The page
+looks the same, so the screenshot rule does not apply. The frontend guidance was read first (the guides
+on accessibility and on HTML: keep the focus on a logical element when the focused one is removed).</li>
+<li><strong>Documents:</strong> D-224; <code>docs/EVALUATOR-GUIDE.md</code> §5.1 (which flows keep the frames&#39; facts, and how to read
+a frame the driver lost); the server README&#39;s list of end-to-end flows; the hand-off index (D-001…D-224);
+the headers of the changed files; this entry, the status row and «Planned next» (step 109b, the
+candidates; two test files taken off step 110&#39;s list of tests that fail on version 11, since they failed
+by chance). No row of <code>docs/assurance/compared-with-h5p.md</code> or of the DPIA input changes: the step
+changes nothing the service does about security or privacy.</li>
+<li><strong>The check: the targeted check</strong> (D-160). One line of code that runs changes, inside the admin page;
+the rest is tests, test support and documents. Here: the quick checks, the build, the web tests that open
+the admin page and those that import the changed code, the changed server tests, the two end-to-end files
+three ways, the tools tests, and of the accessibility suite the file that opens the admin page
+(<code>a11y/axeArchiveAdmin.a11y.test.ts</code>, D-180), with the report regenerated. GitHub runs everything.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 110, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check                    22 models, 183 fields
+$ npm run docs:api                                   exit 0
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools                     201 files passed; 1972 tests passed
+$ npx vitest run &lt;the six web files that open the admin page, sharingFocusRace, BankListingOrder&gt;
+                                                     8 files passed; 41 tests passed
+$ npx vitest related --run &lt;the hook, adminPage.tsx, commitOrder.tsx&gt;
+                                                     8 files passed; 41 tests passed
+$ npx vitest run apps/web/test/features/AdminFocus.test.tsx, the hook back on the passive effect
+                                                     1 of 7 tests failed: the new one, the focus on body
+$ npx vitest run &lt;contentBudget.int, checkedPackageReading, packageImportOpenFiles.int, multipartUpload,
+    canvasFrameFacts.browser&gt;                        5 files passed; 28 tests passed
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts e2e/ltiIframe.e2e.test.ts
+                                                     1 file, 4 tests passed (as written, 17 s)
+$ NODE_OPTIONS=&quot;--import &lt;1.5 s late&gt;&quot; &lt;the same&gt;    1 file, 4 tests passed (every answer 1.5 s late, 144 s)
+$ &lt;the same&gt;, four busy loops                        1 file, 4 tests passed (every processor busy, 24 s)
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts e2e/ltiEditor.e2e.test.ts
+                                                     1 file, 2 tests passed (as written, 7 s)
+$ NODE_OPTIONS=&quot;--import &lt;1.5 s late&gt;&quot; &lt;the same&gt;    1 file, 2 tests passed (every answer 1.5 s late, 118 s)
+$ &lt;the same&gt;, four busy loops                        1 file, 2 tests passed (every processor busy, 13 s)
+$ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/axeArchiveAdmin.a11y.test.ts
+                                                     1 file, 14 tests passed
+$ npm run a11y:report                                the report lists the new test title under `UD-006`</code></pre>
 </li>
 </ul>
 

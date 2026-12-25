@@ -4,13 +4,19 @@
  * paging button has gone, and to a refusal's message. The hand-over dialog's own repairs are in
  * AdminHandOver.test.tsx.
  *
+ * Why: React can run a commit's passive effects (`useEffect`) in a later task, so a button can be pressed after its
+ *      list is shown and before those effects have run. One test forces that order on every run, instead of waiting
+ *      for a busy machine, and checks at the press that it was forced.
  * Spec: PROD-017, PROD-016, UD-006
+ * Collaborators: ../support/adminPage.tsx (the page and its answers), ../support/commitOrder.tsx (forces the order),
+ *   ../support/confirmQuestion.ts, ../support/fakeFetch.ts.
  */
 // @vitest-environment jsdom
 import '../support/dialogShim';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { GONE, ID, LIVE, OTHER, openAdminPage, page } from '../support/adminPage';
+import { watchCommits } from '../support/commitOrder';
 import { confirmQuestion } from '../support/confirmQuestion';
 import { errorBody } from '../support/fakeFetch';
 
@@ -97,6 +103,35 @@ describe('[UD-006] focus on the admin page after an action', () => {
     press(await screen.findByRole('button', { name: 'Neste side' }));
     await screen.findByText('Gamal quiz');
     // Assert
+    await waitFor(() => expect(focused()).toBe(caption()));
+    expect(screen.queryByRole('button', { name: 'Neste side' })).toBeNull();
+  });
+
+  it('[UD-006] «Neste side» pressed before the list’s effects have run: the focus still lands on the table’s caption', async () => {
+    // Arrange
+    const watch = watchCommits();
+    const atPress = { commits: 0, flushes: 0 };
+    const pressOnceShown = () => {
+      const next = screen.queryByRole('button', { name: 'Neste side' });
+      if (!next) return void (watch.next = pressOnceShown);
+      Object.assign(atPress, { commits: watch.commits, flushes: watch.flushes });
+      next.focus();
+      next.click();
+    };
+    watch.next = pressOnceShown;
+    // Act
+    openAdminPage(
+      {
+        'GET /api/admin/content': page([LIVE], 51),
+        'GET /api/admin/content?page=2': page([GONE], 51, 2),
+      },
+      undefined,
+      watch.wrap,
+    );
+    await screen.findByText('Gamal quiz');
+    // Assert
+    // WHY: fewer flushes than commits at the press shows that the order was forced.
+    expect(atPress.flushes).toBeLessThan(atPress.commits);
     await waitFor(() => expect(focused()).toBe(caption()));
     expect(screen.queryByRole('button', { name: 'Neste side' })).toBeNull();
   });
