@@ -1,5 +1,5 @@
 /**
- * Integration tests through the whole app that answers about the signed-in person carry `no-store`,
+ * Integration tests through the whole app that answers about the signed-in person carry `no-store`, `nosniff`,
  * `Cross-Origin-Resource-Policy: same-origin` and a framing rule (D-131), on `/api`, `/auth/session` and the H5P
  * routes behind authentication, refused or not; that H5P's static files keep their own cache rule and never
  * carry the order to delete a dead session cookie (D-142); and that a Canvas page never sends the opener policy a
@@ -18,6 +18,7 @@ import { describeWithServices } from '../support/services.js';
 const OWN = {
   'cache-control': 'no-store',
   'cross-origin-resource-policy': 'same-origin',
+  'x-content-type-options': 'nosniff',
   'x-frame-options': 'SAMEORIGIN',
 };
 
@@ -38,7 +39,7 @@ describeWithServices('[AUTH-003] the headers of answers about the signed-in pers
     '/h5p/download/0192f1a2-3b4c-7d5e-8f60-000000000001',
     '/h5p/no-such-route',
   ])(
-    '[AUTH-003] %s is no-store, same-origin only and framed by nothing else, also when it refuses',
+    '[AUTH-003] %s is no-store, nosniff, same-origin only and framed by nothing else, also when it refuses',
     async (path) => {
       // Act
       const res = await request(tb.app).get(path);

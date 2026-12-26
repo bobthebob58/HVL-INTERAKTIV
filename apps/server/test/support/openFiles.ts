@@ -12,8 +12,8 @@
  *     zip reader closes the file, it waits with `expectNoOpenFiles`.
  * Collaborators: none.
  * Tests: used by apps/server/test/h5p/libraries/checkedPackageReading.test.ts,
- *   apps/server/test/http/packageImportOpenFiles.int.test.ts, apps/server/test/http/multipartUpload.test.ts and
- *   apps/server/test/http/abandonedDownloads.int.test.ts
+ *   apps/server/test/http/packageImportOpenFiles.int.test.ts, apps/server/test/http/multipartUpload.test.ts,
+ *   apps/server/test/http/abandonedDownloads.int.test.ts and ./packageDownloads.ts
  */
 import { existsSync, readdirSync, readlinkSync } from 'node:fs';
 import { expect } from 'vitest';

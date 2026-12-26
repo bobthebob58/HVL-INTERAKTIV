@@ -5,9 +5,7 @@
  * Spec: H5P-004, NFR-002
  */
 import { once } from 'node:events';
-import type { Agent } from 'node:http';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
-import { S3TemporaryFileStorage } from '../../src/h5p/storage/S3TemporaryFileStorage.js';
 import {
   FILE_BYTES,
   LIBRARY_FILE,
@@ -15,27 +13,9 @@ import {
   type LeavingReaders,
   type Mount,
 } from '../support/leavingReaders.js';
+import { storageConnections } from '../support/openedStorageFiles.js';
 import { canListOpenFiles, expectNoOpenFiles } from '../support/openFiles.js';
 import { describeWithServices } from '../support/services.js';
-
-/** What the test reads of the storage client's request handler; the SDK's own type leaves it out. */
-interface AgentHolder {
-  httpHandlerConfigs(): { readonly httpAgent?: Agent; readonly httpsAgent?: Agent };
-}
-
-/** How many connections the app's storage client keeps to the storage, read from the client itself. */
-function storageConnections({ tb }: LeavingReaders): number {
-  const storage = tb.runtime.editor.temporaryStorage;
-  if (!(storage instanceof S3TemporaryFileStorage)) throw new Error('the uploads are not in the S3 storage');
-  // WHY: the client is private to the storage classes, which share one; its request handler makes the agent for plain
-  // HTTP with the first request, and keeps the HTTPS one from the start.
-  const handler = storage['s3'].config.requestHandler as unknown as AgentHolder;
-  const { httpAgent, httpsAgent } = handler.httpHandlerConfigs();
-  const connections = (httpAgent ?? httpsAgent)?.maxSockets;
-  if (!Number.isInteger(connections))
-    throw new Error('the storage client has no fixed number of connections');
-  return Number(connections);
-}
 
 describeWithServices('files whose reader has left', () => {
   let readers: LeavingReaders;
@@ -48,7 +28,7 @@ describeWithServices('files whose reader has left', () => {
   it('[NFR-002] a file is still served after more early departures than the storage client has connections', async () => {
     // Arrange
     const path = readers.pathOf('/h5p/files');
-    const connections = storageConnections(readers);
+    const connections = storageConnections(readers.tb.runtime.editor);
     for (let count = 0; count <= connections; count += 1) await readers.leaveEarly(path);
     // Act
     const answer = readers.read(path);

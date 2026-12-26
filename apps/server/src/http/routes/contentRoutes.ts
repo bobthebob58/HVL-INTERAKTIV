@@ -1,16 +1,16 @@
 /**
- * contentRoutes — loads, saves, deletes and exports an activity.
+ * contentRoutes — loads, saves, copies and deletes an activity.
  *
  * Why: the editor page (in the portal and in Canvas) loads an activity's parameters, saves what the author
- *      built and can delete it; the export gives the author a `.h5p` package; «Lagre som ny versjon» (Save
- *      as new version) saves the edit as a copy (PROD-013, D-093). All rules (the ten types, the sub-content
- *      policy, sanitising, the permission matrix, the learner-state check) live in HvlH5PEditor, the
- *      permission system and the duplicator; the routes only check the shape of the request and use the
- *      actor's account view.
+ *      built and can delete it; «Lagre som ny versjon» (Save as new version) saves the edit as a copy
+ *      (PROD-013, D-093). All rules (the ten types, the sub-content policy, sanitising, the permission
+ *      matrix, the learner-state check) live in HvlH5PEditor, the permission system and the duplicator; the
+ *      routes only check the shape of the request and use the actor's account view.
  * Spec: H5P-002, H5P-006, SEC-003, SEC-008, PROD-002, PROD-003, PROD-013
  * Auth: either — the portal session with the CSRF token, or an ltik (Canvas); the copy route is portal only.
  * Invariants:
- *   - Only `author` and `admin` reach save, delete and parameters; export is decided by the permission system.
+ *   - Only `author` and `admin` reach save, delete and parameters. The download of a package is a route of its own
+ *     (./packageDownloadRoutes.ts), decided by the permission system.
  *   - A save body is `{ library: string, params: { params: object, metadata: object },
  *     confirmLearnerStateReset?: boolean }`, else 400; a new activity (POST) has no learner state, so there the
  *     flag changes nothing. Parameters or metadata past the limits for one activity are 400
@@ -41,8 +41,6 @@
  *     refusals pass through (404 `hvl:activity-unavailable`, 403 `hvl:duplicate-not-allowed`, 429
  *     `hvl:rate-limited` past the person's copy limit, with `Retry-After` as the duplicate route sends it,
  *     the editor's 4xx, 500 `hvl:duplicate-failed`).
- *   - The export is always a download (`attachment`, `nosniff`) named after the content ID, never a title, and
- *     the response ends only when Lumi's zip stream has been written completely.
  *   - With an archiver (createApp always passes one), a delete by someone who may delete (the owner or an admin)
  *     archives the activity under its write lock, with an audit event; nothing is removed at once, and a save to an
  *     archived activity is refused and changes nothing (D-181, D-117). Without one there is no delete route.
@@ -55,7 +53,6 @@
  *   apps/server/test/learningDesign/safeEditing/saveAsCopy.int.test.ts, apps/server/test/content/deleteRace.int.test.ts
  */
 import { ContentPermission } from '@lumieducation/h5p-server';
-import { finished } from 'node:stream/promises';
 import { Router, type RequestHandler } from 'express';
 import type { ContentArchiving } from '../../content/ContentArchiver.js';
 import type { ContentSaveGate } from '../../content/PublishedSaveGate.js';
@@ -85,8 +82,7 @@ export interface ContentRouteDeps extends H5pRouteDeps {
 /**
  * Builds the content routes.
  * @param deps - Editor, AJAX endpoint, permission system and, from createApp, the save gate and the duplicator.
- * @returns A router for `/params/:contentId`, `/content`, `/content/:contentId`, `/content/:contentId/copy` and
- *   `/download/:contentId`.
+ * @returns A router for `/params/:contentId`, `/content`, `/content/:contentId` and `/content/:contentId/copy`.
  */
 export function contentRoutes(deps: ContentRouteDeps): Router {
   const router = Router();
@@ -167,19 +163,5 @@ export function contentRoutes(deps: ContentRouteDeps): Router {
     });
   }
 
-  router.get('/download/:contentId', async (req, res) => {
-    const user = asAccountUser(requireActor(res));
-    const contentId = contentIdParam(req);
-    // WHY: the ID is a UUID (checked by the permission system); a title could carry header-breaking characters.
-    res.set({
-      'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${encodeURIComponent(contentId)}.h5p"`,
-      'X-Content-Type-Options': 'nosniff',
-    });
-    await deps.ajax.getDownload(contentId, user, res);
-    // WHY: Lumi starts piping the zip into `res` and returns before it is written; the pipe ends the response,
-    // so ending it here would cut the package. A client that disconnects early is not a server fault.
-    await finished(res).catch(() => undefined);
-  });
   return router;
 }

@@ -4,8 +4,8 @@
  *
  * Why: one function shows the whole H5P surface of the app origin (D-035): public client and library files first,
  *      then the `authenticate` middleware the caller passes (./h5pAuthenticate.ts), then the editor,
- *      learner-state, content and player routes, and last the error handler that translates every failure
- *      and never leaks a message. No file an author uploaded is served here: the files origin serves the
+ *      learner-state, content, package download and player routes, and last the error handler that translates every
+ *      failure and never leaks a message. No file an author uploaded is served here: the files origin serves the
  *      player's files, the editor's and fresh uploads, each behind a signed grant (./filesOriginRouter.ts,
  *      D-058, D-069, D-110, D-153). No route serves such a file to a session cookie
  *      (`/content/<id>/<file>`, `/temp-files/<file>`): no page of ours points H5P at one.
@@ -22,7 +22,8 @@
  *   ./filesOriginRouter.ts (the grant-checked files, `GRANTED_FILE_PATHS`), ../config/filesOrigin.ts,
  *   ../server/createApp.ts (mounts both).
  * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/editorFiles.int.test.ts,
- *   apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/contentFiles.int.test.ts
+ *   apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/contentFiles.int.test.ts,
+ *   apps/server/test/http/packageDownload.int.test.ts
  */
 import { Router, type RequestHandler } from 'express';
 import { filesOriginOf, type FilesOriginSettings } from '../config/filesOrigin.js';
@@ -39,6 +40,7 @@ import type { Authenticate } from './h5pLocals.js';
 import type { H5pRouteDeps } from './h5pRouteDeps.js';
 import { ajaxRoutes } from './routes/ajaxRoutes.js';
 import { contentRoutes } from './routes/contentRoutes.js';
+import { packageDownloadRoutes } from './routes/packageDownloadRoutes.js';
 import { playerRoutes } from './routes/playerRoutes.js';
 import { editorRoutes } from './routes/editorRoutes.js';
 import { staticRoutes } from './routes/staticRoutes.js';
@@ -67,6 +69,7 @@ export function createH5pRouter(deps: H5pRouteDeps, authenticate: Authenticate):
   router.use(ajaxRoutes(deps));
   router.use(userDataRoutes(deps));
   router.use(contentRoutes(deps));
+  router.use(packageDownloadRoutes(deps));
   router.use(playerRoutes(deps));
   router.use(editorRoutes(deps));
   router.use(() => {

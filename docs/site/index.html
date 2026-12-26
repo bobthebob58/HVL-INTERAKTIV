@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>22 <span class="sub">22 of 22 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>23 <span class="sub">23 of 23 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -309,7 +309,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate passed; merged as #93)</td></tr>
 <tr>
-<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate passed; merged as #94)</td></tr>
+<tr>
+<td>ZD</td><td>A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a></td><td>✅ Done (2026-12-26; D-227; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1030,6 +1032,9 @@ a documented restore is tested once per semester.
 - **amended (d-226):** a reader who leaves before or while an uploaded file or a content type's file is sent
   keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
   whatever happened to the reader.
+- **amended (d-227):** a download of an activity as a package opens each of its files when its turn comes and
+  closes every file it opened, whatever happened to the person downloading; a file that fails ends that
+  download alone.
 - **amended (d-134, 2026-11-22):** the app container has a restart rule, so a server that ended its process comes
   back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
   views and eight saved states are handled at the same time in one process, the others waiting their turn.
@@ -1048,6 +1053,9 @@ row ends only, content-file keys are compared exactly, and a restore names the t
 <li><strong>Amended (D-226):</strong> a reader who leaves before or while an uploaded file or a content type&#39;s file is sent
 keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
 whatever happened to the reader.</li>
+<li><strong>Amended (D-227):</strong> a download of an activity as a package opens each of its files when its turn comes and
+closes every file it opened, whatever happened to the person downloading; a file that fails ends that
+download alone.</li>
 <li><strong>Amended (D-134, 2026-11-22):</strong> the app container has a restart rule, so a server that ended its process comes
 back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
 views and eight saved states are handled at the same time in one process, the others waiting their turn.</li>
@@ -1099,7 +1107,10 @@ e-mail addresses, feide ids, lti `sub` values, ltik tokens, or answer contents. 
   it is not `production`.
 - **amended (d-226):** a reader who leaves while an uploaded file or a content type's file is sent is not a
   fault: the request's line carries `aborted: true` and no `error` line is written. a file storage that fails
-  while such a file is sent is one `error` line, and the answer is cut.">
+  while such a file is sent is one `error` line, and the answer is cut.
+- **amended (d-227):** the same holds for a download of an activity as a package: a person who leaves is not a
+  fault, and a file of the package that fails, or is gone when its turn comes, is one `error` line and a cut
+  download.">
 <summary><span class="req-id">NFR-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Observability without personal data</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Logs are structured JSON with request ID, route, status and latency. They must never contain names,
 e-mail addresses, Feide IDs, LTI <code>sub</code> values, ltik tokens, or answer contents. See <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a>.</p>
@@ -1112,6 +1123,9 @@ it is not <code>production</code>.</li>
 <li><strong>Amended (D-226):</strong> a reader who leaves while an uploaded file or a content type&#39;s file is sent is not a
 fault: the request&#39;s line carries <code>aborted: true</code> and no <code>error</code> line is written. A file storage that fails
 while such a file is sent is one <code>error</code> line, and the answer is cut.</li>
+<li><strong>Amended (D-227):</strong> the same holds for a download of an activity as a package: a person who leaves is not a
+fault, and a file of the package that fails, or is gone when its turn comes, is one <code>error</code> line and a cut
+download.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-006">00 Product and pedagogy, NFR-006</a> · Non-functional</p></div>
 </details>
@@ -5059,6 +5073,9 @@ row ends only, content-file keys are compared exactly, and a restore names the t
 <li><strong>Amended (D-226):</strong> a reader who leaves before or while an uploaded file or a content type&#39;s file is sent
 keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
 whatever happened to the reader.</li>
+<li><strong>Amended (D-227):</strong> a download of an activity as a package opens each of its files when its turn comes and
+closes every file it opened, whatever happened to the person downloading; a file that fails ends that
+download alone.</li>
 <li><strong>Amended (D-134, 2026-11-22):</strong> the app container has a restart rule, so a server that ended its process comes
 back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
 views and eight saved states are handled at the same time in one process, the others waiting their turn.</li>
@@ -5096,6 +5113,9 @@ it is not <code>production</code>.</li>
 <li><strong>Amended (D-226):</strong> a reader who leaves while an uploaded file or a content type&#39;s file is sent is not a
 fault: the request&#39;s line carries <code>aborted: true</code> and no <code>error</code> line is written. A file storage that fails
 while such a file is sent is one <code>error</code> line, and the answer is cut.</li>
+<li><strong>Amended (D-227):</strong> the same holds for a download of an activity as a package: a person who leaves is not a
+fault, and a file of the package that fails, or is gone when its turn comes, is one <code>error</code> line and a cut
+download.</li>
 </ul>
 <h4 id="r-NFR-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-007">NFR-007</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Deployable on HVL or Sikt infrastructure</span></h4>
 <p>Docker images and <code>docker-compose.yml</code> for local and staging environments. Only EEA-hosted
@@ -21016,6 +21036,127 @@ editor the factory builds has the listener.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-227--step-109d-a-package-download-opens-each-file-when-its-turn-comes-and-closes-everything-it-opened-nfr-002-nfr-006-h5p-006" tabindex="-1">D-227 · Step 109d: a package download opens each file when its turn comes and closes everything it opened (NFR-002, NFR-006, H5P-006)</h3>
+<ul>
+<li><p><strong>Context:</strong> the owner of an activity, a co-author or an administrator can download it as a package (a
+<code>.h5p</code> file, <code>GET /h5p/download/:contentId</code>). The route handed its response to Lumi&#39;s <code>PackageExporter</code>
+(<code>@lumieducation/h5p-server</code> 10.0.4), which writes the archive with the <code>yazl</code> package. The exporter
+starts the archive and then asks for the stream of every file of the activity and of every content
+type the activity needs, one after the other, and queues each stream in the archive. The archive reads
+its entries one at a time, in order. A file was therefore open from the moment it was queued until its
+turn came.</p>
+<ul>
+<li>For an author&#39;s file the stream is the answer of a storage request, which keeps one connection of the
+storage client; for a content type&#39;s file it is an open file. All of them stayed open for as long as
+the download lasted.</li>
+<li>When the person left before the download was complete (a cancelled download, a closed tab), nothing
+closed the streams that still waited. They kept their storage connections and open files, so later
+file reads and uploads could be kept waiting.</li>
+<li>Nobody listened to the queued streams. A file that could not be opened, or a storage answer that broke
+off, raised an error without a handler, and the server ends on an unhandled error by design
+(<code>apps/server/src/server/processFaults.ts</code>).</li>
+<li>A stored file that was missing cut the download and left the files opened before it open.</li>
+</ul>
+<p>No data is lost or shown to anyone, and only a person who may download the activity reaches this code.
+The fault was found while step 109c was studied, measured by two independent runs and read by someone
+who tried to refute it and the repair.</p>
+</li>
+<li><p><strong>Decision — a package download opens each file when its turn comes, and closes everything it opened.</strong></p>
+<ul>
+<li><em>Opened late.</em> For each download the exporter is given views of the content storage and of the
+library manager in which only <code>getFileStream</code> differs: it answers at once with a stream that opens
+the real file when the archive first reads it (<code>apps/server/src/h5p/packageFileStream.ts</code>). A
+download therefore has about one file open at a time.</li>
+<li><em>Always closed, always listened to.</em> Every such stream is registered with its download
+(<code>apps/server/src/h5p/packageFiles.ts</code>, installed by
+<code>apps/server/src/h5p/permissionCheckedExporter.ts</code>). When the download&#39;s output closes, for whatever
+reason, every registered stream is destroyed and no further file is opened. An error of a registered
+stream ends the download as a fault of the server instead of going unhandled, also when the file is
+only missing. The fault (<code>apps/server/src/h5p/PackageFailedError.ts</code>) carries one short word for the
+log that says why: the storage&#39;s or the system&#39;s own identifier of the error, never its message, a
+path or a file name, because an author chooses file names.</li>
+<li><em>Sent like any other file.</em> The route (<code>apps/server/src/http/routes/packageDownloadRoutes.ts</code>) gives
+the exporter a pass-through stream instead of the response and sends that stream with <code>sendStream</code>
+(D-226). A person who leaves is logged with <code>aborted: true</code> and no <code>error</code> line; a file that fails is
+logged as one <code>error</code> line and cuts the download. The route answers only when the archive has its
+first bytes, so a refusal or an unknown activity is still answered with the ordinary error. Once the
+answer has begun, whatever stops the package is that fault, also an error that carries the status of
+a refusal: the person can no longer be told, so the log must show it. A package that is over without
+any bytes is a fault too.</li>
+<li>The permission check is unchanged: the exporter looks up whether the activity exists and asks the
+permission system for <code>ContentPermission.Download</code> before it reads, lists or opens anything of it,
+and the check at start-up that the exporter has our permission system still finds it there. Lumi&#39;s
+package is not changed.</li>
+</ul>
+</li>
+<li><p><strong>Rejected:</strong></p>
+<ul>
+<li><em>Listeners and closing alone, with the files still opened ahead.</em> It ends the leftovers and the
+unhandled errors, but each file is still open from its queuing until its turn. The rule here is that
+a file is opened when its turn comes. Lumi&#39;s version 11 closes its files and opens them ahead.</li>
+<li><em>Waiting for Lumi&#39;s version 11.</em> It leaves the files opened ahead, as above, so this layer is needed
+there too and stays after the upgrade.</li>
+<li><em>An exporter of our own.</em> The shortening of file names, the collecting of the content types an
+activity needs and the add-ons (H5P libraries that are added to every activity they fit) would have
+to be kept equal to Lumi&#39;s by hand.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li>A person who leaves a package download, at any moment, leaves no storage connection and no open file
+behind, and a file that fails during a download ends that download alone.</li>
+<li>A download that fails after its first bytes were sent is a cut file: what was already sent cannot be
+taken back. The log has one <code>error</code> line for it.</li>
+<li>A file is now looked up when its turn comes. If the author saves the activity and removes a file while
+a download of the same activity is still running, that download is cut; before, it finished, because
+every file was already open.</li>
+<li>The same holds for a content type: if an administrator updates a content type while a download that
+needs it is still running, the download is cut when a file it listed is gone, and otherwise it can
+hold files of both versions. Before, the files were opened during the short preparation.</li>
+<li>Writing a package takes longer than before for an activity with very many small files, because the
+files are looked up one after the other instead of ahead: about one and a half times as long for a
+Course Presentation with its content types, measured on the development machine. The package itself
+is the same, entry for entry.</li>
+<li>The layer rests on the exporter asking the objects it is given for its files. A test fails if a later
+version of Lumi&#39;s package opens them another way.</li>
+<li>No row of <code>docs/assurance/compared-with-h5p.md</code> changes: no file this repository holds shows how
+H5P.com treats a package download that is cancelled, and the paper states only what a named file or
+test shows. No personal data is involved, so <code>docs/privacy/DPIA-INPUT.md</code> does not change.</li>
+</ul>
+</li>
+<li><p><strong>Test:</strong></p>
+<ul>
+<li><code>apps/server/test/h5p/packageFileStream.test.ts</code>: the late-opening stream alone: it opens nothing until
+it is read, gives the file&#39;s bytes and errors on, and closes the file with itself, also a file that
+arrives after the stream was closed.</li>
+<li><code>apps/server/test/h5p/PackageFailedError.test.ts</code>: the fault&#39;s one word comes from the three fields
+that hold a fixed identifier, has the form of one, and is <code>unknown</code> otherwise; a message, a path or a
+file name never becomes it.</li>
+<li><code>apps/server/test/h5p/permissionCheckedExporter.int.test.ts</code>: the editor&#39;s limit on the length of a
+file path reaches the exporter of each download.</li>
+<li><code>apps/server/test/http/packageDownload.int.test.ts</code>: the real route and storages: the package holds
+the same entries as the one Lumi&#39;s exporter writes by itself; a learner, an author who neither owns
+nor co-authors the activity and an unknown activity get the ordinary refusals; a package that is over
+without bytes is the ordinary error and one <code>error</code> line; and only a few files are open at one time,
+which fails if the exporter stops asking the views for its files.</li>
+<li><code>apps/server/test/http/packageDownloadLeaving.int.test.ts</code>: a person who leaves before, during or
+after the permission check, half-way, or while a content type&#39;s file is being opened leaves no
+stream, no open file and no storage connection in use; a person who takes nothing does not keep
+another reader of a stored file waiting; a person who left before the route, during the permission
+check, just after it or half-way is logged with <code>aborted: true</code> and no <code>error</code> line.</li>
+<li><code>apps/server/test/http/packageDownloadFaults.int.test.ts</code>: a content type&#39;s file that cannot be opened
+or is gone, and a stored file that fails, closes early, is missing or was removed by its author, each
+end that download with exactly one <code>error</code> line that carries the one word and raise no unhandled
+error. For a content type&#39;s file and for the file its author removed, the line is also held to name
+neither the file, the activity nor the account. An error with the status of a refusal that arrives
+after the first bytes ends the download in the same way, with one such line.</li>
+<li><code>apps/server/test/http/userFileSenders.test.ts</code>: no file under <code>apps/server/src/http</code> hands a response
+to the exporter. <code>apps/server/test/http/ownAnswerHeaders.int.test.ts</code>: each of the refused addresses
+it asks for, the download among them, answers with <code>nosniff</code> (the header that stops a browser from guessing a file&#39;s
+type).</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -21071,7 +21212,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate passed; merged as #93)</td></tr>
 <tr>
-<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate passed; merged as #94)</td></tr>
+<tr>
+<td>ZD</td><td>A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a></td><td>✅ Done (2026-12-26; D-227; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -21346,8 +21489,8 @@ the first save of a stored row that held such a piece asks the learner-state que
 Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
 on all its parameters, and in any type when the piece held a named piece; and until that save the check
 before publishing and «Innsikt»&#39;s list of questions still read the stored row.</li>
-<li><em>Step 110, the Lumi packages (a plan on or after 2026-12-31; it reads Lumi&#39;s newest release first).</em> What
-the study and the trial copy on 11.0.23 found that the step must do:<ul>
+<li><em>Step 110, the Lumi packages (a plan on or after 2026-12-31, when the owner asks for it; it reads Lumi&#39;s
+newest release first).</em> What the study and the trial copy on 11.0.23 found that the step must do:<ul>
 <li><code>@lumieducation/h5p-server</code> and <code>h5p-clamav-scanner</code> together, exactly pinned; <code>clamscan</code> stays at 2.4.0;</li>
 <li>the cache: version 11 wants <code>cache-manager</code> 7, whose time to live is in milliseconds and whose <code>Cache</code>
 type differs between its two module forms; the pins are the service&#39;s own
@@ -21399,15 +21542,15 @@ scan;</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 109c (D-226; in its pull request, the full gate):</strong> a reader who left before a file was
+<li><strong>Step 109c (D-226; merged as #94, the full gate):</strong> a reader who left before a file was
 sent, or a slow reader who left after the whole file had arrived from the storage, left the server holding
 what it had opened: a connection to the file storage, or an open file of a content type. Every uploaded
 file and every file of a content type is now sent through one function that closes what it was handed,
-whatever happened to the reader; a reader who left is no longer logged as a fault.<ul>
-<li><em>Step 109d (proposed next; its own study, its own plan for the owner&#39;s approval, its own pull request):</em>
-a repair found while step 109c was studied. Its entry describes it when it is made.</li>
-</ul>
-</li>
+whatever happened to the reader; a reader who left is no longer logged as a fault.</li>
+<li><strong>Step 109d (D-227; in its pull request, the full gate):</strong> a download of an activity as a package
+opened every file of the activity and of its content types ahead and left those that still waited open
+when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
+everything opened is closed whatever happened, and the package is sent like any other file.</li>
 <li><strong>Step 109b (D-225; merged as #93, the full gate):</strong> a package entry whose file could not be created
 left its reading abandoned: the refused package stayed open until the server restarted, and an error of
 that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
@@ -31589,6 +31732,200 @@ $ npx vitest related --run &lt;sendStream.ts, sendUserFile.ts, staticRoutes.ts, 
                                                      982 tests passed
 $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
 $ npm run test:a11y                                  31 files passed; 726 tests passed (26 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
+</li>
+<li><p><strong>2026-12-26 · Step 109d (D-227; NFR-002, NFR-006, H5P-006): a download of an activity as a package opens
+each file when its turn comes and closes every file it opened.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #94 (step 109c):</strong> all ten checks passed on <code>1c7213a</code>: «Session gate» with its five
+parts in CI run 51950452615, the image build and app-stack smoke test in Docker run 51950452620, and
+CodeQL with its two analyses. It was merged on 2026-12-26 as <code>fba8614</code>; <code>main</code>&#39;s own run after that
+merge was still under way when this entry was written (CodeQL, the image build with the smoke test
+and the quick checks had passed). On <code>main</code>, after the merge of #93 as <code>4e6754c</code>, the CI run
+51950045695, the Docker run 51950045729 and CodeQL passed.</li>
+<li><strong>The fault and the need.</strong> The owner of an activity, a co-author or an administrator can download it
+as a package (a <code>.h5p</code> file); learners cannot. The route handed its response to Lumi&#39;s exporter, which asked for the
+stream of every file of the activity and of every content type it needs, and queued them in the
+archive. The archive reads one entry at a time, so each file was open from its queuing until its turn.
+A person who cancelled the download left the files that still waited open: connections to the file
+storage and open files of content types, so later file reads and uploads could be kept waiting. Nobody
+listened to the queued streams either, so a file that failed on the way raised an error nobody handled,
+which ends the server by design (<code>src/server/processFaults.ts</code>). It needs no ill will: ordinary use
+could cause it. No data was lost or shown. The fault was found while step 109c was studied;
+four readers studied the area, a fifth tried to refute them and the repair, and the repair was tried on
+Lumi&#39;s version 11 as well, which closes its files but still opens them ahead. The owner approved the
+plan on 2026-12-26.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>Opened late.</em> <code>apps/server/src/h5p/packageFileStream.ts</code> is a stream that opens its file when it is
+first read, passes the file&#39;s errors on, and closes the file with itself, also when the file arrives
+after the stream was closed.</li>
+<li><em>Always closed, always listened to.</em> <code>apps/server/src/h5p/packageFiles.ts</code> keeps the streams of one
+download. It gives the exporter views of the content storage and of the library manager in which
+only <code>getFileStream</code> differs. When the download&#39;s output closes, every stream is closed and no
+further file is opened; an error of a stream ends the download.
+<code>apps/server/src/h5p/permissionCheckedExporter.ts</code> runs one of Lumi&#39;s exporters per download over
+those views, with the same permission system and the same options; Lumi&#39;s package is not changed.</li>
+<li><em>Sent like any other file.</em> The route moved to <code>apps/server/src/http/routes/packageDownloadRoutes.ts</code>.
+The exporter writes to a stream of the route&#39;s own, and the route sends it with step 109c&#39;s
+<code>sendStream</code> once the package has its first bytes. Until then a refusal, an unknown activity or a
+fault is the ordinary JSON error, as before.</li>
+<li><em>One fault, with a word that says why.</em> Whatever stops a package once it is being sent is a
+<code>PackageFailedError</code> (<code>apps/server/src/h5p/PackageFailedError.ts</code>): one <code>error</code> line and a cut
+download. The line carries one short word, the storage&#39;s or the system&#39;s own identifier of the
+error, and never a message, a path or a file name.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> Each test of the first round ran on the code as it was, then on the repair, then with
+each part of the repair taken out in turn; each test a review added was shown to fail with its
+correction taken out; an independent checker repeated the runs after every round.<ul>
+<li><code>apps/server/test/http/packageDownloadLeaving.int.test.ts</code>, on the real routes and storages: a person
+who leaves before the route is reached, while the permission is checked, just after it, half-way, or
+while a content type&#39;s file is being opened leaves no stream open and no storage connection in use;
+a person who takes nothing does not keep another reader of a stored file waiting; and a person who
+left before the route, during the permission check, just after it or half-way is no <code>error</code> line. Before: six of its seven tests failed.</li>
+<li><code>apps/server/test/http/packageDownloadFaults.int.test.ts</code>: a content type&#39;s file that cannot be
+opened, a stored file that fails or closes early, a stored file that is missing, a content type&#39;s
+file removed from the disk and a stored file its author removed during the download each end that
+download alone, with exactly one <code>error</code> line that names why and no unhandled error. Where the test
+blocks or removes a real file, the line is also held to name neither the file, the activity nor the
+account, and in all cases but the missing stored file the server is shown to keep answering. An
+error with the status of a refusal that arrives after the first bytes ends the download in the same
+way, with one <code>error</code> line that names neither the file, the activity nor the account. Before: uncaught errors, a download that
+waited without end, streams left open, and no <code>error</code> line for a file that was gone.</li>
+<li><code>apps/server/test/http/packageDownload.int.test.ts</code>: the package holds the same entries as the one
+Lumi&#39;s exporter writes by itself; a learner, a stranger and an unknown activity get the same refusals
+as before; a package that is over without bytes is the ordinary error; and at most a few files are
+open at once, which fails if a later version of Lumi&#39;s package stops asking for its files through
+the views. Before: the last one failed.</li>
+<li><code>apps/server/test/h5p/packageFileStream.test.ts</code>, <code>PackageFailedError.test.ts</code> and
+<code>permissionCheckedExporter.int.test.ts</code> (the editor&#39;s limit on the length of a file path reaches the
+exporter of each download).</li>
+<li><code>apps/server/test/http/userFileSenders.test.ts</code> reads the server&#39;s code and fails if a file under
+<code>src/http</code> hands a response to the exporter; <code>apps/server/test/http/ownAnswerHeaders.int.test.ts</code>
+now also holds <code>nosniff</code> (the header that stops a browser from guessing a file&#39;s type) on each
+of the refused addresses it asks for, the download among them.</li>
+<li>With the files opened at once again, 7 tests failed; without the closing, 2; without the listening,
+4; with the route waiting for the exporter to return before it sends, 1.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> An independent checker read and ran the build, then three read-only reviewers read the
+corrected change (line by line with the removed behaviour and the callers; the tests and the house
+rules; security), and an independent checker read and ran each round of corrections.<ul>
+<li><em>The checker of the build:</em> a file that was gone when its turn came (the storages report it with the
+status of a refusal) cut the download and was logged below the <code>error</code> level. Corrected: every error
+of a file of the package is the fault above. One test depended on timing: it counted the <code>error</code>
+line of the test before it (it failed 7 of 40 runs with every processor busy, and 0 of 40 after).
+The route waited for good on a package closed without bytes and without an error. Corrected, with a
+test. The route&#39;s header claimed more about the download&#39;s headers than a test held. Reworded.</li>
+<li><em>The test review:</em> the tests of a person who leaves waited for a later request, not for the route of
+the request they had left, so they could pass by luck: with <code>sendStream</code> changed to report every
+departure as an error, some still passed. Corrected: the test support now waits until that route&#39;s
+handler has settled (<code>apps/server/test/support/routeSettling.ts</code>); with the same change all four
+fail in 10 runs of 10. The test that reads the server&#39;s code did not see two other names by which
+the exporter can be called.
+Corrected. No test held that the editor&#39;s path-length limit reaches the exporter. Added. Three waits
+had a shorter limit than the others. Corrected.</li>
+<li><em>The security review:</em> nothing important. The Download permission is still asked before any file is
+listed or opened, the views lose no check of the real storages, and an ltik (the token of a Canvas
+launch) is refused as before. It asked that an error with the status of a refusal that arrives
+after the first bytes be a fault too (no path does that today), and that the decision say what
+happens when a content type is updated during a download. Both done.</li>
+<li><em>The line-by-line review:</em> no finding.</li>
+<li><em>The second read of the papers</em> (two readers, one against the code and one against the writing
+rules): in three places the papers claimed more than the tests show (which cases check the log
+line, and which check that the server keeps answering); two requirement rows of the server README
+each missed a test, they missed three source files between them, and one listed a file that does
+not carry its requirement; «as before» stood in the README and the threat model, which describe the present; the
+decision said the permission is asked «before anything else», while the exporter first looks up
+that the activity exists; «the library» meant Lumi&#39;s exporter in one header and one test title; the
+runbook did not name the fault&#39;s one word, and the upgrade page did not name the test that holds
+the layer. All corrected, and the corrections read once more.</li>
+<li><em>Left as they are, with the reason:</em> the fault&#39;s one word is read only from three fields in
+which programs keep a fixed identifier, and its form is checked; no error on this path puts an
+author&#39;s text there. Two lines
+are held by no test of their own and are second safeguards: the registered stream&#39;s own wrapping of
+its error (the route wraps every late error as well), and the route&#39;s check that the package&#39;s
+stream was not closed while it waited.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> No browser test is new or changed, so the rule does not apply. The
+new test files that use the real services ran three times as written, and the leaving tests 30 times
+with twice as many busy loops as processors; all passed.</li>
+<li><strong>Documents.</strong> D-227 (written first); NFR-002 and NFR-006 have their amendments in spec 00; the threat
+model has a new row, T-116, and residual risk 9 names it; the server README&#39;s module map and
+requirement rows; the runbook&#39;s paragraph on the request log says how a cut package download is
+read; the upgrade page (<code>docs/handoff/lumi-path.md</code>) names the test that holds the layer; the
+hand-off index counts D-227; the headers of the new and changed files; the
+assurance papers&#39; pointers into this file follow its moved lines; this entry, the status row and
+«Planned next». No row of <code>docs/assurance/compared-with-h5p.md</code> changes: no file this repository holds
+shows how H5P.com treats a package download that is cancelled, and the paper states only what one
+shows. No row of <code>docs/privacy/DPIA-INPUT.md</code> changes: no personal data is involved. No text for users
+changes.</li>
+<li><strong>The package itself is unchanged.</strong> A real Course Presentation with its content types, downloaded
+before and after the change: the same number of entries, the same number of bytes, and entry lists
+that are equal byte for byte. Writing it took about 1.0 to 1.3 s before and 1.7 to 1.9 s after on this
+machine, because the files are now looked up one after the other; the first bytes come as quickly as
+before.</li>
+<li><strong>The check: the full gate&#39;s local half (D-216).</strong> The whole server suite, the whole end-to-end suite
+and the Docker smoke test are GitHub&#39;s: the step changes none of the test support every server test
+starts from (the new support files are used by the new test files, and one of them,
+<code>test/support/openedStorageFiles.ts</code>, also by <code>test/http/abandonedDownloads.int.test.ts</code>, whose count
+of the storage client&#39;s connections moved there;
+<code>test/support/capturedLogger.ts</code> and <code>test/support/openFiles.ts</code> change in their headers only) and
+nothing in the image. Of the server project, the folders of the code the step changes ran here.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 113, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run libraries:check                            exit 0
+$ npm run docs:api                                   first run: exit 4 (one signature of
+                                                     `src/h5p/packageFiles.ts` had no description); the type
+                                                     got a name and a description; then exit 0, with typecheck,
+                                                     lint and the step's ten test files (68 tests) run again
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3793 tests passed
+$ npx vitest run &lt;the new test files, as first written&gt; on the code as it was
+                                                     the leaving tests: 6 of 7 failed; the fault tests: 4 of
+                                                     5; the package tests: 1 of 4; the new case of the test
+                                                     that reads the server's code failed
+$ npx vitest run &lt;the same&gt;, one part of the repair taken out at a time
+                                                     the files opened at once: 7 failed; the closing: 2; the
+                                                     listening: 4; the route waiting for the exporter to
+                                                     return: 1; `sendStream` reporting every departure as an
+                                                     error: the four log tests of a person who left, in 10
+                                                     runs of 10; the exporter given the permission system
+                                                     alone: the path-length test
+$ npx vitest run &lt;the new test files that use the real services&gt;, three times, and the leaving tests 30
+    times with every processor busy                  all passed
+$ npx vitest run apps/server/test/http apps/server/test/h5p apps/server/test/server
+    --exclude '**/*.browser.int.test.ts'             20172 tests: 20170 passed, 2 failed (both in
+                                                     test/server/main.smoke.test.ts: this machine's `.env` has
+                                                     WEB_APP=dev, as step 107's entry records)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed (GitHub's setting)
+$ npx vitest related --run &lt;packageFileStream.ts, packageFiles.ts, PackageFailedError.ts,
+    permissionCheckedExporter.ts, packageDownloadRoutes.ts, contentRoutes.ts, createH5pRouter.ts&gt;
+                                                     187 files; 1014 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (31 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>

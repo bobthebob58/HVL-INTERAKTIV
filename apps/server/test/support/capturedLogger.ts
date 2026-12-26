@@ -9,9 +9,10 @@
  *   - `lines` keeps every written line in order, as pino wrote it (JSON and a newline); `silent` writes nothing.
  * Collaborators: ../../src/logging/logger.ts.
  * Tests: used by apps/server/test/h5p/cleanupJob.test.ts, apps/server/test/h5p/h5pServerInit.test.ts,
+ *   apps/server/test/h5p/PackageFailedError.test.ts,
  *   apps/server/test/logging/loggerMessages.test.ts, apps/server/test/auth/audit/AuthAuditRecorder.int.test.ts,
- *   apps/server/test/lti/ltijsLogger.test.ts, the lock tests in apps/server/test/h5p/storage/, ./feideTestbed.ts
- *   and ./appTestbed.ts.
+ *   apps/server/test/lti/ltijsLogger.test.ts, the lock tests in apps/server/test/h5p/storage/, ./feideTestbed.ts,
+ *   ./packageDownloads.ts and ./appTestbed.ts.
  */
 import { Writable } from 'node:stream';
 import type { LevelWithSilent, Logger } from 'pino';
