@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>21 <span class="sub">21 of 21 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>22 <span class="sub">22 of 22 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -307,7 +307,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92)</td></tr>
 <tr>
-<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate passed; merged as #93)</td></tr>
+<tr>
+<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1025,6 +1027,9 @@ a documented restore is tested once per semester.
 - **verify:** operations runbook in `docs/ops/`; restore drill log.
 - **amended (d-132, 2026-11-22):** the backup's own checks hold for any text: rows are counted at the dump's real
   row ends only, content-file keys are compared exactly, and a restore names the tables whose counts differ.
+- **amended (d-226):** a reader who leaves before or while an uploaded file or a content type's file is sent
+  keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
+  whatever happened to the reader.
 - **amended (d-134, 2026-11-22):** the app container has a restart rule, so a server that ended its process comes
   back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
   views and eight saved states are handled at the same time in one process, the others waiting their turn.
@@ -1040,6 +1045,9 @@ A documented restore is tested once per semester.</p>
 <li><strong>Verify:</strong> Operations runbook in <code>docs/ops/</code>; restore drill log.</li>
 <li><strong>Amended (D-132, 2026-11-22):</strong> the backup&#39;s own checks hold for any text: rows are counted at the dump&#39;s real
 row ends only, content-file keys are compared exactly, and a restore names the tables whose counts differ.</li>
+<li><strong>Amended (D-226):</strong> a reader who leaves before or while an uploaded file or a content type&#39;s file is sent
+keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
+whatever happened to the reader.</li>
 <li><strong>Amended (D-134, 2026-11-22):</strong> the app container has a restart rule, so a server that ended its process comes
 back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
 views and eight saved states are handled at the same time in one process, the others waiting their turn.</li>
@@ -1088,7 +1096,10 @@ e-mail addresses, feide ids, lti `sub` values, ltik tokens, or answer contents. 
 - **amended (d-133, 2026-11-22):** a fault after an answer has begun, a fault nothing caught and a failed start are
   each one `error` or `fatal` line of the same logger and end the answer or the process; nothing is printed around
   the logger. the first start line names the mode (`node_env`, which has no default), and a warning follows when
-  it is not `production`.">
+  it is not `production`.
+- **amended (d-226):** a reader who leaves while an uploaded file or a content type's file is sent is not a
+  fault: the request's line carries `aborted: true` and no `error` line is written. a file storage that fails
+  while such a file is sent is one `error` line, and the answer is cut.">
 <summary><span class="req-id">NFR-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Observability without personal data</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Logs are structured JSON with request ID, route, status and latency. They must never contain names,
 e-mail addresses, Feide IDs, LTI <code>sub</code> values, ltik tokens, or answer contents. See <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a>.</p>
@@ -1098,6 +1109,9 @@ e-mail addresses, Feide IDs, LTI <code>sub</code> values, ltik tokens, or answer
 each one <code>error</code> or <code>fatal</code> line of the same logger and end the answer or the process; nothing is printed around
 the logger. The first start line names the mode (<code>NODE_ENV</code>, which has no default), and a warning follows when
 it is not <code>production</code>.</li>
+<li><strong>Amended (D-226):</strong> a reader who leaves while an uploaded file or a content type&#39;s file is sent is not a
+fault: the request&#39;s line carries <code>aborted: true</code> and no <code>error</code> line is written. A file storage that fails
+while such a file is sent is one <code>error</code> line, and the answer is cut.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-006">00 Product and pedagogy, NFR-006</a> · Non-functional</p></div>
 </details>
@@ -5042,6 +5056,9 @@ A documented restore is tested once per semester.</p>
 <li><strong>Verify:</strong> Operations runbook in <code>docs/ops/</code>; restore drill log.</li>
 <li><strong>Amended (D-132, 2026-11-22):</strong> the backup&#39;s own checks hold for any text: rows are counted at the dump&#39;s real
 row ends only, content-file keys are compared exactly, and a restore names the tables whose counts differ.</li>
+<li><strong>Amended (D-226):</strong> a reader who leaves before or while an uploaded file or a content type&#39;s file is sent
+keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
+whatever happened to the reader.</li>
 <li><strong>Amended (D-134, 2026-11-22):</strong> the app container has a restart rule, so a server that ended its process comes
 back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
 views and eight saved states are handled at the same time in one process, the others waiting their turn.</li>
@@ -5076,6 +5093,9 @@ e-mail addresses, Feide IDs, LTI <code>sub</code> values, ltik tokens, or answer
 each one <code>error</code> or <code>fatal</code> line of the same logger and end the answer or the process; nothing is printed around
 the logger. The first start line names the mode (<code>NODE_ENV</code>, which has no default), and a warning follows when
 it is not <code>production</code>.</li>
+<li><strong>Amended (D-226):</strong> a reader who leaves while an uploaded file or a content type&#39;s file is sent is not a
+fault: the request&#39;s line carries <code>aborted: true</code> and no <code>error</code> line is written. A file storage that fails
+while such a file is sent is one <code>error</code> line, and the answer is cut.</li>
 </ul>
 <h4 id="r-NFR-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-007">NFR-007</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Deployable on HVL or Sikt infrastructure</span></h4>
 <p>Docker images and <code>docker-compose.yml</code> for local and staging environments. Only EEA-hosted
@@ -20889,6 +20909,113 @@ the door test and the upload test fail.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-226--step-109c-an-uploaded-file-or-a-content-types-file-is-sent-through-one-function-that-always-closes-its-source-also-when-the-reader-has-already-left-h5p-004-nfr-002-nfr-006" tabindex="-1">D-226 · Step 109c: an uploaded file or a content type&#39;s file is sent through one function that always closes its source, also when the reader has already left (H5P-004, NFR-002, NFR-006)</h3>
+<ul>
+<li><p><strong>Context:</strong> the server sends a stored file by opening it and handing its stream, with the response, to
+Node&#39;s <code>pipeline</code>: an author&#39;s file from the file storage (<code>apps/server/src/http/sendUserFile.ts</code>, for
+content files, the editor&#39;s files and uploads not yet saved) and a content type&#39;s file from the disk (the
+library route of <code>apps/server/src/http/routes/staticRoutes.ts</code>). <code>pipeline</code> destroys both streams when
+one of them fails, and the header of <code>sendUserFile.ts</code> relied on that: «the source is always closed».
+That did not hold for a reader who had already left when the sending was to begin (a page closed or left
+while the server looked the file up). <code>pipeline</code> refuses a response that is already closed and returns
+at once, and it leaves the source as it was handed over: open, and with nobody listening to it. A second
+case had the same end: when a stored file had arrived whole from the storage but part of it still waited
+for a slow reader who then left, <code>pipeline</code> never returned at all, because Node has nothing left to
+cancel on a storage answer that is complete, and the waiting part was never read or let go.</p>
+<ul>
+<li>For a stored file the source is the answer of a storage request, and it keeps one connection of the
+storage client for as long as nobody reads or destroys it. The client&#39;s connections are shared by the
+whole process, so later file reads and uploads could be kept waiting.</li>
+<li>For a content type&#39;s file the source is an open file.</li>
+<li>A source nobody listens to can still fail (the storage drops its connection; the file cannot be
+opened). That error has no handler, and the server ends on an unhandled error by design
+(<code>apps/server/src/server/processFaults.ts</code>). For a content type&#39;s file this could also happen before
+the route was handed the stream: Lumi opens the file and reads its size at the same time, and a file
+removed in between (a content type being updated) fails with nobody listening yet.</li>
+<li>A reader who left before the file was sent, or while it was still arriving from the storage, was
+logged as a fault: the error handler wrote an <code>error</code> line «h5p request failed» for it, and the
+operations guide asks for an alert on every <code>error</code> line.</li>
+</ul>
+<p>No data is lost or shown to anyone. The fault was found while step 109b was studied, then confirmed by
+two independent runs and read by someone who tried to refute it and the repair.</p>
+</li>
+<li><p><strong>Decision — whoever is handed a stream to send closes it.</strong> A new function, <code>sendStream</code>
+(<code>apps/server/src/http/sendStream.ts</code>), is the one place under <code>apps/server/src/http</code> that hands a
+response to <code>pipeline</code>; <code>sendUserFile</code> and the library route call it. It does four things:</p>
+<ul>
+<li>it destroys the source in a <code>finally</code>, whatever happened to the sending, also when it never began;</li>
+<li>it destroys the source itself, with an error, when the response closes before the source was read to
+its end, so that <code>pipeline</code> returns also when the storage&#39;s answer had already arrived whole;</li>
+<li>it listens for the source&#39;s errors from the moment it is handed the source, so an abandoned source
+that fails later cannot end the server;</li>
+<li>it tells a reader who left from a storage that failed by which of the two closed first. When the
+response closes while the source is still open (or after the source was read to its end), the reader
+left: the function returns without an error, the request&#39;s log line carries <code>aborted: true</code>, and no
+<code>error</code> line is written. When the source closes first, the storage failed: the error is thrown on as
+before, logged as one <code>error</code> line, and the answer is cut.</li>
+</ul>
+</li>
+<li><p><strong>Decision — a content type&#39;s file that is opened to be sent has a listener from its opening.</strong> The
+library route gets its file from Lumi&#39;s <code>getLibraryFile</code>, which opens it through the editor&#39;s
+<code>getLibraryFileStream</code>. That method, on the editor the server builds, gives the stream a listener for
+its errors before answering it (<code>apps/server/src/h5p/libraryFileStreams.ts</code>, called by
+<code>apps/server/src/h5p/H5pEditorFactory.ts</code>), so a file that fails before the route is handed it cannot
+end the server. The route still gets the error: <code>pipeline</code> attaches its own listener and reports a
+stream that has already failed. The library storage itself is not changed, so nothing else that reads
+a content type&#39;s files is.</p>
+</li>
+<li><p><strong>Rejected:</strong></p>
+<ul>
+<li><em>A <code>finally</code> alone.</em> It closes the source but keeps the false <code>error</code> line for every reader who
+leaves, and a file that fails to open after the reader has left is still an error nobody handles.</li>
+<li><em>Telling the two apart by the error&#39;s code.</em> A reader who leaves and a storage that fails give the
+same codes (<code>ERR_STREAM_PREMATURE_CLOSE</code>, a reset connection); only the order of closing differs.</li>
+<li><em>Asking whether the response is closed before the file is opened.</em> The reader can still leave while
+the file is being opened, so the question narrows the gap without closing it.</li>
+<li><em>Time limits on the storage client.</em> A time limit would cut off readers who are still there, and it
+does not by itself close a file whose reader has left.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li>A reader who leaves before or while an uploaded file or a content type&#39;s file is sent no longer keeps
+a storage connection or an open file, and is no longer logged as a fault. This holds from the moment
+the file&#39;s stream is handed to <code>sendStream</code>; the service&#39;s own scripts and styles and H5P&#39;s core and
+editor files are sent by Express&#39;s own file sender, which closes what it opens.</li>
+<li>Once the file&#39;s stream has been handed over, a storage fault that happens after the reader has left
+is not logged by this request, nor is a storage that is only slow until the reader gives up. A fault
+that keeps the file from being opened is still logged, whether the reader is there or not.</li>
+<li>A new route that sends a stream to a browser is meant to use <code>sendStream</code>: a test that reads the
+server&#39;s source fails when another file under <code>apps/server/src/http</code> calls <code>pipeline</code> with a response
+or calls <code>.pipe</code>. It does not see a response under another name or a loop of writes.</li>
+<li>No row of <code>docs/assurance/compared-with-h5p.md</code> changes: no file this repository holds shows how
+H5P.com or Lumi&#39;s own router treats a reader who leaves, and the paper states only what a named file
+or test shows. No personal data is involved, so <code>docs/privacy/DPIA-INPUT.md</code> does not change.</li>
+</ul>
+</li>
+<li><p><strong>Test:</strong></p>
+<ul>
+<li><code>apps/server/test/http/sendStream.test.ts</code>: the function alone, with a small server and stand-in
+sources: a reader gone before the send, in the middle and after the last byte; a source that cannot
+be opened and one that fails later, with the reader gone; a source that fails with the reader present.</li>
+<li><code>apps/server/test/http/sendStreamStorageAnswer.test.ts</code>: the function with the answer of a real HTTP
+request as its source, as a stored file is: a reader who leaves while a whole answer still waits, a
+reader who leaves in the middle, an answer sent to its end, and an answer that fails with the reader
+present.</li>
+<li><code>apps/server/test/http/abandonedDownloads.int.test.ts</code>: the real routes and the real storage: after
+many early departures an ordinary reader is still served, and the source is closed on each address
+that sends uploaded files or content type files.</li>
+<li><code>apps/server/test/http/abandonedDownloadsLog.int.test.ts</code>: the log has no <code>error</code> line for a reader
+who left and one for a storage that fails.</li>
+<li><code>apps/server/test/http/userFileSenders.test.ts</code>: under <code>apps/server/src/http</code> only <code>sendStream.ts</code>
+calls <code>pipeline</code> with a response or calls <code>.pipe</code>.</li>
+<li><code>apps/server/test/h5p/libraryFileStreams.test.ts</code>: a content type&#39;s file that cannot be opened raises
+no unhandled error when nobody reads its stream, a reader still gets the error, and a stream from the
+library storage itself gets no listener of ours. <code>apps/server/test/h5p/H5pFactories.test.ts</code>: the
+editor the factory builds has the listener.</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -20942,7 +21069,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92)</td></tr>
 <tr>
-<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate passed; merged as #93)</td></tr>
+<tr>
+<td>ZC</td><td>An uploaded file or a content type&#39;s file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-26; D-226; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -21270,13 +21399,21 @@ scan;</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 109b (D-225; in its pull request, the full gate):</strong> a package entry whose file could not be created
+<li><strong>Step 109c (D-226; in its pull request, the full gate):</strong> a reader who left before a file was
+sent, or a slow reader who left after the whole file had arrived from the storage, left the server holding
+what it had opened: a connection to the file storage, or an open file of a content type. Every uploaded
+file and every file of a content type is now sent through one function that closes what it was handed,
+whatever happened to the reader; a reader who left is no longer logged as a fault.<ul>
+<li><em>Step 109d (proposed next; its own study, its own plan for the owner&#39;s approval, its own pull request):</em>
+a repair found while step 109c was studied. Its entry describes it when it is made.</li>
+</ul>
+</li>
+<li><strong>Step 109b (D-225; merged as #93, the full gate):</strong> a package entry whose file could not be created
 left its reading abandoned: the refused package stayed open until the server restarted, and an error of
 that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
 and a zero byte in an entry&#39;s name is refused before anything is unpacked.<ul>
-<li><em>Step 109c (proposed next; its own study, its own plan for the owner&#39;s approval, its own pull request):</em>
-a repair found while step 109b was studied. Its entry describes it when it is made. A later step takes
-the smaller repairs of the same study.</li>
+<li><em>The smaller repairs of the same study</em> wait for a later step; its entry describes them when they are
+made.</li>
 <li><em>A small candidate for the owner</em> (D-225): a package with a name longer than the file system allows is
 answered with 500 <code>internal</code>, not 400. It leaves nothing behind and does not end the server. The step
 would answer the disk&#39;s «name too long» as the package&#39;s fault.</li>
@@ -31270,6 +31407,188 @@ $ npx vitest run apps/server/test/h5p/libraries apps/server/test/h5p/upstream ap
     apps/server/test/http                            108 files passed, 2 skipped; 747 tests passed, 6 skipped
 $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
 $ npm run test:a11y                                  31 files passed; 726 tests passed (29 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
+</li>
+<li><p><strong>2026-12-26 · Step 109c (D-226; H5P-004, NFR-002, NFR-006): an uploaded file or a content type&#39;s file is
+sent through one function that always closes what it was handed, also when the reader has already left.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #93 (step 109b):</strong> all ten checks passed on <code>64ac4c5</code>: «Session gate» with its five
+parts in CI run 51915577707, the image build and app-stack smoke test in Docker run 51915577675, and
+CodeQL with its two analyses. It was merged on 2026-12-26 as <code>4e6754c</code>. On <code>main</code>, after the merge of
+#92 as <code>4ac9729</code>, the CI run 51915202305, the Docker run 51915202364 and CodeQL passed.</li>
+<li><strong>The fault and the need.</strong> While step 109b was studied, a second place was found where something the
+server had opened was not let go when a request stopped half-way: the sending of files. The server
+opened a stored file in the file storage (or a content type&#39;s file on the disk) and handed its stream,
+with the response, to Node&#39;s <code>pipeline</code>. When the reader had already left at that moment (a page closed
+or left while the server looked the file up), <code>pipeline</code> refused the closed response and returned at
+once, leaving the stream open and with nobody listening to it. A stored file&#39;s stream keeps one
+connection of the storage client, whose connections the whole process shares, so later file reads and
+uploads could be kept waiting; a content type&#39;s file stayed open; and a stream nobody listened to could
+fail later with an error nobody handled, which ends the server by design
+(<code>src/server/processFaults.ts</code>). It needs no ill will: a reader who closes a page at that moment does
+it. The local storage emulator closes its connections by itself, which
+is why no test had shown it. A second thing was found with it: a reader who left before the file was
+sent, or while it was still arriving, was logged as an <code>error</code> line «h5p request failed», and the operations guide asks for
+an alert on every <code>error</code> line. No data was lost or shown. Three readers studied it before the plan and
+a fourth tried to refute them and the repair; two of them ran it independently. The owner approved the
+plan on 2026-12-26.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>One function sends these files.</em> <code>apps/server/src/http/sendStream.ts</code> is new. It destroys the
+source in a <code>finally</code>, whatever happened to the sending; it listens for the source&#39;s errors from the
+moment it is handed the source; it destroys the source itself, with an error, when the response
+closes before the source was read to its end; and it tells a reader who left from a storage that
+failed by which of the two closed first: the first is no error, the second is thrown on, logged as
+one <code>error</code> line and ends the answer, as before.</li>
+<li><em>The two senders call it.</em> <code>apps/server/src/http/sendUserFile.ts</code> (content files, the editor&#39;s files,
+uploads not yet saved) and the content type files of <code>apps/server/src/http/routes/staticRoutes.ts</code>.</li>
+<li><em>A content type&#39;s file has a listener from its opening.</em> Lumi opens the file and reads its size at
+the same time, so a file removed in between (a content type being updated) failed before the route
+was handed it, with nobody listening. The editor&#39;s <code>getLibraryFileStream</code>, which only that route
+uses, now gives the stream a listener before answering it (<code>apps/server/src/h5p/libraryFileStreams.ts</code>,
+called where the editor is built). The security review found this; the library storage itself is
+unchanged.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> Each new test ran on the code as it was (the function holding only the <code>pipeline</code>
+call the two senders had), then on the repair, then with each part of the function taken out in turn;
+an independent reader repeated every run.<ul>
+<li><code>apps/server/test/http/sendStream.test.ts</code>, the function alone with a small server and stand-in
+sources. Before: five of its nine tests failed: a reader gone before the send left the source open;
+a reader who left in the middle, or after the last byte was read, was an error; a source that could
+not be opened, and one that failed later, each raised one unhandled error. The four that describe
+what was already right (a source that fails or closes early with the reader present, an ordinary
+answer, a header-only request) passed before and after.</li>
+<li><code>apps/server/test/http/abandonedDownloads.int.test.ts</code>, the real routes and the real storage, with
+the file handed over only after the reader&#39;s connection had closed. Before: all seven failed. After
+many early departures an ordinary read got no answer; on each address that sends uploaded files
+(content files with a whole request, a part of a file and a header-only request; the editor&#39;s files;
+uploads not yet saved) the handed-over stream stayed open; and a content type&#39;s file stayed open.</li>
+<li><code>apps/server/test/http/abandonedDownloadsLog.int.test.ts</code>. Before: a reader who left before the file
+was sent, and one who left in the middle, each gave the <code>error</code> line «h5p request failed». A storage
+that fails in the middle with the reader present gives exactly one such line, before and after.</li>
+<li><code>apps/server/test/http/userFileSenders.test.ts</code> has one more test: under <code>apps/server/src/http</code> only
+<code>sendStream.ts</code> calls <code>pipeline</code> with a response or calls <code>.pipe</code>. It failed with a <code>pipeline</code> call
+left in <code>sendUserFile.ts</code>.</li>
+<li><em>One more case, found by the reader who repeated the runs.</em> With the function as first written, a
+slow reader who left after the whole file had arrived from the storage left <code>pipeline</code> waiting for
+ever: Node has nothing left to cancel on a storage answer that is complete, and the part still
+waiting was never read or let go. <code>apps/server/test/http/sendStreamStorageAnswer.test.ts</code> uses the
+answer of a real HTTP request as the source, as a stored file is. Its first test failed on the
+function as first written (the promise still pending, the source open, the storage connection in
+use) and passes with the line that destroys the source when the response closes; it fails again
+when that line carries no error. Its other three hold what must stay: a reader who leaves in the
+middle, an answer sent to its end (the storage&#39;s connection is kept for the next file), and an
+answer that breaks off with the reader present (an error).</li>
+<li><em>Each part held by a test:</em> without the error listener the two unhandled-error tests fail; without
+the question whether the source was read to its end, the test of a reader who leaves after the last
+byte; without the <code>finally</code>, the seven tests through the real routes and one of the function&#39;s own;
+with every error thrown on, the tests of a reader who left; with every error swallowed, the tests of
+a storage that fails.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> Five read-only reviewers read the change: one line by line, one the callers and what the
+papers say of them, one the tests, one for security, and an independent second reader who was given the
+repository files and the plan, not the conclusions. None found a fault in <code>sendStream</code>. What they
+found, all corrected before the commit:<ul>
+<li><em>The papers said more than the code holds.</em> «Every file the server streams» was untrue: the
+service&#39;s own scripts and styles and H5P&#39;s core and editor files are sent by Express&#39;s own file
+sender. D-226, the two amendments in spec 00, T-115 and this file now say «an uploaded file or a
+content type&#39;s file».</li>
+<li><em>A content type&#39;s file could fail before the function was handed it</em> (see «What changed»). The test
+came first: <code>apps/server/test/h5p/libraryFileStreams.test.ts</code> failed with one unhandled error for a
+file that cannot be opened, and <code>apps/server/test/h5p/H5pFactories.test.ts</code> failed for the editor
+the factory builds. The listener was first put on the library storage; the independent check showed
+that this reaches other readers of the storage too, so it moved to the editor method that only the
+library route uses, and a test holds that a stream from the storage itself gets no listener.</li>
+<li><em>Sentences made exact.</em> D-226: a storage fault after the reader has left goes unlogged only once the
+file&#39;s stream has been handed over; the request line carries more fields than <code>aborted: true</code>; the
+rejected time limits in fewer words. The operations guide: what an <code>aborted: true</code> line with and
+without an <code>error</code> line means, and that many such lines with a long duration can mean a slow file
+storage. The data inventory and the header of <code>requestLog.ts</code>: <code>aborted</code> marks an answer that was
+cut short, by the reader or by a fault.</li>
+<li><em>The server README</em> names the new function and its tests in its module map and under H5P-004,
+NFR-002 and NFR-006.</li>
+<li><em>Comments and test support.</em> The <code>UPSTREAM:</code> comment in <code>sendStream.ts</code> says when its line can go;
+the test of many early departures reads the storage client&#39;s number of connections when it runs,
+so no source file states it; in <code>test/support/leavingReaders.ts</code> a file that could not be opened no
+longer keeps the others from being closed, and a request that is answered before its file is opened
+fails with the status instead of waiting for the time limit; two test-support headers list their
+users in full.</li>
+<li>The corrections in code and tests were made test first by one helper and repeated by an independent
+one, with each correction taken out in turn.</li>
+<li><em>The second read of the corrections</em> (two read-only readers: the papers against the code, and the
+corrected code and tests) found, all corrected: the reworded header of <code>requestLog.ts</code> had grown by
+a line and moved three pointers of the assurance papers (it is back at its length); the server
+README did not name <code>libraryFileStreams.ts</code>; D-226 and this entry said that every reader who left
+was logged as a fault, though the slow reader of the second case was not; T-115&#39;s last columns
+pointed at T-111 for a limit that row does not name; one test-support header list and one
+invariant; and <code>leaveEarly</code> in <code>test/support/leavingReaders.ts</code> now fails with a clear error also
+when the connection ends before the file is opened. One finding did not hold: that a response
+waiting behind another on the same connection gets no <code>close</code> when the connection ends. On the
+Node the service runs it does, and it is destroyed (tried with a small script).</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> No browser test is new or changed, so the rule does not apply. The
+new test files that use the real services ran three times as written and once with every processor
+busy; all passed.</li>
+<li><strong>Documents.</strong> D-226 (written first); NFR-002 and NFR-006 have their amendments in spec 00; the threat
+model has a new row, T-115, and residual risk 9 names it; the operations guide says how to read a
+request line with <code>aborted: true</code>; the data inventory&#39;s line on the request log; the server README&#39;s
+module map and requirement rows; the hand-off index counts D-226; the headers of the new and changed
+files; the assurance papers&#39; pointers into this file follow its moved lines; this entry, the status row and «Planned next» (step 109d). No row of
+<code>docs/assurance/compared-with-h5p.md</code> changes: no file this repository holds shows how H5P.com or
+Lumi&#39;s own router treats a reader who leaves, and the paper states only what one shows. No row of
+<code>docs/privacy/DPIA-INPUT.md</code> changes: no personal data is involved. No text for users changes.</li>
+<li><strong>The check: the full gate&#39;s local half (D-216).</strong> The whole server suite, the whole end-to-end suite
+and the Docker smoke test are GitHub&#39;s: the step changes none of the test support every server test
+starts from (<code>test/support/leavingReaders.ts</code> is new and used by the two new test files alone) and
+nothing in the image. Of the server project, the folders of the code the step changes ran here.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 112, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run libraries:check &amp;&amp; npm run docs:api        exit 0
+$ npm run pointers:fix                               71 pointers re-pointed; every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3793 tests passed
+$ npx vitest run &lt;the new test files&gt; with sendStream reduced to `pipeline` alone
+                                                     16 of 25 tests failed (every early departure, the two log
+                                                     cases of a reader who left, the unhandled errors, the
+                                                     storage answer that waits)
+$ npx vitest run &lt;the same&gt;, one part of sendStream taken out at a time
+                                                     the error listener: 2 failed; `readableEnded`: 1 failed;
+                                                     the `finally`: 8 failed; the closing of a source whose
+                                                     reader left: 1 failed
+$ npx vitest run &lt;libraryFileStreams, H5pFactories&gt; on the code without the listener
+                                                     3 of 12 tests failed (the unhandled error, the listener
+                                                     count, the wiring)
+$ npx vitest run apps/server/test/http apps/server/test/h5p apps/server/test/server
+    --exclude '**/*.browser.int.test.ts'             20129 tests: 20127 passed, 2 failed (both in
+                                                     test/server/main.smoke.test.ts: this machine's `.env` has
+                                                     WEB_APP=dev, as step 107's entry records)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed (GitHub's setting)
+$ npx vitest related --run &lt;sendStream.ts, sendUserFile.ts, staticRoutes.ts, requestLog.ts&gt;
+                                                     982 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (26 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>

@@ -9,17 +9,21 @@
  * Invariants:
  *   - Headers come from ../security/ContentFileHeaders.ts, never from the stored object or the browser.
  *   - A single satisfiable range gives 206 with Content-Range; anything else sends the whole file with 200.
- *   - A stream error after the headers ends the connection (./h5pErrorHandler.ts); the source is always closed.
+ *   - A stream error after the headers ends the connection (./h5pErrorHandler.ts); ./sendStream.ts closes the
+ *     source when the sending is over or the reader leaves, also when they left before it began.
  *   - Only the files origin's routes call it (./filesOriginRouter.ts): the app's own origin sends no user file as
  *     a file, so user content never runs with the app's rights (D-110, D-153); an activity's `.h5p` export is
  *     a zip download (./routes/contentRoutes.ts).
- * Collaborators: ./routes/signedFileRoutes.ts, ./routes/signedUploadRoutes.ts, Lumi's content and temporary storage.
- * Tests: apps/server/test/http/contentFiles.int.test.ts, apps/server/test/http/signedFiles.int.test.ts
+ * Collaborators: ./routes/signedFileRoutes.ts, ./routes/signedUploadRoutes.ts, ./sendStream.ts, Lumi's content and
+ *   temporary storage.
+ * Tests: apps/server/test/http/contentFiles.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
+ *   apps/server/test/http/sendStream.test.ts, apps/server/test/http/sendStreamStorageAnswer.test.ts,
+ *   apps/server/test/http/abandonedDownloads.int.test.ts
  */
 import type { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
 import type { Request, Response } from 'express';
 import { contentFileHeaders } from '../security/ContentFileHeaders.js';
+import { sendStream } from './sendStream.js';
 
 /** A file as the storage returns it: its stream, its size and the part asked for. */
 export interface UserFile {
@@ -60,5 +64,5 @@ export async function sendUserFile(res: Response, file: UserFile, filename: stri
     res.status(200);
     res.set('Content-Length', String(file.stats.size));
   }
-  await pipeline(file.stream, res);
+  await sendStream(res, file.stream);
 }

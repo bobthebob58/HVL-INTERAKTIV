@@ -8,7 +8,7 @@
  *      theme (UD-011) and the xAPI bridge's scripts (LTI-010) live in workspace packages, so they are served
  *      by exact name from an allowlist, never by path. The bridge's file holds no token or configuration: the
  *      player page gives those to a learner only (D-102), so serving the file to anyone reveals nothing.
- * Spec: H5P-004, SEC-004, UD-011, LTI-010
+ * Spec: H5P-004, SEC-004, UD-011, LTI-010, NFR-002
  * Invariants:
  *   - Only asset extensions are served (scripts, styles, fonts, images, JSON); everything else is 404.
  *   - `/boot/<name>` and `/theme/<name>` serve only the names in their allowlists; any other name is 404.
@@ -16,17 +16,20 @@
  *   - Files are long-cached: URLs carry a version (Lumi's cache buster) and libraries are versioned folders. A
  *     theme file is long-cached only when the request names its current content version; otherwise it is
  *     revalidated, so an old or bare URL never pins old theme code in a browser.
- * Collaborators: ../createH5pRouter.ts, Lumi's H5PAjaxEndpoint.getLibraryFile, ../../h5p/h5pAssets.ts (theme files).
- * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/themeRoutes.int.test.ts
+ * Collaborators: ../createH5pRouter.ts, Lumi's H5PAjaxEndpoint.getLibraryFile, ../sendStream.ts (sends a library
+ *   file and closes it), ../../h5p/libraryFileStreams.ts (listens for its errors until then),
+ *   ../../h5p/h5pAssets.ts (theme files).
+ * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/themeRoutes.int.test.ts,
+ *   apps/server/test/http/abandonedDownloads.int.test.ts, apps/server/test/h5p/libraryFileStreams.test.ts
  */
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pipeline } from 'node:stream/promises';
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { HttpError } from '../HttpError.js';
 import { SERVED_THEME_FILES, THEME_PATH, type ThemeFile } from '../../h5p/h5pAssets.js';
 import type { H5pRouteDeps } from '../h5pRouteDeps.js';
 import { pathParam, wildcardParam } from '../routeParams.js';
+import { sendStream } from '../sendStream.js';
 
 /** Extensions the core, editor and library folders may serve. */
 export const STATIC_ASSET_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -121,7 +124,7 @@ export function staticRoutes(deps: H5pRouteDeps): Router {
       'X-Content-Type-Options': 'nosniff',
     });
     if (extname(file).toLowerCase() === '.svg') res.set('Content-Security-Policy', SANDBOX_CSP);
-    await pipeline(stream, res);
+    await sendStream(res, stream);
   });
   return router;
 }

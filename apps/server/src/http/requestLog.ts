@@ -8,8 +8,8 @@
  * Spec: NFR-006, DATA-009
  * Invariants:
  *   - One `info` line, `msg: "request"`, when the response closes: `requestId`, `method`, `route`, `status`,
- *     `durationMs` (to 0.1 ms), and `aborted: true` when the client left before the response finished. Nothing else:
- *     no URL, query, header, cookie, body, user, IP address or learner value.
+ *     `durationMs` (to 0.1 ms), and `aborted: true` when the answer was cut short (the client left, or a fault).
+ *     Nothing else: no URL, query, header, cookie, body, user, IP address or learner value.
  *   - `route` is the mount path plus the pattern of the last route that matched (`/api/content/:contentId`), taken
  *     when the route matches; a response no route served names its router's mount path with `/*`, or `*` at the top.
  *     Every mount path is static (requestLog.test.ts scans the sources), so `route` never holds an ID.

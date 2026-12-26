@@ -4,7 +4,7 @@
  * Why: Lumi's defaults are unsafe or wrong for HVL (allow-everything permissions, Core 1.27 assets, a 64-char
  *      Hub `local_id`, English-only strings, no upload sanitisers). One factory sets them all, so no code path
  *      can build an editor that misses one (H5P-002, H5P-006, H5P-008, SEC-001/002).
- * Spec: H5P-002, H5P-006, H5P-007, H5P-008, H5P-010, SEC-001, SEC-002, SEC-005, SEC-008, SEC-006
+ * Spec: H5P-002, H5P-006, H5P-007, H5P-008, H5P-010, SEC-001, SEC-002, SEC-005, SEC-008, SEC-006, NFR-002
  * Invariants:
  *   - `options.permissionSystem` and the editor policy hold the same HvlPermissionSystem instance, and the policy's
  *     activity facts are the ones that permission system reads (the saved-file-path guard, D-092).
@@ -22,8 +22,10 @@
  *   ./h5pStorage.ts, ./semantics/editorSemanticsHook.ts, ./storage/LanguageFallbackLibraryStorage.ts,
  *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts,
  *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168), ./libraries/packageFileRefusals.ts (names
- *   a package's refused content file, D-172).
- * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts
+ *   a package's refused content file, D-172), ./libraryFileStreams.ts (listens for the errors of the library file
+ *   streams the editor answers).
+ * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
+ *   apps/server/test/h5p/libraryFileStreams.test.ts
  */
 import type {
   IFileMalwareScanner,
@@ -44,6 +46,7 @@ import type { PersonLimit } from '../learningDesign/collaboration/PersonRateLimi
 import type { LearnerStateStore } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { useCheckedPackageReading } from './libraries/checkedPackageReading.js';
 import { compareRequiredLibrariesByMinor } from './libraries/packageLibraryCheck.js';
+import { listenToLibraryFileStreams } from './libraryFileStreams.js';
 import { nameRefusedPackageFiles, recordingRefusals } from './libraries/packageFileRefusals.js';
 import { useEditorFormParams } from './editorFormReads.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
@@ -137,6 +140,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
       ...(inputs.fileLimits ? { fileLimits: inputs.fileLimits } : {}),
     },
   );
+  // WHY: a library file that fails to open before a route is handed its stream must not end the server.
+  listenToLibraryFileStreams(editor);
   // SECURITY: Lumi's editor template puts the integration JSON in a <script> unescaped (D-040), so the page
   // comes from ./render/editorPage.ts.
   editor.setRenderer((model) => model);
