@@ -30,7 +30,8 @@ what is done, what is verified, and what is blocked.
 | NP | A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a `library` value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi's versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi's `h5p-server` 11, which is not taken yet | 01 `SEC-008`, `H5P-002`, `SEC-006` | ✅ Done (2026-12-24; D-223; the full gate's half that runs here passed; merged as #91) |
 | TF | Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page's body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch's request until the browser driver has let go of the frame's earlier session; the test of an activity's limits counts its own author's activities; the tests of a refused package wait until its file is closed | 03 `UD-006`; 02 `LTI-003`, `LTI-006`; 01 `SEC-005` | ✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92) |
 | ZB | A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry's name is refused before anything is unpacked | 01 `SEC-005` | ✅ Done (2026-12-25; D-225; the full gate passed; merged as #93) |
-| ZC | An uploaded file or a content type's file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-26; D-226; the full gate's local half passed; in its pull request) |
+| ZC | An uploaded file or a content type's file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-26; D-226; the full gate passed; merged as #94) |
+| ZD | A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-006` | ✅ Done (2026-12-26; D-227; the full gate's local half passed; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -286,8 +287,8 @@ has a plan, tests first, a check and a decision; the owner merges.
     Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
     on all its parameters, and in any type when the piece held a named piece; and until that save the check
     before publishing and «Innsikt»'s list of questions still read the stored row.
-  - *Step 110, the Lumi packages (a plan on or after 2026-12-31; it reads Lumi's newest release first).* What
-    the study and the trial copy on 11.0.23 found that the step must do:
+  - *Step 110, the Lumi packages (a plan on or after 2026-12-31, when the owner asks for it; it reads Lumi's
+    newest release first).* What the study and the trial copy on 11.0.23 found that the step must do:
     - `@lumieducation/h5p-server` and `h5p-clamav-scanner` together, exactly pinned; `clamscan` stays at 2.4.0;
     - the cache: version 11 wants `cache-manager` 7, whose time to live is in milliseconds and whose `Cache`
       type differs between its two module forms; the pins are the service's own
@@ -333,13 +334,15 @@ has a plan, tests first, a check and a decision; the owner merges.
       first (a list that holds one name is the exception, D-223). No save and no upload by an author writes
       such a row. The step would fit the stored row before that
       scan;
-- **Step 109c (D-226; in its pull request, the full gate):** a reader who left before a file was
+- **Step 109c (D-226; merged as #94, the full gate):** a reader who left before a file was
   sent, or a slow reader who left after the whole file had arrived from the storage, left the server holding
   what it had opened: a connection to the file storage, or an open file of a content type. Every uploaded
   file and every file of a content type is now sent through one function that closes what it was handed,
   whatever happened to the reader; a reader who left is no longer logged as a fault.
-  - *Step 109d (proposed next; its own study, its own plan for the owner's approval, its own pull request):*
-    a repair found while step 109c was studied. Its entry describes it when it is made.
+- **Step 109d (D-227; in its pull request, the full gate):** a download of an activity as a package
+  opened every file of the activity and of its content types ahead and left those that still waited open
+  when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
+  everything opened is closed whatever happened, and the package is sent like any other file.
 - **Step 109b (D-225; merged as #93, the full gate):** a package entry whose file could not be created
   left its reading abandoned: the refused package stayed open until the server restarted, and an error of
   that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
@@ -10118,5 +10121,192 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        982 tests passed
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
   $ npm run test:a11y                                  31 files passed; 726 tests passed (26 minutes)
+  $ npm run a11y:report                                the report is unchanged
+  ```
+- **2026-12-26 · Step 109d (D-227; NFR-002, NFR-006, H5P-006): a download of an activity as a package opens
+  each file when its turn comes and closes every file it opened.**
+  - **GitHub's result for #94 (step 109c):** all ten checks passed on `1c7213a`: «Session gate» with its five
+    parts in CI run 51950452615, the image build and app-stack smoke test in Docker run 51950452620, and
+    CodeQL with its two analyses. It was merged on 2026-12-26 as `fba8614`; `main`'s own run after that
+    merge was still under way when this entry was written (CodeQL, the image build with the smoke test
+    and the quick checks had passed). On `main`, after the merge of #93 as `4e6754c`, the CI run
+    51950045695, the Docker run 51950045729 and CodeQL passed.
+  - **The fault and the need.** The owner of an activity, a co-author or an administrator can download it
+    as a package (a `.h5p` file); learners cannot. The route handed its response to Lumi's exporter, which asked for the
+    stream of every file of the activity and of every content type it needs, and queued them in the
+    archive. The archive reads one entry at a time, so each file was open from its queuing until its turn.
+    A person who cancelled the download left the files that still waited open: connections to the file
+    storage and open files of content types, so later file reads and uploads could be kept waiting. Nobody
+    listened to the queued streams either, so a file that failed on the way raised an error nobody handled,
+    which ends the server by design (`src/server/processFaults.ts`). It needs no ill will: ordinary use
+    could cause it. No data was lost or shown. The fault was found while step 109c was studied;
+    four readers studied the area, a fifth tried to refute them and the repair, and the repair was tried on
+    Lumi's version 11 as well, which closes its files but still opens them ahead. The owner approved the
+    plan on 2026-12-26.
+  - **What changed.**
+    - *Opened late.* `apps/server/src/h5p/packageFileStream.ts` is a stream that opens its file when it is
+      first read, passes the file's errors on, and closes the file with itself, also when the file arrives
+      after the stream was closed.
+    - *Always closed, always listened to.* `apps/server/src/h5p/packageFiles.ts` keeps the streams of one
+      download. It gives the exporter views of the content storage and of the library manager in which
+      only `getFileStream` differs. When the download's output closes, every stream is closed and no
+      further file is opened; an error of a stream ends the download.
+      `apps/server/src/h5p/permissionCheckedExporter.ts` runs one of Lumi's exporters per download over
+      those views, with the same permission system and the same options; Lumi's package is not changed.
+    - *Sent like any other file.* The route moved to `apps/server/src/http/routes/packageDownloadRoutes.ts`.
+      The exporter writes to a stream of the route's own, and the route sends it with step 109c's
+      `sendStream` once the package has its first bytes. Until then a refusal, an unknown activity or a
+      fault is the ordinary JSON error, as before.
+    - *One fault, with a word that says why.* Whatever stops a package once it is being sent is a
+      `PackageFailedError` (`apps/server/src/h5p/PackageFailedError.ts`): one `error` line and a cut
+      download. The line carries one short word, the storage's or the system's own identifier of the
+      error, and never a message, a path or a file name.
+  - **Tests first.** Each test of the first round ran on the code as it was, then on the repair, then with
+    each part of the repair taken out in turn; each test a review added was shown to fail with its
+    correction taken out; an independent checker repeated the runs after every round.
+    - `apps/server/test/http/packageDownloadLeaving.int.test.ts`, on the real routes and storages: a person
+      who leaves before the route is reached, while the permission is checked, just after it, half-way, or
+      while a content type's file is being opened leaves no stream open and no storage connection in use;
+      a person who takes nothing does not keep another reader of a stored file waiting; and a person who
+      left before the route, during the permission check, just after it or half-way is no `error` line. Before: six of its seven tests failed.
+    - `apps/server/test/http/packageDownloadFaults.int.test.ts`: a content type's file that cannot be
+      opened, a stored file that fails or closes early, a stored file that is missing, a content type's
+      file removed from the disk and a stored file its author removed during the download each end that
+      download alone, with exactly one `error` line that names why and no unhandled error. Where the test
+      blocks or removes a real file, the line is also held to name neither the file, the activity nor the
+      account, and in all cases but the missing stored file the server is shown to keep answering. An
+      error with the status of a refusal that arrives after the first bytes ends the download in the same
+      way, with one `error` line that names neither the file, the activity nor the account. Before: uncaught errors, a download that
+      waited without end, streams left open, and no `error` line for a file that was gone.
+    - `apps/server/test/http/packageDownload.int.test.ts`: the package holds the same entries as the one
+      Lumi's exporter writes by itself; a learner, a stranger and an unknown activity get the same refusals
+      as before; a package that is over without bytes is the ordinary error; and at most a few files are
+      open at once, which fails if a later version of Lumi's package stops asking for its files through
+      the views. Before: the last one failed.
+    - `apps/server/test/h5p/packageFileStream.test.ts`, `PackageFailedError.test.ts` and
+      `permissionCheckedExporter.int.test.ts` (the editor's limit on the length of a file path reaches the
+      exporter of each download).
+    - `apps/server/test/http/userFileSenders.test.ts` reads the server's code and fails if a file under
+      `src/http` hands a response to the exporter; `apps/server/test/http/ownAnswerHeaders.int.test.ts`
+      now also holds `nosniff` (the header that stops a browser from guessing a file's type) on each
+      of the refused addresses it asks for, the download among them.
+    - With the files opened at once again, 7 tests failed; without the closing, 2; without the listening,
+      4; with the route waiting for the exporter to return before it sends, 1.
+  - **Reviews.** An independent checker read and ran the build, then three read-only reviewers read the
+    corrected change (line by line with the removed behaviour and the callers; the tests and the house
+    rules; security), and an independent checker read and ran each round of corrections.
+    - *The checker of the build:* a file that was gone when its turn came (the storages report it with the
+      status of a refusal) cut the download and was logged below the `error` level. Corrected: every error
+      of a file of the package is the fault above. One test depended on timing: it counted the `error`
+      line of the test before it (it failed 7 of 40 runs with every processor busy, and 0 of 40 after).
+      The route waited for good on a package closed without bytes and without an error. Corrected, with a
+      test. The route's header claimed more about the download's headers than a test held. Reworded.
+    - *The test review:* the tests of a person who leaves waited for a later request, not for the route of
+      the request they had left, so they could pass by luck: with `sendStream` changed to report every
+      departure as an error, some still passed. Corrected: the test support now waits until that route's
+      handler has settled (`apps/server/test/support/routeSettling.ts`); with the same change all four
+      fail in 10 runs of 10. The test that reads the server's code did not see two other names by which
+      the exporter can be called.
+      Corrected. No test held that the editor's path-length limit reaches the exporter. Added. Three waits
+      had a shorter limit than the others. Corrected.
+    - *The security review:* nothing important. The Download permission is still asked before any file is
+      listed or opened, the views lose no check of the real storages, and an ltik (the token of a Canvas
+      launch) is refused as before. It asked that an error with the status of a refusal that arrives
+      after the first bytes be a fault too (no path does that today), and that the decision say what
+      happens when a content type is updated during a download. Both done.
+    - *The line-by-line review:* no finding.
+    - *The second read of the papers* (two readers, one against the code and one against the writing
+      rules): in three places the papers claimed more than the tests show (which cases check the log
+      line, and which check that the server keeps answering); two requirement rows of the server README
+      each missed a test, they missed three source files between them, and one listed a file that does
+      not carry its requirement; «as before» stood in the README and the threat model, which describe the present; the
+      decision said the permission is asked «before anything else», while the exporter first looks up
+      that the activity exists; «the library» meant Lumi's exporter in one header and one test title; the
+      runbook did not name the fault's one word, and the upgrade page did not name the test that holds
+      the layer. All corrected, and the corrections read once more.
+    - *Left as they are, with the reason:* the fault's one word is read only from three fields in
+      which programs keep a fixed identifier, and its form is checked; no error on this path puts an
+      author's text there. Two lines
+      are held by no test of their own and are second safeguards: the registered stream's own wrapping of
+      its error (the route wraps every late error as well), and the route's check that the package's
+      stream was not closed while it waited.
+  - **The browser tests' three runs.** No browser test is new or changed, so the rule does not apply. The
+    new test files that use the real services ran three times as written, and the leaving tests 30 times
+    with twice as many busy loops as processors; all passed.
+  - **Documents.** D-227 (written first); NFR-002 and NFR-006 have their amendments in spec 00; the threat
+    model has a new row, T-116, and residual risk 9 names it; the server README's module map and
+    requirement rows; the runbook's paragraph on the request log says how a cut package download is
+    read; the upgrade page (`docs/handoff/lumi-path.md`) names the test that holds the layer; the
+    hand-off index counts D-227; the headers of the new and changed files; the
+    assurance papers' pointers into this file follow its moved lines; this entry, the status row and
+    «Planned next». No row of `docs/assurance/compared-with-h5p.md` changes: no file this repository holds
+    shows how H5P.com treats a package download that is cancelled, and the paper states only what one
+    shows. No row of `docs/privacy/DPIA-INPUT.md` changes: no personal data is involved. No text for users
+    changes.
+  - **The package itself is unchanged.** A real Course Presentation with its content types, downloaded
+    before and after the change: the same number of entries, the same number of bytes, and entry lists
+    that are equal byte for byte. Writing it took about 1.0 to 1.3 s before and 1.7 to 1.9 s after on this
+    machine, because the files are now looked up one after the other; the first bytes come as quickly as
+    before.
+  - **The check: the full gate's local half (D-216).** The whole server suite, the whole end-to-end suite
+    and the Docker smoke test are GitHub's: the step changes none of the test support every server test
+    starts from (the new support files are used by the new test files, and one of them,
+    `test/support/openedStorageFiles.ts`, also by `test/http/abandonedDownloads.int.test.ts`, whose count
+    of the storage client's connections moved there;
+    `test/support/capturedLogger.ts` and `test/support/openFiles.ts` change in their headers only) and
+    nothing in the image. Of the server project, the folders of the code the step changes ran here.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       22 models, 183 fields; the DPIA input and the DPO's brief agree
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+  $ npm run libraries:check                            exit 0
+  $ npm run docs:api                                   first run: exit 4 (one signature of
+                                                       `src/h5p/packageFiles.ts` had no description); the type
+                                                       got a name and a description; then exit 0, with typecheck,
+                                                       lint and the step's ten test files (68 tests) run again
+  $ npm run pointers:fix                               every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       405 files passed; 3793 tests passed
+  $ npx vitest run <the new test files, as first written> on the code as it was
+                                                       the leaving tests: 6 of 7 failed; the fault tests: 4 of
+                                                       5; the package tests: 1 of 4; the new case of the test
+                                                       that reads the server's code failed
+  $ npx vitest run <the same>, one part of the repair taken out at a time
+                                                       the files opened at once: 7 failed; the closing: 2; the
+                                                       listening: 4; the route waiting for the exporter to
+                                                       return: 1; `sendStream` reporting every departure as an
+                                                       error: the four log tests of a person who left, in 10
+                                                       runs of 10; the exporter given the permission system
+                                                       alone: the path-length test
+  $ npx vitest run <the new test files that use the real services>, three times, and the leaving tests 30
+      times with every processor busy                  all passed
+  $ npx vitest run apps/server/test/http apps/server/test/h5p apps/server/test/server
+      --exclude '**/*.browser.int.test.ts'             20172 tests: 20170 passed, 2 failed (both in
+                                                       test/server/main.smoke.test.ts: this machine's `.env` has
+                                                       WEB_APP=dev, as step 107's entry records)
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       4 tests passed (GitHub's setting)
+  $ npx vitest related --run <packageFileStream.ts, packageFiles.ts, PackageFailedError.ts,
+      permissionCheckedExporter.ts, packageDownloadRoutes.ts, contentRoutes.ts, createH5pRouter.ts>
+                                                       187 files; 1014 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (31 minutes)
   $ npm run a11y:report                                the report is unchanged
   ```

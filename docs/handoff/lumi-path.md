@@ -95,4 +95,7 @@ of Lumi's bugs; and the full gate. For what version 11 changes, also:
 - a learner's stored state: a test that leaves a piece inside an activity half done, opens the activity again and
   finds the piece as it was left;
 - the export of an activity: `apps/server/src/h5p/permissionCheckedExporter.ts` builds Lumi's exporter itself, so
-  its tests show whether the constructor and the field it replaces are still there.
+  its tests show whether the constructor and the field it replaces are still there, and
+  `apps/server/test/http/packageDownload.int.test.ts` shows whether the exporter still asks the objects it is
+  given for its files, which is how each file of a package is opened only when its turn comes. That layer is
+  needed with version 11 as well (D-227).

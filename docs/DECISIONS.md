@@ -11517,3 +11517,109 @@ loading of one spec per session are kept.
     no unhandled error when nobody reads its stream, a reader still gets the error, and a stream from the
     library storage itself gets no listener of ours. `apps/server/test/h5p/H5pFactories.test.ts`: the
     editor the factory builds has the listener.
+
+### D-227 · Step 109d: a package download opens each file when its turn comes and closes everything it opened (NFR-002, NFR-006, H5P-006)
+- **Context:** the owner of an activity, a co-author or an administrator can download it as a package (a
+  `.h5p` file, `GET /h5p/download/:contentId`). The route handed its response to Lumi's `PackageExporter`
+  (`@lumieducation/h5p-server` 10.0.4), which writes the archive with the `yazl` package. The exporter
+  starts the archive and then asks for the stream of every file of the activity and of every content
+  type the activity needs, one after the other, and queues each stream in the archive. The archive reads
+  its entries one at a time, in order. A file was therefore open from the moment it was queued until its
+  turn came.
+  - For an author's file the stream is the answer of a storage request, which keeps one connection of the
+    storage client; for a content type's file it is an open file. All of them stayed open for as long as
+    the download lasted.
+  - When the person left before the download was complete (a cancelled download, a closed tab), nothing
+    closed the streams that still waited. They kept their storage connections and open files, so later
+    file reads and uploads could be kept waiting.
+  - Nobody listened to the queued streams. A file that could not be opened, or a storage answer that broke
+    off, raised an error without a handler, and the server ends on an unhandled error by design
+    (`apps/server/src/server/processFaults.ts`).
+  - A stored file that was missing cut the download and left the files opened before it open.
+
+  No data is lost or shown to anyone, and only a person who may download the activity reaches this code.
+  The fault was found while step 109c was studied, measured by two independent runs and read by someone
+  who tried to refute it and the repair.
+- **Decision — a package download opens each file when its turn comes, and closes everything it opened.**
+  - *Opened late.* For each download the exporter is given views of the content storage and of the
+    library manager in which only `getFileStream` differs: it answers at once with a stream that opens
+    the real file when the archive first reads it (`apps/server/src/h5p/packageFileStream.ts`). A
+    download therefore has about one file open at a time.
+  - *Always closed, always listened to.* Every such stream is registered with its download
+    (`apps/server/src/h5p/packageFiles.ts`, installed by
+    `apps/server/src/h5p/permissionCheckedExporter.ts`). When the download's output closes, for whatever
+    reason, every registered stream is destroyed and no further file is opened. An error of a registered
+    stream ends the download as a fault of the server instead of going unhandled, also when the file is
+    only missing. The fault (`apps/server/src/h5p/PackageFailedError.ts`) carries one short word for the
+    log that says why: the storage's or the system's own identifier of the error, never its message, a
+    path or a file name, because an author chooses file names.
+  - *Sent like any other file.* The route (`apps/server/src/http/routes/packageDownloadRoutes.ts`) gives
+    the exporter a pass-through stream instead of the response and sends that stream with `sendStream`
+    (D-226). A person who leaves is logged with `aborted: true` and no `error` line; a file that fails is
+    logged as one `error` line and cuts the download. The route answers only when the archive has its
+    first bytes, so a refusal or an unknown activity is still answered with the ordinary error. Once the
+    answer has begun, whatever stops the package is that fault, also an error that carries the status of
+    a refusal: the person can no longer be told, so the log must show it. A package that is over without
+    any bytes is a fault too.
+  - The permission check is unchanged: the exporter looks up whether the activity exists and asks the
+    permission system for `ContentPermission.Download` before it reads, lists or opens anything of it,
+    and the check at start-up that the exporter has our permission system still finds it there. Lumi's
+    package is not changed.
+- **Rejected:**
+  - *Listeners and closing alone, with the files still opened ahead.* It ends the leftovers and the
+    unhandled errors, but each file is still open from its queuing until its turn. The rule here is that
+    a file is opened when its turn comes. Lumi's version 11 closes its files and opens them ahead.
+  - *Waiting for Lumi's version 11.* It leaves the files opened ahead, as above, so this layer is needed
+    there too and stays after the upgrade.
+  - *An exporter of our own.* The shortening of file names, the collecting of the content types an
+    activity needs and the add-ons (H5P libraries that are added to every activity they fit) would have
+    to be kept equal to Lumi's by hand.
+- **Consequences:**
+  - A person who leaves a package download, at any moment, leaves no storage connection and no open file
+    behind, and a file that fails during a download ends that download alone.
+  - A download that fails after its first bytes were sent is a cut file: what was already sent cannot be
+    taken back. The log has one `error` line for it.
+  - A file is now looked up when its turn comes. If the author saves the activity and removes a file while
+    a download of the same activity is still running, that download is cut; before, it finished, because
+    every file was already open.
+  - The same holds for a content type: if an administrator updates a content type while a download that
+    needs it is still running, the download is cut when a file it listed is gone, and otherwise it can
+    hold files of both versions. Before, the files were opened during the short preparation.
+  - Writing a package takes longer than before for an activity with very many small files, because the
+    files are looked up one after the other instead of ahead: about one and a half times as long for a
+    Course Presentation with its content types, measured on the development machine. The package itself
+    is the same, entry for entry.
+  - The layer rests on the exporter asking the objects it is given for its files. A test fails if a later
+    version of Lumi's package opens them another way.
+  - No row of `docs/assurance/compared-with-h5p.md` changes: no file this repository holds shows how
+    H5P.com treats a package download that is cancelled, and the paper states only what a named file or
+    test shows. No personal data is involved, so `docs/privacy/DPIA-INPUT.md` does not change.
+- **Test:**
+  - `apps/server/test/h5p/packageFileStream.test.ts`: the late-opening stream alone: it opens nothing until
+    it is read, gives the file's bytes and errors on, and closes the file with itself, also a file that
+    arrives after the stream was closed.
+  - `apps/server/test/h5p/PackageFailedError.test.ts`: the fault's one word comes from the three fields
+    that hold a fixed identifier, has the form of one, and is `unknown` otherwise; a message, a path or a
+    file name never becomes it.
+  - `apps/server/test/h5p/permissionCheckedExporter.int.test.ts`: the editor's limit on the length of a
+    file path reaches the exporter of each download.
+  - `apps/server/test/http/packageDownload.int.test.ts`: the real route and storages: the package holds
+    the same entries as the one Lumi's exporter writes by itself; a learner, an author who neither owns
+    nor co-authors the activity and an unknown activity get the ordinary refusals; a package that is over
+    without bytes is the ordinary error and one `error` line; and only a few files are open at one time,
+    which fails if the exporter stops asking the views for its files.
+  - `apps/server/test/http/packageDownloadLeaving.int.test.ts`: a person who leaves before, during or
+    after the permission check, half-way, or while a content type's file is being opened leaves no
+    stream, no open file and no storage connection in use; a person who takes nothing does not keep
+    another reader of a stored file waiting; a person who left before the route, during the permission
+    check, just after it or half-way is logged with `aborted: true` and no `error` line.
+  - `apps/server/test/http/packageDownloadFaults.int.test.ts`: a content type's file that cannot be opened
+    or is gone, and a stored file that fails, closes early, is missing or was removed by its author, each
+    end that download with exactly one `error` line that carries the one word and raise no unhandled
+    error. For a content type's file and for the file its author removed, the line is also held to name
+    neither the file, the activity nor the account. An error with the status of a refusal that arrives
+    after the first bytes ends the download in the same way, with one such line.
+  - `apps/server/test/http/userFileSenders.test.ts`: no file under `apps/server/src/http` hands a response
+    to the exporter. `apps/server/test/http/ownAnswerHeaders.int.test.ts`: each of the refused addresses
+    it asks for, the download among them, answers with `nosniff` (the header that stops a browser from guessing a file's
+    type).

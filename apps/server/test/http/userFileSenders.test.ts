@@ -3,9 +3,9 @@
  * imported by the two grant-checked route modules alone, those are mounted by the files origin's router alone, and
  * that router is built for the files host alone. A new route that sends an uploaded file from the app's own origin
  * would have to break one of these (D-153). And only `sendStream` hands a response a stream to send, because it closes
- * the stream also when the reader has left (D-226).
+ * the stream also when the reader has left (D-226); a package download goes through it too (D-227).
  *
- * Spec: SEC-004, H5P-004
+ * Spec: SEC-004, H5P-004, H5P-006
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -53,5 +53,16 @@ describe('[SEC-004] which server code can send a user file', () => {
     );
     // Assert
     expect(senders).toEqual(['http/sendStream.ts']);
+  });
+
+  it('[H5P-006] no file under http/ gives a response to the package exporter, which would write to it past sendStream', () => {
+    // Act: the three names Lumi's exporter can be reached by
+    const exporting = filesWith(/\b(getDownload|exportContent|createPackage)\(/).filter((name) =>
+      name.startsWith('http/'),
+    );
+    const intoResponse = filesWith(/\b(getDownload|exportContent|createPackage)\([^;]*\bres(ponse)?\b/);
+    // Assert: the first list shows that the pattern still finds the call
+    expect(exporting).toHaveLength(1);
+    expect(intoResponse.filter((name) => name.startsWith('http/'))).toEqual([]);
   });
 });

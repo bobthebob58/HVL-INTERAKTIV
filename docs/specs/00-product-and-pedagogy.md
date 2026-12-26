@@ -367,6 +367,9 @@ A documented restore is tested once per semester.
 - **Amended (D-226):** a reader who leaves before or while an uploaded file or a content type's file is sent
   keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
   whatever happened to the reader.
+- **Amended (D-227):** a download of an activity as a package opens each of its files when its turn comes and
+  closes every file it opened, whatever happened to the person downloading; a file that fails ends that
+  download alone.
 - **Amended (D-134, 2026-11-22):** the app container has a restart rule, so a server that ended its process comes
   back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
   views and eight saved states are handled at the same time in one process, the others waiting their turn.
@@ -402,6 +405,9 @@ e-mail addresses, Feide IDs, LTI `sub` values, ltik tokens, or answer contents. 
 - **Amended (D-226):** a reader who leaves while an uploaded file or a content type's file is sent is not a
   fault: the request's line carries `aborted: true` and no `error` line is written. A file storage that fails
   while such a file is sent is one `error` line, and the answer is cut.
+- **Amended (D-227):** the same holds for a download of an activity as a package: a person who leaves is not a
+  fault, and a file of the package that fails, or is gone when its turn comes, is one `error` line and a cut
+  download.
 
 #### NFR-007 · MUST · S6 · Deployable on HVL or Sikt infrastructure
 Docker images and `docker-compose.yml` for local and staging environments. Only EEA-hosted

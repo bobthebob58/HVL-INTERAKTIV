@@ -6,18 +6,19 @@
  *      of the storage client's connections and a library file's stream an open file, so a stream nobody closes is
  *      missing for later readers. A reader who leaves is ordinary use and no fault of the server; a storage that
  *      fails is one, and must be logged (D-226).
- * Spec: H5P-004, NFR-002, NFR-006
+ * Spec: H5P-004, H5P-006, NFR-002, NFR-006
  * Invariants:
  *   - The source is destroyed when the response closes before the source was read to its end, and in every case when
  *     the promise settles, also when the sending never began.
  *   - An error of the source always has a listener, so an abandoned source cannot end the server.
  *   - It resolves when the reader has left and rejects when the source fails or closes early while they are there.
  *   - No other file under apps/server/src/http hands a response to `pipeline` or calls `.pipe`.
- * Collaborators: ./sendUserFile.ts and ./routes/staticRoutes.ts (the callers), ./h5pErrorHandler.ts (logs a rejection
- *   and cuts the answer), ./requestLog.ts (marks an answer the reader left as aborted).
+ * Collaborators: ./sendUserFile.ts, ./routes/staticRoutes.ts and ./routes/packageDownloadRoutes.ts (the callers),
+ *   ./h5pErrorHandler.ts (logs a rejection and cuts the answer), ./requestLog.ts (marks an answer the reader left as
+ *   aborted).
  * Tests: apps/server/test/http/sendStream.test.ts, apps/server/test/http/sendStreamStorageAnswer.test.ts,
  *   apps/server/test/http/abandonedDownloads.int.test.ts, apps/server/test/http/abandonedDownloadsLog.int.test.ts,
- *   apps/server/test/http/userFileSenders.test.ts
+ *   apps/server/test/http/packageDownloadLeaving.int.test.ts, apps/server/test/http/userFileSenders.test.ts
  */
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
