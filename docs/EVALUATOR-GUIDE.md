@@ -336,10 +336,16 @@ with its reason beside it.
 
 **The record of a failed end-to-end run (D-214).** When a step of an end-to-end flow that runs inside the
 recorder's `run` fails, the test's message lists the flow's requests: every one still without an answer, marked,
-and the last 60 answered ones. The two flows
-that run inside the mock Canvas's frame (`pickerCreateNew`, `archiveInCanvas`) add what each frame was showing as
+and the last 60 answered ones. Four of the flows
+that run inside the mock Canvas's frame (`pickerCreateNew`, `archiveInCanvas`, `ltiEditor`, `ltiIframe`) add what
+each frame was showing as
 the test's browser driver read it (with whether the frame counted itself as visible and focused), the browser's own
-list of its pages and frames, and which of the launch's storage messages arrived. The test also writes a screenshot
+list of its pages and frames, and which of the launch's storage messages arrived. When the browser's list has the
+frame on the tool's page while the driver still holds an earlier address and gets no answer from it, the launch went
+through and the driver lost the frame: Playwright 1.65.2 can delete the frame's new session together with its old
+one when the frame changes site twice in quick succession (D-224). `ltiEditor` and `ltiIframe` hold the launch's
+request until the main page has answered once (`apps/server/e2e/support/launchHop.ts`), which closes that gap for
+them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
 of each open tab, and for the flows that pass the server's log, its last 80 lines, to
 `apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:

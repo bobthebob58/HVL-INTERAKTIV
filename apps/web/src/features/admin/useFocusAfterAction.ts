@@ -12,13 +12,16 @@
  *   - The focus goes to the first button of the named row when that row is listed, else to the table's caption, else
  *     (no table) to the first element in the region marked `tabindex="-1"`: the line that says nothing matches, or
  *     that the list could not be fetched. None of these enters the tab order.
+ *   - The list on screen has had its effect before its buttons can be pressed, so it never uses up a request made
+ *     from it. A list from an earlier fetch that arrives before the action's own fetch has started still can: if a
+ *     later list then removes the button, the focus is lost.
  * Collaborators: ./AdminWorkspace.tsx, ./AdminContentTable.tsx (rows carry `data-content-id`; the caption is
  *   focusable), ../insight/ScrollTable.tsx.
  * Tests: apps/web/test/features/AdminFocus.test.tsx
  */
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 /** The attribute each table row names its activity by. */
 export const ROW_ID_ATTRIBUTE = 'data-content-id';
@@ -35,7 +38,10 @@ export function useFocusAfterAction(listed: unknown): {
 } {
   const region = useRef<HTMLDivElement>(null);
   const pending = useRef<{ rowId?: string }>(undefined);
-  useEffect(() => {
+  // WHY: a layout effect runs inside the commit that shows the list. A passive effect (useEffect) runs in a later
+  // task, and a button pressed in between would have its request used up by the list already on screen: the focus
+  // would stay on the body.
+  useLayoutEffect(() => {
     const wanted = pending.current;
     const around = region.current;
     if (!wanted || !around) return;

@@ -305,7 +305,9 @@ web app and no content types; `testbedCleanup` checks both test beds; and `flowR
 - **Canvas and sign-in.**
   - A Canvas launch in a cookie-less frame: launch → play → answer → reopen, and the answer is still there
     (`ltiIframe.e2e.test.ts`); a launch's last step from our own page in a browser that sends no fetch metadata
-    (`ltiLaunchOwnPage.e2e.test.ts`, D-141).
+    (`ltiLaunchOwnPage.e2e.test.ts`, D-141). `ltiIframe` and `ltiEditor` hold the launch's request until the
+    browser driver is ready for the frame's next page (`e2e/support/launchHop.ts`), because Playwright 1.65.2
+    can lose a frame that changes site twice in quick succession (D-224).
   - The Deep Linking round trip (`deepLinking.e2e.test.ts`), the **Hjelp** header in Canvas's picker frame
     (`pickerHelpLink.e2e.test.ts`, D-146), and user journey J1 (spec 00 §3: a teacher makes an activity from a pattern
     and places it in Canvas) whole from the picker's «Lag ny aktivitet» (Create a new activity): the portal

@@ -1,7 +1,8 @@
 /**
  * Tests for unpacking a package with the reader of the archive check: Lumi's choice of entries is kept, the files
  * are the ones Lumi's own unpacking writes for an ordinary package, a damaged or mis-declared entry stops the
- * unpacking, the total limit holds, and the package file is always closed.
+ * unpacking, the total limit holds, and the package file is closed within seconds of a refusal: the zip reader
+ * closes it in the background, so the tests wait for the close.
  *
  * Spec: SEC-005, SEC-003
  */
@@ -17,7 +18,7 @@ import {
 import { PackageImporter } from '../../../src/h5p/lumiInternals.js';
 import { damageEntry, declareSize } from '../../support/damagedPackage.js';
 import { buildH5pPackage, removeBuiltPackages } from '../../support/h5pPackageBuilder.js';
-import { canListOpenFiles, openFilesUnder } from '../../support/openFiles.js';
+import { canListOpenFiles, expectNoOpenFiles } from '../../support/openFiles.js';
 
 const MC = { machineName: 'H5P.MultiChoice', minorVersion: 16, patchVersion: 5, runnable: true };
 const ALL: PackageParts = { includeContent: true, includeLibraries: true, includeMetadata: true };
@@ -104,7 +105,7 @@ describe('[SEC-005] unpacking a package with the reader that checked it', () => 
       { status: 'rejected', reason: { messageKey: 'upload.archive.unreadable' } },
       { status: 'rejected', reason: { messageKey: 'upload.archive.unreadable' } },
     ]);
-    if (canListOpenFiles) expect(openFilesUnder('.h5p')).toEqual([]);
+    if (canListOpenFiles) await expectNoOpenFiles('.h5p');
   });
 
   it('[SEC-005] a name that is a file and a folder in one package stops the unpacking as unreadable', async () => {
@@ -114,7 +115,7 @@ describe('[SEC-005] unpacking a package with the reader that checked it', () => 
       const unpacking = extractCheckedPackage(await buildH5pPackage({ main: MC, files }), target(), ALL);
       await expect(unpacking).rejects.toMatchObject({ messageKey: 'upload.archive.unreadable' });
     }
-    if (canListOpenFiles) expect(openFilesUnder('.h5p')).toEqual([]);
+    if (canListOpenFiles) await expectNoOpenFiles('.h5p');
   });
 
   it('[SEC-005] never writes more bytes in all than the total limit', async () => {
@@ -128,6 +129,6 @@ describe('[SEC-005] unpacking a package with the reader that checked it', () => 
     await expect(unpacking).rejects.toMatchObject({ messageKey: 'upload.archive.totalTooLarge' });
     const written = Object.values(filesIn(dir)).reduce((sum, text) => sum + text.length, 0);
     expect(written).toBeLessThanOrEqual(1000);
-    if (canListOpenFiles) expect(openFilesUnder('.h5p')).toEqual([]);
+    if (canListOpenFiles) await expectNoOpenFiles('.h5p');
   });
 });
