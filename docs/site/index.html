@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>20 <span class="sub">20 of 20 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>21 <span class="sub">21 of 21 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -305,7 +305,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; merged as #91)</td></tr>
 <tr>
-<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; in its pull request)</td></tr>
+<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92)</td></tr>
+<tr>
+<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1837,7 +1839,10 @@ path traversal or absolute paths. package imports are processed in a temporary d
   package may bring. a save or a copy past it is refused with 413 `hvl:activity-files-over-limit` before anything
   is written, and the storage refuses a file its activity has no room for.
 - **amended (d-143, 2026-11-25):** an upload request carries at most 4 text fields of at most 64 kb each, in at
-  most 8 parts; a request past one of these is refused with 400, and no field is cut short and passed on.">
+  most 8 parts; a request past one of these is refused with 400, and no field is cut short and passed on.
+- **amended (d-225):** a package with a zero byte in an entry's name is refused with 400
+  `upload.archive.unsafepath` before anything is unpacked, and the unpacking ends its reading of every entry, so
+  the uploaded package is closed after a refusal or a failure.">
 <summary><span class="req-id">SEC-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Size limits and archive safety</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>maxFileSize</code> is 50 MB and <code>maxTotalSize</code> is 200 MB per package. The server rejects zip entries with
 path traversal or absolute paths. Package imports are processed in a temporary directory with a quota.</p>
@@ -1855,6 +1860,9 @@ package may bring. A save or a copy past it is refused with 413 <code>hvl:activi
 is written, and the storage refuses a file its activity has no room for.</li>
 <li><strong>Amended (D-143, 2026-11-25):</strong> an upload request carries at most 4 text fields of at most 64 KB each, in at
 most 8 parts; a request past one of these is refused with 400, and no field is cut short and passed on.</li>
+<li><strong>Amended (D-225):</strong> a package with a zero byte in an entry&#39;s name is refused with 400
+<code>upload.archive.unsafePath</code> before anything is unpacked, and the unpacking ends its reading of every entry, so
+the uploaded package is closed after a refusal or a failure.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-005">01 H5P engine and security, SEC-005</a> · Upload security</p></div>
 </details>
@@ -5678,6 +5686,9 @@ package may bring. A save or a copy past it is refused with 413 <code>hvl:activi
 is written, and the storage refuses a file its activity has no room for.</li>
 <li><strong>Amended (D-143, 2026-11-25):</strong> an upload request carries at most 4 text fields of at most 64 KB each, in at
 most 8 parts; a request past one of these is refused with 400, and no field is cut short and passed on.</li>
+<li><strong>Amended (D-225):</strong> a package with a zero byte in an entry&#39;s name is refused with 400
+<code>upload.archive.unsafePath</code> before anything is unpacked, and the unpacking ends its reading of every entry, so
+the uploaded package is closed after a refusal or a failure.</li>
 </ul>
 <h4 id="r-SEC-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-006">SEC-006</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Malware scanning</span></h4>
 <p>When <code>CLAMAV_HOST</code> is configured, register <code>@lumieducation/h5p-clamav-scanner</code> in <code>malwareScanners</code>.</p>
@@ -14117,6 +14128,10 @@ Lumi&#39;s <code>PackageImporter</code> and <code>PackageValidator</code>; a Lum
 <li><strong>Amendment (2026-11-28, D-155):</strong> the one-pass scanner for <code>url()</code> in SVG style text is removed with the SVG
 cleaning, and the start-up sweep looks for <code>hvli-upload-*</code> folders only. The other decisions of this step
 stand.</li>
+<li><strong>Amendment (2026-12-25, D-225):</strong> an entry&#39;s stream that was opened but never handed to <code>pipeline</code> was not
+destroyed, so «closing the package always frees the file» did not hold for an entry whose file could not be
+created. The unpacking now destroys every entry&#39;s stream itself, and the archive check refuses a zero byte in
+an entry&#39;s name.</li>
 </ul>
 <h3 id="decisions--d-119--security-repairs-step-3-the-svg-cleaning-runs-in-a-worker-thread-within-limits" tabindex="-1">D-119 · Security repairs, step 3: the SVG cleaning runs in a worker thread, within limits</h3>
 <ul>
@@ -20791,6 +20806,89 @@ stored, a file that is never closed).</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-225--step-109b-a-package-entry-whose-file-cannot-be-created-no-longer-leaves-its-reading-abandoned-a-zero-byte-in-an-entrys-name-is-refused-sec-005" tabindex="-1">D-225 · Step 109b: a package entry whose file cannot be created no longer leaves its reading abandoned; a zero byte in an entry&#39;s name is refused (SEC-005)</h3>
+<ul>
+<li><p><strong>Context:</strong> <code>extractCheckedPackage</code> (<code>apps/server/src/h5p/libraries/checkedPackageReading.ts</code>) unpacks a
+checked package one entry at a time: it opens the entry&#39;s stream from the package and hands it, with a
+byte meter and the target file&#39;s write stream, to <code>pipeline</code>. When one of the three fails, <code>pipeline</code>
+destroys all of them, and D-118 relied on that: «a stream that fails is destroyed, so closing the package
+always frees the file». That sentence did not hold when the target file could not be created at all. A
+zero byte in the last part of an entry&#39;s name makes Node refuse the path at once: <code>createWriteStream</code>
+throws before <code>pipeline</code> is called, so nothing owns the entry&#39;s stream, which was opened first. The
+archive check (<code>apps/server/src/security/zipEntryGuard.ts</code>) accepted such a name, since it is neither
+absolute nor a climb out of the folder. The request was answered correctly, with 400
+<code>upload.archive.unreadable</code>, but two things were left behind:</p>
+<ul>
+<li>the zip reader counts the abandoned stream as still in use, so it never closes the uploaded package:
+the deleted upload stays open, with its disk space, until the server restarts;</li>
+<li>a stream nobody reads or listens to can still fail (its data does not match what the archive declares).
+That error has no handler, and the server ends on an unhandled error by design
+(<code>apps/server/src/server/processFaults.ts</code>); Docker starts it again, and everyone using the service at
+that moment is cut off.</li>
+</ul>
+<p>Only a signed-in author or administrator can upload a package, and only a hand-made package has such a
+name. No data is lost or shown to anyone. The fault was found while step 109a&#39;s open-file tests were
+studied, then confirmed by running it and read by someone who tried to refute it.</p>
+</li>
+<li><p><strong>Decision — an entry&#39;s stream is always destroyed.</strong> <code>extractCheckedPackage</code> keeps the entry&#39;s stream in a
+variable and destroys it in a <code>finally</code> around the <code>pipeline</code> call. After a finished or failed <code>pipeline</code>
+the stream is already destroyed and the call does nothing; when the target could not be created it
+releases the reader&#39;s hold on the package and silences the stream. The function does not rely on the
+archive check for this, as it does not for the folder rule.</p>
+</li>
+<li><p><strong>Decision — a zero byte in an entry&#39;s name is refused at the door (SEC-005).</strong> <code>isSafeName</code> in
+<code>zipEntryGuard.ts</code> refuses a name that holds a zero byte, in a file name or a folder name, so the package
+is answered with 400 <code>upload.archive.unsafePath</code> before anything is read or unpacked and before an
+administrator&#39;s import writes its audit row. No file system can hold such a name, so no ordinary tool
+writes one. The message exists in <code>nn</code>, <code>nb</code> and <code>en</code>.</p>
+</li>
+<li><p><strong>Rejected:</strong></p>
+<ul>
+<li><em>The door rule alone.</em> <code>extractCheckedPackage</code> is exported and must be safe for any caller, whatever
+makes a target impossible to create; the zero byte is the one cause known.</li>
+<li><em>Refusing every control character in a name.</em> A line feed or a tab in a name unpacks today and leaves
+nothing behind; the wider rule repairs no fault and would refuse packages that import now (macOS writes
+a folder icon file whose name ends in a carriage return). The storage&#39;s own name rule already refuses
+control characters in the files a package&#39;s content refers to (D-118).</li>
+<li><em>Creating the target&#39;s write stream first.</em> It moves the fault: if opening the entry then fails, the
+target file is the one left open (a test holds this: an entry that cannot be opened leaves no file of
+the target folder open).</li>
+<li><em>One <code>finally</code> around the whole loop.</em> It needs a variable outside the loop for the stream of the moment
+and gains nothing over the <code>finally</code> beside the <code>pipeline</code>.</li>
+</ul>
+</li>
+<li><p><strong>Consequences:</strong></p>
+<ul>
+<li>D-118&#39;s sentence is true as this entry states it: an entry&#39;s stream is destroyed whether it failed, was
+never read, or finished, so the uploaded package is closed after a refusal or a failed unpacking.</li>
+<li>A package with a zero byte in the name of an entry the unpacking passes over was imported before and is
+refused now: an author&#39;s library folders (an author&#39;s import never unpacks them), a directory entry, a
+file whose name starts with a dot or an underscore, a file at the package&#39;s root other than <code>h5p.json</code>.
+Only a hand-made package is affected.</li>
+<li>A name longer than the file system allows is answered with 500 <code>internal</code>, not 400: the disk&#39;s «name
+too long» is treated as the server&#39;s fault although the package causes it. It leaves the package closed
+and does not end the server (a test holds this). It is on the list of candidates in <code>PROGRESS.md</code>.</li>
+<li>No row of <code>docs/assurance/compared-with-h5p.md</code> or of <code>docs/privacy/DPIA-INPUT.md</code> changes: the archive
+checks&#39; row in the threat model (T-33) and the human-review checklist name the new refusal.</li>
+</ul>
+</li>
+<li><p><strong>Test:</strong> all <code>[SEC-005]</code>.</p>
+<ul>
+<li><code>apps/server/test/security/zipEntryGuard.test.ts</code>: a zero byte in a file name, a folder name, a
+library&#39;s folder, a directory entry and at the start of a name is refused as <code>upload.archive.unsafePath</code>; names with æ, ø
+and å, an emoji, spaces, 240 characters, a line feed, a tab or a carriage return are accepted.</li>
+<li><code>apps/server/test/h5p/libraries/checkedPackageReading.test.ts</code>: <code>extractCheckedPackage</code>, called
+directly so that the door is not involved, on a package with such a name: the package is closed, and no
+error goes unhandled when the entry also holds more data than the archive declares for it. An entry
+that cannot be opened leaves no file of the target folder open, and a name too long for the file system
+stays a server error that leaves the package closed.</li>
+<li><code>apps/server/test/http/packageImportOpenFiles.int.test.ts</code>: the upload itself, as author and as
+administrator: 400 <code>upload.archive.unsafePath</code>, no open file, no upload folder, no audit row.</li>
+<li>Each half is held by its own test: without the <code>finally</code> the two direct tests fail; without the door rule
+the door test and the upload test fail.</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -20842,7 +20940,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>NP</td><td>A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a <code>library</code> value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi&#39;s versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi&#39;s <code>h5p-server</code> 11, which is not taken yet</td><td>01 <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>, <a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, <a class="req-ref" href="#r-SEC-006"><code>SEC-006</code></a></td><td>✅ Done (2026-12-24; D-223; the full gate&#39;s half that runs here passed; merged as #91)</td></tr>
 <tr>
-<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; in its pull request)</td></tr>
+<td>TF</td><td>Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page&#39;s body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch&#39;s request until the browser driver has let go of the frame&#39;s earlier session; the test of an activity&#39;s limits counts its own author&#39;s activities; the tests of a refused package wait until its file is closed</td><td>03 <a class="req-ref" href="#r-UD-006"><code>UD-006</code></a>; 02 <a class="req-ref" href="#r-LTI-003"><code>LTI-003</code></a>, <a class="req-ref" href="#r-LTI-006"><code>LTI-006</code></a>; 01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92)</td></tr>
+<tr>
+<td>ZB</td><td>A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry&#39;s name is refused before anything is unpacked</td><td>01 <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a></td><td>✅ Done (2026-12-25; D-225; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -21170,7 +21270,19 @@ scan;</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 109a (D-224; in its pull request, the targeted check):</strong> four tests that failed by chance, each
+<li><strong>Step 109b (D-225; in its pull request, the full gate):</strong> a package entry whose file could not be created
+left its reading abandoned: the refused package stayed open until the server restarted, and an error of
+that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
+and a zero byte in an entry&#39;s name is refused before anything is unpacked.<ul>
+<li><em>Step 109c (proposed next; its own study, its own plan for the owner&#39;s approval, its own pull request):</em>
+a repair found while step 109b was studied. Its entry describes it when it is made. A later step takes
+the smaller repairs of the same study.</li>
+<li><em>A small candidate for the owner</em> (D-225): a package with a name longer than the file system allows is
+answered with 500 <code>internal</code>, not 400. It leaves nothing behind and does not end the server. The step
+would answer the disk&#39;s «name too long» as the package&#39;s fault.</li>
+</ul>
+</li>
+<li><strong>Step 109a (D-224; merged as #92, the targeted check):</strong> four tests that failed by chance, each
 studied until a failure with the same message could be produced on demand. One fault was in the admin page
 (the keyboard focus after «Neste side», next page), repaired in the page. One was in the browser driver
 (Playwright loses the frame during a launch inside the mock Canvas), worked around in the two test files
@@ -21179,8 +21291,7 @@ fails the same way on demand); that it caused GitHub&#39;s one failure is inferr
 record. Two were in the
 tests (a count of a whole table, a look at the open files a moment too early). The owner&#39;s choice of
 2026-12-25: two small steps, this one and step 109b.<ul>
-<li><em>Step 109b (next; its own plan for the owner&#39;s approval, its own pull request, the full gate):</em> a repair
-found while step 109a&#39;s tests were studied. Its entry describes it when it is made.</li>
+<li><em>Step 109b</em> is the repair found while step 109a&#39;s tests were studied; see above.</li>
 <li><em>Limits that stay, and small candidates for the owner</em> (D-224):<ul>
 <li>the admin page can still lose the focus in one rarer order: a list from an earlier fetch that arrives
 before the action&#39;s own fetch has started uses the request up, and a later list then removes the
@@ -31011,6 +31122,155 @@ $ &lt;the same&gt;, four busy loops                        1 file, 2 tests passe
 $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/axeArchiveAdmin.a11y.test.ts
                                                      1 file, 14 tests passed
 $ npm run a11y:report                                the report lists the new test title under `UD-006`</code></pre>
+</li>
+<li><p><strong>2026-12-25 · Step 109b (D-225; SEC-005): a package entry whose file cannot be created no longer leaves its
+reading abandoned, and a zero byte in an entry&#39;s name is refused.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #92 (step 109a):</strong> all ten checks passed on <code>98bf03c</code>: «Session gate» with its five
+parts in CI run 51848206029, the image build and app-stack smoke test in Docker run 51848206075, and
+CodeQL with its two analyses. The owner merged it on 2026-12-26 as <code>4ac9729</code>; this step was pushed
+after that, while <code>main</code>&#39;s runs on the merge commit were still going.</li>
+<li><strong>The fault and the need.</strong> While step 109a&#39;s open-file tests were studied, one case was found in which
+a refused package really was left open. <code>extractCheckedPackage</code> opened an entry&#39;s stream from the package
+and then created the file to write it to; when that file could not be created at all (a zero byte in the
+last part of the entry&#39;s name: Node refuses such a path at once), <code>pipeline</code> was never called, so nothing
+owned the stream that was already open. The request was answered correctly, with 400
+<code>upload.archive.unreadable</code>, but the zip reader counted the stream as in use and never closed the
+uploaded package, and when the entry&#39;s data did not match what the archive declares, the stream nobody
+listened to failed with an error that had no handler, which ends the server by design
+(<code>src/server/processFaults.ts</code>). Only a signed-in author or administrator can upload a package, and only
+a hand-made package has such a name; no data was lost or shown. Four readers studied it before the plan:
+three looked for every way it goes wrong and for what else takes such a name, and a fourth tried to
+refute them and found the ended server. The owner approved the plan on 2026-12-25.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>The unpacking.</em> <code>apps/server/src/h5p/libraries/checkedPackageReading.ts</code> keeps the entry&#39;s stream and
+destroys it in a <code>finally</code> beside the <code>pipeline</code> call. After a <code>pipeline</code> that ran, the call does
+nothing; when the target could not be created it releases the package and silences the stream.</li>
+<li><em>The door.</em> <code>isSafeName</code> in <code>apps/server/src/security/zipEntryGuard.ts</code> refuses a name that holds a
+zero byte, in a file or a folder name, so the package is answered with 400
+<code>upload.archive.unsafePath</code> before anything is read or unpacked, and before an administrator&#39;s import
+writes its audit row. Only the zero byte: a line feed, a tab or a carriage return in a name unpacks
+and leaves nothing behind, and refusing them would refuse packages that import today.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> All <code>[SEC-005]</code>, each run on the code as it was, then on the repair, then with each half
+of the repair taken out in turn; a second reader repeated every run.<ul>
+<li><code>apps/server/test/security/zipEntryGuard.test.ts</code>: a zero byte in a file name, a folder name, a
+directory entry, a library&#39;s folder and at the start of a name is refused as an unsafe path. Before:
+all five accepted.
+A second test holds the limit of the rule: names with æ, ø and å, an emoji, spaces, 240 characters,
+U+0085, a line feed, a tab and a carriage return are accepted; it fails when the rule is widened to
+every control character.</li>
+<li><code>apps/server/test/h5p/libraries/checkedPackageReading.test.ts</code>, calling <code>extractCheckedPackage</code>
+directly so that the door is not involved: (1) a package with such a name and 1 MB of random data
+leaves the package closed; before, «a file under zero-byte.h5p is still open» after five seconds (the
+data is random and large because a small or compressible entry is read to its end at once and then
+holds nothing open); (2) the same name with data longer than the archive
+declares leaves no error unhandled: the test replaces the process&#39;s <code>uncaughtException</code> listeners with
+a collector for half a second and puts them back; before, the collector received «too many bytes in
+the stream», in every run and also with every processor busy. (3) An
+entry that cannot be opened (its own header is broken, <code>breakLocalHeader</code> in
+<code>test/support/damagedPackage.ts</code>) leaves no file of the target folder open; this passes on the code
+as it was and fails when the target&#39;s write stream is created first, the order D-225 rejects. (4) A
+name too long for the file system stays a server error and leaves the package closed; this holds the
+limit D-225 states and passes before and after.</li>
+<li><code>apps/server/test/http/packageImportOpenFiles.int.test.ts</code>: the upload itself, as an author with such
+a name in a content file and as an administrator with it in a file of a newer library version: 400
+<code>upload.archive.unsafePath</code>, no open file, no upload folder, and no audit row for the administrator.
+Before: <code>upload.archive.unreadable</code>, and with that expectation relaxed, an open deleted <code>upload.h5p</code>
+for each and one audit row.</li>
+<li><em>Each half held by its own test:</em> without the <code>finally</code> the two direct tests fail and the door and
+upload tests pass; without the door rule the door test and the two upload tests fail and the direct
+tests pass.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> The code review read the change from three angles (the two edits line by line with
+yauzl&#39;s own code, the callers and the conventions, the tests), the security review read it once more,
+and an independent second reader read the papers; all five read-only. None found a fault in the code,
+and the security review reported nothing. What they found, and what was done:<ul>
+<li>the papers claimed more than the step repairs: «a refused or failed import leaves no open file» in the
+spec&#39;s amendment, the checklist and D-225 now reads that the uploaded package is closed after a
+refusal or a failed unpacking, which is what the tests show;</li>
+<li>D-225 said that no working package is refused, and named only an author&#39;s library folders as newly
+refused; it now says that no ordinary tool writes such a name, and names the entries the unpacking
+passes over (an author&#39;s library folders, a directory entry, a file whose name starts with a dot or
+an underscore, a file at the package&#39;s root other than <code>h5p.json</code>);</li>
+<li>D-118 had no amendment pointing to D-225; it has one;</li>
+<li>two claims had no test: a name too long for the file system (a server error, the package closed) has
+one, and the door test has a name inside a library&#39;s folder;</li>
+<li>this entry gave the size at which the old fault showed and how soon the error arrived; both figures
+are out, here and in the test&#39;s comment, since they add nothing to the repair;</li>
+<li>this entry&#39;s reason for leaving the comparison paper unchanged named the wrong rows, and «no shared
+test support» was wider than the rule; both are worded as they stand above. «See below» in «Planned
+next» pointed the wrong way.
+Before the reviews, the reader who repeated the build&#39;s runs found two tests that a rejected
+alternative would still pass; the door test now accepts a line feed, a tab and a carriage return, and
+the unpacking has the test of an entry that cannot be opened.
+The second reader then read the corrections and this entry. It confirmed the narrowed claim for every
+way a package is refused or its unpacking fails, and found five things: the amendment under D-118 stood
+there twice; D-225&#39;s list of newly refused entries lacked a file at the package&#39;s root and a file whose
+name starts with an underscore; two sentences still said «no file is left open» where the test shows
+that the package is closed; D-225&#39;s list of the door test&#39;s names lacked the library&#39;s folder; and this
+entry&#39;s check lacked the live contract tests against the mocks, which the full gate&#39;s local half
+includes. All five are corrected, and those tests ran.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> No browser test is new or changed, so the rule does not apply.</li>
+<li><strong>Documents.</strong> D-225 (written first; it corrects a sentence of D-118, which said that closing the
+package always frees the file); the threat model&#39;s row T-33 and the human-review checklist name the new
+refusal and that a refused package is closed; SEC-005 has its amendment in spec 01; the hand-off index
+counts D-225; the headers of the changed files; this entry, the status row and «Planned next» (step
+109c, and one small candidate: a name too long for the file system is answered with 500). No row of
+<code>docs/assurance/compared-with-h5p.md</code> changes: its rows on uploads state the file-type checks, the virus
+scan and who may install libraries, and its §3 the size limits; none describes an archive&#39;s names or its
+closing, and none is added, because this repairs the service&#39;s own code and is no difference from H5P
+to claim.
+No row of <code>docs/privacy/DPIA-INPUT.md</code> changes: no personal data is involved. No text for users changes:
+<code>upload.archive.unsafePath</code> exists in <code>nn</code>, <code>nb</code> and <code>en</code>.</li>
+<li><strong>The check: the full gate&#39;s local half (D-216).</strong> The whole server suite, the whole end-to-end suite
+and the Docker smoke test are GitHub&#39;s: the step changes none of the test support every server test
+starts from (<code>test/support/damagedPackage.ts</code> is used by two test files, and both ran here) and nothing
+in the image. Of the server project, the folders of the code the step changes ran here. Two of its files
+are skipped here, as in earlier entries: the tests against a real clamd, which GitHub runs.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 111, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run libraries:check &amp;&amp; npm run docs:api        exit 0
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3793 tests passed
+$ npx vitest run &lt;the three test files&gt; on the code as it was
+                                                     3 files failed; 5 tests failed (the door, the open file,
+                                                     the unhandled error, the two uploads)
+$ npx vitest run &lt;the same&gt;, the finally taken out   the two direct tests failed; the door and the uploads passed
+$ npx vitest run &lt;the same&gt;, the door rule taken out the door test and the two uploads failed; the direct tests passed
+$ npx vitest run &lt;zipEntryGuard&gt;, every control character refused
+                                                     1 test failed (the names that stay accepted)
+$ npx vitest run &lt;checkedPackageReading&gt;, the write stream created first
+                                                     1 test failed (an entry that cannot be opened)
+$ npx vitest run apps/server/test/h5p/libraries apps/server/test/h5p/upstream apps/server/test/security
+    apps/server/test/http                            108 files passed, 2 skipped; 747 tests passed, 6 skipped
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (29 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>
 

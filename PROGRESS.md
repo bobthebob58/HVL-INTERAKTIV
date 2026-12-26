@@ -28,7 +28,8 @@ what is done, what is verified, and what is blocked.
 | RC | The Redis client moved from version 4 to version 6, the first step of the upgrade to Lumi's `h5p-server` 11 (step 107): `redis` 6.4.0 as one installed copy, by a root override that the pin check holds to the same version as the server's own pin; our repair of version 4 for transactions during an outage deleted, because version 6 refuses them itself; the protocol version and the wait between reconnection tries of version 4 kept; the tests' own clients on the server's settings | 01 `H5P-004`, `SEC-007`; 02 `LTI-011`; 00 `NFR-002` | ✅ Done (2026-12-23; D-221; the full gate's half that runs here passed; the whole server suite ran here too, where one file fails on this machine with and without the change; merged as #89; the root override went with Lumi's lock package in step 108) |
 | LL | The lock around a library install is the service's own (step 108), in place of Lumi's lock package: a caller that cannot get the lock is refused and its work never runs, the lock is a ten-second lease renewed while the work runs, a Redis that cannot be reached refuses the caller at once, and a release that fails never replaces the work's outcome; an install may hold its lock for ten minutes, not Lumi's ten seconds; `@lumieducation/h5p-redis-lock`, `simple-redis-mutex` and the root `redis` override removed; the activity write lock shares the two scripts and the renewal timer | 01 `H5P-004`, `SEC-007`; 00 `NFR-002` | ✅ Done (2026-12-24; D-222; merged as #90) |
 | NP | A piece of an activity that names no content type is emptied by the cleaning (step 109), on a save and in what the editor and the player are handed, because nothing describes what such a piece may hold: an item of a list stays in its place, empty; a piece under a key is removed; the stored activity is untouched until its next save; a save with a `library` value that is no name, or with a named piece inside a nameless one, is refused as before. The virus-scan client answers under both names Lumi's versions 10 and 11 ask by, equally strictly. Both ready the service for Lumi's `h5p-server` 11, which is not taken yet | 01 `SEC-008`, `H5P-002`, `SEC-006` | ✅ Done (2026-12-24; D-223; the full gate's half that runs here passed; merged as #91) |
-| TF | Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page's body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch's request until the browser driver has let go of the frame's earlier session; the test of an activity's limits counts its own author's activities; the tests of a refused package wait until its file is closed | 03 `UD-006`; 02 `LTI-003`, `LTI-006`; 01 `SEC-005` | ✅ Done (2026-12-25; D-224; the targeted check passed; in its pull request) |
+| TF | Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page's body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch's request until the browser driver has let go of the frame's earlier session; the test of an activity's limits counts its own author's activities; the tests of a refused package wait until its file is closed | 03 `UD-006`; 02 `LTI-003`, `LTI-006`; 01 `SEC-005` | ✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92) |
+| ZB | A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry's name is refused before anything is unpacked | 01 `SEC-005` | ✅ Done (2026-12-25; D-225; the full gate's local half passed; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -331,7 +332,17 @@ has a plan, tests first, a check and a decision; the owner merges.
       first (a list that holds one name is the exception, D-223). No save and no upload by an author writes
       such a row. The step would fit the stored row before that
       scan;
-- **Step 109a (D-224; in its pull request, the targeted check):** four tests that failed by chance, each
+- **Step 109b (D-225; in its pull request, the full gate):** a package entry whose file could not be created
+  left its reading abandoned: the refused package stayed open until the server restarted, and an error of
+  that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
+  and a zero byte in an entry's name is refused before anything is unpacked.
+  - *Step 109c (proposed next; its own study, its own plan for the owner's approval, its own pull request):*
+    a repair found while step 109b was studied. Its entry describes it when it is made. A later step takes
+    the smaller repairs of the same study.
+  - *A small candidate for the owner* (D-225): a package with a name longer than the file system allows is
+    answered with 500 `internal`, not 400. It leaves nothing behind and does not end the server. The step
+    would answer the disk's «name too long» as the package's fault.
+- **Step 109a (D-224; merged as #92, the targeted check):** four tests that failed by chance, each
   studied until a failure with the same message could be produced on demand. One fault was in the admin page
   (the keyboard focus after «Neste side», next page), repaired in the page. One was in the browser driver
   (Playwright loses the frame during a launch inside the mock Canvas), worked around in the two test files
@@ -340,8 +351,7 @@ has a plan, tests first, a check and a decision; the owner merges.
   record. Two were in the
   tests (a count of a whole table, a look at the open files a moment too early). The owner's choice of
   2026-12-25: two small steps, this one and step 109b.
-  - *Step 109b (next; its own plan for the owner's approval, its own pull request, the full gate):* a repair
-    found while step 109a's tests were studied. Its entry describes it when it is made.
+  - *Step 109b* is the repair found while step 109a's tests were studied; see above.
   - *Limits that stay, and small candidates for the owner* (D-224):
     - the admin page can still lose the focus in one rarer order: a list from an earlier fetch that arrives
       before the action's own fetch has started uses the request up, and a later list then removes the
@@ -9783,4 +9793,147 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --root apps/server --config vitest.a11y.config.ts a11y/axeArchiveAdmin.a11y.test.ts
                                                        1 file, 14 tests passed
   $ npm run a11y:report                                the report lists the new test title under `UD-006`
+  ```
+
+- **2026-12-25 · Step 109b (D-225; SEC-005): a package entry whose file cannot be created no longer leaves its
+  reading abandoned, and a zero byte in an entry's name is refused.**
+  - **GitHub's result for #92 (step 109a):** all ten checks passed on `98bf03c`: «Session gate» with its five
+    parts in CI run 51848206029, the image build and app-stack smoke test in Docker run 51848206075, and
+    CodeQL with its two analyses. The owner merged it on 2026-12-26 as `4ac9729`; this step was pushed
+    after that, while `main`'s runs on the merge commit were still going.
+  - **The fault and the need.** While step 109a's open-file tests were studied, one case was found in which
+    a refused package really was left open. `extractCheckedPackage` opened an entry's stream from the package
+    and then created the file to write it to; when that file could not be created at all (a zero byte in the
+    last part of the entry's name: Node refuses such a path at once), `pipeline` was never called, so nothing
+    owned the stream that was already open. The request was answered correctly, with 400
+    `upload.archive.unreadable`, but the zip reader counted the stream as in use and never closed the
+    uploaded package, and when the entry's data did not match what the archive declares, the stream nobody
+    listened to failed with an error that had no handler, which ends the server by design
+    (`src/server/processFaults.ts`). Only a signed-in author or administrator can upload a package, and only
+    a hand-made package has such a name; no data was lost or shown. Four readers studied it before the plan:
+    three looked for every way it goes wrong and for what else takes such a name, and a fourth tried to
+    refute them and found the ended server. The owner approved the plan on 2026-12-25.
+  - **What changed.**
+    - *The unpacking.* `apps/server/src/h5p/libraries/checkedPackageReading.ts` keeps the entry's stream and
+      destroys it in a `finally` beside the `pipeline` call. After a `pipeline` that ran, the call does
+      nothing; when the target could not be created it releases the package and silences the stream.
+    - *The door.* `isSafeName` in `apps/server/src/security/zipEntryGuard.ts` refuses a name that holds a
+      zero byte, in a file or a folder name, so the package is answered with 400
+      `upload.archive.unsafePath` before anything is read or unpacked, and before an administrator's import
+      writes its audit row. Only the zero byte: a line feed, a tab or a carriage return in a name unpacks
+      and leaves nothing behind, and refusing them would refuse packages that import today.
+  - **Tests first.** All `[SEC-005]`, each run on the code as it was, then on the repair, then with each half
+    of the repair taken out in turn; a second reader repeated every run.
+    - `apps/server/test/security/zipEntryGuard.test.ts`: a zero byte in a file name, a folder name, a
+      directory entry, a library's folder and at the start of a name is refused as an unsafe path. Before:
+      all five accepted.
+      A second test holds the limit of the rule: names with æ, ø and å, an emoji, spaces, 240 characters,
+      U+0085, a line feed, a tab and a carriage return are accepted; it fails when the rule is widened to
+      every control character.
+    - `apps/server/test/h5p/libraries/checkedPackageReading.test.ts`, calling `extractCheckedPackage`
+      directly so that the door is not involved: (1) a package with such a name and 1 MB of random data
+      leaves the package closed; before, «a file under zero-byte.h5p is still open» after five seconds (the
+      data is random and large because a small or compressible entry is read to its end at once and then
+      holds nothing open); (2) the same name with data longer than the archive
+      declares leaves no error unhandled: the test replaces the process's `uncaughtException` listeners with
+      a collector for half a second and puts them back; before, the collector received «too many bytes in
+      the stream», in every run and also with every processor busy. (3) An
+      entry that cannot be opened (its own header is broken, `breakLocalHeader` in
+      `test/support/damagedPackage.ts`) leaves no file of the target folder open; this passes on the code
+      as it was and fails when the target's write stream is created first, the order D-225 rejects. (4) A
+      name too long for the file system stays a server error and leaves the package closed; this holds the
+      limit D-225 states and passes before and after.
+    - `apps/server/test/http/packageImportOpenFiles.int.test.ts`: the upload itself, as an author with such
+      a name in a content file and as an administrator with it in a file of a newer library version: 400
+      `upload.archive.unsafePath`, no open file, no upload folder, and no audit row for the administrator.
+      Before: `upload.archive.unreadable`, and with that expectation relaxed, an open deleted `upload.h5p`
+      for each and one audit row.
+    - *Each half held by its own test:* without the `finally` the two direct tests fail and the door and
+      upload tests pass; without the door rule the door test and the two upload tests fail and the direct
+      tests pass.
+  - **Reviews.** The code review read the change from three angles (the two edits line by line with
+    yauzl's own code, the callers and the conventions, the tests), the security review read it once more,
+    and an independent second reader read the papers; all five read-only. None found a fault in the code,
+    and the security review reported nothing. What they found, and what was done:
+    - the papers claimed more than the step repairs: «a refused or failed import leaves no open file» in the
+      spec's amendment, the checklist and D-225 now reads that the uploaded package is closed after a
+      refusal or a failed unpacking, which is what the tests show;
+    - D-225 said that no working package is refused, and named only an author's library folders as newly
+      refused; it now says that no ordinary tool writes such a name, and names the entries the unpacking
+      passes over (an author's library folders, a directory entry, a file whose name starts with a dot or
+      an underscore, a file at the package's root other than `h5p.json`);
+    - D-118 had no amendment pointing to D-225; it has one;
+    - two claims had no test: a name too long for the file system (a server error, the package closed) has
+      one, and the door test has a name inside a library's folder;
+    - this entry gave the size at which the old fault showed and how soon the error arrived; both figures
+      are out, here and in the test's comment, since they add nothing to the repair;
+    - this entry's reason for leaving the comparison paper unchanged named the wrong rows, and «no shared
+      test support» was wider than the rule; both are worded as they stand above. «See below» in «Planned
+      next» pointed the wrong way.
+    Before the reviews, the reader who repeated the build's runs found two tests that a rejected
+    alternative would still pass; the door test now accepts a line feed, a tab and a carriage return, and
+    the unpacking has the test of an entry that cannot be opened.
+    The second reader then read the corrections and this entry. It confirmed the narrowed claim for every
+    way a package is refused or its unpacking fails, and found five things: the amendment under D-118 stood
+    there twice; D-225's list of newly refused entries lacked a file at the package's root and a file whose
+    name starts with an underscore; two sentences still said «no file is left open» where the test shows
+    that the package is closed; D-225's list of the door test's names lacked the library's folder; and this
+    entry's check lacked the live contract tests against the mocks, which the full gate's local half
+    includes. All five are corrected, and those tests ran.
+  - **The browser tests' three runs.** No browser test is new or changed, so the rule does not apply.
+  - **Documents.** D-225 (written first; it corrects a sentence of D-118, which said that closing the
+    package always frees the file); the threat model's row T-33 and the human-review checklist name the new
+    refusal and that a refused package is closed; SEC-005 has its amendment in spec 01; the hand-off index
+    counts D-225; the headers of the changed files; this entry, the status row and «Planned next» (step
+    109c, and one small candidate: a name too long for the file system is answered with 500). No row of
+    `docs/assurance/compared-with-h5p.md` changes: its rows on uploads state the file-type checks, the virus
+    scan and who may install libraries, and its §3 the size limits; none describes an archive's names or its
+    closing, and none is added, because this repairs the service's own code and is no difference from H5P
+    to claim.
+    No row of `docs/privacy/DPIA-INPUT.md` changes: no personal data is involved. No text for users changes:
+    `upload.archive.unsafePath` exists in `nn`, `nb` and `en`.
+  - **The check: the full gate's local half (D-216).** The whole server suite, the whole end-to-end suite
+    and the Docker smoke test are GitHub's: the step changes none of the test support every server test
+    starts from (`test/support/damagedPackage.ts` is used by two test files, and both ran here) and nothing
+    in the image. Of the server project, the folders of the code the step changes ran here. Two of its files
+    are skipped here, as in earlier entries: the tests against a real clamd, which GitHub runs.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       22 models, 183 fields; the DPIA input and the DPO's brief agree
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+  $ npm run libraries:check && npm run docs:api        exit 0
+  $ npm run pointers:fix                               every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       405 files passed; 3793 tests passed
+  $ npx vitest run <the three test files> on the code as it was
+                                                       3 files failed; 5 tests failed (the door, the open file,
+                                                       the unhandled error, the two uploads)
+  $ npx vitest run <the same>, the finally taken out   the two direct tests failed; the door and the uploads passed
+  $ npx vitest run <the same>, the door rule taken out the door test and the two uploads failed; the direct tests passed
+  $ npx vitest run <zipEntryGuard>, every control character refused
+                                                       1 test failed (the names that stay accepted)
+  $ npx vitest run <checkedPackageReading>, the write stream created first
+                                                       1 test failed (an entry that cannot be opened)
+  $ npx vitest run apps/server/test/h5p/libraries apps/server/test/h5p/upstream apps/server/test/security
+      apps/server/test/http                            108 files passed, 2 skipped; 747 tests passed, 6 skipped
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (29 minutes)
+  $ npm run a11y:report                                the report is unchanged
   ```

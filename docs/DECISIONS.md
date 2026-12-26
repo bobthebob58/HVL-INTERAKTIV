@@ -5163,6 +5163,10 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-28, D-155):** the one-pass scanner for `url()` in SVG style text is removed with the SVG
   cleaning, and the start-up sweep looks for `hvli-upload-*` folders only. The other decisions of this step
   stand.
+- **Amendment (2026-12-25, D-225):** an entry's stream that was opened but never handed to `pipeline` was not
+  destroyed, so «closing the package always frees the file» did not hold for an entry whose file could not be
+  created. The unpacking now destroys every entry's stream itself, and the archive check refuses a zero byte in
+  an entry's name.
 
 ### D-119 · Security repairs, step 3: the SVG cleaning runs in a worker thread, within limits
 - **Context:** Making an uploaded SVG safe (D-044) parses the author's text into a document twice with the HTML
@@ -11353,3 +11357,72 @@ loading of one spec per session are kept.
     which the old tests fail on demand (a save between the counts, a close delayed by 200 ms) and the new
     ones pass, and the runs in which the new tests still fail for the real fault (a refused save that is
     stored, a file that is never closed).
+
+### D-225 · Step 109b: a package entry whose file cannot be created no longer leaves its reading abandoned; a zero byte in an entry's name is refused (SEC-005)
+- **Context:** `extractCheckedPackage` (`apps/server/src/h5p/libraries/checkedPackageReading.ts`) unpacks a
+  checked package one entry at a time: it opens the entry's stream from the package and hands it, with a
+  byte meter and the target file's write stream, to `pipeline`. When one of the three fails, `pipeline`
+  destroys all of them, and D-118 relied on that: «a stream that fails is destroyed, so closing the package
+  always frees the file». That sentence did not hold when the target file could not be created at all. A
+  zero byte in the last part of an entry's name makes Node refuse the path at once: `createWriteStream`
+  throws before `pipeline` is called, so nothing owns the entry's stream, which was opened first. The
+  archive check (`apps/server/src/security/zipEntryGuard.ts`) accepted such a name, since it is neither
+  absolute nor a climb out of the folder. The request was answered correctly, with 400
+  `upload.archive.unreadable`, but two things were left behind:
+  - the zip reader counts the abandoned stream as still in use, so it never closes the uploaded package:
+    the deleted upload stays open, with its disk space, until the server restarts;
+  - a stream nobody reads or listens to can still fail (its data does not match what the archive declares).
+    That error has no handler, and the server ends on an unhandled error by design
+    (`apps/server/src/server/processFaults.ts`); Docker starts it again, and everyone using the service at
+    that moment is cut off.
+
+  Only a signed-in author or administrator can upload a package, and only a hand-made package has such a
+  name. No data is lost or shown to anyone. The fault was found while step 109a's open-file tests were
+  studied, then confirmed by running it and read by someone who tried to refute it.
+- **Decision — an entry's stream is always destroyed.** `extractCheckedPackage` keeps the entry's stream in a
+  variable and destroys it in a `finally` around the `pipeline` call. After a finished or failed `pipeline`
+  the stream is already destroyed and the call does nothing; when the target could not be created it
+  releases the reader's hold on the package and silences the stream. The function does not rely on the
+  archive check for this, as it does not for the folder rule.
+- **Decision — a zero byte in an entry's name is refused at the door (SEC-005).** `isSafeName` in
+  `zipEntryGuard.ts` refuses a name that holds a zero byte, in a file name or a folder name, so the package
+  is answered with 400 `upload.archive.unsafePath` before anything is read or unpacked and before an
+  administrator's import writes its audit row. No file system can hold such a name, so no ordinary tool
+  writes one. The message exists in `nn`, `nb` and `en`.
+- **Rejected:**
+  - *The door rule alone.* `extractCheckedPackage` is exported and must be safe for any caller, whatever
+    makes a target impossible to create; the zero byte is the one cause known.
+  - *Refusing every control character in a name.* A line feed or a tab in a name unpacks today and leaves
+    nothing behind; the wider rule repairs no fault and would refuse packages that import now (macOS writes
+    a folder icon file whose name ends in a carriage return). The storage's own name rule already refuses
+    control characters in the files a package's content refers to (D-118).
+  - *Creating the target's write stream first.* It moves the fault: if opening the entry then fails, the
+    target file is the one left open (a test holds this: an entry that cannot be opened leaves no file of
+    the target folder open).
+  - *One `finally` around the whole loop.* It needs a variable outside the loop for the stream of the moment
+    and gains nothing over the `finally` beside the `pipeline`.
+- **Consequences:**
+  - D-118's sentence is true as this entry states it: an entry's stream is destroyed whether it failed, was
+    never read, or finished, so the uploaded package is closed after a refusal or a failed unpacking.
+  - A package with a zero byte in the name of an entry the unpacking passes over was imported before and is
+    refused now: an author's library folders (an author's import never unpacks them), a directory entry, a
+    file whose name starts with a dot or an underscore, a file at the package's root other than `h5p.json`.
+    Only a hand-made package is affected.
+  - A name longer than the file system allows is answered with 500 `internal`, not 400: the disk's «name
+    too long» is treated as the server's fault although the package causes it. It leaves the package closed
+    and does not end the server (a test holds this). It is on the list of candidates in `PROGRESS.md`.
+  - No row of `docs/assurance/compared-with-h5p.md` or of `docs/privacy/DPIA-INPUT.md` changes: the archive
+    checks' row in the threat model (T-33) and the human-review checklist name the new refusal.
+- **Test:** all `[SEC-005]`.
+  - `apps/server/test/security/zipEntryGuard.test.ts`: a zero byte in a file name, a folder name, a
+    library's folder, a directory entry and at the start of a name is refused as `upload.archive.unsafePath`; names with æ, ø
+    and å, an emoji, spaces, 240 characters, a line feed, a tab or a carriage return are accepted.
+  - `apps/server/test/h5p/libraries/checkedPackageReading.test.ts`: `extractCheckedPackage`, called
+    directly so that the door is not involved, on a package with such a name: the package is closed, and no
+    error goes unhandled when the entry also holds more data than the archive declares for it. An entry
+    that cannot be opened leaves no file of the target folder open, and a name too long for the file system
+    stays a server error that leaves the package closed.
+  - `apps/server/test/http/packageImportOpenFiles.int.test.ts`: the upload itself, as author and as
+    administrator: 400 `upload.archive.unsafePath`, no open file, no upload folder, no audit row.
+  - Each half is held by its own test: without the `finally` the two direct tests fail; without the door rule
+    the door test and the upload test fail.
