@@ -1,14 +1,15 @@
 /**
  * Tests for the editor and player factories: Core 1.28 assets (F3), the picture tool's script, the Hub local ID
- * (F1), and the wiring of language fallback, DragQuestion removal and renderers (the permission wiring:
- * permissionSystemGuard.test.ts).
+ * (F1), and the wiring of language fallback, DragQuestion removal, library file streams and renderers (the
+ * permission wiring: permissionSystemGuard.test.ts).
  *
- * Spec: H5P-001, H5P-002, H5P-008, SEC-008
+ * Spec: H5P-001, H5P-002, H5P-008, SEC-008, NFR-002
  */
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { UrlGenerator } from '@lumieducation/h5p-server';
+import { LibraryName, UrlGenerator } from '@lumieducation/h5p-server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { LOCAL_ID_MAX_LENGTH, localIdFor } from '../../src/h5p/H5pConfigFactory.js';
 import { modelRenderer } from '../../src/h5p/H5pPlayerFactory.js';
@@ -116,6 +117,15 @@ describe('H5P engine factories', () => {
     // Assert: MultiChoice is still offered, DragQuestion is gone
     expect(JSON.stringify(data.semantics)).toContain('H5P.MultiChoice 1.16');
     expect(JSON.stringify(data.semantics)).not.toContain('H5P.DragQuestion');
+  });
+
+  it('[NFR-002] the editor built by the factory listens for the errors of the library file streams it answers', async () => {
+    const { editor } = await engineTestbed([{ machineName: 'H5P.Column', minorVersion: 34 }]);
+    const library = new LibraryName('H5P.Column', 1, 34);
+    const stream = await editor.getLibraryFileStream(library, 'library.json');
+    const listeners = stream.listenerCount('error');
+    await once(stream.destroy(), 'close');
+    expect(listeners).toBeGreaterThanOrEqual(1);
   });
 
   it('[SEC-008] neither engine renders Lumi HTML; both hand over the model for our templates', async () => {

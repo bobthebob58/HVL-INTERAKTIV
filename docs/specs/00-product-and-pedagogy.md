@@ -364,6 +364,9 @@ A documented restore is tested once per semester.
 - **Verify:** Operations runbook in `docs/ops/`; restore drill log.
 - **Amended (D-132, 2026-11-22):** the backup's own checks hold for any text: rows are counted at the dump's real
   row ends only, content-file keys are compared exactly, and a restore names the tables whose counts differ.
+- **Amended (D-226):** a reader who leaves before or while an uploaded file or a content type's file is sent
+  keeps neither a connection to the file storage nor an open file: the server closes the file it was sending,
+  whatever happened to the reader.
 - **Amended (D-134, 2026-11-22):** the app container has a restart rule, so a server that ended its process comes
   back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
   views and eight saved states are handled at the same time in one process, the others waiting their turn.
@@ -396,6 +399,9 @@ e-mail addresses, Feide IDs, LTI `sub` values, ltik tokens, or answer contents. 
   each one `error` or `fatal` line of the same logger and end the answer or the process; nothing is printed around
   the logger. The first start line names the mode (`NODE_ENV`, which has no default), and a warning follows when
   it is not `production`.
+- **Amended (D-226):** a reader who leaves while an uploaded file or a content type's file is sent is not a
+  fault: the request's line carries `aborted: true` and no `error` line is written. A file storage that fails
+  while such a file is sent is one `error` line, and the answer is cut.
 
 #### NFR-007 · MUST · S6 · Deployable on HVL or Sikt infrastructure
 Docker images and `docker-compose.yml` for local and staging environments. Only EEA-hosted

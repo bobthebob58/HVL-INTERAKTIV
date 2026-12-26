@@ -11426,3 +11426,94 @@ loading of one spec per session are kept.
     administrator: 400 `upload.archive.unsafePath`, no open file, no upload folder, no audit row.
   - Each half is held by its own test: without the `finally` the two direct tests fail; without the door rule
     the door test and the upload test fail.
+
+### D-226 · Step 109c: an uploaded file or a content type's file is sent through one function that always closes its source, also when the reader has already left (H5P-004, NFR-002, NFR-006)
+- **Context:** the server sends a stored file by opening it and handing its stream, with the response, to
+  Node's `pipeline`: an author's file from the file storage (`apps/server/src/http/sendUserFile.ts`, for
+  content files, the editor's files and uploads not yet saved) and a content type's file from the disk (the
+  library route of `apps/server/src/http/routes/staticRoutes.ts`). `pipeline` destroys both streams when
+  one of them fails, and the header of `sendUserFile.ts` relied on that: «the source is always closed».
+  That did not hold for a reader who had already left when the sending was to begin (a page closed or left
+  while the server looked the file up). `pipeline` refuses a response that is already closed and returns
+  at once, and it leaves the source as it was handed over: open, and with nobody listening to it. A second
+  case had the same end: when a stored file had arrived whole from the storage but part of it still waited
+  for a slow reader who then left, `pipeline` never returned at all, because Node has nothing left to
+  cancel on a storage answer that is complete, and the waiting part was never read or let go.
+  - For a stored file the source is the answer of a storage request, and it keeps one connection of the
+    storage client for as long as nobody reads or destroys it. The client's connections are shared by the
+    whole process, so later file reads and uploads could be kept waiting.
+  - For a content type's file the source is an open file.
+  - A source nobody listens to can still fail (the storage drops its connection; the file cannot be
+    opened). That error has no handler, and the server ends on an unhandled error by design
+    (`apps/server/src/server/processFaults.ts`). For a content type's file this could also happen before
+    the route was handed the stream: Lumi opens the file and reads its size at the same time, and a file
+    removed in between (a content type being updated) fails with nobody listening yet.
+  - A reader who left before the file was sent, or while it was still arriving from the storage, was
+    logged as a fault: the error handler wrote an `error` line «h5p request failed» for it, and the
+    operations guide asks for an alert on every `error` line.
+
+  No data is lost or shown to anyone. The fault was found while step 109b was studied, then confirmed by
+  two independent runs and read by someone who tried to refute it and the repair.
+- **Decision — whoever is handed a stream to send closes it.** A new function, `sendStream`
+  (`apps/server/src/http/sendStream.ts`), is the one place under `apps/server/src/http` that hands a
+  response to `pipeline`; `sendUserFile` and the library route call it. It does four things:
+  - it destroys the source in a `finally`, whatever happened to the sending, also when it never began;
+  - it destroys the source itself, with an error, when the response closes before the source was read to
+    its end, so that `pipeline` returns also when the storage's answer had already arrived whole;
+  - it listens for the source's errors from the moment it is handed the source, so an abandoned source
+    that fails later cannot end the server;
+  - it tells a reader who left from a storage that failed by which of the two closed first. When the
+    response closes while the source is still open (or after the source was read to its end), the reader
+    left: the function returns without an error, the request's log line carries `aborted: true`, and no
+    `error` line is written. When the source closes first, the storage failed: the error is thrown on as
+    before, logged as one `error` line, and the answer is cut.
+- **Decision — a content type's file that is opened to be sent has a listener from its opening.** The
+  library route gets its file from Lumi's `getLibraryFile`, which opens it through the editor's
+  `getLibraryFileStream`. That method, on the editor the server builds, gives the stream a listener for
+  its errors before answering it (`apps/server/src/h5p/libraryFileStreams.ts`, called by
+  `apps/server/src/h5p/H5pEditorFactory.ts`), so a file that fails before the route is handed it cannot
+  end the server. The route still gets the error: `pipeline` attaches its own listener and reports a
+  stream that has already failed. The library storage itself is not changed, so nothing else that reads
+  a content type's files is.
+- **Rejected:**
+  - *A `finally` alone.* It closes the source but keeps the false `error` line for every reader who
+    leaves, and a file that fails to open after the reader has left is still an error nobody handles.
+  - *Telling the two apart by the error's code.* A reader who leaves and a storage that fails give the
+    same codes (`ERR_STREAM_PREMATURE_CLOSE`, a reset connection); only the order of closing differs.
+  - *Asking whether the response is closed before the file is opened.* The reader can still leave while
+    the file is being opened, so the question narrows the gap without closing it.
+  - *Time limits on the storage client.* A time limit would cut off readers who are still there, and it
+    does not by itself close a file whose reader has left.
+- **Consequences:**
+  - A reader who leaves before or while an uploaded file or a content type's file is sent no longer keeps
+    a storage connection or an open file, and is no longer logged as a fault. This holds from the moment
+    the file's stream is handed to `sendStream`; the service's own scripts and styles and H5P's core and
+    editor files are sent by Express's own file sender, which closes what it opens.
+  - Once the file's stream has been handed over, a storage fault that happens after the reader has left
+    is not logged by this request, nor is a storage that is only slow until the reader gives up. A fault
+    that keeps the file from being opened is still logged, whether the reader is there or not.
+  - A new route that sends a stream to a browser is meant to use `sendStream`: a test that reads the
+    server's source fails when another file under `apps/server/src/http` calls `pipeline` with a response
+    or calls `.pipe`. It does not see a response under another name or a loop of writes.
+  - No row of `docs/assurance/compared-with-h5p.md` changes: no file this repository holds shows how
+    H5P.com or Lumi's own router treats a reader who leaves, and the paper states only what a named file
+    or test shows. No personal data is involved, so `docs/privacy/DPIA-INPUT.md` does not change.
+- **Test:**
+  - `apps/server/test/http/sendStream.test.ts`: the function alone, with a small server and stand-in
+    sources: a reader gone before the send, in the middle and after the last byte; a source that cannot
+    be opened and one that fails later, with the reader gone; a source that fails with the reader present.
+  - `apps/server/test/http/sendStreamStorageAnswer.test.ts`: the function with the answer of a real HTTP
+    request as its source, as a stored file is: a reader who leaves while a whole answer still waits, a
+    reader who leaves in the middle, an answer sent to its end, and an answer that fails with the reader
+    present.
+  - `apps/server/test/http/abandonedDownloads.int.test.ts`: the real routes and the real storage: after
+    many early departures an ordinary reader is still served, and the source is closed on each address
+    that sends uploaded files or content type files.
+  - `apps/server/test/http/abandonedDownloadsLog.int.test.ts`: the log has no `error` line for a reader
+    who left and one for a storage that fails.
+  - `apps/server/test/http/userFileSenders.test.ts`: under `apps/server/src/http` only `sendStream.ts`
+    calls `pipeline` with a response or calls `.pipe`.
+  - `apps/server/test/h5p/libraryFileStreams.test.ts`: a content type's file that cannot be opened raises
+    no unhandled error when nobody reads its stream, a reader still gets the error, and a stream from the
+    library storage itself gets no listener of ours. `apps/server/test/h5p/H5pFactories.test.ts`: the
+    editor the factory builds has the listener.

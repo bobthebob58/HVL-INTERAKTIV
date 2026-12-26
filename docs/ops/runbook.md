@@ -277,7 +277,7 @@ is back; nothing is kept to be sent later.
 
 **Request log** (`NFR-006`): one JSON line per request, `msg: "request"`, with `requestId`, `method`, `route` (the
 pattern, e.g. `/api/content/:contentId`, never the path or the query), `status`, `durationMs`, and `aborted: true`
-when the client left. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can
+when the answer was not sent to its end: with no `error` line at the same moment the reader left (a closed page, a video moved to another place), with one the server or a service it uses had a fault (D-226); many such lines with a long `durationMs` on the file routes at once can mean a slow file storage. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can
 be matched. Watch the API's p95 (`NFR-001`: ≤ 300 ms) and the rate of 5xx answers. Alert also on every `error` line,
 on `retention purge` and `audit retention` lines that are not `done` (`audit retention done` carries the rows deleted
 per audit table; a failure after rows were deleted names their counts in the error, D-157), and on the start-up warning `pseudonym secrets of purged academic

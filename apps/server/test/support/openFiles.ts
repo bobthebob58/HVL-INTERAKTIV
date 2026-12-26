@@ -4,7 +4,7 @@
  * Why: a request that fails must let go of its files; a file that is deleted while still held open keeps its disk
  *      space until the process ends (SEC-005). The in-process test server shares the test's process, so the
  *      process's own descriptor table shows what a request left behind.
- * Spec: SEC-005
+ * Spec: SEC-005, H5P-004
  * Invariants:
  *   - Reads Linux's `/proc/self/fd`; on a platform without it `canListOpenFiles` is false and tests skip.
  *   - A descriptor that closes while the list is read is left out, never an error.
@@ -12,7 +12,8 @@
  *     zip reader closes the file, it waits with `expectNoOpenFiles`.
  * Collaborators: none.
  * Tests: used by apps/server/test/h5p/libraries/checkedPackageReading.test.ts,
- *   apps/server/test/http/packageImportOpenFiles.int.test.ts and apps/server/test/http/multipartUpload.test.ts
+ *   apps/server/test/http/packageImportOpenFiles.int.test.ts, apps/server/test/http/multipartUpload.test.ts and
+ *   apps/server/test/http/abandonedDownloads.int.test.ts
  */
 import { existsSync, readdirSync, readlinkSync } from 'node:fs';
 import { expect } from 'vitest';

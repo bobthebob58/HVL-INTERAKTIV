@@ -15,8 +15,8 @@
  *     root element with `data-hvli-script-ran`, so a browser test sees if either ever runs: the mark is there or
  *     not once the document has loaded, whatever the timing of console messages.
  * Collaborators: ./appTestbed.ts, ./uploadFixtures.ts (`PNG_1X1`, `rawBody`), ../../src/config/filesOrigin.ts.
- * Tests: used by apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/editorFiles.int.test.ts and
- *   apps/server/e2e/filesOrigin.e2e.test.ts.
+ * Tests: used by apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/editorFiles.int.test.ts,
+ *   apps/server/e2e/filesOrigin.e2e.test.ts, apps/server/e2e/support/filesOriginPages.ts and ./leavingReaders.ts.
  */
 import type { ReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
