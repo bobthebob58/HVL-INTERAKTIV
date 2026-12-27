@@ -2,10 +2,10 @@
  * sendStream — sends a stream as an answer, closes the stream whatever happens, and tells a reader who left from a
  * storage that failed.
  *
- * Why: a reader can leave at any moment, also while the server looks the file up. A stored file's stream holds one
- *      of the storage client's connections and a library file's stream an open file, so a stream nobody closes is
- *      missing for later readers. A reader who leaves is ordinary use and no fault of the server; a storage that
- *      fails is one, and must be logged (D-226).
+ * Why: a reader can leave at any moment, also while the server looks the file up. A library file's stream holds an
+ *      open file, and a stored file's stream a part of the file in memory and, while it fetches one, a connection of
+ *      the storage client. A stream nobody closes keeps them from later readers. A reader who leaves is ordinary use
+ *      and no fault of the server; a storage that fails is one, and must be logged (D-226).
  * Spec: H5P-004, H5P-006, NFR-002, NFR-006
  * Invariants:
  *   - The source is destroyed when the response closes before the source was read to its end, and in every case when
@@ -43,7 +43,8 @@ export async function sendStream(res: Response, source: Readable): Promise<void>
     // its connection and `pipeline` for good. It takes an error: when such a source closes without one, `pipeline`
     // goes on waiting for its end. This line can be removed when `pipeline` itself destroys a source that is a
     // complete HTTP answer; the first test of apps/server/test/http/sendStreamStorageAnswer.test.ts shows whether it
-    // does.
+    // does. The storages' own streams are not HTTP answers (../h5p/storage/storedFilePieces.ts); this line is for a
+    // source that is one.
     if (!source.readableEnded) source.destroy(new Error('the reader left'));
   });
   // WHY: a source destroyed while it is still opening, or dropped by the storage, reports an error of its own; with

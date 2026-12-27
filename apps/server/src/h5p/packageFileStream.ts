@@ -2,8 +2,9 @@
  * packageFileStream — a stream that opens its file when it is first read and closes the file with itself.
  *
  * Why: a package is written one file at a time, while its exporter asks for the streams of all files beforehand. An
- *      open stored file holds one of the storage client's connections and an open library file a file of the server,
- *      so a file is opened only when its turn has come.
+ *      open library file uses one of the files the server may have open at a time. A stored file is fetched from the storage as soon as it is opened:
+ *      its first part takes a connection of the storage client and then waits in memory. So a file is opened only when
+ *      its turn has come.
  * Spec: H5P-006, NFR-002
  * Invariants:
  *   - A stream that is never read never opens its file.

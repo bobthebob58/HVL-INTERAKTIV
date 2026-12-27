@@ -27,6 +27,9 @@ describeWithServices('files whose reader has left', () => {
 
   it('[NFR-002] a file is still served after more early departures than the storage client has connections', async () => {
     // Arrange
+    // WHY: this file is one piece, which gives its connection back as soon as it is fetched, whether or not its stream
+    // is closed. So this test shows that later readers are served after many departures; the cases below show that
+    // each stream is closed.
     const path = readers.pathOf('/h5p/files');
     const connections = storageConnections(readers.tb.runtime.editor);
     for (let count = 0; count <= connections; count += 1) await readers.leaveEarly(path);

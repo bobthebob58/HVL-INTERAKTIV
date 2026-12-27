@@ -4,15 +4,17 @@
  *
  * Why: a download that leaves something open shows it only later, when another reader is kept waiting. The tests ask
  *      the storages and the storage client's own agent instead, so they see each stream and each connection that is
- *      still held.
+ *      still held. The two are counted apart: the stream of a stored file holds a connection only while a part of the
+ *      file is on its way, so an open stream need not hold one.
  * Spec: H5P-006, NFR-002
  * Invariants:
  *   - The storages are the real ones. The recorder only notes a stream it hands on; it never listens for the
  *     stream's error, because a listener here would hide an error nobody else handles.
  *   - The number of connections is read from the storage client, never written down.
  * Collaborators: ./packageDownloads.ts, ../../src/h5p/storage/S3TemporaryFileStorage.ts (holds the shared client).
- * Tests: used by apps/server/test/http/packageDownload*.int.test.ts and
- *   apps/server/test/http/abandonedDownloads.int.test.ts
+ * Tests: used by apps/server/test/http/packageDownload*.int.test.ts,
+ *   apps/server/test/http/abandonedDownloads.int.test.ts, apps/server/test/http/stoppedReaders.int.test.ts,
+ *   apps/server/test/http/largeFileSaves.int.test.ts and apps/server/test/http/pausedMedia.browser.int.test.ts
  */
 import { once } from 'node:events';
 import type { ReadStream } from 'node:fs';

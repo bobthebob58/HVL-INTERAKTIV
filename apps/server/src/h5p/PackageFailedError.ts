@@ -11,7 +11,8 @@
  *   - It carries no status and no code of a refusal, so ../http/h5pErrorResponse.ts treats it as a fault.
  * Collaborators: ./packageFiles.ts and ../http/routes/packageDownloadRoutes.ts (the callers),
  *   ../logging/redactPersonalData.ts (what the log keeps of an error).
- * Tests: apps/server/test/h5p/PackageFailedError.test.ts, apps/server/test/http/packageDownloadFaults.int.test.ts
+ * Tests: apps/server/test/h5p/PackageFailedError.test.ts, apps/server/test/http/packageDownloadFaults.int.test.ts,
+ *   apps/server/test/http/packageDownloadChangedFile.int.test.ts
  */
 
 /** What an identifier looks like: letters, digits, dot, dash, underscore or colon, and not many of them. */

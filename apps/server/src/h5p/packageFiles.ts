@@ -3,8 +3,8 @@
  * them all when the download is over.
  *
  * Why: the package's archive neither listens to the streams it is given nor closes them when nobody takes the package
- *      any longer. A file left open keeps a storage connection or an open file from later readers, and an error
- *      nobody listens for ends the server.
+ *      any longer. A library file left open uses one of the files the server may have open. A stored file left open keeps
+ *      a part of itself in memory and may hold a storage connection. An error nobody listens for ends the server.
  * Spec: H5P-006, NFR-002, NFR-006, DATA-009
  * Invariants:
  *   - Every stream handed out is destroyed when the output closes, for whatever reason, and after that no file is
@@ -15,7 +15,8 @@
  * Collaborators: ./packageFileStream.ts, ./PackageFailedError.ts, ./permissionCheckedExporter.ts (the caller),
  *   ../server/processFaults.ts (ends the server on an unhandled error).
  * Tests: apps/server/test/http/packageDownload.int.test.ts, apps/server/test/http/packageDownloadLeaving.int.test.ts,
- *   apps/server/test/http/packageDownloadFaults.int.test.ts
+ *   apps/server/test/http/packageDownloadFaults.int.test.ts,
+ *   apps/server/test/http/packageDownloadChangedFile.int.test.ts
  */
 import type { Readable, Writable } from 'node:stream';
 import { PackageFailedError } from './PackageFailedError.js';

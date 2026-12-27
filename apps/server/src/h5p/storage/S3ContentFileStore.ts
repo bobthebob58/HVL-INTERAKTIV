@@ -8,18 +8,22 @@
  *   - Key: `content/<contentId>/<file name>`; names are checked by `assertSafeObjectName`. The ID is written in
  *     lower case, the form the database stores, so every spelling of one ID names the same files (D-131, D-139).
  *   - Writes stop at `maxFileSize` bytes and report size and SHA-256 of what was stored.
- * Collaborators: ./s3Objects.ts, ./PrismaContentStorage.ts.
- * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/S3ContentFileStore.test.ts
+ *   - A file is read in pieces, the next one only when its reader has room (D-228): a reader who waits keeps no
+ *     connection of the client.
+ * Collaborators: ./s3Objects.ts, ./storedFilePieces.ts, ./PrismaContentStorage.ts.
+ * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/S3ContentFileStore.test.ts,
+ *   apps/server/test/h5p/storage/storedFileReading.test.ts, apps/server/test/h5p/storage/storedFileFaults.test.ts,
+ *   apps/server/test/h5p/storage/storedFileMemory.test.ts, apps/server/test/h5p/storage/storedFilePieces.int.test.ts
  */
 import type { Readable } from 'node:stream';
 import {
   DeleteObjectCommand,
   DeleteObjectsCommand,
-  GetObjectCommand,
   ListObjectsV2Command,
   type S3Client,
 } from '@aws-sdk/client-s3';
-import { assertSafeObjectName, keyForUpload, limitedUpload, rangeHeader } from './s3Objects.js';
+import { assertSafeObjectName, keyForUpload, limitedUpload } from './s3Objects.js';
+import { openStoredFile } from './storedFilePieces.js';
 
 /** The key prefix of one activity's files, under its ID in lower case. */
 const prefixOf = (contentId: string): string => `content/${assertSafeObjectName(contentId).toLowerCase()}/`;
@@ -30,11 +34,13 @@ export class S3ContentFileStore {
    * @param s3 - Client.
    * @param bucket - Bucket for content files (S3_CONTENT_BUCKET).
    * @param maxFileSize - Upload limit in bytes (SEC-005).
+   * @param onFileChanged - Called once for each read that ends because the file was replaced or removed meanwhile.
    */
   constructor(
     private readonly s3: S3Client,
     private readonly bucket: string,
     private readonly maxFileSize: number,
+    private readonly onFileChanged?: () => void,
   ) {}
 
   /**
@@ -74,14 +80,12 @@ export class S3ContentFileStore {
    * @param key - Object key from the database.
    * @param rangeStart - First byte.
    * @param rangeEnd - Last byte.
-   * @returns The object body.
+   * @returns The file's bytes; the promise resolves when the storage has answered for the first of them.
+   * @throws The storage's error when the file is missing.
    */
   async get(key: string, rangeStart?: number, rangeEnd?: number): Promise<Readable> {
-    const Range = rangeHeader(rangeStart, rangeEnd);
-    const object = await this.s3.send(
-      new GetObjectCommand({ Bucket: this.bucket, Key: key, ...(Range ? { Range } : {}) }),
-    );
-    return object.Body as Readable;
+    const file = { bucket: this.bucket, key, start: rangeStart, end: rangeEnd };
+    return openStoredFile(this.s3, file, this.onFileChanged);
   }
 
   /**

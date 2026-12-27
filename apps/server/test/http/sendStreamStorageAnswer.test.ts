@@ -1,8 +1,10 @@
 /**
- * Tests for sending a storage's HTTP answer on as an answer. Node ends such a source in its own way, so the source
- * here is a real answer from a small server that stands in for the storage, fetched over connections that are kept
- * and reused as the storage client's are.
+ * Tests for sending a source that is itself a storage's HTTP answer. Node ends such a source in its own way, so the
+ * source here is a real answer from a small server that stands in for the storage, fetched over connections that are
+ * kept and reused as the storage client's are.
  *
+ * Why: the server's own storages hand on a stream that fetches a file in parts (src/h5p/storage/storedFilePieces.ts),
+ *      not the answer itself. `sendStream` takes any stream, and must not lose a connection to one that is an answer.
  * Spec: H5P-004, NFR-002, NFR-006
  */
 import { EventEmitter, once } from 'node:events';

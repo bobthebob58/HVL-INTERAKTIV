@@ -11623,3 +11623,167 @@ loading of one spec per session are kept.
     to the exporter. `apps/server/test/http/ownAnswerHeaders.int.test.ts`: each of the refused addresses
     it asks for, the download among them, answers with `nosniff` (the header that stops a browser from guessing a file's
     type).
+
+### D-228 · Step 109e: a stored file is read from the storage in pieces, and the next piece only when the reader has room (NFR-002, H5P-004, NFR-006)
+- **Context:** an author's file (a picture, a video, sound) and an upload that is not yet saved live in the
+  S3 storage. `S3ContentFileStore.get` and `S3TemporaryFileStorage.getFileStream` each sent one request
+  for the file, or for the part of it a browser asked for, and returned the answer's body as the stream.
+  Everything in the server that reads a stored file goes through these two methods: the three file
+  addresses a browser uses (the player's files, the editor's files and uploads that are not yet saved), the
+  package download, and the copying of files when an activity is saved, pasted into or duplicated.
+  - The storage client keeps a fixed number of connections to the storage, shared by every read and every
+    small request of the server (the client's package gives a large write a connection of its own). The
+    number was the default of the client's package and written nowhere in this repository.
+  - A storage answer keeps its connection until its last byte is taken. A browser does not take a large
+    media file at once: a video that is paused, only preloaded or playing, and a reader on a slow line,
+    take what they need and leave the rest of the answer waiting for as long as the page is open.
+  - When such readers kept every connection, the file addresses and uploads waited until some of them
+    left (an upload first asks the storage whether its name is taken). Nothing in the server's log named
+    the cause.
+
+  No data is lost or shown to anyone, and no ill will is needed: ordinary use of an activity with a large
+  uploaded video does it. Steps 109c (D-226) and 109d (D-227) made a reader who *leaves* free what the
+  server opened for them; this entry is about a reader who *stays*. The fault and the repair were
+  measured by two independent runs and read by someone who tried to refute both.
+- **Decision — a stored file is fetched in pieces, each taken whole into memory, and the next piece is
+  asked for only when the reader has taken the one before.**
+  - *Pieces.* `openStoredFile` (`apps/server/src/h5p/storage/storedFilePieces.ts`) asks the storage for
+    one piece at a time with a ranged request; a piece is at most `PIECE_BYTES` long, counted from the
+    first byte the reader asked for. A piece is collected whole before any of it is passed on, which gives
+    its connection back to the client. Between two pieces a reader holds no connection, however long they
+    wait. A file, or a range, of at most one piece is one request, as before.
+  - *Only when the reader has room.* The stream (`apps/server/src/h5p/storage/piecewiseStream.ts`) keeps
+    nothing ready beyond the piece it has handed on and asks for one piece at a time, never ahead. A
+    reader of a file address who has stopped therefore holds one piece in the server's memory. A package
+    download that is not taken holds a few, because the archive it is written through has buffers of its
+    own.
+  - *The first piece.* `openStoredFile` answers when the headers of the first piece's answer have arrived,
+    which is where the single request answered before. A missing or refused file is therefore still the
+    ordinary error before anything is sent, and the temporary storage still turns a missing upload into
+    its 404. The first piece's body is collected at once and belongs to the stream: closing the stream
+    ends it. An error of the first piece is raised when somebody first reads the stream, not before: until
+    then nobody may be listening, and an error nobody listens for ends the server.
+  - *One version.* The version mark (ETag) and the total size of the first answer are kept; nothing else of
+    that answer is. Every later answer must carry the same mark and total. A later piece that the storage
+    refuses as missing or as beyond the file's end (the file was replaced by a shorter one), or whose mark
+    or total differs, ends the stream with `StoredFileChangedError`
+    (`apps/server/src/h5p/storage/StoredFileChangedError.ts`): the reader never gets bytes of two versions
+    of a file. The error has fixed words and carries neither the object's key nor the storage's error,
+    because the key holds a file name its author chose. Its status is that of a missing file, so the error
+    handler (`apps/server/src/http/h5pErrorHandler.ts`) treats it as a refusal, not as a fault of the
+    server.
+  - *An answer that is not what was asked for.* Every answer must say, in its headers, that it starts at
+    the byte asked for and ends at or before the last byte asked for, must have a version mark, must name
+    a total that its last byte lies within, and, when it gives a length, the length of that range. One
+    that does not is closed unread and is a fault. The bytes are counted in any case. An answer that
+    covers less than was asked, and says so, is taken, and the next piece starts after it. The storage
+    is sent no condition with its requests, so an answer that refuses one is a fault like any other.
+  - *A piece that breaks off.* A body that ends early, holds more bytes than its headers said or fails the
+    client's checksum check is asked for again, a small fixed number of times and only while the version
+    is the same. Nothing of a piece has been passed on before it is whole, so this is safe. A request the
+    storage refuses or fails before its headers is left to the client's own attempts.
+  - *An empty file.* A ranged request for a file without bytes is refused by the storage; that refusal,
+    for a first piece that starts at the first byte, is an empty stream.
+  - *A reader who leaves.* Destroying the stream ends the request under way and no further piece is asked
+    for, so D-226's and D-227's rules hold for a file of any size. A reader who leaves before the headers
+    of the first answer have arrived is noticed when they arrive, as before; the stream is then closed at
+    once.
+  - *The number of connections* is written in `apps/server/src/infra/s3Client.ts` as
+    `STORAGE_CONNECTIONS`, with the value the package's default has, and given to the client. An update of
+    the package can then not change it unseen.
+  - *The log.* A file that changed while it was read is ordinary use (an author saved the activity), not a
+    fault. The storage classes report it through a callback, which `apps/server/src/h5p/h5pStorage.ts`
+    writes as one `info` line with fixed words, `a stored file changed while it was read`, and the name of
+    the storage, never a file name. The storage layer writes it, not the error handler, because a save
+    that copies a file never reaches the error handler. On the file addresses the answer is cut and no
+    `error` line is written, because operations are told to alert on those. A package download that meets
+    it ends as D-227 says, with its one `error` line and the word `stored-file-changed`, beside the `info`
+    line. The line is written when the stream that met the change closes, and only if somebody read that
+    stream.
+- **Rejected:**
+  - *Pieces only on the file addresses.* A package download that is not taken would still hold a
+    connection, and stored files would be read in two ways.
+  - *More connections.* It moves the limit and removes nothing.
+  - *A time limit on a reader who takes nothing, or an answer of 503 when the connections are in use.* Both
+    cut readers who are still there, and a browser does not ask again for a media file that was refused.
+  - *`If-Match` on later pieces.* Comparing each answer's mark and total is enough alone, because a piece
+    is checked before any of it is passed on; the header would make the service depend on one more
+    ability of the storage.
+  - *Fetching one piece ahead.* It doubles the memory per reader for speed no reader needs.
+  - *The piece size as a setting.* It follows from the server's memory and from the tests' proofs;
+    operations have nothing to measure it by. It is one named constant.
+  - *Copying each file to the server's disk or whole into memory first.* That is up to the largest allowed
+    file per reader.
+- **Consequences:**
+  - A reader who is paused or slow is never cut off and no longer keeps anything the others need. What a
+    browser sees is unchanged: status, headers, sizes and ranges.
+  - *A file replaced or removed while someone reads it.* The reader gets the first version up to the last
+    whole piece and then a cut answer; a browser that asks again gets the new file or the ordinary 404. A
+    learner who has paused a video that its author then removes can play what the browser already holds
+    and must then load the page again. Before, an answer that was already open usually ran to its end,
+    while a jump in the video or a reload failed as it does now. The same holds for a copy: a file pasted
+    from another activity at the moment its author removes it there, or an upload that has passed its
+    lifetime and is cleaned up at the moment a save copies it, is not copied; nothing half is stored.
+    Lumi's save then empties the reference to that file and answers the save as done; the `info` line
+    above is the trace. A duplicate of a whole activity that meets it fails as a whole
+    (`apps/server/src/learningDesign/collaboration/ContentDuplicator.ts`): the person gets the ordinary
+    answer that the copy failed, and nothing of the copy is kept.
+  - *A storage that loses its bucket while a file is read* answers a later piece as missing too, so that
+    read is logged as a changed file. Every read of an activity's file that starts afterwards fails at its
+    first request and is logged as the fault it is; an upload that is not saved is answered as an ordinary
+    missing file, as before.
+  - *Memory in place of connections.* A waiting reader uses a little memory (one piece on a file address,
+    a few in a package download, and what the operating system holds for the connection) where they used
+    a connection before. The container's memory limit applies to it; `docs/ops/docker.md` has the figure
+    in its memory table. How many connections one client address may open is a limit HVL's IT sets at the
+    reverse proxy: the deployment checklist (`docs/ops/runbook.md`, section 9) asks for it.
+  - *More and smaller requests.* A large file is as many requests as it has pieces, one after the other,
+    and each piece is a buffer of its own that the server's memory housekeeping must clear away. The
+    step's entry in `PROGRESS.md` has the measured time and processor use before and after. A storage with
+    a long delay per request makes large saves and package downloads slower by that delay per piece; the
+    piece size is the one value to raise then.
+  - *What the storage must be able to do* (`docs/ops/runbook.md` §1): answer a ranged read with status 206
+    and a `Content-Range`, give the same ETag for every part of one object, not send the checksum of the
+    whole object with a part, and refuse a ranged read of an object without bytes with status 416. The
+    tests run against the local emulator and a stand-in; HVL's storage is tried once before the service
+    opens.
+  - *The storage client's request handler* now gets its options from this repository
+    (`apps/server/src/infra/s3Client.ts`), so the client package's defaults mode, an ambient setting of
+    the package, sets nothing on it. The service's own configuration never set that mode, and the
+    runbook's checklist already asks that no configuration file of the package is mounted.
+  - *The client's checksum check.* The storage client, as the package sets it up, compares a checksum when
+    the answer carries one. For a file of one piece that still happens, and now before any byte reaches
+    the reader. For a larger file it does not; in its place are the length of every piece, one version
+    mark for all of them, and TLS to the storage in production.
+  - `docs/assurance/compared-with-h5p.md` does not change: no row states how a stored file is read. No
+    personal data is involved, so `docs/privacy/DPIA-INPUT.md` does not change.
+- **Test:** each test of the first round ran on the code as it was and then on the repair; each part of the
+  repair was taken out in turn and a named test failed; an independent checker repeated the runs.
+  - The stream alone: `apps/server/test/h5p/storage/piecewiseStream.test.ts` (one call at a time, none ahead,
+    none after the end or after the reader left) and `piecewiseStreamUnread.test.ts` (an error of the first
+    piece is no unhandled error while nobody reads).
+  - The two storage classes on a stand-in storage that keeps its connections open
+    (`apps/server/test/support/standInFileStorage.ts`): `storedFileReading.test.ts` (a reader who stops keeps
+    no connection and causes no further request; whole reads and ranges; an answer that holds less than was
+    asked; a reader who leaves during the first or a later piece; a missing file; an empty file),
+    `storedFileFaults.test.ts` (a file replaced, removed, shortened or of another size; every kind of
+    answer that is not what was asked for, refused unread; a body that breaks off or fails its checksum,
+    asked for again) and `storedFileMemory.test.ts` (the stream keeps neither a piece it has handed on nor
+    the first answer), all in `apps/server/test/h5p/storage/`.
+  - On the emulator: `apps/server/test/h5p/storage/storedFilePieces.int.test.ts` (every byte, for whole files
+    and ranges around the edges of a piece, with the number of requests).
+  - The client: `apps/server/test/infra/s3Client.test.ts` (the number of connections for http and https,
+    connections kept open, the defaults mode).
+  - The whole application, in `apps/server/test/http/`: `stoppedReaders.int.test.ts` (more readers than the
+    client has connections, stopped or slow, on an activity's file and on an upload: a picture is still
+    served, an upload is still stored and no connection stays in use; a package download that is not taken
+    keeps none either), `storedFileChanged.int.test.ts` (the cut answer, the `info` line without a file
+    name, and the unchanged status and headers of a file of several pieces), `storedFileBroken.int.test.ts`
+    (a storage that keeps failing in a later piece: a cut answer and one `error` line),
+    `packageDownloadChangedFile.int.test.ts`, `largeFileSaves.int.test.ts` (a large upload is copied whole;
+    one that fails, is gone or has changed leaves no file, whole or half, and an emptied reference), and
+    `packageDownloadLeaving.int.test.ts`, whose activity got a file of several pieces.
+  - A duplicate: `apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts`.
+  - A real browser: `apps/server/test/http/pausedMedia.browser.int.test.ts` plays an uploaded sound file of
+    many pieces, pauses it, loads another file meanwhile, jumps ahead and plays to the end. It is a guard:
+    one paused file alone did not show the fault before.

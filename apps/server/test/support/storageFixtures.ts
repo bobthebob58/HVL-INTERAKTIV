@@ -3,7 +3,10 @@
  *
  * Why: each test file gets its own buckets and its own author row, so runs never see each other's data.
  * Spec: H5P-004
- * Tests: used by test/h5p/contentStorage.int.test.ts and test/h5p/sharedState.int.test.ts.
+ * Tests: used by apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/sharedState.int.test.ts,
+ *   apps/server/test/h5p/activityFileLimits.int.test.ts, apps/server/test/h5p/storage/storedFilePieces.int.test.ts,
+ *   apps/server/test/content/archiveRepairs.int.test.ts, apps/server/test/server/main.smoke.test.ts, ./httpTestbed.ts
+ *   and ./appTestbed.ts
  */
 import { Readable } from 'node:stream';
 import {

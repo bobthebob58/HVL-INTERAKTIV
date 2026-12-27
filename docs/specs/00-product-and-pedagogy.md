@@ -370,6 +370,10 @@ A documented restore is tested once per semester.
 - **Amended (D-227):** a download of an activity as a package opens each of its files when its turn comes and
   closes every file it opened, whatever happened to the person downloading; a file that fails ends that
   download alone.
+- **Amended (D-228):** a reader who stays without taking an uploaded file (a paused video, a slow line) keeps
+  no connection to the file storage either: the server fetches a stored file in pieces and asks for the next
+  piece only when the reader has room for it. The number of connections to the storage is a named value in the
+  server's own code.
 - **Amended (D-134, 2026-11-22):** the app container has a restart rule, so a server that ended its process comes
   back; the server writes its memory limits at start and warns when they do not fit; and at most two insight
   views and eight saved states are handled at the same time in one process, the others waiting their turn.
@@ -408,6 +412,10 @@ e-mail addresses, Feide IDs, LTI `sub` values, ltik tokens, or answer contents. 
 - **Amended (D-227):** the same holds for a download of an activity as a package: a person who leaves is not a
   fault, and a file of the package that fails, or is gone when its turn comes, is one `error` line and a cut
   download.
+- **Amended (D-228):** a stored file that was replaced or removed while it was read is not a fault either: it
+  is one `info` line with fixed words and the name of the storage, never a file name. On the file addresses the
+  answer is cut and no `error` line is written; a package download that meets it writes its one `error` line
+  with the word `stored-file-changed`.
 
 #### NFR-007 · MUST · S6 · Deployable on HVL or Sikt infrastructure
 Docker images and `docker-compose.yml` for local and staging environments. Only EEA-hosted

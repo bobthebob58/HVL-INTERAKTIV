@@ -28,6 +28,7 @@
  * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorData.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorFailures.int.test.ts,
+ *   apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorSaveAsCopy.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/copyLibraryChoice.int.test.ts
  */
