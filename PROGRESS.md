@@ -31,7 +31,8 @@ what is done, what is verified, and what is blocked.
 | TF | Four tests that failed by chance, each studied until its failure could be produced on demand (step 109a): on the admin page a key pressed right after a list had appeared could leave the keyboard focus on the page's body, repaired in the page; the end-to-end launches of the editor and the player inside the mock Canvas keep a record when they fail and hold the launch's request until the browser driver has let go of the frame's earlier session; the test of an activity's limits counts its own author's activities; the tests of a refused package wait until its file is closed | 03 `UD-006`; 02 `LTI-003`, `LTI-006`; 01 `SEC-005` | ✅ Done (2026-12-25; D-224; the targeted check passed; merged as #92) |
 | ZB | A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry's name is refused before anything is unpacked | 01 `SEC-005` | ✅ Done (2026-12-25; D-225; the full gate passed; merged as #93) |
 | ZC | An uploaded file or a content type's file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-26; D-226; the full gate passed; merged as #94) |
-| ZD | A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-006` | ✅ Done (2026-12-26; D-227; the full gate's local half passed; in its pull request) |
+| ZD | A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-006` | ✅ Done (2026-12-26; D-227; the full gate passed; merged as #95) |
+| ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate's local half passed; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -339,10 +340,16 @@ has a plan, tests first, a check and a decision; the owner merges.
   what it had opened: a connection to the file storage, or an open file of a content type. Every uploaded
   file and every file of a content type is now sent through one function that closes what it was handed,
   whatever happened to the reader; a reader who left is no longer logged as a fault.
-- **Step 109d (D-227; in its pull request, the full gate):** a download of an activity as a package
+- **Step 109d (D-227; merged as #95, the full gate):** a download of an activity as a package
   opened every file of the activity and of its content types ahead and left those that still waited open
   when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
   everything opened is closed whatever happened, and the package is sent like any other file.
+- **Step 109e (D-228; in its pull request, the full gate):** a reader who stayed without taking a large
+  uploaded file (a paused or preloaded video, a slow line) kept one of the server's connections to the file
+  storage for as long as the page was open, and the server has a fixed number of them. A stored file is now
+  fetched in pieces, each taken whole into memory, and the next piece only when the reader has room for it,
+  so a waiting reader keeps no connection. Every piece must belong to the same version of the file as the
+  first.
 - **Step 109b (D-225; merged as #93, the full gate):** a package entry whose file could not be created
   left its reading abandoned: the refused package stayed open until the server restarted, and an error of
   that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
@@ -10308,5 +10315,209 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        187 files; 1014 tests passed
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
   $ npm run test:a11y                                  31 files passed; 726 tests passed (31 minutes)
+  $ npm run a11y:report                                the report is unchanged
+  ```
+- **2026-12-27 · Step 109e (D-228; NFR-002, H5P-004, NFR-006): a stored file is read from the file storage in
+  pieces, and the next piece only when its reader has room.**
+  - **GitHub's result for #95 (step 109d):** all ten checks passed on `8b720fa`: «Session gate» with its five
+    parts in CI run 51971006018, the image build and app-stack smoke test in Docker run 51971006037, and
+    CodeQL with its two analyses. It was merged on 2026-12-26 as `8a9e196`. On `main`, after the merge of #94
+    as `fba8614`, the CI run 51970000109, the Docker run 51970000122 and CodeQL passed; after the merge of #95
+    as `8a9e196`, the CI run 51977805261, the Docker run 51977805176 and CodeQL passed, nine checks of nine
+    each time.
+  - **The fault and the need.** An author's uploaded file (a picture, a video, sound) lives in the file
+    storage. To send one, the server made one request to the storage for the whole file and passed the
+    answer on as the browser took it. The server keeps a fixed number of connections to the storage, shared
+    by every read and every small request, and such an answer keeps one of them until its last byte is taken. A browser does not take
+    a large video or sound file at once: a video that is paused, only loaded ahead or playing, and a
+    learner on a slow line, leave the rest of the answer waiting for as long as the page is open. When such
+    readers kept every connection, no picture, video or upload worked for anyone until some of them left.
+    Nothing in the server's log named the cause. No ill will is needed: a class
+    that opens the same activity with a large uploaded video is enough. No data was lost or shown to
+    anyone. Steps 109c and 109d were about a reader who leaves; this one is about a reader who stays.
+  - **What changed.**
+    - *Pieces.* The server fetches a stored file in pieces of 1 MiB
+      (`apps/server/src/h5p/storage/storedFilePieces.ts`), each taken whole into memory, which gives the
+      connection back at once, and asks for the next piece only when the reader has taken the one before
+      (`apps/server/src/h5p/storage/piecewiseStream.ts`). Between two pieces a reader keeps no connection,
+      however long they wait. A small file is one request, as before. The two storage classes
+      (`S3ContentFileStore.ts`, `S3TemporaryFileStorage.ts`) call it, so the file addresses, the package
+      download and the copying of files on a save or a duplicate all get it.
+    - *One version.* Every piece must carry the first piece's version mark and total size. A file that was
+      replaced or removed between two pieces ends the read (`StoredFileChangedError.ts`); a reader never
+      gets bytes of two versions. It is ordinary use, so the log has one `info` line that names the
+      storage and no file, and no `error` line.
+    - *Answers that are not what was asked for* are closed unread; a piece whose body breaks off is asked
+      for again, three times in all; nothing of a piece is passed on before it is whole.
+    - *The number of connections* is written in `apps/server/src/infra/s3Client.ts`, with the value it had
+      as the default of the client's package.
+    - *The browser sees what it saw before:* status, headers, sizes and ranges.
+    - *One difference from the approved plan, with the same outcome:* the plan had the error handler write
+      the `info` line. The storage layer writes it instead (`apps/server/src/h5p/h5pStorage.ts`), because a
+      save that copies a file never reaches the error handler; `h5pErrorHandler.ts` is unchanged.
+  - **Tests first.** Each test of the first round ran on the code as it was and then on the repair; each
+    part of the repair was then taken out in turn; each test a review added was shown to fail with its
+    code damaged; an independent checker repeated the runs in a copy of the code as it was.
+    - *The fault itself, on the code as it was:* with more readers than the storage client has connections,
+      each of whom had stopped taking a large file, every connection stayed in use, a small picture was not
+      served and a small upload was not stored (`apps/server/test/http/stoppedReaders.int.test.ts`, four
+      cases: stopped or slow readers, on an activity's file and on an upload that is not saved yet). One
+      package download that was not taken kept one connection. On the two storage classes alone, a reader who
+      took the first bytes and then nothing kept a connection
+      (`apps/server/test/h5p/storage/storedFileReading.test.ts`).
+      A first answer with fewer bytes than it said was passed on as a whole file
+      (`storedFileFaults.test.ts`).
+    - *New behaviour, red before because it did not exist:* a file replaced, removed or shortened between
+      two pieces ends the read with no byte of the other version (`storedFileFaults.test.ts`); on a file
+      address the log then has one `info` line, no `error` line and no file name
+      (`apps/server/test/http/storedFileChanged.int.test.ts`); a package download is cut with one `error` line
+      that says `stored-file-changed` and names no file (`packageDownloadChangedFile.int.test.ts`); a
+      duplicate fails as a whole and keeps nothing of the copy
+      (`apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts`); a piece that breaks off or fails its checksum is asked for
+      again; a storage that keeps failing in a later piece is a cut answer and exactly one `error` line
+      (`apps/server/test/http/storedFileBroken.int.test.ts`); a reader who leaves during the first or a
+      later piece ends the request under way.
+    - *Guards, green before and after:* every byte of whole files and ranges around the edges of a piece,
+      an empty file and a file of exactly one piece, against the emulator
+      (`apps/server/test/h5p/storage/storedFilePieces.int.test.ts`); the status and headers of a file of
+      several pieces equal those of a small file; a large upload copied on a save arrives whole
+      (`apps/server/test/http/largeFileSaves.int.test.ts`); the browser test below.
+    - *Each part shown needed.* With the stream fetching ahead, 4 tests failed; without the ending of the
+      request when a reader leaves, 7; without the comparison of versions, 9; without the rule for an empty
+      file, 4; with the opening waiting for the whole first piece, 2; without the checks of an answer's
+      headers, 16; without the asking again, 6; without the connections setting, 1; without the callback,
+      15; without the temporary storage's own 404, 1. Two changes passed every test of the first round: a
+      stream that kept the pieces it had handed on, and one that kept the first answer. A test now holds
+      each (`apps/server/test/h5p/storage/storedFileMemory.test.ts`), and the single checks of an answer's
+      headers and body each fail a named test of their own.
+    - `apps/server/test/http/packageDownloadLeaving.int.test.ts` got a file of several pieces in its
+      activity: a stored file of one piece is over as soon as it is opened, so the test no longer saw one
+      open. The changed test passes on the code as it was and on the repair.
+  - **Measured, the repair against the code as it was** (the repair's figure first; this machine: 4
+    processors, the whole application in a process of its own, the readers in another; a storage that
+    answers from memory unless said).
+    - *Memory, 200 readers who have stopped in a large file.* Repair: all 200 got their bytes, no storage
+      connection stayed in use, another person's small picture still came at once, and the server held 200
+      MiB more in buffers, 1.00 MiB for each reader in every run, given back when they left. Before: only
+      as many readers as the client has connections were served, and the picture did not come. A package
+      download that is not taken holds a few pieces (under 5 MiB, measured through the real route), because
+      the archive has buffers of its own; they are given back as well.
+    - *Time and processor use, one 50 MiB file read whole.* One reader: 131 ms against 104 ms, and about
+      the same processor time. With 10 ms added to every answer of the storage: 648 ms against 122 ms,
+      because the pieces are asked for one after the other. Twenty readers at once: 2.5 s against 1.8 s,
+      and 6.0 s of processor time against 4.4 s. The extra processor time is the clearing away of the
+      pieces' buffers, mostly on background threads; the longest standstill seen was 22 ms. Against the
+      local emulator, which takes about 30 ms for each ranged request and closes every connection, one
+      reader took 1.6 s against 0.14 s.
+    - *A package download* of an activity with three files of 20 MiB: 2.0 s against 1.8 s. *A save* that
+      copies a 40 MiB upload: 0.49 s against 0.48 s with reads from memory, 1.4 s against 0.44 s against
+      the emulator. HVL's storage was not measured; the runbook asks that one large file is tried there
+      before the service opens.
+  - **Reviews.** An independent checker read and ran the build; then three code reviews (the source line by
+    line, every caller and consumer of the two storage methods including Lumi's own code, the tests and the
+    repository's rules), a security review and an independent second read that got the approved plan and
+    the repository, not the builder's conclusions. A sixth helper tried to refute every finding. No review
+    found a fault in the repair that gives wrong bytes, leaves a connection in use or ends the server.
+    - *Corrected in the code:* a status that only a condition could cause was counted as a changed file,
+      although the server sends no condition; it is a fault now. An answer whose range ended beyond the
+      total it named was taken and gave a short file without an error; it is refused now. The comment at
+      the buffer that is not cleared beforehand now names the threat.
+    - *Corrected in the tests:* nothing held the memory rule (above); header faults were allowed up to
+      three requests where the code makes one; the package test of `stoppedReaders` could read its count
+      before the large file was open; the failure cases of `largeFileSaves` did not check that the save
+      itself succeeded, nor the emptied reference; a leaving reader's test ignored errors of other kinds;
+      no test joined a storage that keeps failing with the HTTP answer and the log; no test held the
+      accepted short answer, the checksum, or the duplicate that meets a changed file. All added, each
+      shown to fail with its code damaged.
+    - *Corrected in the decision:* a package download that is not taken holds a few pieces, not one; a
+      lost bucket is logged as a fault for an activity's files only; the same consequence for an upload
+      that is cleaned up while a save copies it; what the code does with a missing length, with a reader
+      who leaves before the first headers, and with the client package's defaults mode; and that the
+      storage layer, not the error handler, writes the `info` line.
+    - *Left as they are, with the reason:* the listener for errors on every answer body is held by no test
+      of its own; it is a second safeguard. The package test of `stoppedReaders` reads its count between
+      two pieces, while the package's own buffers are still filling: it shows that a connection is given
+      back after a piece, and its comment says where a reader at rest is tested.
+      `apps/server/test/http/abandonedDownloads.int.test.ts` «a file
+      is still served after more early departures than the storage client has connections» can no longer
+      notice a stream left open, because a file of one piece gives its connection back at once; its
+      comment says so, and the cases beside it hold the closing.
+    - *The second read, of the corrections and of the papers.* An independent checker read the corrected
+      code and tests, repeated five of the damages (each failed a named test), ran the step's test files
+      three times as written and once with every processor busy, tried the edges of a piece against the
+      emulator again (a file of one byte, of exactly one piece, a range that ends at the last byte, a
+      start after the end) and found no correction wrong. Two readers read the papers, one against the code
+      and one against the writing rules. Corrected after them: a browser uses three file addresses, not
+      two; the connections are shared by reads and small requests, while the client's package gives a large
+      write a connection of its own; the server README and this entry said of the package test what only
+      the file-address test shows; the measurements' heading had the two sides the wrong way round; the
+      threat model's new row said «no `error` line» for every reader, which holds for the file addresses
+      only; the runbook now says that the `info` line can also come from a save or a duplicate, what to do
+      when the trial of a large file fails, and what an ETag is; the storage must also refuse a ranged read
+      of an object without bytes; the Docker page, the threat model and the decision say what a waiting
+      reader uses and which two limits apply, without the arithmetic; two test titles carried a
+      requirement they do not test; and several comments were hard to follow.
+  - **The browser tests' three runs.** `apps/server/test/http/pausedMedia.browser.int.test.ts` is new: in
+    full Chromium, on the real player page, an uploaded sound file of many pieces is played and paused; a
+    stored picture is loaded while it is paused; the sound then jumps ahead and plays to its end. It is a
+    guard (one paused file alone did not show the fault). It passed as written, with every answer to the
+    browser 1.5 s late, and with every processor busy, on the code as it was, on the repair, and again on
+    the corrected code (9 s, 28 s and 17 s).
+  - **Documents.** D-228 (written first, then corrected where the code is more exact than its first words);
+    NFR-002 and NFR-006 have their amendments in spec 00 and H5P-004 in spec 01, whose module map names the
+    three new files; the threat model has a new row, T-117, T-114 names the memory of a waiting reader, and
+    residual risk 9 names T-117 and a limit on open connections at the proxy; the runbook says what the
+    storage must be able to do (section 1), how the new `info` line is read (section 7) and has two new
+    lines in its checklist (section 9); the Docker page's memory table has a row for readers who wait; the
+    server README's module map, storage diagram and requirement rows; the upgrade page
+    (`docs/handoff/lumi-path.md`) names the tests that hold the layer; the hand-off index counts D-228; the
+    headers of the new and changed files; this entry, the status rows and «Planned next» (step 109d is
+    merged). No row of `docs/assurance/compared-with-h5p.md` changes: no file this repository holds shows
+    how H5P.com reads a stored file, and the paper states only what one shows. No row of
+    `docs/privacy/DPIA-INPUT.md` changes: no personal data is involved. No text for users changes.
+  - **The check: the full gate's local half (D-216).** The whole server suite, the whole end-to-end suite
+    and the Docker smoke test are GitHub's: the step changes none of the test support every server test
+    starts from (its new support files are used by the new test files; of the older ones, `leavingReaders.ts`,
+    `openedStorageFiles.ts` and `storageFixtures.ts` in `apps/server/test/support/` change in their comments
+    only, and `apps/server/test/h5p/support/recordingRedis.ts` in the name of one type) and nothing in the
+    image. Of the server project, the folders of the code the step changes ran here.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       22 models, 183 fields; the DPIA input and the DPO's brief agree
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+  $ npm run libraries:check                            exit 0
+  $ npm run docs:api                                   exit 0
+  $ npm run pointers:fix                               every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       405 files passed; 3793 tests passed
+  $ npx vitest run apps/server/test/http apps/server/test/h5p apps/server/test/server apps/server/test/infra
+      apps/server/test/learningDesign/collaboration --exclude '**/*.browser.int.test.ts'
+                                                       247 files; 23980 tests: 23978 passed, 2 failed (both in
+                                                       test/server/main.smoke.test.ts: this machine's `.env` has
+                                                       WEB_APP=dev, as step 107's entry records)
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       4 tests passed (GitHub's setting)
+  $ npx vitest related --run <piecewiseStream.ts, storedFilePieces.ts, StoredFileChangedError.ts,
+      S3ContentFileStore.ts, S3TemporaryFileStorage.ts, h5pStorage.ts, s3Client.ts>
+                                                       201 files; 1162 tests: 1160 passed, 2 failed (the same two)
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (38 minutes)
   $ npm run a11y:report                                the report is unchanged
   ```

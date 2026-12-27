@@ -11,11 +11,12 @@ import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { signedPath } from '../support/filesOriginFixtures.js';
+import { LARGE_BYTES, putActivityFile } from '../support/largeStoredFiles.js';
 import { folderOfLibrary, storageConnections } from '../support/openedStorageFiles.js';
 import { BOUND, openPackageDownloads, type PackageDownloads } from '../support/packageDownloads.js';
 import { describeWithServices } from '../support/services.js';
 
-/** The size of one stored file; all of them together are far more than the connections on the way can hold. */
+/** The size of one stored file, but for the large one that comes first in the package. */
 const FILE_BYTES = 1024 * 1024;
 
 describeWithServices('people who leave a package download', () => {
@@ -24,7 +25,11 @@ describeWithServices('people who leave a package download', () => {
   let path: string;
   beforeAll(async () => {
     downloads = await openPackageDownloads();
-    id = await downloads.activityWithFiles(storageConnections(downloads.tb.runtime.editor) + 5, FILE_BYTES);
+    const { db, runtime } = downloads.tb;
+    id = await downloads.activityWithFiles(storageConnections(runtime.editor) + 5, FILE_BYTES);
+    // WHY: a stored file stays open only while a part of it is still to be fetched. This one is larger than all that
+    // is kept on the way to a reader, so one who stops leaves the package inside it.
+    await putActivityFile({ editor: runtime.editor, db }, id, 'images/a-stor.png', randomBytes(LARGE_BYTES));
     path = `/h5p/download/${id}`;
   }, 120_000);
   afterEach(async () => {

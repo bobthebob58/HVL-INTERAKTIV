@@ -42,6 +42,7 @@ log. What the server may use, in MiB:
 | The server outside its heap (code, buffers) | 256 | About 500 MB resident in all when idle, measured with the idle SVG worker of D-119 in it; not measured again, so not lowered (D-155) |
 | Chromium for the PDF export | 256, and 128 for each further export at once (`PDF_MAX_CONCURRENCY`, default 2) | 246 MB measured for one |
 | The temporary folder, when it is kept in memory (a tmpfs) | Its size: 512 in the app stack | Counts against the container |
+| Readers who wait in the middle of a large uploaded file (a paused video, a slow line) | Not in the sum below: about 1 for each such reader, outside the heap, and a few for a package download that is not taken | The server keeps one piece of the file for a reader who waits and gives it back when they leave; measured (D-228) |
 
 With the defaults that is 2 240 + 1 152 = 3 392 MiB, and **the app stack sets 5 GiB** (`mem_limit` and
 `memswap_limit`, so no swap beyond it). Before D-155 the sum was 3 904 MiB and 4 GiB was the least limit that fit
@@ -51,6 +52,12 @@ Node with `--max-old-space-size=<MiB>` so that the heap and 1 152 MiB fit. The s
 (`containerLimitMb`, `heapLimitMb`, `besideHeapMb`, `neededMb`); a `warn` line follows when production has no
 limit at all, or when the limit is below the need. Inside the heap the largest pieces of work wait their turn: at
 most two insight views (about 100 MB each) and eight saved states are handled at the same time.
+
+The sum has no share for readers who wait in a large uploaded file. The server fetches such a file from the
+storage in pieces and asks for the next piece only when the reader has room, so a reader who waits keeps no
+connection to the storage and files keep working for everyone else (D-228). Keep room above the sum. HVL's IT
+sets a limit on open connections for each client address at the reverse proxy, so that no single address can keep
+many readers waiting ([runbook.md](runbook.md), section 9).
 
 The app stack has `restart: unless-stopped`: a server that ended its own process comes back, and a stop by hand
 (`docker compose stop`) stays a stop. Kubernetes and OpenShift restart a stopped container by default; set the

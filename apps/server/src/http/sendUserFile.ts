@@ -14,11 +14,15 @@
  *   - Only the files origin's routes call it (./filesOriginRouter.ts): the app's own origin sends no user file as
  *     a file, so user content never runs with the app's rights (D-110, D-153); an activity's `.h5p` export is
  *     a zip download (./routes/packageDownloadRoutes.ts).
- * Collaborators: ./routes/signedFileRoutes.ts, ./routes/signedUploadRoutes.ts, ./sendStream.ts, Lumi's content and
- *   temporary storage.
+ *   - The stream fetches a large file in pieces, the next one only when the reader has room, so a reader who waits
+ *     keeps no connection to the storage (../h5p/storage/storedFilePieces.ts, D-228).
+ * Collaborators: ./routes/signedFileRoutes.ts, ./routes/signedUploadRoutes.ts, ./sendStream.ts, the content and
+ *   temporary storage (../h5p/storage/PrismaContentStorage.ts, ../h5p/storage/S3TemporaryFileStorage.ts).
  * Tests: apps/server/test/http/contentFiles.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
  *   apps/server/test/http/sendStream.test.ts, apps/server/test/http/sendStreamStorageAnswer.test.ts,
- *   apps/server/test/http/abandonedDownloads.int.test.ts
+ *   apps/server/test/http/abandonedDownloads.int.test.ts, apps/server/test/http/stoppedReaders.int.test.ts,
+ *   apps/server/test/http/storedFileChanged.int.test.ts, apps/server/test/http/storedFileBroken.int.test.ts,
+ *   apps/server/test/http/pausedMedia.browser.int.test.ts
  */
 import type { Readable } from 'node:stream';
 import type { Request, Response } from 'express';

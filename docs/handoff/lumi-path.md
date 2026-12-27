@@ -98,4 +98,9 @@ of Lumi's bugs; and the full gate. For what version 11 changes, also:
   its tests show whether the constructor and the field it replaces are still there, and
   `apps/server/test/http/packageDownload.int.test.ts` shows whether the exporter still asks the objects it is
   given for its files, which is how each file of a package is opened only when its turn comes. That layer is
-  needed with version 11 as well (D-227).
+  needed with version 11 as well (D-227);
+- the reading of stored files: `apps/server/src/h5p/storage/storedFilePieces.ts` sits under the two storage
+  interfaces Lumi reads an uploaded file through, and hands Lumi a stream that fetches the file in pieces.
+  `apps/server/test/http/largeFileSaves.int.test.ts` shows whether Lumi still copies a file on a save by reading
+  that stream to its end, and `apps/server/test/http/stoppedReaders.int.test.ts` whether a reader who waits
+  still keeps no connection to the file storage. That layer is needed with version 11 as well (D-228).

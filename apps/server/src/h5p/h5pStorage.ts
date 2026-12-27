@@ -3,16 +3,19 @@
  *
  * Why: one place shows which interface is backed by which store, so evaluators can compare it with the
  *      spec table, and the editor factory (./H5pEditorFactory.ts) receives everything ready-made.
- * Spec: H5P-004, H5P-005
+ * Spec: H5P-004, H5P-005, NFR-006
  * Invariants:
  *   - Content: PostgreSQL + S3 · Libraries: shared folder + cache (D-026) · Temporary files: S3 ·
  *     Key-value: Redis · Locks: Redis, the service's own class (D-222) · Learner state: PostgreSQL, keyed by the
  *     pseudonym (H5P-005, D-028).
  *   - Upload limits come from the H5P config (SEC-005), so storage and engine agree.
+ *   - A stored file that was replaced or removed while it was read gives one info line (D-228): it is ordinary use, and
+ *     on a file address nothing else tells why the answer was cut.
+ *     PRIVACY: the line names the storage, never the file or the activity (DATA-009).
  * Collaborators: ./storage/*, ../infra/prismaClient.ts, ../infra/redisClient.ts, ../infra/s3Client.ts.
  * Tests: apps/server/test/h5p/sharedState.int.test.ts,
  *   apps/server/test/h5p/PrismaContentUserDataStorage.int.test.ts,
- *   apps/server/test/h5p/storage/leaseLockWait.int.test.ts
+ *   apps/server/test/h5p/storage/leaseLockWait.int.test.ts, apps/server/test/http/storedFileChanged.int.test.ts
  */
 import type { S3Client } from '@aws-sdk/client-s3';
 import type {
@@ -55,8 +58,11 @@ export interface H5pStorageDeps {
   s3: S3Client;
   /** Absolute library folder (resolved H5P_LIBRARY_DIR). */
   libraryDir: string;
-  /** Where the library-install lock reports a lock it lost or could not give back; none in tests of other adapters. */
-  logger?: Pick<Logger, 'warn' | 'error'>;
+  /**
+   * Where the library-install lock reports a lock it lost or could not give back, and the file storages a file that
+   * changed while it was read; none in tests of other adapters.
+   */
+  logger?: Pick<Logger, 'info' | 'warn' | 'error'>;
 }
 
 /**
@@ -65,15 +71,24 @@ export interface H5pStorageDeps {
  * @returns The adapters, ready to pass to H5PEditor / H5PPlayer.
  */
 export function createH5pStorage(deps: H5pStorageDeps): H5pStorage {
+  const { s3, env, logger } = deps;
+  const tellFileChanged = (storage: 'content' | 'temporary') => (): void =>
+    logger?.info({ storage }, 'a stored file changed while it was read');
   return {
     keyValueStorage: new RedisKeyValueStorage(deps.redis),
     libraryStorage: createLibraryStorage(deps.libraryDir),
     contentStorage: new PrismaContentStorage(
       deps.db,
-      new S3ContentFileStore(deps.s3, deps.env.S3_CONTENT_BUCKET, MAX_FILE_SIZE),
+      new S3ContentFileStore(s3, env.S3_CONTENT_BUCKET, MAX_FILE_SIZE, tellFileChanged('content')),
     ),
-    temporaryStorage: new S3TemporaryFileStorage(deps.s3, deps.env.S3_TEMPORARY_BUCKET, MAX_FILE_SIZE),
-    lockProvider: new RedisLeaseLock(deps.redis, deps.logger),
+    temporaryStorage: new S3TemporaryFileStorage(
+      s3,
+      env.S3_TEMPORARY_BUCKET,
+      MAX_FILE_SIZE,
+      undefined,
+      tellFileChanged('temporary'),
+    ),
+    lockProvider: new RedisLeaseLock(deps.redis, logger),
     contentUserDataStorage: new PrismaContentUserDataStorage(deps.db),
   };
 }

@@ -11,13 +11,17 @@
  *     malformed escape); the bucket lifecycle rule removes those.
  *   - Uploads stop at `maxFileSize` bytes.
  *   - `saveFile` closes the data it was given when the upload fails or the name is refused.
- * Collaborators: ./s3Objects.ts, ../../infra/s3Client.ts, ../jobs/TemporaryFileCleanupJob.ts (via H5PEditor).
- * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/S3TemporaryFileStorage.test.ts
+ *   - An upload is read in pieces, the next one only when its reader has room (D-228): a reader who waits keeps no
+ *     connection of the client.
+ * Collaborators: ./s3Objects.ts, ./storedFilePieces.ts, ../../infra/s3Client.ts, ../jobs/TemporaryFileCleanupJob.ts
+ *   (via H5PEditor).
+ * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/S3TemporaryFileStorage.test.ts,
+ *   apps/server/test/h5p/storage/storedFileReading.test.ts, apps/server/test/h5p/storage/storedFileFaults.test.ts,
+ *   apps/server/test/h5p/storage/storedFileMemory.test.ts, apps/server/test/h5p/storage/storedFilePieces.int.test.ts
  */
 import type { Readable } from 'node:stream';
 import {
   DeleteObjectCommand,
-  GetObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
   type S3Client,
@@ -29,7 +33,8 @@ import {
   type ITemporaryFileStorage,
   type IUser,
 } from '@lumieducation/h5p-server';
-import { assertSafeObjectName, isNotFound, keyForUpload, limitedUpload, rangeHeader } from './s3Objects.js';
+import { assertSafeObjectName, isNotFound, keyForUpload, limitedUpload } from './s3Objects.js';
+import { openStoredFile } from './storedFilePieces.js';
 
 /** S3-backed `ITemporaryFileStorage`. */
 export class S3TemporaryFileStorage implements ITemporaryFileStorage {
@@ -38,12 +43,14 @@ export class S3TemporaryFileStorage implements ITemporaryFileStorage {
    * @param bucket - Bucket for temporary files (S3_TEMPORARY_BUCKET).
    * @param maxFileSize - Upload limit in bytes (SEC-005).
    * @param prefix - Key prefix inside the bucket.
+   * @param onFileChanged - Called once for each read that ends because the upload was replaced or removed meanwhile.
    */
   constructor(
     private readonly s3: S3Client,
     private readonly bucket: string,
     private readonly maxFileSize: number,
     private readonly prefix = 'tmp/',
+    private readonly onFileChanged?: () => void,
   ) {}
 
   private key(userId: string, filename: string): string {
@@ -88,15 +95,14 @@ export class S3TemporaryFileStorage implements ITemporaryFileStorage {
     rangeEnd?: number,
   ): Promise<Readable> {
     try {
-      const Range = rangeHeader(rangeStart, rangeEnd);
-      const object = await this.s3.send(
-        new GetObjectCommand({
-          Bucket: this.bucket,
-          Key: this.key(user.id, filename),
-          ...(Range ? { Range } : {}),
-        }),
-      );
-      return object.Body as Readable;
+      const file = {
+        bucket: this.bucket,
+        key: this.key(user.id, filename),
+        start: rangeStart,
+        end: rangeEnd,
+      };
+      // WHY: awaited here, so that a missing upload is refused as Lumi expects it.
+      return await openStoredFile(this.s3, file, this.onFileChanged);
     } catch (error) {
       throw isNotFound(error) ? notFound(filename) : error;
     }

@@ -11,8 +11,8 @@
  *     the storage's stream; `readFirstBytes` hands over a stream that passes the storage's bytes on as the test says.
  *   - Only the next stream of the asked storage is held back; later requests reach the storage as they are.
  *   - `releaseStreams` closes every stream that was opened for a held-back request, also when a test failed or
- *     another file could not be opened; without it a stream left open keeps a connection the test bed needs to
- *     remove its buckets.
+ *     another file could not be opened; without it a stream left open keeps a part of the file, and a connection if
+ *     that part is still on its way.
  *   - `close` returns when the server has stopped; an app that starts but cannot store its file is closed as well.
  * Collaborators: ./appTestbed.ts, ./filesOriginFixtures.ts (signed paths and the files host),
  *   ./syntheticLibraries.ts (removes the library folder).
@@ -32,8 +32,7 @@ import { openAppTestbed, type AppTestbed } from './appTestbed.js';
 import { filesHost, signedPath } from './filesOriginFixtures.js';
 import { removeSyntheticLibraryDirs } from './syntheticLibraries.js';
 
-// WHY: 1 MB, because the storage emulator ends the connection of a small file at once, whether it was read or not.
-/** The size of the stored file, in bytes. */
+/** The size of the stored file, in bytes; the storage's stream fetches it as one part, whether or not it is read. */
 export const FILE_BYTES = 1024 * 1024;
 /** The address of a library file. */
 export const LIBRARY_FILE = '/h5p/libraries/H5P.MultiChoice-1.16/js/main.js';
@@ -190,7 +189,7 @@ async function storeFileFor(tb: AppTestbed, server: Server): Promise<Omit<Leavin
     },
     releaseStreams: async () => {
       vi.restoreAllMocks();
-      // WHY: in the order they were opened, because a stream still held keeps the connection a later one waits for.
+      // WHY: in the order they were opened, because an earlier one can hold the connection a later one waits for.
       for (const opening of opened.splice(0)) {
         const stream = await opening.catch(ignoreErrors);
         stream?.on('error', ignoreErrors).destroy();

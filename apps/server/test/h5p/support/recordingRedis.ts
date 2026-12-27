@@ -21,8 +21,7 @@
 import { tmpdir } from 'node:os';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { ILockProvider } from '@lumieducation/h5p-server';
-import type { Logger } from 'pino';
-import { createH5pStorage } from '../../../src/h5p/h5pStorage.js';
+import { createH5pStorage, type H5pStorageDeps } from '../../../src/h5p/h5pStorage.js';
 import type { Database } from '../../../src/infra/prismaClient.js';
 import type { Redis } from '../../../src/infra/redisClient.js';
 
@@ -103,7 +102,7 @@ export function recordingRedis(real: Redis): RecordingRedis {
  * @param logger - Where the storage reports; none when left out.
  * @returns `createH5pStorage(…).lockProvider`.
  */
-export function lockProviderOn(redis: Redis, logger?: Pick<Logger, 'warn' | 'error'>): ILockProvider {
+export function lockProviderOn(redis: Redis, logger?: H5pStorageDeps['logger']): ILockProvider {
   // WHY: the lock uses the Redis client only; the other adapters are built and never called here.
   return createH5pStorage({
     env: { S3_CONTENT_BUCKET: 'unused', S3_TEMPORARY_BUCKET: 'unused' },
