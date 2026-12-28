@@ -1,15 +1,17 @@
 /**
  * copyVerification — checks a saved duplicate against its plan before the duplicate counts as made.
  *
- * Why: Lumi never reports a file it could not copy. It empties the path (or, for something that looks like a
- *      protocol-less URL, leaves the `../<id>/…` path in place) and saves the rest (D-092 amendment, probe P2). A
+ * Why: Lumi reports no file it could not copy. It empties the path (or, for something that looks like a
+ *      protocol-less URL, leaves the `../<id>/…` path in place) and saves the rest (D-092 amendment, probe P2). The
+ *      editor's save makes an error of a file that could not be read or written (../../h5p/wholeSave.ts), but not of
+ *      one that is no longer there or that Lumi did not see as a file. A
  *      copy with a silently missing image or video must not be handed to the person as complete, so the duplicator
  *      reads the stored copy back and compares it with what it submitted.
  * Spec: PROD-007
  * Invariants:
  *   - Reads what is stored, never the objects the save mutated: the parameters and file list come from the content
  *     manager after every write.
- *   - A defect is reported by kind only (no file names, which may hold personal names), for the error's cause.
+ *   - A defect is reported by kind only (no file names, which may hold personal names); it is the word the log gives.
  *   - `emptied`: fewer file references than submitted (Lumi drops a reference by emptying its path).
  *   - `paste-path-left`: a path with a `..` segment, or a `#tmp` marker, survived the save.
  *   - `file-missing`: fewer references name a stored file of the copy than the plan says must land.

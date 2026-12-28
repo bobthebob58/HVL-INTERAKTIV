@@ -18,12 +18,12 @@
  *   - `render` returns Lumi's model, never Lumi's HTML (its template is unsafe, D-040).
  *   - Every package importer unpacks with the reader of the archive check (./libraries/checkedPackageReading.ts).
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
- *   (cleans what the editor's form is handed on opening and on import, D-124),
- *   ./h5pStorage.ts, ./semantics/editorSemanticsHook.ts, ./storage/LanguageFallbackLibraryStorage.ts,
+ *   (cleans what the editor's form is handed on opening and on import, D-124), ./h5pStorage.ts,
+ *   ./semantics/editorSemanticsHook.ts, ./storage/LanguageFallbackLibraryStorage.ts,
  *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts, ./libraries/checkedPackageReading.ts,
  *   ./contentTypeTitles.ts (the content-type list's Nynorsk names, D-168), ./libraries/packageFileRefusals.ts (names
- *   a package's refused content file, D-172), ./libraryFileStreams.ts (listens for the errors of the library file
- *   streams the editor answers).
+ *   a package's refused content file, D-172), ./wholeSave.ts (a save stores all of an activity or nothing, D-230),
+ *   ./libraryFileStreams.ts (listens for the errors of the library file streams the editor answers).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
  *   apps/server/test/h5p/libraryFileStreams.test.ts
  */
@@ -55,6 +55,7 @@ import type { ContentAccessRepository } from './permissions/ContentAccessReposit
 import { editorSemanticsHook } from './semantics/editorSemanticsHook.js';
 import { withLanguageFallback } from './storage/LanguageFallbackLibraryStorage.js';
 import { withLanguageOverlay } from './storage/LanguageOverlayLibraryStorage.js';
+import { useWholeSaves } from './wholeSave.js';
 
 /** The storages the editor works on (./h5pStorage.ts); the library storage is the plain one, the factory adds the
  *  language fallback. */
@@ -137,6 +138,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
       copyLimit: inputs.copyLimit,
       onParamsFitted: inputs.onParamsFitted,
       onCleanupFailed: inputs.onCleanupFailed,
+      removeNewActivity:
+        storages.removeNewActivity ?? ((contentId) => storages.contentStorage.deleteContent(contentId)),
       ...(inputs.fileLimits ? { fileLimits: inputs.fileLimits } : {}),
     },
   );
@@ -150,6 +153,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   // WHY: a package is bound to its libraries by major and minor version, in Lumi's own check too (D-195).
   compareRequiredLibrariesByMinor(editor.libraryManager);
   nameRefusedPackageFiles(editor);
+  // WHY: Lumi reports a save as done although a file could not be copied; ours stores all of it or nothing (D-230).
+  useWholeSaves(editor);
   // WHY: Lumi's content-type list keeps the libraries' English titles; the rest of the editor names them (D-168).
   localizeContentTypeTitles(editor, inputs.contentTypeNames ?? {});
   return editor;

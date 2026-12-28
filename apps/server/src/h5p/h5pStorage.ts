@@ -32,6 +32,7 @@ import type { Database } from '../infra/prismaClient.js';
 import type { Redis } from '../infra/redisClient.js';
 import { MAX_FILE_SIZE } from './H5pConfigFactory.js';
 import { createLibraryStorage } from './storage/libraryStorageFactory.js';
+import { newActivityRemoval } from './storage/newActivityRemoval.js';
 import { PrismaContentStorage } from './storage/PrismaContentStorage.js';
 import { PrismaContentUserDataStorage } from './storage/PrismaContentUserDataStorage.js';
 import { RedisKeyValueStorage } from './storage/RedisKeyValueStorage.js';
@@ -48,6 +49,11 @@ export interface H5pStorage {
   lockProvider: ILockProvider;
   /** Learner resume state; Lumi must be given the state view of the actor (D-036). */
   contentUserDataStorage: IContentUserDataStorage;
+  /**
+   * Removes an activity whose first save failed (./storage/newActivityRemoval.ts); left out by the file storages of the
+   * tests, whose own delete the editor then uses.
+   */
+  removeNewActivity?: (contentId: string) => Promise<void>;
 }
 
 /** Clients and settings the adapters are built from. */
@@ -74,13 +80,15 @@ export function createH5pStorage(deps: H5pStorageDeps): H5pStorage {
   const { s3, env, logger } = deps;
   const tellFileChanged = (storage: 'content' | 'temporary') => (): void =>
     logger?.info({ storage }, 'a stored file changed while it was read');
+  const contentStorage = new PrismaContentStorage(
+    deps.db,
+    new S3ContentFileStore(s3, env.S3_CONTENT_BUCKET, MAX_FILE_SIZE, tellFileChanged('content')),
+  );
   return {
     keyValueStorage: new RedisKeyValueStorage(deps.redis),
     libraryStorage: createLibraryStorage(deps.libraryDir),
-    contentStorage: new PrismaContentStorage(
-      deps.db,
-      new S3ContentFileStore(s3, env.S3_CONTENT_BUCKET, MAX_FILE_SIZE, tellFileChanged('content')),
-    ),
+    contentStorage,
+    removeNewActivity: newActivityRemoval(contentStorage, deps.db),
     temporaryStorage: new S3TemporaryFileStorage(
       s3,
       env.S3_TEMPORARY_BUCKET,

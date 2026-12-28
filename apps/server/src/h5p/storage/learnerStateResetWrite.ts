@@ -1,16 +1,16 @@
 /**
  * learnerStateResetWrite — tells the content storage that the editor save running now resets an activity's learner
- * state, so the storage's first parameter write of that activity resets it in the same transaction.
+ * state, so the storage's write of that activity's parameters resets it in the same transaction.
  *
- * Why: a structural save deletes the activity's state rows and raises its version (D-093). Lumi's save commits the
- *      parameters in its first write and then copies files and may write again (ContentStorer.addOrUpdateContent); a
- *      reset run as a separate step afterwards could fail, or never run, after the new structure was committed, and
- *      no later save would see the difference again (D-093). Lumi passes no extra
- *      argument to the storage, so the mark travels in the save's async context, as ./contentCreations.ts does.
+ * Why: a structural save deletes the activity's state rows and raises its version (D-093). A reset run as a separate
+ *      step after the parameters were written could fail, or never run, once the new structure was committed, and no
+ *      later save would see the difference again. Lumi passes no extra argument to the storage, so the mark travels in
+ *      the save's async context, as ./contentCreations.ts does.
  * Spec: PROD-013
  * Invariants:
- *   - Only a write inside `withLearnerStateReset`, of exactly the marked activity, claims the reset, and only once:
- *     Lumi's second ("dirty") write of the same save does not raise the version again.
+ *   - Only a write inside `withLearnerStateReset`, of exactly the marked activity, claims the reset, and only once.
+ *     ../wholeSave.ts writes an existing activity once in a save; were it written again, its version would still be
+ *     raised once.
  *   - Concurrent saves never see each other's marks.
  * Collaborators: ../../learningDesign/safeEditing/LearnerStateGate.ts (marks), ./PrismaContentStorage.ts (claims).
  * Tests: apps/server/test/h5p/learnerStateResetWrite.test.ts,
@@ -26,7 +26,7 @@ interface ResetMark {
 const current = new AsyncLocalStorage<ResetMark>();
 
 /**
- * Runs an editor save whose first parameter write of `contentId` must also reset the activity's learner state.
+ * Runs an editor save whose write of `contentId`'s parameters must also reset the activity's learner state.
  * @param contentId - The activity whose state the save resets.
  * @param run - The save, e.g. Lumi's `saveOrUpdateContentReturnMetaData`.
  * @returns What `run` returned, and whether the storage claimed the reset (false: the caller resets it itself).

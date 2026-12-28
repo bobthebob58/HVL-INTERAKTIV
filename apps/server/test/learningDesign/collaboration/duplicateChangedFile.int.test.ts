@@ -3,8 +3,8 @@
  * content types and storage: the person is told that the copy failed, nothing of the copy is kept, and the source is
  * as it was.
  *
- * Why: a large file is copied in several parts, so its author can change it in between. Lumi then saves the copy with
- *      an empty reference and reports no fault; a person must never get such a copy as a whole one.
+ * Why: a large file is copied in several parts, so its author can change it in between. Lumi would save the copy with an
+ *      empty reference and report no fault; a person must never get such a copy as a whole one.
  * Spec: PROD-007, H5P-004
  */
 import { randomBytes } from 'node:crypto';

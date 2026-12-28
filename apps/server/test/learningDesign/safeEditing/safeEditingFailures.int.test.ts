@@ -1,8 +1,8 @@
 /**
  * Integration tests of a structural save that fails part-way, through the editor's save route on a real MultiChoice
- * (D-093): the learner-state reset commits in the same transaction as Lumi's first
- * parameter write, so a reset the database refuses changes nothing (and the retry resets), and a failure after that
- * write (a file copy, say) leaves the new structure together with its reset, never with the old state.
+ * (D-093, D-230): the learner-state reset commits in the same transaction as the save's one write of the parameters,
+ * which comes last. So a reset the database refuses changes nothing (and the retry resets), and neither does a failure
+ * before that write (a file copy, say).
  *
  * Spec: PROD-013
  */
@@ -68,28 +68,34 @@ describeWithServices('[PROD-013] a structural save that fails part-way', () => {
       });
     });
 
-    it('[PROD-013] a failure after Lumi’s first write keeps the new structure together with its reset', async () => {
-      // Arrange: Lumi fails after it wrote the parameters, as when a file copy from temporary storage fails
+    it('[PROD-013] a failure while Lumi works through the save changes nothing, and the retry resets', async () => {
+      // Arrange: Lumi fails after it handed over the parameters, as when the look for an upload fails
       const mc = await bench.importExample('H5P.MultiChoice');
-      await bench.addOtherLearnersState(mc);
+      const other = await bench.addOtherLearnersState(mc);
+      const before = await bench.stored(mc.id);
       const manager = bench.tb.runtime.editor.contentManager;
       const write = manager.createOrUpdateContent.bind(manager);
       manager.createOrUpdateContent = async (...args) => {
         await write(...args);
-        throw new Error('simulated: the file copy failed');
+        throw new Error('simulated: the look for the upload failed');
       };
+      const confirmed = { confirmLearnerStateReset: true };
       // Act
-      const res = await Promise.resolve(
-        bench.save(mc, appendOption(mc), { confirmLearnerStateReset: true }),
-      ).finally(() => void (manager.createOrUpdateContent = write));
+      const failed = await Promise.resolve(bench.save(mc, appendOption(mc), confirmed)).finally(
+        () => void (manager.createOrUpdateContent = write),
+      );
+      const between = { stored: await bench.stored(mc.id), state: await bench.stateKeys(mc.id) };
+      const retried = await bench.save(mc, appendOption(mc), confirmed);
       // Assert
+      expect(failed.status).toBe(500);
+      expect(between).toEqual({ stored: before, state: [other] });
       const stored = await bench.stored(mc.id);
-      expect(res.status).toBe(500);
       expect({
+        status: retried.status,
         options: (stored.params as MultiChoiceParams).answers.length,
         version: stored.version,
         state: await bench.stateKeys(mc.id),
-      }).toEqual({ options: appendOption(mc).answers.length, version: 2, state: [] });
+      }).toEqual({ status: 200, options: appendOption(mc).answers.length, version: 2, state: [] });
     });
   });
 });

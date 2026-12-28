@@ -2,9 +2,10 @@
  * duplicateRules — who may make a copy of an activity (PROD-007, D-092), as one pure decision.
  *
  * Why: a duplicate copies another person's parameters and files, and Lumi does not refuse a paste source the saver
- *      may not see: it silently saves a copy with the files emptied (D-092 amendment, probe P2). The rule therefore
- *      decides before anything is copied, both for the duplicator and for the editor's own copy-and-paste paths
- *      (../../h5p/savedFilePathGuard.ts). Keeping it free of I/O lets a table test cover every combination.
+ *      may not see: by itself it saves a copy with the files emptied and says nothing (D-092 amendment, probe P2).
+ *      The rule therefore decides before anything is copied, both for the duplicator and for the editor's own
+ *      copy-and-paste paths (../../h5p/savedFilePathGuard.ts). Keeping it free of I/O lets a table test cover every
+ *      combination.
  * Spec: PROD-007, H5P-006
  * Invariants:
  *   - A copy is a new activity, so only someone who may create activities (`ContentPermission.Create`: an author or

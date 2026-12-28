@@ -9,10 +9,10 @@
  *   - The database row is the source of truth for which files exist; S3 holds only their bytes.
  *   - IDs that are not UUIDs, and file names no stored file can have (./storableFileName.ts), are "not found"
  *     without reaching the database.
- *   - Every row `addContent` creates is reported to ./contentCreations.ts, so a failed duplicate can remove it.
+ *   - Every row `addContent` creates is reported to ./contentCreations.ts, so what failed can remove it.
  *   - `addContent` creates a row, and sets its owner, only when it is called without an ID. With an ID it updates
  *     the existing row through ./contentUpdate.ts and answers "not found" when there is none (H5P-006, D-117).
- *   - The first update of an activity whose editor save resets learner state (./learnerStateResetWrite.ts) writes
+ *   - The update of an activity whose editor save resets learner state (./learnerStateResetWrite.ts) writes
  *     the parameters, raises `version` and deletes every state row of the activity in one transaction (D-093).
  *   - A file is stored only while its activity has room for it (./activityFileRoom.ts, D-139), under the stored ID.
  * Collaborators: ./S3ContentFileStore.ts, ./storableFileName.ts, ./contentUsage.ts, ./contentCreations.ts,

@@ -2,19 +2,23 @@
  * contentCreations — tells a caller which activity rows the content storage created while one operation ran,
  * even when that operation then failed.
  *
- * Why: the duplicator saves its copy through HvlH5PEditor, and Lumi writes the new row before it copies files and
- *      writes the parameters a second time (ContentStorer.addOrUpdateContent). If a later step throws, the save
- *      rejects without the new ID, and the half-made copy would stay behind (D-092 requires that nothing half-done
- *      remains). The storage records each row it creates in the operation's async context, so the caller learns
- *      the ID exactly, without guessing from timestamps or titles, and without another request's rows.
- * Spec: PROD-007, H5P-004
+ * Why: Lumi writes a new activity's row before it copies the files (ContentStorer.addOrUpdateContent). If a file
+ *      cannot be copied, the save rejects without the new ID, and the half-made activity would stay behind; so would a
+ *      copy that fails after its save (D-092 and D-230 require that nothing half-done remains). The storage records
+ *      each row it creates in the operation's async context, so the caller learns the ID exactly, without guessing from
+ *      timestamps or titles, and without another request's rows.
+ * Spec: PROD-007, H5P-004, H5P-006
  * Invariants:
  *   - Only creations inside `trackContentCreations` are recorded, and only in that call's own list; concurrent
  *     operations (another save by the same author) never see each other's rows.
+ *   - Of two operations inside each other only the inner one is told. The save (../wholeSave.ts) hands an ID on to the
+ *     duplicator around it when the activity is stored, or when the save could not remove it, so that exactly one of
+ *     them removes it.
  *   - Recording never throws and costs nothing outside a tracked operation.
- * Collaborators: ./PrismaContentStorage.ts (records), ../../learningDesign/collaboration/ContentDuplicator.ts
- *   (tracks its save).
- * Tests: apps/server/test/h5p/contentCreations.test.ts,
+ * Collaborators: ./PrismaContentStorage.ts (records), ../wholeSave.ts (tracks a save and hands on),
+ *   ../../learningDesign/collaboration/ContentDuplicator.ts and ../../learningDesign/patterns/PatternCreator.ts (track
+ *   their save).
+ * Tests: apps/server/test/h5p/contentCreations.test.ts, apps/server/test/h5p/wholeSave.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorFailures.int.test.ts
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
