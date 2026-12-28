@@ -88,7 +88,8 @@ export async function runServerProcess(
       proc.exitCode = 1;
       return;
     }
-    // PRIVACY: a service's error can hold its address; the logger redacts it, and nothing is printed raw.
+    // PRIVACY: a service's error can hold a connection text; the logger writes a fixed list of its fields, and
+    // nothing is printed raw.
     logger.fatal({ err: error }, 'the server could not start');
     // WHY: clients that connected before the failure would keep the process alive.
     proc.exit(1);

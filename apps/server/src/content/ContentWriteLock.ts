@@ -1,11 +1,11 @@
 /**
  * ContentWriteLock — lets one save, one publish or one delete of an activity run at a time, on every server node.
  *
- * Why: the save gate reads the status and then Lumi writes the parameters several awaits later; the publish reads and
- *      validates the stored activity and then commits. Without a lock, a publish could commit between the gate's
- *      read and Lumi's write, and learners would see a save nobody validated (PROD-003, D-074). A PostgreSQL lock
- *      would hold a pooled connection for the whole Lumi save, which itself needs connections from the same pool;
- *      a Redis lease (`SET NX PX`, as ../jobs/LeasedIntervalJob.ts does) holds none.
+ * Why: the save gate reads the status and then Lumi writes the parameters once the files are copied; the publish
+ *      reads and validates the stored activity and then commits. Without a lock, a publish could commit between the
+ *      gate's read and Lumi's write, and learners would see a save nobody validated (PROD-003, D-074). A PostgreSQL
+ *      lock would hold a pooled connection for the whole Lumi save, which itself needs connections from the same
+ *      pool; a Redis lease (`SET NX PX`, as ../jobs/LeasedIntervalJob.ts does) holds none.
  * Spec: PROD-003
  * Invariants:
  *   - The key is `hvli:content:write-lock:<contentId>` with the ID in lower case (`writeLockKey`), in Redis and in
@@ -15,7 +15,8 @@
  *     a holder whose lease ran out never frees someone else's lock.
  *   - A caller waits at most `waitMs`; then it gets 409 `hvl:content-changed` (the activity is being changed).
  *   - The lease is renewed while the work runs, for at most `maxHoldMs`, and the work confirms it just before it
- *     changes the activity (`HeldLease.confirm`, ./RenewedLease.ts, D-179). A node that dies stops renewing, so
+ *     changes the activity (`HeldLease.confirm`, ./RenewedLease.ts, D-179); a save asks a second time, after its files
+ *     are copied (../h5p/saveLease.ts). A node that dies stops renewing, so
  *     its lease ends by itself within `leaseMs` and cannot block an activity for longer.
  *   - An error answer from Redis while taking the lock or confirming the lease rejects (nothing is saved, published
  *     or deleted); one while freeing it is ignored, because the lease ends by itself and the work already happened.

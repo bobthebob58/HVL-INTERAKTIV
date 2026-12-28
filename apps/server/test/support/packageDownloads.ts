@@ -8,7 +8,8 @@
  * Invariants:
  *   - The routes, the editor, the storages and the request log are the server's own; ./httpTestbed.ts replaces only
  *     the authentication.
- *   - Every line of the routes carries the ID of its request, so a test reads the lines of its own request alone.
+ *   - The error lines of the routes carry the ID of their request, as in operation, so a test reads the lines of its own
+ *     request alone.
  *   - `letGo` ends every request and closes every stream a test left open, and waits until each request is logged, so
  *     nothing of one test reaches the next and the test bed can remove its buckets.
  *   - Every wait is for a state of the server; `BOUND` only ends one that does not come about.
@@ -102,7 +103,7 @@ export async function openPackageDownloads(): Promise<PackageDownloads> {
     .use((req, res, next) => {
       const { requestId } = res.locals as { requestId: string };
       received.add(requestId);
-      const routes = tb.appWith({ logger: logger.child({ requestId }) });
+      const routes = tb.appWith({ logger });
       onRouteOver(routes, DOWNLOAD_ROUTE, () => over.add(requestId));
       void door.pass().then(() => routes(req, res, next));
     })

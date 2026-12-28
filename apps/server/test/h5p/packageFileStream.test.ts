@@ -1,14 +1,16 @@
 /**
  * Unit tests for the stream that opens its file when it is first read: the file is never opened without a reader, is
- * closed with the stream whenever it arrives, reaches the reader whole, and fails the stream when it breaks off.
+ * closed with the stream whenever it arrives, reaches the reader whole, and fails the stream when it breaks off. What
+ * is thrown and is no error keeps its text out of the log.
  *
- * Spec: H5P-006, NFR-002
+ * Spec: H5P-006, NFR-002, DATA-009
  */
 import { once } from 'node:events';
 import { Readable } from 'node:stream';
 import { buffer, text } from 'node:stream/consumers';
 import { describe, expect, it, vi } from 'vitest';
 import { packageFileStream } from '../../src/h5p/packageFileStream.js';
+import { errorLineFor, expectNoName, NAME, thrownBy } from '../support/errorLines.js';
 
 /** A file that gives one chunk and then neither ends nor fails. */
 const unfinished = (): Readable => {
@@ -98,5 +100,16 @@ describe('packageFileStream', () => {
     source.destroy();
     // Assert
     await expect(failed).rejects.toThrow('Premature close');
+  });
+
+  it('[DATA-009] a text thrown while the file is opened stays the cause, and is not in the log', async () => {
+    // Act
+    const stream = packageFileStream(() => Promise.reject(`no file ${NAME}` as unknown as Error));
+    const error = await thrownBy(() => text(stream));
+    const line = errorLineFor(error);
+    // Assert
+    expect(error).toMatchObject({ cause: `no file ${NAME}` });
+    expect(line.err).toMatchObject({ type: 'Error', message: 'the file could not be opened' });
+    expectNoName(line);
   });
 });

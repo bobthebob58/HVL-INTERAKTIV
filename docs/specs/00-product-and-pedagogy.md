@@ -180,6 +180,9 @@ Activities have the states `draft` and `published`. *Publish* runs the universal
   renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
   before it changes the activity; a lease that is no longer its own is 409 `hvl:content-changed`, and nothing is
   written.
+- **Amended (D-230):** a save writes the activity's parameters after its files are copied, so it confirms its lease
+  once more just before that write. A lease that is no longer its own then is the same 409: the parameters, the
+  version and the learners' progress are as they were.
 
 #### PROD-004 · MUST · S3 · Learners only see published activities
 - **Acceptance:** A learner request for a `draft` returns a friendly "not yet available" page
@@ -209,6 +212,8 @@ HVL content bank so that colleagues can *duplicate and adapt* it.
 
 - **Amended (D-142, 2026-11-25):** the search text is one line of typed text (no control character, hidden line
   break or bidirectional control), and a Feide ID in it is read by the login's rule (`AUTH-002`).
+- **Amended (D-231):** one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
+  request is 429 `hvl:rate-limited` with `Retry-After`. Removing a co-author has no limit.
 
 #### PROD-008 · MUST · S2 · Resume where you left off
 A learner who leaves an activity and returns on any device resumes with their previous answers and position. See `H5P-005`.
@@ -243,6 +248,9 @@ changes (adding, removing or reordering questions) reset saved progress. It offe
 - **Amended (D-137, 2026-11-22):** a save that changes an answer key (which options are correct, what a gap
   accepts, whether upper and lower case differ) and leaves the structure as it is keeps the learner state and
   starts a new version, so insight separates results by the key they were judged against.
+- **Amended (D-230):** a save that fails resets nothing: the reset, or the new version, is stored together with the
+  parameters, when every file is in place. An unconfirmed save that changes the structure looks for other people's
+  progress once more just before that, and asks the author when somebody has begun meanwhile.
 
 #### PROD-014 · COULD · S6 · Spaced-retrieval suggestion
 After publishing an *Etterarbeid* activity, the author is shown suggested repetition dates (for
@@ -416,6 +424,11 @@ e-mail addresses, Feide IDs, LTI `sub` values, ltik tokens, or answer contents. 
   is one `info` line with fixed words and the name of the storage, never a file name. On the file addresses the
   answer is cut and no `error` line is written; a package download that meets it writes its one `error` line
   with the word `stored-file-changed`.
+- **Amended (D-229):** an error in a log line is written by a fixed list of its fields (`DATA-009`), so the line does
+  not say which file or folder failed; the `error` line of a request carries the request's ID instead.
+- **Amended (D-230):** a save that stopped because one of its files could not be copied is one `error` line of the kind
+  `SaveNotStoredError`, with one word that says why; any other fault of a save is logged as itself. The line of a copy
+  that could not be made has such a word too.
 
 #### NFR-007 · MUST · S6 · Deployable on HVL or Sikt infrastructure
 Docker images and `docker-compose.yml` for local and staging environments. Only EEA-hosted

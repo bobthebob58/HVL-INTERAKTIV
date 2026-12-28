@@ -124,7 +124,9 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
   });
 
   it('[UD-013] keeps the generic text for any other 5xx, which a retry may fix', () => {
-    const body = { success: false, errorCode: 'hvl:unavailable', message: 'Intern feil' };
-    expect(script().run.hvliSaveFailureText(500, body, MESSAGES)).toBe(MESSAGES.failed);
+    const textFor = (errorCode: string) =>
+      script().run.hvliSaveFailureText(500, { success: false, errorCode, message: 'Intern feil' }, MESSAGES);
+    // WHY: `internal` is the code of a save that could not be stored (D-230).
+    expect(['internal', 'hvl:unavailable'].map(textFor)).toEqual([MESSAGES.failed, MESSAGES.failed]);
   });
 });

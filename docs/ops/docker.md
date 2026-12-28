@@ -97,7 +97,7 @@ Never use `seccomp=unconfined`, `--cap-add SYS_ADMIN`, root or `--no-sandbox` in
 more. Whether HVL's runtime (a Docker host, Kubernetes, OpenShift) allows a custom seccomp profile and
 `SYS_CHROOT` is part of Q5 (OpenShift's `restricted-v2` allows neither); if it does not, the PDF export needs a
 renderer container of its own. The server logs its PDF availability at start-up
-(`PDF export availability`, with `pdfAvailable`, `pdfSandbox` and a reason code, once `main.ts` calls the probe):
+(`PDF export availability`, with `pdfAvailable`, `pdfSandbox` and a reason code, once `main.ts` calls the probe). A PDF export that cannot start Chromium logs `pdf browser unavailable` with one of the same codes, and never Chromium's own words (D-229):
 
 | Reason | Meaning | What to do |
 |---|---|---|

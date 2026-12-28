@@ -7,6 +7,7 @@
  *
  * Spec: SEC-005
  */
+import { once } from 'node:events';
 import { Agent, request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
@@ -97,11 +98,12 @@ describe('[SEC-005] the one text field of a multipart request', () => {
     const stated = await request(app).post('/f').agent(keepAlive).set('Content-Type', type).send(body);
     keepAlive.destroy();
     const statedTouched = seen.touched;
-    const server = app.listen(0);
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
     const unstated = await new Promise<number>((resolve) => {
       const headers = { 'content-type': type, 'transfer-encoding': 'chunked' };
       const { port } = server.address() as AddressInfo;
-      const sending = httpRequest({ port, method: 'POST', path: '/f', headers }, (res) => {
+      const sending = httpRequest({ host: '127.0.0.1', port, method: 'POST', path: '/f', headers }, (res) => {
         res.resume();
         resolve(res.statusCode ?? 0);
       });

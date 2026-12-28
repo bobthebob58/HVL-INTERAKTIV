@@ -11,7 +11,7 @@
  *     unknown errors are 500 "something went wrong".
  *   - Nothing from the error (message, claims, token) reaches the page. The log line names the route pattern, the
  *     status and a fixed code, never the request path; a client's 4xx error by its status only; only an unexpected
- *     error goes in as the (redacted) error (./ltiErrorLog.ts, NFR-006, DATA-009).
+ *     error goes in as the error's summary (./ltiErrorLog.ts, NFR-006, DATA-009).
  *   - Pages carry the LTI headers (no-store, no-referrer, frame-ancestors = Canvas origins). The error pages of
  *     `/lti/play` and `/lti/edit`, which our own `/app/play` chrome frames, also allow `'self'`, like their pages;
  *     launch, login and Deep Linking errors stay Canvas-only (LTI-003, D-067).

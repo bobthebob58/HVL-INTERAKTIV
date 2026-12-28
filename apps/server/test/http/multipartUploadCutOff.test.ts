@@ -73,7 +73,7 @@ async function sent(body: string): Promise<Outcome> {
       res.status(error instanceof HttpError ? error.status : 500).end();
     }
   });
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   let serverSide: Socket | undefined;
   server.on('connection', (socket) => void (serverSide = socket));
   let socket: Socket | undefined;

@@ -6,13 +6,15 @@
  *      connection, never to write a second answer (Lumi's Express 4 handler crashed the process here, D-035).
  * Spec: H5P-006, DATA-009, NFR-006
  * Invariants:
- *   - Server faults are logged at error level with the error object (the logger redacts personal data).
+ *   - Server faults are logged at error level with the error object, of which the logger writes a fixed list of fields
+ *     (../logging/errorSummary.ts), and the request's ID, by which operators follow one case.
  *   - Expected 4xx answers are logged at debug level with their code only.
  *   - A JSON error never carries a file's length, range or download headers, and is always
  *     `Cache-Control: no-store`: it is about one request, and a 409 can list the author's texts and reasons.
- * Collaborators: ./h5pErrorResponse.ts, ./h5pLocals.ts, ../h5p/pieceTitle.ts, ../logging/logger.ts, ../server/createApp.ts (mounts it on
- *   `/api` and `/h5p`).
- * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts,
+ * Collaborators: ./h5pErrorResponse.ts, ./h5pLocals.ts, ../h5p/pieceTitle.ts, ../logging/logger.ts, ./requestLog.ts
+ *   (the ID), ../server/createApp.ts (mounts it on `/api` and `/h5p`).
+ * Tests: apps/server/test/http/errorRequestId.test.ts, apps/server/test/http/router.int.test.ts,
+ *   apps/server/test/http/api/publishRoutes.int.test.ts,
  *   apps/server/test/http/contentSave.int.test.ts, apps/server/test/http/h5pErrorResponse.test.ts,
  *   apps/server/test/learningDesign/collaboration/collaborationSession.int.test.ts
  */
@@ -21,6 +23,7 @@ import type { Logger } from 'pino';
 import type { PieceTitle } from '../h5p/pieceTitle.js';
 import { toErrorResponse } from './h5pErrorResponse.js';
 import { localeOf } from './h5pLocals.js';
+import { requestIdField } from './requestLog.js';
 
 /** Headers of a file answer that must not reach a JSON error answer. */
 const FILE_HEADERS = [
@@ -43,7 +46,10 @@ export function h5pErrorHandler(logger: Logger, pieceTitle?: PieceTitle): ErrorR
   return (error: unknown, req, res, _next) => {
     const { status, body } = toErrorResponse(error, localeOf(res), pieceTitle);
     if (status >= 500)
-      logger.error({ err: error, route: req.route?.path, method: req.method }, 'h5p request failed');
+      logger.error(
+        { err: error, route: req.route?.path, method: req.method, ...requestIdField(res) },
+        'h5p request failed',
+      );
     else logger.debug({ code: body.errorCode, status }, 'h5p request refused');
     if (res.headersSent) {
       res.destroy();

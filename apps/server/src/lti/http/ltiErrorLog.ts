@@ -13,13 +13,15 @@
  *     (`<mount path>/*` or `*`); never `req.path`, `req.url` or the query.
  *   - A known refusal is logged by its fixed `code` (our `errorCode`, the ltijs code or jsonwebtoken's error name);
  *     an error with a client status (4xx from serve-static, body parsers or other middleware) by its status only.
- *   - Only an unexpected error (the 500 page) is logged as `err`, which the logger redacts (../../logging/logger.ts).
- * Collaborators: ./ltiErrorPages.ts, ../../http/requestLog.ts (`routePattern`), ../../http/HttpError.ts.
+ *   - Only an unexpected error (the 500 page) is logged as `err`, of which the logger writes a fixed list of fields
+ *     (../../logging/errorSummary.ts).
+ * Collaborators: ./ltiErrorPages.ts, ../../http/requestLog.ts (`routePattern`, `requestIdField`),
+ *   ../../http/HttpError.ts.
  * Tests: apps/server/test/lti/http/ltiErrorLog.test.ts
  */
 import type { Request, Response } from 'express';
 import { HttpError } from '../../http/HttpError.js';
-import { routePattern } from '../../http/requestLog.js';
+import { requestIdField, routePattern } from '../../http/requestLog.js';
 
 /** The fields of one LTI refusal's log line. */
 export interface LtiErrorLogFields {
@@ -76,8 +78,7 @@ export function ltiErrorLogFields(
   res: Pick<Response, 'locals'>,
   status: number,
 ): LtiErrorLogFields {
-  const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : undefined;
-  const base = { route: ltiRouteLabel(req), status, ...(requestId ? { requestId } : {}) };
+  const base = { route: ltiRouteLabel(req), status, ...requestIdField(res) };
   // SECURITY: serve-static's error names the asked-for file and a parse error quotes the body: status only.
   if (kind === 'client') return base;
   if (kind === 'known') {

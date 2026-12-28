@@ -11,6 +11,7 @@
  *     activity's state rows in the same transaction as its parameters, or changes nothing (D-093).
  *   - A save that claimed a version raise only (./contentVersionRaiseWrite.ts: its answer key changed) raises
  *     `version` in the same statement as its parameters and deletes no state row (D-137).
+ *   - An editor save comes here once, after its files are in place (../wholeSave.ts, D-230).
  * Collaborators: ./PrismaContentStorage.ts, ./learnerStateResetWrite.ts, ./contentVersionRaiseWrite.ts,
  *   ../../infra/prismaClient.ts.
  * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/content/deleteRace.int.test.ts,

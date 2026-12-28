@@ -3,7 +3,7 @@
  * lets that work confirm the lease is still its own just before it changes the activity.
  *
  * Why: the lease in Redis ends by itself, so that a node that stops cannot block an activity, but work that outlasts
- *      it then ran alongside a second holder: a second save's parameters overwritten by the first save's second write,
+ *      it then ran alongside a second holder: a second save's parameters overwritten by the first save's later write,
  *      files the second save names deleted as unused, a publish between a save's check and its write (D-179).
  *      Renewing the lease while the work runs, up to a ceiling, keeps both properties: a live holder keeps its lock,
  *      and a stopped one loses it within a lease.

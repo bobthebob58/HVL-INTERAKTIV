@@ -8,8 +8,10 @@
  * Invariants: a Prisma error (class name `PrismaClient*` or `DriverAdapterError`, or a `clientVersion`
  *   property) keeps only type, code, model name and constraint target, in the record and in `msg`; no
  *   message, stack, cause or other free text.
- * Collaborators: ./redactPersonalData.ts (calls it for every Error it meets), ./logger.ts (message lines).
- * Tests: apps/server/test/logging/logger.test.ts, apps/server/test/logging/loggerMessages.test.ts
+ * Collaborators: ./errorSummary.ts (calls it for every error the logger meets); ../xapi/XapiIngest.ts,
+ *   ../privacy/purge/purgeCli.ts and ../privacy/dsr/dsrFailure.ts (use `prismaErrorLine`).
+ * Tests: apps/server/test/logging/logger.test.ts, apps/server/test/logging/loggerMessages.test.ts,
+ *   apps/server/test/logging/errorSummaryMessage.test.ts
  */
 
 /** Fields of a Prisma error that never contain query values. */

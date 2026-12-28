@@ -9,19 +9,21 @@
  * Invariants:
  *   - An HttpError shows its own translated message with its status; another error with a 4xx status (a body
  *     parser's) keeps that status with "bad request"; anything else is a 500 "something went wrong"
- *     page, and only the redacted error reaches the log.
+ *     page, and the log gets the error's summary (../../logging/errorSummary.ts) and the request's ID.
  *   - Pages are `no-store`, carry the portal framing headers and `portalPageCsp()`, set here and not in
  *     `setPortalFrameHeaders`, which the H5P pages call before they set their own policy.
  *   - Pages show the Hjelp header whenever the web app runs, except inside our own chrome's frame, whose header
  *     already has it (./helpLink.ts, UD-013).
- * Collaborators: ./messagePage.ts, ./helpLink.ts, ../securityHeaders.ts, ../../auth/feide/feideLoginRoutes.ts.
+ * Collaborators: ./messagePage.ts, ./helpLink.ts, ../securityHeaders.ts, ../requestLog.ts (the ID),
+ *   ../../auth/feide/feideLoginRoutes.ts.
  * Tests: apps/server/test/http/pages/portalPages.test.ts, apps/server/test/auth/feide/feideLogin.int.test.ts,
- *   apps/server/test/server/createApp.int.test.ts
+ *   apps/server/test/server/createApp.int.test.ts, apps/server/test/http/errorRequestId.test.ts
  */
 import type { Response } from 'express';
 import type { Logger } from 'pino';
 import type { Locale } from '../../i18n/translate.js';
 import { HttpError } from '../HttpError.js';
+import { requestIdField } from '../requestLog.js';
 import { setPortalFrameHeaders } from '../securityHeaders.js';
 import { helpLinkFor } from './helpLink.js';
 import { messagePage, type MessagePageInput } from './messagePage.js';
@@ -76,7 +78,7 @@ export function sendPortalPage(res: Response, status: number, input: MessagePage
  * Sends the page for an error a portal route threw.
  * @param res - The response.
  * @param error - What was thrown.
- * @param logger - Where unexpected errors are logged (redacted).
+ * @param logger - Where unexpected errors are logged.
  * @param locale - The page language.
  */
 export function sendPortalError(res: Response, error: unknown, logger: Logger, locale: Locale = 'nn'): void {
@@ -92,6 +94,6 @@ export function sendPortalError(res: Response, error: unknown, logger: Logger, l
     sendPortalPage(res, status, { locale, titleKey: 'page.error.title', bodyKey: 'error.badRequest' });
     return;
   }
-  logger.error({ err: error }, 'portal request failed');
+  logger.error({ err: error, ...requestIdField(res) }, 'portal request failed');
   sendPortalPage(res, 500, { locale, titleKey: 'page.error.title', bodyKey: 'error.generic' });
 }

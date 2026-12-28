@@ -1,7 +1,7 @@
 /**
  * contentVersionRaiseWrite — tells the content storage that the editor save running now starts a new version of an
- * activity while its learner state is kept, so the storage's first parameter write of that activity raises the
- * version in the same statement.
+ * activity while its learner state is kept, so the storage's write of that activity's parameters raises
+ * the version in the same statement.
  *
  * Why: a save that changes an answer key starts a new content version, so insight never shows answers judged
  *      against the old key next to the new one (D-137). The learners' saved progress still fits the activity, so
@@ -12,7 +12,8 @@
  * Spec: PROD-013, INS-003
  * Invariants:
  *   - Only a write inside `withContentVersionRaise`, of exactly the marked activity, claims the raise, and only
- *     once: Lumi's second ("dirty") write of the same save does not raise the version again.
+ *     once. ../wholeSave.ts writes an existing activity once in a save; were it written again, its version would still
+ *     be raised once.
  *   - Concurrent saves never see each other's marks.
  * Collaborators: ../../learningDesign/safeEditing/LearnerStateGate.ts (marks), ./contentUpdate.ts (claims).
  * Tests: apps/server/test/h5p/contentVersionRaiseWrite.test.ts,
@@ -28,7 +29,7 @@ interface RaiseMark {
 const current = new AsyncLocalStorage<RaiseMark>();
 
 /**
- * Runs an editor save whose first parameter write of `contentId` must also raise the activity's version.
+ * Runs an editor save whose write of `contentId`'s parameters must also raise the activity's version.
  * @param contentId - The activity whose version the save raises.
  * @param run - The save, e.g. Lumi's `saveOrUpdateContentReturnMetaData`.
  * @returns What `run` returned, and whether the storage claimed the raise (false: the caller raises it itself).

@@ -15,12 +15,13 @@
  *     Every mount path is static (requestLog.test.ts scans the sources), so `route` never holds an ID.
  *   - The request ID is a well-formed inbound `X-Request-Id` (a UUID or 32 hexadecimal digits, lower-cased), else a
  *     random UUID, so a client cannot write text of its choice into the log. It is sent back in `X-Request-Id` and
- *     kept in `res.locals.requestId` for error logs.
+ *     kept in `res.locals.requestId` for the error lines (`requestIdField`).
  * Collaborators: ../server/createApp.ts (mounts it first), ../logging/logger.ts (redacts every line again).
- * Tests: apps/server/test/http/requestLog.test.ts, apps/server/test/http/requestLog.int.test.ts
+ * Tests: apps/server/test/http/requestLog.test.ts, apps/server/test/http/requestLog.int.test.ts,
+ *   apps/server/test/http/errorRequestId.test.ts
  */
 import { randomUUID } from 'node:crypto';
-import type { Request, RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import type { Logger } from 'pino';
 
 /** The header that carries the request ID, inbound from a proxy and outbound to the client. */
@@ -36,6 +37,17 @@ const WELL_FORMED_ID = /^(?:[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
  */
 export function requestIdFor(inbound: string | string[] | undefined): string {
   return typeof inbound === 'string' && WELL_FORMED_ID.test(inbound) ? inbound.toLowerCase() : randomUUID();
+}
+
+/**
+ * The request's ID as a log field, for a line written while the request is served.
+ * @param res - The response (`requestLog` keeps the ID in its `locals`).
+ * @returns `{ requestId }`, or no field when no request log runs.
+ * @spec NFR-006
+ */
+export function requestIdField(res: Pick<Response, 'locals'>): { requestId?: string } {
+  const requestId: unknown = res.locals.requestId;
+  return typeof requestId === 'string' ? { requestId } : {};
 }
 
 /**

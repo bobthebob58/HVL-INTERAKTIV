@@ -13,7 +13,7 @@
  * Invariants:
  *   - New activities (no ID) and text-only saves keep every state row and the version.
  *   - A save with the same structure and another answer key (../../insight/content/answerKeys.ts) keeps every state
- *     row, asks nothing, and raises `H5PContent.version` with the storage's first parameter write
+ *     row, asks nothing, and raises `H5PContent.version` with the storage's write of the parameters
  *     (../../h5p/storage/contentVersionRaiseWrite.ts), so insight never shows answers judged against one key
  *     under another (D-137). A storage without that hook gets the store's `raiseVersion` right after the write.
  *   - A structural save, when anyone but the saver has state of the activity (any course, any context), needs
@@ -22,24 +22,27 @@
  *   - "The saver" is the saver's current learnerKey, as the state routes derive it (`asStateUser(actor).id`); their
  *     Canvas or last year's preview counts as someone else's, which errs on the safe side.
  *   - Every structural save that goes through (confirmed, or with nobody else's state) deletes all the activity's
- *     state rows and raises `H5PContent.version` in the same transaction as the storage's first parameter write
- *     (../../h5p/storage/PrismaContentStorage.ts; D-093), so a failure later in
- *     Lumi's save never leaves the new structure with the old state. A storage without that hook gets
- *     ./PrismaLearnerStateStore.ts's own transaction right after the write. Deleting all, not only the saver's,
- *     also removes rows that another learner's old page wrote between `admit` and the save.
+ *     state rows and raises `H5PContent.version` in the same transaction as the storage's write of the parameters
+ *     (../../h5p/storage/PrismaContentStorage.ts; D-093). That write is the save's last (../../h5p/wholeSave.ts), so a
+ *     save that fails keeps both the old structure and the old state. A storage without that hook gets
+ *     ./PrismaLearnerStateStore.ts's own transaction right after the write.
+ *   - An unconfirmed structural save asks once more just before that write (`askAgain`), because copying its files can
+ *     take a while and learners go on answering meanwhile. The reset deletes every row, not only the saver's, so that
+ *     none stored in the moment between that question and the write stays beside the new structure.
  *   - The stored side is read with the saver's rights through Lumi's ContentManager, as the editor reads it. A
  *     stored version past the limits for one activity (../../h5p/semantics/contentBudget.ts, D-126) is not
  *     compared: the save counts as structural.
  * Collaborators: ./structureSignature.ts, ./structuralChange.ts, ./PrismaLearnerStateStore.ts,
  *   ../../h5p/semantics/contentBudget.ts, ../../insight/content/answerKeys.ts,
- *   ../../h5p/storage/learnerStateResetWrite.ts, ../../h5p/storage/contentVersionRaiseWrite.ts,
+ *   ../../h5p/storage/learnerStateResetWrite.ts, ../../h5p/storage/contentVersionRaiseWrite.ts, ../../h5p/wholeSave.ts,
  *   ../../h5p/HvlH5PEditor.ts (calls it),
  *   ../../content/storedContent.ts (`mainLibraryUbername`),
  *   ../../http/learningDesignErrors.ts.
  * Tests: apps/server/test/learningDesign/safeEditing/LearnerStateGate.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts,
- *   apps/server/test/learningDesign/safeEditing/answerKeyVersions.int.test.ts
+ *   apps/server/test/learningDesign/safeEditing/answerKeyVersions.int.test.ts,
+ *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts
  */
 import type { H5PEditor, IUser } from '@lumieducation/h5p-server';
 import { mainLibraryUbername } from '../../content/storedContent.js';
@@ -93,6 +96,11 @@ export type StoredContentReader = Pick<
 export interface LearnerStatePlan {
   /** The activity whose state is reset after the write; absent when the save keeps all state. */
   readonly resetContentId?: string;
+  /**
+   * Refuses the save as `admit` does when someone else has progress by now; asked just before the write. Absent when the
+   * author confirmed the reset, or when the save resets nothing.
+   */
+  readonly askAgain?: () => Promise<void>;
   /** The activity whose version is raised with the write while its state is kept: its answer key changed. */
   readonly newVersionContentId?: string;
 }
@@ -149,17 +157,20 @@ export class LearnerStateGate {
       const newKey = answerKeysDiffer(answerKeys(storedMain, stored), answerKeys(mainLibrary, params));
       return newKey ? { newVersionContentId: contentId } : KEEP_STATE;
     }
-    const confirmed = choice.confirmLearnerStateReset === true;
+    if (choice.confirmLearnerStateReset === true) return { resetContentId: contentId };
     // PRIVACY: only whether someone else has progress is read and answered, never who or how many (D-093).
-    if (!confirmed && (await this.store.hasOtherLearnersState(contentId, ownLearnerKey(user)))) {
-      throw learningDesignError('hvl:learner-state-reset-needed');
-    }
-    return { resetContentId: contentId };
+    const askAgain = async (): Promise<void> => {
+      if (await this.store.hasOtherLearnersState(contentId, ownLearnerKey(user))) {
+        throw learningDesignError('hvl:learner-state-reset-needed');
+      }
+    };
+    await askAgain();
+    return { resetContentId: contentId, askAgain };
   }
 
   /**
    * Runs Lumi's write under the plan: a structural save's reset, or an answer-key save's version raise, commits
-   * with the storage's first parameter write (../../h5p/storage/learnerStateResetWrite.ts,
+   * with the storage's write of the parameters (../../h5p/storage/learnerStateResetWrite.ts,
    * ../../h5p/storage/contentVersionRaiseWrite.ts); a storage without that hook gets it right after the write.
    * @param plan - From `admit`.
    * @param save - Lumi's write of the save.

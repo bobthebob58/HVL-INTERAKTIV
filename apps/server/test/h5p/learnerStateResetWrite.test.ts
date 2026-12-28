@@ -1,6 +1,6 @@
 /**
- * Unit tests of the mark that makes the content storage reset learner state with a structural save's first
- * parameter write, so a reset can never be left undone after the new structure is saved (D-093).
+ * Unit tests of the mark that makes the content storage reset learner state with a structural save's write
+ * of the parameters, so a reset can never be left undone after the new structure is saved (D-093).
  *
  * Spec: PROD-013
  */
@@ -12,7 +12,7 @@ import {
 
 const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
-describe('[PROD-013] the learner-state reset of a save’s first write', () => {
+describe('[PROD-013] the learner-state reset of a save’s write', () => {
   it('[PROD-013] is claimed once, by a write of the marked activity, across awaits', async () => {
     // Arrange
     const claims: boolean[] = [];

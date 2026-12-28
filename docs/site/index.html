@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>24 <span class="sub">24 of 24 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>25 <span class="sub">25 of 25 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -313,7 +313,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>ZD</td><td>A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a></td><td>✅ Done (2026-12-26; D-227; the full gate passed; merged as #95)</td></tr>
 <tr>
-<td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate passed; merged as #96)</td></tr>
+<tr>
+<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -645,7 +647,10 @@ aktivitet» opens this route in a new tab, and &quot;e2e for J1&quot; is <code>p
 - **amended (d-179, 2026-12-01):** the lock lasts as long as the save, publish or delete that holds it: its lease is
   renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
   before it changes the activity; a lease that is no longer its own is 409 `hvl:content-changed`, and nothing is
-  written.">
+  written.
+- **amended (d-230):** a save writes the activity's parameters after its files are copied, so it confirms its lease
+  once more just before that write. a lease that is no longer its own then is the same 409: the parameters, the
+  version and the learners' progress are as they were.">
 <summary><span class="req-id">PROD-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Check-and-publish quality gate</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Activities have the states <code>draft</code> and <code>published</code>. <em>Publish</em> runs the universal design validator
 (<a class="req-ref" href="#r-UD-020"><code>UD-020</code></a>) and the pedagogical hints (<a class="req-ref" href="#r-PED-020"><code>PED-020</code></a>). Findings are listed in plain language with a
@@ -663,6 +668,9 @@ activity.</li>
 renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
 before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
 written.</li>
+<li><strong>Amended (D-230):</strong> a save writes the activity&#39;s parameters after its files are copied, so it confirms its lease
+once more just before that write. A lease that is no longer its own then is the same 409: the parameters, the
+version and the learners&#39; progress are as they were.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-003">00 Product and pedagogy, PROD-003</a> · Product</p></div>
 </details>
@@ -710,7 +718,9 @@ hvl content bank so that colleagues can *duplicate and adapt* it.
   copy writes at most 200 mb.
 
 - **amended (d-142, 2026-11-25):** the search text is one line of typed text (no control character, hidden line
-  break or bidirectional control), and a feide id in it is read by the login's rule (`auth-002`).">
+  break or bidirectional control), and a feide id in it is read by the login's rule (`auth-002`).
+- **amended (d-231):** one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
+  request is 429 `hvl:rate-limited` with `retry-after`. removing a co-author has no limit.">
 <summary><span class="req-id">PROD-007</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 5">S5</span> <span class="req-title">Co-authoring and an institutional content bank</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Authors can add co-authors (HVL staff found by name or Feide ID) and can publish an activity to the
 HVL content bank so that colleagues can <em>duplicate and adapt</em> it.</p>
@@ -725,6 +735,9 @@ copy writes at most 200 MB.</p>
 </li>
 <li><p><strong>Amended (D-142, 2026-11-25):</strong> the search text is one line of typed text (no control character, hidden line
 break or bidirectional control), and a Feide ID in it is read by the login&#39;s rule (<a class="req-ref" href="#r-AUTH-002"><code>AUTH-002</code></a>).</p>
+</li>
+<li><p><strong>Amended (D-231):</strong> one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
+request is 429 <code>hvl:rate-limited</code> with <code>Retry-After</code>. Removing a co-author has no limit.</p>
 </li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-007">00 Product and pedagogy, PROD-007</a> · Product</p></div>
@@ -785,7 +798,10 @@ changes (adding, removing or reordering questions) reset saved progress. it offe
 - **verify:** integration test.
 - **amended (d-137, 2026-11-22):** a save that changes an answer key (which options are correct, what a gap
   accepts, whether upper and lower case differ) and leaves the structure as it is keeps the learner state and
-  starts a new version, so insight separates results by the key they were judged against.">
+  starts a new version, so insight separates results by the key they were judged against.
+- **amended (d-230):** a save that fails resets nothing: the reset, or the new version, is stored together with the
+  parameters, when every file is in place. an unconfirmed save that changes the structure looks for other people's
+  progress once more just before that, and asks the author when somebody has begun meanwhile.">
 <summary><span class="req-id">PROD-013</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 5">S5</span> <span class="req-title">Safe editing of a published activity</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When an author edits an activity that already has learner state, the editor warns that structural
 changes (adding, removing or reordering questions) reset saved progress. It offers <em>Save as new version</em>.</p>
@@ -796,6 +812,9 @@ separates results by version.</li>
 <li><strong>Amended (D-137, 2026-11-22):</strong> a save that changes an answer key (which options are correct, what a gap
 accepts, whether upper and lower case differ) and leaves the structure as it is keeps the learner state and
 starts a new version, so insight separates results by the key they were judged against.</li>
+<li><strong>Amended (D-230):</strong> a save that fails resets nothing: the reset, or the new version, is stored together with the
+parameters, when every file is in place. An unconfirmed save that changes the structure looks for other people&#39;s
+progress once more just before that, and asks the author when somebody has begun meanwhile.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-013">00 Product and pedagogy, PROD-013</a> · Product</p></div>
 </details>
@@ -1124,7 +1143,12 @@ e-mail addresses, feide ids, lti `sub` values, ltik tokens, or answer contents. 
 - **amended (d-228):** a stored file that was replaced or removed while it was read is not a fault either: it
   is one `info` line with fixed words and the name of the storage, never a file name. on the file addresses the
   answer is cut and no `error` line is written; a package download that meets it writes its one `error` line
-  with the word `stored-file-changed`.">
+  with the word `stored-file-changed`.
+- **amended (d-229):** an error in a log line is written by a fixed list of its fields (`data-009`), so the line does
+  not say which file or folder failed; the `error` line of a request carries the request's id instead.
+- **amended (d-230):** a save that stopped because one of its files could not be copied is one `error` line of the kind
+  `savenotstorederror`, with one word that says why; any other fault of a save is logged as itself. the line of a copy
+  that could not be made has such a word too.">
 <summary><span class="req-id">NFR-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Observability without personal data</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Logs are structured JSON with request ID, route, status and latency. They must never contain names,
 e-mail addresses, Feide IDs, LTI <code>sub</code> values, ltik tokens, or answer contents. See <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a>.</p>
@@ -1144,6 +1168,11 @@ download.</li>
 is one <code>info</code> line with fixed words and the name of the storage, never a file name. On the file addresses the
 answer is cut and no <code>error</code> line is written; a package download that meets it writes its one <code>error</code> line
 with the word <code>stored-file-changed</code>.</li>
+<li><strong>Amended (D-229):</strong> an error in a log line is written by a fixed list of its fields (<a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a>), so the line does
+not say which file or folder failed; the <code>error</code> line of a request carries the request&#39;s ID instead.</li>
+<li><strong>Amended (D-230):</strong> a save that stopped because one of its files could not be copied is one <code>error</code> line of the kind
+<code>SaveNotStoredError</code>, with one word that says why; any other fault of a save is logged as itself. The line of a copy
+that could not be made has such a word too.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-006">00 Product and pedagogy, NFR-006</a> · Non-functional</p></div>
 </details>
@@ -1429,7 +1458,15 @@ lock ensures only one node runs it.
   every piece must carry the first piece's version mark (etag) and total size, or the read ends with
   `storedfilechangederror`. the storage must answer a ranged read with status 206 and a `content-range`,
   give the same etag for every part of one object, and refuse a ranged read of an object without bytes with
-  status 416. tests: `apps/server/test/h5p/storage/`.">
+  status 416. tests: `apps/server/test/h5p/storage/`.
+- **amended (d-230):** a save stores the activity with all its files, or changes nothing (`wholesave.ts`). lumi's save
+  writes the parameters first and reports success although a file could not be copied; here an existing activity's
+  parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. when
+  the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
+  and the save is answered with an error, so the author saves again. a file that no longer exists when the save looks
+  for it is no fault: the save goes through without it. an upload is kept for twelve hours
+  (`upload_lifetime_ms`), as long as a login lasts at most; then `temporaryfilecleanupjob` deletes it. tests: the
+  files the header of `wholesave.ts` names, and `apps/server/test/h5p/uploadlifetime.test.ts`.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1468,6 +1505,14 @@ every piece must carry the first piece&#39;s version mark (ETag) and total size,
 <code>StoredFileChangedError</code>. The storage must answer a ranged read with status 206 and a <code>Content-Range</code>,
 give the same ETag for every part of one object, and refuse a ranged read of an object without bytes with
 status 416. Tests: <code>apps/server/test/h5p/storage/</code>.</li>
+<li><strong>Amended (D-230):</strong> a save stores the activity with all its files, or changes nothing (<code>wholeSave.ts</code>). Lumi&#39;s save
+writes the parameters first and reports success although a file could not be copied; here an existing activity&#39;s
+parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. When
+the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
+and the save is answered with an error, so the author saves again. A file that no longer exists when the save looks
+for it is no fault: the save goes through without it. An upload is kept for twelve hours
+(<code>UPLOAD_LIFETIME_MS</code>), as long as a login lasts at most; then <code>TemporaryFileCleanupJob</code> deletes it. Tests: the
+files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/h5p/uploadLifetime.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -4172,7 +4217,12 @@ pseudonyms are derived per platform registration (<a class="req-ref" href="#r-DA
 `feide*`, and any key named `response` (answer content). application logs are kept for 30 days.
 - **verify:** unit test of redaction paths (`nfr-006`).
 - **amended (d-133, 2026-11-22):** production does not start with `debug` or `node_debug` set, because their output
-  goes around the logger; faults outside a request go through the logger too (`nfr-006`).">
+  goes around the logger; faults outside a request go through the logger too (`nfr-006`).
+- **amended (d-229):** an error is written by a fixed list of its fields, not by removing named ones: its class name,
+  its identifiers and statuses (each a number or one short word), of a storage error also the storage's own number
+  for the request, and the places in the program where it was raised. its message is written only when this
+  repository's code wrote it, never for a `typeerror`; something thrown that is no error is written as its kind.
+  tests: `apps/server/test/logging/`.">
 <summary><span class="req-id">DATA-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Logs contain no personal data</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The logger (pino) redacts <code>authorization</code>, <code>cookie</code>, <code>ltik</code>, <code>id_token</code>, <code>email</code>, <code>name</code>, <code>sub</code>,
 <code>feide*</code>, and any key named <code>response</code> (answer content). Application logs are kept for 30 days.</p>
@@ -4180,6 +4230,11 @@ pseudonyms are derived per platform registration (<a class="req-ref" href="#r-DA
 <li><strong>Verify:</strong> Unit test of redaction paths (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
 <li><strong>Amended (D-133, 2026-11-22):</strong> production does not start with <code>DEBUG</code> or <code>NODE_DEBUG</code> set, because their output
 goes around the logger; faults outside a request go through the logger too (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
+<li><strong>Amended (D-229):</strong> an error is written by a fixed list of its fields, not by removing named ones: its class name,
+its identifiers and statuses (each a number or one short word), of a storage error also the storage&#39;s own number
+for the request, and the places in the program where it was raised. Its message is written only when this
+repository&#39;s code wrote it, never for a <code>TypeError</code>; something thrown that is no error is written as its kind.
+Tests: <code>apps/server/test/logging/</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-DATA-009">05 Insight and privacy, DATA-009</a> · Data protection</p></div>
 </details>
@@ -4905,6 +4960,9 @@ activity.</li>
 renewed while the work runs (for at most 10 minutes), and each of them confirms the lease is still its own just
 before it changes the activity; a lease that is no longer its own is 409 <code>hvl:content-changed</code>, and nothing is
 written.</li>
+<li><strong>Amended (D-230):</strong> a save writes the activity&#39;s parameters after its files are copied, so it confirms its lease
+once more just before that write. A lease that is no longer its own then is the same 409: the parameters, the
+version and the learners&#39; progress are as they were.</li>
 </ul>
 <h4 id="r-PROD-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-004">PROD-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 3">S3</span> <span class="req-title">Learners only see published activities</span></h4>
 <ul>
@@ -4938,6 +4996,9 @@ copy writes at most 200 MB.</p>
 </li>
 <li><p><strong>Amended (D-142, 2026-11-25):</strong> the search text is one line of typed text (no control character, hidden line
 break or bidirectional control), and a Feide ID in it is read by the login&#39;s rule (<a class="req-ref" href="#r-AUTH-002"><code>AUTH-002</code></a>).</p>
+</li>
+<li><p><strong>Amended (D-231):</strong> one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
+request is 429 <code>hvl:rate-limited</code> with <code>Retry-After</code>. Removing a co-author has no limit.</p>
 </li>
 </ul>
 <h4 id="r-PROD-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-008">PROD-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Resume where you left off</span></h4>
@@ -4975,6 +5036,9 @@ separates results by version.</li>
 <li><strong>Amended (D-137, 2026-11-22):</strong> a save that changes an answer key (which options are correct, what a gap
 accepts, whether upper and lower case differ) and leaves the structure as it is keeps the learner state and
 starts a new version, so insight separates results by the key they were judged against.</li>
+<li><strong>Amended (D-230):</strong> a save that fails resets nothing: the reset, or the new version, is stored together with the
+parameters, when every file is in place. An unconfirmed save that changes the structure looks for other people&#39;s
+progress once more just before that, and asks the author when somebody has begun meanwhile.</li>
 </ul>
 <h4 id="r-PROD-014" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-014">PROD-014</a> <span class="badge pri pri-could" title="RFC 2119 COULD">Could</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Spaced-retrieval suggestion</span></h4>
 <p>After publishing an <em>Etterarbeid</em> activity, the author is shown suggested repetition dates (for
@@ -5156,6 +5220,11 @@ download.</li>
 is one <code>info</code> line with fixed words and the name of the storage, never a file name. On the file addresses the
 answer is cut and no <code>error</code> line is written; a package download that meets it writes its one <code>error</code> line
 with the word <code>stored-file-changed</code>.</li>
+<li><strong>Amended (D-229):</strong> an error in a log line is written by a fixed list of its fields (<a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a>), so the line does
+not say which file or folder failed; the <code>error</code> line of a request carries the request&#39;s ID instead.</li>
+<li><strong>Amended (D-230):</strong> a save that stopped because one of its files could not be copied is one <code>error</code> line of the kind
+<code>SaveNotStoredError</code>, with one word that says why; any other fault of a save is logged as itself. The line of a copy
+that could not be made has such a word too.</li>
 </ul>
 <h4 id="r-NFR-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-007">NFR-007</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Deployable on HVL or Sikt infrastructure</span></h4>
 <p>Docker images and <code>docker-compose.yml</code> for local and staging environments. Only EEA-hosted
@@ -5346,6 +5415,10 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
     applyLanguageOverlay.ts        sets defaults, labels, descriptions and libraryStrings on a copy; stale `en` skipped
     overlaidLanguageFile.ts        the base file Lumi would serve (nn → nb → en → {}), so no key is dropped
   HvlH5PEditor.ts              editor subclass: ten-type filter, save order, package rules  H5P-002, SEC-003 (S2)
+  wholeSave.ts                 a save stores the activity with all its files, or nothing  H5P-004, H5P-006 (D-230)
+  saveLease.ts                 lets the last write confirm that the save still holds the activity  PROD-003 (D-230)
+  SaveNotStoredError.ts        the fault of a save that could not be stored whole     H5P-006, NFR-006 (D-230)
+  faultReason.ts               the one word for the log that says why                 NFR-006, DATA-009
   semantics/                   excluded editor choices, params walker, sub-content policy H5P-002, SEC-008 (S2, D-039)
     libraryReferences.ts           every `library` value Lumi would load            H5P-002, SEC-008 (S2)
     rightsOfUse.ts                 what the &quot;Rights of use&quot; dialog renders, anywhere SEC-008 (S2, D-039)
@@ -5372,6 +5445,7 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
     storedFilePieces.ts            reads a stored file in pieces, in one version only  H5P-004, NFR-002 (D-228)
     piecewiseStream.ts             a stream that fetches its next piece when asked   NFR-002 (D-228)
     StoredFileChangedError.ts      a file replaced or removed while it was read      H5P-004, NFR-006 (D-228)
+    newActivityRemoval.ts          removes a new activity whose first save failed    H5P-004, H5P-006 (D-230)
     s3Objects.ts                   safe object names, ranges, size-limited uploads   SEC-005
     storableText.ts                refuses text PostgreSQL cannot store (U+0000, lone surrogates)  PROD-012 (S2)
     PrismaContentUserDataStorage.ts IContentUserDataStorage                          H5P-005 (S2, D-028)
@@ -5539,6 +5613,14 @@ every piece must carry the first piece&#39;s version mark (ETag) and total size,
 <code>StoredFileChangedError</code>. The storage must answer a ranged read with status 206 and a <code>Content-Range</code>,
 give the same ETag for every part of one object, and refuse a ranged read of an object without bytes with
 status 416. Tests: <code>apps/server/test/h5p/storage/</code>.</li>
+<li><strong>Amended (D-230):</strong> a save stores the activity with all its files, or changes nothing (<code>wholeSave.ts</code>). Lumi&#39;s save
+writes the parameters first and reports success although a file could not be copied; here an existing activity&#39;s
+parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. When
+the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
+and the save is answered with an error, so the author saves again. A file that no longer exists when the save looks
+for it is no fault: the save goes through without it. An upload is kept for twelve hours
+(<code>UPLOAD_LIFETIME_MS</code>), as long as a login lasts at most; then <code>TemporaryFileCleanupJob</code> deletes it. Tests: the
+files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/h5p/uploadLifetime.test.ts</code>.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -7444,6 +7526,11 @@ pseudonyms are derived per platform registration (<a class="req-ref" href="#r-DA
 <li><strong>Verify:</strong> Unit test of redaction paths (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
 <li><strong>Amended (D-133, 2026-11-22):</strong> production does not start with <code>DEBUG</code> or <code>NODE_DEBUG</code> set, because their output
 goes around the logger; faults outside a request go through the logger too (<a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>).</li>
+<li><strong>Amended (D-229):</strong> an error is written by a fixed list of its fields, not by removing named ones: its class name,
+its identifiers and statuses (each a number or one short word), of a storage error also the storage&#39;s own number
+for the request, and the places in the program where it was raised. Its message is written only when this
+repository&#39;s code wrote it, never for a <code>TypeError</code>; something thrown that is no error is written as its kind.
+Tests: <code>apps/server/test/logging/</code>.</li>
 </ul>
 <h4 id="r-DATA-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-DATA-010">DATA-010</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Least-privilege access to infrastructure</span></h4>
 <p>Separate database roles are used for the app, for migrations and for read-only analytics. Production
@@ -21386,6 +21473,188 @@ one paused file alone did not show the fault before.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-229--step-109f-an-error-is-written-to-the-log-by-a-fixed-list-of-its-fields-never-with-the-names-it-carries-data-009-nfr-006" tabindex="-1">D-229 · Step 109f: an error is written to the log by a fixed list of its fields, never with the names it carries (DATA-009, NFR-006)</h3>
+<ul>
+<li><strong>Context:</strong> <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a> says that no log line holds personal data, and <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a> that a line never holds a name.
+The logger (<code>apps/server/src/logging/logger.ts</code>) redacted by the name of a field
+(<code>apps/server/src/logging/redactPersonalData.ts</code>): a key such as <code>email</code> or <code>token</code> was blanked, everything else
+was written. An error object carries what the package that made it chose to put there: every field of the
+storage&#39;s own answer, a path on the disk, the replacements of an H5P text, and a message that can quote any of
+them. An author chooses the names of their files, so such an error could bring a file name into the log. Only a
+database error was already reduced to its codes (<code>apps/server/src/logging/prismaErrorSummary.ts</code>).</li>
+<li><strong>Decision — a list of what is written, not of what is hidden.</strong> Wherever the logger meets an error (as <code>err</code>, in
+another field, inside another object, as an argument of the message, or as the message itself), it writes the
+summary of <code>apps/server/src/logging/errorSummary.ts</code> and nothing else of the error:<ul>
+<li><em>What kind of error it is:</em> its class name, and the fields in which programs keep a fixed identifier or a
+number: <code>code</code>, <code>syscall</code>, <code>errorId</code>, <code>errorCode</code>, <code>reason</code>, <code>status</code>, <code>statusCode</code>, and <code>address</code> and <code>port</code> of a
+service that did not answer. Each is written only when it is a number or one short word without blanks and
+slashes.</li>
+<li><em>What the storage said about the request:</em> the status (<code>httpStatusCode</code>), the number of attempts (<code>attempts</code>) and
+the storage&#39;s own number for the request (<code>storageRequestId</code>). With that number the operators of the storage find
+the object in their own log.</li>
+<li><em>Where it happened:</em> the lines of the stack that name a place in the program, without the message that stands
+above them. A stack that cannot be cut from its message with certainty is left out whole.</li>
+<li><em>The message only when this repository&#39;s code wrote it:</em> a plain error without added fields whose first stack
+line lies in this repository&#39;s code (<code>apps/server/src/logging/stackPlaces.ts</code>), and a short list of our own classes
+whose message tells operators what to do at a start that failed. A package also throws plain errors with a name in
+the text, so the class alone decides nothing. A place in <code>node_modules</code>, in Node itself, in code made from a text or
+in the middle of a wait (<code>at async …</code>) is not ours. A <code>TypeError</code> never keeps its message, because the engine
+writes it and can quote a value.</li>
+<li>A database error keeps its own summary.</li>
+<li>Something thrown that is no error is written as its kind only.</li>
+</ul>
+</li>
+<li><strong>Decision — the request&#39;s number on the error lines.</strong> The three places that write an <code>error</code> line for a request
+(<code>apps/server/src/http/h5pErrorHandler.ts</code>, <code>apps/server/src/http/pages/portalPages.ts</code>,
+<code>apps/server/src/http/lastResortError.ts</code>) add <code>requestId</code>, as the launch&#39;s error line already did
+(<code>apps/server/src/lti/http/ltiErrorLog.ts</code>). The runbook tells operators to follow one case by that number, and it
+gives back what the summary leaves out: the proxy&#39;s log has the address under the same number.</li>
+<li><strong>Decision — no error of ours made from another&#39;s words.</strong> Where the code turned a text it was thrown into an error of
+its own (<code>apps/server/src/h5p/storage/piecewiseStream.ts</code>, <code>apps/server/src/h5p/packageFileStream.ts</code>), the error now
+has fixed words and the text is its cause, which is not written. The two log lines of the PDF export
+(<code>apps/server/src/learningDesign/mappe/pdf/PdfRenderer.ts</code>) no longer repeat the browser driver&#39;s words: a browser that
+does not start is logged with the reason code of the check at the server&#39;s start, and a failed export with the error&#39;s summary.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>More names in the list of hidden keys.</em> A list of what is forbidden is wrong with the next field a package adds,
+and it cannot clean a message or a stack.</li>
+<li><em>Cleaning errors where the storage client is called.</em> It covers one of the sources only, and the code that reads
+an error&#39;s status would then read a changed error.</li>
+<li><em>Removing text that looks like a file name.</em> A name cannot be recognised by a pattern
+(<code>apps/server/src/logging/redactText.ts</code> says so).</li>
+<li><em>Changing each call that logs an error.</em> The next one would be forgotten.</li>
+<li><em>Leaving out every message.</em> The simplest rule, but operators would lose the few texts that tell them what to do.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>An error line no longer says which file or which folder, and no longer repeats the words of a package. The kind,
+the code, the status, the place in the program and the request&#39;s number remain.</li>
+<li>An error&#39;s <code>cause</code> is not written. An error of ours that ends a request because of another one therefore carries one
+word of it as <code>reason</code> (<code>apps/server/src/h5p/faultReason.ts</code>).</li>
+<li>The rule for messages looks at the first line of the stack. If the server were ever built into one file, the
+packages&#39; paths would disappear from it; the tests throw an error from inside a package to hold the rule.</li>
+<li>A new plain error of ours must keep author text out of its message, and a call must not copy <code>error.message</code> into
+another field; the logger cannot see either. Review holds that.</li>
+<li><code>docs/assurance/compared-with-h5p.md</code>, <code>docs/privacy/DATA-INVENTORY.md</code> and <code>docs/privacy/DPIA-INPUT.md</code> described
+redaction by key; they now describe the list.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/logging/errorSummary.test.ts</code> and the files its header names,
+<code>apps/server/test/http/errorRequestId.test.ts</code>, <code>apps/server/test/h5p/packageFileStream.test.ts</code>,
+<code>apps/server/test/h5p/storage/piecewiseStreamThrownText.test.ts</code> and
+<code>apps/server/test/learningDesign/mappe/pdfRendererLog.test.ts</code>.</li>
+</ul>
+<h3 id="decisions--d-230--step-109f-a-save-stores-the-activity-with-all-its-files-or-changes-nothing-an-upload-is-kept-as-long-as-a-login-h5p-004-h5p-006-prod-003-prod-013-sec-005-nfr-006" tabindex="-1">D-230 · Step 109f: a save stores the activity with all its files, or changes nothing; an upload is kept as long as a login (H5P-004, H5P-006, PROD-003, PROD-013, SEC-005, NFR-006)</h3>
+<ul>
+<li><strong>Context:</strong> when an author saves, Lumi&#39;s <code>ContentStorer.addOrUpdateContent</code> writes the activity&#39;s parameters
+first and copies the files afterwards: the uploads from the temporary storage and the files pasted from another
+activity. When a file cannot be copied it empties the reference to that file, goes on and answers the save as
+done. That is right for a file that no longer exists. It was also what happened when the file storage or the
+database failed for a moment: the author was told that the activity was saved, the file was missing, for an
+existing activity the clean-up after the save then removed the earlier file the new version no longer named, and
+Lumi&#39;s own report of it goes to a log this service does not keep. A failure that Lumi does pass on left the new
+parameters stored without the files they name. A confirmed change of an activity&#39;s structure removes the learners&#39;
+saved progress together with the first write of the parameters (D-093), so it did so for a save that then lost a
+file.</li>
+<li><strong>Decision — a save is one whole.</strong> <code>apps/server/src/h5p/wholeSave.ts</code> runs Lumi&#39;s save so that the parameters of
+an existing activity are written once, last, and only when every file is in place.<ul>
+<li><em>How, without changing Lumi.</em> Everything Lumi&#39;s save does passes through its two managers, for the activities&#39;
+files and for the uploads. Their methods are wrapped once, where the editor is built
+(<code>apps/server/src/h5p/H5pEditorFactory.ts</code>). Outside a save they do what they did; inside one, which an async
+context marks as the other parts of a save are marked (<code>apps/server/src/h5p/storage/contentCreations.ts</code>), the
+write of an existing activity&#39;s parameters is held back, the first fault is remembered and passed on, and every
+deletion waits.</li>
+<li><em>When every file is in place,</em> the parameters are written, together with the reset of the learners&#39; progress or
+the raised version when the save has one (D-093, D-137), and then the uploads that were copied are deleted. An
+upload that cannot be deleted is left to the clean-up job; the save is stored by then.</li>
+<li><em>When something failed,</em> nothing of the existing activity has changed: the files this save copied are removed, a
+new activity is removed whole, the uploads are still there, and the save is answered with an error, so the author
+keeps the form and saves again. The editor already has the text for it. A new activity is removed also when the file
+storage is what failed (<code>apps/server/src/h5p/storage/newActivityRemoval.ts</code>): its row alone, and only when no file
+belongs to it.</li>
+<li><em>When the last write itself fails,</em> the copied files stay, because the database may have stored the write before
+the answer was lost, and the stored version would then name them. When that write is refused by a rule of ours,
+nothing was stored, and they are removed.</li>
+<li><em>What is no fault.</em> A file that no longer exists when the save looks for it: trying again would not bring it back,
+so the save goes through without it, as before. A refusal of our own while the files are copied (the limit for all
+files of one activity, 413) is answered as that refusal.</li>
+<li><em>The fault in the log.</em> A save that stopped because one of its files could not be copied ends with
+<code>SaveNotStoredError</code> (<code>apps/server/src/h5p/SaveNotStoredError.ts</code>): fixed words and one word that says why, as a
+failed package download has (D-227); the error handler writes it as one <code>error</code> line. Any other fault of a save is
+logged as itself. A failed duplicate keeps its own error code, <code>hvl:duplicate-failed</code>, and now carries such a word
+too, because the log no longer writes an error&#39;s cause (D-229).</li>
+</ul>
+</li>
+<li><strong>Decision — the lease is confirmed once more</strong> (amends D-179). The parameters are now written after the files are
+copied, which can take a while, so the save confirms that it still holds the activity just before that write too. A
+lease that is no longer this save&#39;s is 409 <code>hvl:content-changed</code>: the parameters, the version and the learners&#39;
+progress are as they were. The files this save copied stay then, because another save of the same form may name them.</li>
+<li><strong>Decision — a structural save asks about the learners&#39; progress once more</strong> (amends D-093). A save that changes the
+structure asks its author before it resets what other people have saved. Learners now go on answering on the old
+version while the files are copied, so an unconfirmed save asks again just before the write
+(<code>apps/server/src/learningDesign/safeEditing/LearnerStateGate.ts</code>). When somebody has begun meanwhile, the answer is
+the same question, 409 <code>hvl:learner-state-reset-needed</code>, and nothing is changed.</li>
+<li><strong>Decision — an upload is kept for twelve hours.</strong> Lumi keeps an upload that is not yet saved for two hours. The time
+is now the longest a login lasts (<code>SESSION_ABSOLUTE_MS</code>, D-057), so that an upload does not run out while its author
+is still at work. The clean-up job deletes it then, and the temporary bucket&#39;s one-day rule stays the backstop.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Noting the faults in our storage classes.</em> Lumi&#39;s managers read the person&#39;s rights in the database before they
+call the storage, and a fault of that read would be missed.</li>
+<li><em>Looking for emptied references after the save.</em> The earlier version is overwritten by then.</li>
+<li><em>A database transaction around the save.</em> It would hold a connection of the database while files are copied, which
+<code>apps/server/src/content/ContentWriteLock.ts</code> avoids for the same reason.</li>
+<li><em>Our own version of the part of Lumi&#39;s save that copies files.</em> It would tie the service to Lumi&#39;s private code,
+and the parameters would still be written first.</li>
+<li><em>Refusing a save whose upload no longer exists.</em> The author could never get past it by trying again.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>A storage or database that fails now and then becomes visible: the author gets an error and the log a line, where
+before neither said anything. The runbook says so.</li>
+<li>A failure in the middle of a save that also hits the removal can leave something behind. An existing activity is
+whole then too: what can stay is a file no version names, or its bytes alone. Of a new activity a draft can stay that
+names files which are not there; its author can delete it.</li>
+<li>D-228 said that a file which changes while a save copies it is left out and the save is answered as done; such a
+save now changes nothing and is answered with an error. D-139&#39;s rule stays: a clean-up that fails after the save
+is stored never makes its answer an error.</li>
+<li>The wrapped methods are Lumi&#39;s. A new version of the library is tested with the same tests; <code>docs/handoff/lumi-path.md</code>
+lists them.</li>
+<li>An author can have more unsaved uploads waiting in the temporary storage than before. The limit on uploads per person,
+the clean-up job and the temporary bucket&#39;s one-day rule bound them, and only a signed-in author can upload.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/http/saveStorageFaults.int.test.ts</code> and the files the header of
+<code>apps/server/src/h5p/wholeSave.ts</code> names.</li>
+</ul>
+<h3 id="decisions--d-231--step-109f-one-persons-added-co-authors-are-counted-the-papers-ask-for-both-limits-at-the-proxy-and-the-step-gathers-small-repairs-with-the-full-gate-prod-007-doc-012-data-001" tabindex="-1">D-231 · Step 109f: one person&#39;s added co-authors are counted, the papers ask for both limits at the proxy, and the step gathers small repairs with the full gate (PROD-007, DOC-012, DATA-001)</h3>
+<ul>
+<li><strong>Context:</strong> an owner adds co-authors one at a time, and each addition puts the activity on another person&#39;s list.
+D-150 gave the route no limit of its own, because one request is small and an activity has at most 20 co-authors. A
+person can own many activities, though, so the number of other people&#39;s lists one person can reach in a short time
+had no bound. The papers ask HVL&#39;s IT for two limits at the reverse proxy (requests to login, launch and uploads, and
+open connections to the files&#39; address), but not in the same places.</li>
+<li><strong>Decision (amends D-150).</strong> One owner may add at most 120 co-authors in ten minutes, over all their activities:
+a team of five who share thirty activities. The next request is 429 <code>hvl:rate-limited</code> with <code>Retry-After</code>, counted
+as the studio&#39;s other limits are (<code>apps/server/src/learningDesign/http/studioRouteLimits.ts</code>, D-128). It is counted
+after the checks that the person owns the activity and may share it, so somebody who is refused is answered as
+before. The web app already shows the server&#39;s words.<ul>
+<li><em>No limit on removing a co-author,</em> because taking away access must always work.</li>
+<li><em>No limit on listing one&#39;s own activity in the bank,</em> because it reaches no other person&#39;s list.</li>
+</ul>
+</li>
+<li><strong>Decision — both limits in every paper that lists what the proxy does,</strong> with room for the many people who can
+share one campus address.</li>
+<li><strong>Decision — the pull request (D-160).</strong> A step with the full gate shares a pull request only with documents. The
+owner asked for the small repairs of D-229, D-230 and this entry to be gathered in one step with one check, so they
+share one, with a commit for each.</li>
+<li><strong>Rejected:</strong> counting before the checks (a stranger would be counted and answered differently); counting inside the
+transaction that adds the person (a call to Redis while a database row is locked).</li>
+<li><strong>Consequences:</strong> an owner who passes the limit waits up to ten minutes. The counter is a number under the owner&#39;s
+account ID (<code>docs/privacy/DATA-INVENTORY.md</code>).</li>
+<li><strong>Test:</strong> <code>apps/server/test/learningDesign/http/studioRouteLimits.int.test.ts</code>,
+<code>apps/server/test/learningDesign/http/studioRouteLimitNumbers.test.ts</code>,
+<code>apps/server/test/learningDesign/http/coAuthorAddsNotCounted.int.test.ts</code>,
+<code>packages/api-contract/test/collaborationSchemas.test.ts</code> and <code>apps/web/test/features/CoAuthorSection.test.tsx</code>.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -21445,7 +21714,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>ZD</td><td>A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a></td><td>✅ Done (2026-12-26; D-227; the full gate passed; merged as #95)</td></tr>
 <tr>
-<td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate passed; merged as #96)</td></tr>
+<tr>
+<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -21782,7 +22053,17 @@ whatever happened to the reader; a reader who left is no longer logged as a faul
 opened every file of the activity and of its content types ahead and left those that still waited open
 when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
 everything opened is closed whatever happened, and the package is sent like any other file.</li>
-<li><strong>Step 109e (D-228; in its pull request, the full gate):</strong> a reader who stayed without taking a large
+<li><strong>Step 109f (D-229, D-230 and D-231; in its pull request, the full gate):</strong> small server repairs the owner asked to
+gather in one step with one check.<ul>
+<li><em>A save</em> that met a fault in the file storage or the database was answered as done, without the file. It now stores the
+activity with all its files, or changes nothing and tells the author to try again; an unsaved upload is kept for
+twelve hours, as long as a login lasts at most.</li>
+<li><em>The log</em> writes an error by a fixed list of its fields, so a name an author gave a file cannot reach it; the error
+line of a request carries the request&#39;s number.</li>
+<li><em>Co-authors:</em> one owner can add at most 120 in ten minutes. The papers ask HVL&#39;s IT for both limits at the proxy.</li>
+</ul>
+</li>
+<li><strong>Step 109e (D-228; merged as #96, the full gate):</strong> a reader who stayed without taking a large
 uploaded file (a paused or preloaded video, a slow line) kept one of the server&#39;s connections to the file
 storage for as long as the page was open, and the server has a fixed number of them. A stored file is now
 fetched in pieces, each taken whole into memory, and the next piece only when the reader has room for it,
@@ -22913,7 +23194,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q16</td><td><del>The repository has no <code>main</code> branch, and CI (<code>.github/workflows/ci.yml</code>) runs only on pushes to <code>main</code> and on pull requests, so GitHub has never run the gate: every session&#39;s gate ran locally only. Create <code>main</code> from <code>ccr-07f63266-6cere5</code> or open a pull request, and decide what to do with the open Dependabot update branches (pins stay exact). <strong>Required before the pilot (owner, 2026-10-24).</strong></del> Resolved 2026-10-30 (D-101): GitHub CI runs on <code>main</code> and on pull requests. <code>main</code> is protected by a ruleset that requires a pull request and CI&#39;s «Session gate» check; that check passed on pull request #8 (run 41066236672, on <code>72e5516</code>), which was then merged (<code>47e235e</code>); Dependabot opens one grouped monthly pull request per ecosystem (S5 start). The push run on the merge (run 41075981429) was red: its end-to-end step failed in <code>appPlayEditor.e2e</code>, which pressed «Lagre» before the editor could save, a real slow-device fault. It is fixed in S6 step 0; GitHub&#39;s confirmation comes with that step&#39;s push</td><td>—</td><td>—</td></tr>
 <tr>
-<td>Q5</td><td>Hosting: HVL on-premises or Sikt, both in the EEA (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The container runtime must allow Playwright&#39;s seccomp profile and <code>CAP_SYS_CHROOT</code> for the PDF export&#39;s sandbox (OpenShift&#39;s <code>restricted-v2</code> allows neither), a DNS name and certificate for the files host (<code>files.&lt;host&gt;</code>, or a separate registrable domain), and a clamd with daily signatures (D-110&#39;s step-6 amendments)</td><td>HVL IT</td><td>S6</td></tr>
+<td>Q5</td><td>Hosting: HVL on-premises or Sikt, both in the EEA (<a class="req-ref" href="#r-DATA-004"><code>DATA-004</code></a>). The container runtime must allow Playwright&#39;s seccomp profile and <code>CAP_SYS_CHROOT</code> for the PDF export&#39;s sandbox (OpenShift&#39;s <code>restricted-v2</code> allows neither), a DNS name and certificate for the files host (<code>files.&lt;host&gt;</code>, or a separate registrable domain), and a clamd with daily signatures (D-110&#39;s step-6 amendments). At the reverse proxy, two limits for each client address, both with room for the many people who can share one campus address: requests to login, launch and uploads, and open connections to the files host (runbook section 9; D-231)</td><td>HVL IT</td><td>S6</td></tr>
 <tr>
 <td>Q6</td><td>Data protection officer confirms the legal basis and reviews DPIA input (<a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a>). <strong>Input complete 2026-11-05:</strong> <code>docs/privacy/DPIA-INPUT.md</code> (purposes, operations, data flows with a diagram, the Canvas key&#39;s <code>privacy_level</code> and custom fields, recipients, retention, rights, security measures, residuals R1–R46, and the DPO&#39;s questions in its §13). A short way in for a first meeting: <code>docs/privacy/dpo-first-meeting.md</code></td><td>HVL DPO</td><td>S6, pilot</td></tr>
 <tr>
@@ -32376,6 +32657,154 @@ $ npx vitest related --run &lt;piecewiseStream.ts, storedFilePieces.ts, StoredFi
                                                      201 files; 1162 tests: 1160 passed, 2 failed (the same two)
 $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
 $ npm run test:a11y                                  31 files passed; 726 tests passed (38 minutes)
+$ npm run a11y:report                                the report is unchanged</code></pre>
+</li>
+<li><p><strong>2026-12-28 · Step 109f (D-229, D-230, D-231; H5P-004, H5P-006, PROD-003, PROD-007, PROD-013, SEC-005, NFR-006,
+DATA-009, DOC-012): small server repairs in one step: a save that is stored whole or not at all, errors in the log
+without file names, and a limit on added co-authors.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #96 (step 109e):</strong> all ten checks passed on <code>a18d807</code>: «Session gate» with its five parts in
+CI run 52132956080, the image build and app-stack smoke test in Docker run 52132956185, and CodeQL with its two
+analyses (run 52132953777). It was merged on 2026-12-27 as <code>5e7d91b</code>. On <code>main</code> after that merge the CI run
+52138550544, the Docker run 52138550522 and CodeQL (52138549590) passed.</li>
+<li><strong>One pull request with several repairs.</strong> Our rule is that a step with the full gate shares its pull request only
+with documents (D-160). The owner asked for these repairs to be gathered in one step with one check, so they share
+one, with a commit for each (D-231).</li>
+<li><strong>The faults and the need.</strong><ul>
+<li><em>A save.</em> H5P&#39;s server library stores an activity&#39;s parameters first and copies its files afterwards. When a file
+could not be copied, because the file storage or the database failed for a moment, it emptied the reference and
+reported the save as done: the author was told that the activity was saved, the picture was missing, and the log
+said nothing. An existing activity also lost its earlier file, and a confirmed change of structure reset the
+learners&#39; progress for a save that had lost a file. An upload that waited more than two hours for its first save
+was cleaned away in the same silence.</li>
+<li><em>The log.</em> An error was written with every field the package that made it had put there, and only fields with
+certain names were blanked. An author chooses the names of their files, so such a name could reach the log.</li>
+<li><em>Co-authors.</em> Adding one had no limit of its own, although each puts an activity on another person&#39;s list.</li>
+<li><em>The papers</em> asked HVL&#39;s IT for two limits at the reverse proxy, but not in the same places.</li>
+</ul>
+</li>
+<li><strong>What changed.</strong><ul>
+<li><em>A save is one whole</em> (<code>apps/server/src/h5p/wholeSave.ts</code>). The methods Lumi&#39;s save calls are wrapped once: inside a
+save the write of an existing activity&#39;s parameters waits until every file is in place, the first fault is
+remembered, and every deletion waits. A fault leaves the stored activity, its files, its version and the learners&#39;
+progress as they were, removes a new activity whole, keeps the uploads, and is answered with the text the editor
+already had for it («Klarte ikkje å lagre. Prøv igjen.»: could not save, try again). Just before the write the
+save asks again whether it still holds the activity (<code>apps/server/src/h5p/saveLease.ts</code>) and, when the author has
+not confirmed a reset, whether somebody has begun on the activity meanwhile (<code>LearnerStateGate.ts</code>).</li>
+<li><em>An upload</em> that is not yet saved is kept for twelve hours, the longest a login lasts.</li>
+<li><em>An error in the log</em> is written by a fixed list (<code>apps/server/src/logging/errorSummary.ts</code>,
+<code>apps/server/src/logging/stackPlaces.ts</code>): what kind it is, its short codes, the storage&#39;s number for the request,
+and where in the program it happened. A message is kept only when this repository&#39;s code wrote it. The <code>error</code>
+lines of failed requests carry the request&#39;s number. Errors of ours that ended a request because of another one
+carry one word of it (<code>apps/server/src/h5p/faultReason.ts</code>), and the PDF export&#39;s lines no longer repeat the
+browser driver&#39;s words.</li>
+<li><em>Co-authors:</em> 120 added in ten minutes for each owner, counted after the checks of ownership and staff. Removing
+one has no limit.</li>
+<li><em>Two test improvements:</em> a page test counts the page&#39;s script tags and looks for event handlers and script links
+outside quoted text, and three upload tests listen on this machine&#39;s own address only.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> Each new test ran on the code as it was, and each part of the repair was then taken out in turn; an
+independent checker repeated both for every part.<ul>
+<li><em>The save, red on the code as it was:</em> for a new and for an existing activity, seven faults of the storage and the
+database, for the existing one on the first and on the second of two files
+(<code>apps/server/test/http/saveStorageFaults.int.test.ts</code>), and a pasted file whose look or reading fails
+(<code>saveStorageFaultsPaste.int.test.ts</code>). Each was answered 200 or 201 without its file; the tests then send the same
+save again and find it whole. A last write whose answer was lost left a stored version without its file, and a
+reset of progress went with a save that had lost one (<code>saveLastWrite.int.test.ts</code>). A lease lost while the files
+were copied was not noticed before the write
+(<code>apps/server/test/content/saveLeaseWhileCopying.int.test.ts</code>), and an upload was gone after two hours
+(<code>apps/server/test/h5p/uploadLifetime.test.ts</code>). Two older files stated the old behaviour and changed with it
+(<code>largeFileSaves.int.test.ts</code>, <code>safeEditingFailures.int.test.ts</code>). The question about a learner who begins while
+the files are copied was red on the first build of the repair
+(<code>apps/server/test/http/saveWhileLearnersAnswer.int.test.ts</code>).</li>
+<li><em>The log, red on the code as it was:</em> real errors of the storage&#39;s client, the disk, H5P&#39;s library, the database
+and the browser driver, each with a name in it; the tests compare the exact list of what is written
+(<code>apps/server/test/logging/errorSummary*.test.ts</code>), because a search for the name alone misses one kind.</li>
+<li><em>Co-authors, red on the code as it was:</em> the request after the last allowed one is refused with a waiting time, a
+refused person is not counted, and removing goes on (<code>studioRouteLimits.int.test.ts</code>).</li>
+<li><em>Guards, green before and after:</em> an upload that no longer exists, a refusal while files are copied, copies,
+pasted and imported activities and patterns; that the web app shows the server&#39;s words about the limit.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> Each part had an independent checker; then a code review, a security review and a reader of the papers
+read the whole; then an independent second reader got the approved plan and the repository, and another helper read the
+corrections.<ul>
+<li><em>Corrected in the code after them:</em> text written by our own code was dropped from the log for functions without a
+name, as the server&#39;s start command writes them; two streams and the PDF export made an error or a log line of
+another program&#39;s words; the learners&#39; progress stored while a changed structure was being saved was reset without
+the author being asked (the question is now asked once more); a failed copy no longer said why.</li>
+<li><em>Corrected in the tests:</em> a pasted file that is listed but gone from the storage; the first of two faults; a refusal
+told from a fault by its status; the limit&#39;s number; a counter that cannot be written.</li>
+<li><em>Corrected after the second read:</em> a test for the removal of a new activity when neither the storage nor the
+database answers; what the headers of the save&#39;s steps and of two support files say; this entry&#39;s words about
+which tests were red and why.</li>
+<li><em>Corrected in the papers:</em> what kinds of fault <code>SaveNotStoredError</code> stands for; which uploads the clean-up job
+deletes; which lines carry the request&#39;s number; what to compare in Lumi&#39;s save before version 11.</li>
+<li><em>Two differences from the approved plan:</em> it meant to leave the limits of the new save out of public text. D-230
+states them, because a decision that says «whole or not at all» without its exceptions would be untrue. The second
+question about the learners&#39; progress was not in the plan; the checker of the build found that it was needed.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> <code>apps/server/test/h5p/editorFailedSave.browser.int.test.ts</code> is new: in the real
+editor, a save that fails keeps the form and says so, and a second press on «Lagre» stores it with its picture. It
+passed as written, with every answer 1.5 s late, and with every processor busy.</li>
+<li><strong>Documents.</strong> D-229, D-230 and D-231 (written first, then corrected where the code is more exact than their first
+words); amendments in spec 00 (PROD-003, PROD-007, PROD-013, NFR-006), spec 01 (H5P-004 and its module map) and spec
+05 (DATA-009); the runbook (what an error line holds, a save that was not stored, the proxy&#39;s two limits); the
+comparison with H5P (rows 13 and 16, and a new row 18); the threat model, the risk analysis, the architecture page, the
+human-review and test-environment pages; the data inventory and the DPIA input (no new residual); the Docker page,
+the hand-off index, the meeting brief, the upgrade page, the Lumi issue list and the server README; Q5 in this file;
+this entry, the status rows and «Planned next» (step 109e is merged). No text for users changes and no page looks
+different.</li>
+<li><strong>The check: the full gate&#39;s local half (D-216).</strong> The whole server suite, the whole end-to-end suite and the Docker
+smoke test are GitHub&#39;s: the step changes none of the test support every server test starts from (its new support
+files are used by the new test files; <code>packageDownloads.ts</code> and <code>requestLogLines.ts</code> read the log&#39;s new form) and
+nothing in the image. Any part of the server can write an error to the log, so every folder of the server project ran
+here, except the browser tests of code the step does not change.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 115, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     22 models, 183 fields; the DPIA input and the DPO's brief agree
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+$ npm run libraries:check                            exit 0
+$ npm run docs:api                                   exit 0 (at first 4: a type in `saveLease.ts` was not exported;
+                                                     it is now written out where it is used)
+$ npm run pointers:fix                               every pointer points at its recorded text
+$ npm run doc:history-allowance                      the allowance list is at today's counts
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     405 files passed; 3794 tests passed
+$ npx vitest run apps/server/test/{http,h5p,content,logging,server,infra,lti,learningDesign}
+    --exclude '**/*.browser.int.test.ts'
+                                                     473 files; 25773 tests: 25771 passed, 2 failed (both in
+                                                     test/server/main.smoke.test.ts: this machine's `.env` has
+                                                     WEB_APP=dev, as step 107's entry records)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed (GitHub's setting)
+$ npx vitest run &lt;the files of the server's other folders, without browser tests&gt;
+                                                     234 files; 2310 tests: 2304 passed, 6 skipped (they need a
+                                                     real clamd, which GitHub's run has)
+$ npx vitest run &lt;the browser tests of the editor, saving, packages, copies, patterns and the PDF export&gt;
+                                                     32 files passed; 141 tests passed
+$ npx vitest run &lt;the files the last corrections touch&gt;
+                                                     24 files passed; 3636 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (33 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
 </ul>

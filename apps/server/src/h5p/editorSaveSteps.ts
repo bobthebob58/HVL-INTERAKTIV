@@ -11,19 +11,25 @@
  *     version references → sub-content policy, which ends by fitting the parameters to their semantics (D-039,
  *     D-123) → saved-file-path guard (D-092) → the limit for one activity's files (D-139) → learner-state check
  *     (D-093).
- *     Any refusal is thrown here, so a refused save changes neither the parameters, nor the files, nor the state.
- *   - Lumi's write runs through `write`: a structural edit's learner-state reset (state rows deleted, version
- *     raised) commits in the same transaction as Lumi's first parameter write (./storage/learnerStateResetWrite.ts),
- *     so no later failure leaves the new structure with the old state. A save that changes an answer key keeps
- *     the state, and its version raise commits with that write too (./storage/contentVersionRaiseWrite.ts, D-137).
+ *     A refusal here changes neither the parameters, nor the files, nor the state.
+ *   - An unconfirmed structural edit is asked about once more inside `write`, just before the parameters are written; a
+ *     refusal then removes the files that were copied.
+ *   - Lumi's write runs through `write`, which stores the activity with all its files or changes nothing
+ *     (./wholeSave.ts, D-230): an existing activity's parameters are written once, after its files.
+ *   - A structural edit's learner-state reset (state rows deleted, version raised) commits in the same transaction as
+ *     that one write (./storage/learnerStateResetWrite.ts), so a save that fails keeps the old structure with the old
+ *     state. A save that changes an answer key keeps the state, and its version raise commits with that write too
+ *     (./storage/contentVersionRaiseWrite.ts, D-137).
  *   - After Lumi's write, the dropped files are deleted as the author (./contentFileCleanup.ts); a new activity has
  *     none. The save is stored by then: a clean-up that fails is reported to `onCleanupFailed` and never turns the
  *     stored save into an error answer (D-139).
- * Collaborators: ./HvlH5PEditor.ts, ./saveAdmission.ts, ./contentFileCleanup.ts, ./semantics/SubContentPolicy.ts,
- *   ./savedFilePathGuard.ts, ./activityFileBudget.ts, ../learningDesign/safeEditing/LearnerStateGate.ts.
+ * Collaborators: ./HvlH5PEditor.ts, ./wholeSave.ts, ./saveAdmission.ts, ./contentFileCleanup.ts,
+ *   ./semantics/SubContentPolicy.ts, ./savedFilePathGuard.ts, ./activityFileBudget.ts,
+ *   ../learningDesign/safeEditing/LearnerStateGate.ts.
  * Tests: apps/server/test/h5p/HvlH5PEditor.test.ts, apps/server/test/h5p/savedFilePathGuard.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
- *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts
+ *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts,
+ *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts
  */
 import type {
   ContentParameters,
@@ -47,6 +53,7 @@ import { SavedFilePathGuard } from './savedFilePathGuard.js';
 import type { ContentAccessRepository } from './permissions/ContentAccessRepository.js';
 import { admitSave } from './saveAdmission.js';
 import { SubContentPolicy } from './semantics/SubContentPolicy.js';
+import { saveAsWhole } from './wholeSave.js';
 
 /** What the save steps read besides Lumi's managers. */
 export interface SaveStepPolicy {
@@ -59,6 +66,8 @@ export interface SaveStepPolicy {
   readonly onParamsFitted?: (changed: number) => void;
   /** Told the kind of failure when the clean-up after a stored save fails; the save's answer stays (D-139). */
   readonly onCleanupFailed?: (kind: string) => void;
+  /** Removes an activity whose first save failed (./storage/newActivityRemoval.ts, D-230). */
+  readonly removeNewActivity: (contentId: string) => Promise<void>;
   /** The limit for one activity's files; D-139's when left out. */
   readonly fileLimits?: ActivityFileLimits;
 }
@@ -139,14 +148,18 @@ export class EditorSaveSteps {
   }
 
   /**
-   * Runs Lumi's write; a structural save's learner-state reset, or an answer-key save's version raise, commits
-   * with its first parameter write (D-093, D-137).
+   * Runs Lumi's write so that it stores all of the activity or nothing (D-230); a structural save's learner-state
+   * reset, or an answer-key save's version raise, commits with its one write of the parameters (D-093, D-137).
    * @param checked - From `beforeWrite`.
    * @param lumiSave - Lumi's save of the parameters and files.
    * @returns What `lumiSave` returned.
+   * @throws as `saveAsWhole` (./wholeSave.ts); nothing is changed then.
    */
   write<T>(checked: CheckedSave, lumiSave: () => Promise<T>): Promise<T> {
-    return this.learnerState.runSave(checked.learnerState, lumiSave);
+    // WHY: inside `runSave`, whose marks the one write of the parameters claims.
+    return this.learnerState.runSave(checked.learnerState, () =>
+      saveAsWhole(this.policy.removeNewActivity, lumiSave, checked.learnerState.askAgain),
+    );
   }
 
   /**

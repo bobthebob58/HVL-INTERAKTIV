@@ -13,10 +13,11 @@
  * Invariants:
  *   - The content-type list holds only installed members of the ten (all four Lumi paths that return it).
  *   - Save order (./editorSaveSteps.ts): permission and main library → stored files → sub-content policy →
- *     saved-file-path guard → learner-state check (409 for an unconfirmed structural edit while others have
- *     state) → Lumi's save, whose first parameter write also resets the state and raises the version of a
- *     structural edit in one transaction (D-093) → delete dropped files as the author. Both save methods take
- *     the author's `SaveChoice`; any other save keeps every state row, and a changed answer key raises the version.
+ *     saved-file-path guard → learner-state check (409 for an unconfirmed structural edit while others have state) →
+ *     Lumi's save, stored whole or not at all (./wholeSave.ts, D-230), whose one write also resets the state and
+ *     raises the version of a structural edit in one transaction (D-093) → delete dropped files as the author. Both
+ *     save methods take the author's `SaveChoice`; any other save keeps every state row, and a changed answer key
+ *     raises the version.
  *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
  *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
  *     and content its semantics can read (400, D-124); admins: the build-secret scan (400), the audit; then Lumi's.

@@ -116,6 +116,8 @@ For a first test it is stage 1 of the request to HVL IT. The full request, with 
 - **A reverse proxy** whose access log leaves out the query string, because the ltik (the token the server gives a
   browser for one Canvas launch) and the CSRF token (which guards against cross-site request forgery) travel in the
   query on some launch and H5P addresses. It must not cache responses that set cookies (Evaluator Guide §6, item 9).
+  For each client address it limits the requests to login, launch and uploads, and the connections held open to the
+  files host, with room for the many people who can share one campus address.
 - **PostgreSQL 16** with three database roles, **Redis 7** over TLS and **S3-compatible storage** with two buckets,
   all in the European Economic Area (EEA).
 - **A clamd** (virus scanner) with daily signatures and the two alert settings the server checks for.

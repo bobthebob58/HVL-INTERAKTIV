@@ -28,7 +28,7 @@
  * Collaborators: ../../http/api/studioRouter.ts (mounts it), ./studioRouteDeps.ts, ./studioPrincipal.ts,
  *   ../collaboration/PeopleDirectory.ts, ../collaboration/coAuthorRequests.ts, ../collaboration/contentBank.ts,
  *   ../collaboration/bankEntries.ts, ../collaboration/ContentDuplicator.ts, ../../auth/principalToH5pActor.ts,
- *   ../../http/api/apiBodies.ts, @hvl-interaktiv/api-contract.
+ *   ../../http/api/apiBodies.ts, ../../http/h5pRouteLimits.ts, ./studioRouteLimits.ts, @hvl-interaktiv/api-contract.
  * Tests: apps/server/test/learningDesign/collaboration/peopleSearch.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/peopleSearchPrivacy.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/coAuthorRoutes.int.test.ts,
@@ -37,6 +37,7 @@
  *   apps/server/test/learningDesign/collaboration/bankList.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/duplicateRoute.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/copyRateLimit.int.test.ts,
+ *   apps/server/test/learningDesign/http/studioRouteLimits.int.test.ts (the limit on adding co-authors),
  *   apps/server/test/learningDesign/collaboration/collaborationSession.int.test.ts (CSRF and a real ltik),
  *   apps/server/test/http/api/studioRouter.test.ts, apps/server/test/http/api/apiDocs.int.test.ts
  */
@@ -50,6 +51,7 @@ import type { Principal } from '../../auth/Principal.js';
 import { principalToH5pActor } from '../../auth/principalToH5pActor.js';
 import { apiJson, parseBody } from '../../http/api/apiBodies.js';
 import { authError } from '../../http/authErrors.js';
+import { refuseWhenLimited } from '../../http/h5pRouteLimits.js';
 import { HttpError } from '../../http/HttpError.js';
 import { learningDesignError } from '../../http/learningDesignErrors.js';
 import { pathParam } from '../../http/routeParams.js';
@@ -88,8 +90,8 @@ const peopleQueryOf = (req: Request): string => parseBody(peopleQuerySchema, { .
 
 /**
  * Builds the collaboration routes.
- * @param deps - The studio's route inputs; this area uses `studio.peopleDirectory`, `studio.duplicator`, `db`,
- *   `access` and `clock`.
+ * @param deps - The studio's route inputs; this area uses `studio.peopleDirectory`, `studio.duplicator`,
+ *   `studio.limits.coAuthorAdds`, `db`, `access` and `clock`.
  * @returns A router to mount at the root of the studio router.
  * @spec PROD-007
  */
@@ -120,7 +122,11 @@ export function collaborationRoutes(deps: StudioRouteDeps): Router {
   // WHY: the body is one user ID.
   router.post(COAUTHORS_PATH, apiJson('1kb'), async (req, res) => {
     const principal = requirePortalAuthor(res);
-    res.json(await addCoAuthorRequest(requests(), principal, pathParam(req, 'contentId'), req.body));
+    // SECURITY: an add puts the activity on another person's list, so one owner's adds are limited (D-231).
+    const countAdd = async (ownerUserId: string) =>
+      refuseWhenLimited(await deps.studio.limits.coAuthorAdds.take(ownerUserId), res);
+    const adding = { ...requests(), countAdd };
+    res.json(await addCoAuthorRequest(adding, principal, pathParam(req, 'contentId'), req.body));
   });
 
   router.delete(`${COAUTHORS_PATH}/:userId`, async (req, res) => {

@@ -9,6 +9,7 @@
  * Invariants:
  *   - `coreApiVersion` is 1.28; both Hub endpoints are on hub-api.h5p.org (F1/F2 workarounds below).
  *   - `maxFileSize` 50 MB, `maxTotalSize` 200 MB, narrowed `contentWhitelist` (SEC-002 list).
+ *   - An upload that is not saved yet is kept for as long as a login lasts at most, not Lumi's two hours (D-230).
  *   - `libraryWhitelist` adds web fonts for library folders only; content files never accept fonts or scripts.
  *   - Usage statistics and the H5P Content Hub (sharing to h5p.com) are off: no learner or author data
  *     leaves HVL without a decision. Finished data is off and state is saved every 5 s (D-037).
@@ -17,7 +18,7 @@
  *   - Only the settings in `STORAGE_LOADABLE_SETTINGS` keep a stored value; URLs, library config,
  *     customisation, add-ons, proxy and allowlists always come from Lumi's defaults or from this file.
  * Collaborators: ./h5pServerInit.ts, ./storage/RedisKeyValueStorage.ts, ../config/env.ts.
- * Tests: apps/server/test/h5p/H5pConfigFactory.test.ts
+ * Tests: apps/server/test/h5p/H5pConfigFactory.test.ts, apps/server/test/h5p/uploadLifetime.test.ts
  */
 import { createHash } from 'node:crypto';
 import { H5PConfig, type IKeyValueStorage } from '@lumieducation/h5p-server';
@@ -53,6 +54,12 @@ export const CONTENT_WHITELIST =
  * their icons as `svg`, which this list therefore names itself: only admins install libraries (SEC-003).
  */
 export const LIBRARY_WHITELIST = 'js css svg eot ttf woff woff2 otf';
+/**
+ * How long an upload that is not saved yet is kept: twelve hours, the longest a login lasts (`SESSION_ABSOLUTE_MS`,
+ * D-057), so an upload does not run out while its author is still at work. Lumi's own two hours are shorter than that.
+ * The clean-up job deletes it then (D-230).
+ */
+export const UPLOAD_LIFETIME_MS = 12 * 60 * 60 * 1000;
 /** How often the player saves learner state, in milliseconds (`H5P-005`: the H5P default of 5 s). */
 export const CONTENT_USER_STATE_SAVE_INTERVAL_MS = 5000;
 /** The new Hub rejects a `local_id` longer than this (finding F1). */
@@ -114,6 +121,7 @@ export function applyEnforcedSettings(config: H5PConfig, options: H5pConfigOptio
   config.hubRegistrationEndpoint = HUB_REGISTRATION_ENDPOINT;
   config.maxFileSize = MAX_FILE_SIZE;
   config.maxTotalSize = MAX_TOTAL_SIZE;
+  config.temporaryFileLifetime = UPLOAD_LIFETIME_MS;
   config.contentWhitelist = CONTENT_WHITELIST;
   // SECURITY: fonts and scripts are accepted only inside library folders, which only admins install (D-004).
   //           Content files keep the narrowed SEC-002 list, because Lumi checks `content/` against it alone.

@@ -7,7 +7,7 @@
  *      author, and never copy learner data. Lumi copies files only through its paste-source form and fails quietly
  *      (D-092), so this class decides the permission first, prepares the paths, saves through the editor,
  *      copies what Lumi will not, checks the stored result and removes anything half-made.
- * Spec: PROD-007, PROD-013, DATA-007
+ * Spec: PROD-007, PROD-013, DATA-007, NFR-006
  * Invariants:
  *   - `duplicateRules` is decided before anything is read: unknown or invisible is 404 `hvl:activity-unavailable`
  *     (D-066), visible but not copyable is 403 `hvl:duplicate-not-allowed`. An allowed copy then counts against the
@@ -16,15 +16,17 @@
  *     with the source's h5p.json (its `defaultLanguage` and `language` included), so every editor check runs; the
  *     editor's saved-file-path guard admits the paths because the same rule allowed them. «Lagre som ny versjon» may
  *     name the editor's minor version of that library instead (./copyLibraryChoice.ts; D-093).
- *   - Any failure after the editor created a row removes every row it created (with its files), and answers 500
- *     `hvl:duplicate-failed` with the cause attached; a refusal (4xx) raised before any row was written is passed on.
+ *   - A failure leaves no copy: the editor's save removes a copy it could not store (../../h5p/wholeSave.ts); one that
+ *     was stored, or that the save could not remove, is removed here with its files. The answer is 500
+ *     `hvl:duplicate-failed`, with one word for the log that says why (NFR-006); a refusal (4xx) of a save that left
+ *     no copy is passed on.
  *   - The copy is a private draft owned by the person; learner data, placements, acknowledgements, co-authors, the
  *     bank listing and the published status never travel (./copyRecords.ts).
  * Collaborators: ./duplicateRules.ts, ./copySource.ts, ./copyLibraryChoice.ts, ./pasteSourceRewrite.ts,
  *   ./ownFileCopies.ts, ./copyVerification.ts, ./copyRecords.ts, ../../h5p/HvlH5PEditor.ts,
- *   ../../h5p/storage/contentCreations.ts,
- *   ../../http/learningDesignErrors.ts, ../../http/h5pErrorResponse.ts (what counts as a refusal); called by
- *   ../http/collaborationRoutes.ts («Lag ein kopi») and ../../http/routes/contentRoutes.ts («Lagre som ny versjon»).
+ *   ../../h5p/storage/contentCreations.ts, ../../h5p/faultReason.ts, ../../http/learningDesignErrors.ts,
+ *   ../../http/h5pErrorResponse.ts (what counts as a refusal); called by ../http/collaborationRoutes.ts and
+ *   ../../http/routes/contentRoutes.ts.
  * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorData.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorFailures.int.test.ts,
@@ -38,6 +40,7 @@ import {
   type IContentMetadata,
   type IUser,
 } from '@lumieducation/h5p-server';
+import { reasonOf } from '../../h5p/faultReason.js';
 import type { HvlH5PEditor } from '../../h5p/HvlH5PEditor.js';
 import { asAccountUser, type HvlH5pActor } from '../../h5p/HvlH5pUser.js';
 import type { ContentAccessRepository } from '../../h5p/permissions/ContentAccessRepository.js';
@@ -111,7 +114,7 @@ export class ContentDuplicator {
    * @param actor - The person copying; the copy is theirs.
    * @returns The new activity and the route that allowed it.
    * @throws HttpError 404 `hvl:activity-unavailable`, 403 `hvl:duplicate-not-allowed`, 500 `hvl:duplicate-failed`;
-   *   an editor refusal (4xx H5pError) raised before anything was written.
+   *   an editor refusal (4xx) that left nothing behind.
    * @spec PROD-007
    */
   async duplicate(sourceId: string, actor: HvlH5pActor): Promise<DuplicateResult> {
@@ -168,26 +171,22 @@ export class ContentDuplicator {
     const created: string[] = [];
     try {
       const source = await readCopySource(editor.contentManager, sourceId, user);
-      const content = contentOf(source);
-      const { library, ubername } = await chooseCopyLibrary(
-        source,
-        content.editorLibrary,
-        editor.libraryManager,
-      );
-      const { params, metadata } = content;
+      const { params, metadata, editorLibrary } = contentOf(source);
+      const { library, ubername } = await chooseCopyLibrary(source, editorLibrary, editor.libraryManager);
       const plan = await planCopy(this.scanner, { params, library, sourceId, sourceFiles: source.files });
       const copyId = await trackContentCreations(created, () =>
         editor.saveOrUpdateContent(undefined, plan.params, metadata, ubername, user),
       );
       await copyOwnFiles(tools, { sourceId, copyId, library, names: plan.ownCopies, user });
       const defect = await findCopyDefect(tools, { copyId, library, user }, plan);
-      if (defect) throw new Error(`the saved copy is incomplete: ${defect}`);
+      if (defect) throw Object.assign(new Error('the saved copy is incomplete'), { code: defect });
       await recordCopy(db, { ...admitted, copyId, kind });
       return { contentId: copyId, via };
     } catch (error) {
       await this.discard(created);
       if (created.length === 0 && isRefusal(error)) throw error;
-      throw Object.assign(learningDesignError('hvl:duplicate-failed'), { cause: error });
+      const why = { cause: error, reason: reasonOf(error) };
+      throw Object.assign(learningDesignError('hvl:duplicate-failed'), why);
     }
   }
 

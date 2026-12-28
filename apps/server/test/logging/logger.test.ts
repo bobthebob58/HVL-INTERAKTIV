@@ -104,7 +104,8 @@ describe('[NFR-006] structured logger output', () => {
     }
     const first = JSON.parse(lines[0] ?? '{}');
     expect(first).toMatchObject({ level: 'info', service: 'hvl-interaktiv-server', route: '/play' });
-    expect(JSON.parse(lines[1] ?? '{}').err).toMatchObject({ type: 'Error', email: REDACTED });
+    // Assert: the error has a field added, so neither that field nor its message is written (D-229)
+    expect(Object.keys(JSON.parse(lines[1] ?? '{}').err).sort()).toEqual(['stack', 'type']);
   });
 });
 

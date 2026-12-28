@@ -12,8 +12,9 @@
  *   - The save gets a copy of the parameters, the title, `license: 'U'`, and `defaultLanguage` and `language` set
  *     to the chosen language (D-084); the activity is a private draft of the person creating it.
  *   - The metadata row holds the phase, the pattern ID, the normalised course code (D-087) and the pattern's
- *     student minutes. If saving or writing it fails, every activity row the save created is removed (with its
- *     files), and the failure is passed on.
+ *     student minutes. If saving or writing it fails, no activity is left: the editor's save removes one it
+ *     could not store (../../h5p/wholeSave.ts), and one that was stored is removed here with its files. The failure is
+ *     passed on.
  *   - Availability is decided per request from the installed libraries (an admin may install one meanwhile). A
  *     skeleton that cannot be built for another reason is unavailable too, and logged once (./patternBuildFailures.ts,
  *     D-085): `availability` never rejects for a build, so one bad library cannot fail a page.

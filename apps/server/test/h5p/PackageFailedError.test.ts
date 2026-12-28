@@ -7,6 +7,7 @@
 import { H5pError } from '@lumieducation/h5p-server';
 import { describe, expect, it } from 'vitest';
 import { PackageFailedError } from '../../src/h5p/PackageFailedError.js';
+import { SaveNotStoredError } from '../../src/h5p/SaveNotStoredError.js';
 import { capturedLogger } from '../support/capturedLogger.js';
 
 const FILE = 'images/Kari Nordmann.png';
@@ -18,6 +19,8 @@ describe('PackageFailedError', () => {
     ['an error ID with a namespace', withFields({ errorId: 'hvl:unsafe-file-path' }), 'hvl:unsafe-file-path'],
     ['a system error', withFields({ code: 'ECONNRESET', path: FILE }), 'ECONNRESET'],
     ['a storage client’s error', withFields({ name: 'NoSuchKey', Key: FILE }), 'NoSuchKey'],
+    ['an error of ours that has a reason', new SaveNotStoredError(withFields({ code: 'P1001' })), 'P1001'],
+    ['a code beside a reason', withFields({ code: 'ENOENT', reason: 'other' }), 'ENOENT'],
     ['an error ID that is free text', withFields({ errorId: `no ${FILE}`, code: 'ENOENT' }), 'ENOENT'],
     ['fields without a short word', withFields({ code: 404, name: FILE }), 'unknown'],
     ['a field that is too long', withFields({ name: 'x'.repeat(65) }), 'unknown'],

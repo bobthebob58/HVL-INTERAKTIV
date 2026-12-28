@@ -22,19 +22,21 @@
  *     add acknowledgements (that is the publish request's job).
  *   - The caller checks Edit permission first and calls `save` only for someone who may edit, so the findings, and
  *     the lock, reach only them.
- *   - The lease is renewed while the save runs and confirmed after the gate, just before the editor writes; a lease
- *     no longer this save's is 409 `hvl:content-changed` and nothing is written (D-179, which narrows D-074's
- *     residual risk). The saved form repeats the editor's cleaning steps; ./savedForm.ts says how a new step is
- *     caught.
- * Collaborators: ./savedForm.ts, ./ContentWriteLock.ts, ./storedContent.ts, ./acknowledgementCoverage.ts,
- *   ./PublishBlockedError.ts, ../http/routes/contentRoutes.ts, ../server/createApp.ts.
+ *   - The lease is renewed while the save runs and confirmed twice: after the gate, before the editor's save starts,
+ *     and again once the files are copied, just before the parameters are written; for that the lease travels with
+ *     the save (../h5p/saveLease.ts, D-230). A lease no longer this save's is 409 `hvl:content-changed` and the
+ *     activity is as it was (D-179, which narrows D-074's residual risk). The saved form repeats the editor's
+ *     cleaning steps; ./savedForm.ts says how a new step is caught.
+ * Collaborators: ../h5p/saveLease.ts, ./savedForm.ts, ./ContentWriteLock.ts, ./storedContent.ts,
+ *   ./acknowledgementCoverage.ts, ./PublishBlockedError.ts, ../http/routes/contentRoutes.ts, ../server/createApp.ts.
  * Tests: apps/server/test/content/publishedSave.int.test.ts, apps/server/test/content/saveRace.int.test.ts,
  *   apps/server/test/content/publishedSaveIdentity.int.test.ts,
  *   apps/server/test/content/publishedSaveRealTypes.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
- *   apps/server/test/content/lostWriteLease.int.test.ts
+ *   apps/server/test/content/lostWriteLease.int.test.ts, apps/server/test/content/saveLeaseWhileCopying.int.test.ts
  */
 import { isContentUuid } from '../h5p/contentIds.js';
+import { withSaveLease } from '../h5p/saveLease.js';
 import { authError } from '../http/authErrors.js';
 import type { Locale } from '../i18n/translate.js';
 import type { ValidationMetadata } from '../validation/types.js';
@@ -60,7 +62,7 @@ export interface ContentSaveGate {
    * @returns The saved activity's ID.
    * @throws PublishBlockedError (409 `hvl:published-save-blocked`) with the findings; HttpError 409
    *   `hvl:content-changed` when another save or a publish holds the activity for longer than the lock's wait, or
-   *   when the lease is no longer this save's at its confirmation (D-179); Redis's error at that confirmation.
+   *   when the lease is no longer this save's at a confirmation (D-179); Redis's error at a confirmation.
    */
   save(contentId: string, submitted: SubmittedSave, write: () => Promise<string>): Promise<string>;
 }
@@ -86,7 +88,7 @@ export class PublishedSaveGate implements ContentSaveGate {
       await this.check(id, submitted);
       // SECURITY: the lease must still be this save's, or a publish or another save may hold the activity (D-179).
       await lease.confirm();
-      return write();
+      return withSaveLease(() => lease.confirm(), write);
     });
   }
 

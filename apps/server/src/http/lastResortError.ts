@@ -8,16 +8,17 @@
  * Spec: NFR-006, DATA-009, AUTH-003
  * Invariants:
  *   - Before the answer has begun: the friendly error page (./pages/portalPages.ts), which logs through the logger.
- *   - After the answer has begun: one `error` line through the logger, with the method and the route pattern only,
- *     and the connection is closed; a second answer is never written.
+ *   - After the answer has begun: one `error` line through the logger, with the method, the route pattern and the
+ *     request's ID, and the connection is closed; a second answer is never written.
  *   - `next` is never called: nothing reaches Express's final handler.
  * Collaborators: ../server/createApp.ts (mounts it last), ./pages/portalPages.ts, ./h5pErrorHandler.ts (the same
- *   rule for `/api` and `/h5p`).
- * Tests: apps/server/test/http/lastResortError.test.ts
+ *   rule for `/api` and `/h5p`), ./requestLog.ts (the ID).
+ * Tests: apps/server/test/http/lastResortError.test.ts, apps/server/test/http/errorRequestId.test.ts
  */
 import type { ErrorRequestHandler } from 'express';
 import type { Logger } from 'pino';
 import { sendPortalError } from './pages/portalPages.js';
+import { requestIdField } from './requestLog.js';
 
 /**
  * Creates the app's last error handler.
@@ -32,7 +33,7 @@ export function lastResortErrorHandler(logger: Logger): ErrorRequestHandler {
     }
     // PRIVACY: the route pattern, never the address: an address can hold a token (NFR-006).
     logger.error(
-      { err: error, route: req.route?.path, method: req.method },
+      { err: error, route: req.route?.path, method: req.method, ...requestIdField(res) },
       'request failed after its answer began',
     );
     // WHY: part of an answer is already out; closing the connection tells the client it is incomplete.

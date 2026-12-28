@@ -14,7 +14,8 @@
  *     counts exactly the files the saved activity would hold: uploads in temporary storage, files pasted from
  *     another activity, and files the activity keeps. A web address is no file. A reference counts once.
  *   - Sizes are read through Lumi's managers with the saver's rights; a file that cannot be read weighs nothing,
- *     since Lumi will not copy it either. The sum stops at the first byte past the limit.
+ *     since it is not stored either: one that is not there is left out, any other fault fails the save
+ *     (./wholeSave.ts). The sum stops at the first byte past the limit.
  *   - Past a limit: H5pError 413 `hvl:activity-files-over-limit`, before anything is written.
  *   - The storage holds the same limit for every file it is given (./storage/activityFileRoom.ts).
  * Collaborators: ./editorSaveSteps.ts (calls `enforce`), ./pasteSourcePaths.ts, ./H5pConfigFactory.ts

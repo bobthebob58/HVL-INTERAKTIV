@@ -42,7 +42,12 @@ describe('[LTI-003] page template', () => {
     expect(page.match(/<main/g)).toHaveLength(1);
     expect(page).toContain('<script src="/static/lti/ltikLanding.js" defer></script>');
     expect(page).toContain('data-content-id="&quot;&gt;&lt;script&gt;');
-    expect(page).not.toMatch(/<script>|<style|style=/);
+    // The static file above is the only script element, so none runs inline, whatever its attributes; no tag has an
+    // event handler or a link that is script either. A quoted value is text, so its words count for nothing.
+    expect(page.toLowerCase().split('<script')).toHaveLength(2);
+    expect(page.replaceAll(/"[^"]*"/g, '""')).not.toMatch(/<[^>]*[\s/"']on\w+\s*=/i);
+    expect(page).not.toMatch(/javascript:/i);
+    expect(page).not.toMatch(/<style|style=/i);
     expect(page).toContain('&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;');
   });
 

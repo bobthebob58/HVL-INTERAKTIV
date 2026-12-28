@@ -42,8 +42,14 @@ export const badPeopleQuery = failure(
   '`error.badRequest`: no query, a repeated one, or one shorter than 3 or longer than 100.',
 );
 
+/** 400 of adding a co-author. */
+export const badCoAuthor = failure(
+  '`error.badRequest`: the body; `hvl:coauthor-not-eligible`: not findable HVL staff (the owner, a ' +
+    'learner, a Canvas-only account, a student author, or no eligible Feide login for 13 months).',
+);
+
 /**
- * 429 of a route with a per-person limit: people search (D-090) and duplicating (D-092). The server
+ * 429 of a route with a per-person limit, such as people search (D-090) and duplicating (D-092). The server
  * sends `Retry-After` with the seconds until the window ends.
  * @param limit - What the person did too often, e.g. "too many searches in a minute".
  * @returns The answer.

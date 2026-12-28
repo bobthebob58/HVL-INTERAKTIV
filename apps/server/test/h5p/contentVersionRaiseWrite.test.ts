@@ -1,5 +1,5 @@
 /**
- * Unit tests of the mark that makes the content storage raise an activity's version with the first parameter write
+ * Unit tests of the mark that makes the content storage raise an activity's version with the write of the parameters
  * of a save that changed an answer key, while the learners' state is kept (D-137).
  *
  * Spec: PROD-013, INS-003
@@ -13,7 +13,7 @@ import { claimLearnerStateReset } from '../../src/h5p/storage/learnerStateResetW
 
 const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
-describe('[PROD-013] the version raise of a save’s first write', () => {
+describe('[PROD-013] the version raise of a save’s write', () => {
   it('[PROD-013] is claimed once, by a write of the marked activity in any letter case, across awaits', async () => {
     // Arrange
     const claims: boolean[] = [];
