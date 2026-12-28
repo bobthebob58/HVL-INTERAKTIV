@@ -12,7 +12,8 @@
  *   - `close()` of the browser fires `disconnected`, as a real browser's close does.
  * Collaborators: ../../../src/learningDesign/mappe/pdf/PdfRenderer.ts, playwright-core (types only).
  * Tests: apps/server/test/learningDesign/mappe/pdfRenderer.test.ts,
- *   apps/server/test/learningDesign/mappe/pdfRendererTimeLimit.test.ts
+ *   apps/server/test/learningDesign/mappe/pdfRendererTimeLimit.test.ts,
+ *   apps/server/test/learningDesign/mappe/pdfRendererLog.test.ts
  */
 import type { Browser, LaunchOptions } from 'playwright-core';
 import { vi } from 'vitest';

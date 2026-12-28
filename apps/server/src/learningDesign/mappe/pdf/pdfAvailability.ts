@@ -13,7 +13,8 @@
  *   - Never throws; the result says why the export is unavailable.
  *   - SECURITY/PRIVACY: the log line holds `pdfAvailable`, `pdfSandbox` and a reason code only, never Chromium's error
  *     text, which can carry paths and command lines.
- * Collaborators: ./SharedChromium.ts (`pdfBrowserLaunchOptions`, `LaunchBrowser`), ./pdfCheckCli.ts,
+ * Collaborators: ./SharedChromium.ts (`pdfBrowserLaunchOptions`, `LaunchBrowser`), ./PdfRenderer.ts
+ *   (`launchFailureReason`), ./pdfCheckCli.ts,
  *   ../../../server/main.ts (calls `logPdfAvailability` once after listening), playwright-core 1.65.2.
  * Tests: apps/server/test/learningDesign/mappe/pdfAvailability.test.ts
  */

@@ -12,12 +12,13 @@
  *   - OIDC `state`/`nonce`, session IDs, CSRF tokens, file grants and client IP addresses are redacted.
  *   - Every string value goes through `redactText` (credentials and e-mail addresses inside text).
  *   - Input objects are never mutated; cycles are replaced by "[Circular]" instead of recursing forever.
- *   - Prisma errors, wherever they appear, are reduced to their codes (./prismaErrorSummary.ts).
- * Collaborators: ./logger.ts (applies it to every log record and argument), ./redactText.ts,
- *   ./prismaErrorSummary.ts.
- * Tests: apps/server/test/logging/logger.test.ts, apps/server/test/logging/loggerMessages.test.ts
+ *   - An error, wherever it stands, is reduced to a fixed list of its fields (./errorSummary.ts), because a name can be
+ *     in any other; under the key `err`, something thrown that is no error is reduced to its kind.
+ * Collaborators: ./logger.ts (applies it to every log record and argument), ./redactText.ts, ./errorSummary.ts.
+ * Tests: apps/server/test/logging/logger.test.ts, apps/server/test/logging/loggerMessages.test.ts,
+ *   apps/server/test/logging/errorSummary.test.ts
  */
-import { isPrismaError, summarisePrismaError } from './prismaErrorSummary.js';
+import { isError, summariseError, summariseThrown } from './errorSummary.js';
 import { REDACTED, redactText } from './redactText.js';
 
 /**
@@ -109,6 +110,9 @@ export const SENSITIVE_SUFFIXES: readonly string[] = [
 // PRIVACY: Feide attribute names for the Feide ID, legal name and national ID number (DATA-002).
 const FEIDE_ATTRIBUTES = new Set(['edupersonprincipalname', 'noredupersonlegalname', 'noredupersonnin']);
 
+/** The key under which every log record carries what was thrown. */
+const ERROR_KEY = 'err';
+
 const normalise = (key: string): string => key.toLowerCase().replace(/[-_\s]/g, '');
 
 /**
@@ -138,23 +142,18 @@ export function redactPersonalData(value: unknown, seen: WeakSet<object> = new W
   if (value === null || typeof value !== 'object') return value;
   if (seen.has(value)) return '[Circular]';
   if (Buffer.isBuffer(value) || value instanceof Date) return value;
-  // PRIVACY: Prisma renders query values into message and stack; keep only its codes (DATA-009).
-  if (isPrismaError(value)) return summarisePrismaError(value);
+  // PRIVACY: an error can hold a name in any field, in its message and in its stack; only a fixed list is kept (D-229).
+  if (isError(value)) return summariseError(value);
   // WHY: only objects on the current path count as visited, so a shared (non-cyclic) object is kept.
   seen.add(value);
   try {
     if (Array.isArray(value)) return value.map((item) => redactPersonalData(item, seen));
-    // WHY: an Error's own `name` would be blanked as a sensitive key; its class name goes to `type` instead.
-    const { name: _name, ...own } = value as Error & Record<string, unknown>;
-    const source =
-      value instanceof Error
-        ? { ...own, type: value.name, message: value.message, stack: value.stack }
-        : (value as Record<string, unknown>);
     return Object.fromEntries(
-      Object.entries(source).map(([key, v]) => [
-        key,
-        isSensitiveKey(key) ? REDACTED : redactPersonalData(v, seen),
-      ]),
+      Object.entries(value).map(([key, v]) => {
+        // PRIVACY: a text or an object that was thrown can hold a name as an error can (D-229).
+        if (key === ERROR_KEY) return [key, summariseThrown(v)];
+        return [key, isSensitiveKey(key) ? REDACTED : redactPersonalData(v, seen)];
+      }),
     );
   } finally {
     seen.delete(value);

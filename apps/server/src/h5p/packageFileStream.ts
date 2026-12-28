@@ -2,15 +2,15 @@
  * packageFileStream — a stream that opens its file when it is first read and closes the file with itself.
  *
  * Why: a package is written one file at a time, while its exporter asks for the streams of all files beforehand. An
- *      open library file uses one of the files the server may have open at a time. A stored file is fetched from the storage as soon as it is opened:
- *      its first part takes a connection of the storage client and then waits in memory. So a file is opened only when
- *      its turn has come.
- * Spec: H5P-006, NFR-002
+ *      open library file uses one of the files the server may have open at a time. A stored file is fetched from the
+ *      storage as soon as it is opened: its first part takes a connection of the storage client and then waits in
+ *      memory. So a file is opened only when its turn has come.
+ * Spec: H5P-006, NFR-002, DATA-009
  * Invariants:
  *   - A stream that is never read never opens its file.
  *   - The file is closed when the stream is, also when it arrives after the stream was destroyed.
  *   - A file that cannot be opened, fails, or closes before its end is an error of the stream; a file that ends is
- *     the end of the stream.
+ *     the end of the stream. Something thrown that is no error becomes the cause of one.
  *   - The file always has an error listener once it has arrived, so it cannot end the server.
  * Collaborators: ./packageFiles.ts (the caller; listens for the stream's error).
  * Tests: apps/server/test/h5p/packageFileStream.test.ts, apps/server/test/http/packageDownload.int.test.ts
@@ -61,7 +61,10 @@ class PackageFileStream extends Readable {
   }
 }
 
-const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
+// PRIVACY: the log keeps our own messages, and a thrown text can hold the name of a file, so it is the cause only
+// (DATA-009).
+const asError = (error: unknown): Error =>
+  error instanceof Error ? error : new Error('the file could not be opened', { cause: error });
 
 /**
  * Creates the stream.

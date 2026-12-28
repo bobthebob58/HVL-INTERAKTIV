@@ -15,14 +15,16 @@
  *     so the next export starts a new one; an export that is only slow to print keeps it (D-096).
  *   - At most `PDF_MAX_CONCURRENCY` exports per process and one per person; otherwise 503 `hvl:pdf-busy` at once.
  *   - No browser (none installed, or it will not start) or an export over the time limit: 503
- *     `hvl:pdf-unavailable`; the Markdown export always works. The log line names no person and no content.
+ *     `hvl:pdf-unavailable`; the Markdown export always works. The log line names no person and no content,
+ *     and repeats no text of the browser or its driver.
  *   - PRIVACY: the PDF exists only in memory and is returned; no file is written (MAPPE-003).
  *   - `close()` closes the browser at the server's shutdown.
- * Collaborators: ./SharedChromium.ts, ./PdfSlots.ts, ./mappeHtml.ts, ../../../server/studioServices.ts (builds it),
- *   ../../http/mappeRoutes.ts, ../../../http/learningDesignErrors.ts.
+ * Collaborators: ./SharedChromium.ts, ./PdfSlots.ts, ./pdfAvailability.ts (the reason codes), ./mappeHtml.ts,
+ *   ../../../server/studioServices.ts (builds it), ../../http/mappeRoutes.ts, ../../../http/learningDesignErrors.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappePdf.browser.int.test.ts,
  *   apps/server/test/learningDesign/mappe/pdfRenderer.test.ts,
  *   apps/server/test/learningDesign/mappe/pdfRendererTimeLimit.test.ts,
+ *   apps/server/test/learningDesign/mappe/pdfRendererLog.test.ts,
  *   apps/server/test/learningDesign/mappe/pdfRendererIsolation.browser.test.ts
  */
 import type { Logger } from 'pino';
@@ -30,6 +32,7 @@ import type { Browser, BrowserContext } from 'playwright-core';
 import type { Env } from '../../../config/env.js';
 import { HttpError } from '../../../http/HttpError.js';
 import { learningDesignError } from '../../../http/learningDesignErrors.js';
+import { launchFailureReason } from './pdfAvailability.js';
 import { PdfSlots } from './PdfSlots.js';
 import { pdfBrowserLaunchOptions, SharedChromium, type LaunchBrowser } from './SharedChromium.js';
 
@@ -48,9 +51,6 @@ export interface PdfRendererDeps {
   /** The time limit of one export; `PDF_EXPORT_TIME_LIMIT_MS` by default. */
   readonly timeLimitMs?: number;
 }
-
-const firstLine = (error: unknown): string =>
-  (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? 'unknown error';
 
 /** Prints portfolio HTML as tagged PDFs. */
 export class PdfRenderer {
@@ -78,7 +78,9 @@ export class PdfRenderer {
     if (!release) throw learningDesignError('hvl:pdf-busy');
     try {
       const browser = await this.browser.browser().catch((error: unknown) => {
-        this.deps.logger.warn({ reason: firstLine(error) }, 'pdf browser unavailable');
+        // PRIVACY: a reason code and the logger's summary, never the driver's own words, which can hold paths and
+        // command lines (DATA-009).
+        this.deps.logger.warn({ reason: launchFailureReason(error), err: error }, 'pdf browser unavailable');
         throw learningDesignError('hvl:pdf-unavailable');
       });
       return await this.print(browser, html);
@@ -151,7 +153,7 @@ export class PdfRenderer {
   }
 
   private unavailable(error: unknown): never {
-    this.deps.logger.warn({ reason: firstLine(error) }, 'pdf export failed');
+    this.deps.logger.warn({ err: error }, 'pdf export failed');
     throw learningDesignError('hvl:pdf-unavailable');
   }
 }

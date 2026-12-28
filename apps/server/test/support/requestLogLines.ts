@@ -5,7 +5,8 @@
  *      reader has gone. A test that counts errors must count those of its own request alone.
  * Spec: NFR-006
  * Invariants:
- *   - A line belongs to the request whose ID it carries as `requestId`; the server under test puts it there.
+ *   - A line belongs to the request whose ID it carries as `requestId`; the request log and the error handlers put it
+ *     there.
  *   - The lines are read anew at every call, so a caller can wait for one to arrive.
  * Collaborators: ./capturedLogger.ts (keeps the lines), ../../src/http/requestLog.ts (writes one when an answer is over).
  * Tests: used by ./packageDownloads.ts

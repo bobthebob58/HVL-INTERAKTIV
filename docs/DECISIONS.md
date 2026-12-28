@@ -11787,3 +11787,168 @@ loading of one spec per session are kept.
   - A real browser: `apps/server/test/http/pausedMedia.browser.int.test.ts` plays an uploaded sound file of
     many pieces, pauses it, loads another file meanwhile, jumps ahead and plays to the end. It is a guard:
     one paused file alone did not show the fault before.
+
+### D-229 · Step 109f: an error is written to the log by a fixed list of its fields, never with the names it carries (DATA-009, NFR-006)
+- **Context:** `DATA-009` says that no log line holds personal data, and `NFR-006` that a line never holds a name.
+  The logger (`apps/server/src/logging/logger.ts`) redacted by the name of a field
+  (`apps/server/src/logging/redactPersonalData.ts`): a key such as `email` or `token` was blanked, everything else
+  was written. An error object carries what the package that made it chose to put there: every field of the
+  storage's own answer, a path on the disk, the replacements of an H5P text, and a message that can quote any of
+  them. An author chooses the names of their files, so such an error could bring a file name into the log. Only a
+  database error was already reduced to its codes (`apps/server/src/logging/prismaErrorSummary.ts`).
+- **Decision — a list of what is written, not of what is hidden.** Wherever the logger meets an error (as `err`, in
+  another field, inside another object, as an argument of the message, or as the message itself), it writes the
+  summary of `apps/server/src/logging/errorSummary.ts` and nothing else of the error:
+  - *What kind of error it is:* its class name, and the fields in which programs keep a fixed identifier or a
+    number: `code`, `syscall`, `errorId`, `errorCode`, `reason`, `status`, `statusCode`, and `address` and `port` of a
+    service that did not answer. Each is written only when it is a number or one short word without blanks and
+    slashes.
+  - *What the storage said about the request:* the status (`httpStatusCode`), the number of attempts (`attempts`) and
+    the storage's own number for the request (`storageRequestId`). With that number the operators of the storage find
+    the object in their own log.
+  - *Where it happened:* the lines of the stack that name a place in the program, without the message that stands
+    above them. A stack that cannot be cut from its message with certainty is left out whole.
+  - *The message only when this repository's code wrote it:* a plain error without added fields whose first stack
+    line lies in this repository's code (`apps/server/src/logging/stackPlaces.ts`), and a short list of our own classes
+    whose message tells operators what to do at a start that failed. A package also throws plain errors with a name in
+    the text, so the class alone decides nothing. A place in `node_modules`, in Node itself, in code made from a text or
+    in the middle of a wait (`at async …`) is not ours. A `TypeError` never keeps its message, because the engine
+    writes it and can quote a value.
+  - A database error keeps its own summary.
+  - Something thrown that is no error is written as its kind only.
+- **Decision — the request's number on the error lines.** The three places that write an `error` line for a request
+  (`apps/server/src/http/h5pErrorHandler.ts`, `apps/server/src/http/pages/portalPages.ts`,
+  `apps/server/src/http/lastResortError.ts`) add `requestId`, as the launch's error line already did
+  (`apps/server/src/lti/http/ltiErrorLog.ts`). The runbook tells operators to follow one case by that number, and it
+  gives back what the summary leaves out: the proxy's log has the address under the same number.
+- **Decision — no error of ours made from another's words.** Where the code turned a text it was thrown into an error of
+  its own (`apps/server/src/h5p/storage/piecewiseStream.ts`, `apps/server/src/h5p/packageFileStream.ts`), the error now
+  has fixed words and the text is its cause, which is not written. The two log lines of the PDF export
+  (`apps/server/src/learningDesign/mappe/pdf/PdfRenderer.ts`) no longer repeat the browser driver's words: a browser that
+  does not start is logged with the reason code of the check at the server's start, and a failed export with the error's summary.
+- **Rejected:**
+  - *More names in the list of hidden keys.* A list of what is forbidden is wrong with the next field a package adds,
+    and it cannot clean a message or a stack.
+  - *Cleaning errors where the storage client is called.* It covers one of the sources only, and the code that reads
+    an error's status would then read a changed error.
+  - *Removing text that looks like a file name.* A name cannot be recognised by a pattern
+    (`apps/server/src/logging/redactText.ts` says so).
+  - *Changing each call that logs an error.* The next one would be forgotten.
+  - *Leaving out every message.* The simplest rule, but operators would lose the few texts that tell them what to do.
+- **Consequences:**
+  - An error line no longer says which file or which folder, and no longer repeats the words of a package. The kind,
+    the code, the status, the place in the program and the request's number remain.
+  - An error's `cause` is not written. An error of ours that ends a request because of another one therefore carries one
+    word of it as `reason` (`apps/server/src/h5p/faultReason.ts`).
+  - The rule for messages looks at the first line of the stack. If the server were ever built into one file, the
+    packages' paths would disappear from it; the tests throw an error from inside a package to hold the rule.
+  - A new plain error of ours must keep author text out of its message, and a call must not copy `error.message` into
+    another field; the logger cannot see either. Review holds that.
+  - `docs/assurance/compared-with-h5p.md`, `docs/privacy/DATA-INVENTORY.md` and `docs/privacy/DPIA-INPUT.md` described
+    redaction by key; they now describe the list.
+- **Test:** `apps/server/test/logging/errorSummary.test.ts` and the files its header names,
+  `apps/server/test/http/errorRequestId.test.ts`, `apps/server/test/h5p/packageFileStream.test.ts`,
+  `apps/server/test/h5p/storage/piecewiseStreamThrownText.test.ts` and
+  `apps/server/test/learningDesign/mappe/pdfRendererLog.test.ts`.
+
+### D-230 · Step 109f: a save stores the activity with all its files, or changes nothing; an upload is kept as long as a login (H5P-004, H5P-006, PROD-003, PROD-013, SEC-005, NFR-006)
+- **Context:** when an author saves, Lumi's `ContentStorer.addOrUpdateContent` writes the activity's parameters
+  first and copies the files afterwards: the uploads from the temporary storage and the files pasted from another
+  activity. When a file cannot be copied it empties the reference to that file, goes on and answers the save as
+  done. That is right for a file that no longer exists. It was also what happened when the file storage or the
+  database failed for a moment: the author was told that the activity was saved, the file was missing, for an
+  existing activity the clean-up after the save then removed the earlier file the new version no longer named, and
+  Lumi's own report of it goes to a log this service does not keep. A failure that Lumi does pass on left the new
+  parameters stored without the files they name. A confirmed change of an activity's structure removes the learners'
+  saved progress together with the first write of the parameters (D-093), so it did so for a save that then lost a
+  file.
+- **Decision — a save is one whole.** `apps/server/src/h5p/wholeSave.ts` runs Lumi's save so that the parameters of
+  an existing activity are written once, last, and only when every file is in place.
+  - *How, without changing Lumi.* Everything Lumi's save does passes through its two managers, for the activities'
+    files and for the uploads. Their methods are wrapped once, where the editor is built
+    (`apps/server/src/h5p/H5pEditorFactory.ts`). Outside a save they do what they did; inside one, which an async
+    context marks as the other parts of a save are marked (`apps/server/src/h5p/storage/contentCreations.ts`), the
+    write of an existing activity's parameters is held back, the first fault is remembered and passed on, and every
+    deletion waits.
+  - *When every file is in place,* the parameters are written, together with the reset of the learners' progress or
+    the raised version when the save has one (D-093, D-137), and then the uploads that were copied are deleted. An
+    upload that cannot be deleted is left to the clean-up job; the save is stored by then.
+  - *When something failed,* nothing of the existing activity has changed: the files this save copied are removed, a
+    new activity is removed whole, the uploads are still there, and the save is answered with an error, so the author
+    keeps the form and saves again. The editor already has the text for it. A new activity is removed also when the file
+    storage is what failed (`apps/server/src/h5p/storage/newActivityRemoval.ts`): its row alone, and only when no file
+    belongs to it.
+  - *When the last write itself fails,* the copied files stay, because the database may have stored the write before
+    the answer was lost, and the stored version would then name them. When that write is refused by a rule of ours,
+    nothing was stored, and they are removed.
+  - *What is no fault.* A file that no longer exists when the save looks for it: trying again would not bring it back,
+    so the save goes through without it, as before. A refusal of our own while the files are copied (the limit for all
+    files of one activity, 413) is answered as that refusal.
+  - *The fault in the log.* A save that stopped because one of its files could not be copied ends with
+    `SaveNotStoredError` (`apps/server/src/h5p/SaveNotStoredError.ts`): fixed words and one word that says why, as a
+    failed package download has (D-227); the error handler writes it as one `error` line. Any other fault of a save is
+    logged as itself. A failed duplicate keeps its own error code, `hvl:duplicate-failed`, and now carries such a word
+    too, because the log no longer writes an error's cause (D-229).
+- **Decision — the lease is confirmed once more** (amends D-179). The parameters are now written after the files are
+  copied, which can take a while, so the save confirms that it still holds the activity just before that write too. A
+  lease that is no longer this save's is 409 `hvl:content-changed`: the parameters, the version and the learners'
+  progress are as they were. The files this save copied stay then, because another save of the same form may name them.
+- **Decision — a structural save asks about the learners' progress once more** (amends D-093). A save that changes the
+  structure asks its author before it resets what other people have saved. Learners now go on answering on the old
+  version while the files are copied, so an unconfirmed save asks again just before the write
+  (`apps/server/src/learningDesign/safeEditing/LearnerStateGate.ts`). When somebody has begun meanwhile, the answer is
+  the same question, 409 `hvl:learner-state-reset-needed`, and nothing is changed.
+- **Decision — an upload is kept for twelve hours.** Lumi keeps an upload that is not yet saved for two hours. The time
+  is now the longest a login lasts (`SESSION_ABSOLUTE_MS`, D-057), so that an upload does not run out while its author
+  is still at work. The clean-up job deletes it then, and the temporary bucket's one-day rule stays the backstop.
+- **Rejected:**
+  - *Noting the faults in our storage classes.* Lumi's managers read the person's rights in the database before they
+    call the storage, and a fault of that read would be missed.
+  - *Looking for emptied references after the save.* The earlier version is overwritten by then.
+  - *A database transaction around the save.* It would hold a connection of the database while files are copied, which
+    `apps/server/src/content/ContentWriteLock.ts` avoids for the same reason.
+  - *Our own version of the part of Lumi's save that copies files.* It would tie the service to Lumi's private code,
+    and the parameters would still be written first.
+  - *Refusing a save whose upload no longer exists.* The author could never get past it by trying again.
+- **Consequences:**
+  - A storage or database that fails now and then becomes visible: the author gets an error and the log a line, where
+    before neither said anything. The runbook says so.
+  - A failure in the middle of a save that also hits the removal can leave something behind. An existing activity is
+    whole then too: what can stay is a file no version names, or its bytes alone. Of a new activity a draft can stay that
+    names files which are not there; its author can delete it.
+  - D-228 said that a file which changes while a save copies it is left out and the save is answered as done; such a
+    save now changes nothing and is answered with an error. D-139's rule stays: a clean-up that fails after the save
+    is stored never makes its answer an error.
+  - The wrapped methods are Lumi's. A new version of the library is tested with the same tests; `docs/handoff/lumi-path.md`
+    lists them.
+  - An author can have more unsaved uploads waiting in the temporary storage than before. The limit on uploads per person,
+    the clean-up job and the temporary bucket's one-day rule bound them, and only a signed-in author can upload.
+- **Test:** `apps/server/test/http/saveStorageFaults.int.test.ts` and the files the header of
+  `apps/server/src/h5p/wholeSave.ts` names.
+
+### D-231 · Step 109f: one person's added co-authors are counted, the papers ask for both limits at the proxy, and the step gathers small repairs with the full gate (PROD-007, DOC-012, DATA-001)
+- **Context:** an owner adds co-authors one at a time, and each addition puts the activity on another person's list.
+  D-150 gave the route no limit of its own, because one request is small and an activity has at most 20 co-authors. A
+  person can own many activities, though, so the number of other people's lists one person can reach in a short time
+  had no bound. The papers ask HVL's IT for two limits at the reverse proxy (requests to login, launch and uploads, and
+  open connections to the files' address), but not in the same places.
+- **Decision (amends D-150).** One owner may add at most 120 co-authors in ten minutes, over all their activities:
+  a team of five who share thirty activities. The next request is 429 `hvl:rate-limited` with `Retry-After`, counted
+  as the studio's other limits are (`apps/server/src/learningDesign/http/studioRouteLimits.ts`, D-128). It is counted
+  after the checks that the person owns the activity and may share it, so somebody who is refused is answered as
+  before. The web app already shows the server's words.
+  - *No limit on removing a co-author,* because taking away access must always work.
+  - *No limit on listing one's own activity in the bank,* because it reaches no other person's list.
+- **Decision — both limits in every paper that lists what the proxy does,** with room for the many people who can
+  share one campus address.
+- **Decision — the pull request (D-160).** A step with the full gate shares a pull request only with documents. The
+  owner asked for the small repairs of D-229, D-230 and this entry to be gathered in one step with one check, so they
+  share one, with a commit for each.
+- **Rejected:** counting before the checks (a stranger would be counted and answered differently); counting inside the
+  transaction that adds the person (a call to Redis while a database row is locked).
+- **Consequences:** an owner who passes the limit waits up to ten minutes. The counter is a number under the owner's
+  account ID (`docs/privacy/DATA-INVENTORY.md`).
+- **Test:** `apps/server/test/learningDesign/http/studioRouteLimits.int.test.ts`,
+  `apps/server/test/learningDesign/http/studioRouteLimitNumbers.test.ts`,
+  `apps/server/test/learningDesign/http/coAuthorAddsNotCounted.int.test.ts`,
+  `packages/api-contract/test/collaborationSchemas.test.ts` and `apps/web/test/features/CoAuthorSection.test.tsx`.

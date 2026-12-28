@@ -26,7 +26,7 @@ export interface FaultingProcess {
 
 /**
  * Makes unhandled faults end the process through the logger.
- * @param logger - The server's logger (it redacts what it writes).
+ * @param logger - The server's logger (it writes a fixed list of an error's fields).
  * @param proc - The process; defaults to this one.
  */
 export function installProcessFaultHandlers(
@@ -35,7 +35,7 @@ export function installProcessFaultHandlers(
 ): void {
   const stopWith = (message: string) => (fault: unknown) => {
     try {
-      // PRIVACY: the logger's `err` serializer redacts the fault's message and stack (DATA-009).
+      // PRIVACY: of the fault the logger writes a fixed list of fields, or only its kind when it is no error (D-229).
       logger.fatal({ err: fault }, message);
     } finally {
       // WHY: the logger writes to standard output synchronously, so the line is out before the process ends.
