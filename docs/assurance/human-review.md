@@ -288,7 +288,7 @@ privacy, deployment»).
       (`auth/session/csrfToken.ts:109`).
 - [ ] After login, the app redirects to local paths only (`auth/returnTo.ts`).
 - [ ] Learners' names and e-mail addresses are dropped at login (`AUTH-004`).
-- [ ] Decide whether login and launch need a rate limit at the proxy: the app has only a backstop per address (ROS-07).
+- [ ] Decide the proxy's limits for each client address, with room for a whole campus behind one: requests to login, launch and uploads, and open connections to the files host (ROS-07).
 
 **Tests that claim it:** `test/auth/feide/FeideClient.test.ts`, `feideLogin.int.test.ts`,
 `loginTransactions.int.test.ts`, `test/auth/session/csrfToken.test.ts`, `SessionStore.int.test.ts`,
@@ -360,9 +360,13 @@ counts (D-106's amendments). A reviewer who knows statistical disclosure control
 - [ ] Encryption is AES-256-GCM with a key per purpose, and each key ring can rotate without losing data (D-056).
 - [ ] Redaction covers tokens, cookies, names, e-mail and IDs at any depth, and the request log holds route patterns
       only: no path, query, user or IP address (`DATA-009`, `NFR-006`).
+- [ ] An error is written by the fixed list in `logging/errorSummary.ts`, and `logging/stackPlaces.ts` keeps a message
+      only when our own code wrote it (D-229). The logger cannot see the two things review has to hold: that no error
+      message of ours holds a text somebody wrote, and that no call copies an error's message into another field.
 
 **Tests that claim it:** `test/privacy/deriveLearnerKey.test.ts`, `test/security/keys/DataEncryption.test.ts`,
-`test/logging/logger.test.ts`, `authRedaction.test.ts`, `test/http/requestLog.int.test.ts`,
+`test/logging/logger.test.ts`, `authRedaction.test.ts`, `errorSummary.test.ts` and the files its header names,
+`stackPlaces.test.ts`, `test/http/requestLog.int.test.ts`, `test/http/errorRequestId.test.ts`,
 `tools/privacy/test/checkInventory.test.mjs`.
 
 #### B3. Retention, data-subject requests and database roles (about 2,800 lines; estimate 4 days)

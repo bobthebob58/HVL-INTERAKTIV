@@ -95,7 +95,7 @@ export interface StudioServices {
   readonly mappeService: MappeService;
   /** Prints the mappe's HTML as a tagged PDF in a shared, lazily started Chromium (D-096). */
   readonly pdfRenderer: PdfRenderer;
-  /** How often one person may create from a pattern, open the planner and make a mappe (D-128). */
+  /** How often one person may create from a pattern, add a co-author, open the planner and make a mappe (D-128, D-231). */
   readonly limits: StudioRouteLimits;
 }
 

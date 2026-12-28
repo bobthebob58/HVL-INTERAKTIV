@@ -138,4 +138,24 @@ describe('[PROD-007] the co-author list', () => {
     );
     expect(screen.getByRole('button', { name: 'Fjern Ola Kollega' })).toBeTruthy();
   });
+
+  it('[PROD-007] adding past the person’s limit (429) shows the server’s words as an alert, adds nobody and keeps the add button', async () => {
+    // Arrange
+    const text = 'Du har sendt for mange førespurnader på kort tid. Vent litt og prøv igjen.';
+    fakeFetch({
+      [`GET ${PATH}`]: { status: 200, body: AS_OWNER },
+      'GET /api/people?q=Kari': { status: 200, body: { people: [KARI] } },
+      [`POST ${PATH}`]: { status: 429, body: errorBody(429, 'hvl:rate-limited', text) },
+    });
+    const announce = show();
+    const search = await screen.findByRole('searchbox', { name: 'Søk etter tilsette ved HVL' });
+    // Act
+    fireEvent.change(search, { target: { value: 'Kari' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Legg til Kari Nordmann' }));
+    // Assert
+    expect((await screen.findByRole('alert')).textContent).toBe(`✗ ${text}`);
+    expect(announce).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Fjern Kari Nordmann' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Legg til Kari Nordmann' })).toBeTruthy();
+  });
 });

@@ -32,7 +32,8 @@ what is done, what is verified, and what is blocked.
 | ZB | A package entry whose file cannot be created no longer leaves its reading abandoned (step 109b): the unpacking ends its reading of every entry, so a refused package is closed and no error of an abandoned reading can end the server; a zero byte in an entry's name is refused before anything is unpacked | 01 `SEC-005` | ✅ Done (2026-12-25; D-225; the full gate passed; merged as #93) |
 | ZC | An uploaded file or a content type's file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-26; D-226; the full gate passed; merged as #94) |
 | ZD | A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-006` | ✅ Done (2026-12-26; D-227; the full gate passed; merged as #95) |
-| ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate's local half passed; in its pull request) |
+| ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate passed; merged as #96) |
+| ZF | Small server repairs gathered in one step (step 109f): an author's save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file's name, and carries its request's number; one person's added co-authors are counted; the papers ask HVL's IT for both limits at the proxy | 00 `PROD-003`, `PROD-007`, `PROD-013`, `NFR-006`; 01 `H5P-004`, `H5P-006`, `SEC-005`; 05 `DATA-009` | ✅ Done (2026-12-28; D-229, D-230, D-231; the full gate's local half passed; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -344,7 +345,15 @@ has a plan, tests first, a check and a decision; the owner merges.
   opened every file of the activity and of its content types ahead and left those that still waited open
   when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
   everything opened is closed whatever happened, and the package is sent like any other file.
-- **Step 109e (D-228; in its pull request, the full gate):** a reader who stayed without taking a large
+- **Step 109f (D-229, D-230 and D-231; in its pull request, the full gate):** small server repairs the owner asked to
+  gather in one step with one check.
+  - *A save* that met a fault in the file storage or the database was answered as done, without the file. It now stores the
+    activity with all its files, or changes nothing and tells the author to try again; an unsaved upload is kept for
+    twelve hours, as long as a login lasts at most.
+  - *The log* writes an error by a fixed list of its fields, so a name an author gave a file cannot reach it; the error
+    line of a request carries the request's number.
+  - *Co-authors:* one owner can add at most 120 in ten minutes. The papers ask HVL's IT for both limits at the proxy.
+- **Step 109e (D-228; merged as #96, the full gate):** a reader who stayed without taking a large
   uploaded file (a paused or preloaded video, a slow line) kept one of the server's connections to the file
   storage for as long as the page was open, and the server has a fixed number of them. A stored file is now
   fetched in pieces, each taken whole into memory, and the next piece only when the reader has room for it,
@@ -1357,7 +1366,7 @@ under the step that does it):
 | Q3 | Feide Customer Portal registration and redirect URIs | HVL IT | S3 |
 | Q4 | Paste `docs/reference/canvas-lti13-developer-key.json` into HVL's test Canvas; report client ID, deployment ID, which instance TeCopp uses (test/beta/production), and whether `feide_login` arrives under `privacy_level` anonymous and equals the Feide ID; only then set `"feideLinking": true` for that platform in `LTI_PLATFORMS` (AUTH-005, D-063) | TeCopp | S3 |
 | Q16 | ~~The repository has no `main` branch, and CI (`.github/workflows/ci.yml`) runs only on pushes to `main` and on pull requests, so GitHub has never run the gate: every session's gate ran locally only. Create `main` from `ccr-07f63266-6cere5` or open a pull request, and decide what to do with the open Dependabot update branches (pins stay exact). **Required before the pilot (owner, 2026-10-24).**~~ Resolved 2026-10-30 (D-101): GitHub CI runs on `main` and on pull requests. `main` is protected by a ruleset that requires a pull request and CI's «Session gate» check; that check passed on pull request #8 (run 41066236672, on `72e5516`), which was then merged (`47e235e`); Dependabot opens one grouped monthly pull request per ecosystem (S5 start). The push run on the merge (run 41075981429) was red: its end-to-end step failed in `appPlayEditor.e2e`, which pressed «Lagre» before the editor could save, a real slow-device fault. It is fixed in S6 step 0; GitHub's confirmation comes with that step's push | — | — |
-| Q5 | Hosting: HVL on-premises or Sikt, both in the EEA (`DATA-004`). The container runtime must allow Playwright's seccomp profile and `CAP_SYS_CHROOT` for the PDF export's sandbox (OpenShift's `restricted-v2` allows neither), a DNS name and certificate for the files host (`files.<host>`, or a separate registrable domain), and a clamd with daily signatures (D-110's step-6 amendments) | HVL IT | S6 |
+| Q5 | Hosting: HVL on-premises or Sikt, both in the EEA (`DATA-004`). The container runtime must allow Playwright's seccomp profile and `CAP_SYS_CHROOT` for the PDF export's sandbox (OpenShift's `restricted-v2` allows neither), a DNS name and certificate for the files host (`files.<host>`, or a separate registrable domain), and a clamd with daily signatures (D-110's step-6 amendments). At the reverse proxy, two limits for each client address, both with room for the many people who can share one campus address: requests to login, launch and uploads, and open connections to the files host (runbook section 9; D-231) | HVL IT | S6 |
 | Q6 | Data protection officer confirms the legal basis and reviews DPIA input (`DATA-005`). **Input complete 2026-11-05:** `docs/privacy/DPIA-INPUT.md` (purposes, operations, data flows with a diagram, the Canvas key's `privacy_level` and custom fields, recipients, retention, rights, security measures, residuals R1–R46, and the DPO's questions in its §13). A short way in for a first meeting: `docs/privacy/dpo-first-meeting.md` | HVL DPO | S6, pilot |
 | Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111); from step 78 the advice on the help page (§9b, D-198). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
 | Q18 | Should InteractiveBook and InteractiveVideo send a score to Canvas? H5P sends none unless asked. Default until answered (D-115): InteractiveBook does, through H5P's own «Send inn rapport» on the summary page (`reportingIsEnabled`, set for learners only, so an author's preview never offers it; the library then says «Svara dine er sende inn til vurdering», which the language overlay can reword, D-111); an InteractiveVideo only when its author adds a submit screen, so the `fa-video` pattern sends none | ALU / owner | The pilot |
@@ -10519,5 +10528,144 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        201 files; 1162 tests: 1160 passed, 2 failed (the same two)
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
   $ npm run test:a11y                                  31 files passed; 726 tests passed (38 minutes)
+  $ npm run a11y:report                                the report is unchanged
+  ```
+- **2026-12-28 · Step 109f (D-229, D-230, D-231; H5P-004, H5P-006, PROD-003, PROD-007, PROD-013, SEC-005, NFR-006,
+  DATA-009, DOC-012): small server repairs in one step: a save that is stored whole or not at all, errors in the log
+  without file names, and a limit on added co-authors.**
+  - **GitHub's result for #96 (step 109e):** all ten checks passed on `a18d807`: «Session gate» with its five parts in
+    CI run 52132956080, the image build and app-stack smoke test in Docker run 52132956185, and CodeQL with its two
+    analyses (run 52132953777). It was merged on 2026-12-27 as `5e7d91b`. On `main` after that merge the CI run
+    52138550544, the Docker run 52138550522 and CodeQL (52138549590) passed.
+  - **One pull request with several repairs.** Our rule is that a step with the full gate shares its pull request only
+    with documents (D-160). The owner asked for these repairs to be gathered in one step with one check, so they share
+    one, with a commit for each (D-231).
+  - **The faults and the need.**
+    - *A save.* H5P's server library stores an activity's parameters first and copies its files afterwards. When a file
+      could not be copied, because the file storage or the database failed for a moment, it emptied the reference and
+      reported the save as done: the author was told that the activity was saved, the picture was missing, and the log
+      said nothing. An existing activity also lost its earlier file, and a confirmed change of structure reset the
+      learners' progress for a save that had lost a file. An upload that waited more than two hours for its first save
+      was cleaned away in the same silence.
+    - *The log.* An error was written with every field the package that made it had put there, and only fields with
+      certain names were blanked. An author chooses the names of their files, so such a name could reach the log.
+    - *Co-authors.* Adding one had no limit of its own, although each puts an activity on another person's list.
+    - *The papers* asked HVL's IT for two limits at the reverse proxy, but not in the same places.
+  - **What changed.**
+    - *A save is one whole* (`apps/server/src/h5p/wholeSave.ts`). The methods Lumi's save calls are wrapped once: inside a
+      save the write of an existing activity's parameters waits until every file is in place, the first fault is
+      remembered, and every deletion waits. A fault leaves the stored activity, its files, its version and the learners'
+      progress as they were, removes a new activity whole, keeps the uploads, and is answered with the text the editor
+      already had for it («Klarte ikkje å lagre. Prøv igjen.»: could not save, try again). Just before the write the
+      save asks again whether it still holds the activity (`apps/server/src/h5p/saveLease.ts`) and, when the author has
+      not confirmed a reset, whether somebody has begun on the activity meanwhile (`LearnerStateGate.ts`).
+    - *An upload* that is not yet saved is kept for twelve hours, the longest a login lasts.
+    - *An error in the log* is written by a fixed list (`apps/server/src/logging/errorSummary.ts`,
+      `apps/server/src/logging/stackPlaces.ts`): what kind it is, its short codes, the storage's number for the request,
+      and where in the program it happened. A message is kept only when this repository's code wrote it. The `error`
+      lines of failed requests carry the request's number. Errors of ours that ended a request because of another one
+      carry one word of it (`apps/server/src/h5p/faultReason.ts`), and the PDF export's lines no longer repeat the
+      browser driver's words.
+    - *Co-authors:* 120 added in ten minutes for each owner, counted after the checks of ownership and staff. Removing
+      one has no limit.
+    - *Two test improvements:* a page test counts the page's script tags and looks for event handlers and script links
+      outside quoted text, and three upload tests listen on this machine's own address only.
+  - **Tests first.** Each new test ran on the code as it was, and each part of the repair was then taken out in turn; an
+    independent checker repeated both for every part.
+    - *The save, red on the code as it was:* for a new and for an existing activity, seven faults of the storage and the
+      database, for the existing one on the first and on the second of two files
+      (`apps/server/test/http/saveStorageFaults.int.test.ts`), and a pasted file whose look or reading fails
+      (`saveStorageFaultsPaste.int.test.ts`). Each was answered 200 or 201 without its file; the tests then send the same
+      save again and find it whole. A last write whose answer was lost left a stored version without its file, and a
+      reset of progress went with a save that had lost one (`saveLastWrite.int.test.ts`). A lease lost while the files
+      were copied was not noticed before the write
+      (`apps/server/test/content/saveLeaseWhileCopying.int.test.ts`), and an upload was gone after two hours
+      (`apps/server/test/h5p/uploadLifetime.test.ts`). Two older files stated the old behaviour and changed with it
+      (`largeFileSaves.int.test.ts`, `safeEditingFailures.int.test.ts`). The question about a learner who begins while
+      the files are copied was red on the first build of the repair
+      (`apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`).
+    - *The log, red on the code as it was:* real errors of the storage's client, the disk, H5P's library, the database
+      and the browser driver, each with a name in it; the tests compare the exact list of what is written
+      (`apps/server/test/logging/errorSummary*.test.ts`), because a search for the name alone misses one kind.
+    - *Co-authors, red on the code as it was:* the request after the last allowed one is refused with a waiting time, a
+      refused person is not counted, and removing goes on (`studioRouteLimits.int.test.ts`).
+    - *Guards, green before and after:* an upload that no longer exists, a refusal while files are copied, copies,
+      pasted and imported activities and patterns; that the web app shows the server's words about the limit.
+  - **Reviews.** Each part had an independent checker; then a code review, a security review and a reader of the papers
+    read the whole; then an independent second reader got the approved plan and the repository, and another helper read the
+    corrections.
+    - *Corrected in the code after them:* text written by our own code was dropped from the log for functions without a
+      name, as the server's start command writes them; two streams and the PDF export made an error or a log line of
+      another program's words; the learners' progress stored while a changed structure was being saved was reset without
+      the author being asked (the question is now asked once more); a failed copy no longer said why.
+    - *Corrected in the tests:* a pasted file that is listed but gone from the storage; the first of two faults; a refusal
+      told from a fault by its status; the limit's number; a counter that cannot be written.
+    - *Corrected after the second read:* a test for the removal of a new activity when neither the storage nor the
+      database answers; what the headers of the save's steps and of two support files say; this entry's words about
+      which tests were red and why.
+    - *Corrected in the papers:* what kinds of fault `SaveNotStoredError` stands for; which uploads the clean-up job
+      deletes; which lines carry the request's number; what to compare in Lumi's save before version 11.
+    - *Two differences from the approved plan:* it meant to leave the limits of the new save out of public text. D-230
+      states them, because a decision that says «whole or not at all» without its exceptions would be untrue. The second
+      question about the learners' progress was not in the plan; the checker of the build found that it was needed.
+  - **The browser tests' three runs.** `apps/server/test/h5p/editorFailedSave.browser.int.test.ts` is new: in the real
+    editor, a save that fails keeps the form and says so, and a second press on «Lagre» stores it with its picture. It
+    passed as written, with every answer 1.5 s late, and with every processor busy.
+  - **Documents.** D-229, D-230 and D-231 (written first, then corrected where the code is more exact than their first
+    words); amendments in spec 00 (PROD-003, PROD-007, PROD-013, NFR-006), spec 01 (H5P-004 and its module map) and spec
+    05 (DATA-009); the runbook (what an error line holds, a save that was not stored, the proxy's two limits); the
+    comparison with H5P (rows 13 and 16, and a new row 18); the threat model, the risk analysis, the architecture page, the
+    human-review and test-environment pages; the data inventory and the DPIA input (no new residual); the Docker page,
+    the hand-off index, the meeting brief, the upgrade page, the Lumi issue list and the server README; Q5 in this file;
+    this entry, the status rows and «Planned next» (step 109e is merged). No text for users changes and no page looks
+    different.
+  - **The check: the full gate's local half (D-216).** The whole server suite, the whole end-to-end suite and the Docker
+    smoke test are GitHub's: the step changes none of the test support every server test starts from (its new support
+    files are used by the new test files; `packageDownloads.ts` and `requestLogLines.ts` read the log's new form) and
+    nothing in the image. Any part of the server can write an error to the log, so every folder of the server project ran
+    here, except the browser tests of code the step does not change.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       22 models, 183 fields; the DPIA input and the DPO's brief agree
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             951 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             447 production packages, all GPL-3.0-compatible
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run check:audit                                2 high/critical advisories, all covered by reviewed exceptions
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ node tools/deploy-check/checkDeployFiles.mjs       the deploy files are as D-110, D-134 and D-144 set them
+  $ npm run libraries:check                            exit 0
+  $ npm run docs:api                                   exit 0 (at first 4: a type in `saveLease.ts` was not exported;
+                                                       it is now written out where it is used)
+  $ npm run pointers:fix                               every pointer points at its recorded text
+  $ npm run doc:history-allowance                      the allowance list is at today's counts
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       405 files passed; 3794 tests passed
+  $ npx vitest run apps/server/test/{http,h5p,content,logging,server,infra,lti,learningDesign}
+      --exclude '**/*.browser.int.test.ts'
+                                                       473 files; 25773 tests: 25771 passed, 2 failed (both in
+                                                       test/server/main.smoke.test.ts: this machine's `.env` has
+                                                       WEB_APP=dev, as step 107's entry records)
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       4 tests passed (GitHub's setting)
+  $ npx vitest run <the files of the server's other folders, without browser tests>
+                                                       234 files; 2310 tests: 2304 passed, 6 skipped (they need a
+                                                       real clamd, which GitHub's run has)
+  $ npx vitest run <the browser tests of the editor, saving, packages, copies, patterns and the PDF export>
+                                                       32 files passed; 141 tests passed
+  $ npx vitest run <the files the last corrections touch>
+                                                       24 files passed; 3636 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (33 minutes)
   $ npm run a11y:report                                the report is unchanged
   ```

@@ -100,7 +100,7 @@ days, then the removal job deletes the row, its files and everything that belong
 
 ## H5PContentFile
 
-A media file inside an activity. The bytes are in S3.
+A media file inside an activity. The bytes are in S3. A file an author uploads in the editor lies first in the temporary bucket, under the author's account ID, until a save has copied it and deleted it, or until twelve hours after the upload, when a job that runs every 5 minutes deletes it (`H5P-004`, D-230); the bucket's one-day rule is the backstop.
 
 | Field | Purpose | Category | Legal basis | Retention | Location |
 |---|---|---|---|---|---|
@@ -411,7 +411,7 @@ state is never in Redis: it lives in PostgreSQL (`H5PUserData`). Checked 2026-11
 | counter `hvli:xapi-day:<userId>:<contentId>` | How many xAPI statements of the learner about the activity the minute's limit let through in the current 24 hours, for the day's limit of 3 000 (D-121); a number, never a statement | Pseudonymous (by reference) | 6(1)(e) | 24 hours | Redis |
 | counter `hvli:state-saves:<userId>:<contentId>` | How many times the learner's state of the activity was saved in the current minute, for the limit of 60 (D-120); a number, never the state | Pseudonymous (by reference) | 6(1)(e) | 60 seconds | Redis |
 | counters `hvli:uploads:<userId>` and `hvli:imports:<userId>` | How many editor files and how many packages the author sent in the current ten minutes, for the limits of 120 and 20 (D-120); numbers, never a file or its name | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
-| counter `hvli:creations:<userId>` | How many new activities the author started in the current ten minutes, in the editor and from patterns together, for the limit of 60 (D-128); a number, never an activity | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
+| counters `hvli:creations:<userId>` and `hvli:coauthor-adds:<userId>` | How many new activities the author started in the current ten minutes, in the editor and from patterns together, for the limit of 60 (D-128), and how many times they asked to add a co-author, over all their activities, for the limit of 120 (D-231); numbers, never an activity or the person added | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
 | counters `hvli:planner-requests:<userId>` and `hvli:mappe-requests:<userId>` | How many times the author asked for the planner, and for a mappe preview or export, in the current ten minutes, for the limits of 120 each (D-128); numbers, never a course code or an activity | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
 | counter `hvli:grade-sync-retries:<userId>` | How many grade-sync retries the author asked for in the current ten minutes, for the retry limit (`LTI-012`, D-104); a number, never the activity, placement or learners | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
 | counters `hvli:lti-requests:<address fingerprint>` and `hvli:feide-requests:<address fingerprint>` | How many requests the network address sent in the current minute to the LTI login, launch and key-set routes, for the ceiling of 6 000 (D-141), and to the Feide login and callback routes, for the ceiling of 4 000 (D-150); the address only as its keyed hash (as `AuthAuditEvent.ipHash`), never itself | Pseudonymous (stable key) | 6(1)(e) | 1 minute | Redis |
@@ -427,9 +427,9 @@ state is never in Redis: it lives in PostgreSQL (`H5PUserData`). Checked 2026-11
 ## Logs and the request ID
 
 Not stored by the server: it writes JSON lines to standard output, and HVL's log collection keeps them for 30 days
-(`DATA-009`; where they are kept is HVL's choice, Q5). The logger redacts by key (`DATA-009`); other log lines hold
-fixed event names, IDs of activities, platforms or jobs, counts, HTTP statuses and error names or codes, never a user
-ID (checked 2026-11-05 by a search of the server's log calls). Not database models, so
+(`DATA-009`; where they are kept is HVL's choice, Q5). The logger removes fields by key name and writes an error by a
+fixed list of its fields (`err` below). Other log lines hold fixed event names, IDs of activities, platforms or jobs,
+counts and HTTP statuses, never a user ID (checked 2026-11-05 by a search of the server's log calls). Not database models, so
 the inventory check does not read this section.
 
 | Field | Purpose | Category | Legal basis | Retention | Location |
@@ -437,9 +437,9 @@ the inventory check does not read this section.
 | request log `requestId` | Ties a response to its error lines (`NFR-006`, D-109): a well-formed inbound `X-Request-Id` (a UUID or 32 hexadecimal digits, as nginx's `$request_id`), otherwise a random UUID; anything else is replaced, so a client cannot write a name or token into the log. Also sent back in the `X-Request-Id` response header | None | n/a | 30 days | Log store |
 | request log `method`, `status`, `durationMs`, `aborted` | Observability: what kind of request, its outcome, its time to 0.1 ms, and whether the answer was cut short (the client left, or a fault ended it) | None | n/a | 30 days | Log store |
 | request log `route` | The route pattern Express matched (e.g. `/api/content/:contentId`), or its router's mount path with `/*`; never the path or query, which can carry an ltik, a signed file grant or IDs (D-109) | None | n/a | 30 days | Log store |
-
+| `err` on any line | What went wrong (`DATA-009`, D-229): the error's class name; its identifiers and statuses (`code`, `syscall`, `errorId`, `errorCode`, `reason`, `status`, `statusCode`), each only as a number or one short word; the `address` and `port` of a service that did not answer; of a file storage error the status, the number of attempts and `storageRequestId`, the storage's own number for the request; the places in the program where it was raised. Its message only when this repository's code wrote it; a database error's codes, model and constraint only. Never the file names, paths or words a package put on the error | None | n/a | 30 days | Log store |
 | upload scanner `reason`, `signatures` | Why an upload was refused (`SEC-006`, D-110's amendment): a reason code (`malware-found`, `unreachable`, `timeout`, `tls`, `connection-lost`, `size-limit`, `no-verdict`, `scanner-error`, `clamd-settings`) and, for a finding, at most five signature names filtered to `[A-Za-z0-9._:-]`; the settings probe's `error` line lists the unproven settings with clamd's answer reduced to "OK", a signature-shaped name or "other" (`unproven`), and its `info` line `clamdSettings: "proven"`; never a file name, path, user or clamd's text | None | n/a | 30 days | Log store |
-| `PDF export availability` (`pdfAvailable`, `pdfSandbox`, `reason`) | One start-up line on whether the mappe PDF can print with Chromium's sandbox (`MAPPE-004`, D-110's amendment); never Chromium's error text | None | n/a | 30 days | Log store |
+| `PDF export availability` (`pdfAvailable`, `pdfSandbox`, `reason`) | One start-up line on whether the mappe PDF can print with Chromium's sandbox (`MAPPE-004`, D-110's amendment); never Chromium's error text. An export that cannot start Chromium logs `pdf browser unavailable` with a `reason` of the same kind and `err`, and one that fails logs `pdf export failed` with `err` | None | n/a | 30 days | Log store |
 | LTI error-page line (`route`, `status`, `requestId`, `code`) | Why an LTI request was refused: the route pattern and a fixed code, never the path, the body or a client's error text (`NFR-006`) | None | n/a | 30 days | Log store |
 
 The reverse proxy in front of the server keeps its own access log, outside this application. It must not log the

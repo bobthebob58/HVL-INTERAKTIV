@@ -288,6 +288,11 @@ The logger (pino) redacts `authorization`, `cookie`, `ltik`, `id_token`, `email`
 - **Verify:** Unit test of redaction paths (`NFR-006`).
 - **Amended (D-133, 2026-11-22):** production does not start with `DEBUG` or `NODE_DEBUG` set, because their output
   goes around the logger; faults outside a request go through the logger too (`NFR-006`).
+- **Amended (D-229):** an error is written by a fixed list of its fields, not by removing named ones: its class name,
+  its identifiers and statuses (each a number or one short word), of a storage error also the storage's own number
+  for the request, and the places in the program where it was raised. Its message is written only when this
+  repository's code wrote it, never for a `TypeError`; something thrown that is no error is written as its kind.
+  Tests: `apps/server/test/logging/`.
 
 #### DATA-010 · MUST · S6 · Least-privilege access to infrastructure
 Separate database roles are used for the app, for migrations and for read-only analytics. Production

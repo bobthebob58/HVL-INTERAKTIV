@@ -27,6 +27,7 @@ import {
   peopleSearchResponseSchema,
 } from '../collaboration.js';
 import {
+  badCoAuthor,
   badPeopleQuery,
   coAuthorParams,
   duplicateRefused,
@@ -86,14 +87,12 @@ export const COLLABORATION_ROUTES = [
     body: coAuthorAddRequestSchema,
     responses: {
       200: { description: 'The authors after the change.', schema: coAuthorListSchema },
-      400: failure(
-        '`error.badRequest`: the body; `hvl:coauthor-not-eligible`: not findable HVL staff (the owner, a ' +
-          'learner, a Canvas-only account, a student author, or no eligible Feide login for 13 months).',
-      ),
+      400: badCoAuthor,
       401: unauthenticated,
       403: staffOwnerOnly,
       404: unavailable,
       409: failure('`hvl:coauthor-limit`: the activity already has 20 co-authors.'),
+      429: rateLimited('more than 120 added co-authors in ten minutes, over all the owner’s activities'),
     },
   },
   {

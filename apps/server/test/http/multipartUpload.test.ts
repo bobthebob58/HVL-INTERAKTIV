@@ -148,7 +148,7 @@ describe('readMultipart', () => {
   it('[SEC-005] a connection that breaks in the middle of a file is answered for and cleaned up at once', async () => {
     // Arrange: a listening app, and a request that announces more bytes than it will send
     const { app, seen } = probeApp(1024 * 1024);
-    const server = app.listen(0);
+    const server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const { port } = server.address() as AddressInfo;
     const head = `POST /u HTTP/1.1\r\nHost: localhost\r\nContent-Type: multipart/form-data; boundary=xyz\r\nContent-Length: 500000\r\n\r\n`;

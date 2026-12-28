@@ -17,7 +17,7 @@ print counts, years and dates, never personal data or secrets (`DATA-009`).
 
 The deployment checklist is the last section of [runbook.md](runbook.md) (D-110's amendment on backups, restore and the runbook):
 with the TLS and EEA settings of database-roles.md, it also covers the reverse proxy's access log without the query
-string, its `X-Request-Id`, plain bucket names and no mounted AWS config file (D-109's amendments), the files
+string, its limits for each client address, its `X-Request-Id`, plain bucket names and no mounted AWS config file (D-109's amendments), the files
 origin's host name and certificate (`SEC-004`), and clamd (`SEC-006`; D-110's amendments).
 
 Whether HVL IT should host the service at all, even for testing, is the subject of the IT assurance pack,

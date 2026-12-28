@@ -103,4 +103,14 @@ of Lumi's bugs; and the full gate. For what version 11 changes, also:
   interfaces Lumi reads an uploaded file through, and hands Lumi a stream that fetches the file in pieces.
   `apps/server/test/http/largeFileSaves.int.test.ts` shows whether Lumi still copies a file on a save by reading
   that stream to its end, and `apps/server/test/http/stoppedReaders.int.test.ts` whether a reader who waits
-  still keeps no connection to the file storage. That layer is needed with version 11 as well (D-228).
+  still keeps no connection to the file storage. That layer is needed with version 11 as well (D-228);
+- the save that stores an activity whole or not at all: `apps/server/src/h5p/wholeSave.ts` wraps the methods Lumi's
+  save calls, so read version 11's `ContentStorer` again and see whether its save still writes, copies, opens, looks for
+  and deletes files through these and no others: `createOrUpdateContent`, `addContentFile`, `contentFileExists`, `getContentFileStream` and
+  `deleteContentFile` of the editor's `contentManager`, and `fileExists`, `getFileStream` and `deleteFile` of its
+  `temporaryFileManager`. It also reads the stored version before it writes, with `getContentParameters` and
+  `getContentMetadata`, which need no wrapping. The tests that hold it are `apps/server/test/h5p/wholeSave.test.ts`,
+  `apps/server/test/http/saveStorageFaults.int.test.ts`,
+  `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts` and
+  `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, with
+  `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` for the lease (D-230).

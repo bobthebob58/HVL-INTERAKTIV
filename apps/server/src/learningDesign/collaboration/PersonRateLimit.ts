@@ -13,7 +13,8 @@
  *   - The window's expiry is set with the first count in one transaction, so a key can never stay without one.
  * Collaborators: ./PeopleSearchRateLimit.ts, ./CopyRateLimit.ts, ../../infra/redisClient.ts.
  * Tests: apps/server/test/learningDesign/collaboration/peopleSearch.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/copyRateLimit.int.test.ts
+ *   apps/server/test/learningDesign/collaboration/copyRateLimit.int.test.ts,
+ *   apps/server/test/learningDesign/http/coAuthorAddsNotCounted.int.test.ts
  */
 import type { Redis } from '../../infra/redisClient.js';
 

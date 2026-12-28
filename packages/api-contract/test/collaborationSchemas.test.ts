@@ -107,14 +107,15 @@ describe('[PROD-007] the content bank and copies', () => {
     expect(contentDetailSchema.safeParse({ ...detail, sourceAuthorUserId: userId }).success).toBe(false);
   });
 
-  it('[PROD-007] people search and duplicating document their per-person limit as 429 with Retry-After', () => {
+  it('[PROD-007] people search, adding a co-author and duplicating document their per-person limit as 429 with Retry-After', () => {
     // Arrange
     const routes: readonly ApiRoute[] = API_ROUTES;
     const tooOften = (operationId: string) =>
       routes.find((route) => route.operationId === operationId)?.responses[429]?.description;
-    // Act and assert: both per-person limits tell the caller when to try again (D-090, D-092)
-    for (const operationId of ['searchPeople', 'duplicateContent']) {
+    // Act and assert: each per-person limit tells the caller when to try again (D-090, D-092, D-231)
+    for (const operationId of ['searchPeople', 'addCoAuthor', 'duplicateContent']) {
       expect(tooOften(operationId), operationId).toMatch(/^`hvl:rate-limited`: .+; `Retry-After` says when/);
     }
+    expect(tooOften('addCoAuthor')).toContain('more than 120 added co-authors in ten minutes');
   });
 });
