@@ -25,7 +25,7 @@ export function listenToLibraryFileStreams(editor: Pick<H5PEditor, 'getLibraryFi
   const open = editor.getLibraryFileStream.bind(editor);
   editor.getLibraryFileStream = async (library, filename) => {
     const stream = await open(library, filename);
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PAjaxEndpoint.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/H5PAjaxEndpoint.ts
     // (getLibraryFile waits for the file's stats and its stream together). A file that fails to open meanwhile would
     // raise an error nobody listens for. This module can be removed when getLibraryFile itself listens to the stream
     // it opens, or opens it only after the stats.

@@ -317,7 +317,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
 <tr>
-<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-29; D-232; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1489,12 +1489,21 @@ lock ensures only one node runs it.
   status 416. tests: `apps/server/test/h5p/storage/`.
 - **amended (d-230):** a save stores the activity with all its files, or changes nothing (`wholesave.ts`). lumi's save
   writes the parameters first and reports success although a file could not be copied; here an existing activity's
-  parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. when
+  parameters are written once, after its files are copied, and a stored file is deleted only when the save is stored. when
   the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
   and the save is answered with an error, so the author saves again. a file that no longer exists when the save looks
   for it is no fault: the save goes through without it. an upload is kept for twelve hours
   (`upload_lifetime_ms`), as long as a login lasts at most; then `temporaryfilecleanupjob` deletes it. tests: the
-  files the header of `wholesave.ts` names, and `apps/server/test/h5p/uploadlifetime.test.ts`.">
+  files the header of `wholesave.ts` names, and `apps/server/test/h5p/uploadlifetime.test.ts`.
+- **amended (d-233):** a save no longer deletes the uploads it copied. an open form sends the same address of an
+  upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
+  still be there; `temporaryfilecleanupjob` deletes every upload twelve hours after it was uploaded. a file pasted into
+  the activity it was copied from keeps its name, and the pieces share it until none of them names it (lumi, from
+  11.0.29). a save still deletes a stored file that the new version of the activity no longer names. tests:
+  `apps/server/test/http/pasteinsameactivity.int.test.ts`,
+  `apps/server/test/http/uploadsharedbyactivities.int.test.ts`,
+  `apps/server/test/h5p/pastethensavetwice.browser.int.test.ts`,
+  `apps/server/test/h5p/uploadpastedinotherform.browser.int.test.ts`.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1539,12 +1548,21 @@ give the same ETag for every part of one object, and refuse a ranged read of an 
 status 416. Tests: <code>apps/server/test/h5p/storage/</code>.</li>
 <li><strong>Amended (D-230):</strong> a save stores the activity with all its files, or changes nothing (<code>wholeSave.ts</code>). Lumi&#39;s save
 writes the parameters first and reports success although a file could not be copied; here an existing activity&#39;s
-parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. When
+parameters are written once, after its files are copied, and a stored file is deleted only when the save is stored. When
 the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
 and the save is answered with an error, so the author saves again. A file that no longer exists when the save looks
 for it is no fault: the save goes through without it. An upload is kept for twelve hours
 (<code>UPLOAD_LIFETIME_MS</code>), as long as a login lasts at most; then <code>TemporaryFileCleanupJob</code> deletes it. Tests: the
 files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/h5p/uploadLifetime.test.ts</code>.</li>
+<li><strong>Amended (D-233):</strong> a save no longer deletes the uploads it copied. An open form sends the same address of an
+upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
+still be there; <code>TemporaryFileCleanupJob</code> deletes every upload twelve hours after it was uploaded. A file pasted into
+the activity it was copied from keeps its name, and the pieces share it until none of them names it (Lumi, from
+11.0.29). A save still deletes a stored file that the new version of the activity no longer names. Tests:
+<code>apps/server/test/http/pasteInSameActivity.int.test.ts</code>,
+<code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code>,
+<code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code>,
+<code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -5429,12 +5447,12 @@ export; teacher insight; GDPR controls; Docker deployment.</p>
 <hr>
 <h3 id="spec-01--1-verified-facts-this-spec-relies-on" tabindex="-1">1. Verified facts this spec relies on</h3>
 <p>These facts were checked on <strong>2026-10-16</strong> against the npm registry, the published package source
-and public advisories. The rows on Lumi&#39;s packages were read in release 11.0.23. The plan document (<code>HVL_Interaktiv_Development_Plan.pdf</code>) differs on some
+and public advisories. The rows on Lumi&#39;s packages were read in release 11.0.40. The plan document (<code>HVL_Interaktiv_Development_Plan.pdf</code>) differs on some
 points. Where it does, this spec wins and the reason is recorded in <a href="#decisions">DECISIONS.md</a>.</p>
 <div class="table-wrap" role="region" aria-label="Table 2, 1. Verified facts this spec relies on" tabindex="0"><table><thead><tr>
 <th scope="col">Fact</th><th scope="col">Value</th><th scope="col">Consequence</th></tr>
 </thead><tbody><tr>
-<td><code>@lumieducation/h5p-server</code></td><td>The service runs <strong>11.0.23</strong> (published 2026-12-23), with <code>@lumieducation/h5p-clamav-scanner</code> at the same version. Lumi publishes new releases of version 11 often. The plan&#39;s 10.1.0 does not exist.</td><td>Pin both exactly (D-002, D-232). A newer release is taken only by a planned step that reads it first and runs the full gate; the monthly update holds both packages (D-215).</td></tr>
+<td><code>@lumieducation/h5p-server</code></td><td>The service runs <strong>11.0.40</strong> (published 2026-12-28), with <code>@lumieducation/h5p-clamav-scanner</code> at the same version. Lumi publishes new releases of version 11 often. The plan&#39;s 10.1.0 does not exist.</td><td>Pin both exactly (D-002, D-232, D-233). A newer release is taken only by a planned step that reads it first and runs the full gate; the monthly update holds both packages (D-215).</td></tr>
 <tr>
 <td><code>@lumieducation/h5p-express</code>, Lumi&#39;s ready-made Express adapter</td><td>Its routers are written for Express 4 (read at 10.0.5)</td><td>Not used: they are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
 <tr>
@@ -5452,7 +5470,7 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <tr>
 <td>CVE-2025-47828 (plain-text strings not sanitised; XSS)</td><td>Fixed in h5p-server <strong>9.3.3</strong>.</td><td>Covered by our pin. A regression test is still required (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>).</td></tr>
 <tr>
-<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td><strong>Not fixed in any release, 11.0.23 included.</strong> Lumi&#39;s default content allowlist has no <code>svg</code>, and version 11 compares a file&#39;s first bytes with its name. But a real SVG passes that check, and Lumi&#39;s own adapter serves files from the application&#39;s own address (D-219, D-232).</td><td>We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
+<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td><strong>Not fixed in any release, 11.0.40 included.</strong> Lumi&#39;s default content allowlist has no <code>svg</code>, and version 11 compares a file&#39;s first bytes with its name. But a real SVG passes that check, and Lumi&#39;s own adapter serves files from the application&#39;s own address (D-219, D-232, D-233).</td><td>We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
 <tr>
 <td>Permission enum for library installation</td><td><code>GeneralPermission.InstallRecommended</code> / <code>UpdateAndInstallLibraries</code> / <code>CreateRestricted</code></td><td>The plan&#39;s <code>ContentPermission.InstallRecommended</code> does not exist. (D-004)</td></tr>
 <tr>
@@ -5465,7 +5483,7 @@ points. Where it does, this spec wins and the reason is recorded in <a href="#de
 <blockquote>
 <p><strong>Risk R-01 (settled).</strong> The risk was that Lumi&#39;s h5p-server does not work with Core 1.28. It does: the ten real
 content types, built from GitHub at pinned commits, install, play, open in the editor and save on h5p-server
-11.0.23 with Core 1.28 (D-047, D-078, D-232). The Hub&#39;s own packages and registration are untested, because the Hub
+11.0.40 with Core 1.28 (D-047, D-078, D-232). The Hub&#39;s own packages and registration are untested, because the Hub
 cannot be reached from the build environment. Do not patch <code>node_modules</code>. Use <code>patch-package</code> with a documented
 patch only.</p>
 </blockquote>
@@ -5719,12 +5737,21 @@ give the same ETag for every part of one object, and refuse a ranged read of an 
 status 416. Tests: <code>apps/server/test/h5p/storage/</code>.</li>
 <li><strong>Amended (D-230):</strong> a save stores the activity with all its files, or changes nothing (<code>wholeSave.ts</code>). Lumi&#39;s save
 writes the parameters first and reports success although a file could not be copied; here an existing activity&#39;s
-parameters are written once, after its files are copied, and an upload is deleted only when the save is stored. When
+parameters are written once, after its files are copied, and a stored file is deleted only when the save is stored. When
 the storage or the database fails, the files already copied are removed, a new activity is removed whole, the uploads stay
 and the save is answered with an error, so the author saves again. A file that no longer exists when the save looks
 for it is no fault: the save goes through without it. An upload is kept for twelve hours
 (<code>UPLOAD_LIFETIME_MS</code>), as long as a login lasts at most; then <code>TemporaryFileCleanupJob</code> deletes it. Tests: the
 files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/h5p/uploadLifetime.test.ts</code>.</li>
+<li><strong>Amended (D-233):</strong> a save no longer deletes the uploads it copied. An open form sends the same address of an
+upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
+still be there; <code>TemporaryFileCleanupJob</code> deletes every upload twelve hours after it was uploaded. A file pasted into
+the activity it was copied from keeps its name, and the pieces share it until none of them names it (Lumi, from
+11.0.29). A save still deletes a stored file that the new version of the activity no longer names. Tests:
+<code>apps/server/test/http/pasteInSameActivity.int.test.ts</code>,
+<code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code>,
+<code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code>,
+<code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -8570,7 +8597,7 @@ the reports are drafted in <a href="https://github.com/bobthebob58/HVL-INTERAKTI
 link goes into the register once filed.</li>
 <li><strong>The H5P Hub is still unreachable; real content types come from GitHub</strong> (D-078, D-047). The ten content types
 and their dependencies are cloned at pinned commits and verified file by file; all ten install through the seed
-path, play, open in the editor and save under Core 1.28 and Lumi 11.0.23 (R-01 settled). Hub registration and
+path, play, open in the editor and save under Core 1.28 and Lumi 11.0.40 (R-01 settled). Hub registration and
 the Hub&#39;s own packages stay untested while hub-api.h5p.org is unreachable from the build environment (Q7). The
 end-to-end flows of the Canvas launch, Deep Linking, portal sharing and the Canvas editor still use a synthetic
 content type; the other flows and the accessibility suite use the real ones.</li>
@@ -8698,7 +8725,11 @@ whose source and source author are both deleted shows no «Kopi av …» sign an
 <strong>Deling</strong> tab a student-author owner still sees the people search, because the web app knows roles but not that
 fact, and gets the server&#39;s explanation (<code>hvl:sharing-not-allowed</code>) when searching (D-092). When HVL
 installs a newer minor version of a content type, the first save of each older activity counts as structural,
-because H5P&#39;s editor upgrades it, so authors whose students have saved progress are asked to reset or copy.</li>
+because H5P&#39;s editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A save
+deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
+the file afterwards loses it, and the author is not told: for example when a piece with a
+stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
+from another activity, its picture is removed there, and the open form is saved again (D-233).</li>
 <li><strong>Some of H5P&#39;s own texts are still English in Nynorsk and Bokmål</strong> (D-111). HVL&#39;s language overlay translates
 the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
@@ -21898,6 +21929,97 @@ expected: both versions refuse the shape when an author saves.</li>
 <code>apps/server/test/h5p/upstream/</code>, <code>tools/dependency-update/test/updateRules.test.mjs</code> (the held
 packages and Dependabot), and the whole accessibility and end-to-end suites.</li>
 </ul>
+<h3 id="decisions--d-233--step-110a-a-pasted-or-shared-file-is-still-there-at-the-next-save-lumi-11040-and-an-upload-lives-its-twelve-hours-h5p-004-h5p-006-prod-007-prod-013-sec-005-sec-007-sec-008-nfr-009" tabindex="-1">D-233 · Step 110a: a pasted or shared file is still there at the next save: Lumi 11.0.40, and an upload lives its twelve hours (H5P-004, H5P-006, PROD-007, PROD-013, SEC-005, SEC-007, SEC-008, NFR-009)</h3>
+<ul>
+<li><strong>Context:</strong> an open form keeps the addresses it was given. H5P names a pasted file <code>../&lt;activity&gt;/&lt;file&gt;</code> and a fresh
+upload <code>&lt;file&gt;#tmp</code>, and the form goes on sending those addresses after «Lagre». A save deletes files: the ones the
+new version no longer names, and the uploads it copied. When a later save asks for a pasted file or an upload that a
+save has deleted, Lumi empties the reference and reports the save as done. The author reads «Lagra.», and the picture,
+video, sound or subtitle file is gone. Four ways to this loss were found and tried:<ol>
+<li>a piece is pasted into the activity it was copied from, the original is removed, and the same form is saved twice;</li>
+<li>a file uploaded in one activity is copied into another while the first one&#39;s form is still open. The save of an
+existing activity deletes the upload, so the other activity loses the file. When the other one is saved first, it
+is the original that loses it;</li>
+<li>a piece is cut and pasted across a save: copy, remove, save, paste, save;</li>
+<li>a piece is pasted from another activity, the file is removed there, and the open form is saved again.</li>
+</ol>
+</li>
+<li><strong>Decision — which release (NFR-009, SEC-007).</strong> <code>@lumieducation/h5p-server</code> and
+<code>@lumieducation/h5p-clamav-scanner</code> at exactly 11.0.40, published 2026-12-28. It ends the first way: a file pasted
+into its own activity keeps its name, and the two pieces share it until neither names it. Lumi has had that repair
+since 11.0.29. 11.0.36 also corrects the package download, which could leave out a file that is named twice under a
+path of 255 characters or more, and shared files make a file named twice more common. Nothing between 11.0.23 and
+11.0.40 weakens a protection of this service, and none of these releases corrects CVE-2025-7062: a real SVG still
+passes Lumi&#39;s own check, so every protection of D-003 stays. This amends D-232, which found no reason to take a later
+release than 11.0.23. The releases after 11.0.40, up to 11.0.47, were read too, and none is needed: they change parts
+the service does not use, let a save go on when it cannot delete an upload (a save here deletes none), accept a package
+whose library folders have no version in their names, and keep a library&#39;s <code>library.json</code> whole when the disk is full
+(here an install that was cut off is mended by running it again, D-232).<ul>
+<li><em>Taken after one day, not seven.</em> The project takes a release only when it is seven days old (D-163, D-215). The
+repository owner chose on 2026-12-29 not to wait for this one, because the loss is silent and permanent. The rule
+stays for every other release. The difference in the source of both packages since 11.0.23 was read, and their
+origin was checked as in D-232: the npm registry&#39;s signature and the signature of the build record were verified for
+each, the record with the public keys that npm itself carries. The record names Lumi&#39;s own GitHub workflow, the
+checksum in the lock file and the commit that tag <code>v11.0.40</code> follows; that tag changes version numbers, lock files
+and change logs only.</li>
+<li><em>The exception reaches the two packages only.</em> The lock file is refreshed with npm&#39;s age limit of seven days and
+the two names excepted from it (<code>docs/handoff/lumi-path.md</code>). Some small packages change too: <code>async-lock</code> moves to
+1.5.0 and <code>follow-redirects</code> to 1.16.3, both from November and read, <code>stream-buffers</code> is no longer needed, and
+<code>agent-base</code> and <code>https-proxy-agent</code> only change place. Without the limit <code>async-lock</code> 1.6.0 would have come along:
+a day old, largely rewritten and with a new publisher.</li>
+</ul>
+</li>
+<li><strong>Decision — an upload lives its twelve hours (H5P-004), which amends D-230.</strong> A save no longer deletes the uploads it
+copied. The clean-up job removes each one at its first run after twelve hours, as it does for uploads that are never
+saved; it runs every five minutes. For those twelve hours the second way is ended, and the third for a file uploaded
+in the form that is still open. A deletion that is not part of a save still happens at once
+(<code>apps/server/src/h5p/wholeSave.ts</code>).<ul>
+<li><em>The limit for one activity&#39;s files (D-139)</em> now counts an upload and the activity&#39;s own stored copy of it as one
+file, because a form can name the upload while a pasted piece names the stored file. Before, the upload was gone at
+the next save and weighed nothing. When the upload is gone, the stored copy is counted
+(<code>apps/server/src/h5p/activityFileBudget.ts</code>).</li>
+</ul>
+</li>
+<li><strong>What stays.</strong> A save still deletes a stored file that the new version no longer names. A form or a copied piece that
+names the file afterwards still loses it: the third way for a file that was stored when the form was opened, and the
+fourth, are examples. A piece whose upload is more than twelve hours old when it is first saved in another activity
+loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
+for one activity&#39;s files and the time a removed file is kept. It is left for a step of its own.</li>
+<li><strong>What stays refused.</strong> Lumi now also reads a paste of a paste, <code>../&lt;activity&gt;/../&lt;activity&gt;/&lt;file&gt;</code>, and copies from
+the innermost activity. This service refuses such a path as before (400 <code>hvl:unsafe-file-name</code>, D-092): the right to
+copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
+for example, when a piece that was pasted from another activity is copied once more in the same open form and pasted:
+the save is refused with a message about a file path, and nothing is lost. The way on is to remove that piece and copy it from the activity
+it came from.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Our own repair of the first way on 11.0.23.</em> It is about 24 lines and works, but it would be one more part round
+Lumi, unnecessary with the next release.</li>
+<li><em>11.0.29, the first release with the repair.</em> It is only two days older, and it has the fault in the download.</li>
+<li><em>Deleting the upload when the last form that names it is closed.</em> The server does not know which forms are open.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>An uploaded file lies twice, in the activity and among the uploads, for up to twelve hours. The author who removes a
+picture from an activity again has the upload left for the rest of that time, under their own account.</li>
+<li>The clean-up job looks through more uploads at each run. A run over 1 000 uploads took about 4.7 seconds against the
+local storage, one request for each. Two servers can overlap only when a run lasts about five minutes, and that does
+no harm: a file that is already deleted is passed over.</li>
+<li>«Lagre som ny versjon» (&quot;Save as a new version&quot;) works from a form that was saved before with a new upload. It was
+answered with an error, because the save had deleted the upload the copy needed.</li>
+<li>A file that was lost in one of these ways before the update does not come back.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/http/pasteInSameActivity.int.test.ts</code>,
+<code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code>,
+<code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code> (H5P&#39;s real editor),
+<code>apps/server/test/h5p/wholeSaveUploads.test.ts</code>, <code>apps/server/test/http/saveLastWrite.int.test.ts</code> (an upload is there
+after the save, and an activity at its limit can be saved again), <code>apps/server/test/h5p/activityFileBudget.test.ts</code>,
+<code>apps/server/test/learningDesign/collaboration/ContentDuplicatorSaveAsCopy.int.test.ts</code> («Lagre som ny versjon»),
+<code>apps/server/test/http/packageDownload.int.test.ts</code> (one file named twice under a path of 255 characters),
+<code>apps/server/test/h5p/upstream/lumiSaveCalls.test.ts</code>, and <code>apps/server/test/h5p/pasteSourcePaths.test.ts</code> with
+<code>apps/server/test/h5p/savedFilePathGuard.int.test.ts</code> (a paste of a paste).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -21961,7 +22083,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
 <tr>
-<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-29; D-232; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22224,7 +22346,19 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 110 (D-232; in its pull request, the full gate):</strong> <code>@lumieducation/h5p-server</code> and
+<li><strong>Step 110a (D-233; the full gate):</strong> an open form keeps the addresses of its files after «Lagre», and a later save
+could find that a file it named had been deleted: the author read «Lagra.», and the picture, video, sound or subtitle
+file was gone. Lumi&#39;s two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
+name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
+uploaded. The owner chose not to wait until the release is seven days old.<ul>
+<li><em>What stays</em> (D-233): a save still deletes a stored file that the new version no longer names, and a form or a copied
+piece that names it afterwards loses it. Examples are a piece whose file was stored when the form was opened, cut and
+pasted across a save, and a piece pasted from another activity when the file is removed there.</li>
+<li><em>Candidate for the owner, a step of its own:</em> a file that a stored version no longer names is kept for a while. It
+touches the download, the limit for one activity&#39;s files and the time a removed file is kept.</li>
+</ul>
+</li>
+<li><strong>Step 110 (D-232; #98, the full gate):</strong> <code>@lumieducation/h5p-server</code> and
 <code>@lumieducation/h5p-clamav-scanner</code> move from 10.0.4 to 11.0.23, and what the service adds round them is fitted.
 The owner&#39;s three choices: a straight quotation mark in a title shows as ” inside an activity while the stored
 title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.<ul>
@@ -22246,8 +22380,7 @@ case, and the service&#39;s check is stricter on purpose;</li>
 exact.</li>
 </ul>
 </li>
-<li><em>The next Lumi release</em> is read and taken as <code>docs/handoff/lumi-path.md</code> says. From 11.0.29 a save asks one more
-question about its files; <code>lumiSaveCalls.test.ts</code> then fails until a person has read it.</li>
+<li><em>The next Lumi release</em> is read and taken as <code>docs/handoff/lumi-path.md</code> says.</li>
 </ul>
 </li>
 <li><strong>Step 109 (D-223; merged as #91, the full gate):</strong> a piece of an activity that names no content type
@@ -23499,7 +23632,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-08</td><td><strong>Settled 2026-12-29 (D-232):</strong> <code>image-size</code> is no longer installed and its two exceptions are deleted. Before that: <code>image-size</code> (via h5p-server) had two unfixed DoS advisories, accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Low</td><td>Lumi 11 reads image sizes with <code>probe-image-size</code>; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing still lets only the accepted image formats reach it</td></tr>
 <tr>
-<td>R-09</td><td>Lumi publishes a new release of version 11 almost daily, and the service stays on one it has read, 11.0.23 (D-232), so a repair in a later release waits until it is read and taken. CVE-2025-7062 is unpatched in version 11 too</td><td>Medium</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the monthly update holds both packages and the weekly facts name a newer release; a new one is taken by a step with the full gate, as <code>docs/handoff/lumi-path.md</code> says</td></tr>
+<td>R-09</td><td>Lumi publishes a new release of version 11 almost daily, and the service stays on one it has read, 11.0.40 (D-233), so a repair in a later release waits until it is read and taken. CVE-2025-7062 is unpatched in version 11 too</td><td>Medium</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the monthly update holds both packages and the weekly facts name a newer release; a new one is taken by a step with the full gate when it is seven days old, or earlier when the owner decides it for that release, as <code>docs/handoff/lumi-path.md</code> says</td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
@@ -33157,6 +33290,125 @@ $ npm run a11y:report                                the report is up to date
 $ &lt;CodeQL's JavaScript queries, run on this machine&gt;
                                                      nothing new in the service since step 109f; two notes on a line of
                                                      a new test (`playerTitles.int.test.ts`), which is corrected</code></pre>
+</li>
+<li><p><strong>2026-12-29 · Step 110a (D-233; H5P-004, H5P-006, PROD-007, PROD-013, SEC-005, SEC-007, SEC-008, NFR-009): a pasted
+or shared file is still there at the next save.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #98 (step 110):</strong> all required checks passed on <code>5fc5c3b</code> on the first try: «Session gate» in CI
+run 52465443026, the image build and app-stack smoke test in Docker run 52465442984, and CodeQL.</li>
+<li><strong>The fault.</strong> An open form keeps the addresses of its files after «Lagre» and sends them again at the next save. A
+save deletes the files the new version no longer names, and it also deleted the uploads it had copied. When a later
+save asked for a file that was gone, Lumi emptied the reference and reported the save as done, so the author read
+«Lagra.» and the picture, video, sound or subtitle file was gone. D-233 names the four ways to this loss that were tried; the
+plainest is a piece pasted into its own activity, the original removed, and the same form saved twice.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>The packages:</em> <code>@lumieducation/h5p-server</code> and <code>h5p-clamav-scanner</code> move from 11.0.23 to 11.0.40. A file pasted
+into its own activity now keeps its name, and the pieces share it until none of them names it. 11.0.36 also
+corrects the download of an activity in which two fields name one file under a very long path.</li>
+<li><em>One day old, not seven:</em> the owner chose not to wait, because the loss is silent and permanent. The rule stays for
+every other release. The lock file was refreshed with npm&#39;s age limit of seven days and these two names alone
+excepted from it, and the origin of the two packages was checked as in step 110 (D-233).</li>
+<li><em>The uploads:</em> a save no longer deletes the uploads it copied (<code>wholeSave.ts</code>). The clean-up job deletes each one
+twelve hours after it was uploaded, as it does for uploads that are never saved. «Lagre som ny versjon» therefore
+also works from a form that was saved before with a new upload; it was answered with an error.</li>
+<li><em>The limit for one activity&#39;s files</em> counts an upload and the activity&#39;s stored copy of it as one file
+(<code>activityFileBudget.ts</code>), and the stored copy when the upload is gone.</li>
+<li><em>Unchanged on purpose:</em> a paste of a paste, which Lumi now reads, is refused as before.</li>
+<li><em>What stays:</em> a stored file that a save has deleted can still be named afterwards, as «Planned next» above and D-233
+say. A file lost before this step does not come back.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong><ul>
+<li><code>apps/server/test/http/pasteInSameActivity.int.test.ts</code> (new): a pasted piece keeps its files through every save,
+and a file that cannot be looked at makes the save an error that changes nothing.</li>
+<li><code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code> (new): two activities that name one upload both get
+it, whichever is saved first; a piece cut and pasted back across a save has its file; the clean-up still removes the
+upload; another author gets nothing of it.</li>
+<li><code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code> (new): the paste in H5P&#39;s real editor.</li>
+<li><code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code> (new): an upload copied from one open form into
+another activity&#39;s, in the real editor.</li>
+<li><code>apps/server/test/h5p/wholeSaveUploads.test.ts</code> (new): a save deletes no upload; outside a save it is deleted at
+once.</li>
+<li>Changed: <code>saveLastWrite.int.test.ts</code> (an upload is there after the save), <code>activityFileBudget.test.ts</code> (the upload
+and the stored copy count once), <code>ContentDuplicatorSaveAsCopy.int.test.ts</code> («Lagre som ny versjon»),
+<code>lumiSaveCalls.test.ts</code> (what Lumi&#39;s save asks), <code>pasteSourcePaths.test.ts</code> and <code>savedFilePathGuard.int.test.ts</code> (a
+paste of a paste) and <code>packageDownload.int.test.ts</code> (one file named twice).</li>
+<li><em>On the code as it was</em> 17 of them failed, each for the reason its title names. With Lumi 11.0.40 alone, the paste
+into the same activity, the paste of a paste and the download passed, and ten still failed: those about uploads and
+the count of Lumi&#39;s calls. They passed when a save stopped deleting uploads.</li>
+<li><em>Each part taken away again:</em> with uploads deleted at a save, 11 tests fail; with no deletion outside a save either,
+3; with the old counting, 2; with a paste of a paste let through, 6.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> Two independent checkers of the build (code and papers), then a code review, a security review and an
+independent second reader, then two readers of the corrections.<ul>
+<li><em>Security:</em> no way to another author&#39;s file, no refused file that lives longer, no limit that can be passed.</li>
+<li><em>Corrected in the code after them:</em> when an upload was gone, the limit for one activity&#39;s files counted the file as
+nothing; it now counts the copy the activity holds (two tests, failing first).</li>
+<li><em>Corrected in the papers:</em> what stays is said as a rule with examples, not as a complete list; the known
+limitation in the Evaluator Guide; imported packages also take room in the temporary bucket; what one signed
+upload address opens (T-32); the number of packages; the origin check in full.</li>
+<li><em>Seen beside the step and corrected:</em> the whole server suite failed once in
+<code>test/lti/storage/PrismaLtiDatabaseManager.int.test.ts</code>. The test built the same launch several times and read the
+clock each time, so it failed when a second passed in between. It and <code>ltiIdTokenClaims.test.ts</code> now use one time.
+The service was right.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> <code>pasteThenSaveTwice.browser.int.test.ts</code> and
+<code>uploadPastedInOtherForm.browser.int.test.ts</code> are new. Both passed as written, with every answer 1.5 s late, and with
+every processor busy.</li>
+<li><strong>Documents.</strong> D-233; amendments in spec 01 (H5P-004 and its table of facts); <code>lumi-path.md</code> (npm&#39;s age limit, how an
+exception is made for the two packages alone and what is checked instead, the watched save, the refused paste of a
+paste); the comparison with H5P (row 18, and the line numbers in Lumi&#39;s files); the data inventory and the DPIA input
+(O14 and the retention row; no new residual); the architecture page, the threat model (T-30, T-32, T-33, T-90, T-115), the Evaluator Guide (known limitation 21), the risk analysis, the
+test-environment page and the runbook (what the temporary bucket holds and the room it needs); the README files, the
+hand-off index and <code>CLAUDE.md</code> §1 and §5; the drafts for Lumi, read again at 11.0.40; this file&#39;s risk R-09.</li>
+<li><strong>The check: the full gate, and more than D-216 asks here,</strong> because the engine under every activity is another
+release: the whole server suite, the whole end-to-end suite and the whole accessibility suite ran on this machine.
+GitHub runs all of it again, with the Docker smoke test. After the whole server suite, only comments, one test title
+and the two clock tests changed; the tests of the changed files, the quick checks and the accessibility suite ran after
+them.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 117, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             956 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             463 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current (451 npm packages)
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run docs:api                                   exit 0
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     406 files passed; 3797 tests passed
+$ npx vitest run --project server --exclude '**/*.browser*.test.ts' --exclude '**/main.smoke.test.ts'
+                                                     707 files passed, 1 failed, 2 skipped; 28131 tests passed,
+                                                     1 failed (the clock fault under «Reviews», corrected), 6 skipped
+                                                     (they need a real clamd, which GitHub's run has)
+$ npx vitest run &lt;the tests of the changed files&gt;    26 files passed; 133 tests passed (after the corrections)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed (GitHub's setting)
+$ npx vitest run --project server &lt;the browser tests&gt;
+                                                     80 files passed; 332 tests passed
+$ npm run test:e2e                                   35 files passed; 52 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+$ npm run a11y:report                                the report is up to date
+$ &lt;CodeQL's JavaScript queries, run on this machine&gt;
+                                                     nothing new since step 110</code></pre>
 </li>
 </ul>
 

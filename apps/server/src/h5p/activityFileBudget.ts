@@ -11,8 +11,13 @@
  * Invariants:
  *   - At most `ACTIVITY_FILE_LIMITS.files` files and `ACTIVITY_FILE_LIMITS.bytes` bytes in one activity.
  *   - The check reads the file references with Lumi's own ContentFileScanner, as ./savedFilePathGuard.ts does, so it
- *     counts exactly the files the saved activity would hold: uploads in temporary storage, files pasted from
- *     another activity, and files the activity keeps. A web address is no file. A reference counts once.
+ *     counts the files the saved activity would hold: uploads in temporary storage, files pasted from another activity,
+ *     and files the activity keeps. A web address is no file. A file counts once, however often it is named, also when
+ *     one piece names the upload and another the copy the activity already holds of it. When the upload is no longer
+ *     there, that copy is counted.
+ *   - The count can be too low where Lumi stores a file more often than once: for each piece that names one file of
+ *     another activity, and for an upload that is pasted from this activity after a save dropped its stored copy. The
+ *     storage's own limit refuses those while the files are copied, and the save then changes nothing.
  *   - Sizes are read through Lumi's managers with the saver's rights; a file that cannot be read weighs nothing,
  *     since it is not stored either: one that is not there is left out, any other fault fails the save
  *     (./wholeSave.ts). The sum stops at the first byte past the limit.
@@ -119,18 +124,28 @@ export class ActivityFileBudget {
   ): Promise<void> {
     const sizes = new Map<string, () => Promise<{ size: number }>>();
     const { contentManager, temporaryFileManager } = this.readers;
+    const stored = (id: string, file: string) => contentManager.getContentFileStats(id, file, user);
     for (const ref of await this.scan(params, mainLibrary)) {
       const path = ref.filePath.replace(/#tmp$/, '');
       if (ref.temporary) {
-        sizes.set(`#tmp/${path}`, () => temporaryFileManager.getFileStats(path, user));
+        // WHY: an upload is stored in the activity under its own name, so a piece that names the stored file (a form
+        // saved before still says `#tmp`) means the same file. The upload is asked first, for the first save has no
+        // other; once its lifetime is over, the copy the activity holds is what stays.
+        sizes.set(`${contentId ?? ''}/${path}`, () =>
+          temporaryFileManager
+            .getFileStats(path, user)
+            .catch((gone: Error) =>
+              contentId === undefined ? Promise.reject(gone) : stored(contentId, path),
+            ),
+        );
         continue;
       }
       if (WEB_ADDRESS.test(path)) continue;
       const paste = parsePasteSourcePath(path);
       const [owner, file] = paste ? [paste.sourceId.toLowerCase(), paste.file] : [contentId, path];
       // WHY: a new activity has no stored file of its own yet, so such a reference names nothing Lumi keeps.
-      if (owner !== undefined)
-        sizes.set(`${owner}/${file}`, () => contentManager.getContentFileStats(owner, file, user));
+      if (owner !== undefined && !sizes.has(`${owner}/${file}`))
+        sizes.set(`${owner}/${file}`, () => stored(owner, file));
     }
     if (sizes.size > this.limits.files) throw activityFilesOverLimit(this.limits);
     let bytes = 0;

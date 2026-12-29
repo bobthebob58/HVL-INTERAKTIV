@@ -14,7 +14,7 @@
  *     signed: `ignoreUserPermissions`, `parametersOverride` and `metadataOverride` are refused (D-058).
  *   - Built by createH5pRuntime with the editor's inputs: one permission system, one state storage, and the
  *     same library storage, each engine behind its own language-fallback wrapper and language overlay (D-046, D-111;
- *     Lumi 11.0.23's player reads no language file, so the overlay is there for a later Lumi that does).
+ *     Lumi 11.0.40's player reads no language file, so the overlay is there for a later Lumi that does).
  *   - Every rendered model carries its activity's parameters fitted to their semantics, whatever the stored row
  *     holds (./semantics/playedParams.ts, D-124), and after that `”` for a straight double quote in its titles
  *     (./semantics/titleQuotes.ts, D-232).

@@ -9,7 +9,7 @@
  * Invariants:
  *   - `coreApiVersion` is 1.28; both Hub endpoints are on hub-api.h5p.org (F1/F2 workarounds below).
  *   - `maxFileSize` 50 MB, `maxTotalSize` 200 MB, narrowed `contentWhitelist` (SEC-002 list).
- *   - An upload that is not saved yet is kept for as long as a login lasts at most, not Lumi's two hours (D-230).
+ *   - An upload is kept for as long as a login lasts at most, not Lumi's two hours (D-230).
  *   - `libraryWhitelist` adds web fonts for library folders only; content files never accept fonts or scripts.
  *   - A package is refused when a library in it needs one that is neither in the package nor installed.
  *   - Usage statistics and the H5P Content Hub (sharing to h5p.com) are off: no learner or author data
@@ -56,9 +56,9 @@ export const CONTENT_WHITELIST =
  */
 export const LIBRARY_WHITELIST = 'js css svg eot ttf woff woff2 otf';
 /**
- * How long an upload that is not saved yet is kept: twelve hours, the longest a login lasts (`SESSION_ABSOLUTE_MS`,
- * D-057), so an upload does not run out while its author is still at work. Lumi's own two hours are shorter than that.
- * The clean-up job deletes it then (D-230).
+ * How long an upload is kept, whether it has been saved in an activity or not: twelve hours, the longest a login lasts
+ * (`SESSION_ABSOLUTE_MS`, D-057), so an upload does not run out while its author is still at work. Lumi's own two hours
+ * are shorter than that. The clean-up job deletes it then; a save does not (D-230, D-233).
  */
 export const UPLOAD_LIFETIME_MS = 12 * 60 * 60 * 1000;
 /** How often the player saves learner state, in milliseconds (`H5P-005`: the H5P default of 5 s). */

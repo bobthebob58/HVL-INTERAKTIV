@@ -87,7 +87,7 @@ function parseObject(text: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/schemas/library-name-schema.json
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/schemas/library-name-schema.json
 // takes two forms: a number from 0 to 99999, or one to five digits as text, which H5P's PHP platforms write. Read
 // here as a whole number either way; text with a leading zero is no version, since Lumi looks it up as written (D-195).
 function versionOf(value: unknown): number | undefined {

@@ -8,13 +8,16 @@
  * Spec: PROD-007, SEC-008
  * Invariants:
  *   - `parsePasteSourcePath` matches what Lumi matches, `../content/<id>/…` included, and nothing else.
+ *   - A paste of a paste, `../<id>/../<other id>/<file>`, is read as the first activity and a file with `..` in its
+ *     name, although Lumi copies from the innermost activity. The guard refuses every such name, so the right to copy is
+ *     never asked of one activity while Lumi copies from another (D-233).
  *   - `fitsLumiFilePattern` is Lumi's own file-name pattern: a stored name outside it (spaces, æøå from an imported
  *     package) is never copied by Lumi, so the duplicator copies it itself (D-092).
  * Collaborators: ./savedFilePathGuard.ts, ../learningDesign/collaboration/pasteSourceRewrite.ts.
  * Tests: apps/server/test/h5p/pasteSourcePaths.test.ts
  */
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
 // (pastedFilePattern) holds the first pattern, and the second is its last part. They must be the same as Lumi's: the
 // test of this file reads Lumi's pattern and fails when the two differ.
 const LUMI_PASTE_SOURCE = /^\.\.\/(content\/)?([\w\-._]+)\/([\w\-./!()@]+)$/;
@@ -31,7 +34,8 @@ export interface PasteSource {
 /**
  * Reads a file path in Lumi's paste-source form.
  * @param path - A file reference's path, without a `#tmp` suffix (as ContentFileScanner reports it).
- * @returns The source and file Lumi would copy, or `undefined` when Lumi would not treat it as a paste.
+ * @returns The activity the path names first and the rest as the file; what Lumi would copy when the file has no `..`.
+ *   `undefined` when Lumi would not treat the path as a paste.
  */
 export function parsePasteSourcePath(path: string): PasteSource | undefined {
   const match = LUMI_PASTE_SOURCE.exec(path);

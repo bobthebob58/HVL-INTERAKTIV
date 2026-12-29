@@ -100,7 +100,7 @@ days, then the removal job deletes the row, its files and everything that belong
 
 ## H5PContentFile
 
-A media file inside an activity. The bytes are in S3. A file an author uploads in the editor lies first in the temporary bucket, under the author's account ID, until a save has copied it and deleted it, or until twelve hours after the upload, when a job that runs every 5 minutes deletes it (`H5P-004`, D-230); the bucket's one-day rule is the backstop.
+A media file inside an activity. The bytes are in S3. A file an author uploads in the editor, alone or in a `.h5p` package, lies first in the temporary bucket, under the author's account ID, until twelve hours after the upload, when a job that runs every 5 minutes deletes it (`H5P-004`, D-230, D-233). A save copies it to the activity and leaves the upload, so for those hours the file can lie in both places, and the upload stays for the rest of them when the author takes the file out of the activity again; the bucket's one-day rule is the backstop.
 
 | Field | Purpose | Category | Legal basis | Retention | Location |
 |---|---|---|---|---|---|

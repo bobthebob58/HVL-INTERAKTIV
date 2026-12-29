@@ -105,17 +105,18 @@ describeWithServices('[LTI-002] PrismaLtiDatabaseManager on PostgreSQL', () => {
   });
 
   it('[DATA-002] the stored row holds only the allowlisted claims, and the argument is unchanged', async () => {
-    // Arrange
+    // Arrange: one launch with one time of issue, for the claims are built again to be compared
     const { input, sub } = await launchFor(['deployment-1']);
-    const claims = canvasLaunchClaims({ ...input, sub });
+    const launch = { ...input, sub, iat: Math.floor(Date.now() / 1000) };
+    const claims = canvasLaunchClaims(launch);
     // Act
     const id = await bed.storage().saveIdToken(claims);
     const row = await bed.db.ltiIdToken.findUniqueOrThrow({ where: { id } });
     // Assert
-    expect(row.claims).toEqual(storedLaunchClaims({ ...input, sub }));
+    expect(row.claims).toEqual(storedLaunchClaims(launch));
     expect(PERSONAL_VALUES.filter((value) => JSON.stringify(row.claims).includes(value))).toEqual([]);
-    expect(claims).toEqual(canvasLaunchClaims({ ...input, sub }));
-    expect(await bed.storage().getIdToken(id)).toEqual({ ...storedLaunchClaims({ ...input, sub }), id });
+    expect(claims).toEqual(canvasLaunchClaims(launch));
+    expect(await bed.storage().getIdToken(id)).toEqual({ ...storedLaunchClaims(launch), id });
   });
 
   it('[LTI-001] stores nothing for a deployment that is not configured for the launching platform', async () => {

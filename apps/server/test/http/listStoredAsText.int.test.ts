@@ -38,7 +38,7 @@ describeWithServices('[SEC-008] a list stored as text', () => {
       saved: await requestAs(tb.app, author, 'put', `/h5p/content/${id}`).send(corrected),
     };
     // Assert
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentScanner.ts
     // refuses a list that is no list, also in the stored version, which a save reads to find the files it drops.
     // Rewrite this test when the installed Lumi answers differently.
     const told = Object.entries(answers).map(([what, { status, body }]) => [

@@ -36,7 +36,7 @@ it in GitHub Codespaces ([.devcontainer/README.md](.devcontainer/README.md)).
   copies the activity into their own library, and its **Innsikt** (Insight) tab
   ([hand-off index](docs/handoff/README.md) §3).
 - **A known vulnerability with no upstream fix:** CVE-2025-7062, stored cross-site scripting through uploaded files,
-  in Lumi Education's H5P server library (`@lumieducation/h5p-server` 11.0.23, the open-source Node.js library this
+  in Lumi Education's H5P server library (`@lumieducation/h5p-server` 11.0.40, the open-source Node.js library this
   server runs H5P with). Version 11 compares a file's first bytes with its name, but that does not remove the flaw
   (D-219, D-232). The server defends itself: it refuses every SVG file an author adds, in the editor or inside an
   imported `.h5p` file (the H5P content types' own library files keep their `.svg` icons; those libraries come from

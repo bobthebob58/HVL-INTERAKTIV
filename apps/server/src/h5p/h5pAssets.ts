@@ -3,7 +3,7 @@
  * h5p-server's editor list leaves out, the one editor script H5P would load in a way our page policy refuses, and
  * HVL's theme for H5P (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor
  * message boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
- * Why: Lumi 11.0.23 lists every core style, but its editor list lacks two core scripts that the player list has;
+ * Why: Lumi 11.0.40 lists every core style, but its editor list lacks two core scripts that the player list has;
  *      without them a content type calls a missing H5P.Tooltip. Lumi joins our lists to its own and removes no
  *      duplicate, so a file Lumi lists is never named here. The editor's picture tool loads its script
  *      (`libs/cropper.js`) on demand as inline script, which no H5P page of ours allows (D-070), so that file is one
@@ -42,7 +42,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import type { IUrlGenerator } from '@lumieducation/h5p-server';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/editorAssetList.json
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/editorAssetList.json
 // Remove when a pinned h5p-server release lists these files; the first test in H5pFactories.test.ts then fails.
 /** Core 1.28 scripts missing from Lumi's editor list (the player list has them). */
 export const EDITOR_MISSING_CORE_SCRIPTS: readonly string[] = ['js/request-queue.js', 'js/h5p-tooltip.js'];

@@ -165,7 +165,7 @@ describeWithServices('[SEC-008] a piece that names no content type, as it is sho
     });
 
     it('[H5P-002] upstream pin: what Lumi makes of an administrator’s package whose library is no name', async () => {
-      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts
+      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentScanner.ts
       // The importer reads every `library` value with `fromUberName`, which turns a list that holds one name into
       // text and reads the name; the service's walk does not, so that piece arrives emptied. It passes
       // an empty value over, so that piece arrives emptied too. Any other value it cannot read it refuses.

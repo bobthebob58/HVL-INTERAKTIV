@@ -23,13 +23,14 @@ describe('[H5P-006] upstream: what Lumi’s save asks its managers', () => {
     ))
       calls[name] = (calls[name] ?? 0) + 1;
     // Assert
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
     expect(calls).toEqual({
       // The save of an activity, watched or held back by ../../../src/h5p/wholeSave.ts.
       'contentManager.createOrUpdateContent': 3,
       'contentManager.addContentFile': 3,
       'contentManager.contentFileExists': 2,
-      'contentManager.getContentFileStats': 1,
+      // A file that becomes visible again once a piece has a content type, and a file pasted inside its own activity.
+      'contentManager.getContentFileStats': 2,
       'contentManager.getContentFileStream': 1,
       'contentManager.deleteContentFile': 1,
       'temporaryFileManager.fileExists': 1,

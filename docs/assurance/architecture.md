@@ -88,7 +88,7 @@ Runtime dependencies are pinned to exact versions, and `npm run check:pins` chec
 `tools/dependency-check/checkPins.mjs`). `npm run check:lockfile` holds the lock file to the npm registry and SHA-512
 checksums and the install scripts to the reviewed list, and `npm run check:workflows` holds the workflows to
 commits and digests (D-145). The SBOM ([sbom.cdx.json](sbom.cdx.json)) lists the npm production packages
-(452, our five workspaces among them), H5P core and editor, the ten root content types and three container images
+(451, our five workspaces among them), H5P core and editor, the ten root content types and three container images
 (the `ubuntu` and `node` base images, and the local stack's `clamav`). It does **not** list the Ubuntu packages or
 the Chromium build in the image, nor the other 110 H5P libraries in the manifest (`tools/sbom/README.md`, «What the
 file does not list»).
@@ -100,7 +100,7 @@ file does not list»).
 | tsx | 4.23.15 | Runs the server's TypeScript directly; there is no compile step | `deploy/Dockerfile:141`; `apps/server/package.json` |
 | Express | 5.3.0 | HTTP routing; `X-Powered-By` off | `apps/server/package.json`; `src/server/createApp.ts:159` |
 | Next.js, React | `next` 16.5.0, `react`/`react-dom` 19.3.1 | Web app, in the server process (`WEB_APP=prod`); image optimiser off | `apps/web/package.json`; `apps/web/next.config.mjs:23-24`; D-068, D-135 |
-| Lumi H5P engine | `@lumieducation/h5p-server` 11.0.23, plus `h5p-clamav-scanner` 11.0.23. The lock Lumi takes around a library install is the service's own class (`src/h5p/storage/RedisLeaseLock.ts`, D-222). **CVE-2025-7062 is unpatched in 11.0.23.** Lumi publishes new releases of version 11 almost daily; the monthly update holds both packages, and a newer release is taken by a planned step that reads it first (D-232, [lumi-path.md](../handoff/lumi-path.md)) | H5P player, editor and storage | `apps/server/package.json`; CLAUDE.md §1; D-003; D-232 |
+| Lumi H5P engine | `@lumieducation/h5p-server` 11.0.40, plus `h5p-clamav-scanner` 11.0.40. The lock Lumi takes around a library install is the service's own class (`src/h5p/storage/RedisLeaseLock.ts`, D-222). **CVE-2025-7062 is unpatched in 11.0.40.** Lumi publishes new releases of version 11 almost daily; the monthly update holds both packages, and a newer release is taken by a planned step that reads it first (D-232, D-233, [lumi-path.md](../handoff/lumi-path.md)) | H5P player, editor and storage | `apps/server/package.json`; CLAUDE.md §1; D-003; D-232, D-233 |
 | H5P core (client files) | Tag `1.28.0`, commit `2aeb0b83fa60…`, every file hash-checked | Player JavaScript and CSS | `tools/h5p-core/fetchCoreClients.sh:23-26`; D-027 |
 | H5P editor (client files) | Commit `ab2daa18bd61…` (there is no 1.28 release), every file hash-checked | Editor JavaScript and CSS | `tools/h5p-core/fetchCoreClients.sh:28-30`; D-022 |
 | Ten content types | Pinned commits; see section 10 | The authorable activity types | `tools/h5p-libraries/libraries.manifest.json`; D-078 |
@@ -109,7 +109,7 @@ file does not list»).
 | openid-client | 6.9.1 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
 | Prisma, pg | `@prisma/client`, `@prisma/adapter-pg`, `prisma` 7.10.1; `pg` 8.23.1 | Database access and migrations | `apps/server/package.json`; `package-lock.json` |
 | Other server packages | `redis` 6.4.0 (protocol version 2, D-221), `cache-manager` 7.2.12 with `keyv` 5.6.0 and `cacheable` 2.5.0, `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1184.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, the in-memory cache of the library list, S3, clamd client, logs, validation | `apps/server/package.json` |
-| playwright-core and Chromium | `playwright-core` 1.65.2; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3834-3835`; D-096, D-149 |
+| playwright-core and Chromium | `playwright-core` 1.65.2; full Chromium build `chromium-1255` (159.0.8154.6), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,119`; `PROGRESS.md:3843-3844`; D-096, D-149 |
 | tini, fonts, Chromium's system libraries | From Ubuntu's archive at build time, **versions not pinned** | PID 1; æ, ø and å in the PDF | `deploy/Dockerfile:107-112,140` |
 | Seccomp profile | Docker Engine 29.9.2's default profile (SHA-256 `785b24292643…`) with one rule added (D-144); the file's SHA-256 is `42127de905b5…` | Lets Chromium keep its sandbox as non-root | `deploy/seccomp/README.md`; `tools/deploy-check/seccompRules.mjs` |
 | Browser-side scripts | H5P core and content-type JavaScript, and our theme scripts including the xAPI bridge | Run in users' browsers, served from the app origin | `packages/hvl-h5p-theme/`; D-102; `src/http/h5pPageCsp.ts:91` |
@@ -200,7 +200,7 @@ database schema (`DATA-001`).
 | **PostgreSQL 16** | Activities and their settings; staff accounts (display name, keyed hash of the Feide ID); learner data under the pseudonym `learnerKey` (xAPI statements, saved progress, grade jobs); LTI records; audit tables; *k*-suppressed insight snapshots | **Yes.** Staff personal data; pseudonymous learner data; launch ID-token claims (an allowlist that **includes the raw Canvas `sub` in clear**) for 24 h; beyond 24 h the raw `sub` is kept only **encrypted**, in grade jobs; LTI tool private keys encrypted | Learner rows: yearly purge, default 31 August. Encrypted `sub`: 30 days after the job stops. LTI ID tokens 24 h, nonces 10 min. Audit: 2 years, then deleted by a database function the server runs every hour (D-157). Staff accounts: until deleted by hand (DPIA input R28) | Yes: `pg_dump`, daily, kept 30 days | `docs/privacy/DATA-INVENTORY.md`; `src/grades/GradeSubjectCleanupJob.ts:25-27`; `docs/ops/runbook.md:249-274`; D-052, D-107 |
 | **Redis 7** | Portal sessions, login transactions, public-key caches, locks, job leases, rate-limit counters, courses' learner counts | **Yes, by reference:** user IDs and `learnerKey` in sessions; the session's Feide ID token only encrypted. Session keys are a SHA-256 of the cookie value | Sessions: logout, 2 h idle or 12 h total. Counters 1–10 min. Learner counts 30 days | **No.** Losing it logs everyone out | `docs/privacy/DATA-INVENTORY.md:377-425`; `src/auth/session/SessionStore.ts:35-45`; `docs/ops/runbook.md:23` |
 | **S3 content bucket** (`S3_CONTENT_BUCKET`) | The media files of activities: images, video, audio, documents | **Can be:** an upload can hold personal data (a photo, a document); the app does not classify it | With the activity | Yes: every object, under its SHA-256 | `docs/privacy/DATA-INVENTORY.md:101-113`; DPIA input R38; `docs/ops/runbook.md:251-255` |
-| **S3 temporary bucket** (`S3_TEMPORARY_BUCKET`) | Editor uploads not yet saved, and those the first save of a new activity has copied | Can be, as above | Until twelve hours after the upload: a job deletes what is older every 5 minutes (D-230). Backstop: a 1-day lifecycle rule that **HVL sets** | No | `apps/server/.env.example:68-70`; `docs/ops/runbook.md:24,253` |
+| **S3 temporary bucket** (`S3_TEMPORARY_BUCKET`) | Every file an author uploaded in the editor during the last twelve hours, and the files of every `.h5p` package imported there, also after a save has copied them to the content bucket | Can be, as above | Until twelve hours after the upload: a job deletes what is older every 5 minutes, and no save deletes an upload (D-230, D-233). Backstop: a 1-day lifecycle rule that **HVL sets** | No | `apps/server/.env.example:68-70`; `docs/ops/runbook.md:24,253` |
 | **H5P library volume** (`H5P_LIBRARY_DIR`) | Installed H5P libraries (code), shared by all nodes | No | Until replaced | No: the seed step installs them again from the bundle | `apps/server/.env.example:80-82`; `deploy/compose.app.yml:138-146,162-163`; `docs/ops/runbook.md:253-255` |
 | **Container `/tmp`** (tmpfs, 512 MB in the local stack) | One upload at a time per request, in a fresh folder, while it is checked and scanned | Can be | Removed when the request ends | No | `src/http/multipartUpload.ts:12,98-99`; `deploy/compose.app.yml:68-71` |
 | **Logs** (stdout to HVL's log store) | One request line per request (route pattern, status, time, request ID) and event lines | Not by design: an error is written by a fixed list of its fields, other fields are redacted by key name, and there are no paths, queries, user IDs or IP addresses. Names typed into free text cannot be detected | 30 days, in HVL's log store **(IT to fill in)** | HVL's choice | `src/logging/logger.ts:1-18`; `src/logging/errorSummary.ts:1-23`; `src/http/requestLog.ts:1-28`; `docs/privacy/DATA-INVENTORY.md:427-448`; `DATA-009` |
@@ -261,7 +261,7 @@ repository checks that it does **(IT to fill in)**.
 | Static checks | `tools/deploy-check` refuses privileged or unconfined services, host namespaces, unpinned images and any added capability but the app's one | `tools/deploy-check/deployRules.mjs:1-19` |
 | Start-up signal | The server logs `PDF export availability` with a reason code; without a working sandbox the PDF export answers 503 and the Markdown export still works | `src/learningDesign/mappe/pdf/pdfAvailability.ts:129-130`; `docs/ops/docker.md:96-111` |
 
-**What IT must check** (Q5, `PROGRESS.md:1354`):
+**What IT must check** (Q5, `PROGRESS.md:1363`):
 
 - **Does HVL's runtime allow a custom seccomp profile and `CAP_SYS_CHROOT`?** OpenShift's `restricted-v2` allows
   neither. If not, the PDF export needs a renderer container of its own (`docs/ops/docker.md:96-99`) **(IT to fill
@@ -269,7 +269,7 @@ repository checks that it does **(IT to fill in)**.
 - **The image is not byte-reproducible.** Ubuntu packages (Chromium's libraries, fonts, `tini`) are not version-pinned,
   and Chromium's version and SHA-256 are printed by the smoke test, not compared with a pinned value
   (`deploy/Dockerfile:107-112`; `deploy/smoke/smokeChecks.sh:147-150`). Two earlier builds show it: the same Chromium
-  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1881`) and
+  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1890`) and
   `85918a99…1a95` on GitHub's runner (logs of jobs 127722905949 and 127736690022).
 - **No image is published or signed.** No workflow pushes, signs or attests an image (searched `.github/` and
   `deploy/`; Q33). GitHub Actions are named by commit, with the version as a comment, and the gate's service images
@@ -278,15 +278,15 @@ repository checks that it does **(IT to fill in)**.
   ([run 42165369079](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369079)) was cancelled by the next
   push, and [run 42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745) (on `3eeea8d`) and
   [run 42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045) (on `8d4eaf0`) passed. They
-  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:1124-1125,1873-1881`), without the
+  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:1133-1134,1882-1890`), without the
   sandbox's proxy extras (the logs say `sandbox extras: off`): among them EICAR refused by clamd, the files origin's
   headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow runs on `main` too and has passed there
   ([run 42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) on `38b1743`,
   [run 42266303382](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303382) on `43c6673`); it builds an
   image only to test it.
-- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1874`) and 1 994 MB when built
+- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1883`) and 1 994 MB when built
   on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not record why they differ. A build needs
-  about 8 GB free disk at its peak (`docs/ops/docker.md:198-200`; the sandbox run's disk line, `PROGRESS.md:1881`).
+  about 8 GB free disk at its peak (`docs/ops/docker.md:198-200`; the sandbox run's disk line, `PROGRESS.md:1890`).
   clamd needs about 1 GB of memory (`docs/ops/clamav.md:205`).
 - **Never run the root `docker-compose.yml` on a server**: its PostgreSQL has a fixed development password and its
   Redis has none (`docs/ops/runbook.md:353-357`).
@@ -382,7 +382,7 @@ HVL facts this document needs **(IT to fill in)**:
   its TLS proxy.
 - The reverse proxy, the secret store, the log store, monitoring and the backup target.
 - Where the image is built and stored, and whether it should be signed.
-- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1348-1352`).
+- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1357-1361`).
 - Who at HVL is the system owner, who owns the test install, and who maintains the service (Q31; D-116).
 
 Known technical gaps from the repository, for the [threat model](threat-model.md) and the

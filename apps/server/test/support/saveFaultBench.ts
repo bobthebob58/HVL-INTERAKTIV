@@ -13,7 +13,8 @@
  * Collaborators: ./httpTestbed.ts, ./storageFaults.ts, ./largeStoredFiles.ts, ./requestLogLines.ts,
  *   ./capturedLogger.ts, ../../src/content/contentRouteGuards.ts.
  * Tests: used by apps/server/test/http/saveStorageFaults*.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
- *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts,
+ *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/pasteInSameActivity.int.test.ts,
+ *   apps/server/test/http/uploadSharedByActivities.int.test.ts,
  *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts and
  *   apps/server/test/h5p/storage/newActivityRemoval.int.test.ts
  */

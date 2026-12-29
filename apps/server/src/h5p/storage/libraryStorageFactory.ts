@@ -75,7 +75,7 @@ export function createLibraryStorage(libraryDir: string): ILibraryStorage {
   const installed = storage.isInstalled.bind(storage);
   storage.isInstalled = async (library) => hasPossibleFolder(library) && (await installed(library));
   const read = storage.getLibrary.bind(storage);
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/LibraryManager.ts
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/LibraryManager.ts
   // (getLibrary sets `metadata.title` on the record it gets). The store copies on a hit, but whoever reads a library
   // first is handed the very record that was stored, so a Bokmål author's name would reach English authors.
   storage.getLibrary = async (library) => {

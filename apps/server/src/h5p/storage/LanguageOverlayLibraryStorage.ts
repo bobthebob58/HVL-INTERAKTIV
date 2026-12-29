@@ -82,7 +82,7 @@ export class LanguageOverlayLibraryStorage implements ILibraryStorage {
     return (await this.overlaid(library, file)) ?? this.inner.getFileAsJson(library, file);
   }
 
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/LibraryManager.ts
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/LibraryManager.ts
   // (getLanguageWithoutFallback): once set, Lumi's `alterLibraryLanguageFile` hook returns only `{ semantics }`,
   // so this wrapper does that hook's work. No issue is filed yet; the draft is docs/upstream/lumi-alter-language-file.md
   // (D-112). Once a Lumi release keeps every key, this can become that hook; the texts stay in content/ (D-111).

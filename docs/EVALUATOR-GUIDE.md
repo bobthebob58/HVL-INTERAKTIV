@@ -472,7 +472,7 @@ minutes after the push, the time of its longest part (D-161).
    link goes into the register once filed.
 3. **The H5P Hub is still unreachable; real content types come from GitHub** (D-078, D-047). The ten content types
    and their dependencies are cloned at pinned commits and verified file by file; all ten install through the seed
-   path, play, open in the editor and save under Core 1.28 and Lumi 11.0.23 (R-01 settled). Hub registration and
+   path, play, open in the editor and save under Core 1.28 and Lumi 11.0.40 (R-01 settled). Hub registration and
    the Hub's own packages stay untested while hub-api.h5p.org is unreachable from the build environment (Q7). The
    end-to-end flows of the Canvas launch, Deep Linking, portal sharing and the Canvas editor still use a synthetic
    content type; the other flows and the accessibility suite use the real ones.
@@ -601,7 +601,11 @@ minutes after the push, the time of its longest part (D-161).
     **Deling** tab a student-author owner still sees the people search, because the web app knows roles but not that
     fact, and gets the server's explanation (`hvl:sharing-not-allowed`) when searching (D-092). When HVL
     installs a newer minor version of a content type, the first save of each older activity counts as structural,
-    because H5P's editor upgrades it, so authors whose students have saved progress are asked to reset or copy.
+    because H5P's editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A save
+    deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
+    the file afterwards loses it, and the author is not told: for example when a piece with a
+    stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
+    from another activity, its picture is removed there, and the open form is saved again (D-233).
 22. **Some of H5P's own texts are still English in Nynorsk and Bokmål** (D-111). HVL's language overlay translates
     the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts

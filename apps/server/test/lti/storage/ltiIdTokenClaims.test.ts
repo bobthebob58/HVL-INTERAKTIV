@@ -13,6 +13,7 @@ const INPUT = {
   clientId: 'client-1',
   platformId: 'p-1',
   deploymentId: 'd-1',
+  iat: 1_800_000_000,
 };
 const LTI = 'https://purl.imsglobal.org/spec/lti/claim/';
 

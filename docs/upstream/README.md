@@ -14,7 +14,7 @@ Rules for every draft:
 - Our tests are named by file and title, without links; our code by its path in this repository.
 - Before filing, search the upstream's open and closed issues for the same report, and check the versions again
   (commands at the end). If a newer release already fixes it, do not file; update the record instead.
-- The versions in a draft are those it was reproduced or read on; most name Lumi's 10.0.4. The service runs 11.0.23.
+- The versions in a draft are those it was reproduced or read on; most name Lumi's 10.0.4. The service runs 11.0.40.
   Reproduce a fault on that version, and correct the draft's environment, before you file it.
 
 ## Security reports: not in this folder
@@ -48,7 +48,7 @@ owner's check** means a decision or a fact only the owner can settle comes first
 Two more texts in this folder are **not to be filed**: [lumi-release-request.md](lumi-release-request.md) asked Lumi
 for a release, and [lumi-core128-new-hub.md](lumi-core128-new-hub.md) asked for a 10.0.x release with the three
 Core 1.28 and new-Hub fixes (spec 01 §1, F1–F3). Version 11 holds that work (D-219), and the service runs it.
-The code the three drafts in the table report is in version 11.0.23 too, except the last point of the small-issues
+The code the three drafts in the table report is in version 11.0.40 too, except the last point of the small-issues
 draft, so they still apply.
 
 ### H5P (one GitHub repository per library)

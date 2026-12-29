@@ -53,7 +53,7 @@ const answer = (text: string, correct: boolean) => ({
 async function uploadDiagram(editor: HvlH5PEditor, user: ReturnType<typeof asAccountUser>) {
   const folder = mkdtempSync(join(tmpdir(), 'hvl-e2e-image-'));
   try {
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PEditor.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/H5PEditor.ts
     // (saveContentFile) takes a file from memory or from disk (`tempFilePath`); this one is on disk, as
     // ../../src/http/multipartUpload.ts leaves it.
     const tempFilePath = join(folder, 'diagram.png');
@@ -65,7 +65,7 @@ async function uploadDiagram(editor: HvlH5PEditor, user: ReturnType<typeof asAcc
       size: statSync(tempFilePath).size,
       tempFilePath,
     };
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PAjaxEndpoint.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/H5PAjaxEndpoint.ts
     // (postAjax, action `files`): the d.ts types the ID as a string, but saveContentFile always writes to temporary
     // storage, and Lumi's own AJAX upload passes undefined.
     return await editor.saveContentFile(undefined as unknown as string, field, file, user);

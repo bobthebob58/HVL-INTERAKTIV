@@ -1,11 +1,12 @@
 /**
  * Integration tests of what a save does last and what it does not count as a fault, on the real routes and storages: an
  * existing activity's parameters are written once, after its files; what the learners have goes only with that write;
- * the uploads are deleted after it.
+ * its uploads are still there afterwards, for the next save that names them.
  *
  * Spec: H5P-004, H5P-006, PROD-013, SEC-005
  */
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { ACTIVITY_FILE_LIMITS } from '../../src/h5p/activityFileBudget.js';
 import { openSaveFaultBench, type SaveFaultBench } from '../support/saveFaultBench.js';
 import { describeWithServices } from '../support/services.js';
 import { gone, refused, requestFor } from '../support/storageFaults.js';
@@ -76,33 +77,38 @@ describeWithServices('[H5P-006] the last write of a save', () => {
     expect(activity).toMatchObject({ params: { question: 'Kva?' } });
   });
 
-  it('[H5P-004] an upload that cannot be deleted after its copy leaves a stored save with its file', async () => {
+  it('[H5P-004] an upload is still there after the save that copied it, and no deletion was tried', async () => {
     // Arrange
     const id = await bench.activityWithPicture();
     const names = await bench.upload(1);
-    const met = bench.faults.at(
-      requestFor('DeleteObject', `${bench.owner.actor.accountId}/${names[0]}`),
-      refused,
-    );
+    const uploadKeys = `${bench.owner.actor.accountId}/${names[0]}`;
+    const deleted = bench.faults.at(requestFor('DeleteObject', uploadKeys), refused);
     // Act
     const saved = await bench.save(bench.paramsWith(names, NEW_TEXT), id);
     // Assert
-    expect(met()).toBeGreaterThan(0);
-    heal();
     expect(saved).toMatchObject({ status: 200, errors: [] });
-    expect(await bench.everythingOf(id)).toMatchObject(withStored(names));
+    expect(deleted()).toBe(0);
     expect(await bench.uploadsLeft(names)).toEqual(names);
+    expect(await bench.everythingOf(id)).toMatchObject(withStored(names));
   });
 
-  it('[H5P-004] the uploads of a stored save are deleted', async () => {
-    // Arrange
+  it('[SEC-005] an activity at its limit is saved again from a form that still names the upload', async () => {
+    // Arrange: a stored film that leaves room for one upload of 2000 bytes, and not for a byte more
     const id = await bench.activityWithPicture();
-    const names = await bench.upload(1);
+    const [names, size] = [await bench.upload(1), ACTIVITY_FILE_LIMITS.bytes - 2000];
+    const film = { contentId: id, filename: 'full.mp4', s3Key: `full/${id}`, sha256: '' };
+    await bench.save({ question: NEW_TEXT, answers: ['Ja'] }, id);
+    await bench.tb.db.h5PContentFile.create({ data: { ...film, size } });
+    const params = { ...bench.paramsWith(names), attachment: { path: film.filename, mime: 'video/mp4' } };
     // Act
-    const saved = await bench.save(bench.paramsWith(names, NEW_TEXT), id);
+    const answers = [await bench.save(params, id), await bench.save(params, id)];
+    await bench.tb.db.h5PContentFile.update({ where: { s3Key: film.s3Key }, data: { size: size + 1 } });
+    const over = await bench.save(params, id);
     // Assert
-    expect(saved.status).toBe(200);
-    expect(await bench.uploadsLeft(names)).toEqual([]);
+    const { files } = (await bench.everythingOf(id)) as { files: { filename: string }[] };
+    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(files.map(({ filename }) => filename)).toEqual([film.filename, names[0]]);
+    expect(over).toMatchObject({ status: 413, code: 'hvl:activity-files-over-limit' });
   });
 
   it('[PROD-013] a confirmed structural save with a fault keeps version and progress, and the next one resets once', async () => {

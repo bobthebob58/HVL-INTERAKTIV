@@ -1,11 +1,12 @@
 /**
  * Integration tests for an ordinary package download on the real routes and storages: the package holds what Lumi's
- * own exporter writes, its files are opened one after the other, and what stops a package before its first bytes is an
- * ordinary error, never a download.
+ * own exporter writes, a file two fields name under a path too long for a package is in it under the name both then use,
+ * its files are opened one after the other, and what stops a package before its first bytes is an ordinary error, never
+ * a download.
  *
  * Spec: H5P-006, NFR-002, NFR-006
  */
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { PassThrough, type Writable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { finished } from 'node:stream/promises';
@@ -13,7 +14,8 @@ import { setImmediate as nextTurn } from 'node:timers/promises';
 import { PackageExporter } from '@lumieducation/h5p-server';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { asAccountUser } from '../../src/h5p/HvlH5pUser.js';
-import { packageEntriesOf } from '../support/packageEntries.js';
+import { packageEntriesOf, packageJsonOf } from '../support/packageEntries.js';
+import { putUpload } from '../support/largeStoredFiles.js';
 import { openPackageDownloads, type PackageDownloads } from '../support/packageDownloads.js';
 import { describeWithServices } from '../support/services.js';
 
@@ -59,6 +61,28 @@ describeWithServices('an ordinary package download', () => {
     expect([answer.status, answer.whole]).toEqual([200, true]);
     expect(expected.length).toBeGreaterThan(FILES + WRITTEN_BY_LUMI);
     expect(await packageEntriesOf(answer.body)).toEqual(expected);
+  });
+
+  it('[H5P-006] a file two fields name under a path of 255 characters is in the package under the name both use', async () => {
+    // Arrange: one picture that the task shows and also has as an attachment
+    const { owner, tb } = downloads;
+    const [long, bytes] = [`images/${'l'.repeat(244)}.png`, randomBytes(700)];
+    await putUpload(tb.runtime.editor, owner.actor.accountId, long, bytes);
+    const file = { path: `${long}#tmp`, mime: 'image/png' };
+    const params = { question: 'Kva?', answers: ['Ja'], media: file, attachment: file };
+    const shared = await tb.activity(owner, { params });
+    // Act
+    const { body } = await downloads.readAll(downloads.ask(`/h5p/download/${shared}`));
+    // Assert
+    const { media, attachment } = (await packageJsonOf(body, 'content/content.json')) as Record<
+      'media' | 'attachment',
+      { path: string }
+    >;
+    const files = (await packageEntriesOf(body)).filter(({ name }) => name.startsWith('content/images/'));
+    expect(long).toHaveLength(255);
+    expect(files).toEqual([expect.objectContaining({ name: `content/${media.path}`, size: bytes.length })]);
+    expect(attachment.path).toBe(media.path);
+    expect(media.path.length).toBeLessThan(255);
   });
 
   it('[NFR-002] a download opens each file when its turn comes, so only a few are open at one time', async () => {

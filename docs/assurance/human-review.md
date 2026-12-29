@@ -198,7 +198,7 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 `h5p/libraries/packageLibraryCheck.ts`, `h5p/libraries/packageMainLibrary.ts`, `h5p/libraries/packageContentFileTypes.ts`,
 `config/filesOrigin.ts`.
 
-**Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi's H5P server, 11.0.23 included, so this code is the defence (D-003).
+**Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi's H5P server, 11.0.40 included, so this code is the defence (D-003).
 
 - [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`
       (`h5p/createH5pRuntime.ts:135`) and the malware scanner; no other path stores a file.
@@ -429,7 +429,7 @@ HVL's bachelor students in programming are asked to review this code in spring 2
 tools, but it is a one-term student project and does not replace IT's security review or the DPO's review.
 
 **Known open items** that reviewers should judge rather than report as new (each is recorded): CVE-2025-7062 in Lumi's
-H5P server, 11.0.23 included (D-003); the files host on the same site as the app (D-110); scores computed in the browser
+H5P server, 11.0.40 included (D-003); the files host on the same site as the app (D-110); scores computed in the browser
 (limitation 1 in `docs/EVALUATOR-GUIDE.md` §6); tokens in some URLs, so the proxy must not log query strings (limitation 9); only a
 backstop ceiling on login and launch in the app (ROS-07); the residuals R1–R46 in `docs/privacy/DPIA-INPUT.md` §12.
 
