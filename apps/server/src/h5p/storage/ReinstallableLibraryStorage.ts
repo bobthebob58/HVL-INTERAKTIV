@@ -62,7 +62,7 @@ export class ReinstallableLibraryStorage extends fsImplementations.FileLibrarySt
     return super.addLibrary(libraryMetadata, restricted);
   }
 
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/implementation/fs/FileLibraryStorage.ts
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/implementation/fs/FileLibraryStorage.ts
   // (addLibrary) takes an existing folder for an installed library. This class can go when Lumi tells the two apart.
   private async removeUnfinished(library: ILibraryName): Promise<void> {
     const folder = this.getDirectoryPath(library);

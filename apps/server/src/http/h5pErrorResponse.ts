@@ -116,7 +116,7 @@ function describe(error: unknown): Described {
     const key = byLimit ?? BY_ERROR_ID[e.errorId] ?? BY_STATUS[status];
     if (key) return { status, code: e.errorId, key, params };
   }
-  // UPSTREAM: Lumi throws a plain Error when its schema refuses the metadata; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PEditor.ts (saveOrUpdateContentReturnMetaData).
+  // UPSTREAM: Lumi throws a plain Error when its schema refuses the metadata; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/H5PEditor.ts (saveOrUpdateContentReturnMetaData).
   // Remove when a Lumi release throws an H5pError with a 4xx status for it.
   if (error instanceof Error && error.message === LUMI_INVALID_METADATA) {
     return { status: 400, code: 'invalid-metadata', key: 'error.badRequest', params: {} };

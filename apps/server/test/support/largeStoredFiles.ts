@@ -13,8 +13,10 @@
  *   client and buckets), ../../src/infra/prismaClient.ts.
  * Tests: used by apps/server/test/http/stoppedReaders.int.test.ts, apps/server/test/http/storedFileChanged.int.test.ts,
  *   apps/server/test/http/storedFileBroken.int.test.ts, apps/server/test/http/packageDownloadChangedFile.int.test.ts,
- *   apps/server/test/http/packageDownloadLeaving.int.test.ts, apps/server/test/http/largeFileSaves.int.test.ts and
- *   apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts
+ *   apps/server/test/http/packageDownloadLeaving.int.test.ts, apps/server/test/http/packageDownload.int.test.ts,
+ *   apps/server/test/http/uploadSharedByActivities.int.test.ts, apps/server/test/http/largeFileSaves.int.test.ts and
+ *   apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts, and by the tests of
+ *   apps/server/test/support/saveFaultBench.ts
  */
 import { createHash } from 'node:crypto';
 import {

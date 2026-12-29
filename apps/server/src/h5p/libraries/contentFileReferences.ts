@@ -34,7 +34,7 @@ import { isStorableFileName } from '../storage/storableFileName.js';
 
 // SECURITY: case-sensitive, so stricter than Lumi's test, which takes a scheme in capitals for a URL too. An address
 // such as `HTTPS://../x` goes through the checks below like any file name.
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentFileScanner.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentFileScanner.ts
 // (urlRegExp). What is skipped here must be skipped there too: check it on every Lumi upgrade.
 const WEB_URL = /^https?:\/\//;
 

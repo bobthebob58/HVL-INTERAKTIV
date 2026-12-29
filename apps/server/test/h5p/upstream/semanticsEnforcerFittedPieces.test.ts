@@ -132,7 +132,7 @@ describe('[SEC-008] upstream: Lumi accepts what our fitting leaves of a piece wi
       (error: { errorId?: string }) => ({ refused: error.errorId }),
     );
     // Assert
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/SemanticsEnforcer.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/SemanticsEnforcer.ts
     // refuses it. When this fails after an upgrade, Lumi empties or removes the item itself:
     // read then whether ../../../src/h5p/semantics/unreadablePiece.ts is still needed.
     expect([{ kept: [nameless()] }, { refused: 'missing-library-name' }]).toContainEqual(outcome);

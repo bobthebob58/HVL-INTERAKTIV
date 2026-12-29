@@ -59,7 +59,7 @@ export function editorSavedForm(libraryManager: LibraryManager): SavedForm {
     if (!main || !(await libraryManager.libraryExists(main))) return undefined;
     const saved = { mainLibrary, params: structuredClone(params), metadata: structuredClone(metadata) };
     await policy.enforce(saved.params as Record<string, unknown>, saved.metadata, main);
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
     // (addOrUpdateContent) runs this on every save before it hands over the parameters.
     await enforcer.enforceSemanticStructure(saved.params, main);
     return saved;

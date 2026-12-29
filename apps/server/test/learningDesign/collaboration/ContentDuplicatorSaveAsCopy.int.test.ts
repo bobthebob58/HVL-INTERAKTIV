@@ -14,7 +14,7 @@ import { toErrorResponse } from '../../../src/http/h5pErrorResponse.js';
 import { describeWithRealPackages } from '../../support/realPackages.js';
 import { describeWithServices } from '../../support/services.js';
 import { addPosterAndImageInteraction } from './duplicateFilesBench.js';
-import { pastedName } from './duplicateFilesPasteSource.js';
+import { pastedName, storedActivity } from './duplicateFilesPasteSource.js';
 import { openDuplicatorBench, type DuplicatorBench } from './duplicatorBench.js';
 
 describeWithServices('[PROD-013] saving an edit as a copy', () => {
@@ -66,6 +66,23 @@ describeWithServices('[PROD-013] saving an edit as a copy', () => {
       expect(await bench.filesOf(sourceId)).toEqual(sourceFiles);
       const original = await bench.tb.db.h5PContent.findUniqueOrThrow({ where: { id: sourceId } });
       expect(original.status).toBe('published');
+    }, 60_000);
+
+    it('[PROD-013] a form that was saved with a new upload can be saved as a copy too, and the copy has the file', async () => {
+      // Arrange: after «Lagre» the open form still names the upload `<file>#tmp`
+      const sourceId = await bench.importSaved('H5P.InteractiveVideo', true);
+      const owner = asAccountUser(bench.owner.actor);
+      const { editor } = bench.tb.runtime;
+      const stream = Readable.from(['poster']) as unknown as ReadStream;
+      const upload = await editor.temporaryFileManager.addFile('images/poster.png', stream, owner);
+      const { params: form, metadata, ubername } = await storedActivity(bench.tb.db, sourceId);
+      addPosterAndImageInteraction(form, `${upload}#tmp`);
+      await editor.saveOrUpdateContent(sourceId, structuredClone(form), metadata, ubername, owner);
+      // Act
+      const { contentId } = await bench.duplicator.saveAsCopy(sourceId, form, metadata, bench.owner.actor);
+      // Assert
+      expect(await bench.fileNames(sourceId)).toContain(upload);
+      expect(await bench.fileNames(contentId)).toContain(upload);
     }, 60_000);
 
     it('[PROD-013] a colleague who may not copy the activity cannot save it as a copy either', async () => {

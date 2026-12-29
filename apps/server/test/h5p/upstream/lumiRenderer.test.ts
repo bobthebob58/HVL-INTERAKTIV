@@ -25,7 +25,7 @@ describe('[SEC-008] upstream: Lumi player template', () => {
     // Act
     const page = renderPlayer(model);
     // Assert
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/helpers/serializeForInlineScript.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/helpers/serializeForInlineScript.ts
     // replaces "<" alone. Our template stays: it needs no inline script and blanks the user.
     expect(page).not.toContain(title);
     expect(page).toContain('\\u003c/script>');

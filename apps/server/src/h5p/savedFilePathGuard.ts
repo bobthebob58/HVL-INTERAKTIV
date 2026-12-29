@@ -45,7 +45,7 @@ export const UNSAFE_FILE_NAME = 'hvl:unsafe-file-name';
 /** The machine code of a refused paste source (403). */
 export const PASTE_SOURCE_NOT_ALLOWED = 'hvl:paste-source-not-allowed';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentFileScanner.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentFileScanner.ts
 // (urlRegExp) and H5P.getPath in h5p.js both test the scheme in any case, as this does. Keep in step on a Lumi upgrade.
 const WEB_ADDRESS = /^https?:\/\//i;
 
@@ -86,7 +86,9 @@ export class SavedFilePathGuard {
     for (const ref of await this.scanner.scanForFiles(params, mainLibrary)) {
       // WHY: Lumi copies a `#tmp` path from temporary storage, never from a paste source, whatever it looks like.
       const paste = ref.temporary ? undefined : parsePasteSourcePath(ref.filePath);
-      // SECURITY: `..` in either part could reach another key prefix (Lumi's pattern allows it); refuse it here.
+      // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. Lumi also reads a
+      // paste of a paste (`../<id>/../<other id>/<file>`) and copies from the innermost activity, while the right to
+      // copy is asked of the first (D-233). Both are refused here.
       const safe = paste
         ? isContentUuid(paste.sourceId) && isStorableName(paste.file)
         : isStorableName(ref.filePath) || (!ref.temporary && WEB_ADDRESS.test(ref.filePath));

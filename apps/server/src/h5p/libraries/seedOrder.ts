@@ -39,7 +39,7 @@ function namingFile(name: string, error: unknown): unknown {
   return new SeedFolderError(`${name} cannot be read as an H5P package: ${error.message}`);
 }
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageValidator.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/PackageValidator.ts
 // (libraryDependenciesMustBeSatisfied) joins these three lists of every library folder of the package.
 const LISTS = ['preloadedDependencies', 'editorDependencies', 'dynamicDependencies'] as const;
 

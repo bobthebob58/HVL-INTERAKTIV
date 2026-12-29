@@ -10,7 +10,7 @@
 
 A release has appeared: version 11, in December 2026. D-219 holds the study of version 11 and the choice
 about the upgrade. The text below says what the service needed from a release while 10.0.4 was the newest.
-The service runs 11.0.23, and the workarounds and audit exceptions the text names are no longer all in place
+The service runs 11.0.40, and the workarounds and audit exceptions the text names are no longer all in place
 (spec 01 §1; D-232).
 
 The SVG items were dropped on 2026-11-28 (D-155): we no longer accept SVG uploads or use Lumi's SVG sanitiser.

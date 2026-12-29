@@ -108,6 +108,44 @@ describe('[SEC-005] the limit for one activity’s files', () => {
     await expect(check()).resolves.toBeUndefined();
   });
 
+  it.each([
+    ['the upload is named first', [upload('new-6.png'), kept(`../${OWN}/new-6.png`), kept('new-6.png')]],
+    ['the upload is named last', [kept('new-6.png'), kept(`../${OWN}/new-6.png`), upload('new-6.png')]],
+  ])(
+    '[SEC-005] counts an upload and the copy the activity holds of it once, when %s',
+    async (_order, refs) => {
+      // Arrange: an open form still names the upload, and a piece pasted from another tab the stored file
+      const { read, check } = budgetOver(refs);
+      // Act and assert: six of ten bytes, read from the upload
+      await expect(check()).resolves.toBeUndefined();
+      expect(read).toEqual(['#tmp/new-6.png']);
+    },
+  );
+
+  it.each([
+    ['alone', [upload('gone.png')]],
+    ['together with the stored file', [kept('gone.png'), upload('gone.png')]],
+  ])('[SEC-005] counts the stored copy when the upload is no longer there, named %s', async (_how, refs) => {
+    // Arrange: the clean-up job has removed the upload; the activity still holds its copy, one byte past the limit
+    const read: string[] = [];
+    const budget = new ActivityFileBudget(
+      async () => refs,
+      {
+        contentManager: {
+          getContentFileStats: (id, name) => {
+            read.push(`${id}/${name}`);
+            return Promise.resolve({ size: 11 }) as never;
+          },
+        },
+        temporaryFileManager: { getFileStats: () => Promise.reject(new Error('no such file')) },
+      },
+      { files: 3, bytes: 10 },
+    );
+    // Act and assert
+    await expect(budget.enforce(OWN, {}, MAIN, USER)).rejects.toMatchObject(OVER);
+    expect(read).toEqual([`${OWN}/gone.png`]);
+  });
+
   it('[PROD-007] a new activity counts its uploads and pasted files; it has no kept file yet', async () => {
     const { read, checkNew } = budgetOver([
       upload('new-2.png'),

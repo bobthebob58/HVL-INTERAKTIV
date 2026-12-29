@@ -1,7 +1,8 @@
 /**
  * TemporaryFileCleanupJob — deletes expired editor uploads every 5 minutes, on exactly one node per interval.
  *
- * Why: H5P leaves an author's unsaved uploads in temporary storage until they expire. Every node runs this
+ * Why: an author's uploads stay in temporary storage until they expire, saved in an activity or not, because a form
+ *      that is still open may name them again (../wholeSave.ts, D-233). Every node runs this
  *      timer, but a Redis lease (`SET NX PX`, ../../jobs/LeasedIntervalJob.ts) lets only the first node in each
  *      interval do the work (H5P-004).
  * Spec: H5P-004

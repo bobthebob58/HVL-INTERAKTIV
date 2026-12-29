@@ -50,7 +50,7 @@ export function libraryLabel({ machineName, majorVersion, minorVersion }: ILibra
   return `${name.replace(/[^\w.…-]/g, '?')} ${majorVersion}.${minorVersion}`;
 }
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/LibraryName.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/LibraryName.ts
 // (`toUberName`) throws a plain Error for any other name or version, and the storage calls it for every lookup.
 const nameable = ({ machineName, majorVersion, minorVersion }: ILibraryName): boolean =>
   /^[\w.]{1,255}$/.test(machineName) &&

@@ -66,7 +66,7 @@ describe('[SEC-002] Lumi’s check of a file’s first bytes', () => {
   });
 
   it('[SEC-002] upstream pin: Lumi alone refuses these text files, so the wrapper is needed', async () => {
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/contentFileValidation.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/contentFileValidation.ts
     // Take the wrapper's text rule away when a release accepts them all; the file name of a refusal still needs it.
     for (const [name, data] of TEXT_LUMI_REFUSES)
       await expect(lumi.validateFileContent(place(name, data)), name).rejects.toMatchObject(MISMATCH);

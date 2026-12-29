@@ -20,7 +20,7 @@
 import { AggregateH5pError, type H5pError } from '@lumieducation/h5p-server';
 import { libraryLabel, librariesMissing } from '../h5p/libraries/packageLibraryCheck.js';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageValidator.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/PackageValidator.ts
 // (libraryDependenciesMustBeSatisfied) adds one `missing-required-library` for each missing library.
 /** A library as Lumi writes it in this error: `H5P.Name-1.2`; the name itself may hold a hyphen. */
 const NAME_AND_VERSION = /^(.+)-(\d+)\.(\d+)$/;

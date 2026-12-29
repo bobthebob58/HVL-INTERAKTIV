@@ -25,7 +25,7 @@ export interface LibraryReference {
   readonly library: string;
 }
 
-// UPSTREAM: the same pattern as https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PEditor.ts (findLibrariesInParameters).
+// UPSTREAM: the same pattern as https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/H5PEditor.ts (findLibrariesInParameters).
 // Keep it in step with Lumi; remove the check (D-039) when Lumi collects only libraries the semantics reach.
 // WHY: `.+ \d+\.\d+` matches somewhere exactly when a space follows a character that ends no line and is followed
 // by digits, a dot and a digit, which this pattern says without the leading `.+`.

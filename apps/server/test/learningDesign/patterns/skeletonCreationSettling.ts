@@ -17,7 +17,9 @@
  *   apps/server/test/learningDesign/patterns/placeholderMarker.browser.int.test.ts; also used by
  *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts, the browser tests of the real
  *   types and of the editor in apps/server/test/h5p/ (realTypes, editorPage, editorQuotedText, editorBlockedSave,
- *   branchingTour), apps/server/e2e/support/portalFrames.ts and apps/server/a11y/support/pages.ts
+ *   editorFailedSave, unreadablePiece, branchingTour, pasteThenSaveTwice, uploadPastedInOtherForm),
+ *   apps/server/test/support/columnForm.ts, apps/server/e2e/support/portalFrames.ts and
+ *   apps/server/a11y/support/pages.ts
  */
 import type { Frame, Page } from 'playwright-core';
 import { expect } from 'vitest';

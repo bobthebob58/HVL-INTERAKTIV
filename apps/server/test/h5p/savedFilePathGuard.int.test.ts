@@ -137,6 +137,8 @@ describeWithServices('[PROD-007] the editor refuses paste paths before Lumi writ
           (id: string) => `../${id}/images/kart av hav.png`,
         ],
         ['a paste path with .. in its file part', (id: string) => `../${id}/images/../../x.png`],
+        // WHY: Lumi reads such a path and copies from the innermost activity, while the right to copy is asked of the first.
+        ['a paste of a paste', (id: string) => `../${id}/../${id}/images/diagram.png`],
         ['a paste path whose source is not an ID', () => '../../images/diagram.png'],
         ['a leading slash', () => '/images/diagram.png'],
         ['a backslash', () => 'images\\diagram.png'],

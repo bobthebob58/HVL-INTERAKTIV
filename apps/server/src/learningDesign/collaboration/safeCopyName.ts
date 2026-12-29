@@ -17,7 +17,7 @@
  */
 import { randomInt } from 'node:crypto';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/helpers/FilenameGenerator.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/helpers/FilenameGenerator.ts
 // holds this alphabet; its "remove an earlier suffix" rule only recognises suffixes drawn from it. Keep it in step.
 const LUMI_ID_ALPHABET = '1234567890abcdefghjiklmnoprstuvwxyABCDEFGHJIKLMNOPRSTUVWYXZ';
 const NORWEGIAN: Readonly<Record<string, string>> = { æ: 'ae', ø: 'o', å: 'a', Æ: 'Ae', Ø: 'O', Å: 'A' };

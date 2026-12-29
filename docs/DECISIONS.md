@@ -12056,3 +12056,83 @@ loading of one spec per session are kept.
   `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` (the leftover folder),
   `apps/server/test/h5p/upstream/`, `tools/dependency-update/test/updateRules.test.mjs` (the held
   packages and Dependabot), and the whole accessibility and end-to-end suites.
+
+### D-233 · Step 110a: a pasted or shared file is still there at the next save: Lumi 11.0.40, and an upload lives its twelve hours (H5P-004, H5P-006, PROD-007, PROD-013, SEC-005, SEC-007, SEC-008, NFR-009)
+- **Context:** an open form keeps the addresses it was given. H5P names a pasted file `../<activity>/<file>` and a fresh
+  upload `<file>#tmp`, and the form goes on sending those addresses after «Lagre». A save deletes files: the ones the
+  new version no longer names, and the uploads it copied. When a later save asks for a pasted file or an upload that a
+  save has deleted, Lumi empties the reference and reports the save as done. The author reads «Lagra.», and the picture,
+  video, sound or subtitle file is gone. Four ways to this loss were found and tried:
+  1. a piece is pasted into the activity it was copied from, the original is removed, and the same form is saved twice;
+  2. a file uploaded in one activity is copied into another while the first one's form is still open. The save of an
+     existing activity deletes the upload, so the other activity loses the file. When the other one is saved first, it
+     is the original that loses it;
+  3. a piece is cut and pasted across a save: copy, remove, save, paste, save;
+  4. a piece is pasted from another activity, the file is removed there, and the open form is saved again.
+- **Decision — which release (NFR-009, SEC-007).** `@lumieducation/h5p-server` and
+  `@lumieducation/h5p-clamav-scanner` at exactly 11.0.40, published 2026-12-28. It ends the first way: a file pasted
+  into its own activity keeps its name, and the two pieces share it until neither names it. Lumi has had that repair
+  since 11.0.29. 11.0.36 also corrects the package download, which could leave out a file that is named twice under a
+  path of 255 characters or more, and shared files make a file named twice more common. Nothing between 11.0.23 and
+  11.0.40 weakens a protection of this service, and none of these releases corrects CVE-2025-7062: a real SVG still
+  passes Lumi's own check, so every protection of D-003 stays. This amends D-232, which found no reason to take a later
+  release than 11.0.23. The releases after 11.0.40, up to 11.0.47, were read too, and none is needed: they change parts
+  the service does not use, let a save go on when it cannot delete an upload (a save here deletes none), accept a package
+  whose library folders have no version in their names, and keep a library's `library.json` whole when the disk is full
+  (here an install that was cut off is mended by running it again, D-232).
+  - *Taken after one day, not seven.* The project takes a release only when it is seven days old (D-163, D-215). The
+    repository owner chose on 2026-12-29 not to wait for this one, because the loss is silent and permanent. The rule
+    stays for every other release. The difference in the source of both packages since 11.0.23 was read, and their
+    origin was checked as in D-232: the npm registry's signature and the signature of the build record were verified for
+    each, the record with the public keys that npm itself carries. The record names Lumi's own GitHub workflow, the
+    checksum in the lock file and the commit that tag `v11.0.40` follows; that tag changes version numbers, lock files
+    and change logs only.
+  - *The exception reaches the two packages only.* The lock file is refreshed with npm's age limit of seven days and
+    the two names excepted from it (`docs/handoff/lumi-path.md`). Some small packages change too: `async-lock` moves to
+    1.5.0 and `follow-redirects` to 1.16.3, both from November and read, `stream-buffers` is no longer needed, and
+    `agent-base` and `https-proxy-agent` only change place. Without the limit `async-lock` 1.6.0 would have come along:
+    a day old, largely rewritten and with a new publisher.
+- **Decision — an upload lives its twelve hours (H5P-004), which amends D-230.** A save no longer deletes the uploads it
+  copied. The clean-up job removes each one at its first run after twelve hours, as it does for uploads that are never
+  saved; it runs every five minutes. For those twelve hours the second way is ended, and the third for a file uploaded
+  in the form that is still open. A deletion that is not part of a save still happens at once
+  (`apps/server/src/h5p/wholeSave.ts`).
+  - *The limit for one activity's files (D-139)* now counts an upload and the activity's own stored copy of it as one
+    file, because a form can name the upload while a pasted piece names the stored file. Before, the upload was gone at
+    the next save and weighed nothing. When the upload is gone, the stored copy is counted
+    (`apps/server/src/h5p/activityFileBudget.ts`).
+- **What stays.** A save still deletes a stored file that the new version no longer names. A form or a copied piece that
+  names the file afterwards still loses it: the third way for a file that was stored when the form was opened, and the
+  fourth, are examples. A piece whose upload is more than twelve hours old when it is first saved in another activity
+  loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
+  for one activity's files and the time a removed file is kept. It is left for a step of its own.
+- **What stays refused.** Lumi now also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from
+  the innermost activity. This service refuses such a path as before (400 `hvl:unsafe-file-name`, D-092): the right to
+  copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
+  for example, when a piece that was pasted from another activity is copied once more in the same open form and pasted:
+  the save is refused with a message about a file path, and nothing is lost. The way on is to remove that piece and copy it from the activity
+  it came from.
+- **Rejected:**
+  - *Our own repair of the first way on 11.0.23.* It is about 24 lines and works, but it would be one more part round
+    Lumi, unnecessary with the next release.
+  - *11.0.29, the first release with the repair.* It is only two days older, and it has the fault in the download.
+  - *Deleting the upload when the last form that names it is closed.* The server does not know which forms are open.
+- **Consequences:**
+  - An uploaded file lies twice, in the activity and among the uploads, for up to twelve hours. The author who removes a
+    picture from an activity again has the upload left for the rest of that time, under their own account.
+  - The clean-up job looks through more uploads at each run. A run over 1 000 uploads took about 4.7 seconds against the
+    local storage, one request for each. Two servers can overlap only when a run lasts about five minutes, and that does
+    no harm: a file that is already deleted is passed over.
+  - «Lagre som ny versjon» ("Save as a new version") works from a form that was saved before with a new upload. It was
+    answered with an error, because the save had deleted the upload the copy needed.
+  - A file that was lost in one of these ways before the update does not come back.
+- **Test:** `apps/server/test/http/pasteInSameActivity.int.test.ts`,
+  `apps/server/test/http/uploadSharedByActivities.int.test.ts`,
+  `apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts` and
+  `apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts` (H5P's real editor),
+  `apps/server/test/h5p/wholeSaveUploads.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts` (an upload is there
+  after the save, and an activity at its limit can be saved again), `apps/server/test/h5p/activityFileBudget.test.ts`,
+  `apps/server/test/learningDesign/collaboration/ContentDuplicatorSaveAsCopy.int.test.ts` («Lagre som ny versjon»),
+  `apps/server/test/http/packageDownload.int.test.ts` (one file named twice under a path of 255 characters),
+  `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts`, and `apps/server/test/h5p/pasteSourcePaths.test.ts` with
+  `apps/server/test/h5p/savedFilePathGuard.int.test.ts` (a paste of a paste).

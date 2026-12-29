@@ -53,7 +53,7 @@ const appendQuery = (url: string, query: string | undefined): string =>
 
 function insertBeforeAction(url: string, query: string | undefined): string {
   if (!query) return url;
-  // UPSTREAM: Lumi builds `<base><ajaxUrl>?action=`; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/UrlGenerator.ts
+  // UPSTREAM: Lumi builds `<base><ajaxUrl>?action=`; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/UrlGenerator.ts
   // Remove this guard if a pinned Lumi release encodes the token itself (then use its queryParamGenerator).
   if (!url.endsWith(ACTION_QUERY)) throw new Error('unexpected H5P AJAX URL shape from Lumi');
   return `${url.slice(0, -ACTION_QUERY.length)}?${query}&action=`;

@@ -1,5 +1,5 @@
 /**
- * packageEntries — lists what a `.h5p` package holds, so a test can compare two packages.
+ * packageEntries — lists what a `.h5p` package holds, so a test can compare two packages, and reads one of its JSON files.
  *
  * Why: two packages of the same activity differ in their bytes (the archive keeps times), so they are compared entry by
  *      entry.
@@ -12,7 +12,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openZip, readEntries } from '../../src/security/zipEntryGuard.js';
+import { openZip, readEntries, readEntryBytes } from '../../src/security/zipEntryGuard.js';
 
 /** One file of a package. */
 export interface PackageEntry {
@@ -21,21 +21,44 @@ export interface PackageEntry {
   readonly checksum: number;
 }
 
+type Zip = Awaited<ReturnType<typeof openZip>>;
+
+/** Opens the bytes of a package as a zip for `read`, and removes the file written for it. */
+async function withPackage<T>(archive: Buffer, read: (zip: Zip) => Promise<T>): Promise<T> {
+  const dir = mkdtempSync(join(tmpdir(), 'package-download-'));
+  try {
+    writeFileSync(join(dir, 'export.h5p'), archive);
+    return await read(await openZip(join(dir, 'export.h5p')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /**
  * Lists the entries of a package.
  * @param archive - The bytes of the package.
  * @returns Every entry, in order.
  * @spec H5P-006
  */
-export async function packageEntriesOf(archive: Buffer): Promise<PackageEntry[]> {
-  const dir = mkdtempSync(join(tmpdir(), 'package-download-'));
-  try {
-    writeFileSync(join(dir, 'export.h5p'), archive);
+export const packageEntriesOf = (archive: Buffer): Promise<PackageEntry[]> =>
+  withPackage(archive, async (zip) => {
     const entries: PackageEntry[] = [];
-    for await (const entry of readEntries(await openZip(join(dir, 'export.h5p'))))
+    for await (const entry of readEntries(zip))
       entries.push({ name: entry.fileName, size: entry.uncompressedSize, checksum: entry.crc32 });
     return entries;
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
+  });
+
+/**
+ * Reads a JSON file of a package.
+ * @param archive - The bytes of the package.
+ * @param name - The entry, e.g. `content/content.json`.
+ * @returns Its parsed content; undefined when the package holds no such entry.
+ * @spec H5P-006
+ */
+export const packageJsonOf = (archive: Buffer, name: string): Promise<unknown> =>
+  withPackage(archive, async (zip) => {
+    let found: unknown;
+    for await (const entry of readEntries(zip))
+      if (entry.fileName === name) found = JSON.parse(String(await readEntryBytes(zip, entry)));
+    return found;
+  });

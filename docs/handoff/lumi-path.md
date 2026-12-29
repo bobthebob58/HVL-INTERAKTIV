@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | The service runs `@lumieducation/h5p-server` 11.0.23 and `@lumieducation/h5p-clamav-scanner` 11.0.23. No date forces the next update; a security repair in a newer release is what would |
-| **Decisions to read first** | D-232 (version 11 taken, and what the service adds round it), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned H5P Core and editor), D-215 (the monthly update and the packages it holds). For one part each: D-221 (the Redis client), D-222 (the lock around a library install), D-223 (a piece without a content type, and the virus scanner's client), D-227 and D-228 (files opened late and read in pieces), D-230 (a save that is stored whole or not at all). D-219 holds the study that chose version 11 |
+| **Status** | The service runs `@lumieducation/h5p-server` 11.0.40 and `@lumieducation/h5p-clamav-scanner` 11.0.40. No date forces the next update; a security repair in a newer release is what would |
+| **Decisions to read first** | D-232 (version 11 taken, and what the service adds round it), D-233 (release 11.0.40, and an upload that a save leaves in place), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned H5P Core and editor), D-215 (the monthly update and the packages it holds). For one part each: D-221 (the Redis client), D-222 (the lock around a library install), D-223 (a piece without a content type, and the virus scanner's client), D-227 and D-228 (files opened late and read in pieces), D-230 (a save that is stored whole or not at all). D-219 holds the study that chose version 11 |
 | **Drafts** | [docs/upstream/README.md](../upstream/README.md): the bug reports for Lumi and which of them wait to be filed |
 | **Risk register** | R-09 in PROGRESS.md |
 
@@ -33,7 +33,8 @@ H5P's Moodle plug-in and is not a release of H5P Core. Tag `1.28.0` stays.
 ## Reading and taking the next release
 
 1. **Choose a release that is at least seven days old,** so that one that is withdrawn or repaired within days is
-   not taken. Read Lumi's change log, and compare the source of the two packages between the tag of the installed
+   not taken. Only the repository owner can decide to take a younger one, for that release alone and with the checks in
+   point 4. Read Lumi's change log, and compare the source of the two packages between the tag of the installed
    version and the new tag in <https://github.com/Lumieducation/H5P-Nodejs-library>.
 2. **Read the files the service depends on first.** The `UPSTREAM:` comments in `apps/server/src` link to them, with
    the installed version's tag in the address (`git grep "blob/v11"` lists them). The table below says what depends on
@@ -42,9 +43,23 @@ H5P's Moodle plug-in and is not a release of H5P Core. Tag `1.28.0` stays.
    and gets the full gate (the whole list of checks, [Evaluator Guide](../EVALUATOR-GUIDE.md) §5.2).
 4. **Take both packages together, at the same version.** Write the exact versions in `apps/server/package.json` by
    hand, because `npm run deps:apply` refuses a held package. Refresh the lock file with
-   `npm install --package-lock-only --ignore-scripts --before=<the date seven days ago>`, so that no younger package
-   comes along. Read the lock file's difference afterwards. `probe-image-size`, which reads the size of an uploaded
+   `npm install --package-lock-only --ignore-scripts --min-release-age=7`. npm then takes no version that is younger
+   than seven days, and stops with an error when the exact version you wrote is one. This was tried with npm 11.19.1;
+   look with `npm --version` first, because an older npm may not know the two age options and take young packages
+   without saying so. Read the lock file's difference afterwards. `probe-image-size`, which reads the size of an uploaded
    picture, must not fall below 7.5.0: earlier versions have advisories.
+
+   *For a release younger than seven days,* which only the owner can decide on, keep the age limit and except Lumi's two
+   packages alone: add `--min-release-age-exclude=@lumieducation/h5p-server` and
+   `--min-release-age-exclude=@lumieducation/h5p-clamav-scanner` to the command. Never leave the limit out, because
+   then day-old releases of the small packages under them could come along. Never write the exception into `.npmrc`,
+   because it would then hold for every later update too. The seven days give others time to find a release that was
+   tampered with, so check where the two packages come from instead: after `npm ci`, `npm audit signatures` verifies the
+   registry's signatures and the signed build records of the installed packages. It must be able to reach
+   `tuf-repo-cdn.sigstore.dev`, where the public keys for the build records are. Then read the build record of each of
+   the two (`npm view <name>@<version> dist.attestations.url` gives its address): it must name Lumi's own GitHub
+   workflow, the same checksum as the lock file, and the commit just before the release's tag, whose own commit changes
+   only version numbers, lock files and change logs. Write in the decision why the release could not wait and what was checked.
 5. **Bring the English texts along.** The `en` values in `content/h5p-tekstar` must be equal to Lumi's English, or the
    server does not start. `npm run content:check` names each one that differs.
 6. **Run the checks,** then move the version in the `UPSTREAM:` links and in the documents.
@@ -70,13 +85,13 @@ Each row is a place where a new release can break something or make our part unn
 | **An install first removes a leftover folder of the same library that holds no `library.json`** (`apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts`) | Lumi refuses to install over such a folder, which an install that was cut off can leave, and no activity opens while it is there | `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` |
 | **The lock around a library install** (`apps/server/src/h5p/storage/RedisLeaseLock.ts`) | Two servers must not install one library at the same time. It relies on Lumi's `ILockProvider` and on two messages Lumi compares a refusal with | `apps/server/test/h5p/storage/leaseLockLumiWords.int.test.ts`, `apps/server/test/h5p/storage/leaseLockInstall.int.test.ts` |
 | **The cache of installed libraries** (`apps/server/src/h5p/storage/libraryStorageFactory.ts`), built on `cache-manager`, `keyv` and `cacheable`, which the service pins itself | Several servers must see a new library within five minutes, and one author's translated title must not reach the next author | `apps/server/test/h5p/libraryStorageFactory.test.ts` |
-| **A save that is stored whole or not at all** (`apps/server/src/h5p/wholeSave.ts`) | Lumi writes the activity first and copies its files afterwards. The wrapper sees only the methods it knows, so a release that calls another one must be read. Lumi's later releases ask for a file's size more often (`getContentFileStats`), which the wrapper already watches | `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts` (fails when Lumi's save calls a method more or less often), `apps/server/test/h5p/wholeSave.test.ts`, `apps/server/test/h5p/wholeSaveFileFacts.test.ts`, `apps/server/test/http/saveStorageFaults.int.test.ts`, `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts`, `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` |
+| **A save that is stored whole or not at all** (`apps/server/src/h5p/wholeSave.ts`) | Lumi writes the activity first and copies its files afterwards. The wrapper sees only the methods it knows, so a release that calls another one must be read. Lumi asks for a file's size (`getContentFileStats`) also when a file is pasted into its own activity, and the wrapper watches that question too. Lumi asks to delete the uploads a save has copied; the wrapper leaves them, because an open form can name them again at its next save, and the clean-up job deletes them twelve hours after the upload | `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts` (fails when Lumi's save calls a method more or less often), `apps/server/test/h5p/wholeSave.test.ts`, `apps/server/test/h5p/wholeSaveFileFacts.test.ts`, `apps/server/test/h5p/wholeSaveUploads.test.ts` (no deletion of an upload inside a save), `apps/server/test/http/saveStorageFaults.int.test.ts`, `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts`, `apps/server/test/http/pasteInSameActivity.int.test.ts`, `apps/server/test/http/uploadSharedByActivities.int.test.ts`, `apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts`, `apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts`, `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` |
 | **Cleaning of texts and emptying of a piece without a content type** (`apps/server/src/h5p/semantics/`) | Lumi's cleaning does not reach every text, and it refuses a save that holds such a piece in some lists | `apps/server/test/h5p/upstream/semanticsEnforcerListGap.test.ts`, `apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`, `apps/server/test/http/unreadablePieceSave.int.test.ts`, `apps/server/test/http/unreadablePieceShown.int.test.ts` |
 | **A typographic quote in titles** (`apps/server/src/h5p/semantics/titleQuotes.ts`) | Lumi hands the player `"` as `&quot;`, and some content types show those characters to the reader | `apps/server/test/http/playerTitles.int.test.ts`, `apps/server/test/h5p/titleQuotes.browser.int.test.ts` |
 | **Two core scripts and the picture tool's script in the editor's list of files** (`apps/server/src/h5p/h5pAssets.ts`) | Lumi's list leaves the two core scripts out. The H5P editor loads the picture tool's script on demand as inline script, which the page policy refuses (D-153) | `apps/server/test/h5p/H5pFactories.test.ts` (it also fails when a file is listed twice) |
 | **Files of a package download opened one by one** (`apps/server/src/h5p/permissionCheckedExporter.ts`) and **stored files read in pieces** (`apps/server/src/h5p/storage/storedFilePieces.ts`) | Lumi opens every file of a package at once, and a slow reader would hold a connection to the file storage | `apps/server/test/http/packageDownload.int.test.ts`, `apps/server/test/h5p/permissionCheckedExporter.int.test.ts`, `apps/server/test/http/largeFileSaves.int.test.ts`, `apps/server/test/http/stoppedReaders.int.test.ts` |
 | **Our own answers to Lumi's errors** (`apps/server/src/http/h5pErrorResponse.ts`) | Lumi's messages are not all translated, and some name files | `apps/server/test/http/lumiErrorAnswers.test.ts` |
-| **The address of a pasted file read by Lumi's own pattern** (`apps/server/src/h5p/pasteSourcePaths.ts`) | A paste must be checked for the same files Lumi will copy | `apps/server/test/h5p/pasteSourcePaths.test.ts` |
+| **The address of a pasted file read by Lumi's own pattern** (`apps/server/src/h5p/pasteSourcePaths.ts`) | A paste must be checked for the same files Lumi will copy. Lumi also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from the innermost activity. The service refuses such a path on purpose (400 `hvl:unsafe-file-name`): it checks the right to copy on the activity the path names first, and Lumi would copy from another one | `apps/server/test/h5p/pasteSourcePaths.test.ts`, `apps/server/test/h5p/savedFilePathGuard.int.test.ts` |
 | **HVL's language overlay** (`apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts`) | Lumi's own hook for language files, `alterLibraryLanguageFile`, drops the texts under `libraryStrings`; the bug report is drafted | `apps/server/test/h5p/languageOverlay/` |
 | **Deletion of one person's saved progress** (`apps/server/src/privacy/dsr/subjectErasure.ts`) | Lumi's `deleteAllContentUserDataByUser` deletes the data of the person who asks, not of the one named; the bug report is drafted | `apps/server/test/privacy/dsr/` |
 

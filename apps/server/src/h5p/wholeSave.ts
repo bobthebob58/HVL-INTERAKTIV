@@ -7,11 +7,16 @@
  *      activity's parameters is held back here until every file is in place, and a fault that Lumi keeps to itself is
  *      remembered on its way past (D-230). Everything the save does passes through Lumi's two managers, which is where
  *      it can be seen without changing Lumi; the storages behind them would miss the faults of the permission checks.
+ *      Lumi also deletes the uploads a save of an existing activity copied. A form that stays open goes on naming them,
+ *      and so does a piece copied from it, also in another activity, so the next save would find nothing and empty the
+ *      reference. A save therefore leaves them to the clean-up job (./jobs/TemporaryFileCleanupJob.ts, D-233).
  * Spec: H5P-004, H5P-006, PROD-003, PROD-013, SEC-005, NFR-006
  * Invariants:
  *   - Outside `saveAsWhole` each wrapped method does exactly what Lumi's does.
  *   - An existing activity's parameters are written once, last, and only when no fault was met and the save still holds
- *     the activity (./saveLease.ts). Deletions wait until then; one that fails changes nothing about the save.
+ *     the activity (./saveLease.ts). Deletions of the activity's own files wait until then; one that fails changes
+ *     nothing about the save.
+ *   - A save deletes no upload, whoever's form names it next: an upload goes when its lifetime is over.
  *   - After a fault a new activity is removed whole. Only when that is not possible, because the storage or the database
  *     stopped answering in the middle of the save, does a draft stay that can name files which are not there; its author
  *     can delete it (./storage/newActivityRemoval.ts).
@@ -27,6 +32,7 @@
  * Collaborators: ./H5pEditorFactory.ts (`useWholeSaves`), ./editorSaveSteps.ts (`saveAsWhole`), ./saveLease.ts,
  *   ./SaveNotStoredError.ts, ./storage/contentCreations.ts, ./storage/newActivityRemoval.ts (removes a new activity).
  * Tests: apps/server/test/h5p/wholeSave.test.ts, apps/server/test/h5p/wholeSaveFileFacts.test.ts,
+ *   apps/server/test/h5p/wholeSaveUploads.test.ts, apps/server/test/http/uploadSharedByActivities.int.test.ts,
  *   apps/server/test/h5p/upstream/lumiSaveCalls.test.ts, apps/server/test/http/saveStorageFaults.int.test.ts,
  *   apps/server/test/http/saveStorageFaultsPaste.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
  *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/largeFileSaves.int.test.ts,
@@ -78,13 +84,20 @@ const watched =
     }
   };
 
-/** Passes a deletion on; inside a save it waits until the save is stored. */
+/** Passes the deletion of an activity's file on; inside a save it waits until the save is stored. */
 const afterStoring =
   <A extends unknown[]>(remove: (...args: A) => Promise<void>) =>
   async (...args: A): Promise<void> => {
     const save = running.getStore();
     if (!save) return remove(...args);
     save.deletions.push(() => remove(...args));
+  };
+
+/** Passes the deletion of an upload on; a save deletes none, because an open form may name it again (D-233). */
+const notInASave =
+  <A extends unknown[]>(remove: (...args: A) => Promise<void>) =>
+  async (...args: A): Promise<void> => {
+    if (!running.getStore()) await remove(...args);
   };
 
 /**
@@ -96,7 +109,7 @@ export function useWholeSaves(
   editor: Pick<H5PEditor, 'contentManager' | 'temporaryFileManager' | 'contentStorage'>,
 ): void {
   const { contentManager: content, temporaryFileManager: uploads, contentStorage } = editor;
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
   // (addOrUpdateContent, copyFilesFromTemporaryStorage, copyFilesFromPasteSource). This module can be removed when a
   // pinned release copies the files before it writes the parameters and passes a failed copy on.
   const write = content.createOrUpdateContent.bind(content);
@@ -113,14 +126,14 @@ export function useWholeSaves(
     return add(contentId, filename, stream, user);
   };
   content.contentFileExists = watched(content.contentFileExists.bind(content));
-  // WHY: Lumi asks this when the stored version holds a piece without a content type, and an error then ends the save.
-  // Its releases from 11.0.29 on also ask it while they copy a pasted file, and empty the reference when it fails.
+  // WHY: Lumi asks this in two places. When the stored version holds a piece without a content type, an error ends the
+  // save. For a file pasted inside its own activity, which keeps its name, an error only empties the reference.
   content.getContentFileStats = watched(content.getContentFileStats.bind(content), isGone);
   content.getContentFileStream = watched(content.getContentFileStream.bind(content), isGone);
   content.deleteContentFile = afterStoring(content.deleteContentFile.bind(content));
   uploads.fileExists = watched(uploads.fileExists.bind(uploads));
   uploads.getFileStream = watched(uploads.getFileStream.bind(uploads), isGone);
-  uploads.deleteFile = afterStoring(uploads.deleteFile.bind(uploads));
+  uploads.deleteFile = notInASave(uploads.deleteFile.bind(uploads));
 }
 
 /** Removes the files a save copied to an existing activity, for as long as the activity is still this save's. */

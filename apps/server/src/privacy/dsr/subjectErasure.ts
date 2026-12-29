@@ -63,7 +63,7 @@ async function eraseLearnerState(
   for (const learnerKey of keys.learnerKeys) {
     const before = await db.h5PUserData.count({ where: { learnerKey } });
     if (before === 0) continue;
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentUserDataManager.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentUserDataManager.ts
     // deleteAllContentUserDataByUser deletes the acting user's state instead of the named user's (D-108, D-112), so
     // the storage's own method, which deletes by the key it is given, is called directly. Keep it so while Lumi's
     // manager has the bug.

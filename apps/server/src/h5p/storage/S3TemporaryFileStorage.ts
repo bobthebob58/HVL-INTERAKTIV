@@ -1,5 +1,5 @@
 /**
- * S3TemporaryFileStorage — files an author uploads in the editor before saving the activity.
+ * S3TemporaryFileStorage — files an author uploads in the editor, from which a save copies them into the activity.
  *
  * Why: temporary files must be visible to every server node (the next request may hit another node) and
  *      must expire. S3 gives both; a bucket lifecycle rule is the backstop if the cleanup job stops (H5P-004).
@@ -126,7 +126,7 @@ export class S3TemporaryFileStorage implements ITemporaryFileStorage {
         // WHY: one object this adapter did not write must not make every cleanup tick fail.
         if (!parsed) continue;
         const head = await this.headIfPresent(object.Key ?? '');
-        // WHY: an author's save (H5P's ContentStorer) can delete the file between LIST and HEAD.
+        // WHY: the bucket's lifecycle rule, or another node's clean-up, can delete the file between LIST and HEAD.
         if (!head) continue;
         files.push({ ...parsed, expiresAt: new Date(head.Metadata?.expiresat ?? 0) });
       }

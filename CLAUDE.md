@@ -3,7 +3,7 @@
 ## 1. CRITICAL INVARIANTS (NEVER VIOLATE)
 
 - **Runtime:** Node.js 24 LTS (ltijs 7 needs ≥ 24). TypeScript strict. Pin runtime dependencies exactly (no `^`).
-- **H5P engine:** `@lumieducation/h5p-server@11.0.23` behind our own Express 5 routes (no `h5p-express`, D-035). Set
+- **H5P engine:** `@lumieducation/h5p-server@11.0.40` behind our own Express 5 routes (no `h5p-express`, D-035). Set
   `coreApiVersion` to `{ major: 1, minor: 28 }`, Hub endpoints to `https://hub-api.h5p.org/v1/content-types/`
   and `https://hub-api.h5p.org/v1/sites`. Core from tag `1.28.0`; editor from the pinned commit in D-022.
   NEVER use `api.h5p.org` or track a moving H5P git branch.
@@ -127,7 +127,8 @@ Operational rules:
 - No h5p-server release fixes CVE-2025-7062, so never drop one of our protections because of an update: that defence
   is our job (D-003).
 - The monthly update HOLDS `h5p-server` and `h5p-clamav-scanner` (D-232). Move both to the same version, in a planned
-  full-gate step that reads the release first; no release younger than seven days. Lumi publishes almost daily.
+  full-gate step that reads the release first; no release younger than seven days, unless the owner decides it for
+  that one release (`docs/handoff/lumi-path.md`). Lumi publishes almost daily.
   `apps/server/test/h5p/upstream/` pins the Lumi code we rely on; a failure there asks a person to read, not to edit
   the number. `cache-manager`, `keyv` and `cacheable` are our own pins and must fit Lumi's.
 - Lumi's `playerAssetList.json` and `editorAssetList.json` hold every style of Core 1.28, and Lumi removes no
@@ -136,6 +137,8 @@ Operational rules:
   sets that one answer aside for text extensions only (D-232). Lumi hands a title to the player with `"` as `&quot;`;
   `titleQuotes.ts` shows ” instead. A save refuses a piece without a content type in a list when it has content, so
   we empty such a piece first (D-223).
+- An open form sends the same file addresses at every save, so a save must not delete the uploads it copied: the
+  clean-up job does, twelve hours after the upload (D-233).
 - A package whose libraries need one that is neither in it nor installed is refused (`validateLibraryDependencies`).
 - The weekly facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
 - The new Hub takes a `local_id` of at most 15 characters. We send our own (`getLocalIdOverride`), and a pre-set

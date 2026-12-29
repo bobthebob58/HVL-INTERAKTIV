@@ -53,7 +53,7 @@ export interface PackageParts {
 
 const MB = 1024 * 1024;
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageImporter.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/PackageImporter.ts
 // (extractPackage): the same choice of entries. Keep the two in step on every Lumi upgrade.
 function isWanted(name: string, parts: PackageParts): boolean {
   const base = basename(name);

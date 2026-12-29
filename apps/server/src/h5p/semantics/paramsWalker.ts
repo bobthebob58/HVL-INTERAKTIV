@@ -138,7 +138,7 @@ class Walk {
     // WHY: H5P stores a group with one field as that field's value, not as an object.
     const single = fields.length === 1 ? fields[0] : undefined;
     if (semantics.type === 'group' && single) {
-      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts reads an object with a truthy key named like the group as the group itself.
+      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentScanner.ts reads an object with a truthy key named like the group as the group itself.
       // SECURITY: the player never does, so such a value would be cleaned as one structure and shown as another.
       if (isObject(value) && value[semantics.name]) throw new H5pError('hvl:invalid-params', { path }, 400);
       await this.entry({ ...single, name: semantics.name }, container, key, path, depth);

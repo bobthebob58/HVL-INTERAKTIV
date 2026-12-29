@@ -40,7 +40,7 @@ class PermissionCheckedExporter extends PackageExporter {
   }
 
   override async createPackage(contentId: ContentId, output: Writable, user: IUser): Promise<void> {
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageExporter.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/PackageExporter.ts
     // Lumi's exporter listens to the files it has queued and closes them when the download stops, but it opens every
     // file ahead, so each would stay open from its queuing until its turn. The views can be removed when the
     // exporter opens each file only when the archive (yazl) reads it, and still listens to every file and closes

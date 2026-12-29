@@ -1,7 +1,6 @@
 /**
- * Tests of how long an upload that is not saved yet is kept: as long as a login lasts at most, so an author who is
- * still at work finds it when they save, and the clean-up removes it then. Lumi's own temporary-file manager stores it
- * and cleans up, by a set clock.
+ * Tests of how long an upload is kept: as long as a login lasts at most, so an author who is still at work finds it when
+ * they save, and the clean-up removes it then. Lumi's own temporary-file manager stores it and cleans up, by a set clock.
  *
  * Spec: H5P-004, AUTH-003
  */
