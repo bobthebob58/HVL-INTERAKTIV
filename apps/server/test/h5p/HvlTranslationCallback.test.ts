@@ -32,8 +32,8 @@ const SemanticsLocalizer = (
   ) as typeof import('@lumieducation/h5p-server/build/src/SemanticsLocalizer.js')
 ).default;
 
-// WHY: Lumi's nn files are copies of its nb files (same keys, same text), so the order nn → nb → en is
-// proven on small resources where every language says something different.
+// WHY: Lumi has both Norwegian forms for nearly every key, so the order nn → nb → en is proven on small resources
+// where every language says something different.
 const LAYERED = {
   nn: { client: { onlyNn: 'nn', inAll: 'nn', emptyInNn: '' } },
   nb: { client: { inAll: 'nb', inNbAndEn: 'nb', emptyInNn: 'nb', onlyNb: 'nb' } },
@@ -60,7 +60,7 @@ describe('[H5P-008] HvlTranslationCallback', () => {
     expect(t('client:inAll', undefined as unknown as string)).toBe('nn');
     // Lumi's real strings: Nynorsk where Lumi has it, English for keys only English has.
     expect(lumi('copyright-semantics:title', 'nn')).toBe('Tittel');
-    expect(lumi('client:mainTitle', 'nn')).toBe('Sharing <strong>:title</strong>');
+    expect(lumi('server:missing-library-name', 'nn')).toBe('Select a library for the content at {{path}}.');
   });
 
   it('[H5P-008] returns the key unchanged when no language has it', () => {
@@ -94,13 +94,13 @@ describe('[H5P-008] HvlTranslationCallback', () => {
     // From nb the chain is nb → en, from en only en (D-170): no reader gets the other Norwegian form, nor English Bokmål.
     expect(t('client:onlyNn', 'nb')).toBe('client:onlyNn');
     expect(t('client:onlyNb', 'en')).toBe('client:onlyNb');
-    expect(lumi('client:fullscreen', 'nn')).toBe('Full skjerm');
-    expect(lumi('client:fullscreen', 'nb')).toBe('Full skjerm');
+    expect(lumi('client:fullscreen', 'nn')).toBe('Fullskjerm');
+    expect(lumi('client:fullscreen', 'nb')).toBe('Fullskjerm');
     expect(lumi('client:fullscreen', 'en')).toBe('Fullscreen');
     expect(lumi('client:fullscreen', 'en-GB')).toBe('Fullscreen');
     expect(lumi('metadata-semantics:title', 'en')).toBe('Title');
     expect(lumi('metadata-semantics:title', 'nn')).toBe('Tittel');
-    expect(lumi('client:fullscreen', 'nn-NO')).toBe('Full skjerm');
+    expect(lumi('client:fullscreen', 'nn-NO')).toBe('Fullskjerm');
   });
 
   it("[H5P-008] Lumi's own translators keep their English text on a miss", () => {
@@ -113,10 +113,10 @@ describe('[H5P-008] HvlTranslationCallback', () => {
     ];
 
     // Act and assert: hits are translated, misses keep the text Lumi passed in.
-    expect(translator.tryLocalize('H5P_Image.title', 'Image', 'nn')).toBe('Bilde');
+    expect(translator.tryLocalize('H5P_Image.title', 'Image', 'nn')).toBe('Bilete');
     expect(translator.tryLocalize('H5P_NoSuchType.title', 'No such type', 'nn')).toBe('No such type');
     expect(localizer.localize(semantics, 'nn')).toEqual([
-      { ...semantics[0], label: 'Informasjon om copyright' },
+      { ...semantics[0], label: 'Informasjon om opphavsrett' },
       semantics[1],
     ]);
   });

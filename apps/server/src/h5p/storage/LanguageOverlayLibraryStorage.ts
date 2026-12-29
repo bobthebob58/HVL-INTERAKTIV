@@ -3,7 +3,7 @@
  * them (`content/h5p-tekstar/`), and every other file as it is.
  *
  * Why: the editor fills a new activity with the defaults of each library's language file, and many `nn` and `nb`
- *      files leave them in English. Lumi's `alterLibraryLanguageFile` hook cannot help: in 10.0.4 it
+ *      files leave them in English. Lumi's `alterLibraryLanguageFile` hook cannot help: it
  *      makes every language file `{ semantics }` only, so the editor libraries lose their `libraryStrings`. Lumi
  *      reads language files only through `ILibraryStorage.getFileAsString` (`LibraryManager
  *      .getLanguageWithoutFallback`), so this wrapper sets the texts there instead (D-111).
@@ -82,8 +82,8 @@ export class LanguageOverlayLibraryStorage implements ILibraryStorage {
     return (await this.overlaid(library, file)) ?? this.inner.getFileAsJson(library, file);
   }
 
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/LibraryManager.ts
-  // (getLanguageWithoutFallback): once set, Lumi 10.0.4's `alterLibraryLanguageFile` hook returns only `{ semantics }`,
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/LibraryManager.ts
+  // (getLanguageWithoutFallback): once set, Lumi's `alterLibraryLanguageFile` hook returns only `{ semantics }`,
   // so this wrapper does that hook's work. No issue is filed yet; the draft is docs/upstream/lumi-alter-language-file.md
   // (D-112). Once a Lumi release keeps every key, this can become that hook; the texts stay in content/ (D-111).
   /** The overlaid file, or undefined when it is not a Norwegian language file or no overlay entry applies. */

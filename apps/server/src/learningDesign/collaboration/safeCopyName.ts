@@ -2,7 +2,7 @@
  * safeCopyName — a file name for a duplicate's own copy of a file whose stored name Lumi would not copy.
  *
  * Why: an imported package may store names with spaces or æøå (`videos/klipp av hav æ.webm`). Lumi copies a paste
- *      source only when the name fits `^[\w\-./_]+$`, and leaves anything else pointing into the source, so the
+ *      source only when the name fits `^[\w\-./!()@]+$`, and leaves anything else pointing into the source, so the
  *      duplicator copies such a file itself (D-092 amendment). The new name must fit Lumi's pattern, so that a copy of
  *      the copy is again an ordinary paste, and must be a name the storage accepts.
  * Spec: PROD-007
@@ -17,7 +17,7 @@
  */
 import { randomInt } from 'node:crypto';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/helpers/FilenameGenerator.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/helpers/FilenameGenerator.ts
 // holds this alphabet; its "remove an earlier suffix" rule only recognises suffixes drawn from it. Keep it in step.
 const LUMI_ID_ALPHABET = '1234567890abcdefghjiklmnoprstuvwxyABCDEFGHJIKLMNOPRSTUVWYXZ';
 const NORWEGIAN: Readonly<Record<string, string>> = { æ: 'ae', ø: 'o', å: 'a', Æ: 'Ae', Ø: 'O', Å: 'A' };

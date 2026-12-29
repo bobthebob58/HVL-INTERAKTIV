@@ -2,10 +2,10 @@
  * permissionCheckedExporter — gives HvlH5PEditor a package exporter that asks HVL's permission system and closes
  * every file it opens.
  *
- * Why: Lumi 10.0.4 builds the editor's PackageExporter from the config, which carries no permission system, so a
- *      download would never be checked (H5PEditor.js:108). This replaces it with one that asks ours for
- *      `ContentPermission.Download` (`H5P-006`). Lumi's exporter also opens every file of a package ahead and leaves
- *      them open when the download stops, so each download gets views of the storages that do neither (`NFR-002`).
+ * Why: Lumi's exporter opens every file of a package ahead, so each file stays open until its turn, and a package has
+ *      hundreds. This replaces it with one whose downloads get views of the storages that open a file only when it
+ *      is read and close them all when the download stops (`NFR-002`). An exporter that is given no permission system
+ *      allows every download, so this one is given ours, for `ContentPermission.Download` (`H5P-006`).
  * Spec: H5P-006, NFR-002
  * Invariants:
  *   - The exporter uses the editor's own library manager, content storage and path-length limit.
@@ -40,11 +40,11 @@ class PermissionCheckedExporter extends PackageExporter {
   }
 
   override async createPackage(contentId: ContentId, output: Writable, user: IUser): Promise<void> {
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/PackageExporter.ts
-    // Lumi's exporter opens every file ahead, and neither it nor its archive (yazl) listens to the files or closes
-    // them. The views can be removed when the exporter opens each file only when the archive reads it, listens to it
-    // and closes it itself. A version that only closes its files, and still opens them ahead, is not enough: each
-    // file would stay open from its queuing until its turn.
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageExporter.ts
+    // Lumi's exporter listens to the files it has queued and closes them when the download stops, but it opens every
+    // file ahead, so each would stay open from its queuing until its turn. The views can be removed when the
+    // exporter opens each file only when the archive (yazl) reads it, and still listens to every file and closes
+    // them all when the download stops.
     const files = new PackageFiles(output);
     const { libraryManager, contentStorage } = this.editor;
     // SECURITY: the inner exporter does the checking of Download permission, so it gets the same permission system.
@@ -67,7 +67,7 @@ export function usePermissionCheckedExporter(
   editor: H5PEditor,
   permissionSystem: IPermissionSystem<HvlH5pUser>,
 ): void {
-  // SECURITY: without this, Lumi's exporter has no permission system and every download is allowed.
+  // SECURITY: an exporter built without a permission system allows every download, so this one is given ours.
   (editor as unknown as { packageExporter: PackageExporter }).packageExporter = new PermissionCheckedExporter(
     editor,
     { exportMaxContentPathLength: editor.config.exportMaxContentPathLength, permissionSystem },

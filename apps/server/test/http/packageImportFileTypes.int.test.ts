@@ -1,8 +1,8 @@
 /**
  * Integration tests for the file types of an imported .h5p package (`ajax?action=library-upload`): a package with
  * an SVG, another type outside the list, a file without a type or a file whose bytes do not fit its type (D-172) is
- * refused whole with the file's name, and nothing of it is stored; a type written in capitals is read in lower case; a library's own SVG icon does not stop an
- * import; and the files that are never unpacked (a name that starts with a dot or an underscore) neither stop an
+ * refused whole with the file's name, and nothing of it is stored; so is one whose content uses a folder as a file; a
+ * type written in capitals is read in lower case; a library's own SVG icon does not stop an import; and the files that are never unpacked (a name that starts with a dot or an underscore) neither stop an
  * import nor get stored.
  *
  * Each test imports as a new author, so the author's temporary files are exactly what that import stored.
@@ -122,6 +122,49 @@ describeWithServices('the file types of an imported H5P package', () => {
     // WHY: Lumi checks the files in order after its malware scan; the refused file is never stored, while a good
     // picture before it stays in the author's temporary storage until it expires, as before this step.
     expect(stored.filter((file) => file.includes('falsk'))).toEqual([]);
+  });
+
+  it.each(['images', 'images/', '.'])(
+    '[SEC-002] a package whose content uses its folder %s as a file is refused with a message that names the folder',
+    async (reference) => {
+      // Act
+      const { res, stored } = await importWith({}, reference);
+      // Assert
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        errorCode: 'upload.package.folderAsFile',
+        message: t('upload.package.folderAsFile', { entry: reference }, 'nn'),
+      });
+      expect(stored).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['another picture type', 'content/images/falsk.jpg', PNG_1X1, 'jpg'],
+    ['a web page', 'content/images/falsk.png', '<!DOCTYPE html><html><body>hei</body></html>', 'png'],
+  ])(
+    '[SEC-002] a package with a picture that holds %s is refused with a message that names the file, also when Lumi’s own check sees it first',
+    async (_what, entry, data, extension) => {
+      // Act
+      const { res, stored } = await importWith({ [entry]: data }, entry.slice('content/'.length));
+      // Assert
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        errorCode: 'upload.package.typeMismatch',
+        message: t('upload.package.typeMismatch', { entry, extension }, 'nn'),
+      });
+      expect(stored.filter((file) => file.includes('falsk'))).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['content/files/teksting.webvtt', 'WEBVTT\n\n00:00.000 --> 00:01.000\nHei\n'],
+    ['content/files/klasse.csv', '\uFEFFnamn;poeng\nÅse;3\n'],
+    ['content/files/plan.txt', 'PLAN for veke 40\n'],
+  ])('[SEC-002] a package with the ordinary text file %s is imported', async (entry, text) => {
+    const { res, stored } = await importWith({ [entry]: text }, entry.slice('content/'.length));
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(stored).toHaveLength(2);
   });
 
   it('[SEC-002] a picture whose type is written in capitals (Foto.PNG) is imported: the type is read in lower case', async () => {

@@ -33,7 +33,8 @@ what is done, what is verified, and what is blocked.
 | ZC | An uploaded file or a content type's file is sent through one function that always closes what it was handed (step 109c): a reader who leaves before or while such a file is sent keeps neither a connection to the file storage nor an open file, a file nobody reads any more cannot end the server, and a reader who left is no longer logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-26; D-226; the full gate passed; merged as #94) |
 | ZD | A download of an activity as a package opens each file when its turn comes and closes every file it opened (step 109d): a person who cancels a download leaves neither a connection to the file storage nor an open file, a file that fails ends that download alone and cannot end the server, and a person who left is not logged as a fault | 00 `NFR-002`, `NFR-006`; 01 `H5P-006` | ✅ Done (2026-12-26; D-227; the full gate passed; merged as #95) |
 | ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate passed; merged as #96) |
-| ZF | Small server repairs gathered in one step (step 109f): an author's save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file's name, and carries its request's number; one person's added co-authors are counted; the papers ask HVL's IT for both limits at the proxy | 00 `PROD-003`, `PROD-007`, `PROD-013`, `NFR-006`; 01 `H5P-004`, `H5P-006`, `SEC-005`; 05 `DATA-009` | ✅ Done (2026-12-28; D-229, D-230, D-231; the full gate's local half passed; in its pull request) |
+| ZF | Small server repairs gathered in one step (step 109f): an author's save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file's name, and carries its request's number; one person's added co-authors are counted; the papers ask HVL's IT for both limits at the proxy | 00 `PROD-003`, `PROD-007`, `PROD-013`, `NFR-006`; 01 `H5P-004`, `H5P-006`, `SEC-005`; 05 `DATA-009` | ✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97) |
+| LU | Lumi's packages moved from version 10.0.4 to 11.0.23 (step 110), and the service's code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi's new check of a file's first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library | 01 `H5P-001`, `H5P-003`, `H5P-004`, `H5P-006`, `SEC-002`, `SEC-005`, `SEC-007`, `SEC-008`; 00 `NFR-009` | ✅ Done (2026-12-29; D-232; the full gate's local half passed; in its pull request) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -201,8 +202,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *The upgrade, in steps:* each step has the full gate and its own plan for the owner's approval. Made: the
     Redis client at version 6 (step 107, D-221); the service's own lock around a library install (step 108,
     D-222); the virus-scan client under both names and the emptying of a piece that names no content type
-    (step 109, D-223). Next: step 110, the two Lumi packages, and step 111, the workarounds version 11 makes
-    unnecessary. «Step 109» below has what step 110 must do.
+    (step 109, D-223); the two Lumi packages (step 110, D-232). Next: step 111, the workarounds version 11
+    makes unnecessary; «Step 110» below names them.
   - *Seen in the look, a small candidate for the owner:* compare our checks of an imported package with the
     input checks Lumi added in version 11 (to the tag `v11.0.20`), one by one, and write a test for each case.
   - *Seen in step 105, a small candidate for the owner:* the weekly facts report «H5P Core moodle-1.28.2 is out»,
@@ -277,6 +278,26 @@ has a plan, tests first, a check and a decision; the owner merges.
     - GitHub's «tests-1» part failed once on #89 because a test of `tools/doc-lint/test/commentOnlyGitErrors.test.mjs`
       that starts `git` took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
       step would give that file's git tests a longer limit.
+- **Step 110 (D-232; in its pull request, the full gate):** `@lumieducation/h5p-server` and
+  `@lumieducation/h5p-clamav-scanner` move from 10.0.4 to 11.0.23, and what the service adds round them is fitted.
+  The owner's three choices: a straight quotation mark in a title shows as ” inside an activity while the stored
+  title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.
+  - *It does not change:* CVE-2025-7062 is still open in Lumi, and every protection against it stays. No stored
+    data changes form.
+  - *Step 111, when the owner asks for it: the workarounds version 11 has made unnecessary,* each removed only after
+    a test shows that nothing uses it (`docs/handoff/lumi-path.md`, «What version 11 has made unnecessary»):
+    - the short local ID and the pre-set site number for the Hub (F1 and F2 in spec 01 §1): Lumi shortens the ID
+      itself and takes any 2xx answer. `H5P-001` names both, so it is amended first;
+    - the name `isInfected` of the virus-scan client: the scanner asks by `scanFile` only.
+  - *To look at in the same step, and to keep unless there is a reason:*
+    - the order in which a learner's saved states are read: Lumi no longer needs it, but the service's own limits on
+      rows and bytes do;
+    - a web address in capital letters, in `savedFilePathGuard.ts` and `contentFileReferences.ts`: Lumi now takes any
+      case, and the service's check is stricter on purpose;
+    - the last case of `semanticsEnforcerFittedPieces.test.ts`, which still accepts version 10's outcome and could be
+      exact.
+  - *The next Lumi release* is read and taken as `docs/handoff/lumi-path.md` says. From 11.0.29 a save asks one more
+    question about its files; `lumiSaveCalls.test.ts` then fails until a person has read it.
 - **Step 109 (D-223; merged as #91, the full gate):** a piece of an activity that names no content type
   is emptied by the cleaning, and the virus-scan client answers under both names Lumi's two versions ask by.
   The owner's choice of 2026-12-24: the upgrade in two steps, this one on the version in use, and the Lumi
@@ -289,42 +310,6 @@ has a plan, tests first, a check and a decision; the owner merges.
     Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
     on all its parameters, and in any type when the piece held a named piece; and until that save the check
     before publishing and «Innsikt»'s list of questions still read the stored row.
-  - *Step 110, the Lumi packages (a plan on or after 2026-12-31, when the owner asks for it; it reads Lumi's
-    newest release first).* What the study and the trial copy on 11.0.23 found that the step must do:
-    - `@lumieducation/h5p-server` and `h5p-clamav-scanner` together, exactly pinned; `clamscan` stays at 2.4.0;
-    - the cache: version 11 wants `cache-manager` 7, whose time to live is in milliseconds and whose `Cache`
-      type differs between its two module forms; the pins are the service's own
-      (`apps/server/src/h5p/storage/libraryStorageFactory.ts`, two tests of `libraryStorageFactory.test.ts`);
-    - the texts: the server does not start until 17 `en` values in `content/h5p-tekstar` match version 11's
-      English texts; six `nb` entries are missing (`h5pTextsCoverage.test.ts`), and two new texts of the
-      player (`invalidAge`, `offlineDialogRetryMessage`) need `nn` and `nb`;
-    - the lists of core styles the service adds because Lumi 10.0.4 leaves them out
-      (`PLAYER_MISSING_CORE_STYLES`, `EDITOR_MISSING_CORE_STYLES`): compare with what version 11 lists
-      (`H5pFactories.test.ts`);
-    - version 11's check of what a library needs (`validateLibraryDependencies`): decide on or off, with the
-      offline install of the 120 libraries (Branching Scenario) as the test;
-    - the tests that pin Lumi 10.0.4 and fail on 11.0.23 in the trial copy, each to be read and rewritten:
-      `upstream/lumiRenderer.test.ts` (version 11 escapes a title in the integration script),
-      `upstream/lumiPackageReading.test.ts`, `libraries/packageLibraryCheck.test.ts`,
-      `HvlTranslationCallback.test.ts` (three),
-      `PrismaContentUserDataStorage.int.test.ts` (the order of a learner's saved states), and one case of
-      `http/unreadablePieceShown.int.test.ts` (version 11's importer lets an administrator's package with an
-      empty `library` value through to the cleaning). Two files that failed in the first trial run,
-      `libraries/checkedPackageReading.test.ts` and `http/contentBudget.int.test.ts`, failed by chance and not
-      because of version 11; step 109a repaired them (D-224);
-    - a title with a quotation mark: version 11 hands it to the player as `&quot;`. A question for the owner:
-      how such a title is shown;
-    - files that start with a byte-order mark, which version 11 reads differently; `tmp-promise`, which
-      version 11 no longer brings in at the place the service's code finds it;
-    - the two `image-size` exceptions (to 2027-03-27): version 11 does not use `image-size`, so they are
-      deleted with the upgrade once the lock file no longer holds the package;
-    - the papers that name the version: `CLAUDE.md` §1 and §5, the README, the architecture page, the
-      threat model's rows that say «Lumi 10.0.4», ROS-22, the comparison's header, `docs/handoff/lumi-path.md`,
-      the runbook's sentence about a second server during an update (D-222);
-    - a question for the owner: whether the monthly update holds the scanner package together with
-      `h5p-server` (`tools/dependency-update/updateRules.json`).
-  - *Step 111:* the workarounds version 11 makes unnecessary, among them the `isInfected` name of the
-    virus-scan client and the `local_id` and `/v1/sites` workarounds, each only after a test shows it is unused.
   - *Seen in step 109, small candidates for the owner:*
     - H5P's Question Set stops on its result page with a script error when an entry without a type and
       without `metadata`, which is what its editor leaves when an author sets a question's type back to «-»,
@@ -345,7 +330,7 @@ has a plan, tests first, a check and a decision; the owner merges.
   opened every file of the activity and of its content types ahead and left those that still waited open
   when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
   everything opened is closed whatever happened, and the package is sent like any other file.
-- **Step 109f (D-229, D-230 and D-231; in its pull request, the full gate):** small server repairs the owner asked to
+- **Step 109f (D-229, D-230 and D-231; merged as #97, the full gate):** small server repairs the owner asked to
   gather in one step with one check.
   - *A save* that met a fault in the file storage or the database was answered as done, without the file. It now stores the
     activity with all its files, or changes nothing and tells the author to try again; an unsaved upload is kept for
@@ -1397,15 +1382,15 @@ under the step that does it):
 
 | ID | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R-01 | Lumi h5p-server 10.0.4 does not work with Core 1.28 libraries. **Settled 2026-10-23 (D-047):** with the F1–F3 workarounds (spec 01 §1) the ten real content types install, save and play under Core 1.28; only spike step 3, the Hub registration, waits for Q7 (see R-04) | Low | Medium | No fallback to 1.27; `realTypes.browser.int.test.ts` runs the ten types again after every library update (D-078); `npm run hub:check` once the Hub is reachable; `patch-package` only with a decision |
+| R-01 | Lumi's h5p-server does not work with Core 1.28 libraries. **Settled 2026-10-23 (D-047), and again on 11.0.23 (D-232):** with the service's workarounds (spec 01 §1) the ten real content types install, save and play under Core 1.28; only spike step 3, the Hub registration, waits for Q7 (see R-04) | Low | Medium | No fallback to 1.27; `realTypes.browser.int.test.ts` runs the ten types again after every library update (D-078); `npm run hub:check` once the Hub is reachable; `patch-package` only with a decision |
 | R-07 | No H5P editor 1.28 release tag exists | Certain | Medium | Pinned, reviewed commit (D-022); revisit when a tag appears |
 | R-02 | ltijs 7 is a recent rewrite with possible early bugs | Medium | Medium | Keep it behind `LtiProviderFactory`; contract tests; pin the exact version |
 | R-03 | Canvas or Feide endpoint values differ from the spec | Medium | Medium | *(verify)* markers; reference items 4 and 5; integration tests against mocks first |
 | R-04 | Hub registration at `hub-api.h5p.org/v1/sites` fails (HTTP 405 reports in 2026) | Medium | Low | Runtime does not depend on the Hub; offline seeding (`H5P-003`) |
 | R-05 | A session runs out of usage quota mid-milestone | Medium | Low | One milestone per session; commit early; update this file before stopping |
 | R-06 | Upstream H5P accessibility barriers | High | Medium | Theme fixes where possible; report upstream; document in `UD-040` |
-| R-08 | `image-size` (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Medium | Only reachable through authenticated uploads; `SEC-002` sniffing in S2; `check:audit` fails at expiry |
-| R-09 | The service runs Lumi's `h5p-server` 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our cache and H5P texts before it can be taken (D-219); the Redis client it asks for is in place (D-221) | High | Medium | Our own file security (D-003) and adapters in our code; the owner chose the upgrade on 2026-12-23, and it is taken as steps with the full gate (D-219's amendment), of which three are made (the Redis client, D-221; the service's own lock around a library install, D-222; and the virus-scanner client and the emptying of a piece that names no content type, D-223); what must be done before 2027-03-27 is in `docs/handoff/lumi-path.md` |
+| R-08 | **Settled 2026-12-29 (D-232):** `image-size` is no longer installed and its two exceptions are deleted. Before that: `image-size` (via h5p-server) had two unfixed DoS advisories, accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Low | Lumi 11 reads image sizes with `probe-image-size`; `SEC-002` sniffing still lets only the accepted image formats reach it |
+| R-09 | Lumi publishes a new release of version 11 almost daily, and the service stays on one it has read, 11.0.23 (D-232), so a repair in a later release waits until it is read and taken. CVE-2025-7062 is unpatched in version 11 too | Medium | Medium | Our own file security (D-003) and adapters in our code; the monthly update holds both packages and the weekly facts name a newer release; a new one is taken by a step with the full gate, as `docs/handoff/lumi-path.md` says |
 | R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest |
 | R-11 | **Settled 2026-12-23 (D-220):** `cross-spawn` 7.1.2 is taken and the three exceptions are deleted. Before that: `cross-spawn` 7.0.6 (via eslint and prisma) had a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three were accepted until 2027-01-31 (D-178, D-203, D-207) | Low | Low | No code here handed it an outside argument, and everything runs on Linux; the repaired release was taken in step 106 |
 
@@ -10668,4 +10653,115 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
   $ npm run test:a11y                                  31 files passed; 726 tests passed (33 minutes)
   $ npm run a11y:report                                the report is unchanged
+  ```
+- **2026-12-29 · Step 110 (D-232; H5P-001, H5P-003, H5P-004, H5P-006, SEC-002, SEC-005, SEC-007, SEC-008, NFR-009):
+  Lumi's packages move from version 10.0.4 to 11.0.23.**
+  - **GitHub's result for #97 (step 109f):** all required checks passed on `8c7e0e3`: «Session gate» with its five parts
+    in CI run 52350385139, the image build and app-stack smoke test in Docker run 52350387988, and CodeQL's two analyses
+    (run 52350383485). CodeQL's own result was red for one alert, a false one: it does not know the service's own
+    limiter on the route that adds co-authors (D-231). It was merged on 2026-12-28 as `5d04802`. On `main` after that
+    merge the CI run 52369646760, the Docker run 52369646754 and CodeQL (52369646058) passed.
+  - **The need.** The service ran Lumi's `h5p-server` 10.0.4 of March 2025. That version reads image sizes with
+    `image-size`, which has two advisories that no release it can take repairs; the exceptions for them would have ended
+    on 2027-03-27 (D-148), and Lumi's repairs come to version 11 only. CVE-2025-7062 is open in version 11 too, so every
+    protection of D-003 stays.
+  - **The study.** Version 11 was read against the service's code twice, with every later release up to 11.0.41, and the
+    service ran on 11.0.23 in a throw-away copy before anything was changed here. The owner made three choices: a
+    title's straight quotation mark shows as ” inside an activity, a refused package names the libraries it lacks, and
+    the monthly update holds the virus-scan package together with the server library. On 2026-12-29 the owner chose not
+    to wait until the release is seven days old; its origin was checked instead (D-232).
+  - **What changed.**
+    - *The packages:* `@lumieducation/h5p-server` and `h5p-clamav-scanner` at 11.0.23; `cache-manager` 7.2.12, `keyv`
+      5.6.0 and `cacheable` 2.5.0 as the service's own pins; `@types/cache-manager` and `image-size` gone; the
+      exceptions list is empty. The service's other pinned packages keep their versions; the lock file also takes the
+      small packages that version 11 brings, and drops those of version 10.
+    - *Fitted to version 11:* the library cache (`libraryStorageFactory.ts`); the English texts that Lumi's are compared
+      with; the core styles, which Lumi now lists itself; Lumi's new check of a file's first bytes, whose one answer
+      «the type does not match» is set aside for text files, where the service's own check decides
+      (`lumiContentCheck.ts`); the watched save (`wholeSave.ts`); the pattern of a pasted file's address; a library name
+      too long for a folder.
+    - *New for people:* ” in titles (`titleQuotes.ts`); the missing libraries by name (`missingPackageLibraries.ts`,
+      `packageLibraryCheck.ts`), also for the list in an administrator's own `h5p.json`, which was compared only after
+      the package's other libraries had been installed; a package whose content uses a folder as a file is refused with
+      the folder's name.
+    - *For whoever runs the service:* the seed command works out an order in which each package finds the libraries it
+      needs, or refuses the folder before the first install; an install repairs a leftover folder without
+      `library.json`; Dependabot leaves the packages alone that the monthly update holds.
+  - **Tests first.** Each new test ran on the source as it was, with the new packages. Those for a changed behaviour
+    failed, each for its own reason; the others hold a behaviour and passed. An independent checker then took each part
+    away again and bent the protections one at a time (24 changes).
+    - *Red on the old source:* the server does not start (the cache, the texts); an ordinary `.webvtt`, `.csv` and
+      `.txt` file in a package is refused; a wrong picture is refused without its name; a title shows `&quot;`; styles
+      are listed twice; a fault while a file's facts are read is taken for a finished save; a paste of a name with signs
+      gets another answer; a library name that is too long is a server fault; the refusal of a package names no library.
+    - *Pass before and after, so they only hold the behaviour:* the answers to twelve of Lumi's errors, the audit rows
+      of a refused package, a learner's unfinished piece (`resumedPiece.browser.int.test.ts`, new), the stated setting
+      for needed libraries.
+  - **Reviews.** After the build's checker: a code review, a security review and an independent second reader with the
+    plan and the repository; then a checker of the repairs, and two last readers, one of the papers and one of the code.
+    - *Security:* no protection is weaker than before.
+    - *Corrected in the code after them:* the seed command stopped half-way when a package needed a library that only a
+      later package carries; a cut-off install was no longer repaired by running the seed step again; Dependabot would
+      have proposed the held packages every month; a `library.json` inside `content/` counted as a library the package
+      carries.
+    - *Corrected in the papers:* how much of a text file the service's check reads; what a library folder without
+      `library.json` does to every activity; what an activity with a list stored as text can and cannot do on either
+      version; when Lumi asks for a file's facts; the number of packages.
+  - **The pages look the same.** 32 pairs of pictures of the player and the editor (Interactive Book, Question Set,
+    Course Presentation and Multiple Choice in `nn`, 1280 and 390 px, before and after): 31 are equal in every pixel,
+    and one differs in three pixels at a button's corner.
+  - **The browser tests' three runs.** `titleQuotes.browser.int.test.ts` and `resumedPiece.browser.int.test.ts` are new.
+    Each passed as written, with every answer 1.5 s late, and with every processor busy.
+  - **Documents.** D-232; amendments in spec 01; `CLAUDE.md` §1 and §5; the README files; the runbook, the scanner page
+    and the software-factory page; the comparison with H5P (seven rows and its header), the threat model (T-34 now
+    speaks of `probe-image-size`), the risk analysis (ROS-22 is judged again: 6, Medium, before stage 1 and 9, Medium,
+    before stage 2, where it was High), the architecture, human-review and test-environment pages (the test install's
+    proposed end is the end of the spring term 2027, since no exception ends any more); the hand-off index, the meeting
+    brief and `lumi-path.md`, which now tells how the next release is read and taken; the drafts for Lumi; the comments
+    and links in 50 files of the code; this file's risks R-01, R-08 and R-09.
+  - **The check: the full gate, and more than D-216 asks here,** because the engine under every activity is new: the
+    whole server suite, the whole end-to-end suite and the whole accessibility suite ran on this machine. GitHub runs all
+    of it again, with the Docker smoke test. The accessibility suite ran before the last three corrections in the code
+    (the order of the seed packages, the leftover folder, `content/library.json`), which change no page; everything else
+    ran after them.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins                                 6 manifests, every version is pinned exactly
+  $ npm run check:lockfile                             957 packages, each from registry.npmjs.org with a sha512 checksum
+  $ npm run check:licences                             464 production packages, all GPL-3.0-compatible
+  $ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+  $ npm run check:audit                                0 high/critical advisories, and no exception is left
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current (452 npm packages)
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run docs:api                                   exit 0
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       406 files passed; 3797 tests passed
+  $ npx vitest run --project server --exclude '**/*.browser*.test.ts' --exclude '**/main.smoke.test.ts'
+                                                       705 files passed, 2 skipped; 28111 tests passed, 6 skipped (they
+                                                       need a real clamd, which GitHub's run has)
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       4 tests passed (GitHub's setting)
+  $ npx vitest run --project server <the browser tests>
+                                                       78 files passed; 330 tests passed
+  $ npm run test:e2e                                   35 files passed; 52 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+  $ npm run a11y:report                                the report is up to date
+  $ <CodeQL's JavaScript queries, run on this machine>
+                                                       nothing new in the service since step 109f; two notes on a line of
+                                                       a new test (`playerTitles.int.test.ts`), which is corrected
   ```

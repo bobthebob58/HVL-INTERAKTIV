@@ -1,7 +1,7 @@
 /**
  * editorPage — our HTML template for the H5P editor (authoring one activity), with no inline script.
  *
- * Why: Lumi's editor template writes the integration JSON into an inline script unescaped (D-040), and the page
+ * Why: Lumi's editor template writes the integration JSON into an inline script (D-040), and the page
  *      must work under the strict H5P policy (D-070). The integration object travels as an inert JSON block, a
  *      second block carries what our boot script needs (activity ID, token, messages, the save choice's texts), and
  *      the boot script (./client/editorPage.js) starts H5P's editor (./client/editorStart.js), loads the parameters

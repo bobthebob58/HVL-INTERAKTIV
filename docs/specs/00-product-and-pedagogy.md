@@ -479,7 +479,8 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   runs, and build steps and images). Once the owner says so, the AI's scheduled run takes them on the first
   Monday of a month with `npm run deps:apply` and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
   owner's merge approves it. The command refuses a major version, a release younger than 7 days, the held
-  libraries and the other cases `tools/dependency-update/README.md` lists.
+  packages (Lumi's H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
+  and the other cases `tools/dependency-update/README.md` lists.
 
 #### NFR-010 · SHOULD · S6 · Problem reports become tickets without personal data
 A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data

@@ -82,12 +82,9 @@ describe('the HVL theme files', () => {
     expect(names(themeUrls(urls, '.js'))).toEqual(SCRIPT_ORDER);
   });
 
-  it('[UD-011] the player adds the theme after the Core 1.28 styles, tokens first', () => {
+  it('[UD-011] the player adds the theme only, tokens first', () => {
     const assets = playerGlobalAssets(urls);
-    const daylight = assets.styles.indexOf('/h5p/core/styles/h5p-theme-variables.css?version=1.28.0');
-    const tokens = assets.styles.findIndex((url) => url.includes('/theme/tokens.css'));
-    expect(daylight).toBeGreaterThanOrEqual(0);
-    expect(tokens).toBeGreaterThan(daylight);
+    expect(assets.styles.filter((url) => !url.includes('/theme/'))).toEqual([]);
     expect(names(assets.styles)).toEqual(STYLE_ORDER);
     expect(names(assets.scripts)).toEqual([...SCRIPT_ORDER, ...BRIDGE_ORDER]);
   });

@@ -27,6 +27,7 @@ import {
   type WrittenLine,
 } from '../support/errorLines.js';
 
+const H5P_FIELDS = ['errorId', 'stack', 'statusCode', 'type'];
 const h5pError = () =>
   new H5pError('error-generating-unique-content-filename', { filename: NAME }, 500, `no name for ${NAME}`);
 
@@ -44,7 +45,7 @@ async function readArchive(): Promise<void> {
 }
 
 const FOREIGN = [
-  ['an error of the H5P library', () => Promise.reject(h5pError()), ['errorId', 'stack', 'type']],
+  ['an error of the H5P library', () => Promise.reject(h5pError()), H5P_FIELDS],
   [
     'a file that is not on the disk',
     () => once(createReadStream(`/no-such-folder/${NAME}.png`), 'open'),
@@ -125,8 +126,7 @@ describe('[DATA-009] every place of a log call', () => {
     // Assert
     expectNoName(line);
     expect(line.text).toContain('error-generating-unique-content-filename');
-    if (summaryIn)
-      expect(Object.keys(summaryIn(line) as object).sort()).toEqual(['errorId', 'stack', 'type']);
+    if (summaryIn) expect(Object.keys(summaryIn(line) as object).sort()).toEqual(H5P_FIELDS);
   });
 
   it.each([

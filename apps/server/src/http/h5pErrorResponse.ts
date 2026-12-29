@@ -12,14 +12,16 @@
  *   - `message` always comes from the locale files; `errorCode` is a stable machine code, never free text.
  *   - Errors with a numeric 4xx `status`/`statusCode` (body parsers, express.static, storage guards) keep it.
  *   - A refused piece (`hvl:sub-content-not-allowed`) is named by the caller's lookup, in the message only (D-204).
+ *   - A package that lacks libraries it needs is answered with their names (./missingPackageLibraries.ts, D-232).
  *   - Unknown errors and server faults (5xx) are reported as `error.generic`, except the deliberate 503s in
  *     ./authErrors.ts (a dependency is down), the deliberate 5xx codes of ./learningDesignErrors.ts (no PDF
  *     browser, a failed duplicate) and the insight gate's 503 (../insight/InsightViewGate.ts, D-134), which keep
  *     their status and message.
  * Collaborators: ./h5pErrorHandler.ts, ./HttpError.ts, ./authErrors.ts, ./learningDesignErrors.ts,
- *   ../i18n/translate.ts, ../content/PublishBlockedError.ts.
- * Tests: apps/server/test/http/h5pErrorResponse.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts,
- *   apps/server/test/http/learningDesignErrors.test.ts
+ *   ./missingPackageLibraries.ts, ../i18n/translate.ts, ../content/PublishBlockedError.ts.
+ * Tests: apps/server/test/http/h5pErrorResponse.test.ts, apps/server/test/http/lumiErrorAnswers.test.ts,
+ *   apps/server/test/http/missingPackageLibraries.test.ts,
+ *   apps/server/test/http/api/publishRoutes.int.test.ts, apps/server/test/http/learningDesignErrors.test.ts
  */
 import type { CoveredFinding } from '../content/acknowledgementCoverage.js';
 import { PublishBlockedError } from '../content/PublishBlockedError.js';
@@ -29,6 +31,7 @@ import { t, type Locale, type MessageKey } from '../i18n/translate.js';
 import { INSIGHT_BUSY_CODE } from '../insight/InsightViewGate.js';
 import { SERVICE_UNAVAILABLE_CODES } from './authErrors.js';
 import { isDeliberateLearningDesignFault } from './learningDesignErrors.js';
+import { missingPackageLibraries } from './missingPackageLibraries.js';
 
 const MB = 1024 * 1024;
 /** Lumi's message for metadata that its save schema refuses (an author error, not a server fault). */
@@ -58,6 +61,7 @@ const BY_ERROR_ID: Record<string, MessageKey> = {
   'hvl:activity-files-over-limit': 'h5p.activityFilesOverLimit',
   'hvl:hub-install-disabled': 'h5p.hubInstallDisabled',
   'hvl:package-libraries-not-installed': 'upload.package.librariesNotInstalled',
+  'hvl:package-libraries-missing': 'upload.package.librariesMissing',
   'install-missing-libraries': 'upload.package.librariesNotInstalled',
   'missing-h5p-extension': 'upload.package.notH5p',
   'unable-to-unzip': 'upload.archive.unreadable',
@@ -112,7 +116,7 @@ function describe(error: unknown): Described {
     const key = byLimit ?? BY_ERROR_ID[e.errorId] ?? BY_STATUS[status];
     if (key) return { status, code: e.errorId, key, params };
   }
-  // UPSTREAM: Lumi throws a plain Error when its schema refuses the metadata; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/H5PEditor.ts (saveOrUpdateContentReturnMetaData).
+  // UPSTREAM: Lumi throws a plain Error when its schema refuses the metadata; see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/H5PEditor.ts (saveOrUpdateContentReturnMetaData).
   // Remove when a Lumi release throws an H5pError with a 4xx status for it.
   if (error instanceof Error && error.message === LUMI_INVALID_METADATA) {
     return { status: 400, code: 'invalid-metadata', key: 'error.badRequest', params: {} };
@@ -153,7 +157,7 @@ export function toErrorResponse(
   locale: Locale,
   pieceTitle?: PieceTitle,
 ): { status: number; body: ErrorBody } {
-  const described = describe(error);
+  const described = describe(missingPackageLibraries(error) ?? error);
   const piece = described.code === PIECE_REFUSAL ? described.params.library : undefined;
   if (pieceTitle && typeof piece === 'string')
     described.params = { ...described.params, library: pieceTitle(piece, locale) };

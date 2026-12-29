@@ -9,12 +9,16 @@
  * Spec: H5P-003, H5P-011
  * Invariants:
  *   - An unlisted `.h5p` file, a listed but missing file, any hash mismatch, an unsafe archive or a library file
- *     with a build machine's secrets (names only in the error) fails before the first install.
- *   - Packages are installed in file-name order; a second run installs nothing and writes no audit rows.
+ *     with a build machine's secrets (names only in the error) fails before the first install, and so does a folder
+ *     where a package needs a library that nothing provides, or whose packages need each other (./seedOrder.ts).
+ *   - Packages are installed in file-name order, except that one waits for the package that carries a library it
+ *     needs; a second run installs nothing and writes no audit rows.
  *   - Needs no network: Lumi installs from the local package files only.
- * Collaborators: ./LibraryInstaller.ts, ./sha256Sums.ts, ./packageSecretScan.ts, ./seedCli.ts.
+ * Collaborators: ./LibraryInstaller.ts, ./sha256Sums.ts, ./packageSecretScan.ts, ./seedOrder.ts,
+ *   ./SeedFolderError.ts, ./seedCli.ts.
  * Tests: apps/server/test/h5p/libraries/seedLibraries.int.test.ts,
- *   apps/server/test/h5p/libraries/seedSecretScan.int.test.ts (the secret scan before the first install)
+ *   apps/server/test/h5p/libraries/seedSecretScan.int.test.ts (the secret scan before the first install),
+ *   apps/server/test/h5p/libraries/seedOrder.int.test.ts (the order, and nothing installed when there is none)
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -22,6 +26,8 @@ import { inspectZip } from '../../security/zipEntryGuard.js';
 import { PackageHashMismatchError, type LibraryInstaller } from './LibraryInstaller.js';
 import { LibrarySecretsFoundError, type LibrarySecretFinding } from './librarySecretFindings.js';
 import { librarySecretsInPackage } from './packageSecretScan.js';
+import { SeedFolderError } from './SeedFolderError.js';
+import { seedOrder } from './seedOrder.js';
 import { parseSha256Sums, sha256File } from './sha256Sums.js';
 
 /** The pin list in the package folder. */
@@ -37,18 +43,8 @@ export interface SeedSummary {
   readonly updated: number;
 }
 
-/** Thrown when the package folder and SHA256SUMS disagree. */
-export class SeedFolderError extends Error {
-  /**
-   * @param problem - What is wrong, naming the file.
-   */
-  constructor(problem: string) {
-    super(problem);
-    this.name = 'SeedFolderError';
-  }
-}
-
-async function verifiedPackages(dir: string): Promise<[string, string][]> {
+/** The folder's packages with their pinned hashes, in file-name order. */
+async function verifiedPackages(dir: string): Promise<Map<string, string>> {
   const sums = parseSha256Sums(await readFile(join(dir, SHA256SUMS_FILE), 'utf8'));
   const present = (await readdir(dir)).filter((name) => name.toLowerCase().endsWith('.h5p')).sort();
   const unlisted = present.find((name) => !sums.has(name));
@@ -58,7 +54,7 @@ async function verifiedPackages(dir: string): Promise<[string, string][]> {
   for (const name of present) {
     if ((await sha256File(join(dir, name))) !== sums.get(name)) throw new PackageHashMismatchError(name);
   }
-  return present.map((name) => [name, sums.get(name) ?? '']);
+  return new Map(present.map((name) => [name, sums.get(name) ?? '']));
 }
 
 /** SECURITY: every package's library files, before the first install, so a finding installs nothing at all. */
@@ -82,21 +78,20 @@ async function assertPackagesFreeOfSecrets(dir: string, names: readonly string[]
  * @param dir - Folder with the `.h5p` files and `SHA256SUMS`.
  * @param installer - The audited installer.
  * @returns How many packages were read and libraries installed or updated.
- * @throws SeedFolderError, PackageHashMismatchError, ZipRejectedError or LibrarySecretsFoundError; nothing is
- *   installed after any of them.
+ * @throws SeedFolderError (also when a package cannot be read, or no order gives each one the libraries it needs),
+ *   PackageHashMismatchError, ZipRejectedError (an unsafe archive) or LibrarySecretsFoundError; nothing is installed
+ *   after any of them.
  */
 export async function seedLibraries(dir: string, installer: LibraryInstaller): Promise<SeedSummary> {
   const packages = await verifiedPackages(dir);
-  await assertPackagesFreeOfSecrets(
-    dir,
-    packages.map(([name]) => name),
-  );
+  const names = [...packages.keys()];
+  await assertPackagesFreeOfSecrets(dir, names);
   const counts = { installed: 0, updated: 0 };
-  for (const [name, sha256] of packages) {
-    for (const result of await installer.install(join(dir, name), name, sha256)) {
+  for (const name of await seedOrder(dir, names, installer.installed)) {
+    for (const result of await installer.install(join(dir, name), name, packages.get(name) ?? '')) {
       if (result.type === 'new') counts.installed += 1;
       if (result.type === 'patch') counts.updated += 1;
     }
   }
-  return { packages: packages.length, ...counts };
+  return { packages: packages.size, ...counts };
 }

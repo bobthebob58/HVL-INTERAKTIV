@@ -1,8 +1,8 @@
 /**
  * H5pEditorFactory — builds the one HvlH5PEditor the server uses, with every HVL option set.
  *
- * Why: Lumi's defaults are unsafe or wrong for HVL (allow-everything permissions, Core 1.27 assets, a 64-char
- *      Hub `local_id`, English-only strings, no upload sanitisers). One factory sets them all, so no code path
+ * Why: Lumi's defaults are unsafe or wrong for HVL (allow-everything permissions, an incomplete list of core
+ *      scripts, English-only strings, no upload sanitisers). One factory sets them all, so no code path
  *      can build an editor that misses one (H5P-002, H5P-006, H5P-008, SEC-001/002).
  * Spec: H5P-002, H5P-006, H5P-007, H5P-008, H5P-010, SEC-001, SEC-002, SEC-005, SEC-008, SEC-006, NFR-002
  * Invariants:
@@ -11,11 +11,12 @@
  *   - Every URL comes from the HvlUrlGenerator passed in (tokens on H5P's AJAX URLs, H5P-007, D-058).
  *   - The library storage is HVL's language overlay over the language-fallback wrapper (D-111 over D-046);
  *     DragQuestion is removed from every semantics, and the video fields get `H5P-010`'s English guidance.
- *   - F1: `local_id` is at most 15 characters; F3: Core 1.28 styles and scripts are added (./h5pAssets.ts).
- *   - The file sanitisers run on every uploaded file (editor uploads and package import).
+ *   - F1: `local_id` is at most 15 characters; F3: two core scripts are added (./h5pAssets.ts).
+ *   - The file sanitisers run on every uploaded file (editor uploads and package import), straight after Lumi's own
+ *     check of its first bytes, which leaves text files to them (./libraries/lumiContentCheck.ts).
  *   - The malware scanners, when configured, scan every uploaded file before it is stored, on the same two paths
  *     (../security/malware/, SEC-006, D-110).
- *   - `render` returns Lumi's model, never Lumi's HTML (its template is unsafe, D-040).
+ *   - `render` returns Lumi's model, never Lumi's HTML (its template needs inline script, D-040).
  *   - Every package importer unpacks with the reader of the archive check (./libraries/checkedPackageReading.ts).
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
  *   (cleans what the editor's form is handed on opening and on import, D-124), ./h5pStorage.ts,
@@ -47,6 +48,7 @@ import type { LearnerStateStore } from '../learningDesign/safeEditing/LearnerSta
 import { useCheckedPackageReading } from './libraries/checkedPackageReading.js';
 import { compareRequiredLibrariesByMinor } from './libraries/packageLibraryCheck.js';
 import { listenToLibraryFileStreams } from './libraryFileStreams.js';
+import { useFittedContentCheck } from './libraries/lumiContentCheck.js';
 import { nameRefusedPackageFiles, recordingRefusals } from './libraries/packageFileRefusals.js';
 import { useEditorFormParams } from './editorFormReads.js';
 import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
@@ -101,6 +103,9 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   const { config, storages, permissionSystem } = inputs;
   // SECURITY: every importer of this process unpacks with the reader of the archive check (SEC-005, D-118).
   useCheckedPackageReading();
+  // WHY: Lumi's own check of a file's first bytes looks at a few characters and refuses ordinary text files; ours reads
+  // the first 64 KB, and all of a .json (SEC-002).
+  useFittedContentCheck();
   const urls = inputs.urlGenerator;
   const overlay = inputs.languageOverlay ?? EMPTY_LANGUAGE_OVERLAY;
   const editor = new HvlH5PEditor(
@@ -145,7 +150,7 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   );
   // WHY: a library file that fails to open before a route is handed its stream must not end the server.
   listenToLibraryFileStreams(editor);
-  // SECURITY: Lumi's editor template puts the integration JSON in a <script> unescaped (D-040), so the page
+  // SECURITY: Lumi's editor template needs inline script, which the page policy refuses (D-040, D-070), so the page
   // comes from ./render/editorPage.ts.
   editor.setRenderer((model) => model);
   // SECURITY: what the editor's form is handed, on opening and on import, is cleaned first (D-124).

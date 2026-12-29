@@ -1,10 +1,11 @@
 /**
  * Tests for the portal's friendly pages: a first-party policy on every message, error and start page (DATA-011),
  * also when an H5P route set its own policy first, and the Hjelp header whenever the web app runs, except inside
- * our own chrome's frame (UD-013).
+ * our own chrome's frame (UD-013). An error of the H5P library with a client's status keeps it and shows no code.
  *
  * Spec: DATA-011, PROD-004, UD-013
  */
+import { H5pError } from '@lumieducation/h5p-server';
 import express from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
@@ -13,6 +14,7 @@ import { offerHelpLink } from '../../../src/http/pages/helpLink.js';
 import { portalHomeRoutes, portalNotFound } from '../../../src/http/pages/portalHomeRoutes.js';
 import { portalPageCsp, sendPortalError, sendPortalPage } from '../../../src/http/pages/portalPages.js';
 import { h5pPageCsp } from '../../../src/http/h5pPageCsp.js';
+import { t } from '../../../src/i18n/translate.js';
 import { createLogger } from '../../../src/logging/logger.js';
 
 const logger = createLogger({ level: 'silent' });
@@ -37,6 +39,9 @@ function portalApp(options: { webApp: boolean }) {
   });
   app.get('/boom', () => {
     throw new HttpError(503, 'error.generic');
+  });
+  app.get('/h5p-error', () => {
+    throw new H5pError('some-lumi-id', { file: 'images/namn.png' }, 400);
   });
   app.use(portalHomeRoutes({ formActionOrigins: [FEIDE_ORIGIN] }));
   app.use(portalNotFound());
@@ -79,6 +84,15 @@ describe('[DATA-011] portal page policy', () => {
     );
     expect(directives(res.headers['content-security-policy']).get('script-src')).toBe("'self'");
     expect(directives(res.headers['content-security-policy']).get('connect-src')).toBe("'self'");
+  });
+});
+
+describe('[PROD-004] an error of the H5P library on a portal page', () => {
+  it('[PROD-004] a 400 is shown as a 400 with the general sentence, without its code or its details', async () => {
+    const res = await request(portalApp({ webApp: false })).get('/h5p-error');
+    expect(res.status).toBe(400);
+    expect(res.text).toContain(t('error.badRequest', {}, 'nn'));
+    expect(res.text).not.toMatch(/some-lumi-id|namn\.png/);
   });
 });
 

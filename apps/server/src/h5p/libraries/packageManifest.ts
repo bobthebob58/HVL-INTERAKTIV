@@ -8,7 +8,8 @@
  * Invariants:
  *   - Run after `inspectZip`, so names, sizes and entry counts are already checked.
  *   - Only `h5p.json` and `<folder>/library.json` (each at most `MAX_MANIFEST_BYTES`) and `content/content.json`
- *     (at most the upload limit) are read.
+ *     (at most the upload limit) are read. `content/` is no library folder: Lumi installs nothing from it, so a
+ *     `library.json` there is one of the activity's files.
  *   - A package without a readable `h5p.json` naming a main library is refused as "not an H5P package".
  *   - A version number is a whole number from 0 to 99999, as a number or as text without a leading zero; anything
  *     else is no version: Lumi reads the text as it stands, so `"01"` would name a folder that does not exist.
@@ -18,12 +19,13 @@
  *   - `h5p.json` and `content/content.json` each hold a JSON object, and each of the three dependency lists is a
  *     list when it is there (`editorDependencies: null` is none, as Lumi reads it), or the package is refused
  *     the same way: Lumi reads both files again as they are.
- *   - A file reference in content.json that leaves `content/`, or that names a carried file in a spelling the
- *     storage would refuse, is refused (./contentFileReferences.ts), and so is
+ *   - A file reference in content.json that leaves `content/`, that names a folder, or that names a carried file in a
+ *     spelling the storage would refuse, is refused (./contentFileReferences.ts), and so is
  *     content.json nested deeper than Lumi's recursive scanners can walk (../semantics/nestingDepth.ts).
  *   - The package file is closed when the function returns or throws, also when an entry could not be read.
  * Collaborators: ../../security/zipEntryGuard.ts (zip reader), ./contentFileReferences.ts,
- *   ./packageLibraryCheck.ts, ./packageMainLibrary.ts, ../HvlH5PEditor.ts, ./LibraryInstaller.ts.
+ *   ./packageLibraryCheck.ts, ./packageMainLibrary.ts, ../HvlH5PEditor.ts, ./LibraryInstaller.ts,
+ *   ./seedOrder.ts (what the libraries need).
  * Tests: apps/server/test/h5p/libraries/packageManifest.test.ts,
  *   apps/server/test/h5p/libraries/packageManifestShape.test.ts,
  *   apps/server/test/http/packageImportOpenFiles.int.test.ts
@@ -34,7 +36,8 @@ import { openZip, readEntries, readEntryBytes, ZipRejectedError } from '../../se
 import { MAX_FILE_SIZE } from '../H5pConfigFactory.js';
 import { assertContentBudget } from '../semantics/contentBudget.js';
 import { assertNestingDepth } from '../semantics/nestingDepth.js';
-import { assertContentFilesInside, contentFilePaths } from './contentFileReferences.js';
+import { isUnpackedContentFile } from './checkedPackageReading.js';
+import { assertContentFilesInside, contentFilePaths, folderLookup } from './contentFileReferences.js';
 
 /** Largest manifest file read (library.json and h5p.json are a few kilobytes). */
 export const MAX_MANIFEST_BYTES = 1024 * 1024;
@@ -84,7 +87,7 @@ function parseObject(text: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/schemas/library-name-schema.json
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/schemas/library-name-schema.json
 // takes two forms: a number from 0 to 99999, or one to five digits as text, which H5P's PHP platforms write. Read
 // here as a whole number either way; text with a leading zero is no version, since Lumi looks it up as written (D-195).
 function versionOf(value: unknown): number | undefined {
@@ -94,7 +97,12 @@ function versionOf(value: unknown): number | undefined {
     : undefined;
 }
 
-function toLibrary(json: unknown): PackageLibrary | undefined {
+/**
+ * Reads a library's name and version, from its library.json or from an entry of a dependency list.
+ * @param json - The parsed value.
+ * @returns The library, with patch version 0 when none is stated; undefined when it has no readable name or version.
+ */
+export function toLibrary(json: unknown): PackageLibrary | undefined {
   if (typeof json !== 'object' || json === null) return undefined;
   const { machineName, majorVersion, minorVersion, patchVersion } = json as Record<string, unknown>;
   const major = versionOf(majorVersion);
@@ -111,12 +119,18 @@ function toLibrary(json: unknown): PackageLibrary | undefined {
 /**
  * Reads h5p.json and the top-level library.json files of a package.
  * @param path - Path of the .h5p file.
+ * @param onLibrary - Called with each library folder's name and its parsed library.json, for a caller that needs more
+ *   of it than its version; none of it is kept, because an author's package can hold thousands.
  * @returns The main library, the libraries the package carries and its parsed content.json.
  * @throws ZipRejectedError `upload.package.notH5p` when h5p.json is missing or unreadable, when it or
  *   content.json is no JSON object, and when a dependency list is no list or holds an entry that cannot be read;
- *   `upload.archive.unsafePath` when content.json points at a file outside `content/`.
+ *   `upload.archive.unsafePath` when content.json points at a file outside `content/`, and
+ *   `upload.package.folderAsFile` when it points at a folder.
  */
-export async function readPackageManifest(path: string): Promise<PackageManifest> {
+export async function readPackageManifest(
+  path: string,
+  onLibrary?: (folder: string, json: unknown) => void,
+): Promise<PackageManifest> {
   const zip = await openZip(path);
   let h5pJson: Record<string, unknown> | undefined;
   const libraries: PackageLibrary[] = [];
@@ -133,8 +147,10 @@ export async function readPackageManifest(path: string): Promise<PackageManifest
         assertNestingDepth(content);
         assertContentBudget(content);
         references = contentFilePaths(content);
-      } else if (/^[^/]+\/library\.json$/.test(name)) {
-        const library = toLibrary(parse(await readText(zip, entry)));
+      } else if (/^(?!content\/)[^/]+\/library\.json$/.test(name)) {
+        const json = parse(await readText(zip, entry));
+        onLibrary?.(name.slice(0, name.indexOf('/')), json);
+        const library = toLibrary(json);
         if (library) libraries.push(library);
       }
     }
@@ -142,7 +158,8 @@ export async function readPackageManifest(path: string): Promise<PackageManifest
     zip.close();
   }
   // WHY: after the loop, so the check knows every file the package carries, wherever content.json sits in it.
-  assertContentFilesInside(references, (entryName) => carried.has(entryName));
+  const isFolder = folderLookup([...carried].filter(isUnpackedContentFile));
+  assertContentFilesInside(references, (entryName) => carried.has(entryName), isFolder);
   if (!h5pJson || typeof h5pJson.mainLibrary !== 'string') throw notH5p();
   const mainLibrary = h5pJson.mainLibrary;
   const listed = (key: string): unknown[] => {

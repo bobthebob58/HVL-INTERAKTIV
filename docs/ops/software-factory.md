@@ -35,8 +35,8 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
     since the Monday builds use saved copies of the libraries and would not show it (D-188);
   - documents that have drifted from the code (counts, decision numbers, file references), which the weekly full check
     catches;
-  - accepted advisory exceptions that expire soon (at most 120 days, D-145) and the image-size exceptions
-    (2027-03-27);
+  - accepted advisory exceptions that expire soon (at most 120 days, D-145); the list is
+    `tools/dependency-check/audit-exceptions.json`, and an empty list means that none is in force;
   - the package updates that wait, sorted by what they touch, and Dependabot's open pull requests (the facts'
     section «Updates waiting», D-215);
   - the drafts of the reports owed to H5P (`docs/upstream/`) and whether H5P has answered;
@@ -94,7 +94,9 @@ sends it with that week's report.
 
 The packages the service is built from get newer releases every week. Dependabot proposes them once a month, but
 its pull requests are not merged as they are: its lock file writes a loose version where the pin check wants an exact
-one. The updates are taken with two commands ([tools/dependency-update](../../tools/dependency-update/README.md)), by
+one. For the npm packages the project holds (point 3) it opens no version pull request; it may still propose a
+security update.
+The updates are taken with two commands ([tools/dependency-update](../../tools/dependency-update/README.md)), by
 a person at any time and, once the owner says so, by the AI's scheduled run on the first Monday of a month.
 
 1. **Sort** (`npm run deps:sort`). For every package and GitHub action the code pins: the newest release that stays
@@ -119,9 +121,9 @@ a person at any time and, once the owner says so, by the AI's scheduled run on t
    whose tests are then run. npm and the checks it starts run without the GitHub token.
 3. **What it refuses:** a new major version, a release younger than 7 days or of unknown age, a version newer than
    the one the registry names as its latest, a day later than today to count the ages to, and the held
-   libraries ([updateRules.json](../../tools/dependency-update/updateRules.json)): the H5P server library, H5P
-   Core and the editor, the LTI library and the Ubuntu image. Those change only in a planned step, which needs the owner's
-   approval of its plan. A test holds the 7 days equal to Dependabot's own wait.
+   libraries ([updateRules.json](../../tools/dependency-update/updateRules.json)): the H5P server library and
+   its malware scanner, H5P Core and the editor, the LTI library and the Ubuntu image. Those change only in a planned
+   step, which needs the owner's approval of its plan. A test holds the 7 days equal to Dependabot's own wait.
 4. **The check** before the push is the one every step runs
    ([EVALUATOR-GUIDE.md](../EVALUATOR-GUIDE.md) §5.2). A Next.js minor version also gets before and after pictures
    of the main pages, compared pixel by pixel; a Playwright update gets the browser tests run three ways.

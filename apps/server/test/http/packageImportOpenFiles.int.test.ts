@@ -30,7 +30,7 @@ const uploadFolders = () => readdirSync(tmpdir()).filter((name) => name.startsWi
 /** Lumi's own zip reader, as its CommonJS modules load it. */
 const lumiZipReader = createRequire(createRequire(import.meta.url).resolve('@lumieducation/h5p-server'))(
   'yauzl-promise',
-) as { open: (...args: unknown[]) => unknown };
+) as Record<'open' | 'fromFd', (...args: unknown[]) => unknown>;
 
 describeWithServices('[SEC-005] what a refused package import leaves behind', () => {
   let tb: HttpTestbed;
@@ -51,7 +51,8 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
 
   it('[SEC-005] an import reads the package with the reader of the archive check only', async () => {
     // Arrange
-    const opened = vi.spyOn(lumiZipReader, 'open');
+    // WHY: Lumi's importer opens a package by its path, its validator by an open file.
+    const opened = [vi.spyOn(lumiZipReader, 'open'), vi.spyOn(lumiZipReader, 'fromFd')];
     const path = await buildH5pPackage({ main: MULTI_CHOICE, params: PARAMS });
     // Act: an author's import (content only) and an administrator's (content and library folders)
     const asAuthor = await importAs(author, path);
@@ -59,8 +60,10 @@ describeWithServices('[SEC-005] what a refused package import leaves behind', ()
     // Assert
     expect([asAuthor.status, asAdmin.status]).toEqual([200, 200]);
     expect(JSON.stringify(asAuthor.body)).toContain('Importert?');
-    expect(opened).not.toHaveBeenCalled();
-    opened.mockRestore();
+    for (const spy of opened) {
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    }
   });
 
   it.runIf(canListOpenFiles)(

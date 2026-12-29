@@ -2,7 +2,8 @@
  * Integration tests of which actions the editor's AJAX endpoint takes (D-142): a request that names no action,
  * names one twice or names one Lumi does not know for its method is a 400 that logs no fault, for GET and POST
  * alike; a learner is refused before the action is read; and every action Lumi knows is still answered: by Lumi,
- * and `filter` by our own code (D-195), which refuses a request with nothing to fit with a 400 of its own.
+ * and `filter` by our own code (D-195), which refuses a request with nothing to fit with a 400 of its own. A library
+ * whose name no folder can hold is not found.
  *
  * Spec: H5P-002, H5P-006, SEC-005
  */
@@ -106,6 +107,16 @@ describeWithServices('[H5P-002] the actions of the editor’s AJAX endpoint', ()
     expect(Object.values(answers).filter((status) => status >= 500)).toEqual([]);
     expect(errorLines()).toEqual([]);
   });
+
+  it.each([252, 255])(
+    '[SEC-005] a library whose name has %i characters is not found (404) and logs no fault',
+    async (length) => {
+      const query = `action=libraries&machineName=${'L'.repeat(length)}&majorVersion=1&minorVersion=0`;
+      const res = await requestAs(app, author, 'get', `/h5p/ajax?${query}`);
+      expect(res.status, res.text).toBe(404);
+      expect(errorLines()).toEqual([]);
+    },
+  );
 
   it('[SEC-005] `filter` with nothing to fit is a 400 of our own and logs no fault', async () => {
     // Act: an empty form, and a field that is no JSON

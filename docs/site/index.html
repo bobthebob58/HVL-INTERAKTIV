@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>25 <span class="sub">25 of 25 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>26 <span class="sub">26 of 26 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -315,7 +315,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate passed; merged as #96)</td></tr>
 <tr>
-<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
+<tr>
+<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-29; D-232; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -570,7 +572,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>5</td><td><code>canvas-lti13-developer-key.json</code> exported by TeCopp, plus HVL&#39;s client and deployment IDs</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/canvas-lti13-developer-key.json" rel="noopener" class="ext">canvas-lti13-developer-key.json<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>, paste-ready (<code>privacy_level</code> <code>anonymous</code>; scopes AGS score, line-item read, NRPS read; Deep Linking placements with the custom fields <code>feide_login</code> and <code>hvl_placement</code>), and <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/canvas-platform-values.md" rel="noopener" class="ext">canvas-platform-values.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> with every platform value cited to Instructure&#39;s docs and source at a fixed commit, and what TeCopp registers (§1.1, §1.2)</td><td>Public values high confidence; HVL instance values pending (Q4, Q13)</td><td>S3</td></tr>
 <tr>
-<td>6</td><td><code>h5p-core-1.28-seed-packages/</code> (one verified <code>.h5p</code> per content type)</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext">h5p-core-1.28-seed-packages/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: latest versions, the exact Hub request, three known h5p-server 10.0.4 incompatibilities, per-file hashes of core <code>1.28.0</code>. <strong>No <code>.h5p</code> files yet</strong>: hub-api.h5p.org is blocked here. Run <code>tools/seed/fetch-seed-packages.sh</code> where it is reachable</td><td>Blocked by network policy; script ready</td><td>S2</td></tr>
+<td>6</td><td><code>h5p-core-1.28-seed-packages/</code> (one verified <code>.h5p</code> per content type)</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext">h5p-core-1.28-seed-packages/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: latest versions, the exact Hub request, three findings about h5p-server 10.0.4 and the new Hub, with what holds for the version in use, per-file hashes of core <code>1.28.0</code>. <strong>No <code>.h5p</code> files yet</strong>: hub-api.h5p.org is blocked here. Run <code>tools/seed/fetch-seed-packages.sh</code> where it is reachable</td><td>Blocked by network policy; script ready</td><td>S2</td></tr>
 </tbody></table></div>
 
 <h3 id="overview--howto" tabindex="-1">How to read this site</h3>
@@ -1253,7 +1255,8 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   runs, and build steps and images). once the owner says so, the ai's scheduled run takes them on the first
   monday of a month with `npm run deps:apply` and opens one pull request, «månadleg oppdatering yyyy-mm»; the
   owner's merge approves it. the command refuses a major version, a release younger than 7 days, the held
-  libraries and the other cases `tools/dependency-update/readme.md` lists.">
+  packages (lumi's h5p server library and its virus-scanner package, ltijs, h5p core and its editor, the ubuntu image)
+  and the other cases `tools/dependency-update/readme.md` lists.">
 <summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
 and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
@@ -1277,7 +1280,8 @@ the newest release in the pinned major version that is at least 7 days old, sort
 runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
 Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
 owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
-libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
+packages (Lumi&#39;s H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
+and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
 </details>
@@ -1314,18 +1318,22 @@ parts are separated by a slash; the image naming <code>@2x.png</code> and a vers
 </details>
 <details class="req" id="x-H5P-001" data-area="H5P" data-priority="MUST" data-session="S1" data-status="tested" data-text="h5p-001 target core api 1.28 and the new hub `h5pconfigfactory` sets `coreapiversion = { major: 1, minor: 28 }`,
 `hubcontenttypesendpoint = 'https://hub-api.h5p.org/v1/content-types/'` and
-`hubregistrationendpoint = 'https://hub-api.h5p.org/v1/sites'`, plus the f1/f2 workarounds above
+`hubregistrationendpoint = 'https://hub-api.h5p.org/v1/sites'`, plus the `local_id` of f1 and the `uuid` of f2 above
 (`getlocalidoverride`, pre-set `uuid`). core client files come from the release tag `1.28.0`. the
 editor has no 1.28 release, so its files come from one reviewed, pinned commit with recorded hashes
 (d-022). the project never tracks a moving branch such as `master`.
 - **acceptance:** on startup the server logs the core version and hub host. it refuses to start if
   the core client files on disk report a different version than the config. no code contains the
   string `api.h5p.org/v1/content-types` except the test that asserts its absence.
-- **verify:** unit test of the factory; boot test (`h5pserverinit`).">
+- **verify:** unit test of the factory; boot test (`h5pserverinit`).
+- **amended (d-232):** lumi's lists of core files hold every style of core 1.28, so the service adds none; it adds the
+  two core scripts lumi's editor list lacks. no style or script is listed twice, core's files keep core's order and
+  hvl's theme comes after them. verify: `apps/server/test/h5p/h5pfactories.test.ts`, which fails when lumi's lists
+  change.">
 <summary><span class="req-id">H5P-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Target Core API 1.28 and the new Hub</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>H5pConfigFactory</code> sets <code>coreApiVersion = { major: 1, minor: 28 }</code>,
 <code>hubContentTypesEndpoint = &#39;https://hub-api.h5p.org/v1/content-types/&#39;</code> and
-<code>hubRegistrationEndpoint = &#39;https://hub-api.h5p.org/v1/sites&#39;</code>, plus the F1/F2 workarounds above
+<code>hubRegistrationEndpoint = &#39;https://hub-api.h5p.org/v1/sites&#39;</code>, plus the <code>local_id</code> of F1 and the <code>uuid</code> of F2 above
 (<code>getLocalIdOverride</code>, pre-set <code>uuid</code>). Core client files come from the release tag <code>1.28.0</code>. The
 editor has no 1.28 release, so its files come from one reviewed, pinned commit with recorded hashes
 (D-022). The project never tracks a moving branch such as <code>master</code>.</p>
@@ -1334,6 +1342,10 @@ editor has no 1.28 release, so its files come from one reviewed, pinned commit w
 the core client files on disk report a different version than the config. No code contains the
 string <code>api.h5p.org/v1/content-types</code> except the test that asserts its absence.</li>
 <li><strong>Verify:</strong> Unit test of the factory; boot test (<code>h5pServerInit</code>).</li>
+<li><strong>Amended (D-232):</strong> Lumi&#39;s lists of core files hold every style of Core 1.28, so the service adds none; it adds the
+two core scripts Lumi&#39;s editor list lacks. No style or script is listed twice, Core&#39;s files keep Core&#39;s order and
+HVL&#39;s theme comes after them. Verify: <code>apps/server/test/h5p/H5pFactories.test.ts</code>, which fails when Lumi&#39;s lists
+change.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-001">01 H5P engine and security, H5P-001</a> · H5P engine</p></div>
 </details>
@@ -1410,7 +1422,13 @@ to install a package whose hash does not match.
 - **amended (d-143, 2026-11-25):** the tool that pins and fetches the real content types (`tools/h5p-libraries`,
   d-078) holds a repository address, a machine name, a version, a ref and a commit to fixed forms before any of
   them reaches git or a folder name: the registry's addresses, the names in fetched `library.json` files, and every
-  line of the pin list. a repository is `https://github.com/&lt;owner&gt;/&lt;name&gt;`.">
+  line of the pin list. a repository is `https://github.com/&lt;owner&gt;/&lt;name&gt;`.
+- **amended (d-232):** the script works out an order in which each package finds the libraries it needs, whatever the
+  files are called. when no order exists, it refuses the folder before the first install and names the package and the
+  libraries it lacks, or the packages that need each other. an install first removes a leftover folder of the same library that holds no `library.json`, so running
+  the script again repairs an install that was cut off right after its folder was made. tests:
+  `apps/server/test/h5p/libraries/` (the order), `apps/server/test/h5p/storage/unfinishedlibraryfolder.test.ts` (the
+  leftover folder).">
 <summary><span class="req-id">H5P-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Deterministic offline seeding</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>npm run seed:libraries</code> installs the ten types and their dependencies from verified <code>.h5p</code> packages
 in <code>docs/reference/h5p-core-1.28-seed-packages/</code> (see <a href="#reference">reference README</a>).
@@ -1426,6 +1444,12 @@ their dependencies: the «Kolonne» package carries <code>H5P.MemoryGame 1.3</co
 D-078) holds a repository address, a machine name, a version, a ref and a commit to fixed forms before any of
 them reaches git or a folder name: the registry&#39;s addresses, the names in fetched <code>library.json</code> files, and every
 line of the pin list. A repository is <code>https://github.com/&lt;owner&gt;/&lt;name&gt;</code>.</li>
+<li><strong>Amended (D-232):</strong> the script works out an order in which each package finds the libraries it needs, whatever the
+files are called. When no order exists, it refuses the folder before the first install and names the package and the
+libraries it lacks, or the packages that need each other. An install first removes a leftover folder of the same library that holds no <code>library.json</code>, so running
+the script again repairs an install that was cut off right after its folder was made. Tests:
+<code>apps/server/test/h5p/libraries/</code> (the order), <code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code> (the
+leftover folder).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-003">01 H5P engine and security, H5P-003</a> · H5P engine</p></div>
 </details>
@@ -1452,6 +1476,10 @@ lock ensures only one node runs it.
   ten seconds; a redis that cannot be reached refuses the caller at once; and a release that fails never replaces
   the work's outcome. an install may hold its lock for ten minutes, not lumi's ten seconds
   (`installlibrarylockmaxoccupationtime`). tests: `apps/server/test/h5p/storage/`.
+- **amended (d-232):** a node keeps what it has read of the library folder in memory for five minutes and in at most
+  10 000 entries; the one unused for longest leaves first. every reader gets its own copy of a library's record, so a
+  title translated for one author never reaches another. a library whose folder name would be longer than a file name
+  can be (255 bytes) counts as not installed. test: `apps/server/test/h5p/librarystoragefactory.test.ts`.
 - **amended (d-228):** `s3contentfilestore` and `s3temporaryfilestorage` read a stored file in pieces
   (`storedfilepieces.ts`, `piecewisestream.ts`), the next piece only when the reader has taken the one before, so
   a reader who waits keeps no connection to the storage. a reader never gets bytes of two versions of a file:
@@ -1498,6 +1526,10 @@ runs; the lock is a ten-second lease, renewed while the work runs, so a node tha
 ten seconds; a Redis that cannot be reached refuses the caller at once; and a release that fails never replaces
 the work&#39;s outcome. An install may hold its lock for ten minutes, not Lumi&#39;s ten seconds
 (<code>installLibraryLockMaxOccupationTime</code>). Tests: <code>apps/server/test/h5p/storage/</code>.</li>
+<li><strong>Amended (D-232):</strong> a node keeps what it has read of the library folder in memory for five minutes and in at most
+10 000 entries; the one unused for longest leaves first. Every reader gets its own copy of a library&#39;s record, so a
+title translated for one author never reaches another. A library whose folder name would be longer than a file name
+can be (255 bytes) counts as not installed. Test: <code>apps/server/test/h5p/libraryStorageFactory.test.ts</code>.</li>
 <li><strong>Amended (D-228):</strong> <code>S3ContentFileStore</code> and <code>S3TemporaryFileStorage</code> read a stored file in pieces
 (<code>storedFilePieces.ts</code>, <code>piecewiseStream.ts</code>), the next piece only when the reader has taken the one before, so
 a reader who waits keeps no connection to the storage. A reader never gets bytes of two versions of a file:
@@ -1611,7 +1643,7 @@ content-type library has no `language/nn.json`, the library's `nb` and then `en`
 - **amended (d-111, 2026-10-30):** an extension, as d-046 was: an hvl language overlay, a library-storage wrapper
   after d-046's, sets learner-facing defaults in the `nn` and `nb` language files of the ten types and their usual
   sub-content, with the texts in `content/` for alu (drafts until reviewed). lumi's `alterlibrarylanguagefile` is not
-  used: in 10.0.4 it drops the editor libraries' `librarystrings`. built in s6's step 7.
+  used: it drops the editor libraries' `librarystrings`. built in s6's step 7.
 - **built (s6 step 7, 2026-11-05; d-111's amendments):** `languageoverlaylibrarystorage` over d-046's wrapper in the
   editor and the player, with the texts in `content/h5p-tekstar/` (drafts until hvl's language advisers and alu
   review them, q2, q17). its scope was widened to field labels and the editor libraries' `librarystrings` (such as
@@ -1647,7 +1679,7 @@ content-type library has no <code>language/nn.json</code>, the library&#39;s <co
 <li><strong>Amended (D-111, 2026-10-30):</strong> an extension, as D-046 was: an HVL language overlay, a library-storage wrapper
 after D-046&#39;s, sets learner-facing defaults in the <code>nn</code> and <code>nb</code> language files of the ten types and their usual
 sub-content, with the texts in <code>content/</code> for ALU (drafts until reviewed). Lumi&#39;s <code>alterLibraryLanguageFile</code> is not
-used: in 10.0.4 it drops the editor libraries&#39; <code>libraryStrings</code>. Built in S6&#39;s step 7.</li>
+used: it drops the editor libraries&#39; <code>libraryStrings</code>. Built in S6&#39;s step 7.</li>
 <li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>LanguageOverlayLibraryStorage</code> over D-046&#39;s wrapper in the
 editor and the player, with the texts in <code>content/h5p-tekstar/</code> (drafts until HVL&#39;s language advisers and ALU
 review them, Q2, Q17). Its scope was widened to field labels and the editor libraries&#39; <code>libraryStrings</code> (such as
@@ -1828,7 +1860,13 @@ magic bytes contradict its extension, for example html in a `.png`.
   that by reading the file in portions and following its syntax, without parsing the file into memory.
 - **amended (d-155, 2026-11-28):** `svg` left the list (`sec-001`). no text type may start with `&lt;` any more;
   svg was the one exception. a package import names the file whose type is outside the list, or that has no
-  type; the files lumi never unpacks (a name that starts with `.` or `_`) are passed over, as lumi does.">
+  type; the files lumi never unpacks (a name that starts with `.` or `_`) are passed over, as lumi does.
+- **amended (d-232):** lumi compares a file's first bytes with its name before `filetypesniffer` does, on both upload
+  paths. its refusal stands for every file that is not text. for a text extension the answer «the type does not match»
+  is set aside, because lumi reads a few characters only and takes ordinary text, such as a `.webvtt` file, for
+  another type. `filetypesniffer` runs straight after and decides: it reads the first 64 kb of a text file, and all of a
+  `.json`. a package import names the file also when lumi refused it. tests:
+  `apps/server/test/h5p/upstream/lumicontentcheck.test.ts`, `apps/server/test/http/packageimportfiletypes.int.test.ts`.">
 <summary><span class="req-id">SEC-002</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Narrow allowlist and content sniffing</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The content file allowlist (<code>contentWhitelist</code>) is narrowed to what the ten types need:
 <code>json png jpg jpeg gif webp webm mp4 mp3 m4a ogg wav vtt webvtt pdf txt csv docx xlsx pptx odt ods odp</code>.
@@ -1841,6 +1879,12 @@ that by reading the file in portions and following its syntax, without parsing t
 <li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
 SVG was the one exception. A package import names the file whose type is outside the list, or that has no
 type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
+<li><strong>Amended (D-232):</strong> Lumi compares a file&#39;s first bytes with its name before <code>FileTypeSniffer</code> does, on both upload
+paths. Its refusal stands for every file that is not text. For a text extension the answer «the type does not match»
+is set aside, because Lumi reads a few characters only and takes ordinary text, such as a <code>.webvtt</code> file, for
+another type. <code>FileTypeSniffer</code> runs straight after and decides: it reads the first 64 KB of a text file, and all of a
+<code>.json</code>. A package import names the file also when Lumi refused it. Tests:
+<code>apps/server/test/h5p/upstream/lumiContentCheck.test.ts</code>, <code>apps/server/test/http/packageImportFileTypes.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-002">01 H5P engine and security, SEC-002</a> · Upload security</p></div>
 </details>
@@ -1947,7 +1991,15 @@ path traversal or absolute paths. package imports are processed in a temporary d
   most 8 parts; a request past one of these is refused with 400, and no field is cut short and passed on.
 - **amended (d-225):** a package with a zero byte in an entry's name is refused with 400
   `upload.archive.unsafepath` before anything is unpacked, and the unpacking ends its reading of every entry, so
-  the uploaded package is closed after a refusal or a failure.">
+  the uploaded package is closed after a refusal or a failure.
+- **amended (d-232):** a package that installs libraries (an administrator's import, the seed step) must bring every
+  library it needs, or find it installed in the same major and minor version. if one is missing, the package is
+  refused before anything is installed. an administrator gets 400 `hvl:package-libraries-missing` with the missing
+  libraries named, ten at most; this covers the libraries its `h5p.json` lists and those its own libraries ask for. a
+  package whose content uses a folder as a file is refused with 400 `upload.package.folderasfile`, the folder named,
+  before anything is unpacked. tests: `apps/server/test/http/packageimportmissinglibraries.int.test.ts`,
+  `apps/server/test/http/missingpackagelibraries.test.ts`,
+  `apps/server/test/h5p/libraries/contentfilereferences.test.ts`.">
 <summary><span class="req-id">SEC-005</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Size limits and archive safety</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>maxFileSize</code> is 50 MB and <code>maxTotalSize</code> is 200 MB per package. The server rejects zip entries with
 path traversal or absolute paths. Package imports are processed in a temporary directory with a quota.</p>
@@ -1968,6 +2020,14 @@ most 8 parts; a request past one of these is refused with 400, and no field is c
 <li><strong>Amended (D-225):</strong> a package with a zero byte in an entry&#39;s name is refused with 400
 <code>upload.archive.unsafePath</code> before anything is unpacked, and the unpacking ends its reading of every entry, so
 the uploaded package is closed after a refusal or a failure.</li>
+<li><strong>Amended (D-232):</strong> a package that installs libraries (an administrator&#39;s import, the seed step) must bring every
+library it needs, or find it installed in the same major and minor version. If one is missing, the package is
+refused before anything is installed. An administrator gets 400 <code>hvl:package-libraries-missing</code> with the missing
+libraries named, ten at most; this covers the libraries its <code>h5p.json</code> lists and those its own libraries ask for. A
+package whose content uses a folder as a file is refused with 400 <code>upload.package.folderAsFile</code>, the folder named,
+before anything is unpacked. Tests: <code>apps/server/test/http/packageImportMissingLibraries.int.test.ts</code>,
+<code>apps/server/test/http/missingPackageLibraries.test.ts</code>,
+<code>apps/server/test/h5p/libraries/contentFileReferences.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-005">01 H5P engine and security, SEC-005</a> · Upload security</p></div>
 </details>
@@ -2003,7 +2063,13 @@ be recorded in `decisions.md` with an expiry date. renovate (or dependabot) open
   branch. an exception's expiry is a real date at most 120 days ahead, and an exception covers its advisory only
   for the package it names. the lock file is held to the npm registry and sha-512 checksums
   (`npm run check:lockfile`), an install script outside the reviewed list (`allowscripts`) stops the install, and
-  the workflows name actions by commit and service images by digest (`npm run check:workflows`).">
+  the workflows name actions by commit and service images by digest (`npm run check:workflows`).
+- **amended (d-232):** the list of reviewed exceptions (`tools/dependency-check/audit-exceptions.json`) is empty. the
+  package `probe-image-size`, with which lumi measures a picture, is locked at 7.5.0, because the versions before it
+  have advisories. the packages the server's own code builds lumi's library cache from (`cache-manager`, `keyv`,
+  `cacheable`) are pins of its own. dependabot opens no version pull request for the npm packages the project holds
+  (`tools/dependency-update/updaterules.json`), and may still propose a security update of them. test:
+  `tools/dependency-update/test/updaterules.test.mjs`.">
 <summary><span class="req-id">SEC-007</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Dependency hygiene</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>All runtime dependencies are pinned exactly (no <code>^</code>) and listed in <code>package-lock.json</code>. CI runs
 <code>npm audit --omit=dev --audit-level=high</code> and fails on unreviewed findings. A reviewed exception must
@@ -2016,6 +2082,12 @@ branch. An exception&#39;s expiry is a real date at most 120 days ahead, and an 
 for the package it names. The lock file is held to the npm registry and SHA-512 checksums
 (<code>npm run check:lockfile</code>), an install script outside the reviewed list (<code>allowScripts</code>) stops the install, and
 the workflows name actions by commit and service images by digest (<code>npm run check:workflows</code>).</li>
+<li><strong>Amended (D-232):</strong> the list of reviewed exceptions (<code>tools/dependency-check/audit-exceptions.json</code>) is empty. The
+package <code>probe-image-size</code>, with which Lumi measures a picture, is locked at 7.5.0, because the versions before it
+have advisories. The packages the server&#39;s own code builds Lumi&#39;s library cache from (<code>cache-manager</code>, <code>keyv</code>,
+<code>cacheable</code>) are pins of its own. Dependabot opens no version pull request for the npm packages the project holds
+(<code>tools/dependency-update/updateRules.json</code>), and may still propose a security update of them. Test:
+<code>tools/dependency-update/test/updateRules.test.mjs</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-007">01 H5P engine and security, SEC-007</a> · Upload security</p></div>
 </details>
@@ -2030,7 +2102,12 @@ stored and rendered value is escaped.
   has no semantics to be cleaned by. its content is emptied in what the editor is handed (an opened activity, an
   uploaded package) and in what the player is handed: an item of a list stays in its place with empty `params` and
   `metadata`, and a piece under a key of an object is removed. a save empties a piece that has no `library` key the
-  same way, and refuses one whose `library` value is set and cannot be read (`h5p-002`).">
+  same way, and refuses one whose `library` value is set and cannot be read (`h5p-002`).
+- **amended (d-232):** lumi writes a straight double quote in a title as `&amp;quot;` in what the player gets, and a content
+  type that shows the title as plain text would show those characters. the player therefore gets ” in the titles
+  (`title` and `a11ytitle` in the metadata); lumi's `&amp;lt;` and `&amp;gt;` stay, and the stored title and the editor's are
+  unchanged. tests: `apps/server/test/h5p/semantics/titlequotes.test.ts`,
+  `apps/server/test/http/playertitles.int.test.ts`, `apps/server/test/h5p/titlequotes.browser.int.test.ts`.">
 <summary><span class="req-id">SEC-008</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Regression test for CVE-2025-47828</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A test saves content with <code>&lt;img src=x onerror=alert(1)&gt;</code> in a plain-text field. It asserts that the
 stored and rendered value is escaped.</p>
@@ -2045,6 +2122,11 @@ has no semantics to be cleaned by. Its content is emptied in what the editor is 
 uploaded package) and in what the player is handed: an item of a list stays in its place with empty <code>params</code> and
 <code>metadata</code>, and a piece under a key of an object is removed. A save empties a piece that has no <code>library</code> key the
 same way, and refuses one whose <code>library</code> value is set and cannot be read (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</li>
+<li><strong>Amended (D-232):</strong> Lumi writes a straight double quote in a title as <code>&amp;quot;</code> in what the player gets, and a content
+type that shows the title as plain text would show those characters. The player therefore gets ” in the titles
+(<code>title</code> and <code>a11yTitle</code> in the metadata); Lumi&#39;s <code>&amp;lt;</code> and <code>&amp;gt;</code> stay, and the stored title and the editor&#39;s are
+unchanged. Tests: <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
+<code>apps/server/test/http/playerTitles.int.test.ts</code>, <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-008">01 H5P engine and security, SEC-008</a> · Upload security</p></div>
 </details>
@@ -4189,7 +4271,7 @@ retained academic years, then exports (json) or deletes that learner's data. eve
   host, with no web page or http route, that hvl operations run on the instruction of hvl's data protection officer,
   naming an hvl admin as the operator. the identifiers come on standard input, never in the arguments; the cli derives
   the `learnerkey` for every year in `pseudonym_secrets` and the identity hash under every identity key; `erase` is a
-  dry run unless it is given `--confirm`; learner h5p state is deleted through our own storage, because lumi 10.0.4's
+  dry run unless it is given `--confirm`; learner h5p state is deleted through our own storage, because lumi's
   `deleteallcontentuserdatabyuser` deletes the acting user's state. the audit target is a random request id. the export
   also lists the person's portal login events (`authauditevent`), which the erasure keeps for their 2 years; a staff
   member's own data and canvas's own data are outside the tool (q6). runbook: `docs/ops/data-subject-requests.md`.
@@ -4204,7 +4286,7 @@ retained academic years, then exports (JSON) or deletes that learner&#39;s data.
 host, with no web page or HTTP route, that HVL operations run on the instruction of HVL&#39;s data protection officer,
 naming an HVL admin as the operator. The identifiers come on standard input, never in the arguments; the CLI derives
 the <code>learnerKey</code> for every year in <code>PSEUDONYM_SECRETS</code> and the identity hash under every identity key; <code>erase</code> is a
-dry run unless it is given <code>--confirm</code>; learner H5P state is deleted through our own storage, because Lumi 10.0.4&#39;s
+dry run unless it is given <code>--confirm</code>; learner H5P state is deleted through our own storage, because Lumi&#39;s
 <code>deleteAllContentUserDataByUser</code> deletes the acting user&#39;s state. The audit target is a random request ID. The export
 also lists the person&#39;s portal login events (<code>AuthAuditEvent</code>), which the erasure keeps for their 2 years; a staff
 member&#39;s own data and Canvas&#39;s own data are outside the tool (Q6). Runbook: <code>docs/ops/data-subject-requests.md</code>.</li>
@@ -4389,9 +4471,9 @@ rendered with, and an older one only for a learner who was already in it.</li>
 /**
  * filetypesniffer — refuses content files whose bytes do not match their extension.
  *
- * why: h5p decides how to treat and serve a file by its extension (mime type, image-size, content-type), but
+ * why: h5p decides how to treat and serve a file by its extension (mime type, measuring a picture, content-type), but
  *      the bytes come from the author's computer. html in a `.png`, a `.txt` a browser would sniff as html, or
- *      icns/heif/jxl bytes that crash `image-size` (d-030) must be stopped before h5p stores the file. sec-002.
+ *      icns/heif/jxl bytes under a picture's name (d-030) must be stopped before h5p stores the file. sec-002.
  * spec: sec-002, sec-001
  * invariants:
  *   - the extension is lower-cased (./fileextension.ts); one outside content_whitelist is refused (`notallowed`).
@@ -4418,9 +4500,9 @@ comment syntax (d-212).">
 <pre class="code" tabindex="0" role="region" aria-label="Code 1, DOC-001 Every source file starts with a module header"><code>/**
  * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, measuring a picture, Content-Type), but
  *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
- *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ *      ICNS/HEIF/JXL bytes under a picture's name (D-030) must be stopped before H5P stores the file. SEC-002.
  * Spec: SEC-002, SEC-001
  * Invariants:
  *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).
@@ -5278,7 +5360,8 @@ the newest release in the pinned major version that is at least 7 days old, sort
 runs, and build steps and images). Once the owner says so, the AI&#39;s scheduled run takes them on the first
 Monday of a month with <code>npm run deps:apply</code> and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
 owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
-libraries and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
+packages (Lumi&#39;s H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
+and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
 </ul>
 <h4 id="r-NFR-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-010">NFR-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span></h4>
 <p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
@@ -5346,44 +5429,45 @@ export; teacher insight; GDPR controls; Docker deployment.</p>
 <hr>
 <h3 id="spec-01--1-verified-facts-this-spec-relies-on" tabindex="-1">1. Verified facts this spec relies on</h3>
 <p>These facts were checked on <strong>2026-10-16</strong> against the npm registry, the published package source
-and public advisories. The plan document (<code>HVL_Interaktiv_Development_Plan.pdf</code>) differs on some
+and public advisories. The rows on Lumi&#39;s packages were read in release 11.0.23. The plan document (<code>HVL_Interaktiv_Development_Plan.pdf</code>) differs on some
 points. Where it does, this spec wins and the reason is recorded in <a href="#decisions">DECISIONS.md</a>.</p>
 <div class="table-wrap" role="region" aria-label="Table 2, 1. Verified facts this spec relies on" tabindex="0"><table><thead><tr>
-<th scope="col">Fact</th><th scope="col">Value (2026-10-16)</th><th scope="col">Consequence</th></tr>
+<th scope="col">Fact</th><th scope="col">Value</th><th scope="col">Consequence</th></tr>
 </thead><tbody><tr>
-<td>Latest <code>@lumieducation/h5p-server</code></td><td><strong>10.0.4</strong> (published 2025-03-08). There is no 10.1.0. Lumi has since published version 11 (first released 2026-12-03, with new releases since).</td><td>Pin <code>10.0.4</code> exactly. The plan&#39;s &quot;≥ 10.1.0&quot; cannot be installed. (D-002) Version 11 is taken only by planned steps with the full gate: it needs changes in our cache and H5P texts (D-219); the Redis client it asks for (D-221), the service&#39;s own lock around a library install (D-222) and a virus-scanner client that answers under the name version 11 asks by (D-223) are in place.</td></tr>
+<td><code>@lumieducation/h5p-server</code></td><td>The service runs <strong>11.0.23</strong> (published 2026-12-23), with <code>@lumieducation/h5p-clamav-scanner</code> at the same version. Lumi publishes new releases of version 11 often. The plan&#39;s 10.1.0 does not exist.</td><td>Pin both exactly (D-002, D-232). A newer release is taken only by a planned step that reads it first and runs the full gate; the monthly update holds both packages (D-215).</td></tr>
 <tr>
-<td>Latest <code>@lumieducation/h5p-express</code></td><td><strong>10.0.5</strong></td><td>Not used: its Express 4 routers are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
+<td><code>@lumieducation/h5p-express</code>, Lumi&#39;s ready-made Express adapter</td><td>Its routers are written for Express 4 (read at 10.0.5)</td><td>Not used: they are unsafe inside our Express 5 app, so <code>apps/server/src/http/</code> implements the routes on h5p-server&#39;s <code>H5PAjaxEndpoint</code> (D-035).</td></tr>
 <tr>
-<td>h5p-server default <code>coreApiVersion</code></td><td><code>{ major: 1, minor: 27 }</code></td><td>We must override it to 1.28 (<a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>).</td></tr>
+<td>h5p-server default <code>coreApiVersion</code></td><td><code>{ major: 1, minor: 28 }</code></td><td>The same as ours. <code>H5pConfigFactory</code> still sets it (<a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>), so that neither a stored setting nor a changed default moves it.</td></tr>
 <tr>
-<td>h5p-server default Hub endpoints</td><td><code>https://api.h5p.org/v1/content-types/</code>, <code>https://api.h5p.org/v1/sites</code></td><td>Override to <code>hub-api.h5p.org</code> (<a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>). H5P announced in February 2026 that the old Hub no longer receives updates.</td></tr>
+<td>h5p-server default Hub endpoints</td><td><code>https://hub-api.h5p.org/v1/content-types/</code>, <code>https://hub-api.h5p.org/v1/sites</code></td><td>The same as ours, and set by us for the same reason (<a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>). H5P announced in February 2026 that the old Hub, <code>api.h5p.org</code>, no longer receives updates.</td></tr>
 <tr>
 <td>H5P Core 1.28</td><td>Announced February 2026; <code>h5p-php-library</code> tag <strong><code>1.28.0</code></strong> (commit <code>2aeb0b83</code>, 2026-03-03). Its &quot;new look and feel&quot; uses the <strong>Daylight</strong> theme. The blog&#39;s &quot;Wide&quot; density does not appear in the code, which defaults to <code>large</code> (<code>js/h5p.js:108</code>).</td><td>Our theme (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) layers on Daylight. Pin core to tag <code>1.28.0</code> and check files against <code>docs/reference/h5p-core-1.28-seed-packages/h5p-php-library-1.28.0.files.sha256</code>. The tag <code>moodle-1.28.2</code> is no newer Core release: it changes two PHP files and no file a browser loads (D-219).</td></tr>
 <tr>
-<td>H5P editor 1.28 client</td><td><strong>No 1.28 release tag exists</strong> (newest semver tag <code>1.25</code>; platform tags such as <code>moodle-1.28.2</code>). Lumi&#39;s own <code>master</code> pins editor commit <code>ab2daa18</code>, and so does its release 11.0.10 (D-219).</td><td>Pin a reviewed commit with recorded file hashes (D-022).</td></tr>
+<td>H5P editor 1.28 client</td><td><strong>No 1.28 release tag exists</strong> (newest semver tag <code>1.25</code>; platform tags such as <code>moodle-1.28.2</code>). Lumi&#39;s own setup uses editor commit <code>ab2daa18</code>, the one we pin (D-219).</td><td>Pin a reviewed commit with recorded file hashes (D-022).</td></tr>
 <tr>
-<td>h5p-server 10.0.4 vs the new Hub</td><td>(F1) the Hub limits <code>local_id</code> to 15 characters, but 10.0.4 sends 64; (F2) <code>/v1/sites</code> answers with a 2xx other than 200, which 10.0.4 treats as an error; (F3) 10.0.4&#39;s player and editor asset lists lack Core 1.28&#39;s theme CSS (<code>h5p-theme.css</code>, <code>h5p-theme-variables.css</code>, <code>h5p-fonts.css</code>). Lumi fixes all three in version 11, which the service does not run (D-219).</td><td>Workarounds without patching: <code>getLocalIdOverride</code>, a pre-set <code>config.uuid</code>, and injecting the three CSS files through the customisation hooks. Details in <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext"><code>docs/reference/h5p-core-1.28-seed-packages/README.md</code><span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §4.</td></tr>
+<td>h5p-server and the new Hub, and Core 1.28 (F1 to F3)</td><td>(F1) The Hub limits <code>local_id</code> to 15 characters; Lumi cuts its own to that length and refuses a longer one. (F2) <code>/v1/sites</code> answers with a 2xx other than 200; Lumi accepts any 2xx. (F3) Lumi&#39;s player and editor asset lists hold every style of Core 1.28, but the editor list lacks two core scripts, <code>js/request-queue.js</code> and <code>js/h5p-tooltip.js</code>.</td><td>We send a <code>local_id</code> of our own (<code>getLocalIdOverride</code>). It is made from the site UUID (<code>config.uuid</code>), so once that is known it follows the installation and not the machine; without one it is the same fixed value everywhere. A pre-set <code>config.uuid</code> saves the registration call. The two scripts are added through the customisation hooks; no style is, because Lumi joins the lists and removes no duplicate (D-232). Where the findings come from: <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext"><code>docs/reference/h5p-core-1.28-seed-packages/README.md</code><span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §4.</td></tr>
 <tr>
-<td>Hub download request</td><td><code>GET https://hub-api.h5p.org/v1/content-types/&lt;machineName&gt;</code>, no body, no site UUID (Lumi 10.0.4, the PHP editor, and the WordPress plugin agree)</td><td><code>tools/seed/fetch-seed-packages.sh</code> downloads and hashes the ten packages once the host is reachable.</td></tr>
+<td>Hub download request</td><td><code>GET https://hub-api.h5p.org/v1/content-types/&lt;machineName&gt;</code>, no body, no site UUID (Lumi, the PHP editor, and the WordPress plugin agree)</td><td><code>tools/seed/fetch-seed-packages.sh</code> downloads and hashes the ten packages once the host is reachable.</td></tr>
 <tr>
 <td>CVE-2025-47828 (plain-text strings not sanitised; XSS)</td><td>Fixed in h5p-server <strong>9.3.3</strong>.</td><td>Covered by our pin. A regression test is still required (<a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>).</td></tr>
 <tr>
-<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td>Affects versions <strong>up to and including 10.0.4</strong>. 10.0.4 removed <code>svg</code> from the default content allowlist but still trusts file extensions.</td><td><strong>No release removes it.</strong> Version 11 checks a file&#39;s first bytes against its name, but still accepts a real SVG and serves files from the application&#39;s own address (D-219). We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
+<td>CVE-2025-7062 (stored XSS through uploaded files, e.g. SVG)</td><td><strong>Not fixed in any release, 11.0.23 included.</strong> Lumi&#39;s default content allowlist has no <code>svg</code>, and version 11 compares a file&#39;s first bytes with its name. But a real SVG passes that check, and Lumi&#39;s own adapter serves files from the application&#39;s own address (D-219, D-232).</td><td>We must check and serve files defensively ourselves, and we do not accept SVG (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>). (D-003, D-155)</td></tr>
 <tr>
 <td>Permission enum for library installation</td><td><code>GeneralPermission.InstallRecommended</code> / <code>UpdateAndInstallLibraries</code> / <code>CreateRestricted</code></td><td>The plan&#39;s <code>ContentPermission.InstallRecommended</code> does not exist. (D-004)</td></tr>
 <tr>
-<td>Extension points in 10.0.4</td><td><code>IPermissionSystem</code>, <code>fileSanitizers: IFileSanitizer[]</code>, <code>malwareScanners: IFileMalwareScanner[]</code>, <code>UrlGenerator(…, { queryParamGenerator })</code>, <code>customization.alterLibraryFiles</code>, <code>alterLibrarySemantics</code>, <code>IContentUserDataStorage</code></td><td>All exist.</td></tr>
+<td>Extension points in h5p-server</td><td><code>IPermissionSystem</code>, <code>fileSanitizers: IFileSanitizer[]</code>, <code>malwareScanners: IFileMalwareScanner[]</code>, <code>UrlGenerator(…, { queryParamGenerator })</code>, <code>customization.alterLibraryFiles</code>, <code>alterLibrarySemantics</code>, <code>IContentUserDataStorage</code></td><td>All exist.</td></tr>
 <tr>
-<td>Official add-ons</td><td><code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify + jsdom), <code>h5p-clamav-scanner</code>, <code>h5p-redis-lock</code> (all 10.0.4)</td><td>Reuse them instead of writing our own where possible. The SVG sanitiser is not used since D-155: SVG is not accepted. The Redis lock is not used since D-222: the lock around a library install is the service&#39;s own class (<a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>).</td></tr>
+<td>Official add-ons</td><td><code>@lumieducation/h5p-svg-sanitizer</code> (DOMPurify + jsdom), <code>h5p-clamav-scanner</code>, <code>h5p-redis-lock</code></td><td>Reuse them instead of writing our own where possible. The SVG sanitiser is not used since D-155: SVG is not accepted. The Redis lock is not used since D-222: the lock around a library install is the service&#39;s own class (<a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>).</td></tr>
 <tr>
 <td>Licence</td><td>h5p-server: GPL-3.0-or-later</td><td>The repository is GPL-3.0-or-later (<a class="req-ref" href="#r-NFR-005"><code>NFR-005</code></a>).</td></tr>
 </tbody></table></div>
 <blockquote>
-<p><strong>Risk R-01 (open).</strong> h5p-server 10.0.4 was released before Core 1.28. Three incompatibilities are
-already known (F1–F3 above), each with a workaround; whether others exist is <strong>unverified</strong>. Session 1 starts with a time-boxed
-spike (§7). If the spike fails, fall back to Core 1.27 with the Daylight theme turned off, and
-record a decision. Do not patch <code>node_modules</code>. Use <code>patch-package</code> with a documented patch only.</p>
+<p><strong>Risk R-01 (settled).</strong> The risk was that Lumi&#39;s h5p-server does not work with Core 1.28. It does: the ten real
+content types, built from GitHub at pinned commits, install, play, open in the editor and save on h5p-server
+11.0.23 with Core 1.28 (D-047, D-078, D-232). The Hub&#39;s own packages and registration are untested, because the Hub
+cannot be reached from the build environment. Do not patch <code>node_modules</code>. Use <code>patch-package</code> with a documented
+patch only.</p>
 </blockquote>
 <hr>
 <h3 id="spec-01--2-architecture-of-the-h5p-module" tabindex="-1">2. Architecture of the H5P module</h3>
@@ -5393,9 +5477,9 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
   h5pServerInit.ts / bootCheck.ts  refuse to start on a core mismatch; log core + Hub host  H5P-001
   h5pStorage.ts                assembles the storage adapters below                  H5P-004
   createH5pRuntime.ts          builds the whole engine once; runs the permission guard  H5P-004, H5P-006 (S2)
-  H5pEditorFactory.ts          wires H5PEditor: adapters, F1 local ID, F3 styles, sanitisers  H5P-004 (S2)
-  H5pPlayerFactory.ts          wires H5PPlayer: F3 styles, model renderer (xAPI in S6)  H5P-004 (S2), H5P-009
-  h5pAssets.ts                 Core 1.28 styles and scripts Lumi 10.0.4 leaves out (F3)  H5P-001 (S2)
+  H5pEditorFactory.ts          wires H5PEditor: adapters, F1 local ID, F3 scripts, sanitisers  H5P-004 (S2)
+  H5pPlayerFactory.ts          wires H5PPlayer: theme, model renderer (xAPI in S6)  H5P-004 (S2), H5P-009
+  h5pAssets.ts                 HVL's theme, and the core scripts Lumi's editor list leaves out (F3)  H5P-001 (S2)
   permissionSystemGuard.ts     start-up check: every Lumi component uses ours         H5P-006 (S2)
   HvlH5pUser.ts                the actor with its account and state views (D-036); its `urlToken` (S3)  H5P-006 (S2), H5P-007
   hubCheck.ts / hubCheckCli.ts `npm run hub:check`: registration and Hub versions     H5P-001 (S2, D-041)
@@ -5425,12 +5509,16 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
     lumiTextSanitizer.ts           one rule for a text value: tags by its field, else plain  SEC-008 (S2, D-140)
     textLengthCut.ts               cuts a text to its field's length, whole          SEC-008 (D-140)
     linkAddressConformance.ts      a link field's address cannot end its attribute   SEC-008 (D-140)
+    titleQuotes.ts                 a straight quote in a title is shown as ” in the player  SEC-008 (D-232)
     nestingDepth.ts                refuses nesting Lumi's recursive walks cannot follow  PROD-012 (S2, D-039)
     editorSemanticsHook.ts         the one semantics hook: excluded choices, video guidance  H5P-002, H5P-010 (S6, D-111)
   permissions/                 content facts and the rule tables for HvlPermissionSystem  H5P-006 (S2)
   libraries/                   seeder, audited library installer, package manifest checks  H5P-003, H5P-011, SEC-003 (S2, D-042)
     auditBeforeInstall.ts          records planned library changes before Lumi installs  H5P-011 (S2)
-    contentFileReferences.ts       content.json file paths stay inside content/     SEC-005 (S2)
+    contentFileReferences.ts       content.json file paths stay inside content/ and name no folder  SEC-005 (S2)
+    packageLibraryCheck.ts         the libraries a package needs are installed, or in it (admins)  SEC-003, SEC-005 (D-195, D-232)
+    lumiContentCheck.ts            Lumi's check of the first bytes leaves text files to ours  SEC-002 (D-232)
+    seedOrder.ts                   an order in which each seed package finds its libraries  H5P-003 (D-232)
     packageContentFileTypes.ts     a package's content files are of accepted types   SEC-001, SEC-002 (D-155)
   render/                      our player page with script-safe JSON (editor page in S4; its file URLs on the files origin, D-153)  SEC-008 (S2, D-040)
   storage/
@@ -5439,6 +5527,7 @@ record a decision. Do not patch <code>node_modules</code>. Use <code>patch-packa
     S3ContentFileStore.ts          S3 file I/O for PrismaContentStorage (D-025)
     contentUsage.ts                library usage count in SQL (IContentStorage.getUsage)
     libraryStorageFactory.ts       ILibraryStorage: shared folder + CachedLibraryStorage (D-026)
+    ReinstallableLibraryStorage.ts removes a leftover folder before an install      H5P-003, H5P-004 (D-232)
     LanguageFallbackLibraryStorage.ts  serves nb.json for a missing nn.json         H5P-008 (S2, D-046)
     LanguageOverlayLibraryStorage.ts   wraps it: HVL's texts in nn.json and nb.json  H5P-008, H5P-010 (S6, D-111)
     S3TemporaryFileStorage.ts      ITemporaryFileStorage
@@ -5469,6 +5558,7 @@ apps/server/src/http/
   h5pAuthenticate.ts           the S3 `authenticate`: the request's Principal → H5P actor with the ltik or
                                CSRF token as `urlToken` (auth/principalToH5pActor.ts)  H5P-007 (S3, D-053, D-058)
   h5pErrorResponse.ts …        translated errors, multipart uploads (D-043), byte ranges, body parsers
+  missingPackageLibraries.ts   names the libraries an administrator's package lacks  SEC-005 (D-232)
 tools/seed/
   fetch-seed-packages.sh       downloads and checks the ten .h5p packages (the seeder itself is in
                                apps/server/src/h5p/libraries/, D-042)                  H5P-003</code></pre>
@@ -5516,7 +5606,7 @@ HVL&#39;s language advisers.</p>
 <h4 id="r-H5P-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-001">H5P-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Target Core API 1.28 and the new Hub</span></h4>
 <p><code>H5pConfigFactory</code> sets <code>coreApiVersion = { major: 1, minor: 28 }</code>,
 <code>hubContentTypesEndpoint = &#39;https://hub-api.h5p.org/v1/content-types/&#39;</code> and
-<code>hubRegistrationEndpoint = &#39;https://hub-api.h5p.org/v1/sites&#39;</code>, plus the F1/F2 workarounds above
+<code>hubRegistrationEndpoint = &#39;https://hub-api.h5p.org/v1/sites&#39;</code>, plus the <code>local_id</code> of F1 and the <code>uuid</code> of F2 above
 (<code>getLocalIdOverride</code>, pre-set <code>uuid</code>). Core client files come from the release tag <code>1.28.0</code>. The
 editor has no 1.28 release, so its files come from one reviewed, pinned commit with recorded hashes
 (D-022). The project never tracks a moving branch such as <code>master</code>.</p>
@@ -5525,6 +5615,10 @@ editor has no 1.28 release, so its files come from one reviewed, pinned commit w
 the core client files on disk report a different version than the config. No code contains the
 string <code>api.h5p.org/v1/content-types</code> except the test that asserts its absence.</li>
 <li><strong>Verify:</strong> Unit test of the factory; boot test (<code>h5pServerInit</code>).</li>
+<li><strong>Amended (D-232):</strong> Lumi&#39;s lists of core files hold every style of Core 1.28, so the service adds none; it adds the
+two core scripts Lumi&#39;s editor list lacks. No style or script is listed twice, Core&#39;s files keep Core&#39;s order and
+HVL&#39;s theme comes after them. Verify: <code>apps/server/test/h5p/H5pFactories.test.ts</code>, which fails when Lumi&#39;s lists
+change.</li>
 </ul>
 <h4 id="r-H5P-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-002">H5P-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Ten-type authoring whitelist</span></h4>
 <p><code>HvlTop10ContentTypeFilter</code> makes only the ten machine names in §3 appear as creatable in the editor
@@ -5574,6 +5668,12 @@ their dependencies: the «Kolonne» package carries <code>H5P.MemoryGame 1.3</co
 D-078) holds a repository address, a machine name, a version, a ref and a commit to fixed forms before any of
 them reaches git or a folder name: the registry&#39;s addresses, the names in fetched <code>library.json</code> files, and every
 line of the pin list. A repository is <code>https://github.com/&lt;owner&gt;/&lt;name&gt;</code>.</li>
+<li><strong>Amended (D-232):</strong> the script works out an order in which each package finds the libraries it needs, whatever the
+files are called. When no order exists, it refuses the folder before the first install and names the package and the
+libraries it lacks, or the packages that need each other. An install first removes a leftover folder of the same library that holds no <code>library.json</code>, so running
+the script again repairs an install that was cut off right after its folder was made. Tests:
+<code>apps/server/test/h5p/libraries/</code> (the order), <code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code> (the
+leftover folder).</li>
 </ul>
 <h4 id="r-H5P-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-004">H5P-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span></h4>
 <div class="table-wrap" role="region" aria-label="Table 4, 4. Requirements — H5P engine" tabindex="0"><table><thead><tr>
@@ -5606,6 +5706,10 @@ runs; the lock is a ten-second lease, renewed while the work runs, so a node tha
 ten seconds; a Redis that cannot be reached refuses the caller at once; and a release that fails never replaces
 the work&#39;s outcome. An install may hold its lock for ten minutes, not Lumi&#39;s ten seconds
 (<code>installLibraryLockMaxOccupationTime</code>). Tests: <code>apps/server/test/h5p/storage/</code>.</li>
+<li><strong>Amended (D-232):</strong> a node keeps what it has read of the library folder in memory for five minutes and in at most
+10 000 entries; the one unused for longest leaves first. Every reader gets its own copy of a library&#39;s record, so a
+title translated for one author never reaches another. A library whose folder name would be longer than a file name
+can be (255 bytes) counts as not installed. Test: <code>apps/server/test/h5p/libraryStorageFactory.test.ts</code>.</li>
 <li><strong>Amended (D-228):</strong> <code>S3ContentFileStore</code> and <code>S3TemporaryFileStorage</code> read a stored file in pieces
 (<code>storedFilePieces.ts</code>, <code>piecewiseStream.ts</code>), the next piece only when the reader has taken the one before, so
 a reader who waits keeps no connection to the storage. A reader never gets bytes of two versions of a file:
@@ -5681,7 +5785,7 @@ content-type library has no <code>language/nn.json</code>, the library&#39;s <co
 <li><strong>Amended (D-111, 2026-10-30):</strong> an extension, as D-046 was: an HVL language overlay, a library-storage wrapper
 after D-046&#39;s, sets learner-facing defaults in the <code>nn</code> and <code>nb</code> language files of the ten types and their usual
 sub-content, with the texts in <code>content/</code> for ALU (drafts until reviewed). Lumi&#39;s <code>alterLibraryLanguageFile</code> is not
-used: in 10.0.4 it drops the editor libraries&#39; <code>libraryStrings</code>. Built in S6&#39;s step 7.</li>
+used: it drops the editor libraries&#39; <code>libraryStrings</code>. Built in S6&#39;s step 7.</li>
 <li><strong>Built (S6 step 7, 2026-11-05; D-111&#39;s amendments):</strong> <code>LanguageOverlayLibraryStorage</code> over D-046&#39;s wrapper in the
 editor and the player, with the texts in <code>content/h5p-tekstar/</code> (drafts until HVL&#39;s language advisers and ALU
 review them, Q2, Q17). Its scope was widened to field labels and the editor libraries&#39; <code>libraryStrings</code> (such as
@@ -5796,6 +5900,12 @@ that by reading the file in portions and following its syntax, without parsing t
 <li><strong>Amended (D-155, 2026-11-28):</strong> <code>svg</code> left the list (<a class="req-ref" href="#r-SEC-001"><code>SEC-001</code></a>). No text type may start with <code>&lt;</code> any more;
 SVG was the one exception. A package import names the file whose type is outside the list, or that has no
 type; the files Lumi never unpacks (a name that starts with <code>.</code> or <code>_</code>) are passed over, as Lumi does.</li>
+<li><strong>Amended (D-232):</strong> Lumi compares a file&#39;s first bytes with its name before <code>FileTypeSniffer</code> does, on both upload
+paths. Its refusal stands for every file that is not text. For a text extension the answer «the type does not match»
+is set aside, because Lumi reads a few characters only and takes ordinary text, such as a <code>.webvtt</code> file, for
+another type. <code>FileTypeSniffer</code> runs straight after and decides: it reads the first 64 KB of a text file, and all of a
+<code>.json</code>. A package import names the file also when Lumi refused it. Tests:
+<code>apps/server/test/h5p/upstream/lumiContentCheck.test.ts</code>, <code>apps/server/test/http/packageImportFileTypes.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-SEC-003" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-003">SEC-003</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Uploaded packages never install code for non-admins</span></h4>
 <p>When an author imports a <code>.h5p</code> file, the server installs <strong>only the content</strong>. A library in the
@@ -5861,6 +5971,14 @@ most 8 parts; a request past one of these is refused with 400, and no field is c
 <li><strong>Amended (D-225):</strong> a package with a zero byte in an entry&#39;s name is refused with 400
 <code>upload.archive.unsafePath</code> before anything is unpacked, and the unpacking ends its reading of every entry, so
 the uploaded package is closed after a refusal or a failure.</li>
+<li><strong>Amended (D-232):</strong> a package that installs libraries (an administrator&#39;s import, the seed step) must bring every
+library it needs, or find it installed in the same major and minor version. If one is missing, the package is
+refused before anything is installed. An administrator gets 400 <code>hvl:package-libraries-missing</code> with the missing
+libraries named, ten at most; this covers the libraries its <code>h5p.json</code> lists and those its own libraries ask for. A
+package whose content uses a folder as a file is refused with 400 <code>upload.package.folderAsFile</code>, the folder named,
+before anything is unpacked. Tests: <code>apps/server/test/http/packageImportMissingLibraries.int.test.ts</code>,
+<code>apps/server/test/http/missingPackageLibraries.test.ts</code>,
+<code>apps/server/test/h5p/libraries/contentFileReferences.test.ts</code>.</li>
 </ul>
 <h4 id="r-SEC-006" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-006">SEC-006</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Malware scanning</span></h4>
 <p>When <code>CLAMAV_HOST</code> is configured, register <code>@lumieducation/h5p-clamav-scanner</code> in <code>malwareScanners</code>.</p>
@@ -5886,6 +6004,12 @@ branch. An exception&#39;s expiry is a real date at most 120 days ahead, and an 
 for the package it names. The lock file is held to the npm registry and SHA-512 checksums
 (<code>npm run check:lockfile</code>), an install script outside the reviewed list (<code>allowScripts</code>) stops the install, and
 the workflows name actions by commit and service images by digest (<code>npm run check:workflows</code>).</li>
+<li><strong>Amended (D-232):</strong> the list of reviewed exceptions (<code>tools/dependency-check/audit-exceptions.json</code>) is empty. The
+package <code>probe-image-size</code>, with which Lumi measures a picture, is locked at 7.5.0, because the versions before it
+have advisories. The packages the server&#39;s own code builds Lumi&#39;s library cache from (<code>cache-manager</code>, <code>keyv</code>,
+<code>cacheable</code>) are pins of its own. Dependabot opens no version pull request for the npm packages the project holds
+(<code>tools/dependency-update/updateRules.json</code>), and may still propose a security update of them. Test:
+<code>tools/dependency-update/test/updateRules.test.mjs</code>.</li>
 </ul>
 <h4 id="r-SEC-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-SEC-008">SEC-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Regression test for CVE-2025-47828</span></h4>
 <p>A test saves content with <code>&lt;img src=x onerror=alert(1)&gt;</code> in a plain-text field. It asserts that the
@@ -5901,6 +6025,11 @@ has no semantics to be cleaned by. Its content is emptied in what the editor is 
 uploaded package) and in what the player is handed: an item of a list stays in its place with empty <code>params</code> and
 <code>metadata</code>, and a piece under a key of an object is removed. A save empties a piece that has no <code>library</code> key the
 same way, and refuses one whose <code>library</code> value is set and cannot be read (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>).</li>
+<li><strong>Amended (D-232):</strong> Lumi writes a straight double quote in a title as <code>&amp;quot;</code> in what the player gets, and a content
+type that shows the title as plain text would show those characters. The player therefore gets ” in the titles
+(<code>title</code> and <code>a11yTitle</code> in the metadata); Lumi&#39;s <code>&amp;lt;</code> and <code>&amp;gt;</code> stay, and the stored title and the editor&#39;s are
+unchanged. Tests: <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
+<code>apps/server/test/http/playerTitles.int.test.ts</code>, <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
 </ul>
 <hr>
 <h3 id="spec-01--6-logical-data-owned-by-this-module" tabindex="-1">6. Logical data owned by this module</h3>
@@ -5920,7 +6049,8 @@ same way, and refuses one whose <code>library</code> value is set and cannot be 
 <p>Session 1 turns this into the Prisma schema in <code>apps/server/prisma/schema/</code> (<code>content.prisma</code>), together with the entities from specs 02, 04 and 05.</p>
 <hr>
 <h3 id="spec-01--7-session-1-spike-checklist-time-box-90-minutes" tabindex="-1">7. Session 1 spike checklist (time-box: 90 minutes)</h3>
-<p>Record each result in <code>PROGRESS.md</code>, and record a decision in <code>DECISIONS.md</code> whenever a result changes this spec.</p>
+<p>Record each result in <code>PROGRESS.md</code>, and record a decision in <code>DECISIONS.md</code> whenever a result changes this spec.
+The versions and workarounds in this list are the spike&#39;s own; §1 says which are in force.</p>
 <ol>
 <li>Install <code>@lumieducation/h5p-server@10.0.4</code> and <code>h5p-express@10.0.5</code> on Node 24. Set <code>coreApiVersion</code> to 1.28.</li>
 <li>Download core tag <code>1.28.0</code> and the pinned editor commit (D-022). Check the core files against
@@ -7512,7 +7642,7 @@ retained academic years, then exports (JSON) or deletes that learner&#39;s data.
 host, with no web page or HTTP route, that HVL operations run on the instruction of HVL&#39;s data protection officer,
 naming an HVL admin as the operator. The identifiers come on standard input, never in the arguments; the CLI derives
 the <code>learnerKey</code> for every year in <code>PSEUDONYM_SECRETS</code> and the identity hash under every identity key; <code>erase</code> is a
-dry run unless it is given <code>--confirm</code>; learner H5P state is deleted through our own storage, because Lumi 10.0.4&#39;s
+dry run unless it is given <code>--confirm</code>; learner H5P state is deleted through our own storage, because Lumi&#39;s
 <code>deleteAllContentUserDataByUser</code> deletes the acting user&#39;s state. The audit target is a random request ID. The export
 also lists the person&#39;s portal login events (<code>AuthAuditEvent</code>), which the erasure keeps for their 2 years; a staff
 member&#39;s own data and Canvas&#39;s own data are outside the tool (Q6). Runbook: <code>docs/ops/data-subject-requests.md</code>.</li>
@@ -7716,9 +7846,9 @@ them, so the documentation cannot quietly rot.</p>
 <pre class="code" tabindex="0" role="region" aria-label="Code 1, Rules"><code>/**
  * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, measuring a picture, Content-Type), but
  *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
- *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ *      ICNS/HEIF/JXL bytes under a picture's name (D-030) must be stopped before H5P stores the file. SEC-002.
  * Spec: SEC-002, SEC-001
  * Invariants:
  *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).
@@ -8440,7 +8570,7 @@ the reports are drafted in <a href="https://github.com/bobthebob58/HVL-INTERAKTI
 link goes into the register once filed.</li>
 <li><strong>The H5P Hub is still unreachable; real content types come from GitHub</strong> (D-078, D-047). The ten content types
 and their dependencies are cloned at pinned commits and verified file by file; all ten install through the seed
-path, play, open in the editor and save under Core 1.28 and Lumi 10.0.4 (R-01 settled). Hub registration and
+path, play, open in the editor and save under Core 1.28 and Lumi 11.0.23 (R-01 settled). Hub registration and
 the Hub&#39;s own packages stay untested while hub-api.h5p.org is unreachable from the build environment (Q7). The
 end-to-end flows of the Canvas launch, Deep Linking, portal sharing and the Canvas editor still use a synthetic
 content type; the other flows and the accessibility suite use the real ones.</li>
@@ -21655,6 +21785,119 @@ account ID (<code>docs/privacy/DATA-INVENTORY.md</code>).</li>
 <code>apps/server/test/learningDesign/http/coAuthorAddsNotCounted.int.test.ts</code>,
 <code>packages/api-contract/test/collaborationSchemas.test.ts</code> and <code>apps/web/test/features/CoAuthorSection.test.tsx</code>.</li>
 </ul>
+<h3 id="decisions--d-232--step-110-lumis-packages-move-from-1004-to-11023-and-what-the-service-adds-round-them-is-fitted-to-the-new-version-h5p-001-h5p-003-h5p-004-h5p-006-sec-002-sec-005-sec-007-sec-008-nfr-009" tabindex="-1">D-232 · Step 110: Lumi&#39;s packages move from 10.0.4 to 11.0.23, and what the service adds round them is fitted to the new version (H5P-001, H5P-003, H5P-004, H5P-006, SEC-002, SEC-005, SEC-007, SEC-008, NFR-009)</h3>
+<ul>
+<li><strong>Context:</strong> the upgrade is chosen and taken in steps (D-219 and its amendment); the steps before this one moved the
+Redis client (D-221), replaced Lumi&#39;s lock (D-222) and made the scanner client and the emptying of a nameless piece
+ready (D-223). The two exceptions for <code>image-size</code>, which only version 10 uses, end on 2027-03-27. The release was
+read against the service&#39;s code twice, every later release up to 11.0.41 was read, and the service was run on
+11.0.23 in a copy of its own before this decision.</li>
+<li><strong>Decision — which release (NFR-009, SEC-007).</strong> <code>@lumieducation/h5p-server</code> and
+<code>@lumieducation/h5p-clamav-scanner</code> at exactly 11.0.23, published 2026-12-23. No fault was found in it that 10.0.4
+does not have, that this service meets and that a later release repairs. Lumi publishes new releases almost daily;
+the next one is taken by a step of its own, which reads it first.<ul>
+<li><em>Taken after five days, not seven.</em> The project takes a release only when it is seven days old (D-163, D-215). The
+repository owner chose on 2026-12-29 not to wait this time. The rule stays for every other release. The wait lets
+others find a release that was tampered with, so its origin was checked instead. The npm registry holds a signed
+build record for each package. Its signature was verified, and it says that Lumi&#39;s own GitHub workflow built the
+package from the commit that tag <code>v11.0.23</code> follows; that tag changes version numbers and change logs only. The
+record names the same checksum as the lock file. Every other package the update brings is at least seven days old.</li>
+<li><em>The packages the service imports are its own pins:</em> <code>cache-manager</code> 7.2.12, <code>keyv</code> 5.6.0 and <code>cacheable</code> 2.5.0.
+<code>@types/cache-manager</code> is removed, because version 7 brings its types.</li>
+<li><em>The exceptions list is empty</em> in the same commit as the lock file (<code>tools/dependency-check/audit-exceptions.json</code>),
+because <code>image-size</code> is no longer installed (amends D-030 and D-148). <code>probe-image-size</code>, which takes its place, is
+locked at 7.5.0: the versions before it have advisories.</li>
+<li><em>The monthly update holds the scanner package too</em> (<code>tools/dependency-update/updateRules.json</code>, amends D-215). It
+asks for an <code>h5p-server</code> of its own version or later, so taken alone it could bring a second copy of the engine.</li>
+<li><em>Dependabot leaves the held packages alone</em> (<code>.github/dependabot.yml</code>, amends D-145): it opens no version pull
+request for the two Lumi packages and <code>ltijs</code>, which it would otherwise do almost every month, and may still
+propose a security update. The weekly facts and the daily advisory check follow them, and a step takes them.</li>
+</ul>
+</li>
+<li><strong>Decision — the library cache (H5P-004).</strong> <code>apps/server/src/h5p/storage/libraryStorageFactory.ts</code> builds the cache
+of version 7: five minutes, now given in milliseconds; at most 10 000 entries, the one unused for longest leaving
+first; the values themselves, not a text form of them. Each reader still gets a copy of a library&#39;s record (D-170),
+because Lumi stores a record and hands the same one to its first reader.</li>
+<li><strong>Decision — Lumi&#39;s own check of a file&#39;s first bytes (SEC-002).</strong> Version 11 compares a file&#39;s first bytes with its
+name before the service&#39;s own check does. It reads a few characters only, so it takes ordinary text files for another
+type: <code>.webvtt</code>, a <code>.csv</code> or <code>.json</code> with a byte-order mark, a <code>.txt</code> or <code>.csv</code> that begins with certain letters.
+<code>apps/server/src/h5p/libraries/lumiContentCheck.ts</code> sets aside that one answer, for text extensions only; the
+service&#39;s check runs straight after on both upload paths, reads the first 64 KB of the text, and all of a <code>.json</code>,
+and decides. Every other refusal of Lumi stands. In a package the refused file is remembered, so the message still
+names it (D-172). SVG is refused on both paths before Lumi reads a file (D-155), and a file the malware scanner has
+not passed never comes this far. A package whose content uses a folder as a file is refused before anything is
+unpacked, with the folder named (<code>apps/server/src/h5p/libraries/contentFileReferences.ts</code>); version 11 refuses it too,
+but names nothing.</li>
+<li><strong>Decision — a package needs its libraries (SEC-005).</strong> Version 11 refuses, before anything is installed, a package
+whose libraries need one that is neither in the package nor installed. The setting is stated in
+<code>apps/server/src/h5p/H5pConfigFactory.ts</code>, so a changed default in Lumi does not turn it off (a stored value is never
+used for it), and the answer names the missing libraries, in <code>nn</code>, <code>nb</code> and <code>en</code>. Lumi compares the list in the
+package&#39;s own <code>h5p.json</code> only after the install, so the service holds an administrator&#39;s package to that list first
+(<code>apps/server/src/h5p/libraries/packageLibraryCheck.ts</code>), with the same answer. The offline packages the service is
+seeded with hold all they need.</li>
+<li><strong>Decision — the seed command works out its order (H5P-003).</strong> A seed package may need a library that only another
+package of the folder holds, and version 11 refuses it when it comes first. The command therefore installs each
+package after the ones that bring what it needs, whatever the files are called. When no order exists, it refuses the
+folder before the first install and names the package and the libraries it lacks, or the packages that need each
+other.</li>
+<li><strong>Decision — an install clears its own leftover (H5P-003, H5P-004).</strong> An install that was cut off right after its
+folder was made can leave a folder without <code>library.json</code>, on which version 11 refuses the next install of that
+library. An install first removes such a folder of the library it is about to install, and no other, so running the
+seed step or the import again repairs it, as it did on 10.0.4.</li>
+<li><strong>Decision — a title is shown with a typographic quote (SEC-008).</strong> Version 11 hands a title to the player with <code>&quot;</code>
+written as <code>&amp;quot;</code>. Some content types show a title as plain text, where a reader would see those characters. The
+player gets ” instead, in titles only; the stored title is unchanged.</li>
+<li><strong>Decision — what is no longer added.</strong> Version 11 lists every style of Core 1.28, so the two lists of missing styles
+leave <code>apps/server/src/h5p/h5pAssets.ts</code>: Lumi joins the lists and removes no duplicate. The two editor scripts it
+still leaves out stay.</li>
+<li><strong>Decision — small fits.</strong><ul>
+<li>The pattern for a pasted file&#39;s address follows Lumi&#39;s, which now allows <code>!</code>, <code>(</code>, <code>)</code> and <code>@</code>
+(<code>apps/server/src/h5p/pasteSourcePaths.ts</code>).</li>
+<li>A library whose folder name would be longer than a file name can be is not installed; version 11 would answer such a
+question with a server fault.</li>
+<li>A save also watches <code>getContentFileStats</code> (<code>apps/server/src/h5p/wholeSave.ts</code>, D-230). 11.0.23 asks it in a
+save over a stored activity with a piece that has no content type; releases from 11.0.29 also ask it while they
+copy a pasted file. A test holds the list of calls Lumi&#39;s save makes.</li>
+<li>The <code>en</code> texts in <code>content/h5p-tekstar</code> follow version 11&#39;s English, which the start of the server compares.</li>
+</ul>
+</li>
+<li><strong>What it does not change.</strong> CVE-2025-7062 is still open in Lumi, and every protection of D-003 stays. No stored data
+changes form, so the image before this one can run on the same data.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Waiting for a newer release.</em> None repairs a fault this service meets and 11.0.23 adds, and Lumi&#39;s next one would
+ask the same question.</li>
+<li><em>Switching Lumi&#39;s new check of the first bytes off.</em> It is a second pair of eyes for every file that is not text.</li>
+<li><em>Refusing text files with a byte-order mark.</em> Windows programs write them, and authors upload them today.</li>
+<li><em>Putting a straight quote back in the title.</em> It undoes a part of version 11&#39;s protection.</li>
+<li><em>Turning the check of needed libraries off.</em> The editor would fail later, without saying why.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>The Hub&#39;s own package of Branching Scenario lacks a library, so an administrator&#39;s import of it into an empty
+installation is refused, and so is a seed folder in which no package holds that library. The package the service
+is seeded with holds it.</li>
+<li>Until a folder without <code>library.json</code> is repaired, no activity opens, and the editor&#39;s content types and the
+downloads fail too, because Lumi reads that file in every library folder. 10.0.4 reads the folders in the same way.
+The seed step or the import, run again, repairs it; <code>docs/ops/runbook.md</code> says how, and how to remove the folder of
+a library nobody installs again.</li>
+<li>A save of a very large activity takes a little more of the processor: version 11 copies a content type&#39;s field
+list each time it reads it. For a question set with 1000 questions one reading of the parameters took about 100
+milliseconds instead of 25, for the packages the service is seeded with one to two instead of less than half.</li>
+<li>Lumi now reads an uploaded picture whole into memory to measure it, where 10.0.4 read at most the first 512 KB. For
+the largest picture the service accepts (50 MB) that holds the process for about 0.3 seconds; the limits on uploads
+bound how often it can happen.</li>
+<li>A stored activity in which a list is stored as text could not be opened, played, copied or saved unchanged on
+10.0.4, and cannot on version 11. New is that its download, and a save of corrected content over it, are refused
+too (400 <code>invalid-content-list</code>), so only a correction in the database would bring it back. No such row is
+expected: both versions refuse the shape when an author saves.</li>
+<li>The workarounds that version 11 makes unnecessary and that do no harm stay until a step of their own.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> the tests the headers of the named files list, <code>apps/server/test/h5p/libraries/</code> (the seed order),
+<code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code> (the leftover folder),
+<code>apps/server/test/h5p/upstream/</code>, <code>tools/dependency-update/test/updateRules.test.mjs</code> (the held
+packages and Dependabot), and the whole accessibility and end-to-end suites.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -21716,7 +21959,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>ZE</td><td>A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server&#39;s own code</td><td>00 <a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a></td><td>✅ Done (2026-12-27; D-228; the full gate passed; merged as #96)</td></tr>
 <tr>
-<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate&#39;s local half passed; in its pull request)</td></tr>
+<td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
+<tr>
+<td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-29; D-232; the full gate&#39;s local half passed; in its pull request)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -21891,8 +22136,8 @@ the advisory repair of step 106 first.</li>
 <li><em>The upgrade, in steps:</em> each step has the full gate and its own plan for the owner&#39;s approval. Made: the
 Redis client at version 6 (step 107, D-221); the service&#39;s own lock around a library install (step 108,
 D-222); the virus-scan client under both names and the emptying of a piece that names no content type
-(step 109, D-223). Next: step 110, the two Lumi packages, and step 111, the workarounds version 11 makes
-unnecessary. «Step 109» below has what step 110 must do.</li>
+(step 109, D-223); the two Lumi packages (step 110, D-232). Next: step 111, the workarounds version 11
+makes unnecessary; «Step 110» below names them.</li>
 <li><em>Seen in the look, a small candidate for the owner:</em> compare our checks of an imported package with the
 input checks Lumi added in version 11 (to the tag <code>v11.0.20</code>), one by one, and write a test for each case.</li>
 <li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
@@ -21979,6 +22224,32 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
+<li><strong>Step 110 (D-232; in its pull request, the full gate):</strong> <code>@lumieducation/h5p-server</code> and
+<code>@lumieducation/h5p-clamav-scanner</code> move from 10.0.4 to 11.0.23, and what the service adds round them is fitted.
+The owner&#39;s three choices: a straight quotation mark in a title shows as ” inside an activity while the stored
+title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.<ul>
+<li><em>It does not change:</em> CVE-2025-7062 is still open in Lumi, and every protection against it stays. No stored
+data changes form.</li>
+<li><em>Step 111, when the owner asks for it: the workarounds version 11 has made unnecessary,</em> each removed only after
+a test shows that nothing uses it (<code>docs/handoff/lumi-path.md</code>, «What version 11 has made unnecessary»):<ul>
+<li>the short local ID and the pre-set site number for the Hub (F1 and F2 in spec 01 §1): Lumi shortens the ID
+itself and takes any 2xx answer. <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a> names both, so it is amended first;</li>
+<li>the name <code>isInfected</code> of the virus-scan client: the scanner asks by <code>scanFile</code> only.</li>
+</ul>
+</li>
+<li><em>To look at in the same step, and to keep unless there is a reason:</em><ul>
+<li>the order in which a learner&#39;s saved states are read: Lumi no longer needs it, but the service&#39;s own limits on
+rows and bytes do;</li>
+<li>a web address in capital letters, in <code>savedFilePathGuard.ts</code> and <code>contentFileReferences.ts</code>: Lumi now takes any
+case, and the service&#39;s check is stricter on purpose;</li>
+<li>the last case of <code>semanticsEnforcerFittedPieces.test.ts</code>, which still accepts version 10&#39;s outcome and could be
+exact.</li>
+</ul>
+</li>
+<li><em>The next Lumi release</em> is read and taken as <code>docs/handoff/lumi-path.md</code> says. From 11.0.29 a save asks one more
+question about its files; <code>lumiSaveCalls.test.ts</code> then fails until a person has read it.</li>
+</ul>
+</li>
 <li><strong>Step 109 (D-223; merged as #91, the full gate):</strong> a piece of an activity that names no content type
 is emptied by the cleaning, and the virus-scan client answers under both names Lumi&#39;s two versions ask by.
 The owner&#39;s choice of 2026-12-24: the upgrade in two steps, this one on the version in use, and the Lumi
@@ -21991,44 +22262,6 @@ the first save of a stored row that held such a piece asks the learner-state que
 Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
 on all its parameters, and in any type when the piece held a named piece; and until that save the check
 before publishing and «Innsikt»&#39;s list of questions still read the stored row.</li>
-<li><em>Step 110, the Lumi packages (a plan on or after 2026-12-31, when the owner asks for it; it reads Lumi&#39;s
-newest release first).</em> What the study and the trial copy on 11.0.23 found that the step must do:<ul>
-<li><code>@lumieducation/h5p-server</code> and <code>h5p-clamav-scanner</code> together, exactly pinned; <code>clamscan</code> stays at 2.4.0;</li>
-<li>the cache: version 11 wants <code>cache-manager</code> 7, whose time to live is in milliseconds and whose <code>Cache</code>
-type differs between its two module forms; the pins are the service&#39;s own
-(<code>apps/server/src/h5p/storage/libraryStorageFactory.ts</code>, two tests of <code>libraryStorageFactory.test.ts</code>);</li>
-<li>the texts: the server does not start until 17 <code>en</code> values in <code>content/h5p-tekstar</code> match version 11&#39;s
-English texts; six <code>nb</code> entries are missing (<code>h5pTextsCoverage.test.ts</code>), and two new texts of the
-player (<code>invalidAge</code>, <code>offlineDialogRetryMessage</code>) need <code>nn</code> and <code>nb</code>;</li>
-<li>the lists of core styles the service adds because Lumi 10.0.4 leaves them out
-(<code>PLAYER_MISSING_CORE_STYLES</code>, <code>EDITOR_MISSING_CORE_STYLES</code>): compare with what version 11 lists
-(<code>H5pFactories.test.ts</code>);</li>
-<li>version 11&#39;s check of what a library needs (<code>validateLibraryDependencies</code>): decide on or off, with the
-offline install of the 120 libraries (Branching Scenario) as the test;</li>
-<li>the tests that pin Lumi 10.0.4 and fail on 11.0.23 in the trial copy, each to be read and rewritten:
-<code>upstream/lumiRenderer.test.ts</code> (version 11 escapes a title in the integration script),
-<code>upstream/lumiPackageReading.test.ts</code>, <code>libraries/packageLibraryCheck.test.ts</code>,
-<code>HvlTranslationCallback.test.ts</code> (three),
-<code>PrismaContentUserDataStorage.int.test.ts</code> (the order of a learner&#39;s saved states), and one case of
-<code>http/unreadablePieceShown.int.test.ts</code> (version 11&#39;s importer lets an administrator&#39;s package with an
-empty <code>library</code> value through to the cleaning). Two files that failed in the first trial run,
-<code>libraries/checkedPackageReading.test.ts</code> and <code>http/contentBudget.int.test.ts</code>, failed by chance and not
-because of version 11; step 109a repaired them (D-224);</li>
-<li>a title with a quotation mark: version 11 hands it to the player as <code>&amp;quot;</code>. A question for the owner:
-how such a title is shown;</li>
-<li>files that start with a byte-order mark, which version 11 reads differently; <code>tmp-promise</code>, which
-version 11 no longer brings in at the place the service&#39;s code finds it;</li>
-<li>the two <code>image-size</code> exceptions (to 2027-03-27): version 11 does not use <code>image-size</code>, so they are
-deleted with the upgrade once the lock file no longer holds the package;</li>
-<li>the papers that name the version: <code>CLAUDE.md</code> §1 and §5, the README, the architecture page, the
-threat model&#39;s rows that say «Lumi 10.0.4», ROS-22, the comparison&#39;s header, <code>docs/handoff/lumi-path.md</code>,
-the runbook&#39;s sentence about a second server during an update (D-222);</li>
-<li>a question for the owner: whether the monthly update holds the scanner package together with
-<code>h5p-server</code> (<code>tools/dependency-update/updateRules.json</code>).</li>
-</ul>
-</li>
-<li><em>Step 111:</em> the workarounds version 11 makes unnecessary, among them the <code>isInfected</code> name of the
-virus-scan client and the <code>local_id</code> and <code>/v1/sites</code> workarounds, each only after a test shows it is unused.</li>
 <li><em>Seen in step 109, small candidates for the owner:</em><ul>
 <li>H5P&#39;s Question Set stops on its result page with a script error when an entry without a type and
 without <code>metadata</code>, which is what its editor leaves when an author sets a question&#39;s type back to «-»,
@@ -22053,7 +22286,7 @@ whatever happened to the reader; a reader who left is no longer logged as a faul
 opened every file of the activity and of its content types ahead and left those that still waited open
 when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
 everything opened is closed whatever happened, and the package is sent like any other file.</li>
-<li><strong>Step 109f (D-229, D-230 and D-231; in its pull request, the full gate):</strong> small server repairs the owner asked to
+<li><strong>Step 109f (D-229, D-230 and D-231; merged as #97, the full gate):</strong> small server repairs the owner asked to
 gather in one step with one check.<ul>
 <li><em>A save</em> that met a fault in the file storage or the database was answered as done, without the file. It now stores the
 activity with all its files, or changes nothing and tells the author to try again; an unsaved upload is kept for
@@ -23250,7 +23483,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <div class="table-wrap" role="region" aria-label="Table 4, Risk register" tabindex="0"><table><thead><tr>
 <th scope="col">ID</th><th scope="col">Risk</th><th scope="col">Likelihood</th><th scope="col">Impact</th><th scope="col">Mitigation</th></tr>
 </thead><tbody><tr>
-<td>R-01</td><td>Lumi h5p-server 10.0.4 does not work with Core 1.28 libraries. <strong>Settled 2026-10-23 (D-047):</strong> with the F1–F3 workarounds (spec 01 §1) the ten real content types install, save and play under Core 1.28; only spike step 3, the Hub registration, waits for Q7 (see R-04)</td><td>Low</td><td>Medium</td><td>No fallback to 1.27; <code>realTypes.browser.int.test.ts</code> runs the ten types again after every library update (D-078); <code>npm run hub:check</code> once the Hub is reachable; <code>patch-package</code> only with a decision</td></tr>
+<td>R-01</td><td>Lumi&#39;s h5p-server does not work with Core 1.28 libraries. <strong>Settled 2026-10-23 (D-047), and again on 11.0.23 (D-232):</strong> with the service&#39;s workarounds (spec 01 §1) the ten real content types install, save and play under Core 1.28; only spike step 3, the Hub registration, waits for Q7 (see R-04)</td><td>Low</td><td>Medium</td><td>No fallback to 1.27; <code>realTypes.browser.int.test.ts</code> runs the ten types again after every library update (D-078); <code>npm run hub:check</code> once the Hub is reachable; <code>patch-package</code> only with a decision</td></tr>
 <tr>
 <td>R-07</td><td>No H5P editor 1.28 release tag exists</td><td>Certain</td><td>Medium</td><td>Pinned, reviewed commit (D-022); revisit when a tag appears</td></tr>
 <tr>
@@ -23264,9 +23497,9 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>R-06</td><td>Upstream H5P accessibility barriers</td><td>High</td><td>Medium</td><td>Theme fixes where possible; report upstream; document in <a class="req-ref" href="#r-UD-040"><code>UD-040</code></a></td></tr>
 <tr>
-<td>R-08</td><td><code>image-size</code> (via h5p-server) has two unfixed DoS advisories; accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Medium</td><td>Only reachable through authenticated uploads; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing in S2; <code>check:audit</code> fails at expiry</td></tr>
+<td>R-08</td><td><strong>Settled 2026-12-29 (D-232):</strong> <code>image-size</code> is no longer installed and its two exceptions are deleted. Before that: <code>image-size</code> (via h5p-server) had two unfixed DoS advisories, accepted until 2027-03-27 (D-030, renewed by D-148)</td><td>Low</td><td>Low</td><td>Lumi 11 reads image sizes with <code>probe-image-size</code>; <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a> sniffing still lets only the accepted image formats reach it</td></tr>
 <tr>
-<td>R-09</td><td>The service runs Lumi&#39;s <code>h5p-server</code> 10.0.4 (2025-03-08) while Lumi has released version 11 (December 2026, with new releases since). Version 11 does not remove CVE-2025-7062, and it needs changes in our cache and H5P texts before it can be taken (D-219); the Redis client it asks for is in place (D-221)</td><td>High</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the owner chose the upgrade on 2026-12-23, and it is taken as steps with the full gate (D-219&#39;s amendment), of which three are made (the Redis client, D-221; the service&#39;s own lock around a library install, D-222; and the virus-scanner client and the emptying of a piece that names no content type, D-223); what must be done before 2027-03-27 is in <code>docs/handoff/lumi-path.md</code></td></tr>
+<td>R-09</td><td>Lumi publishes a new release of version 11 almost daily, and the service stays on one it has read, 11.0.23 (D-232), so a repair in a later release waits until it is read and taken. CVE-2025-7062 is unpatched in version 11 too</td><td>Medium</td><td>Medium</td><td>Our own file security (D-003) and adapters in our code; the monthly update holds both packages and the weekly facts name a newer release; a new one is taken by a step with the full gate, as <code>docs/handoff/lumi-path.md</code> says</td></tr>
 <tr>
 <td>R-10</td><td>The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148)</td><td>Low</td><td>Medium</td><td>Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image&#39;s packages and the smoke test go with it); look at it again by 2028-04-30 at the latest</td></tr>
 <tr>
@@ -32807,6 +33040,124 @@ $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests pa
 $ npm run test:a11y                                  31 files passed; 726 tests passed (33 minutes)
 $ npm run a11y:report                                the report is unchanged</code></pre>
 </li>
+<li><p><strong>2026-12-29 · Step 110 (D-232; H5P-001, H5P-003, H5P-004, H5P-006, SEC-002, SEC-005, SEC-007, SEC-008, NFR-009):
+Lumi&#39;s packages move from version 10.0.4 to 11.0.23.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #97 (step 109f):</strong> all required checks passed on <code>8c7e0e3</code>: «Session gate» with its five parts
+in CI run 52350385139, the image build and app-stack smoke test in Docker run 52350387988, and CodeQL&#39;s two analyses
+(run 52350383485). CodeQL&#39;s own result was red for one alert, a false one: it does not know the service&#39;s own
+limiter on the route that adds co-authors (D-231). It was merged on 2026-12-28 as <code>5d04802</code>. On <code>main</code> after that
+merge the CI run 52369646760, the Docker run 52369646754 and CodeQL (52369646058) passed.</li>
+<li><strong>The need.</strong> The service ran Lumi&#39;s <code>h5p-server</code> 10.0.4 of March 2025. That version reads image sizes with
+<code>image-size</code>, which has two advisories that no release it can take repairs; the exceptions for them would have ended
+on 2027-03-27 (D-148), and Lumi&#39;s repairs come to version 11 only. CVE-2025-7062 is open in version 11 too, so every
+protection of D-003 stays.</li>
+<li><strong>The study.</strong> Version 11 was read against the service&#39;s code twice, with every later release up to 11.0.41, and the
+service ran on 11.0.23 in a throw-away copy before anything was changed here. The owner made three choices: a
+title&#39;s straight quotation mark shows as ” inside an activity, a refused package names the libraries it lacks, and
+the monthly update holds the virus-scan package together with the server library. On 2026-12-29 the owner chose not
+to wait until the release is seven days old; its origin was checked instead (D-232).</li>
+<li><strong>What changed.</strong><ul>
+<li><em>The packages:</em> <code>@lumieducation/h5p-server</code> and <code>h5p-clamav-scanner</code> at 11.0.23; <code>cache-manager</code> 7.2.12, <code>keyv</code>
+5.6.0 and <code>cacheable</code> 2.5.0 as the service&#39;s own pins; <code>@types/cache-manager</code> and <code>image-size</code> gone; the
+exceptions list is empty. The service&#39;s other pinned packages keep their versions; the lock file also takes the
+small packages that version 11 brings, and drops those of version 10.</li>
+<li><em>Fitted to version 11:</em> the library cache (<code>libraryStorageFactory.ts</code>); the English texts that Lumi&#39;s are compared
+with; the core styles, which Lumi now lists itself; Lumi&#39;s new check of a file&#39;s first bytes, whose one answer
+«the type does not match» is set aside for text files, where the service&#39;s own check decides
+(<code>lumiContentCheck.ts</code>); the watched save (<code>wholeSave.ts</code>); the pattern of a pasted file&#39;s address; a library name
+too long for a folder.</li>
+<li><em>New for people:</em> ” in titles (<code>titleQuotes.ts</code>); the missing libraries by name (<code>missingPackageLibraries.ts</code>,
+<code>packageLibraryCheck.ts</code>), also for the list in an administrator&#39;s own <code>h5p.json</code>, which was compared only after
+the package&#39;s other libraries had been installed; a package whose content uses a folder as a file is refused with
+the folder&#39;s name.</li>
+<li><em>For whoever runs the service:</em> the seed command works out an order in which each package finds the libraries it
+needs, or refuses the folder before the first install; an install repairs a leftover folder without
+<code>library.json</code>; Dependabot leaves the packages alone that the monthly update holds.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> Each new test ran on the source as it was, with the new packages. Those for a changed behaviour
+failed, each for its own reason; the others hold a behaviour and passed. An independent checker then took each part
+away again and bent the protections one at a time (24 changes).<ul>
+<li><em>Red on the old source:</em> the server does not start (the cache, the texts); an ordinary <code>.webvtt</code>, <code>.csv</code> and
+<code>.txt</code> file in a package is refused; a wrong picture is refused without its name; a title shows <code>&amp;quot;</code>; styles
+are listed twice; a fault while a file&#39;s facts are read is taken for a finished save; a paste of a name with signs
+gets another answer; a library name that is too long is a server fault; the refusal of a package names no library.</li>
+<li><em>Pass before and after, so they only hold the behaviour:</em> the answers to twelve of Lumi&#39;s errors, the audit rows
+of a refused package, a learner&#39;s unfinished piece (<code>resumedPiece.browser.int.test.ts</code>, new), the stated setting
+for needed libraries.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> After the build&#39;s checker: a code review, a security review and an independent second reader with the
+plan and the repository; then a checker of the repairs, and two last readers, one of the papers and one of the code.<ul>
+<li><em>Security:</em> no protection is weaker than before.</li>
+<li><em>Corrected in the code after them:</em> the seed command stopped half-way when a package needed a library that only a
+later package carries; a cut-off install was no longer repaired by running the seed step again; Dependabot would
+have proposed the held packages every month; a <code>library.json</code> inside <code>content/</code> counted as a library the package
+carries.</li>
+<li><em>Corrected in the papers:</em> how much of a text file the service&#39;s check reads; what a library folder without
+<code>library.json</code> does to every activity; what an activity with a list stored as text can and cannot do on either
+version; when Lumi asks for a file&#39;s facts; the number of packages.</li>
+</ul>
+</li>
+<li><strong>The pages look the same.</strong> 32 pairs of pictures of the player and the editor (Interactive Book, Question Set,
+Course Presentation and Multiple Choice in <code>nn</code>, 1280 and 390 px, before and after): 31 are equal in every pixel,
+and one differs in three pixels at a button&#39;s corner.</li>
+<li><strong>The browser tests&#39; three runs.</strong> <code>titleQuotes.browser.int.test.ts</code> and <code>resumedPiece.browser.int.test.ts</code> are new.
+Each passed as written, with every answer 1.5 s late, and with every processor busy.</li>
+<li><strong>Documents.</strong> D-232; amendments in spec 01; <code>CLAUDE.md</code> §1 and §5; the README files; the runbook, the scanner page
+and the software-factory page; the comparison with H5P (seven rows and its header), the threat model (T-34 now
+speaks of <code>probe-image-size</code>), the risk analysis (ROS-22 is judged again: 6, Medium, before stage 1 and 9, Medium,
+before stage 2, where it was High), the architecture, human-review and test-environment pages (the test install&#39;s
+proposed end is the end of the spring term 2027, since no exception ends any more); the hand-off index, the meeting
+brief and <code>lumi-path.md</code>, which now tells how the next release is read and taken; the drafts for Lumi; the comments
+and links in 50 files of the code; this file&#39;s risks R-01, R-08 and R-09.</li>
+<li><strong>The check: the full gate, and more than D-216 asks here,</strong> because the engine under every activity is new: the
+whole server suite, the whole end-to-end suite and the whole accessibility suite ran on this machine. GitHub runs all
+of it again, with the Docker smoke test. The accessibility suite ran before the last three corrections in the code
+(the order of the seed packages, the leftover folder, <code>content/library.json</code>), which change no page; everything else
+ran after them.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 116, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins                                 6 manifests, every version is pinned exactly
+$ npm run check:lockfile                             957 packages, each from registry.npmjs.org with a sha512 checksum
+$ npm run check:licences                             464 production packages, all GPL-3.0-compatible
+$ npm run check:workflows                            4 workflows; actions by commit, service images by digest
+$ npm run check:audit                                0 high/critical advisories, and no exception is left
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current (452 npm packages)
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ node tools/deploy-check/checkDeployFiles.mjs       exit 0
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run docs:api                                   exit 0
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     406 files passed; 3797 tests passed
+$ npx vitest run --project server --exclude '**/*.browser*.test.ts' --exclude '**/main.smoke.test.ts'
+                                                     705 files passed, 2 skipped; 28111 tests passed, 6 skipped (they
+                                                     need a real clamd, which GitHub's run has)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed (GitHub's setting)
+$ npx vitest run --project server &lt;the browser tests&gt;
+                                                     78 files passed; 330 tests passed
+$ npm run test:e2e                                   35 files passed; 52 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+$ npm run a11y:report                                the report is up to date
+$ &lt;CodeQL's JavaScript queries, run on this machine&gt;
+                                                     nothing new in the service since step 109f; two notes on a line of
+                                                     a new test (`playerTitles.int.test.ts`), which is corrected</code></pre>
+</li>
 </ul>
 
 </section>
@@ -32834,7 +33185,7 @@ with the review packet <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/bl
 <tr>
 <td>5</td><td><code>canvas-lti13-developer-key.json</code> exported by TeCopp, plus HVL&#39;s client and deployment IDs</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/canvas-lti13-developer-key.json" rel="noopener" class="ext">canvas-lti13-developer-key.json<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>, paste-ready (<code>privacy_level</code> <code>anonymous</code>; scopes AGS score, line-item read, NRPS read; Deep Linking placements with the custom fields <code>feide_login</code> and <code>hvl_placement</code>), and <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/canvas-platform-values.md" rel="noopener" class="ext">canvas-platform-values.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> with every platform value cited to Instructure&#39;s docs and source at a fixed commit, and what TeCopp registers (§1.1, §1.2)</td><td>Public values high confidence; HVL instance values pending (Q4, Q13)</td><td>S3</td></tr>
 <tr>
-<td>6</td><td><code>h5p-core-1.28-seed-packages/</code> (one verified <code>.h5p</code> per content type)</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext">h5p-core-1.28-seed-packages/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: latest versions, the exact Hub request, three known h5p-server 10.0.4 incompatibilities, per-file hashes of core <code>1.28.0</code>. <strong>No <code>.h5p</code> files yet</strong>: hub-api.h5p.org is blocked here. Run <code>tools/seed/fetch-seed-packages.sh</code> where it is reachable</td><td>Blocked by network policy; script ready</td><td>S2</td></tr>
+<td>6</td><td><code>h5p-core-1.28-seed-packages/</code> (one verified <code>.h5p</code> per content type)</td><td><a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/h5p-core-1.28-seed-packages/README.md" rel="noopener" class="ext">h5p-core-1.28-seed-packages/README.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>: latest versions, the exact Hub request, three findings about h5p-server 10.0.4 and the new Hub, with what holds for the version in use, per-file hashes of core <code>1.28.0</code>. <strong>No <code>.h5p</code> files yet</strong>: hub-api.h5p.org is blocked here. Run <code>tools/seed/fetch-seed-packages.sh</code> where it is reachable</td><td>Blocked by network policy; script ready</td><td>S2</td></tr>
 </tbody></table></div>
 <h3 id="reference--what-hvl-it-and-tecopp-register-session-3" tabindex="-1">What HVL IT and TeCopp register (Session 3)</h3>
 <p>The S3 server runs and is tested against a mock Feide and a mock Canvas (D-049). These registrations connect it

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { LibraryName, UrlGenerator } from '@lumieducation/h5p-server';
 import { afterAll, describe, expect, it } from 'vitest';
 import { LOCAL_ID_MAX_LENGTH, localIdFor } from '../../src/h5p/H5pConfigFactory.js';
+import { EDITOR_MISSING_CORE_SCRIPTS, isXapiBridgeUrl, themeUrls } from '../../src/h5p/h5pAssets.js';
 import { modelRenderer } from '../../src/h5p/H5pPlayerFactory.js';
 import { asAccountUser } from '../../src/h5p/HvlH5pUser.js';
 import { SERVER_ROOT } from '../../src/h5p/h5pServerInit.js';
@@ -22,6 +23,13 @@ import { testActor } from '../support/testActors.js';
 
 afterAll(removeEngineTestbeds);
 
+/** One of Lumi's two lists of core files. */
+const lumiList = (page: 'player' | 'editor'): { styles: { core: string[] }; scripts: { core: string[] } } =>
+  createRequire(import.meta.url)(`@lumieducation/h5p-server/build/src/${page}AssetList.json`) as {
+    styles: { core: string[] };
+    scripts: { core: string[] };
+  };
+
 /** A `public static $name = array(...)` list from the fetched Core's h5p.classes.php. */
 function coreList(name: 'styles' | 'scripts'): string[] {
   const php = readFileSync(join(SERVER_ROOT, 'h5p/core/h5p.classes.php'), 'utf8');
@@ -29,17 +37,63 @@ function coreList(name: 'styles' | 'scripts'): string[] {
   return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1] ?? '');
 }
 
+/** The entries that stand in a list more than once. */
+const repeated = (list: string[]) => list.filter((url, at) => list.indexOf(url) !== at);
+
 const author = asAccountUser(testActor('author'));
 
+/** The styles and scripts of the player's core list, the editor page and the editor's own frame, in load order. */
+async function coreAssetLists() {
+  const { editor, player, config } = await engineTestbed();
+  // WHY: the player's lists are private in Lumi; rendering would need installed content types.
+  const page = player as unknown as { listCoreStyles(): string[]; listCoreScripts(): string[] };
+  const model = (await editor.render(undefined as never, 'nn', author)) as {
+    styles: string[];
+    scripts: string[];
+    integration: { editor: { assets: { css: string[]; js: string[] } } };
+  };
+  const { css, js } = model.integration.editor.assets;
+  return {
+    urls: new UrlGenerator(config),
+    player: { styles: page.listCoreStyles(), scripts: page.listCoreScripts() },
+    editorPage: { styles: model.styles, scripts: model.scripts },
+    editorFrame: { styles: css, scripts: js },
+  };
+}
+
 describe('H5P engine factories', () => {
-  it('[H5P-001] Core 1.28 lists the theme styles that Lumi 10.0.4 leaves out (F3 still applies)', () => {
-    const lumi = createRequire(import.meta.url)(
-      '@lumieducation/h5p-server/build/src/playerAssetList.json',
-    ) as {
-      styles: { core: string[] };
-    };
-    expect(coreList('styles')).toContain('styles/h5p-theme.css');
-    expect(lumi.styles.core).not.toContain('styles/h5p-theme.css');
+  it('[H5P-001] Lumi lists every style of Core 1.28 in Core’s order, and lacks two scripts in the editor (F3)', () => {
+    for (const page of ['player', 'editor'] as const)
+      expect(lumiList(page).styles.core, page).toEqual(coreList('styles'));
+    const missing = coreList('scripts').filter((file) => !lumiList('editor').scripts.core.includes(file));
+    expect(missing).toEqual(EDITOR_MISSING_CORE_SCRIPTS);
+  });
+
+  it('[H5P-001][UD-011] no style is listed twice; Core’s come first in Core’s order and HVL’s theme last', async () => {
+    // Arrange
+    const { urls, player, editorPage, editorFrame } = await coreAssetLists();
+    const core = coreList('styles').map((file) => urls.coreFile(file));
+    const theme = themeUrls(urls, '.css');
+    // Act and assert
+    for (const { styles } of [player, editorPage, editorFrame]) {
+      expect(repeated(styles)).toEqual([]);
+      expect(styles.slice(0, core.length)).toEqual(core);
+      expect(styles.slice(-theme.length)).toEqual(theme);
+    }
+  });
+
+  it('[H5P-001][UD-011] no script is listed twice; Core’s keep Core’s order and HVL’s theme comes last', async () => {
+    // Arrange
+    const { urls, player, editorPage, editorFrame } = await coreAssetLists();
+    const core = coreList('scripts').map((file) => urls.coreFile(file));
+    const theme = themeUrls(urls, '.js');
+    // Act and assert
+    for (const { scripts } of [player, editorPage, editorFrame]) {
+      expect(repeated(scripts)).toEqual([]);
+      expect(scripts.filter((url) => core.includes(url))).toEqual(core);
+      // WHY: only the player has the xAPI bridge, whose scripts come after the theme's (LTI-010).
+      expect(scripts.filter((url) => !isXapiBridgeUrl(url)).slice(-theme.length)).toEqual(theme);
+    }
   });
 
   it('[H5P-001] the editor page loads every core style and script that Core 1.28 lists (F3)', async () => {

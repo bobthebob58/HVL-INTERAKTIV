@@ -47,12 +47,13 @@ export class LibraryInstaller {
   /**
    * @param importer - Lumi's package importer of the server's editor.
    * @param audit - Where changes are recorded.
-   * @param installed - Lumi's library manager, to predict the changes before they happen.
+   * @param installed - Lumi's library manager, to predict the changes before they happen; the seed command also asks it
+   *   what a package may rely on (./seedOrder.ts).
    */
   constructor(
     private readonly importer: LibraryPackageImporter,
     private readonly audit: LibraryAuditSink,
-    private readonly installed: InstalledLibraries,
+    readonly installed: InstalledLibraries,
   ) {}
 
   /**

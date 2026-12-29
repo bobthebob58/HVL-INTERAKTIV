@@ -11952,3 +11952,107 @@ loading of one spec per session are kept.
   `apps/server/test/learningDesign/http/studioRouteLimitNumbers.test.ts`,
   `apps/server/test/learningDesign/http/coAuthorAddsNotCounted.int.test.ts`,
   `packages/api-contract/test/collaborationSchemas.test.ts` and `apps/web/test/features/CoAuthorSection.test.tsx`.
+
+### D-232 · Step 110: Lumi's packages move from 10.0.4 to 11.0.23, and what the service adds round them is fitted to the new version (H5P-001, H5P-003, H5P-004, H5P-006, SEC-002, SEC-005, SEC-007, SEC-008, NFR-009)
+- **Context:** the upgrade is chosen and taken in steps (D-219 and its amendment); the steps before this one moved the
+  Redis client (D-221), replaced Lumi's lock (D-222) and made the scanner client and the emptying of a nameless piece
+  ready (D-223). The two exceptions for `image-size`, which only version 10 uses, end on 2027-03-27. The release was
+  read against the service's code twice, every later release up to 11.0.41 was read, and the service was run on
+  11.0.23 in a copy of its own before this decision.
+- **Decision — which release (NFR-009, SEC-007).** `@lumieducation/h5p-server` and
+  `@lumieducation/h5p-clamav-scanner` at exactly 11.0.23, published 2026-12-23. No fault was found in it that 10.0.4
+  does not have, that this service meets and that a later release repairs. Lumi publishes new releases almost daily;
+  the next one is taken by a step of its own, which reads it first.
+  - *Taken after five days, not seven.* The project takes a release only when it is seven days old (D-163, D-215). The
+    repository owner chose on 2026-12-29 not to wait this time. The rule stays for every other release. The wait lets
+    others find a release that was tampered with, so its origin was checked instead. The npm registry holds a signed
+    build record for each package. Its signature was verified, and it says that Lumi's own GitHub workflow built the
+    package from the commit that tag `v11.0.23` follows; that tag changes version numbers and change logs only. The
+    record names the same checksum as the lock file. Every other package the update brings is at least seven days old.
+  - *The packages the service imports are its own pins:* `cache-manager` 7.2.12, `keyv` 5.6.0 and `cacheable` 2.5.0.
+    `@types/cache-manager` is removed, because version 7 brings its types.
+  - *The exceptions list is empty* in the same commit as the lock file (`tools/dependency-check/audit-exceptions.json`),
+    because `image-size` is no longer installed (amends D-030 and D-148). `probe-image-size`, which takes its place, is
+    locked at 7.5.0: the versions before it have advisories.
+  - *The monthly update holds the scanner package too* (`tools/dependency-update/updateRules.json`, amends D-215). It
+    asks for an `h5p-server` of its own version or later, so taken alone it could bring a second copy of the engine.
+  - *Dependabot leaves the held packages alone* (`.github/dependabot.yml`, amends D-145): it opens no version pull
+    request for the two Lumi packages and `ltijs`, which it would otherwise do almost every month, and may still
+    propose a security update. The weekly facts and the daily advisory check follow them, and a step takes them.
+- **Decision — the library cache (H5P-004).** `apps/server/src/h5p/storage/libraryStorageFactory.ts` builds the cache
+  of version 7: five minutes, now given in milliseconds; at most 10 000 entries, the one unused for longest leaving
+  first; the values themselves, not a text form of them. Each reader still gets a copy of a library's record (D-170),
+  because Lumi stores a record and hands the same one to its first reader.
+- **Decision — Lumi's own check of a file's first bytes (SEC-002).** Version 11 compares a file's first bytes with its
+  name before the service's own check does. It reads a few characters only, so it takes ordinary text files for another
+  type: `.webvtt`, a `.csv` or `.json` with a byte-order mark, a `.txt` or `.csv` that begins with certain letters.
+  `apps/server/src/h5p/libraries/lumiContentCheck.ts` sets aside that one answer, for text extensions only; the
+  service's check runs straight after on both upload paths, reads the first 64 KB of the text, and all of a `.json`,
+  and decides. Every other refusal of Lumi stands. In a package the refused file is remembered, so the message still
+  names it (D-172). SVG is refused on both paths before Lumi reads a file (D-155), and a file the malware scanner has
+  not passed never comes this far. A package whose content uses a folder as a file is refused before anything is
+  unpacked, with the folder named (`apps/server/src/h5p/libraries/contentFileReferences.ts`); version 11 refuses it too,
+  but names nothing.
+- **Decision — a package needs its libraries (SEC-005).** Version 11 refuses, before anything is installed, a package
+  whose libraries need one that is neither in the package nor installed. The setting is stated in
+  `apps/server/src/h5p/H5pConfigFactory.ts`, so a changed default in Lumi does not turn it off (a stored value is never
+  used for it), and the answer names the missing libraries, in `nn`, `nb` and `en`. Lumi compares the list in the
+  package's own `h5p.json` only after the install, so the service holds an administrator's package to that list first
+  (`apps/server/src/h5p/libraries/packageLibraryCheck.ts`), with the same answer. The offline packages the service is
+  seeded with hold all they need.
+- **Decision — the seed command works out its order (H5P-003).** A seed package may need a library that only another
+  package of the folder holds, and version 11 refuses it when it comes first. The command therefore installs each
+  package after the ones that bring what it needs, whatever the files are called. When no order exists, it refuses the
+  folder before the first install and names the package and the libraries it lacks, or the packages that need each
+  other.
+- **Decision — an install clears its own leftover (H5P-003, H5P-004).** An install that was cut off right after its
+  folder was made can leave a folder without `library.json`, on which version 11 refuses the next install of that
+  library. An install first removes such a folder of the library it is about to install, and no other, so running the
+  seed step or the import again repairs it, as it did on 10.0.4.
+- **Decision — a title is shown with a typographic quote (SEC-008).** Version 11 hands a title to the player with `"`
+  written as `&quot;`. Some content types show a title as plain text, where a reader would see those characters. The
+  player gets ” instead, in titles only; the stored title is unchanged.
+- **Decision — what is no longer added.** Version 11 lists every style of Core 1.28, so the two lists of missing styles
+  leave `apps/server/src/h5p/h5pAssets.ts`: Lumi joins the lists and removes no duplicate. The two editor scripts it
+  still leaves out stay.
+- **Decision — small fits.**
+  - The pattern for a pasted file's address follows Lumi's, which now allows `!`, `(`, `)` and `@`
+    (`apps/server/src/h5p/pasteSourcePaths.ts`).
+  - A library whose folder name would be longer than a file name can be is not installed; version 11 would answer such a
+    question with a server fault.
+  - A save also watches `getContentFileStats` (`apps/server/src/h5p/wholeSave.ts`, D-230). 11.0.23 asks it in a
+    save over a stored activity with a piece that has no content type; releases from 11.0.29 also ask it while they
+    copy a pasted file. A test holds the list of calls Lumi's save makes.
+  - The `en` texts in `content/h5p-tekstar` follow version 11's English, which the start of the server compares.
+- **What it does not change.** CVE-2025-7062 is still open in Lumi, and every protection of D-003 stays. No stored data
+  changes form, so the image before this one can run on the same data.
+- **Rejected:**
+  - *Waiting for a newer release.* None repairs a fault this service meets and 11.0.23 adds, and Lumi's next one would
+    ask the same question.
+  - *Switching Lumi's new check of the first bytes off.* It is a second pair of eyes for every file that is not text.
+  - *Refusing text files with a byte-order mark.* Windows programs write them, and authors upload them today.
+  - *Putting a straight quote back in the title.* It undoes a part of version 11's protection.
+  - *Turning the check of needed libraries off.* The editor would fail later, without saying why.
+- **Consequences:**
+  - The Hub's own package of Branching Scenario lacks a library, so an administrator's import of it into an empty
+    installation is refused, and so is a seed folder in which no package holds that library. The package the service
+    is seeded with holds it.
+  - Until a folder without `library.json` is repaired, no activity opens, and the editor's content types and the
+    downloads fail too, because Lumi reads that file in every library folder. 10.0.4 reads the folders in the same way.
+    The seed step or the import, run again, repairs it; `docs/ops/runbook.md` says how, and how to remove the folder of
+    a library nobody installs again.
+  - A save of a very large activity takes a little more of the processor: version 11 copies a content type's field
+    list each time it reads it. For a question set with 1000 questions one reading of the parameters took about 100
+    milliseconds instead of 25, for the packages the service is seeded with one to two instead of less than half.
+  - Lumi now reads an uploaded picture whole into memory to measure it, where 10.0.4 read at most the first 512 KB. For
+    the largest picture the service accepts (50 MB) that holds the process for about 0.3 seconds; the limits on uploads
+    bound how often it can happen.
+  - A stored activity in which a list is stored as text could not be opened, played, copied or saved unchanged on
+    10.0.4, and cannot on version 11. New is that its download, and a save of corrected content over it, are refused
+    too (400 `invalid-content-list`), so only a correction in the database would bring it back. No such row is
+    expected: both versions refuse the shape when an author saves.
+  - The workarounds that version 11 makes unnecessary and that do no harm stay until a step of their own.
+- **Test:** the tests the headers of the named files list, `apps/server/test/h5p/libraries/` (the seed order),
+  `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` (the leftover folder),
+  `apps/server/test/h5p/upstream/`, `tools/dependency-update/test/updateRules.test.mjs` (the held
+  packages and Dependabot), and the whole accessibility and end-to-end suites.

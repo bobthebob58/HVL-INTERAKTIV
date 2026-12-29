@@ -3,8 +3,8 @@
 This folder holds the reports HVL Interaktiv owes the projects it builds on: bug reports for
 Lumi's H5P server (`@lumieducation/h5p-server`), accessibility reports for H5P's libraries, and a few smaller
 reports. They are **drafts**. The owner files them, from an account of the owner's choice; no agent files anything
-(D-112). Decisions: D-112 and its amendment of 2026-11-05, D-080 (the barrier register), D-081, D-111, D-115, and D-219
-(Lumi's version 11, which makes the release request unnecessary).
+(D-112). Decisions: D-112 and its amendment of 2026-11-05, D-080 (the barrier register), D-081, D-111, D-115, D-219
+and D-232 (Lumi's version 11, which the service runs and which makes the release request unnecessary).
 
 Rules for every draft:
 
@@ -14,6 +14,8 @@ Rules for every draft:
 - Our tests are named by file and title, without links; our code by its path in this repository.
 - Before filing, search the upstream's open and closed issues for the same report, and check the versions again
   (commands at the end). If a newer release already fixes it, do not file; update the record instead.
+- The versions in a draft are those it was reproduced or read on; most name Lumi's 10.0.4. The service runs 11.0.23.
+  Reproduce a fault on that version, and correct the draft's environment, before you file it.
 
 ## Security reports: not in this folder
 
@@ -41,12 +43,13 @@ owner's check** means a decision or a fact only the owner can settle comes first
 |---|---|---|
 | [lumi-delete-user-data-acting-user.md](lumi-delete-user-data-acting-user.md) | `deleteAllContentUserDataByUser` deletes the acting user's state (D-108) | Ready |
 | [lumi-alter-language-file.md](lumi-alter-language-file.md) | `alterLibraryLanguageFile` drops `libraryStrings` and every other key (D-111) | Ready |
-| [lumi-small-api-issues.md](lumi-small-api-issues.md) | Eight small API, typing and save-order gaps our `UPSTREAM:` tags work around | Needs the owner's check: whether to file, and as one issue or several |
+| [lumi-small-api-issues.md](lumi-small-api-issues.md) | Eight small API, typing and save-order gaps our `UPSTREAM:` tags work around; the eighth is repaired in 11.0.23 and is not to be filed | Needs the owner's check: whether to file, and as one issue or several |
 
 Two more texts in this folder are **not to be filed**: [lumi-release-request.md](lumi-release-request.md) asked Lumi
 for a release, and [lumi-core128-new-hub.md](lumi-core128-new-hub.md) asked for a 10.0.x release with the three
-Core 1.28 and new-Hub fixes (spec 01 §1, F1–F3). Lumi published that work as version 11 in December 2026 (D-219).
-The code the three drafts in the table report is in version 11.0.10 too, so they still apply.
+Core 1.28 and new-Hub fixes (spec 01 §1, F1–F3). Version 11 holds that work (D-219), and the service runs it.
+The code the three drafts in the table report is in version 11.0.23 too, except the last point of the small-issues
+draft, so they still apply.
 
 ### H5P (one GitHub repository per library)
 
@@ -134,7 +137,3 @@ Each draft says what it was checked against. To check again:
   `git ls-remote https://github.com/h5p/<repository> HEAD`.
 - The barriers: `npm run test:a11y` (the register's entries print in every run) and the browser tests named in each
   draft.
-
-Before **2027-03-27** (the expiry, renewed on 2026-11-27, D-148), the `image-size` audit exceptions must have ended: by the upgrade to
-Lumi's version 11, which does not use `image-size` and is taken in steps (three are in place: the Redis client at version 6, D-221; the service's own lock around a library install, D-222; and the virus-scanner client and the emptying of a piece without a content type, D-223), or, if the upgrade is not finished in time, by a reviewed renewal (D-219,
-`docs/handoff/lumi-path.md`).

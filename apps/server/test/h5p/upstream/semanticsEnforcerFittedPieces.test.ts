@@ -2,8 +2,8 @@
  * Tests that Lumi's installed SemanticsEnforcer accepts what our fitting leaves of a piece of sub-content that names no
  * content type, in the order a save runs the two: SubContentPolicy first, then Lumi (D-223).
  *
- * Lumi 10.0.4 leaves such a piece in a list with its content; from version 11 it refuses the save with
- * `missing-library-name`. Every test here holds on both versions.
+ * Lumi alone refuses a save that holds such a piece with content in a list (`missing-library-name`); the last test
+ * takes a kept piece for an answer too, since our fitting is needed for either.
  *
  * Spec: SEC-008, H5P-002
  */
@@ -58,7 +58,7 @@ const libraryManager = () =>
 async function save(params: Params): Promise<{ fitted: Params; stored: Params }> {
   const manager = libraryManager();
   await new SubContentPolicy(manager).enforce(params, {}, MAIN);
-  // WHY: kept apart, because Lumi 10.0.4 itself removes a nameless piece under a key: only this shows our part.
+  // WHY: kept apart, because Lumi itself removes a nameless piece under a key: only this shows our part.
   const fitted = structuredClone(params);
   await new SemanticsEnforcer(manager).enforceSemanticStructure(params, MAIN);
   return { fitted, stored: params };
@@ -133,7 +133,7 @@ describe('[SEC-008] upstream: Lumi accepts what our fitting leaves of a piece wi
     );
     // Assert
     // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/SemanticsEnforcer.ts
-    // refuses it; 10.0.4 keeps it. When this fails after an upgrade, Lumi empties or removes the item itself:
+    // refuses it. When this fails after an upgrade, Lumi empties or removes the item itself:
     // read then whether ../../../src/h5p/semantics/unreadablePiece.ts is still needed.
     expect([{ kept: [nameless()] }, { refused: 'missing-library-name' }]).toContainEqual(outcome);
   });

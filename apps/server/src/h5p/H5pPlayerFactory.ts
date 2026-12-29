@@ -2,9 +2,9 @@
  * H5pPlayerFactory — builds the one H5PPlayer the server uses, with HVL's permission system and assets.
  *
  * Why: Lumi's player defaults to allow-everything permissions and to its own HTML template, which puts the
- *      integration object into a `<script>` unescaped (D-040). The factory sets HVL's permission system, the
- *      learner-state storage, Nynorsk-first strings and the Core 1.28 styles (F3), and makes `render` return
- *      the model so ../http/routes/playerRoutes.ts renders it with our template.
+ *      integration object into an inline script, and the service's pages allow none (D-040, D-070). The factory
+ *      sets HVL's permission system, the learner-state storage, Nynorsk-first strings and HVL's styles and
+ *      scripts, and makes `render` return the model so ../http/routes/playerRoutes.ts renders it with our template.
  * Spec: H5P-004, H5P-005, H5P-006, H5P-007, H5P-008, SEC-008, PROD-013, LTI-010
  * Invariants:
  *   - The renderer returns the model unchanged; HTML is produced only by ./render/playerPage.ts.
@@ -14,20 +14,21 @@
  *     signed: `ignoreUserPermissions`, `parametersOverride` and `metadataOverride` are refused (D-058).
  *   - Built by createH5pRuntime with the editor's inputs: one permission system, one state storage, and the
  *     same library storage, each engine behind its own language-fallback wrapper and language overlay (D-046, D-111;
- *     Lumi 10.0.4's player reads no language file, so the overlay is there for a later Lumi that does).
+ *     Lumi 11.0.23's player reads no language file, so the overlay is there for a later Lumi that does).
  *   - Every rendered model carries its activity's parameters fitted to their semantics, whatever the stored row
- *     holds (./semantics/playedParams.ts, D-124).
+ *     holds (./semantics/playedParams.ts, D-124), and after that `”` for a straight double quote in its titles
+ *     (./semantics/titleQuotes.ts, D-232).
  *   - With `contentVersions` (createH5pRuntime always passes it), every rendered model's learner-state URL carries
  *     the activity's version, so a page opened before a structural save cannot write its old state (D-093).
  *   - The player's global scripts end with the xAPI bridge's (./h5pAssets.ts) for every model; the page removes them,
  *     and adds the bridge's configuration, per viewer (./render/xapiBridgeConfig.ts, D-102), so the one shared player
  *     and the models it renders never depend on who views them.
  * Collaborators: ./h5pAssets.ts, ./HvlUrlGenerator.ts, ./render/playerPage.ts, ./render/xapiBridgeConfig.ts,
- *   ./semantics/playedParams.ts,
+ *   ./semantics/playedParams.ts, ./semantics/titleQuotes.ts,
  *   ./storage/LanguageFallbackLibraryStorage.ts, ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts,
  *   ../learningDesign/safeEditing/contentVersionOnPages.ts, ./playerTexts.ts (HVL's words for H5P core's message, D-171).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
- *   apps/server/test/h5p/HvlUrlGenerator.test.ts
+ *   apps/server/test/h5p/HvlUrlGenerator.test.ts, apps/server/test/http/playerTitles.int.test.ts
  */
 import {
   H5PPlayer,
@@ -52,6 +53,7 @@ import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
 import { carryPlayerTexts } from './playerTexts.js';
 import { fitPlayedContent } from './semantics/playedParams.js';
+import { showTypographicTitleQuotes } from './semantics/titleQuotes.js';
 import { withLanguageFallback } from './storage/LanguageFallbackLibraryStorage.js';
 import { withLanguageOverlay } from './storage/LanguageOverlayLibraryStorage.js';
 
@@ -128,6 +130,7 @@ export function createHvlPlayer(inputs: PlayerFactoryInputs): H5PPlayer {
   // SECURITY: whatever a stored row holds, the page carries only what its semantics describe (D-124).
   const semantics = new LibraryManager(inputs.libraryStorage);
   fitPlayedContent(player, (library) => semantics.getSemantics(library));
+  showTypographicTitleQuotes(player);
   if (inputs.contentVersions) stampContentVersion(player, inputs.contentVersions);
   if (inputs.programTexts) carryPlayerTexts(player, inputs.programTexts);
   return player;

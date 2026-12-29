@@ -3,9 +3,10 @@
  * Nynorsk and Bokmål texts for the H5P server library we use (Lumi): its licence form, its metadata form, the
  * player's and editor's core words, and the names of the content types and pieces (D-168, D-170).
  *
- * Why: the server library's own «nn» files are copies of its Bokmål ones, and a third of its core words have no
- *      Norwegian at all. ALU and HVL's language advisers edit these texts by hand (D-168, D-082), so a typo must stop
- *      the start with a message naming the file, line and key, and a text must never carry markup into a page.
+ * Why: the server library has Nynorsk and Bokmål texts of its own, but leaves some words English, mostly the names of
+ *      licences, and HVL chooses its own words. ALU and HVL's language advisers edit these texts by hand (D-168,
+ *      D-082), so a typo must stop the start with a message naming the file, line and key, and a text must never carry
+ *      markup into a page.
  * Spec: H5P-008
  * Invariants:
  *   - Strict: the four groups only (`copyright-semantics`, `metadata-semantics`, `client`, `titles`), each entry

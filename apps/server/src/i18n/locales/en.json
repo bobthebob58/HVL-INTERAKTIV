@@ -42,10 +42,12 @@
     "package": {
       "notH5p": "The file is not an H5P package (.h5p).",
       "librariesNotInstalled": "The package needs content types that HVL Interaktiv does not have in that version: {{libraries}}. Nothing was imported. Ask an administrator to look at it, or make the activity again here.",
+      "librariesMissing": "The package needs content types that are neither in the package nor installed in HVL Interaktiv in that version: {{libraries}}. Nothing was installed or imported. Use a package that holds them all.",
       "svgNotAccepted": "The package holds the SVG picture “{{entry}}”. SVG files cannot be used in HVL Interaktiv, so nothing was imported. Replace the picture with a PNG file in the activity the package comes from, and import the package again.",
       "fileNotAllowed": "The package holds the file “{{entry}}”. The file type “.{{extension}}” is not allowed, so nothing was imported.",
       "fileWithoutType": "The package holds the file “{{entry}}”, which has no file type. Such files are not allowed, so nothing was imported.",
       "typeMismatch": "The package holds the file “{{entry}}”, but the content of the file does not match its type “.{{extension}}”, so nothing was imported.",
+      "folderAsFile": "The content of the package refers to the folder “{{entry}}” as if it were a file, so nothing was imported.",
       "librarySecrets": "The package contains content types with secrets from the machine they were built on, such as access keys: {{libraries}}. Nothing was installed. Use content types from a package that was built and checked for HVL Interaktiv."
     },
     "file": {

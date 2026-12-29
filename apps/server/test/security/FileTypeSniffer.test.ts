@@ -1,7 +1,7 @@
 /**
  * Tests for the file-type sniffer: magic bytes per allowlisted extension, polyglots, HTML-sniffable text,
  * extensions outside the allowlist, SVG refused by its name and under other names (D-155), and the image
- * formats D-030 keeps away from image-size.
+ * formats D-030 keeps away from H5P's measuring of a picture.
  *
  * Spec: SEC-001, SEC-002
  */

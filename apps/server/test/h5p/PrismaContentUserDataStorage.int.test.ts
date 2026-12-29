@@ -117,7 +117,7 @@ describeWithServices('[H5P-005] learner state on PostgreSQL: saving and resuming
     expect(listed[0]?.userState).toBe('{"main":true}');
   });
 
-  it('[H5P-005][PROD-008] after a reload the player gets the saved state through Lumi, main state first', async () => {
+  it('[H5P-005][PROD-008] after a reload the player gets the main state through Lumi, and a piece’s state on request', async () => {
     // Arrange: Lumi's real manager over our storage.
     const lumi = new ContentUserDataManager(fx.storage, ownStateOnly);
     const content = await fx.newContent();
@@ -130,10 +130,12 @@ describeWithServices('[H5P-005] learner state on PostgreSQL: saving and resuming
     await post('0', '{"page":1}', 'canvas-course-202');
 
     // WHY: this is what the player puts in H5PIntegration.contents[cid].contentUserData; h5p.js reads
-    // the main state at index 0, and Lumi's own sort leaves UUID sub-content where storage put it.
+    // the main state at index 0. Lumi leaves out a piece with a UUID, whose state h5p.js asks for when it opens.
     const reload = (contextId?: string) => lumi.generateContentUserDataIntegration(content, amina, contextId);
     // Act and assert: a reload in each context gets only that context's state, main state first.
-    expect(await reload('canvas-course-101')).toEqual([{ state: '{"page":4}' }, { state: '{"answer":"B"}' }]);
+    expect(await reload('canvas-course-101')).toEqual([{ state: '{"page":4}' }]);
+    const piece = await lumi.getContentUserData(content, 'state', SUB_A, amina, 'canvas-course-101');
+    expect(piece?.userState).toBe('{"answer":"B"}');
     expect(await reload('canvas-course-202')).toEqual([{ state: '{"page":1}' }]);
     expect(await reload()).toEqual([]);
 

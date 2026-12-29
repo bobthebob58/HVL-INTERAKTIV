@@ -63,14 +63,18 @@ each library (`hvli:h5p:lock:…`, a ten-second lease that is renewed while the 
   key (`@simple-redis-mutex:lock-…`), so a server of that image and the new seed step would not see each other's
   lock. A Redis such an image has used holds one leftover key, `@simple-redis-mutex:fencing-tokens`, which may be
   deleted.
+- **From an image with version 10 of Lumi's H5P server.** This image runs version 11. That needs no step of its own: no
+  stored data changes form, and version 11 installs the same library files. If the new image has to be taken back,
+  start the one before it on the same data (D-232).
 - **An install can take minutes** on a slow library folder. If a proxy in front ends the request first, the install
   goes on. While an install runs as it should, its keys are in Redis: do not import the same package again, and do
   not stop a server or the seed step, while they are there. With more than one server, wait five minutes more
-  before importing the package again, because each server remembers for five minutes which libraries are installed
-  and could install one a second time over the first. An import or a seed step that meets a held lock waits up to
-  20 seconds. If the lock is not free by then, the import is refused with the general error message, and the seed
-  step prints `seed:libraries failed` and ends with exit 1: run it again when the other install is done. The seed
-  step logs `seed libraries finished` when it has succeeded.
+  before importing the package again, because each server remembers for five minutes which libraries are installed,
+  and in which patch version. A server that does not know of a new library yet refuses the import with the general
+  error message; one that does not know of a new patch version installs it a second time over the first. An import or
+  a seed step that meets a held lock waits up to 20 seconds. If the lock is not free by then, the import is refused
+  with the general error message, and the seed step prints `seed:libraries failed` and ends with exit 1: run it again
+  when the other install is done. The seed step logs `seed libraries finished` when it has succeeded.
 - **A library that may be half copied.** Lumi counts a library as installed as soon as its folder holds
   `library.json`, which is written first. Three things can leave such a folder with only some of its files:
   - a server or the seed step was stopped or killed during an install. No log line says so;
@@ -87,6 +91,36 @@ each library (`hvli:h5p:lock:…`, a ten-second lease that is renewed while the 
   delete the library's folder from the library volume, run the seed step again and start the app; if the
   interrupted install was an administrator's import, import that package again afterwards. The seed step alone
   does not repair it: it leaves a library whose folder is there with the same patch version as it is.
+- **A library folder without `library.json`.** An install that is cut off right after the folder is made can leave it
+  without this file. Within five minutes no activity opens for anybody, whether it uses the library or not, because
+  Lumi reads the file in every library folder; the 404 is logged at `debug` only. The editor's content types and the
+  downloads fail too: an `h5p request failed` line for the route `/ajax`, with a `TypeError` under `err`.
+  - *Repair it at once:* run the seed step again, or the import that was cut off (the command below names the library's
+    folder). The install removes the leftover folder of the library it installs, and then installs it. The app can
+    keep running.
+  - *A library nobody installs again* is removed by hand. When `redis-cli --scan --pattern 'hvli:h5p:lock:*'` lists no
+    key, delete the folders that this command prints (the library folder is `/app/apps/server/var/h5p/libraries` in the
+    image):
+    `find <library folder> -mindepth 1 -maxdepth 1 -name '*-*.*' -type d ! -exec test -e '{}/library.json' ';' -print`.
+- **A package that lacks libraries it needs** is refused before anything is installed (`SEC-005`). An
+  administrator reads «The package needs content types that are neither in the package nor installed …» in their own
+  language, with the missing libraries named, such as `H5P.InteractiveVideo 1.27`; more than ten are cut with «…». A
+  missing library can be a helper library, not only one of the ten types. The libraries the package's `h5p.json` lists
+  are looked for first, so a second attempt can name others. Use a package that holds them all, or install the missing
+  ones first, after the review below.
+  - *With more than one server,* another server may refuse a package as lacking a library for up to five minutes after
+    that library was installed; try again after five minutes.
+  - *The seed step* installs the packages of its folder in an order in which each finds what it needs. When no order
+    exists, it installs nothing, names the package and the libraries it lacks, or the packages that need each other,
+    and ends with exit 1.
+  - *Branching Scenario from H5P's own Hub* is such a package: by Lumi's notes it needs `H5P.InteractiveVideo 1.27` and
+    does not hold it, so an import of it into an empty installation is refused. Run the seed step instead: the bundle's
+    package of this type holds all it needs.
+- **The library audit can name changes that never happened.** The rows are written before the install, so that no
+  change goes unrecorded (`H5P-011`). An import that is refused because its libraries need others, or that fails during
+  the install, therefore leaves a row for each library it would have added or patched, and a new attempt writes them
+  again. What is installed is what the library folder holds. A package refused because its `h5p.json` lists a missing
+  library, or by the secret scan, leaves no rows.
 
 The image and its compose file are in `deploy/` ([docker.md](docker.md)). Without Docker, on a host with Node 24:
 `npm ci`, `npm run h5p:fetch-core`, `npm run build`, then `npm start` (the server runs its TypeScript through `tsx`,

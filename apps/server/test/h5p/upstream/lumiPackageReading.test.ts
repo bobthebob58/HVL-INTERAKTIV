@@ -57,10 +57,15 @@ describe('[SEC-005] upstream: where Lumi opens a package', () => {
   });
 
   it('[SEC-005] the validator opens a package only for validateFileSizes, called on an instance', () => {
+    // Arrange
     const validator = lumi['PackageValidator.js'] ?? '';
     const importer = lumi['PackageImporter.js'] ?? '';
-    expect(count(validator, 'yauzl.open(')).toBe(1);
-    expect(validator).toMatch(/static async openZipArchive\(file\) \{[\s\S]*?yauzl\.open\(file\)/);
+    // Act and assert
+    expect(count(validator, 'yauzl.open(')).toBe(0);
+    expect(count(validator, 'yauzl.fromFd(')).toBe(1);
+    expect(validator).toMatch(
+      /static async openZipArchive\(file\) \{[\s\S]*?\(file, 'r'\)[\s\S]*?yauzl\.fromFd\(/,
+    );
     expect(count(validator, 'openZipArchive(')).toBe(2);
     expect(validator).toMatch(
       /async validateFileSizes\(h5pFile\) \{[\s\S]{0,200}PackageValidator\.openZipArchive\(/,

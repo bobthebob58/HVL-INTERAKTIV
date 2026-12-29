@@ -164,18 +164,21 @@ describeWithServices('[SEC-008] a piece that names no content type, as it is sho
       }
     });
 
-    it('[H5P-002] upstream pin: what Lumi 10.0.4 makes of an administrator’s package whose library is no name', async () => {
-      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/LibraryName.ts
+    it('[H5P-002] upstream pin: what Lumi makes of an administrator’s package whose library is no name', async () => {
+      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts
       // The importer reads every `library` value with `fromUberName`, which turns a list that holds one name into
-      // text and reads the name; the service's walk does not, so that piece arrives emptied. A value it cannot
-      // read it refuses. Version 11 lets an empty value through; the answer is then 200 with the piece emptied.
+      // text and reads the name; the service's walk does not, so that piece arrives emptied. It passes
+      // an empty value over, so that piece arrives emptied too. Any other value it cannot read it refuses.
       // Rewrite this test when the installed Lumi answers differently.
       const clean = contentOf(await upload(author!, 'H5P.QuestionSet', []));
-      const listed = await upload(admin!, 'H5P.QuestionSet', [NAME_IN_LIST]);
-      expect(listed.status, listed.text).toBe(200);
-      expect(contentOf(listed)).toEqual(withPieces('H5P.QuestionSet', clean, emptiedPieces([NAME_IN_LIST])));
-      expect(listed.text).not.toMatch(new RegExp(`${NAMELESS_TEXT}|onerror`));
-      for (const shape of NO_NAME) {
+      const EMPTY = 'library empty';
+      for (const shape of [NAME_IN_LIST, ...NO_NAME.filter(([name]) => name === EMPTY)]) {
+        const read = await upload(admin!, 'H5P.QuestionSet', [shape]);
+        expect(read.status, read.text).toBe(200);
+        expect(contentOf(read)).toEqual(withPieces('H5P.QuestionSet', clean, emptiedPieces([shape])));
+        expect(read.text).not.toMatch(new RegExp(`${NAMELESS_TEXT}|onerror`));
+      }
+      for (const shape of NO_NAME.filter(([name]) => name !== EMPTY)) {
         // Act
         const res = await upload(admin!, 'H5P.QuestionSet', [shape]);
         // Assert

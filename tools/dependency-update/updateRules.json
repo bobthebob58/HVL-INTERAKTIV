@@ -8,6 +8,12 @@
       "why": "The H5P engine; the service carries its own protections around this exact version."
     },
     {
+      "name": "@lumieducation/h5p-clamav-scanner",
+      "kind": "npm",
+      "decision": "D-232",
+      "why": "The H5P engine's malware scanner; it asks for an engine of its own version or later, so taken alone it could bring a second copy of the engine."
+    },
+    {
       "name": "ltijs",
       "kind": "npm",
       "decision": "D-005",

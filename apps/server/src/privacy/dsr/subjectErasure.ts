@@ -2,7 +2,7 @@
  * subjectErasure — deletes a data subject's learner rows and matched learner accounts, table by table, deleting the
  * H5P learner state through our own storage rather than through Lumi's manager.
  *
- * Why: DATA-008's erasure. Lumi 10.0.4's `ContentUserDataManager.deleteAllContentUserDataByUser` checks the
+ * Why: DATA-008's erasure. Lumi's `ContentUserDataManager.deleteAllContentUserDataByUser` checks the
  *      permission for the user named but deletes the acting user's state (`ContentUserDataManager.js:39-43`),
  *      so D-108 deletes `H5PUserData` through `PrismaContentUserDataStorage` with the learner's state view
  *      (D-036). D-108 also fixes the order (the purge's, D-107) and how a failure part-way is reported.
@@ -63,7 +63,7 @@ async function eraseLearnerState(
   for (const learnerKey of keys.learnerKeys) {
     const before = await db.h5PUserData.count({ where: { learnerKey } });
     if (before === 0) continue;
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentUserDataManager.ts
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentUserDataManager.ts
     // deleteAllContentUserDataByUser deletes the acting user's state instead of the named user's (D-108, D-112), so
     // the storage's own method, which deletes by the key it is given, is called directly. Keep it so while Lumi's
     // manager has the bug.

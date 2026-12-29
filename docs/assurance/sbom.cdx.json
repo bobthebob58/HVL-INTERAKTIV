@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:cfb0c034-04ce-57b5-bd2f-08a026b1002b",
+  "serialNumber": "urn:uuid:589020ad-abcb-53d1-ae50-7f8302dafedd",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -806,6 +806,74 @@
       ]
     },
     {
+      "bom-ref": "@cacheable/memory@2.2.0",
+      "type": "library",
+      "name": "@cacheable/memory",
+      "version": "2.2.0",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "High Performance In-Memory Cache for Node.js",
+      "purl": "pkg:npm/%40cacheable/memory@2.2.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/cacheable.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0932caa8b22d442122c4401ec03dff8fd0c1dffa3dea0a533c3e1e275bfe0c63a5c594599dc45090662aaa70060ac71877a44d7977c67a2b82a61b0fb6ac887d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@cacheable/utils@2.5.2",
+      "type": "library",
+      "name": "@cacheable/utils",
+      "version": "2.5.2",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Cacheable Utilities for Caching Libraries",
+      "purl": "pkg:npm/%40cacheable/utils@2.5.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.2.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/cacheable.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b60fbf7c789da9c0f77036b59f70b3ac68c254bf54cf13f850e46f32036d475a926b793de6ff2a903dc97e2807270928c9e7377b0238a4395222f59bb3bd3da5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "@electric-sql/pglite-socket@0.1.3",
       "type": "library",
       "name": "@electric-sql/pglite-socket",
@@ -1298,18 +1366,102 @@
       ]
     },
     {
-      "bom-ref": "@lumieducation/h5p-clamav-scanner@10.0.4",
+      "bom-ref": "@keyv/bigmap@1.3.1",
       "type": "library",
-      "name": "@lumieducation/h5p-clamav-scanner",
-      "version": "10.0.4",
+      "name": "@keyv/bigmap",
+      "version": "1.3.1",
       "scope": "required",
-      "description": "Checks files for malicious content using ClamAV",
-      "purl": "pkg:npm/%40lumieducation/h5p-clamav-scanner@10.0.4",
+      "author": "Jared Wray <me@jaredwray.com> (http://jaredwray.com)",
+      "description": "Bigmap for Keyv",
+      "purl": "pkg:npm/%40keyv/bigmap@1.3.1",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@lumieducation/h5p-clamav-scanner/-/h5p-clamav-scanner-10.0.4.tgz"
+          "url": "https://registry.npmjs.org/@keyv/bigmap/-/bigmap-1.3.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/keyv.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/keyv"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/keyv/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "59bcc4f6c76642d2b2f2facd3daf41467c19879505e2cd4a4e648ad0a5152e8dde7dfe4195034d5839c53a8b8da4a7cf2839e6b3dc729c98ec3188cc693fda15"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@keyv/serialize@1.1.1",
+      "type": "library",
+      "name": "@keyv/serialize",
+      "version": "1.1.1",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com> (https://jaredwray.com)",
+      "description": "Serialization for Keyv",
+      "purl": "pkg:npm/%40keyv/serialize@1.1.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/keyv.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/keyv"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/keyv/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7579f715984fbf4512fbb76d26c222d91f9ceea5988917a8121e73527b5609fe284a930d89bf050e14a879dea6dd0c99771e612bb88b164624deb371c2df2f4c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@lumieducation/h5p-clamav-scanner@11.0.23",
+      "type": "library",
+      "name": "@lumieducation/h5p-clamav-scanner",
+      "version": "11.0.23",
+      "scope": "required",
+      "description": "Checks files for malicious content using ClamAV",
+      "purl": "pkg:npm/%40lumieducation/h5p-clamav-scanner@11.0.23",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@lumieducation/h5p-clamav-scanner/-/h5p-clamav-scanner-11.0.23.tgz"
         },
         {
           "type": "vcs",
@@ -1319,7 +1471,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "24f2f8f5bafc1bafc057178639ec74e347ad984e1079057db32cdaee32ff1b1a3567463c9fde28404de1db71f12516841dc2d65b290f5917fd447871a8f3a900"
+          "content": "f55f550f8c2cc43e7f39c2b03c3c02783bf1df4848e2e4e318eb08f44ce1ba1372dd1cfbdd6de0ebb6cddca13ae24f1c1be09dd7509e1f6847ca7f411a6d17de"
         }
       ],
       "licenses": [
@@ -1331,18 +1483,18 @@
       ]
     },
     {
-      "bom-ref": "@lumieducation/h5p-server@10.0.4",
+      "bom-ref": "@lumieducation/h5p-server@11.0.23",
       "type": "library",
       "name": "@lumieducation/h5p-server",
-      "version": "10.0.4",
+      "version": "11.0.23",
       "scope": "required",
       "description": "A community re-implementation of the H5P server",
-      "purl": "pkg:npm/%40lumieducation/h5p-server@10.0.4",
+      "purl": "pkg:npm/%40lumieducation/h5p-server@11.0.23",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@lumieducation/h5p-server/-/h5p-server-10.0.4.tgz"
+          "url": "https://registry.npmjs.org/@lumieducation/h5p-server/-/h5p-server-11.0.23.tgz"
         },
         {
           "type": "vcs",
@@ -1352,7 +1504,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "14533eaf8e381d28f8a4b994704457f4501982f81ac2c684384f7e4cd86a036b23a270b5dd831f2e83ebdf0ef02c08ad00b120cead4e373064faf803b2f31fcf"
+          "content": "42447e44a086861f7d29382a83b117c7c9bdc618c9acc49c76ebcbda38190de21843d7dcef46291bf1f4ae7360a319421d88f7d9d53ed06b3f4c3bac43a048a5"
         }
       ],
       "licenses": [
@@ -4239,6 +4391,40 @@
       ]
     },
     {
+      "bom-ref": "agent-base@9.0.0",
+      "type": "library",
+      "name": "agent-base",
+      "version": "9.0.0",
+      "scope": "required",
+      "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
+      "description": "Turn a function into an `http.Agent` instance",
+      "purl": "pkg:npm/agent-base@9.0.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/agent-base/-/agent-base-9.0.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/TooTallNate/proxy-agents.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4d07f9f41b199f2b6df0674928b3df519e7883f89a50bd8e583485082bcc3a1b0776e0d0c4ef310b83cd7b222455c0392b02f6a613d2bf4768b82d1f816ce69c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "ajv-keywords@5.1.0",
       "type": "library",
       "name": "ajv-keywords",
@@ -4375,48 +4561,6 @@
         {
           "alg": "SHA-512",
           "content": "033d994e9bb2b6bb6a10dba55f03b7186bf5073b6e831e934f7ecd228ee29abfd0a3482c6221ad49d05ad81e9fb17853a5564335fbb5427de9939df57b7abe9d"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "async@3.2.3",
-      "type": "library",
-      "name": "async",
-      "version": "3.2.3",
-      "scope": "required",
-      "author": "Caolan McMahon",
-      "description": "Higher-order functions and common patterns for asynchronous code",
-      "purl": "pkg:npm/async@3.2.3",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/async/-/async-3.2.3.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/caolan/async.git"
-        },
-        {
-          "type": "website",
-          "url": "https://caolan.github.io/async/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/caolan/async/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "b29651cb328be65e41650aebffa9bf4aa15d04dd2adce088d1ff6b8df07308c0483f8a7be4feb6d2b47781399a92c34e866ce077171ac5d35f332e9a9eb6ccd2"
         }
       ],
       "licenses": [
@@ -4983,29 +5127,62 @@
       ]
     },
     {
-      "bom-ref": "cache-manager@4.1.0",
+      "bom-ref": "cache-manager@7.2.12",
       "type": "library",
       "name": "cache-manager",
-      "version": "4.1.0",
+      "version": "7.2.12",
       "scope": "required",
-      "author": "Bryan Donovan",
-      "description": "Cache module for Node.js",
-      "purl": "pkg:npm/cache-manager@4.1.0",
+      "description": "Cache Manager for Node.js",
+      "purl": "pkg:npm/cache-manager@7.2.12",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cache-manager/-/cache-manager-4.1.0.tgz"
+          "url": "https://registry.npmjs.org/cache-manager/-/cache-manager-7.2.12.tgz"
         },
         {
           "type": "vcs",
-          "url": "https://github.com/BryanDonovan/node-cache-manager.git"
+          "url": "git+https://github.com/jaredwray/cacheable.git"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "64633a74bc6b3fae5b7ce66672f89631a754382202aa92ecf76f8ffd2e6d8fca27cfe93eb41ec6afe48080e507090b5f9b68181100c788a7ae978fad60f389f0"
+          "content": "825cf8a4d2edf776949b07319275729b7d2d14d6308ded6e1ebd02d5d16f50a4735317010d07c1a50d269f533d6560166cfc4d169e1c26bf245c8c6899ab9b3b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "cacheable@2.5.0",
+      "type": "library",
+      "name": "cacheable",
+      "version": "2.5.0",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "High Performance Layer 1 / Layer 2 Caching with Keyv Storage",
+      "purl": "pkg:npm/cacheable@2.5.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/cacheable/-/cacheable-2.5.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/cacheable.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "eb473200ecad89bfcecc1c3524d4a8495fdba0ad40b47af20c88ef54193b5db378ba07e4337f92af2edf1233603cc1a03a3b9a64f029f2bb99d02c5a7f0caaf6"
         }
       ],
       "licenses": [
@@ -6125,6 +6302,40 @@
         {
           "alg": "SHA-512",
           "content": "4034c25343343314778507e794325fc1e91089a6a79b5b9b383db7d6eef758172443f7ec6a6c112e2136181cfa0f76bfc45d4d81f8832c98d705ad6160e613b5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "debug@3.2.7",
+      "type": "library",
+      "name": "debug",
+      "version": "3.2.7",
+      "scope": "required",
+      "author": "TJ Holowaychuk <tj@vision-media.ca>",
+      "description": "small debugging utility",
+      "purl": "pkg:npm/debug@3.2.7",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/debug/-/debug-3.2.7.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git://github.com/visionmedia/debug.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0858f3618022e1385f890be2ceb1507af4d35c7b670aa59f7bbc75021804b1c4f3e996cb6dfa0b44b3ee81343206d87a7fc644455512c961c50ffed6bb8b755d"
         }
       ],
       "licenses": [
@@ -7933,19 +8144,19 @@
       ]
     },
     {
-      "bom-ref": "flat@5.0.2",
+      "bom-ref": "flat@6.0.1",
       "type": "library",
       "name": "flat",
-      "version": "5.0.2",
+      "version": "6.0.1",
       "scope": "required",
-      "author": "Hugh Kennedy <hughskennedy@gmail.com> (http://hughskennedy.com)",
+      "author": "Hugh Kennedy <hughskennedy@gmail.com> (https://hughsk.io)",
       "description": "Take a nested Javascript object and flatten it, or unflatten an object with delimited keys",
-      "purl": "pkg:npm/flat@5.0.2",
+      "purl": "pkg:npm/flat@6.0.1",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/flat/-/flat-5.0.2.tgz"
+          "url": "https://registry.npmjs.org/flat/-/flat-6.0.1.tgz"
         },
         {
           "type": "vcs",
@@ -7963,7 +8174,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6fab2e103fb9ff7ad3a5405d1b582ea4897c30f14200c034417c269632e1bc250a714bdd138816932f73a6e1827171ceb33e09f703c6356aba38aa66233cf785"
+          "content": "ff715f21af266eb837c44efec00856795f9b77b2f63287fec6d65be5d443299fb00ef6092b858361e20eb8e86b7b962fe5a40e6d9ae56d19a4dd14d28ae401b7"
         }
       ],
       "licenses": [
@@ -8217,44 +8428,6 @@
         {
           "alg": "SHA-512",
           "content": "79e07919f30d79ebe6fc6458ab6d12866b1a19c988f359085f62bd5d0c799a20bc29d1da0ba266d2a43c64d7863a2ef0601f0eb1dc4ab3e636a15b9316e57029"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "get-all-files@5.0.0",
-      "type": "library",
-      "name": "get-all-files",
-      "version": "5.0.0",
-      "scope": "required",
-      "author": "Tomer Aberbach",
-      "description": "A blazing fast recursive directory crawler with lazy sync and async iterator support.",
-      "purl": "pkg:npm/get-all-files@5.0.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/get-all-files/-/get-all-files-5.0.0.tgz"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/TomerAberbach/get-all-files"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/TomerAberbach/get-all-files/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "0e7f4efac1ba35ab8ecfaacc2458b820b1ce31a4a3d0895550e998192431a17ee540b73e1123feec2641112328aa08ed73e29891ddc9de8c9c648de08c75387c"
         }
       ],
       "licenses": [
@@ -8739,6 +8912,70 @@
       ]
     },
     {
+      "bom-ref": "hashery@1.5.1",
+      "type": "library",
+      "name": "hashery",
+      "version": "1.5.1",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Browser Compatible Object Hashing",
+      "purl": "pkg:npm/hashery@1.5.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "899c8a1bdebf2703f3d4de79be3d887b6bd76e1bb8e34cdf51f26f4b012a11b78b96e93b3676a97c6a9aecb1f498eb270f14c5f39331f3f77247a1dfa9c6e66d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "hashery@3.0.6",
+      "type": "library",
+      "name": "hashery",
+      "version": "3.0.6",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Browser Compatible Object Hashing",
+      "purl": "pkg:npm/hashery@3.0.6",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hashery/-/hashery-3.0.6.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/jaredwray/hashery.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a3970814f283bdc35bcfc82355f8a0b978639c1c97b843cb4f7737f61b310f9f6c2c0ffaa1d313450353d8316c900a3f8bc5117f02d97e7a891b5c63542062f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "hasown@2.0.4",
       "type": "library",
       "name": "hasown",
@@ -8812,6 +9049,132 @@
         {
           "alg": "SHA-512",
           "content": "420a626b0b374a6df402ff046a1eac8cc0996708e506ef84ebcae1a42581b2163595bd3d1ed2f08f91af897d0ec90227fae9544b4897d00c4de67ded2d9cf3d7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "hookified@1.15.1",
+      "type": "library",
+      "name": "hookified",
+      "version": "1.15.1",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Event Emitting and Middleware Hooks",
+      "purl": "pkg:npm/hookified@1.15.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/hookified.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/hookified#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/hookified/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "32f1bf725b000ead463ccd8a1a8da7c9f6965729fd9da3e25eba887b88d88d735942ddb7f245b2386aecc9cfc3991010f917bac9ea3ac97ff2a0d086e4a00456"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "hookified@2.2.0",
+      "type": "library",
+      "name": "hookified",
+      "version": "2.2.0",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Event Emitting and Middleware Hooks",
+      "purl": "pkg:npm/hookified@2.2.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hookified/-/hookified-2.2.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/hookified.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/hookified#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/hookified/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a7f2e017344de457a80f70cb4ba6e451aa5ec9ee84e1223ac89b3a29eb4435dd7c4be141b61a98ab66a62545a9b79cf4110c301de9a27636393aa24610a9b9b8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "hookified@3.3.1",
+      "type": "library",
+      "name": "hookified",
+      "version": "3.3.1",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Event Emitting and Middleware Hooks",
+      "purl": "pkg:npm/hookified@3.3.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hookified/-/hookified-3.3.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/hookified.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/hookified#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/hookified/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3915040cc43d0a4c0328a838840c0c8824387da9a00fd912b15ce97ec0e5caf88145627502cdccf72689be9207ef4d91bbb3091859ce2de69b7872b1c2a13fe4"
         }
       ],
       "licenses": [
@@ -8925,6 +9288,40 @@
       ]
     },
     {
+      "bom-ref": "https-proxy-agent@9.1.0",
+      "type": "library",
+      "name": "https-proxy-agent",
+      "version": "9.1.0",
+      "scope": "required",
+      "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
+      "description": "An HTTP(s) proxy `http.Agent` implementation for HTTPS",
+      "purl": "pkg:npm/https-proxy-agent@9.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-9.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/TooTallNate/proxy-agents.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6a0f3bcbb70927dff7f86c45afc3b2e0ee5f683b064469c11ac263fd88ce4ac4b1ff979a74a2d84cc3e5cee47aa1b8280830e6d1a6c00198ad5d742430e3d2a4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "i18next@26.7.2",
       "type": "library",
       "name": "i18next",
@@ -8952,6 +9349,44 @@
         {
           "alg": "SHA-512",
           "content": "46c398dc179a083764939d8d78948501710b436ad05c13bfb4eb9be8bf2e7b62023df47f1510d60ce7c40e0e3130f7754aa3b982855843a8bbdaa584501fcf3f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "iconv-lite@0.4.24",
+      "type": "library",
+      "name": "iconv-lite",
+      "version": "0.4.24",
+      "scope": "required",
+      "author": "Alexander Shtuchkin <ashtuchkin@gmail.com>",
+      "description": "Convert character encodings in pure javascript.",
+      "purl": "pkg:npm/iconv-lite@0.4.24",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git://github.com/ashtuchkin/iconv-lite.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/ashtuchkin/iconv-lite"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bf73179d901cbe7cb091350466898801cb657bb4575de79d391df5c3097b565ca85cee108bd6abbd27a73505a77b54dc4708422f51f02c8db56c4a9da63f3fac"
         }
       ],
       "licenses": [
@@ -9030,36 +9465,6 @@
         {
           "license": {
             "id": "BSD-3-Clause"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "image-size@1.2.1",
-      "type": "library",
-      "name": "image-size",
-      "version": "1.2.1",
-      "scope": "required",
-      "author": "netroy <aditya@netroy.in> (http://netroy.in/)",
-      "description": "get dimensions of any image file",
-      "purl": "pkg:npm/image-size@1.2.1",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/image-size/-/image-size-1.2.1.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "ac7fb8eac409d9d9707e37e10b2371e6d873aeff9db6604884f1e4d3381152e907cd9fe446e793257a1862c72505a29c48c056b866ce157b62a0ba734dbe5ebb"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
           }
         }
       ]
@@ -9703,6 +10108,48 @@
       ]
     },
     {
+      "bom-ref": "keyv@5.6.0",
+      "type": "library",
+      "name": "keyv",
+      "version": "5.6.0",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com> (http://jaredwray.com)",
+      "description": "Simple key-value storage with support for multiple backends",
+      "purl": "pkg:npm/keyv@5.6.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/keyv.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/keyv"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/keyv/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0980c3dd23adb07b725de10e458471daa06da432458d14c65d4b66344306cb360e2a3d53137b7271d961a3b900d547f1f4e616673839d901411802d38abcc34b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "launder@1.7.2",
       "type": "library",
       "name": "launder",
@@ -9763,40 +10210,6 @@
         {
           "alg": "SHA-512",
           "content": "38d4e6da308c0156638106bf172d6449c5ecb8ea05e4d3d3b28141744d4a548676bc087fafdf81aa8fb48c83420589dabd33d0673dfc43315399eefd10da0ddd"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "lodash.clonedeep@4.5.0",
-      "type": "library",
-      "name": "lodash.clonedeep",
-      "version": "4.5.0",
-      "scope": "required",
-      "author": "John-David Dalton <john.david.dalton@gmail.com> (http://allyoucanleet.com/)",
-      "description": "The lodash method `_.cloneDeep` exported as a module.",
-      "purl": "pkg:npm/lodash.clonedeep@4.5.0",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/lodash.clonedeep/-/lodash.clonedeep-4.5.0.tgz"
-        },
-        {
-          "type": "website",
-          "url": "https://lodash.com/"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1f9661085db9ae215df6e0795029152a8eb59b74bfc59935c78c00eb2a7f2f74453fa67f7871f5ca641c18ba3b27718c3df9b457fee6d6daf21ee195c69a8405"
         }
       ],
       "licenses": [
@@ -10012,6 +10425,40 @@
       ]
     },
     {
+      "bom-ref": "lodash.merge@4.6.2",
+      "type": "library",
+      "name": "lodash.merge",
+      "version": "4.6.2",
+      "scope": "required",
+      "author": "John-David Dalton <john.david.dalton@gmail.com>",
+      "description": "The Lodash method `_.merge` exported as a module.",
+      "purl": "pkg:npm/lodash.merge@4.6.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz"
+        },
+        {
+          "type": "website",
+          "url": "https://lodash.com/"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d0aa63a97455beb6320ac5f5b3047f5d32b4bdae9542440ce8c368ecfa96efb0728c086801103c11facfd4de3e2a52a3f184b46540ad453fd852e872603ba321"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "lodash.once@4.1.1",
       "type": "library",
       "name": "lodash.once",
@@ -10118,36 +10565,6 @@
       ]
     },
     {
-      "bom-ref": "lru-cache@7.18.3",
-      "type": "library",
-      "name": "lru-cache",
-      "version": "7.18.3",
-      "scope": "required",
-      "author": "Isaac Z. Schlueter <i@izs.me>",
-      "description": "A cache object that deletes the least-recently-used items.",
-      "purl": "pkg:npm/lru-cache@7.18.3",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-7.18.3.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "8ee9a573404852b4b7a891a0224599b327c033b3425a205c08386777edcd34ce4a6c198b4e01d57d605c83a5beacb52c229ce91113ecbf050fec272401048ea0"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ]
-    },
-    {
       "bom-ref": "lru.min@1.1.5",
       "type": "library",
       "name": "lru.min",
@@ -10223,6 +10640,40 @@
         {
           "license": {
             "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "magic-bytes.js@1.14.2",
+      "type": "library",
+      "name": "magic-bytes.js",
+      "version": "1.14.2",
+      "scope": "required",
+      "author": "Lars Kölpin",
+      "description": "Detect Filetype by bytes",
+      "purl": "pkg:npm/magic-bytes.js@1.14.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/magic-bytes.js/-/magic-bytes.js-1.14.2.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/LarsKoelpin/magic-bytes"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0e032eeb783dd6a7eab89f7bd1aa5619227de3e63f133fadfa9bf3f6b538bb0a3ea7cb610ca118a0517385c67c38da78c0335d7d1d5c8727955a9685cdfe47d5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
           }
         }
       ]
@@ -10870,6 +11321,40 @@
         {
           "alg": "SHA-512",
           "content": "b8a760d86dc63422909fd6f260ea716c6aab4f67c63b9291b7927ff1bde9a24f2b4faab119617a871332262118b407fe155c98b83f6145a0ea5f9b8f15827865"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "needle@2.9.1",
+      "type": "library",
+      "name": "needle",
+      "version": "2.9.1",
+      "scope": "required",
+      "author": "Tomás Pollak <tomas@forkhq.com>",
+      "description": "The leanest and most handsome HTTP client in the Nodelands.",
+      "purl": "pkg:npm/needle@2.9.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/needle/-/needle-2.9.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/tomas/needle.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e91f5fa89e597267feb9868581d20798bc0d95d9f91db2bc2f9c9b9fb533fb2957feb9ceb12a7500772f412ac268537ea8d335c29ca61ea0fb9956ac10e94719"
         }
       ],
       "licenses": [
@@ -12909,6 +13394,35 @@
       ]
     },
     {
+      "bom-ref": "probe-image-size@7.5.0",
+      "type": "library",
+      "name": "probe-image-size",
+      "version": "7.5.0",
+      "scope": "required",
+      "description": "Get image size without full download (JPG, GIF, PNG, WebP, BMP, TIFF, PSD)",
+      "purl": "pkg:npm/probe-image-size@7.5.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/probe-image-size/-/probe-image-size-7.5.0.tgz"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "89eb5dc785cf8269f31d164eab5fcab5c9ec0642f86d1b017be4b38f94eeab5fca3ea0c6e363aca46d488496fbbf3e99f694b3869d09e943e7c3a86e8c94d6a1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "process-warning@5.1.1",
       "type": "library",
       "name": "process-warning",
@@ -13057,6 +13571,40 @@
       ]
     },
     {
+      "bom-ref": "proxy-agent-negotiate@1.1.0",
+      "type": "library",
+      "name": "proxy-agent-negotiate",
+      "version": "1.1.0",
+      "scope": "required",
+      "author": "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io/)",
+      "description": "Negotiate/SPNEGO proxy authentication for proxy-agents",
+      "purl": "pkg:npm/proxy-agent-negotiate@1.1.0",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/proxy-agent-negotiate/-/proxy-agent-negotiate-1.1.0.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/TooTallNate/proxy-agents.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "37c20170cdd4802573cf62f62eabfc0d59ed0e79c2f3f8625789c40d43e4aaaef64cf5206168d073e6dd66504f64af4bccf02f398fff800b744b40c0a6839759"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "punycode.js@2.3.1",
       "type": "library",
       "name": "punycode.js",
@@ -13175,6 +13723,48 @@
       ]
     },
     {
+      "bom-ref": "qified@0.10.1",
+      "type": "library",
+      "name": "qified",
+      "version": "0.10.1",
+      "scope": "required",
+      "author": "Jared Wray <me@jaredwray.com>",
+      "description": "Task and Message Queues with Multiple Providers",
+      "purl": "pkg:npm/qified@0.10.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/jaredwray/qified.git"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/jaredwray/qified#readme"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/jaredwray/qified/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f8ec328208bd2314f578f28669f708f3bb9b4a6c6897ab26c09f910070d0971f7ef5c3f01560e22851423ee5a1afd8a09e51a967dbc340bc3aecde1d71354510"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "qs@6.16.1",
       "type": "library",
       "name": "qs",
@@ -13207,36 +13797,6 @@
         {
           "license": {
             "id": "BSD-3-Clause"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "queue@6.0.2",
-      "type": "library",
-      "name": "queue",
-      "version": "6.0.2",
-      "scope": "required",
-      "author": "Jesse Tane <jesse.tane@gmail.com>",
-      "description": "asynchronous function queue with adjustable concurrency",
-      "purl": "pkg:npm/queue@6.0.2",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/queue/-/queue-6.0.2.tgz"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "887656bbeab721d159157dfaae8fe5281912bdf933b58e58ec73223e53948e1ba93dc1b624c7ecb7628a129bb95e776f897ff752115b4678143cd2ad82fb5988"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
           }
         }
       ]
@@ -14098,6 +14658,40 @@
         {
           "license": {
             "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "sax@1.8.1",
+      "type": "library",
+      "name": "sax",
+      "version": "1.8.1",
+      "scope": "required",
+      "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me/)",
+      "description": "An evented streaming XML parser in JavaScript",
+      "purl": "pkg:npm/sax@1.8.1",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/sax/-/sax-1.8.1.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+ssh://git@github.com/isaacs/sax-js.git"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "79e4df61e36ac79ab05669d5723adeab3291d2d23ba3f79320a4845230f75b08ded639e3334b494afb78b82827dc7b976c17bb802e7cb0684c92517ab8248ea5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
           }
         }
       ]
@@ -15486,19 +16080,19 @@
       ]
     },
     {
-      "bom-ref": "ts-deepmerge@7.0.3",
+      "bom-ref": "ts-deepmerge@8.0.0",
       "type": "library",
       "name": "ts-deepmerge",
-      "version": "7.0.3",
+      "version": "8.0.0",
       "scope": "required",
       "author": "Raice Hannay <voodoocreation@gmail.com>",
       "description": "A TypeScript deep merge function.",
-      "purl": "pkg:npm/ts-deepmerge@7.0.3",
+      "purl": "pkg:npm/ts-deepmerge@8.0.0",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/ts-deepmerge/-/ts-deepmerge-7.0.3.tgz"
+          "url": "https://registry.npmjs.org/ts-deepmerge/-/ts-deepmerge-8.0.0.tgz"
         },
         {
           "type": "vcs",
@@ -15512,7 +16106,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0eefd95b645fc15fc3e1c980e6b5da7d88c1415bafbb8a868841256b8126107547811771ebc19fb71ee2eba8e7d9bcc73f0495658dfa01ee8eb839fd7a5e1928"
+          "content": "d77dcefb5d27266548f30e7179564f12fe4f22bbfb89a51a7b4ef0bf5687f17247f7952be982215803e13f23f560f95b3d2f5f09570d2194eeee6f2ead1545d0"
         }
       ],
       "licenses": [
@@ -15828,48 +16422,6 @@
         {
           "alg": "SHA-512",
           "content": "a63cb66d8852b2e7f05a52b03dcfa5ddc37bfb0b8994aeaecf461d2443a54036e5ea3a3f6253e2e266fc6a0524542f0117b57c36ecdec8f36a464b00de1ced29"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "upath@2.0.1",
-      "type": "library",
-      "name": "upath",
-      "version": "2.0.1",
-      "scope": "required",
-      "author": "Angelos Pikoulas",
-      "description": "A proxy to `path`, replacing `\\` with `/` for all results (supports UNC paths) & new methods to normalize & join keeping leading `./` and add, change, default, trim file extensions.",
-      "purl": "pkg:npm/upath@2.0.1",
-      "properties": [],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/upath/-/upath-2.0.1.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git://github.com/anodynos/upath"
-        },
-        {
-          "type": "website",
-          "url": "http://github.com/anodynos/upath/"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "http://github.com/anodynos/upath/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "d6e11ef79c64b15d4ed0260a5e8f2f42f3752446ed269ee56fb0b953d1ccb08a7a215c27b641ffa0d533c9535049de12d6c624d85a52496e3816a31cf2a79ee7"
         }
       ],
       "licenses": [
@@ -16611,6 +17163,22 @@
       "dependsOn": []
     },
     {
+      "ref": "@cacheable/memory@2.2.0",
+      "dependsOn": [
+        "@cacheable/utils@2.5.2",
+        "@keyv/bigmap@1.3.1",
+        "hookified@1.15.1",
+        "keyv@5.6.0"
+      ]
+    },
+    {
+      "ref": "@cacheable/utils@2.5.2",
+      "dependsOn": [
+        "hashery@3.0.6",
+        "keyv@5.6.0"
+      ]
+    },
+    {
       "ref": "@electric-sql/pglite-socket@0.1.3",
       "dependsOn": [
         "@electric-sql/pglite@0.4.3"
@@ -16665,16 +17233,18 @@
         "@hvl-interaktiv/api-contract@0.1.0",
         "@hvl-interaktiv/design-tokens@0.1.0",
         "@hvl-interaktiv/hvl-h5p-theme@0.1.0",
-        "@lumieducation/h5p-clamav-scanner@10.0.4",
-        "@lumieducation/h5p-server@10.0.4",
+        "@lumieducation/h5p-clamav-scanner@11.0.23",
+        "@lumieducation/h5p-server@11.0.23",
         "@prisma/adapter-pg@7.10.1",
         "@prisma/client@7.10.1",
-        "cache-manager@4.1.0",
+        "cache-manager@7.2.12",
+        "cacheable@2.5.0",
         "clamscan@2.4.0",
         "express@5.3.0",
         "file-type@22.3.0",
         "htmlparser2@12.0.0",
         "i18next@26.7.2",
+        "keyv@5.6.0",
         "ltijs@7.0.7",
         "markdown-it@14.3.3",
         "mustache@4.2.0",
@@ -16722,34 +17292,47 @@
       "dependsOn": []
     },
     {
-      "ref": "@lumieducation/h5p-clamav-scanner@10.0.4",
+      "ref": "@keyv/bigmap@1.3.1",
       "dependsOn": [
-        "@lumieducation/h5p-server@10.0.4",
-        "clamscan@2.4.0",
-        "ts-deepmerge@7.0.3"
+        "hashery@1.5.1",
+        "hookified@1.15.1",
+        "keyv@5.6.0"
       ]
     },
     {
-      "ref": "@lumieducation/h5p-server@10.0.4",
+      "ref": "@keyv/serialize@1.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@lumieducation/h5p-clamav-scanner@11.0.23",
+      "dependsOn": [
+        "@lumieducation/h5p-server@11.0.23",
+        "clamscan@2.4.0",
+        "ts-deepmerge@8.0.0"
+      ]
+    },
+    {
+      "ref": "@lumieducation/h5p-server@11.0.23",
       "dependsOn": [
         "ajv-keywords@5.1.0",
         "ajv@8.20.0",
         "async-lock@1.4.1",
         "axios@1.22.0",
-        "cache-manager@4.1.0",
+        "cache-manager@7.2.12",
+        "cacheable@2.5.0",
         "debug@4.4.3",
-        "flat@5.0.2",
-        "get-all-files@5.0.0",
-        "https-proxy-agent@5.0.1",
-        "image-size@1.2.1",
+        "flat@6.0.1",
+        "https-proxy-agent@9.1.0",
         "jsonpath@1.3.0",
-        "mime-types@2.1.35",
+        "keyv@5.6.0",
+        "magic-bytes.js@1.14.2",
+        "mime-types@3.0.2",
         "node-machine-id@1.1.12",
+        "probe-image-size@7.5.0",
         "promisepipe@3.0.0",
         "sanitize-html@2.18.2",
         "stream-buffers@3.0.3",
         "tmp-promise@3.0.3",
-        "upath@2.0.1",
         "yauzl-promise@4.0.0",
         "yazl@3.3.1"
       ]
@@ -17284,6 +17867,10 @@
       ]
     },
     {
+      "ref": "agent-base@9.0.0",
+      "dependsOn": []
+    },
+    {
       "ref": "ajv-keywords@5.1.0",
       "dependsOn": [
         "ajv@8.20.0",
@@ -17305,10 +17892,6 @@
     },
     {
       "ref": "async-lock@1.4.1",
-      "dependsOn": []
-    },
-    {
-      "ref": "async@3.2.3",
       "dependsOn": []
     },
     {
@@ -17402,11 +17985,20 @@
       ]
     },
     {
-      "ref": "cache-manager@4.1.0",
+      "ref": "cache-manager@7.2.12",
       "dependsOn": [
-        "async@3.2.3",
-        "lodash.clonedeep@4.5.0",
-        "lru-cache@7.18.3"
+        "@cacheable/utils@2.5.2",
+        "keyv@5.6.0"
+      ]
+    },
+    {
+      "ref": "cacheable@2.5.0",
+      "dependsOn": [
+        "@cacheable/memory@2.2.0",
+        "@cacheable/utils@2.5.2",
+        "hookified@1.15.1",
+        "keyv@5.6.0",
+        "qified@0.10.1"
       ]
     },
     {
@@ -17571,6 +18163,12 @@
     {
       "ref": "dayjs@1.11.23",
       "dependsOn": []
+    },
+    {
+      "ref": "debug@3.2.7",
+      "dependsOn": [
+        "ms@2.1.3"
+      ]
     },
     {
       "ref": "debug@4.4.3",
@@ -17867,7 +18465,7 @@
       ]
     },
     {
-      "ref": "flat@5.0.2",
+      "ref": "flat@6.0.1",
       "dependsOn": []
     },
     {
@@ -17908,10 +18506,6 @@
       "dependsOn": [
         "is-property@1.0.2"
       ]
-    },
-    {
-      "ref": "get-all-files@5.0.0",
-      "dependsOn": []
     },
     {
       "ref": "get-intrinsic@1.3.0",
@@ -17989,6 +18583,18 @@
       ]
     },
     {
+      "ref": "hashery@1.5.1",
+      "dependsOn": [
+        "hookified@1.15.1"
+      ]
+    },
+    {
+      "ref": "hashery@3.0.6",
+      "dependsOn": [
+        "hookified@3.3.1"
+      ]
+    },
+    {
       "ref": "hasown@2.0.4",
       "dependsOn": [
         "function-bind@1.1.2"
@@ -17996,6 +18602,18 @@
     },
     {
       "ref": "helmet@8.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "hookified@1.15.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "hookified@2.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "hookified@3.3.1",
       "dependsOn": []
     },
     {
@@ -18022,6 +18640,14 @@
       "dependsOn": [
         "agent-base@6.0.2",
         "debug@4.4.3"
+      ]
+    },
+    {
+      "ref": "https-proxy-agent@9.1.0",
+      "dependsOn": [
+        "agent-base@9.0.0",
+        "debug@4.4.3",
+        "proxy-agent-negotiate@1.1.0"
       ]
     },
     {
@@ -18059,6 +18685,12 @@
       ]
     },
     {
+      "ref": "iconv-lite@0.4.24",
+      "dependsOn": [
+        "safer-buffer@2.1.2"
+      ]
+    },
+    {
       "ref": "iconv-lite@0.7.3",
       "dependsOn": [
         "safer-buffer@2.1.2"
@@ -18067,12 +18699,6 @@
     {
       "ref": "ieee754@1.2.1",
       "dependsOn": []
-    },
-    {
-      "ref": "image-size@1.2.1",
-      "dependsOn": [
-        "queue@6.0.2"
-      ]
     },
     {
       "ref": "inherits@2.0.4",
@@ -18179,6 +18805,12 @@
       "dependsOn": []
     },
     {
+      "ref": "keyv@5.6.0",
+      "dependsOn": [
+        "@keyv/serialize@1.1.1"
+      ]
+    },
+    {
       "ref": "launder@1.7.2",
       "dependsOn": [
         "dayjs@1.11.23"
@@ -18189,10 +18821,6 @@
       "dependsOn": [
         "uc.micro@2.1.0"
       ]
-    },
-    {
-      "ref": "lodash.clonedeep@4.5.0",
-      "dependsOn": []
     },
     {
       "ref": "lodash.includes@4.3.0",
@@ -18219,6 +18847,10 @@
       "dependsOn": []
     },
     {
+      "ref": "lodash.merge@4.6.2",
+      "dependsOn": []
+    },
+    {
       "ref": "lodash.once@4.1.1",
       "dependsOn": []
     },
@@ -18228,10 +18860,6 @@
     },
     {
       "ref": "long@5.3.2",
-      "dependsOn": []
-    },
-    {
-      "ref": "lru-cache@7.18.3",
       "dependsOn": []
     },
     {
@@ -18252,6 +18880,10 @@
         "sprightly@2.0.1",
         "zod@4.6.7"
       ]
+    },
+    {
+      "ref": "magic-bytes.js@1.14.2",
+      "dependsOn": []
     },
     {
       "ref": "markdown-it@14.3.3",
@@ -18362,6 +18994,14 @@
     {
       "ref": "nanoid@3.3.20",
       "dependsOn": []
+    },
+    {
+      "ref": "needle@2.9.1",
+      "dependsOn": [
+        "debug@3.2.7",
+        "iconv-lite@0.4.24",
+        "sax@1.8.1"
+      ]
     },
     {
       "ref": "negotiator@1.1.0",
@@ -18672,6 +19312,13 @@
       ]
     },
     {
+      "ref": "probe-image-size@7.5.0",
+      "dependsOn": [
+        "lodash.merge@4.6.2",
+        "needle@2.9.1"
+      ]
+    },
+    {
       "ref": "process-warning@5.1.1",
       "dependsOn": []
     },
@@ -18695,6 +19342,10 @@
       ]
     },
     {
+      "ref": "proxy-agent-negotiate@1.1.0",
+      "dependsOn": []
+    },
+    {
       "ref": "punycode.js@2.3.1",
       "dependsOn": []
     },
@@ -18707,16 +19358,16 @@
       "dependsOn": []
     },
     {
+      "ref": "qified@0.10.1",
+      "dependsOn": [
+        "hookified@2.2.0"
+      ]
+    },
+    {
       "ref": "qs@6.16.1",
       "dependsOn": [
         "es-define-property@1.0.1",
         "side-channel@1.1.1"
-      ]
-    },
-    {
-      "ref": "queue@6.0.2",
-      "dependsOn": [
-        "inherits@2.0.4"
       ]
     },
     {
@@ -18848,6 +19499,10 @@
         "parse-srcset@1.0.2",
         "postcss@8.5.33"
       ]
+    },
+    {
+      "ref": "sax@1.8.1",
+      "dependsOn": []
     },
     {
       "ref": "scheduler@0.28.0",
@@ -19075,7 +19730,7 @@
       ]
     },
     {
-      "ref": "ts-deepmerge@7.0.3",
+      "ref": "ts-deepmerge@8.0.0",
       "dependsOn": []
     },
     {
@@ -19118,10 +19773,6 @@
     },
     {
       "ref": "unpipe@1.0.0",
-      "dependsOn": []
-    },
-    {
-      "ref": "upath@2.0.1",
       "dependsOn": []
     },
     {

@@ -1,13 +1,13 @@
 /**
  * packageFileRefusals — names the content file that the file check refused during a package import.
  *
- * Why: D-172 (SEC-002). Lumi checks each content file of an imported package, first for malware and then with our
- *      file check (`FileTypeSniffer`), but it turns any refusal of the file check into a general
+ * Why: D-172 (SEC-002). Lumi checks each content file of an imported package, first for malware, then its first
+ *      bytes itself, then with our file check (`FileTypeSniffer`), but it turns any refusal of the two into a general
  *      `upload-validation-error`, so an author whose package held, say, text in a `.png` got «bad request» with no
  *      file named. Lumi's order and rules stay; the refusal is remembered on its way past and named afterwards.
  * Spec: SEC-002, SEC-001
  * Invariants:
- *   - Nothing is refused or accepted here that the file check does not refuse or accept: the same files, the same
+ *   - Nothing is refused or accepted here that the two checks do not refuse or accept: the same files, the same
  *     order (malware scan first, SEC-006), the same import stopped; only the message changes.
  *   - A refusal is remembered only inside an import (`AsyncLocalStorage`), one record per import, and only the first;
  *     two imports at once never see each other's file. Outside an import a refusal passes unchanged.
@@ -15,8 +15,8 @@
  *     passes unchanged.
  *   - The name is the package's own (`content/…`), cut from the unpacked file's path; never a path of the server.
  * Collaborators: ../H5pEditorFactory.ts (wraps the editor's sanitisers and its `uploadPackage`),
- *   ../../security/FileTypeSniffer.ts, ../../http/h5pErrorResponse.ts (answers a ZipRejectedError in the author's
- *   language).
+ *   ./lumiContentCheck.ts (remembers Lumi's own refusal), ../../security/FileTypeSniffer.ts,
+ *   ../../http/h5pErrorResponse.ts (answers a ZipRejectedError in the author's language).
  * Tests: apps/server/test/h5p/libraries/packageFileRefusals.test.ts,
  *   apps/server/test/http/packageImportFileTypes.int.test.ts
  */
@@ -58,6 +58,16 @@ function packageRefusal(error: RejectedUploadError, entry: string): ZipRejectedE
 }
 
 /**
+ * Remembers the first refused file of the package import that is running; outside an import it does nothing.
+ * @param file - The unpacked file's path.
+ * @param error - Why it was refused, in our own words.
+ */
+export function rememberRefusal(file: string, error: RejectedUploadError): void {
+  const record = imports.getStore();
+  if (record && !record.refusal) record.refusal = { file, error };
+}
+
+/**
  * Wraps a file check so that, inside a package import, its first refusal is remembered with the file.
  * @param sanitizer - The file check (`FileTypeSniffer`).
  * @returns A check with the same name, the same results and the same refusals.
@@ -70,9 +80,7 @@ export function recordingRefusals(sanitizer: IFileSanitizer): IFileSanitizer {
       try {
         return await sanitizer.sanitize(file);
       } catch (error) {
-        const record = imports.getStore();
-        if (record && !record.refusal && error instanceof RejectedUploadError)
-          record.refusal = { file, error };
+        if (error instanceof RejectedUploadError) rememberRefusal(file, error);
         throw error;
       }
     },

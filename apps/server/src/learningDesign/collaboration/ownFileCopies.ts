@@ -2,7 +2,7 @@
  * ownFileCopies — copies into a saved duplicate the source files whose names Lumi would not copy, under safe
  * names, and points the duplicate's references at them.
  *
- * Why: Lumi's paste copy only takes names that fit `^[\w\-./_]+$`; a name with a space or æøå (from an imported
+ * Why: Lumi's paste copy only takes names that fit `^[\w\-./!()@]+$`; a name with a space or æøå (from an imported
  *      package) would stay pointing into the source (D-092 amendment, probe P2). The duplicator copies such files
  *      itself, through the content manager (which checks View on the source and Edit on the copy), and fixes the
  *      paths, writing the parameters once more as Lumi itself does after its own copies.

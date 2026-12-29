@@ -11,8 +11,9 @@
  *     `.github/dependabot.yml` (D-163), so a release withdrawn within those days is not taken by either route.
  *   - SECURITY: a release's age is counted in whole days, rounded down, up to the start of today (UTC); a date that
  *     cannot be read is never old enough, and «today» must be a day the calendar has (`isDay`).
- *   - A held item is matched by its exact name: `@lumieducation/h5p-server` (D-003), `ltijs` (D-005), H5P Core and
- *     the editor (D-022) and the Ubuntu image (D-148). Each gives its decision and its reason.
+ *   - A held item is matched by its exact name: `@lumieducation/h5p-server` (D-003), its malware scanner
+ *     `@lumieducation/h5p-clamav-scanner` (D-232), `ltijs` (D-005), H5P Core and the editor (D-022) and the Ubuntu
+ *     image (D-148). Each gives its decision and its reason.
  *   - A rule file with a problem stops the command; it is never read as «no rules».
  * Collaborators: ./updateCandidates.mjs, ./applyPins.mjs, ./sortCli.mjs, ./applyCli.mjs,
  *                tools/factory/updateFacts.mjs.

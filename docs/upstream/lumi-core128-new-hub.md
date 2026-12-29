@@ -4,7 +4,7 @@
 |---|---|
 | **Recipient** | Lumi's maintainers, repository `Lumieducation/H5P-Nodejs-library` |
 | **Channel** | A public GitHub issue |
-| **Status** | Not to be filed. Lumi's version 11, published in December 2026, fixes the three points (D-219). The text asked for a 10.0.x release with the fixes while 10.0.4 was the newest |
+| **Status** | Not to be filed. Lumi's version 11, published in December 2026, fixes the three points (D-219). The text asked for a 10.0.x release with the fixes while 10.0.4 was the newest. The service runs 11.0.23 and no longer adds the stylesheets of point 3 (D-232) |
 | **Our records** | Spec 01 §1 (F1–F3), `docs/reference/h5p-core-1.28-seed-packages/README.md` §4, D-047, D-081, D-112; CLAUDE.md §5 |
 | **Checked** | 2026-11-05: 10.0.4 from npm; `master` at 493cd3e |
 

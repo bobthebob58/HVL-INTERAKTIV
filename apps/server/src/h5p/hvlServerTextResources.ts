@@ -2,11 +2,12 @@
  * hvlServerTextResources — lays HVL's Nynorsk and Bokmål texts for the H5P server library (D-168, D-170) over the
  * server library's own translations, before the translation function is built from them.
  *
- * Why: the server library's «nn» files are copies of its Bokmål ones, and the translation function answers nn first,
- *      then nb, then en (./HvlTranslationCallback.ts). With HVL's texts in the nn resources they are the answer for a
- *      Nynorsk author wherever the server library asks (its licence and metadata forms, the player's and editor's core
- *      words, a library's name). The same holds for Bokmål, whose own files leave a hundred core words English;
- *      English stays the server library's own.
+ * Why: the server library has Nynorsk and Bokmål texts of its own, but some of its Nynorsk words are English, mostly
+ *      the names of licences. The translation function answers nn first, then nb, then en
+ *      (./HvlTranslationCallback.ts). With HVL's texts in the nn resources they are the answer for a Nynorsk author
+ *      wherever the server library asks (its licence and metadata forms, the player's and editor's core words, a
+ *      library's name), so the same thing has the same word everywhere. The same holds for Bokmål; English stays the
+ *      server library's own.
  * Spec: H5P-008
  * Invariants:
  *   - The input is never changed: the result is a copy with HVL's texts set in its nn and nb namespaces.

@@ -17,9 +17,9 @@
  *     get the same 403, so the answer reveals nothing. The duplicator's own paths pass by construction.
  *   - Every other local path, `#tmp` uploads included, must be a name `assertSafeObjectName` accepts (no `..` or
  *     `.` segment, no empty segment, no leading `/`, no backslash, no control character), else 400. The one
- *     exception is a web address whose scheme has capitals (`Https://…`, e.g. from a tablet keyboard): Lumi's scanner
- *     skips only a lower-case scheme, but H5P plays it as a web address and Lumi never stores it, so it is left to
- *     ./semantics/rightsOfUse.ts, as before. A `#tmp` path is always checked.
+ *     exception is a web address, also one whose scheme has capitals (`Https://…`, e.g. from a tablet keyboard): H5P
+ *     plays it as a web address and Lumi never stores it, so it is left to ./semantics/rightsOfUse.ts. Lumi's scanner
+ *     passes over such an address, so this guard seldom sees one. A `#tmp` path the scanner reports is always checked.
  * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./pasteSourcePaths.ts,
  *   ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
  *   ../learningDesign/collaboration/duplicateRules.ts, ../http/h5pErrorResponse.ts (translates both codes).
@@ -45,8 +45,8 @@ export const UNSAFE_FILE_NAME = 'hvl:unsafe-file-name';
 /** The machine code of a refused paste source (403). */
 export const PASTE_SOURCE_NOT_ALLOWED = 'hvl:paste-source-not-allowed';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentFileScanner.ts
-// (urlRegExp) has no `i` flag, while H5P.getPath in h5p.js tests the scheme with `i`. Keep in step on a Lumi upgrade.
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentFileScanner.ts
+// (urlRegExp) and H5P.getPath in h5p.js both test the scheme in any case, as this does. Keep in step on a Lumi upgrade.
 const WEB_ADDRESS = /^https?:\/\//i;
 
 const isStorableName = (name: string): boolean => {

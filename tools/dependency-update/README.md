@@ -11,7 +11,8 @@ that run starts once the owner says so.
 
 Dependabot proposes the same updates once a month, but its pull requests are not merged as they are: its lock file
 writes a loose version (`^1.2.3`) where the pin check wants an exact one. Dependabot closes its own pull requests
-once `main` holds the versions.
+once `main` holds the versions. For the npm packages held below it opens no version pull request
+(`.github/dependabot.yml`; a test compares the two lists), but it may still propose a security update.
 
 ## The rules
 
@@ -22,7 +23,7 @@ They live in [updateRules.json](updateRules.json), which a code owner reviews, n
 | **At least 7 days old** | A release is taken only when it has been out for 7 whole days, so that a bad release is found by others first. A test holds the number equal to Dependabot's own wait in `.github/dependabot.yml` |
 | **Same major version** | `16.4.6` to `16.5.0` is taken; `16.x` to `17.0.0` is not. Before version 1 a package may break what uses it in a minor version, so `0.28.x` to `0.29.0` is not taken either |
 | **A plain release** | Three whole numbers (`1.2.3`). A pre-release, a version the registry no longer lists, and a version newer than the registry's `latest` are never taken |
-| **Held** | `@lumieducation/h5p-server` (the service carries its own protections around this exact version), `ltijs`, H5P Core and its editor, and the Ubuntu image change only in a planned step. Each entry names its decision |
+| **Held** | `@lumieducation/h5p-server` (the service carries its own protections around this exact version), `@lumieducation/h5p-clamav-scanner` (its malware scanner, which asks for an engine of its own version or later), `ltijs`, H5P Core and its editor, and the Ubuntu image change only in a planned step. Each entry names its decision |
 | **Exact versions** | The apply command writes `1.2.3`, never a range |
 
 **How old a release is.** For a package it is the npm registry's date. For a GitHub action it is GitHub's release

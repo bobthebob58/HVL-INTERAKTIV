@@ -20,8 +20,8 @@
  *     (`readableLibraryName`). The visitor sees every piece, entered or not; ./unreadablePiece.ts empties the
  *     ones that are not entered (D-223).
  *   - Nesting deeper than `MAX_LIBRARY_DEPTH` libraries is refused instead of walked (no stack exhaustion).
- *   - A value whose JSON type Lumi's ContentScanner and SemanticsEnforcer cannot read is refused with 400
- *     `hvl:invalid-params` (they would throw a TypeError, a 500): text must be a string, number or null; a list
+ *   - A value whose JSON type does not fit its field is refused with 400 `hvl:invalid-params` (Lumi would
+ *     refuse it itself, throw a TypeError, a 500, or pass it over): text must be a string, number or null; a list
  *     an array; a group an object (not null when it has one field); a library entry an object whose `params` is
  *     an object when its `library` reads as a name (the `params` of any other entry are never read); a file or image an object whose `path` (and `originalImage.path`) is a
  *     string or null; video and audio sources objects with such a path. Select, number and boolean values are
@@ -70,7 +70,7 @@ const pathFits = (file: Record<string, unknown>): boolean =>
 const fileFits = (file: unknown): boolean =>
   isObject(file) && pathFits(file) && (!isObject(file.originalImage) || pathFits(file.originalImage));
 
-/** Whether a value has the JSON type Lumi's ContentScanner and SemanticsEnforcer assume for its field. */
+/** Whether a value has the JSON type its field asks for, which Lumi's scanners assume. */
 function fitsField(semantics: ISemanticsEntry, value: unknown): boolean {
   switch (semantics.type) {
     case 'text':
@@ -132,13 +132,13 @@ class Walk {
   ) {
     const value = (container as Record<string | number, unknown>)[key];
     if (value === undefined) return;
-    // WHY: Lumi's scanners assume these types and throw a TypeError (a 500) on anything else.
+    // WHY: one answer for every wrong type; Lumi refuses some, throws a TypeError (a 500) on some, passes over the rest.
     if (!fitsField(semantics, value)) throw new H5pError('hvl:invalid-params', { path }, 400);
     const fields = semantics.fields ?? [];
     // WHY: H5P stores a group with one field as that field's value, not as an object.
     const single = fields.length === 1 ? fields[0] : undefined;
     if (semantics.type === 'group' && single) {
-      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentScanner.ts reads an object with a truthy key named like the group as the group itself.
+      // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts reads an object with a truthy key named like the group as the group itself.
       // SECURITY: the player never does, so such a value would be cleaned as one structure and shown as another.
       if (isObject(value) && value[semantics.name]) throw new H5pError('hvl:invalid-params', { path }, 400);
       await this.entry({ ...single, name: semantics.name }, container, key, path, depth);
