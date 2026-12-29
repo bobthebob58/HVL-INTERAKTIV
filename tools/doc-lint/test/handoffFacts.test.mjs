@@ -2,8 +2,9 @@
  * Tests that the figures the hand-off documents state agree with the files they come from (D-180, as reduced by
  * D-206): the README's requirement count; the hand-off index's decision, question and residual ranges and its count of
  * accessibility verdicts; the dates the audit exceptions end; and every file and folder the hand-off documents name.
- * Each rule is also shown to fail on a changed copy of a real document, and the rules the hand-off pages keep under
- * the writing rules for a first-time reader name the problem they find.
+ * Each rule is also shown to fail on a changed copy of a real document (./handoffExceptionDates.test.mjs shows the
+ * rule for the exceptions on its own), and the rules the hand-off pages keep under the writing rules for a first-time
+ * reader name the problem they find.
  *
  * Spec: NFR-004, DOC-016
  */
@@ -54,12 +55,12 @@ function exists(path) {
 }
 
 /** Every problem the rules find in the given documents. */
-function allProblems({ readme, index, brief }) {
+function allProblems({ readme, index, brief }, listed = exceptions) {
   return [
     ...requirementCountProblems(readme, requirementTotal(read('docs/TRACEABILITY.md'))),
     ...indexRangeProblems(index, highest),
-    ...exceptionDateProblems(index, exceptions).map((p) => `index: ${p}`),
-    ...exceptionDateProblems(brief, exceptions).map((p) => `brief: ${p}`),
+    ...exceptionDateProblems(index, listed).map((p) => `index: ${p}`),
+    ...exceptionDateProblems(brief, listed).map((p) => `brief: ${p}`),
   ];
 }
 
@@ -68,6 +69,10 @@ const real = () => ({
   index: read('docs/handoff/README.md'),
   brief: read('docs/handoff/meeting-brief.md'),
 });
+
+/** A made-up exception, because the real list may be empty, and a bullet that names it with its end date. */
+const MADE_UP = [{ package: 'made-up-package', expires: '2099-03-27' }];
+const BULLET = '\n- **2099-03-27**: the exception for `made-up-package` ends.\n';
 
 describe('[NFR-004] the hand-off documents state what their sources say', () => {
   it('[NFR-004] the README, the hand-off index and the meeting brief agree with their sources', () => {
@@ -90,8 +95,6 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     ['the index’s question range', 'index', /Q1–Q\d+/, 'Q1–Q3'],
     ['the index’s residual range', 'index', /R1–R\d+/, 'R1–R4'],
     ['the index’s verdict count', 'index', /\d+ verdicts/, '5 verdicts'],
-    ['an exception’s end date in the index', 'index', /2027-03-27/g, '2099-01-01'],
-    ['the index’s bullet for the image-size date', 'index', /\n- \*\*2027-03-27\*\*[^\n]*\n[^\n]*\n/, '\n'],
   ])('[NFR-004] a changed copy fails on %s', (_what, doc, pattern, replacement) => {
     // Arrange
     const docs = real();
@@ -116,20 +119,6 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
     expect(problems).toEqual([expect.stringContaining(`${path} does not exist`)]);
   });
 
-  it('[NFR-004] each exception is judged on its own: one that is named does not excuse another', () => {
-    // Arrange
-    const text =
-      '- **2027-03-27**: the exceptions for `first-package` end.\n- **2027-05-01**: a date alone.\n';
-    const list = [
-      { package: 'first-package', expires: '2027-03-27' },
-      { package: 'second-package', expires: '2027-05-01' },
-    ];
-    // Act
-    const problems = exceptionDateProblems(text, list);
-    // Assert
-    expect(problems).toEqual(['names no end date 2027-05-01 beside second-package']);
-  });
-
   it('[NFR-004] the requirement count adds every row of the summary, so a status added later counts too', () => {
     // Arrange
     const matrix = read('docs/TRACEABILITY.md');
@@ -143,25 +132,11 @@ describe('[NFR-004] the hand-off documents state what their sources say', () => 
 describe('[DOC-016] each rule the hand-off pages keep names its problem on a changed copy', () => {
   it.each([
     [
-      'the brief’s end date of an exception',
-      'brief',
-      /2027-03-27/g,
-      '2099-01-01',
-      'brief: names no end date 2027-03-27',
-    ],
-    [
       'the index’s question range, left out',
       'index',
       /Q1–Q\d+/g,
       'the questions',
       'names no range of open questions',
-    ],
-    [
-      'an end date moved away from its package',
-      'index',
-      /\*\*2027-03-27\*\*(?<rest>[^]*)$/,
-      '**The second date**$<rest>\n\nThe second date is 2027-03-27.\n',
-      'index: names no end date 2027-03-27 beside image-size',
     ],
   ])('[DOC-016] a changed copy names the problem with %s', (_what, doc, pattern, replacement, expected) => {
     // Arrange
@@ -172,4 +147,19 @@ describe('[DOC-016] each rule the hand-off pages keep names its problem on a cha
     // Assert
     expect(problems).toContainEqual(expect.stringContaining(expected));
   });
+
+  it.each(['index', 'brief'])(
+    '[DOC-016] an exception the %s does not name with its end date is a problem',
+    (doc) => {
+      // Arrange: both pages name the exception, then one of them gives another date
+      const docs = { ...real(), index: `${real().index}\n${BULLET}`, brief: `${real().brief}\n${BULLET}` };
+      const changed = { ...docs, [doc]: docs[doc].replaceAll('2099-03-27', '2099-01-01') };
+      const about = (pages) => allProblems(pages, MADE_UP).filter((p) => p.includes('made-up-package'));
+      // Act
+      const [named, problems] = [about(docs), about(changed)];
+      // Assert
+      expect(named).toEqual([]);
+      expect(problems).toEqual([`${doc}: names no end date 2099-03-27 beside made-up-package`]);
+    },
+  );
 });

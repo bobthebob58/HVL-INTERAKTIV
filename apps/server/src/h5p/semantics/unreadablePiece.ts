@@ -4,8 +4,8 @@
  * Why: a piece is stored as `{ library: "H5P.Name 1.2", params, subContentId, metadata }`, and the walk reads its
  *      `params` by that library's semantics. Without a name that can be read there are no semantics to read them
  *      by, so nothing in them can be fitted, cleaned or checked. H5P's editor writes no such piece with content;
- *      H5P's own server software sets one to nothing (`H5PContentValidator::validateLibrary`), and Lumi from
- *      version 11 refuses to save one whose `params` have content when it sits in a list of a field that is not
+ *      H5P's own server software sets one to nothing (`H5PContentValidator::validateLibrary`), and Lumi
+ *      refuses to save one whose `params` have content when it sits in a list of a field that is not
  *      optional (D-223).
  * Spec: SEC-008, H5P-002
  * Invariants:

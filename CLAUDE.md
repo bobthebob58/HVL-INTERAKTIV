@@ -3,14 +3,14 @@
 ## 1. CRITICAL INVARIANTS (NEVER VIOLATE)
 
 - **Runtime:** Node.js 24 LTS (ltijs 7 needs ≥ 24). TypeScript strict. Pin runtime dependencies exactly (no `^`).
-- **H5P engine:** `@lumieducation/h5p-server@10.0.4` behind our own Express 5 routes (no `h5p-express`, D-035). Set
+- **H5P engine:** `@lumieducation/h5p-server@11.0.23` behind our own Express 5 routes (no `h5p-express`, D-035). Set
   `coreApiVersion` to `{ major: 1, minor: 28 }`, Hub endpoints to `https://hub-api.h5p.org/v1/content-types/`
   and `https://hub-api.h5p.org/v1/sites`. Core from tag `1.28.0`; editor from the pinned commit in D-022.
   NEVER use `api.h5p.org` or track a moving H5P git branch.
 - **Exactly ten authorable types:** CoursePresentation, InteractiveVideo, QuestionSet, InteractiveBook,
   Column, DragText, MultiChoice, Blanks, ImageHotspots, BranchingScenario. NEVER offer `H5P.DragQuestion`,
   not even as sub-content. Dependencies stay installable.
-- **Security:** CVE-2025-7062 is UNPATCHED in h5p-server 10.0.4. Refuse every SVG on BOTH upload paths (D-155; H5P
+- **Security:** CVE-2025-7062 is UNPATCHED in h5p-server, version 11 included. Refuse every SVG on BOTH upload paths (D-155; H5P
   libraries keep their own `.svg` icons), sniff magic bytes, serve user files from a separate origin with
   `CSP: sandbox` + `nosniff`. Only `admin` holds `GeneralPermission.*` (library install/update). NEVER use
   `LaissezFairePermissionSystem`.
@@ -122,19 +122,24 @@ Operational rules:
 
 ## 5. KNOWN TRAPS (verified 2026-10-16; details in docs/DECISIONS.md)
 
-- Lumi h5p-server's DEFAULTS are Core 1.27 and `api.h5p.org`. Always build the config via `H5pConfigFactory`.
-- There is no h5p-server 10.1.0. Do not "upgrade" to it. Fixing CVE-2025-7062 is our job (D-003).
-- h5p-server 11 exists (since December 2026). The upgrade is chosen and taken in planned steps; the monthly update
-  still HOLDS the package. It does not remove CVE-2025-7062, it breaks our cache client, and the server does not
-  start on it until the `en` values in `content/h5p-tekstar` match its English texts. Take it only through planned
-  full-gate steps, and no release younger than seven days (D-219 and its amendment, D-223). In place for it: the
-  Redis client (`redis` 6, D-221); our own lock around a library install (`RedisLeaseLock`, D-222; Lumi's lock
-  package is gone); a ClamAV client that answers under both names Lumi asks by (`isInfected` in 10.0.4, `scanFile`
-  in 11) and the emptying of a piece that names no content type, which version 11 refuses to save when its
-  `params` have content and it sits in a list of a field that is not optional (D-223). The
-  weekly facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
-- 10.0.4 vs the new Hub: `local_id` must be ≤ 15 chars (`getLocalIdOverride`), `/v1/sites` returns a non-200 2xx
-  (pre-set `uuid`), and Core 1.28 theme CSS is missing from the asset lists (inject it). See spec 01 §1.
+- Lumi h5p-server's defaults for Core and the Hub are the ones we use (Core 1.28, `hub-api.h5p.org`); its file lists,
+  sizes and lifetimes are not. Always build the config via `H5pConfigFactory`, which also resets stored settings.
+- No h5p-server release fixes CVE-2025-7062, so never drop one of our protections because of an update: that defence
+  is our job (D-003).
+- The monthly update HOLDS `h5p-server` and `h5p-clamav-scanner` (D-232). Move both to the same version, in a planned
+  full-gate step that reads the release first; no release younger than seven days. Lumi publishes almost daily.
+  `apps/server/test/h5p/upstream/` pins the Lumi code we rely on; a failure there asks a person to read, not to edit
+  the number. `cache-manager`, `keyv` and `cacheable` are our own pins and must fit Lumi's.
+- Lumi's `playerAssetList.json` and `editorAssetList.json` hold every style of Core 1.28, and Lumi removes no
+  duplicate: never add a core style in `h5pAssets.ts`. The editor list still lacks two core scripts, which we add.
+- Lumi checks a file's first bytes before our `FileTypeSniffer` and would refuse ordinary text files; `lumiContentCheck.ts`
+  sets that one answer aside for text extensions only (D-232). Lumi hands a title to the player with `"` as `&quot;`;
+  `titleQuotes.ts` shows ” instead. A save refuses a piece without a content type in a list when it has content, so
+  we empty such a piece first (D-223).
+- A package whose libraries need one that is neither in it nor installed is refused (`validateLibraryDependencies`).
+- The weekly facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
+- The new Hub takes a `local_id` of at most 15 characters. We send our own (`getLocalIdOverride`), and a pre-set
+  `uuid` saves the registration call. See spec 01 §1.
 - Library installation is `GeneralPermission.*`, not `ContentPermission.*` (D-004).
 - Most ltijs examples online are v5 (`lti.setup`, `ltiaas`, `lti.redirect`). Use the v7 API (D-005):
   `new Provider(...)`, `onResourceLink`, `onDeepLinking`, `context.redirect`,

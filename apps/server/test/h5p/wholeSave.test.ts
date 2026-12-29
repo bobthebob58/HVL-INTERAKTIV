@@ -41,6 +41,7 @@ const editorThatNotes = (fails: readonly string[] = []) => {
         if (stream.refusal) throw stream.refusal;
       },
       contentFileExists: noting('look', true),
+      getContentFileStats: noting('facts'),
       getContentFileStream: noting('open'),
       deleteContentFile: noting('delete unused'),
     },

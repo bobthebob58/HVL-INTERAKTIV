@@ -4,7 +4,7 @@
  *
  * Why: the H5P Hub is unreachable from the build environment, but public GitHub repositories are reachable
  *      through git. Real content types let the theme, feedback and accessibility be tested on real markup,
- *      which settles whether h5p-server 10.0.4 works with Core 1.28 and real content types (risk R-01, D-047,
+ *      which settles whether the pinned h5p-server works with Core 1.28 and real content types (risk R-01, D-047,
  *      D-078). `--resolve` re-pins the manifest; its diff is reviewed like any code change.
  * Spec: H5P-003, UD-011
  * Invariants:

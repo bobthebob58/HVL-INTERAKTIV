@@ -77,9 +77,9 @@
     "step": 6
   },
   "docs/specs/01-h5p-core128.md": {
-    "date": 40,
+    "date": 39,
     "owner": 2,
-    "session": 58,
+    "session": 57,
     "step": 3
   },
   "docs/specs/02-auth-feide-lti13.md": {
@@ -104,7 +104,7 @@
     "step": 2
   },
   "docs/upstream/README.md": {
-    "date": 7,
+    "date": 6,
     "owner": 1,
     "step": 1
   },

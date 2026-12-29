@@ -27,6 +27,9 @@ export interface SyntheticLibrary {
   runnable?: boolean;
   semantics?: unknown[];
   preloadedDependencies?: LibraryRef[];
+  /** Written only when given, like `dynamicDependencies`. */
+  editorDependencies?: LibraryRef[];
+  dynamicDependencies?: LibraryRef[];
   /** Language files by language code, e.g. `{ nb: { semantics: [...] } }`. */
   languages?: Record<string, unknown>;
   /** Extra files by path inside the library folder, e.g. `{ 'js/main.js': '…' }`. */
@@ -57,6 +60,8 @@ export function libraryJson(lib: SyntheticLibrary): Record<string, unknown> {
     coreApi: { majorVersion: 1, minorVersion: 28 },
     preloadedJs: [{ path: 'js/main.js' }],
     preloadedDependencies: lib.preloadedDependencies ?? [],
+    ...(lib.editorDependencies ? { editorDependencies: lib.editorDependencies } : {}),
+    ...(lib.dynamicDependencies ? { dynamicDependencies: lib.dynamicDependencies } : {}),
     embedTypes: ['iframe'],
   };
 }

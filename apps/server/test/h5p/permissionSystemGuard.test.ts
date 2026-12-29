@@ -24,6 +24,17 @@ describe('permissionSystemGuard', () => {
     expect(counts.player).toBeGreaterThanOrEqual(2);
   });
 
+  it('[H5P-006] the editor itself holds HVL’s permission system, and is refused with another one', async () => {
+    // Arrange: Lumi asks the editor's own field before it installs a library, and fills it with allow-all by default
+    const { editor, player, permissions } = await engineTestbed();
+    // Act and assert
+    expect(editor.permissionSystem).toBe(permissions);
+    (editor as unknown as { permissionSystem: unknown }).permissionSystem = new RulePermissions();
+    expect(() => assertPermissionSystem({ editor, player }, permissions)).toThrow(
+      /H5P component editor does not/,
+    );
+  });
+
   it('[H5P-006] refuses an editor or player built without HVL’s permission system (Lumi’s allow-all default)', async () => {
     // Arrange: an editor and a player built with Lumi's defaults
     const { config, storages, permissions } = await engineTestbed();

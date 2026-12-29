@@ -108,8 +108,20 @@ describe('[SEC-003] the libraries a package brings along', () => {
     });
   });
 
+  it.each([252, 255])(
+    '[SEC-003] a library name of %i characters, too long for a folder with its version, is refused, not a server fault',
+    async (length) => {
+      const library = { ...GHOST, machineName: 'L'.repeat(length) };
+      const refusal = assertPackageLibrariesInstalled(manifest([library]), manager());
+      await expect(refusal).rejects.toMatchObject({
+        errorId: 'hvl:package-libraries-not-installed',
+        httpStatusCode: 403,
+      });
+    },
+  );
+
   it('[SEC-003] Lumi’s own check of what a package needs compares by major and minor version too', async () => {
-    // Arrange: an h5p.json may state a patch version; Lumi then compares it
+    // Arrange: an h5p.json may state a patch version; Lumi sets it aside, as our own call does
     const lumi = manager();
     const needed = [{ ...MC, patchVersion: 9 }, GHOST];
     const before = await lumi.getNotInstalledLibraries(needed);
@@ -117,7 +129,7 @@ describe('[SEC-003] the libraries a package brings along', () => {
     compareRequiredLibrariesByMinor(lumi);
     const after = await lumi.getNotInstalledLibraries(needed);
     // Assert
-    expect(before.map((library) => library.machineName)).toEqual(['H5P.MultiChoice', 'H5P.Ghost']);
+    expect(before.map((library) => library.machineName)).toEqual(['H5P.Ghost']);
     expect(after).toEqual([{ machineName: 'H5P.Ghost', majorVersion: 1, minorVersion: 0 }]);
   });
 

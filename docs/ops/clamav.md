@@ -11,7 +11,7 @@
 
 When `CLAMAV_HOST` is set, every file an author uploads is sent to clamd, the ClamAV daemon, before it is stored:
 files uploaded in the H5P editor and the content files of an imported `.h5p` package. The server uses Lumi's
-`@lumieducation/h5p-clamav-scanner` 10.0.4 with its own wrapper, which **fails closed**: a file is stored only when
+`@lumieducation/h5p-clamav-scanner` 11.0.23 with its own wrapper, which **fails closed**: a file is stored only when
 clamd answers "clean", and only while the server has proven that clamd reports the files it cannot scan in full
 ([the settings probe](#the-settings-probe)). The author sees one of two messages in Nynorsk, Bokmål or English:
 

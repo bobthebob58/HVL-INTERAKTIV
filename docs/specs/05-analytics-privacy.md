@@ -275,7 +275,7 @@ retained academic years, then exports (JSON) or deletes that learner's data. Eve
   host, with no web page or HTTP route, that HVL operations run on the instruction of HVL's data protection officer,
   naming an HVL admin as the operator. The identifiers come on standard input, never in the arguments; the CLI derives
   the `learnerKey` for every year in `PSEUDONYM_SECRETS` and the identity hash under every identity key; `erase` is a
-  dry run unless it is given `--confirm`; learner H5P state is deleted through our own storage, because Lumi 10.0.4's
+  dry run unless it is given `--confirm`; learner H5P state is deleted through our own storage, because Lumi's
   `deleteAllContentUserDataByUser` deletes the acting user's state. The audit target is a random request ID. The export
   also lists the person's portal login events (`AuthAuditEvent`), which the erasure keeps for their 2 years; a staff
   member's own data and Canvas's own data are outside the tool (Q6). Runbook: `docs/ops/data-subject-requests.md`.

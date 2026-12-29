@@ -2,7 +2,7 @@
  * duplicateFilesPasteSource — the paste-source rewrite a duplicate needs, and readers for what an activity and its
  * storage hold, for the PROD-007 duplicate probe.
  *
- * Why: Lumi 10.0.4 copies another activity's file into the activity being saved only when the file's `path` in the
+ * Why: Lumi copies another activity's file into the activity being saved only when the file's `path` in the
  *      saved parameters has the form `../<sourceId>/<file>` (ContentStorer.copyFilesFromPasteSource). The probe
  *      rewrites a source's parameters to that form the way the future ContentDuplicator must (D-092): with Lumi's own
  *      ContentFileScanner, so it finds exactly the references Lumi copies, nested sub-content included.

@@ -1,5 +1,6 @@
 /**
- * Pins upstream behaviour of Lumi's player template: the integration JSON is not script-safe (D-040).
+ * Pins upstream behaviour of Lumi's player template: the integration JSON is script-safe since version 11,
+ * and still holds the user's identity in an inline script, so the service builds its own page (D-040, D-070).
  *
  * Spec: SEC-008
  */
@@ -12,7 +13,7 @@ const { default: renderPlayer } = createRequire(import.meta.url)(
 ) as typeof import('@lumieducation/h5p-server/build/src/renderers/player.js');
 
 describe('[SEC-008] upstream: Lumi player template', () => {
-  it('upstream pin: lets "</script>" in a title end the integration script early', () => {
+  it('[SEC-008] upstream pin: "</script>" in a title does not end the integration script', () => {
     // Arrange: a player model whose content title closes the script element
     const title = '</script><script>alert(1)</script>';
     const model = {
@@ -21,10 +22,12 @@ describe('[SEC-008] upstream: Lumi player template', () => {
       scripts: [],
       integration: { contents: { 'cid-1': { metadata: { title } } } },
     } as unknown as IPlayerModel;
-    // Act and assert: the title reaches the page unescaped
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/renderers/player.ts embeds JSON.stringify(integration),
-    // which leaves "<" unescaped, so this markup would run for every learner. Our template (D-040) escapes it.
-    // When this fails after a Lumi upgrade, Lumi escapes the JSON; our template stays (it also blanks the user).
-    expect(renderPlayer(model)).toContain(title);
+    // Act
+    const page = renderPlayer(model);
+    // Assert
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/helpers/serializeForInlineScript.ts
+    // replaces "<" alone. Our template stays: it needs no inline script and blanks the user.
+    expect(page).not.toContain(title);
+    expect(page).toContain('\\u003c/script>');
   });
 });

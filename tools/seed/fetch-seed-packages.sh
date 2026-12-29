@@ -12,8 +12,8 @@
 #        docs/reference/README.md row 6.
 # Request shape (evidence in docs/reference/h5p-core-1.28-seed-packages/README.md):
 #        GET https://hub-api.h5p.org/v1/content-types/<machineName>
-#        No body and no site UUID. This is what @lumieducation/h5p-server 10.0.4
-#        (ContentTypeInformationRepository.js:105) and the official PHP
+#        No body and no site UUID. This is what @lumieducation/h5p-server
+#        (ContentTypeInformationRepository.js:107) and the official PHP
 #        editor (h5peditor-ajax.class.php:307 + :415, passing data=NULL, which
 #        the H5P WordPress plugin sends as GET) both do.
 # Tests: run with --dry-run (no network); there is no automated test.

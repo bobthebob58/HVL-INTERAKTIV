@@ -1,14 +1,13 @@
 /**
  * HvlH5PEditor — Lumi's H5PEditor with HVL's rules where Lumi has no hook for them.
  *
- * Why: several rules must hold on every path into the editor, and Lumi 10.0.4 offers no extension point for
+ * Why: several rules must hold on every path into the editor, and Lumi offers no extension point for
  *      them: only the ten types are creatable (`H5P-002`); a save checks the permission before it touches
  *      learner state, which only a structural edit resets, after the author's confirmation when others have
  *      some (D-038 as amended by D-093; Lumi deletes invalidated state first); sub-content is checked (D-039);
  *      file paths that copy from another activity or that the storage would refuse are refused before Lumi
  *      writes anything (D-092); an author's package import never installs or swaps code (`SEC-003`); library
- *      changes are audited and never come from the Hub (`H5P-011`, D-041); and the download path asks our
- *      permission system (Lumi builds its exporter without one).
+ *      changes are audited and never come from the Hub (`H5P-011`, D-041); a download opens one file at a time.
  * Spec: H5P-002, H5P-006, H5P-011, SEC-003, SEC-005, SEC-008, PROD-007, PROD-013
  * Invariants:
  *   - The content-type list holds only installed members of the ten (all four Lumi paths that return it).
@@ -20,12 +19,12 @@
  *     raises the version.
  *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
  *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
- *     and content its semantics can read (400, D-124); admins: the build-secret scan (400), the audit; then Lumi's.
+ *     and content its semantics can read (400, D-124); admins: listed libraries, build secrets, audit; then Lumi's.
  *   - Hub install and Content Hub download are refused for everyone.
  * Collaborators: ./HvlTop10ContentTypeFilter.ts, ./editorSaveSteps.ts, ./permissionCheckedExporter.ts,
  *   ./libraries/*, ../security/zipEntryGuard.ts; built only by ./H5pEditorFactory.ts.
  * Tests: apps/server/test/h5p/HvlH5PEditor*.test.ts, apps/server/test/h5p/savedFilePathGuard.int.test.ts,
- *   apps/server/test/h5p/libraries/librarySecretImport.int.test.ts (the build-secret scan of an admin's import),
+ *   apps/server/test/h5p/libraries/librarySecretImport.int.test.ts, apps/server/test/http/packageImport*.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts
  */
 import {
@@ -49,7 +48,7 @@ import type { LibraryAuditSink } from './libraries/LibraryAuditSink.js';
 import { disconnectFromHub } from './offlineContentTypeCache.js';
 import { assertReadableContent } from './libraries/packageContentCheck.js';
 import { assertContentFileTypes } from './libraries/packageContentFileTypes.js';
-import { assertPackageLibrariesInstalled } from './libraries/packageLibraryCheck.js';
+import { assertListedLibraries, assertPackageLibrariesInstalled } from './libraries/packageLibraryCheck.js';
 import { assertImportableMain } from './libraries/packageMainLibrary.js';
 import { readPackageManifest } from './libraries/packageManifest.js';
 import { assertNoLibrarySecrets } from './libraries/packageSecretScan.js';
@@ -155,7 +154,7 @@ export class HvlH5PEditor extends H5PEditor {
     user?: IUser,
     options?: { onlyInstallLibraries?: boolean },
   ): Promise<UploadResult> {
-    // SECURITY: the library-only mode skips every permission check in Lumi; the seed command has its own path.
+    // SECURITY: without a user, Lumi's library-only mode checks no permission; the seed command has its own path.
     if (typeof dataOrPath !== 'string' || options?.onlyInstallLibraries || !user) {
       throw new H5pError('hvl:package-import-refused', {}, 400);
     }
@@ -173,6 +172,7 @@ export class HvlH5PEditor extends H5PEditor {
       await assertReadableContent(manifest, this.libraryManager);
       return super.uploadPackage(dataOrPath, user);
     }
+    await assertListedLibraries(manifest, this.libraryManager); // before Lumi installs anything (SEC-005)
     await assertNoLibrarySecrets(dataOrPath); // SECURITY: before any audit row or install (D-110)
     const change = {
       source: 'upload',

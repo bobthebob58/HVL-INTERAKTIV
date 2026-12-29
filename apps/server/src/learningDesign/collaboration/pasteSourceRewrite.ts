@@ -1,7 +1,7 @@
 /**
  * pasteSourceRewrite — prepares a copy's parameters so that saving them makes Lumi copy the source's files.
  *
- * Why: Lumi 10.0.4 copies another activity's file into the activity being saved only when the file's path has the
+ * Why: Lumi copies another activity's file into the activity being saved only when the file's path has the
  *      paste-source form `../<sourceId>/<file>` (D-092). The duplicator therefore rewrites the source's file
  *      references to that form before it saves the copy, finding them with Lumi's own ContentFileScanner so that it
  *      rewrites exactly the references Lumi will copy, nested sub-content included.

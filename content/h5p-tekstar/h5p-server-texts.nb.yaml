@@ -1,8 +1,9 @@
 # content/h5p-tekstar/h5p-server-texts.nb.yaml: HVL’s Bokmål texts for the H5P server library we use (Lumi), laid over
-# its own nb files, which leave about a hundred core words English (H5P-008, D-170): the licence and metadata forms
-# (copyright-semantics, metadata-semantics), the player’s and editor’s core words (client), and the names of the
-# content types and pieces (titles, by machine name). Only texts the server library leaves English are here, and the
-# title of the forms’ example (its Bokmål says «Gioconda»), so that the example is one work (D-193).
+# its own nb files (H5P-008, D-170): the licence and metadata forms (copyright-semantics, metadata-semantics), the
+# player’s and editor’s core words (client), and the names of the content types and pieces (titles, by machine name).
+# The library has Bokmål of its own for nearly all of its words; a text here is shown in place of the library’s, and
+# a text that is not here is the library’s own. The forms’ example is «Skrik» by Edvard Munch throughout, so that it
+# is one work (D-193).
 #
 # DRAFT, not reviewed by HVL’s language advisers or ALU (open questions Q2 and Q17).
 # How to edit: content/h5p-tekstar/README.md. Each entry gives `en`, the server library’s or content type’s English
@@ -39,6 +40,12 @@ copyright-semantics:
   CC0-1-0-universal:
     en: 'CC0 1.0 Universal'
     nb: 'CC0 1.0 Universell'
+  30-unported:
+    en: '3.0 Unported'
+    nb: '3.0 Ikke tilpasset'
+  general-public-license:
+    en: 'General Public License'
+    nb: 'General Public License'
 metadata-semantics:
   title-placeholder:
     en: 'La Gioconda'
@@ -76,6 +83,12 @@ metadata-semantics:
   a11y-title:
     en: 'Assistive Technologies label'
     nb: 'Navn for hjelpemiddelteknologi'
+  30-unported:
+    en: '3.0 Unported'
+    nb: '3.0 Ikke tilpasset'
+  source-placeholder:
+    en: 'https://'
+    nb: 'https://'
 client:
   licenseCCBYSA:
     en: 'Attribution-ShareAlike'
@@ -231,10 +244,10 @@ client:
     en: 'Submitted!'
     nb: 'Sendt inn!'
   isNowSubmitted:
-    en: 'Is now submitted to H5P Hub'
+    en: 'Has now been submitted to the H5P Hub'
     nb: 'Er nå sendt inn til H5P Hub'
   changeHasBeenSubmitted:
-    en: 'A change has been submited for'
+    en: 'A change has been submitted for'
     nb: 'En endring er sendt inn for'
   contentAvailable:
     en: 'Your content will normally be available in the Hub within one business day.'
@@ -288,7 +301,7 @@ client:
     en: 'You have successfully registered an account on the H5P Hub'
     nb: 'Du har registrert en konto på H5P Hub'
   successfullyRegistredDescription:
-    en: 'You account details can be changed'
+    en: 'Your account details can be changed'
     nb: 'Kontoopplysningene dine kan endres'
   successfullyUpdated:
     en: 'Your H5P Hub account settings have successfully been changed'
@@ -342,19 +355,19 @@ client:
     en: 'The target audience of this content. Possible input formats separated by commas: "1,34-45,-50,59-".'
     nb: 'Målgruppen for innholdet. Mulige formater, adskilt med komma: «1,34-45,-50,59-».'
   invalidAge:
-    en: 'Invalid input format for Typical age. Possible input formats separated by commas: "1, 34-45, -50, -59-".'
-    nb: 'Ugyldig format for vanlig alder. Mulige formater, adskilt med komma: «1, 34-45, -50, -59-».'
+    en: 'Invalid input format for Typical age. Possible input formats separated by commas: "1, 34-45, -50, 59-".'
+    nb: 'Ugyldig format for vanlig alder. Mulige formater, adskilt med komma: «1, 34-45, -50, 59-».'
   contactPersonDescription:
-    en: 'H5P will reach out to the contact person in case there are any issues with the content shared by the publisher. The contact person"s name or other information will not be published or shared with third parties'
+    en: "H5P will reach out to the contact person in case there are any issues with the content shared by the publisher. The contact person's name or other information will not be published or shared with third parties"
     nb: 'H5P kontakter kontaktpersonen hvis det er problemer med innholdet utgiveren har delt. Navnet og andre opplysninger om kontaktpersonen blir ikke publisert eller delt med andre'
   emailAddressDescription:
     en: 'The email address will be used by H5P to reach out to the publisher in case of any issues with the content or in case the publisher needs to recover their account. It will not be published or shared with any third parties'
     nb: 'H5P bruker e-postadressen til å kontakte utgiveren hvis det er problemer med innholdet, eller hvis utgiveren trenger å få tilbake kontoen sin. Den blir ikke publisert eller delt med andre'
   copyrightWarning:
-    en: 'Copyrighted material cannot be shared in the H5P Content Hub. If the content is licensed with a OER friendly license like Creative Commons, please choose the appropriate license. If not this content cannot be shared.'
+    en: 'Copyrighted material cannot be shared in the H5P Content Hub. If the content is licensed with an OER-friendly license like Creative Commons, please choose the appropriate license. If not this content cannot be shared.'
     nb: 'Innhold med opphavsrett kan ikke deles i H5P Content Hub. Har innholdet en åpen lisens, som Creative Commons, velg den. Ellers kan innholdet ikke deles.'
   keywordsExits:
-    en: 'Keywords already exists!'
+    en: 'Keywords already exist!'
     nb: 'Nøkkelordene finnes allerede!'
   someKeywordsExits:
     en: 'Some of these keywords already exist'
@@ -380,6 +393,12 @@ client:
   cancelCrop:
     en: 'Cancel Crop'
     nb: 'Avbryt beskjæringen'
+  licenseCC30:
+    en: '3.0 Unported'
+    nb: '3.0 Ikke tilpasset'
+  licenseGPL:
+    en: 'General Public License'
+    nb: 'General Public License'
 titles:
   H5P.CoursePresentation:
     en: 'Course Presentation'

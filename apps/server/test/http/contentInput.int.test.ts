@@ -1,7 +1,7 @@
 /**
  * Integration tests that malformed author and learner input is refused as the client's error (4xx), never
  * answered with a server fault: text PostgreSQL cannot store, nesting Lumi's recursive walks cannot follow,
- * values whose JSON type Lumi's scanners cannot read, and a sub-content name that cannot be printed.
+ * values whose JSON type does not fit their field, and a sub-content name that cannot be printed.
  *
  * Spec: PROD-012, H5P-004, SEC-005
  */
@@ -94,7 +94,7 @@ describeWithServices('Malformed content input over HTTP', () => {
   });
 
   it('[PROD-012] a value whose JSON type does not fit its field is a 400, not a crash', async () => {
-    // Arrange: each crashed one of Lumi's scanners with a TypeError before.
+    // Arrange: none has the type of its field; Lumi throws a TypeError on some and refuses or passes over others.
     const cases: [object, string][] = [
       [{ question: ['x'] }, '$.question'],
       [{ question: true }, '$.question'],

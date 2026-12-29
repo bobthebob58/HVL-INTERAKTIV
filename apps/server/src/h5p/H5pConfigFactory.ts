@@ -2,15 +2,16 @@
  * H5pConfigFactory — builds the H5P engine configuration: Core API 1.28, the new Hub, our size limits
  * and our file allowlist.
  *
- * Why: h5p-server 10.0.4 defaults to Core 1.27 and the retired `api.h5p.org` Hub, and it loads stored
- *      settings over its defaults. Building the config here, and re-applying the enforced values after
- *      loading, means no stored or default value can bring the old Hub or looser limits back.
+ * Why: h5p-server loads stored settings over its defaults, and its default file lists and sizes are not the ones the
+ *      service allows. Building the config here, and re-applying the enforced values after loading, means no stored
+ *      or default value can bring the old Hub or looser limits back.
  * Spec: H5P-001, SEC-005, SEC-002
  * Invariants:
  *   - `coreApiVersion` is 1.28; both Hub endpoints are on hub-api.h5p.org (F1/F2 workarounds below).
  *   - `maxFileSize` 50 MB, `maxTotalSize` 200 MB, narrowed `contentWhitelist` (SEC-002 list).
  *   - An upload that is not saved yet is kept for as long as a login lasts at most, not Lumi's two hours (D-230).
  *   - `libraryWhitelist` adds web fonts for library folders only; content files never accept fonts or scripts.
+ *   - A package is refused when a library in it needs one that is neither in the package nor installed.
  *   - Usage statistics and the H5P Content Hub (sharing to h5p.com) are off: no learner or author data
  *     leaves HVL without a decision. Finished data is off and state is saved every 5 s (D-037).
  *   - A library install may hold its lock for ten minutes, not Lumi's ten seconds, and waits 20 seconds for a lock
@@ -78,9 +79,9 @@ export interface H5pConfigOptions {
  * @param seed - A stable installation value, e.g. the site UUID.
  * @returns 15 lowercase hex characters.
  *
- * UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/commit/fcc7063 fixes this in Lumi 11, which the
- *   service does not run (D-219; docs/reference/h5p-core-1.28-seed-packages/README.md §4). Remove the override
- *   when the pinned release has it.
+ * UPSTREAM: since https://github.com/Lumieducation/H5P-Nodejs-library/commit/fcc7063 the installed h5p-server cuts
+ *   its own ID to this length and refuses a longer one (docs/reference/h5p-core-1.28-seed-packages/README.md §4). This
+ *   one keeps the ID tied to the installation; Lumi's own comes from the machine (`node-machine-id`).
  */
 export function localIdFor(seed: string): string {
   return createHash('sha256').update(seed).digest('hex').slice(0, LOCAL_ID_MAX_LENGTH);
@@ -126,6 +127,9 @@ export function applyEnforcedSettings(config: H5PConfig, options: H5pConfigOptio
   // SECURITY: fonts and scripts are accepted only inside library folders, which only admins install (D-004).
   //           Content files keep the narrowed SEC-002 list, because Lumi checks `content/` against it alone.
   config.libraryWhitelist = LIBRARY_WHITELIST;
+  // SECURITY: a package whose library needs one that is neither in it nor installed is refused before anything is
+  // installed, whatever Lumi's own default becomes.
+  config.validateLibraryDependencies = true;
   config.platformName = 'HVL Interaktiv';
   config.platformVersion = options.platformVersion;
   // PRIVACY: no usage statistics to H5P Group, and no publishing to the public Content Hub (DATA-011).
@@ -140,7 +144,7 @@ export function applyEnforcedSettings(config: H5PConfig, options: H5pConfigOptio
   config.installLibraryLockMaxOccupationTime = INSTALL_LOCK_MAX_HOLD_MS;
   config.installLibraryLockTimeout = INSTALL_LOCK_WAIT_MS;
   // UPSTREAM: finding F2, https://github.com/h5p/h5p-wordpress-plugin/commit/79235d0 — a known UUID skips registration.
-  // Keep until a pinned h5p-server release accepts the Hub's non-200 2xx registration answer (spec 01 §1).
+  // The installed h5p-server also registers on a 2xx answer other than 200; a known UUID saves the call (spec 01 §1).
   if (options.siteUuid) config.uuid = options.siteUuid;
 }
 

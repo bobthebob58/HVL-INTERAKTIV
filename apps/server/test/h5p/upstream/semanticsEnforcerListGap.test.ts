@@ -41,7 +41,7 @@ describe('[SEC-008] upstream: Lumi skips list items when enforcing semantics', (
   it('upstream pin: sanitises a plain text field but leaves text that is a list item untouched', async () => {
     const params = await enforce({ title: XSS, questions: [XSS], items: [] });
     expect(params.title).not.toContain('onerror');
-    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentScanner.ts passes the array as parentParams for list
+    // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentScanner.ts passes the array as parentParams for list
     // items, so the sanitised text is written to a property of the array, not to the item. D-039 closes this.
     // When this fails after a Lumi upgrade, the gap is fixed upstream; SubContentPolicy keeps its own walk.
     const questions = params.questions as string[] & { question?: string };

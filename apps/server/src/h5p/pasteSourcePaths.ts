@@ -1,8 +1,8 @@
 /**
  * pasteSourcePaths — reads and writes Lumi's paste-source file paths `../<contentId>/<file>`.
  *
- * Why: when a saved activity refers to a file as `../<sourceId>/<file>`, Lumi 10.0.4 copies that file from the
- *      other activity into the one being saved (ContentStorer.copyFilesFromPasteSource). H5P's copy and paste in the
+ * Why: when a saved activity refers to a file as `../<sourceId>/<file>`, Lumi copies that file from the other
+ *      activity into the one being saved (ContentStorer.copyFilesFromPasteSource). H5P's copy and paste in the
  *      editor produces such paths, and the duplicator writes them on purpose (D-092). Both the editor's guard and
  *      the duplicator must recognise exactly the paths Lumi recognises, so the pattern lives here once.
  * Spec: PROD-007, SEC-008
@@ -14,12 +14,11 @@
  * Tests: apps/server/test/h5p/pasteSourcePaths.test.ts
  */
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentStorer.ts
-// (copyFilesFromPasteSource) holds these two patterns. They must change when Lumi's do: a narrower Lumi pattern fails
-// apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts and the ContentDuplicator tests, but a
-// wider one fails nothing (the duplicator would only copy some names itself that Lumi could copy), so compare by hand.
-const LUMI_PASTE_SOURCE = /^\.\.\/(content\/)?([\w\-._]+)\/([\w\-./_]+)$/;
-const LUMI_FILE_NAME = /^[\w\-./_]+$/;
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
+// (pastedFilePattern) holds the first pattern, and the second is its last part. They must be the same as Lumi's: the
+// test of this file reads Lumi's pattern and fails when the two differ.
+const LUMI_PASTE_SOURCE = /^\.\.\/(content\/)?([\w\-._]+)\/([\w\-./!()@]+)$/;
+const LUMI_FILE_NAME = /^[\w\-./!()@]+$/;
 
 /** A file of another activity, as a paste-source path names it. */
 export interface PasteSource {
@@ -52,6 +51,6 @@ export const pasteSourcePath = (sourceId: string, file: string): string => `../$
 /**
  * Tells whether Lumi would copy a file of this name from a paste source.
  * @param file - A stored file name.
- * @returns True when the name fits Lumi's pattern (ASCII letters, digits, `_`, `-`, `.` and `/` only).
+ * @returns True when the name fits Lumi's pattern (ASCII letters, digits and `_ - . / ! ( ) @` only).
  */
 export const fitsLumiFilePattern = (file: string): boolean => LUMI_FILE_NAME.test(file);

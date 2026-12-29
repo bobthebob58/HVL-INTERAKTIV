@@ -2,13 +2,13 @@
  * binaryFormats — the magic-byte detections each binary content extension accepts.
  *
  * Why: an author's file must be what its extension says (SEC-002). The extension decides how the file is served
- *      (./../ContentFileHeaders.ts) and whether H5P runs `image-size` on it (D-030), so a file whose bytes say
+ *      (./../ContentFileHeaders.ts) and whether H5P measures it as a picture (D-030), so a file whose bytes say
  *      ICNS, HEIF, JXL, TIFF, BMP or HTML must never pass as a `.png`.
  * Spec: SEC-002
  * Invariants:
  *   - A binary extension passes only when file-type 22 detects one of the listed types; no detection fails.
- *   - Image extensions accept only PNG/APNG, JPEG, GIF and WebP, so `image-size` never parses its vulnerable
- *     formats (D-030).
+ *   - Image extensions accept only PNG/APNG, JPEG, GIF and WebP, so H5P's measuring of a picture
+ *     (`probe-image-size`) reads no other format (D-030).
  *   - The map is the single list of binary extensions; text extensions live in ./textFormats.ts.
  * Collaborators: ../FileTypeSniffer.ts (calls it with file-type's result), ./imagePolyglots.ts.
  * Tests: apps/server/test/security/FileTypeSniffer.test.ts

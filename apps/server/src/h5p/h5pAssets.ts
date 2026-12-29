@@ -1,15 +1,15 @@
 /**
- * h5pAssets — the files the player and the editor add to Lumi's lists: the H5P Core 1.28 files that h5p-server
- * 10.0.4 leaves out, the one editor script H5P would load in a way our page policy refuses, and HVL's theme for H5P
- * (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor message
- * boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
- * Why: Lumi 10.0.4's asset lists were written for Core 1.27. Core 1.28 adds the theme ("Daylight") styles and
- *      fonts (F3 in spec 01 §1). The editor list also lacks the tooltip and table styles and two core scripts
- *      that the player list has. Without them content types render unstyled or call a missing H5P.Tooltip. The
- *      editor's picture tool loads its script (`libs/cropper.js`) on demand as inline script, which no H5P page of
- *      ours allows (D-070), so that file is one of the editor frame's scripts from the start (D-153). HVL's theme
- *      must reach every document H5P renders in (UD-011): files in Lumi's `customization.global` lists go into the
- *      player page, into `H5PIntegration.core`, which H5P Core copies into the iframes it writes for iframe content
+ * h5pAssets — the files the player and the editor add to Lumi's lists: the two H5P Core 1.28 scripts that
+ * h5p-server's editor list leaves out, the one editor script H5P would load in a way our page policy refuses, and
+ * HVL's theme for H5P (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor
+ * message boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
+ * Why: Lumi 11.0.23 lists every core style, but its editor list lacks two core scripts that the player list has;
+ *      without them a content type calls a missing H5P.Tooltip. Lumi joins our lists to its own and removes no
+ *      duplicate, so a file Lumi lists is never named here. The editor's picture tool loads its script
+ *      (`libs/cropper.js`) on demand as inline script, which no H5P page of ours allows (D-070), so that file is one
+ *      of the editor frame's scripts from the start (D-153). HVL's theme must reach every document H5P renders in
+ *      (UD-011): files in Lumi's `customization.global` lists go into the player page, into
+ *      `H5PIntegration.core`, which H5P Core copies into the iframes it writes for iframe content
  *      (`H5P.getHeadTags`), and into `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme
  *      is added here too, after the core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The markup
@@ -42,23 +42,9 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import type { IUrlGenerator } from '@lumieducation/h5p-server';
 
-// UPSTREAM: Lumi 11 lists these, and the service runs 10.0.4 (D-219); see https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/playerAssetList.json
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/editorAssetList.json
 // Remove when a pinned h5p-server release lists these files; the first test in H5pFactories.test.ts then fails.
-/** Core 1.28 styles missing from Lumi 10.0.4's player list. */
-export const PLAYER_MISSING_CORE_STYLES: readonly string[] = [
-  'styles/h5p-fonts.css',
-  'styles/h5p-theme.css',
-  'styles/h5p-theme-variables.css',
-];
-
-/** Core 1.28 styles missing from Lumi 10.0.4's editor list (the editor also lacks tooltip and table). */
-export const EDITOR_MISSING_CORE_STYLES: readonly string[] = [
-  ...PLAYER_MISSING_CORE_STYLES,
-  'styles/h5p-tooltip.css',
-  'styles/h5p-table.css',
-];
-
-/** Core 1.28 scripts missing from Lumi 10.0.4's editor list (the player list has them). */
+/** Core 1.28 scripts missing from Lumi's editor list (the player list has them). */
 export const EDITOR_MISSING_CORE_SCRIPTS: readonly string[] = ['js/request-queue.js', 'js/h5p-tooltip.js'];
 
 // SECURITY: an H5P page allows no inline script (D-070, ../http/h5pPageCsp.ts), and that is not relaxed for this:
@@ -171,7 +157,7 @@ export function isXapiBridgeUrl(url: string): boolean {
 }
 
 /**
- * The extra core files, the HVL theme and, last, the xAPI bridge for the player.
+ * The HVL theme and, last, the xAPI bridge for the player.
  * @param urls - Lumi's URL generator for the same config as the player.
  * @returns Absolute URLs to pass as `customization.global`.
  */
@@ -179,12 +165,12 @@ export function playerGlobalAssets(urls: AssetUrls): GlobalAssets {
   return {
     // WHY: last, so the bridge registers after Core's x-api scripts and before the libraries' root `attempted` (D-115).
     scripts: [...themeUrls(urls, '.js'), ...XAPI_BRIDGE_FILES.map((file) => fileUrl(urls, file))],
-    styles: [...PLAYER_MISSING_CORE_STYLES.map((file) => urls.coreFile(file)), ...themeUrls(urls, '.css')],
+    styles: themeUrls(urls, '.css'),
   };
 }
 
 /**
- * The extra core files and the HVL theme for the editor.
+ * The two extra core scripts, the picture tool's script and the HVL theme for the editor.
  * @param urls - Lumi's URL generator for the same config as the editor.
  * @returns Absolute URLs to pass as `customization.global`.
  */
@@ -195,6 +181,6 @@ export function editorGlobalAssets(urls: AssetUrls): GlobalAssets {
       ...EDITOR_ON_DEMAND_SCRIPTS.map((file) => urls.editorLibraryFile(file)),
       ...themeUrls(urls, '.js'),
     ],
-    styles: [...EDITOR_MISSING_CORE_STYLES.map((file) => urls.coreFile(file)), ...themeUrls(urls, '.css')],
+    styles: themeUrls(urls, '.css'),
   };
 }

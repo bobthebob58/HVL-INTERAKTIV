@@ -121,17 +121,15 @@ describe('[SEC-003] package manifest', () => {
     expect(manifest.libraries).toEqual([]);
   });
 
-  it('[SEC-003] ignores library.json files that are not at the top of a folder', async () => {
-    // Arrange: a library.json nested below content/.
+  it('[SEC-003] ignores a library.json inside content/, which holds no library', async () => {
+    // Arrange: one at the top of content/, where Lumi installs nothing from, and one in a folder below.
+    const GHOST = JSON.stringify({ machineName: 'H5P.Ghost', majorVersion: 1, minorVersion: 0 });
     const path = await buildH5pPackage({
       main: MC,
       omitMainFolder: true,
       files: {
-        'content/nested/library.json': JSON.stringify({
-          machineName: 'H5P.Evil',
-          majorVersion: 1,
-          minorVersion: 0,
-        }),
+        'content/library.json': GHOST,
+        'content/nested/library.json': GHOST,
       },
     });
     // Act and assert
@@ -146,7 +144,7 @@ describe('[SEC-003] package manifest', () => {
       '/etc/passwd',
       'C:/x.svg',
       'images\\..\\x.svg',
-      // WHY: Lumi skips only a lower-case http(s):// prefix; any other case is joined like a file name.
+      // WHY: our check skips only a lower-case http(s):// prefix; any other case is judged like a file name.
       'HTTPS://../../x.svg',
       'Http://../../x.svg',
     ]) {

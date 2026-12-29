@@ -54,7 +54,7 @@ export async function chooseCopyLibrary(
     wanted.machineName === source.library.machineName &&
     wanted.majorVersion === source.library.majorVersion;
   if (!sameType || wanted.minorVersion === source.library.minorVersion) return source;
-  // SECURITY: only an installed version is saved; Lumi would otherwise fail after it wrote the row (D-092).
+  // SECURITY: only an installed version is chosen; a save under one that is not installed is refused (D-092).
   if (!(await libraries.libraryExists(wanted))) return source;
   const { machineName, majorVersion, minorVersion } = wanted;
   return { library: wanted, ubername: `${machineName} ${String(majorVersion)}.${String(minorVersion)}` };

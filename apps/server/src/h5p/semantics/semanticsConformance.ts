@@ -36,7 +36,7 @@ import { fitLinkAddress, isLinkField } from './linkAddressConformance.js';
 import type { FieldsVisitor, ParamsVisit, ParamsVisitor } from './paramsWalker.js';
 import { unreadablePieceFixes } from './unreadablePiece.js';
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/SemanticsEnforcer.ts lists these checks as not yet done ("Filter out params that are not valid per se").
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/SemanticsEnforcer.ts lists these checks as not yet done ("Filter out params that are not valid per se").
 // Remove this module when Lumi's enforcer removes undeclared keys and fits values as H5P's PHP validator does.
 const SUB_CONTENT_KEYS = ['library', 'params', 'subContentId', 'metadata'];
 /** H5P's own pattern for a sub-content ID. */

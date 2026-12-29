@@ -1,5 +1,5 @@
 /**
- * Probe P2 (D-092): how Lumi 10.0.4 copies another activity's files when a duplicate is saved through
+ * Probe P2 (D-092): how Lumi copies another activity's files when a duplicate is saved through
  * HvlH5PEditor, on the real examples of the six types whose examples have files.
  *
  * Why: the ContentDuplicator rewrites each file path to Lumi's paste-source form `../<sourceId>/<file>` and saves the

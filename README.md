@@ -36,9 +36,9 @@ it in GitHub Codespaces ([.devcontainer/README.md](.devcontainer/README.md)).
   copies the activity into their own library, and its **Innsikt** (Insight) tab
   ([hand-off index](docs/handoff/README.md) §3).
 - **A known vulnerability with no upstream fix:** CVE-2025-7062, stored cross-site scripting through uploaded files,
-  in Lumi Education's H5P server library (`@lumieducation/h5p-server` 10.0.4, the open-source Node.js library this
-  server runs H5P with). Lumi's version 11, released in December 2026 and not yet used here, does not remove it
-  (D-219). The server defends itself: it refuses every SVG file an author adds, in the editor or inside an
+  in Lumi Education's H5P server library (`@lumieducation/h5p-server` 11.0.23, the open-source Node.js library this
+  server runs H5P with). Version 11 compares a file's first bytes with its name, but that does not remove the flaw
+  (D-219, D-232). The server defends itself: it refuses every SVG file an author adds, in the editor or inside an
   imported `.h5p` file (the H5P content types' own library files keep their `.svg` icons; those libraries come from
   the checked bundle the deployment installs, or from an administrator),
   checks each upload's first bytes against its type, and serves uploaded files only from a separate, sandboxed
@@ -117,9 +117,9 @@ second scheduled task, which the owner also turns on, takes the month's package 
 month ([tools/dependency-update](tools/dependency-update/README.md)): it lists the newer releases that are at least
 7 days old and stay in their major version (`npm run deps:sort`), writes them in as exact versions and runs the
 dependency checks (`npm run deps:apply`), runs the tests and opens one pull request, «Månadleg oppdatering» (monthly
-update), which the owner merges or closes. Lumi's H5P server library, ltijs, H5P Core and its editor and the Ubuntu
-image are never taken this way; they change only in a planned step. The
-[software factory page](docs/ops/software-factory.md) says which parts run today.
+update), which the owner merges or closes. Lumi's H5P server library and its virus-scanner package, ltijs, H5P Core
+and its editor and the Ubuntu image are never taken this way; they change only in a planned step. The [software
+factory page](docs/ops/software-factory.md) says which parts run today.
 
 **Problem tickets.** A problem report from the pilot reaches HVL's support by e-mail. Support files a ticket in a
 private place, without the reporter's name or address, and a person on a named list accepts it. A scheduled run of

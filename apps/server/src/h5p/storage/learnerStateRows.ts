@@ -106,8 +106,8 @@ export const mainStateFirst = (
   a: Pick<H5PUserData, 'subContentId' | 'dataType'>,
   b: Pick<H5PUserData, 'subContentId' | 'dataType'>,
 ): number =>
-  // WHY: Lumi sorts by Number(subContentId), which is NaN (= "equal") for UUIDs, and the player reads
-  // the main state at index 0, so this order must already be right when the rows leave storage (D-038).
+  // WHY: the player's page carries states up to a size limit, counted in this order, so the main state is kept
+  // first (D-038). Lumi finds it by its ID, whatever the order.
   Number(b.subContentId === MAIN_STATE) - Number(a.subContentId === MAIN_STATE) ||
   byCodeUnits(a.subContentId, b.subContentId) ||
   byCodeUnits(a.dataType, b.dataType);

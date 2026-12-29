@@ -160,7 +160,7 @@ export const SAMPLES: Readonly<Record<string, () => Buffer | Promise<Buffer>>> =
   odp: () => odf('presentation'),
 };
 
-/** Bytes of formats `image-size` parses with known loops (D-030) or that are not on the allowlist. */
+/** Bytes of picture formats that are not on the allowlist (D-030). */
 export const UNSAFE_IMAGE_FORMATS: Readonly<Record<string, () => Buffer>> = {
   icns: () => Buffer.concat([ascii('icns'), u32be(24), ascii('ic07'), u32be(16), Buffer.alloc(8)]),
   heic: () => ftyp('heic'),

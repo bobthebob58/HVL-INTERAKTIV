@@ -25,6 +25,7 @@ const OPTIONS = { platformVersion: '0.1.0' };
 const staleStorage = (): IKeyValueStorage => {
   const values: Record<string, unknown> = {
     hubContentTypesEndpoint: 'https://api.h5p.org/v1/content-types/',
+    validateLibraryDependencies: false,
     maxFileSize: 1024 * 1024 * 1024,
     contentWhitelist: 'json png xml swf',
     libraryWhitelist: 'js css html php',
@@ -60,6 +61,7 @@ describe('[H5P-001] Core API 1.28 and the new Hub', () => {
     expect(config.maxFileSize).toBe(50 * 1024 * 1024);
     expect(config.contentWhitelist).toBe(CONTENT_WHITELIST);
     expect(config.libraryWhitelist).toBe(LIBRARY_WHITELIST);
+    expect(config.validateLibraryDependencies).toBe(true);
     expect(config.proxy).toBeUndefined();
     expect(JSON.stringify(config.customization)).not.toContain('evil.js');
     expect(config.uuid).toBe('stored-uuid');

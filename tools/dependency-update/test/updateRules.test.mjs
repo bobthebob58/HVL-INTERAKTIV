@@ -1,7 +1,7 @@
 /**
  * Tests the rules of the monthly update (D-215): the committed rule file is well formed, its minimum age is the wait
- * Dependabot keeps, the libraries the weekly facts watch by name are all held, and a release's age is counted in
- * whole days.
+ * Dependabot keeps, the libraries the weekly facts watch by name are all held, Dependabot leaves the held packages
+ * alone, and a release's age is counted in whole days.
  *
  * Spec: NFR-009, SEC-007
  */
@@ -36,11 +36,41 @@ describe('[NFR-009] the rules of the monthly update', () => {
     for (const name of watched) expect(heldItem(rules, name)?.kind, name).toBe('npm');
     expect(rules.held.map((item) => item.name)).toEqual([
       '@lumieducation/h5p-server',
+      '@lumieducation/h5p-clamav-scanner',
       'ltijs',
       'H5P Core',
       'H5P editor',
       'ubuntu',
     ]);
+  });
+
+  it('[NFR-009] the H5P engine’s scanner is held with the engine, because it asks for an engine of its own version', () => {
+    // Arrange
+    const lock = JSON.parse(readFileSync(new URL('package-lock.json', ROOT), 'utf8')).packages;
+    const scanner = lock['node_modules/@lumieducation/h5p-clamav-scanner'];
+    const engine = lock['node_modules/@lumieducation/h5p-server'];
+    // Act
+    const held = heldItem(readUpdateRules(ROOT), '@lumieducation/h5p-clamav-scanner');
+    // Assert
+    expect(held).toMatchObject({ kind: 'npm', decision: 'D-232' });
+    expect(scanner.dependencies['@lumieducation/h5p-server']).toBe(`^${scanner.version}`);
+    expect(engine.version).toBe(scanner.version);
+  });
+
+  it('[NFR-009] Dependabot opens no version pull request for a held npm package, and may still open a security one', () => {
+    // Act
+    const held = readUpdateRules(ROOT).held.filter((item) => item.kind === 'npm');
+    const { updates } = parse(readFileSync(new URL('.github/dependabot.yml', ROOT), 'utf8'));
+    const ignored = updates
+      .filter((entry) => entry['package-ecosystem'] === 'npm')
+      .flatMap((entry) => entry.ignore)
+      .filter((rule) => rule['dependency-name'] !== '*');
+    // Assert
+    // SECURITY: `update-types` stops version updates only. An entry that names `versions`, or nothing but the
+    // package, would stop its security updates too, so the whole entry is compared.
+    const allSteps = ['major', 'minor', 'patch'].map((step) => `version-update:semver-${step}`);
+    expect(held.length).toBeGreaterThan(0);
+    expect(ignored).toEqual(held.map((item) => ({ 'dependency-name': item.name, 'update-types': allSteps })));
   });
 
   it('[NFR-009] a package that is not on the list is not held, whatever its spelling resembles', () => {

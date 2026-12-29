@@ -1,9 +1,9 @@
 /**
  * Tests that the server's H5P modules load under plain Node, not only under Vitest.
  *
- * Why: Vitest smooths over CommonJS interop that Node's ESM loader refuses (a named import from
- *      cache-manager 4 passed every test but crashed `npm run seed:libraries`). The server and the CLIs run
- *      under Node, so the entry modules are imported once with tsx in a child process.
+ * Why: Vitest smooths over differences between CommonJS and ES modules that Node's own loader refuses: a named
+ *      import from a CommonJS package can pass every test and still stop `npm run seed:libraries`. The server and
+ *      the CLIs run under Node, so the entry modules are imported once with tsx in a child process.
  * Spec: H5P-001, H5P-004
  */
 import { spawnSync } from 'node:child_process';

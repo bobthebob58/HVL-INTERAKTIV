@@ -1,5 +1,5 @@
 /**
- * playerPage — the HTML page that runs one H5P activity, rendered without Lumi's unsafe template (D-040).
+ * playerPage — the HTML page that runs one H5P activity, rendered from our own template, not Lumi's (D-040).
  *
  * Why: the page embeds the H5P integration object, which holds author-controlled titles and parameters. It must
  *      be script-safe, must not carry who is viewing (the pseudonym or account ID would be readable by any

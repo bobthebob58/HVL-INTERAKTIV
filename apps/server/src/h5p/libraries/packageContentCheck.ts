@@ -2,14 +2,14 @@
  * packageContentCheck — an author's package is imported only when its content can be read as its library's
  * semantics describe, and every piece in it is installed.
  *
- * Why: Lumi's importer walks the package's content.json by the semantics to find its files, and assumes every
- *      value has the JSON type of its field; a list that is an object, say, ends its walk with a TypeError, which
- *      reaches the author as a server fault. A save refuses such content with 400 before Lumi reads it
+ * Why: Lumi's importer walks the package's content.json by the semantics to find its files, and passes over
+ *      some values without the JSON type of their field; others, a list that is an object, say, it refuses with an
+ *      error that has no text of ours. A save refuses such content with 400 before Lumi reads it
  *      (../semantics/paramsWalker.ts); this does the same for an import (D-124). The same walk meets every piece
  *      the content holds, so it also names the ones that are not installed, where Lumi answers «not found» (D-195).
  * Spec: PROD-012, SEC-005, SEC-003
  * Invariants:
- *   - Content whose values do not have the JSON types Lumi's scanners read is refused with 400
+ *   - Content whose values do not have the JSON types of their fields is refused with 400
  *     `hvl:invalid-params`, before the importer runs.
  *   - A piece in a field of its type whose library is not installed in that major and minor version is refused
  *     with 403 `hvl:package-libraries-not-installed`, which names each such library once; the walk does not

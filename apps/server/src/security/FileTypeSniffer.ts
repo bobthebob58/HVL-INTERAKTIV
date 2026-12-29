@@ -1,9 +1,9 @@
 /**
  * FileTypeSniffer — refuses content files whose bytes do not match their extension.
  *
- * Why: H5P decides how to treat and serve a file by its extension (MIME type, image-size, Content-Type), but
+ * Why: H5P decides how to treat and serve a file by its extension (MIME type, measuring a picture, Content-Type), but
  *      the bytes come from the author's computer. HTML in a `.png`, a `.txt` a browser would sniff as HTML, or
- *      ICNS/HEIF/JXL bytes that crash `image-size` (D-030) must be stopped before H5P stores the file. SEC-002.
+ *      ICNS/HEIF/JXL bytes under a picture's name (D-030) must be stopped before H5P stores the file. SEC-002.
  * Spec: SEC-002, SEC-001
  * Invariants:
  *   - The extension is lower-cased (./fileExtension.ts); one outside CONTENT_WHITELIST is refused (`notAllowed`).

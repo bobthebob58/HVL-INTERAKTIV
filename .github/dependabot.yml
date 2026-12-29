@@ -35,6 +35,23 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # WHY: the project holds these packages (tools/dependency-update/updateRules.json, D-215, D-232): the service
+      # carries protections written around the exact version, so a newer one is read and taken in a step of its own,
+      # and a pull request each month would only be closed again. Who follows them instead: the weekly facts
+      # (`npm run factory:weekly`) name a newer H5P server or LTI library, and the daily advisory check
+      # (.github/workflows/audit.yml) fails on a high or critical advisory. The H5P server's malware scanner follows
+      # the H5P server, whose version it shares.
+      # SECURITY: `update-types` stops version updates only, so Dependabot may still propose a security update of
+      # these packages. An entry without it, or with `versions`, would stop that too.
+      - dependency-name: '@lumieducation/h5p-server'
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: '@lumieducation/h5p-clamav-scanner'
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
+      - dependency-name: 'ltijs'
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
   - package-ecosystem: github-actions
     directory: /
     schedule:

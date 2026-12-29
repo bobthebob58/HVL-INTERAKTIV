@@ -1,116 +1,105 @@
-# Design note: the Lumi path, before 2027-03-27
+# Design note: the Lumi path, how the next release of Lumi's H5P server is read and taken
 
 | | |
 |---|---|
-| **Status** | Decided and under way. The upgrade to Lumi's version 11 is chosen and is taken step by step (D-219's amendment). Three steps are made: the Redis client is at version 6 (D-221); the lock around a library install is the service's own class, so Lumi's lock package is no longer installed (D-222); and two things are made ready on the version in use (D-223): the virus-scanner client answers under the name version 11 asks by, and a piece that names no content type is emptied before Lumi reads it. The two Lumi packages that remain are not moved: the service runs `@lumieducation/h5p-server@10.0.4`. They are taken when the release to take is at least seven days old. Still open: whether the steps are finished before 2027-03-27; if not, the exceptions must be renewed |
-| **Deadline** | **2027-03-27**: the reviewed audit exceptions for `image-size` (D-030, R-08) expire at the end of that day (their renewal is D-148). From the next day `npm run check:audit`, and so CI, fails |
-| **Decisions to read first** | D-219 (the study of version 11; its amendment holds the choice to plan the upgrade), D-221 (the Redis client at version 6), D-222 (the service's own lock around a library install, in place of Lumi's lock package), D-223 (Lumi's release 11.0.23 read; the scanner client and the piece without a content type), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned editor commit), D-030, D-112 (the three choices as they stood before the release), D-215 (the hold list of the monthly update) |
-| **Drafts** | [docs/upstream/README.md](../upstream/README.md): two bug reports for Lumi ready to file, and a draft of eight smaller gaps that waits for the owner's check. Two older texts there are not to be filed |
-| **Risk register** | R-08, R-09 in PROGRESS.md |
+| **Status** | The service runs `@lumieducation/h5p-server` 11.0.23 and `@lumieducation/h5p-clamav-scanner` 11.0.23. No date forces the next update; a security repair in a newer release is what would |
+| **Decisions to read first** | D-232 (version 11 taken, and what the service adds round it), D-003 (our own file security for CVE-2025-7062), D-022 (the pinned H5P Core and editor), D-215 (the monthly update and the packages it holds). For one part each: D-221 (the Redis client), D-222 (the lock around a library install), D-223 (a piece without a content type, and the virus scanner's client), D-227 and D-228 (files opened late and read in pieces), D-230 (a save that is stored whole or not at all). D-219 holds the study that chose version 11 |
+| **Drafts** | [docs/upstream/README.md](../upstream/README.md): the bug reports for Lumi and which of them wait to be filed |
+| **Risk register** | R-09 in PROGRESS.md |
 
 ## The situation
 
-The service runs `@lumieducation/h5p-server` 10.0.4 (2025-03-08) with `h5p-clamav-scanner` at the same version. Lumi published version 11 in December 2026 and still publishes
-new releases of it often. D-219 holds what a study of 11.0.10 found, its amendment what a second read at 11.0.15
-added, and D-223 what a third read at 11.0.23 added. In short:
+Lumi's library is the engine under the player, the editor and every upload. Three things follow from how it stands:
 
-- **It does not remove CVE-2025-7062.** Version 11 adds a check that a file's first bytes fit its name, but a real
-  SVG still passes, and files are still served from the application's own address. Our own file security stays
-  (D-003, D-155).
-- **It ends the `image-size` exceptions.** Version 11 does not depend on `image-size`, so the deadline above goes
-  away with the upgrade.
-- **It makes four of our workarounds unnecessary:** our own settings for the Core version and the H5P Hub's
-  address, the shortened site ID (F1), accepting any successful answer from the Hub (F2), and adding Core 1.28's
-  theme styles (F3; spec 01 §1 describes all four). The two core scripts we add to the editor's list are still
-  needed.
-- **It still has the two bugs our adapters work around** (`deleteAllContentUserDataByUser` deleting the acting
-  user's state, `alterLibraryLanguageFile` dropping `libraryStrings`); their drafts are ready to file.
-- **It breaks two things in our code:** the cache handed to Lumi must move from `cache-manager` 4 to 7, and 17
-  English texts in `content/h5p-tekstar` must be brought up to Lumi's new wording, or the server does not start.
-  Two more are in place. The Redis client, which also carries the sign-in sessions, the rate limits and the
-  background jobs, is at version 6, the version Lumi 11 asks for (D-221). The virus-scanner client answers under
-  both names Lumi's scanner asks by, `isInfected` in 10.0.4 and `scanFile` in version 11 (D-223); without that,
-  version 11 would refuse every upload.
-- **Its newest release repairs two faults in how an activity's metadata and the data of Lumi's own page templates
-  are written into a page** (11.0.23). The service builds its pages itself and stores metadata as plain text on
-  every save (D-223 says what was read). After the upgrade a double quote in a title reaches the player as
-  `&quot;`; where a content type shows the title as text, the reader would see that. The step that takes the
-  packages decides how a quote is shown.
-- **It refuses a save that holds a piece with content and no content type in a list.** The service empties such
-  a piece before Lumi reads it, on a save and where content is shown, so that refusal is not met (D-223).
-- **Lumi's lock package is not used.** The lock Lumi takes around a library install is `RedisLeaseLock`, a class
-  of the service (D-222). What it relies on is the same in version 11: the interface `ILockProvider`, and the two
-  messages Lumi's `LibraryManager` compares a refusal with (`timeout` and `occupation-time-exceeded`).
-- **Two things are untested:** whether our offline install of the 120 libraries passes version 11's new check
-  of library dependencies (Lumi warns that Branching Scenario no longer installs from the Hub on a fresh system),
-  and whether a learner still resumes a piece inside an activity, because version 11 puts fewer stored states in
-  the player page.
-- **Ten of its error messages have no Nynorsk or Bokmål text.** None is shown, because the service answers by
-  error ID with its own texts (D-223); count them again against the release that is taken.
+- **CVE-2025-7062 is still open.** Version 11 does not remove this flaw (stored cross-site scripting through uploaded
+  files). It compares a file's first bytes with its name, but it leaves the serving of files to the service that uses
+  it. Our own file security therefore stays with every release until Lumi repairs the flaw and somebody has read the
+  repair (D-003, D-155).
+- **Lumi publishes new releases of version 11 almost daily.** Most change nothing the service uses. The service stays
+  on one release it has read, so a repair in a later one reaches it only when somebody reads and takes that one.
+- **No automatic update takes the two packages.** The monthly update holds both (`tools/dependency-update/updateRules.json`):
+  the service carries protections written around this exact version, and the scanner package asks for an engine of its
+  own version or later, so taken alone it could bring a second copy of the engine. Dependabot, GitHub's update robot,
+  opens no pull request for a new version of them (`.github/dependabot.yml`); it may still propose a security update,
+  which is read and taken like any other release.
 
-H5P Core has no newer release than `1.28.0`: the tag `moodle-1.28.2` changes only two PHP files, and Lumi 11.0.10 is
-built on the core and editor commits the service already pins (D-219). CLAUDE.md names 10.0.4 as an invariant, and
-the monthly update never takes a held package (D-215).
+The weekly list of facts (`npm run factory:weekly`, run by GitHub every Monday) names a newer release. The daily
+advisory check (`npm run check:audit`) fails when a high or critical advisory is published for a package the server
+runs on.
 
-## The chosen way, and the fallback
+H5P Core and its editor are pinned separately (D-022). The weekly list may name a tag `moodle-1.28.2`: it belongs to
+H5P's Moodle plug-in and is not a release of H5P Core. Tag `1.28.0` stays.
 
-The `image-size` exceptions can end in two ways. The upgrade is the chosen one (D-219's amendment), and its first three steps are made (D-221, D-222, D-223). Each
-step gets its own plan and reads Lumi's newest release when it is planned, because Lumi still publishes new
-releases of version 11 often. If the steps cannot be finished before 2027-03-27, renew the exceptions with a short
-new expiry rather than rush the upgrade.
+## Reading and taking the next release
 
-| Way | What it takes | Then |
+1. **Choose a release that is at least seven days old,** so that one that is withdrawn or repaired within days is
+   not taken. Read Lumi's change log, and compare the source of the two packages between the tag of the installed
+   version and the new tag in <https://github.com/Lumieducation/H5P-Nodejs-library>.
+2. **Read the files the service depends on first.** The `UPSTREAM:` comments in `apps/server/src` link to them, with
+   the installed version's tag in the address (`git grep "blob/v11"` lists them). The table below says what depends on
+   what.
+3. **Write the decision and a plan the repository owner approves.** An update of these packages is a step of its own
+   and gets the full gate (the whole list of checks, [Evaluator Guide](../EVALUATOR-GUIDE.md) §5.2).
+4. **Take both packages together, at the same version.** Write the exact versions in `apps/server/package.json` by
+   hand, because `npm run deps:apply` refuses a held package. Refresh the lock file with
+   `npm install --package-lock-only --ignore-scripts --before=<the date seven days ago>`, so that no younger package
+   comes along. Read the lock file's difference afterwards. `probe-image-size`, which reads the size of an uploaded
+   picture, must not fall below 7.5.0: earlier versions have advisories.
+5. **Bring the English texts along.** The `en` values in `content/h5p-tekstar` must be equal to Lumi's English, or the
+   server does not start. `npm run content:check` names each one that differs.
+6. **Run the checks,** then move the version in the `UPSTREAM:` links and in the documents.
+   `git grep -nF "<the version you leave>" -- '*.md'` lists every place that names it. Change the ones that say what the
+   service runs, and read again what each says about that version. Dated records stay as they are: PROGRESS.md,
+   docs/DECISIONS.md, and what a draft in docs/upstream says it was checked on.
+
+A new major version is read the same way, but planned as several steps, so that one thing changes at a time.
+
+## What the service adds round Lumi, and the test that notices a change
+
+Each row is a place where a new release can break something or make our part unnecessary.
+
+| What the service adds | Why | Test |
 |---|---|---|
-| **Upgrade to version 11** (chosen) | A plan the owner approves; five steps, each with the full gate (the whole list of checks, [Evaluator Guide](../EVALUATOR-GUIDE.md) §5.2): the Redis client at version 6, which is made (D-221); the service's own lock around a library install, which is made too and took Lumi's lock package out (D-222); the scanner client under both names and the emptying of a piece without a content type, made too (D-223); then the two Lumi packages (`h5p-server` and `h5p-clamav-scanner`), no release younger than seven days, with the cache, the texts and the list of core files; the new Lumi versions are written in `apps/server/package.json` by hand, because `npm run deps:apply` refuses a new major version and a held package; then the removal of each workaround that is no longer needed, with its `UPSTREAM:` tag | CLAUDE.md §1 and §5, spec 01 §1 and `docs/assurance/compared-with-h5p.md` name the new version; the `image-size` exceptions and R-08 are removed |
-| **A renewed exception** (only if the upgrade is not finished in time) | A review of the two `image-size` advisories again (only authenticated uploads reach it; our magic-byte checks run first), a new expiry date at most 120 days ahead (D-145) | The exception's entry and R-08 updated; the next deadline written down |
+| **Our own permission system** in every part of Lumi, checked at start (`apps/server/src/h5p/permissionSystemGuard.ts`) | Lumi's default lets every user do everything | `apps/server/test/h5p/permissionSystemGuard.test.ts` |
+| **Parts of Lumi that it does not export**, loaded in one file (`apps/server/src/h5p/lumiInternals.ts`) | The service needs Lumi's text cleaning, package reading and first-bytes check as they are | The server does not start when one has moved; `npm run boot-check --workspace apps/server`, and `apps/server/test/h5p/upstream/` for how they behave |
+| **One answer of Lumi's first-bytes check, that the type does not match, is set aside for text files only** (`apps/server/src/h5p/libraries/lumiContentCheck.ts`) | It reads a few characters and takes some ordinary `.csv`, `.json`, `.txt` and `.webvtt` files for another type. Our own check follows straight after and reads much more. Lumi's refusal of plain HTML stands for text files too; text that begins with other markup, such as XML or SVG, is refused by our own check, which takes no text file that begins with `<` | `apps/server/test/h5p/upstream/lumiContentCheck.test.ts`, `apps/server/test/http/packageImportFileTypes.int.test.ts`, `apps/server/test/security/` |
+| **A strict client for the virus scanner** (`apps/server/src/security/malware/clamdClient.ts`) | Lumi's scanner calls a reply it cannot read clean | `apps/server/test/security/malware/strictClientContract.test.ts`, `apps/server/test/http/malwareScan.int.test.ts` |
+| **Our own reading of a package** (`apps/server/src/h5p/libraries/checkedPackageReading.ts`) | A crafted package must not fill the disk or stop the server | `apps/server/test/h5p/upstream/lumiPackageReading.test.ts`, `apps/server/test/http/packageImportOpenFiles.int.test.ts` |
+| **An administrator's package must hold every library its own list names** (`apps/server/src/h5p/libraries/packageLibraryCheck.ts`) | Lumi itself refuses a package when a library lacks one it needs, but compares the package's list only after the install. Both refusals name what is missing | `apps/server/test/http/packageImportMissingLibraries.int.test.ts` |
+| **The seed command works out the order of its packages** (`apps/server/src/h5p/libraries/seedOrder.ts`) | Lumi refuses a package whose libraries need one that is not installed yet, so a package must come after the ones that bring what it needs | `apps/server/test/h5p/libraries/seedOrder.test.ts`, `apps/server/test/h5p/libraries/seedOrder.int.test.ts` |
+| **An install first removes a leftover folder of the same library that holds no `library.json`** (`apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts`) | Lumi refuses to install over such a folder, which an install that was cut off can leave, and no activity opens while it is there | `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` |
+| **The lock around a library install** (`apps/server/src/h5p/storage/RedisLeaseLock.ts`) | Two servers must not install one library at the same time. It relies on Lumi's `ILockProvider` and on two messages Lumi compares a refusal with | `apps/server/test/h5p/storage/leaseLockLumiWords.int.test.ts`, `apps/server/test/h5p/storage/leaseLockInstall.int.test.ts` |
+| **The cache of installed libraries** (`apps/server/src/h5p/storage/libraryStorageFactory.ts`), built on `cache-manager`, `keyv` and `cacheable`, which the service pins itself | Several servers must see a new library within five minutes, and one author's translated title must not reach the next author | `apps/server/test/h5p/libraryStorageFactory.test.ts` |
+| **A save that is stored whole or not at all** (`apps/server/src/h5p/wholeSave.ts`) | Lumi writes the activity first and copies its files afterwards. The wrapper sees only the methods it knows, so a release that calls another one must be read. Lumi's later releases ask for a file's size more often (`getContentFileStats`), which the wrapper already watches | `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts` (fails when Lumi's save calls a method more or less often), `apps/server/test/h5p/wholeSave.test.ts`, `apps/server/test/h5p/wholeSaveFileFacts.test.ts`, `apps/server/test/http/saveStorageFaults.int.test.ts`, `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts`, `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` |
+| **Cleaning of texts and emptying of a piece without a content type** (`apps/server/src/h5p/semantics/`) | Lumi's cleaning does not reach every text, and it refuses a save that holds such a piece in some lists | `apps/server/test/h5p/upstream/semanticsEnforcerListGap.test.ts`, `apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`, `apps/server/test/http/unreadablePieceSave.int.test.ts`, `apps/server/test/http/unreadablePieceShown.int.test.ts` |
+| **A typographic quote in titles** (`apps/server/src/h5p/semantics/titleQuotes.ts`) | Lumi hands the player `"` as `&quot;`, and some content types show those characters to the reader | `apps/server/test/http/playerTitles.int.test.ts`, `apps/server/test/h5p/titleQuotes.browser.int.test.ts` |
+| **Two core scripts and the picture tool's script in the editor's list of files** (`apps/server/src/h5p/h5pAssets.ts`) | Lumi's list leaves the two core scripts out. The H5P editor loads the picture tool's script on demand as inline script, which the page policy refuses (D-153) | `apps/server/test/h5p/H5pFactories.test.ts` (it also fails when a file is listed twice) |
+| **Files of a package download opened one by one** (`apps/server/src/h5p/permissionCheckedExporter.ts`) and **stored files read in pieces** (`apps/server/src/h5p/storage/storedFilePieces.ts`) | Lumi opens every file of a package at once, and a slow reader would hold a connection to the file storage | `apps/server/test/http/packageDownload.int.test.ts`, `apps/server/test/h5p/permissionCheckedExporter.int.test.ts`, `apps/server/test/http/largeFileSaves.int.test.ts`, `apps/server/test/http/stoppedReaders.int.test.ts` |
+| **Our own answers to Lumi's errors** (`apps/server/src/http/h5pErrorResponse.ts`) | Lumi's messages are not all translated, and some name files | `apps/server/test/http/lumiErrorAnswers.test.ts` |
+| **The address of a pasted file read by Lumi's own pattern** (`apps/server/src/h5p/pasteSourcePaths.ts`) | A paste must be checked for the same files Lumi will copy | `apps/server/test/h5p/pasteSourcePaths.test.ts` |
+| **HVL's language overlay** (`apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts`) | Lumi's own hook for language files, `alterLibraryLanguageFile`, drops the texts under `libraryStrings`; the bug report is drafted | `apps/server/test/h5p/languageOverlay/` |
+| **Deletion of one person's saved progress** (`apps/server/src/privacy/dsr/subjectErasure.ts`) | Lumi's `deleteAllContentUserDataByUser` deletes the data of the person who asks, not of the one named; the bug report is drafted | `apps/server/test/privacy/dsr/` |
 
-## Tests it needs
+Lumi puts only an activity's main state in the player page; the browser fetches a piece's state when the piece asks for
+it. `apps/server/test/h5p/resumedPiece.browser.int.test.ts` and `apps/server/e2e/journeyPhoneResume.e2e.test.ts` show
+that a learner still finds an unfinished piece as it was left.
 
-**For a renewed exception:** `npm run check:audit`.
+**Run also,** beside the full gate: `npm run check:audit`, `npm run check:pins`, `npm run check:lockfile` and
+`npm run check:licences`; `npm run seed:libraries` on an empty library folder, which shows that the offline packages
+hold every library they need; and the ten real content types (`apps/server/test/h5p/realTypes.browser.int.test.ts`).
 
-**For the upgrade:** `npm run check:audit`, `check:pins` and `check:licences`; `npm run boot-check --workspace
-apps/server`; the ten real content types (`realTypes.browser.int.test.ts`, D-078); the upload suites
-(`apps/server/test/security/`); the language overlay's and the data-subject tool's tests, whose adapters exist because
-of Lumi's bugs; and the full gate. For what version 11 changes, also:
+## What version 11 has made unnecessary
 
-- the virus-scanner client: `apps/server/test/http/malwareScan.int.test.ts`, and
-  `apps/server/test/security/malware/strictClientContract.test.ts`, which fails when Lumi's scanner reads
-  anything of the client but the two names it may ask by;
-- the lock around a library install, which relies on Lumi's interface and on the two messages its
-  `LibraryManager` compares a refusal with: `apps/server/test/h5p/storage/leaseLockLumiWords.int.test.ts`
-  (it fails when Lumi no longer makes its own two errors of the lock's refusals) and
-  `apps/server/test/h5p/storage/leaseLockInstall.int.test.ts`;
-- the 17 texts: `npm run content:check`;
-- the lists of core files: `apps/server/test/h5p/H5pFactories.test.ts`, whose first test fails by design once
-  Lumi's own list holds the theme styles;
-- the tests that pin Lumi's code: `apps/server/test/h5p/upstream/`;
-- the new check of library dependencies: `npm run seed:libraries` on an empty library folder, Branching Scenario
-  above all;
-- the stricter check of a saved form: `apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`
-  (Lumi's enforcer accepts what the service leaves of a piece without a content type) and
-  `apps/server/test/http/unreadablePieceSave.int.test.ts`; one case of
-  `apps/server/test/http/unreadablePieceShown.int.test.ts` pins that Lumi 10.0.4 refuses an administrator's
-  package with an empty `library` value, and is rewritten with the upgrade, because version 11 lets it through
-  to the service's cleaning;
-- a learner's stored state: a test that leaves a piece inside an activity half done, opens the activity again and
-  finds the piece as it was left;
-- the export of an activity: `apps/server/src/h5p/permissionCheckedExporter.ts` builds Lumi's exporter itself, so
-  its tests show whether the constructor and the field it replaces are still there, and
-  `apps/server/test/http/packageDownload.int.test.ts` shows whether the exporter still asks the objects it is
-  given for its files, which is how each file of a package is opened only when its turn comes. That layer is
-  needed with version 11 as well (D-227);
-- the reading of stored files: `apps/server/src/h5p/storage/storedFilePieces.ts` sits under the two storage
-  interfaces Lumi reads an uploaded file through, and hands Lumi a stream that fetches the file in pieces.
-  `apps/server/test/http/largeFileSaves.int.test.ts` shows whether Lumi still copies a file on a save by reading
-  that stream to its end, and `apps/server/test/http/stoppedReaders.int.test.ts` whether a reader who waits
-  still keeps no connection to the file storage. That layer is needed with version 11 as well (D-228);
-- the save that stores an activity whole or not at all: `apps/server/src/h5p/wholeSave.ts` wraps the methods Lumi's
-  save calls, so read version 11's `ContentStorer` again and see whether its save still writes, copies, opens, looks for
-  and deletes files through these and no others: `createOrUpdateContent`, `addContentFile`, `contentFileExists`, `getContentFileStream` and
-  `deleteContentFile` of the editor's `contentManager`, and `fileExists`, `getFileStream` and `deleteFile` of its
-  `temporaryFileManager`. It also reads the stored version before it writes, with `getContentParameters` and
-  `getContentMetadata`, which need no wrapping. The tests that hold it are `apps/server/test/h5p/wholeSave.test.ts`,
-  `apps/server/test/http/saveStorageFaults.int.test.ts`,
-  `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts` and
-  `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, with
-  `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` for the lease (D-230).
+These parts do no harm. Each can be removed in a step of its own, with its tests. Requirement `H5P-001` names the first
+two, so a step that removes one of them amends the requirement first:
+
+- the shortened local ID for the Hub (`localIdFor` in `apps/server/src/h5p/H5pConfigFactory.ts`): Lumi shortens its
+  own. Ours is made from the site UUID, so it follows the installation once that is known, not the machine;
+- the site UUID set beforehand (`uuid` in the same file): Lumi now accepts any successful answer from the Hub's
+  registration. It still saves the call;
+- the method name `isInfected` in `apps/server/src/security/malware/clamdClient.ts`: Lumi's scanner asks by
+  `scanFile` only.
+
+The Hub's addresses and the Core version, set in `H5pConfigFactory.ts`, are Lumi's defaults now too, but they are not
+on this list: `H5P-001` says the service sets them itself, so that neither a stored setting nor a changed
+default moves them.

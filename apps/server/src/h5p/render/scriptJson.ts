@@ -2,7 +2,7 @@
  * scriptJson — JSON that is safe to place inside an HTML <script> element.
  *
  * Why: `JSON.stringify` leaves "<", ">" and "&" as they are, so a value containing "</script>" ends the script
- *      element and whatever follows runs as page script (Lumi's own templates have this flaw, D-040). U+2028 and
+ *      element and whatever follows runs as page script (D-040; Lumi's own templates escape "<" alone). U+2028 and
  *      U+2029 are valid in JSON but end lines in older JavaScript engines.
  * Spec: SEC-008
  * Invariants:

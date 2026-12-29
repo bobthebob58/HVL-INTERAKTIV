@@ -26,7 +26,8 @@
  *   - A save runs in its own async context, so two saves at once never see each other's faults.
  * Collaborators: ./H5pEditorFactory.ts (`useWholeSaves`), ./editorSaveSteps.ts (`saveAsWhole`), ./saveLease.ts,
  *   ./SaveNotStoredError.ts, ./storage/contentCreations.ts, ./storage/newActivityRemoval.ts (removes a new activity).
- * Tests: apps/server/test/h5p/wholeSave.test.ts, apps/server/test/http/saveStorageFaults.int.test.ts,
+ * Tests: apps/server/test/h5p/wholeSave.test.ts, apps/server/test/h5p/wholeSaveFileFacts.test.ts,
+ *   apps/server/test/h5p/upstream/lumiSaveCalls.test.ts, apps/server/test/http/saveStorageFaults.int.test.ts,
  *   apps/server/test/http/saveStorageFaultsPaste.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
  *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/largeFileSaves.int.test.ts,
  *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts,
@@ -95,7 +96,7 @@ export function useWholeSaves(
   editor: Pick<H5PEditor, 'contentManager' | 'temporaryFileManager' | 'contentStorage'>,
 ): void {
   const { contentManager: content, temporaryFileManager: uploads, contentStorage } = editor;
-  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/ContentStorer.ts
+  // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/ContentStorer.ts
   // (addOrUpdateContent, copyFilesFromTemporaryStorage, copyFilesFromPasteSource). This module can be removed when a
   // pinned release copies the files before it writes the parameters and passes a failed copy on.
   const write = content.createOrUpdateContent.bind(content);
@@ -112,6 +113,9 @@ export function useWholeSaves(
     return add(contentId, filename, stream, user);
   };
   content.contentFileExists = watched(content.contentFileExists.bind(content));
+  // WHY: Lumi asks this when the stored version holds a piece without a content type, and an error then ends the save.
+  // Its releases from 11.0.29 on also ask it while they copy a pasted file, and empty the reference when it fails.
+  content.getContentFileStats = watched(content.getContentFileStats.bind(content), isGone);
   content.getContentFileStream = watched(content.getContentFileStream.bind(content), isGone);
   content.deleteContentFile = afterStoring(content.deleteContentFile.bind(content));
   uploads.fileExists = watched(uploads.fileExists.bind(uploads));

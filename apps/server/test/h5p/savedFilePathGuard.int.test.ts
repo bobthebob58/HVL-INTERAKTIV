@@ -45,18 +45,19 @@ describeWithServices('[PROD-007] the editor refuses paste paths before Lumi writ
 
     describe('[PROD-007] sources the saver may not duplicate', () => {
       it.each([
-        ['a draft the saver may not view', false, true],
-        ['an activity shared with HVL but not in the bank', true, false],
+        ['a draft the saver may not view', false, true, 'images/diagram.png'],
+        ['an activity shared with HVL but not in the bank', true, false, 'images/diagram.png'],
+        ['such an activity, of a file with signs in its name', true, false, 'images/foto(1)!@2x.png'],
       ])(
         '[PROD-007] a paste from %s is refused (403) and writes nothing',
-        async (_name, published, listed) => {
+        async (_name, published, listed, file) => {
           // Arrange
           const sourceId = await bench.importExample('H5P.ImageHotspots', published);
           if (!listed)
             await bench.tb.db.h5PContent.update({ where: { id: sourceId }, data: { bankListedAt: null } });
           const reads = vi.spyOn(bench.tb.runtime.editor.contentManager, 'getContentFileStream');
           // Act
-          const { error, newRows } = await saveImagePath(sourceId, (id) => `../${id}/images/diagram.png`);
+          const { error, newRows } = await saveImagePath(sourceId, (id) => `../${id}/${file}`);
           // Assert: our refusal, before Lumi asked for the file or wrote a row
           expect(error).toBeInstanceOf(H5pError);
           expect(error).toMatchObject({ errorId: 'hvl:paste-source-not-allowed', httpStatusCode: 403 });
@@ -158,7 +159,7 @@ describeWithServices('[PROD-007] the editor refuses paste paths before Lumi writ
       );
 
       it('[SEC-008] a web address with a capital in its scheme is saved as before, not refused', async () => {
-        // Arrange: Lumi's scanner skips only `https://`, but H5P plays `Https://` (a tablet keyboard's) as a URL
+        // Arrange: H5P plays `Https://` (a tablet keyboard's) as a URL, and Lumi's scanner takes it for no file
         const sourceId = await bench.importExample('H5P.ImageHotspots', true);
         const url = 'Https://www.hvl.no/bilete.png';
         // Act

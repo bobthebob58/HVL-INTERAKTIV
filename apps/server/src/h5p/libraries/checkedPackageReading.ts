@@ -2,7 +2,7 @@
  * checkedPackageReading — makes Lumi read a package only through the reader that checked it.
  *
  * Why: the archive check and the manifest reader read an uploaded package with one zip reader
- *      (../../security/zipEntryGuard.ts). Lumi 10.0.4 then opens the file again with another reader, to compare
+ *      (../../security/zipEntryGuard.ts). Lumi then opens the file again with another reader, to compare
  *      sizes and to unpack. What was checked must be what is unpacked: the same entries, under the same names, with
  *      no more bytes than they declare, and the file closed afterwards whatever happens. So the two Lumi functions
  *      that open a package are replaced by ours, and Lumi works on the unpacked folder as before (D-118).
@@ -53,7 +53,7 @@ export interface PackageParts {
 
 const MB = 1024 * 1024;
 
-// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v10.0.4/packages/h5p-server/src/PackageImporter.ts
+// UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.23/packages/h5p-server/src/PackageImporter.ts
 // (extractPackage): the same choice of entries. Keep the two in step on every Lumi upgrade.
 function isWanted(name: string, parts: PackageParts): boolean {
   const base = basename(name);

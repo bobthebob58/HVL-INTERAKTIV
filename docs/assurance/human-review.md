@@ -198,7 +198,7 @@ deployment ID nor the platform's active flag, so our code does (D-050, D-051), a
 `h5p/libraries/packageLibraryCheck.ts`, `h5p/libraries/packageMainLibrary.ts`, `h5p/libraries/packageContentFileTypes.ts`,
 `config/filesOrigin.ts`.
 
-**Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi 10.0.4, so this code is the defence (D-003).
+**Why:** CVE-2025-7062 (stored XSS through uploads) is unpatched in Lumi's H5P server, 11.0.23 included, so this code is the defence (D-003).
 
 - [ ] Both upload paths (editor uploads and `.h5p` imports) pass every file through `FileTypeSniffer`
       (`h5p/createH5pRuntime.ts:135`) and the malware scanner; no other path stores a file.
@@ -394,7 +394,7 @@ input (Q6), which is not code review.
 | **C1. The image and the deployment files** (about 1,500 lines, plus the vendored seccomp profile, which is checked by its hash rather than read) | `deploy/Dockerfile`, `deploy/Dockerfile.dockerignore`, `deploy/compose.app.yml`, `deploy/seccomp/`, `deploy/smoke/`, `tools/deploy-check/`, `.github/workflows/`, `.github/dependabot.yml` | Base images by digest, and whether the unpinned parts (Ubuntu packages, Chromium's check) are acceptable; uid 10001, read-only root, every capability dropped but `SYS_CHROOT`, the vendored seccomp profile (its hash in `deploy/seccomp/README.md`); no secret in any layer; workflows with read-only permissions; whether your runtime allows the profile (Q5) | 2 days |
 | **C2. Configuration and start-up checks** (about 1,600 lines) | `config/`, `server/main.ts`, `server/healthRoutes.ts`, `apps/server/.env.example` | Every production refusal in [runbook](../ops/runbook.md) §2–§3 is in the code and has a test; the EEA allow-list fits HVL's providers (Q5); every variable marked as a secret in `.env.example` goes to IT's secret store; the outbound hosts in [architecture.md](architecture.md) match what the code contacts | 2 days |
 | **C3. The runbook, exercised** (in stage 1) | [docs/ops/](../ops/README.md), `tools/ops/` | First deployment (runbook §2) by someone other than the author; a backup and a restore drill (§6); one rotation of each key ring (§4); an incident drill (§7); the deployment checklist (§9) ticked or marked not applicable | 2–3 days |
-| **C4. The supply chain** (plus about 450 lines of the build-secret scan) | [sbom.cdx.json](sbom.cdx.json), `package-lock.json`, `tools/dependency-check/`, `tools/h5p-core/`, `tools/h5p-libraries/`, `tools/h5p-bundle/`, `apps/server/src/h5p/libraries/{libraryBuildSecrets,packageSecretScan,installedLibraryScan,librarySecretFindings,libraryStorageCheckCli}.ts` | Run IT's own scanners over the SBOM and the image; accept or reject the audit exceptions that expire 2027-03-27 (D-030, renewed by D-148) and the Lumi path (D-112); check how H5P code is fetched and verified; check the build-secret scan on every way a library gets in, and run `npm run libraries:check` on the library volume (D-110's amendment on the build-secret scan on every way in; runbook §2); note what the SBOM does not cover | 1.5 days |
+| **C4. The supply chain** (plus about 450 lines of the build-secret scan) | [sbom.cdx.json](sbom.cdx.json), `package-lock.json`, `tools/dependency-check/`, `tools/h5p-core/`, `tools/h5p-libraries/`, `tools/h5p-bundle/`, `apps/server/src/h5p/libraries/{libraryBuildSecrets,packageSecretScan,installedLibraryScan,librarySecretFindings,libraryStorageCheckCli}.ts` | Run IT's own scanners over the SBOM and the image; judge any audit exception in `tools/dependency-check/audit-exceptions.json` (the list is empty) and how the service follows Lumi's releases ([lumi-path.md](../handoff/lumi-path.md), D-232); check how H5P code is fetched and verified; check the build-secret scan on every way a library gets in, and run `npm run libraries:check` on the library volume (D-110's amendment on the build-secret scan on every way in; runbook §2); note what the SBOM does not cover | 1.5 days |
 
 **Operations in all:** **about 7.5–8.5 person-days** (estimate).
 
@@ -428,8 +428,8 @@ HVL's bachelor students in programming are asked to review this code in spring 2
 [hand-off](../handoff/README.md)). Their work is welcome evidence, especially with mutation testing and their own
 tools, but it is a one-term student project and does not replace IT's security review or the DPO's review.
 
-**Known open items** that reviewers should judge rather than report as new (each is recorded): CVE-2025-7062 in Lumi
-10.0.4 (D-003); the files host on the same site as the app (D-110); scores computed in the browser
+**Known open items** that reviewers should judge rather than report as new (each is recorded): CVE-2025-7062 in Lumi's
+H5P server, 11.0.23 included (D-003); the files host on the same site as the app (D-110); scores computed in the browser
 (limitation 1 in `docs/EVALUATOR-GUIDE.md` §6); tokens in some URLs, so the proxy must not log query strings (limitation 9); only a
 backstop ceiling on login and launch in the app (ROS-07); the residuals R1–R46 in `docs/privacy/DPIA-INPUT.md` §12.
 
