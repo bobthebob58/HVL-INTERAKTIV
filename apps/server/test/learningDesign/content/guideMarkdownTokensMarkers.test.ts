@@ -1,5 +1,5 @@
 /**
- * Probe P5 (part 2): how markdown-it 14.3.3 tokenises the guide's own conventions, the `{{phase-matrix}}` and
+ * Probe P5 (part 2): how markdown-it 14.3.4 tokenises the guide's own conventions, the `{{phase-matrix}}` and
  * `{{pattern-catalogue}}` marker lines and `[@key]` citations, and how to get a line number for an inline token.
  *
  * Why: markers and citations are not Markdown syntax, so the guide's node-tree builder (D-083) recognises them in
@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import { blockSummary, guideParser, inlineOf, inlineTokens } from './guideMarkdownTokensSummary.js';
 
-describe('[PED-002] probe P5: guide markers and citations in markdown-it 14.3.3 tokens', () => {
+describe('[PED-002] probe P5: guide markers and citations in markdown-it 14.3.4 tokens', () => {
   it('[PED-002] a marker line alone is a top-level paragraph whose inline token has exactly one text child', () => {
     // Act
     const tokens = guideParser().parse('Før.\n\n   {{phase-matrix}}   \n\nEtter.', {});

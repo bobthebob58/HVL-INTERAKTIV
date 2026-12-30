@@ -153,6 +153,11 @@ describeWithServices('HVL language overlay in the real player and editor', () =>
                 frame !== page.mainFrame() &&
                 frame.parentFrame() !== page.mainFrame(),
             ) ?? page.frames().at(-1);
+        // WHY: the form's first part appears before the labels further down, so wait for one of those.
+        await (editor as Frame)
+          .getByText('Navn på «Send inn»-knappen')
+          .first()
+          .waitFor({ state: 'attached' });
         const labels = await (editor as Frame).evaluate(() =>
           Array.from(document.querySelectorAll('.h5peditor-label')).map((label) => label.textContent?.trim()),
         );

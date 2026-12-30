@@ -2,7 +2,7 @@
  * guideMarkdownTokensSummary — the guide's markdown-it parser and compact, readable summaries of its token streams,
  * for the P5 probe tests.
  *
- * Why: probe P5 pins the exact tokens markdown-it 14.3.3 produces for every guide convention and every refused
+ * Why: probe P5 pins the exact tokens markdown-it 14.3.4 produces for every guide convention and every refused
  *      construct, so the guide's node-tree builder (D-083) is written from facts. A summary such as
  *      `heading_open h2 @0-1` keeps a whole token stream in one readable `toEqual`.
  * Spec: PED-002
@@ -10,7 +10,7 @@
  *   - The parser uses the options D-083 fixes (`html: false`, `linkify: false`, `typographer: false`) unless a test
  *     passes an override to show an alternative.
  *   - A summary never hides a token: every block token and every inline child appears, in order.
- * Collaborators: markdown-it 14.3.3.
+ * Collaborators: markdown-it 14.3.4.
  * Tests: apps/server/test/learningDesign/content/guideMarkdownTokens.test.ts,
  *   apps/server/test/learningDesign/content/guideMarkdownTokensMarkers.test.ts,
  *   apps/server/test/learningDesign/content/guideMarkdownTokensRefused.test.ts

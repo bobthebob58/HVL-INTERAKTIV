@@ -1,5 +1,5 @@
 /**
- * Pins openid-client 6.8.8 against oauth2-mock-server 9.2.0: our planned Feide relying-party flow over plain http.
+ * Pins openid-client 6.9.1 against oauth2-mock-server 9.5.0: our planned Feide relying-party flow over plain http.
  *
  * Spec: AUTH-001
  */
@@ -95,7 +95,7 @@ const REJECTIONS: Array<Rejection & { checks?: client.AuthorizationCodeGrantChec
   },
 ];
 
-describe('[AUTH-001] upstream: openid-client 6.8.8 with oauth2-mock-server 9.2.0', () => {
+describe('[AUTH-001] upstream: openid-client 6.9.1 with oauth2-mock-server 9.5.0', () => {
   it('[AUTH-001] completes code + PKCE S256 login with state, nonce and a signature-checked ID token', async () => {
     // Arrange
     const config = await discover();
@@ -144,7 +144,7 @@ describe('[AUTH-001] upstream: openid-client 6.8.8 with oauth2-mock-server 9.2.0
   });
 
   it('upstream pin: accepts an ID token signed with a key outside the JWKS when non-repudiation is off', async () => {
-    // UPSTREAM: https://github.com/panva/openid-client/blob/v6.8.8/src/index.ts relies on TLS for the token
+    // UPSTREAM: https://github.com/panva/openid-client/blob/v6.9.1/src/index.ts relies on TLS for the token
     // response and checks no ID-token signature by default. D-054 turns on enableNonRepudiationChecks. When this
     // fails after an upgrade, openid-client verifies signatures by default and our explicit call stays harmless.
     server.service.on(Events.BeforeResponse, forgeIdToken);

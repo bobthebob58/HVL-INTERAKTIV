@@ -12,7 +12,7 @@
  *   - The reader's guide is found by its header row, which is the server's own locale text
  *     (`mappe.readersGuide.*`), never by a heading ALU writes.
  *   - Pure: parses with its own markdown-it instance with HTML on, so raw HTML would show up as tokens.
- * Collaborators: markdown-it 14.3.3, ../../../src/i18n/translate.ts.
+ * Collaborators: markdown-it 14.3.4, ../../../src/i18n/translate.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeRealContent.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeRealContent.int.test.ts,
  *   apps/server/test/learningDesign/mappe/mappeRealContentPdf.browser.int.test.ts

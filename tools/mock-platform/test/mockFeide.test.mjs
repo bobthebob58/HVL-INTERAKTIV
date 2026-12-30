@@ -1,5 +1,5 @@
 /**
- * Tests for the mock Feide's OpenID Connect provider: discovery, logins with openid-client 6.8.8 (PKCE, signature
+ * Tests for the mock Feide's OpenID Connect provider: discovery, logins with openid-client 6.9.1 (PKCE, signature
  * checks), Feide's claims narrowed by scope, and the test controls.
  *
  * Spec: AUTH-001, AUTH-004

@@ -67,7 +67,7 @@ RUN npm query '#tsx, #tsx *' \
  && test -f node_modules/prisma/build/index.js \
  && test -f node_modules/playwright-core/cli.js
 
-# Full Chromium as Playwright 1.65.2 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host
+# Full Chromium as Playwright 1.66.1 pins it; replaced by `--build-context pwbrowsers=<folder>` where the download host
 # is refused (D-110). Never the headless shell.
 FROM deps AS pwbrowsers-download
 RUN --mount=type=secret,id=proxy_ca,required=false \
@@ -113,10 +113,11 @@ RUN --mount=type=bind,from=playwright-core,target=/opt/playwright-core \
 RUN groupadd --gid 10001 hvli \
  && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/hvli --shell /usr/sbin/nologin hvli
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright NODE_ENV=production WEB_APP=prod PORT=3000
-# SECURITY: tsx would otherwise write each translated source file to /tmp/tsx-<uid> and run it from there the next
-# time it is loaded, without checking it: the one place where the code is not on the read-only root (D-144).
+# SECURITY: tsx would otherwise write each translated source file to /tmp/tsx-cache-<uid> and run it from there the
+# next time it is loaded. It checks that the folder is private to the user, but not that the code in it is unchanged:
+# the one place where the code is not on the read-only root (D-144).
 ENV TSX_DISABLE_CACHE=1
-COPY --from=pwbrowsers /chromium-1255 /ms-playwright/chromium-1255
+COPY --from=pwbrowsers /chromium-1260 /ms-playwright/chromium-1260
 WORKDIR /app
 COPY --from=prod-deps /app /app
 COPY --from=build /app/package.json /app/tsconfig.base.json /app/

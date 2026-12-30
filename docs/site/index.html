@@ -293,7 +293,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and was merged as #86)</td></tr>
 <tr>
-<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85; January&#39;s update, «Månadleg oppdatering 2027-01» with 21 packages, was taken on 2026-12-30, when the owner asked for it)</td></tr>
 <tr>
 <td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; merged as #87. After that look the owner chose to plan the upgrade, D-219&#39;s amendment)</td></tr>
 <tr>
@@ -321,7 +321,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
 <tr>
-<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed)</td></tr>
+<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -8520,7 +8520,7 @@ each frame was showing as
 the test&#39;s browser driver read it (with whether the frame counted itself as visible and focused), the browser&#39;s own
 list of its pages and frames, and which of the launch&#39;s storage messages arrived. When the browser&#39;s list has the
 frame on the tool&#39;s page while the driver still holds an earlier address and gets no answer from it, the launch went
-through and the driver lost the frame: Playwright 1.65.2 can delete the frame&#39;s new session together with its old
+through and the driver lost the frame: Playwright 1.66.1 can delete the frame&#39;s new session together with its old
 one when the frame changes site twice in quick succession (D-224). <code>ltiEditor</code> and <code>ltiIframe</code> hold the launch&#39;s
 request until the main page has answered once (<code>apps/server/e2e/support/launchHop.ts</code>), which closes that gap for
 them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
@@ -8743,19 +8743,19 @@ Møgelvang &amp; Isaksen (2025), and some criteria are translations or paraphras
 <a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/reference/alu-review-s5.md" rel="noopener" class="ext">reference/alu-review-s5.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> lists each; the review is required before the pilot.
 The English guide keeps Norwegian terms such as <em>kontekst</em> and <em>samskaping</em> in running text, which its Markdown
 cannot mark with their own language (WCAG 3.1.2 allows such terms).</li>
-<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.65.2 prints it with the server&#39;s
+<li><strong>The portfolio PDF needs Chromium on the server</strong> (D-096). <code>playwright-core</code> 1.66.1 prints it with the server&#39;s
 own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
 <code>PDF_MAX_CONCURRENCY</code> exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
 export answers 503 and the page points to the Markdown export, which always works. The Docker image carries
-Playwright&#39;s full Chromium 159 and fonts with æ, ø and å (the PDF uses Liberation Serif, because Georgia, the body
-font token, is not installed) and runs the server as uid 10001; Chromium keeps its sandbox only with Playwright&#39;s
-seccomp profile and <code>CAP_SYS_CHROOT</code>, which OpenShift&#39;s <code>restricted-v2</code> does not allow (Q5; the
+Playwright&#39;s full Chromium 161 and fonts with æ, ø and å (the PDF uses Liberation Serif, because Georgia, the body
+font token, is not installed) and runs the server as uid 10001; Chromium keeps its sandbox only with the
+seccomp profile in <code>deploy/seccomp/</code> and <code>CAP_SYS_CHROOT</code>, which OpenShift&#39;s <code>restricted-v2</code> does not allow (Q5; the
 development-only <code>PDF_ALLOW_NO_SANDBOX=true</code> is refused in production). The server logs at start whether the
 export works (<code>PDF export availability</code>). HVL keeps Chromium patched by rebuilding the image.</li>
 <li><strong>What the PDF does not tag yet is checked by hand</strong> (D-096, <a class="req-ref" href="#r-MAPPE-004"><code>MAPPE-004</code></a>). The automated test reads the
 structure tree, the outline, <code>/Lang</code>, the title and the text with <code>pdfjs-dist</code>; a person checks the rest with PAC
 and NVDA (protocol J4 in <code>docs/accessibility/manual-test-protocol.md</code>). Known residuals to record there, as
-Chromium 159 tags it (D-149): a list item has its <code>Lbl</code> but no <code>LBody</code>; a table has its <code>Caption</code> but no <code>THead</code>
+Chromium 161 tags it (D-149): a list item has its <code>Lbl</code> but no <code>LBody</code>; a table has its <code>Caption</code> but no <code>THead</code>
 or <code>TBody</code> for its header row; there is no XMP metadata and so no PDF/UA identifier; links have no
 <code>/Contents</code>; the header says PDF 1.4; activity titles and references carry no language of their own (D-094
 amendment); and an activity&#39;s address is plain text, not a link. No manual check is recorded yet.</li>
@@ -22314,7 +22314,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>RV</td><td>A review of the code written since pull request #67 and of the test suites (step 95), and its repairs: «Ting å sjå på att» judges a Single Choice Set&#39;s question by the set&#39;s own record (step 96); four texts of the help page and the Canvas picker say what the teacher meets (step 97); the privacy page says what the browser does with the «came from Canvas» marker (step 98); then checks for the fixed rules no test guards, tests that wait for the page instead of the clock, and more recorded when a wait inside the Canvas frame fails</td><td>The spec a step names</td><td>✅ Done (2026-12-10 to 2026-12-11; step 95 reported; steps 96–98 (D-209 to D-211) merged as #79; steps 99–101 (D-212 to D-214) merged as #80; step 104 (D-218), seen in steps 99–101, makes the Canvas picker&#39;s buttons work from the moment they show and was merged as #86)</td></tr>
 <tr>
-<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85)</td></tr>
+<td>MU</td><td>The monthly update as part of the software factory (step 102, the owner&#39;s plan of 2026-12-11): a sorter and an apply command for package and action updates that are at least 7 days old, a section «Updates waiting» in the weekly facts, and a standing recipe by which the AI&#39;s scheduled run opens one pull request a month that the owner merges; December&#39;s twelve updates taken with the new command, the upload library&#39;s security release among them; and a full gate that runs here what the step can break and leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub</td><td>00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 01 <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; EVALUATOR-GUIDE §5.2</td><td>✅ Done (2026-12-11; D-215, D-216; the check passed; merged as #81; the scheduled run&#39;s first pull request, «Månadleg oppdatering 2026-12» with <code>prettier</code> 3.10.2, was opened the same day in a trial the owner started and merged as #83; step 103, D-217, corrects four small faults in what the two tools print and was merged as #85; January&#39;s update, «Månadleg oppdatering 2027-01» with 21 packages, was taken on 2026-12-30, when the owner asked for it)</td></tr>
 <tr>
 <td>HV</td><td>The versions the monthly update holds, read when a newer one is out (step 105): Lumi&#39;s <code>h5p-server</code> 11 and the H5P Core tag <code>moodle-1.28.2</code> studied by five readers and a checker, with a trial install in a throw-away copy; version 11 does not remove the flaw in uploaded files, breaks our Redis, virus-scanner and cache clients and 17 H5P texts, and repairs four of our workarounds; there is no newer H5P Core release</td><td>01 §1, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (2026-12-16; D-219; documents only, no code that runs changed; the owner&#39;s choice: the versions stay, and a new look on 2026-12-23; merged as #87. After that look the owner chose to plan the upgrade, D-219&#39;s amendment)</td></tr>
 <tr>
@@ -22342,7 +22342,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
 <tr>
-<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed)</td></tr>
+<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22490,9 +22490,8 @@ line (say whether the month&#39;s pull request exists). The task&#39;s environme
 packages, the generated database client and the Chromium build the pinned Playwright starts, and the
 task&#39;s instructions let a run start Docker itself (<code>docs/ops/software-factory.md</code>, «Monthly update», point
 7). The script has not yet run in a fresh session: the weekly report of Monday 2026-12-14 is its first.
-The next monthly run is on the first Monday of January.</li>
-<li><em>Waiting for the next monthly run:</em> the releases too young on 2026-12-11, among them Next.js 16.5.1 and
-Playwright 1.66.0 (<code>prettier</code> 3.10.2 was taken by the scheduled run&#39;s trial, «Månadleg oppdatering 2026-12»).</li>
+January&#39;s update was taken by hand on 2026-12-30, when the owner asked for it; the scheduled run on the first Monday
+of January finds its pull request and stops, as the task&#39;s instructions say. The next one is on the first Monday of February.</li>
 <li><em>GitHub&#39;s first run:</em> the package-list check (<code>npm run sbom -- --check</code>), new in GitHub&#39;s «checks» part,
 passed there on #81 and on #83.</li>
 </ul>
@@ -22605,7 +22604,7 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 110c (D-235; the full gate):</strong> a save deleted a picture, video, sound or subtitle file as soon as the new version
+<li><strong>Step 110c (D-235; merged as #103, the full gate):</strong> a save deleted a picture, video, sound or subtitle file as soon as the new version
 of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
 without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
 author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.<ul>
@@ -22767,7 +22766,7 @@ need server work and a privacy check (D-183); HVL&#39;s answer on the headings i
 slow network: H5P&#39;s own focus on its first field can win (found in step 65&#39;s slowed run), and for a field that
 H5P builds late in a Column, a Question Set or an Interactive Book the editor says that it could not open the
 field and puts focus on the nearest part (the late runs of steps 99–101, in the editor&#39;s browser tests and end to
-end in <code>patternToPublish</code> and <code>publishWithReason</code>).</li>
+end in <code>patternToPublish</code> and <code>publishWithReason</code>; January&#39;s late runs showed it from 0.7 s per answer).</li>
 </ul>
 <hr>
 <h3 id="progress--s0--specification" tabindex="-1">S0 — Specification ✅</h3>
@@ -33869,6 +33868,126 @@ $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests pa
 $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
 $ npm run a11y:report                                the report is up to date</code></pre>
 <p>GitHub&#39;s code scanner (CodeQL, the suite GitHub uses) was run on the step&#39;s files: nothing new.</p>
+</li>
+<li><p><strong>2026-12-30 · Månadleg oppdatering 2027-01 (D-215; NFR-009, SEC-007): 21 packages, among them Next.js 16.5.3, the
+browser that prints the mappe PDF, and the two packages that check uploads and clean text.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #103 (step 110c):</strong> all required checks passed on <code>909283a</code> on the second push: «Session gate» in
+CI run 52670960387, the image build and app-stack smoke test in Docker run 52670960371, and CodeQL. The owner merged
+it, and all checks passed on <code>main</code> too (<code>a730202</code>; CI run 52725950495, Docker run 52725950425).</li>
+<li><strong>Why before the first Monday of January.</strong> The owner asked for January&#39;s update to be taken at once. The pull request
+bears January&#39;s name. The scheduled task&#39;s own instructions tell the run of 4 January to stop when it finds it.</li>
+<li><strong>What was taken</strong> (<code>npm run deps:sort</code>, then <code>npm run deps:apply</code>, one class at a time; every command ended with 0):<ul>
+<li><em>Tools only:</em> <code>eslint</code> 10.17.0, <code>typescript-eslint</code> 8.77.0, <code>eslint-plugin-jsdoc</code> 65.9.2, the Next.js lint plugin
+16.5.3, <code>globals</code> 17.15.1, <code>lint-staged</code> 17.7.1, <code>oauth2-mock-server</code> 9.5.0, <code>prettier</code> 3.10.3.</li>
+<li><em>Code that runs:</em> <code>next</code> 16.5.3, <code>playwright-core</code> 1.66.1, <code>file-type</code> 22.4.0, <code>sanitize-html</code> 2.19.0,
+<code>@aws-sdk/client-s3</code> and <code>@aws-sdk/lib-storage</code> 3.1196.0, <code>cacheable</code> 2.6.0, <code>jose</code> 6.3.1, <code>markdown-it</code> 14.3.4,
+<code>tsx</code> 4.23.16, <code>fast-check</code> 4.11.1, <code>@types/node</code> 24.19.5, <code>@types/react</code> 19.3.4.</li>
+<li><em>Build steps and images:</em> nothing waited. After the update the sorter lists nothing in any class.</li>
+<li>Every other package the updates brought with them is at least 7 days old. No package name and no install script is
+new. Three packages now have a second copy inside the package that asks for it (<code>hookified</code> twice, and
+<code>@tokenizer/token</code>, which holds types only). <code>parse-srcset</code> is gone, because <code>sanitize-html</code> now carries that code
+itself, and so is <code>esrecurse</code>, a development tool.</li>
+<li><code>npm audit</code> lists the same ten packages as before the update. The four with a high finding are development tools. A
+production install holds two, with moderate findings: <code>mongodb</code> and <code>mongoose</code>, which <code>ltijs</code> brings and which the
+service never connects.</li>
+<li><em>Held, as the rules say:</em> Lumi&#39;s two packages (11.0.40; newest 11.0.47) and <code>ltijs</code>. <em>Too young:</em> newer releases of
+the AWS pair, <code>eslint-plugin-jsdoc</code>, <code>markdown-it</code>, <code>tsx</code> and <code>typescript-eslint</code>. <em>A new major version, each for a
+planned step:</em> eleven packages, among them <code>prisma</code> 8, <code>jsdom</code> 31 and <code>typescript</code> 7.</li>
+</ul>
+</li>
+<li><strong>What changes for the service.</strong> Five read-only helpers read the published files of the old and the new versions, and
+ran old and new side by side where our code uses them.<ul>
+<li><em>Next.js 16.5.3:</em> 16.5.2 closed eight published weaknesses (five high, three moderate) that name 16.5.0. None could
+be reached here: the web app has no server actions, no route that streams, no middleware, and the image optimiser is
+off. npm&#39;s advisory service did not list them, so <code>npm run check:audit</code> had not said so.</li>
+<li><em>The browser:</em> Playwright 1.66.1 starts Chromium 161.0.8219.4 (build 1260; it was 159, build 1255). The image copies
+it by that name, so <code>deploy/Dockerfile</code> and the smoke test&#39;s scripts name the new build. Four PDFs printed by both
+browsers have the same tags, outline, language, title, fonts and links.</li>
+<li><em>Uploads:</em> 4 187 files were judged by both versions. Only text files differ: one that begins with «FORM» is now
+accepted, and one that begins with 070701 or 070702 is now refused as a «cpio» archive, as 070707 was before. No
+picture, sound, film, PDF or Office file is judged differently, and SVG is refused in every case.</li>
+<li><em>Cleaned text:</em> 20 213 texts came out the same. A web address full of HTML comments, within the size we allow, took
+half a second to check and now takes 5 milliseconds.</li>
+<li><em>Storage:</em> 45 kinds of requests and answers are the same, byte for byte, but for the version number in one header.</li>
+<li><em>tsx:</em> its folder of translated code has a new name and is private to the user. It still does not check the code in
+it, so the image goes on switching it off; <code>deploy/Dockerfile</code> and <code>docs/ops/docker.md</code> say so.</li>
+</ul>
+</li>
+<li><strong>Pictures.</strong> 26 pictures of the main pages (<code>nn</code>, 1280 and 390 px, the preview&#39;s built mode) before and after,
+compared pixel by pixel. Drawn by the same browser (Chromium 159), all 26 are identical, so Next.js changes nothing on
+the page. Drawn by Chromium 161, eight differ, and only in how that browser draws two of our signs: the pencil before
+«Utkast» and the i before «Til undervegsvurdering» are a little thinner. Teachers get this from their own browser.</li>
+<li><strong>Tests first</strong> does not apply: no code of the service changes. The changes in our own files are the browser&#39;s folder
+name in the image and in its smoke test, one test value and four test titles that name it or a version, one
+wait in a test (below), and version numbers and descriptions in comments and papers.</li>
+<li><strong>The browser tests&#39; three runs</strong> (a Playwright update; all browser tests of the server): all 83 files
+and 345 tests passed as written and with every processor busy. In the late run 334 of 345 passed: pages, data and
+saves came 1.5 s late, and H5P&#39;s own files 0.1 s late, because with 1.5 s for each of those the tests that open the
+editor only reach their time limit (Evaluator Guide §5.1; a first late run showed it). The other eleven:<ul>
+<li><em>Eight of «Gå til feltet»</em> did not reach a field that H5P builds late, not even with 150 s to wait: the editor says so
+and puts focus on the nearest part. This is the known limit under «Later» in «Planned next», and not the update&#39;s: the
+same eight fail late with the packages and the browser of <code>main</code>. They also fail with 0.7 s; «Later» says so now.</li>
+<li><em>One opens fourteen pages</em> and met its limit of 60 s (<code>webChrome</code>). With 300 s it passed with the same delay.</li>
+<li><em>One read the editor&#39;s labels without waiting for them:</em> the Bokmål test in <code>languageOverlay.browser.int.test.ts</code>.
+The update did not cause it. The test now waits for a label, and passes late too.</li>
+<li><em>One could not read the folder</em> that the late run&#39;s copy lay in, because it runs as another user (<code>taggedPdf</code>). It
+passes in the repository&#39;s own folder, and no delay touches it: it opens no page of ours.</li>
+</ul>
+</li>
+<li><strong>The lost frame (D-224)</strong> is still in 1.66.1: with the driver&#39;s answer delayed by 15 ms, 5 of 12 launches lost the
+frame, and 0 of 12 with the hold in <code>apps/server/e2e/support/launchHop.ts</code>. The hold stays.</li>
+<li><strong>Reviews.</strong> Five readers compared the old and the new published files of the packages that run, each with the code of ours
+that uses them; all five advised taking them. Then two independent readers: one read the lock file against the
+registry, the image and the scripts, the other every changed sentence. They found no fault in the packages. They found
+pointers and a source line that still led to the last smoke run, five places that named an older <code>openid-client</code>, five
+comments that described Chromium 159 as the browser in use, and a sentence of the Evaluator Guide that named the wrong
+seccomp profile; all are corrected. No code-review or security-review of code of ours: only comments, one test value,
+one test&#39;s wait and folder names change.</li>
+<li><strong>Documents:</strong> this entry, the status rows KF and MU and «Planned next»; the version and build names in the
+architecture page, the threat model, the Docker page, the Evaluator Guide, the NFR-003 matrix, the manual test
+protocol, the package list&#39;s README, the mock platform&#39;s README and <code>CLAUDE.md</code>; the comments that name a version; the
+package list (<code>docs/assurance/sbom.cdx.json</code>), the spec site and the pointer record regenerated. Places that named
+versions of <code>oauth2-mock-server</code> and <code>openid-client</code> older than the installed ones are corrected too, and the Evaluator
+Guide&#39;s limitation 17 names the right seccomp profile. The drafts
+in <code>docs/upstream/</code> keep the version a fault was seen on. No decision entry: nothing was decided. No row of the two
+papers and no DPIA residual changes.</li>
+<li><strong>The check: the full gate</strong> (the image changes, and code that runs), with the image&#39;s smoke test, the whole server
+suite and the whole end-to-end suite here too. GitHub runs all of it again. Gate output:</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 120, Session log"><code>$ HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh   passed in 434 s (image built with chromium-1260:
+    Chrome for Testing 161.0.8219.4, the PDF printed as uid 10001 with the sandbox seen in /proc)
+$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3819 tests passed
+$ npx vitest run --project server &lt;all but the browser tests&gt;
+                                                     724 files passed; 28211 tests passed, 6 skipped (they need a
+                                                     virus scanner; GitHub has one)
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     4 tests passed
+$ npx vitest run --project server &lt;all browser tests&gt; 83 files passed; 345 tests passed
+$ npm run test:e2e                                   35 files passed; 52 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (35 minutes)
+$ npm run a11y:report                                the report is up to date
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed</code></pre>
 </li>
 </ul>
 

@@ -14,7 +14,7 @@
  *   - userinfo and the Groups API accept only unexpired access tokens this mock issued (401 otherwise).
  *   - Every oauth2-mock-server event handler here is synchronous: the library ignores asynchronous ones.
  *   - The client ID is checked at /authorize; the client secret and the redirect URIs are not checked.
- * Collaborators: ./feideDiscovery.mjs, ./feideUsers.mjs, ./httpRouter.mjs, ./mockPlatform.mjs, oauth2-mock-server 9.2.0.
+ * Collaborators: ./feideDiscovery.mjs, ./feideUsers.mjs, ./httpRouter.mjs, ./mockPlatform.mjs, oauth2-mock-server 9.5.0.
  * Tests: tools/mock-platform/test/mockFeide.test.mjs
  */
 import { generateKeyPairSync, sign } from 'node:crypto';

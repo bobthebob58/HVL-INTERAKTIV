@@ -15,7 +15,7 @@
  *     text, which can carry paths and command lines.
  * Collaborators: ./SharedChromium.ts (`pdfBrowserLaunchOptions`, `LaunchBrowser`), ./PdfRenderer.ts
  *   (`launchFailureReason`), ./pdfCheckCli.ts,
- *   ../../../server/main.ts (calls `logPdfAvailability` once after listening), playwright-core 1.65.2.
+ *   ../../../server/main.ts (calls `logPdfAvailability` once after listening), playwright-core 1.66.1.
  * Tests: apps/server/test/learningDesign/mappe/pdfAvailability.test.ts
  */
 import { chromium, type Browser } from 'playwright-core';

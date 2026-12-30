@@ -146,7 +146,7 @@ check_upload() {
 
 check_chromium() {
   "${COMPOSE[@]}" exec -T app sh -c \
-    'id; /ms-playwright/chromium-1255/chrome-linux64/chrome --version; sha256sum /ms-playwright/chromium-1255/chrome-linux64/chrome' |
+    'id; /ms-playwright/chromium-1260/chrome-linux64/chrome --version; sha256sum /ms-playwright/chromium-1260/chrome-linux64/chrome' |
     sed 's/^/  chromium: /'
 }
 
