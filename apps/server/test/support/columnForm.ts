@@ -12,8 +12,9 @@
  * Tests: used by apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts,
  *   apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts and
  *   apps/server/test/h5p/removedPictureKept.browser.int.test.ts; the save and the limit also by
- *   apps/server/test/h5p/editorListRows.browser.int.test.ts and
- *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts
+ *   apps/server/test/h5p/editorListRows.browser.int.test.ts,
+ *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts and
+ *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts
  */
 import type { Frame, Locator, Page } from 'playwright-core';
 import { expect } from 'vitest';

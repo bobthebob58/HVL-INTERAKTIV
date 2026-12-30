@@ -24,7 +24,7 @@ npx vitest run --root packages/hvl-h5p-theme           # generator, structure an
 cd apps/server && npx vitest run test/h5p/hvlTheme test/h5p/hvlFeedback   # real types in Chromium
 cd apps/server && npx vitest run test/h5p/a11yRepairs.browser.int.test.ts   # the repaired controls by keyboard
 cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # the editor's messages (D-158)
-cd apps/server && npx vitest run test/h5p/editorListRows test/h5p/editorBranching   # the editor's lists (D-234)
+cd apps/server && npx vitest run test/h5p/editorListRows test/h5p/editorBranching test/h5p/editorCancelled   # the editor's lists (D-234, D-236)
 ```
 
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
@@ -55,7 +55,7 @@ scripts last: `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`,
 | `src/editorErrors.js` | Browser script: gives each message box of H5P's editor (`.h5p-errors`, `.libwrap.errors`, InteractiveVideo's time conflict) the interface language (`lang` of the page that holds the frame), and says each new message once, «Feil: …», in a visually hidden `role="status"` region of its own, made only in a document that holds H5P's editor (D-191); it adds nothing inside H5P's boxes, since H5P judges a field valid by its empty box (D-158) |
 | `src/editorErrorLinks.js` | Browser script: links each field of H5P's editor to its message while the message shows (`aria-describedby`, and `aria-invalid` when the field has one control; a field with several inputs gets the link on each and no `aria-invalid`, D-165, D-191) |
 | `src/editorListRows.js` | Browser script: when an author removes an item from a list in H5P's editor, only that item's row leaves the page (`H5P-009`, D-234). Each of H5P's rows compares its own place with the removed one while the rows move up, so the rows below would leave too although their items stay in the activity; an empty hidden row holds the place while H5P tells the rows |
-| `src/editorBranchingChoices.js` | Browser script: in a branching question, has H5P draw the choices of next step again after an alternative is removed or moved, so that a choice is stored on the alternative it was made for, and keeps the choices reading the stored alternatives after all of them were removed (`H5P-009`, D-234) |
+| `src/editorBranchingChoices.js` | Browser script: in a branching question, has H5P draw the choices of next step again after an alternative is removed or moved, so that a choice is stored on the alternative it was made for, and keeps the choices reading the stored alternatives after all of them were removed (`H5P-009`, D-234). When the author cancels the removal of an alternative and then gives it another next step, the script has H5P draw the choices instead of carrying the removal out (D-236) |
 | `src/editorTexts.js` | Browser script: gives H5P's editor HVL's texts for its own words in the author's interface language, from the integration object the editor page carries, and for two words the editor writes in its program code (D-166, D-171) |
 | `src/playerTexts.js` | Browser script: HVL's heading and button, in the learner's language, for the message H5P shows when an activity has changed (D-171) |
 | `src/taskReviewTasks.js` | Browser script: the rules of «Ting å sjå på att» (D-200): the activity's own end (the bridge's root test, repeated), which answers are tasks, a Single Choice Set's question judged by the set's own record (`xapiSingleChoiceSet.js`, D-209), a task's name from its question as plain text, and what the list shows (`window.hvlTaskReviewTasks`) |
@@ -149,10 +149,12 @@ library, add an entry to `src/feedbackTargets.json` (choose an element whose `::
 - `UD-010` — the prefix language follows `lang`.
 - `H5P-009` — faults of H5P's editor that made an author change another item than the one on the page (D-234): the rows
   of a list (`src/editorListRows.js`) and the choices of next step in a branching question, which could also not be made
-  at all after every alternative was removed (`src/editorBranchingChoices.js`); tested in jsdom (`test/editorListRows.test.ts`,
+  at all after every alternative was removed (`src/editorBranchingChoices.js`). The same script keeps an alternative
+  whose removal the author cancelled, which H5P could remove later (D-236). Tested in jsdom (`test/editorListRows.test.ts`,
   `test/editorBranchingChoices.test.ts`) and with clicks in the real editor
   (`apps/server/test/h5p/editorListRows.browser.int.test.ts`,
-  `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts`).
+  `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts`,
+  `apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts`).
 - `LTI-010`, `H5P-009` — the xAPI bridge in the learner's player document (D-102, D-115): only the first root
   `attempted`, every `answered` and a root `completed`, cut down, each once, with a `statementId` and an `attemptId`;
   tested in jsdom (`test/xapi*.test.ts`) and in the real player

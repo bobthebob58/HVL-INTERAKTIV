@@ -3,7 +3,7 @@
  * content type, in the order a save runs the two: SubContentPolicy first, then Lumi (D-223).
  *
  * Lumi alone refuses a save that holds such a piece with content in a list (`missing-library-name`); the last test
- * takes a kept piece for an answer too, since our fitting is needed for either.
+ * fails when Lumi does anything else with it.
  *
  * Spec: SEC-008, H5P-002
  */
@@ -122,19 +122,16 @@ describe('[SEC-008] upstream: Lumi accepts what our fitting leaves of a piece wi
     expect(stored).toEqual({ items: entries() });
   });
 
-  it('[SEC-008] upstream pin: the gap our fitting closes: Lumi alone refuses the save or keeps the content of a nameless list item', async () => {
+  it('[SEC-008] upstream pin: the gap our fitting closes: Lumi alone refuses the save for a nameless list item', async () => {
     // Arrange
     const params: Params = { items: [nameless()] };
     const enforcer = new SemanticsEnforcer(libraryManager());
-    // Act
-    const outcome = await enforcer.enforceSemanticStructure(params, MAIN).then(
-      () => ({ kept: params.items }),
-      (error: { errorId?: string }) => ({ refused: error.errorId }),
-    );
-    // Assert
+    // Act and assert
     // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/SemanticsEnforcer.ts
-    // refuses it. When this fails after an upgrade, Lumi empties or removes the item itself:
+    // refuses it. When this fails after an upgrade, Lumi keeps, empties or removes the item:
     // read then whether ../../../src/h5p/semantics/unreadablePiece.ts is still needed.
-    expect([{ kept: [nameless()] }, { refused: 'missing-library-name' }]).toContainEqual(outcome);
+    await expect(enforcer.enforceSemanticStructure(params, MAIN)).rejects.toMatchObject({
+      errorId: 'missing-library-name',
+    });
   });
 });

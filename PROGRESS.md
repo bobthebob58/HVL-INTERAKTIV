@@ -37,6 +37,7 @@ what is done, what is verified, and what is blocked.
 | LU | Lumi's packages moved from version 10.0.4 to 11.0.23 (step 110), and the service's code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi's new check of a file's first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save | 01 `H5P-001`, `H5P-003`, `H5P-004`, `H5P-006`, `SEC-002`, `SEC-005`, `SEC-007`, `SEC-008`; 00 `NFR-009`, `PROD-007` | ✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each) |
 | LR | In H5P's editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P's own files are unchanged | 01 `H5P-009` | ✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102) |
 | KF | A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity's content type; those files were never deleted before | 01 `H5P-004`, `H5P-006`, `SEC-004`, `SEC-005`; 00 `PROD-007`, `PROD-013`; 05 `DATA-001`, `DATA-005` | ✅ Done (2026-12-30; D-235; the full gate passed; merged as #103) |
+| CR | In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too | 01 `H5P-009` | ✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -275,10 +276,11 @@ has a plan, tests first, a check and a decision; the owner merges.
       study first, and perhaps a report to Lumi;
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
-      lock the same two limits, with tests;
-    - GitHub's «tests-1» part failed once on #89 because a test of `tools/doc-lint/test/commentOnlyGitErrors.test.mjs`
-      that starts `git` took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
-      step would give that file's git tests a longer limit.
+      lock the same two limits, with tests.
+- **Step 110d (D-236, the targeted check):** when an author cancelled the removal of an alternative in a branching question,
+  H5P's editor could still delete it later. The script of step 110b forgets the cancelled removal too.
+  - *What stays:* H5P takes the picture out of an alternative's feedback when the author chooses « - » as the next step and
+    then answers «Avbryt». It is in the draft for H5P.
 - **Step 110c (D-235; merged as #103, the full gate):** a save deleted a picture, video, sound or subtitle file as soon as the new version
   of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
   without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
@@ -291,10 +293,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
   In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
   theme repair both, and a third fault with the same root.
-  - *Seen in the step, a small candidate for the owner:* in a branching question, an author who cancels the removal of an
-    alternative that alone leads to a piece, and then chooses another next step for it, loses the alternative when they
-    confirm that the piece may go. The fault is H5P's own (D-234); the step would forget the cancelled removal, with a
-    browser test.
+  - *Seen in the step:* a removal the author cancels in a branching question could still be carried out later. Step 110d
+    repaired it (D-236).
   - *Two drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
 - **Step 110a (D-233; merged as #101, the full gate):** an open form keeps the addresses of its files after «Lagre», and a later save
   could find that a file it named had been deleted: the author read «Lagra.», and the picture, video, sound or subtitle
@@ -318,8 +318,6 @@ has a plan, tests first, a check and a decision; the owner merges.
       rows and bytes do;
     - a web address in capital letters, in `savedFilePathGuard.ts` and `contentFileReferences.ts`: Lumi now takes any
       case, and the service's check is stricter on purpose;
-    - the last case of `semanticsEnforcerFittedPieces.test.ts`, which still accepts version 10's outcome and could be
-      exact.
   - *The next Lumi release* is read and taken as `docs/handoff/lumi-path.md` says.
 - **Step 109 (D-223; merged as #91, the full gate):** a piece of an activity that names no content type
   is emptied by the cleaning, and the virus-scan client answers under both names Lumi's two versions ask by.
@@ -11194,4 +11192,73 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run test:a11y                                  31 files passed; 726 tests passed (35 minutes)
   $ npm run a11y:report                                the report is up to date
   $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  ```
+- **2026-12-30 · Step 110d (D-236; H5P-009): in a branching question, a removal that the author cancels is really
+  cancelled.**
+  - **The plan.** The owner approved four steps on 2026-12-30: 110d, this one; 110e, the author is told when a save finds
+    that a file is gone; 111, two faults and some wrong papers round Lumi and the H5P Hub; 112, newer releases of H5P's
+    content types. One pull request each, in this order.
+  - **GitHub's result for #104 (January's monthly update):** all required checks passed on `6a63ed8` on the second push:
+    «Session gate» in CI run 52800351243, the image build and app-stack smoke test in Docker run 52800351189, and CodeQL.
+    The first push failed in one end-to-end test, which now holds its launches (that entry has the cause).
+    The owner merged it on 2026-12-30.
+  - **The fault.** It is H5P's own. An author presses remove on an alternative that alone leads to a piece, answers
+    «Avbryt», gives the alternative another next step and confirms that the piece may go. H5P deletes the alternative too,
+    without a message, and «Lagre» stores the loss.
+  - **What changed.** `packages/hvl-h5p-theme/src/editorBranchingChoices.js`, the script that already draws the choices
+    of next step again after a removal and a move, does it here too. A removal the author confirms is untouched.
+  - **What stays.** An alternative lost before does not come back. H5P has one more fault in the same place: choosing « - »
+    as the next step takes the picture out of the alternative's feedback before the author has answered, and «Avbryt»
+    does not bring it back. It is in the Evaluator Guide's limitation 21 and in the draft for H5P.
+  - **Two tests made right.** The tests of the comment-only tool that build a git repository have 60 seconds each; one of
+    them failed on #89, on a stalled GitHub runner. The pin of what Lumi does with a piece without a content type accepts one outcome only.
+  - **Tests first.** `editorCancelledRemoval.browser.int.test.ts` clicks in H5P's real editor and reads what is stored. With
+    the script as it was, two of its three tests failed: Bravo was gone from the page. The study had read the same loss in
+    what is stored. The third holds that
+    ordinary removals still work, and passes either way. In `editorBranchingChoices.test.ts` three of 20 tests failed.
+    With the line that does the repair taken away, the same tests fail again.
+  - **Reviews.** A study in a copy and a second helper that tried to break it; then the build, and an independent checker
+    with clicks of its own in the editor: a move after the cancelled removal, the question closed and opened again, two
+    alternatives cancelled, a piece with another piece behind it. The stored next steps were right each time. Then a code
+    and security review, and a second reader of the papers.
+    - *The code and security review* found no fault in the code. One unit test said more than it held, and now holds it:
+      after the repair, H5P draws the one choice itself.
+    - *Corrected in the papers after the second reader:* the order in which H5P calls the kept removal and deletes the
+      piece; when H5P asks nothing; what was read in H5P's newest code and what was not.
+  - **The browser tests' three runs.** The new file passed as written, with every answer 1.5 s late (H5P's own
+    files 0.1 s), and with eight busy processes beside it.
+  - **Documents.** D-236, and D-234's last consequence amended; the amendment under H5P-009 in spec 01; limitation 21 in the
+    Evaluator Guide; the theme package's README and `apps/server/README.md`; the draft for H5P and its row in
+    `docs/upstream/README.md`; the hand-off index. No row of `docs/assurance/compared-with-h5p.md` changes: the step
+    changes nothing about security or privacy.
+  - **The check: the targeted check, with the whole accessibility suite,** because the script is loaded in every editor.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       408 files passed; 3827 tests passed
+  $ npx vitest run --project server <the seven files that name the changed script or test support>
+                                                       7 files passed; 25 tests passed
+  $ npx vitest run --project server <editorCancelledRemoval, three ways>
+                                                       1 file passed; 3 tests passed, each time
+  $ npm run test:a11y                                  31 files passed; 726 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
   ```

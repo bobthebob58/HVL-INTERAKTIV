@@ -10,6 +10,8 @@
  *     compares the base with the last commit, so a test commits each change it wants compared.
  *   - git runs without the location variables a calling hook sets, so the test's repository is never mistaken for
  *     the one the tests run in; the repository reads file modes, so a change of mode shows as one.
+ *   - A test file that imports this helper has 60 seconds for each test: many of them start git about twenty times,
+ *     and each start waits when the machine is busy.
  * Collaborators: git; the commentOnly*.test.mjs files that build a repository.
  * Tests: this helper is exercised by every test of the proof tool that builds a repository:
  *   tools/doc-lint/test/commentOnly.test.mjs, commentOnlyEdges.test.mjs, commentOnlyGit.test.mjs,
@@ -23,6 +25,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { vi } from 'vitest';
+
+// WHY: Vitest's own limit of 5 seconds measures the machine here, not the tool: a test that starts git twenty times
+// runs past it when each start takes a quarter of a second.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** The build-history check's allowance list, which the proof lets shrink. */
 export const ALLOWANCE = 'tools/doc-lint/build-history-allowance.json';

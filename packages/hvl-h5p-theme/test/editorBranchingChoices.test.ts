@@ -2,8 +2,10 @@
  * Tests for the script that keeps each choice of next step with its alternative in a branching question of H5P's
  * editor (src/editorBranchingChoices.js), on a stand-in with H5P's own faults in a simulated document (jsdom): a choice
  * made after a removal or a move is stored on its own alternative and drawn once, an earlier choice stays, an emptied
- * question takes choices again and loses none when it is opened again, other lists are left alone, and an H5P that has
- * repaired this itself still works. Real H5P in Chromium: apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts.
+ * question takes choices again and loses none when it is opened again, a removal the author cancelled is not carried
+ * out later while a confirmed one is, other lists are left alone, and an H5P that has repaired this itself still works.
+ * Real H5P in Chromium: apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts and
+ * apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts.
  *
  * Spec: H5P-009
  */
@@ -72,6 +74,47 @@ describe('[H5P-009] the script that keeps a choice of next step with its alterna
     // Assert
     expect(emptied).toBe('[]');
     expect(stored()).toBe('F→-1 G→1 E→2');
+  });
+
+  it('[H5P-009] the stand-in has H5P’s fault: without the script, a cancelled removal runs when a next step is confirmed', () => {
+    // Arrange
+    const { run, stored } = openBranchingQuestion('');
+    // Act
+    run('widget.pressRemove(1); confirmPiece(1, 3)');
+    // Assert
+    expect(stored()).toBe('A→-1 C→-1 D→-1');
+  });
+
+  it.each([
+    ['another piece', 3, 'A→-1 B→3 C→-1 D→-1'],
+    ['the first piece', 0, 'A→-1 B→0 C→-1 D→-1'],
+    ['an end', -1, 'A→-1 B→-1 C→-1 D→-1'],
+  ])('[H5P-009] keeps an alternative whose removal was cancelled when it gets %s', (_what, next, after) => {
+    // Arrange
+    const { run, stored, drawn } = openBranchingQuestion(SCRIPT);
+    // Act
+    run(`widget.pressRemove(1); confirmPiece(1, ${next})`);
+    const shown = drawn();
+    run('confirmPiece(1, 2)');
+    // Assert: the choices are drawn, and the removal is forgotten: the next time H5P draws the one choice itself
+    expect(shown).toBe(after);
+    expect(drawn()).toBe('B→2');
+    expect(stored()).toBe('A→-1 B→2 C→-1 D→-1');
+  });
+
+  it.each([
+    ['the number H5P hands over for a removal', '-2'],
+    ['nothing', ''],
+    ['an empty value', 'null'],
+    ['the event of H5P’s ordinary dialog', `{ type: 'confirmed' }`],
+  ])('[H5P-009] a confirmed removal runs when it is handed %s', (_what, handed) => {
+    // Arrange
+    const { run, stored } = openBranchingQuestion(SCRIPT);
+    // Act
+    run(`widget.setConfirmHandler(function (item, index, offset, remove) { window.remove = remove; });
+      widget.pressRemove(1); window.remove(${handed})`);
+    // Assert
+    expect(stored()).toBe('A→-1 C→-1 D→-1');
   });
 
   it('[H5P-009] draws nothing before H5P has drawn the choices itself', () => {

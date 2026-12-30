@@ -37,7 +37,8 @@
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/hvlThemeAssets.test.ts,
  *   apps/server/test/h5p/hvlTheme.browser.int.test.ts, apps/server/test/h5p/a11yRepairs.browser.int.test.ts,
  *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/editorListRows.browser.int.test.ts,
- *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts
+ *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts,
+ *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
