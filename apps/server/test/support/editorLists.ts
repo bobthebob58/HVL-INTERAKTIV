@@ -11,8 +11,9 @@
  *   - Errors a script throws are collected from before the page loads, so an error during the load counts too.
  * Collaborators: ./columnForm.ts (the save), ../learningDesign/patterns/skeletonCreationSettling.ts (when the form is
  *   built), ./httpTestbed.ts, ./realPackages.ts.
- * Tests: used by apps/server/test/h5p/editorListRows.browser.int.test.ts and
- *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts (with ./branchingForm.ts)
+ * Tests: used by apps/server/test/h5p/editorListRows.browser.int.test.ts and, with ./branchingForm.ts, by
+ *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts and
+ *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts
  */
 import { join } from 'node:path';
 import type { Browser, Frame, Locator, Page } from 'playwright-core';

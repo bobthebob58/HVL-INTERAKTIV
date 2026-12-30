@@ -608,8 +608,13 @@ minutes after the push, the time of its longest part (D-161).
     hours, which can be too short for a form opened from Canvas. An activity with more than 1 000 removed files or 200
     MB of them loses the oldest at once. A form or a copied piece used later loses the file, and the author is not
     told; and when an open form that still names a removed file is saved, the file is back without a message (D-235).
-    In a branching question, H5P's editor keeps a removal that the author cancelled: choosing another next step for
-    that alternative and confirming that the old piece may go deletes the alternative too (D-234).
+    In a branching question, when an author chooses « - » as the next step of an alternative that alone leads to a
+    piece, H5P's editor removes the picture from the alternative's feedback before the author has answered whether the
+    piece may go. After «Avbryt» (cancel) the next step, the heading and the text are as they were, but the picture is
+    gone from the form without a message, and «Lagre» (save) stores the activity without it. The author must add it
+    again. The picture also goes when the author confirms, and when H5P has nothing to ask about, for example because
+    something else leads to the same piece. The heading, the text and the score then stay, and the learner sees them
+    (D-236).
 22. **Some of H5P's own texts are still English in Nynorsk and Bokmål** (D-111). HVL's language overlay translates
     the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts

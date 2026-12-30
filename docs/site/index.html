@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>28 <span class="sub">28 of 28 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>29 <span class="sub">29 of 29 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -322,6 +322,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
 <tr>
 <td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
+<tr>
+<td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1780,7 +1782,13 @@ inside the h5p iframe.
   for, also after an alternative was removed or moved, or added after all were removed. neither changes a file of
   h5p's.
   verify: `apps/server/test/h5p/editorlistrows.browser.int.test.ts` and
-  `apps/server/test/h5p/editorbranchingchoices.browser.int.test.ts`, with clicks in the real editor.">
+  `apps/server/test/h5p/editorbranchingchoices.browser.int.test.ts`, with clicks in the real editor.
+- **amended (d-236):** in a branching question, a removal that the author cancels is really cancelled. without our
+  script, h5p's editor keeps the removal of an alternative that alone leads to a piece. it carries the removal out when
+  the author later gives that alternative another next step and confirms that the piece may go. with
+  `editorbranchingchoices.js`, h5p draws the choices of next step instead, so the piece goes and the alternative stays
+  with its new next step. a removal the author confirms still takes the alternative away.
+  verify: `apps/server/test/h5p/editorcancelledremoval.browser.int.test.ts`, with clicks in the real editor.">
 <summary><span class="req-id">H5P-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Inject theme and client scripts into player and editor</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use <code>customization.global.styles</code> and <code>customization.global.scripts</code>, or <code>alterLibraryFiles</code>, to add
 <code>packages/hvl-h5p-theme/dist/hvl-h5p-theme.css</code> (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) and the xAPI bridge script (<a class="req-ref" href="#r-LTI-010"><code>LTI-010</code></a>)
@@ -1815,6 +1823,12 @@ for, also after an alternative was removed or moved, or added after all were rem
 H5P&#39;s.
 Verify: <code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code>, with clicks in the real editor.</li>
+<li><strong>Amended (D-236):</strong> in a branching question, a removal that the author cancels is really cancelled. Without our
+script, H5P&#39;s editor keeps the removal of an alternative that alone leads to a piece. It carries the removal out when
+the author later gives that alternative another next step and confirms that the piece may go. With
+<code>editorBranchingChoices.js</code>, H5P draws the choices of next step instead, so the piece goes and the alternative stays
+with its new next step. A removal the author confirms still takes the alternative away.
+Verify: <code>apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts</code>, with clicks in the real editor.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-009">01 H5P engine and security, H5P-009</a> · H5P engine</p></div>
 </details>
@@ -5922,6 +5936,12 @@ for, also after an alternative was removed or moved, or added after all were rem
 H5P&#39;s.
 Verify: <code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code>, with clicks in the real editor.</li>
+<li><strong>Amended (D-236):</strong> in a branching question, a removal that the author cancels is really cancelled. Without our
+script, H5P&#39;s editor keeps the removal of an alternative that alone leads to a piece. It carries the removal out when
+the author later gives that alternative another next step and confirms that the piece may go. With
+<code>editorBranchingChoices.js</code>, H5P draws the choices of next step instead, so the piece goes and the alternative stays
+with its new next step. A removal the author confirms still takes the alternative away.
+Verify: <code>apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts</code>, with clicks in the real editor.</li>
 </ul>
 <h4 id="r-H5P-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-010">H5P-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Panopto-first video guidance</span></h4>
 <p>Use <code>alterLibrarySemantics</code> on <code>H5P.InteractiveVideo</code> and <code>H5P.Video</code> to replace the upload field&#39;s
@@ -8787,8 +8807,13 @@ to 26 hours after the removal. A form that names it as an upload finds it only w
 hours, which can be too short for a form opened from Canvas. An activity with more than 1 000 removed files or 200
 MB of them loses the oldest at once. A form or a copied piece used later loses the file, and the author is not
 told; and when an open form that still names a removed file is saved, the file is back without a message (D-235).
-In a branching question, H5P&#39;s editor keeps a removal that the author cancelled: choosing another next step for
-that alternative and confirming that the old piece may go deletes the alternative too (D-234).</li>
+In a branching question, when an author chooses « - » as the next step of an alternative that alone leads to a
+piece, H5P&#39;s editor removes the picture from the alternative&#39;s feedback before the author has answered whether the
+piece may go. After «Avbryt» (cancel) the next step, the heading and the text are as they were, but the picture is
+gone from the form without a message, and «Lagre» (save) stores the activity without it. The author must add it
+again. The picture also goes when the author confirms, and when H5P has nothing to ask about, for example because
+something else leads to the same piece. The heading, the text and the score then stay, and the learner sees them
+(D-236).</li>
 <li><strong>Some of H5P&#39;s own texts are still English in Nynorsk and Bokmål</strong> (D-111). HVL&#39;s language overlay translates
 the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
@@ -22134,7 +22159,8 @@ sees what it holds.</li>
 <li>When H5P draws the choices again, an alternative without a next step and without feedback shows no feedback fields
 until the author chooses its next step. H5P does this after an alternative is added; it follows a removal and a move
 too.</li>
-<li>One fault of H5P&#39;s in the same question remains, with and without the scripts. The author presses remove on an
+<li><em>Amended by D-236:</em> the script now forgets the cancelled removal, so the alternative stays. One fault of
+H5P&#39;s in the same question remained, with and without the scripts. The author presses remove on an
 alternative that alone leads to a piece, answers «Avbryt» (cancel), and then chooses another next step for that
 alternative. H5P asks whether the piece may be deleted; when the author confirms, it deletes the alternative too.
 The reason: H5P keeps the cancelled removal and runs it at the next confirmation. It is gone once the choices are
@@ -22277,6 +22303,52 @@ place is easier to check.</li>
 </ul>
 </li>
 </ul>
+<h3 id="decisions--d-236--step-110d-in-a-branching-question-a-removal-that-the-author-cancels-is-really-cancelled-h5p-009" tabindex="-1">D-236 · Step 110d: in a branching question, a removal that the author cancels is really cancelled (H5P-009)</h3>
+<ul>
+<li><strong>Context:</strong> D-234 left one fault of H5P&#39;s in the branching question («Forgreiningsspørsmål»). An author presses remove on an
+alternative that alone leads to a piece, answers «Avbryt» (cancel), gives the alternative another next step, and
+confirms that the piece it led to may go. H5P then deletes the alternative too. No message is shown, and «Lagre» (save)
+stores the loss.<ul>
+<li><em>The cause.</em> When the author presses remove, H5P puts the removal in the place of the function that draws the
+alternative&#39;s choice of next step, and leaves it there after «Avbryt», until the choices are drawn again. When the
+author confirms that the piece may go, H5P calls that function just before it deletes the piece, and the
+alternative is removed.</li>
+<li>H5P hands the function a value that tells the two apart: -2 for a removal, and the piece&#39;s number or -1 (an end) for
+a new choice.</li>
+</ul>
+</li>
+<li><strong>Decision (H5P-009).</strong> <code>packages/hvl-h5p-theme/src/editorBranchingChoices.js</code> wraps the removal that H5P keeps, for the
+alternatives of a branching question only. When the removal is handed a number from -1 up, the script has H5P draw the
+choices again, as it does after a removal and a move, and H5P&#39;s own functions are back in their place. Handed anything
+else, the removal runs unchanged.</li>
+<li><strong>Another fault beside it, written down and not repaired.</strong> Choosing « - » as the next step of an alternative that alone
+leads to a piece removes the picture from the alternative&#39;s feedback before the author has answered. After «Avbryt» the
+next step, the heading and the text are as before, but the picture is gone. It has another cause and another place in
+H5P&#39;s code. It is in the Evaluator Guide&#39;s known limitation 21 and in the draft for H5P.</li>
+<li><strong>Two tests made right in the same step.</strong> The tests that build a git repository for the tool that proves a change to be
+of comments only have a limit of 60 seconds each (<code>tools/doc-lint/test/commentOnlyRepo.mjs</code>): many of them start <code>git</code>
+about twenty times, and a busy machine passes the usual five seconds. The pin of what Lumi does with a piece without a
+content type (<code>apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts</code>) accepts only the refusal
+<code>missing-library-name</code>; it had also accepted a kept piece.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Listening for a click on «Avbryt».</em> It depends on H5P&#39;s markup, and it would miss any other way of closing the dialog
+that a later H5P adds.</li>
+<li><em>Drawing the choices when remove is pressed.</em> A removal the author confirms would stop working.</li>
+<li><em>Doing nothing when the removal is handed a next step.</em> The removal would stay where H5P put it.</li>
+<li><em>Letting only -2 remove.</em> A later H5P that calls the removal without a value would stop removing.</li>
+<li><em>Changing H5P&#39;s file, or a script of its own.</em> The installed content types run as published; and a new script would
+repeat how the question is recognised.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>An alternative that was lost and stored before does not come back.</li>
+<li>When H5P repairs this fault itself, this part of the script has nothing to do and does no harm; this was tried with a
+changed copy of H5P&#39;s file.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts</code> and
+<code>apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts</code> (H5P&#39;s real editor).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22345,6 +22417,8 @@ what is done, what is verified, and what is blocked.</p>
 <td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
 <tr>
 <td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
+<tr>
+<td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22598,12 +22672,15 @@ package&#39;s other libraries are still being copied, and a copy that fails then
 study first, and perhaps a report to Lumi;</li>
 <li>the activity write lock checks its wait limit only when Redis answers a command, and waits for its
 release without a limit; the library lock has a timer of its own for each. The step would give the write
-lock the same two limits, with tests;</li>
-<li>GitHub&#39;s «tests-1» part failed once on #89 because a test of <code>tools/doc-lint/test/commentOnlyGitErrors.test.mjs</code>
-that starts <code>git</code> took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
-step would give that file&#39;s git tests a longer limit.</li>
+lock the same two limits, with tests.</li>
 </ul>
 </li>
+</ul>
+</li>
+<li><strong>Step 110d (D-236, the targeted check):</strong> when an author cancelled the removal of an alternative in a branching question,
+H5P&#39;s editor could still delete it later. The script of step 110b forgets the cancelled removal too.<ul>
+<li><em>What stays:</em> H5P takes the picture out of an alternative&#39;s feedback when the author chooses « - » as the next step and
+then answers «Avbryt». It is in the draft for H5P.</li>
 </ul>
 </li>
 <li><strong>Step 110c (D-235; merged as #103, the full gate):</strong> a save deleted a picture, video, sound or subtitle file as soon as the new version
@@ -22620,10 +22697,8 @@ the piece it belonged to.</li>
 left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
 In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
 theme repair both, and a third fault with the same root.<ul>
-<li><em>Seen in the step, a small candidate for the owner:</em> in a branching question, an author who cancels the removal of an
-alternative that alone leads to a piece, and then chooses another next step for it, loses the alternative when they
-confirm that the piece may go. The fault is H5P&#39;s own (D-234); the step would forget the cancelled removal, with a
-browser test.</li>
+<li><em>Seen in the step:</em> a removal the author cancels in a branching question could still be carried out later. Step 110d
+repaired it (D-236).</li>
 <li><em>Two drafts for H5P</em> are in <code>docs/upstream/</code>; the owner decides whether to send them.</li>
 </ul>
 </li>
@@ -22653,8 +22728,6 @@ itself and takes any 2xx answer. <a class="req-ref" href="#r-H5P-001"><code>H5P-
 rows and bytes do;</li>
 <li>a web address in capital letters, in <code>savedFilePathGuard.ts</code> and <code>contentFileReferences.ts</code>: Lumi now takes any
 case, and the service&#39;s check is stricter on purpose;</li>
-<li>the last case of <code>semanticsEnforcerFittedPieces.test.ts</code>, which still accepts version 10&#39;s outcome and could be
-exact.</li>
 </ul>
 </li>
 <li><em>The next Lumi release</em> is read and taken as <code>docs/handoff/lumi-path.md</code> says.</li>
@@ -34002,6 +34075,78 @@ $ npm run test:e2e                                   35 files passed; 52 tests p
 $ npm run test:a11y                                  31 files passed; 726 tests passed (35 minutes)
 $ npm run a11y:report                                the report is up to date
 $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 110d (D-236; H5P-009): in a branching question, a removal that the author cancels is really
+cancelled.</strong></p>
+<ul>
+<li><strong>The plan.</strong> The owner approved four steps on 2026-12-30: 110d, this one; 110e, the author is told when a save finds
+that a file is gone; 111, two faults and some wrong papers round Lumi and the H5P Hub; 112, newer releases of H5P&#39;s
+content types. One pull request each, in this order.</li>
+<li><strong>GitHub&#39;s result for #104 (January&#39;s monthly update):</strong> all required checks passed on <code>6a63ed8</code> on the second push:
+«Session gate» in CI run 52800351243, the image build and app-stack smoke test in Docker run 52800351189, and CodeQL.
+The first push failed in one end-to-end test, which now holds its launches (that entry has the cause).
+The owner merged it on 2026-12-30.</li>
+<li><strong>The fault.</strong> It is H5P&#39;s own. An author presses remove on an alternative that alone leads to a piece, answers
+«Avbryt», gives the alternative another next step and confirms that the piece may go. H5P deletes the alternative too,
+without a message, and «Lagre» stores the loss.</li>
+<li><strong>What changed.</strong> <code>packages/hvl-h5p-theme/src/editorBranchingChoices.js</code>, the script that already draws the choices
+of next step again after a removal and a move, does it here too. A removal the author confirms is untouched.</li>
+<li><strong>What stays.</strong> An alternative lost before does not come back. H5P has one more fault in the same place: choosing « - »
+as the next step takes the picture out of the alternative&#39;s feedback before the author has answered, and «Avbryt»
+does not bring it back. It is in the Evaluator Guide&#39;s limitation 21 and in the draft for H5P.</li>
+<li><strong>Two tests made right.</strong> The tests of the comment-only tool that build a git repository have 60 seconds each; one of
+them failed on #89, on a stalled GitHub runner. The pin of what Lumi does with a piece without a content type accepts one outcome only.</li>
+<li><strong>Tests first.</strong> <code>editorCancelledRemoval.browser.int.test.ts</code> clicks in H5P&#39;s real editor and reads what is stored. With
+the script as it was, two of its three tests failed: Bravo was gone from the page. The study had read the same loss in
+what is stored. The third holds that
+ordinary removals still work, and passes either way. In <code>editorBranchingChoices.test.ts</code> three of 20 tests failed.
+With the line that does the repair taken away, the same tests fail again.</li>
+<li><strong>Reviews.</strong> A study in a copy and a second helper that tried to break it; then the build, and an independent checker
+with clicks of its own in the editor: a move after the cancelled removal, the question closed and opened again, two
+alternatives cancelled, a piece with another piece behind it. The stored next steps were right each time. Then a code
+and security review, and a second reader of the papers.<ul>
+<li><em>The code and security review</em> found no fault in the code. One unit test said more than it held, and now holds it:
+after the repair, H5P draws the one choice itself.</li>
+<li><em>Corrected in the papers after the second reader:</em> the order in which H5P calls the kept removal and deletes the
+piece; when H5P asks nothing; what was read in H5P&#39;s newest code and what was not.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The new file passed as written, with every answer 1.5 s late (H5P&#39;s own
+files 0.1 s), and with eight busy processes beside it.</li>
+<li><strong>Documents.</strong> D-236, and D-234&#39;s last consequence amended; the amendment under H5P-009 in spec 01; limitation 21 in the
+Evaluator Guide; the theme package&#39;s README and <code>apps/server/README.md</code>; the draft for H5P and its row in
+<code>docs/upstream/README.md</code>; the hand-off index. No row of <code>docs/assurance/compared-with-h5p.md</code> changes: the step
+changes nothing about security or privacy.</li>
+<li><strong>The check: the targeted check, with the whole accessibility suite,</strong> because the script is loaded in every editor.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 121, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3827 tests passed
+$ npx vitest run --project server &lt;the seven files that name the changed script or test support&gt;
+                                                     7 files passed; 25 tests passed
+$ npx vitest run --project server &lt;editorCancelledRemoval, three ways&gt;
+                                                     1 file passed; 3 tests passed, each time
+$ npm run test:a11y                                  31 files passed; 726 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
 </li>
 </ul>
 

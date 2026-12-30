@@ -2,14 +2,16 @@
  * branchingQuestionDocument — opens a simulated document (jsdom) with a branching question of H5P's editor cut to its
  * alternatives and their choices of next step, for the test of src/editorBranchingChoices.js.
  *
- * Why: H5P's own files need the whole editor and React. What the script changes is one agreement between three of
- *      them: which array a choice reads, which place it was drawn for, and when the choices are drawn.
+ * Why: H5P's own files need the whole editor and React. What the script changes is how three of them work together in
+ *      four things: which array a choice reads, which place it was drawn for, when the choices are drawn, and which
+ *      function the scenario calls when the author confirms that a piece may go.
  * Spec: H5P-009
  * Invariants:
- *   - The stand-in keeps H5P's behaviour in those three things, faults included: the list starts a new array after it
+ *   - The stand-in keeps H5P's behaviour in those four things, faults included: the list starts a new array after it
  *     was emptied (h5peditor-list.js), a choice keeps the array and the place it was drawn with
- *     (H5PEditor.BranchingScenario, `addBranchingOptionsToEditor`), and each opening of the question adds one more
- *     listener for `addedItem` alone (H5PEditor.BranchingQuestion, `setAlternatives`).
+ *     (H5PEditor.BranchingScenario, `addBranchingOptionsToEditor`), each opening of the question adds one more
+ *     listener for `addedItem` alone (H5PEditor.BranchingQuestion, `setAlternatives`), and a removal the author is asked
+ *     about takes the place of the function that draws the choice (`renderBranchingOptions`), also after a cancel.
  *   - H5P's code and the script run only through `window.eval` (`runScripts: 'outside-only'`).
  * Collaborators: ../../src/editorBranchingChoices.js, ./repairDocument.ts (reads the script).
  * Tests: packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts
@@ -45,7 +47,16 @@ window.List = function List(parent, field, items) {
     tell('movedItem');
   };
 };
-window.H5PEditor = { ListEditor: function ListEditor(list) { this.list = list; } };`;
+window.H5PEditor = {
+  ListEditor: function ListEditor(list) {
+    var editor = this, ask;
+    editor.list = list;
+    editor.setConfirmHandler = function (handler) { ask = handler; };
+    editor.pressRemove = function (index) {
+      ask(list.children()[index], index, { top: 0 }, function () { list.removeItem(index); });
+    };
+  },
+};`;
 
 /** The question; `drawnOn` are the list's events on which H5P draws the choices again. */
 const question = (drawnOn: string[]) => `
@@ -66,7 +77,13 @@ window.Question = function Question(items) {
 };
 /** Opens the question's form, as the scenario's editor does each time the author opens it. */
 window.openForm = function (question) {
-  var alternatives = question.params.alternatives, opening = (openings += 1);
+  var alternatives = question.params.alternatives, opening = (openings += 1), kept = [];
+  if (window.widget) widget.setConfirmHandler(function (item, index, offset, remove) { kept[index] = remove; });
+  /** The author's «Slett»: \`next\` is the chosen next step, or -2 when an alternative is being removed. */
+  window.confirmPiece = function (index, next) {
+    if (next !== -2) alternatives[index].next = next;
+    kept[index](next);
+  };
   question.setAlternatives(function (index, child) {
     var item = alternatives === undefined ? undefined : alternatives[index];
     var next = item === undefined ? -1 : item.next;
@@ -74,6 +91,7 @@ window.openForm = function (question) {
     drawn.push([child.text, next]);
     window.drawnBy = opening;
     child.choose = function (id) { alternatives[index].next = id; };
+    kept[index] = function (id) { drawn.push([child.text, id]); };
   });
 };`;
 

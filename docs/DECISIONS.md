@@ -12185,7 +12185,8 @@ loading of one spec per session are kept.
   - When H5P draws the choices again, an alternative without a next step and without feedback shows no feedback fields
     until the author chooses its next step. H5P does this after an alternative is added; it follows a removal and a move
     too.
-  - One fault of H5P's in the same question remains, with and without the scripts. The author presses remove on an
+  - *Amended by D-236:* the script now forgets the cancelled removal, so the alternative stays. One fault of
+    H5P's in the same question remained, with and without the scripts. The author presses remove on an
     alternative that alone leads to a piece, answers «Avbryt» (cancel), and then chooses another next step for that
     alternative. H5P asks whether the piece may be deleted; when the author confirms, it deletes the alternative too.
     The reason: H5P keeps the cancelled removal and runs it at the next confirmation. It is gone once the choices are
@@ -12316,3 +12317,42 @@ loading of one spec per session are kept.
     author.
   - *Marking inside each step of the save, by an async context.* The write of the parameters knows all it needs, and one
     place is easier to check.
+
+### D-236 · Step 110d: in a branching question, a removal that the author cancels is really cancelled (H5P-009)
+- **Context:** D-234 left one fault of H5P's in the branching question («Forgreiningsspørsmål»). An author presses remove on an
+  alternative that alone leads to a piece, answers «Avbryt» (cancel), gives the alternative another next step, and
+  confirms that the piece it led to may go. H5P then deletes the alternative too. No message is shown, and «Lagre» (save)
+  stores the loss.
+  - *The cause.* When the author presses remove, H5P puts the removal in the place of the function that draws the
+    alternative's choice of next step, and leaves it there after «Avbryt», until the choices are drawn again. When the
+    author confirms that the piece may go, H5P calls that function just before it deletes the piece, and the
+    alternative is removed.
+  - H5P hands the function a value that tells the two apart: -2 for a removal, and the piece's number or -1 (an end) for
+    a new choice.
+- **Decision (H5P-009).** `packages/hvl-h5p-theme/src/editorBranchingChoices.js` wraps the removal that H5P keeps, for the
+  alternatives of a branching question only. When the removal is handed a number from -1 up, the script has H5P draw the
+  choices again, as it does after a removal and a move, and H5P's own functions are back in their place. Handed anything
+  else, the removal runs unchanged.
+- **Another fault beside it, written down and not repaired.** Choosing « - » as the next step of an alternative that alone
+  leads to a piece removes the picture from the alternative's feedback before the author has answered. After «Avbryt» the
+  next step, the heading and the text are as before, but the picture is gone. It has another cause and another place in
+  H5P's code. It is in the Evaluator Guide's known limitation 21 and in the draft for H5P.
+- **Two tests made right in the same step.** The tests that build a git repository for the tool that proves a change to be
+  of comments only have a limit of 60 seconds each (`tools/doc-lint/test/commentOnlyRepo.mjs`): many of them start `git`
+  about twenty times, and a busy machine passes the usual five seconds. The pin of what Lumi does with a piece without a
+  content type (`apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`) accepts only the refusal
+  `missing-library-name`; it had also accepted a kept piece.
+- **Rejected:**
+  - *Listening for a click on «Avbryt».* It depends on H5P's markup, and it would miss any other way of closing the dialog
+    that a later H5P adds.
+  - *Drawing the choices when remove is pressed.* A removal the author confirms would stop working.
+  - *Doing nothing when the removal is handed a next step.* The removal would stay where H5P put it.
+  - *Letting only -2 remove.* A later H5P that calls the removal without a value would stop removing.
+  - *Changing H5P's file, or a script of its own.* The installed content types run as published; and a new script would
+    repeat how the question is recognised.
+- **Consequences:**
+  - An alternative that was lost and stored before does not come back.
+  - When H5P repairs this fault itself, this part of the script has nothing to do and does no harm; this was tried with a
+    changed copy of H5P's file.
+- **Test:** `packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts` and
+  `apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts` (H5P's real editor).

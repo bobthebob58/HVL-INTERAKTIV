@@ -5,8 +5,8 @@
 | **Recipient** | H5P Group, repository `h5p/h5p-editor-branching-question` (the drawing itself is in `h5p/h5p-editor-branching-scenario`) |
 | **Channel** | A public GitHub issue on that repository, with H5P's Bug Report form (see the README) |
 | **Status** | Ready |
-| **Our records** | D-234 |
-| **Checked** | H5PEditor.BranchingQuestion 1.0.5 and H5PEditor.BranchingScenario 1.5.13 (pinned) read and run. The default branches read, not run: BranchingQuestion cded891 (also 1.0.5, the same `index.js`) and BranchingScenario d32757d (1.6.0, the same `EditorOverlay.js`) |
+| **Our records** | D-234, D-236 |
+| **Checked** | H5PEditor.BranchingQuestion 1.0.5 and H5PEditor.BranchingScenario 1.5.13 (pinned) read and run. The default branches read, not run: BranchingQuestion cded891 (also 1.0.5, the same `index.js`) and BranchingScenario d32757d (1.6.0, the same `EditorOverlay.js`). The two related faults below (`handleCancel` and `handleDelete`, and the lost picture) were read and run in BranchingScenario 1.5.13 only |
 
 ---
 
@@ -94,10 +94,34 @@ Expected: the first piece is deleted, and B leads to the new one. Actual: the al
 Cause: when an alternative that leads to content is removed, `EditorOverlay.js` puts the removal in the place of the
 function that draws the picker, `this.renderBranchingOptions[index] = confirm`. `handleCancel` does not put the drawing
 function back, and `handleDelete` calls whatever is there. Suggested fix: keep the pending removal in a variable of its
-own, and forget it on cancel. Our workaround below does not repair this.
+own, and forget it on cancel.
+
+### A second related fault: the feedback's picture is removed before the author has answered
+
+1. The alternative B is the only one that leads to a certain piece of content, and that piece comes after the question.
+   B has feedback with a title, a text and a picture.
+2. In B, under "Advanced branching options", choose " - " under "Special action if selected". The dialog "Delete
+   content" asks about deleting the piece. Press "Cancel", then "Done", and save.
+
+Expected: nothing has changed. Actual: B still leads to the piece, and the title and the text are still there, but the
+picture is gone, from the form and from the saved content. No message is shown.
+
+Cause: `handleMainOptionChange` in the component that draws the picker calls `onChangeContent(-1)`, which only opens the
+dialog, and then, without waiting for the answer, `feedbackGroup.children[2].removeImage()`.
+
+The same lines mean to empty the title and the text (`children[0]` and `children[1]`, `$input.val("").change()`), but
+have no effect on them: both fields use the `html` widget, whose `$input` is a `div`. So when the author presses
+"Delete" instead, only the picture goes. The title, the text and the score stay in the saved content, and a learner who
+chooses B gets an end screen with them. Suggested fix: change the feedback only after the author has confirmed, and
+decide there whether the title and the text should go too; `forceValue('')` empties an `html` field.
 
 ### Our workaround
 
 `packages/hvl-h5p-theme/src/editorBranchingChoices.js` calls `replaceContentIdWithSelector` with the latest callback after
-`removeItem` and `moveItem`, and keeps the arrays the pickers read equal to the stored one.
-`apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts` makes the clicks above in the real editor.
+`removeItem` and `moveItem`, and keeps the arrays the pickers read equal to the stored one. For the cancelled removal, it
+wraps `setConfirmHandler` of the list of alternatives: when `handleDelete` hands the pending removal a next step (a number
+from -1 up) and not -2, the script draws the pickers instead of removing the alternative, which also puts the drawing
+functions back. A removal the author confirms is handed -2 and runs unchanged. We have no workaround for the lost
+picture. `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts` and
+`apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts` make the clicks above in the real editor, except those
+of the lost picture.
