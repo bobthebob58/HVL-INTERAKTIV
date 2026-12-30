@@ -2116,7 +2116,8 @@ loading of one spec per session are kept.
     our own error.
   - **What is rewritten:** only references to files the source stores, to `../<sourceId>/<file>`. URLs and names
     the source does not store stay as they are. A `#tmp` reference is kept, because «Lagre som ny versjon» (D-093)
-    saves new uploads with the copy.
+    saves new uploads with the copy. *Amended by D-237:* only while the upload is there; otherwise the source's own
+    file of the same name is used, and a file that is gone everywhere refuses the copy.
   - **Unsafe names:** a stored name outside Lumi's pattern (`^[\w\-./_]+$`; spaces or æøå from an imported
     package) is copied by the duplicator itself, through the content storage under a safe name, and its path fixed.
   - **Checked afterwards:** a saved copy with an emptied path or a `../` path left is deleted and the duplicate
@@ -12109,6 +12110,7 @@ loading of one spec per session are kept.
   loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
   for one activity's files and the time a removed file is kept. It is left for a step of its own.
   - *Amended by D-235:* a removed file is kept for a day, and a save that still uses it keeps it.
+  - *Amended by D-237:* the author is told when a save finds that a file is gone.
 - **What stays refused.** Lumi now also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from
   the innermost activity. This service refuses such a path as before (400 `hvl:unsafe-file-name`, D-092): the right to
   copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
@@ -12236,6 +12238,8 @@ loading of one spec per session are kept.
   about the learners' progress. So the limit counts the file once, and a film pasted inside its own activity is no
   longer taken for another film, which asked the author to reset the learners' progress at each save. An upload
   (`#tmp`), a file of another activity and a new activity, so also «Lagre som ny versjon», are left as they are.
+  - *Amended by D-237:* an upload that is over is written as the activity's own file when the activity has one of the
+    same name, and «Lagre som ny versjon» does the same with the activity it copies.
 - **Decision — a marked file is gone, unless asked for (SEC-004).** Learners, the package download, the copy of an
   activity, the listings and the count for the limit do not see it. The storage hides it from everyone by default
   (`storage/removedFiles.ts`, `storage/storedFileRows.ts`). Three places ask for it: an editor's save, «Lagre som ny
@@ -12283,6 +12287,8 @@ loading of one spec per session are kept.
   refused with a message when it is pasted, inside its own activity too. A removed file is used again, without a
   message, when another open form that names it is saved. A text in the activity that happens to equal a file's name
   keeps that file.
+  - *Amended by D-237:* when a file is lost, the author is told which piece is without it. A removed file that is used
+    again still gives no message.
 - **Consequences:** one nullable column and one index (`20261229120000_removed_content_files`); no row changes, and the
   files that earlier saves left behind are marked at the next save of their activity. All servers change version
   together: a server of the version before does not know the mark, so it gives a marked file to learners and counts it.
@@ -12356,3 +12362,68 @@ loading of one spec per session are kept.
     changed copy of H5P's file.
 - **Test:** `packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts` and
   `apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts` (H5P's real editor).
+
+### D-237 · Step 110e: the author is told when a save finds that a file is gone (H5P-004, H5P-006, PROD-007, PROD-013)
+- **Context:** a form in H5P's editor can name a file that no longer exists: an upload older than twelve hours (D-230,
+  D-233), or a file that was removed from an activity more than a day ago (D-235) and is still named by an open form or a
+  pasted piece. Lumi stores the activity all the same. It empties the place, or the stored activity goes on naming the
+  file. The author read only «Lagra.», and learners met an empty place or a broken picture.
+  - Some of these losses were not necessary: the activity had the file, but the form asked for it by the address of its
+    old upload.
+  - «Lagre som ny versjon» (save as a new version) answered «Kopien kunne ikkje lagast … Prøv igjen» however often the
+    author tried, because the file it was to copy was not there.
+- **Decision — an ordinary save.** The save is stored, and the page tells. The status line adds the number of places
+  without their file, one for each line of the list, and a blue notice under «Lagre» holds the list. Each line begins with
+  ⚠ «Manglar:», names the piece (its type, its title and its place, such as «lysbilde 2»), and has a button «Gå til
+  feltet». The notice stays until a save has been answered as stored. When «Lagre» is pressed, only its sentence that
+  everything else is saved goes. The keyboard focus is never moved into the notice, and it is not lost when the notice
+  changes while the focus stands in it.
+- **Decision — the first save of a new activity.** The page around the editor normally leaves the form at once. When a file is
+  missing it waits until the author presses «Gå vidare til aktiviteten», so that the list can be read. The text at the
+  button says that changes made after the save must be saved first, because the page then leaves the form without asking.
+- **Decision — an ended upload.** When a form names an upload that is over, and the activity has a file of the same name, in
+  use or removed and still kept, the save uses that file.
+- **Decision — «Lagre som ny versjon».** It uses the source activity's file in the same way. When a file is gone everywhere, no
+  copy is made: the answer is 409 `hvl:copy-files-gone`, and the red error box shows the same list. A path that the editor's
+  guard refuses is answered with 400 `hvl:unsafe-file-name`, as by an ordinary save; both ask one function,
+  `isAllowedFilePath`.
+- **What is told, and to whom (PRIVACY, SECURITY).** The answer holds the lines and the places in the form, never a file's
+  name: H5P makes most names, but a removed file's name can come from a person. The log says only that a look for files
+  failed, and what kind of error it was. Whether a file of another activity exists is told only to a person who may copy
+  that activity; anyone else gets the refusal they got before.
+- **Rejected:**
+  - *Refusing the ordinary save.* The file is already gone, so a refusal protects nothing, and it would hold back the
+    author's other work.
+  - *Making the new version without the file.* There would be two activities, one of them not whole.
+  - *Keeping uploads longer than twelve hours.* It moves the limit, and stores more.
+  - *A dialog.* It takes the focus for something that is already stored.
+  - *Showing the file's name,* for the reason above.
+  - *A warning when the form is opened.* The file can go afterwards.
+  - *Telling only in «Sjekk og publiser»* (check and publish). It is too late, and an emptied place no longer says what stood
+    there.
+- **Consequences:**
+  - It tells; it does not bring the file back.
+  - When Lumi has emptied the place, a later save from a form that is opened again is quiet. An author who closes the page
+    without reading the list gets no other sign.
+  - «Gå til feltet» may reach only the nearest part of the form for a piece on a slide or in a branching scenario; the status
+    line says so then.
+  - «Lag ein kopi» (make a copy) of an activity that names a deleted file still copies the name and says nothing, and an
+    imported package that lacks one of its files is not noticed.
+  - A title that begins with «Uten tittel» or «Untitled», or ends with «utan tittel», is taken for H5P's own and left out of
+    the line.
+  - An author who presses «Gå vidare til aktiviteten» while a later save is running, or after one that failed, leaves the
+    form at once. The status line has then said that the save runs or failed. An author who has changed something since the
+    save and presses the button without saving loses the change; the text at the button says so.
+  - H5P keeps the unedited original of a picture that was cropped. When only the original is gone, nobody is told, and a new
+    version is made without it: the picture itself is there, and the author loses only the way back to the whole picture.
+  - A form that names both a file that is gone and a piece from an activity the person may not copy is told about the
+    first (409) by «Lagre som ny versjon», and about the second (403) at the next try.
+  - A save whose form names files reads the list of the activity's stored files once more.
+  - A form that names more uploads and pasted files than one activity may hold (D-139) is refused before they are looked for,
+    and one name is looked for once, so that a request made by hand cannot start an unbounded number of looks.
+- **Test:** `apps/server/test/http/lostFiles.int.test.ts`; `apps/server/test/h5p/lostFilesLook.test.ts`,
+  `lostFileMessages.test.ts`, `render/editorLostFilesScript.test.ts`, `HvlH5PEditorFiles.test.ts`, `ownFileNames.test.ts`,
+  `editorLostFiles.browser.int.test.ts` and `pasteOfEndedUpload.browser.int.test.ts` (the last two in H5P's real editor);
+  `apps/server/test/learningDesign/collaboration/copyFormFiles.test.ts`, `copyOfLostFile.int.test.ts` and
+  `copyOfEndedUpload.int.test.ts`; `apps/server/test/learningDesign/safeEditing/saveAsCopyLostFile.browser.int.test.ts`
+  and `saveChoiceLostFiles.browser.int.test.ts`; `apps/server/a11y/axeEditorLostFiles.a11y.test.ts`.

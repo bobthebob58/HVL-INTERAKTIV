@@ -133,6 +133,35 @@
       "fieldNotReached": "Klarte ikke å åpne selve feltet. Fokus står på den nærmeste delen av skjemaet, så åpne feltet for hånd derfra.",
       "titleNotReached": "Denne delen av aktiviteten har ingen tittel du kan endre i redigeringsverktøyet, så fokus står på den nærmeste delen av skjemaet.",
       "frameTitle": "H5P-redigering: ny aktivitet"
+    },
+    "lostFiles": {
+      "saved": "Filer som ikke finnes lenger: {{count}}. Se listen under «Lagre».",
+      "heading": "Filer som ikke finnes lenger",
+      "body": "Alt annet er lagret. Filer blir borte når noen har fjernet dem, eller når skjemaet ble åpnet eller stykket kopiert for lenge siden. Velg hver fil på nytt i feltet sitt, og lagre.",
+      "label": "Mangler",
+      "goOn": "Gå videre til aktiviteten",
+      "goOnFirst": "Har du endret noe etter at du lagret, må du lagre på nytt før du går videre.",
+      "line": "{{file}} i {{piece}}",
+      "lineWithPlace": "{{file}} i {{piece}} ({{place}})",
+      "gone": "{{line}} finnes ikke lenger",
+      "titled": "{{type}} «{{title}}»",
+      "inside": "{{inner}} i {{outer}}",
+      "activity": "selve aktiviteten",
+      "place": {
+        "slide": "lysbilde {{number}}",
+        "chapter": "kapittel {{number}}",
+        "question": "spørsmål {{number}}",
+        "hotspot": "klikkpunkt {{number}}",
+        "row": "del {{number}}",
+        "time": "ved {{number}} i videoen"
+      },
+      "kind": {
+        "image": "Bildefil",
+        "video": "Videofil",
+        "audio": "Lydfil",
+        "captions": "Tekstingsfil",
+        "file": "Fil"
+      }
     }
   },
   "deepLink": {
@@ -213,6 +242,7 @@
       "bankNotEligible": "Bare publiserte aktiviteter som er delt med hele HVL eller flere, kan legges i innholdsbanken.",
       "duplicateNotAllowed": "Du kan ikke lage en kopi av denne aktiviteten.",
       "duplicateFailed": "Kopien kunne ikke lages, så ingenting ble lagret. Prøv igjen.",
+      "copyFilesGone": "Den nye versjonen ble ikke laget, og ingenting er lagret, fordi filer som skjemaet viser til, ikke finnes lenger. Listen viser hvor de mangler. Velg filene på nytt i feltene, eller fjern stykkene, og lagre så igjen.",
       "rateLimited": "Du har sendt for mange forespørsler på kort tid. Vent litt og prøv igjen.",
       "mappeTooMany": "Du har valgt for mange aktiviteter til mappen. Velg færre og prøv igjen.",
       "criteriaSetUnknown": "Kriteriesettet finnes ikke. Last inn siden på nytt og prøv igjen.",

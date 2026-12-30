@@ -9,7 +9,7 @@
  *      "Gå til feltet" (PROD-003) posts `hvli:go-to-field` with a path for this page. «Lagre» (Save) waits
  *      for H5P's editor (./editorStart.js): a click before it can save would otherwise leave the button
  *      disabled for good.
- * Spec: H5P-002, H5P-007, UD-006, UD-013, PROD-003, PROD-013
+ * Spec: H5P-002, H5P-006, H5P-007, UD-006, UD-013, PROD-003, PROD-013
  * Invariants: settings come only from `#hvl-editor-config`, read only when it is the inert JSON script in the page's
  *   head (D-140); `hvli:content-saved` and `hvli:content-copied` go to, and
  *   `hvli:go-to-field` is taken from, the parent on our own origin only; server text is written as text, never as
@@ -20,17 +20,22 @@
  *   Canvas never sends a copy request (D-098).
  * Collaborators: ../editorPage.ts, ./editorStart.js (H5P's editor and when it can save), ./editorFields.js and
  *   ./editorFieldReveal.js (a finding's path), ./editorSaveRequests.js (the requests) and ./editorSaveChoice.js (the
- *   dialog), all loaded first; ../../../http/routes/contentRoutes.ts, apps/web/src/messaging/frameMessages.ts.
+ *   dialog), ./editorLostFiles.js (files that are gone), all loaded first;
+ *   ../../../http/routes/contentRoutes.ts, apps/web/src/messaging/frameMessages.ts.
  * Tests: apps/server/test/h5p/editorPage.browser.int.test.ts, apps/server/test/h5p/render/editorPageScript.test.ts,
  *   apps/server/test/h5p/editorReadiness.browser.int.test.ts,
  *   apps/server/test/h5p/editorGoToField.browser.int.test.ts, apps/server/test/h5p/editorBlockedSave.browser.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/saveChoiceRoundTrip.browser.int.test.ts,
- *   apps/server/test/learningDesign/safeEditing/saveChoiceCanvas.browser.int.test.ts
+ *   apps/server/test/learningDesign/safeEditing/saveChoiceCanvas.browser.int.test.ts,
+ *   apps/server/test/learningDesign/safeEditing/saveAsCopyLostFile.browser.int.test.ts,
+ *   apps/server/test/learningDesign/safeEditing/saveChoiceLostFiles.browser.int.test.ts,
+ *   apps/server/test/h5p/editorLostFiles.browser.int.test.ts
  */
 'use strict';
 /* global hvliGoToField -- from ./editorFields.js, loaded before this file */
 /* global hvliRequestHeaders, hvliSaveContent -- from ./editorSaveRequests.js, loaded before this file */
-/* global hvliAnswerResetNeeded -- from ./editorSaveChoice.js, loaded before this file */
+/* global hvliAnswerResetNeeded, hvliChoiceElement -- from ./editorSaveChoice.js, loaded before this file */
+/* global hvliReportSaved, hvliUnsayStored -- from ./editorLostFiles.js, loaded before this file */
 /* global hvliConfigureEditor, hvliStartEditor -- from ./editorStart.js, loaded before this file */
 
 (function startEditor() {
@@ -47,6 +52,8 @@
   var saveButton = document.getElementById('hvl-editor-save');
   var status = document.getElementById('hvl-editor-status');
   var findingList = document.getElementById('hvl-editor-findings');
+  var lostBox = document.getElementById('hvl-editor-lost');
+  var lostText = '';
   var contentId = config.contentId;
   var editor;
   var held = false;
@@ -70,25 +77,19 @@
     editor = hvliStartEditor(ns, { library, params, container, frameTitle, onReadiness: setReady });
   }
 
-  function element(tag, text, attributes) {
-    var made = document.createElement(tag);
-    made.textContent = text;
-    Object.keys(attributes || {}).forEach((name) => made.setAttribute(name, attributes[name]));
-    return made;
-  }
   // PROD-003: each error is named by an icon and a word, never by colour alone (UD-003), and describes its button.
   function showErrors(errors) {
     findingList.replaceChildren();
     findingList.parentElement.hidden = errors.length === 0;
     errors.forEach(function (finding, index) {
-      var label = element('strong', config.messages.errorLabel + ':');
-      label.prepend(element('span', '✗ ', { 'aria-hidden': 'true' }));
-      var text = element('p', ' ' + finding.message, { id: 'hvl-editor-finding-' + index });
+      var label = hvliChoiceElement('strong', config.messages.errorLabel + ':');
+      label.prepend(hvliChoiceElement('span', '✗ ', { 'aria-hidden': 'true' }));
+      var text = hvliChoiceElement('p', ' ' + finding.message, { id: 'hvl-editor-finding-' + index });
       text.prepend(label);
-      var item = findingList.appendChild(element('li', ''));
+      var item = findingList.appendChild(hvliChoiceElement('li', ''));
       item.append(text);
       if (typeof finding.path !== 'string' || finding.path === '') return;
-      var button = element('button', config.messages.goToField, {
+      var button = hvliChoiceElement('button', config.messages.goToField, {
         type: 'button',
         'aria-describedby': text.id,
       });
@@ -99,8 +100,8 @@
 
   function saved(result) {
     contentId = result.contentId;
-    var message = { type: 'hvli:content-saved', contentId: contentId };
-    if (window.parent !== window) window.parent.postMessage(message, location.origin);
+    var page = { box: lostBox, texts: config.lostFiles, isNew: !config.contentId, goToField, saveButton };
+    lostText = hvliReportSaved(result, page);
   }
   // A11Y: WCAG 2.4.3: «Lagre» holds focus while a chosen request runs, unavailable by `aria-disabled` (D-093).
   function holdSave() {
@@ -116,22 +117,25 @@
     saveButton.removeAttribute('aria-disabled');
     saveButton.disabled = false;
     saveButton.focus();
-    announce(text);
+    announce(text + lostText);
     showErrors(errors || []);
   }
   function save() {
     if (held || !ready) return;
     saveButton.disabled = true;
     showErrors([]);
+    lostText = '';
+    hvliUnsayStored(lostBox);
     announce(config.messages.saving);
     var done = () => void (saveButton.disabled = !ready);
     editor.getContent(
       function (content) {
         hvliSaveContent(content, contentId, config)
           .then(function (result) {
-            saved(result);
-            announce(config.messages.saved);
+            // A11Y: WCAG 2.4.3: «Lagre» is enabled first, so that it can take the focus from the emptied notice.
             done();
+            saved(result);
+            announce(config.messages.saved + lostText);
           })
           .catch(function (error) {
             // PROD-013: the dialog answers this 409 instead of the failure text (D-093).

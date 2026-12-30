@@ -133,6 +133,35 @@
       "fieldNotReached": "Could not open the field itself. Focus is on the closest part of the form; open the field by hand from there.",
       "titleNotReached": "This part of the activity has no title you can change in the editor, so focus is on the closest part of the form.",
       "frameTitle": "H5P editor: new activity"
+    },
+    "lostFiles": {
+      "saved": "Files that no longer exist: {{count}}. See the list below “Save”.",
+      "heading": "Files that no longer exist",
+      "body": "Everything else is saved. Files are gone when someone has removed them, or when the form was opened or the piece was copied too long ago. Choose each file again in its field, and save.",
+      "label": "Missing",
+      "goOn": "Continue to the activity",
+      "goOnFirst": "If you have changed anything since you saved, save again before you continue.",
+      "line": "{{file}} in {{piece}}",
+      "lineWithPlace": "{{file}} in {{piece}} ({{place}})",
+      "gone": "{{line}} no longer exists",
+      "titled": "{{type}} “{{title}}”",
+      "inside": "{{inner}} in {{outer}}",
+      "activity": "the activity itself",
+      "place": {
+        "slide": "slide {{number}}",
+        "chapter": "chapter {{number}}",
+        "question": "question {{number}}",
+        "hotspot": "hotspot {{number}}",
+        "row": "part {{number}}",
+        "time": "at {{number}} in the video"
+      },
+      "kind": {
+        "image": "Image file",
+        "video": "Video file",
+        "audio": "Audio file",
+        "captions": "Caption file",
+        "file": "File"
+      }
     }
   },
   "deepLink": {
@@ -213,6 +242,7 @@
       "bankNotEligible": "Only published activities shared with all of HVL or more widely can be added to the content bank.",
       "duplicateNotAllowed": "You cannot make a copy of this activity.",
       "duplicateFailed": "The copy could not be made, so nothing was saved. Try again.",
+      "copyFilesGone": "The new version was not made and nothing is saved, because files the form refers to no longer exist. The list shows where they are missing. Choose the files again in the fields, or remove the pieces, and then save again.",
       "rateLimited": "You have sent too many requests in a short time. Wait a moment and try again.",
       "mappeTooMany": "You have chosen too many activities for the portfolio. Choose fewer and try again.",
       "criteriaSetUnknown": "This set of criteria does not exist. Reload the page and try again.",

@@ -7,10 +7,10 @@
  * Spec: H5P-002, H5P-006, SEC-008, PROD-007, PROD-013
  * Invariants:
  *   - Before Lumi's write, in this order: permission and main library (./saveAdmission.ts) → sub-content policy, which
- *     ends by fitting the parameters to their semantics (D-039, D-123) → saved-file-path guard (D-092) → the activity's
- *     own files written as their own names (./ownFileNames.ts) → the limit for one activity's files (D-139) →
- *     learner-state check (D-093). So the last two see the activity's own files under the names the stored version has
- *     for them. A refusal here changes neither the parameters, nor the files, nor the state.
+ *     ends by fitting the parameters to their semantics (D-039, D-123) → saved-file-path guard (D-092) → the limit for
+ *     one activity's files (D-139), which counts a file once under either name → the activity's own files written as
+ *     their own names (./ownFileNames.ts) → learner-state check (D-093), which sees them under the names the stored
+ *     version has for them. A refusal here changes neither the parameters, nor the files, nor the state.
  *   - An unconfirmed structural edit is asked about once more inside `write`, just before the parameters are written; a
  *     refusal then removes the files that were copied.
  *   - Lumi's write runs through `write`, which stores the activity with all its files or changes nothing
@@ -22,10 +22,11 @@
  *   - The form may name a file that another save has removed, so the limit and the write also see the files removed in
  *     the last 24 hours (./storage/removedFiles.ts). The write itself marks the files the new version does not name
  *     (./storage/fileMarks.ts).
- *   - After Lumi's write, an existing activity's removed files are deleted when their time is over or they are past
- *     their limit. The save is stored by then: a clean-up that fails is reported to `onCleanupFailed` and never turns the
- *     stored save into an error answer (D-139).
- * Collaborators: ./HvlH5PEditor.ts, ./wholeSave.ts, ./saveAdmission.ts, ./saveLease.ts,
+ *   - After Lumi's write, the request is told which places of the form have no file (./lostFiles.ts), and an existing
+ *     activity's removed files are deleted when their time is over or they are past their limit. The save is stored by
+ *     then: a look or a clean-up that fails is reported to its own callback and never turns the stored save into an
+ *     error answer (D-139).
+ * Collaborators: ./HvlH5PEditor.ts, ./wholeSave.ts, ./saveAdmission.ts, ./saveLease.ts, ./lostFiles.ts,
  *   ./semantics/SubContentPolicy.ts, ./savedFilePathGuard.ts, ./ownFileNames.ts, ./activityFileBudget.ts,
  *   ../learningDesign/safeEditing/LearnerStateGate.ts.
  * Tests: apps/server/test/h5p/HvlH5PEditor.test.ts, apps/server/test/h5p/savedFilePathGuard.int.test.ts,
@@ -50,8 +51,9 @@ import {
 } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { ActivityFileBudget, type ActivityFileLimits } from './activityFileBudget.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
+import { noteLostFiles } from './lostFiles.js';
 import { nameOwnFiles } from './ownFileNames.js';
-import { SavedFilePathGuard } from './savedFilePathGuard.js';
+import { SavedFilePathGuard, type FileReference } from './savedFilePathGuard.js';
 import type { ContentAccessRepository } from './permissions/ContentAccessRepository.js';
 import { admitSave } from './saveAdmission.js';
 import { confirmSaveLease } from './saveLease.js';
@@ -71,6 +73,8 @@ export interface SaveStepPolicy {
   readonly onParamsFitted?: (changed: number) => void;
   /** Told the kind of failure when the clean-up after a stored save fails; the save's answer stays (D-139). */
   readonly onCleanupFailed?: (kind: string) => void;
+  /** Told the kind of failure when a stored save could not be looked through for lost files (./lostFiles.ts). */
+  readonly onLostFilesUnknown?: (kind: string) => void;
   /** Removes an activity whose first save failed (./storage/newActivityRemoval.ts, D-230). */
   readonly removeNewActivity: (contentId: string) => Promise<void>;
   /** Deletes the removed files an activity keeps no longer; left out by the file storages of the tests. */
@@ -94,6 +98,14 @@ export interface EditorSave {
   readonly choice?: SaveChoice;
 }
 
+/** A save that has passed every check. */
+export interface AdmittedSave {
+  /** What it does to the learners' state. */
+  readonly learnerState: LearnerStatePlan;
+  /** The places its parameters name a file in. */
+  readonly files: readonly FileReference[];
+}
+
 /** HVL's steps of an editor save. */
 export class EditorSaveSteps {
   private readonly subContent: SubContentPolicy;
@@ -102,6 +114,7 @@ export class EditorSaveSteps {
   private readonly fileBudget: ActivityFileBudget;
   private readonly libraryManager: LibraryManager;
   private readonly contentManager: SaveStepManagers['contentManager'];
+  private readonly uploads: SaveStepManagers['temporaryFileManager'];
 
   /**
    * @param editor - The editor's library manager, content manager (stored parameters, permission-checked file
@@ -114,6 +127,7 @@ export class EditorSaveSteps {
   ) {
     const { libraryManager, contentManager } = editor;
     this.contentManager = contentManager;
+    this.uploads = editor.temporaryFileManager;
     this.libraryManager = libraryManager;
     this.subContent = new SubContentPolicy(libraryManager);
     this.savedFilePaths = new SavedFilePathGuard(libraryManager, policy.contentFacts);
@@ -124,37 +138,41 @@ export class EditorSaveSteps {
   /**
    * Every check before Lumi's write; the parameters and metadata are cleaned in place.
    * @param save - The save.
-   * @returns What the save does to the learners' state, for `write`.
+   * @returns What `write` and `afterWrite` need of the checks.
    * @throws The first refusal: H5pError 403/404 (permission, library, sub-content, paste source), 400 (paths,
    *   nesting, text), 413 (the activity's files), HttpError 409 `hvl:learner-state-reset-needed`.
    */
-  async beforeWrite(save: EditorSave): Promise<LearnerStatePlan> {
+  async beforeWrite(save: EditorSave): Promise<AdmittedSave> {
     const { contentId, parameters, user } = save;
     const deps = { permissionSystem: this.policy.permissionSystem, libraryManager: this.libraryManager };
     const main = await admitSave(deps, contentId, save.mainLibraryUbername, user);
     const fitted = await this.subContent.enforce(parameters as Record<string, unknown>, save.metadata, main);
     if (fitted > 0) this.policy.onParamsFitted?.(fitted);
-    const references = await this.savedFilePaths.enforce(parameters, main, user);
+    const files = await this.savedFilePaths.enforce(parameters, main, user);
     // WHY: a removed file that comes back counts too. The write counts again (./storage/fileMarks.ts); here a save that
     // is too large is refused before a file is copied.
     await withRemovedFiles(async () => {
-      await nameOwnFiles(references, contentId, (file) =>
-        this.contentManager.contentFileExists(contentId as string, file),
-      );
+      const hasFile = (file: string) => this.contentManager.contentFileExists(contentId as string, file);
+      // WHY: an upload that cannot be looked for counts as there; the save itself meets the fault and answers it.
+      const hasUpload = (file: string) => this.uploads.fileExists(file, user).catch(() => true);
+      // WHY: the limit first, so that a form with too many files is refused before each of them is looked for.
       await this.fileBudget.enforce(contentId, parameters, main, user);
+      await nameOwnFiles(files, contentId, hasFile, hasUpload);
     });
-    return this.learnerState.admit(contentId, parameters, save.mainLibraryUbername, user, save.choice);
+    const { mainLibraryUbername: library, choice } = save;
+    const learnerState = await this.learnerState.admit(contentId, parameters, library, user, choice);
+    return { learnerState, files };
   }
 
   /**
    * Runs Lumi's write so that it stores all of the activity or nothing (D-230); a structural save's learner-state
    * reset, or an answer-key save's version raise, commits with its one write of the parameters (D-093, D-137).
-   * @param learnerState - From `beforeWrite`.
+   * @param admitted - From `beforeWrite`.
    * @param lumiSave - Lumi's save of the parameters and files.
    * @returns What `lumiSave` returned.
    * @throws as `saveAsWhole` (./wholeSave.ts); nothing is changed then.
    */
-  write<T>(learnerState: LearnerStatePlan, lumiSave: () => Promise<T>): Promise<T> {
+  write<T>({ learnerState }: AdmittedSave, lumiSave: () => Promise<T>): Promise<T> {
     // WHY: inside `runSave`, whose marks the one write of the parameters claims.
     return this.learnerState.runSave(learnerState, () =>
       withRemovedFiles(() => saveAsWhole(this.policy.removeNewActivity, lumiSave, learnerState.askAgain)),
@@ -162,11 +180,14 @@ export class EditorSaveSteps {
   }
 
   /**
-   * The steps after Lumi's write.
+   * The steps after Lumi's write; the save is stored by then, so none of them turns it into an error.
    * @param save - The save.
+   * @param admitted - From `beforeWrite`.
    * @param savedId - The ID Lumi saved under.
    */
-  async afterWrite(save: EditorSave, savedId: string): Promise<void> {
+  async afterWrite(save: EditorSave, { files }: AdmittedSave, savedId: string): Promise<void> {
+    const listInUse = () => this.contentManager.listContentFiles(savedId, save.user);
+    await noteLostFiles(files, save.parameters, listInUse, this.policy.onLostFilesUnknown);
     if (save.contentId === undefined) return;
     try {
       await this.policy.deleteRemovedFiles?.(savedId, new Date(), confirmSaveLease);

@@ -43,6 +43,8 @@ export const LEARNING_DESIGN_ERROR_STATUS = {
   'hvl:duplicate-not-allowed': 403,
   /** The copy could not be made completely and was removed; nothing was saved (D-092). */
   'hvl:duplicate-failed': 500,
+  /** «Lagre som ny versjon» was not made, because files the form names no longer exist; nothing was saved (D-237). */
+  'hvl:copy-files-gone': 409,
   /** Too many requests in a short time, e.g. people searches (D-090). */
   'hvl:rate-limited': 429,
   /** More activities than a portfolio may include. */

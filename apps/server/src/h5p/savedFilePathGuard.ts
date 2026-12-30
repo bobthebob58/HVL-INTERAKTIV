@@ -21,10 +21,12 @@
  *     plays it as a web address and Lumi never stores it, so it is left to ./semantics/rightsOfUse.ts. Lumi's scanner
  *     passes over such an address, so this guard seldom sees one. A `#tmp` path the scanner reports is always checked.
  * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./ownFileNames.ts
- *   (takes the references), ./pasteSourcePaths.ts, ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
+ *   (takes the references), ../learningDesign/collaboration/copyFormFiles.ts (asks `isAllowedFilePath` before it looks
+ *   for a form's files), ./pasteSourcePaths.ts, ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
  *   ../learningDesign/collaboration/duplicateRules.ts, ../http/h5pErrorResponse.ts (translates both codes).
  * Tests: apps/server/test/h5p/savedFilePathGuard.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts
+ *   apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts,
+ *   apps/server/test/learningDesign/collaboration/copyOfLostFile.int.test.ts
  */
 import {
   ContentFileScanner,
@@ -61,6 +63,25 @@ const isStorableName = (name: string): boolean => {
   }
 };
 
+/**
+ * Tells whether a file path is one a save may name at all, before anyone asks whether the file is there.
+ * @param ref - A file reference, as Lumi's scanner reports it.
+ * @returns False for a path the guard refuses with `hvl:unsafe-file-name`.
+ * @example
+ * // `../<id>/images/a.png` is allowed; `../<id>/../<other id>/images/a.png` is not
+ * references.every(isAllowedFilePath);
+ * @spec SEC-008
+ */
+export function isAllowedFilePath({ filePath, temporary }: FileReference): boolean {
+  // WHY: Lumi copies a `#tmp` path from temporary storage, never from a paste source, whatever it looks like.
+  const paste = temporary ? undefined : parsePasteSourcePath(filePath);
+  // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. Lumi also reads a
+  // paste of a paste (`../<id>/../<other id>/<file>`) and copies from the innermost activity, while the right to
+  // copy is asked of the first (D-233). Both are refused.
+  if (paste) return isContentUuid(paste.sourceId) && isStorableName(paste.file);
+  return isStorableName(filePath) || (!temporary && WEB_ADDRESS.test(filePath));
+}
+
 /** Checks the file paths of a save against the paste-source rules and the storage's name rules. */
 export class SavedFilePathGuard {
   private readonly scanner: ContentFileScanner;
@@ -93,15 +114,8 @@ export class SavedFilePathGuard {
     const sources = new Set<string>();
     const references = await this.scanner.scanForFiles(params, mainLibrary);
     for (const ref of references) {
-      // WHY: Lumi copies a `#tmp` path from temporary storage, never from a paste source, whatever it looks like.
+      if (!isAllowedFilePath(ref)) throw new H5pError(UNSAFE_FILE_NAME, {}, 400);
       const paste = ref.temporary ? undefined : parsePasteSourcePath(ref.filePath);
-      // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. Lumi also reads a
-      // paste of a paste (`../<id>/../<other id>/<file>`) and copies from the innermost activity, while the right to
-      // copy is asked of the first (D-233). Both are refused here.
-      const safe = paste
-        ? isContentUuid(paste.sourceId) && isStorableName(paste.file)
-        : isStorableName(ref.filePath) || (!ref.temporary && WEB_ADDRESS.test(ref.filePath));
-      if (!safe) throw new H5pError(UNSAFE_FILE_NAME, {}, 400);
       if (paste) sources.add(paste.sourceId.toLowerCase());
     }
     for (const sourceId of sources) {

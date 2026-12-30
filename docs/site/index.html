@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>29 <span class="sub">29 of 29 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>30 <span class="sub">30 of 30 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -324,6 +324,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
 <tr>
 <td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
+<tr>
+<td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -728,7 +730,15 @@ hvl content bank so that colleagues can *duplicate and adapt* it.
 - **amended (d-142, 2026-11-25):** the search text is one line of typed text (no control character, hidden line
   break or bidirectional control), and a feide id in it is read by the login's rule (`auth-002`).
 - **amended (d-231):** one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
-  request is 429 `hvl:rate-limited` with `retry-after`. removing a co-author has no limit.">
+  request is 429 `hvl:rate-limited` with `retry-after`. removing a co-author has no limit.
+- **amended (d-237):** «lagre som ny versjon» (save as a new version, `prod-013`) looks for every file the form names
+  before it stores anything. an upload that is over is taken from the original when the original has the file, in use
+  or removed in the last 24 hours. when a file is gone everywhere no new version is made (unless it is only the unedited
+  original of a cropped picture, which is then left out): the answer is 409
+  `hvl:copy-files-gone` with the pieces as `lostfiles`, and the editor page lists them as errors, with «gå til feltet»
+  (go to the field). a form with a file path the editor never accepts is refused with the 400 of an ordinary save
+  (`h5p-006`). a fault of the storage or the database stays 500 `hvl:duplicate-failed`. «lag ein kopi» (make a
+  copy) copies the activity as it is stored.">
 <summary><span class="req-id">PROD-007</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 5">S5</span> <span class="req-title">Co-authoring and an institutional content bank</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Authors can add co-authors (HVL staff found by name or Feide ID) and can publish an activity to the
 HVL content bank so that colleagues can <em>duplicate and adapt</em> it.</p>
@@ -746,6 +756,15 @@ break or bidirectional control), and a Feide ID in it is read by the login&#39;s
 </li>
 <li><p><strong>Amended (D-231):</strong> one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
 request is 429 <code>hvl:rate-limited</code> with <code>Retry-After</code>. Removing a co-author has no limit.</p>
+</li>
+<li><p><strong>Amended (D-237):</strong> «Lagre som ny versjon» (Save as a new version, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>) looks for every file the form names
+before it stores anything. An upload that is over is taken from the original when the original has the file, in use
+or removed in the last 24 hours. When a file is gone everywhere no new version is made (unless it is only the unedited
+original of a cropped picture, which is then left out): the answer is 409
+<code>hvl:copy-files-gone</code> with the pieces as <code>lostFiles</code>, and the editor page lists them as errors, with «Gå til feltet»
+(Go to the field). A form with a file path the editor never accepts is refused with the 400 of an ordinary save
+(<a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>). A fault of the storage or the database stays 500 <code>hvl:duplicate-failed</code>. «Lag ein kopi» (Make a
+copy) copies the activity as it is stored.</p>
 </li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-007">00 Product and pedagogy, PROD-007</a> · Product</p></div>
@@ -1518,7 +1537,19 @@ lock ensures only one node runs it.
   and not copied. `removedfilecleanupjob` deletes it 25 hours after the removal, under the activity's write lock, and
   a save deletes the oldest when an activity has more than 1 000 removed files or 200 mb of them. no file the stored
   version names is deleted. tests: the files the headers of `ownfilenames.ts`, `storage/filemarks.ts`,
-  `storage/removedfiles.ts` and `storage/removedfiledeletion.ts` name.">
+  `storage/removedfiles.ts` and `storage/removedfiledeletion.ts` name.
+- **amended (d-237):** the author is told when a file is gone. when the form names an upload that is over and the
+  activity has the file under that name, in use or removed in the last 24 hours, the save uses it. a save that leaves a
+  place without its file is stored, and its answer carries `lostfiles: [{ message, path }]`: the kind of file, the
+  piece's type and title, the pieces around it and the slide, chapter, question, hotspot or row, or the time in a video, in the
+  author's language, and the field for «gå til feltet» (go to the field). the answer names no file, and nothing of the
+  list is logged. the editor page adds the number to «lagra.» (saved) and shows the list in a notice below «lagre»
+  (save); focus stays where it is. the list stays until a save is stored again; when a save fails, is refused or waits
+  for the save choice (`prod-013`), only its text that everything else is saved goes. when a file is gone at the first save
+  of a new activity, the page around is told of the save only when the author goes on, or when a later save has every
+  file. the unedited original of a cropped picture is not told of: the picture itself is there. a new version:
+  `prod-007`. tests: the files the headers of `lostfiles.ts`, `lostfilemessages.ts` and
+  `render/client/editorlostfiles.js` name.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1587,6 +1618,18 @@ and not copied. <code>RemovedFileCleanupJob</code> deletes it 25 hours after the
 a save deletes the oldest when an activity has more than 1 000 removed files or 200 MB of them. No file the stored
 version names is deleted. Tests: the files the headers of <code>ownFileNames.ts</code>, <code>storage/fileMarks.ts</code>,
 <code>storage/removedFiles.ts</code> and <code>storage/removedFileDeletion.ts</code> name.</li>
+<li><strong>Amended (D-237):</strong> the author is told when a file is gone. When the form names an upload that is over and the
+activity has the file under that name, in use or removed in the last 24 hours, the save uses it. A save that leaves a
+place without its file is stored, and its answer carries <code>lostFiles: [{ message, path }]</code>: the kind of file, the
+piece&#39;s type and title, the pieces around it and the slide, chapter, question, hotspot or row, or the time in a video, in the
+author&#39;s language, and the field for «Gå til feltet» (Go to the field). The answer names no file, and nothing of the
+list is logged. The editor page adds the number to «Lagra.» (Saved) and shows the list in a notice below «Lagre»
+(Save); focus stays where it is. The list stays until a save is stored again; when a save fails, is refused or waits
+for the save choice (<a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>), only its text that everything else is saved goes. When a file is gone at the first save
+of a new activity, the page around is told of the save only when the author goes on, or when a later save has every
+file. The unedited original of a cropped picture is not told of: the picture itself is there. A new version:
+<a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>. Tests: the files the headers of <code>lostFiles.ts</code>, <code>lostFileMessages.ts</code> and
+<code>render/client/editorLostFiles.js</code> name.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -5150,6 +5193,15 @@ break or bidirectional control), and a Feide ID in it is read by the login&#39;s
 <li><p><strong>Amended (D-231):</strong> one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
 request is 429 <code>hvl:rate-limited</code> with <code>Retry-After</code>. Removing a co-author has no limit.</p>
 </li>
+<li><p><strong>Amended (D-237):</strong> «Lagre som ny versjon» (Save as a new version, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>) looks for every file the form names
+before it stores anything. An upload that is over is taken from the original when the original has the file, in use
+or removed in the last 24 hours. When a file is gone everywhere no new version is made (unless it is only the unedited
+original of a cropped picture, which is then left out): the answer is 409
+<code>hvl:copy-files-gone</code> with the pieces as <code>lostFiles</code>, and the editor page lists them as errors, with «Gå til feltet»
+(Go to the field). A form with a file path the editor never accepts is refused with the 400 of an ordinary save
+(<a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>). A fault of the storage or the database stays 500 <code>hvl:duplicate-failed</code>. «Lag ein kopi» (Make a
+copy) copies the activity as it is stored.</p>
+</li>
 </ul>
 <h4 id="r-PROD-008" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-008">PROD-008</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Resume where you left off</span></h4>
 <p>A learner who leaves an activity and returns on any device resumes with their previous answers and position. See <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>.</p>
@@ -5552,7 +5604,9 @@ patch only.</p>
   HvlH5pUser.ts                the actor with its account and state views (D-036); its `urlToken` (S3)  H5P-006 (S2), H5P-007
   hubCheck.ts / hubCheckCli.ts `npm run hub:check`: registration and Hub versions     H5P-001 (S2, D-041)
   offlineContentTypeCache.ts   keeps the content-type cache offline; no Hub calls    H5P-011 (S2, D-041)
-  ownFileNames.ts              uses a pasted file of the same activity, no copy     H5P-006 (D-235)
+  ownFileNames.ts              uses the activity's own file for a paste or an ended upload  H5P-006 (D-235, D-237)
+  lostFiles.ts                 finds the places a stored save left without their file  H5P-006 (D-237)
+  lostFileMessages.ts          names those pieces in the author's language          H5P-006, UD-013 (D-237)
   storage/fileMarks.ts         marks files the written parameters no longer name     H5P-006 (D-235)
   storage/removedFileDeletion.ts  deletes marked files, never one the activity names  H5P-004 (D-235)
   contentIds.ts                the content-ID (UUID) check shared by storage and permissions  H5P-006 (S2)
@@ -5814,6 +5868,18 @@ and not copied. <code>RemovedFileCleanupJob</code> deletes it 25 hours after the
 a save deletes the oldest when an activity has more than 1 000 removed files or 200 MB of them. No file the stored
 version names is deleted. Tests: the files the headers of <code>ownFileNames.ts</code>, <code>storage/fileMarks.ts</code>,
 <code>storage/removedFiles.ts</code> and <code>storage/removedFileDeletion.ts</code> name.</li>
+<li><strong>Amended (D-237):</strong> the author is told when a file is gone. When the form names an upload that is over and the
+activity has the file under that name, in use or removed in the last 24 hours, the save uses it. A save that leaves a
+place without its file is stored, and its answer carries <code>lostFiles: [{ message, path }]</code>: the kind of file, the
+piece&#39;s type and title, the pieces around it and the slide, chapter, question, hotspot or row, or the time in a video, in the
+author&#39;s language, and the field for «Gå til feltet» (Go to the field). The answer names no file, and nothing of the
+list is logged. The editor page adds the number to «Lagra.» (Saved) and shows the list in a notice below «Lagre»
+(Save); focus stays where it is. The list stays until a save is stored again; when a save fails, is refused or waits
+for the save choice (<a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>), only its text that everything else is saved goes. When a file is gone at the first save
+of a new activity, the page around is told of the save only when the author goes on, or when a later save has every
+file. The unedited original of a cropped picture is not told of: the picture itself is there. A new version:
+<a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>. Tests: the files the headers of <code>lostFiles.ts</code>, <code>lostFileMessages.ts</code> and
+<code>render/client/editorLostFiles.js</code> name.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -8287,7 +8353,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npm run test:e2e</code></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too. <strong>Launch, Deep Linking and sharing</strong>, on a synthetic content type (limitation 3): launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>); and the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>). <strong>Editing and publishing</strong>: on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); the teacher&#39;s Canvas page <code>/app/play</code> with Spel («Play») and Rediger («Edit»), where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003); «Rediger bilete» («Edit image») turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004, D-153); the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004); on «Last opp» («Upload») in H5P&#39;s editor a package that needs another minor version is refused by name in Nynorsk, and one that fits opens in the form, is saved as the author&#39;s draft and installs nothing (<code>importPackage.e2e.test.ts</code>, SEC-003, D-195); an Etterarbeid («Post-work», the phase after a session) draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi» («Make a copy»), pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014, D-152); a page left open by one teacher saves nothing after another teacher signs in in the same browser, and says so (<code>sessionChanged.e2e.test.ts</code>, AUTH-003, D-177); and a student&#39;s saved progress in an activity placed in Canvas survives an archive: the teacher archives it on <strong>Deling</strong>, where the question names the one Canvas course; the student then sees «Ikkje tilgjengeleg» («Not available»); the teacher restores it from «Arkivert» («Archived»), and the student is back with the saved answers (<code>archiveInCanvas.e2e.test.ts</code>, PROD-016, LTI-006, D-181). <strong>The test bed</strong>: a failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). <strong>The studio</strong>, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). <strong>Results and insight</strong>: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003, D-151); and five Canvas learners who play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010, D-154). <strong>Files and learners&#39; rights</strong>: the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>). <strong>The journeys of spec 00 §3</strong>, in part (D-101&#39;s amendments): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook (the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>; J1 whole from the picker is <code>pickerCreateNew</code>, below) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>, D-151); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; its step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not the share the journey&#39;s second step names (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); J5&#39;s first step only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its second step being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2); and J1 whole from the Canvas picker, in full Chromium with third-party cookies blocked (D-201, D-202): «Lag ny aktivitet» opens the portal&#39;s catalogue in a new tab without the ltik, marked as from Canvas; the teacher signs in with Feide, makes an activity from a pattern, finds the pattern&#39;s guidance on <strong>Rediger</strong> and publishes. Back in the Canvas tab the list updates itself, marks the activity «Ny» («New») and chooses it; the teacher places it, the mock Canvas accepts the signed answer, and Canvas&#39;s <strong>Rediger</strong> shows the guidance too. A teacher whose Canvas account is not yet joined to Feide is told so; an update then finds nothing, and opening the picker again once joins the accounts and lists the activity (<code>pickerCreateNew.e2e.test.ts</code>, LTI-005, PED-012). <strong>Help</strong>: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp («Help»), and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146); «Har du problem med HVL Interaktiv?» («Having a problem with HVL Interaktiv?») from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015, D-156). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
 <tr>
-<td><code>npm run test:a11y</code></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). Every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>). Also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> («Scores to Canvas») tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). And a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab (D-154), in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
+<td><code>npm run test:a11y</code></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). Every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>), and the editor page with its notice about files that no longer exist (<code>axeEditorLostFiles</code>). Also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> («Scores to Canvas») tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). And a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab (D-154), in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
 <tr>
 <td><code>npm run h5p:fetch-libraries</code></td><td>Clones the ten content types and their dependencies at pinned commits, builds those without committed files and verifies every tree against <code>tools/h5p-libraries/libraries.manifest.json</code> (D-078); a cached checkout is reused only while its <code>HEAD</code> is still the pinned commit, which CI&#39;s cache of the checkouts relies on</td></tr>
 <tr>
@@ -8805,8 +8871,11 @@ that a save removes is kept for forms that are still open. A pasted piece, in th
 can use it for 24 hours. A form that names it by its own name can use it until the hourly clean-up deletes it, 25
 to 26 hours after the removal. A form that names it as an upload finds it only while the upload is there, twelve
 hours, which can be too short for a form opened from Canvas. An activity with more than 1 000 removed files or 200
-MB of them loses the oldest at once. A form or a copied piece used later loses the file, and the author is not
-told; and when an open form that still names a removed file is saved, the file is back without a message (D-235).
+MB of them loses the oldest at once. A form or a copied piece used later loses the file: the save is stored and
+the author gets a list of the pieces to choose a file for again, and «Lagre som ny versjon» makes no new version
+until they have (D-237). On a slide and in a branching scenario «Gå til feltet» in that list may reach only the
+nearest part of the form, and says so. When an open form that still names a removed file is saved, the file is back
+without a message (D-235).
 In a branching question, when an author chooses « - » as the next step of an alternative that alone leads to a
 piece, H5P&#39;s editor removes the picture from the alternative&#39;s feedback before the author has answered whether the
 piece may go. After «Avbryt» (cancel) the next step, the heading and the text are as they were, but the picture is
@@ -11269,7 +11338,8 @@ saves the copy with every such file path emptied, and stores no file. Therefore:
 our own error.</li>
 <li><strong>What is rewritten:</strong> only references to files the source stores, to <code>../&lt;sourceId&gt;/&lt;file&gt;</code>. URLs and names
 the source does not store stay as they are. A <code>#tmp</code> reference is kept, because «Lagre som ny versjon» (D-093)
-saves new uploads with the copy.</li>
+saves new uploads with the copy. <em>Amended by D-237:</em> only while the upload is there; otherwise the source&#39;s own
+file of the same name is used, and a file that is gone everywhere refuses the copy.</li>
 <li><strong>Unsafe names:</strong> a stored name outside Lumi&#39;s pattern (<code>^[\w\-./_]+$</code>; spaces or æøå from an imported
 package) is copied by the duplicator itself, through the content storage under a safe name, and its path fixed.</li>
 <li><strong>Checked afterwards:</strong> a saved copy with an emptied path or a <code>../</code> path left is deleted and the duplicate
@@ -22072,6 +22142,7 @@ fourth, are examples. A piece whose upload is more than twelve hours old when it
 loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
 for one activity&#39;s files and the time a removed file is kept. It is left for a step of its own.<ul>
 <li><em>Amended by D-235:</em> a removed file is kept for a day, and a save that still uses it keeps it.</li>
+<li><em>Amended by D-237:</em> the author is told when a save finds that a file is gone.</li>
 </ul>
 </li>
 <li><strong>What stays refused.</strong> Lumi now also reads a paste of a paste, <code>../&lt;activity&gt;/../&lt;activity&gt;/&lt;file&gt;</code>, and copies from
@@ -22216,7 +22287,11 @@ uses the file (<code>apps/server/src/h5p/ownFileNames.ts</code>), when the activ
 24 hours. It does so after the check of the paths (<code>savedFilePathGuard.ts</code>) and before the limit and the question
 about the learners&#39; progress. So the limit counts the file once, and a film pasted inside its own activity is no
 longer taken for another film, which asked the author to reset the learners&#39; progress at each save. An upload
-(<code>#tmp</code>), a file of another activity and a new activity, so also «Lagre som ny versjon», are left as they are.</li>
+(<code>#tmp</code>), a file of another activity and a new activity, so also «Lagre som ny versjon», are left as they are.<ul>
+<li><em>Amended by D-237:</em> an upload that is over is written as the activity&#39;s own file when the activity has one of the
+same name, and «Lagre som ny versjon» does the same with the activity it copies.</li>
+</ul>
+</li>
 <li><strong>Decision — a marked file is gone, unless asked for (SEC-004).</strong> Learners, the package download, the copy of an
 activity, the listings and the count for the limit do not see it. The storage hides it from everyone by default
 (<code>storage/removedFiles.ts</code>, <code>storage/storedFileRows.ts</code>). Three places ask for it: an editor&#39;s save, «Lagre som ny
@@ -22265,7 +22340,11 @@ use, unnamed, and count against the limit until the next stored save of the acti
 could not be taken away after another failed write. A file whose name Lumi&#39;s paste cannot read (a space, æøå) is
 refused with a message when it is pasted, inside its own activity too. A removed file is used again, without a
 message, when another open form that names it is saved. A text in the activity that happens to equal a file&#39;s name
-keeps that file.</li>
+keeps that file.<ul>
+<li><em>Amended by D-237:</em> when a file is lost, the author is told which piece is without it. A removed file that is used
+again still gives no message.</li>
+</ul>
+</li>
 <li><strong>Consequences:</strong> one nullable column and one index (<code>20261229120000_removed_content_files</code>); no row changes, and the
 files that earlier saves left behind are marked at the next save of their activity. All servers change version
 together: a server of the version before does not know the mark, so it gives a marked file to learners and counts it.
@@ -22349,6 +22428,78 @@ changed copy of H5P&#39;s file.</li>
 <li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts</code> and
 <code>apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts</code> (H5P&#39;s real editor).</li>
 </ul>
+<h3 id="decisions--d-237--step-110e-the-author-is-told-when-a-save-finds-that-a-file-is-gone-h5p-004-h5p-006-prod-007-prod-013" tabindex="-1">D-237 · Step 110e: the author is told when a save finds that a file is gone (H5P-004, H5P-006, PROD-007, PROD-013)</h3>
+<ul>
+<li><strong>Context:</strong> a form in H5P&#39;s editor can name a file that no longer exists: an upload older than twelve hours (D-230,
+D-233), or a file that was removed from an activity more than a day ago (D-235) and is still named by an open form or a
+pasted piece. Lumi stores the activity all the same. It empties the place, or the stored activity goes on naming the
+file. The author read only «Lagra.», and learners met an empty place or a broken picture.<ul>
+<li>Some of these losses were not necessary: the activity had the file, but the form asked for it by the address of its
+old upload.</li>
+<li>«Lagre som ny versjon» (save as a new version) answered «Kopien kunne ikkje lagast … Prøv igjen» however often the
+author tried, because the file it was to copy was not there.</li>
+</ul>
+</li>
+<li><strong>Decision — an ordinary save.</strong> The save is stored, and the page tells. The status line adds the number of places
+without their file, one for each line of the list, and a blue notice under «Lagre» holds the list. Each line begins with
+⚠ «Manglar:», names the piece (its type, its title and its place, such as «lysbilde 2»), and has a button «Gå til
+feltet». The notice stays until a save has been answered as stored. When «Lagre» is pressed, only its sentence that
+everything else is saved goes. The keyboard focus is never moved into the notice, and it is not lost when the notice
+changes while the focus stands in it.</li>
+<li><strong>Decision — the first save of a new activity.</strong> The page around the editor normally leaves the form at once. When a file is
+missing it waits until the author presses «Gå vidare til aktiviteten», so that the list can be read. The text at the
+button says that changes made after the save must be saved first, because the page then leaves the form without asking.</li>
+<li><strong>Decision — an ended upload.</strong> When a form names an upload that is over, and the activity has a file of the same name, in
+use or removed and still kept, the save uses that file.</li>
+<li><strong>Decision — «Lagre som ny versjon».</strong> It uses the source activity&#39;s file in the same way. When a file is gone everywhere, no
+copy is made: the answer is 409 <code>hvl:copy-files-gone</code>, and the red error box shows the same list. A path that the editor&#39;s
+guard refuses is answered with 400 <code>hvl:unsafe-file-name</code>, as by an ordinary save; both ask one function,
+<code>isAllowedFilePath</code>.</li>
+<li><strong>What is told, and to whom (PRIVACY, SECURITY).</strong> The answer holds the lines and the places in the form, never a file&#39;s
+name: H5P makes most names, but a removed file&#39;s name can come from a person. The log says only that a look for files
+failed, and what kind of error it was. Whether a file of another activity exists is told only to a person who may copy
+that activity; anyone else gets the refusal they got before.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Refusing the ordinary save.</em> The file is already gone, so a refusal protects nothing, and it would hold back the
+author&#39;s other work.</li>
+<li><em>Making the new version without the file.</em> There would be two activities, one of them not whole.</li>
+<li><em>Keeping uploads longer than twelve hours.</em> It moves the limit, and stores more.</li>
+<li><em>A dialog.</em> It takes the focus for something that is already stored.</li>
+<li><em>Showing the file&#39;s name,</em> for the reason above.</li>
+<li><em>A warning when the form is opened.</em> The file can go afterwards.</li>
+<li><em>Telling only in «Sjekk og publiser»</em> (check and publish). It is too late, and an emptied place no longer says what stood
+there.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>It tells; it does not bring the file back.</li>
+<li>When Lumi has emptied the place, a later save from a form that is opened again is quiet. An author who closes the page
+without reading the list gets no other sign.</li>
+<li>«Gå til feltet» may reach only the nearest part of the form for a piece on a slide or in a branching scenario; the status
+line says so then.</li>
+<li>«Lag ein kopi» (make a copy) of an activity that names a deleted file still copies the name and says nothing, and an
+imported package that lacks one of its files is not noticed.</li>
+<li>A title that begins with «Uten tittel» or «Untitled», or ends with «utan tittel», is taken for H5P&#39;s own and left out of
+the line.</li>
+<li>An author who presses «Gå vidare til aktiviteten» while a later save is running, or after one that failed, leaves the
+form at once. The status line has then said that the save runs or failed. An author who has changed something since the
+save and presses the button without saving loses the change; the text at the button says so.</li>
+<li>H5P keeps the unedited original of a picture that was cropped. When only the original is gone, nobody is told, and a new
+version is made without it: the picture itself is there, and the author loses only the way back to the whole picture.</li>
+<li>A form that names both a file that is gone and a piece from an activity the person may not copy is told about the
+first (409) by «Lagre som ny versjon», and about the second (403) at the next try.</li>
+<li>A save whose form names files reads the list of the activity&#39;s stored files once more.</li>
+<li>A form that names more uploads and pasted files than one activity may hold (D-139) is refused before they are looked for,
+and one name is looked for once, so that a request made by hand cannot start an unbounded number of looks.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/http/lostFiles.int.test.ts</code>; <code>apps/server/test/h5p/lostFilesLook.test.ts</code>,
+<code>lostFileMessages.test.ts</code>, <code>render/editorLostFilesScript.test.ts</code>, <code>HvlH5PEditorFiles.test.ts</code>, <code>ownFileNames.test.ts</code>,
+<code>editorLostFiles.browser.int.test.ts</code> and <code>pasteOfEndedUpload.browser.int.test.ts</code> (the last two in H5P&#39;s real editor);
+<code>apps/server/test/learningDesign/collaboration/copyFormFiles.test.ts</code>, <code>copyOfLostFile.int.test.ts</code> and
+<code>copyOfEndedUpload.int.test.ts</code>; <code>apps/server/test/learningDesign/safeEditing/saveAsCopyLostFile.browser.int.test.ts</code>
+and <code>saveChoiceLostFiles.browser.int.test.ts</code>; <code>apps/server/a11y/axeEditorLostFiles.a11y.test.ts</code>.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22419,6 +22570,8 @@ what is done, what is verified, and what is blocked.</p>
 <td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed; merged as #103)</td></tr>
 <tr>
 <td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
+<tr>
+<td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22677,6 +22830,12 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
+<li><strong>Step 110e (D-237, the full gate):</strong> the author is told when a save finds that a file is gone, and which piece it
+belonged to.<ul>
+<li><em>What stays:</em> «Lag ein kopi» of an activity that names a deleted file, and an imported package that lacks one of its
+files, say nothing.</li>
+</ul>
+</li>
 <li><strong>Step 110d (D-236, the targeted check):</strong> when an author cancelled the removal of an alternative in a branching question,
 H5P&#39;s editor could still delete it later. The script of step 110b forgets the cancelled removal too.<ul>
 <li><em>What stays:</em> H5P takes the picture out of an alternative&#39;s feedback when the author chooses « - » as the next step and
@@ -22687,10 +22846,8 @@ then answers «Avbryt». It is in the draft for H5P.</li>
 of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
 without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
 author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.<ul>
-<li><em>What stays</em> (D-235): a form or a copied piece used after the file is deleted loses it, and the author is not told;
-a removed file comes back without a message when an open form that names it is saved.</li>
-<li><em>Candidate for the owner, a step of its own:</em> tell the author when a save finds that a file is gone, with the name of
-the piece it belonged to.</li>
+<li><em>What stays</em> (D-235): a form or a copied piece used after the file is deleted loses it; since step 110e the author is
+told which piece it was (D-237). A removed file comes back without a message when an open form that names it is saved.</li>
 </ul>
 </li>
 <li><strong>Step 110b (D-234; merged as #102, the targeted check):</strong> when an author removed a row of a list in H5P&#39;s editor, the rows below it
@@ -34145,6 +34302,95 @@ $ npx vitest run --project server &lt;the seven files that name the changed scri
 $ npx vitest run --project server &lt;editorCancelledRemoval, three ways&gt;
                                                      1 file passed; 3 tests passed, each time
 $ npm run test:a11y                                  31 files passed; 726 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 110e (D-237; H5P-004, H5P-006, PROD-007, PROD-013): the author is told when a save finds that a
+file is gone.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #106 (step 110d):</strong> all required checks passed on <code>9b7bc41</code> on the first push: «Session gate» in
+CI run 52817233806, the image build and app-stack smoke test in Docker run 52817233912, and CodeQL. The owner merged it
+on 2026-12-30.</li>
+<li><strong>The fault.</strong> A form can name a picture, video, sound or subtitle file that no longer exists: an upload older than twelve
+hours, or a removed file older than a day. The save went through, the page said only «Lagra.», and learners met an
+empty place or a broken picture. «Lagre som ny versjon» answered «Prøv igjen», however often the author tried.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>An ordinary save</em> is stored, and a blue notice under «Lagre» names each piece that is without its file, with a button
+to its field. It stays until a save has been stored.</li>
+<li><em>The first save of a new activity:</em> when a file is gone, the page waits for the author before it leaves the form, so
+that the list can be read. The text at the button says that later changes must be saved first.</li>
+<li><em>An upload that is over</em> is replaced by the activity&#39;s own file of the same name, when it has one.</li>
+<li><em>«Lagre som ny versjon»</em> does the same. When a file is gone everywhere it makes no copy, and the red error box shows the
+list.</li>
+</ul>
+</li>
+<li><strong>What stays.</strong> It tells; it does not bring the file back. «Lag ein kopi» of an activity that names a deleted file, and an
+imported package that lacks one of its files, are not covered. D-237 has the whole list.</li>
+<li><strong>Tests first.</strong> The answers of a save and of a copy were tested against the code before: a save told nothing, and a copy
+answered 500. Browser tests click in H5P&#39;s real editor. Each key line taken away again makes a test fail.</li>
+<li><strong>Reviews.</strong> A study in a copy and a second helper that tried to break it; the build, and an independent checker; a fresh
+reader of the whole change, for correctness and for security; then a reader of the last corrections.<ul>
+<li><em>Corrected after the checker:</em> a save that failed took the list and the way on with it; «Lagre som ny versjon» said that
+a file no longer exists when the real reason was an address the editor&#39;s guard refuses; the Bokmål form of H5P&#39;s own
+title for an untitled picture.</li>
+<li><em>Corrected after the fresh reader:</em> the keyboard focus was lost when a running save was answered while the focus stood
+in the notice; a piece on a video with an impossible start time got an odd time in its line. The notice is scanned
+for accessibility faults after a failed save too.</li>
+<li><em>Corrected after a reader of this step and the next together:</em> the notice showed «&amp;» in a piece&#39;s title as <code>&amp;amp;</code>.</li>
+<li><em>Corrected after a last reading on the merged code,</em> by three readers and one who checked what they found; nothing
+important was left. The button that goes on now says that later changes must be saved first. The keyboard focus no
+longer moves from a line of the list to that button. A hotspot has its number in the line. A long title is cut
+between two signs. A type that is no text no longer ends «Lagre som ny versjon» with a 500. The limit for one
+activity&#39;s files is checked before the files are looked for. Five places in the papers and comments were not exact.
+Fourteen tests fail without these corrections.</li>
+<li><em>Security:</em> nothing found. Whether a file exists in an activity the person may not copy cannot be read from the
+answer: it is the same either way.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The four new files (<code>editorLostFiles</code>, <code>pasteOfEndedUpload</code>,
+<code>saveAsCopyLostFile</code> and <code>saveChoiceLostFiles</code>, seven tests) passed as written, with every answer 1.5 s late (H5P&#39;s own
+files 0.1 s), and with eight busy processes beside them.</li>
+<li><strong>Pictures</strong> of the notice and of the refused copy, at 1280 and 390 px, were sent to the repository owner.</li>
+<li><strong>Documents.</strong> D-237, and short amendments to D-092, D-233 and D-235; spec 00 (PROD-007) and spec 01 (H5P-006); the
+comparison with H5P (row 18); the runbook (what to do when an author says that a picture is gone, and the new log
+line); limitation 21 in the Evaluator Guide; the matrix of what the automatic accessibility checks cover
+(<code>docs/accessibility/nfr-003-matrix.md</code>); <code>apps/server/README.md</code>; the hand-off index.</li>
+<li><strong>The check: the full gate.</strong> The whole server suite, the end-to-end suite and the Docker smoke are GitHub&#39;s (D-216).<ul>
+<li>The whole accessibility suite ran before the last corrections. The file that opens the notice ran again after them.</li>
+<li>Four of the server tests failed in the run after the last corrections, and passed when run again. Three did not expect
+the new sentence at the button; the test is corrected. The fourth, a learner&#39;s refused import in
+<code>packageImport.int.test.ts</code>, lost its connection once while two whole runs shared the computer. The step does not touch
+it, it passed three times afterwards, and the cause is not known.</li>
+</ul>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 122, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3827 tests passed
+$ npx vitest run --project server &lt;test/h5p, test/http, test/i18n, test/learningDesign/collaboration and safeEditing&gt;
+                                                     359 files; 24598 of 24602 tests passed, and the four others when run again
+$ npx vitest run --project server &lt;the four new browser test files, three ways&gt;
+                                                     4 files passed; 7 tests passed, each time
+$ npm run test:a11y                                  32 files passed; 728 tests passed
 $ npm run a11y:report                                the report is up to date
 $ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
 </li>

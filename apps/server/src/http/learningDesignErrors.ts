@@ -42,6 +42,7 @@ export const LEARNING_DESIGN_ERROR_KEYS = {
   'hvl:bank-not-eligible': 'learningDesign.error.bankNotEligible',
   'hvl:duplicate-not-allowed': 'learningDesign.error.duplicateNotAllowed',
   'hvl:duplicate-failed': 'learningDesign.error.duplicateFailed',
+  'hvl:copy-files-gone': 'learningDesign.error.copyFilesGone',
   'hvl:rate-limited': 'learningDesign.error.rateLimited',
   'hvl:mappe-too-many': 'learningDesign.error.mappeTooMany',
   'hvl:criteria-set-unknown': 'learningDesign.error.criteriaSetUnknown',

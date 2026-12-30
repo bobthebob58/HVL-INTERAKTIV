@@ -11,7 +11,8 @@
  *     (../../support/runFeideAuthor.ts), and every page gets that storage in a context of its own.
  *   - "Another learner's" state is a row with a fresh pseudonym (./safeEditingBench.ts `addOtherLearnersState`).
  * Collaborators: ./saveChoiceBench.ts, ./safeEditingBench.ts, ../../support/runFeideAuthor.ts.
- * Tests: ./saveChoiceRoundTrip.browser.int.test.ts, ./saveChoiceKeyboard.browser.int.test.ts
+ * Tests: ./saveChoiceRoundTrip.browser.int.test.ts, ./saveChoiceKeyboard.browser.int.test.ts,
+ *   ./saveAsCopyLostFile.browser.int.test.ts, ./saveChoiceLostFiles.browser.int.test.ts
  */
 import type { Browser } from 'playwright-core';
 import { signInRunAuthor, type BrowserStorage } from '../../support/runFeideAuthor.js';
@@ -37,16 +38,19 @@ const signedIn = new WeakMap<SafeEditingBench, BrowserStorage>();
  * @param browser - The running Chromium.
  * @param bench - The safe-editing bench.
  * @param by - How «Lagre» is pressed.
+ * @param prepare - What happens to the activity before its editor is opened; nothing when left out.
  * @returns The activity, the other learner, the framed editor and the option count.
  */
 export async function askedSave(
   browser: Browser,
   bench: SafeEditingBench,
   by: 'mouse' | 'keyboard' = 'mouse',
+  prepare: (activity: BenchActivity) => Promise<void> = () => Promise.resolve(),
 ): Promise<AskedSave> {
   const storageState = signedIn.get(bench) ?? (await signInRunAuthor(browser, bench.tb));
   signedIn.set(bench, storageState);
   const mc = await bench.importExample('H5P.MultiChoice');
+  await prepare(mc);
   const other = await bench.addOtherLearnersState(mc);
   const editor = await openFramedEditor(browser, {
     url: `${bench.tb.toolUrl}/w5b-activity-page`,

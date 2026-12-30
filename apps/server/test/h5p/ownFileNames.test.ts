@@ -1,8 +1,9 @@
 /**
  * Tests of the names a save gives its activity's own files when the form names them as pasted ones, with Lumi's own
- * scanner: which paths are written as the file's name, wherever Lumi finds a file, and which are left.
+ * scanner: which paths are written as the file's name, wherever Lumi finds a file, and which are left. The same for an
+ * upload whose lifetime is over.
  *
- * Spec: H5P-006
+ * Spec: H5P-004, H5P-006
  */
 import { ContentFileScanner } from '@lumieducation/h5p-server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -67,6 +68,30 @@ describe('[H5P-006] the activity’s own files in a form that names them as past
   ])('[H5P-006] keep the path when %s', async (_why, path, contentId) => {
     const params = { media: { path } };
     expect(await named(params, contentId)).toEqual(params);
+  });
+
+  it.each([
+    ['is over and the activity has the file', 'images/a.png', false, 'images/a.png'],
+    ['is over and the activity has no such file', 'images/b.png', false, 'images/b.png#tmp'],
+    ['is there', 'images/a.png', true, 'images/a.png#tmp'],
+  ])('[H5P-004] take the place of an upload only when it %s', async (_when, file, uploaded, path) => {
+    const params = { media: { path: `${file}#tmp` } };
+    const references = await scanner.scanForFiles(params, MAIN);
+    await nameOwnFiles(references, OWN, has, () => Promise.resolve(uploaded));
+    expect(params.media.path).toBe(path);
+  });
+
+  it('[H5P-004] [H5P-006] are looked for once each, however many places name them', async () => {
+    // Arrange
+    const [hasFile, hasUpload] = [vi.fn(has), vi.fn(() => Promise.resolve(false))];
+    const at = (path: string) => ({ path, mime: 'image/png' });
+    const film = [at('images/a.png#tmp'), at('images/a.png#tmp'), at(`../${OWN}/images/a.png`)];
+    const references = await scanner.scanForFiles({ film }, MAIN);
+    // Act
+    await nameOwnFiles(references, OWN, hasFile, hasUpload);
+    // Assert
+    expect(film.map(({ path }) => path)).toEqual(['images/a.png', 'images/a.png', 'images/a.png']);
+    expect([hasFile.mock.calls, hasUpload.mock.calls]).toEqual([[['images/a.png']], [['images/a.png']]]);
   });
 
   it('[H5P-006] end the save when the look for a file fails', async () => {

@@ -18,7 +18,10 @@
  * Tests: apps/web/test/messaging/frameMessages.test.ts, apps/web/test/features/ActivitySaveChoice.test.tsx
  */
 
-/** Posted by the editor page after every successful save. */
+/**
+ * Posted by the editor page after every successful save. When a new activity's save finds that a file is gone, it is
+ * posted when the author goes on or a later save has every file.
+ */
 export const CONTENT_SAVED = 'hvli:content-saved';
 /** Posted to the editor page to focus the field a finding points at. */
 export const GO_TO_FIELD = 'hvli:go-to-field';

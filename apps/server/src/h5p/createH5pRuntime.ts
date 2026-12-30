@@ -17,7 +17,7 @@
  *   - The one file check is the file-type sniffer, which also refuses SVG; SVG is never cleaned (D-155).
  *   - With `CLAMAV_HOST`, the fail-closed ClamAV scanner is the editor's one malware scanner (editor uploads and
  *     package imports, SEC-006); without it there is none (../security/malware/createMalwareScanners.ts).
- *   - The clean-up jobs are created but not started; the server starts and stops them (../server/main.ts).
+ *   - The clean-up jobs are created, not started (../server/main.ts starts and stops them).
  *   - The editor resets learner state only on a structural save, and the player's state URLs carry the activity's
  *     version, both on PostgreSQL (D-093, ../learningDesign/safeEditing/).
  *   - The editor carries the per-person copy limit in Redis, which the duplicator counts (D-092).
@@ -151,10 +151,10 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     learnerStates: new PrismaLearnerStateStore(db),
     // WHY: the duplicator reaches it through this editor; the studio services take only the editor (D-092).
     copyLimit: new CopyRateLimit(redis),
-    // PRIVACY: a count only; what a save lost to fit its semantics is never logged (D-123).
+    // PRIVACY: a count or the kind of failure, never what a save lost (D-123); the save is answered as stored (D-139).
     onParamsFitted: (changed) => logger.info({ changed }, 'content parameters fitted to their semantics'),
-    // PRIVACY: the kind of failure only; the save itself is stored and answered as stored (D-139).
     onCleanupFailed: (kind) => logger.warn({ kind }, 'removed files could not be deleted after a save'),
+    onLostFilesUnknown: (kind) => logger.warn({ kind }, 'missing files could not be looked for after a save'),
     translate,
     contentTypeNames: { nn: serverTexts.nn?.titles ?? {}, nb: serverTexts.nb?.titles ?? {} },
     fileSanitizers,

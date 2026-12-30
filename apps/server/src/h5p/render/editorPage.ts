@@ -7,13 +7,15 @@
  *      the boot script (./client/editorPage.js) starts H5P's editor (./client/editorStart.js), loads the parameters
  *      and saves through the content API; a structural save that would reset other people's progress opens the save
  *      choice (./client/editorSaveChoice.js, PROD-013, D-093).
- * Spec: H5P-002, H5P-007, SEC-008, UD-010, DATA-011, UD-002, PROD-003, PROD-013
+ * Spec: H5P-002, H5P-006, H5P-007, SEC-008, UD-010, DATA-011, UD-002, PROD-003, PROD-013
  * Invariants:
  *   - Every value is escaped; both JSON blocks go through `scriptJson`.
  *   - The page has a `lang`, a title, one save button and a polite status region for save results (UD-006),
  *     followed by the error summary whose list names the errors of a refused save of a published activity
  *     (PROD-003, D-074), hidden while it is empty. The save button is rendered disabled; the boot script enables it
  *     once H5P's editor can save, and says meanwhile that the activity is opening (`messages.loading`).
+ *   - Between the two stands the notice about files that no longer exist (./client/editorLostFiles.js), hidden while it
+ *     is empty. It is no error box, because the save it follows is stored (H5P-006).
  *   - The blocked-save text matches where the page runs: in Canvas (ltik token) it does not send the author to
  *     unpublish, which only the portal's "Sjekk og publiser" (Check and publish) offers.
  *   - The save choice matches it too (`inCanvas`, `saveChoice`): Canvas offers reset or cancel with a pointer to the
@@ -28,7 +30,9 @@
  *   ./scriptJson.ts, ../../http/routes/editorRoutes.ts, ../../lti/play/ltiEditRoutes.ts,
  *   ../../http/pages/pageAssetRoutes.ts (the stylesheets), ../../learningDesign/safeEditing/saveChoiceMessages.ts.
  * Tests: apps/server/test/h5p/render/editorPage.test.ts, apps/server/test/http/pages/serverPages.browser.test.ts,
- *   apps/server/test/h5p/editorBlockedSave.browser.int.test.ts, apps/server/test/h5p/editorReadiness.browser.int.test.ts
+ *   apps/server/test/h5p/editorBlockedSave.browser.int.test.ts,
+ *   apps/server/test/h5p/editorReadiness.browser.int.test.ts,
+ *   apps/server/test/h5p/editorLostFiles.browser.int.test.ts
  */
 import type { IIntegration } from '@lumieducation/h5p-server';
 import { EDITOR_SAVE_CHOICE_STYLESHEET, SERVER_PAGES_STYLESHEET } from '../../http/pages/pageAssetRoutes.js';
@@ -48,6 +52,8 @@ export const EDITOR_FIELD_REVEAL_SCRIPT = '/h5p/boot/editorFieldReveal.js';
 export const EDITOR_SAVE_REQUESTS_SCRIPT = '/h5p/boot/editorSaveRequests.js';
 /** Where the H5P router serves ./client/editorSaveChoice.js, the save choice dialog of PROD-013. */
 export const EDITOR_SAVE_CHOICE_SCRIPT = '/h5p/boot/editorSaveChoice.js';
+/** Where the H5P router serves ./client/editorLostFiles.js, the list of files a save found gone. */
+export const EDITOR_LOST_FILES_SCRIPT = '/h5p/boot/editorLostFiles.js';
 /** Where the H5P router serves ./client/editorStart.js, which starts H5P's editor and says when it can save. */
 export const EDITOR_START_SCRIPT = '/h5p/boot/editorStart.js';
 
@@ -80,6 +86,16 @@ export function renderEditorPage(input: EditorPageInput, language: Locale): stri
     token: input.token ?? null,
     inCanvas,
     saveChoice: saveChoiceMessages(language, inCanvas),
+    lostFiles: {
+      // WHY: `{{count}}` stays literal (no param given); editorLostFiles.js fills in the number of files.
+      saved: t('page.lostFiles.saved', {}, language),
+      heading: t('page.lostFiles.heading', {}, language),
+      body: t('page.lostFiles.body', {}, language),
+      label: t('page.lostFiles.label', {}, language),
+      goToField: t('page.editor.goToField', {}, language),
+      goOn: t('page.lostFiles.goOn', {}, language),
+      goOnFirst: t('page.lostFiles.goOnFirst', {}, language),
+    },
     messages: {
       // WHY: the status while H5P's editor opens the activity and «Lagre» (Save) waits for it
       // (./client/editorStart.js).
@@ -118,6 +134,7 @@ export function renderEditorPage(input: EditorPageInput, language: Locale): stri
     '<div class="h5p-create"><div class="h5p-editor"></div></div>',
     `<p><button type="button" id="hvl-editor-save" disabled>${escapeHtml(t('page.editor.save', {}, language))}</button></p>`,
     '<p id="hvl-editor-status" role="status" aria-live="polite"></p>',
+    '<div id="hvl-editor-lost" class="hvl-notice" hidden></div>',
     // WHY: the summary's stylesheet rules (no bullets, no indent) are for a list inside it, as on the other pages.
     '<div class="hvl-error-summary" hidden><ul id="hvl-editor-findings"></ul></div>',
     '</main>',
@@ -125,6 +142,7 @@ export function renderEditorPage(input: EditorPageInput, language: Locale): stri
     `<script src="${EDITOR_FIELDS_SCRIPT}"></script>`,
     `<script src="${EDITOR_SAVE_REQUESTS_SCRIPT}"></script>`,
     `<script src="${EDITOR_SAVE_CHOICE_SCRIPT}"></script>`,
+    `<script src="${EDITOR_LOST_FILES_SCRIPT}"></script>`,
     `<script src="${EDITOR_START_SCRIPT}"></script>`,
     `<script src="${EDITOR_BOOT_SCRIPT}"></script>`,
     '</body>',

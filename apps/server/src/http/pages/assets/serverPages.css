@@ -159,6 +159,12 @@ form > button {
   font-size: 1.125rem;
 }
 
+.hvl-notice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (forced-colors: active) {
   :focus-visible {
     outline-width: calc(var(--hvl-focus-outline-width) + var(--hvl-focus-inner-width));
