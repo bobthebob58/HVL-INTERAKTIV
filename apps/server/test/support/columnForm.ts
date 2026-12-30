@@ -10,7 +10,9 @@
  *   - `SLOW` bounds each wait: the editor asks for hundreds of files, also when each answer is late.
  * Collaborators: ../learningDesign/patterns/skeletonCreationSettling.ts (when the form is built), ./uploadFixtures.ts.
  * Tests: used by apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts and
- *   apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts
+ *   apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts; the save and the limit also by
+ *   apps/server/test/h5p/editorListRows.browser.int.test.ts and
+ *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts
  */
 import type { Frame, Locator, Page } from 'playwright-core';
 import { expect } from 'vitest';
@@ -59,10 +61,7 @@ export async function removeFirstPicture(form: Frame): Promise<void> {
     .locator('.h5p-confirmation-dialog-popup:visible')
     .getByRole('button', { name: 'Stadfest' })
     .click();
-  // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5peditor-list-editor.js
-  // WHY: not «one fewer»: on «removedItem» the rows below the removed one leave the form too, although they stay in
-  // what the form saves.
-  await expect.poll(() => pictureRowsOf(form).count(), { timeout: SLOW }).toBeLessThan(before);
+  await expect.poll(() => pictureRowsOf(form).count(), { timeout: SLOW }).toBe(before - 1);
 }
 
 /**

@@ -605,7 +605,9 @@ minutes after the push, the time of its longest part (D-161).
     deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
     the file afterwards loses it, and the author is not told: for example when a piece with a
     stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
-    from another activity, its picture is removed there, and the open form is saved again (D-233).
+    from another activity, its picture is removed there, and the open form is saved again (D-233). In a branching
+    question, H5P's editor keeps a removal that the author cancelled: choosing another next step for that alternative and
+    confirming that the old piece may go deletes the alternative too (D-234).
 22. **Some of H5P's own texts are still English in Nynorsk and Bokmål** (D-111). HVL's language overlay translates
     the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts

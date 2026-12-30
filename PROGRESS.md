@@ -35,6 +35,7 @@ what is done, what is verified, and what is blocked.
 | ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate passed; merged as #96) |
 | ZF | Small server repairs gathered in one step (step 109f): an author's save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file's name, and carries its request's number; one person's added co-authors are counted; the papers ask HVL's IT for both limits at the proxy | 00 `PROD-003`, `PROD-007`, `PROD-013`, `NFR-006`; 01 `H5P-004`, `H5P-006`, `SEC-005`; 05 `DATA-009` | ✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97) |
 | LU | Lumi's packages moved from version 10.0.4 to 11.0.23 (step 110), and the service's code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi's new check of a file's first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save | 01 `H5P-001`, `H5P-003`, `H5P-004`, `H5P-006`, `SEC-002`, `SEC-005`, `SEC-007`, `SEC-008`; 00 `NFR-009`, `PROD-007` | ✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each) |
+| LR | In H5P's editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P's own files are unchanged | 01 `H5P-009` | ✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -278,7 +279,16 @@ has a plan, tests first, a check and a decision; the owner merges.
     - GitHub's «tests-1» part failed once on #89 because a test of `tools/doc-lint/test/commentOnlyGitErrors.test.mjs`
       that starts `git` took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
       step would give that file's git tests a longer limit.
-- **Step 110a (D-233; the full gate):** an open form keeps the addresses of its files after «Lagre», and a later save
+- **Step 110b (D-234; the targeted check):** when an author removed a row of a list in H5P's editor, the rows below it
+  left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
+  In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
+  theme repair both, and a third fault with the same root.
+  - *Seen in the step, a small candidate for the owner:* in a branching question, an author who cancels the removal of an
+    alternative that alone leads to a piece, and then chooses another next step for it, loses the alternative when they
+    confirm that the piece may go. The fault is H5P's own (D-234); the step would forget the cancelled removal, with a
+    browser test.
+  - *Two drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
+- **Step 110a (D-233; merged as #101, the full gate):** an open form keeps the addresses of its files after «Lagre», and a later save
   could find that a file it named had been deleted: the author read «Lagra.», and the picture, video, sound or subtitle
   file was gone. Lumi's two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
   name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
@@ -10885,4 +10895,78 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run a11y:report                                the report is up to date
   $ <CodeQL's JavaScript queries, run on this machine>
                                                        nothing new since step 110
+  ```
+- **2026-12-30 · Step 110b (D-234; H5P-009): in H5P's editor, removing a row takes away that row only, and a choice of
+  next step stays with its alternative.**
+  - **GitHub's result for #101 (step 110a):** all required checks passed on `7d104f4` on the first try: «Session gate» in
+    CI run 52580757706, the image build and app-stack smoke test in Docker run 52580757950, and CodeQL. On `main`
+    (`ee4ac65`) CI run 52589380572, Docker run 52589380674 and CodeQL passed.
+  - **The faults.** All three are H5P's own, in the pinned editor and in its newest code.
+    - An author removes the second of four answers, and the third and the fourth leave the page too. They are still in
+      the activity. After adding an answer and removing it again, the third answer is deleted, unseen, and the empty new
+      one stays. The same happens in every list that H5P draws as rows: pieces of a «Kolonne» and of a book page, text
+      blocks, subtitle tracks, alternatives.
+    - In a branching question, a choice of next step made after an alternative was moved is stored on another one,
+      without a message. With the first fault alone repaired, a removal would lead to the same.
+    - When every alternative is removed and one is added, a next step cannot be chosen for it.
+  - **What changed.** Two scripts of the H5P theme, `editorListRows.js` and `editorBranchingChoices.js`, loaded with the
+    others (`h5pAssets.ts`). The first lets an empty, hidden row hold the removed row's place while H5P tells the rows.
+    The second has H5P draw the choices again, with its own function, after a removal and a move. H5P's files, events and
+    stored form are unchanged, and both scripts do nothing on a learner's page.
+  - **What stays.** An activity saved after the fault is not corrected. The keyboard focus is on no control after a
+    removal, as before. One more fault of H5P's in the branching question is recorded in D-234 and under «Planned
+    next», not repaired.
+  - **Tests first.** `editorListRows.browser.int.test.ts` (6 tests) and `editorBranchingChoices.browser.int.test.ts` (4
+    tests) click in H5P's real editor and read what is stored; `editorListRows.test.ts` and
+    `editorBranchingChoices.test.ts` (21 tests) hold each rule of the scripts in a simulated page.
+    - *Without the first script* all six of its browser tests fail; the database had lost «Charlie» while the page never
+      showed it go. *Without the second* three of its four fail; the fourth holds H5P's own dialog for an alternative that
+      leads to a piece, which works either way.
+    - *Each part taken away or bent in turn* (17 changes to a copy): the unit tests catch all of them, four only after they
+      were made stricter.
+  - **Reviews.** An independent checker of the build, with clicks of its own; then a code review, a security review and an
+    independent second reader, and a reader of the corrections.
+    - *Corrected after them, in the texts:* when H5P draws the choices again by itself; where the keyboard focus is after a
+      removal; two Nynorsk labels and the name of a dialog; what «Ready» means for a draft to H5P. The two scripts are as
+      they were built.
+    - *Corrected in the tests:* both browser tests require that no script error comes, from before the page loads; the
+      answers of a question in a «Spørsmålssett» and the pieces of a page in an «Interaktiv bok» are tested too. The
+      helper that removes a picture's row (`columnForm.ts`) now expects one row fewer, where it accepted that all went.
+    - *Security:* nothing found. No content reaches the page's markup, nothing is sent or stored outside the activity's
+      own parameters, and the content security policy is the same.
+  - **The browser tests' three runs.** Both new files passed as written, with every answer 1.5 s late, and with every
+    processor busy.
+  - **Documents.** D-234; the amendment under H5P-009 in spec 01; known limitation 21 in the Evaluator Guide (H5P's own
+    fault that stays); the theme package's README and `apps/server/README.md`; two drafts for H5P in `docs/upstream/`,
+    and what «Ready» means there; the hand-off index. No row of `docs/assurance/compared-with-h5p.md` changes:
+    the step changes nothing about security or privacy.
+  - **The check: the targeted check, with the whole accessibility suite,** because the scripts are loaded in every editor.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0 (a package's manifest changed: two scripts in its list)
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       408 files passed; 3818 tests passed
+  $ WEB_APP=off npx vitest related --run --project server <h5pAssets.ts and the changed test files>
+                                                       217 files passed; 1152 tests passed
+  $ npx vitest run --project server <the two new browser tests, three ways>
+                                                       2 files passed; 10 tests passed, each time
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+  $ npm run a11y:report                                the report is up to date
   ```

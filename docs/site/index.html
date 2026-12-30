@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>26 <span class="sub">26 of 26 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>27 <span class="sub">27 of 27 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -318,6 +318,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
 <tr>
 <td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
+<tr>
+<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1751,7 +1753,14 @@ inside the h5p iframe.
   page's script policy, and not for anyone else (d-102; `lti-010` checks that statements arrive).
 - **amended (d-140, 2026-11-23):** the h5p pages allow no inline script: `script-src` no longer holds the hash of
   core's constant inline script, which no page of ours runs. the pages' scripts read their json data block only
-  from the inert script element in the page's head.">
+  from the inert script element in the page's head.
+- **amended (d-234):** two of the theme's scripts correct faults of h5p's editor that make an author change another item
+  than the one on the page. `editorlistrows.js`: removing a row of a list takes away that row only.
+  `editorbranchingchoices.js`: in a branching question, a choice of next step is stored on the alternative it was made
+  for, also after an alternative was removed or moved, or added after all were removed. neither changes a file of
+  h5p's.
+  verify: `apps/server/test/h5p/editorlistrows.browser.int.test.ts` and
+  `apps/server/test/h5p/editorbranchingchoices.browser.int.test.ts`, with clicks in the real editor.">
 <summary><span class="req-id">H5P-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Inject theme and client scripts into player and editor</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use <code>customization.global.styles</code> and <code>customization.global.scripts</code>, or <code>alterLibraryFiles</code>, to add
 <code>packages/hvl-h5p-theme/dist/hvl-h5p-theme.css</code> (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) and the xAPI bridge script (<a class="req-ref" href="#r-LTI-010"><code>LTI-010</code></a>)
@@ -1779,6 +1788,13 @@ page&#39;s script policy, and not for anyone else (D-102; <a class="req-ref" hre
 <li><strong>Amended (D-140, 2026-11-23):</strong> the H5P pages allow no inline script: <code>script-src</code> no longer holds the hash of
 Core&#39;s constant inline script, which no page of ours runs. The pages&#39; scripts read their JSON data block only
 from the inert script element in the page&#39;s head.</li>
+<li><strong>Amended (D-234):</strong> two of the theme&#39;s scripts correct faults of H5P&#39;s editor that make an author change another item
+than the one on the page. <code>editorListRows.js</code>: removing a row of a list takes away that row only.
+<code>editorBranchingChoices.js</code>: in a branching question, a choice of next step is stored on the alternative it was made
+for, also after an alternative was removed or moved, or added after all were removed. Neither changes a file of
+H5P&#39;s.
+Verify: <code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code>, with clicks in the real editor.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-009">01 H5P engine and security, H5P-009</a> · H5P engine</p></div>
 </details>
@@ -5867,6 +5883,13 @@ page&#39;s script policy, and not for anyone else (D-102; <a class="req-ref" hre
 <li><strong>Amended (D-140, 2026-11-23):</strong> the H5P pages allow no inline script: <code>script-src</code> no longer holds the hash of
 Core&#39;s constant inline script, which no page of ours runs. The pages&#39; scripts read their JSON data block only
 from the inert script element in the page&#39;s head.</li>
+<li><strong>Amended (D-234):</strong> two of the theme&#39;s scripts correct faults of H5P&#39;s editor that make an author change another item
+than the one on the page. <code>editorListRows.js</code>: removing a row of a list takes away that row only.
+<code>editorBranchingChoices.js</code>: in a branching question, a choice of next step is stored on the alternative it was made
+for, also after an alternative was removed or moved, or added after all were removed. Neither changes a file of
+H5P&#39;s.
+Verify: <code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code>, with clicks in the real editor.</li>
 </ul>
 <h4 id="r-H5P-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-010">H5P-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Panopto-first video guidance</span></h4>
 <p>Use <code>alterLibrarySemantics</code> on <code>H5P.InteractiveVideo</code> and <code>H5P.Video</code> to replace the upload field&#39;s
@@ -8729,7 +8752,9 @@ because H5P&#39;s editor upgrades it, so authors whose students have saved progr
 deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
 the file afterwards loses it, and the author is not told: for example when a piece with a
 stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
-from another activity, its picture is removed there, and the open form is saved again (D-233).</li>
+from another activity, its picture is removed there, and the open form is saved again (D-233). In a branching
+question, H5P&#39;s editor keeps a removal that the author cancelled: choosing another next step for that alternative and
+confirming that the old piece may go deletes the alternative too (D-234).</li>
 <li><strong>Some of H5P&#39;s own texts are still English in Nynorsk and Bokmål</strong> (D-111). HVL&#39;s language overlay translates
 the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
@@ -22020,6 +22045,68 @@ after the save, and an activity at its limit can be saved again), <code>apps/ser
 <code>apps/server/test/h5p/upstream/lumiSaveCalls.test.ts</code>, and <code>apps/server/test/h5p/pasteSourcePaths.test.ts</code> with
 <code>apps/server/test/h5p/savedFilePathGuard.int.test.ts</code> (a paste of a paste).</li>
 </ul>
+<h3 id="decisions--d-234--step-110b-in-h5ps-editor-removing-a-row-takes-away-that-row-only-and-a-choice-of-next-step-stays-with-its-alternative-h5p-009" tabindex="-1">D-234 · Step 110b: in H5P&#39;s editor, removing a row takes away that row only, and a choice of next step stays with its alternative (H5P-009)</h3>
+<ul>
+<li><strong>Context:</strong> H5P&#39;s editor draws a list as one row for each item: the answers of a «Fleirval» (multiple choice), the
+pieces of a «Kolonne» (column) or of a book page, the text blocks of «Fyll inn orda» (fill in the blanks), the texts
+behind a hotspot, subtitle tracks, the alternatives of a branching question. When an item is removed, the list tells
+every row the number of the removed place, and a row leaves the page when that is its own place. The rows hear it one
+after the other. Once the right row is gone, the next one stands in its place and leaves too, and so on to the end of
+the list. The items of those rows are still in the activity, so what the author does next reaches another item than the
+row on the page shows: after removing the second of four answers, adding one and removing it again, the third answer
+is deleted and the new one stays.<ul>
+<li><em>A second fault behind it.</em> In a branching question («Forgreiningsspørsmål»), H5P ties the choice of the next step to
+the number an alternative had when the choice was drawn. Of the changes to the list, only an addition makes H5P draw
+the choices again; it also does so when the question is opened, and when a piece of the scenario is deleted. After
+an alternative is moved, a choice made for it is therefore stored on another one, without a message. With the rows
+below a removed one left on the page, the same would follow a removal.</li>
+<li><em>A third with the same root.</em> When the last alternative is removed, H5P&#39;s list starts a new array for the next ones,
+while the choices go on reading the old one. A choice for an alternative that is added then fails with an error the
+author does not see. Opening the question again helps, but the next alternative that is added then takes away every
+choice made since.</li>
+</ul>
+</li>
+<li><strong>Decision — the row (H5P-009).</strong> A script of the H5P theme, <code>packages/hvl-h5p-theme/src/editorListRows.js</code>, lets an
+empty, hidden row hold the removed row&#39;s place while the rows are told, and takes it away afterwards. H5P&#39;s own files,
+the list&#39;s event and its number, and H5P&#39;s own removal of the row are unchanged.</li>
+<li><strong>Decision — the choices.</strong> A second script, <code>packages/hvl-h5p-theme/src/editorBranchingChoices.js</code>, has a branching
+question draw its choices again after an alternative is removed or moved, with the function H5P itself calls after an
+alternative is added. It also keeps the arrays the choices read equal to the stored one, which repairs the third
+fault. An author who removes every alternative therefore has an empty list stored, where H5P stores none.</li>
+<li><strong>When they can go.</strong> H5P has a repair of the first fault that no release and not its main branch holds: one listener
+for the whole list, in place of one for each row. Both scripts do no harm with it. The first can be removed when the
+pinned editor holds such a repair, the second when the branching editor draws its choices again by itself and
+reads the alternatives that are stored. The reports to H5P are drafts for the repository owner (<code>docs/upstream/</code>).</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Changing the pinned file.</em> The editor&#39;s files are fetched and compared with a list of checksums (D-027), so that the
+service runs what was reviewed.</li>
+<li><em>A listener of our own that takes the row away.</em> With H5P&#39;s coming repair, two rows would go.</li>
+<li><em>Letting only the first matching row act on the event.</em> It works, but it wraps every listener of the list, also those
+that belong to a content type&#39;s own editor.</li>
+<li><em>Raising H5P&#39;s own event for an added alternative after a removal or a move.</em> It draws the choices again too, but
+it says something that did not happen, and it runs the drawing of every earlier opening of the question as well.</li>
+<li><em>The first repair alone.</em> It would let an author store a next step on the wrong alternative in one more way.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>An activity that was saved after the fault is not corrected. Its rows show again when it is opened, and the author
+sees what it holds.</li>
+<li>After a row is removed, the keyboard focus is on no control and a screen reader is told nothing, as before.</li>
+<li>When H5P draws the choices again, an alternative without a next step and without feedback shows no feedback fields
+until the author chooses its next step. H5P does this after an alternative is added; it follows a removal and a move
+too.</li>
+<li>One fault of H5P&#39;s in the same question remains, with and without the scripts. The author presses remove on an
+alternative that alone leads to a piece, answers «Avbryt» (cancel), and then chooses another next step for that
+alternative. H5P asks whether the piece may be deleted; when the author confirms, it deletes the alternative too.
+The reason: H5P keeps the cancelled removal and runs it at the next confirmation. It is gone once the choices are
+drawn again, so a removal or a move in between clears it. The draft to H5P describes it.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>packages/hvl-h5p-theme/test/editorListRows.test.ts</code>,
+<code>packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts</code>,
+<code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code> (H5P&#39;s real editor).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22084,6 +22171,8 @@ what is done, what is verified, and what is blocked.</p>
 <td>ZF</td><td>Small server repairs gathered in one step (step 109f): an author&#39;s save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file&#39;s name, and carries its request&#39;s number; one person&#39;s added co-authors are counted; the papers ask HVL&#39;s IT for both limits at the proxy</td><td>00 <a class="req-ref" href="#r-PROD-003"><code>PROD-003</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>, <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 05 <a class="req-ref" href="#r-DATA-009"><code>DATA-009</code></a></td><td>✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97)</td></tr>
 <tr>
 <td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
+<tr>
+<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22346,7 +22435,18 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 110a (D-233; the full gate):</strong> an open form keeps the addresses of its files after «Lagre», and a later save
+<li><strong>Step 110b (D-234; the targeted check):</strong> when an author removed a row of a list in H5P&#39;s editor, the rows below it
+left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
+In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
+theme repair both, and a third fault with the same root.<ul>
+<li><em>Seen in the step, a small candidate for the owner:</em> in a branching question, an author who cancels the removal of an
+alternative that alone leads to a piece, and then chooses another next step for it, loses the alternative when they
+confirm that the piece may go. The fault is H5P&#39;s own (D-234); the step would forget the cancelled removal, with a
+browser test.</li>
+<li><em>Two drafts for H5P</em> are in <code>docs/upstream/</code>; the owner decides whether to send them.</li>
+</ul>
+</li>
+<li><strong>Step 110a (D-233; merged as #101, the full gate):</strong> an open form keeps the addresses of its files after «Lagre», and a later save
 could find that a file it named had been deleted: the author read «Lagra.», and the picture, video, sound or subtitle
 file was gone. Lumi&#39;s two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
 name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
@@ -33409,6 +33509,87 @@ $ npm run test:a11y                                  31 files passed; 726 tests 
 $ npm run a11y:report                                the report is up to date
 $ &lt;CodeQL's JavaScript queries, run on this machine&gt;
                                                      nothing new since step 110</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 110b (D-234; H5P-009): in H5P&#39;s editor, removing a row takes away that row only, and a choice of
+next step stays with its alternative.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #101 (step 110a):</strong> all required checks passed on <code>7d104f4</code> on the first try: «Session gate» in
+CI run 52580757706, the image build and app-stack smoke test in Docker run 52580757950, and CodeQL. On <code>main</code>
+(<code>ee4ac65</code>) CI run 52589380572, Docker run 52589380674 and CodeQL passed.</li>
+<li><strong>The faults.</strong> All three are H5P&#39;s own, in the pinned editor and in its newest code.<ul>
+<li>An author removes the second of four answers, and the third and the fourth leave the page too. They are still in
+the activity. After adding an answer and removing it again, the third answer is deleted, unseen, and the empty new
+one stays. The same happens in every list that H5P draws as rows: pieces of a «Kolonne» and of a book page, text
+blocks, subtitle tracks, alternatives.</li>
+<li>In a branching question, a choice of next step made after an alternative was moved is stored on another one,
+without a message. With the first fault alone repaired, a removal would lead to the same.</li>
+<li>When every alternative is removed and one is added, a next step cannot be chosen for it.</li>
+</ul>
+</li>
+<li><strong>What changed.</strong> Two scripts of the H5P theme, <code>editorListRows.js</code> and <code>editorBranchingChoices.js</code>, loaded with the
+others (<code>h5pAssets.ts</code>). The first lets an empty, hidden row hold the removed row&#39;s place while H5P tells the rows.
+The second has H5P draw the choices again, with its own function, after a removal and a move. H5P&#39;s files, events and
+stored form are unchanged, and both scripts do nothing on a learner&#39;s page.</li>
+<li><strong>What stays.</strong> An activity saved after the fault is not corrected. The keyboard focus is on no control after a
+removal, as before. One more fault of H5P&#39;s in the branching question is recorded in D-234 and under «Planned
+next», not repaired.</li>
+<li><strong>Tests first.</strong> <code>editorListRows.browser.int.test.ts</code> (6 tests) and <code>editorBranchingChoices.browser.int.test.ts</code> (4
+tests) click in H5P&#39;s real editor and read what is stored; <code>editorListRows.test.ts</code> and
+<code>editorBranchingChoices.test.ts</code> (21 tests) hold each rule of the scripts in a simulated page.<ul>
+<li><em>Without the first script</em> all six of its browser tests fail; the database had lost «Charlie» while the page never
+showed it go. <em>Without the second</em> three of its four fail; the fourth holds H5P&#39;s own dialog for an alternative that
+leads to a piece, which works either way.</li>
+<li><em>Each part taken away or bent in turn</em> (17 changes to a copy): the unit tests catch all of them, four only after they
+were made stricter.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> An independent checker of the build, with clicks of its own; then a code review, a security review and an
+independent second reader, and a reader of the corrections.<ul>
+<li><em>Corrected after them, in the texts:</em> when H5P draws the choices again by itself; where the keyboard focus is after a
+removal; two Nynorsk labels and the name of a dialog; what «Ready» means for a draft to H5P. The two scripts are as
+they were built.</li>
+<li><em>Corrected in the tests:</em> both browser tests require that no script error comes, from before the page loads; the
+answers of a question in a «Spørsmålssett» and the pieces of a page in an «Interaktiv bok» are tested too. The
+helper that removes a picture&#39;s row (<code>columnForm.ts</code>) now expects one row fewer, where it accepted that all went.</li>
+<li><em>Security:</em> nothing found. No content reaches the page&#39;s markup, nothing is sent or stored outside the activity&#39;s
+own parameters, and the content security policy is the same.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> Both new files passed as written, with every answer 1.5 s late, and with every
+processor busy.</li>
+<li><strong>Documents.</strong> D-234; the amendment under H5P-009 in spec 01; known limitation 21 in the Evaluator Guide (H5P&#39;s own
+fault that stays); the theme package&#39;s README and <code>apps/server/README.md</code>; two drafts for H5P in <code>docs/upstream/</code>,
+and what «Ready» means there; the hand-off index. No row of <code>docs/assurance/compared-with-h5p.md</code> changes:
+the step changes nothing about security or privacy.</li>
+<li><strong>The check: the targeted check, with the whole accessibility suite,</strong> because the scripts are loaded in every editor.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 118, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0 (a package's manifest changed: two scripts in its list)
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3818 tests passed
+$ WEB_APP=off npx vitest related --run --project server &lt;h5pAssets.ts and the changed test files&gt;
+                                                     217 files passed; 1152 tests passed
+$ npx vitest run --project server &lt;the two new browser tests, three ways&gt;
+                                                     2 files passed; 10 tests passed, each time
+$ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+$ npm run a11y:report                                the report is up to date</code></pre>
 </li>
 </ul>
 

@@ -2,7 +2,8 @@
  * h5pAssets — the files the player and the editor add to Lumi's lists: the two H5P Core 1.28 scripts that
  * h5p-server's editor list leaves out, the one editor script H5P would load in a way our page policy refuses, and
  * HVL's theme for H5P (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor
- * message boxes, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished activity).
+ * message boxes and lists, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished
+ * activity).
  * Why: Lumi 11.0.40 lists every core style, but its editor list lacks two core scripts that the player list has;
  *      without them a content type calls a missing H5P.Tooltip. Lumi joins our lists to its own and removes no
  *      duplicate, so a file Lumi lists is never named here. The editor's picture tool loads its script
@@ -13,11 +14,11 @@
  *      (`H5P.getHeadTags`), and into `H5PIntegration.editor.assets`, which the editor's iframe loads. So the theme
  *      is added here too, after the core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The markup
- *      repairs (D-080), the editor's messages and texts (D-158, D-165, D-166), reduced motion (UD-009) and the list
- *      «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set correction it reads (D-151, D-209)
- *      load like the prefix script. The xAPI bridge (LTI-010) runs only in the player and only for learners (D-102):
- *      its scripts come last, never in the editor, and the player page drops them for anyone else
- *      (./render/xapiBridgeConfig.ts).
+ *      repairs (D-080), the editor's messages and texts (D-158, D-165, D-166), the two repairs of its lists (D-234),
+ *      reduced motion (UD-009) and the list «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set
+ *      correction it reads (D-151, D-209) load like the prefix script. The xAPI bridge (LTI-010) runs only in the
+ *      player and only for learners (D-102): its scripts come last, never in the editor, and the player page drops
+ *      them for anyone else (./render/xapiBridgeConfig.ts).
  * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009, PROD-019
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own
@@ -35,7 +36,8 @@
  *   ../http/routes/staticRoutes.ts, packages/design-tokens, packages/hvl-h5p-theme.
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/hvlThemeAssets.test.ts,
  *   apps/server/test/h5p/hvlTheme.browser.int.test.ts, apps/server/test/h5p/a11yRepairs.browser.int.test.ts,
- *   apps/server/test/h5p/xapiBridge.browser.int.test.ts
+ *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/editorListRows.browser.int.test.ts,
+ *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -86,6 +88,8 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['a11yEditorRepairs.js', '@hvl-interaktiv/hvl-h5p-theme/a11yEditorRepairs.js'],
   ['editorErrors.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrors.js'],
   ['editorErrorLinks.js', '@hvl-interaktiv/hvl-h5p-theme/editorErrorLinks.js'],
+  ['editorListRows.js', '@hvl-interaktiv/hvl-h5p-theme/editorListRows.js'],
+  ['editorBranchingChoices.js', '@hvl-interaktiv/hvl-h5p-theme/editorBranchingChoices.js'],
   ['editorTexts.js', '@hvl-interaktiv/hvl-h5p-theme/editorTexts.js'],
   ['playerTexts.js', '@hvl-interaktiv/hvl-h5p-theme/playerTexts.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],

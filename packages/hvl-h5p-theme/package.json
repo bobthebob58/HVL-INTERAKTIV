@@ -18,6 +18,8 @@
     "./a11yEditorRepairs.js": "./src/a11yEditorRepairs.js",
     "./editorErrors.js": "./src/editorErrors.js",
     "./editorErrorLinks.js": "./src/editorErrorLinks.js",
+    "./editorListRows.js": "./src/editorListRows.js",
+    "./editorBranchingChoices.js": "./src/editorBranchingChoices.js",
     "./editorTexts.js": "./src/editorTexts.js",
     "./playerTexts.js": "./src/playerTexts.js",
     "./reducedMotion.js": "./src/reducedMotion.js",

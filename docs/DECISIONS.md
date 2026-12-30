@@ -12136,3 +12136,58 @@ loading of one spec per session are kept.
   `apps/server/test/http/packageDownload.int.test.ts` (one file named twice under a path of 255 characters),
   `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts`, and `apps/server/test/h5p/pasteSourcePaths.test.ts` with
   `apps/server/test/h5p/savedFilePathGuard.int.test.ts` (a paste of a paste).
+
+### D-234 · Step 110b: in H5P's editor, removing a row takes away that row only, and a choice of next step stays with its alternative (H5P-009)
+- **Context:** H5P's editor draws a list as one row for each item: the answers of a «Fleirval» (multiple choice), the
+  pieces of a «Kolonne» (column) or of a book page, the text blocks of «Fyll inn orda» (fill in the blanks), the texts
+  behind a hotspot, subtitle tracks, the alternatives of a branching question. When an item is removed, the list tells
+  every row the number of the removed place, and a row leaves the page when that is its own place. The rows hear it one
+  after the other. Once the right row is gone, the next one stands in its place and leaves too, and so on to the end of
+  the list. The items of those rows are still in the activity, so what the author does next reaches another item than the
+  row on the page shows: after removing the second of four answers, adding one and removing it again, the third answer
+  is deleted and the new one stays.
+  - *A second fault behind it.* In a branching question («Forgreiningsspørsmål»), H5P ties the choice of the next step to
+    the number an alternative had when the choice was drawn. Of the changes to the list, only an addition makes H5P draw
+    the choices again; it also does so when the question is opened, and when a piece of the scenario is deleted. After
+    an alternative is moved, a choice made for it is therefore stored on another one, without a message. With the rows
+    below a removed one left on the page, the same would follow a removal.
+  - *A third with the same root.* When the last alternative is removed, H5P's list starts a new array for the next ones,
+    while the choices go on reading the old one. A choice for an alternative that is added then fails with an error the
+    author does not see. Opening the question again helps, but the next alternative that is added then takes away every
+    choice made since.
+- **Decision — the row (H5P-009).** A script of the H5P theme, `packages/hvl-h5p-theme/src/editorListRows.js`, lets an
+  empty, hidden row hold the removed row's place while the rows are told, and takes it away afterwards. H5P's own files,
+  the list's event and its number, and H5P's own removal of the row are unchanged.
+- **Decision — the choices.** A second script, `packages/hvl-h5p-theme/src/editorBranchingChoices.js`, has a branching
+  question draw its choices again after an alternative is removed or moved, with the function H5P itself calls after an
+  alternative is added. It also keeps the arrays the choices read equal to the stored one, which repairs the third
+  fault. An author who removes every alternative therefore has an empty list stored, where H5P stores none.
+- **When they can go.** H5P has a repair of the first fault that no release and not its main branch holds: one listener
+  for the whole list, in place of one for each row. Both scripts do no harm with it. The first can be removed when the
+  pinned editor holds such a repair, the second when the branching editor draws its choices again by itself and
+  reads the alternatives that are stored. The reports to H5P are drafts for the repository owner (`docs/upstream/`).
+- **Rejected:**
+  - *Changing the pinned file.* The editor's files are fetched and compared with a list of checksums (D-027), so that the
+    service runs what was reviewed.
+  - *A listener of our own that takes the row away.* With H5P's coming repair, two rows would go.
+  - *Letting only the first matching row act on the event.* It works, but it wraps every listener of the list, also those
+    that belong to a content type's own editor.
+  - *Raising H5P's own event for an added alternative after a removal or a move.* It draws the choices again too, but
+    it says something that did not happen, and it runs the drawing of every earlier opening of the question as well.
+  - *The first repair alone.* It would let an author store a next step on the wrong alternative in one more way.
+- **Consequences:**
+  - An activity that was saved after the fault is not corrected. Its rows show again when it is opened, and the author
+    sees what it holds.
+  - After a row is removed, the keyboard focus is on no control and a screen reader is told nothing, as before.
+  - When H5P draws the choices again, an alternative without a next step and without feedback shows no feedback fields
+    until the author chooses its next step. H5P does this after an alternative is added; it follows a removal and a move
+    too.
+  - One fault of H5P's in the same question remains, with and without the scripts. The author presses remove on an
+    alternative that alone leads to a piece, answers «Avbryt» (cancel), and then chooses another next step for that
+    alternative. H5P asks whether the piece may be deleted; when the author confirms, it deletes the alternative too.
+    The reason: H5P keeps the cancelled removal and runs it at the next confirmation. It is gone once the choices are
+    drawn again, so a removal or a move in between clears it. The draft to H5P describes it.
+- **Test:** `packages/hvl-h5p-theme/test/editorListRows.test.ts`,
+  `packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts`,
+  `apps/server/test/h5p/editorListRows.browser.int.test.ts` and
+  `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts` (H5P's real editor).
