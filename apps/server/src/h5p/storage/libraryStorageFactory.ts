@@ -10,8 +10,9 @@
  *     `LIBRARY_CACHE_MAX_ENTRIES` entries. The time is given to the store in milliseconds, in one place.
  *   - A library whose folder name is longer than a file name may be is not installed; the disk is not asked. Lumi 11
  *     answers only a missing file as «not installed» and any other file-system error as a server fault.
- *   - A folder that a cut-off install left without `library.json` does not stop the next install of that library
- *     (./ReinstallableLibraryStorage.ts).
+ *   - A folder that a cut-off install left without `library.json` counts as no library and does not stop the next
+ *     install of that library (./ReinstallableLibraryStorage.ts). Each list of libraries is cached on its own, and looks
+ *     for the file again when its cache entry has run out.
  *   - Each `getLibrary` answers its own copy of the cached record, with the record's methods: Lumi's LibraryManager
  *     writes the title it translates for one author into the record it gets, which must not reach the next author
  *     (D-170).
@@ -64,12 +65,16 @@ const hasPossibleFolder = (library: ILibraryName): boolean =>
 /**
  * Creates the library storage.
  * @param libraryDir - Absolute folder on the shared volume (H5P_LIBRARY_DIR); created if missing.
+ * @param onLeftOut - Told each folder that holds no `library.json` and is therefore left out; nobody by default.
  * @returns A cached library storage.
  */
-export function createLibraryStorage(libraryDir: string): ILibraryStorage {
+export function createLibraryStorage(
+  libraryDir: string,
+  onLeftOut?: (folder: string) => void,
+): ILibraryStorage {
   mkdirSync(libraryDir, { recursive: true });
   const storage = new cacheImplementations.CachedLibraryStorage(
-    new ReinstallableLibraryStorage(libraryDir),
+    new ReinstallableLibraryStorage(libraryDir, onLeftOut),
     createLibraryCache(),
   );
   const installed = storage.isInstalled.bind(storage);

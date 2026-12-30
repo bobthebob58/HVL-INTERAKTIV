@@ -12055,6 +12055,7 @@ loading of one spec per session are kept.
     too (400 `invalid-content-list`), so only a correction in the database would bring it back. No such row is
     expected: both versions refuse the shape when an author saves.
   - The workarounds that version 11 makes unnecessary and that do no harm stay until a step of their own.
+    *Amended by D-238:* they stay for good, because taking them away wins nothing.
 - **Test:** the tests the headers of the named files list, `apps/server/test/h5p/libraries/` (the seed order),
   `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` (the leftover folder),
   `apps/server/test/h5p/upstream/`, `tools/dependency-update/test/updateRules.test.mjs` (the held
@@ -12427,3 +12428,62 @@ loading of one spec per session are kept.
   `apps/server/test/learningDesign/collaboration/copyFormFiles.test.ts`, `copyOfLostFile.int.test.ts` and
   `copyOfEndedUpload.int.test.ts`; `apps/server/test/learningDesign/safeEditing/saveAsCopyLostFile.browser.int.test.ts`
   and `saveChoiceLostFiles.browser.int.test.ts`; `apps/server/a11y/axeEditorLostFiles.a11y.test.ts`.
+
+### D-238 · Step 111: a half-installed library stops only the activities that need it, and «&» in a title is shown as «&» (H5P-004, H5P-006, SEC-008, NFR-006)
+- **Context — a half-installed library.** Lumi installs a library by making its folder first and writing its `library.json`
+  into it afterwards. An install that is cut off between the two leaves a folder without the file. Lumi's list of installed
+  libraries is the list of folder names, and it reads the file of each, so one such folder stopped every activity from
+  opening, for everybody.
+  - Leaving the folder out of the list is not enough. Lumi passes over a library that is missing: the page of an activity
+    that needs it is then blank, with status 200, and a save stores a shorter list of libraries, so that the activity stays
+    broken after the library is whole again.
+- **Context — «&».** A save stores «&» in a title as `&amp;`, and some content types show those characters, an Interactive
+  Book («Interaktiv bok») among them.
+- **Context — what version 11 of Lumi seemed to make unnecessary.** The papers named the short name the service gives itself
+  at the H5P Hub, the site number it sets beforehand and the second name of the virus-scan client's method as parts that
+  could go.
+- **Decision — the folder.** A folder without `library.json` counts as no library
+  (`apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts`). One warning in the log names it, once for each folder and
+  server.
+- **Decision — the activities that need it.** Each time Lumi or the service reads what an activity's piece may hold, it asks
+  the library manager for the library's description (`getSemantics`). `apps/server/src/h5p/libraries/neededLibraries.ts`
+  answers there, for the editor's manager and the player's: when that library, or one it needs, is not installed, the answer
+  is 409 `hvl:activity-libraries-missing`. So opening, saving, copying, making a new version and downloading are all refused,
+  however deep the piece lies. A save whose own content type is the missing library is refused earlier, with 400
+  `hvl:library-not-installed`. The author reads the library's name; a reader reads only that the activity cannot be shown,
+  in the portal and in Canvas. A library that only the editor needs stops the author, not the reader.
+- **Decision — «&» (SEC-008).** In `title` and `a11yTitle`, `&amp;` is handed to the player as `&` when no letter
+  from a to z, digit, underscore or `#` follows it (`apps/server/src/h5p/semantics/titleQuotes.ts`). A browser reads many names of signs
+  without their semicolon (`&reg` in «Fag&region» is ®), so in those places the title stays as it is stored. «<» stays too:
+  turning it back would undo a protection.
+- **Decision — the three parts stay.** Taking them away wins nothing. `docs/handoff/lumi-path.md` gives the reason for each,
+  and for the order of saved states and the rule on capital letters in web addresses.
+- **Rejected:**
+  - *Only leaving the folder out of the list:* blank pages and shortened activities.
+  - *A check of its own in each route, in the save and in the package download:* more places to forget. One in the download was
+    built and taken away again, because it added nothing.
+  - *Status 500 or 503:* the editor page shows the server's reason only for a refusal with a code of its own, and each request
+    would write an error line.
+  - *A list of the signs' names for «&»:* it would have to follow the browsers.
+- **Consequences:**
+  - An activity whose library is missing cannot be used until the library is whole, instead of being damaged without a word.
+  - An empty or cut-off `library.json` is a fault, not a missing library, and is not covered. No activity can be shown to a
+    reader then, also none that does not use the library, and the seed step stops, until a person deletes the folder. The
+    runbook says how to find it.
+  - An author who chooses a content type or a piece in an open form, while a library it needs is missing, gets no message:
+    H5P's own editor writes the refusal only to the browser's console, and the form keeps its waiting text. A new activity
+    of that type cannot be saved. An activity with such a piece is saved without the piece, and the page says «Lagra.»; what
+    is stored is whole and opens. This was so before.
+  - A library that stands only in an activity's stored list, that only an add-on (a library that adds itself to other
+    types) needs, or that another library loads while it runs, is not checked. None of the shipped packages has such a
+    library.
+  - A server that has read a library goes on for up to five minutes after its file is gone, as before.
+  - An update of a library writes the file in place, so nothing is refused. When a new release needs a library that comes in
+    the same package, activities can be refused for the moment until that library's folder has its file.
+  - An activity that an earlier save shortened opens incomplete until it is saved again.
+  - The check costs 0.03 to 0.15 milliseconds for each piece.
+- **Test:** `apps/server/test/h5p/libraries/neededLibraries.test.ts`, `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts`,
+  `apps/server/test/http/unfinishedLibrary.int.test.ts`, `apps/server/test/http/unfinishedLibraryOfBook.int.test.ts`,
+  `apps/server/test/lti/http/ltiLibraryMissingPage.test.ts`, `apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts`,
+  `apps/server/test/h5p/render/editorSaveRequests.test.ts`, `apps/server/test/h5p/semantics/titleQuotes.test.ts`,
+  `apps/server/test/http/playerTitles.int.test.ts` and `apps/server/test/h5p/titleQuotes.browser.int.test.ts`.

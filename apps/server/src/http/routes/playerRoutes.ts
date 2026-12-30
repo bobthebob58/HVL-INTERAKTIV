@@ -12,8 +12,10 @@
  *   - The xAPI bridge (LTI-010) is on the page only for a learner, with the session's CSRF token (D-102).
  *   - Without a session the browser goes to Feide login and back; an unknown, draft or invisible activity is
  *     the one friendly 404 page (PROD-004). Portal pages are framed only by our own origin.
- * Collaborators: ../../h5p/render/playerPage.ts, ../../h5p/render/xapiBridgeConfig.ts,
- *   ../../h5p/H5pPlayerFactory.ts (identity renderer),
+ *   - An activity that needs a library that is not installed gets a page that says so (409, D-238), for those who may
+ *     see the activity only.
+ * Collaborators: ../../h5p/libraries/neededLibraries.ts, ../../h5p/render/playerPage.ts,
+ *   ../../h5p/render/xapiBridgeConfig.ts, ../../h5p/H5pPlayerFactory.ts (identity renderer),
  *   ../../validation/activityLanguage.ts (the content container's `lang`, UD-010).
  * Tests: apps/server/test/http/player.int.test.ts, apps/server/test/http/playerXapiBridge.int.test.ts
  */
@@ -21,6 +23,7 @@ import type { IPlayerModel } from '@lumieducation/h5p-server';
 import { Router } from 'express';
 import { safeReturnTo } from '../../auth/returnTo.js';
 import { asStateUser, type HvlH5pActor } from '../../h5p/HvlH5pUser.js';
+import { isLibrariesMissing } from '../../h5p/libraries/neededLibraries.js';
 import { renderPlayerPage } from '../../h5p/render/playerPage.js';
 import { xapiBridgeConfig } from '../../h5p/render/xapiBridgeConfig.js';
 import { activityLanguage } from '../../validation/activityLanguage.js';
@@ -63,6 +66,14 @@ export function playerRoutes(deps: H5pRouteDeps): Router {
         contextId: actor.contextId,
       })) as IPlayerModel;
     } catch (error) {
+      if (isLibrariesMissing(error)) {
+        sendPortalPage(res, 409, {
+          locale: actor.locale,
+          titleKey: 'page.librariesMissing.title',
+          bodyKey: 'page.librariesMissing.body',
+        });
+        return;
+      }
       const status = (error as { httpStatusCode?: unknown } | null)?.httpStatusCode;
       if (status !== 403 && status !== 404) throw error;
       // SECURITY: unknown, draft and invisible activities get the same page, so none is revealed (PROD-004, D-066).

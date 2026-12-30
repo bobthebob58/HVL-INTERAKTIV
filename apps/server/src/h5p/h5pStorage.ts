@@ -9,6 +9,7 @@
  *     Key-value: Redis · Locks: Redis, the service's own class (D-222) · Learner state: PostgreSQL, keyed by the
  *     pseudonym (H5P-005, D-028).
  *   - Upload limits come from the H5P config (SEC-005), so storage and engine agree.
+ *   - A library folder that holds no `library.json` gives one warning that names it, until it is whole again (D-238).
  *   - A stored file that was replaced or removed while it was read gives one info line (D-228): it is ordinary use, and
  *     on a file address nothing else tells why the answer was cut.
  *     PRIVACY: the line names the storage, never the file or the activity (DATA-009).
@@ -71,8 +72,8 @@ export interface H5pStorageDeps {
   /** Absolute library folder (resolved H5P_LIBRARY_DIR). */
   libraryDir: string;
   /**
-   * Where the library-install lock reports a lock it lost or could not give back, and the file storages a file that
-   * changed while it was read; none in tests of other adapters.
+   * Where the library-install lock reports a lock it lost or could not give back, the file storages a file that
+   * changed while it was read, and the library storage a folder it leaves out; none in tests of other adapters.
    */
   logger?: Pick<Logger, 'info' | 'warn' | 'error'>;
 }
@@ -95,7 +96,9 @@ export function createH5pStorage(deps: H5pStorageDeps): ServerH5pStorage {
   const contentStorage = new PrismaContentStorage(deps.db, contentFiles);
   return {
     keyValueStorage: new RedisKeyValueStorage(deps.redis),
-    libraryStorage: createLibraryStorage(deps.libraryDir),
+    libraryStorage: createLibraryStorage(deps.libraryDir, (folder) =>
+      logger?.warn({ folder }, 'a library folder without library.json is left out'),
+    ),
     contentStorage,
     removeNewActivity: newActivityRemoval(contentStorage, deps.db),
     deleteRemovedFiles: removedFileDeletion(deps.db, contentFiles),

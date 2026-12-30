@@ -2,8 +2,8 @@
  * editorSaveRequests — the editor page's own requests (load, save, save as a copy) and the texts of a refused one.
  *
  * Why: the page has no inline script (D-070); its own requests carry the ltik as Bearer in Canvas or the CSRF token in
- *      the portal (D-057, D-058); a refused save says why in the server's words (UD-013), and a refused save of a
- *      published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. A
+ *      the portal (D-057, D-058); a refused load or save says why in the server's words (UD-013), and a refused save of
+ *      a published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. A
  *      structural save that would reset other people's progress is refused with 409 `hvl:learner-state-reset-needed`,
  *      which ./editorSaveChoice.js answers (D-093).
  * Spec: H5P-002, H5P-006, H5P-007, UD-013, PROD-003, PROD-013
@@ -20,7 +20,7 @@
  *   apps/server/test/learningDesign/safeEditing/saveChoiceRoundTrip.browser.int.test.ts
  */
 'use strict';
-/* exported hvliOpenErrors, hvliSaveFailureText, hvliRequestHeaders, hvliSaveContent, hvliSaveAsCopy */
+/* exported hvliOpenErrors, hvliSaveFailureText, hvliRequestHeaders, hvliLoadContent, hvliSaveContent, hvliSaveAsCopy */
 
 /** The machine code of the refusal that asks the author to choose (D-093). */
 var HVLI_RESET_NEEDED = 'hvl:learner-state-reset-needed';
@@ -64,14 +64,14 @@ function hvliRequestHeaders(token, json) {
 function hvliSendJson(url, method, payload, config) {
   var init = {
     method: method,
-    headers: hvliRequestHeaders(config.token, true),
+    headers: hvliRequestHeaders(config.token, payload !== undefined),
     body: JSON.stringify(payload),
     credentials: 'same-origin',
   };
   return fetch(url, init).then(function (response) {
     if (response.ok) return response.json();
     var fail = function (answer) {
-      var error = new Error('save ' + response.status);
+      var error = new Error('request ' + response.status);
       error.status = response.status;
       error.errorCode = answer && typeof answer.errorCode === 'string' ? answer.errorCode : undefined;
       error.resetNeeded = response.status === 409 && error.errorCode === HVLI_RESET_NEEDED;
@@ -81,6 +81,11 @@ function hvliSendJson(url, method, payload, config) {
     };
     return response.json().then(fail, fail.bind(null, null));
   });
+}
+
+/** Loads the open activity for the form; a refusal carries the server's reason, as a save's does (UD-013). */
+function hvliLoadContent(contentId, config) {
+  return hvliSendJson('/h5p/params/' + encodeURIComponent(contentId), 'GET', undefined, config);
 }
 
 /**

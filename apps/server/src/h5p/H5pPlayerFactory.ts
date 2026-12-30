@@ -16,15 +16,17 @@
  *     same library storage, each engine behind its own language-fallback wrapper and language overlay (D-046, D-111;
  *     Lumi 11.0.40's player reads no language file, so the overlay is there for a later Lumi that does).
  *   - Every rendered model carries its activity's parameters fitted to their semantics, whatever the stored row
- *     holds (./semantics/playedParams.ts, D-124), and after that `”` for a straight double quote in its titles
- *     (./semantics/titleQuotes.ts, D-232).
+ *     holds (./semantics/playedParams.ts, D-124), and after that titles with `”` for a straight double quote
+ *     and `&` for a stored `&amp;` that stands alone (./semantics/titleQuotes.ts, D-232, D-238).
+ *   - An activity that needs a library that is not installed is refused (409), never rendered without it
+ *     (./libraries/neededLibraries.ts, D-238).
  *   - With `contentVersions` (createH5pRuntime always passes it), every rendered model's learner-state URL carries
  *     the activity's version, so a page opened before a structural save cannot write its old state (D-093).
  *   - The player's global scripts end with the xAPI bridge's (./h5pAssets.ts) for every model; the page removes them,
  *     and adds the bridge's configuration, per viewer (./render/xapiBridgeConfig.ts, D-102), so the one shared player
  *     and the models it renders never depend on who views them.
  * Collaborators: ./h5pAssets.ts, ./HvlUrlGenerator.ts, ./render/playerPage.ts, ./render/xapiBridgeConfig.ts,
- *   ./semantics/playedParams.ts, ./semantics/titleQuotes.ts,
+ *   ./semantics/playedParams.ts, ./semantics/titleQuotes.ts, ./libraries/neededLibraries.ts,
  *   ./storage/LanguageFallbackLibraryStorage.ts, ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts,
  *   ../learningDesign/safeEditing/contentVersionOnPages.ts, ./playerTexts.ts (HVL's words for H5P core's message, D-171).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
@@ -51,6 +53,7 @@ import { playerGlobalAssets } from './h5pAssets.js';
 import type { HvlH5pUser } from './HvlH5pUser.js';
 import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
+import { refuseMissingLibraries, refusePlayWithoutLibraries } from './libraries/neededLibraries.js';
 import { carryPlayerTexts } from './playerTexts.js';
 import { fitPlayedContent } from './semantics/playedParams.js';
 import { showTypographicTitleQuotes } from './semantics/titleQuotes.js';
@@ -126,10 +129,13 @@ export function createHvlPlayer(inputs: PlayerFactoryInputs): H5PPlayer {
     inputs.contentUserDataStorage,
   );
   player.setRenderer(modelRenderer);
+  const libraries = new LibraryManager(inputs.libraryStorage);
+  // WHY: Lumi leaves out what a missing library brings and answers a blank page; the person is told instead (D-238).
+  refuseMissingLibraries(libraries);
+  refusePlayWithoutLibraries(player, libraries, inputs.contentStorage);
   refuseUncheckedRenders(player);
   // SECURITY: whatever a stored row holds, the page carries only what its semantics describe (D-124).
-  const semantics = new LibraryManager(inputs.libraryStorage);
-  fitPlayedContent(player, (library) => semantics.getSemantics(library));
+  fitPlayedContent(player, (library) => libraries.getSemantics(library));
   showTypographicTitleQuotes(player);
   if (inputs.contentVersions) stampContentVersion(player, inputs.contentVersions);
   if (inputs.programTexts) carryPlayerTexts(player, inputs.programTexts);

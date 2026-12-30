@@ -33,6 +33,9 @@
  *     (`editorSaveChoice.js`, its texts from ../../learningDesign/safeEditing/saveChoiceMessages.ts) answers it by
  *     sending the same PUT body again with `confirmLearnerStateReset: true`, or, in the portal, by posting
  *     `JSON.parse(content.params)` to the copy route.
+ *   - An activity that needs a library that is not installed is 409 `hvl:activity-libraries-missing` when it is loaded,
+ *     saved or copied, before anything is stored (../../h5p/libraries/neededLibraries.ts). A save whose own content type
+ *     is the missing library is 400 `hvl:library-not-installed` instead (../../h5p/saveAdmission.ts).
  *   - A save whose form names a file that no longer exists is stored and answered with
  *     `lostFiles: [{ message, path }]`, the pieces without their file in the author's language, also at each later save
  *     of the same form; a save that has every file answers `{ contentId }` alone (H5P-006).

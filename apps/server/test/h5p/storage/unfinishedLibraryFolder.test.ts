@@ -1,6 +1,7 @@
 /**
  * Unit tests for a library folder that a cut-off install left without `library.json`: the next install of that library
- * removes it and goes on. No other folder is touched, and a fault while looking or removing reaches the caller.
+ * removes it and goes on. No other folder is touched, and a fault while looking or removing reaches the caller. Until
+ * then the folder counts as no library, so the lists the player and the editor start from hold the other libraries.
  *
  * Spec: H5P-003, H5P-004
  */
@@ -19,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LibraryManager, LibraryName, type ILibraryMetadata } from '@lumieducation/h5p-server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ReinstallableLibraryStorage } from '../../../src/h5p/storage/ReinstallableLibraryStorage.js';
 import { createLibraryStorage } from '../../../src/h5p/storage/libraryStorageFactory.js';
 
 vi.mock('node:fs/promises', async (original) => ({ ...(await original<typeof fsPromises>()) }));
@@ -122,6 +124,61 @@ describe('[H5P-004] a library folder without library.json', () => {
     // Act and assert
     await expect(add({ ...METADATA, machineName: '../x' })).rejects.toThrow();
     expect(existsSync(outside)).toBe(true);
+  });
+
+  it('[H5P-004] it is in no list of installed libraries, and the other libraries are', async () => {
+    // Arrange
+    folder(FOLDER, { 'a.js': 'x' });
+    const other = { ...METADATA, machineName: 'H5P.Other', addTo: { player: {} } };
+    folder('H5P.Other-1.2', { 'library.json': JSON.stringify(other) });
+    const storage = createLibraryStorage(libraries);
+    // Act
+    const [all, ofOneName, addons, dependents] = [
+      await storage.getInstalledLibraryNames(),
+      await storage.getInstalledLibraryNames('H5P.Any'),
+      await storage.listAddons?.(),
+      await storage.getAllDependentsCount(),
+    ];
+    // Assert
+    expect(all.map((library) => library.machineName)).toEqual(['H5P.Other']);
+    expect(ofOneName).toEqual([]);
+    expect(addons).toHaveLength(1);
+    expect(dependents).toEqual({});
+  });
+
+  it('[H5P-004] it is told once, whichever list finds it, and again after it was whole or gone', async () => {
+    // Arrange
+    const told: string[] = [];
+    const storage = new ReinstallableLibraryStorage(libraries, (name) => told.push(name));
+    const file = join(folder(FOLDER), 'library.json');
+    const list = async () => {
+      await storage.getInstalledLibraryNames();
+      await storage.getInstalledLibraryNames('H5P.Any');
+      await storage.getInstalledLibraryNames('H5P.Other');
+      return told.length;
+    };
+    // Act
+    const first = [await list(), await list()];
+    writeFileSync(file, JSON.stringify(METADATA));
+    const whole = await list();
+    rmSync(file);
+    const again = await list();
+    rmSync(join(libraries, FOLDER), { recursive: true });
+    await list();
+    folder(FOLDER);
+    const afterGone = await list();
+    // Assert
+    expect([...first, whole, again, afterGone]).toEqual([1, 1, 1, 2, 3]);
+    expect(new Set(told)).toEqual(new Set([FOLDER]));
+  });
+
+  it('[H5P-004] a disk that cannot be asked is a fault, not a library that is missing', async () => {
+    // Arrange: a link that points at itself in the place of library.json
+    symlinkSync('library.json', join(folder(FOLDER), 'library.json'));
+    // Act and assert
+    await expect(createLibraryStorage(libraries).getInstalledLibraryNames()).rejects.toMatchObject({
+      errorId: 'storage-file-implementations:error-checking-library-installation',
+    });
   });
 
   it.each(['lstat', 'rm'] as const)('[H5P-004] a fault of %s is thrown, not hidden', async (step) => {

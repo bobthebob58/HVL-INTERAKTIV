@@ -127,16 +127,53 @@ each library (`hvli:h5p:lock:…`, a ten-second lease that is renewed while the 
   interrupted install was an administrator's import, import that package again afterwards. The seed step alone
   does not repair it: it leaves a library whose folder is there with the same patch version as it is.
 - **A library folder without `library.json`.** An install that is cut off right after the folder is made can leave it
-  without this file. Within five minutes no activity opens for anybody, whether it uses the library or not, because
-  Lumi reads the file in every library folder; the 404 is logged at `debug` only. The editor's content types and the
-  downloads fail too: an `h5p request failed` line for the route `/ajax`, with a `TypeError` under `err`.
-  - *Repair it at once:* run the seed step again, or the import that was cut off (the command below names the library's
-    folder). The install removes the leftover folder of the library it installs, and then installs it. The app can
-    keep running.
+  without this file. The service counts the library as not installed (D-238):
+  - every activity that does not use the library opens, and can be saved, as usual;
+  - an activity that uses it, as its content type, as a piece or through another library, is refused with status 409. A
+    reader gets a page that says the activity cannot be shown right now. An author who opens, saves, copies or downloads
+    it reads which library is missing. A save of an activity whose own content type is the missing library is refused
+    with status 400 instead. A library only the editor needs stops the author, not a reader. Nothing is stored, so the
+    activity is whole when the library is back;
+  - an author who chooses, in an open form, a content type or a piece that needs the library gets no message. H5P's own
+    script writes the refusal to the browser's console only, and the form goes on saying «Lastar, ver venleg og
+    vent...» (Loading, please wait). A new activity of that content type cannot be saved. An activity with such a piece
+    is saved, with «Lagra.» (Saved), but without the piece. A content type or piece whose own folder lacks the file is
+    not offered at all;
+  - the log has one warning, `a library folder without library.json is left out`, with the folder's name in `folder`.
+    Each server writes it once, and again only after the folder was whole or gone, or after a restart. A server looks
+    again when its list of libraries is five minutes old. One such line during an install that then finishes is
+    harmless: the folder was looked at between the two writes of the install;
+  - an add-on, a library that adds itself to other content types such as a display of formulas, is not known to be one
+    while its file is gone. Activities then open without what it adds, and only the log line tells.
+
+  To repair it:
+  - *At once:* run the seed step again, or the import that was cut off. The install removes the leftover folder of the
+    library it installs, and then installs it. The app can keep running. Activities open again at once; saving an
+    activity whose content type was missing, the list of content types and an add-on can take five minutes more on a
+    server that did not do the install.
   - *A library nobody installs again* is removed by hand. When `redis-cli --scan --pattern 'hvli:h5p:lock:*'` lists no
     key, delete the folders that this command prints (the library folder is `/app/apps/server/var/h5p/libraries` in the
     image):
     `find <library folder> -mindepth 1 -maxdepth 1 -name '*-*.*' -type d ! -exec test -e '{}/library.json' ';' -print`.
+  - *An activity that stays incomplete* although every library is there has a stored list that lacks one: it was saved
+    while the library was missing, by a version of the service that did not refuse this. Open it in the editor and save
+    it; the save makes the list anew.
+- **A library folder with an empty or cut-off `library.json`.** A full disk or a power cut can leave one. This is
+  another fault than the one above, and neither its warning nor the seed step's repair covers it: the library counts as
+  installed, but its file cannot be read. As soon as a server reads the folder anew, within about five minutes:
+  - no activity can be shown to a reader, not even one that does not use the library. The answer has status 500 and the
+    general message «Noko gjekk gale. Prøv igjen seinare.» (Something went wrong). From Canvas it is a page; on the
+    portal's own address (`/h5p/play/…`) it is a JSON body, not a page;
+  - the log has an error line for each request: `h5p request failed` with the route `/play/:contentId`, or, from Canvas,
+    `LTI request refused` with the route `/lti/play` and status 500. Neither names the library's folder;
+  - the list of content types fails the same way (route `/ajax`), and the download of a package is cut off (route
+    `/download/:contentId`). The editor's form of an activity that does not use the library can still open;
+  - the seed step stops with an error about JSON.
+
+  This command prints every such file:
+  `for f in <library folder>/*/library.json; do node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f" 2>/dev/null || echo "$f"; done`.
+  When no install runs (the `redis-cli` command above), delete the folder of each file it prints by hand first, and then
+  run the seed step, or import the library's package again. Restart the app, or wait five minutes, before the check.
 - **A package that lacks libraries it needs** is refused before anything is installed (`SEC-005`). An
   administrator reads «The package needs content types that are neither in the package nor installed …» in their own
   language, with the missing libraries named, such as `H5P.InteractiveVideo 1.27`; more than ten are cut with «…». A

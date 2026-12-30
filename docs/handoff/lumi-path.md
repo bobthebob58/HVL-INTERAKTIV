@@ -82,12 +82,13 @@ Each row is a place where a new release can break something or make our part unn
 | **Our own reading of a package** (`apps/server/src/h5p/libraries/checkedPackageReading.ts`) | A crafted package must not fill the disk or stop the server | `apps/server/test/h5p/upstream/lumiPackageReading.test.ts`, `apps/server/test/http/packageImportOpenFiles.int.test.ts` |
 | **An administrator's package must hold every library its own list names** (`apps/server/src/h5p/libraries/packageLibraryCheck.ts`) | Lumi itself refuses a package when a library lacks one it needs, but compares the package's list only after the install. Both refusals name what is missing | `apps/server/test/http/packageImportMissingLibraries.int.test.ts` |
 | **The seed command works out the order of its packages** (`apps/server/src/h5p/libraries/seedOrder.ts`) | Lumi refuses a package whose libraries need one that is not installed yet, so a package must come after the ones that bring what it needs | `apps/server/test/h5p/libraries/seedOrder.test.ts`, `apps/server/test/h5p/libraries/seedOrder.int.test.ts` |
-| **An install first removes a leftover folder of the same library that holds no `library.json`** (`apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts`) | Lumi refuses to install over such a folder, which an install that was cut off can leave, and no activity opens while it is there | `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` |
+| **An install first removes a leftover folder of the same library that holds no `library.json`** (`apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts`) | Lumi refuses to install over such a folder, which an install that was cut off can leave. The same class leaves the folder out of the list of libraries, because Lumi would otherwise open no activity while it is there | `apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts` |
+| **An activity that needs a library that is not installed is refused** (`apps/server/src/h5p/libraries/neededLibraries.ts`) | Lumi passes over a missing library without a word: the page is blank, and a save or a package leaves the library out. Our check stands in the library manager's `getSemantics`, which every reader of an activity's parameters asks | `apps/server/test/h5p/libraries/neededLibraries.test.ts`, `apps/server/test/http/unfinishedLibraryOfBook.int.test.ts` |
 | **The lock around a library install** (`apps/server/src/h5p/storage/RedisLeaseLock.ts`) | Two servers must not install one library at the same time. It relies on Lumi's `ILockProvider` and on two messages Lumi compares a refusal with | `apps/server/test/h5p/storage/leaseLockLumiWords.int.test.ts`, `apps/server/test/h5p/storage/leaseLockInstall.int.test.ts` |
 | **The cache of installed libraries** (`apps/server/src/h5p/storage/libraryStorageFactory.ts`), built on `cache-manager`, `keyv` and `cacheable`, which the service pins itself | Several servers must see a new library within five minutes, and one author's translated title must not reach the next author | `apps/server/test/h5p/libraryStorageFactory.test.ts` |
 | **A save that is stored whole or not at all** (`apps/server/src/h5p/wholeSave.ts`) | Lumi writes the activity first and copies its files afterwards. The wrapper sees only the methods it knows, so a release that calls another one must be read. Lumi asks for a file's size (`getContentFileStats`) also when a file is pasted into its own activity, and the wrapper watches that question too. Lumi asks to delete the uploads a save has copied; the wrapper leaves them, because an open form can name them again at its next save, and the clean-up job deletes them twelve hours after the upload. Lumi also asks to delete the stored files the new version no longer names, which it finds by reading the version before with that version's content type; the wrapper leaves those too, and the write of the parameters marks them (`apps/server/src/h5p/storage/fileMarks.ts`) | `apps/server/test/h5p/upstream/lumiSaveCalls.test.ts` (fails when Lumi's save calls a method more or less often), `apps/server/test/h5p/wholeSave.test.ts`, `apps/server/test/h5p/wholeSaveFileFacts.test.ts`, `apps/server/test/h5p/wholeSaveUploads.test.ts` (no deletion of an upload inside a save), `apps/server/test/http/saveStorageFaults.int.test.ts`, `apps/server/test/http/saveStorageFaultsPaste.int.test.ts`, `apps/server/test/http/saveLastWrite.int.test.ts`, `apps/server/test/http/pasteInSameActivity.int.test.ts`, `apps/server/test/http/uploadSharedByActivities.int.test.ts`, `apps/server/test/http/removedFileKept.int.test.ts`, `apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts`, `apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts`, `apps/server/test/http/saveWhileLearnersAnswer.int.test.ts`, `apps/server/test/content/saveLeaseWhileCopying.int.test.ts` |
 | **Cleaning of texts and emptying of a piece without a content type** (`apps/server/src/h5p/semantics/`) | Lumi's cleaning does not reach every text, and it refuses a save that holds such a piece in some lists | `apps/server/test/h5p/upstream/semanticsEnforcerListGap.test.ts`, `apps/server/test/h5p/upstream/semanticsEnforcerFittedPieces.test.ts`, `apps/server/test/http/unreadablePieceSave.int.test.ts`, `apps/server/test/http/unreadablePieceShown.int.test.ts` |
-| **A typographic quote in titles** (`apps/server/src/h5p/semantics/titleQuotes.ts`) | Lumi hands the player `"` as `&quot;`, and some content types show those characters to the reader | `apps/server/test/http/playerTitles.int.test.ts`, `apps/server/test/h5p/titleQuotes.browser.int.test.ts` |
+| **A typographic quote and a plain ampersand in titles** (`apps/server/src/h5p/semantics/titleQuotes.ts`) | Lumi hands the player `"` as `&quot;`, `&` is stored as `&amp;`, and some content types show those characters to the reader. An `&amp;` right before a letter from a to z, a digit, an underscore or `#` stays, because the two could make another character together | `apps/server/test/http/playerTitles.int.test.ts`, `apps/server/test/h5p/titleQuotes.browser.int.test.ts` |
 | **Two core scripts and the picture tool's script in the editor's list of files** (`apps/server/src/h5p/h5pAssets.ts`) | Lumi's list leaves the two core scripts out. The H5P editor loads the picture tool's script on demand as inline script, which the page policy refuses (D-153) | `apps/server/test/h5p/H5pFactories.test.ts` (it also fails when a file is listed twice) |
 | **Files of a package download opened one by one** (`apps/server/src/h5p/permissionCheckedExporter.ts`) and **stored files read in pieces** (`apps/server/src/h5p/storage/storedFilePieces.ts`) | Lumi opens every file of a package at once, and a slow reader would hold a connection to the file storage | `apps/server/test/http/packageDownload.int.test.ts`, `apps/server/test/h5p/permissionCheckedExporter.int.test.ts`, `apps/server/test/http/largeFileSaves.int.test.ts`, `apps/server/test/http/stoppedReaders.int.test.ts` |
 | **Our own answers to Lumi's errors** (`apps/server/src/http/h5pErrorResponse.ts`) | Lumi's messages are not all translated, and some name files | `apps/server/test/http/lumiErrorAnswers.test.ts` |
@@ -103,18 +104,25 @@ that a learner still finds an unfinished piece as it was left.
 `npm run check:licences`; `npm run seed:libraries` on an empty library folder, which shows that the offline packages
 hold every library they need; and the ten real content types (`apps/server/test/h5p/realTypes.browser.int.test.ts`).
 
-## What version 11 has made unnecessary
+## What stays although version 11 could do without it
 
-These parts do no harm. Each can be removed in a step of its own, with its tests. Requirement `H5P-001` names the first
-two, so a step that removes one of them amends the requirement first:
-
-- the shortened local ID for the Hub (`localIdFor` in `apps/server/src/h5p/H5pConfigFactory.ts`): Lumi shortens its
-  own. Ours is made from the site UUID, so it follows the installation once that is known, not the machine;
-- the site UUID set beforehand (`uuid` in the same file): Lumi now accepts any successful answer from the Hub's
-  registration. It still saves the call;
-- the method name `isInfected` in `apps/server/src/security/malware/clamdClient.ts`: Lumi's scanner asks by
-  `scanFile` only.
-
-The Hub's addresses and the Core version, set in `H5pConfigFactory.ts`, are Lumi's defaults now too, but they are not
-on this list: `H5P-001` says the service sets them itself, so that neither a stored setting nor a changed
-default moves them.
+- **The local ID for the Hub** (`localIdFor` in `apps/server/src/h5p/H5pConfigFactory.ts`). Lumi cuts an ID of its own
+  to the length the Hub allows, but makes it from the machine: in a container without a machine ID it is made from the
+  host name, which changes with every new container. Ours follows the site number. Only `npm run hub:check` sends it,
+  because the running server never contacts the Hub (`apps/server/src/h5p/offlineContentTypeCache.ts`).
+- **The site number set beforehand** (`H5P_SITE_UUID`). Lumi accepts any successful answer to a registration, so the
+  number is no longer needed to get past it. It lets `npm run hub:check` ask for the list of content types without
+  registering a new site at every run.
+- **The method name `isInfected`** on the virus scanner's client (`apps/server/src/security/malware/clamdClient.ts`).
+  Lumi's scanner asks by `scanFile`. Both names lead to the same strict check, so a release that asks by the other name
+  again still gets every file scanned; with one name only, it would get every upload refused.
+- **The main state first in the list of a learner's saved states**
+  (`apps/server/src/h5p/storage/PrismaContentUserDataStorage.ts`). Lumi places the states by their own number and no
+  longer by their order. Our limits on rows and bytes cut the list from its end, so the main state must be first to be
+  sure of its place.
+- **Capital letters in a web address inside a package** (`apps/server/src/h5p/libraries/contentFileReferences.ts`). Lumi
+  takes one that begins with HTTPS in capital letters for a web address and does not look at it further. Our reading of a
+  package takes only small letters for one, and checks anything else as a file name. That is stricter on purpose. The check of a save
+  (`apps/server/src/h5p/savedFilePathGuard.ts`) takes both for a web address, as Lumi does.
+- **The Hub's addresses and the Core version**, set in `H5pConfigFactory.ts`, are Lumi's defaults too. Requirement
+  `H5P-001` says the service sets them itself, so that neither a stored setting nor a changed default moves them.

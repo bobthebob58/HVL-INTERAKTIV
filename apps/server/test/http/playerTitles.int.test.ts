@@ -17,7 +17,7 @@ const MEANT = `Kart & "by" < 5 på 'øya'`;
 /** What a save stores of it: plain text, with `&` and `<` escaped. */
 const STORED = `Kart &amp; "by" &lt; 5 på 'øya'`;
 /** What the player gets of the stored form. */
-const SHOWN = `Kart &amp; ”by” &lt; 5 på 'øya'`;
+const SHOWN = `Kart & ”by” &lt; 5 på 'øya'`;
 /** The question is no title, so its quotes stay. */
 const QUESTION = 'Kva tyder "by" og &quot;øy&quot;?';
 
@@ -66,7 +66,7 @@ describeWithServices('[SEC-008] titles on the player page', () => {
       params: paramsWith(title),
     });
 
-  it('[SEC-008] a saved title: the quote is typographic, the other signs are as they are stored', async () => {
+  it('[SEC-008] a saved title: the quote is typographic, `&` is a plain sign, and the others are as they are stored', async () => {
     // Arrange: H5P's editor sends a typed `<` as `&lt;`
     const id = await saved(MEANT.replaceAll('<', '&lt;'));
     const before = await row(id);

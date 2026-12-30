@@ -39,6 +39,7 @@ what is done, what is verified, and what is blocked.
 | KF | A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity's content type; those files were never deleted before | 01 `H5P-004`, `H5P-006`, `SEC-004`, `SEC-005`; 00 `PROD-007`, `PROD-013`; 05 `DATA-001`, `DATA-005` | ✅ Done (2026-12-30; D-235; the full gate passed; merged as #103) |
 | CR | In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too | 01 `H5P-009` | ✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed) |
 | LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
+| HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -205,8 +206,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *The upgrade, in steps:* each step has the full gate and its own plan for the owner's approval. Made: the
     Redis client at version 6 (step 107, D-221); the service's own lock around a library install (step 108,
     D-222); the virus-scan client under both names and the emptying of a piece that names no content type
-    (step 109, D-223); the two Lumi packages (step 110, D-232). Next: step 111, the workarounds version 11
-    makes unnecessary; «Step 110» below names them.
+    (step 109, D-223); the two Lumi packages (step 110, D-232). Step 111 kept the workarounds that
+    version 11 seemed to make unnecessary (D-238).
   - *Seen in the look, a small candidate for the owner:* compare our checks of an imported package with the
     input checks Lumi added in version 11 (to the tag `v11.0.20`), one by one, and write a test for each case.
   - *Seen in step 105, a small candidate for the owner:* the weekly facts report «H5P Core moodle-1.28.2 is out»,
@@ -278,11 +279,15 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
-- **Step 110e (D-237, the full gate):** the author is told when a save finds that a file is gone, and which piece it
+- **Step 111 (D-238, the full gate):** a content type whose installation was cut off stops only the activities that need it,
+  and «&» in a title is shown right.
+  - *What stays:* an empty or cut-off `library.json` still stops every activity, and the runbook says how to find it. H5P's
+    editor says nothing when an author chooses a piece that needs a missing library.
+- **Step 110e (D-237; merged as #107, the full gate):** the author is told when a save finds that a file is gone, and which piece it
   belonged to.
   - *What stays:* «Lag ein kopi» of an activity that names a deleted file, and an imported package that lacks one of its
     files, say nothing.
-- **Step 110d (D-236, the targeted check):** when an author cancelled the removal of an alternative in a branching question,
+- **Step 110d (D-236; merged as #106, the targeted check):** when an author cancelled the removal of an alternative in a branching question,
   H5P's editor could still delete it later. The script of step 110b forgets the cancelled removal too.
   - *What stays:* H5P takes the picture out of an alternative's feedback when the author chooses « - » as the next step and
     then answers «Avbryt». It is in the draft for H5P.
@@ -311,16 +316,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.
   - *It does not change:* CVE-2025-7062 is still open in Lumi, and every protection against it stays. No stored
     data changes form.
-  - *Step 111, when the owner asks for it: the workarounds version 11 has made unnecessary,* each removed only after
-    a test shows that nothing uses it (`docs/handoff/lumi-path.md`, «What version 11 has made unnecessary»):
-    - the short local ID and the pre-set site number for the Hub (F1 and F2 in spec 01 §1): Lumi shortens the ID
-      itself and takes any 2xx answer. `H5P-001` names both, so it is amended first;
-    - the name `isInfected` of the virus-scan client: the scanner asks by `scanFile` only.
-  - *To look at in the same step, and to keep unless there is a reason:*
-    - the order in which a learner's saved states are read: Lumi no longer needs it, but the service's own limits on
-      rows and bytes do;
-    - a web address in capital letters, in `savedFilePathGuard.ts` and `contentFileReferences.ts`: Lumi now takes any
-      case, and the service's check is stricter on purpose;
+  - *Step 111* looked at the parts version 11 seemed to make unnecessary, and kept them (D-238). The reason for each is in
+    `docs/handoff/lumi-path.md`.
   - *The next Lumi release* is read and taken as `docs/handoff/lumi-path.md` says.
 - **Step 109 (D-223; merged as #91, the full gate):** a piece of an activity that names no content type
   is emptied by the cleaning, and the virus-scan client answers under both names Lumi's two versions ask by.
@@ -11343,6 +11340,77 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        359 files; 24598 of 24602 tests passed, and the four others when run again
   $ npx vitest run --project server <the four new browser test files, three ways>
                                                        4 files passed; 7 tests passed, each time
+  $ npm run test:a11y                                  32 files passed; 728 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+- **2026-12-30 · Step 111 (D-238; H5P-004, H5P-006, SEC-008, NFR-006): a half-installed library stops only the activities
+  that need it, and «&» in a title is shown as «&».**
+  - **GitHub's result for #107 (step 110e):** all required checks passed on `a7bf60a` on the first push: «Session gate» in
+    CI run 52834408244, the image build and app-stack smoke test in Docker run 52834408318, and CodeQL. It was merged on
+    2026-12-30, at the repository owner's request.
+  - **The first fault.** An install of a content type that is cut off at the wrong moment leaves a folder without its
+    `library.json`. From at most five minutes later no activity opened for anybody, until a person repaired the folder.
+  - **What changed.** Such a folder counts as no library, and the log names it once for each server. An activity that needs the
+    library cannot be opened, saved, copied or downloaded until the library is whole. The author reads which library is
+    missing; a learner reads that the activity cannot be shown now. All other activities work.
+    - Without the second rule the first would have done harm: the page of such an activity was blank, and a save stored it with
+      a shorter list of libraries, so that it stayed broken afterwards.
+  - **The second fault.** `Fag & praksis` was shown as `Fag &amp; praksis` in an Interactive Book. It is right now. `R&D`, without
+    spaces, stays as it was, because a browser could read some of those words as other signs.
+  - **What was to be removed, and stays.** The short name and the site number at the H5P Hub, and the second name of the
+    virus-scan client's method. Taking them away wins nothing. The papers that called them unnecessary are corrected.
+  - **What stays** (D-238). An empty or cut-off `library.json` is not covered; the runbook says how to find it. An author who
+    chooses a content type or a piece in an open form, while a library it needs is missing, gets no message from H5P's
+    editor, and an activity with such a piece is saved without the piece.
+  - **Tests first.** The new tests failed on the code before. Each of seven key lines taken away again makes a test fail.
+  - **Reviews.** A study in a copy and a second helper that tried to break it; the build, and an independent checker; then a
+    fresh reader of the whole change, with cases of its own on the ten real content types.
+    - *Corrected after the study's second helper:* the first repair left the folder out of the list and did nothing more, and
+      the first rule for «&» turned «Fag&region» into «Fag®ion».
+    - *Corrected after the checker:* what the runbook says of an empty `library.json`, and what an author meets when they choose a
+      piece.
+    - *Corrected after the fresh reader:* the explanation of `H5P_SITE_UUID` in `apps/server/.env.example`; the refusal in the
+      description of the editor's reading of uploaded content and, after a second reader, of the routes that load and save.
+    - *Security:* a learner and a stranger get the same answers as before while a library is missing, and never its name.
+    - *Corrected after a last reading on the merged code,* by three readers and one who checked what they found; the code was
+      right. The papers said «letter» where the rule for «&» means the letters a to z, so not æ, ø and å. A save whose own
+      content type is the missing library is refused with 400, not 409. The comment on how often a server looks for
+      such a folder is exact now.
+  - **The browser tests' three runs.** The new file `unfinishedLibraryEditor` and the changed `titleQuotes`, two tests, passed
+    as written, with every answer 1.5 s late, and with eight busy processes beside them.
+  - **Pictures** of what a learner and an author see, at 1280 and 390 px, were sent to the repository owner.
+  - **Documents.** D-238; spec 01 (H5P-004, H5P-006 and SEC-008); the runbook (how to find and repair such a folder);
+    `docs/handoff/lumi-path.md`; `apps/server/README.md`; CLAUDE.md's known traps; the hand-off index. No row of
+    `docs/assurance/compared-with-h5p.md` changes.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       408 files passed; 3827 tests passed
+  $ npx vitest run --project server <test/h5p, http, lti, i18n, learningDesign/collaboration and safeEditing>
+                                                       450 files passed; 25300 tests passed
+  $ npx vitest run --project server <the new and the changed browser test file, three ways>
+                                                       2 files passed; 2 tests passed, each time
   $ npm run test:a11y                                  32 files passed; 728 tests passed
   $ npm run a11y:report                                the report is up to date
   $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`

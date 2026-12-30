@@ -7,8 +7,7 @@
  *      language, while the log keeps only a fixed code (D-050, D-066). Failed launches are audited (D-064).
  * Spec: LTI-001, LTI-003, LTI-006, PROD-004, PROD-012, UD-013, NFR-006, DATA-009
  * Invariants:
- *   - Each failure class maps to one status and one message; our other 4xx errors keep their status and message;
- *     unknown errors are 500 "something went wrong".
+ *   - Each failure class has one status and message; our other 4xx errors keep theirs; an unknown error is a 500.
  *   - Nothing from the error (message, claims, token) reaches the page. The log line names the route pattern, the
  *     status and a fixed code, never the request path; a client's 4xx error by its status only; only an unexpected
  *     error goes in as the error's summary (./ltiErrorLog.ts, NFR-006, DATA-009).
@@ -22,7 +21,7 @@
  *     launch handler has tagged its error (`withLaunchLocale`), else in Nynorsk (PROD-012).
  * Collaborators: ./ltiPageHeaders.ts, ./ltiErrorLog.ts, ../../http/authErrors.ts, ../../http/pages/messagePage.ts,
  *   ../../http/pages/helpLink.ts, ../../auth/audit/AuthAuditRecorder.ts.
- * Tests: apps/server/test/lti/http/ltiErrorPages.test.ts, apps/server/test/lti/http/ltiErrorLog.test.ts
+ * Tests: apps/server/test/lti/http/ltiErrorPages.test.ts, ltiErrorLog.test.ts and ltiLibraryMissingPage.test.ts there
  */
 import type { NextFunction, Request, Response } from 'express';
 import type { Logger } from 'pino';
@@ -119,6 +118,7 @@ const BY_AUTH_CODE: Record<string, LtiFailure> = {
   'hvl:ltik-invalid': REOPEN,
   'hvl:launch-malformed': LAUNCH_FAILED('launch-invalid'),
   'hvl:activity-unavailable': failure(404, 'page.notAvailable.title', 'page.notAvailable.body'),
+  'hvl:activity-libraries-missing': failure(409, 'page.librariesMissing.title', 'page.librariesMissing.body'),
   'hvl:deep-link-not-allowed': failure(403, 'page.error.title', 'error.deepLinkNotAllowed'),
   'hvl:deep-link-draft': failure(409, 'page.error.title', 'error.deepLinkDraft'),
   'hvl:deep-link-choice-invalid': failure(400, 'page.error.title', 'error.deepLinkChoiceInvalid'),
