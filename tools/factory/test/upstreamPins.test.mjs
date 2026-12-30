@@ -32,12 +32,12 @@ describe('[NFR-009] the pins are read from the repository’s own files', () => 
       },
       { name: 'ltijs', version: serverPackage.dependencies.ltijs, decision: 'D-005' },
     ]);
-    expect(pins.tagged.map((pin) => [pin.label, pin.version, pin.decision, pin.tagPrefixes])).toEqual([
-      ['H5P Core', '1.28.0', 'D-022', ['moodle-']],
-      ['OpenSSF Scorecard', 'v2.5.0', 'D-185', []],
+    expect(pins.tagged.map((pin) => [pin.label, pin.version, pin.decision])).toEqual([
+      ['H5P Core', '1.28.0', 'D-022'],
+      ['OpenSSF Scorecard', 'v2.5.0', 'D-185'],
     ]);
     expect(pins.editor.commit).toMatch(/^[0-9a-f]{40}$/);
-    expect(pins.libraries).toHaveLength(120);
+    expect(pins.libraries).toHaveLength(108);
     expect(pins.unreadable).toEqual([]);
   });
 
@@ -47,10 +47,25 @@ describe('[NFR-009] the pins are read from the repository’s own files', () => 
       newerVersions('1.28.9', ['1.28.10', '1.28.9', '1.27.99', 'wp-1.30.0', '1.29.0-beta.1', 'v1.29.0']),
     ).toEqual(['v1.29.0', '1.28.10']);
     expect(newerVersions('v2.5.0', ['v2.4.4', 'v2.5.0'])).toEqual([]);
-    expect(
-      newerVersions('1.28.0', ['moodle-1.28.2', 'wp-1.30.0', 'moodle-1.27.2'], { prefixes: ['moodle-'] }),
-    ).toEqual(['moodle-1.28.2']);
     expect(newerVersions('0.3.25', ['0.3.30', '1.3.17'], { sameMajor: true })).toEqual(['0.3.30']);
+  });
+
+  it('[NFR-009] with the real pins, H5P Core’s tags for Moodle and WordPress are no newer Core, a plain tag is', () => {
+    // Arrange
+    const pins = readPins(ROOT);
+    const core = pins.tagged.find((pin) => pin.label === 'H5P Core');
+    const coreLine = (tags) =>
+      upstreamFacts(pins, { ...NOTHING_READ, tags: new Map([[core.repository, tags]]) }).filter((fact) =>
+        fact.text.includes('H5P Core'),
+      );
+    // Act and assert
+    const text = `No newer release of H5P Core (${core.version}).`;
+    expect(coreLine([core.version, 'moodle-1.99.2', 'wp-1.99.0'])).toEqual([
+      { section: 'fine', topic: 'Newer releases', text },
+    ]);
+    expect(coreLine([core.version, '1.99.0'])).toEqual([
+      expect.objectContaining({ section: 'watch', text: expect.stringContaining('H5P Core 1.99.0 is out') }),
+    ]);
   });
 
   it('[NFR-009] a pin that cannot be read is named, never dropped and never a crash', () => {
@@ -59,6 +74,7 @@ describe('[NFR-009] the pins are read from the repository’s own files', () => 
     const files = [
       'apps/server/package.json',
       'tools/h5p-libraries/libraries.manifest.json',
+      'tools/h5p-libraries/held-libraries.json',
       'tools/h5p-core/fetchCoreClients.sh',
       '.github/workflows/factory.yml',
     ];

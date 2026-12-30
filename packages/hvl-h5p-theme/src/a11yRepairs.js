@@ -71,7 +71,7 @@
   // UPSTREAM: https://github.com/h5p/h5p-course-presentation/blob/369d140c741fab528604237380c34ec1fe8f121a/src/scripts/slide.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned CoursePresentation stops giving its slides role="tabpanel", D-080)
   // Each slide is the role="tabpanel" of its progress-bar part; with no tab left it would be a panel of nothing, so
   // it becomes a group, still named by its part through H5P's aria-labelledby. No H5P code or CSS uses the role.
-  // UPSTREAM: https://github.com/h5p/h5p-components/blob/223a9164259db6f9c1132791671beb1ce4d2c9c2/src/components/h5p-dropzone.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned H5P.Components gives its drop zone a role itself, D-080)
+  // UPSTREAM: https://github.com/h5p/h5p-components/blob/ff4d6ac82b4b1d93d2e25e8c1dbd2af153e6ea95/src/components/h5p-dropzone.js (no issue filed yet; SPEC-DEVIATION: the repair goes when a pinned H5P.Components gives its drop zone a role itself, D-080)
   // DragText 1.10's drop zones (H5P.Components Dropzone) are role-less <div>s with an aria-label. They become named
   // groups: not buttons, because a dropped word (role="button") sits inside the zone.
   function asGroup(element) {

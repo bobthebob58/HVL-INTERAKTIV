@@ -10,6 +10,10 @@
  * Invariants:
  *   - Every checkout must be exactly its pinned commit (./gitSource.mjs); nothing unpinned is ever built.
  *   - SECURITY: every line of the pin list is held to ./sourceRules.mjs before the first one is fetched (D-143).
+ *   - `--resolve` takes no held library's newer release and no release younger than the minimum age, and prints each
+ *     one it passes over (./chooseRelease.mjs, by held-libraries.json) and each new release whose tag has no date. It
+ *     also names each library that was pinned and is now left out: one the content types only offer that could not be
+ *     resolved, or one that nothing asks for any more.
  *   - Builds run `npm ci --ignore-scripts`, so no dependency's install script runs, then the library's `build`, each
  *     with a minimal environment (./libraryBuild.mjs): SECURITY: the build sees `PATH`, an empty `HOME` and
  *     `NODE_ENV=production` only, and no global `npmrc`, because a build can bake its environment into the JavaScript
@@ -26,10 +30,11 @@
  *     library is built again from the proven commit, without a new checkout.
  *   - A build must leave the library's tracked files as committed; one that does not fails the fresh fetch.
  * Usage: fetchLibraries.mjs [--resolve] [--dest <dir>] [--only <H5P.Name>] (`--only` packs one example).
- * Collaborators: ./resolveManifest.mjs, ./gitSource.mjs, ./sourceRules.mjs, ./libraryBuild.mjs,
+ * Collaborators: ./resolveManifest.mjs, ./chooseRelease.mjs, ./gitSource.mjs, ./sourceRules.mjs, ./libraryBuild.mjs,
  *   ./libraryFiles.mjs, ./packContentTypes.mjs, ./pieceRegister.mjs (the extra pieces of a package, D-204).
- * Tests: tools/h5p-libraries/test/manifest.test.mjs, tools/h5p-libraries/test/libraryBuild.test.mjs; CI runs the
- *   command before the browser and a11y suites.
+ * Tests: tools/h5p-libraries/test/manifest.test.mjs, tools/h5p-libraries/test/libraryBuild.test.mjs,
+ *   tools/h5p-libraries/test/resolveCommand.test.mjs (`--resolve`); CI runs the command before the browser and a11y
+ *   suites.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -37,7 +42,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkout, listVersionTags, verifiedHead } from './gitSource.mjs';
+import { releaseChooser } from './chooseRelease.mjs';
+import { checkout, listVersionTags, releasedOn, tagHasDate, verifiedHead } from './gitSource.mjs';
 import { BUILD_ENV_VERSION, buildLibrary } from './libraryBuild.mjs';
 import { copyLibraryFiles } from './libraryFiles.mjs';
 import { packContentType } from './packContentTypes.mjs';
@@ -50,7 +56,9 @@ const ROOT = resolve(HERE, '../..');
 /** The committed pin list. */
 const MANIFEST_FILE = join(HERE, 'libraries.manifest.json');
 const REGISTRY_REPOSITORY = 'https://github.com/h5p/h5p-registry';
-const folderOf = (entry) => `${entry.machineName}-${entry.version.split('.').slice(0, 2).join('.')}`;
+/** A pin's library and line, `H5P.Name 1.2`, as `skipped` names one. */
+const keyOf = (entry) => `${entry.machineName} ${entry.version.split('.').slice(0, 2).join('.')}`;
+const folderOf = (entry) => keyOf(entry).replace(' ', '-');
 const STAMP = '.hvli-fetched.json';
 const CACHE = resolve(
   process.env.H5P_LIBRARIES_CACHE ?? join(homedir(), '.cache/hvl-interaktiv/h5p-libraries'),
@@ -60,12 +68,13 @@ function resolveAndWrite() {
   const work = join(CACHE, 'resolve');
   const registryCommit = checkout(REGISTRY_REPOSITORY, 'HEAD', join(work, 'registry'));
   const registry = JSON.parse(readFileSync(join(work, 'registry', 'libraries.json'), 'utf8'));
-  const { libraries, skipped } = resolveManifest({
+  const { libraries, skipped, passedOver, toCheck } = resolveManifest({
     roots: CONTENT_TYPE_ROOTS,
     registry,
-    source: { listVersionTags, checkout },
     workDir: join(work, 'checkouts'),
+    choose: releaseChooser({ listVersionTags, checkout, releasedOn, tagHasDate }),
   });
+  const pinned = JSON.parse(readFileSync(MANIFEST_FILE, 'utf8')).libraries.map(keyOf);
   const manifest = {
     registry: { repository: REGISTRY_REPOSITORY, commit: registryCommit },
     libraries,
@@ -73,6 +82,12 @@ function resolveAndWrite() {
   };
   writeFileSync(MANIFEST_FILE, `${JSON.stringify(manifest, null, 2)}\n`);
   rmSync(work, { recursive: true, force: true });
+  for (const line of passedOver) console.log(`· not taken: ${line}`);
+  for (const line of toCheck) console.log(`· check: ${line}`);
+  const kept = new Set(libraries.map(keyOf));
+  const reasons = new Map(skipped.map(({ library, reason }) => [library, reason]));
+  for (const key of pinned.filter((name) => !kept.has(name)))
+    console.log(`· no longer pinned: ${key}: ${reasons.get(key) ?? 'nothing asks for it any more'}`);
   console.log(
     `✓ ${libraries.length} libraries pinned (${skipped.length} offered ones skipped) in ${MANIFEST_FILE}`,
   );

@@ -7,7 +7,7 @@
 | **Status** | Ready |
 | **WCAG 2.2** | 4.1.2 Name, Role, Value; 1.4.11 Non-text Contrast; 2.5.8 Target Size (Minimum) |
 | **Our records** | D-080 (repair (c), amendment V2T-1 to V2T-3), D-112 |
-| **Checked** | 2026-11-05 against 1.0.99 (tag 1.0.99, commit 223a9164) |
+| **Checked** | 2026-11-05 against 1.0.99 (tag 1.0.99, commit 223a9164); the three files it names are the same in 1.0.102 (commit ff4d6ac8), which the service runs |
 
 ---
 

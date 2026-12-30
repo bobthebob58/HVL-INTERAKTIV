@@ -133,6 +133,9 @@ readers announce them consistently. Icons are `aria-hidden="true"`.
 - **Amended (D-200, 2026-12-03):** the list «Ting å sjå på att» under a finished activity (`PROD-019`) comes from
   theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading's words, names
   each task in text, and uses no colour to say right or wrong.
+- **Amended (D-239):** after «Sjekk» the score and the written feedback are also put in the live region a screen reader
+  reads aloud. axe looks at a page at rest and cannot tell that an announcement never came, so a browser test records
+  what the region holds for MultiChoice and Blanks. Test: `apps/server/test/h5p/spokenFeedback.browser.int.test.ts`.
 
 #### UD-004 · MUST · S4 · Visible, unobscured focus (2.4.7, 2.4.11, 1.4.11)
 `:focus-visible { outline: 3px solid var(--hvl-focus-outer); outline-offset: 2px; box-shadow: 0 0 0 2px var(--hvl-focus-inner); }`.

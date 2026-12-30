@@ -6,6 +6,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { readHeldLibraries } from '../heldLibraries.mjs';
 import { CONTENT_TYPE_ROOTS } from '../resolveManifest.mjs';
 import { checkedManifestEntry, checkedRepository } from '../sourceRules.mjs';
 
@@ -26,6 +27,13 @@ describe('[H5P-003] the library manifest', () => {
       expect(library.repository, key(library)).toMatch(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/);
       if (library.untagged) expect(library.ref, key(library)).toBe('HEAD');
       else expect(library.ref, key(library)).toBe(`refs/tags/${library.version}`);
+    }
+  });
+
+  it('[H5P-003] pins every held library at the release its hold keeps, however the list was edited', () => {
+    for (const { machineName, line, keep, why } of readHeldLibraries()) {
+      const pin = manifest.libraries.find((library) => key(library) === `${machineName} ${line}`);
+      expect(pin?.version, `${machineName}: ${why}`).toBe(keep);
     }
   });
 

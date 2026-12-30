@@ -13,17 +13,19 @@
  *     their own dependencies: an optional library that cannot be resolved, or whose dependencies cannot, is listed
  *     in `skipped` instead of failing, because the content type works without it (only that choice is missing in
  *     the editor). Without them a container such as InteractiveBook could not save its own pages (the sub-content
- *     policy accepts only offered libraries). A required library is never skipped.
- *   - The newest `x.y.z` tag of the required major.minor wins; a library without such a tag falls back to the
- *     repository's default branch and is pinned to that commit, marked `untagged` for review.
- *   - A checkout whose `library.json` reports another major.minor than required is an error, not a guess.
+ *     policy accepts only offered libraries). A required library is never skipped, and neither is one whose error
+ *     is marked `transient` (the network) or `mayNotSkip` (too young, or any error while a release is chosen for a
+ *     pinned or held one).
+ *   - ./chooseRelease.mjs picks the release: the newest `x.y.z` tag of the required major.minor that is not held back,
+ *     is old enough and holds this library, or else the default branch's commit, marked `untagged` for review.
  *   - SECURITY: a machine name, a version and the registry's address are held to their forms (./sourceRules.mjs)
  *     before any of them reaches a folder name or git; a required library that fails is an error (D-143).
  *   - `build` is true when a file the library preloads is missing from the repository (it must be built). A
  *     library that needs a build but has no `package-lock.json` cannot be built reproducibly and is refused.
- * Collaborators: ./gitSource.mjs (the real source), ./sourceRules.mjs, ./fetchLibraries.mjs, the H5P registry
- *   (github.com/h5p/h5p-registry `libraries.json`, machine name → repository).
- * Tests: tools/h5p-libraries/test/resolveManifest.test.mjs
+ * Collaborators: ./chooseRelease.mjs, ./gitSource.mjs (the real source), ./sourceRules.mjs, ./fetchLibraries.mjs (names
+ *   the pinned ones among `skipped`), the H5P registry (github.com/h5p/h5p-registry `libraries.json`, machine name →
+ *   repository).
+ * Tests: tools/h5p-libraries/test/resolveManifest.test.mjs, tools/h5p-libraries/test/resolveCommand.test.mjs
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,13 +44,6 @@ export const CONTENT_TYPE_ROOTS = [
   ['H5P.ImageHotspots', 1, 11],
   ['H5P.BranchingScenario', 1, 10],
 ].map(([machineName, majorVersion, minorVersion]) => ({ machineName, majorVersion, minorVersion }));
-
-/**
- * Reads a checkout's `library.json`.
- * @param {string} dir - The checkout.
- * @returns {object} The parsed file.
- */
-export const readLibrary = (dir) => JSON.parse(readFileSync(join(dir, 'library.json'), 'utf8'));
 
 /**
  * Whether a checkout lacks a file its `library.json` preloads, i.e. needs its build step.
@@ -119,13 +114,18 @@ const readSemantics = (dir) =>
  * @param {object} input - What to resolve.
  * @param {object[]} input.roots - `{ machineName, majorVersion, minorVersion }` of each content type.
  * @param {Record<string, { repo: { url: string } }>} input.registry - Machine name → repository.
- * @param {{ listVersionTags: Function, checkout: Function }} input.source - Git access (./gitSource.mjs).
  * @param {string} input.workDir - Where checkouts go; one sub-folder per library.
- * @returns {{ libraries: object[], skipped: object[] }} One entry per library, sorted by machine name and version,
- *   and the offered sub-content libraries that could not be resolved, with the reason.
+ * @param {Function} input.choose - Checks out the release to pin, given the library, its repository's address and a
+ *   folder: ./chooseRelease.mjs with git and its limits. WHY: handed in, because the image build copies this file for
+ *   the ten roots alone (deploy/Dockerfile) and needs none of what the choice needs.
+ * @returns {{ libraries: object[], skipped: object[], passedOver: string[], toCheck: string[] }} One entry per
+ *   library, sorted by machine name and version; the offered sub-content libraries that could not be resolved, and the
+ *   newer releases that were not taken, each with the reason; and the releases whose age a person must check.
  * @throws {Error} For a required library missing from the registry or a checkout with the wrong version.
  */
-export function resolveManifest({ roots, registry, source, workDir }) {
+export function resolveManifest({ roots, registry, workDir, choose }) {
+  const passedOver = [];
+  const toCheck = [];
   const done = new Map();
   const skipped = new Map();
   const needs = new Map();
@@ -143,8 +143,10 @@ export function resolveManifest({ roots, registry, source, workDir }) {
       resolveOne(item, key);
     } catch (error) {
       // WHY: an offered sub-content type is a choice in the editor, not something the content type needs to run.
-      //      A network failure is never a reason to skip one (./gitSource.mjs marks it transient).
-      if (!item.optional || error.transient) throw error;
+      //      A network failure is never a reason to skip one (./gitSource.mjs marks it `transient`), nor is a release
+      //      that was too young, or any failure to choose one for a library that is pinned or held
+      //      (./chooseRelease.mjs marks both `mayNotSkip`): the set would lose a library it has.
+      if (!item.optional || error.transient || error.mayNotSkip) throw error;
       skipped.set(key, { library: key, offeredBy: item.requiredBy, reason: error.message });
     }
   }
@@ -153,18 +155,12 @@ export function resolveManifest({ roots, registry, source, workDir }) {
     const folder = libraryFolder(machineName, majorVersion, minorVersion);
     const repository = registryRepository(registry, machineName);
     if (!repository) throw new Error(`${key} (required by ${requiredBy}) is not in the H5P registry`);
-    const newest = source
-      .listVersionTags(repository)
-      .filter(({ version }) => version[0] === majorVersion && version[1] === minorVersion)
-      .sort((a, b) => a.version[2] - b.version[2])
-      .at(-1);
-    const ref = newest ? `refs/tags/${newest.tag}` : 'HEAD';
     const dir = join(workDir, folder);
-    const commit = source.checkout(repository, ref, dir);
-    const library = readLibrary(dir);
-    if (library.majorVersion !== majorVersion || library.minorVersion !== minorVersion) {
-      throw new Error(`${key}: ${repository} ${ref} holds ${library.majorVersion}.${library.minorVersion}`);
-    }
+    const wanted = { machineName, majorVersion, minorVersion };
+    const release = choose(wanted, repository, dir);
+    const { library, ref, commit } = release;
+    passedOver.push(...release.passedOver);
+    toCheck.push(...release.toCheck);
     const build = needsBuild(dir, library);
     if (build && !existsSync(join(dir, 'package-lock.json'))) {
       throw new Error(`${key} must be built but has no package-lock.json, so its build is not reproducible`);
@@ -175,7 +171,7 @@ export function resolveManifest({ roots, registry, source, workDir }) {
       repository,
       ref,
       commit,
-      ...(newest ? {} : { untagged: true }),
+      ...(release.untagged ? { untagged: true } : {}),
       build,
     });
     const deps = [...(library.preloadedDependencies ?? []), ...(library.editorDependencies ?? [])];
@@ -194,5 +190,6 @@ export function resolveManifest({ roots, registry, source, workDir }) {
       a.machineName.localeCompare(b.machineName) ||
       a.version.localeCompare(b.version, 'en', { numeric: true }),
   );
-  return { libraries, skipped: [...skipped.values()].sort((a, b) => a.library.localeCompare(b.library)) };
+  const sorted = [...skipped.values()].sort((a, b) => a.library.localeCompare(b.library));
+  return { libraries, skipped: sorted, passedOver, toCheck };
 }

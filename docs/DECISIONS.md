@@ -1420,6 +1420,9 @@ loading of one spec per session are kept.
   commit to fixed forms before any of them reaches git or a folder name (`tools/h5p-libraries/sourceRules.mjs`):
   for the registry's addresses, for the names and versions in fetched `library.json` and `semantics.json` files,
   and for every line of the pin list when it is read. A repository is `https://github.com/<owner>/<name>`.
+- **Amendment (D-239):** the manifest holds 108 libraries, 22 of them built with webpack and four at an untagged commit. The
+  command takes no release younger than seven days and none that `tools/h5p-libraries/held-libraries.json` holds back, and
+  it reads whose files a tag holds.
 
 ### D-079 · What S4 verifies automatically and what HVL records by hand
 - **Context:** `NFR-003` names the last two versions of four browsers and three screen readers; `UD-031` asks for
@@ -8478,6 +8481,8 @@ loading of one spec per session are kept.
       `@lumieducation/h5p-server` (D-003) and `ltijs` (D-005) from npm; H5P Core's tags, its `moodle-` tags included
       (D-022), and the editor's default branch (D-022); the 100 H5P libraries the content types use (120 pins), each by
       its newest pin and within its major version, since a stray tag of another major is no release of it (D-078);
+      *amended by D-239:* each of the 108 pins is compared, held libraries are named apart, and H5P Core's `moodle-`
+      tags are left out;
       the Scorecard image (below). A pin that cannot be read from its file is to watch, never dropped;
     - the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch; an end
       date that cannot be read is a decision;
@@ -10558,7 +10563,7 @@ loading of one spec per session are kept.
     11.0.1 to 11.0.6, then 11.0.10, which is npm's `latest`. Lumi's repository also carries the tags 11.0.0 and
     11.0.7 to 11.0.9; they were not published for this package, and the last three change nothing in the three
     packages the service uses;
-  - the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)».
+  - the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)». *Amended by D-239:* they no longer do.
 
   A Lumi release was the first of the three choices D-112 set out for the time before 2027-03-27, when the audit
   exceptions for the image library `image-size` end (D-030, D-148). Nobody had read what the new versions change.
@@ -12487,3 +12492,74 @@ loading of one spec per session are kept.
   `apps/server/test/lti/http/ltiLibraryMissingPage.test.ts`, `apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts`,
   `apps/server/test/h5p/render/editorSaveRequests.test.ts`, `apps/server/test/h5p/semantics/titleQuotes.test.ts`,
   `apps/server/test/http/playerTitles.int.test.ts` and `apps/server/test/h5p/titleQuotes.browser.int.test.ts`.
+
+### D-239 · Step 112: newer H5P content types, three releases held back, and a rule for how old a release must be (H5P-003, NFR-009, UD-003, SEC-007; amends D-078)
+- **Context:** the libraries of H5P's content types are pinned in `tools/h5p-libraries/libraries.manifest.json` (D-078). H5P had
+  published newer releases of several.
+  - *The command that pins them* (`npm run h5p:fetch-libraries -- --resolve`) took the newest tag whatever its age, and did not
+    read whose files a tag holds. The pin «H5P.RowColumn 1.3.1» was really H5P.Column 1.3.1, because that repository still
+    carries H5P.Column's tags. It brought in twelve old libraries that no package uses.
+  - *The weekly list* (D-185) compared only the newest pin of each name and stopped at ten names. It missed one update, and
+    named two that are not for the service: a `moodle-` tag of H5P Core, and RowColumn 1.18.1, which is a release of Column.
+  - *Three of the newer releases take something away:*
+    - Question 1.5.57: a screen reader no longer hears the written feedback after «Sjekk» (check). «Fyll inn orda» (Blanks)
+      announces the score without the feedback. «Fleirval» (MultiChoice) does not announce the feedback either, and when no
+      button is left after the answer, as when all is right, not the score.
+    - MemoryGame 1.3.53: the cards are list items inside an element with the role `application`, which the accessibility
+      checker axe reports as serious, and two new texts are English in H5P's own Norwegian files.
+    - InteractiveVideo 1.28.38: a video whose only scored questions are Single Choice Sets counts as a task also without a
+      submit screen. It can then never be finished, so a «Kolonne» (Column) that holds it beside another scored task never
+      sends `completed`, and Canvas loses a score that it gets with 1.28.37.
+- **Decision — taken,** all at least 28 days old: Audio 1.5.30, CKEditor 1.0.25, Components 1.0.102, CoursePresentation 1.27.28,
+  QuestionSet 1.21.14, Video 1.6.81, H5PEditor.InteractiveVideo 1.26.4, and Column 1.22.0 at a newer commit with the same
+  files. H5PEditor.InteractiveVideo changes one style rule for two buttons of the editor's own, so it does not need the
+  newer player.
+- **Decision — held back.** `tools/h5p-libraries/held-libraries.json` names each held library, the release it stays at, the reason
+  and what must be true before a newer one is taken: Question 1.5.47, MemoryGame 1.3.51 and InteractiveVideo 1.28.37.
+- **Decision — how a release is chosen (SEC-007).** The command takes no held release, none younger than the seven days of
+  `tools/dependency-update/updateRules.json`, and no tag whose files are another library's. It never exchanges a pinned
+  release for an older one, unless a hold says so. When nothing may be taken, the pinned commit stays, or the command stops
+  and leaves the manifest as it was. It names each release it did not take, and each library that was pinned and is left
+  out, also one that nothing asks for any more.
+  - It stops too when a pinned tag it reaches points at another commit than the pinned one, and on any other error while a
+    release is chosen for a pinned or held library.
+  - *The limit of the seven days:* a plain git tag has no date of its own, only its commit's, which can be older than the
+    release. The command then prints a line that asks a person to check when the release came out.
+- **Decision — the wrong pin.** RowColumn is pinned at the real 1.3.0, which has no tag. With the twelve old libraries gone, the
+  manifest holds 108 libraries instead of 120. Nothing in the packages changes by this. HVL's Nynorsk for its three editor texts
+  is listed under version 1.3 in `content/h5p-tekstar/library-texts.nn.yaml`, because the real 1.3 has them in English.
+- **Decision — the weekly list.** It says what is out; the command decides what may be taken. It compares every pinned line,
+  names the held libraries apart, and leaves out H5P Core's tags for Moodle and WordPress and tags that are not three
+  numbers. A repair that H5P publishes only
+  for Moodle is therefore not listed, so whoever moves Lumi reads what changed in H5P Core.
+- **Decision — a test of the spoken feedback (UD-003).** `apps/server/test/h5p/spokenFeedback.browser.int.test.ts` holds that the
+  score and the feedback text both reach the part of the page a screen reader reads aloud. No other test fails with
+  Question 1.5.57.
+- **Rejected:**
+  - *Taking InteractiveVideo 1.28.38 with a note in the papers.* A score that is sent today would be gone without a word to the
+    teacher.
+  - *Taking Question 1.5.57 and repairing the announcement in the H5P theme.* We would maintain H5P's code, and a later repair of
+    H5P's could be read aloud twice.
+  - *Keeping the wrong pin and only silencing the weekly list.*
+  - *Skipping an offered library whose release is too young, or taking an older tag instead.* The set would lose something
+    without a word.
+  - *Refusing every tag without a date.* Most of H5P's release tags have none (70 of the 104 pinned ones), so the command could
+    seldom take a release.
+- **Consequences:**
+  - *For learners:* the full sound player is 54 pixels high in Chromium; an element that is dragged keeps its hidden label;
+    captions have a fixed size; a free-text question takes a non-breaking space. No Norwegian text is new, and no score that
+    is sent today is lost.
+  - *Found and left:* with the libraries of today, a «Kolonne» with a scored task and a video **without a submit screen** whose question
+    is a «Fleirval» never sends `completed`, and Canvas gets no score. The notice in the Canvas picker (LTI-012) and
+    «Innsikt» do not know this. A later step could tell the teacher. The newer InteractiveVideo could then be taken without
+    waiting for H5P's repair, once such a «Kolonne» has been played with it.
+  - A new patch release replaces the installed one for every activity at once, so it is seeded on the staging server first.
+  - *Going back.* The seed step never installs a lower patch. A person stops the app on every server, deletes these folders
+    from the library volume and runs the older image's seed step: `H5P.Audio-1.5`, `H5P.CKEditor-1.0`, `H5P.Components-1.0`,
+    `H5P.CoursePresentation-1.27`, `H5P.QuestionSet-1.21`, `H5P.Video-1.6` and `H5PEditor.InteractiveVideo-1.26`. Column keeps
+    its version and its files, and RowColumn is in no package.
+  - The drafts for H5P (`docs/upstream/`) on the spoken feedback, the MemoryGame and the video without a submit screen are for the
+    repository owner. Nothing has been sent.
+- **Test:** `tools/h5p-libraries/test/` (`chooseRelease`, `presentPin`, `resolveManifest`, `resolveCommand`, `heldLibraries`, `manifest` and
+  `gitSource`), `tools/factory/test/` (`libraryReleases`, `upstreamReleases`, `upstreamPins` and `weeklyPins`),
+  `apps/server/test/h5p/spokenFeedback.browser.int.test.ts` and `apps/server/test/h5p/freeTextQuestion.browser.int.test.ts`.

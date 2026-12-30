@@ -47,7 +47,7 @@ function hvliFieldTokens(path) {
 
 /** The widgets under `node` that a path token can name, wherever the editor keeps them. */
 function hvliChildrenOf(node) {
-  // UPSTREAM: https://github.com/h5p/h5p-editor-interactive-video/blob/205abc173eece12046c4dedbe883ea5835e49151/Scripts/interactive-video-editor.js
+  // UPSTREAM: https://github.com/h5p/h5p-editor-interactive-video/blob/620da01360498dee30f3113fd5bb0688becd3bdd/Scripts/interactive-video-editor.js
   // The editor keeps each interaction's widgets on the player's interaction (`processInteraction`), not as children.
   if (node.IV && Array.isArray(node.IV.interactions) && typeof node.openInteractionDialog === 'function')
     return [{ field: { name: 'interactions' }, children: node.IV.interactions, hvliInteractionsOf: node }];

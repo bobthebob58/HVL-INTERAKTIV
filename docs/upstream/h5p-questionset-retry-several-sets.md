@@ -6,7 +6,7 @@
 | **Channel** | A public GitHub issue on that repository, with H5P's Bug Report form (see the README) |
 | **Status** | Ready |
 | **Our records** | D-115 (its amendments of 2026-11-04, Q20), D-112's amendment of 2026-10-30, PROGRESS S6 step 3 |
-| **Checked** | 2026-11-05: QuestionSet 1.21.13 (pinned) observed; the default branch (a961bac, 1.21.14) read, same line |
+| **Checked** | 2026-11-05: QuestionSet 1.21.13 observed; the default branch (a961bac, 1.21.14, which the service runs) read, same line |
 
 ---
 

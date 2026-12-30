@@ -7,7 +7,7 @@
 | **Status** | Ready |
 | **WCAG 2.2** | 3.1.2 Language of Parts |
 | **Our records** | D-080 (`UPSTREAM_ENGLISH_TEXTS`), D-111 (its review amendment of 2026-11-05), D-112 |
-| **Checked** | 2026-11-05 against 1.28.37 (tag 1.28.37, commit bcfa06d2) and the default branch (114f513, 2026-10-28) |
+| **Checked** | 2026-11-05 against 1.28.37 (tag 1.28.37, commit bcfa06d2) and the default branch (114f513, 2026-10-28); the two files it names are the same in 1.28.38 (commit 7319be92). The service runs 1.28.37 |
 
 ---
 

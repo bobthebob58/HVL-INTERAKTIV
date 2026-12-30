@@ -38,10 +38,10 @@
     },
     {
       "machineName": "H5P.Audio",
-      "version": "1.5.29",
+      "version": "1.5.30",
       "repository": "https://github.com/h5p/h5p-audio",
-      "ref": "refs/tags/1.5.29",
-      "commit": "4f79c2158b3dbd34a5ee8f33ebc2134624cce8b4",
+      "ref": "refs/tags/1.5.30",
+      "commit": "e49d3d4ff5eac64566c612fc6b23c26975559718",
       "build": false
     },
     {
@@ -86,10 +86,10 @@
     },
     {
       "machineName": "H5P.CKEditor",
-      "version": "1.0.23",
+      "version": "1.0.25",
       "repository": "https://github.com/h5p/h5p-ckeditor",
-      "ref": "refs/tags/1.0.23",
-      "commit": "7101d4b9e3d9fbe619360b92d026b95a2ac4cfd3",
+      "ref": "refs/tags/1.0.25",
+      "commit": "8ebba2c6337986680b5687b256be1f883fce376a",
       "build": false
     },
     {
@@ -113,16 +113,16 @@
       "version": "1.22.0",
       "repository": "https://github.com/h5p/h5p-column",
       "ref": "HEAD",
-      "commit": "86703853e2781fc871ce2565cfd1fef014b466e2",
+      "commit": "9f559cfc17359ffa205fb2c0af429abc15c26e07",
       "untagged": true,
       "build": false
     },
     {
       "machineName": "H5P.Components",
-      "version": "1.0.99",
+      "version": "1.0.102",
       "repository": "https://github.com/h5p/h5p-components",
-      "ref": "refs/tags/1.0.99",
-      "commit": "223a9164259db6f9c1132791671beb1ce4d2c9c2",
+      "ref": "refs/tags/1.0.102",
+      "commit": "ff4d6ac82b4b1d93d2e25e8c1dbd2af153e6ea95",
       "build": true
     },
     {
@@ -135,10 +135,10 @@
     },
     {
       "machineName": "H5P.CoursePresentation",
-      "version": "1.27.27",
+      "version": "1.27.28",
       "repository": "https://github.com/h5p/h5p-course-presentation",
-      "ref": "refs/tags/1.27.27",
-      "commit": "64640e64fa1cfe87fa295345d13d7123abc6a5c8",
+      "ref": "refs/tags/1.27.28",
+      "commit": "4d05ca440e01f7fa2fd58cbe1620d9ab1e8ee15d",
       "build": true
     },
     {
@@ -172,14 +172,6 @@
       "ref": "refs/tags/1.5.18",
       "commit": "268f72090a3cc620cea86d80f7dc7f56f6d0f00b",
       "build": true
-    },
-    {
-      "machineName": "H5P.DragNBar",
-      "version": "1.3.2",
-      "repository": "https://github.com/h5p/h5p-drag-n-bar",
-      "ref": "refs/tags/1.3.2",
-      "commit": "a12e87ece1dde357bc34b49107f5c15fd4b0ca58",
-      "build": false
     },
     {
       "machineName": "H5P.DragNBar",
@@ -311,14 +303,6 @@
     },
     {
       "machineName": "H5P.Image",
-      "version": "1.0.32",
-      "repository": "https://github.com/h5p/h5p-image",
-      "ref": "refs/tags/1.0.32",
-      "commit": "9188e4941d9d6ab52c87ed88cf8d8382a181a545",
-      "build": false
-    },
-    {
-      "machineName": "H5P.Image",
       "version": "1.1.23",
       "repository": "https://github.com/h5p/h5p-image",
       "ref": "refs/tags/1.1.23",
@@ -331,14 +315,6 @@
       "repository": "https://github.com/h5p/h5p-image-hotspot-question",
       "ref": "refs/tags/1.8.22",
       "commit": "41aea7cf02f5873b1773d863f49460c4e827213d",
-      "build": false
-    },
-    {
-      "machineName": "H5P.ImageHotspots",
-      "version": "1.5.5",
-      "repository": "https://github.com/h5p/h5p-image-hotspots",
-      "ref": "refs/tags/1.5.5",
-      "commit": "796ccd98a680a53b6ec2b8024a644aa951cfa10f",
       "build": false
     },
     {
@@ -399,14 +375,6 @@
     },
     {
       "machineName": "H5P.IVHotspot",
-      "version": "1.1.0",
-      "repository": "https://github.com/h5p/h5p-iv-hotspot",
-      "ref": "refs/tags/1.1.0",
-      "commit": "5722cf652facdf8a98fe9508ae7b22ed1e6f8534",
-      "build": false
-    },
-    {
-      "machineName": "H5P.IVHotspot",
       "version": "1.2.18",
       "repository": "https://github.com/h5p/h5p-iv-hotspot",
       "ref": "refs/tags/1.2.18",
@@ -443,14 +411,6 @@
       "repository": "https://github.com/h5p/h5p-material-design-icons",
       "ref": "refs/tags/1.0.0",
       "commit": "4d1cde70c9a12a4f4874b6721c25eb5a4f7abd80",
-      "build": false
-    },
-    {
-      "machineName": "H5P.MemoryGame",
-      "version": "1.1.11",
-      "repository": "https://github.com/h5p/h5p-memory-game",
-      "ref": "refs/tags/1.1.11",
-      "commit": "9b6b2ba0e36eac7d0e6ff0826ee441dada53c994",
       "build": false
     },
     {
@@ -519,10 +479,10 @@
     },
     {
       "machineName": "H5P.QuestionSet",
-      "version": "1.21.13",
+      "version": "1.21.14",
       "repository": "https://github.com/h5p/h5p-question-set",
-      "ref": "refs/tags/1.21.13",
-      "commit": "4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
+      "ref": "refs/tags/1.21.14",
+      "commit": "a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
       "build": false
     },
     {
@@ -551,10 +511,11 @@
     },
     {
       "machineName": "H5P.RowColumn",
-      "version": "1.3.1",
+      "version": "1.3.0",
       "repository": "https://github.com/h5p/h5p-row-column",
-      "ref": "refs/tags/1.3.1",
-      "commit": "cbcbf9d640789c46de491d90e55f3aa8b4270e4c",
+      "ref": "HEAD",
+      "commit": "9f37606c28c28b434921b08a96f1b3cf8539b0ef",
+      "untagged": true,
       "build": false
     },
     {
@@ -582,14 +543,6 @@
       "build": false
     },
     {
-      "machineName": "H5P.SoundJS",
-      "version": "1.0.2",
-      "repository": "https://github.com/h5p/h5p-soundjs",
-      "ref": "refs/tags/1.0.2",
-      "commit": "c4313c98d2f2687c8f88f42ab3c2e79f29a611fd",
-      "build": false
-    },
-    {
       "machineName": "H5P.StandardPage",
       "version": "1.5.21",
       "repository": "https://github.com/h5p/h5p-standard-page",
@@ -607,14 +560,6 @@
     },
     {
       "machineName": "H5P.Table",
-      "version": "1.1.19",
-      "repository": "https://github.com/h5p/h5p-table",
-      "ref": "refs/tags/1.1.19",
-      "commit": "3ba8d0d73572abdc809ef85d161557022d751491",
-      "build": false
-    },
-    {
-      "machineName": "H5P.Table",
       "version": "1.2.2",
       "repository": "https://github.com/h5p/h5p-table",
       "ref": "refs/tags/1.2.2",
@@ -627,14 +572,6 @@
       "repository": "https://github.com/h5p/h5p-text",
       "ref": "refs/tags/1.1.17",
       "commit": "85ab86ebd42f3262bb2bb3c40cf07321851f8a77",
-      "build": false
-    },
-    {
-      "machineName": "H5P.TextInputField",
-      "version": "1.0.9",
-      "repository": "https://github.com/h5p/h5p-text-input-field",
-      "ref": "refs/tags/1.0.9",
-      "commit": "9e781272cf3d90dbd53ee03890df957f591e3dac",
       "build": false
     },
     {
@@ -695,10 +632,10 @@
     },
     {
       "machineName": "H5P.Video",
-      "version": "1.6.80",
+      "version": "1.6.81",
       "repository": "https://github.com/h5p/h5p-video",
-      "ref": "refs/tags/1.6.80",
-      "commit": "af25aef6e9eb8f84db037d564d82494c7d44e267",
+      "ref": "refs/tags/1.6.81",
+      "commit": "0293f342d757b5d7623ba841e1e513365ae42495",
       "build": false
     },
     {
@@ -735,14 +672,6 @@
     },
     {
       "machineName": "H5PEditor.ColorSelector",
-      "version": "1.2.6",
-      "repository": "https://github.com/h5p/h5p-editor-color-selector",
-      "ref": "refs/tags/1.2.6",
-      "commit": "5c4e6d486be19c57db80a9e8e4286bf55b8fd6a2",
-      "build": false
-    },
-    {
-      "machineName": "H5PEditor.ColorSelector",
       "version": "1.3.1",
       "repository": "https://github.com/h5p/h5p-editor-color-selector",
       "ref": "refs/tags/1.3.1",
@@ -775,14 +704,6 @@
     },
     {
       "machineName": "H5PEditor.ImageCoordinateSelector",
-      "version": "1.1.2",
-      "repository": "https://github.com/h5p/h5p-editor-image-coordinate-selector",
-      "ref": "refs/tags/1.1.2",
-      "commit": "e279067a3d3b92cb166338e4f962dfafac8d34f3",
-      "build": false
-    },
-    {
-      "machineName": "H5PEditor.ImageCoordinateSelector",
       "version": "1.2.7",
       "repository": "https://github.com/h5p/h5p-editor-image-coordinate-selector",
       "ref": "refs/tags/1.2.7",
@@ -807,20 +728,12 @@
     },
     {
       "machineName": "H5PEditor.InteractiveVideo",
-      "version": "1.26.3",
+      "version": "1.26.4",
       "repository": "https://github.com/h5p/h5p-editor-interactive-video",
       "ref": "HEAD",
-      "commit": "205abc173eece12046c4dedbe883ea5835e49151",
+      "commit": "620da01360498dee30f3113fd5bb0688becd3bdd",
       "untagged": true,
       "build": false
-    },
-    {
-      "machineName": "H5PEditor.QuestionSetTextualEditor",
-      "version": "1.2.4",
-      "repository": "https://github.com/h5p/h5p-editor-question-set-textual-editor",
-      "ref": "refs/tags/1.2.4",
-      "commit": "99d3b8c5bb3cf7a8e1bc09875f6cab19b73a65a7",
-      "build": true
     },
     {
       "machineName": "H5PEditor.QuestionSetTextualEditor",
@@ -929,14 +842,6 @@
     },
     {
       "machineName": "H5PEditor.Wizard",
-      "version": "1.1.1",
-      "repository": "https://github.com/h5p/h5p-editor-wizard",
-      "ref": "refs/tags/1.1.1",
-      "commit": "6f4fadf80d5b750ad60b859284894200e5d6ce8f",
-      "build": false
-    },
-    {
-      "machineName": "H5PEditor.Wizard",
       "version": "1.2.17",
       "repository": "https://github.com/h5p/h5p-editor-wizard",
       "ref": "refs/tags/1.2.17",
@@ -970,199 +875,9 @@
   ],
   "skipped": [
     {
-      "library": "downloadify 1.0",
-      "offeredBy": "H5P.ExportableTextArea 1.2",
-      "reason": "downloadify 1.0 (required by H5P.ExportableTextArea 1.2) is not in the H5P registry"
-    },
-    {
-      "library": "Drop 1.0",
-      "offeredBy": "H5P.JoubelUI 1.2",
-      "reason": "Drop 1.0 (required by H5P.JoubelUI 1.2) is not in the H5P registry"
-    },
-    {
-      "library": "EmbeddedJS 1.0",
-      "offeredBy": "H5P.MultiChoice 1.9",
-      "reason": "EmbeddedJS 1.0 (required by H5P.MultiChoice 1.9) is not in the H5P registry"
-    },
-    {
-      "library": "filesaver 1.0",
-      "offeredBy": "H5P.ExportableTextArea 1.2",
-      "reason": "filesaver 1.0 (required by H5P.ExportableTextArea 1.2) is not in the H5P registry"
-    },
-    {
-      "library": "flowplayer 1.0",
-      "offeredBy": "H5P.Audio 1.2",
-      "reason": "flowplayer 1.0 (required by H5P.Audio 1.2) is not in the H5P registry"
-    },
-    {
-      "library": "H5P.AppearIn 1.0",
-      "offeredBy": "H5P.RowColumn 1.3",
-      "reason": "H5P.AppearIn 1.0 (required by H5P.RowColumn 1.3) is not in the H5P registry"
-    },
-    {
-      "library": "H5P.Audio 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs flowplayer 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.Blanks 1.7",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.CoursePresentation 1.15",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
       "library": "H5P.CoursePresentation 1.26",
       "offeredBy": "H5P.Column 1.18",
       "reason": "H5P.CoursePresentation 1.26: https://github.com/h5p/h5p-course-presentation refs/tags/1.26.24 holds 1.28"
-    },
-    {
-      "library": "H5P.Dialogcards 1.5",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.DocumentationTool 1.4",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.StandardPage 1.1, which was skipped"
-    },
-    {
-      "library": "H5P.DocumentExportPage 1.1",
-      "offeredBy": "dependency",
-      "reason": "needs MustacheJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.DragNSort 1.1",
-      "offeredBy": "H5PEditor.CoursePresentation 1.15",
-      "reason": "H5P.DragNSort 1.1 (required by H5PEditor.CoursePresentation 1.15) is not in the H5P registry"
-    },
-    {
-      "library": "H5P.DragQuestion 1.8",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.DragText 1.5",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.ExportableTextArea 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs filesaver 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.ExportPage 1.0",
-      "offeredBy": "H5P.DocumentExportPage 1.1",
-      "reason": "H5P.ExportPage 1.0 (required by H5P.DocumentExportPage 1.1) is not in the H5P registry"
-    },
-    {
-      "library": "H5P.GoalsAssessmentPage 1.1",
-      "offeredBy": "dependency",
-      "reason": "needs MustacheJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.GoalsPage 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs MustacheJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.GoToQuestion 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.ImageHotspotQuestion 1.4",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.Question 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.InteractiveVideo 1.14",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.Video 1.3, which was skipped"
-    },
-    {
-      "library": "H5P.JoubelUI 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs Drop 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.MarkTheWords 1.6",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.MultiChoice 1.9",
-      "offeredBy": "dependency",
-      "reason": "needs EmbeddedJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.Question 1.2",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.Questionnaire 1.1",
-      "offeredBy": "H5P.InteractiveVideo 1.14",
-      "reason": "H5P.Questionnaire 1.1 must be built but has no package-lock.json, so its build is not reproducible"
-    },
-    {
-      "library": "H5P.QuestionSet 1.11",
-      "offeredBy": "dependency",
-      "reason": "needs EmbeddedJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.SingleChoiceSet 1.8",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.StandardPage 1.1",
-      "offeredBy": "dependency",
-      "reason": "needs MustacheJS 1.0, which was skipped"
-    },
-    {
-      "library": "H5P.Summary 1.7",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.TrueFalse 1.1",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5P.Video 1.3",
-      "offeredBy": "dependency",
-      "reason": "needs flowplayer 1.0, which was skipped"
-    },
-    {
-      "library": "H5PEditor.CoursePresentation 1.15",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.DragNSort 1.1, which was skipped"
-    },
-    {
-      "library": "H5PEditor.DragQuestion 1.6",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.JoubelUI 1.2, which was skipped"
-    },
-    {
-      "library": "H5PEditor.ImageHotspotQuestion 1.4",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.ImageHotspotQuestion 1.4, which was skipped"
-    },
-    {
-      "library": "H5PEditor.InteractiveVideo 1.14",
-      "offeredBy": "dependency",
-      "reason": "needs H5P.MultiChoice 1.9, which was skipped"
-    },
-    {
-      "library": "MustacheJS 1.0",
-      "offeredBy": "H5P.StandardPage 1.1",
-      "reason": "MustacheJS 1.0 (required by H5P.StandardPage 1.1) is not in the H5P registry"
     }
   ]
 }

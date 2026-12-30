@@ -12,7 +12,7 @@
  *     field itself.
  *   - Reads a field's first file. H5P picks its player from that one (YouTube's, Panopto's or the browser's own),
  *     and the browser's own starts with it; a later file is another quality the learner may choose (UPSTREAM:
- *     https://github.com/h5p/h5p-video/blob/1.6.80/scripts/video.js, each player's `canPlay`). A video whose first
+ *     https://github.com/h5p/h5p-video/blob/1.6.81/scripts/video.js, each player's `canPlay`). A video whose first
  *     file is uploaded plays, whatever comes after it, and gets no hit.
  *   - Decides by the address, never by the type label beside it (`mime`): the author's file controls the label,
  *     and H5P's player picks its YouTube and Panopto players from the address.
@@ -23,7 +23,7 @@
  *   - A YouTube address gets a hit whatever the list holds, also when it is typed without `https://` or with `//`
  *     alone: H5P plays YouTube through YouTube's own script, which no page of ours allows (D-070), and it reads
  *     the address without asking for a scheme (UPSTREAM: H5P.Video 1.6 `getId`,
- *     https://github.com/h5p/h5p-video/blob/1.6.80/scripts/youtube.js). YouTube is known by its host, and by
+ *     https://github.com/h5p/h5p-video/blob/1.6.81/scripts/youtube.js). YouTube is known by its host, and by
  *     what that `getId` takes for a YouTube link wherever it stands in the path: `youtu.be/` or `y2u.be/` and
  *     eleven ID characters; `youtube.com/` and at once `v/`, `embed/` or `watch/` with an ID, or one of its
  *     longer forms (`watch…v=`, `user/…`, `attribution_link?…`). H5P then uses its YouTube player, also for

@@ -7,7 +7,7 @@
 | **Status** | Ready |
 | **WCAG 2.2** | 3.1.2 Language of Parts |
 | **Our records** | D-080 (amendments of 2026-10-28 and 2026-10-29, `UPSTREAM_ENGLISH_TEXTS`), D-111, D-112 |
-| **Checked** | 2026-11-05 against 1.6.80 (tag 1.6.80, commit af25aef6) |
+| **Checked** | 2026-11-05 against 1.6.80 (tag 1.6.80, commit af25aef6); `scripts/video.js` is the same in 1.6.81 (commit 0293f342), which the service runs |
 
 ---
 

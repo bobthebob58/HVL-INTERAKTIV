@@ -119,9 +119,9 @@ The commit of each H5P component is also in its purl (`pkg:github/<owner>/<repo>
 ## What the file does not list
 
 - The other H5P libraries that the ten content-type packages carry: they install 77 libraries in all (Docker smoke,
-  `PROGRESS.md`), and the manifest pins 120, 3 of them untagged. Only the ten content types are components; the
+  `PROGRESS.md`), and the manifest pins 108, 4 of them untagged. Only the ten content types are components; the
   manifest is the full list.
-- The npm trees of the 23 H5P libraries built with webpack (each has its own lockfile, outside our tree).
+- The npm trees of the 22 H5P libraries built with webpack (each has its own lockfile, outside our tree).
 - What the image build fetches outside npm: Chromium `chromium-1260` (Playwright's download), Prisma's engine binary
   (the `@prisma/engines` install script), and the Ubuntu packages for Chromium, fonts and `tini`, which have no
   version pins (`deploy/Dockerfile`).

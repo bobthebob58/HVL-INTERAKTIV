@@ -1,8 +1,8 @@
 /**
  * Tests that a checkout reused from the cache is proved to be at its pinned commit, with its tracked files as
  * committed, before it is copied: the pinned commit passes, another commit, an edited or deleted tracked file or a
- * folder without a checkout of its own fails, and untracked files (a build's output) are outside the proof. Uses a
- * local git repository, so it needs no network.
+ * folder without a checkout of its own fails, and untracked files (a build's output) are outside the proof. Also tests
+ * the date a release came out, and whether its tag has one. Uses local git repositories, so it needs no network.
  *
  * Spec: H5P-003
  */
@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkout, listVersionTags, verifiedHead } from '../gitSource.mjs';
+import { checkout, listVersionTags, releasedOn, tagHasDate, verifiedHead } from '../gitSource.mjs';
 
 const dirs = [];
 afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -71,6 +71,44 @@ describe('[H5P-003] a reused library checkout', () => {
     const empty = mkdtempSync(join(tmpdir(), 'h5p-git-'));
     dirs.push(empty);
     expect(() => verifiedHead(empty, 'a'.repeat(40))).toThrow('holds no checkout');
+  });
+});
+
+describe('[SEC-007] the date a release came out', () => {
+  /** Fetches one ref the way `checkout` does, from a local folder: `checkout` itself takes GitHub addresses only. */
+  function fetched(from, ref) {
+    const dir = mkdtempSync(join(tmpdir(), 'h5p-git-'));
+    dirs.push(dir);
+    git(dir, 'init', '--quiet');
+    git(dir, 'fetch', '--quiet', '--depth', '1', `file://${from}`, ref);
+    git(dir, 'checkout', '--quiet', 'FETCH_HEAD');
+    return dir;
+  }
+
+  it('[SEC-007] is an annotated tag’s own date when that is later than the commit’s, else the commit’s', () => {
+    // Arrange: one commit, tagged in three ways
+    const { dir } = repository();
+    const dated = (date, ...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], {
+        cwd: dir,
+        env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: '2020-01-01T00:00:00Z' },
+      });
+    const unsigned = ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
+    dated('2026-10-14T10:00:00Z', ...unsigned, 'commit', '--quiet', '--allow-empty', '-m', 'release');
+    dated('2026-10-30T10:00:00+0200', ...unsigned, 'tag', '-a', '1.0.2', '-m', 'later');
+    dated('2026-10-01T10:00:00Z', ...unsigned, 'tag', '-a', '1.0.3', '-m', 'earlier');
+    dated('2026-10-30T10:00:00Z', ...unsigned, 'tag', '1.0.4');
+    // Act
+    const checkouts = ['1.0.2', '1.0.3', '1.0.4'].map((tag) => fetched(dir, `refs/tags/${tag}`));
+    const dates = checkouts.map(releasedOn);
+    // Assert
+    expect(dates).toEqual([
+      '2026-10-30T08:00:00.000Z',
+      '2026-10-14T10:00:00.000Z',
+      '2026-10-14T10:00:00.000Z',
+    ]);
+    expect(checkouts.map(tagHasDate)).toEqual([true, true, false]);
+    expect(releasedOn(fetched(dir, 'HEAD'))).toBe('2026-10-14T10:00:00.000Z');
   });
 });
 

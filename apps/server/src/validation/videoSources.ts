@@ -101,7 +101,7 @@ export function videoFieldsOf(node: ContentNode): readonly VideoField[] {
   const video = videoOf(node);
   if (video) return [{ path: video.filesPath, files: video.files }];
   if (node.machineName !== 'H5P.QuestionSet') return [];
-  // UPSTREAM: https://github.com/h5p/h5p-question-set/blob/1.21.13/js/questionset.js plays them only when set.
+  // UPSTREAM: https://github.com/h5p/h5p-question-set/blob/1.21.14/js/questionset.js plays them only when set.
   if (fieldAt(node.params, 'endGame', 'showAnimations') !== true) return [];
   return END_VIDEOS.map((name) => ({
     path: pathOf(node.path, 'endGame', name),

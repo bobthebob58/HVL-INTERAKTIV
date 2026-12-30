@@ -20,7 +20,8 @@ node tools/h5p-libraries/fetchLibraries.mjs --only H5P.Blanks --dest /tmp/x   # 
 node tools/h5p-libraries/fetchLibraries.mjs --resolve   # re-pin the manifest (review the diff, then commit)
 ```
 
-The first run clones 120 repositories and builds 23 of them with webpack (a few minutes); later runs reuse the
+The first run makes 108 checkouts, one for each pin, from 99 repositories (a library pinned at several versions
+is checked out once for each), and builds 22 of them with webpack (a few minutes); later runs reuse the
 cache and take seconds. A cached checkout whose stamp (written at its checkout) matches the manifest's commit and
 build state is reused once `verifiedHead` has proved that its own `HEAD` is still that commit and that no tracked file
 differs from it; if either fails, the run fails and names the folder (and the files). Untracked files, such as a
@@ -47,11 +48,33 @@ flowchart LR
 - **Pins:** every library is fetched at the commit in `libraries.manifest.json`; a moved tag or another commit
   aborts the run. A few libraries have no matching release tag and are pinned to a reviewed commit
   (`"untagged": true`), as D-022 allows for the editor.
+- **What `--resolve` leaves out:** a library on `held-libraries.json` stays at the release named there, a release
+  younger than the monthly update's minimum age (`tools/dependency-update/updateRules.json`) waits, and a tag whose
+  files are another library's is no release of this one. Each is printed as «not taken» with its reason.
+- **The limit of the age rule:** a plain (lightweight) git tag has no date of its own, only its commit's, and that commit
+  can be weeks older than the tag. A release that came out today can therefore pass the rule. The command cannot know,
+  so it prints a line that starts with «check» for each newly chosen release with such a tag: look up when it came out
+  before you commit the manifest.
+- **What `--resolve` never does:** it never exchanges a pinned release for an older one, unless a hold says so. When no
+  newer release can be taken, a pinned tag stays, and so does a library pinned to a commit of its default branch.
+- **When `--resolve` stops:** each of these stops the command with the reason, also for a library that is only offered as
+  sub-content, and leaves the manifest as it was:
+  - a release is too young and there is no pinned one to keep;
+  - a pinned tag is gone, and neither a newer release nor the default branch can be taken instead (when the branch can,
+    it is pinned as `"untagged": true`, which the diff shows);
+  - a held library's release cannot be found;
+  - the pinned tag points at another commit than the pinned one and no newer release is taken. Find out why it moved; to
+    accept the new commit, put it in the manifest by hand and run the command again;
+  - any other error while a release is chosen for a pinned or held library.
+- **Lifting a hold:** check its `takeWhen`, remove the entry and run `--resolve`. A test fails while the pin and the
+  hold disagree.
 - **What is resolved:** required dependencies (`preloadedDependencies`, `editorDependencies`) and, as optional, the
   sub-content types each library's semantics offers, so containers can save and edit their own children. An
   optional library that cannot be resolved (not in the registry, no matching version, a build without a
-  lockfile, or a skipped dependency) is listed under `skipped` with the reason; network errors are retried and
-  never cause a skip.
+  lockfile, or a skipped dependency) is listed under `skipped` with the reason. The command prints every library
+  that was pinned and is left out as «no longer pinned», with that reason or with «nothing asks for it any more»:
+  decide whether the set can do without it before you commit the manifest.
+  Network errors are retried and never cause a skip, and neither do the cases above that stop the command.
 - **Builds:** `npm ci --ignore-scripts` (no third-party install scripts) and the library's own `build` script. The
   checkouts live outside the repository (`H5P_LIBRARIES_CACHE`, default `~/.cache/hvl-interaktiv/h5p-libraries`)
   so a library build never picks up this repository's TypeScript or PostCSS configuration.
@@ -76,6 +99,8 @@ flowchart LR
 |---|---|
 | `fetchLibraries.mjs` | The command: resolve or fetch, build, copy, pack, write `SHA256SUMS` |
 | `resolveManifest.mjs` | The ten roots and the recursive, pinned dependency resolution |
+| `chooseRelease.mjs` | Which release of a library is pinned: the holds, the minimum age, the present pin, the library's own name |
+| `heldLibraries.mjs`, `held-libraries.json` | The libraries held at a release, each with its reason and what must be true before it is taken |
 | `sourceRules.mjs` | The forms a repository address, a machine name, a version, a ref and a commit must have before they reach `git` or a folder name; applied to the registry, to fetched `library.json` files and to every line of the pin list |
 | `gitSource.mjs` | `git ls-remote` tags, depth-1 checkouts proven against a commit, and `verifiedHead` (commit and tracked files) for a reused checkout |
 | `libraryBuild.mjs` | A library's install and build with a minimal, explicit environment (`BUILD_ENV_VERSION` in the stamp) |

@@ -3,7 +3,7 @@
  * the pinned commit, and each pin by commit alone is still on GitHub.
  *
  * Why: GitHub's Monday runs restore the saved copies of the H5P libraries, so a tag that H5P deleted or moved stayed
- *      unseen until a build without them failed. The pins are 120 library versions, H5P Core and the editor
+ *      unseen until a build without them failed. The pins are 108 library versions, H5P Core and the editor
  *      (D-022, D-078); upstream can delete or re-point a tag, and NFR-009's weekly list must show it.
  * Spec: NFR-009
  * Invariants:
