@@ -8,7 +8,8 @@
  * course A. The plays are moved to yesterday before the views, which hold the data up to and including
  * yesterday (D-106): a seventh learner who plays today, after the move, is not in today's view, and neither
  * is Canvas's Student View test student (D-102), whose plays moved with the others. The whole server with the
- * built web app and the real content types (../test/support/realWebApp.ts).
+ * built web app and the real content types (../test/support/realWebApp.ts). Each page that launches holds the launch's
+ * request until the browser driver is ready for the frame's next page (./support/launchHop.ts).
  *
  * Spec: INS-001, INS-002, INS-006, INS-007, PROD-010, LTI-006, DATA-007, DATA-012
  */
@@ -25,6 +26,7 @@ import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { insightAsLaunch, openTeacherInsight, playInBrowser, tileValue } from './support/insightFlow.js';
+import { holdLaunchForDriver } from './support/launchHop.js';
 
 /** The MultiChoice's right option (option 0) or its first wrong one, as H5P reports it (D-115). */
 const RIGHT = { response: '0', raw: 1 };
@@ -65,6 +67,7 @@ describeWithRealWebApp(
         ignoreConsole: (m) =>
           m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
       });
+      await holdLaunchForDriver(page, app.base);
       const stored = () => app.tb.db.xapiStatement.count({ where: { contentId, verb: 'answered' } });
       const facts = async () => ({
         answered: await stored(),
@@ -122,6 +125,7 @@ describeWithRealWebApp(
         // Act: a learner's own Canvas page, and the API with a learner's and another course B teacher's ltik
         flow.step = 'refusals';
         const learnerPage = await (await browser.newContext()).newPage();
+        await holdLaunchForDriver(learnerPage, app.base);
         await learnerPage.goto(app.tb.mock.canvas.coursePageUrl(launchIn(courseA, newCanvasLearner())));
         const learnerTool = learnerPage.frameLocator('#tool_content');
         await learnerTool.locator('iframe').first().waitFor({ timeout: 30_000 });

@@ -11333,6 +11333,8 @@ loading of one spec per session are kept.
   - The hold covers the two files that launch the editor and the player in the frame. The other end-to-end
     files that launch through the mock Canvas's course page can still lose the frame; there one re-run
     stays the answer, and with the record a failure now says so where the record is used.
+    *Amended 2026-12-30:* `insightInCanvas.e2e.test.ts` failed on GitHub with the same kind of wait (that the driver lost
+    the frame is inferred) and holds its launches too, in the test and in its helper `e2e/support/insightFlow.ts`.
   - A page with a route has its browser cache turned off by Playwright, so a later test about caching must
     not use the hold. Each launch therefore fetches the player's files again. With every answer made 1.5
     seconds late the two-launch test of `ltiIframe.e2e.test.ts` took about 53 seconds before and about 61

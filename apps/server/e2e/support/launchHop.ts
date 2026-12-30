@@ -14,7 +14,8 @@
  *   - The helper can go when a Playwright release deletes only a session's own entry.
  * Collaborators: playwright-core 1.66.1 (`Page.route`), tools/mock-platform/canvasPages.mjs (the page that submits
  *   the launch form).
- * Tests: apps/server/e2e/ltiEditor.e2e.test.ts, apps/server/e2e/ltiIframe.e2e.test.ts
+ * Tests: apps/server/e2e/ltiEditor.e2e.test.ts, apps/server/e2e/ltiIframe.e2e.test.ts,
+ *   apps/server/e2e/insightInCanvas.e2e.test.ts
  */
 import type { Page } from 'playwright-core';
 

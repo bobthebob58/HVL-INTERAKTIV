@@ -8521,7 +8521,7 @@ the test&#39;s browser driver read it (with whether the frame counted itself as 
 list of its pages and frames, and which of the launch&#39;s storage messages arrived. When the browser&#39;s list has the
 frame on the tool&#39;s page while the driver still holds an earlier address and gets no answer from it, the launch went
 through and the driver lost the frame: Playwright 1.66.1 can delete the frame&#39;s new session together with its old
-one when the frame changes site twice in quick succession (D-224). <code>ltiEditor</code> and <code>ltiIframe</code> hold the launch&#39;s
+one when the frame changes site twice in quick succession (D-224). <code>ltiEditor</code>, <code>ltiIframe</code> and <code>insightInCanvas</code> hold the launch&#39;s
 request until the main page has answered once (<code>apps/server/e2e/support/launchHop.ts</code>), which closes that gap for
 them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
 of each open tab, and for the flows that pass the server&#39;s log, its last 80 lines, to
@@ -21173,7 +21173,9 @@ repaired here; closing it means carrying the request to the list it belongs to, 
 change. It is on the list of candidates in <code>PROGRESS.md</code>.</li>
 <li>The hold covers the two files that launch the editor and the player in the frame. The other end-to-end
 files that launch through the mock Canvas&#39;s course page can still lose the frame; there one re-run
-stays the answer, and with the record a failure now says so where the record is used.</li>
+stays the answer, and with the record a failure now says so where the record is used.
+<em>Amended 2026-12-30:</em> <code>insightInCanvas.e2e.test.ts</code> failed on GitHub with the same kind of wait (that the driver lost
+the frame is inferred) and holds its launches too, in the test and in its helper <code>e2e/support/insightFlow.ts</code>.</li>
 <li>A page with a route has its browser cache turned off by Playwright, so a later test about caching must
 not use the hold. Each launch therefore fetches the player&#39;s files again. With every answer made 1.5
 seconds late the two-launch test of <code>ltiIframe.e2e.test.ts</code> took about 53 seconds before and about 61
@@ -22736,13 +22738,15 @@ tests (a count of a whole table, a look at the open files a moment too early). T
 before the action&#39;s own fetch has started uses the request up, and a later list then removes the
 button. The step would carry the request to the list it belongs to, with a test that orders the two
 that way;</li>
-<li>the 14 other end-to-end tests that launch through the mock Canvas&#39;s course page, and the two helpers
-that open it for two of them (<code>e2e/support/insightFlow.ts</code>, <code>e2e/support/pickerCreateFlow.ts</code>), do not
+<li>the 13 other end-to-end tests that launch through the mock Canvas&#39;s course page, and the helper
+that opens it for one of them (<code>e2e/support/pickerCreateFlow.ts</code>), do not
 hold the launch, so the browser driver can still lose the frame there and one re-run is the answer.
-All 14 open the course page themselves, and seven of them then wait with <code>startedPlayer</code>
+(<code>insightInCanvas</code> was one of them until it failed in January&#39;s monthly update, most likely this way; it holds its
+launches now.)
+All 13 open the course page themselves, and seven of them then wait with <code>startedPlayer</code>
 (<code>e2e/support/gradeBridgeFlow.ts</code>); the hold must be in place before that page is opened. The step
 would give them one shared helper that sets the hold and then opens the course page, and put the hold
-into the two helpers;</li>
+into the picker&#39;s helper;</li>
 <li>Playwright&#39;s fault itself (1.65.2 deletes a frame&#39;s new session with its old one) is not reported
 upstream; whether to report it is the owner&#39;s choice. The monthly update&#39;s Playwright releases are the
 moment to test whether the hold can go;</li>
@@ -33920,7 +33924,7 @@ the page. Drawn by Chromium 161, eight differ, and only in how that browser draw
 «Utkast» and the i before «Til undervegsvurdering» are a little thinner. Teachers get this from their own browser.</li>
 <li><strong>Tests first</strong> does not apply: no code of the service changes. The changes in our own files are the browser&#39;s folder
 name in the image and in its smoke test, one test value and four test titles that name it or a version, one
-wait in a test (below), and version numbers and descriptions in comments and papers.</li>
+wait in a test and the hold of the launch in another (both below), and version numbers and descriptions in comments and papers.</li>
 <li><strong>The browser tests&#39; three runs</strong> (a Playwright update; all browser tests of the server): all 83 files
 and 345 tests passed as written and with every processor busy. In the late run 334 of 345 passed: pages, data and
 saves came 1.5 s late, and H5P&#39;s own files 0.1 s late, because with 1.5 s for each of those the tests that open the
@@ -33937,20 +33941,30 @@ passes in the repository&#39;s own folder, and no delay touches it: it opens no 
 </li>
 <li><strong>The lost frame (D-224)</strong> is still in 1.66.1: with the driver&#39;s answer delayed by 15 ms, 5 of 12 launches lost the
 frame, and 0 of 12 with the hold in <code>apps/server/e2e/support/launchHop.ts</code>. The hold stays.</li>
+<li><strong>GitHub&#39;s first run</strong> (<code>656fbbc</code>, CI run 52791575745): everything passed but one of 52 end-to-end tests,
+<code>insightInCanvas</code>. Its learner page waited 30 s for the player inside the mock Canvas. It is a test without the hold,
+so one re-run was the documented answer; the test was repaired instead. With everything a page says to the driver 15 ms
+late, it failed three times of three here with the same kind of wait, and the saved picture shows the page drawn, with
+the very tab the driver was waiting for. With the hold it passed three times of three under the same delay, and as
+written, with every answer 1.5 s late (H5P&#39;s and the web app&#39;s own files 0.1 s) and with every processor busy. That
+GitHub&#39;s failure had this cause is inferred: that page keeps no record of its requests. An independent reader found the
+repair right and three sentences to correct; they are corrected.</li>
 <li><strong>Reviews.</strong> Five readers compared the old and the new published files of the packages that run, each with the code of ours
 that uses them; all five advised taking them. Then two independent readers: one read the lock file against the
 registry, the image and the scripts, the other every changed sentence. They found no fault in the packages. They found
 pointers and a source line that still led to the last smoke run, five places that named an older <code>openid-client</code>, five
 comments that described Chromium 159 as the browser in use, and a sentence of the Evaluator Guide that named the wrong
 seccomp profile; all are corrected. No code-review or security-review of code of ours: only comments, one test value,
-one test&#39;s wait and folder names change.</li>
+two tests&#39; waits and folder names change.</li>
 <li><strong>Documents:</strong> this entry, the status rows KF and MU and «Planned next»; the version and build names in the
 architecture page, the threat model, the Docker page, the Evaluator Guide, the NFR-003 matrix, the manual test
 protocol, the package list&#39;s README, the mock platform&#39;s README and <code>CLAUDE.md</code>; the comments that name a version; the
 package list (<code>docs/assurance/sbom.cdx.json</code>), the spec site and the pointer record regenerated. Places that named
 versions of <code>oauth2-mock-server</code> and <code>openid-client</code> older than the installed ones are corrected too, and the Evaluator
 Guide&#39;s limitation 17 names the right seccomp profile. The drafts
-in <code>docs/upstream/</code> keep the version a fault was seen on. No decision entry: nothing was decided. No row of the two
+in <code>docs/upstream/</code> keep the version a fault was seen on. D-224&#39;s amendment, the server README&#39;s
+list of flows and Evaluator Guide §5.1 name <code>insightInCanvas</code> among the tests that hold the launch. No new decision
+entry. No row of the two
 papers and no DPIA residual changes.</li>
 <li><strong>The check: the full gate</strong> (the image changes, and code that runs), with the image&#39;s smoke test, the whole server
 suite and the whole end-to-end suite here too. GitHub runs all of it again. Gate output:</li>

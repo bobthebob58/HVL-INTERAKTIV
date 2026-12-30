@@ -391,13 +391,15 @@ has a plan, tests first, a check and a decision; the owner merges.
       before the action's own fetch has started uses the request up, and a later list then removes the
       button. The step would carry the request to the list it belongs to, with a test that orders the two
       that way;
-    - the 14 other end-to-end tests that launch through the mock Canvas's course page, and the two helpers
-      that open it for two of them (`e2e/support/insightFlow.ts`, `e2e/support/pickerCreateFlow.ts`), do not
+    - the 13 other end-to-end tests that launch through the mock Canvas's course page, and the helper
+      that opens it for one of them (`e2e/support/pickerCreateFlow.ts`), do not
       hold the launch, so the browser driver can still lose the frame there and one re-run is the answer.
-      All 14 open the course page themselves, and seven of them then wait with `startedPlayer`
+      (`insightInCanvas` was one of them until it failed in January's monthly update, most likely this way; it holds its
+      launches now.)
+      All 13 open the course page themselves, and seven of them then wait with `startedPlayer`
       (`e2e/support/gradeBridgeFlow.ts`); the hold must be in place before that page is opened. The step
       would give them one shared helper that sets the hold and then opens the course page, and put the hold
-      into the two helpers;
+      into the picker's helper;
     - Playwright's fault itself (1.65.2 deletes a frame's new session with its old one) is not reported
       upstream; whether to report it is the owner's choice. The monthly update's Playwright releases are the
       moment to test whether the hold can go;
@@ -11115,7 +11117,7 @@ Append one entry per session: date, session, what was done, gate output, and any
     «Utkast» and the i before «Til undervegsvurdering» are a little thinner. Teachers get this from their own browser.
   - **Tests first** does not apply: no code of the service changes. The changes in our own files are the browser's folder
     name in the image and in its smoke test, one test value and four test titles that name it or a version, one
-    wait in a test (below), and version numbers and descriptions in comments and papers.
+    wait in a test and the hold of the launch in another (both below), and version numbers and descriptions in comments and papers.
   - **The browser tests' three runs** (a Playwright update; all browser tests of the server): all 83 files
     and 345 tests passed as written and with every processor busy. In the late run 334 of 345 passed: pages, data and
     saves came 1.5 s late, and H5P's own files 0.1 s late, because with 1.5 s for each of those the tests that open the
@@ -11130,20 +11132,30 @@ Append one entry per session: date, session, what was done, gate output, and any
       passes in the repository's own folder, and no delay touches it: it opens no page of ours.
   - **The lost frame (D-224)** is still in 1.66.1: with the driver's answer delayed by 15 ms, 5 of 12 launches lost the
     frame, and 0 of 12 with the hold in `apps/server/e2e/support/launchHop.ts`. The hold stays.
+  - **GitHub's first run** (`656fbbc`, CI run 52791575745): everything passed but one of 52 end-to-end tests,
+    `insightInCanvas`. Its learner page waited 30 s for the player inside the mock Canvas. It is a test without the hold,
+    so one re-run was the documented answer; the test was repaired instead. With everything a page says to the driver 15 ms
+    late, it failed three times of three here with the same kind of wait, and the saved picture shows the page drawn, with
+    the very tab the driver was waiting for. With the hold it passed three times of three under the same delay, and as
+    written, with every answer 1.5 s late (H5P's and the web app's own files 0.1 s) and with every processor busy. That
+    GitHub's failure had this cause is inferred: that page keeps no record of its requests. An independent reader found the
+    repair right and three sentences to correct; they are corrected.
   - **Reviews.** Five readers compared the old and the new published files of the packages that run, each with the code of ours
     that uses them; all five advised taking them. Then two independent readers: one read the lock file against the
     registry, the image and the scripts, the other every changed sentence. They found no fault in the packages. They found
     pointers and a source line that still led to the last smoke run, five places that named an older `openid-client`, five
     comments that described Chromium 159 as the browser in use, and a sentence of the Evaluator Guide that named the wrong
     seccomp profile; all are corrected. No code-review or security-review of code of ours: only comments, one test value,
-    one test's wait and folder names change.
+    two tests' waits and folder names change.
   - **Documents:** this entry, the status rows KF and MU and «Planned next»; the version and build names in the
     architecture page, the threat model, the Docker page, the Evaluator Guide, the NFR-003 matrix, the manual test
     protocol, the package list's README, the mock platform's README and `CLAUDE.md`; the comments that name a version; the
     package list (`docs/assurance/sbom.cdx.json`), the spec site and the pointer record regenerated. Places that named
     versions of `oauth2-mock-server` and `openid-client` older than the installed ones are corrected too, and the Evaluator
     Guide's limitation 17 names the right seccomp profile. The drafts
-    in `docs/upstream/` keep the version a fault was seen on. No decision entry: nothing was decided. No row of the two
+    in `docs/upstream/` keep the version a fault was seen on. D-224's amendment, the server README's
+    list of flows and Evaluator Guide §5.1 name `insightInCanvas` among the tests that hold the launch. No new decision
+    entry. No row of the two
     papers and no DPIA residual changes.
   - **The check: the full gate** (the image changes, and code that runs), with the image's smoke test, the whole server
     suite and the whole end-to-end suite here too. GitHub runs all of it again. Gate output:

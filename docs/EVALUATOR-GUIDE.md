@@ -343,7 +343,7 @@ the test's browser driver read it (with whether the frame counted itself as visi
 list of its pages and frames, and which of the launch's storage messages arrived. When the browser's list has the
 frame on the tool's page while the driver still holds an earlier address and gets no answer from it, the launch went
 through and the driver lost the frame: Playwright 1.66.1 can delete the frame's new session together with its old
-one when the frame changes site twice in quick succession (D-224). `ltiEditor` and `ltiIframe` hold the launch's
+one when the frame changes site twice in quick succession (D-224). `ltiEditor`, `ltiIframe` and `insightInCanvas` hold the launch's
 request until the main page has answered once (`apps/server/e2e/support/launchHop.ts`), which closes that gap for
 them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
 of each open tab, and for the flows that pass the server's log, its last 80 lines, to
