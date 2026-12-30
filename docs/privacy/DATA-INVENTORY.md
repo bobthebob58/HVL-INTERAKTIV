@@ -100,7 +100,7 @@ days, then the removal job deletes the row, its files and everything that belong
 
 ## H5PContentFile
 
-A media file inside an activity. The bytes are in S3. A file an author uploads in the editor, alone or in a `.h5p` package, lies first in the temporary bucket, under the author's account ID, until twelve hours after the upload, when a job that runs every 5 minutes deletes it (`H5P-004`, D-230, D-233). A save copies it to the activity and leaves the upload, so for those hours the file can lie in both places, and the upload stays for the rest of them when the author takes the file out of the activity again; the bucket's one-day rule is the backstop.
+A media file inside an activity. The bytes are in S3. A file an author uploads in the editor, alone or in a `.h5p` package, lies first in the temporary bucket, under the author's account ID, until twelve hours after the upload, when a job that runs every 5 minutes deletes it (`H5P-004`, D-230, D-233). A save copies it to the activity and leaves the upload, so for those hours the file can lie in both places, and the upload stays for the rest of them when the author takes the file out of the activity again; the bucket's one-day rule is the backstop. A stored file that a save no longer names is marked, not deleted at once (`removedAt`): learners, downloads and copies no longer get it. For 24 hours its editors are still shown it, and a save can use it again, so that work in an open form is not lost: a save of the activity by those who may edit it, and a save of another activity by any colleague who may copy this one and saw the file's path before the removal, by copying a piece or by opening the activity. A job deletes it 25 to 26 hours after the removal, and until then a form of the activity that names it by its own name can have it back (D-235).
 
 | Field | Purpose | Category | Legal basis | Retention | Location |
 |---|---|---|---|---|---|
@@ -111,6 +111,7 @@ A media file inside an activity. The bytes are in S3. A file an author uploads i
 | `size` | Quota and limits (SEC-005) | None | n/a | With the activity | PG |
 | `sha256` | Integrity and de-duplication | None | n/a | With the activity | PG |
 | `createdAt` | Audit | None | n/a | With the activity | PG |
+| `removedAt` | When a save removed the file from the activity (`H5P-004`, D-235): learners, downloads and copies no longer get it; for 24 hours its editors are still shown it, and any colleague who may copy the activity and saw the file's path before the removal, by copying a piece or by opening the activity, can store it in an activity of their own; a form of the activity that is still open can have it back for those 24 hours, and until it is deleted when it names the file by its own name; empty while the activity uses the file | None | n/a | The row and the bytes are deleted 25 to 26 hours after it is set, at once when the activity has more than 1 000 removed files or 200 MB of them, and with the activity; empty again when a save names the file | PG |
 
 ## ContentCollaborator
 
@@ -405,6 +406,7 @@ state is never in Redis: it lives in PostgreSQL (`H5PUserData`). Checked 2026-11
 | H5P key-value store `hvli:h5p:kv:*` | Lumi's settings and the Hub content-type cache (`RedisKeyValueStorage`) | None | n/a | Until replaced | Redis |
 | lock `hvli:h5p:lock:install-library:<library>` and `hvli:h5p:lock:install-from-directory:<library>` | A random token: one install or update of an H5P library at a time across servers (`RedisLeaseLock`, D-222) | None | n/a | Until the install ends: a 10-second lease, renewed for at most ten minutes | Redis |
 | lease `hvli:h5p:temporary-file-cleanup` | A random node ID: one server cleans temporary editor files per interval | None | n/a | About 5 minutes | Redis |
+| lease `hvli:h5p:removed-file-cleanup` | A random node ID: one server deletes the files that saves removed from their activities a day ago per hour (`H5P-004`, D-235) | None | n/a | About 1 hour | Redis |
 | counter `hvli:people-search:<userId>` | How many co-author searches the person made in the current minute, for the rate limit (D-090); a number, never the query | Staff PII (by reference) | 6(1)(e) | 60 seconds | Redis |
 | counter `hvli:copies:<userId>` | How many copies (duplicates and «Lagre som ny versjon») the author started in the current ten minutes, for the copy limit (D-092 as amended); a number, never the source | Staff PII (by reference) | 6(1)(e) | 10 minutes | Redis |
 | counter `hvli:xapi:<userId>:<contentId>` | How many xAPI statements the learner sent about the activity in the current minute, for `LTI-011`'s limit of 120 (D-115); a number, never a statement | Pseudonymous (by reference) | 6(1)(e) | 60 seconds | Redis |

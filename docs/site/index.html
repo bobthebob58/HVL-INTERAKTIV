@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>27 <span class="sub">27 of 27 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>28 <span class="sub">28 of 28 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -319,7 +319,9 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
 <tr>
-<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed)</td></tr>
+<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
+<tr>
+<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1501,11 +1503,20 @@ lock ensures only one node runs it.
   upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
   still be there; `temporaryfilecleanupjob` deletes every upload twelve hours after it was uploaded. a file pasted into
   the activity it was copied from keeps its name, and the pieces share it until none of them names it (lumi, from
-  11.0.29). a save still deletes a stored file that the new version of the activity no longer names. tests:
+  11.0.29). tests:
   `apps/server/test/http/pasteinsameactivity.int.test.ts`,
   `apps/server/test/http/uploadsharedbyactivities.int.test.ts`,
   `apps/server/test/h5p/pastethensavetwice.browser.int.test.ts`,
-  `apps/server/test/h5p/uploadpastedinotherform.browser.int.test.ts`.">
+  `apps/server/test/h5p/uploadpastedinotherform.browser.int.test.ts`.
+- **amended (d-235):** a stored file that the new version of the activity no longer names is marked in the transaction
+  that writes the parameters (`h5pcontentfile.removedat`), and not deleted by the save. learners, package downloads
+  and copies do not get a marked file; an editor's save, «lagre som ny versjon» and the editor's own file address do,
+  for 24 hours. a save that names it has it again, by the file's own name until it is deleted; a path
+  `../&lt;activity&gt;/&lt;file&gt;` into the saved activity itself is written as the file's own name first, so the file is used
+  and not copied. `removedfilecleanupjob` deletes it 25 hours after the removal, under the activity's write lock, and
+  a save deletes the oldest when an activity has more than 1 000 removed files or 200 mb of them. no file the stored
+  version names is deleted. tests: the files the headers of `ownfilenames.ts`, `storage/filemarks.ts`,
+  `storage/removedfiles.ts` and `storage/removedfiledeletion.ts` name.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1560,11 +1571,20 @@ files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/
 upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
 still be there; <code>TemporaryFileCleanupJob</code> deletes every upload twelve hours after it was uploaded. A file pasted into
 the activity it was copied from keeps its name, and the pieces share it until none of them names it (Lumi, from
-11.0.29). A save still deletes a stored file that the new version of the activity no longer names. Tests:
+11.0.29). Tests:
 <code>apps/server/test/http/pasteInSameActivity.int.test.ts</code>,
 <code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code>,
 <code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code>,
 <code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-235):</strong> a stored file that the new version of the activity no longer names is marked in the transaction
+that writes the parameters (<code>H5PContentFile.removedAt</code>), and not deleted by the save. Learners, package downloads
+and copies do not get a marked file; an editor&#39;s save, «Lagre som ny versjon» and the editor&#39;s own file address do,
+for 24 hours. A save that names it has it again, by the file&#39;s own name until it is deleted; a path
+<code>../&lt;activity&gt;/&lt;file&gt;</code> into the saved activity itself is written as the file&#39;s own name first, so the file is used
+and not copied. <code>RemovedFileCleanupJob</code> deletes it 25 hours after the removal, under the activity&#39;s write lock, and
+a save deletes the oldest when an activity has more than 1 000 removed files or 200 MB of them. No file the stored
+version names is deleted. Tests: the files the headers of <code>ownFileNames.ts</code>, <code>storage/fileMarks.ts</code>,
+<code>storage/removedFiles.ts</code> and <code>storage/removedFileDeletion.ts</code> name.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -5518,7 +5538,9 @@ patch only.</p>
   HvlH5pUser.ts                the actor with its account and state views (D-036); its `urlToken` (S3)  H5P-006 (S2), H5P-007
   hubCheck.ts / hubCheckCli.ts `npm run hub:check`: registration and Hub versions     H5P-001 (S2, D-041)
   offlineContentTypeCache.ts   keeps the content-type cache offline; no Hub calls    H5P-011 (S2, D-041)
-  contentFileCleanup.ts        deletes files an author removed, as that author       H5P-006 (S2, D-036)
+  ownFileNames.ts              uses a pasted file of the same activity, no copy     H5P-006 (D-235)
+  storage/fileMarks.ts         marks files the written parameters no longer name     H5P-006 (D-235)
+  storage/removedFileDeletion.ts  deletes marked files, never one the activity names  H5P-004 (D-235)
   contentIds.ts                the content-ID (UUID) check shared by storage and permissions  H5P-006 (S2)
   lumiInternals.ts             the Lumi classes its package does not export          SEC-001, SEC-008 (S2)
   HvlTop10ContentTypeFilter.ts restricts the authoring list to the ten types         H5P-002
@@ -5577,6 +5599,7 @@ patch only.</p>
     RedisKeyValueStorage.ts        IKeyValueStorage for ContentTypeCache &amp; settings
     RedisLeaseLock.ts              ILockProvider: the lock around a library install   H5P-004 (D-222)
   jobs/TemporaryFileCleanupJob.ts  runs every 5 min, once per interval cluster-wide  H5P-004
+  jobs/RemovedFileCleanupJob.ts    runs every hour, once per interval cluster-wide   H5P-004 (D-235)
 apps/server/src/security/
   zipEntryGuard.ts             rejects unsafe or oversize package archives before extraction  SEC-005
   FileTypeSniffer.ts + sniff/  compares magic bytes with the extension; refuses SVG  SEC-001, SEC-002
@@ -5763,11 +5786,20 @@ files the header of <code>wholeSave.ts</code> names, and <code>apps/server/test/
 upload at every save, and a piece copied from it can carry that address into another activity, so the upload must
 still be there; <code>TemporaryFileCleanupJob</code> deletes every upload twelve hours after it was uploaded. A file pasted into
 the activity it was copied from keeps its name, and the pieces share it until none of them names it (Lumi, from
-11.0.29). A save still deletes a stored file that the new version of the activity no longer names. Tests:
+11.0.29). Tests:
 <code>apps/server/test/http/pasteInSameActivity.int.test.ts</code>,
 <code>apps/server/test/http/uploadSharedByActivities.int.test.ts</code>,
 <code>apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts</code>,
 <code>apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-235):</strong> a stored file that the new version of the activity no longer names is marked in the transaction
+that writes the parameters (<code>H5PContentFile.removedAt</code>), and not deleted by the save. Learners, package downloads
+and copies do not get a marked file; an editor&#39;s save, «Lagre som ny versjon» and the editor&#39;s own file address do,
+for 24 hours. A save that names it has it again, by the file&#39;s own name until it is deleted; a path
+<code>../&lt;activity&gt;/&lt;file&gt;</code> into the saved activity itself is written as the file&#39;s own name first, so the file is used
+and not copied. <code>RemovedFileCleanupJob</code> deletes it 25 hours after the removal, under the activity&#39;s write lock, and
+a save deletes the oldest when an activity has more than 1 000 removed files or 200 MB of them. No file the stored
+version names is deleted. Tests: the files the headers of <code>ownFileNames.ts</code>, <code>storage/fileMarks.ts</code>,
+<code>storage/removedFiles.ts</code> and <code>storage/removedFileDeletion.ts</code> name.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -6088,7 +6120,7 @@ unchanged. Tests: <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code
 </thead><tbody><tr>
 <td><code>H5PContent</code></td><td><code>id</code>, <code>mainLibrary</code>, <code>title</code>, <code>params (jsonb)</code>, <code>metadata (jsonb)</code>, <code>status (draft/published)</code>, <code>visibility</code>, <code>ownerUserId</code>, <code>version</code>, <code>sourceContentId?</code>, timestamps</td><td>Author ID only</td></tr>
 <tr>
-<td><code>H5PContentFile</code></td><td><code>contentId</code>, <code>filename</code>, <code>s3Key</code>, <code>size</code>, <code>sha256</code></td><td>No</td></tr>
+<td><code>H5PContentFile</code></td><td><code>contentId</code>, <code>filename</code>, <code>s3Key</code>, <code>size</code>, <code>sha256</code>, <code>removedAt?</code> (when a save removed the file; D-235)</td><td>No</td></tr>
 <tr>
 <td><code>ContentCollaborator</code></td><td><code>contentId</code>, <code>userId</code>, <code>role (coauthor)</code></td><td>Author ID</td></tr>
 <tr>
@@ -8748,13 +8780,15 @@ whose source and source author are both deleted shows no «Kopi av …» sign an
 <strong>Deling</strong> tab a student-author owner still sees the people search, because the web app knows roles but not that
 fact, and gets the server&#39;s explanation (<code>hvl:sharing-not-allowed</code>) when searching (D-092). When HVL
 installs a newer minor version of a content type, the first save of each older activity counts as structural,
-because H5P&#39;s editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A save
-deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
-the file afterwards loses it, and the author is not told: for example when a piece with a
-stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
-from another activity, its picture is removed there, and the open form is saved again (D-233). In a branching
-question, H5P&#39;s editor keeps a removal that the author cancelled: choosing another next step for that alternative and
-confirming that the old piece may go deletes the alternative too (D-234).</li>
+because H5P&#39;s editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A file
+that a save removes is kept for forms that are still open. A pasted piece, in the activity itself or in another,
+can use it for 24 hours. A form that names it by its own name can use it until the hourly clean-up deletes it, 25
+to 26 hours after the removal. A form that names it as an upload finds it only while the upload is there, twelve
+hours, which can be too short for a form opened from Canvas. An activity with more than 1 000 removed files or 200
+MB of them loses the oldest at once. A form or a copied piece used later loses the file, and the author is not
+told; and when an open form that still names a removed file is saved, the file is back without a message (D-235).
+In a branching question, H5P&#39;s editor keeps a removal that the author cancelled: choosing another next step for
+that alternative and confirming that the old piece may go deletes the alternative too (D-234).</li>
 <li><strong>Some of H5P&#39;s own texts are still English in Nynorsk and Bokmål</strong> (D-111). HVL&#39;s language overlay translates
 the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
 MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar&#39;s toolbar; its texts are drafts
@@ -22009,7 +22043,10 @@ the next save and weighed nothing. When the upload is gone, the stored copy is c
 names the file afterwards still loses it: the third way for a file that was stored when the form was opened, and the
 fourth, are examples. A piece whose upload is more than twelve hours old when it is first saved in another activity
 loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
-for one activity&#39;s files and the time a removed file is kept. It is left for a step of its own.</li>
+for one activity&#39;s files and the time a removed file is kept. It is left for a step of its own.<ul>
+<li><em>Amended by D-235:</em> a removed file is kept for a day, and a save that still uses it keeps it.</li>
+</ul>
+</li>
 <li><strong>What stays refused.</strong> Lumi now also reads a paste of a paste, <code>../&lt;activity&gt;/../&lt;activity&gt;/&lt;file&gt;</code>, and copies from
 the innermost activity. This service refuses such a path as before (400 <code>hvl:unsafe-file-name</code>, D-092): the right to
 copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
@@ -22107,6 +22144,137 @@ drawn again, so a removal or a move in between clears it. The draft to H5P descr
 <code>apps/server/test/h5p/editorListRows.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts</code> (H5P&#39;s real editor).</li>
 </ul>
+<h3 id="decisions--d-235--step-110c-a-file-that-a-save-removes-is-kept-for-a-day-and-a-save-that-still-uses-it-keeps-it-h5p-004-h5p-006-prod-007-prod-013-sec-004-sec-005-data-001-data-005" tabindex="-1">D-235 · Step 110c: a file that a save removes is kept for a day, and a save that still uses it keeps it (H5P-004, H5P-006, PROD-007, PROD-013, SEC-004, SEC-005, DATA-001, DATA-005)</h3>
+<ul>
+<li><strong>Context:</strong> a save deleted at once each stored file that the new version of the activity no longer names. An open
+form, or a piece copied from one, can still name such a file, and its next save then stores an activity without the
+picture, video, sound or subtitle file, and says «Lagra.». D-233 ended this for a file pasted into its own activity
+and for a fresh upload, and left four cases: a piece cut and pasted across a save; a piece pasted from another
+activity whose author then removes the file; one activity open in two forms; and «Lagre som ny versjon» (&quot;Save as a
+new version&quot;) from a form that still shows a removed file.<ul>
+<li><em>Files that were never deleted.</em> The files to delete were found by reading the version before with the fields of the
+new version&#39;s content type. After an author changed the content type, no file was found: the old files stayed with
+the activity, counted against its limit, went into its package and could still be read by whoever had the address. A
+file left by a write that the database did not answer stayed in the same way.</li>
+</ul>
+</li>
+<li><strong>Decision — marked, not deleted (H5P-004).</strong> A stored file has a time of removal (<code>H5PContentFile.removedAt</code>), empty
+for a file in use. The transaction that writes the activity&#39;s parameters marks every file they do not name and takes
+the mark from every file they do name (<code>apps/server/src/h5p/storage/fileMarks.ts</code>, called by <code>contentUpdate.ts</code>). It
+reads the new parameters only, not the version before, so the files of a content type the author has changed away from
+and those of a write that never happened are marked too. A save that fails changes no mark, and a file that is marked
+already keeps its time. The write waits up to 30 seconds for a free connection, and is given up when it has not ended
+30 seconds after its start, a wait for the activity&#39;s row included, because Prisma&#39;s own limits of 2 and 5 seconds
+would refuse a save that only had to wait. Prisma does not stop a statement that waits: when something holds the row
+for longer, the author&#39;s error comes when the row is free. A file is named when a text in the parameters is exactly
+the file&#39;s name; the marking, the limit below and the clean-up job all ask that one question
+(<code>apps/server/src/h5p/storage/filesNamedIn.ts</code>). A save itself deletes no stored file that is in use, and Lumi&#39;s own
+request to do so is left out (<code>wholeSave.ts</code>).<ul>
+<li><em>A write that fails.</em> When it ends before its commit, because no connection was free, the time was up or a statement
+failed, nothing of it is stored, and the save takes the files it had copied away again. Prisma sends the commit only
+when all statements are done, so <code>contentUpdate.ts</code> knows this without reading the error. The same holds when Lumi&#39;s
+look-up of the person&#39;s rights, just before the write, fails: the storage was not asked to write (<code>wholeSave.ts</code>
+notes when it is). Only when the commit itself fails is it open what the database did; the copied files then stay,
+because the stored version may name them.</li>
+</ul>
+</li>
+<li><strong>Decision — a file of the activity itself is used, not copied (H5P-006).</strong> H5P&#39;s copy and paste names a file
+<code>../&lt;activity&gt;/&lt;file&gt;</code>, also inside one activity, and the open form sends that path at every save. Lumi uses the
+stored file only when the version before names it. For a file an earlier save removed it made a new copy each time,
+each copy was a removed file after the next save, and past the limit below the oldest removed file went first: the
+file itself, the only one the form names (with a film of 49 MB at the seventh save, the save of the cut being the
+first, and the answer was «Lagra.»). So a save first writes such a path as the file&#39;s own name, as Lumi does when it
+uses the file (<code>apps/server/src/h5p/ownFileNames.ts</code>), when the activity has the file in use or removed it in the last
+24 hours. It does so after the check of the paths (<code>savedFilePathGuard.ts</code>) and before the limit and the question
+about the learners&#39; progress. So the limit counts the file once, and a film pasted inside its own activity is no
+longer taken for another film, which asked the author to reset the learners&#39; progress at each save. An upload
+(<code>#tmp</code>), a file of another activity and a new activity, so also «Lagre som ny versjon», are left as they are.</li>
+<li><strong>Decision — a marked file is gone, unless asked for (SEC-004).</strong> Learners, the package download, the copy of an
+activity, the listings and the count for the limit do not see it. The storage hides it from everyone by default
+(<code>storage/removedFiles.ts</code>, <code>storage/storedFileRows.ts</code>). Three places ask for it: an editor&#39;s save, «Lagre som ny
+versjon», and the editor&#39;s own file address, which is given out after the check that the person may edit the activity.<ul>
+<li><em>A piece from another activity.</em> A save also reads the files that a pasted piece names in another activity, and
+there it asks what it always asks: may this person copy that activity? So any colleague who may copy it, for example
+from the content bank, and saw the file&#39;s path before the removal can store the file in an activity of their own for
+24 hours, without a right to edit the activity it was removed from. The path is seen by who copies a piece, and also
+by who only opens the activity, because the page asks for the file by its name. One who may not copy the activity is
+refused (403). To show such a file only to those who may edit its activity would bring back the fault above for
+everyone else: a colleague&#39;s open form with a pasted piece would lose the picture when its author removes it.</li>
+<li><em>An editor&#39;s file address</em> that was made before a co-author was taken off the activity opens its removed files too,
+as it opens those in use, until the address ends (12 to 13 hours).</li>
+</ul>
+</li>
+<li><strong>Decision — how long.</strong> It is shown and copied for 24 hours: an editor opened from Canvas can save for 24 hours after
+its launch and one opened in the portal for 12, so no form that was open at the removal can save later. One hour after
+that it may be deleted, which gives a copy that has begun the time to end. The job
+(<code>apps/server/src/h5p/jobs/RemovedFileCleanupJob.ts</code>) runs every hour, on one server, and takes each activity&#39;s write
+lock. An activity that fails or is busy does not stop the others, and is tried again an hour later. Being busy is
+counted and is no error; a run writes one error line for each kind of failure, not one for each activity. When the
+server stops, the run ends after the activity it is at (<code>apps/server/src/jobs/LeasedIntervalJob.ts</code> tells it).</li>
+<li><strong>Decision — the edge.</strong> The mark goes from every file the new parameters name, also when its 24 hours have passed and
+the job has not come yet: the stored version then names a whole file. So a form that names a file of its own activity
+by its own name can have it back until it is deleted, 25 to 26 hours after the removal. The one exception is a file
+whose deletion has begun. Just before its bytes go, its time of removal is set to 1 January 1970; no save sees it.
+Only an upload stored again under the same name makes it a file again, once the new bytes are there. A file that a
+form names as a pasted one, in this activity or in another, is looked for first, so after 24 hours it is not found and
+the piece loses its file.</li>
+<li><strong>Decision — a limit (SEC-005).</strong> An activity keeps at most as many removed files as it may have in use, 1 000 files
+and 200 MB (D-139); beyond that a save deletes the oldest ones at once, never one the activity names. The save and the
+job use the same deletion (<code>storage/removedFileDeletion.ts</code>), so a save also deletes the activity&#39;s files whose 25
+hours are over. The save is stored before that, and stays stored when the deletion fails. A removed file that a save
+uses again counts again, and a save that would pass the limit with it is refused and changes nothing.</li>
+<li><strong>What stays.</strong> A form or a copied piece that is used more than 24 hours after the removal can lose the file without a
+message; so can a form opened from Canvas whose upload is more than twelve hours old, and one that names a file the
+limit has deleted. For example: an author removes a picture and later films of 200 MB together; the picture is then
+past the limit and is deleted at once, and an older form that still shows it is saved without it. Where the form names a file that is
+gone as an upload or as a pasted file, the piece is stored with an empty place. Where it names the file by its own
+name, the stored version goes on naming it, and learners meet a broken picture. The same can happen without the author
+removing another file: a form with a piece pasted from another activity stores a new copy at each save, and the copy
+before is a removed file, so a few saves with a large film pass the limit too. What is then lost is the saving
+activity&#39;s other removed files, which an older form of it may still name; the film itself is not, because the form
+names it in the other activity. When the commit of a save&#39;s last write fails, the files the save copied stay in
+use, unnamed, and count against the limit until the next stored save of the activity marks them; so do those that
+could not be taken away after another failed write. A file whose name Lumi&#39;s paste cannot read (a space, æøå) is
+refused with a message when it is pasted, inside its own activity too. A removed file is used again, without a
+message, when another open form that names it is saved. A text in the activity that happens to equal a file&#39;s name
+keeps that file.</li>
+<li><strong>Consequences:</strong> one nullable column and one index (<code>20261229120000_removed_content_files</code>); no row changes, and the
+files that earlier saves left behind are marked at the next save of their activity. All servers change version
+together: a server of the version before does not know the mark, so it gives a marked file to learners and counts it.
+A mark it leaves on a file its save names is taken away by the job, which deletes nothing the stored version names,
+with one rare exception: when a deletion has begun and stopped halfway, and the older server then stores the same
+upload again, the row still says that its deletion has begun, and the next run deletes the file. Before the service
+goes back to that version, three SQL statements list the removed files, delete their rows and take the last marks
+away, and the listed files are then deleted from the bucket by hand (<code>docs/ops/runbook.md</code>); one that is missed stays
+there until its activity is deleted. A restore leaves removed files out when it counts files without bytes
+(<code>tools/ops/postgresDump.mjs</code>), because the job may delete one while a backup runs. A removed picture is in about one
+more nightly backup.</li>
+<li><strong>Tests:</strong> <code>test/h5p/storage/filesNamedIn.test.ts</code>, <code>removedFileVisibility.int.test.ts</code>,
+<code>removedFileLimit.int.test.ts</code> and <code>removedFileOrders.int.test.ts</code> (random orders of use from a fixed list of seeds,
+with a small limit; its header says exactly when a form may lose a file);
+<code>test/h5p/jobs/removedFileCleanup.int.test.ts</code> and <code>removedFileCleanupRun.int.test.ts</code>;
+<code>test/h5p/ownFileNames.test.ts</code>; <code>test/http/removedFileKept.int.test.ts</code>, <code>removedFilePastedBack.int.test.ts</code> (one
+form saved many times, with a small limit), <code>removedFileOtherActivity.int.test.ts</code> (who may copy a removed file),
+<code>removedFileFailedSave.int.test.ts</code>, <code>saveWaitsForDatabase.int.test.ts</code> (waits that end well, and the end of the
+write&#39;s limits) and <code>saveLostAnswer.int.test.ts</code> (the answer to the commit is lost; the look-up of the rights before the
+write fails); <code>test/learningDesign/safeEditing/pastedVideo.int.test.ts</code>;
+<code>test/learningDesign/collaboration/copyOfRemovedFile.int.test.ts</code>; and with real clicks
+<code>test/h5p/removedPictureKept.browser.int.test.ts</code> (all in <code>apps/server</code>); and
+<code>tools/ops/test/backupRestoreChecks.test.mjs</code>.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Leaving a save&#39;s own copies out of the limit.</em> An activity could then gather any amount, a copy at each save.</li>
+<li><em>Twelve hours, as for uploads.</em> It does not cover a form opened from Canvas.</li>
+<li><em>No mark, only a job that compares files with activities.</em> Learners could go on reading a removed file until the job
+has run.</li>
+<li><em>A second table for removed files.</em> An older server would not see them, which makes the way back simpler. But a file
+that is uploaded again shares its bytes with the removed one, and a failed save would need care in two tables.</li>
+<li><em>Refusing a save from a form that is out of date.</em> It does not help a copied piece, and it is a new question to the
+author.</li>
+<li><em>Marking inside each step of the save, by an async context.</em> The write of the parameters knows all it needs, and one
+place is easier to check.</li>
+</ul>
+</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22172,7 +22340,9 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>LU</td><td>Lumi&#39;s packages moved from version 10.0.4 to 11.0.23 (step 110), and the service&#39;s code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi&#39;s new check of a file&#39;s first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save</td><td>01 <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a>, <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-002"><code>SEC-002</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>, <a class="req-ref" href="#r-SEC-007"><code>SEC-007</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>, <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a></td><td>✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each)</td></tr>
 <tr>
-<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed)</td></tr>
+<td>LR</td><td>In H5P&#39;s editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102)</td></tr>
+<tr>
+<td>KF</td><td>A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity&#39;s content type; those files were never deleted before</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-004"><code>SEC-004</code></a>, <a class="req-ref" href="#r-SEC-005"><code>SEC-005</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a>; 05 <a class="req-ref" href="#r-DATA-001"><code>DATA-001</code></a>, <a class="req-ref" href="#r-DATA-005"><code>DATA-005</code></a></td><td>✅ Done (2026-12-30; D-235; the full gate passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22435,7 +22605,17 @@ step would give that file&#39;s git tests a longer limit.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 110b (D-234; the targeted check):</strong> when an author removed a row of a list in H5P&#39;s editor, the rows below it
+<li><strong>Step 110c (D-235; the full gate):</strong> a save deleted a picture, video, sound or subtitle file as soon as the new version
+of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
+without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
+author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.<ul>
+<li><em>What stays</em> (D-235): a form or a copied piece used after the file is deleted loses it, and the author is not told;
+a removed file comes back without a message when an open form that names it is saved.</li>
+<li><em>Candidate for the owner, a step of its own:</em> tell the author when a save finds that a file is gone, with the name of
+the piece it belonged to.</li>
+</ul>
+</li>
+<li><strong>Step 110b (D-234; merged as #102, the targeted check):</strong> when an author removed a row of a list in H5P&#39;s editor, the rows below it
 left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
 In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
 theme repair both, and a third fault with the same root.<ul>
@@ -22451,11 +22631,7 @@ could find that a file it named had been deleted: the author read «Lagra.», an
 file was gone. Lumi&#39;s two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
 name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
 uploaded. The owner chose not to wait until the release is seven days old.<ul>
-<li><em>What stays</em> (D-233): a save still deletes a stored file that the new version no longer names, and a form or a copied
-piece that names it afterwards loses it. Examples are a piece whose file was stored when the form was opened, cut and
-pasted across a save, and a piece pasted from another activity when the file is removed there.</li>
-<li><em>Candidate for the owner, a step of its own:</em> a file that a stored version no longer names is kept for a while. It
-touches the download, the limit for one activity&#39;s files and the time a removed file is kept.</li>
+<li><em>What it left:</em> a save still deleted a stored file that the new version no longer named. Step 110c ended that.</li>
 </ul>
 </li>
 <li><strong>Step 110 (D-232; #98, the full gate):</strong> <code>@lumieducation/h5p-server</code> and
@@ -33590,6 +33766,109 @@ $ npx vitest run --project server &lt;the two new browser tests, three ways&gt;
                                                      2 files passed; 10 tests passed, each time
 $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
 $ npm run a11y:report                                the report is up to date</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 110c (D-235; H5P-004, H5P-006, PROD-007, PROD-013, SEC-004, SEC-005, DATA-001, DATA-005): a file
+that a save removes is kept for a day, and a save that still uses it keeps it.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #102 (step 110b):</strong> all required checks passed on <code>2c95799</code> on the first try: «Session gate» in
+CI run 52643866844, the image build and app-stack smoke test in Docker run 52643866863, and CodeQL. The owner merged
+it, and all checks passed on <code>main</code> too (<code>95c1938</code>; CI run 52648714983, Docker run 52648714971).</li>
+<li><strong>The faults.</strong><ul>
+<li><em>A lost picture.</em> A save deleted each stored file that the new version of the activity no longer named. An open form,
+or a piece copied from one, could still name it, and its next save then stored an activity without the picture,
+video, sound or subtitle file, and said «Lagra.». Four ways led to it: a piece cut and pasted across a save; a piece
+pasted from another activity whose author then removes the file; one activity open in two forms; «Lagre som ny
+versjon» from a form that still shows a removed file.</li>
+<li><em>Files that were never deleted.</em> After an author changed an activity&#39;s content type, the files of the old type stayed
+with the activity for good. Learners did not see them, but whoever had the address could still open them.</li>
+</ul>
+</li>
+<li><strong>What changed.</strong> The database transaction that writes the activity also marks every file it does not name with the
+time, and takes the mark from every file it names. A marked file is gone for learners, downloads and copies at once. A
+save, «Lagre som ny versjon» and the editor&#39;s own file address still find it for 24 hours. An hourly job deletes it
+25 hours after the removal. An activity keeps at most as many removed files as it may have in use: 200 MB and 1 000
+files. One new column and one index in the database; no row changes.</li>
+<li><strong>What stays</strong> (D-235). A form or a copied piece used later than that loses the file, and the author is not told. A
+removed file comes back, also without a message, when an open form that names it is saved; the runbook (§5) says what
+to do when a picture must go for good. For those 24 hours a colleague who may copy the activity, and saw the file&#39;s
+path before the removal, can store the file in an activity of their own.</li>
+<li><strong>Tests first.</strong> Each way to lose a file was shown to fail on the code before: the four ways and the changed content
+type through the service&#39;s routes, and three of them with clicks in H5P&#39;s real editor, one with two authors. Tests
+that said «the file is deleted at the save» now hold the new rule. A test of random orders of saving, pasting and
+removing, with a small limit, says exactly when a form may lose a file.<ul>
+<li><em>Parts taken away or bent in turn</em> (the builder&#39;s 12 changes to a copy, and a checker&#39;s 13 after the corrections): each
+makes a test fail. Two of the checker&#39;s did not at first, and the tests were made stricter.</li>
+</ul>
+</li>
+<li><strong>Reviews.</strong> An independent checker of the build, then a code review and a security review, a checker of the
+corrections, and an independent second reader of the code and the papers.<ul>
+<li><em>Found by the code review and repaired:</em> a piece cut and pasted in its own activity got a new copy of its file at
+every save. With a film of 49 MB the limit for removed files was passed after a few saves, and the oldest file went,
+the only one the open form named. Now the file itself is used, and no copy is made (<code>ownFileNames.ts</code>).</li>
+<li><em>Also repaired:</em> a save that fails before the database has stored anything takes away the files it had copied, also
+when the look-up of the person&#39;s rights fails just before the write.</li>
+<li><em>Security:</em> no finding of high or medium weight. The papers now say plainly which colleagues can still store a
+removed file.</li>
+<li><em>The second readers</em> (code, security and papers) found no fault in the code. An example in D-235 could not happen and
+was replaced. In the runbook, the way back now also lists the files to delete from the bucket; the steps for a
+picture that must go for good now begin with noting its name and hash; and the restore says what to do with a
+backup from an older version. The runbook&#39;s SQL was tried on a scratch database.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> <code>removedPictureKept.browser.int.test.ts</code> (three tests), and the two that
+click the same way, <code>uploadPastedInOtherForm.browser.int.test.ts</code> and <code>pasteThenSaveTwice.browser.int.test.ts</code>: all
+five tests passed as written, with every answer 1.5 s late, and with eight busy processes beside them. The three new
+tests failed on the code before.</li>
+<li><strong>Documents.</strong> D-235; amendments in spec 01 (H5P-004, the file list and the table of stored data) and to D-233; the data
+inventory, the DPIA input (O14, §8 and R31), the comparison with H5P (rows 16 and 18), the threat model (T-32, T-33),
+the architecture and test-environment pages; known limitation 21 in the Evaluator Guide; the runbook (going to and
+from this version, a backup from an older version, the job&#39;s log lines, a picture that must go for good); the page on
+data-subject requests; the hand-off index and <code>lumi-path.md</code>.</li>
+<li><strong>The check: the full gate, with the whole server suite, the whole end-to-end suite and the whole accessibility suite
+on this machine,</strong> because the storage of every file is touched. GitHub runs all of it again, with the Docker smoke
+test and a real virus scanner.<ul>
+<li>GitHub&#39;s first run (52666867370, on <code>cd035cb</code>) failed at <code>npm run docs:api</code>: three generated database types stood in
+the signatures of the new functions without being documented. The command had failed here too, and its exit code was
+not read. Two of the types are now on the list in <code>apps/server/typedoc.json</code>, as the others are, and <code>markFiles</code>
+asks for the project&#39;s own <code>Database</code> type. Only types changed; the code that runs is the same.</li>
+</ul>
+</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 119, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0 (22 models, 184 fields)
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0 (at first 4: see above)
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3819 tests passed (one failed first: the spec
+                                                     website was rebuilt after it)
+$ npx vitest run --project server &lt;all but the browser tests and the smoke test&gt;
+                                                     724 files passed; 28211 tests passed (25 minutes); the six that
+                                                     need a virus scanner skipped
+$ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                     1 file passed; 4 tests passed
+$ npx vitest run --project server &lt;the browser tests&gt;
+                                                     83 files passed; 345 tests passed (27 minutes)
+$ npm run test:e2e                                   35 files passed; 52 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+$ npm run a11y:report                                the report is up to date</code></pre>
+<p>GitHub&#39;s code scanner (CodeQL, the suite GitHub uses) was run on the step&#39;s files: nothing new.</p>
 </li>
 </ul>
 

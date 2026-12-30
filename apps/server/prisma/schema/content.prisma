@@ -74,10 +74,15 @@ model H5PContentFile {
   size      Int
   sha256    String
   createdAt DateTime @default(now())
+  /// When a save dropped the file from the activity; null while the activity has it. An open form may still name such a
+  /// file for 24 hours; then the clean-up job deletes it.
+  removedAt DateTime?
 
   content H5PContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@unique([contentId, filename])
+  // WHY: the clean-up job finds the files whose time is over.
+  @@index([removedAt])
 }
 
 /// A staff user who may edit an activity they do not own.

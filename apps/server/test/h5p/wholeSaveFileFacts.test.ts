@@ -28,7 +28,8 @@ function editorWhoseFactsFail(error: Error) {
     deleteContentFile: nothing,
   };
   const uploads = { fileExists: nothing, getFileStream: nothing, deleteFile: nothing };
-  const editor = { contentManager, temporaryFileManager: uploads, contentStorage: { deleteFile: nothing } };
+  const contentStorage = { addContent: nothing, deleteFile: nothing };
+  const editor = { contentManager, temporaryFileManager: uploads, contentStorage };
   useWholeSaves(editor as unknown as Editor);
   return { content: (editor as unknown as Editor).contentManager, write };
 }

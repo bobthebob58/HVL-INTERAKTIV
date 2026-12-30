@@ -12106,6 +12106,7 @@ loading of one spec per session are kept.
   fourth, are examples. A piece whose upload is more than twelve hours old when it is first saved in another activity
   loses its file too. Ending this means that a removed file is kept for a while, which touches the download, the limit
   for one activity's files and the time a removed file is kept. It is left for a step of its own.
+  - *Amended by D-235:* a removed file is kept for a day, and a save that still uses it keeps it.
 - **What stays refused.** Lumi now also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from
   the innermost activity. This service refuses such a path as before (400 `hvl:unsafe-file-name`, D-092): the right to
   copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
@@ -12191,3 +12192,125 @@ loading of one spec per session are kept.
   `packages/hvl-h5p-theme/test/editorBranchingChoices.test.ts`,
   `apps/server/test/h5p/editorListRows.browser.int.test.ts` and
   `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts` (H5P's real editor).
+
+### D-235 · Step 110c: a file that a save removes is kept for a day, and a save that still uses it keeps it (H5P-004, H5P-006, PROD-007, PROD-013, SEC-004, SEC-005, DATA-001, DATA-005)
+- **Context:** a save deleted at once each stored file that the new version of the activity no longer names. An open
+  form, or a piece copied from one, can still name such a file, and its next save then stores an activity without the
+  picture, video, sound or subtitle file, and says «Lagra.». D-233 ended this for a file pasted into its own activity
+  and for a fresh upload, and left four cases: a piece cut and pasted across a save; a piece pasted from another
+  activity whose author then removes the file; one activity open in two forms; and «Lagre som ny versjon» ("Save as a
+  new version") from a form that still shows a removed file.
+  - *Files that were never deleted.* The files to delete were found by reading the version before with the fields of the
+    new version's content type. After an author changed the content type, no file was found: the old files stayed with
+    the activity, counted against its limit, went into its package and could still be read by whoever had the address. A
+    file left by a write that the database did not answer stayed in the same way.
+- **Decision — marked, not deleted (H5P-004).** A stored file has a time of removal (`H5PContentFile.removedAt`), empty
+  for a file in use. The transaction that writes the activity's parameters marks every file they do not name and takes
+  the mark from every file they do name (`apps/server/src/h5p/storage/fileMarks.ts`, called by `contentUpdate.ts`). It
+  reads the new parameters only, not the version before, so the files of a content type the author has changed away from
+  and those of a write that never happened are marked too. A save that fails changes no mark, and a file that is marked
+  already keeps its time. The write waits up to 30 seconds for a free connection, and is given up when it has not ended
+  30 seconds after its start, a wait for the activity's row included, because Prisma's own limits of 2 and 5 seconds
+  would refuse a save that only had to wait. Prisma does not stop a statement that waits: when something holds the row
+  for longer, the author's error comes when the row is free. A file is named when a text in the parameters is exactly
+  the file's name; the marking, the limit below and the clean-up job all ask that one question
+  (`apps/server/src/h5p/storage/filesNamedIn.ts`). A save itself deletes no stored file that is in use, and Lumi's own
+  request to do so is left out (`wholeSave.ts`).
+  - *A write that fails.* When it ends before its commit, because no connection was free, the time was up or a statement
+    failed, nothing of it is stored, and the save takes the files it had copied away again. Prisma sends the commit only
+    when all statements are done, so `contentUpdate.ts` knows this without reading the error. The same holds when Lumi's
+    look-up of the person's rights, just before the write, fails: the storage was not asked to write (`wholeSave.ts`
+    notes when it is). Only when the commit itself fails is it open what the database did; the copied files then stay,
+    because the stored version may name them.
+- **Decision — a file of the activity itself is used, not copied (H5P-006).** H5P's copy and paste names a file
+  `../<activity>/<file>`, also inside one activity, and the open form sends that path at every save. Lumi uses the
+  stored file only when the version before names it. For a file an earlier save removed it made a new copy each time,
+  each copy was a removed file after the next save, and past the limit below the oldest removed file went first: the
+  file itself, the only one the form names (with a film of 49 MB at the seventh save, the save of the cut being the
+  first, and the answer was «Lagra.»). So a save first writes such a path as the file's own name, as Lumi does when it
+  uses the file (`apps/server/src/h5p/ownFileNames.ts`), when the activity has the file in use or removed it in the last
+  24 hours. It does so after the check of the paths (`savedFilePathGuard.ts`) and before the limit and the question
+  about the learners' progress. So the limit counts the file once, and a film pasted inside its own activity is no
+  longer taken for another film, which asked the author to reset the learners' progress at each save. An upload
+  (`#tmp`), a file of another activity and a new activity, so also «Lagre som ny versjon», are left as they are.
+- **Decision — a marked file is gone, unless asked for (SEC-004).** Learners, the package download, the copy of an
+  activity, the listings and the count for the limit do not see it. The storage hides it from everyone by default
+  (`storage/removedFiles.ts`, `storage/storedFileRows.ts`). Three places ask for it: an editor's save, «Lagre som ny
+  versjon», and the editor's own file address, which is given out after the check that the person may edit the activity.
+  - *A piece from another activity.* A save also reads the files that a pasted piece names in another activity, and
+    there it asks what it always asks: may this person copy that activity? So any colleague who may copy it, for example
+    from the content bank, and saw the file's path before the removal can store the file in an activity of their own for
+    24 hours, without a right to edit the activity it was removed from. The path is seen by who copies a piece, and also
+    by who only opens the activity, because the page asks for the file by its name. One who may not copy the activity is
+    refused (403). To show such a file only to those who may edit its activity would bring back the fault above for
+    everyone else: a colleague's open form with a pasted piece would lose the picture when its author removes it.
+  - *An editor's file address* that was made before a co-author was taken off the activity opens its removed files too,
+    as it opens those in use, until the address ends (12 to 13 hours).
+- **Decision — how long.** It is shown and copied for 24 hours: an editor opened from Canvas can save for 24 hours after
+  its launch and one opened in the portal for 12, so no form that was open at the removal can save later. One hour after
+  that it may be deleted, which gives a copy that has begun the time to end. The job
+  (`apps/server/src/h5p/jobs/RemovedFileCleanupJob.ts`) runs every hour, on one server, and takes each activity's write
+  lock. An activity that fails or is busy does not stop the others, and is tried again an hour later. Being busy is
+  counted and is no error; a run writes one error line for each kind of failure, not one for each activity. When the
+  server stops, the run ends after the activity it is at (`apps/server/src/jobs/LeasedIntervalJob.ts` tells it).
+- **Decision — the edge.** The mark goes from every file the new parameters name, also when its 24 hours have passed and
+  the job has not come yet: the stored version then names a whole file. So a form that names a file of its own activity
+  by its own name can have it back until it is deleted, 25 to 26 hours after the removal. The one exception is a file
+  whose deletion has begun. Just before its bytes go, its time of removal is set to 1 January 1970; no save sees it.
+  Only an upload stored again under the same name makes it a file again, once the new bytes are there. A file that a
+  form names as a pasted one, in this activity or in another, is looked for first, so after 24 hours it is not found and
+  the piece loses its file.
+- **Decision — a limit (SEC-005).** An activity keeps at most as many removed files as it may have in use, 1 000 files
+  and 200 MB (D-139); beyond that a save deletes the oldest ones at once, never one the activity names. The save and the
+  job use the same deletion (`storage/removedFileDeletion.ts`), so a save also deletes the activity's files whose 25
+  hours are over. The save is stored before that, and stays stored when the deletion fails. A removed file that a save
+  uses again counts again, and a save that would pass the limit with it is refused and changes nothing.
+- **What stays.** A form or a copied piece that is used more than 24 hours after the removal can lose the file without a
+  message; so can a form opened from Canvas whose upload is more than twelve hours old, and one that names a file the
+  limit has deleted. For example: an author removes a picture and later films of 200 MB together; the picture is then
+  past the limit and is deleted at once, and an older form that still shows it is saved without it. Where the form names a file that is
+  gone as an upload or as a pasted file, the piece is stored with an empty place. Where it names the file by its own
+  name, the stored version goes on naming it, and learners meet a broken picture. The same can happen without the author
+  removing another file: a form with a piece pasted from another activity stores a new copy at each save, and the copy
+  before is a removed file, so a few saves with a large film pass the limit too. What is then lost is the saving
+  activity's other removed files, which an older form of it may still name; the film itself is not, because the form
+  names it in the other activity. When the commit of a save's last write fails, the files the save copied stay in
+  use, unnamed, and count against the limit until the next stored save of the activity marks them; so do those that
+  could not be taken away after another failed write. A file whose name Lumi's paste cannot read (a space, æøå) is
+  refused with a message when it is pasted, inside its own activity too. A removed file is used again, without a
+  message, when another open form that names it is saved. A text in the activity that happens to equal a file's name
+  keeps that file.
+- **Consequences:** one nullable column and one index (`20261229120000_removed_content_files`); no row changes, and the
+  files that earlier saves left behind are marked at the next save of their activity. All servers change version
+  together: a server of the version before does not know the mark, so it gives a marked file to learners and counts it.
+  A mark it leaves on a file its save names is taken away by the job, which deletes nothing the stored version names,
+  with one rare exception: when a deletion has begun and stopped halfway, and the older server then stores the same
+  upload again, the row still says that its deletion has begun, and the next run deletes the file. Before the service
+  goes back to that version, three SQL statements list the removed files, delete their rows and take the last marks
+  away, and the listed files are then deleted from the bucket by hand (`docs/ops/runbook.md`); one that is missed stays
+  there until its activity is deleted. A restore leaves removed files out when it counts files without bytes
+  (`tools/ops/postgresDump.mjs`), because the job may delete one while a backup runs. A removed picture is in about one
+  more nightly backup.
+- **Tests:** `test/h5p/storage/filesNamedIn.test.ts`, `removedFileVisibility.int.test.ts`,
+  `removedFileLimit.int.test.ts` and `removedFileOrders.int.test.ts` (random orders of use from a fixed list of seeds,
+  with a small limit; its header says exactly when a form may lose a file);
+  `test/h5p/jobs/removedFileCleanup.int.test.ts` and `removedFileCleanupRun.int.test.ts`;
+  `test/h5p/ownFileNames.test.ts`; `test/http/removedFileKept.int.test.ts`, `removedFilePastedBack.int.test.ts` (one
+  form saved many times, with a small limit), `removedFileOtherActivity.int.test.ts` (who may copy a removed file),
+  `removedFileFailedSave.int.test.ts`, `saveWaitsForDatabase.int.test.ts` (waits that end well, and the end of the
+  write's limits) and `saveLostAnswer.int.test.ts` (the answer to the commit is lost; the look-up of the rights before the
+  write fails); `test/learningDesign/safeEditing/pastedVideo.int.test.ts`;
+  `test/learningDesign/collaboration/copyOfRemovedFile.int.test.ts`; and with real clicks
+  `test/h5p/removedPictureKept.browser.int.test.ts` (all in `apps/server`); and
+  `tools/ops/test/backupRestoreChecks.test.mjs`.
+- **Rejected:**
+  - *Leaving a save's own copies out of the limit.* An activity could then gather any amount, a copy at each save.
+  - *Twelve hours, as for uploads.* It does not cover a form opened from Canvas.
+  - *No mark, only a job that compares files with activities.* Learners could go on reading a removed file until the job
+    has run.
+  - *A second table for removed files.* An older server would not see them, which makes the way back simpler. But a file
+    that is uploaded again shares its bytes with the removed one, and a failed save would need care in two tables.
+  - *Refusing a save from a form that is out of date.* It does not help a copied piece, and it is a new question to the
+    author.
+  - *Marking inside each step of the save, by an async context.* The write of the parameters knows all it needs, and one
+    place is easier to check.

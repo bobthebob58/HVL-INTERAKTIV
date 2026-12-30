@@ -50,6 +50,9 @@ Before the identifiers are read (while you paste them), Ctrl-C stops the tool as
 - **Rows of an academic year whose secret is destroyed:** no identifier can find them. The tool names such years as
   `unreachableYears`; the yearly purge should have removed them ([yearly-purge.md](yearly-purge.md)).
 - **Aggregates** (`InsightSnapshot`): they hold no learner data.
+- **A picture, video or sound of a person inside an activity.** The tool searches pseudonyms, not content. The activity's
+  author removes the file, and [runbook.md](runbook.md) §5 says how to see that it is gone for good, and that it is
+  removed again after a restore (D-235).
 
 ## Before you start
 

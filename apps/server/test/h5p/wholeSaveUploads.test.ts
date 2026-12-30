@@ -28,7 +28,8 @@ function editorThatNotesDeletions(error?: Error) {
     deleted.push(`${user.id}: ${name}`);
   };
   const uploads = { fileExists: nothing, getFileStream: nothing, deleteFile };
-  const editor = { contentManager, temporaryFileManager: uploads, contentStorage: { deleteFile: nothing } };
+  const contentStorage = { addContent: nothing, deleteFile: nothing };
+  const editor = { contentManager, temporaryFileManager: uploads, contentStorage };
   useWholeSaves(editor as unknown as Editor);
   return { uploads: (editor as unknown as Editor).temporaryFileManager, deleted };
 }

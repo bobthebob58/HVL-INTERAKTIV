@@ -72,7 +72,7 @@ describeWithServices('a fresh upload pasted in another activity', () => {
         await pressSave(other);
         // Assert: the new file is stored in both, and shown
         const pictures = await tb.db.h5PContentFile.findMany({
-          where: { contentId: { in: ids }, filename: { startsWith: 'images/' } },
+          where: { contentId: { in: ids }, filename: { startsWith: 'images/' }, removedAt: null },
           select: { contentId: true, size: true },
           orderBy: { contentId: 'asc' },
         });

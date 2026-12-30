@@ -72,17 +72,19 @@ describe('[SEC-005] the editor holds a save to the limit for one activity’s fi
 
 describe('[H5P-006] the clean-up after a stored save', () => {
   it('[H5P-006] that fails does not turn the stored save into an error, and is reported by its kind', async () => {
-    // Arrange: the stored activity names an image that is not in storage
+    // Arrange
     const failures: string[] = [];
-    const { editor, user } = await editorTestbed([MC], { onCleanupFailed: (kind) => failures.push(kind) });
+    const { editor, user } = await editorTestbed([MC], {
+      onCleanupFailed: (kind) => failures.push(kind),
+      deleteRemovedFiles: () => Promise.reject(new RangeError('no answer')),
+    });
     const author = user('author');
-    const missing = { question: 'Q', media: image('images/gone.png') };
-    const id = await editor.saveOrUpdateContent(undefined, missing, META, MAIN, author);
-    // Act: a save that drops the reference, so the clean-up tries to remove the missing file
+    const id = await editor.saveOrUpdateContent(undefined, { question: 'Q' }, META, MAIN, author);
+    // Act
     const saved = await editor.saveOrUpdateContent(id, { question: 'Ny' }, META, MAIN, author);
     // Assert
     expect(saved).toBe(id);
     expect(await editor.contentManager.getContentParameters(id, author)).toMatchObject({ question: 'Ny' });
-    expect(failures).toHaveLength(1);
+    expect(failures).toEqual(['RangeError']);
   });
 });

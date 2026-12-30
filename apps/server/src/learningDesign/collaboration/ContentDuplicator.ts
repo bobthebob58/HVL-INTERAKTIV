@@ -5,8 +5,8 @@
  *
  * Why: a duplicate must copy the parameters, the H5P metadata and every file, keep the link to the source and its
  *      author, and never copy learner data. Lumi copies files only through its paste-source form and fails quietly
- *      (D-092), so this class decides the permission first, prepares the paths, saves through the editor,
- *      copies what Lumi will not, checks the stored result and removes anything half-made.
+ *      (D-092), so this class decides the permission first, prepares the paths, saves through the editor, copies what
+ *      Lumi will not, checks the stored result and removes anything half-made.
  * Spec: PROD-007, PROD-013, DATA-007, NFR-006
  * Invariants:
  *   - `duplicateRules` is decided before anything is read: unknown or invisible is 404 `hvl:activity-unavailable`
@@ -16,23 +16,21 @@
  *     with the source's h5p.json (its `defaultLanguage` and `language` included), so every editor check runs; the
  *     editor's saved-file-path guard admits the paths because the same rule allowed them. «Lagre som ny versjon» may
  *     name the editor's minor version of that library instead (./copyLibraryChoice.ts; D-093).
- *   - A failure leaves no copy: the editor's save removes a copy it could not store (../../h5p/wholeSave.ts); one that
- *     was stored, or that the save could not remove, is removed here with its files. The answer is 500
+ *   - A failure leaves no copy: the editor's save removes a copy it could not store (../../h5p/wholeSave.ts); one
+ *     that was stored, or that the save could not remove, is removed here with its files. The answer is 500
  *     `hvl:duplicate-failed`, with one word for the log that says why (NFR-006); a refusal (4xx) of a save that left
  *     no copy is passed on.
  *   - The copy is a private draft owned by the person; learner data, placements, acknowledgements, co-authors, the
  *     bank listing and the published status never travel (./copyRecords.ts).
+ *   - Only «Lagre som ny versjon» also finds a file that a save has removed from the source in the last 24 hours,
+ *     because its open form may still name it (../../h5p/storage/removedFiles.ts); «Lag ein kopi» does not.
  * Collaborators: ./duplicateRules.ts, ./copySource.ts, ./copyLibraryChoice.ts, ./pasteSourceRewrite.ts,
  *   ./ownFileCopies.ts, ./copyVerification.ts, ./copyRecords.ts, ../../h5p/HvlH5PEditor.ts,
  *   ../../h5p/storage/contentCreations.ts, ../../h5p/faultReason.ts, ../../http/learningDesignErrors.ts,
  *   ../../http/h5pErrorResponse.ts (what counts as a refusal); called by ../http/collaborationRoutes.ts and
  *   ../../http/routes/contentRoutes.ts.
- * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/ContentDuplicatorData.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/ContentDuplicatorFailures.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/duplicateChangedFile.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/ContentDuplicatorSaveAsCopy.int.test.ts,
- *   apps/server/test/learningDesign/collaboration/copyLibraryChoice.int.test.ts
+ * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator*.int.test.ts, and in the same folder
+ *   duplicateChangedFile.int.test.ts, copyLibraryChoice.int.test.ts and copyOfRemovedFile.int.test.ts
  */
 import {
   ContentFileScanner,
@@ -45,6 +43,7 @@ import type { HvlH5PEditor } from '../../h5p/HvlH5PEditor.js';
 import { asAccountUser, type HvlH5pActor } from '../../h5p/HvlH5pUser.js';
 import type { ContentAccessRepository } from '../../h5p/permissions/ContentAccessRepository.js';
 import { trackContentCreations } from '../../h5p/storage/contentCreations.js';
+import { withRemovedFiles } from '../../h5p/storage/removedFiles.js';
 import { authError } from '../../http/authErrors.js';
 import { toErrorResponse } from '../../http/h5pErrorResponse.js';
 import { learningDesignError } from '../../http/learningDesignErrors.js';
@@ -143,11 +142,13 @@ export class ContentDuplicator {
     actor: HvlH5pActor,
     library?: string,
   ): Promise<DuplicateResult> {
-    return this.copy(await this.admit(sourceId, actor), 'save-as-copy', (source) => ({
+    const admitted = await this.admit(sourceId, actor);
+    const contentOf: CopyContent = (source) => ({
       params,
       metadata: withSourceLanguages(metadata, source.metadata),
       ...(library === undefined ? {} : { editorLibrary: library }),
-    }));
+    });
+    return withRemovedFiles(() => this.copy(admitted, 'save-as-copy', contentOf));
   }
 
   private async admit(sourceId: string, actor: HvlH5pActor): Promise<Admitted> {

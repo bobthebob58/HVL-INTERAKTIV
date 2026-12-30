@@ -17,6 +17,8 @@
  *     `editor-file-url`; both ./routes/signedFileRoutes.ts) and `/h5p/uploads/<grant>/<owner>/…` (fresh uploads,
  *     `temporary-file-url`; ./routes/signedUploadRoutes.ts). A grant of one kind opens nothing on another path.
  *     `OPTIONS` on those paths answers a CORS preflight; everything else is 404.
+ *   - SECURITY: only the editor's path also serves a file that a save removed in the last 24 hours
+ *     (../h5p/storage/removedFiles.ts); on the player's path it is 404.
  *   - Every answer, refusals included, carries the sandbox policy (`USER_FILE_CSP`) and allows the app origin by CORS
  *     (`Access-Control-Allow-Origin`, never `-Credentials`), so H5P's `crossorigin="anonymous"` loads work, captions
  *     (`<track>`) included; `nosniff` and `no-referrer` come from the app's base headers.
@@ -24,15 +26,17 @@
  * Collaborators: ./routes/signedFileRoutes.ts, ./routes/signedUploadRoutes.ts, ../security/ContentFileHeaders.ts
  *   (`USER_FILE_CSP`), ./h5pErrorHandler.ts, ./createH5pRouter.ts (`createFilesHostRouter` builds both from the
  *   configuration; answers 404 on `GRANTED_FILE_PATHS`), ../server/createApp.ts (mounts it after the request log and
- *   the base headers), ../h5p/HvlUrlGenerator.ts and ../h5p/render/editorIntegration.ts (the URLs it serves).
+ *   the base headers), ../h5p/HvlUrlGenerator.ts and ../h5p/render/editorIntegration.ts (the URLs it serves),
+ *   ../h5p/storage/removedFiles.ts.
  * Tests: apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/http/editorFiles.int.test.ts,
  *   apps/server/test/http/signedUploads.int.test.ts, apps/server/e2e/filesOrigin.e2e.test.ts,
- *   apps/server/e2e/editorImageTool.e2e.test.ts
+ *   apps/server/e2e/editorImageTool.e2e.test.ts, apps/server/test/h5p/storage/removedFileVisibility.int.test.ts
  */
 import { Router, type RequestHandler } from 'express';
 import type { Logger } from 'pino';
 import { SIGNED_FILES_PATH } from '../h5p/HvlUrlGenerator.js';
 import { EDITOR_FILES_PATH, SIGNED_UPLOADS_PATH } from '../h5p/render/editorIntegration.js';
+import { withRemovedFiles } from '../h5p/storage/removedFiles.js';
 import { USER_FILE_CSP } from '../security/ContentFileHeaders.js';
 import { h5pErrorHandler } from './h5pErrorHandler.js';
 import type { H5pRouteDeps } from './h5pRouteDeps.js';
@@ -70,6 +74,8 @@ export function grantedFileRoutes(deps: GrantedFileDeps): Router {
   const router = Router();
   router.use(signedFileRoutes({ editor: deps.editor, grants: deps.fileGrants }, SIGNED_FILES_PATH));
   // SECURITY: only editors get these two kinds of grant, after the Edit check (../h5p/render/editorIntegration.ts).
+  // WHY: an open form may still show a file that another save has removed, and its next save would keep that file.
+  router.use(EDITOR_FILES_PATH, (_req, _res, next) => void withRemovedFiles(async () => next()));
   router.use(signedFileRoutes({ editor: deps.editor, grants: deps.editorFileGrants }, EDITOR_FILES_PATH));
   router.use(signedUploadRoutes(deps));
   return router;

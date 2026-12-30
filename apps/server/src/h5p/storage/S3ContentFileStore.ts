@@ -112,19 +112,32 @@ export class S3ContentFileStore {
           ...(ContinuationToken ? { ContinuationToken } : {}),
         }),
       );
-      const Objects = (page.Contents ?? []).map((o) => ({ Key: o.Key }));
-      if (Objects.length > 0) {
-        const result = await this.s3.send(
-          new DeleteObjectsCommand({ Bucket: this.bucket, Delete: { Objects } }),
-        );
-        // WHY: S3 answers 200 with a per-key Errors list; ignoring it would leave orphaned media after a purge.
-        if (result.Errors?.length) {
-          throw new Error(
-            `could not delete ${result.Errors.length} file(s) of content ${contentId}: ${result.Errors[0]?.Code}`,
-          );
-        }
-      }
+      await this.deleteKeys(
+        contentId,
+        (page.Contents ?? []).flatMap(({ Key }) => Key ?? []),
+      );
       ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (ContinuationToken);
+  }
+
+  /**
+   * Deletes files of one activity by their keys, a thousand at a time.
+   * @param contentId - Activity ID, for the error.
+   * @param keys - Object keys from the database; one that is not there is no error.
+   * @throws Error when S3 reports that any file could not be deleted.
+   */
+  async deleteKeys(contentId: string, keys: readonly string[]): Promise<void> {
+    for (let from = 0; from < keys.length; from += 1000) {
+      const Objects = keys.slice(from, from + 1000).map((Key) => ({ Key }));
+      const { Errors } = await this.s3.send(
+        new DeleteObjectsCommand({ Bucket: this.bucket, Delete: { Objects } }),
+      );
+      // WHY: S3 answers 200 with a per-key Errors list; ignoring it would leave orphaned media after a purge.
+      if (Errors?.length) {
+        throw new Error(
+          `could not delete ${Errors.length} file(s) of content ${contentId}: ${Errors[0]?.Code}`,
+        );
+      }
+    }
   }
 }

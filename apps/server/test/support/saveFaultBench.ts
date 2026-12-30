@@ -14,7 +14,8 @@
  *   ./capturedLogger.ts, ../../src/content/contentRouteGuards.ts.
  * Tests: used by apps/server/test/http/saveStorageFaults*.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
  *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/pasteInSameActivity.int.test.ts,
- *   apps/server/test/http/uploadSharedByActivities.int.test.ts,
+ *   apps/server/test/http/uploadSharedByActivities.int.test.ts, apps/server/test/http/removedFile*.int.test.ts,
+ *   apps/server/test/http/saveWaitsForDatabase.int.test.ts, apps/server/test/http/saveLostAnswer.int.test.ts,
  *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts and
  *   apps/server/test/h5p/storage/newActivityRemoval.int.test.ts
  */
@@ -49,17 +50,21 @@ export interface SaveFaultBench {
   readonly tb: HttpTestbed;
   readonly redis: Redis;
   readonly owner: TestActor;
+  /** The app the saves go to. */
+  readonly app: Express;
   readonly faults: StorageFaults;
   /** Uploads small files as the owner, as the editor does before a save; returns their names, each new. */
   upload(count: number): Promise<string[]>;
   /** The parameters that show an uploaded picture and, with a second name, an uploaded attachment. */
   paramsWith(names: readonly string[], question?: string): object;
-  /** Saves a new activity (no `id`) or an existing one as the owner. */
-  save(params: object, id?: string, extra?: object): Promise<SaveAnswer>;
+  /** Saves a new activity (no `id`) or an existing one, as the owner unless `as` names another person. */
+  save(params: object, id?: string, extra?: object, as?: TestActor): Promise<SaveAnswer>;
   /** Saves an activity that shows a picture of its own and has another person's progress. */
   activityWithPicture(): Promise<string>;
   /** Everything a save can change of an activity. */
   everythingOf(id: string): Promise<Record<string, unknown>>;
+  /** The same without the files a save removed, which wait for their deletion. */
+  liveOf(id: string): Promise<Record<string, unknown>>;
   /** The IDs of the owner's activities. */
   ownIds(): Promise<string[]>;
   /** Which of the uploads are still there. */
@@ -98,19 +103,26 @@ export async function openSaveFaultBench(
     ...(picture ? { media: { path: `${picture}#tmp`, mime: 'image/png', width: 1, height: 1 } } : {}),
     ...(attachment ? { attachment: { path: `${attachment}#tmp`, mime: 'image/png' } } : {}),
   });
-  const save: SaveFaultBench['save'] = async (params, id, extra = {}) => {
+  const save: SaveFaultBench['save'] = async (params, id, extra = {}, as = owner) => {
     const requestId = randomUUID();
     const path = id === undefined ? '/h5p/content' : `/h5p/content/${id}`;
-    const res = await requestAs(app, owner, id === undefined ? 'post' : 'put', path)
+    const res = await requestAs(app, as, id === undefined ? 'post' : 'put', path)
       .set('X-Request-Id', requestId)
       .send({ library: LIBRARY, params: { params, metadata: { title: 'Q', license: 'U' } }, ...extra });
     const { contentId, errorCode } = res.body as { contentId?: string; errorCode?: string };
     return { status: res.status, contentId, code: errorCode, errors: errorLinesOf(lines, requestId) };
   };
+  const everythingOf: SaveFaultBench['everythingOf'] = async (id) => ({
+    activity: await tb.db.h5PContent.findUnique({ where: { id } }),
+    files: await tb.db.h5PContentFile.findMany({ where: { contentId: id }, orderBy: { filename: 'asc' } }),
+    progress: await tb.db.h5PUserData.findMany({ where: { contentId: id } }),
+    objects: await storedObjectsOf(editor, id),
+  });
   return {
     tb,
     redis,
     owner,
+    app,
     faults: storageFaults(editor),
     upload,
     paramsWith,
@@ -122,12 +134,18 @@ export async function openSaveFaultBench(
       await tb.db.h5PUserData.create({ data: { contentId, learnerKey: newLearner(), ...progress } });
       return contentId;
     },
-    everythingOf: async (id) => ({
-      activity: await tb.db.h5PContent.findUnique({ where: { id } }),
-      files: await tb.db.h5PContentFile.findMany({ where: { contentId: id }, orderBy: { filename: 'asc' } }),
-      progress: await tb.db.h5PUserData.findMany({ where: { contentId: id } }),
-      objects: await storedObjectsOf(editor, id),
-    }),
+    everythingOf,
+    liveOf: async (id) => {
+      const all = await everythingOf(id);
+      const { whole, unfinished } = all.objects as Awaited<ReturnType<typeof storedObjectsOf>>;
+      const files = all.files as { s3Key: string; removedAt: Date | null }[];
+      const removed = new Set(files.filter(({ removedAt }) => removedAt).map(({ s3Key }) => s3Key));
+      return {
+        ...all,
+        files: files.filter(({ removedAt }) => !removedAt),
+        objects: { whole: whole.filter(({ key }) => !removed.has(key)), unfinished },
+      };
+    },
     ownIds: async () =>
       (await tb.db.h5PContent.findMany({ where: { ownerUserId: owner.actor.accountId } })).map(
         ({ id }) => id,

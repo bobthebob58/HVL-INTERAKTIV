@@ -18,14 +18,18 @@
  *   - One instance never runs its work twice at once: a tick while its previous run is still going is skipped. A
  *     run longer than the interval can still meet another node's run once the lease has expired, so work that may
  *     outlast its interval must be safe to overlap (the grade worker's `FOR UPDATE SKIP LOCKED`, D-104).
+ *   - `stop()` does not wait for a run that is going on. The work gets a signal that is aborted then, so work made of
+ *     many parts can end after the present one and not fail at each of the rest when the server closes its clients
+ *     (../h5p/jobs/RemovedFileCleanupJob.ts).
  *   - `runOnce` never rejects: a failed lease or a failed run is logged and the timer continues.
  *   - Log lines carry only the job name and the numbers the work reports; anything else it returns is dropped,
  *     and a count can never replace the job name.
  *   - The timer is `unref`'d, so a job never keeps the process alive on its own.
- * Collaborators: ./jobClock.ts, ../h5p/jobs/TemporaryFileCleanupJob.ts, ../lti/storage/LtiRecordCleanupJob.ts,
- *   ../infra/redisClient.ts.
+ * Collaborators: ./jobClock.ts, ../h5p/jobs/TemporaryFileCleanupJob.ts,
+ *   ../h5p/jobs/RemovedFileCleanupJob.ts, ../lti/storage/LtiRecordCleanupJob.ts, ../infra/redisClient.ts.
  * Tests: apps/server/test/jobs/LeasedIntervalJob.test.ts, apps/server/test/jobs/leasedFirstRun.test.ts,
- *   apps/server/test/h5p/cleanupJob.test.ts,
+ *   apps/server/test/jobs/leasedJobStop.test.ts,
+ *   apps/server/test/h5p/cleanupJob.test.ts, apps/server/test/h5p/jobs/removedFileCleanup*.int.test.ts,
  *   apps/server/test/h5p/sharedState.int.test.ts, apps/server/test/lti/storage/LtiRecordCleanupJob.int.test.ts
  */
 import { randomUUID } from 'node:crypto';
@@ -48,8 +52,8 @@ export interface LeasedIntervalJobOptions {
   readonly intervalMs: number;
   /** Redis client that holds the lease. */
   readonly redis: Pick<Redis, 'set'>;
-  /** The work, given the tick's moment; it may return counts to log. */
-  readonly run: (now: Date) => Promise<JobRunCounts | void>;
+  /** The work, given the tick's moment and a signal that `stop()` aborts; it may return counts to log. */
+  readonly run: (now: Date, stopped: AbortSignal) => Promise<JobRunCounts | void>;
   /** Logger for outcomes and failures. */
   readonly logger: Logger;
   /** The clock read once per tick; tests pass a fixed one. Defaults to the system clock. */
@@ -79,6 +83,8 @@ export class LeasedIntervalJob {
   private readonly clock: JobClock;
   /** True while this instance's work runs, so a slow run is never started again on top of itself. */
   private running = false;
+  /** Aborted by `stop()`; a later `start()` makes a new one. */
+  private stopping = new AbortController();
 
   /**
    * @param job - Name, lease key, interval, Redis client, work and logger.
@@ -124,7 +130,7 @@ export class LeasedIntervalJob {
       return 'skipped';
     }
     try {
-      const counts = numericCounts(await this.job.run(now));
+      const counts = numericCounts(await this.job.run(now, this.stopping.signal));
       logger.info({ ...counts, job: name }, `${label} done`);
     } catch (error) {
       logger.error({ job: name, err: error }, `${label} failed`);
@@ -138,6 +144,7 @@ export class LeasedIntervalJob {
    */
   start(): void {
     const { intervalMs, firstRunMs } = this.job;
+    if (this.stopping.signal.aborted) this.stopping = new AbortController();
     this.timer ??= setInterval(() => void this.runOnce(), intervalMs).unref();
     if (firstRunMs === undefined || !(firstRunMs >= 0 && firstRunMs < intervalMs)) return;
     // WHY: the first run's lease ends before this node's first regular tick, so that tick is not skipped (D-189).
@@ -147,8 +154,9 @@ export class LeasedIntervalJob {
     ).unref();
   }
 
-  /** Stops the timer and a first run that has not come yet. */
+  /** Stops the timer and a first run that has not come yet, and tells a run that is going on. */
   stop(): void {
+    this.stopping.abort();
     clearInterval(this.timer);
     clearTimeout(this.firstRun);
     this.timer = undefined;

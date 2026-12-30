@@ -1,6 +1,6 @@
 /**
  * createH5pRuntime — assembles the whole H5P engine of the server: config, storages, permission system,
- * editor, player, AJAX endpoint, upload sanitisers and the temporary-file cleanup job.
+ * editor, player, AJAX endpoint, upload sanitisers and the clean-up jobs of its files.
  *
  * Why: the HTTP layer (../http/createH5pRouter.ts) and the LTI and web routes need one engine
  *      built one way. Building it here keeps every safety option in one reviewed place, runs the H5P-001 start
@@ -17,7 +17,7 @@
  *   - The one file check is the file-type sniffer, which also refuses SVG; SVG is never cleaned (D-155).
  *   - With `CLAMAV_HOST`, the fail-closed ClamAV scanner is the editor's one malware scanner (editor uploads and
  *     package imports, SEC-006); without it there is none (../security/malware/createMalwareScanners.ts).
- *   - The cleanup job is created but not started; the server starts and stops it (../server/main.ts).
+ *   - The clean-up jobs are created but not started; the server starts and stops them (../server/main.ts).
  *   - The editor resets learner state only on a structural save, and the player's state URLs carry the activity's
  *     version, both on PostgreSQL (D-093, ../learningDesign/safeEditing/).
  *   - The editor carries the per-person copy limit in Redis, which the duplicator counts (D-092).
@@ -30,7 +30,7 @@
  *   ../learningDesign/content/h5pTextsContent.ts (the overlay), ../learningDesign/content/editorTextsContent.ts (the
  *   editor texts), ../learningDesign/content/h5pServerTextsContent.ts and ./hvlServerTextResources.ts.
  * Tests: apps/server/test/http/router.int.test.ts, apps/server/test/http/signedFiles.int.test.ts,
- *   apps/server/test/http/filesOrigin.int.test.ts
+ *   apps/server/test/http/filesOrigin.int.test.ts, apps/server/test/h5p/jobs/removedFileCleanupRun.int.test.ts
  */
 import type { S3Client } from '@aws-sdk/client-s3';
 import { H5PAjaxEndpoint, type IH5PConfig } from '@lumieducation/h5p-server';
@@ -41,6 +41,7 @@ import type { H5pRouteDeps } from '../http/h5pRouteDeps.js';
 import { createH5pRouteLimits } from '../http/h5pRouteLimits.js';
 import type { Database } from '../infra/prismaClient.js';
 import type { Redis } from '../infra/redisClient.js';
+import type { LeasedIntervalJob } from '../jobs/LeasedIntervalJob.js';
 import { PrismaContentVersionReader } from '../learningDesign/safeEditing/contentVersionOnPages.js';
 import { CopyRateLimit } from '../learningDesign/collaboration/CopyRateLimit.js';
 import { loadEditorTexts, loadProgramTexts } from '../learningDesign/content/editorTextsContent.js';
@@ -61,6 +62,7 @@ import { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { createHvlTranslationCallback } from './HvlTranslationCallback.js';
 import { loadH5pTranslationResources } from './h5pTranslationResources.js';
 import { withHvlServerTexts } from './hvlServerTextResources.js';
+import { removedFileCleanupJob } from './jobs/RemovedFileCleanupJob.js';
 import { TemporaryFileCleanupJob } from './jobs/TemporaryFileCleanupJob.js';
 import { PrismaLibraryAuditSink } from './libraries/LibraryAuditSink.js';
 import type { LanguageOverlay } from './languageOverlay/languageOverlay.js';
@@ -95,10 +97,11 @@ export interface H5pRuntimeInputs {
   readonly serverTexts?: H5pServerTextsByLanguage;
 }
 
-/** The assembled engine: everything the routes need, plus the config and the cleanup job. */
+/** The assembled engine: everything the routes need, plus the config and the clean-up jobs. */
 export interface H5pRuntime extends H5pRouteDeps {
   readonly config: IH5PConfig;
-  readonly cleanupJob: TemporaryFileCleanupJob;
+  /** The clean-ups of uploads and of removed files, not yet started. */
+  readonly jobs: readonly LeasedIntervalJob[];
 }
 
 /**
@@ -151,7 +154,7 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     // PRIVACY: a count only; what a save lost to fit its semantics is never logged (D-123).
     onParamsFitted: (changed) => logger.info({ changed }, 'content parameters fitted to their semantics'),
     // PRIVACY: the kind of failure only; the save itself is stored and answered as stored (D-139).
-    onCleanupFailed: (kind) => logger.warn({ kind }, 'files a save dropped could not be removed'),
+    onCleanupFailed: (kind) => logger.warn({ kind }, 'removed files could not be deleted after a save'),
     translate,
     contentTypeNames: { nn: serverTexts.nn?.titles ?? {}, nb: serverTexts.nb?.titles ?? {} },
     fileSanitizers,
@@ -170,11 +173,6 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     programTexts,
   });
   assertPermissionSystem({ editor, player }, permissions);
-  const cleanupJob = new TemporaryFileCleanupJob({
-    redis,
-    cleanUp: () => editor.temporaryFileManager.cleanUp(),
-    logger,
-  });
   return {
     config,
     editor,
@@ -194,6 +192,9 @@ export async function createH5pRuntime(inputs: H5pRuntimeInputs): Promise<H5pRun
     pageCsp: { externalMediaOrigins: env.EXTERNAL_MEDIA_ORIGINS, filesOrigin },
     logger,
     pieceTitle: pieceTitleOf(serverTexts),
-    cleanupJob,
+    jobs: [
+      new TemporaryFileCleanupJob({ redis, cleanUp: () => editor.temporaryFileManager.cleanUp(), logger }),
+      removedFileCleanupJob({ db, redis, logger, deleteRemovedFiles: storages.deleteRemovedFiles }),
+    ],
   };
 }

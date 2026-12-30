@@ -20,8 +20,8 @@
  *     exception is a web address, also one whose scheme has capitals (`Https://…`, e.g. from a tablet keyboard): H5P
  *     plays it as a web address and Lumi never stores it, so it is left to ./semantics/rightsOfUse.ts. Lumi's scanner
  *     passes over such an address, so this guard seldom sees one. A `#tmp` path the scanner reports is always checked.
- * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./pasteSourcePaths.ts,
- *   ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
+ * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./ownFileNames.ts
+ *   (takes the references), ./pasteSourcePaths.ts, ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
  *   ../learningDesign/collaboration/duplicateRules.ts, ../http/h5pErrorResponse.ts (translates both codes).
  * Tests: apps/server/test/h5p/savedFilePathGuard.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts
@@ -48,6 +48,9 @@ export const PASTE_SOURCE_NOT_ALLOWED = 'hvl:paste-source-not-allowed';
 // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentFileScanner.ts
 // (urlRegExp) and H5P.getPath in h5p.js both test the scheme in any case, as this does. Keep in step on a Lumi upgrade.
 const WEB_ADDRESS = /^https?:\/\//i;
+
+/** A file reference in the parameters, as Lumi's scanner reports it; its `context.params` is the place it stands. */
+export type FileReference = Awaited<ReturnType<ContentFileScanner['scanForFiles']>>[number];
 
 const isStorableName = (name: string): boolean => {
   try {
@@ -78,12 +81,18 @@ export class SavedFilePathGuard {
    * @param params - The parameters about to be saved (only read).
    * @param mainLibrary - Their main library.
    * @param user - The saver, as the editor received them.
+   * @returns The file references it allowed, for ./ownFileNames.ts.
    * @throws H5pError `hvl:unsafe-file-name` (400) or `hvl:paste-source-not-allowed` (403).
    * @spec PROD-007
    */
-  async enforce(params: ContentParameters, mainLibrary: ILibraryName, user: unknown): Promise<void> {
+  async enforce(
+    params: ContentParameters,
+    mainLibrary: ILibraryName,
+    user: unknown,
+  ): Promise<readonly FileReference[]> {
     const sources = new Set<string>();
-    for (const ref of await this.scanner.scanForFiles(params, mainLibrary)) {
+    const references = await this.scanner.scanForFiles(params, mainLibrary);
+    for (const ref of references) {
       // WHY: Lumi copies a `#tmp` path from temporary storage, never from a paste source, whatever it looks like.
       const paste = ref.temporary ? undefined : parsePasteSourcePath(ref.filePath);
       // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. Lumi also reads a
@@ -100,5 +109,6 @@ export class SavedFilePathGuard {
       const allowed = isHvlH5pUser(user) && mayDuplicate(user, await this.content.factsFor(sourceId));
       if (!allowed) throw new H5pError(PASTE_SOURCE_NOT_ALLOWED, {}, 403);
     }
+    return references;
   }
 }

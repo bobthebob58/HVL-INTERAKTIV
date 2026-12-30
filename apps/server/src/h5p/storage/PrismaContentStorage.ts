@@ -7,17 +7,17 @@
  * Invariants:
  *   - Only the user's ID is stored as owner; H5P's user object (name, e-mail) is never persisted.
  *   - The database row is the source of truth for which files exist; S3 holds only their bytes.
- *   - IDs that are not UUIDs, and file names no stored file can have (./storableFileName.ts), are "not found"
- *     without reaching the database.
+ *   - A file that a save removed is "not found", except by work that asks for it (./storedFileRows.ts). An ID that is not
+ *     a UUID is "not found" without reaching the database.
  *   - Every row `addContent` creates is reported to ./contentCreations.ts, so what failed can remove it.
  *   - `addContent` creates a row, and sets its owner, only when it is called without an ID. With an ID it updates
  *     the existing row through ./contentUpdate.ts and answers "not found" when there is none (H5P-006, D-117).
- *   - The update of an activity whose editor save resets learner state (./learnerStateResetWrite.ts) writes
- *     the parameters, raises `version` and deletes every state row of the activity in one transaction (D-093).
+ *   - An update writes the parameters, the marks of the files they name or no longer name, and what the save changes
+ *     of version and learner state in one transaction (./contentUpdate.ts, D-093).
  *   - A file is stored only while its activity has room for it (./activityFileRoom.ts, D-139), under the stored ID.
- * Collaborators: ./S3ContentFileStore.ts, ./storableFileName.ts, ./contentUsage.ts, ./contentCreations.ts,
+ * Collaborators: ./S3ContentFileStore.ts, ./storedFileRows.ts, ./contentUsage.ts, ./contentCreations.ts,
  *   ./contentUpdate.ts, ./activityFileRoom.ts, ../../infra/prismaClient.ts, H5PEditor.
- * Tests: apps/server/test/h5p/contentStorage.int.test.ts,
+ * Tests: apps/server/test/h5p/contentStorage.int.test.ts, apps/server/test/h5p/storage/removedFile*.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/safeEditingFailures.int.test.ts
  */
 import type { Readable } from 'node:stream';
@@ -38,8 +38,8 @@ import { noteContentCreated } from './contentCreations.js';
 import { updateStoredContent } from './contentUpdate.js';
 import { countLibraryUsage } from './contentUsage.js';
 import type { S3ContentFileStore } from './S3ContentFileStore.js';
-import { isStorableFileName } from './storableFileName.js';
 import { assertStorableText } from './storableText.js';
+import { findStoredFile, hasStoredFile, listStoredFiles, recordStoredFile } from './storedFileRows.js';
 import { isContentUuid } from '../contentIds.js';
 
 const json = (value: unknown) => value as Prisma.InputJsonValue;
@@ -80,7 +80,7 @@ export class PrismaContentStorage implements IContentStorage {
       return created.id;
     }
     // SECURITY: with an ID this only updates. An ID with no row is "not found", never a new row (D-117).
-    if (!isContentUuid(contentId) || !(await updateStoredContent(this.db, contentId, data)))
+    if (!isContentUuid(contentId) || !(await updateStoredContent(this.db, contentId, data, this.fileLimits)))
       throw new H5pError('storage-file-implementations:content-not-found', { contentId }, 404);
     return contentId;
   }
@@ -91,12 +91,8 @@ export class PrismaContentStorage implements IContentStorage {
     const id = (await this.requireContent(contentId)).id;
     const file = { contentId: id, filename, stream: readStream };
     const stored = await storeFileWithinLimits({ db: this.db, files: this.files }, file, this.fileLimits);
-    const row = { s3Key: stored.key, size: stored.size, sha256: stored.sha256 };
-    await this.db.h5PContentFile.upsert({
-      where: { contentId_filename: { contentId: id, filename } },
-      update: row,
-      create: { contentId: id, filename, ...row },
-    });
+    const { key: s3Key, size, sha256 } = stored;
+    await recordStoredFile(this.db, id, filename, { s3Key, size, sha256 });
   }
 
   /** True when the activity exists. */
@@ -111,17 +107,16 @@ export class PrismaContentStorage implements IContentStorage {
     await this.db.h5PContent.delete({ where: { id: contentId } });
   }
 
-  /** Deletes one file of an activity. */
+  /** Deletes one file the activity has; a removed one is left to ./removedFileDeletion.ts, also inside a save. */
   async deleteFile(contentId: ContentId, filename: string, _user?: IUser): Promise<void> {
-    const row = await this.requireFile(contentId, filename);
+    const row = await this.requireFile(contentId, filename, { removedAt: null });
     await this.files.delete(row.s3Key);
     await this.db.h5PContentFile.delete({ where: { id: row.id } });
   }
 
   /** True when the activity has a file with this name. */
   async fileExists(contentId: ContentId, filename: string): Promise<boolean> {
-    if (!isContentUuid(contentId) || !isStorableFileName(filename)) return false;
-    return (await this.db.h5PContentFile.count({ where: { contentId, filename } })) > 0;
+    return hasStoredFile(this.db, contentId, filename);
   }
 
   /** Size and creation time of a file. */
@@ -169,13 +164,7 @@ export class PrismaContentStorage implements IContentStorage {
 
   /** Names of an activity's files. */
   async listFiles(contentId: ContentId, _user?: IUser): Promise<string[]> {
-    if (!isContentUuid(contentId)) return [];
-    const rows = await this.db.h5PContentFile.findMany({
-      where: { contentId },
-      select: { filename: true },
-      orderBy: { filename: 'asc' },
-    });
-    return rows.map((r) => r.filename);
+    return listStoredFiles(this.db, contentId);
   }
 
   private async requireContent(contentId: ContentId) {
@@ -186,12 +175,8 @@ export class PrismaContentStorage implements IContentStorage {
     return row;
   }
 
-  // SECURITY: a name no stored file can have never reaches PostgreSQL, which refuses a NUL byte (a 500, D-110).
-  private async requireFile(contentId: ContentId, filename: string) {
-    const row =
-      isContentUuid(contentId) && isStorableFileName(filename)
-        ? await this.db.h5PContentFile.findUnique({ where: { contentId_filename: { contentId, filename } } })
-        : null;
+  private async requireFile(contentId: ContentId, filename: string, which?: { removedAt: null }) {
+    const row = await findStoredFile(this.db, contentId, filename, which);
     if (!row) throw new H5pError('content-file-missing', { file: filename, contentId }, 404);
     return row;
   }

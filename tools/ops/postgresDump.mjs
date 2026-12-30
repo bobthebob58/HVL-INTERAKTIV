@@ -159,10 +159,12 @@ export async function countTables(env, tables) {
 }
 
 /**
- * Counts the content-file rows whose object is not among the restored keys.
+ * Counts the rows of files in use whose object is not among the restored keys. A file that a save has removed from its
+ * activity is left out: the server's hourly clean-up may delete its object between the dump and the copy of the bucket,
+ * and no activity misses it.
  * @param {Record<string, string>} env - The tool environment.
  * @param {Set<string>} keys - The object keys the backup restored.
- * @returns {Promise<number>} How many `H5PContentFile` rows have no object (0 without that table).
+ * @returns {Promise<number>} How many files in use have no object (0 without that table).
  */
 export async function missingContentFiles(env, keys) {
   const [[exists] = ['']] = await psqlRows(env, `SELECT to_regclass('public."H5PContentFile"') IS NOT NULL`);
@@ -170,7 +172,9 @@ export async function missingContentFiles(env, keys) {
   // WHY: a key is a file name an author chose; as hex no character in it can be taken for a field or row end.
   const rows = await psqlRows(
     env,
-    `SELECT encode(convert_to("s3Key", 'UTF8'), 'hex') FROM public."H5PContentFile"`,
+    // WHY: read through JSON, because a backup from before the column has no `removedAt`; there every file counts.
+    `SELECT encode(convert_to(f."s3Key", 'UTF8'), 'hex') FROM public."H5PContentFile" f
+      WHERE to_jsonb(f)->>'removedAt' IS NULL`,
   );
   return rows.filter(([hex]) => !keys.has(Buffer.from(hex ?? '', 'hex').toString('utf8'))).length;
 }

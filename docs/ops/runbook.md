@@ -21,7 +21,7 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 | A custom seccomp profile for the app container (`deploy/seccomp/chromium-sandbox.seccomp`: Docker's default plus one rule) | If the runtime cannot take one, the PDF export needs a renderer container of its own, never `--no-sandbox` | D-096, D-110 |
 | PostgreSQL 16 in the EEA, with TLS that checks the server (`sslmode=verify-full`) | Three roles from [database-roles.md](database-roles.md); its own backups if managed | `DATA-004`, `DATA-010` |
 | Redis 7 in the EEA over TLS (`rediss://`) | Sessions, rate limits, locks, caches and the courses' learner counts; not backed up: losing it logs everyone out, and the counts come back with the next launches | `DATA-004` |
-| S3-compatible storage in the EEA over https | Two buckets with plain names: content, and temporary with a 1-day lifecycle rule; no public access. The temporary bucket holds every file uploaded in the editor, and the files of every imported `.h5p` package, for twelve hours, also after a save has copied them to the content bucket (D-233), so plan room there for what all authors upload and import in twelve hours. The server reads a stored file in pieces, so the storage must answer a read of a part of an object (a `Range` request) with status 206 and a `Content-Range`, give the same ETag (the storage's mark for one version of an object) for every part of one object, not send the whole object's checksum with a part, and refuse such a read of an object without bytes with status 416. Read one large uploaded file through the service once before it opens (section 9) | `DATA-004`, D-109, D-228 |
+| S3-compatible storage in the EEA over https | Two buckets with plain names: content, and temporary with a 1-day lifecycle rule; no public access. The temporary bucket holds every file uploaded in the editor, and the files of every imported `.h5p` package, for twelve hours, also after a save has copied them to the content bucket (D-233), so plan room there for what all authors upload and import in twelve hours. The content bucket also keeps the files that saves removed from activities in the last 26 hours, for one activity at most 200 MB of them (D-235). The server reads a stored file in pieces, so the storage must answer a read of a part of an object (a `Range` request) with status 206 and a `Content-Range`, give the same ETag (the storage's mark for one version of an object) for every part of one object, not send the whole object's checksum with a part, and refuse such a read of an object without bytes with status 416. Read one large uploaded file through the service once before it opens (section 9) | `DATA-004`, D-109, D-228 |
 | Two DNS names with TLS certificates: the tool (`PUBLIC_BASE_URL`) and its files origin (`files.<host>`, `FILES_BASE_URL`) | Both reach the same app; another registrable domain for files isolates more (D-110) | `SEC-004` |
 | A reverse proxy in front | TLS; an access log without the query string; for each client address, a limit on requests to login, launch and uploads and a limit on open connections to the files origin; `X-Request-Id`; compression of scripts and styles | section 9 |
 | A secret store and a CI/CD secret for every variable marked `Secret: yes` | Never in the image, the compose file or a log | `DATA-009` |
@@ -50,6 +50,41 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
    it names is handled as in *A library storage seeded before the build fix* below.
 4. Start the app. Its first log line, `deployment locations`, names the database and Redis hosts and the S3 region and
    endpoint host: check them against the checklist (section 9). `GET /healthz` must answer 200.
+
+**An upgrade that brings the marks of removed files (`H5PContentFile.removedAt`), and the way back.** A save marks the
+files an activity no longer uses, and a job deletes them a day later (D-235). All servers change version together: stop
+every server, migrate, start the new version. A server of an older version does not know the marks, so while it runs it
+gives learners a file that an author has removed, puts it in the package download and counts it against the activity's
+limit. If two versions do run side by side, the new version's clean-up takes a wrong mark away and keeps the file, with
+one rare exception: when a deletion was stopped halfway and the older server then stores the same upload again, the next
+clean-up deletes that file although the activity names it.
+
+Before the service goes back to a version without the marks, stop every server and run these three statements once, in
+this order, with a role that may delete and change rows (`hvli_app` may):
+
+```sql
+SELECT f."s3Key" FROM "H5PContentFile" f JOIN "H5PContent" c ON c.id = f."contentId"
+  WHERE f."removedAt" IS NOT NULL
+    AND (f."removedAt" = 'epoch'
+      OR NOT jsonb_path_exists(c.params, '$.** ? (@ == $name)', jsonb_build_object('name', f.filename)));
+
+DELETE FROM "H5PContentFile" f USING "H5PContent" c
+  WHERE c.id = f."contentId" AND f."removedAt" IS NOT NULL
+    AND (f."removedAt" = 'epoch'
+      OR NOT jsonb_path_exists(c.params, '$.** ? (@ == $name)', jsonb_build_object('name', f.filename)));
+
+UPDATE "H5PContentFile" SET "removedAt" = NULL WHERE "removedAt" IS NOT NULL;
+```
+
+The first lists the files that authors have removed, by their keys in the content bucket: save the list. The second
+deletes their rows, by the same condition. The third takes the mark from the files that are left, all of which a stored
+activity names: the older version ignores the mark, but when the service is moved forward again, learners would miss a
+marked file until the clean-up has run. The column and its index can stay. Then, before the older version starts, delete
+the listed objects from the content bucket with the storage's own tool. Once a server runs, a form that is still open can
+store a file again under the same key, and the list must not be used any more. An object that is left is given out by no
+address, but it stays, and goes into every backup, until its activity is deleted: that deletes everything stored under
+the activity's ID. Without the second statement, learners who know the address get the removed files again, they count
+against the limit, and the older version never deletes them.
 
 **Library installs and the lock around them.** A lock in Redis keeps two servers from installing the same library at
 the same time, as long as the servers reach Redis: the seed step and an administrator's package import take one for
@@ -245,6 +280,31 @@ Both CLIs are the server's own scripts: run them from `apps/server`, with the se
   hands each to a colleague who will look after it, or archives it (`PROD-016`, `PROD-017`, D-181, D-182). The
   previous owner loses the activity; an archived one is removed 30 days later. Who does this, and when, is HVL's
   routine to decide.
+- **A picture, video or sound must go for good**, for example because a person in it did not agree to it. Whoever may
+  edit the activity does this, with an administrator of the database; they need the activity's address, not the person's
+  name (D-235).
+  1. Before the file is removed, the administrator notes its name and hash:
+     `SELECT filename, sha256, size, "removedAt" FROM "H5PContentFile" WHERE "contentId" = '<the activity's ID>';`. If the
+     file is removed already, its row is there for about a day more, with the time of the removal in `removedAt`. A
+     picture that was cropped in the editor has two rows, one for the cropped picture and one for the whole: note both.
+  2. The author removes the file in the editor and presses «Lagre» (Save). Learners and downloads no longer get it.
+     Cropping a picture is not enough: H5P's editor keeps the whole picture beside the cropped one. Remove it, and upload
+     a picture that was cropped outside H5P.
+  3. See that nobody else has the activity open in the editor. A form that was opened before still names the file, and
+     when it is saved, the file is back, also for learners, without a message. Ask co-authors to close it without saving.
+  4. Look again the next day, 26 hours after the save or later. The activity must still be without the file. By then the
+     hourly clean-up has deleted it, and the query in point 1 gives no row for it. A row with a time in `removedAt` means
+     that it is not deleted yet (section 7, «The clean-up of removed files»). If the service has gone back to an older
+     version since the removal, a missing row does not show that the file is gone: look for the object with the activity's
+     ID and the file's name in the content bucket, and delete it there when the activity is without the file (section 2).
+  5. A copy in another activity is a file of its own and must be removed there in the same way: activities made with «Lag
+     ein kopi» (Make a copy) or «Lagre som ny versjon» (Save as a new version), and those a piece was pasted into. The
+     same file has the same hash: `SELECT "contentId" FROM "H5PContentFile" WHERE sha256 = '<the hash>';` lists the
+     activities that hold it; run it for each hash you noted. For 24 hours after the removal a colleague who may copy the
+     activity and has seen the file can still make a copy, so ask again the next day.
+
+  Archiving the activity hides it at once and keeps its files for 30 days. Backups keep the file for up to 30 days more;
+  after a restore from one, do this again. A package somebody has downloaded is outside the service.
 
 ## 6. Backups and the restore drill (`NFR-002`)
 
@@ -285,15 +345,20 @@ the EEA) and keep 30 days there too.
    and hash matches. `differingTables` names the tables whose row counts differ from the backup's; a backup made
    before 2026-11-22 can name a table whose texts hold a Unicode line separator although nothing is lost (D-132):
    compare that table's count with the source, and take a new backup.
-   `contentFilesMissing` above 0 with nothing else differing means a content file was deleted between the dump and
-   the bucket copy (the backup takes the database first): that file is not in this backup; note it in the log.
-4. From `apps/server`, `npm run --silent db:roles -- grants` as `hvli_migrator` (the restore made it the owner of
-   every table and view, as after a migration), then the seed step, then start one node against the restored
-   database and bucket: `/healthz` answers 200, and a teacher opens an activity and its Innsikt tab.
+   `contentFilesMissing` above 0 with nothing else differing means that a file in use at the dump was deleted before
+   the bucket was copied (the backup takes the database first), for example because its activity was deleted: that file
+   is not in this backup; note it in the log. A file that a save had removed from its activity is not counted, because
+   the hourly clean-up may delete it while the backup runs and no activity uses it (D-235).
+4. From `apps/server`, as `hvli_migrator` (the restore made it the owner of every table and view, as after a
+   migration): if an older version of the service made the backup, bring the database up to this one with
+   `npm run --silent db:roles -- views-down` and `npx prisma migrate deploy`, because the service reads and writes
+   columns the backup lacks. Then `npm run --silent db:roles -- grants` and the seed step, and start one node against
+   the restored database and bucket: `/healthz` answers 200, and a teacher opens an activity and its Innsikt tab.
 5. After a **real** restore, the DPO's erasures since the backup are re-run
    ([data-subject-requests.md](data-subject-requests.md), "After a restore from backup"), and, from `apps/server`,
    `npm run --silent privacy:purge -- --dry-run` shows whether rows of an ended academic year came back; if so, run
-   the purge again ([yearly-purge.md](yearly-purge.md), step 3).
+   the purge again ([yearly-purge.md](yearly-purge.md), step 3). A picture, video or sound that was removed for good
+   since the backup (section 5) is removed again.
 6. For a drill, drop the drill database and bucket afterwards.
 7. Write the drill log: date, who, the backup's name, the restore's JSON line, how long each step took, and what
    went wrong. No personal data is needed. The tested round trip (seed, back up, wipe, restore, compare) is
@@ -311,11 +376,13 @@ is back; nothing is kept to be sent later.
 
 **Request log** (`NFR-006`): one JSON line per request, `msg: "request"`, with `requestId`, `method`, `route` (the
 pattern, e.g. `/api/content/:contentId`, never the path or the query), `status`, `durationMs`, and `aborted: true`
-when the answer was not sent to its end: with no `error` line at the same moment the reader left (a closed page, a video moved to another place), unless the line `a stored file changed while it was read` stands beside it (below); with an `error` line the server or a service it uses had a fault (D-226). A download of an activity as a package that a fault cut short has one `error` line whose `err.type` is `PackageFailedError`; its `err.reason` is one word that says why: `content-file-missing` or `library-file-missing` can mean that a file was removed, or a content type updated, while the download ran, and the person downloads again; any other word is the storage's or the system's own name for its fault, or `unknown` (D-227). An `info` line `a stored file changed while it was read`, with `storage` (`content` or `temporary`), means that a file was replaced or removed while someone read it. For `content` it is usually because its author saved the activity; for `temporary` because the upload was deleted after its twelve hours (no save deletes an upload, D-233). That reader's answer was cut, and a browser that asks again gets the new file or a 404. The same line can come from a save or a duplicate that was copying the file at that moment: either fails as a whole with its own `error` line, and the person saves or copies again. It is ordinary use and needs no alert. A package download that meets it also has its `error` line, with the reason `stored-file-changed`, and the person downloads again. Such lines at times when nobody saves can mean a storage that does not keep one ETag for an object (section 1; D-228). Many `aborted` lines with a long `durationMs` on the file routes at once can mean a slow file storage. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can be matched.
+when the answer was not sent to its end: with no `error` line at the same moment the reader left (a closed page, a video moved to another place), unless the line `a stored file changed while it was read` stands beside it (below); with an `error` line the server or a service it uses had a fault (D-226). A download of an activity as a package that a fault cut short has one `error` line whose `err.type` is `PackageFailedError`; its `err.reason` is one word that says why: `content-file-missing` or `library-file-missing` can mean that a file was removed, or a content type updated, while the download ran, and the person downloads again; any other word is the storage's or the system's own name for its fault, or `unknown` (D-227). An `info` line `a stored file changed while it was read`, with `storage` (`content` or `temporary`), means that a file was replaced or removed while someone read it. For `content` it is usually because the hourly clean-up deleted a file that a save had removed a day before, or because its author uploaded it again under the same name; for `temporary` because the upload was deleted after its twelve hours (no save deletes an upload, D-233). That reader's answer was cut, and a browser that asks again gets the new file or a 404. The same line can come from a save or a duplicate that was copying the file at that moment: either fails as a whole with its own `error` line, and the person saves or copies again. It is ordinary use and needs no alert. A package download that meets it also has its `error` line, with the reason `stored-file-changed`, and the person downloads again. Such lines at times when nobody saves can mean a storage that does not keep one ETag for an object (section 1; D-228). Many `aborted` lines with a long `durationMs` on the file routes at once can mean a slow file storage. The `X-Request-Id` of the proxy (a UUID or 32 hexadecimal digits) is kept, so the two logs can be matched.
 
 **What an error line holds** (D-229): an error is written by a fixed list of its fields under `err`: `type` (its class name); `code`, `errorId`, `reason`, `status` and the like, each only as a number or one short word; `address` and `port` of a service that did not answer; and `stack`, the places in the program where it was raised, when they can be told apart from the message. A database error has its codes only. A message is there only when this repository's own code wrote it. File names, paths and the words of a package are left out on purpose, because an author chooses the names of their files. What the line leaves out is found by number: the `error` line that says a request failed carries its `requestId`, the same as its request line and the proxy's log; and an error that is logged as the file storage gave it carries `storageRequestId`, the storage's own number for the request, with which its operators find the object in the storage's log.
 
 **A save that was not stored** (D-230): an `error` line whose `err.type` is `SaveNotStoredError` means that a file of the activity could not be copied while an author saved. The stored activity is as it was, the author was asked to try again, and their form and uploads are still there. `err.reason` says why in one word: `stored-file-changed` when a file was replaced or removed while it was copied, else the storage's, the database's or the system's own name for its fault, or `unknown`. A storage or a database that fails now and then becomes visible in these lines; when they repeat, look at the service the word names. A copy that could not be made («Lag ein kopi», «Lagre som ny versjon») has `err.errorCode` `hvl:duplicate-failed` and the same kind of word in `err.reason`; there `emptied`, `paste-path-left` and `file-missing` mean that the copy was made without one of its files and was removed again.
+
+**The clean-up of removed files** (D-235): every hour one server deletes the files that saves removed from activities more than 25 hours before, and writes the `info` line `removed file clean-up done` with the counts `deleted`, `kept` (files an activity names and has again), `busy` (activities that a save, a publish or a deletion held for more than 30 seconds) and `failed`. Busy and failed activities are tried again at the next run. The `error` line `removed file clean-up failed for an activity` gives the first activity (`contentId`) that met a kind of failure in that run, with the fault under `err`; the other activities that failed in the same way are only in the count. One such line needs no work when the next run has `failed: 0`; when it repeats, look at the service that `err` names. The `warn` line `removed files could not be deleted after a save`, with the `kind` of the fault, comes from a save, which is stored all the same; the next save of that activity, or the clean-up, deletes them.
 
 Watch the API's p95 (`NFR-001`: ≤ 300 ms) and the rate of 5xx answers. Alert also on every `error` line, on `retention purge` and `audit retention` lines that are not `done` (`audit retention done` carries the rows deleted per audit table; a failure after rows were deleted names their counts in the error, D-157), and on the start-up warning `pseudonym secrets of purged academic years are still configured`. A `fatal` line means the process has ended with exit code 1 (a fault nothing handled, or a start that failed); the fault itself is in that line, written by the same list, and nothing is printed outside the log (D-133). In production the start-up warning `not in production mode` must never appear, nor, behind a proxy, `TRUST_PROXY is 0` (D-153).
 The start line `memory limits` gives the container's limit and what the server may use, in MiB; alert on the two

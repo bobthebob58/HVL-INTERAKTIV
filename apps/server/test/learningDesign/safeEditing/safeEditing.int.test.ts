@@ -13,7 +13,12 @@ import { edited, type ColumnParams, type MultiChoiceParams } from './learnerStat
 import { openSafeEditingBench, type BenchActivity, type SafeEditingBench } from './safeEditingBench.js';
 
 const fileNames = async (bench: SafeEditingBench, id: string) =>
-  (await bench.tb.db.h5PContentFile.findMany({ where: { contentId: id }, select: { filename: true } }))
+  (
+    await bench.tb.db.h5PContentFile.findMany({
+      where: { contentId: id, removedAt: null },
+      select: { filename: true },
+    })
+  )
     .map((file) => file.filename)
     .sort();
 

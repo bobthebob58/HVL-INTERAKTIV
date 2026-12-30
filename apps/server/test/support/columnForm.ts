@@ -9,8 +9,9 @@
  *   - Every wait is for a state of the form or for the server's answer, never a fixed time.
  *   - `SLOW` bounds each wait: the editor asks for hundreds of files, also when each answer is late.
  * Collaborators: ../learningDesign/patterns/skeletonCreationSettling.ts (when the form is built), ./uploadFixtures.ts.
- * Tests: used by apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts and
- *   apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts; the save and the limit also by
+ * Tests: used by apps/server/test/h5p/pasteThenSaveTwice.browser.int.test.ts,
+ *   apps/server/test/h5p/uploadPastedInOtherForm.browser.int.test.ts and
+ *   apps/server/test/h5p/removedPictureKept.browser.int.test.ts; the save and the limit also by
  *   apps/server/test/h5p/editorListRows.browser.int.test.ts and
  *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts
  */

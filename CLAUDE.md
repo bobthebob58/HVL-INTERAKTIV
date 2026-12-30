@@ -137,8 +137,8 @@ Operational rules:
   sets that one answer aside for text extensions only (D-232). Lumi hands a title to the player with `"` as `&quot;`;
   `titleQuotes.ts` shows ” instead. A save refuses a piece without a content type in a list when it has content, so
   we empty such a piece first (D-223).
-- An open form sends the same file addresses at every save, so a save must not delete the uploads it copied: the
-  clean-up job does, twelve hours after the upload (D-233).
+- An open form sends the same file addresses at every save, so a save deletes neither the uploads it copied (a job does,
+  twelve hours after the upload, D-233) nor a stored file it no longer names: it marks it, a job deletes it a day later (D-235).
 - A package whose libraries need one that is neither in it nor installed is refused (`validateLibraryDependencies`).
 - The weekly facts' «H5P Core moodle-1.28.2» is a tag on H5P's Moodle branch, not a Core release: keep tag `1.28.0`.
 - The new Hub takes a `local_id` of at most 15 characters. We send our own (`getLocalIdOverride`), and a pre-set
