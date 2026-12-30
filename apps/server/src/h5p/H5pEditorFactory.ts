@@ -17,6 +17,9 @@
  *   - The malware scanners, when configured, scan every uploaded file before it is stored, on the same two paths
  *     (../security/malware/, SEC-006, D-110).
  *   - `render` returns Lumi's model, never Lumi's HTML (its template needs inline script, D-040).
+ *   - An activity that needs a library that is not installed is neither opened, saved, copied nor packed: 409
+ *     (./libraries/neededLibraries.ts, D-238), or 400 for a save whose own content type is the missing library
+ *     (./saveAdmission.ts).
  *   - Every package importer unpacks with the reader of the archive check (./libraries/checkedPackageReading.ts).
  * Collaborators: ./HvlH5PEditor.ts, ./HvlUrlGenerator.ts, ./h5pAssets.ts, ./H5pConfigFactory.ts, ./editorFormReads.ts
  *   (cleans what the editor's form is handed on opening and on import, D-124), ./h5pStorage.ts,
@@ -46,6 +49,7 @@ import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import type { PersonLimit } from '../learningDesign/collaboration/PersonRateLimit.js';
 import type { LearnerStateStore } from '../learningDesign/safeEditing/LearnerStateGate.js';
 import { useCheckedPackageReading } from './libraries/checkedPackageReading.js';
+import { refuseMissingLibraries } from './libraries/neededLibraries.js';
 import { compareRequiredLibrariesByMinor } from './libraries/packageLibraryCheck.js';
 import { listenToLibraryFileStreams } from './libraryFileStreams.js';
 import { useFittedContentCheck } from './libraries/lumiContentCheck.js';
@@ -161,6 +165,8 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
   useEditorFormParams(editor);
   // WHY: a package is bound to its libraries by major and minor version, in Lumi's own check too (D-195).
   compareRequiredLibrariesByMinor(editor.libraryManager);
+  // WHY: Lumi leaves a missing library out of the list a save stores; ours refuses the save (D-238).
+  refuseMissingLibraries(editor.libraryManager, { forEditing: true });
   nameRefusedPackageFiles(editor);
   // WHY: Lumi reports a save as done although a file could not be copied; ours stores all of it or nothing (D-230).
   useWholeSaves(editor);

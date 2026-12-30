@@ -2,7 +2,7 @@
  * editorPage — boots H5P's editor on our editor page, loads and saves the activity, answers a structural save with
  * the save choice, and focuses a finding's field.
  *
- * Why: the page has no inline script (D-070); a refused save says why in the server's words (UD-013) and, for a
+ * Why: the page has no inline script (D-070); a refused load or save says why in the server's words (UD-013) and, for a
  *      published activity, lists the errors to fix with "Gå til feltet" (Go to the field; D-074), since the
  *      Check tab sees only the stored version; a structural save while others have saved progress is refused
  *      with 409 `hvl:learner-state-reset-needed` and answered by the author's choice (PROD-013, D-093); and
@@ -33,7 +33,7 @@
  */
 'use strict';
 /* global hvliGoToField -- from ./editorFields.js, loaded before this file */
-/* global hvliRequestHeaders, hvliSaveContent -- from ./editorSaveRequests.js, loaded before this file */
+/* global hvliLoadContent, hvliSaveContent -- from ./editorSaveRequests.js, loaded before this file */
 /* global hvliAnswerResetNeeded, hvliChoiceElement -- from ./editorSaveChoice.js, loaded before this file */
 /* global hvliReportSaved, hvliUnsayStored -- from ./editorLostFiles.js, loaded before this file */
 /* global hvliConfigureEditor, hvliStartEditor -- from ./editorStart.js, loaded before this file */
@@ -181,16 +181,11 @@
   saveButton.addEventListener('click', save);
   if (!contentId) return start(undefined, undefined);
   announce(config.messages.loading);
-  var paramsInit = { headers: hvliRequestHeaders(config.token, false), credentials: 'same-origin' };
-  fetch('/h5p/params/' + encodeURIComponent(contentId), paramsInit)
-    .then(function (response) {
-      if (!response.ok) throw new Error('params ' + response.status);
-      return response.json();
-    })
+  hvliLoadContent(contentId, config)
     .then(function (result) {
       start(result.library, JSON.stringify(result.params));
     })
-    .catch(function () {
-      announce(config.messages.failed);
+    .catch(function (error) {
+      announce(error.statusText || config.messages.failed);
     });
 })();

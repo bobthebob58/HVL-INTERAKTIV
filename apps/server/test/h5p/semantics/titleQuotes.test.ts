@@ -1,6 +1,7 @@
 /**
- * Unit tests of titles on their way to the player: the `&quot;` Lumi writes in a title becomes `”`, in the
- * activity's own metadata and in every piece's, and nothing else in the model changes.
+ * Unit tests of titles on their way to the player: the `&quot;` Lumi writes in a title becomes `”` and a stored `&amp;`
+ * with no letter, digit, underscore or `#` after it becomes `&`, in the activity's own metadata and in every piece's,
+ * and nothing else in the model changes.
  *
  * Spec: SEC-008, H5P-004
  */
@@ -63,10 +64,31 @@ describe('[SEC-008] the quote in a title the player gets', () => {
   });
 
   it('[SEC-008] every other escape in a title stays as Lumi made it', () => {
-    const title = '&lt;b&gt; &amp; &amp;quot; &#39; &#34; \' " &quot';
+    const title = '&lt;b&gt; & &amp;quot; &#39; &#34; \' " &quot';
     const params = JSON.stringify({ piece: { metadata: { title: `${title} &quot;` } } });
     expect(contentOf(withTypographicTitleQuotes(modelOf('{}', { title }))).metadata.title).toBe(title);
     expect(JSON.parse(shownText(params))).toEqual({ piece: { metadata: { title: `${title} ”` } } });
+  });
+
+  it.each([
+    [
+      'between words, before a sign and at the end',
+      'Fag &amp; praksis &amp;&amp; (&amp;) &amp;',
+      'Fag & praksis && (&) &',
+    ],
+    ['beside a quote', '&quot;a&quot;&amp;&quot;b&quot;', '”a”&”b”'],
+    [
+      'before a letter, a digit, an underscore or a number sign',
+      'R&amp;D Fag&amp;region Lyd&amp;notar &amp;lt;b&amp;gt; &amp;LTb &amp;#60 &amp;#x3C; &amp;amp;lt; &amp;1 &amp;_',
+      undefined,
+    ],
+    ['before a letter that begins no name', '&amp;øving', '&øving'],
+  ])('[SEC-008] an ampersand %s: `&` only where it stands alone', (_where, title, shown) => {
+    const params = JSON.stringify({ piece: { metadata: { title } } });
+    expect(contentOf(withTypographicTitleQuotes(modelOf('{}', { title }))).metadata.title).toBe(
+      shown ?? title,
+    );
+    expect(JSON.parse(shownText(params))).toEqual({ piece: { metadata: { title: shown ?? title } } });
   });
 
   it.each([

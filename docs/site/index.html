@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>30 <span class="sub">30 of 30 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>31 <span class="sub">31 of 31 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -326,6 +326,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
 <tr>
 <td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
+<tr>
+<td>HL</td><td>A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&amp;» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a></td><td>✅ Done (2026-12-30; D-238; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1549,7 +1551,20 @@ lock ensures only one node runs it.
   of a new activity, the page around is told of the save only when the author goes on, or when a later save has every
   file. the unedited original of a cropped picture is not told of: the picture itself is there. a new version:
   `prod-007`. tests: the files the headers of `lostfiles.ts`, `lostfilemessages.ts` and
-  `render/client/editorlostfiles.js` name.">
+  `render/client/editorlostfiles.js` name.
+- **amended (d-238):** a library folder without `library.json` counts as no library. it is in no list of installed
+  libraries, so activities that do not use the library open and are saved, and one warning in the log names the folder
+  (`storage/reinstallablelibrarystorage.ts`). an activity that needs a library that is not installed, whatever the
+  reason, as its content type, as a piece or through another library, is refused with 409
+  `hvl:activity-libraries-missing` when it is opened, saved, copied or downloaded (`libraries/neededlibraries.ts`). a
+  library only the editor needs stops all of these but the reader's page. lumi alone would show a blank page and store a
+  list of libraries without the missing one. a save whose content type is missing is refused with 400
+  `hvl:library-not-installed`, and a `library.json` that cannot be read is a fault (500).
+  tests: `apps/server/test/h5p/libraries/neededlibraries.test.ts`,
+  `apps/server/test/h5p/storage/unfinishedlibraryfolder.test.ts`, `apps/server/test/http/unfinishedlibrary.int.test.ts`,
+  `apps/server/test/http/unfinishedlibraryofbook.int.test.ts` (the real «interaktiv bok», interactive book),
+  `apps/server/test/lti/http/ltilibrarymissingpage.test.ts`,
+  `apps/server/test/h5p/unfinishedlibraryeditor.browser.int.test.ts`.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1630,6 +1645,19 @@ of a new activity, the page around is told of the save only when the author goes
 file. The unedited original of a cropped picture is not told of: the picture itself is there. A new version:
 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>. Tests: the files the headers of <code>lostFiles.ts</code>, <code>lostFileMessages.ts</code> and
 <code>render/client/editorLostFiles.js</code> name.</li>
+<li><strong>Amended (D-238):</strong> a library folder without <code>library.json</code> counts as no library. It is in no list of installed
+libraries, so activities that do not use the library open and are saved, and one warning in the log names the folder
+(<code>storage/ReinstallableLibraryStorage.ts</code>). An activity that needs a library that is not installed, whatever the
+reason, as its content type, as a piece or through another library, is refused with 409
+<code>hvl:activity-libraries-missing</code> when it is opened, saved, copied or downloaded (<code>libraries/neededLibraries.ts</code>). A
+library only the editor needs stops all of these but the reader&#39;s page. Lumi alone would show a blank page and store a
+list of libraries without the missing one. A save whose content type is missing is refused with 400
+<code>hvl:library-not-installed</code>, and a <code>library.json</code> that cannot be read is a fault (500).
+Tests: <code>apps/server/test/h5p/libraries/neededLibraries.test.ts</code>,
+<code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code>, <code>apps/server/test/http/unfinishedLibrary.int.test.ts</code>,
+<code>apps/server/test/http/unfinishedLibraryOfBook.int.test.ts</code> (the real «Interaktiv bok», Interactive Book),
+<code>apps/server/test/lti/http/ltiLibraryMissingPage.test.ts</code>,
+<code>apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -2218,7 +2246,11 @@ stored and rendered value is escaped.
   type that shows the title as plain text would show those characters. the player therefore gets ” in the titles
   (`title` and `a11ytitle` in the metadata); lumi's `&amp;lt;` and `&amp;gt;` stay, and the stored title and the editor's are
   unchanged. tests: `apps/server/test/h5p/semantics/titlequotes.test.ts`,
-  `apps/server/test/http/playertitles.int.test.ts`, `apps/server/test/h5p/titlequotes.browser.int.test.ts`.">
+  `apps/server/test/http/playertitles.int.test.ts`, `apps/server/test/h5p/titlequotes.browser.int.test.ts`.
+- **amended (d-238):** an ampersand in a title, stored as `&amp;amp;`, is handed to the player as `&amp;` where no letter from
+  a to z, digit, underscore or `#` follows it. «fag &amp; praksis» therefore reads right. before one of those signs the `&amp;` could
+  make another character with the text after it when a content type reads the title as html (`&amp;lt`, `&amp;reg`), so
+  `r&amp;amp;d` and `fag&amp;amp;region` stay as they are stored. tests: the three above.">
 <summary><span class="req-id">SEC-008</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Regression test for CVE-2025-47828</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>A test saves content with <code>&lt;img src=x onerror=alert(1)&gt;</code> in a plain-text field. It asserts that the
 stored and rendered value is escaped.</p>
@@ -2238,6 +2270,10 @@ type that shows the title as plain text would show those characters. The player 
 (<code>title</code> and <code>a11yTitle</code> in the metadata); Lumi&#39;s <code>&amp;lt;</code> and <code>&amp;gt;</code> stay, and the stored title and the editor&#39;s are
 unchanged. Tests: <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
 <code>apps/server/test/http/playerTitles.int.test.ts</code>, <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-238):</strong> an ampersand in a title, stored as <code>&amp;amp;</code>, is handed to the player as <code>&amp;</code> where no letter from
+a to z, digit, underscore or <code>#</code> follows it. «Fag &amp; praksis» therefore reads right. Before one of those signs the <code>&amp;</code> could
+make another character with the text after it when a content type reads the title as HTML (<code>&amp;lt</code>, <code>&amp;reg</code>), so
+<code>R&amp;amp;D</code> and <code>Fag&amp;amp;region</code> stay as they are stored. Tests: the three above.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-SEC-008">01 H5P engine and security, SEC-008</a> · Upload security</p></div>
 </details>
@@ -5633,7 +5669,7 @@ patch only.</p>
     lumiTextSanitizer.ts           one rule for a text value: tags by its field, else plain  SEC-008 (S2, D-140)
     textLengthCut.ts               cuts a text to its field's length, whole          SEC-008 (D-140)
     linkAddressConformance.ts      a link field's address cannot end its attribute   SEC-008 (D-140)
-    titleQuotes.ts                 a straight quote in a title is shown as ” in the player  SEC-008 (D-232)
+    titleQuotes.ts                 a title's straight quote as ”, a lone `&amp;amp;` as &amp;, in the player  SEC-008 (D-232, D-238)
     nestingDepth.ts                refuses nesting Lumi's recursive walks cannot follow  PROD-012 (S2, D-039)
     editorSemanticsHook.ts         the one semantics hook: excluded choices, video guidance  H5P-002, H5P-010 (S6, D-111)
   permissions/                 content facts and the rule tables for HvlPermissionSystem  H5P-006 (S2)
@@ -5651,7 +5687,7 @@ patch only.</p>
     S3ContentFileStore.ts          S3 file I/O for PrismaContentStorage (D-025)
     contentUsage.ts                library usage count in SQL (IContentStorage.getUsage)
     libraryStorageFactory.ts       ILibraryStorage: shared folder + CachedLibraryStorage (D-026)
-    ReinstallableLibraryStorage.ts removes a leftover folder before an install      H5P-003, H5P-004 (D-232)
+    ReinstallableLibraryStorage.ts a folder without library.json is no library; an install removes it  H5P-003, H5P-004 (D-232, D-238)
     LanguageFallbackLibraryStorage.ts  serves nb.json for a missing nn.json         H5P-008 (S2, D-046)
     LanguageOverlayLibraryStorage.ts   wraps it: HVL's texts in nn.json and nb.json  H5P-008, H5P-010 (S6, D-111)
     S3TemporaryFileStorage.ts      ITemporaryFileStorage
@@ -5880,6 +5916,19 @@ of a new activity, the page around is told of the save only when the author goes
 file. The unedited original of a cropped picture is not told of: the picture itself is there. A new version:
 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>. Tests: the files the headers of <code>lostFiles.ts</code>, <code>lostFileMessages.ts</code> and
 <code>render/client/editorLostFiles.js</code> name.</li>
+<li><strong>Amended (D-238):</strong> a library folder without <code>library.json</code> counts as no library. It is in no list of installed
+libraries, so activities that do not use the library open and are saved, and one warning in the log names the folder
+(<code>storage/ReinstallableLibraryStorage.ts</code>). An activity that needs a library that is not installed, whatever the
+reason, as its content type, as a piece or through another library, is refused with 409
+<code>hvl:activity-libraries-missing</code> when it is opened, saved, copied or downloaded (<code>libraries/neededLibraries.ts</code>). A
+library only the editor needs stops all of these but the reader&#39;s page. Lumi alone would show a blank page and store a
+list of libraries without the missing one. A save whose content type is missing is refused with 400
+<code>hvl:library-not-installed</code>, and a <code>library.json</code> that cannot be read is a fault (500).
+Tests: <code>apps/server/test/h5p/libraries/neededLibraries.test.ts</code>,
+<code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code>, <code>apps/server/test/http/unfinishedLibrary.int.test.ts</code>,
+<code>apps/server/test/http/unfinishedLibraryOfBook.int.test.ts</code> (the real «Interaktiv bok», Interactive Book),
+<code>apps/server/test/lti/http/ltiLibraryMissingPage.test.ts</code>,
+<code>apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -6198,6 +6247,10 @@ type that shows the title as plain text would show those characters. The player 
 (<code>title</code> and <code>a11yTitle</code> in the metadata); Lumi&#39;s <code>&amp;lt;</code> and <code>&amp;gt;</code> stay, and the stored title and the editor&#39;s are
 unchanged. Tests: <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
 <code>apps/server/test/http/playerTitles.int.test.ts</code>, <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-238):</strong> an ampersand in a title, stored as <code>&amp;amp;</code>, is handed to the player as <code>&amp;</code> where no letter from
+a to z, digit, underscore or <code>#</code> follows it. «Fag &amp; praksis» therefore reads right. Before one of those signs the <code>&amp;</code> could
+make another character with the text after it when a content type reads the title as HTML (<code>&amp;lt</code>, <code>&amp;reg</code>), so
+<code>R&amp;amp;D</code> and <code>Fag&amp;amp;region</code> stay as they are stored. Tests: the three above.</li>
 </ul>
 <hr>
 <h3 id="spec-01--6-logical-data-owned-by-this-module" tabindex="-1">6. Logical data owned by this module</h3>
@@ -22077,7 +22130,8 @@ bound how often it can happen.</li>
 10.0.4, and cannot on version 11. New is that its download, and a save of corrected content over it, are refused
 too (400 <code>invalid-content-list</code>), so only a correction in the database would bring it back. No such row is
 expected: both versions refuse the shape when an author saves.</li>
-<li>The workarounds that version 11 makes unnecessary and that do no harm stay until a step of their own.</li>
+<li>The workarounds that version 11 makes unnecessary and that do no harm stay until a step of their own.
+<em>Amended by D-238:</em> they stay for good, because taking them away wins nothing.</li>
 </ul>
 </li>
 <li><strong>Test:</strong> the tests the headers of the named files list, <code>apps/server/test/h5p/libraries/</code> (the seed order),
@@ -22500,6 +22554,72 @@ and one name is looked for once, so that a request made by hand cannot start an 
 <code>copyOfEndedUpload.int.test.ts</code>; <code>apps/server/test/learningDesign/safeEditing/saveAsCopyLostFile.browser.int.test.ts</code>
 and <code>saveChoiceLostFiles.browser.int.test.ts</code>; <code>apps/server/a11y/axeEditorLostFiles.a11y.test.ts</code>.</li>
 </ul>
+<h3 id="decisions--d-238--step-111-a-half-installed-library-stops-only-the-activities-that-need-it-and--in-a-title-is-shown-as--h5p-004-h5p-006-sec-008-nfr-006" tabindex="-1">D-238 · Step 111: a half-installed library stops only the activities that need it, and «&amp;» in a title is shown as «&amp;» (H5P-004, H5P-006, SEC-008, NFR-006)</h3>
+<ul>
+<li><strong>Context — a half-installed library.</strong> Lumi installs a library by making its folder first and writing its <code>library.json</code>
+into it afterwards. An install that is cut off between the two leaves a folder without the file. Lumi&#39;s list of installed
+libraries is the list of folder names, and it reads the file of each, so one such folder stopped every activity from
+opening, for everybody.<ul>
+<li>Leaving the folder out of the list is not enough. Lumi passes over a library that is missing: the page of an activity
+that needs it is then blank, with status 200, and a save stores a shorter list of libraries, so that the activity stays
+broken after the library is whole again.</li>
+</ul>
+</li>
+<li><strong>Context — «&amp;».</strong> A save stores «&amp;» in a title as <code>&amp;amp;</code>, and some content types show those characters, an Interactive
+Book («Interaktiv bok») among them.</li>
+<li><strong>Context — what version 11 of Lumi seemed to make unnecessary.</strong> The papers named the short name the service gives itself
+at the H5P Hub, the site number it sets beforehand and the second name of the virus-scan client&#39;s method as parts that
+could go.</li>
+<li><strong>Decision — the folder.</strong> A folder without <code>library.json</code> counts as no library
+(<code>apps/server/src/h5p/storage/ReinstallableLibraryStorage.ts</code>). One warning in the log names it, once for each folder and
+server.</li>
+<li><strong>Decision — the activities that need it.</strong> Each time Lumi or the service reads what an activity&#39;s piece may hold, it asks
+the library manager for the library&#39;s description (<code>getSemantics</code>). <code>apps/server/src/h5p/libraries/neededLibraries.ts</code>
+answers there, for the editor&#39;s manager and the player&#39;s: when that library, or one it needs, is not installed, the answer
+is 409 <code>hvl:activity-libraries-missing</code>. So opening, saving, copying, making a new version and downloading are all refused,
+however deep the piece lies. A save whose own content type is the missing library is refused earlier, with 400
+<code>hvl:library-not-installed</code>. The author reads the library&#39;s name; a reader reads only that the activity cannot be shown,
+in the portal and in Canvas. A library that only the editor needs stops the author, not the reader.</li>
+<li><strong>Decision — «&amp;» (SEC-008).</strong> In <code>title</code> and <code>a11yTitle</code>, <code>&amp;amp;</code> is handed to the player as <code>&amp;</code> when no letter
+from a to z, digit, underscore or <code>#</code> follows it (<code>apps/server/src/h5p/semantics/titleQuotes.ts</code>). A browser reads many names of signs
+without their semicolon (<code>&amp;reg</code> in «Fag&amp;region» is ®), so in those places the title stays as it is stored. «&lt;» stays too:
+turning it back would undo a protection.</li>
+<li><strong>Decision — the three parts stay.</strong> Taking them away wins nothing. <code>docs/handoff/lumi-path.md</code> gives the reason for each,
+and for the order of saved states and the rule on capital letters in web addresses.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Only leaving the folder out of the list:</em> blank pages and shortened activities.</li>
+<li><em>A check of its own in each route, in the save and in the package download:</em> more places to forget. One in the download was
+built and taken away again, because it added nothing.</li>
+<li><em>Status 500 or 503:</em> the editor page shows the server&#39;s reason only for a refusal with a code of its own, and each request
+would write an error line.</li>
+<li><em>A list of the signs&#39; names for «&amp;»:</em> it would have to follow the browsers.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>An activity whose library is missing cannot be used until the library is whole, instead of being damaged without a word.</li>
+<li>An empty or cut-off <code>library.json</code> is a fault, not a missing library, and is not covered. No activity can be shown to a
+reader then, also none that does not use the library, and the seed step stops, until a person deletes the folder. The
+runbook says how to find it.</li>
+<li>An author who chooses a content type or a piece in an open form, while a library it needs is missing, gets no message:
+H5P&#39;s own editor writes the refusal only to the browser&#39;s console, and the form keeps its waiting text. A new activity
+of that type cannot be saved. An activity with such a piece is saved without the piece, and the page says «Lagra.»; what
+is stored is whole and opens. This was so before.</li>
+<li>A library that stands only in an activity&#39;s stored list, that only an add-on (a library that adds itself to other
+types) needs, or that another library loads while it runs, is not checked. None of the shipped packages has such a
+library.</li>
+<li>A server that has read a library goes on for up to five minutes after its file is gone, as before.</li>
+<li>An update of a library writes the file in place, so nothing is refused. When a new release needs a library that comes in
+the same package, activities can be refused for the moment until that library&#39;s folder has its file.</li>
+<li>An activity that an earlier save shortened opens incomplete until it is saved again.</li>
+<li>The check costs 0.03 to 0.15 milliseconds for each piece.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>apps/server/test/h5p/libraries/neededLibraries.test.ts</code>, <code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code>,
+<code>apps/server/test/http/unfinishedLibrary.int.test.ts</code>, <code>apps/server/test/http/unfinishedLibraryOfBook.int.test.ts</code>,
+<code>apps/server/test/lti/http/ltiLibraryMissingPage.test.ts</code>, <code>apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts</code>,
+<code>apps/server/test/h5p/render/editorSaveRequests.test.ts</code>, <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
+<code>apps/server/test/http/playerTitles.int.test.ts</code> and <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22572,6 +22692,8 @@ what is done, what is verified, and what is blocked.</p>
 <td>CR</td><td>In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too</td><td>01 <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a></td><td>✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed)</td></tr>
 <tr>
 <td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
+<tr>
+<td>HL</td><td>A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&amp;» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a></td><td>✅ Done (2026-12-30; D-238; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22745,8 +22867,8 @@ the advisory repair of step 106 first.</li>
 <li><em>The upgrade, in steps:</em> each step has the full gate and its own plan for the owner&#39;s approval. Made: the
 Redis client at version 6 (step 107, D-221); the service&#39;s own lock around a library install (step 108,
 D-222); the virus-scan client under both names and the emptying of a piece that names no content type
-(step 109, D-223); the two Lumi packages (step 110, D-232). Next: step 111, the workarounds version 11
-makes unnecessary; «Step 110» below names them.</li>
+(step 109, D-223); the two Lumi packages (step 110, D-232). Step 111 kept the workarounds that
+version 11 seemed to make unnecessary (D-238).</li>
 <li><em>Seen in the look, a small candidate for the owner:</em> compare our checks of an imported package with the
 input checks Lumi added in version 11 (to the tag <code>v11.0.20</code>), one by one, and write a test for each case.</li>
 <li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
@@ -22830,13 +22952,19 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 110e (D-237, the full gate):</strong> the author is told when a save finds that a file is gone, and which piece it
+<li><strong>Step 111 (D-238, the full gate):</strong> a content type whose installation was cut off stops only the activities that need it,
+and «&amp;» in a title is shown right.<ul>
+<li><em>What stays:</em> an empty or cut-off <code>library.json</code> still stops every activity, and the runbook says how to find it. H5P&#39;s
+editor says nothing when an author chooses a piece that needs a missing library.</li>
+</ul>
+</li>
+<li><strong>Step 110e (D-237; merged as #107, the full gate):</strong> the author is told when a save finds that a file is gone, and which piece it
 belonged to.<ul>
 <li><em>What stays:</em> «Lag ein kopi» of an activity that names a deleted file, and an imported package that lacks one of its
 files, say nothing.</li>
 </ul>
 </li>
-<li><strong>Step 110d (D-236, the targeted check):</strong> when an author cancelled the removal of an alternative in a branching question,
+<li><strong>Step 110d (D-236; merged as #106, the targeted check):</strong> when an author cancelled the removal of an alternative in a branching question,
 H5P&#39;s editor could still delete it later. The script of step 110b forgets the cancelled removal too.<ul>
 <li><em>What stays:</em> H5P takes the picture out of an alternative&#39;s feedback when the author chooses « - » as the next step and
 then answers «Avbryt». It is in the draft for H5P.</li>
@@ -22873,20 +23001,8 @@ The owner&#39;s three choices: a straight quotation mark in a title shows as ”
 title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.<ul>
 <li><em>It does not change:</em> CVE-2025-7062 is still open in Lumi, and every protection against it stays. No stored
 data changes form.</li>
-<li><em>Step 111, when the owner asks for it: the workarounds version 11 has made unnecessary,</em> each removed only after
-a test shows that nothing uses it (<code>docs/handoff/lumi-path.md</code>, «What version 11 has made unnecessary»):<ul>
-<li>the short local ID and the pre-set site number for the Hub (F1 and F2 in spec 01 §1): Lumi shortens the ID
-itself and takes any 2xx answer. <a class="req-ref" href="#r-H5P-001"><code>H5P-001</code></a> names both, so it is amended first;</li>
-<li>the name <code>isInfected</code> of the virus-scan client: the scanner asks by <code>scanFile</code> only.</li>
-</ul>
-</li>
-<li><em>To look at in the same step, and to keep unless there is a reason:</em><ul>
-<li>the order in which a learner&#39;s saved states are read: Lumi no longer needs it, but the service&#39;s own limits on
-rows and bytes do;</li>
-<li>a web address in capital letters, in <code>savedFilePathGuard.ts</code> and <code>contentFileReferences.ts</code>: Lumi now takes any
-case, and the service&#39;s check is stricter on purpose;</li>
-</ul>
-</li>
+<li><em>Step 111</em> looked at the parts version 11 seemed to make unnecessary, and kept them (D-238). The reason for each is in
+<code>docs/handoff/lumi-path.md</code>.</li>
 <li><em>The next Lumi release</em> is read and taken as <code>docs/handoff/lumi-path.md</code> says.</li>
 </ul>
 </li>
@@ -34390,6 +34506,82 @@ $ npx vitest run --project server &lt;test/h5p, test/http, test/i18n, test/learn
                                                      359 files; 24598 of 24602 tests passed, and the four others when run again
 $ npx vitest run --project server &lt;the four new browser test files, three ways&gt;
                                                      4 files passed; 7 tests passed, each time
+$ npm run test:a11y                                  32 files passed; 728 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 111 (D-238; H5P-004, H5P-006, SEC-008, NFR-006): a half-installed library stops only the activities
+that need it, and «&amp;» in a title is shown as «&amp;».</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #107 (step 110e):</strong> all required checks passed on <code>a7bf60a</code> on the first push: «Session gate» in
+CI run 52834408244, the image build and app-stack smoke test in Docker run 52834408318, and CodeQL. It was merged on
+2026-12-30, at the repository owner&#39;s request.</li>
+<li><strong>The first fault.</strong> An install of a content type that is cut off at the wrong moment leaves a folder without its
+<code>library.json</code>. From at most five minutes later no activity opened for anybody, until a person repaired the folder.</li>
+<li><strong>What changed.</strong> Such a folder counts as no library, and the log names it once for each server. An activity that needs the
+library cannot be opened, saved, copied or downloaded until the library is whole. The author reads which library is
+missing; a learner reads that the activity cannot be shown now. All other activities work.<ul>
+<li>Without the second rule the first would have done harm: the page of such an activity was blank, and a save stored it with
+a shorter list of libraries, so that it stayed broken afterwards.</li>
+</ul>
+</li>
+<li><strong>The second fault.</strong> <code>Fag &amp; praksis</code> was shown as <code>Fag &amp;amp; praksis</code> in an Interactive Book. It is right now. <code>R&amp;D</code>, without
+spaces, stays as it was, because a browser could read some of those words as other signs.</li>
+<li><strong>What was to be removed, and stays.</strong> The short name and the site number at the H5P Hub, and the second name of the
+virus-scan client&#39;s method. Taking them away wins nothing. The papers that called them unnecessary are corrected.</li>
+<li><strong>What stays</strong> (D-238). An empty or cut-off <code>library.json</code> is not covered; the runbook says how to find it. An author who
+chooses a content type or a piece in an open form, while a library it needs is missing, gets no message from H5P&#39;s
+editor, and an activity with such a piece is saved without the piece.</li>
+<li><strong>Tests first.</strong> The new tests failed on the code before. Each of seven key lines taken away again makes a test fail.</li>
+<li><strong>Reviews.</strong> A study in a copy and a second helper that tried to break it; the build, and an independent checker; then a
+fresh reader of the whole change, with cases of its own on the ten real content types.<ul>
+<li><em>Corrected after the study&#39;s second helper:</em> the first repair left the folder out of the list and did nothing more, and
+the first rule for «&amp;» turned «Fag&amp;region» into «Fag®ion».</li>
+<li><em>Corrected after the checker:</em> what the runbook says of an empty <code>library.json</code>, and what an author meets when they choose a
+piece.</li>
+<li><em>Corrected after the fresh reader:</em> the explanation of <code>H5P_SITE_UUID</code> in <code>apps/server/.env.example</code>; the refusal in the
+description of the editor&#39;s reading of uploaded content and, after a second reader, of the routes that load and save.</li>
+<li><em>Security:</em> a learner and a stranger get the same answers as before while a library is missing, and never its name.</li>
+<li><em>Corrected after a last reading on the merged code,</em> by three readers and one who checked what they found; the code was
+right. The papers said «letter» where the rule for «&amp;» means the letters a to z, so not æ, ø and å. A save whose own
+content type is the missing library is refused with 400, not 409. The comment on how often a server looks for
+such a folder is exact now.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The new file <code>unfinishedLibraryEditor</code> and the changed <code>titleQuotes</code>, two tests, passed
+as written, with every answer 1.5 s late, and with eight busy processes beside them.</li>
+<li><strong>Pictures</strong> of what a learner and an author see, at 1280 and 390 px, were sent to the repository owner.</li>
+<li><strong>Documents.</strong> D-238; spec 01 (H5P-004, H5P-006 and SEC-008); the runbook (how to find and repair such a folder);
+<code>docs/handoff/lumi-path.md</code>; <code>apps/server/README.md</code>; CLAUDE.md&#39;s known traps; the hand-off index. No row of
+<code>docs/assurance/compared-with-h5p.md</code> changes.</li>
+<li><strong>The check: the full gate.</strong> The whole server suite, the end-to-end suite and the Docker smoke are GitHub&#39;s (D-216).</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 123, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     408 files passed; 3827 tests passed
+$ npx vitest run --project server &lt;test/h5p, http, lti, i18n, learningDesign/collaboration and safeEditing&gt;
+                                                     450 files passed; 25300 tests passed
+$ npx vitest run --project server &lt;the new and the changed browser test file, three ways&gt;
+                                                     2 files passed; 2 tests passed, each time
 $ npm run test:a11y                                  32 files passed; 728 tests passed
 $ npm run a11y:report                                the report is up to date
 $ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>

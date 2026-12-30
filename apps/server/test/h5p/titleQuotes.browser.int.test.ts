@@ -1,7 +1,7 @@
 /**
- * Browser test of a title with quotes in the real «Interaktiv bok» (Interactive Book), which writes the activity's
- * title as text on its cover and in its status bar, and a chapter's title into an attribute of its menu: the reader
- * sees typographic quotes there and never the characters `&quot;`.
+ * Browser test of a title with quotes and an ampersand in the real «Interaktiv bok» (Interactive Book), which writes
+ * the activity's title as text on its cover and in its status bar, and a chapter's title into an attribute of its menu:
+ * the reader sees typographic quotes and `&` there, never the characters `&quot;` or `&amp;`.
  *
  * Spec: SEC-008, H5P-002
  */
@@ -13,9 +13,10 @@ import { openHttpTestbed, type HttpTestbed, type TestActor } from '../support/ht
 import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
 
-const BOOK = 'Boka om "vurdering"';
-const CHAPTER = 'Kapittelet "Undervegs"';
-const shown = (title: string) => title.replaceAll('"', '”');
+/** Two titles in the form a save stores them: `&` as `&amp;`. */
+const BOOK = 'Undervising &amp; "vurdering"';
+const CHAPTER = 'Mål &amp; "Undervegs"';
+const shown = (title: string) => title.replaceAll('"', '”').replaceAll('&amp;', '&');
 
 type Chapter = { metadata: object };
 
@@ -50,7 +51,7 @@ describeWithServices('[SEC-008] a title with quotes in the real «Interaktiv bok
     });
 
     describeWithFullChromium('[SEC-008] in full Chromium', (browser) => {
-      it('[SEC-008] its cover, its status bar and its menu show the typographic quote', async () => {
+      it('[SEC-008] its cover, its status bar and its menu show the typographic quote and the ampersand', async () => {
         // Arrange
         const page = await browser().newPage();
         try {

@@ -63,6 +63,7 @@
     "contentTypeNotAllowed": "The content type “{{library}}” cannot be used in HVL Interaktiv.",
     "subContentNotAllowed": "“{{library}}” cannot be used inside this activity.",
     "libraryNotInstalled": "The content type “{{library}}” is not installed.",
+    "activityLibrariesMissing": "The activity cannot be opened, saved or downloaded right now, because something it needs is not installed: {{libraries}}. Nothing has been changed. Ask an administrator to look at it.",
     "unsafeFilePath": "A file path in the activity contains characters that are not allowed (quotes, < or >).",
     "unsafeFileName": "A file path in the activity is not valid: it cannot start with “/” or contain “..”, “\\”, empty parts or control characters.",
     "pasteSourceNotAllowed": "The activity uses files from another activity that you cannot copy. Upload the files again instead.",
@@ -91,6 +92,10 @@
     "notAvailable": {
       "title": "Not available",
       "body": "The activity does not exist, is not published, or you do not have access to it."
+    },
+    "librariesMissing": {
+      "title": "The activity cannot be shown right now",
+      "body": "Something the activity needs is missing in HVL Interaktiv. Answers saved earlier are not lost. Try again later, or tell the person who made the activity."
     },
     "reopen": {
       "title": "Open the activity again",

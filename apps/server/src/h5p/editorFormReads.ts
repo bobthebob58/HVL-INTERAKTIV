@@ -17,9 +17,10 @@
  *   - An upload that only installs libraries has no content and is handed on as it is.
  *   - `fitUploadedContent` answers what an upload of the same content answers: one of the ten types (403), checked
  *     as an upload's content is (./libraries/packageContentCheck.ts: 400 for content that cannot be read as its
- *     type describes, 403 by name for a library or a piece that is not installed), held to the limits for one
- *     activity, then cleaned. What an upload answered therefore comes back unchanged, and a piece the save
- *     refuses is still there. The file checks of an upload have nothing to read here.
+ *     type describes, 403 by name for a library or a piece that is not installed; 409 by name when one of those needs
+ *     a library that is not, ./libraries/neededLibraries.ts), held to the limits for one activity, then cleaned.
+ *     What an upload answered therefore comes back unchanged, and a piece the save refuses is still there. The file
+ *     checks of an upload have nothing to read here.
  * Collaborators: ./semantics/editorFormParams.ts, ./libraries/packageContentCheck.ts, ./H5pEditorFactory.ts
  *   (installs it), ./HvlH5PEditor.ts (the upload's checks), ../http/routes/contentRoutes.ts and
  *   ../http/routes/ajaxRoutes.ts (the routes).
@@ -91,7 +92,8 @@ export interface UploadedContent {
  * @returns The same three, as an upload answers them.
  * @throws H5pError 400 for a library name that cannot be read and for content `EditorFormParams.clean` refuses;
  *   403 `hvl:content-type-not-allowed` for a type outside the ten, and `hvl:package-libraries-not-installed` for
- *   a library or a piece that is not installed.
+ *   a library or a piece that is not installed; 409 `hvl:activity-libraries-missing` when one of those needs a library
+ *   that is not installed.
  * @spec SEC-008
  */
 export async function fitUploadedContent(editor: H5PEditor, sent: UploadedContent): Promise<UploadedContent> {

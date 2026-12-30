@@ -1,7 +1,7 @@
 /**
  * Unit tests for the editor page's requests (src/h5p/render/client/editorSaveRequests.js), run without a browser
- * against a recording `fetch`: the save body with and without the author's confirmation, the copy request, the
- * token in a header only, and the refusal the page branches on (D-093).
+ * against a recording `fetch`: the load with its refusal, the save body with and without the author's confirmation, the
+ * copy request, the token in a header only, and the refusal the page branches on (D-093).
  *
  * Spec: PROD-007, PROD-013, H5P-007, UD-013
  */
@@ -22,6 +22,7 @@ interface Refusal {
 }
 
 interface RequestScript {
+  hvliLoadContent(contentId: string, config: object): Promise<unknown>;
   hvliSaveContent(
     content: object,
     contentId: string | null,
@@ -58,6 +59,28 @@ const resetNeeded = {
 };
 
 describe('[PROD-013] the editor page’s save and copy requests', () => {
+  it('[H5P-007] [UD-013] loads the activity with the token in a header, and a refusal says why in the server’s words', async () => {
+    // Arrange
+    const loaded = script(200, { library: 'H5P.MultiChoice 1.16' });
+    const message = 'Aktiviteten kan ikkje opnast no.';
+    const missing = script(409, { errorCode: 'hvl:activity-libraries-missing', message });
+    // Act
+    const answer = await loaded.run.hvliLoadContent('c 1', PORTAL);
+    const refusal: unknown = await missing.run.hvliLoadContent('c1', PORTAL).catch((e: unknown) => e);
+    // Assert
+    expect(answer).toEqual({ library: 'H5P.MultiChoice 1.16' });
+    expect(loaded.sent[0]).toEqual({
+      url: '/h5p/params/c%201',
+      init: {
+        method: 'GET',
+        headers: { Accept: 'application/json', 'X-CSRF-Token': 'csrf-1' },
+        body: undefined,
+        credentials: 'same-origin',
+      },
+    });
+    expect(refusal).toMatchObject({ status: 409, resetNeeded: false, statusText: message });
+  });
+
   it('[PROD-013] saves the open activity with PUT, and adds the confirmation only when the author gave it', async () => {
     // Arrange
     const { sent, run } = script();

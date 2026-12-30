@@ -63,6 +63,7 @@
     "contentTypeNotAllowed": "Innholdstypen «{{library}}» kan ikke brukes i HVL Interaktiv.",
     "subContentNotAllowed": "«{{library}}» kan ikke brukes inne i denne aktiviteten.",
     "libraryNotInstalled": "Innholdstypen «{{library}}» er ikke installert.",
+    "activityLibrariesMissing": "Aktiviteten kan ikke åpnes, lagres eller lastes ned nå, fordi noe den trenger, ikke er installert: {{libraries}}. Ingenting er endret. Be en administrator om å se på det.",
     "unsafeFilePath": "En filsti i aktiviteten inneholder tegn som ikke er tillatt (anførselstegn, < eller >).",
     "unsafeFileName": "En filsti i aktiviteten er ugyldig: den kan ikke begynne med «/» eller inneholde «..», «\\», tomme ledd eller kontrolltegn.",
     "pasteSourceNotAllowed": "Aktiviteten bruker filer fra en annen aktivitet som du ikke kan lage kopi av. Last opp filene på nytt i stedet.",
@@ -91,6 +92,10 @@
     "notAvailable": {
       "title": "Ikke tilgjengelig",
       "body": "Aktiviteten finnes ikke, er ikke publisert, eller du har ikke tilgang til den."
+    },
+    "librariesMissing": {
+      "title": "Aktiviteten kan ikke vises nå",
+      "body": "Noe aktiviteten trenger, mangler i HVL Interaktiv. Tidligere lagrede svar er ikke borte. Prøv igjen senere, eller si fra til den som har laget aktiviteten."
     },
     "reopen": {
       "title": "Åpne aktiviteten på nytt",
