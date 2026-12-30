@@ -489,6 +489,11 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   owner's merge approves it. The command refuses a major version, a release younger than 7 days, the held
   packages (Lumi's H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
   and the other cases `tools/dependency-update/README.md` lists.
+- **Amended (D-239):** the weekly list of H5P libraries names each pin that has a newer release with the same major
+  and minor version, and newer minor versions as not confirmed, because it reads tags and no files. The held libraries
+  are named apart and are not in the counts. It says what is out; the tool that pins the libraries decides what may be
+  taken (`H5P-003`). A tag of H5P Core counts only when it is a plain version number, not when it is one for H5P's
+  Moodle or WordPress plug-in.
 
 #### NFR-010 · SHOULD · S6 · Problem reports become tickets without personal data
 A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data

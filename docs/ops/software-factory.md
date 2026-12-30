@@ -29,7 +29,7 @@ runs after 60 days without activity, so the AI's weekly run also checks that «W
   recorded report, the dependency and security advisory check, the image build and its smoke test, and the checks
   that catch drifted documents (doc-lint, the traceability file, the spec website, the conformance report).
 - **The AI then reads the results and looks for:**
-  - new releases of H5P Core and the editor, the 100 H5P libraries the content types use (120 pins), `@lumieducation/h5p-server` and
+  - new releases of H5P Core and the editor, the 99 H5P libraries the content types use (108 pins), `@lumieducation/h5p-server` and
     `ltijs`, and which of our local fixes each would need rechecked (D-003, D-005, D-022);
   - whether H5P still holds each pinned tag and commit as pinned: a tag deleted or moved upstream needs a decision,
     since the Monday builds use saved copies of the libraries and would not show it (D-188);

@@ -17,7 +17,7 @@ describe('[NFR-009] the weekly run proves the real pins', () => {
     // Act
     const facts = await collect(quietSources);
     // Assert
-    expect(PINS.libraries.length).toBeGreaterThanOrEqual(120);
+    expect(PINS.libraries.length).toBeGreaterThanOrEqual(108);
     expect(facts.filter((fact) => fact.topic === 'Pinned versions')).toEqual([
       {
         section: 'fine',
@@ -44,7 +44,7 @@ describe('[NFR-009] the weekly run proves the real pins', () => {
     expect(due).toEqual([
       expect.stringContaining(`gone upstream: ${first.machineName} ${first.version}`),
       expect.stringContaining(`another commit than the pin’s: ${second.machineName} ${second.version}`),
-      expect.stringMatching(/^4 pinned commits are gone from GitHub: H5P editor, /),
+      expect.stringMatching(/^5 pinned commits are gone from GitHub: H5P editor, /),
     ]);
     expect(decisionsDue(facts)).toBe(true);
   });

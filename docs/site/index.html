@@ -227,7 +227,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 </div>
 <dl class="glance">
 <div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
-<div><dt>Build sessions</dt><dd>31 <span class="sub">31 of 31 done; specification complete</span></dd></div>
+<div><dt>Build sessions</dt><dd>32 <span class="sub">32 of 32 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
 </dl>
@@ -328,6 +328,8 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
 <tr>
 <td>HL</td><td>A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&amp;» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a></td><td>✅ Done (2026-12-30; D-238; the full gate&#39;s half that runs here passed)</td></tr>
+<tr>
+<td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1283,7 +1285,12 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   monday of a month with `npm run deps:apply` and opens one pull request, «månadleg oppdatering yyyy-mm»; the
   owner's merge approves it. the command refuses a major version, a release younger than 7 days, the held
   packages (lumi's h5p server library and its virus-scanner package, ltijs, h5p core and its editor, the ubuntu image)
-  and the other cases `tools/dependency-update/readme.md` lists.">
+  and the other cases `tools/dependency-update/readme.md` lists.
+- **amended (d-239):** the weekly list of h5p libraries names each pin that has a newer release with the same major
+  and minor version, and newer minor versions as not confirmed, because it reads tags and no files. the held libraries
+  are named apart and are not in the counts. it says what is out; the tool that pins the libraries decides what may be
+  taken (`h5p-003`). a tag of h5p core counts only when it is a plain version number, not when it is one for h5p's
+  moodle or wordpress plug-in.">
 <summary><span class="req-id">NFR-009</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Maintenance with a weekly check and a person who decides</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>The service is looked after by fixed checks that run on the main branch every week, whether or not anything changed,
 and by a weekly list of what needs a decision: newer releases of what the code pins, exceptions and dates that run
@@ -1309,6 +1316,11 @@ Monday of a month with <code>npm run deps:apply</code> and opens one pull reques
 owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
 packages (Lumi&#39;s H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
 and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
+<li><strong>Amended (D-239):</strong> the weekly list of H5P libraries names each pin that has a newer release with the same major
+and minor version, and newer minor versions as not confirmed, because it reads tags and no files. The held libraries
+are named apart and are not in the counts. It says what is out; the tool that pins the libraries decides what may be
+taken (<a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>). A tag of H5P Core counts only when it is a plain version number, not when it is one for H5P&#39;s
+Moodle or WordPress plug-in.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-NFR-009">00 Product and pedagogy, NFR-009</a> · Non-functional</p></div>
 </details>
@@ -1455,7 +1467,17 @@ to install a package whose hash does not match.
   libraries it lacks, or the packages that need each other. an install first removes a leftover folder of the same library that holds no `library.json`, so running
   the script again repairs an install that was cut off right after its folder was made. tests:
   `apps/server/test/h5p/libraries/` (the order), `apps/server/test/h5p/storage/unfinishedlibraryfolder.test.ts` (the
-  leftover folder).">
+  leftover folder).
+- **amended (d-239):** the tool that pins the content types keeps each library on the list of held libraries
+  (`tools/h5p-libraries/held-libraries.json`, each with its reason and what must be true before a newer one is taken) at
+  the release named there. it takes no release younger than the minimum age in
+  `tools/dependency-update/updaterules.json`, and no tag whose files are another library's. it never exchanges a pinned
+  release for an older one because a newer one was passed over. when there is no release it may take or keep, it stops
+  and leaves the list of pins as it was, also when the library is only offered as sub-content. it stops too when a
+  pinned tag it reaches points at another commit than the pinned one. a plain git tag has no date of its own, only its
+  commit's, which can be older than the release: the tool then prints a line that asks a person to check when the release
+  came out. tests, all in `tools/h5p-libraries/test/`: `chooserelease.test.mjs`, `presentpin.test.mjs`,
+  `resolvemanifest.test.mjs`, `resolvecommand.test.mjs`, `gitsource.test.mjs`, `heldlibraries.test.mjs`.">
 <summary><span class="req-id">H5P-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Deterministic offline seeding</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>npm run seed:libraries</code> installs the ten types and their dependencies from verified <code>.h5p</code> packages
 in <code>docs/reference/h5p-core-1.28-seed-packages/</code> (see <a href="#reference">reference README</a>).
@@ -1477,6 +1499,16 @@ libraries it lacks, or the packages that need each other. An install first remov
 the script again repairs an install that was cut off right after its folder was made. Tests:
 <code>apps/server/test/h5p/libraries/</code> (the order), <code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code> (the
 leftover folder).</li>
+<li><strong>Amended (D-239):</strong> the tool that pins the content types keeps each library on the list of held libraries
+(<code>tools/h5p-libraries/held-libraries.json</code>, each with its reason and what must be true before a newer one is taken) at
+the release named there. It takes no release younger than the minimum age in
+<code>tools/dependency-update/updateRules.json</code>, and no tag whose files are another library&#39;s. It never exchanges a pinned
+release for an older one because a newer one was passed over. When there is no release it may take or keep, it stops
+and leaves the list of pins as it was, also when the library is only offered as sub-content. It stops too when a
+pinned tag it reaches points at another commit than the pinned one. A plain git tag has no date of its own, only its
+commit&#39;s, which can be older than the release: the tool then prints a line that asks a person to check when the release
+came out. Tests, all in <code>tools/h5p-libraries/test/</code>: <code>chooseRelease.test.mjs</code>, <code>presentPin.test.mjs</code>,
+<code>resolveManifest.test.mjs</code>, <code>resolveCommand.test.mjs</code>, <code>gitSource.test.mjs</code>, <code>heldLibraries.test.mjs</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-003">01 H5P engine and security, H5P-003</a> · H5P engine</p></div>
 </details>
@@ -3249,7 +3281,10 @@ readers announce them consistently. icons are `aria-hidden=&quot;true&quot;`.
   no text and no status to the page (`lti-010` as amended); a second prefix from it would be announced twice.
 - **amended (d-200, 2026-12-03):** the list «ting å sjå på att» under a finished activity (`prod-019`) comes from
   theme scripts of its own, not the bridge. it marks the tasks to look at again with an icon and its heading's words, names
-  each task in text, and uses no colour to say right or wrong.">
+  each task in text, and uses no colour to say right or wrong.
+- **amended (d-239):** after «sjekk» the score and the written feedback are also put in the live region a screen reader
+  reads aloud. axe looks at a page at rest and cannot tell that an announcement never came, so a browser test records
+  what the region holds for multichoice and blanks. test: `apps/server/test/h5p/spokenfeedback.browser.int.test.ts`.">
 <summary><span class="req-id">UD-003</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Feedback never relies on colour alone (WCAG 1.4.1)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Every correct or incorrect state shows an icon <strong>and</strong> a text prefix as well as colour:
 <strong>✓ Riktig:</strong> / <strong>✗ Feil:</strong> (<code>nn</code>, <code>nb</code>), <strong>✓ Correct:</strong> / <strong>✗ Incorrect:</strong> (<code>en</code>). Prefixes are i18n
@@ -3268,6 +3303,9 @@ no text and no status to the page (<a class="req-ref" href="#r-LTI-010"><code>LT
 <li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under a finished activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) comes from
 theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading&#39;s words, names
 each task in text, and uses no colour to say right or wrong.</li>
+<li><strong>Amended (D-239):</strong> after «Sjekk» the score and the written feedback are also put in the live region a screen reader
+reads aloud. axe looks at a page at rest and cannot tell that an announcement never came, so a browser test records
+what the region holds for MultiChoice and Blanks. Test: <code>apps/server/test/h5p/spokenFeedback.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-003">03 Universal design, UD-003</a> · Universal design</p></div>
 </details>
@@ -5518,6 +5556,11 @@ Monday of a month with <code>npm run deps:apply</code> and opens one pull reques
 owner&#39;s merge approves it. The command refuses a major version, a release younger than 7 days, the held
 packages (Lumi&#39;s H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
 and the other cases <code>tools/dependency-update/README.md</code> lists.</li>
+<li><strong>Amended (D-239):</strong> the weekly list of H5P libraries names each pin that has a newer release with the same major
+and minor version, and newer minor versions as not confirmed, because it reads tags and no files. The held libraries
+are named apart and are not in the counts. It says what is out; the tool that pins the libraries decides what may be
+taken (<a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>). A tag of H5P Core counts only when it is a plain version number, not when it is one for H5P&#39;s
+Moodle or WordPress plug-in.</li>
 </ul>
 <h4 id="r-NFR-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-010">NFR-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Problem reports become tickets without personal data</span></h4>
 <p>A problem report that support turns into a ticket for the AI that helps maintain the service holds no personal data
@@ -5835,6 +5878,16 @@ libraries it lacks, or the packages that need each other. An install first remov
 the script again repairs an install that was cut off right after its folder was made. Tests:
 <code>apps/server/test/h5p/libraries/</code> (the order), <code>apps/server/test/h5p/storage/unfinishedLibraryFolder.test.ts</code> (the
 leftover folder).</li>
+<li><strong>Amended (D-239):</strong> the tool that pins the content types keeps each library on the list of held libraries
+(<code>tools/h5p-libraries/held-libraries.json</code>, each with its reason and what must be true before a newer one is taken) at
+the release named there. It takes no release younger than the minimum age in
+<code>tools/dependency-update/updateRules.json</code>, and no tag whose files are another library&#39;s. It never exchanges a pinned
+release for an older one because a newer one was passed over. When there is no release it may take or keep, it stops
+and leaves the list of pins as it was, also when the library is only offered as sub-content. It stops too when a
+pinned tag it reaches points at another commit than the pinned one. A plain git tag has no date of its own, only its
+commit&#39;s, which can be older than the release: the tool then prints a line that asks a person to check when the release
+came out. Tests, all in <code>tools/h5p-libraries/test/</code>: <code>chooseRelease.test.mjs</code>, <code>presentPin.test.mjs</code>,
+<code>resolveManifest.test.mjs</code>, <code>resolveCommand.test.mjs</code>, <code>gitSource.test.mjs</code>, <code>heldLibraries.test.mjs</code>.</li>
 </ul>
 <h4 id="r-H5P-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-004">H5P-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span></h4>
 <div class="table-wrap" role="region" aria-label="Table 4, 4. Requirements — H5P engine" tabindex="0"><table><thead><tr>
@@ -7057,6 +7110,9 @@ no text and no status to the page (<a class="req-ref" href="#r-LTI-010"><code>LT
 <li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under a finished activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) comes from
 theme scripts of its own, not the bridge. It marks the tasks to look at again with an icon and its heading&#39;s words, names
 each task in text, and uses no colour to say right or wrong.</li>
+<li><strong>Amended (D-239):</strong> after «Sjekk» the score and the written feedback are also put in the live region a screen reader
+reads aloud. axe looks at a page at rest and cannot tell that an announcement never came, so a browser test records
+what the region holds for MultiChoice and Blanks. Test: <code>apps/server/test/h5p/spokenFeedback.browser.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-UD-004" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-004">UD-004</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Visible, unobscured focus (2.4.7, 2.4.11, 1.4.11)</span></h4>
 <p><code>:focus-visible { outline: 3px solid var(--hvl-focus-outer); outline-offset: 2px; box-shadow: 0 0 0 2px var(--hvl-focus-inner); }</code>.
@@ -10617,6 +10673,10 @@ that S2&#39;s narrowed <code>contentWhitelist</code> (SEC-002) also applied to l
 commit to fixed forms before any of them reaches git or a folder name (<code>tools/h5p-libraries/sourceRules.mjs</code>):
 for the registry&#39;s addresses, for the names and versions in fetched <code>library.json</code> and <code>semantics.json</code> files,
 and for every line of the pin list when it is read. A repository is <code>https://github.com/&lt;owner&gt;/&lt;name&gt;</code>.</p>
+</li>
+<li><p><strong>Amendment (D-239):</strong> the manifest holds 108 libraries, 22 of them built with webpack and four at an untagged commit. The
+command takes no release younger than seven days and none that <code>tools/h5p-libraries/held-libraries.json</code> holds back, and
+it reads whose files a tag holds.</p>
 </li>
 </ul>
 <h3 id="decisions--d-079--what-s4-verifies-automatically-and-what-hvl-records-by-hand" tabindex="-1">D-079 · What S4 verifies automatically and what HVL records by hand</h3>
@@ -18158,6 +18218,8 @@ and writes them as a run file and the run&#39;s summary, in three sections: <str
 <code>@lumieducation/h5p-server</code> (D-003) and <code>ltijs</code> (D-005) from npm; H5P Core&#39;s tags, its <code>moodle-</code> tags included
 (D-022), and the editor&#39;s default branch (D-022); the 100 H5P libraries the content types use (120 pins), each by
 its newest pin and within its major version, since a stray tag of another major is no release of it (D-078);
+<em>amended by D-239:</em> each of the 108 pins is compared, held libraries are named apart, and H5P Core&#39;s <code>moodle-</code>
+tags are left out;
 the Scorecard image (below). A pin that cannot be read from its file is to watch, never dropped;</li>
 <li>the accepted advisory exceptions: expired or ending within 30 days is a decision, within 60 days to watch; an end
 date that cannot be read is a decision;</li>
@@ -20464,7 +20526,7 @@ Lumi&#39;s newest (D-147). Since then:</p>
 11.0.1 to 11.0.6, then 11.0.10, which is npm&#39;s <code>latest</code>. Lumi&#39;s repository also carries the tags 11.0.0 and
 11.0.7 to 11.0.9; they were not published for this package, and the last three change nothing in the three
 packages the service uses;</li>
-<li>the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)».</li>
+<li>the weekly facts (D-185) report «H5P Core moodle-1.28.2 is out (we pin 1.28.0)». <em>Amended by D-239:</em> they no longer do.</li>
 </ul>
 <p>A Lumi release was the first of the three choices D-112 set out for the time before 2027-03-27, when the audit
 exceptions for the image library <code>image-size</code> end (D-030, D-148). Nobody had read what the new versions change.
@@ -22620,6 +22682,88 @@ the same package, activities can be refused for the moment until that library&#3
 <code>apps/server/test/h5p/render/editorSaveRequests.test.ts</code>, <code>apps/server/test/h5p/semantics/titleQuotes.test.ts</code>,
 <code>apps/server/test/http/playerTitles.int.test.ts</code> and <code>apps/server/test/h5p/titleQuotes.browser.int.test.ts</code>.</li>
 </ul>
+<h3 id="decisions--d-239--step-112-newer-h5p-content-types-three-releases-held-back-and-a-rule-for-how-old-a-release-must-be-h5p-003-nfr-009-ud-003-sec-007-amends-d-078" tabindex="-1">D-239 · Step 112: newer H5P content types, three releases held back, and a rule for how old a release must be (H5P-003, NFR-009, UD-003, SEC-007; amends D-078)</h3>
+<ul>
+<li><strong>Context:</strong> the libraries of H5P&#39;s content types are pinned in <code>tools/h5p-libraries/libraries.manifest.json</code> (D-078). H5P had
+published newer releases of several.<ul>
+<li><em>The command that pins them</em> (<code>npm run h5p:fetch-libraries -- --resolve</code>) took the newest tag whatever its age, and did not
+read whose files a tag holds. The pin «H5P.RowColumn 1.3.1» was really H5P.Column 1.3.1, because that repository still
+carries H5P.Column&#39;s tags. It brought in twelve old libraries that no package uses.</li>
+<li><em>The weekly list</em> (D-185) compared only the newest pin of each name and stopped at ten names. It missed one update, and
+named two that are not for the service: a <code>moodle-</code> tag of H5P Core, and RowColumn 1.18.1, which is a release of Column.</li>
+<li><em>Three of the newer releases take something away:</em><ul>
+<li>Question 1.5.57: a screen reader no longer hears the written feedback after «Sjekk» (check). «Fyll inn orda» (Blanks)
+announces the score without the feedback. «Fleirval» (MultiChoice) does not announce the feedback either, and when no
+button is left after the answer, as when all is right, not the score.</li>
+<li>MemoryGame 1.3.53: the cards are list items inside an element with the role <code>application</code>, which the accessibility
+checker axe reports as serious, and two new texts are English in H5P&#39;s own Norwegian files.</li>
+<li>InteractiveVideo 1.28.38: a video whose only scored questions are Single Choice Sets counts as a task also without a
+submit screen. It can then never be finished, so a «Kolonne» (Column) that holds it beside another scored task never
+sends <code>completed</code>, and Canvas loses a score that it gets with 1.28.37.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>Decision — taken,</strong> all at least 28 days old: Audio 1.5.30, CKEditor 1.0.25, Components 1.0.102, CoursePresentation 1.27.28,
+QuestionSet 1.21.14, Video 1.6.81, H5PEditor.InteractiveVideo 1.26.4, and Column 1.22.0 at a newer commit with the same
+files. H5PEditor.InteractiveVideo changes one style rule for two buttons of the editor&#39;s own, so it does not need the
+newer player.</li>
+<li><strong>Decision — held back.</strong> <code>tools/h5p-libraries/held-libraries.json</code> names each held library, the release it stays at, the reason
+and what must be true before a newer one is taken: Question 1.5.47, MemoryGame 1.3.51 and InteractiveVideo 1.28.37.</li>
+<li><strong>Decision — how a release is chosen (SEC-007).</strong> The command takes no held release, none younger than the seven days of
+<code>tools/dependency-update/updateRules.json</code>, and no tag whose files are another library&#39;s. It never exchanges a pinned
+release for an older one, unless a hold says so. When nothing may be taken, the pinned commit stays, or the command stops
+and leaves the manifest as it was. It names each release it did not take, and each library that was pinned and is left
+out, also one that nothing asks for any more.<ul>
+<li>It stops too when a pinned tag it reaches points at another commit than the pinned one, and on any other error while a
+release is chosen for a pinned or held library.</li>
+<li><em>The limit of the seven days:</em> a plain git tag has no date of its own, only its commit&#39;s, which can be older than the
+release. The command then prints a line that asks a person to check when the release came out.</li>
+</ul>
+</li>
+<li><strong>Decision — the wrong pin.</strong> RowColumn is pinned at the real 1.3.0, which has no tag. With the twelve old libraries gone, the
+manifest holds 108 libraries instead of 120. Nothing in the packages changes by this. HVL&#39;s Nynorsk for its three editor texts
+is listed under version 1.3 in <code>content/h5p-tekstar/library-texts.nn.yaml</code>, because the real 1.3 has them in English.</li>
+<li><strong>Decision — the weekly list.</strong> It says what is out; the command decides what may be taken. It compares every pinned line,
+names the held libraries apart, and leaves out H5P Core&#39;s tags for Moodle and WordPress and tags that are not three
+numbers. A repair that H5P publishes only
+for Moodle is therefore not listed, so whoever moves Lumi reads what changed in H5P Core.</li>
+<li><strong>Decision — a test of the spoken feedback (UD-003).</strong> <code>apps/server/test/h5p/spokenFeedback.browser.int.test.ts</code> holds that the
+score and the feedback text both reach the part of the page a screen reader reads aloud. No other test fails with
+Question 1.5.57.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Taking InteractiveVideo 1.28.38 with a note in the papers.</em> A score that is sent today would be gone without a word to the
+teacher.</li>
+<li><em>Taking Question 1.5.57 and repairing the announcement in the H5P theme.</em> We would maintain H5P&#39;s code, and a later repair of
+H5P&#39;s could be read aloud twice.</li>
+<li><em>Keeping the wrong pin and only silencing the weekly list.</em></li>
+<li><em>Skipping an offered library whose release is too young, or taking an older tag instead.</em> The set would lose something
+without a word.</li>
+<li><em>Refusing every tag without a date.</em> Most of H5P&#39;s release tags have none (70 of the 104 pinned ones), so the command could
+seldom take a release.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li><em>For learners:</em> the full sound player is 54 pixels high in Chromium; an element that is dragged keeps its hidden label;
+captions have a fixed size; a free-text question takes a non-breaking space. No Norwegian text is new, and no score that
+is sent today is lost.</li>
+<li><em>Found and left:</em> with the libraries of today, a «Kolonne» with a scored task and a video <strong>without a submit screen</strong> whose question
+is a «Fleirval» never sends <code>completed</code>, and Canvas gets no score. The notice in the Canvas picker (LTI-012) and
+«Innsikt» do not know this. A later step could tell the teacher. The newer InteractiveVideo could then be taken without
+waiting for H5P&#39;s repair, once such a «Kolonne» has been played with it.</li>
+<li>A new patch release replaces the installed one for every activity at once, so it is seeded on the staging server first.</li>
+<li><em>Going back.</em> The seed step never installs a lower patch. A person stops the app on every server, deletes these folders
+from the library volume and runs the older image&#39;s seed step: <code>H5P.Audio-1.5</code>, <code>H5P.CKEditor-1.0</code>, <code>H5P.Components-1.0</code>,
+<code>H5P.CoursePresentation-1.27</code>, <code>H5P.QuestionSet-1.21</code>, <code>H5P.Video-1.6</code> and <code>H5PEditor.InteractiveVideo-1.26</code>. Column keeps
+its version and its files, and RowColumn is in no package.</li>
+<li>The drafts for H5P (<code>docs/upstream/</code>) on the spoken feedback, the MemoryGame and the video without a submit screen are for the
+repository owner. Nothing has been sent.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> <code>tools/h5p-libraries/test/</code> (<code>chooseRelease</code>, <code>presentPin</code>, <code>resolveManifest</code>, <code>resolveCommand</code>, <code>heldLibraries</code>, <code>manifest</code> and
+<code>gitSource</code>), <code>tools/factory/test/</code> (<code>libraryReleases</code>, <code>upstreamReleases</code>, <code>upstreamPins</code> and <code>weeklyPins</code>),
+<code>apps/server/test/h5p/spokenFeedback.browser.int.test.ts</code> and <code>apps/server/test/h5p/freeTextQuestion.browser.int.test.ts</code>.</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -22694,6 +22838,8 @@ what is done, what is verified, and what is blocked.</p>
 <td>LF</td><td>The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity&#39;s own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>; 00 <a class="req-ref" href="#r-PROD-007"><code>PROD-007</code></a>, <a class="req-ref" href="#r-PROD-013"><code>PROD-013</code></a></td><td>✅ Done (2026-12-30; D-237; the full gate&#39;s half that runs here passed)</td></tr>
 <tr>
 <td>HL</td><td>A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&amp;» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why</td><td>01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-006"><code>H5P-006</code></a>, <a class="req-ref" href="#r-SEC-008"><code>SEC-008</code></a>; 00 <a class="req-ref" href="#r-NFR-006"><code>NFR-006</code></a></td><td>✅ Done (2026-12-30; D-238; the full gate&#39;s half that runs here passed)</td></tr>
+<tr>
+<td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -22871,9 +23017,8 @@ D-222); the virus-scan client under both names and the emptying of a piece that 
 version 11 seemed to make unnecessary (D-238).</li>
 <li><em>Seen in the look, a small candidate for the owner:</em> compare our checks of an imported package with the
 input checks Lumi added in version 11 (to the tag <code>v11.0.20</code>), one by one, and write a test for each case.</li>
-<li><em>Seen in step 105, a small candidate for the owner:</em> the weekly facts report «H5P Core moodle-1.28.2 is out»,
-because <code>tools/factory/upstreamPins.mjs</code> reads a <code>moodle-</code> tag as a Core release. The tag changes two PHP
-files and nothing a browser loads. The step would make the line say so, or leave platform tags out.</li>
+<li><em>Seen in step 105:</em> the weekly facts named a tag of H5P&#39;s Moodle plug-in as a new H5P Core. Step 112 leaves such tags
+out (D-239).</li>
 <li><em>Seen in step 105, for the next review of the editor pin (D-022):</em> H5P&#39;s editor repository has a commit of
 October 2026, after our pin, that narrows which attributes the editor&#39;s text field keeps on a <code>div</code>
 (<code>scripts/h5peditor-html.js</code>). The server cleans saved text by the field&#39;s own rule whatever the editor sends
@@ -22952,7 +23097,16 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 111 (D-238, the full gate):</strong> a content type whose installation was cut off stops only the activities that need it,
+<li><strong>Step 112 (D-239, the full gate):</strong> newer releases of H5P libraries, three held back with their reasons, and repairs in the
+tools that follow H5P&#39;s releases.<ul>
+<li><em>Seen in the step, a small candidate for the owner:</em> a «Kolonne» with a scored task and a video without a submit screen
+whose question is a «Fleirval» sends no score to Canvas. The notice in the Canvas picker and «Innsikt» would say so. The
+newer InteractiveVideo could then be taken, without waiting for H5P&#39;s repair, once such a «Kolonne» has been played with
+it.</li>
+<li><em>Drafts for H5P</em> are in <code>docs/upstream/</code>; the owner decides whether to send them.</li>
+</ul>
+</li>
+<li><strong>Step 111 (D-238; merged as #108, the full gate):</strong> a content type whose installation was cut off stops only the activities that need it,
 and «&amp;» in a title is shown right.<ul>
 <li><em>What stays:</em> an empty or cut-off <code>library.json</code> still stops every activity, and the runbook says how to find it. H5P&#39;s
 editor says nothing when an author chooses a piece that needs a missing library.</li>
@@ -34582,6 +34736,97 @@ $ npx vitest run --project server &lt;test/h5p, http, lti, i18n, learningDesign/
                                                      450 files passed; 25300 tests passed
 $ npx vitest run --project server &lt;the new and the changed browser test file, three ways&gt;
                                                      2 files passed; 2 tests passed, each time
+$ npm run test:a11y                                  32 files passed; 728 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+</li>
+<li><p><strong>2026-12-30 · Step 112 (D-239; H5P-003, NFR-009, UD-003, SEC-007): newer H5P content types, three releases held back, and
+a rule for how old a release must be.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for #108 (step 111):</strong> all required checks passed on <code>01eba8f</code> on the first push: «Session gate» in
+CI run 52847732532, the image build and app-stack smoke test in Docker run 52847732574, and CodeQL. It was merged on
+2026-12-30, at the repository owner&#39;s request.</li>
+<li><strong>What was taken,</strong> all at least 28 days old: Audio 1.5.30, CKEditor 1.0.25, Components 1.0.102, CoursePresentation 1.27.28,
+QuestionSet 1.21.14, Video 1.6.81, H5PEditor.InteractiveVideo 1.26.4 and Column 1.22.0 at a newer commit. They repair
+small things in sound, video and dragging. No Norwegian text is new.</li>
+<li><strong>What is held back,</strong> each with its reason and what must be true first (<code>tools/h5p-libraries/held-libraries.json</code>):<ul>
+<li>Question 1.5.57: a screen reader no longer hears the written feedback;</li>
+<li>MemoryGame 1.3.53: a fault for screen readers and two English texts in the Norwegian files;</li>
+<li>InteractiveVideo 1.28.38: Canvas would lose a score it gets today. The approved plan took this one; the finding came
+after it, and the repository owner was told before the pull request.</li>
+</ul>
+</li>
+<li><strong>What was wrong in the tools.</strong><ul>
+<li>The command that pins the libraries did not look at a release&#39;s age, nor at whose files a tag holds. The library pinned as
+RowColumn was really another one, and twelve old libraries came with it. The manifest now holds 108 libraries instead
+of 120, and nothing in the packages changes by that.</li>
+<li>The weekly list missed one update and named two that are not for the service.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> The new test of the spoken feedback fails with Question 1.5.57 and passes with the version in use. The new
+tests of the tools failed on the code before. Each of 25 key lines taken away again makes a test fail.</li>
+<li><strong>Tried in the real player.</strong> An Interactive Video with a free-text question; an Interactive Book and a «Kolonne» (Column) with
+a video, on the old and the new version, also with saved progress. That is how the lost score was found.</li>
+<li><strong>Found and left for the repository owner.</strong> With the libraries of today, a «Kolonne» with a scored task and a video without a
+submit screen whose question is a «Fleirval» (Multiple Choice) sends no score to Canvas, and neither the notice in the
+Canvas picker nor «Innsikt» says so.</li>
+<li><strong>Reviews.</strong> Three readers of what each release changes and a second helper that tried to break the result; the build, and an
+independent checker; then a fresh reader of the whole change.<ul>
+<li><em>Corrected after the checker:</em> an update that would have been taken away again by the next run of the command; a library
+that could be left out of the set without a word when its release was too young.</li>
+<li><em>Corrected after the fresh reader:</em> old library counts in three papers; the command names each library that was pinned and
+is left out; the test of the spoken feedback tries a wrong answer too.</li>
+<li><em>Security:</em> no route, log, permission or page changes. The names and commits the command reads are held to fixed forms as
+before.</li>
+<li><em>Corrected after a last reading on the merged code,</em> by three readers and one who checked what they found, and then
+built and checked by two others. In the tools: a tag with four numbers would have stopped the weekly list; a pinned tag
+that had been moved was pinned again without a word; a release whose tag has no date passed the seven days
+without a word; one kind of error left a pinned library out; and a library nothing asks for any more
+disappeared without a line. In the papers: one old count, one old link to H5P&#39;s code, and unclear wording in five places.</li>
+<li><em>Tried for real:</em> the command run against H5P&#39;s repositories after the repair left the list of pins exactly as it was,
+and named the three held releases and the tag «RowColumn 1.3.1», whose files are Column&#39;s.</li>
+<li><em>Found by the whole server suite, run here once:</em> with the right RowColumn in the set, three of its editor texts had no
+Nynorsk, because <code>content/h5p-tekstar/library-texts.nn.yaml</code> listed them under its older version, 1.0. They are now
+under 1.3, with the same words.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The new files <code>spokenFeedback</code> and <code>freeTextQuestion</code>, four tests, passed as written, with
+every answer 1.5 s late, and with eight busy processes beside them.</li>
+<li><strong>Documents.</strong> D-239, with amendments to D-078, D-185 and D-219; spec 00 (NFR-009), spec 01 (H5P-003) and spec 03 (UD-003); the
+runbook (seeding, and how to go back); the README of the library tool and of the weekly facts; the threat model, the
+architecture document, the risk analysis and the SBOM; three drafts for H5P in <code>docs/upstream/</code>, none of them sent;
+CLAUDE.md&#39;s known traps; the hand-off index. No row of <code>docs/assurance/compared-with-h5p.md</code> changes.</li>
+<li><strong>The check: the full gate.</strong> The whole server suite, the end-to-end suite and the Docker smoke are GitHub&#39;s (D-216).
+The whole server suite also ran here once, before the last corrections, because the new libraries reach far. Beside the
+three texts named above, three tests failed that need what this container lacks: two of the server&#39;s start, which here
+pass with <code>WEB_APP=off</code>, and one of the PDF, whose other user cannot read the folder the copy lay in.</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 124, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     413 files passed; 3859 tests passed
+$ npx vitest run --project server &lt;test/h5p, http, i18n and learningDesign/content&gt;
+                                                     339 files passed; 21170 tests passed
+$ npx vitest run --project server &lt;the two new browser test files, three ways&gt;
+                                                     2 files passed; 4 tests passed, each time
 $ npm run test:a11y                                  32 files passed; 728 tests passed
 $ npm run a11y:report                                the report is up to date
 $ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>

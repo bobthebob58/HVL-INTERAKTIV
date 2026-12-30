@@ -57,7 +57,7 @@
    screen the bar stays H5P's own (5 to 10 px high on a phone) and the footer's controls reach up over it, so the
    footer is put above the bar: each control then meets 24 px itself, and the side menu and the slide buttons are
    2.5.8's equivalent controls for the bar's smaller parts. Remove with the rules above.
-   UPSTREAM: https://github.com/h5p/h5p-components/blob/223a9164259db6f9c1132791671beb1ce4d2c9c2/src/styles/h5p-navigation.css */
+   UPSTREAM: https://github.com/h5p/h5p-components/blob/ff4d6ac82b4b1d93d2e25e8c1dbd2af153e6ea95/src/styles/h5p-navigation.css */
 :root .h5p-course-presentation .h5p-footer {
   grid-template-columns:
     minmax(0, 1fr)

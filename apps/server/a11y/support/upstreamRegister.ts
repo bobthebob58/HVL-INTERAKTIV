@@ -119,7 +119,7 @@ export interface UpstreamEnglishText {
 
 /** English texts of the pinned libraries that no language file reaches, so learners see English (D-080). */
 export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
-  // UPSTREAM: https://github.com/h5p/h5p-video/blob/af25aef6e9eb8f84db037d564d82494c7d44e267/scripts/video.js (1.6.80). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned H5P.Video keeps the l10n it is given.
+  // UPSTREAM: https://github.com/h5p/h5p-video/blob/0293f342d757b5d7623ba841e1e513365ae42495/scripts/video.js (1.6.81). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned H5P.Video keeps the l10n it is given.
   {
     library: 'H5P.Video 1.6',
     text: 'Video source is missing.',

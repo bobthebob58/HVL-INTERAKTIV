@@ -10,7 +10,7 @@ import { ruleScope } from '../../../src/validation/rule.js';
 import { videoSourceRule } from '../../../src/validation/rules/videoSourceRule.js';
 import { TEST_CONTEXT } from '../support/ruleFixtures.js';
 
-// UPSTREAM: https://github.com/h5p/h5p-video/blob/1.6.80/scripts/youtube.js `getId`, less one needless backslash.
+// UPSTREAM: https://github.com/h5p/h5p-video/blob/1.6.81/scripts/youtube.js `getId`, less one needless backslash.
 const H5P_GET_ID =
   /(?:(?:youtube.com\/(?:attribution_link\?(?:\S+))?(?:v\/|embed\/|watch\/|(?:user\/(?:\S+)\/)?watch(?:\S+)v=))|(?:youtu.be\/|y2u.be\/))([A-Za-z0-9_-]{11})/i;
 

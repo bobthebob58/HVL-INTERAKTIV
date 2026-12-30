@@ -21,7 +21,7 @@
 /* Components 1.0 draws an empty inline drop zone (DragText) in alternative-dark, fill and border, on
    alternative-light: 1.38 : 1. Its border takes ink-muted (7.02 : 1); the correct, wrong and hover states keep
    their own borders.
-   UPSTREAM: https://github.com/h5p/h5p-components/blob/223a9164259db6f9c1132791671beb1ce4d2c9c2/src/styles/h5p-dropzone.css
+   UPSTREAM: https://github.com/h5p/h5p-components/blob/ff4d6ac82b4b1d93d2e25e8c1dbd2af153e6ea95/src/styles/h5p-dropzone.css
    (remove when the empty zone's border reaches 3 : 1 on its container there). */
 :root
   .h5p-dropzone--inline

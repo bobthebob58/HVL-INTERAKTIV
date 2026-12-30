@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:033ac7d6-20ef-5af9-b06e-7a1cc6e63409",
+  "serialNumber": "urn:uuid:8751598c-7090-513a-a6d4-d8998d119ff5",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -12900,17 +12900,17 @@
       }
     },
     {
-      "bom-ref": "pkg:github/h5p/h5p-question-set@4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
+      "bom-ref": "pkg:github/h5p/h5p-question-set@a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
       "type": "library",
       "name": "H5P.QuestionSet",
-      "version": "1.21.13",
+      "version": "1.21.14",
       "scope": "required",
       "description": "H5P content type, one of the ten authorable types",
-      "purl": "pkg:github/h5p/h5p-question-set@4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
+      "purl": "pkg:github/h5p/h5p-question-set@a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
       "properties": [
         {
           "name": "hvl:git:ref",
-          "value": "refs/tags/1.21.13"
+          "value": "refs/tags/1.21.14"
         },
         {
           "name": "hvl:h5p:npm-build",
@@ -12930,8 +12930,8 @@
       "pedigree": {
         "commits": [
           {
-            "uid": "4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
-            "url": "https://github.com/h5p/h5p-question-set/commit/4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6"
+            "uid": "a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
+            "url": "https://github.com/h5p/h5p-question-set/commit/a961bacde0afcd4711abc8afaf68cdaf1bfc7177"
           }
         ]
       }
@@ -18592,7 +18592,7 @@
         "pkg:github/h5p/h5p-interactive-video@bcfa06d2b057cddc583fb922a75038981084be62",
         "pkg:github/h5p/h5p-multi-choice@571f5e002fba50046b24809994f7161f4f7d2c31",
         "pkg:github/h5p/h5p-php-library@2aeb0b83fa603e331381b3a6b8bf42c3773ba140",
-        "pkg:github/h5p/h5p-question-set@4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
+        "pkg:github/h5p/h5p-question-set@a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
         "pkg:oci/node@sha256%3A873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530?repository_url=docker.io/library/node&tag=24-bookworm-slim",
         "pkg:oci/ubuntu@sha256%3A562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b?repository_url=docker.io/library/ubuntu&tag=24.04",
         "typescript@6.0.3",
@@ -19155,7 +19155,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:github/h5p/h5p-question-set@4598d1d60ea8730e62c66a4ac6ad5ef653f0c5f6",
+      "ref": "pkg:github/h5p/h5p-question-set@a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
       "dependsOn": []
     },
     {

@@ -40,6 +40,7 @@ what is done, what is verified, and what is blocked.
 | CR | In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too | 01 `H5P-009` | ✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed) |
 | LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
+| CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -210,9 +211,8 @@ has a plan, tests first, a check and a decision; the owner merges.
     version 11 seemed to make unnecessary (D-238).
   - *Seen in the look, a small candidate for the owner:* compare our checks of an imported package with the
     input checks Lumi added in version 11 (to the tag `v11.0.20`), one by one, and write a test for each case.
-  - *Seen in step 105, a small candidate for the owner:* the weekly facts report «H5P Core moodle-1.28.2 is out»,
-    because `tools/factory/upstreamPins.mjs` reads a `moodle-` tag as a Core release. The tag changes two PHP
-    files and nothing a browser loads. The step would make the line say so, or leave platform tags out.
+  - *Seen in step 105:* the weekly facts named a tag of H5P's Moodle plug-in as a new H5P Core. Step 112 leaves such tags
+    out (D-239).
   - *Seen in step 105, for the next review of the editor pin (D-022):* H5P's editor repository has a commit of
     October 2026, after our pin, that narrows which attributes the editor's text field keeps on a `div`
     (`scripts/h5peditor-html.js`). The server cleans saved text by the field's own rule whatever the editor sends
@@ -279,7 +279,14 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
-- **Step 111 (D-238, the full gate):** a content type whose installation was cut off stops only the activities that need it,
+- **Step 112 (D-239, the full gate):** newer releases of H5P libraries, three held back with their reasons, and repairs in the
+  tools that follow H5P's releases.
+  - *Seen in the step, a small candidate for the owner:* a «Kolonne» with a scored task and a video without a submit screen
+    whose question is a «Fleirval» sends no score to Canvas. The notice in the Canvas picker and «Innsikt» would say so. The
+    newer InteractiveVideo could then be taken, without waiting for H5P's repair, once such a «Kolonne» has been played with
+    it.
+  - *Drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
+- **Step 111 (D-238; merged as #108, the full gate):** a content type whose installation was cut off stops only the activities that need it,
   and «&» in a title is shown right.
   - *What stays:* an empty or cut-off `library.json` still stops every activity, and the runbook says how to find it. H5P's
     editor says nothing when an author chooses a piece that needs a missing library.
@@ -11411,6 +11418,90 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        450 files passed; 25300 tests passed
   $ npx vitest run --project server <the new and the changed browser test file, three ways>
                                                        2 files passed; 2 tests passed, each time
+  $ npm run test:a11y                                  32 files passed; 728 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+- **2026-12-30 · Step 112 (D-239; H5P-003, NFR-009, UD-003, SEC-007): newer H5P content types, three releases held back, and
+  a rule for how old a release must be.**
+  - **GitHub's result for #108 (step 111):** all required checks passed on `01eba8f` on the first push: «Session gate» in
+    CI run 52847732532, the image build and app-stack smoke test in Docker run 52847732574, and CodeQL. It was merged on
+    2026-12-30, at the repository owner's request.
+  - **What was taken,** all at least 28 days old: Audio 1.5.30, CKEditor 1.0.25, Components 1.0.102, CoursePresentation 1.27.28,
+    QuestionSet 1.21.14, Video 1.6.81, H5PEditor.InteractiveVideo 1.26.4 and Column 1.22.0 at a newer commit. They repair
+    small things in sound, video and dragging. No Norwegian text is new.
+  - **What is held back,** each with its reason and what must be true first (`tools/h5p-libraries/held-libraries.json`):
+    - Question 1.5.57: a screen reader no longer hears the written feedback;
+    - MemoryGame 1.3.53: a fault for screen readers and two English texts in the Norwegian files;
+    - InteractiveVideo 1.28.38: Canvas would lose a score it gets today. The approved plan took this one; the finding came
+      after it, and the repository owner was told before the pull request.
+  - **What was wrong in the tools.**
+    - The command that pins the libraries did not look at a release's age, nor at whose files a tag holds. The library pinned as
+      RowColumn was really another one, and twelve old libraries came with it. The manifest now holds 108 libraries instead
+      of 120, and nothing in the packages changes by that.
+    - The weekly list missed one update and named two that are not for the service.
+  - **Tests first.** The new test of the spoken feedback fails with Question 1.5.57 and passes with the version in use. The new
+    tests of the tools failed on the code before. Each of 25 key lines taken away again makes a test fail.
+  - **Tried in the real player.** An Interactive Video with a free-text question; an Interactive Book and a «Kolonne» (Column) with
+    a video, on the old and the new version, also with saved progress. That is how the lost score was found.
+  - **Found and left for the repository owner.** With the libraries of today, a «Kolonne» with a scored task and a video without a
+    submit screen whose question is a «Fleirval» (Multiple Choice) sends no score to Canvas, and neither the notice in the
+    Canvas picker nor «Innsikt» says so.
+  - **Reviews.** Three readers of what each release changes and a second helper that tried to break the result; the build, and an
+    independent checker; then a fresh reader of the whole change.
+    - *Corrected after the checker:* an update that would have been taken away again by the next run of the command; a library
+      that could be left out of the set without a word when its release was too young.
+    - *Corrected after the fresh reader:* old library counts in three papers; the command names each library that was pinned and
+      is left out; the test of the spoken feedback tries a wrong answer too.
+    - *Security:* no route, log, permission or page changes. The names and commits the command reads are held to fixed forms as
+      before.
+    - *Corrected after a last reading on the merged code,* by three readers and one who checked what they found, and then
+      built and checked by two others. In the tools: a tag with four numbers would have stopped the weekly list; a pinned tag
+      that had been moved was pinned again without a word; a release whose tag has no date passed the seven days
+      without a word; one kind of error left a pinned library out; and a library nothing asks for any more
+      disappeared without a line. In the papers: one old count, one old link to H5P's code, and unclear wording in five places.
+    - *Tried for real:* the command run against H5P's repositories after the repair left the list of pins exactly as it was,
+      and named the three held releases and the tag «RowColumn 1.3.1», whose files are Column's.
+    - *Found by the whole server suite, run here once:* with the right RowColumn in the set, three of its editor texts had no
+      Nynorsk, because `content/h5p-tekstar/library-texts.nn.yaml` listed them under its older version, 1.0. They are now
+      under 1.3, with the same words.
+  - **The browser tests' three runs.** The new files `spokenFeedback` and `freeTextQuestion`, four tests, passed as written, with
+    every answer 1.5 s late, and with eight busy processes beside them.
+  - **Documents.** D-239, with amendments to D-078, D-185 and D-219; spec 00 (NFR-009), spec 01 (H5P-003) and spec 03 (UD-003); the
+    runbook (seeding, and how to go back); the README of the library tool and of the weekly facts; the threat model, the
+    architecture document, the risk analysis and the SBOM; three drafts for H5P in `docs/upstream/`, none of them sent;
+    CLAUDE.md's known traps; the hand-off index. No row of `docs/assurance/compared-with-h5p.md` changes.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+    The whole server suite also ran here once, before the last corrections, because the new libraries reach far. Beside the
+    three texts named above, three tests failed that need what this container lacks: two of the server's start, which here
+    pass with `WEB_APP=off`, and one of the PDF, whose other user cannot read the folder the copy lay in.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       413 files passed; 3859 tests passed
+  $ npx vitest run --project server <test/h5p, http, i18n and learningDesign/content>
+                                                       339 files passed; 21170 tests passed
+  $ npx vitest run --project server <the two new browser test files, three ways>
+                                                       2 files passed; 4 tests passed, each time
   $ npm run test:a11y                                  32 files passed; 728 tests passed
   $ npm run a11y:report                                the report is up to date
   $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`

@@ -24,8 +24,8 @@ not hold that, so the line says «Who may bypass these rules is not read», and 
 
 **The pins are proven every week (D-188).** GitHub's Monday runs of CI and Docker restore the saved copies of the H5P
 libraries, so they do not show a tag that H5P deleted or moved. The facts therefore ask each repository for its tags
-with the commit each points at (an annotated tag by the commit it points at) and compare the 117 library pins that name a tag, and
-H5P Core's tag, with the pinned commits; the editor and the three library pins that name a commit alone are asked for
+with the commit each points at (an annotated tag by the commit it points at) and compare the 104 library pins that name a tag, and
+H5P Core's tag, with the pinned commits; the editor and the four library pins that name a commit alone are asked for
 through GitHub's API. The same tag listing serves the newer releases, so no repository is asked twice.
 
 **The Scorecard score is printed.** The second job runs OpenSSF Scorecard and then
@@ -38,9 +38,22 @@ What it compares, and where the pins are read:
 | Pin | Read from | Decision to recheck |
 |---|---|---|
 | `@lumieducation/h5p-server`, `ltijs` | `apps/server/package.json`; newest version from the npm registry | D-003, D-005 |
-| H5P Core's tag and its commit, the editor's commit | `tools/h5p-core/fetchCoreClients.sh`; Core's tags (also `moodle-1.28.2` and the like) and the editor's default branch from GitHub | D-022 |
-| The 100 H5P libraries (120 pins) | `tools/h5p-libraries/libraries.manifest.json`, each by its newest pin and within its major version; tags from GitHub | D-078 |
+| H5P Core's tag and its commit, the editor's commit | `tools/h5p-core/fetchCoreClients.sh`; Core's tags and the editor's default branch from GitHub | D-022 |
+| The 99 H5P libraries (108 pins) | `tools/h5p-libraries/libraries.manifest.json`, each pin against the releases of its own minor version, and each library once for a newer minor version; the held ones from `tools/h5p-libraries/held-libraries.json`; tags from GitHub | D-078 |
 | The Scorecard image | the comment beside its digest in `.github/workflows/factory.yml` | D-185 |
+
+**The list says what is out; the resolver decides what may be taken.** The list reads the names of tags, neither a
+release's age nor its files, so a newer minor version is named as «not confirmed». The command
+`node tools/h5p-libraries/fetchLibraries.mjs --resolve` reads both and may pass over a release the list names: one
+younger than seven days, one held back, or one whose files are another library's
+([tools/h5p-libraries](../h5p-libraries/README.md)). The held libraries are named on a line of their own, and the
+counts leave them out. For a library pinned to a commit, because its repository has no tag
+for that version, the list compares the default branch alone: `h5p-row-column` carries H5P.Column's tags, which are no
+releases of H5P.RowColumn.
+
+**H5P Core's tags for its Moodle and WordPress plug-ins are not listed** (`moodle-1.28.2`, `wp-1.9.0`): they are no
+releases of Core. A repair that H5P publishes under such a tag alone is therefore not listed either; whoever moves
+Lumi's H5P server reads what has changed in Core ([docs/handoff/lumi-path.md](../../docs/handoff/lumi-path.md)).
 
 ## How to run
 
@@ -52,7 +65,7 @@ npx vitest run --project tools tools/factory        # the tests, without network
 
 Behind a proxy that Node does not use by itself, set `NODE_USE_ENV_PROXY=1`. Without `GITHUB_TOKEN` GitHub's API is
 read without a token (enough for a public repository); without a repository named, `main`'s rules are «not read».
-Where GitHub's API cannot be reached for other repositories, the four commit pins read «could not be proven» (to
+Where GitHub's API cannot be reached for other repositories, the five commit pins read «could not be proven» (to
 watch); the tags are read with git and need no API.
 
 ## The monthly health report (D-187)
@@ -106,6 +119,7 @@ number, stops with exit code 2. The report folder (`monthly-report/`, like `week
 | `exceptionDates.mjs`, `operationsCalendar.mjs`, `dueDates.mjs` | The advisory exceptions and the runbook's calendar (§4.1), by how soon they fall due |
 | `mainRules.mjs` | `main`'s rules |
 | `upstreamPins.mjs`, `upstreamReleases.mjs` | The pins, and newer releases than them (tests: `upstreamPins.test.mjs`, `upstreamReleases.test.mjs`) |
+| `libraryReleases.mjs` | The H5P libraries' newer releases, newer minor versions and holds (test: `libraryReleases.test.mjs`) |
 | `pinnedCommits.mjs` | Whether upstream still holds each pinned tag and commit as pinned (tests: `pinnedCommits.test.mjs`, `weeklyPins.test.mjs`) |
 | `scorecardSummary.mjs` | Prints Scorecard's result in the second job (test: `scorecardSummary.test.mjs`) |
 | `upstreamDrafts.mjs` | The upstream drafts not yet filed (`docs/upstream/README.md`) |

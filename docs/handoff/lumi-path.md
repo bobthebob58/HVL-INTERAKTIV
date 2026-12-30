@@ -27,8 +27,11 @@ The weekly list of facts (`npm run factory:weekly`, run by GitHub every Monday) 
 advisory check (`npm run check:audit`) fails when a high or critical advisory is published for a package the server
 runs on.
 
-H5P Core and its editor are pinned separately (D-022). The weekly list may name a tag `moodle-1.28.2`: it belongs to
-H5P's Moodle plug-in and is not a release of H5P Core. Tag `1.28.0` stays.
+H5P Core and its editor are pinned separately (D-022), Core at its tag `1.28.0`. The weekly list names a newer release
+of Core only when its tag is a plain version number. A tag such as `moodle-1.28.2` belongs to H5P's Moodle plug-in and is
+no release of Core, so the list leaves it out, and with it any repair that H5P publishes for Moodle alone. Whoever moves
+Lumi's server therefore also reads what has changed in H5P Core since the pinned tag, on its default branch and under
+the newest `moodle-` tag (<https://github.com/h5p/h5p-php-library>).
 
 ## Reading and taking the next release
 

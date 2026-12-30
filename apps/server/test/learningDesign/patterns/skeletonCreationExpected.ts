@@ -22,13 +22,13 @@ export const OFFERED_VERSIONS: Readonly<Record<string, string>> = {
   'H5P.InteractiveBook': '1.15.1',
   'H5P.InteractiveVideo': '1.28.37',
   'H5P.MultiChoice': '1.16.14',
-  'H5P.QuestionSet': '1.21.13',
+  'H5P.QuestionSet': '1.21.14',
 };
 
 /** Older minors that are installed (as other packages' dependencies) but never offered. */
 export const INSTALLED_NOT_OFFERED: Readonly<Record<string, string>> = {
   'H5P.Column': '1.18.8',
-  'H5P.CoursePresentation': '1.27.27',
+  'H5P.CoursePresentation': '1.27.28',
   'H5P.ImageHotspots': '1.10.31',
 };
 

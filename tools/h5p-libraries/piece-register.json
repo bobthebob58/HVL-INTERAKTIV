@@ -103,11 +103,14 @@
     },
     "H5P.InteractiveVideo": {
       "version": "1.28",
+      "tests": {
+        "H5P.FreeTextQuestion": ["apps/server/test/h5p/freeTextQuestion.browser.int.test.ts"]
+      },
       "pieces": {
         "H5P.Blanks": "untested",
         "H5P.DragQuestion": "refused",
         "H5P.DragText": "untested",
-        "H5P.FreeTextQuestion": "untested",
+        "H5P.FreeTextQuestion": "tested",
         "H5P.GoToQuestion": "untested",
         "H5P.IVHotspot": "untested",
         "H5P.Image": "untested",

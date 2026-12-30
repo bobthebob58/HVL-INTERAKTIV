@@ -202,17 +202,27 @@ D-110).
 first and reaches production in the same image. Nobody installs libraries by hand on a running server or from the
 Hub (D-041):
 
-1. A developer re-pins the library in `tools/h5p-libraries/libraries.manifest.json`
-   (`node tools/h5p-libraries/fetchLibraries.mjs --resolve`, the diff reviewed) in a pull request. CI then runs the
-   tests, `npm run content:check` (the patterns' library versions) and the accessibility suite on the player and
-   editor of all ten types. Among the tests, the piece register's fails when the packages install a piece that
-   [`tools/h5p-libraries/piece-register.json`](../../tools/h5p-libraries/piece-register.json) does not list (D-204).
+1. A developer re-pins the library in `tools/h5p-libraries/libraries.manifest.json` in a pull request, with
+   `node tools/h5p-libraries/fetchLibraries.mjs --resolve`, and reviews the diff. The command keeps the libraries in
+   `tools/h5p-libraries/held-libraries.json` at the release named there, and takes no release younger than seven days.
+   A line that starts with «check» names a new release whose git tag has no date: look up when it came out before you
+   commit the manifest. When a pinned tag has been moved to another commit, the command stops; the README of
+   `tools/h5p-libraries` says what to do.
+   CI then runs the tests, `npm run content:check` (the patterns' library versions) and the accessibility suite on the
+   player and editor of all ten types. Among the tests, the piece register's fails when the packages install a piece
+   that [`tools/h5p-libraries/piece-register.json`](../../tools/h5p-libraries/piece-register.json) does not list (D-204).
+   A new patch version (1.5.47 to 1.5.48) replaces the installed one, so every activity plays with it at once. A new
+   minor version (1.10 to 1.11) is installed beside the old one, and an activity moves to it at its next save in the
+   editor.
 2. From the merged commit, build the bundle and the image ([docker.md](docker.md), *Build the image*), and note the
    image's digest.
 3. **Staging:** run steps 2–4 above with that image. The seed step installs only new or patched libraries, writes one
    library audit row for each (`H5P-011`) and logs the counts (`seed libraries finished`). Verify: `GET /healthz`
    answers 200; an author creates an activity of the changed type, saves it in the editor and plays it; an existing
    activity of that type still plays.
+   The seed step never installs a lower patch version, so an older image does not bring an older library back: for
+   that, delete the folder of each library the update raised (its decision entry lists them) as described for a
+   half-copied library, and run the older image's seed step.
 4. **Production:** run steps 2–4 above with the same image by its digest, so with the same hash-checked bundle.
    Nothing is fetched or built for production.
 

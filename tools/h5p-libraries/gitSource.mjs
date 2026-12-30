@@ -17,9 +17,9 @@
  *   - Network calls are retried four times with growing pauses; an error that outlasts them is marked
  *     `transient`, so the resolver fails instead of quietly skipping a library (a manifest must not depend on a
  *     flaky connection).
- * Collaborators: ./resolveManifest.mjs, ./fetchLibraries.mjs, ./sourceRules.mjs.
- * Tests: tools/h5p-libraries/test/resolveManifest.test.mjs (with a fake source),
- *   tools/h5p-libraries/test/gitSource.test.mjs; CI runs `npm run h5p:fetch-libraries`.
+ * Collaborators: ./resolveManifest.mjs, ./chooseRelease.mjs, ./fetchLibraries.mjs, ./sourceRules.mjs.
+ * Tests: tools/h5p-libraries/test/gitSource.test.mjs, tools/h5p-libraries/test/resolveCommand.test.mjs; CI runs
+ *   `npm run h5p:fetch-libraries`.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -94,6 +94,33 @@ export function checkout(repository, ref, dir, expectedCommit) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
   }
+}
+
+/** The date an annotated tag that `checkout` just fetched was made, in seconds; none for a plain tag or a commit. */
+function tagSeconds(dir) {
+  if (run(['cat-file', '-t', 'FETCH_HEAD'], dir) !== 'tag') return undefined;
+  const tagger = /^tagger .* (\d+) [+-]\d{4}$/m.exec(run(['cat-file', 'tag', 'FETCH_HEAD'], dir));
+  return tagger ? Number(tagger[1]) : undefined;
+}
+
+/**
+ * Whether the tag `checkout` just fetched has a date of its own.
+ * WHY: a plain tag has none, so nobody can read from git when it was put on its commit.
+ * @param {string} dir - The checkout's folder, before anything else is fetched into it.
+ * @returns {boolean} True for an annotated tag with a date.
+ */
+export const tagHasDate = (dir) => tagSeconds(dir) !== undefined;
+
+/**
+ * When what `checkout` just fetched came out.
+ * WHY: a tag can be put on a commit made weeks earlier, so an annotated tag's own date counts when it is later. A
+ * plain tag has no date of its own (`tagHasDate`); the commit's is then the only one git holds.
+ * @param {string} dir - The checkout's folder, before anything else is fetched into it.
+ * @returns {string} The later of the tag's and the commit's date, as an ISO time.
+ */
+export function releasedOn(dir) {
+  const committed = Number(run(['log', '-1', '--format=%ct', 'HEAD'], dir));
+  return new Date(Math.max(committed, tagSeconds(dir) ?? 0) * 1000).toISOString();
 }
 
 /**

@@ -7,17 +7,16 @@
  * Spec: NFR-009
  * Invariants:
  *   - A newer release is to watch, never a decision by itself: taking it is a step of its own.
- *   - A library pinned to a commit of its default branch (`HEAD`) counts as newer when that branch has moved; a library
- *     pinned at several versions counts once, by its newest pin, and only releases of its own major version count.
- *   - H5P Core's `moodle-` tags count as its releases.
+ *   - The H5P libraries have rules of their own (./libraryReleases.mjs).
  *   - A pin that could not be read (./upstreamPins.mjs) is to watch, with its file.
- *   - At most ten libraries and ten unreadable sources are named; the facts file the run keeps has the full lists.
+ *   - At most ten unreadable sources are named, then their number.
  *   - A source that could not be read is to watch, so silence never reads as «nothing new».
  *   - Pure: the releases are fetched elsewhere (./weeklyFacts.mjs) and passed in.
- * Collaborators: ./upstreamPins.mjs, ./weeklyFacts.mjs.
+ * Collaborators: ./upstreamPins.mjs, ./libraryReleases.mjs, ./weeklyFacts.mjs.
  * Tests: tools/factory/test/upstreamReleases.test.mjs
  */
-import { newerVersions, newestPins } from './upstreamPins.mjs';
+import { libraryFacts } from './libraryReleases.mjs';
+import { newerVersions } from './upstreamPins.mjs';
 
 const TOPIC = 'Newer releases';
 const NAMED = 10;
@@ -38,9 +37,9 @@ const recheck = (decision) => `recheck the local fixes of ${decision}`;
 function releaseFacts(pins, latest, unreadable) {
   const watch = [];
   const current = [];
-  const compare = (label, version, decision, available, source, options) => {
+  const compare = (label, version, decision, available, source) => {
     if (available === undefined) return unreadable.push(source);
-    const [newest] = newerVersions(version, available, options);
+    const [newest] = newerVersions(version, available);
     if (newest)
       watch.push(fact('watch', `${label} ${newest} is out (we pin ${version}): ${recheck(decision)}.`));
     else current.push(`${label} (${version})`);
@@ -50,8 +49,7 @@ function releaseFacts(pins, latest, unreadable) {
     compare(pin.name, pin.version, pin.decision, version === undefined ? undefined : [version], pin.name);
   }
   for (const pin of pins.tagged) {
-    const options = { prefixes: pin.tagPrefixes };
-    compare(pin.label, pin.version, pin.decision, latest.tags.get(pin.repository), pin.repository, options);
+    compare(pin.label, pin.version, pin.decision, latest.tags.get(pin.repository), pin.repository);
   }
   const fine = current.length > 0 ? [fact('fine', `No newer release of ${either(current)}.`)] : [];
   return { watch, fine };
@@ -71,32 +69,6 @@ function editorFacts(editor, latest, unreadable) {
   }
   const moved = `The ${editor.label}’s default branch has moved past the pinned commit ${short}`;
   return [fact('watch', `${moved}: ${recheck(editor.decision)}.`)];
-}
-
-/** The H5P libraries, each by its newest pin, within its major version. */
-function libraryFacts(pins, latest, unreadable) {
-  const newer = [];
-  let read = 0;
-  const libraries = newestPins(pins.libraries);
-  for (const library of libraries) {
-    const name = `${library.machineName} ${library.version}`;
-    const tagged = library.ref.startsWith('refs/tags/');
-    const answer = tagged ? latest.tags.get(library.repository) : latest.heads.get(library.repository);
-    if (answer === undefined) {
-      unreadable.push(library.repository);
-      continue;
-    }
-    read += 1;
-    if (tagged) {
-      const [newest] = newerVersions(library.ref.slice('refs/tags/'.length), answer, { sameMajor: true });
-      if (newest) newer.push(`${name} → ${newest}`);
-    } else if (answer !== library.commit) newer.push(`${name} → newer commits`);
-  }
-  if (newer.length > 0) {
-    const count = `${newer.length} of ${libraries.length} H5P libraries have a newer release`;
-    return [fact('watch', `${count} (D-078): ${firstTen(newer)}.`)];
-  }
-  return read > 0 ? [fact('fine', `No newer release of the ${read} H5P libraries.`)] : [];
 }
 
 /**

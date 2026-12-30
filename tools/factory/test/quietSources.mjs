@@ -35,6 +35,7 @@ const COPIED = [
   'tools/h5p-core/fetchCoreClients.sh',
   '.github/workflows/factory.yml',
   'tools/h5p-libraries/libraries.manifest.json',
+  'tools/h5p-libraries/held-libraries.json',
   'tools/dependency-check/audit-exceptions.json',
   'docs/upstream/README.md',
   'package.json',
