@@ -35,6 +35,7 @@ import { createLibraryStorage } from './storage/libraryStorageFactory.js';
 import { newActivityRemoval } from './storage/newActivityRemoval.js';
 import { PrismaContentStorage } from './storage/PrismaContentStorage.js';
 import { PrismaContentUserDataStorage } from './storage/PrismaContentUserDataStorage.js';
+import { removedFileDeletion, type DeleteRemovedFiles } from './storage/removedFileDeletion.js';
 import { RedisKeyValueStorage } from './storage/RedisKeyValueStorage.js';
 import { RedisLeaseLock } from './storage/RedisLeaseLock.js';
 import { S3ContentFileStore } from './storage/S3ContentFileStore.js';
@@ -54,7 +55,12 @@ export interface H5pStorage {
    * tests, whose own delete the editor then uses.
    */
   removeNewActivity?: (contentId: string) => Promise<void>;
+  /** Deletes removed files of an activity (./storage/removedFileDeletion.ts); none in the tests' file storages. */
+  deleteRemovedFiles?: DeleteRemovedFiles;
 }
+
+/** The server's own adapters, with what the clean-up job of removed files needs (./jobs/RemovedFileCleanupJob.ts). */
+export type ServerH5pStorage = H5pStorage & { deleteRemovedFiles: DeleteRemovedFiles };
 
 /** Clients and settings the adapters are built from. */
 export interface H5pStorageDeps {
@@ -76,19 +82,23 @@ export interface H5pStorageDeps {
  * @param deps - Connected clients, bucket names and the library folder.
  * @returns The adapters, ready to pass to H5PEditor / H5PPlayer.
  */
-export function createH5pStorage(deps: H5pStorageDeps): H5pStorage {
+export function createH5pStorage(deps: H5pStorageDeps): ServerH5pStorage {
   const { s3, env, logger } = deps;
   const tellFileChanged = (storage: 'content' | 'temporary') => (): void =>
     logger?.info({ storage }, 'a stored file changed while it was read');
-  const contentStorage = new PrismaContentStorage(
-    deps.db,
-    new S3ContentFileStore(s3, env.S3_CONTENT_BUCKET, MAX_FILE_SIZE, tellFileChanged('content')),
+  const contentFiles = new S3ContentFileStore(
+    s3,
+    env.S3_CONTENT_BUCKET,
+    MAX_FILE_SIZE,
+    tellFileChanged('content'),
   );
+  const contentStorage = new PrismaContentStorage(deps.db, contentFiles);
   return {
     keyValueStorage: new RedisKeyValueStorage(deps.redis),
     libraryStorage: createLibraryStorage(deps.libraryDir),
     contentStorage,
     removeNewActivity: newActivityRemoval(contentStorage, deps.db),
+    deleteRemovedFiles: removedFileDeletion(deps.db, contentFiles),
     temporaryStorage: new S3TemporaryFileStorage(
       s3,
       env.S3_TEMPORARY_BUCKET,

@@ -35,7 +35,8 @@ what is done, what is verified, and what is blocked.
 | ZE | A stored file is read from the file storage in pieces, the next one only when its reader has room (step 109e): a reader who stays without taking a large uploaded file (a paused video, a slow line) keeps no connection to the file storage, so pictures, videos and uploads keep working for everyone else; a reader never gets bytes of two versions of a file; and the number of connections to the storage is written in the server's own code | 00 `NFR-002`, `NFR-006`; 01 `H5P-004` | ✅ Done (2026-12-27; D-228; the full gate passed; merged as #96) |
 | ZF | Small server repairs gathered in one step (step 109f): an author's save stores the activity with all its files or changes nothing, and an unsaved upload is kept as long as a login lasts; an error in the log is written by a fixed list of its fields and never with a file's name, and carries its request's number; one person's added co-authors are counted; the papers ask HVL's IT for both limits at the proxy | 00 `PROD-003`, `PROD-007`, `PROD-013`, `NFR-006`; 01 `H5P-004`, `H5P-006`, `SEC-005`; 05 `DATA-009` | ✅ Done (2026-12-28; D-229, D-230, D-231; the full gate passed; merged as #97) |
 | LU | Lumi's packages moved from version 10.0.4 to 11.0.23 (step 110), and the service's code round them fitted: the library cache, the H5P texts, the lists of styles, Lumi's new check of a file's first bytes, the watched save; a title with a straight quotation mark shows a typographic one inside an activity; a refused package names the libraries it lacks; the seed command works out the order of its packages; the list of accepted advisories is empty, and the monthly update holds the virus-scan package together with the server library. Then to 11.0.40 (step 110a): a file pasted into its own activity keeps its name, and a save no longer deletes the uploads it copied, so a pasted or shared file is still there at the next save | 01 `H5P-001`, `H5P-003`, `H5P-004`, `H5P-006`, `SEC-002`, `SEC-005`, `SEC-007`, `SEC-008`; 00 `NFR-009`, `PROD-007` | ✅ Done (2026-12-29; D-232, D-233; steps 110 and 110a, the full gate passed for each) |
-| LR | In H5P's editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P's own files are unchanged | 01 `H5P-009` | ✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed) |
+| LR | In H5P's editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P's own files are unchanged | 01 `H5P-009` | ✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102) |
+| KF | A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity's content type; those files were never deleted before | 01 `H5P-004`, `H5P-006`, `SEC-004`, `SEC-005`; 00 `PROD-007`, `PROD-013`; 05 `DATA-001`, `DATA-005` | ✅ Done (2026-12-30; D-235; the full gate passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -279,7 +280,15 @@ has a plan, tests first, a check and a decision; the owner merges.
     - GitHub's «tests-1» part failed once on #89 because a test of `tools/doc-lint/test/commentOnlyGitErrors.test.mjs`
       that starts `git` took 7.6 seconds against its limit of 5 on a stalled runner (it takes under 3 here). The
       step would give that file's git tests a longer limit.
-- **Step 110b (D-234; the targeted check):** when an author removed a row of a list in H5P's editor, the rows below it
+- **Step 110c (D-235; the full gate):** a save deleted a picture, video, sound or subtitle file as soon as the new version
+  of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
+  without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
+  author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.
+  - *What stays* (D-235): a form or a copied piece used after the file is deleted loses it, and the author is not told;
+    a removed file comes back without a message when an open form that names it is saved.
+  - *Candidate for the owner, a step of its own:* tell the author when a save finds that a file is gone, with the name of
+    the piece it belonged to.
+- **Step 110b (D-234; merged as #102, the targeted check):** when an author removed a row of a list in H5P's editor, the rows below it
   left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
   In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
   theme repair both, and a third fault with the same root.
@@ -293,11 +302,7 @@ has a plan, tests first, a check and a decision; the owner merges.
   file was gone. Lumi's two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
   name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
   uploaded. The owner chose not to wait until the release is seven days old.
-  - *What stays* (D-233): a save still deletes a stored file that the new version no longer names, and a form or a copied
-    piece that names it afterwards loses it. Examples are a piece whose file was stored when the form was opened, cut and
-    pasted across a save, and a piece pasted from another activity when the file is removed there.
-  - *Candidate for the owner, a step of its own:* a file that a stored version no longer names is kept for a while. It
-    touches the download, the limit for one activity's files and the time a removed file is kept.
+  - *What it left:* a save still deleted a stored file that the new version no longer named. Step 110c ended that.
 - **Step 110 (D-232; #98, the full gate):** `@lumieducation/h5p-server` and
   `@lumieducation/h5p-clamav-scanner` move from 10.0.4 to 11.0.23, and what the service adds round them is fitted.
   The owner's three choices: a straight quotation mark in a title shows as ” inside an activity while the stored
@@ -10970,3 +10975,93 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
   $ npm run a11y:report                                the report is up to date
   ```
+- **2026-12-30 · Step 110c (D-235; H5P-004, H5P-006, PROD-007, PROD-013, SEC-004, SEC-005, DATA-001, DATA-005): a file
+  that a save removes is kept for a day, and a save that still uses it keeps it.**
+  - **GitHub's result for #102 (step 110b):** all required checks passed on `2c95799` on the first try: «Session gate» in
+    CI run 52643866844, the image build and app-stack smoke test in Docker run 52643866863, and CodeQL. The owner merged
+    it, and all checks passed on `main` too (`95c1938`; CI run 52648714983, Docker run 52648714971).
+  - **The faults.**
+    - *A lost picture.* A save deleted each stored file that the new version of the activity no longer named. An open form,
+      or a piece copied from one, could still name it, and its next save then stored an activity without the picture,
+      video, sound or subtitle file, and said «Lagra.». Four ways led to it: a piece cut and pasted across a save; a piece
+      pasted from another activity whose author then removes the file; one activity open in two forms; «Lagre som ny
+      versjon» from a form that still shows a removed file.
+    - *Files that were never deleted.* After an author changed an activity's content type, the files of the old type stayed
+      with the activity for good. Learners did not see them, but whoever had the address could still open them.
+  - **What changed.** The database transaction that writes the activity also marks every file it does not name with the
+    time, and takes the mark from every file it names. A marked file is gone for learners, downloads and copies at once. A
+    save, «Lagre som ny versjon» and the editor's own file address still find it for 24 hours. An hourly job deletes it
+    25 hours after the removal. An activity keeps at most as many removed files as it may have in use: 200 MB and 1 000
+    files. One new column and one index in the database; no row changes.
+  - **What stays** (D-235). A form or a copied piece used later than that loses the file, and the author is not told. A
+    removed file comes back, also without a message, when an open form that names it is saved; the runbook (§5) says what
+    to do when a picture must go for good. For those 24 hours a colleague who may copy the activity, and saw the file's
+    path before the removal, can store the file in an activity of their own.
+  - **Tests first.** Each way to lose a file was shown to fail on the code before: the four ways and the changed content
+    type through the service's routes, and three of them with clicks in H5P's real editor, one with two authors. Tests
+    that said «the file is deleted at the save» now hold the new rule. A test of random orders of saving, pasting and
+    removing, with a small limit, says exactly when a form may lose a file.
+    - *Parts taken away or bent in turn* (the builder's 12 changes to a copy, and a checker's 13 after the corrections): each
+      makes a test fail. Two of the checker's did not at first, and the tests were made stricter.
+  - **Reviews.** An independent checker of the build, then a code review and a security review, a checker of the
+    corrections, and an independent second reader of the code and the papers.
+    - *Found by the code review and repaired:* a piece cut and pasted in its own activity got a new copy of its file at
+      every save. With a film of 49 MB the limit for removed files was passed after a few saves, and the oldest file went,
+      the only one the open form named. Now the file itself is used, and no copy is made (`ownFileNames.ts`).
+    - *Also repaired:* a save that fails before the database has stored anything takes away the files it had copied, also
+      when the look-up of the person's rights fails just before the write.
+    - *Security:* no finding of high or medium weight. The papers now say plainly which colleagues can still store a
+      removed file.
+    - *The second readers* (code, security and papers) found no fault in the code. An example in D-235 could not happen and
+      was replaced. In the runbook, the way back now also lists the files to delete from the bucket; the steps for a
+      picture that must go for good now begin with noting its name and hash; and the restore says what to do with a
+      backup from an older version. The runbook's SQL was tried on a scratch database.
+  - **The browser tests' three runs.** `removedPictureKept.browser.int.test.ts` (three tests), and the two that
+    click the same way, `uploadPastedInOtherForm.browser.int.test.ts` and `pasteThenSaveTwice.browser.int.test.ts`: all
+    five tests passed as written, with every answer 1.5 s late, and with eight busy processes beside them. The three new
+    tests failed on the code before.
+  - **Documents.** D-235; amendments in spec 01 (H5P-004, the file list and the table of stored data) and to D-233; the data
+    inventory, the DPIA input (O14, §8 and R31), the comparison with H5P (rows 16 and 18), the threat model (T-32, T-33),
+    the architecture and test-environment pages; known limitation 21 in the Evaluator Guide; the runbook (going to and
+    from this version, a backup from an older version, the job's log lines, a picture that must go for good); the page on
+    data-subject requests; the hand-off index and `lumi-path.md`.
+  - **The check: the full gate, with the whole server suite, the whole end-to-end suite and the whole accessibility suite
+    on this machine,** because the storage of every file is touched. GitHub runs all of it again, with the Docker smoke
+    test and a real virus scanner.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0 (22 models, 184 fields)
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       408 files passed; 3819 tests passed (one failed first: the spec
+                                                       website was rebuilt after it)
+  $ npx vitest run --project server <all but the browser tests and the smoke test>
+                                                       724 files passed; 28211 tests passed (25 minutes); the six that
+                                                       need a virus scanner skipped
+  $ WEB_APP=off npx vitest run apps/server/test/server/main.smoke.test.ts
+                                                       1 file passed; 4 tests passed
+  $ npx vitest run --project server <the browser tests>
+                                                       83 files passed; 345 tests passed (27 minutes)
+  $ npm run test:e2e                                   35 files passed; 52 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  31 files passed; 726 tests passed (32 minutes)
+  $ npm run a11y:report                                the report is up to date
+  ```
+
+  GitHub's code scanner (CodeQL, the suite GitHub uses) was run on the step's files: nothing new.

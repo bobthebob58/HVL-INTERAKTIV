@@ -1,6 +1,7 @@
 /**
  * Unit tests for the leased interval job: the Redis lease per interval, what is logged, the timer, the moment each
  * tick hands to the work, and a slow run that is never started on top of itself.
+ * What a stop tells a run that is going on: ./leasedJobStop.test.ts.
  *
  * Spec: H5P-004, LTI-002, LTI-012, DATA-003
  */
@@ -136,7 +137,7 @@ describe('[DATA-003] the moment a tick hands to the work', () => {
     const outcome = await job.runOnce(purgeDay);
     // Assert
     expect(outcome).toBe('ran');
-    expect(run).toHaveBeenCalledWith(purgeDay);
+    expect(run).toHaveBeenCalledWith(purgeDay, expect.any(AbortSignal));
     expect(clock).not.toHaveBeenCalled();
   });
 
@@ -152,7 +153,7 @@ describe('[DATA-003] the moment a tick hands to the work', () => {
     job.stop();
     // Assert
     expect(clock).toHaveBeenCalledTimes(2);
-    expect(run.mock.calls).toEqual([[moments[0]], [moments[1]]]);
+    expect((run.mock.calls as unknown[][]).map(([at]) => at)).toEqual(moments);
   });
 
   it('[DATA-003] without a clock, the work gets the system time of the tick', async () => {

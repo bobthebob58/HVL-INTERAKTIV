@@ -1,8 +1,8 @@
 /**
  * Integration tests of a piece that is copied and pasted inside one activity and saved again and again from the same
  * open form. H5P gives the pasted files the path `../<this activity>/<file>` and the form keeps that path after a save,
- * so every save sends it. The files must still be there when the original piece is gone, and a file that cannot be read
- * while the save looks at it makes the save an error that changes nothing.
+ * so every save sends it. The files must still be there when the original piece is gone, and a file that cannot be
+ * looked for makes the save an error that changes nothing.
  *
  * Spec: H5P-004, H5P-006, PROD-007
  */
@@ -76,12 +76,12 @@ describeWithServices('[H5P-006] a piece pasted inside its own activity', () => {
     expect(shown).toEqual([hashes, hashes]);
   });
 
-  it('[H5P-004] a save that cannot read a pasted file’s facts is an error and changes nothing', async () => {
+  it('[H5P-004] a save that cannot look for a pasted file is an error and changes nothing', async () => {
     // Arrange
     const { id, pasted, hashes } = await storedSet();
     const before = await bench.everythingOf(id);
     const noAnswer = Object.assign(new Error('no answer'), { code: 'P1001' });
-    vi.spyOn(bench.tb.db.h5PContentFile, 'findUnique').mockRejectedValue(noAnswer);
+    vi.spyOn(bench.tb.db.h5PContentFile, 'count').mockRejectedValue(noAnswer);
     // Act
     const failed = await bench.save({ questions: [pasted] }, id, QUESTION_SET);
     vi.restoreAllMocks();

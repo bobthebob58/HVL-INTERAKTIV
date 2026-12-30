@@ -7,15 +7,18 @@
  *      every file passes, so it holds the limit too, and no path can go around it (D-139).
  * Spec: SEC-005
  * Invariants:
+ *   - A file that a save removed (./removedFiles.ts) does not count.
  *   - Before a file is stored: the activity holds fewer than the limit's files (a file that replaces one of the
  *     same name is not one more) and fewer than its bytes, else H5pError 413 `hvl:activity-files-over-limit`.
  *   - After a file is stored: `withinBytes` says whether the activity, the new file included, is within the bytes;
  *     the caller removes the file and refuses when it is not. A stream's size is known only once it is stored.
- *   - `storeFileWithinLimits` does both around the put, so a file past the limit is never left in the bucket.
+ *   - `storeFileWithinLimits` does both around the put, so a file past the limit is never left in the bucket, except the
+ *     bytes of a name that has a row already.
  *   - One aggregate query over one activity's file rows per check; only the put and its undoing write.
  * Collaborators: ./PrismaContentStorage.ts (the caller), ./S3ContentFileStore.ts, ../activityFileBudget.ts (the
  *   limits and the refusal), ../../infra/prismaClient.ts.
- * Tests: apps/server/test/h5p/activityFileLimits.int.test.ts
+ * Tests: apps/server/test/h5p/activityFileLimits.int.test.ts,
+ *   apps/server/test/h5p/storage/removedFileVisibility.int.test.ts
  */
 import {
   ACTIVITY_FILE_LIMITS,
@@ -33,7 +36,7 @@ async function otherFiles(
   filename: string,
 ): Promise<{ count: number; bytes: number }> {
   const total = await db.h5PContentFile.aggregate({
-    where: { contentId, filename: { not: filename } },
+    where: { contentId, filename: { not: filename }, removedAt: null },
     _count: true,
     _sum: { size: true },
   });
@@ -104,7 +107,9 @@ export async function storeFileWithinLimits(
   await assertRoomForFile(stores.db, contentId, filename, limits);
   const stored = await stores.files.put(contentId, filename, file.stream);
   if (await withinBytes(stores.db, contentId, { filename, size: stored.size }, limits)) return stored;
-  // WHY: a stream's size is known only once it is stored; the object must not stay when the row is refused.
-  await stores.files.delete(stored.key);
+  // WHY: a stream's size is known only once it is stored; the object must not stay when the row is refused. A name that
+  // has a row is an upload stored again, removed by a save perhaps: the refused save must leave that file as it was.
+  if ((await stores.db.h5PContentFile.count({ where: { contentId, filename } })) === 0)
+    await stores.files.delete(stored.key);
   throw activityFilesOverLimit(limits);
 }

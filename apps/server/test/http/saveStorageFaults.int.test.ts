@@ -74,7 +74,7 @@ describeWithServices('[H5P-004] a save whose files cannot be copied', () => {
   };
   /** The activity shows both files and has them. */
   const expectWhole = async (id: string, names: readonly string[]): Promise<void> => {
-    const { activity, files, objects } = await bench.everythingOf(id);
+    const { activity, files, objects } = await bench.liveOf(id);
     const shown = (activity as { params: Record<string, { path?: string }> }).params;
     expect([shown.media?.path, shown.attachment?.path]).toEqual(names);
     expect((files as { filename: string }[]).map(({ filename }) => filename)).toEqual([...names].sort());

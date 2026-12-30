@@ -155,7 +155,7 @@ describe('[H5P-006] saving', () => {
     expect(testbed.learnerStates.resets).toEqual([id, id]);
   });
 
-  it('[H5P-006] deletes the files an author removed from the activity', async () => {
+  it('[H5P-006] deletes no file an author removed, because an open form may name it', async () => {
     // Arrange: an activity with a stored image
     const { editor, user } = await editorTestbed(LIBS);
     const author = user('author');
@@ -182,8 +182,8 @@ describe('[H5P-006] saving', () => {
       'H5P.MultiChoice 1.16',
       author,
     );
-    // Assert
-    expect(await editor.contentStorage.fileExists(id, 'images/a.png')).toBe(false);
+    // Assert: only the server's own storage has marks (../http/removedFileKept.int.test.ts)
+    expect(await editor.contentStorage.fileExists(id, 'images/a.png')).toBe(true);
   });
 
   it('[H5P-006] learners cannot save, and a main library that is not installed is refused', async () => {

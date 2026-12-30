@@ -23,6 +23,7 @@ import { createH5pConfig } from '../../src/h5p/H5pConfigFactory.js';
 import { createHvlEditor, type EditorFactoryInputs } from '../../src/h5p/H5pEditorFactory.js';
 import type { HvlH5PEditor } from '../../src/h5p/HvlH5PEditor.js';
 import { asAccountUser, type H5pRole, type HvlH5pUser } from '../../src/h5p/HvlH5pUser.js';
+import type { DeleteRemovedFiles } from '../../src/h5p/storage/removedFileDeletion.js';
 import { HvlUrlGenerator } from '../../src/h5p/HvlUrlGenerator.js';
 import type { LibraryChange } from '../../src/h5p/libraries/LibraryAuditSink.js';
 import { keepContentTypeCacheOffline } from '../../src/h5p/offlineContentTypeCache.js';
@@ -51,13 +52,17 @@ const roots: string[] = [];
 /**
  * Builds an editor whose library folder holds the given libraries.
  * @param libraries - Synthetic libraries to install.
- * @param options - Small file limits for one activity, or a listener for a failed clean-up (D-139).
+ * @param options - Small file limits for one activity, the deletion of removed files, or a listener for one that fails
+ *   (D-139).
  * @returns The editor and its helpers; remove folders with `removeEditorTestbeds`.
  */
 export async function editorTestbed(
   libraries: SyntheticLibrary[],
-  options: Pick<EditorFactoryInputs, 'fileLimits' | 'onCleanupFailed'> = {},
+  options: Pick<EditorFactoryInputs, 'fileLimits' | 'onCleanupFailed'> & {
+    deleteRemovedFiles?: DeleteRemovedFiles;
+  } = {},
 ): Promise<EditorTestbed> {
+  const { deleteRemovedFiles, ...listening } = options;
   const root = mkdtempSync(join(tmpdir(), 'h5p-editor-'));
   roots.push(root);
   const libraryDir = syntheticLibraryDir(libraries);
@@ -86,6 +91,7 @@ export async function editorTestbed(
       temporaryStorage: new fsImplementations.DirectoryTemporaryFileStorage(join(root, 'tmp')),
       lockProvider: new SimpleLockProvider(),
       contentUserDataStorage: userData,
+      ...(deleteRemovedFiles ? { deleteRemovedFiles } : {}),
     },
     permissionSystem: permissions,
     // WHY: no database here, so no activity is a paste source anyone may copy from (the guard refuses them all).
@@ -100,7 +106,7 @@ export async function editorTestbed(
       },
     },
     translate: createHvlTranslationCallback(),
-    ...options,
+    ...listening,
     fileSanitizers: [],
     // WHY: no HTTP here; relative file URLs, as a test server that serves the player's files itself would use.
     urlGenerator: new HvlUrlGenerator(config, new ContentFileGrants(parseKeyring(`t1=${randomKey(9)}`)), ''),

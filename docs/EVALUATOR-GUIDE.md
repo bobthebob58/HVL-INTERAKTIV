@@ -601,13 +601,15 @@ minutes after the push, the time of its longest part (D-161).
     **Deling** tab a student-author owner still sees the people search, because the web app knows roles but not that
     fact, and gets the server's explanation (`hvl:sharing-not-allowed`) when searching (D-092). When HVL
     installs a newer minor version of a content type, the first save of each older activity counts as structural,
-    because H5P's editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A save
-    deletes a stored file that the new version of the activity no longer names. An open form or a copied piece that names
-    the file afterwards loses it, and the author is not told: for example when a piece with a
-    stored picture is cut, the activity is saved, and the piece is then pasted back and saved; or when a piece is pasted
-    from another activity, its picture is removed there, and the open form is saved again (D-233). In a branching
-    question, H5P's editor keeps a removal that the author cancelled: choosing another next step for that alternative and
-    confirming that the old piece may go deletes the alternative too (D-234).
+    because H5P's editor upgrades it, so authors whose students have saved progress are asked to reset or copy. A file
+    that a save removes is kept for forms that are still open. A pasted piece, in the activity itself or in another,
+    can use it for 24 hours. A form that names it by its own name can use it until the hourly clean-up deletes it, 25
+    to 26 hours after the removal. A form that names it as an upload finds it only while the upload is there, twelve
+    hours, which can be too short for a form opened from Canvas. An activity with more than 1 000 removed files or 200
+    MB of them loses the oldest at once. A form or a copied piece used later loses the file, and the author is not
+    told; and when an open form that still names a removed file is saved, the file is back without a message (D-235).
+    In a branching question, H5P's editor keeps a removal that the author cancelled: choosing another next step for
+    that alternative and confirming that the old piece may go deletes the alternative too (D-234).
 22. **Some of H5P's own texts are still English in Nynorsk and Bokmål** (D-111). HVL's language overlay translates
     the learner-facing buttons and messages of the ten types and their common sub-content, the editor labels of
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts

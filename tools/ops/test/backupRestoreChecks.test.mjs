@@ -2,7 +2,8 @@
  * backupRestoreChecks.test — the restore's own checks in the direction a drill depends on: a bucket that is not empty
  * is refused before anything is written, and a restore whose row counts or objects differ from the manifest, or whose
  * content-file rows have no object, reports each difference and exits 1; and a backup removes the partial folder a
- * stopped run left behind.
+ * stopped run left behind. A file that a save has removed from its activity may lack its object: the clean-up deletes such
+ * files while a backup runs.
  * Spec: NFR-002
  */
 import { createHash, randomUUID } from 'node:crypto';
@@ -11,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { writeChecksums } from '../backupFolder.mjs';
-import { psqlRows } from '../postgresDump.mjs';
+import { missingContentFiles, psqlRows } from '../postgresDump.mjs';
 import {
   createBucket,
   createDatabase,
@@ -64,6 +65,9 @@ describeWithServices('the restore checks its own result (NFR-002)', () => {
       `INSERT INTO "H5PContent" (id, "mainLibrary", title, params, metadata, "ownerUserId", "updatedAt") VALUES ` +
         `('${contentId}', 'H5P.MultiChoice 1.16', 'Kopi', '{}', '{"title":"Kopi"}', '${owner}', now())`,
       `INSERT INTO "H5PContentFile" (id, "contentId", filename, "s3Key", size, sha256) VALUES ${rows}`,
+      // A file that a save removed a day ago, whose object the clean-up deleted after the dump.
+      `INSERT INTO "H5PContentFile" (id, "contentId", filename, "s3Key", size, sha256, "removedAt") ` +
+        `VALUES (gen_random_uuid(), '${contentId}', 'c.png', 'content/${contentId}/c.png', 1, '', now())`,
     ])
       await psqlRows(pgEnv(source), sql);
     await createBucket(s3, buckets[0]);
@@ -134,4 +138,18 @@ describeWithServices('the restore checks its own result (NFR-002)', () => {
       ok: false,
     });
   }, 60_000);
+
+  it('[NFR-002] counts every content file of a backup that is older than the time of removal', async () => {
+    // Arrange: the source, which no later test reads, loses the column, as such a backup lacks it
+    const older = pgEnv(source);
+    const none = new Set();
+    const before = await missingContentFiles(older, none);
+    await psqlRows(older, 'ALTER TABLE "H5PContentFile" DROP COLUMN "removedAt"');
+
+    // Act
+    const missing = await missingContentFiles(older, none);
+
+    // Assert
+    expect([before, missing]).toEqual([2, 3]);
+  });
 });

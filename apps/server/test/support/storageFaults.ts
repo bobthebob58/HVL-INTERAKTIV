@@ -11,7 +11,7 @@
  *     key does not reach the log.
  * Collaborators: ../../src/h5p/storage/S3TemporaryFileStorage.ts (holds the client all storage classes share).
  * Tests: used by apps/server/test/http/saveStorageFaults*.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
- *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts,
+ *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/saveLostAnswer.int.test.ts,
  *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts,
  *   apps/server/test/h5p/storage/newActivityRemoval.int.test.ts and
  *   apps/server/test/h5p/editorFailedSave.browser.int.test.ts

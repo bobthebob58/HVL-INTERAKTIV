@@ -9,20 +9,22 @@
  *      it can be seen without changing Lumi; the storages behind them would miss the faults of the permission checks.
  *      Lumi also deletes the uploads a save of an existing activity copied. A form that stays open goes on naming them,
  *      and so does a piece copied from it, also in another activity, so the next save would find nothing and empty the
- *      reference. A save therefore leaves them to the clean-up job (./jobs/TemporaryFileCleanupJob.ts, D-233).
+ *      reference. A save therefore leaves them to the clean-up job (./jobs/TemporaryFileCleanupJob.ts, D-233). Nor does
+ *      a save delete a stored file: the write of the parameters marks it (./storage/fileMarks.ts).
  * Spec: H5P-004, H5P-006, PROD-003, PROD-013, SEC-005, NFR-006
  * Invariants:
  *   - Outside `saveAsWhole` each wrapped method does exactly what Lumi's does.
  *   - An existing activity's parameters are written once, last, and only when no fault was met and the save still holds
- *     the activity (./saveLease.ts). Deletions of the activity's own files wait until then; one that fails changes
- *     nothing about the save.
- *   - A save deletes no upload, whoever's form names it next: an upload goes when its lifetime is over.
+ *     the activity (./saveLease.ts).
+ *   - A save deletes no upload and no stored file, whoever's form names it next: each goes when its time is over.
  *   - After a fault a new activity is removed whole. Only when that is not possible, because the storage or the database
  *     stopped answering in the middle of the save, does a draft stay that can name files which are not there; its author
  *     can delete it (./storage/newActivityRemoval.ts).
  *   - After a fault the files this save copied are removed from an existing activity, except:
- *     - when the last step failed: the database may have stored the write, and the stored version would then name the
- *       files. A refusal of ours is no such case, because nothing was stored;
+ *     - when the last step failed and the database may have stored the write: the stored version would then name the
+ *       files. A refusal of ours, an error before the storage was asked to write, and an error before the commit
+ *       (./storage/contentUpdate.ts) are no such case;
+ *     - one stored again under the name of a removed file: that file and its mark were there before;
  *     - when the activity may be another save's by now: a second save of the same form names the same files.
  *   - A file that is not there when the save looks for it or opens it is no fault: trying again would not bring it back,
  *     and Lumi saves without it.
@@ -30,11 +32,13 @@
  *     that Lumi raises without a remembered fault passes unchanged.
  *   - A save runs in its own async context, so two saves at once never see each other's faults.
  * Collaborators: ./H5pEditorFactory.ts (`useWholeSaves`), ./editorSaveSteps.ts (`saveAsWhole`), ./saveLease.ts,
- *   ./SaveNotStoredError.ts, ./storage/contentCreations.ts, ./storage/newActivityRemoval.ts (removes a new activity).
+ *   ./SaveNotStoredError.ts, ./storage/contentCreations.ts, ./storage/newActivityRemoval.ts (removes a new activity),
+ *   ./storage/contentUpdate.ts (what a failed write has stored).
  * Tests: apps/server/test/h5p/wholeSave.test.ts, apps/server/test/h5p/wholeSaveFileFacts.test.ts,
  *   apps/server/test/h5p/wholeSaveUploads.test.ts, apps/server/test/http/uploadSharedByActivities.int.test.ts,
  *   apps/server/test/h5p/upstream/lumiSaveCalls.test.ts, apps/server/test/http/saveStorageFaults.int.test.ts,
  *   apps/server/test/http/saveStorageFaultsPaste.int.test.ts, apps/server/test/http/saveLastWrite.int.test.ts,
+ *   apps/server/test/http/saveWaitsForDatabase.int.test.ts, apps/server/test/http/saveLostAnswer.int.test.ts,
  *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/largeFileSaves.int.test.ts,
  *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts,
  *   apps/server/test/h5p/editorFailedSave.browser.int.test.ts,
@@ -46,6 +50,7 @@ import { HttpError } from '../http/HttpError.js';
 import { SaveNotStoredError } from './SaveNotStoredError.js';
 import { confirmSaveLease } from './saveLease.js';
 import { noteContentCreated, trackContentCreations } from './storage/contentCreations.js';
+import { storedNothing } from './storage/contentUpdate.js';
 import { isNotFound } from './storage/s3Objects.js';
 
 type Step = () => Promise<unknown>;
@@ -55,10 +60,10 @@ interface RunningSave {
   /** Writes the parameters of the existing activity; the last one Lumi asked for. */
   write?: Step;
   fault?: { readonly error: unknown };
+  /** Whether the storage was asked to write the parameters. */
+  sent: boolean;
   /** Each removes one file this save copied. */
   readonly copied: Step[];
-  /** The deletions that wait until the save is stored. */
-  readonly deletions: Step[];
 }
 
 const running = new AsyncLocalStorage<RunningSave>();
@@ -84,16 +89,7 @@ const watched =
     }
   };
 
-/** Passes the deletion of an activity's file on; inside a save it waits until the save is stored. */
-const afterStoring =
-  <A extends unknown[]>(remove: (...args: A) => Promise<void>) =>
-  async (...args: A): Promise<void> => {
-    const save = running.getStore();
-    if (!save) return remove(...args);
-    save.deletions.push(() => remove(...args));
-  };
-
-/** Passes the deletion of an upload on; a save deletes none, because an open form may name it again (D-233). */
+/** Passes the deletion of a file on; a save deletes none, because an open form may name it again (D-233). */
 const notInASave =
   <A extends unknown[]>(remove: (...args: A) => Promise<void>) =>
   async (...args: A): Promise<void> => {
@@ -119,6 +115,13 @@ export function useWholeSaves(
     save.write = () => write(metadata, params, user, contentId);
     return contentId;
   };
+  const store = contentStorage.addContent.bind(contentStorage);
+  contentStorage.addContent = (...args) => {
+    // WHY: Lumi asks for the person's rights first; when that look-up fails, the database was never asked to write.
+    const save = running.getStore();
+    if (save) save.sent = true;
+    return store(...args);
+  };
   const add = watched(content.addContentFile.bind(content));
   content.addContentFile = (contentId, filename, stream, user) => {
     // WHY: noted before the copy, because the database may have stored the file's row although its answer was lost.
@@ -130,7 +133,7 @@ export function useWholeSaves(
   // save. For a file pasted inside its own activity, which keeps its name, an error only empties the reference.
   content.getContentFileStats = watched(content.getContentFileStats.bind(content), isGone);
   content.getContentFileStream = watched(content.getContentFileStream.bind(content), isGone);
-  content.deleteContentFile = afterStoring(content.deleteContentFile.bind(content));
+  content.deleteContentFile = notInASave(content.deleteContentFile.bind(content));
   uploads.fileExists = watched(uploads.fileExists.bind(uploads));
   uploads.getFileStream = watched(uploads.getFileStream.bind(uploads), isGone);
   uploads.deleteFile = notInASave(uploads.deleteFile.bind(uploads));
@@ -167,9 +170,8 @@ export async function saveAsWhole<T>(
   lumiSave: () => Promise<T>,
   lastCheck?: () => Promise<void>,
 ): Promise<T> {
-  const save: RunningSave = { copied: [], deletions: [] };
+  const save: RunningSave = { copied: [], sent: false };
   const created: string[] = [];
-  let sent = false;
   let result: T;
   try {
     result = await running.run(save, () => trackContentCreations(created, lumiSave));
@@ -177,11 +179,10 @@ export async function saveAsWhole<T>(
     if (save.write) {
       await lastCheck?.();
       await confirmSaveLease();
-      sent = true;
-      await save.write();
+      await running.run(save, save.write);
     }
   } catch (raised) {
-    const mayBeStored = sent && !isRefusal(raised);
+    const mayBeStored = save.sent && !isRefusal(raised) && !storedNothing(raised);
     // WHY: an outer operation (a duplicate) removes only what this save could not remove itself.
     for (const id of created) await removeNewActivity(id).catch(() => noteContentCreated(id));
     if (created.length === 0 && !mayBeStored) await removeCopied(save.copied);
@@ -190,6 +191,5 @@ export async function saveAsWhole<T>(
   }
   // WHY: the activity is stored now; an outer operation that fails later still has to remove it (D-092).
   created.forEach(noteContentCreated);
-  for (const remove of save.deletions) await remove().catch(() => undefined);
   return result;
 }

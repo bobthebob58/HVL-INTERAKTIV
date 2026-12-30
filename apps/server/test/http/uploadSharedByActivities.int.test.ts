@@ -70,7 +70,7 @@ describeWithServices('[H5P-006] an upload that more than one save asks for', () 
     const withPicture = bench.paramsWith([name]);
     await bench.save(withPicture, id);
     await bench.save(WITHOUT_PICTURE, id);
-    const between = await bench.everythingOf(id);
+    const between = await bench.liveOf(id);
     // Act
     const { status } = await bench.save(withPicture, id);
     // Assert

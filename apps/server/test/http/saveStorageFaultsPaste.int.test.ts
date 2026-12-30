@@ -85,7 +85,7 @@ describeWithServices('[H5P-004] a save with a file pasted from another activity'
       expect(failed).toMatchObject({ status: 500, code: 'internal' });
       expect(await bench.everythingOf(id)).toEqual(before);
       expect((await bench.save(params, id)).status).toBe(200);
-      expect(await bench.everythingOf(id)).toMatchObject({
+      expect(await bench.liveOf(id)).toMatchObject({
         activity: { params: { question: 'Lima inn?', media: { path: expect.stringMatching(/^images\//) } } },
         files: [{ size: 2000 }],
       });

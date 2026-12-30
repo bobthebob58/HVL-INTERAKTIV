@@ -11,12 +11,12 @@
  * Spec: H5P-002, H5P-006, H5P-011, SEC-003, SEC-005, SEC-008, PROD-007, PROD-013
  * Invariants:
  *   - The content-type list holds only installed members of the ten (all four Lumi paths that return it).
- *   - Save order (./editorSaveSteps.ts): permission and main library → stored files → sub-content policy →
- *     saved-file-path guard → learner-state check (409 for an unconfirmed structural edit while others have state) →
+ *   - Save order (./editorSaveSteps.ts): permission and main library → sub-content policy → saved-file-path guard →
+ *     its own files by their own names → limit for its files → learner-state check (409 for an unconfirmed structural edit while others have state) →
  *     Lumi's save, stored whole or not at all (./wholeSave.ts, D-230), whose one write also resets the state and
- *     raises the version of a structural edit in one transaction (D-093) → delete dropped files as the author. Both
- *     save methods take the author's `SaveChoice`; any other save keeps every state row, and a changed answer key
- *     raises the version.
+ *     raises the version of a structural edit in one transaction (D-093) and marks the files the activity no longer
+ *     names. Both save methods take the author's `SaveChoice`; any other save keeps every state row, and a changed
+ *     answer key raises the version.
  *   - Package import: path only (never a buffer), `inspectZip`, content file types, manifest, one of the ten listed
  *     with its version; non-admins: every library and piece installed in that major and minor version (403, D-195)
  *     and content its semantics can read (400, D-124); admins: listed libraries, build secrets, audit; then Lumi's.
@@ -113,8 +113,8 @@ export class HvlH5PEditor extends H5PEditor {
     choice?: SaveChoice,
   ): Promise<SaveResult> {
     const save = { contentId, parameters, metadata, mainLibraryUbername, user, choice };
-    const checked = await this.saveSteps.beforeWrite(save);
-    const result = await this.saveSteps.write(checked, () =>
+    const learnerState = await this.saveSteps.beforeWrite(save);
+    const result = await this.saveSteps.write(learnerState, () =>
       super.saveOrUpdateContentReturnMetaData(
         // WHY: Lumi types the ID as a string but treats undefined as "new content".
         contentId as ContentId,
@@ -124,7 +124,7 @@ export class HvlH5PEditor extends H5PEditor {
         user,
       ),
     );
-    await this.saveSteps.afterWrite(save, result.id, checked);
+    await this.saveSteps.afterWrite(save, result.id);
     return result;
   }
 

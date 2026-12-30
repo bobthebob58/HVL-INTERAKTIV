@@ -153,7 +153,7 @@ export async function startServer(env: Env, options: StartOptions = {}): Promise
   // WHY: not `reencrypted`: keys ending in "encrypted" are redacted, which would hide the count (DATA-009).
   logger.info({ platformKeysRewritten: rewritten }, 'LTI platform keys on the current encryption key');
   const jobs = [
-    h5p.cleanupJob,
+    ...h5p.jobs,
     new LtiRecordCleanupJob({ db, redis, logger }),
     new GradeSyncWorker({
       db,

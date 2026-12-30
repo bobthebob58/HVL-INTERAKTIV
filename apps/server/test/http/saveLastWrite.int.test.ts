@@ -89,7 +89,7 @@ describeWithServices('[H5P-006] the last write of a save', () => {
     expect(saved).toMatchObject({ status: 200, errors: [] });
     expect(deleted()).toBe(0);
     expect(await bench.uploadsLeft(names)).toEqual(names);
-    expect(await bench.everythingOf(id)).toMatchObject(withStored(names));
+    expect(await bench.liveOf(id)).toMatchObject(withStored(names));
   });
 
   it('[SEC-005] an activity at its limit is saved again from a form that still names the upload', async () => {
@@ -105,7 +105,7 @@ describeWithServices('[H5P-006] the last write of a save', () => {
     await bench.tb.db.h5PContentFile.update({ where: { s3Key: film.s3Key }, data: { size: size + 1 } });
     const over = await bench.save(params, id);
     // Assert
-    const { files } = (await bench.everythingOf(id)) as { files: { filename: string }[] };
+    const { files } = (await bench.liveOf(id)) as { files: { filename: string }[] };
     expect(answers.map(({ status }) => status)).toEqual([200, 200]);
     expect(files.map(({ filename }) => filename)).toEqual([film.filename, names[0]]);
     expect(over).toMatchObject({ status: 413, code: 'hvl:activity-files-over-limit' });

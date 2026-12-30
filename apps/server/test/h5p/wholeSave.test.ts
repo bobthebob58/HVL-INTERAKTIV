@@ -50,7 +50,7 @@ const editorThatNotes = (fails: readonly string[] = []) => {
       getFileStream: noting('open'),
       deleteFile: noting('delete upload'),
     },
-    contentStorage: { deleteFile: noting('remove') },
+    contentStorage: { addContent: noting('store'), deleteFile: noting('remove') },
   } as unknown as Editor;
   useWholeSaves(editor);
   return { ...editor, calls };
@@ -77,7 +77,7 @@ const copyRefusedWith = ({ contentManager: content }: Noted, error: Error) =>
     .catch(() => undefined);
 
 describe('[H5P-006] a save that is stored whole or not at all', () => {
-  it('[H5P-006] writes an existing activity once, last, after its lease was asked, then deletes the unused file, and no upload', async () => {
+  it('[H5P-006] writes an existing activity once, last, after its lease was asked, and deletes neither the unused file nor the upload', async () => {
     // Arrange
     const editor = editorThatNotes();
     const lease = async () => void editor.calls.push('lease');
@@ -85,7 +85,7 @@ describe('[H5P-006] a save that is stored whole or not at all', () => {
     const saved = await withSaveLease(lease, () => saveAsWhole(noRemoval, lumiSave(editor, 'c1')));
     // Assert
     expect(saved).toBe('c1');
-    expect(editor.calls).toEqual(['copy c1 a.png', 'lease', 'write second c1', 'delete unused c1 old.png']);
+    expect(editor.calls).toEqual(['copy c1 a.png', 'lease', 'write second c1']);
   });
 
   it('[H5P-006] after a fault writes and deletes nothing, and removes the file it copied', async () => {
@@ -146,10 +146,10 @@ describe('[H5P-006] a save that is stored whole or not at all', () => {
     expect(editor.calls).toEqual(['copy c1 a.png', 'question', 'remove c1 a.png']);
   });
 
-  it('[H5P-004] a deletion that fails changes nothing about a stored save', async () => {
+  it('[H5P-004] a file whose deletion would fail changes nothing about a stored save, which asks for no deletion', async () => {
     const editor = editorThatNotes(['delete unused']);
     await expect(saveAsWhole(noRemoval, lumiSave(editor, 'c1'))).resolves.toBe('c1');
-    expect(editor.calls.at(-1)).toBe('delete unused c1 old.png');
+    expect(editor.calls.at(-1)).toBe('write second c1');
   });
 
   it('[NFR-006] an error Lumi raises by itself passes unchanged', async () => {

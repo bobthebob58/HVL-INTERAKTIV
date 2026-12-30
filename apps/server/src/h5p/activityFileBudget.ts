@@ -16,8 +16,8 @@
  *     one piece names the upload and another the copy the activity already holds of it. When the upload is no longer
  *     there, that copy is counted.
  *   - The count can be too low where Lumi stores a file more often than once: for each piece that names one file of
- *     another activity, and for an upload that is pasted from this activity after a save dropped its stored copy. The
- *     storage's own limit refuses those while the files are copied, and the save then changes nothing.
+ *     another activity. The storage's own limit refuses those while the files are copied, and the save then changes
+ *     nothing.
  *   - Sizes are read through Lumi's managers with the saver's rights; a file that cannot be read weighs nothing,
  *     since it is not stored either: one that is not there is left out, any other fault fails the save
  *     (./wholeSave.ts). The sum stops at the first byte past the limit.

@@ -145,6 +145,7 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
       onCleanupFailed: inputs.onCleanupFailed,
       removeNewActivity:
         storages.removeNewActivity ?? ((contentId) => storages.contentStorage.deleteContent(contentId)),
+      deleteRemovedFiles: storages.deleteRemovedFiles,
       ...(inputs.fileLimits ? { fileLimits: inputs.fileLimits } : {}),
     },
   );
