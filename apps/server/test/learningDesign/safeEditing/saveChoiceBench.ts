@@ -18,6 +18,7 @@
  *   ./editorSaveDialogBench.ts (`eventually`), ../../../src/h5p/render/client/editorSaveChoice.js.
  * Tests: ./saveChoiceRoundTrip.browser.int.test.ts, ./saveChoiceKeyboard.browser.int.test.ts,
  *   ./saveChoiceCanvas.browser.int.test.ts, apps/server/a11y/axeSaveChoice.a11y.test.ts (`addOption`),
+ *   ./saveAsCopyLostFile.browser.int.test.ts, ./saveChoiceLostFiles.browser.int.test.ts,
  *   apps/server/e2e/safeEditReset.e2e.test.ts (`addOption`)
  */
 import type { Browser, Frame, Page } from 'playwright-core';

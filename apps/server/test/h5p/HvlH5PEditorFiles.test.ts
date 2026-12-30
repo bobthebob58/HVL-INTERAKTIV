@@ -8,7 +8,7 @@
 import { Readable } from 'node:stream';
 import type { ReadStream } from 'node:fs';
 import type { IContentMetadata } from '@lumieducation/h5p-server';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ACTIVITY_FILES_OVER_LIMIT } from '../../src/h5p/activityFileBudget.js';
 import { editorTestbed, removeEditorTestbeds } from '../support/editorTestbed.js';
 import { removeSyntheticLibraryDirs, type SyntheticLibrary } from '../support/syntheticLibraries.js';
@@ -52,9 +52,11 @@ describe('[SEC-005] the editor holds a save to the limit for one activity’s fi
     const { editor, author, id, stored, save } = await activityWithImage({ files: 1, bytes: 1000 }, 3);
     const upload = await editor.temporaryFileManager.addFile('b.png', bytes(3) as ReadStream, author);
     // Act
+    const looks = vi.spyOn(editor.temporaryFileManager, 'fileExists');
     const refused = save({ ...stored, poster: image(`${upload}#tmp`) });
-    // Assert
+    // Assert: and no upload was looked for, so the limit bounds the looks too
     await expect(refused).rejects.toMatchObject(OVER);
+    expect(looks).not.toHaveBeenCalled();
     expect(await editor.contentManager.getContentParameters(id, author)).toEqual(stored);
     expect(await editor.contentStorage.listFiles(id, author)).toEqual(['images/a.png']);
   });

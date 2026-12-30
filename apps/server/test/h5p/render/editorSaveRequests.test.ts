@@ -3,7 +3,7 @@
  * against a recording `fetch`: the save body with and without the author's confirmation, the copy request, the
  * token in a header only, and the refusal the page branches on (D-093).
  *
- * Spec: PROD-013, H5P-007, UD-013
+ * Spec: PROD-007, PROD-013, H5P-007, UD-013
  */
 import { describe, expect, it } from 'vitest';
 import { runClientScripts } from './clientScripts.js';
@@ -18,6 +18,7 @@ interface Refusal {
   readonly errorCode?: string;
   readonly resetNeeded: boolean;
   readonly statusText: string;
+  readonly openErrors?: unknown[];
 }
 
 interface RequestScript {
@@ -121,6 +122,18 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
   ])('[UD-013] gives the server’s reason for a refused copy (%i %s)', (status, errorCode, message) => {
     const body = { success: false, errorCode, httpStatusCode: status, message };
     expect(script().run.hvliSaveFailureText(status, body, MESSAGES)).toBe(message);
+  });
+
+  it('[PROD-007] [UD-013] hands on the reason and the pieces when a new version’s files are gone', async () => {
+    // Arrange
+    const lostFiles = [{ message: 'Biletfil i Bilete «Bryggen»', path: 'media.type.params.file' }];
+    const message = 'Den nye versjonen vart ikkje laga.';
+    const refused = { success: false, errorCode: 'hvl:copy-files-gone', httpStatusCode: 409, message };
+    // Act
+    const { run } = script(409, { ...refused, lostFiles });
+    const refusal = await run.hvliSaveAsCopy(CONTENT, 'c1', PORTAL).catch((e: unknown) => e as Refusal);
+    // Assert
+    expect(refusal).toMatchObject({ statusText: message, openErrors: lostFiles, resetNeeded: false });
   });
 
   it('[UD-013] keeps the generic text for any other 5xx, which a retry may fix', () => {

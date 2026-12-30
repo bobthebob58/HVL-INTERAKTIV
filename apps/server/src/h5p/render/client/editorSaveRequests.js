@@ -3,9 +3,10 @@
  *
  * Why: the page has no inline script (D-070); its own requests carry the ltik as Bearer in Canvas or the CSRF token in
  *      the portal (D-057, D-058); a refused save says why in the server's words (UD-013), and a refused save of a
- *      published activity lists the errors to fix (D-074). A structural save that would reset other people's
- *      progress is refused with 409 `hvl:learner-state-reset-needed`, which ./editorSaveChoice.js answers (D-093).
- * Spec: H5P-002, H5P-007, UD-013, PROD-003, PROD-013
+ *      published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. A
+ *      structural save that would reset other people's progress is refused with 409 `hvl:learner-state-reset-needed`,
+ *      which ./editorSaveChoice.js answers (D-093).
+ * Spec: H5P-002, H5P-006, H5P-007, UD-013, PROD-003, PROD-013
  * Invariants:
  *   - The token goes only into a header of a same-origin request, never into a URL, a message or storage.
  *   - The generic failure text is used only when the answer gives no reason (network error, an undeliberate 5xx,
@@ -25,9 +26,15 @@
 var HVLI_RESET_NEEDED = 'hvl:learner-state-reset-needed';
 /** A copy's deliberate 5xx: nothing was saved, and the server says so in its own words. */
 var HVLI_COPY_FAILED = 'hvl:duplicate-failed';
+/** The refusal of a new version whose form names files that no longer exist; its answer lists the pieces. */
+var HVLI_FILES_GONE = 'hvl:copy-files-gone';
 
-/** The errors of a refused save of a published activity that no one has explained: what the author must fix. */
+/**
+ * What the author must fix after a refusal: the pieces whose file is gone, when a new version was not made, or the
+ * errors of a published activity that no one has explained.
+ */
 function hvliOpenErrors(body) {
+  if (body && body.errorCode === HVLI_FILES_GONE && Array.isArray(body.lostFiles)) return body.lostFiles;
   if (!body || body.errorCode !== 'hvl:published-save-blocked' || !Array.isArray(body.findings)) return [];
   return body.findings.filter((f) => f && f.severity === 'error' && !f.acknowledgement && f.message);
 }

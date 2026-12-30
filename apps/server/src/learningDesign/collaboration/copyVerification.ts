@@ -4,9 +4,10 @@
  * Why: Lumi reports no file it could not copy. It empties the path (or, for something that looks like a
  *      protocol-less URL, leaves the `../<id>/…` path in place) and saves the rest (D-092 amendment, probe P2). The
  *      editor's save makes an error of a file that could not be read or written (../../h5p/wholeSave.ts), but not of
- *      one that is no longer there or that Lumi did not see as a file. A
- *      copy with a silently missing image or video must not be handed to the person as complete, so the duplicator
- *      reads the stored copy back and compares it with what it submitted.
+ *      one that is no longer there or that Lumi did not see as a file. A form saved as a new version is looked through
+ *      for missing files before the save (./copyFormFiles.ts); a file can still go in between. A copy with a silently
+ *      missing image or video must not be handed to the person as complete, so the duplicator reads the stored copy
+ *      back and compares it with what it submitted.
  * Spec: PROD-007
  * Invariants:
  *   - Reads what is stored, never the objects the save mutated: the parameters and file list come from the content

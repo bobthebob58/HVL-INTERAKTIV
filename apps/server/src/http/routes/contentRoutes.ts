@@ -33,30 +33,39 @@
  *     (`editorSaveChoice.js`, its texts from ../../learningDesign/safeEditing/saveChoiceMessages.ts) answers it by
  *     sending the same PUT body again with `confirmLearnerStateReset: true`, or, in the portal, by posting
  *     `JSON.parse(content.params)` to the copy route.
+ *   - A save whose form names a file that no longer exists is stored and answered with
+ *     `lostFiles: [{ message, path }]`, the pieces without their file in the author's language, also at each later save
+ *     of the same form; a save that has every file answers `{ contentId }` alone (H5P-006).
  *   - `POST /content/:contentId/copy` with `{ params: object, metadata: object, library?: string }` (what H5P's
  *     editor gives as `content.params`, and its `content.library`) saves the edit as a new private draft linked to
  *     the activity, which stays untouched, and answers 201 `{ contentId }`; the copy keeps the source's library
  *     unless `library` is an installed minor version of it (D-093); a `library` that is not a string is 400.
  *     Portal only: an ltik is 401 `hvl:unauthenticated` (D-098), a portal learner 403; the duplicator's
- *     refusals pass through (404 `hvl:activity-unavailable`, 403 `hvl:duplicate-not-allowed`, 429
+ *     refusals pass through (404 `hvl:activity-unavailable`, 403 `hvl:duplicate-not-allowed`, 409
+ *     `hvl:copy-files-gone` with the pieces without a file as `lostFiles`, 429
  *     `hvl:rate-limited` past the person's copy limit, with `Retry-After` as the duplicate route sends it,
  *     the editor's 4xx, 500 `hvl:duplicate-failed`).
  *   - With an archiver (createApp always passes one), a delete by someone who may delete (the owner or an admin)
  *     archives the activity under its write lock, with an audit event; nothing is removed at once, and a save to an
  *     archived activity is refused and changes nothing (D-181, D-117). Without one there is no delete route.
- * Collaborators: ../../h5p/HvlH5PEditor.ts, ../requestBodies.ts, ./contentSaveBodies.ts, Lumi's H5PAjaxEndpoint,
+ * Collaborators: ../../h5p/HvlH5PEditor.ts, ../../h5p/lostFiles.ts, ../../h5p/lostFileMessages.ts,
+ *   ../requestBodies.ts, ./contentSaveBodies.ts, Lumi's H5PAjaxEndpoint,
  *   ../../content/PublishedSaveGate.ts, ../../content/ContentArchiver.ts,
  *   ../../learningDesign/collaboration/ContentDuplicator.ts,
  *   ../../learningDesign/collaboration/CopyRateLimit.ts, ../../learningDesign/http/studioPrincipal.ts.
  * Tests: apps/server/test/http/contentSave.int.test.ts, apps/server/test/content/publishedSave.int.test.ts,
  *   apps/server/test/content/saveRace.int.test.ts, apps/server/test/learningDesign/safeEditing/safeEditing.int.test.ts,
- *   apps/server/test/learningDesign/safeEditing/saveAsCopy.int.test.ts, apps/server/test/content/deleteRace.int.test.ts
+ *   apps/server/test/learningDesign/safeEditing/saveAsCopy.int.test.ts,
+ *   apps/server/test/content/deleteRace.int.test.ts,
+ *   apps/server/test/http/lostFiles.int.test.ts
  */
 import { ContentPermission } from '@lumieducation/h5p-server';
-import { Router, type RequestHandler } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
 import type { ContentArchiving } from '../../content/ContentArchiver.js';
 import type { ContentSaveGate } from '../../content/PublishedSaveGate.js';
 import { asAccountUser } from '../../h5p/HvlH5pUser.js';
+import { lostFileMessages } from '../../h5p/lostFileMessages.js';
+import { trackLostFiles, type LostFile } from '../../h5p/lostFiles.js';
 import type { ContentDuplicator } from '../../learningDesign/collaboration/ContentDuplicator.js';
 import { retryAfterOf } from '../../learningDesign/collaboration/CopyRateLimit.js';
 import { requirePortalAuthor } from '../../learningDesign/http/studioPrincipal.js';
@@ -87,6 +96,13 @@ export interface ContentRouteDeps extends H5pRouteDeps {
 export function contentRoutes(deps: ContentRouteDeps): Router {
   const router = Router();
   const authorsOnly = requireRole('author', 'admin');
+  /** Runs a save and gives its answer: the activity's ID and, when files are gone, which pieces are without one. */
+  const savedAnswer = async (res: Response, save: () => Promise<string>) => {
+    const lost: LostFile[] = [];
+    const contentId = await trackLostFiles(lost, save);
+    const lostFiles = lostFileMessages(lost, requireActor(res).locale, deps.pieceTitle);
+    return lostFiles.length > 0 ? { contentId, lostFiles } : { contentId };
+  };
 
   router.get('/params/:contentId', authorsOnly, async (req, res) => {
     const user = asAccountUser(requireActor(res));
@@ -101,8 +117,8 @@ export function contentRoutes(deps: ContentRouteDeps): Router {
   router.post('/content', authorsOnly, countCreation, ...jsonBody, async (req, res) => {
     const user = asAccountUser(requireActor(res));
     const { library, params, metadata } = saveRequest(req.body);
-    const contentId = await deps.editor.saveOrUpdateContent(undefined, params, metadata, library, user);
-    res.status(201).json({ contentId });
+    const save = () => deps.editor.saveOrUpdateContent(undefined, params, metadata, library, user);
+    res.status(201).json(await savedAnswer(res, save));
   });
 
   router.put('/content/:contentId', authorsOnly, ...jsonBody, async (req, res) => {
@@ -120,8 +136,7 @@ export function contentRoutes(deps: ContentRouteDeps): Router {
     const mayEdit =
       gate !== undefined && (await deps.permissions.checkForContent(user, ContentPermission.Edit, id));
     const submitted = { mainLibrary: library, params, metadata, locale: actor.locale };
-    const contentId = gate && mayEdit ? await gate.save(id, submitted, write) : await write();
-    res.json({ contentId });
+    res.json(await savedAnswer(res, () => (gate && mayEdit ? gate.save(id, submitted, write) : write())));
   });
 
   const duplicator = deps.duplicator;

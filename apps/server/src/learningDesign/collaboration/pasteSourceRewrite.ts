@@ -15,7 +15,8 @@
  *     itself after the save (./ownFileCopies.ts).
  *   - `references` and `mustLand` describe the clone, so the check after the save (./copyVerification.ts) can tell
  *     an emptied or stranded path from a complete copy.
- * Collaborators: ./ContentDuplicator.ts (the caller), ../../h5p/pasteSourcePaths.ts, Lumi's ContentFileScanner.
+ * Collaborators: ./ContentDuplicator.ts (the caller), ./copyFormFiles.ts (looks through a form first),
+ *   ../../h5p/pasteSourcePaths.ts, Lumi's ContentFileScanner.
  * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/ContentDuplicatorSaveAsCopy.int.test.ts
  */

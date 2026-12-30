@@ -1,14 +1,14 @@
 /**
  * Tests for our editor page template: no inline script, inert and escaped JSON blocks, the page language and title,
  * a save button with a polite status region, the server pages' and the save choice's stylesheets, the save choice's
- * texts for the portal and Canvas, and only same-origin first scripts.
+ * texts for the portal and Canvas, the notice about files that are gone, and only same-origin first scripts.
  *
- * Spec: SEC-008, H5P-007, UD-010, DATA-011, PROD-003, UD-002, PROD-013
+ * Spec: SEC-008, H5P-006, H5P-007, UD-010, DATA-011, PROD-003, UD-002, PROD-013
  */
 import type { IIntegration } from '@lumieducation/h5p-server';
 import { describe, expect, it } from 'vitest';
 import { renderEditorPage, type EditorPageInput } from '../../../src/h5p/render/editorPage.js';
-import { t } from '../../../src/i18n/translate.js';
+import { LOCALES, t } from '../../../src/i18n/translate.js';
 import { saveChoiceMessages } from '../../../src/learningDesign/safeEditing/saveChoiceMessages.js';
 import { inlineScriptTags, integrationFromPage } from '../../support/playerIntegration.js';
 
@@ -87,6 +87,27 @@ describe('[SEC-008] editor page template', () => {
     expect(Object.keys(portal.saveChoice)).not.toContain('canvasPointer');
   });
 
+  it.each(LOCALES)(
+    '[H5P-006] has an empty, hidden notice for files that are gone, and hands the script its texts in %s',
+    (locale) => {
+      // Act
+      const html = renderEditorPage(input(), locale);
+      const { lostFiles } = configOf<{ lostFiles: Record<string, string> }>(html);
+      // Assert
+      expect(html).toContain('<div id="hvl-editor-lost" class="hvl-notice" hidden></div>');
+      expect(lostFiles).toEqual({
+        saved: t('page.lostFiles.saved', {}, locale),
+        heading: t('page.lostFiles.heading', {}, locale),
+        body: t('page.lostFiles.body', {}, locale),
+        label: t('page.lostFiles.label', {}, locale),
+        goToField: t('page.editor.goToField', {}, locale),
+        goOn: t('page.lostFiles.goOn', {}, locale),
+        goOnFirst: t('page.lostFiles.goOnFirst', {}, locale),
+      });
+      expect(lostFiles.saved).toContain('{{count}}');
+    },
+  );
+
   it('[H5P-007] hands the script the status text for while «Lagre» waits for H5P’s editor, in the page language', () => {
     const config = configOf<{ messages: { loading: string } }>(renderEditorPage(input(), 'nb'));
     expect(config.messages.loading).toBe(t('page.loading', {}, 'nb'));
@@ -131,6 +152,7 @@ describe('[SEC-008] editor page template', () => {
       '/h5p/boot/editorFields.js',
       '/h5p/boot/editorSaveRequests.js',
       '/h5p/boot/editorSaveChoice.js',
+      '/h5p/boot/editorLostFiles.js',
       '/h5p/boot/editorStart.js',
       '/h5p/boot/editorPage.js',
     ];

@@ -79,6 +79,8 @@ export interface EditorFactoryInputs {
   readonly onParamsFitted?: (changed: number) => void;
   /** Told the kind of failure when the clean-up after a stored save fails (D-139); nobody by default. */
   readonly onCleanupFailed?: (kind: string) => void;
+  /** Told the kind of failure when a stored save could not be looked through for lost files; nobody by default. */
+  readonly onLostFilesUnknown?: (kind: string) => void;
   /** The limit for one activity's files; D-139's when left out (tests pass small ones). */
   readonly fileLimits?: ActivityFileLimits;
   readonly translate: ITranslationFunction;
@@ -143,6 +145,7 @@ export function createHvlEditor(inputs: EditorFactoryInputs): HvlH5PEditor {
       copyLimit: inputs.copyLimit,
       onParamsFitted: inputs.onParamsFitted,
       onCleanupFailed: inputs.onCleanupFailed,
+      onLostFilesUnknown: inputs.onLostFilesUnknown,
       removeNewActivity:
         storages.removeNewActivity ?? ((contentId) => storages.contentStorage.deleteContent(contentId)),
       deleteRemovedFiles: storages.deleteRemovedFiles,

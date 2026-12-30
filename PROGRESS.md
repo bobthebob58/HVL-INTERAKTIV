@@ -38,6 +38,7 @@ what is done, what is verified, and what is blocked.
 | LR | In H5P's editor, removing a row of a list takes away that row only (step 110b): the answers, pieces or text blocks below it stay on the page, so what an author moves or removes next is the row they see. In a branching question, a choice of next step is stored on the alternative it was made for, also after an alternative was removed, moved, or added after all were removed. Two small scripts of the H5P theme; H5P's own files are unchanged | 01 `H5P-009` | ✅ Done (2026-12-30; D-234; the targeted check with the whole accessibility suite passed; merged as #102) |
 | KF | A file that a save removes from an activity is kept for a day (step 110c). It is gone for learners, downloads and copies at once, but a form that is still open, or a piece copied from one, can still use it for 24 hours, and a save that uses it has it back. An hourly job deletes it 25 to 26 hours after the removal, and one activity keeps at most 200 MB and 1 000 removed files. Every file the new version does not use is marked, also when the author has changed the activity's content type; those files were never deleted before | 01 `H5P-004`, `H5P-006`, `SEC-004`, `SEC-005`; 00 `PROD-007`, `PROD-013`; 05 `DATA-001`, `DATA-005` | ✅ Done (2026-12-30; D-235; the full gate passed; merged as #103) |
 | CR | In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too | 01 `H5P-009` | ✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed) |
+| LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -277,6 +278,10 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
+- **Step 110e (D-237, the full gate):** the author is told when a save finds that a file is gone, and which piece it
+  belonged to.
+  - *What stays:* «Lag ein kopi» of an activity that names a deleted file, and an imported package that lacks one of its
+    files, say nothing.
 - **Step 110d (D-236, the targeted check):** when an author cancelled the removal of an alternative in a branching question,
   H5P's editor could still delete it later. The script of step 110b forgets the cancelled removal too.
   - *What stays:* H5P takes the picture out of an alternative's feedback when the author chooses « - » as the next step and
@@ -285,10 +290,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
   without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
   author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.
-  - *What stays* (D-235): a form or a copied piece used after the file is deleted loses it, and the author is not told;
-    a removed file comes back without a message when an open form that names it is saved.
-  - *Candidate for the owner, a step of its own:* tell the author when a save finds that a file is gone, with the name of
-    the piece it belonged to.
+  - *What stays* (D-235): a form or a copied piece used after the file is deleted loses it; since step 110e the author is
+    told which piece it was (D-237). A removed file comes back without a message when an open form that names it is saved.
 - **Step 110b (D-234; merged as #102, the targeted check):** when an author removed a row of a list in H5P's editor, the rows below it
   left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
   In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
@@ -11259,6 +11262,88 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npx vitest run --project server <editorCancelledRemoval, three ways>
                                                        1 file passed; 3 tests passed, each time
   $ npm run test:a11y                                  31 files passed; 726 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+- **2026-12-30 · Step 110e (D-237; H5P-004, H5P-006, PROD-007, PROD-013): the author is told when a save finds that a
+  file is gone.**
+  - **GitHub's result for #106 (step 110d):** all required checks passed on `9b7bc41` on the first push: «Session gate» in
+    CI run 52817233806, the image build and app-stack smoke test in Docker run 52817233912, and CodeQL. The owner merged it
+    on 2026-12-30.
+  - **The fault.** A form can name a picture, video, sound or subtitle file that no longer exists: an upload older than twelve
+    hours, or a removed file older than a day. The save went through, the page said only «Lagra.», and learners met an
+    empty place or a broken picture. «Lagre som ny versjon» answered «Prøv igjen», however often the author tried.
+  - **What changed.**
+    - *An ordinary save* is stored, and a blue notice under «Lagre» names each piece that is without its file, with a button
+      to its field. It stays until a save has been stored.
+    - *The first save of a new activity:* when a file is gone, the page waits for the author before it leaves the form, so
+      that the list can be read. The text at the button says that later changes must be saved first.
+    - *An upload that is over* is replaced by the activity's own file of the same name, when it has one.
+    - *«Lagre som ny versjon»* does the same. When a file is gone everywhere it makes no copy, and the red error box shows the
+      list.
+  - **What stays.** It tells; it does not bring the file back. «Lag ein kopi» of an activity that names a deleted file, and an
+    imported package that lacks one of its files, are not covered. D-237 has the whole list.
+  - **Tests first.** The answers of a save and of a copy were tested against the code before: a save told nothing, and a copy
+    answered 500. Browser tests click in H5P's real editor. Each key line taken away again makes a test fail.
+  - **Reviews.** A study in a copy and a second helper that tried to break it; the build, and an independent checker; a fresh
+    reader of the whole change, for correctness and for security; then a reader of the last corrections.
+    - *Corrected after the checker:* a save that failed took the list and the way on with it; «Lagre som ny versjon» said that
+      a file no longer exists when the real reason was an address the editor's guard refuses; the Bokmål form of H5P's own
+      title for an untitled picture.
+    - *Corrected after the fresh reader:* the keyboard focus was lost when a running save was answered while the focus stood
+      in the notice; a piece on a video with an impossible start time got an odd time in its line. The notice is scanned
+      for accessibility faults after a failed save too.
+    - *Corrected after a reader of this step and the next together:* the notice showed «&» in a piece's title as `&amp;`.
+    - *Corrected after a last reading on the merged code,* by three readers and one who checked what they found; nothing
+      important was left. The button that goes on now says that later changes must be saved first. The keyboard focus no
+      longer moves from a line of the list to that button. A hotspot has its number in the line. A long title is cut
+      between two signs. A type that is no text no longer ends «Lagre som ny versjon» with a 500. The limit for one
+      activity's files is checked before the files are looked for. Five places in the papers and comments were not exact.
+      Fourteen tests fail without these corrections.
+    - *Security:* nothing found. Whether a file exists in an activity the person may not copy cannot be read from the
+      answer: it is the same either way.
+  - **The browser tests' three runs.** The four new files (`editorLostFiles`, `pasteOfEndedUpload`,
+    `saveAsCopyLostFile` and `saveChoiceLostFiles`, seven tests) passed as written, with every answer 1.5 s late (H5P's own
+    files 0.1 s), and with eight busy processes beside them.
+  - **Pictures** of the notice and of the refused copy, at 1280 and 390 px, were sent to the repository owner.
+  - **Documents.** D-237, and short amendments to D-092, D-233 and D-235; spec 00 (PROD-007) and spec 01 (H5P-006); the
+    comparison with H5P (row 18); the runbook (what to do when an author says that a picture is gone, and the new log
+    line); limitation 21 in the Evaluator Guide; the matrix of what the automatic accessibility checks cover
+    (`docs/accessibility/nfr-003-matrix.md`); `apps/server/README.md`; the hand-off index.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+    - The whole accessibility suite ran before the last corrections. The file that opens the notice ran again after them.
+    - Four of the server tests failed in the run after the last corrections, and passed when run again. Three did not expect
+      the new sentence at the button; the test is corrected. The fourth, a learner's refused import in
+      `packageImport.int.test.ts`, lost its connection once while two whole runs shared the computer. The step does not touch
+      it, it passed three times afterwards, and the cause is not known.
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       408 files passed; 3827 tests passed
+  $ npx vitest run --project server <test/h5p, test/http, test/i18n, test/learningDesign/collaboration and safeEditing>
+                                                       359 files; 24598 of 24602 tests passed, and the four others when run again
+  $ npx vitest run --project server <the four new browser test files, three ways>
+                                                       4 files passed; 7 tests passed, each time
+  $ npm run test:a11y                                  32 files passed; 728 tests passed
   $ npm run a11y:report                                the report is up to date
   $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
   ```

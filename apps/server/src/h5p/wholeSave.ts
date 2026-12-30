@@ -27,7 +27,7 @@
  *     - one stored again under the name of a removed file: that file and its mark were there before;
  *     - when the activity may be another save's by now: a second save of the same form names the same files.
  *   - A file that is not there when the save looks for it or opens it is no fault: trying again would not bring it back,
- *     and Lumi saves without it.
+ *     and Lumi saves without it. The author is told which piece it was (./lostFiles.ts).
  *   - The first fault is the one answered: a refusal of ours as it is, anything else as ./SaveNotStoredError.ts. An error
  *     that Lumi raises without a remembered fault passes unchanged.
  *   - A save runs in its own async context, so two saves at once never see each other's faults.

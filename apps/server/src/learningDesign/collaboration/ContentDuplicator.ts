@@ -24,30 +24,29 @@
  *     bank listing and the published status never travel (./copyRecords.ts).
  *   - Only «Lagre som ny versjon» also finds a file that a save has removed from the source in the last 24 hours,
  *     because its open form may still name it (../../h5p/storage/removedFiles.ts); «Lag ein kopi» does not.
- * Collaborators: ./duplicateRules.ts, ./copySource.ts, ./copyLibraryChoice.ts, ./pasteSourceRewrite.ts,
- *   ./ownFileCopies.ts, ./copyVerification.ts, ./copyRecords.ts, ../../h5p/HvlH5PEditor.ts,
+ *   - «Lagre som ny versjon» takes a file from the source when the form names it as an upload that is over. When a
+ *     file is gone everywhere it is refused before anything is stored: 409 `hvl:copy-files-gone` (./copyFormFiles.ts).
+ * Collaborators: ./duplicateRules.ts, ./copyFormFiles.ts, ./copySource.ts, ./copyLibraryChoice.ts,
+ *   ./pasteSourceRewrite.ts, ./ownFileCopies.ts, ./copyVerification.ts, ./copyRecords.ts, ../../h5p/HvlH5PEditor.ts,
  *   ../../h5p/storage/contentCreations.ts, ../../h5p/faultReason.ts, ../../http/learningDesignErrors.ts,
  *   ../../http/h5pErrorResponse.ts (what counts as a refusal); called by ../http/collaborationRoutes.ts and
  *   ../../http/routes/contentRoutes.ts.
  * Tests: apps/server/test/learningDesign/collaboration/ContentDuplicator*.int.test.ts, and in the same folder
- *   duplicateChangedFile.int.test.ts, copyLibraryChoice.int.test.ts and copyOfRemovedFile.int.test.ts
+ *   duplicateChangedFile.int.test.ts, copyLibraryChoice.int.test.ts, copyOfRemovedFile.int.test.ts,
+ *   copyOfEndedUpload.int.test.ts and copyOfLostFile.int.test.ts
  */
-import {
-  ContentFileScanner,
-  type ContentParameters,
-  type IContentMetadata,
-  type IUser,
-} from '@lumieducation/h5p-server';
+import { ContentFileScanner, type ContentParameters, type IContentMetadata } from '@lumieducation/h5p-server';
 import { reasonOf } from '../../h5p/faultReason.js';
 import type { HvlH5PEditor } from '../../h5p/HvlH5PEditor.js';
-import { asAccountUser, type HvlH5pActor } from '../../h5p/HvlH5pUser.js';
+import { asAccountUser, type HvlH5pActor, type HvlH5pUser } from '../../h5p/HvlH5pUser.js';
 import type { ContentAccessRepository } from '../../h5p/permissions/ContentAccessRepository.js';
 import { trackContentCreations } from '../../h5p/storage/contentCreations.js';
 import { withRemovedFiles } from '../../h5p/storage/removedFiles.js';
 import { authError } from '../../http/authErrors.js';
-import { toErrorResponse } from '../../http/h5pErrorResponse.js';
+import { isRefusal } from '../../http/h5pErrorResponse.js';
 import { learningDesignError } from '../../http/learningDesignErrors.js';
 import type { Database } from '../../infra/prismaClient.js';
+import { copyFormFiles } from './copyFormFiles.js';
 import { chooseCopyLibrary } from './copyLibraryChoice.js';
 import { readCopySource, withSourceLanguages, type CopySourceActivity } from './copySource.js';
 import { copyLimitedError } from './CopyRateLimit.js';
@@ -75,7 +74,7 @@ export interface DuplicateResult {
 }
 
 interface Admitted {
-  readonly user: IUser;
+  readonly user: HvlH5pUser;
   readonly actorUserId: string;
   readonly sourceId: string;
   readonly sourceAuthorUserId: string;
@@ -87,13 +86,6 @@ type CopyContent = (source: CopySourceActivity) => {
   readonly params: ContentParameters;
   readonly metadata: IContentMetadata;
   readonly editorLibrary?: string;
-};
-
-// WHY: classified exactly as the error handler will answer it, so Lumi's plain Error for metadata its schema refuses
-// («Lagre som ny versjon» sends the editor's h5p.json) stays the author's 400, not a 500 "try again".
-const isRefusal = (error: unknown): boolean => {
-  const { status } = toErrorResponse(error, 'en');
-  return status >= 400 && status < 500;
 };
 
 /** Makes duplicates and editor copies of activities. */
@@ -129,7 +121,7 @@ export class ContentDuplicator {
    * @param library - The editor's main library (`H5P.Name major.minor`); used when it is an installed minor version
    *   of the source's library, else the source's own version is kept.
    * @returns The new activity and the route that allowed it; the source is not changed.
-   * @throws as {@link ContentDuplicator.duplicate}.
+   * @throws as {@link ContentDuplicator.duplicate}; FilesGoneError (409) when a file the form names is gone.
    * @example
    * // The copy route's body is `{ params, metadata }`, as H5P's editor gives them (`JSON.parse(content.params)`).
    * const { contentId } = await duplicator.saveAsCopy(id, req.body.params, req.body.metadata, actor);
@@ -174,7 +166,12 @@ export class ContentDuplicator {
       const source = await readCopySource(editor.contentManager, sourceId, user);
       const { params, metadata, editorLibrary } = contentOf(source);
       const { library, ubername } = await chooseCopyLibrary(source, editorLibrary, editor.libraryManager);
-      const plan = await planCopy(this.scanner, { params, library, sourceId, sourceFiles: source.files });
+      const form = { params, library, sourceId, sourceFiles: source.files };
+      const found =
+        kind === 'duplicate'
+          ? params
+          : await copyFormFiles({ ...this.deps, scanner: this.scanner }, form, user);
+      const plan = await planCopy(this.scanner, { ...form, params: found });
       const copyId = await trackContentCreations(created, () =>
         editor.saveOrUpdateContent(undefined, plan.params, metadata, ubername, user),
       );

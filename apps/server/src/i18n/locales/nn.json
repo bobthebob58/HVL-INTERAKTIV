@@ -133,6 +133,35 @@
       "fieldNotReached": "Klarte ikkje å opne sjølve feltet. Fokus står på den næraste delen av skjemaet, så opne feltet for hand derifrå.",
       "titleNotReached": "Denne delen av aktiviteten har ingen tittel du kan endre i redigeringsverktøyet, så fokus står på den næraste delen av skjemaet.",
       "frameTitle": "H5P-redigering: ny aktivitet"
+    },
+    "lostFiles": {
+      "saved": "Filer som ikkje finst lenger: {{count}}. Sjå lista under «Lagre».",
+      "heading": "Filer som ikkje finst lenger",
+      "body": "Alt anna er lagra. Filer blir borte når nokon har fjerna dei, eller når skjemaet vart opna eller stykket kopiert for lenge sidan. Vel kvar fil på nytt i feltet sitt, og lagre.",
+      "label": "Manglar",
+      "goOn": "Gå vidare til aktiviteten",
+      "goOnFirst": "Har du endra noko etter at du lagra, må du lagre på nytt før du går vidare.",
+      "line": "{{file}} i {{piece}}",
+      "lineWithPlace": "{{file}} i {{piece}} ({{place}})",
+      "gone": "{{line}} finst ikkje lenger",
+      "titled": "{{type}} «{{title}}»",
+      "inside": "{{inner}} i {{outer}}",
+      "activity": "sjølve aktiviteten",
+      "place": {
+        "slide": "lysbilde {{number}}",
+        "chapter": "kapittel {{number}}",
+        "question": "spørsmål {{number}}",
+        "hotspot": "klikkpunkt {{number}}",
+        "row": "del {{number}}",
+        "time": "ved {{number}} i videoen"
+      },
+      "kind": {
+        "image": "Biletfil",
+        "video": "Videofil",
+        "audio": "Lydfil",
+        "captions": "Tekstingsfil",
+        "file": "Fil"
+      }
     }
   },
   "deepLink": {
@@ -213,6 +242,7 @@
       "bankNotEligible": "Berre publiserte aktivitetar som er delte med heile HVL eller fleire, kan leggjast i innhaldsbanken.",
       "duplicateNotAllowed": "Du kan ikkje lage ein kopi av denne aktiviteten.",
       "duplicateFailed": "Kopien kunne ikkje lagast, så ingenting vart lagra. Prøv igjen.",
+      "copyFilesGone": "Den nye versjonen vart ikkje laga, og ingenting er lagra, fordi filer som skjemaet viser til, ikkje finst lenger. Lista viser kvar dei manglar. Vel filene på nytt i felta, eller fjern stykka, og lagre så igjen.",
       "rateLimited": "Du har sendt for mange førespurnader på kort tid. Vent litt og prøv igjen.",
       "mappeTooMany": "Du har valt for mange aktivitetar til mappa. Vel færre og prøv igjen.",
       "criteriaSetUnknown": "Kriteriesettet finst ikkje. Last sida på nytt og prøv igjen.",

@@ -214,6 +214,14 @@ HVL content bank so that colleagues can *duplicate and adapt* it.
   break or bidirectional control), and a Feide ID in it is read by the login's rule (`AUTH-002`).
 - **Amended (D-231):** one owner may add at most 120 co-authors in ten minutes, over all their activities; the next
   request is 429 `hvl:rate-limited` with `Retry-After`. Removing a co-author has no limit.
+- **Amended (D-237):** «Lagre som ny versjon» (Save as a new version, `PROD-013`) looks for every file the form names
+  before it stores anything. An upload that is over is taken from the original when the original has the file, in use
+  or removed in the last 24 hours. When a file is gone everywhere no new version is made (unless it is only the unedited
+  original of a cropped picture, which is then left out): the answer is 409
+  `hvl:copy-files-gone` with the pieces as `lostFiles`, and the editor page lists them as errors, with «Gå til feltet»
+  (Go to the field). A form with a file path the editor never accepts is refused with the 400 of an ordinary save
+  (`H5P-006`). A fault of the storage or the database stays 500 `hvl:duplicate-failed`. «Lag ein kopi» (Make a
+  copy) copies the activity as it is stored.
 
 #### PROD-008 · MUST · S2 · Resume where you left off
 A learner who leaves an activity and returns on any device resumes with their previous answers and position. See `H5P-005`.
