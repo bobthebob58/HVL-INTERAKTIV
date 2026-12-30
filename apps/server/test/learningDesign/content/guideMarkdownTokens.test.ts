@@ -1,5 +1,5 @@
 /**
- * Probe P5 (part 1): the markdown-it 14.3.3 tokens for a guide that uses every allowed convention.
+ * Probe P5 (part 1): the markdown-it 14.3.4 tokens for a guide that uses every allowed convention.
  *
  * Why: the guide's node-tree builder (D-083) maps markdown-it tokens to a closed set of nodes. These tests pin which
  *      tokens the allowed constructs produce, where `token.map` gives line numbers and where it does not, so the
@@ -38,7 +38,7 @@ const GUIDE = [
   '',
 ].join('\n');
 
-describe('[PED-002] probe P5: markdown-it 14.3.3 tokens for the guide conventions', () => {
+describe('[PED-002] probe P5: markdown-it 14.3.4 tokens for the guide conventions', () => {
   it('[PED-002] block tokens: headings, paragraphs, nested and numbered lists, a blockquote and marker paragraphs, each opening token with its line map', () => {
     // Act
     const opening = blockSummary(guideParser().parse(GUIDE, {})).filter((line) => !line.includes('_close'));

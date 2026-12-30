@@ -10,8 +10,10 @@
  *   - A browser learner has a browser context of their own, closed after their answer has been stored (202).
  *   - The wrong option is read from the stored activity, so the flow follows the real content
  *     (`randomAnswers: false` keeps H5P's order).
+ *   - Each page that launches holds the launch until the browser driver is ready (./launchHop.ts).
  *   - The ltik is sent as `Authorization: Bearer` only and never logged (LTI-003).
- * Collaborators: ./gradeBridgeFlow.ts (the player and the bridge's posts), ../insightInCanvas.e2e.test.ts,
+ * Collaborators: ./gradeBridgeFlow.ts (the player and the bridge's posts), ./launchHop.ts,
+ *   ../insightInCanvas.e2e.test.ts,
  *   ../../test/support/ltiLaunchDriver.ts, ../../test/support/realWebApp.ts.
  * Tests: apps/server/e2e/insightInCanvas.e2e.test.ts
  */
@@ -22,6 +24,7 @@ import { launchFromCanvas } from '../../test/support/ltiLaunchDriver.js';
 import { OWN_PAGE_FETCH } from '../../test/support/ownPageFetch.js';
 import type { RealWebApp } from '../../test/support/realWebApp.js';
 import { answerMultiChoiceRight, recordBridgePosts, startedPlayer } from './gradeBridgeFlow.js';
+import { holdLaunchForDriver } from './launchHop.js';
 
 /**
  * Answers a stored MultiChoice wrong: picks its first wrong option and presses «Sjekk».
@@ -62,6 +65,7 @@ export async function playInBrowser(
   try {
     const page = await context.newPage();
     const posts = recordBridgePosts(page);
+    await holdLaunchForDriver(page, app.base);
     await page.goto(app.tb.mock.canvas.coursePageUrl(launch));
     const player = await startedPlayer(page, '/lti/play');
     const { contentId } = launch.custom;
@@ -91,6 +95,7 @@ export async function openTeacherInsight(
   launch: LaunchSpec,
 ): Promise<{ page: Page; tool: FrameLocator }> {
   const page = await (await browser.newContext()).newPage();
+  await holdLaunchForDriver(page, app.base);
   await page.goto(app.tb.mock.canvas.coursePageUrl(launch));
   const tool = page.frameLocator('#tool_content');
   await tool.getByRole('tab', { name: 'Innsikt' }).click();

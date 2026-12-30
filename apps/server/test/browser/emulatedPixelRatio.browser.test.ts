@@ -1,8 +1,8 @@
 /**
  * Browser tests of how the pinned full Chromium lays out a frame from another site when a test asks for a phone's
  * device pixel ratio. The tool sits in Canvas as such a frame, and the phone journey (e2e/journeyPhoneResume)
- * measures its width at 320 CSS pixels. Under an emulated ratio of 2, Chromium 159's full build tells the frame the
- * ratio and lays it out at half its width; Chromium 141 never told the frame the ratio at all. A real phone has a
+ * measures its width at 320 CSS pixels. From Chromium 159, under an emulated ratio of 2, the full build tells the
+ * frame the ratio and lays it out at half its width; Chromium 141 never told the frame the ratio at all. A real phone has a
  * real ratio and is not affected. So the journey emulates the phone at ratio 1, where the frame is as wide as its
  * place in the page, and the pin fails the day the browser lays the frame out right (D-149).
  *

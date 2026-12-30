@@ -1,6 +1,6 @@
 /**
  * feideLoginSteps — the relying-party side of a login at the mock Feide, for its tests: discovery, the authorisation
- * request with PKCE S256, state and nonce, and the code grant, all with openid-client 6.8.8.
+ * request with PKCE S256, state and nonce, and the code grant, all with openid-client 6.9.1.
  *
  * Why: the mock Feide is only useful if a real relying-party library accepts it (AUTH-001). Both Feide test files
  *      drive it as the server's Feide client will (D-054).

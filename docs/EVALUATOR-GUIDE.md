@@ -342,8 +342,8 @@ each frame was showing as
 the test's browser driver read it (with whether the frame counted itself as visible and focused), the browser's own
 list of its pages and frames, and which of the launch's storage messages arrived. When the browser's list has the
 frame on the tool's page while the driver still holds an earlier address and gets no answer from it, the launch went
-through and the driver lost the frame: Playwright 1.65.2 can delete the frame's new session together with its old
-one when the frame changes site twice in quick succession (D-224). `ltiEditor` and `ltiIframe` hold the launch's
+through and the driver lost the frame: Playwright 1.66.1 can delete the frame's new session together with its old
+one when the frame changes site twice in quick succession (D-224). `ltiEditor`, `ltiIframe` and `insightInCanvas` hold the launch's
 request until the main page has answered once (`apps/server/e2e/support/launchHop.ts`), which closes that gap for
 them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
 of each open tab, and for the flows that pass the server's log, its last 80 lines, to
@@ -564,19 +564,19 @@ minutes after the push, the time of its longest part (D-161).
     [reference/alu-review-s5.md](reference/alu-review-s5.md) lists each; the review is required before the pilot.
     The English guide keeps Norwegian terms such as *kontekst* and *samskaping* in running text, which its Markdown
     cannot mark with their own language (WCAG 3.1.2 allows such terms).
-17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.65.2 prints it with the server's
+17. **The portfolio PDF needs Chromium on the server** (D-096). `playwright-core` 1.66.1 prints it with the server's
     own Chromium, in a fresh context per export with JavaScript off, offline and every request aborted; at most
     `PDF_MAX_CONCURRENCY` exports at once (2) and one per person, 30 seconds each. Where no browser starts, the PDF
     export answers 503 and the page points to the Markdown export, which always works. The Docker image carries
-    Playwright's full Chromium 159 and fonts with æ, ø and å (the PDF uses Liberation Serif, because Georgia, the body
-    font token, is not installed) and runs the server as uid 10001; Chromium keeps its sandbox only with Playwright's
-    seccomp profile and `CAP_SYS_CHROOT`, which OpenShift's `restricted-v2` does not allow (Q5; the
+    Playwright's full Chromium 161 and fonts with æ, ø and å (the PDF uses Liberation Serif, because Georgia, the body
+    font token, is not installed) and runs the server as uid 10001; Chromium keeps its sandbox only with the
+    seccomp profile in `deploy/seccomp/` and `CAP_SYS_CHROOT`, which OpenShift's `restricted-v2` does not allow (Q5; the
     development-only `PDF_ALLOW_NO_SANDBOX=true` is refused in production). The server logs at start whether the
     export works (`PDF export availability`). HVL keeps Chromium patched by rebuilding the image.
 18. **What the PDF does not tag yet is checked by hand** (D-096, `MAPPE-004`). The automated test reads the
     structure tree, the outline, `/Lang`, the title and the text with `pdfjs-dist`; a person checks the rest with PAC
     and NVDA (protocol J4 in `docs/accessibility/manual-test-protocol.md`). Known residuals to record there, as
-    Chromium 159 tags it (D-149): a list item has its `Lbl` but no `LBody`; a table has its `Caption` but no `THead`
+    Chromium 161 tags it (D-149): a list item has its `Lbl` but no `LBody`; a table has its `Caption` but no `THead`
     or `TBody` for its header row; there is no XMP metadata and so no PDF/UA identifier; links have no
     `/Contents`; the header says PDF 1.4; activity titles and references carry no language of their own (D-094
     amendment); and an activity's address is plain text, not a link. No manual check is recorded yet.

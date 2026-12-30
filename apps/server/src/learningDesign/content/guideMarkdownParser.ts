@@ -12,7 +12,7 @@
  *   - SECURITY: a link target passes only as `https:` or `mailto:` (any case) or a same-site path that starts with `/`
  *     but not `//` or `/\`, also after percent-decoding; the contract's `guideHrefSchema` is the same rule.
  * Collaborators: ./guideMarkdownTree.ts, ./guideInlineNodes.ts, @hvl-interaktiv/api-contract (`guideHrefSchema`),
- *   markdown-it 14.3.3.
+ *   markdown-it 14.3.4.
  * Tests: apps/server/test/learningDesign/content/guideMarkdownTree.test.ts,
  *   apps/server/test/learningDesign/content/guideMarkdownRefused.test.ts
  */
@@ -27,7 +27,7 @@ export interface GuideTreeProblem {
   readonly message: string;
 }
 
-/** What markdown-it leaves in `env` after a parse: the reference definitions it found. */
+/** What this parser reads of the `env` markdown-it fills: the reference definitions it found (it also keeps its own work limits there). */
 export interface GuideParseEnv {
   references?: Record<string, unknown>;
 }

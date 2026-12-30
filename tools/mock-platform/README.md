@@ -7,7 +7,7 @@ LTI 1.3 tool (`LTI-001`…`LTI-007`) and its use of Canvas's grade and roster se
 without HVL's Feide client or TeCopp's Canvas (D-049). Every HVL value stays an environment variable; the mock gives
 the tool the variables that point at itself.
 
-- **Mock Feide** (`mockFeide.mjs`, on `oauth2-mock-server` 9.2.0): discovery with Feide's paths
+- **Mock Feide** (`mockFeide.mjs`, on `oauth2-mock-server` 9.5.0): discovery with Feide's paths
   (`/oauth/authorization`, `/oauth/token`, `/openid/userinfo`, `/openid/jwks`, `/openid/endsession`), code flow
   with PKCE, RS256 ID tokens with Feide's claims (`sub` as a UUID, `name`, `email`,
   `https://n.feide.no/claims/eduPersonPrincipalName`, `https://n.feide.no/claims/userid_sec` with `feide:<id>`),
@@ -169,7 +169,7 @@ course `mock-course-1` and locale `nn`. Types for TypeScript callers are in `moc
 | `httpRouter.mjs` | `node:http` router, HTML and JSON helpers, start and stop |
 | `cli.mjs` | The command line (`npm run mock:platform`) |
 | `mockPlatform.d.mts`, `feideTypes.d.mts`, `canvasTypes.d.mts`, `canvasServiceTypes.d.mts` | Types for TypeScript callers |
-| `test/` | Self-tests, including ltijs 7.0.7 (`ltijsInterop.test.mjs`, `ltijsServicesInterop.test.mjs` on the shared `ltijsTool.mjs`) and openid-client 6.8.8 (`feideLoginSteps.mjs`) against the mocks; `serviceBench.mjs` is the tool side of the service tests |
+| `test/` | Self-tests, including ltijs 7.0.7 (`ltijsInterop.test.mjs`, `ltijsServicesInterop.test.mjs` on the shared `ltijsTool.mjs`) and openid-client 6.9.1 (`feideLoginSteps.mjs`) against the mocks; `serviceBench.mjs` is the tool side of the service tests |
 
 ## What the mocks check, and what they do not
 

@@ -94,10 +94,10 @@ describeWithServices('[PROD-013] the save choice dialog’s look in the editor p
         // Assert: `method="dialog"` closes without navigating, so `form-action 'self'` does not stop it
         expect(probe.csp).toContain("form-action 'self'");
         expect(byMouse).toEqual({ at: CANCEL, visible: false });
-        // Chromium 159 follows focus({ focusVisible: true }), which 141 ignored (D-149). The page's own script does
+        // From Chromium 159 the browser follows focus({ focusVisible: true }), which 141 ignored (D-149). The page's own script does
         // not ask for it (autofocus places the focus), so only a `:focus` rule shows the ring after a mouse click
         expect(asked).toEqual({ at: CANCEL, visible: true });
-        // No ring: the outline's style is none. Chromium 159 still reports the width it would have (141: 0px)
+        // No ring: the outline's style is none. From Chromium 159 it still reports the width it would have (141: 0px)
         expect(unstyled.button).toMatchObject({
           ring: ['none', '3px', 'rgb(255, 255, 255)', '0px'],
           inner: 'none',

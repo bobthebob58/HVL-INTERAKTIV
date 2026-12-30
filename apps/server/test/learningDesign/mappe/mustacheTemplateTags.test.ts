@@ -9,7 +9,7 @@
  *      offset, a missing value renders as nothing, a name missing on a list item falls through to the parent, and
  *      `Mustache.parse` hands out the cached spans that `render` reuses, so the loader must not edit them.
  * Spec: MAPPE-002
- * Collaborators: mustache 4.2.0; src/learningDesign/mappe/markdownEscape.ts; markdown-it 14.3.3 (to read results).
+ * Collaborators: mustache 4.2.0; src/learningDesign/mappe/markdownEscape.ts; markdown-it 14.3.4 (to read results).
  * Tests: this file.
  */
 import MarkdownIt from 'markdown-it';

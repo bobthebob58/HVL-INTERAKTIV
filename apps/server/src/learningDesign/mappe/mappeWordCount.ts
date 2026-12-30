@@ -11,7 +11,7 @@
  *     processor counts; a no-break space joins (so `7 500` written with one is one word), and a lone dash is no word.
  *   - Uses its own markdown-it instance with HTML off, never shared with the guide's (D-083) or the PDF's.
  *   - Pure.
- * Collaborators: ./mappeRender.ts (the caller), markdown-it 14.3.3.
+ * Collaborators: ./mappeRender.ts (the caller), markdown-it 14.3.4.
  * Tests: apps/server/test/learningDesign/mappe/mappeRender.test.ts
  */
 import MarkdownIt from 'markdown-it';

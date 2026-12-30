@@ -12,9 +12,10 @@
  *   - A question to the page that fails is not hidden; the request then stays unsent and the flow fails.
  *   - A page with a route has its browser cache turned off by Playwright, so a test about caching must not use this.
  *   - The helper can go when a Playwright release deletes only a session's own entry.
- * Collaborators: playwright-core 1.65.2 (`Page.route`), tools/mock-platform/canvasPages.mjs (the page that submits
+ * Collaborators: playwright-core 1.66.1 (`Page.route`), tools/mock-platform/canvasPages.mjs (the page that submits
  *   the launch form).
- * Tests: apps/server/e2e/ltiEditor.e2e.test.ts, apps/server/e2e/ltiIframe.e2e.test.ts
+ * Tests: apps/server/e2e/ltiEditor.e2e.test.ts, apps/server/e2e/ltiIframe.e2e.test.ts,
+ *   apps/server/e2e/insightInCanvas.e2e.test.ts
  */
 import type { Page } from 'playwright-core';
 
@@ -27,8 +28,8 @@ import type { Page } from 'playwright-core';
  */
 export async function holdLaunchForDriver(page: Page, toolUrl: string): Promise<void> {
   await page.route(`${toolUrl}/lti/launch`, async (route) => {
-    // UPSTREAM: https://github.com/microsoft/playwright/blob/v1.65.2/packages/playwright-core/src/server/chromium/crPage.ts
-    // (`FrameSession.dispose`): when a frame leaves a site, Playwright 1.65.2 drops the frame's earlier session only
+    // UPSTREAM: https://github.com/microsoft/playwright/blob/v1.66.1/packages/playwright-core/src/server/chromium/crPage.ts
+    // (`FrameSession.dispose`): when a frame leaves a site, Playwright 1.66.1 drops the frame's earlier session only
     // when the main page has answered its `Page.enable`, and then deletes whatever session the frame has. A question
     // asked on the same page session is answered after that, so the frame's next session can no longer be the one
     // deleted. Remove the hold when a release deletes only a session's own entry.

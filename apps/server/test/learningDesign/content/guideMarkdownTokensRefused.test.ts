@@ -1,5 +1,5 @@
 /**
- * Probe P5 (part 3): what markdown-it 14.3.3 produces for the constructs the guide refuses (D-083): raw HTML,
+ * Probe P5 (part 3): what markdown-it 14.3.4 produces for the constructs the guide refuses (D-083): raw HTML,
  * images, tables, code, level-1 and setext headings, thematic breaks, strikethrough, hard breaks and unsafe links.
  *
  * Why: the guide's loader must refuse these "naming the file and line" (D-083). That only works for a construct that
@@ -19,7 +19,7 @@ import { blockSummary, guideParser, inlineOf, inlineTokens } from './guideMarkdo
 const RAW_HTML =
   'Tekst\n\n<div class="x">\nblokk\n</div>\n\n<script>alert(1)</script>\n\nInline <span onclick="x">html</span> og <!-- c -->.';
 
-describe('[PED-002] probe P5: refused guide constructs in markdown-it 14.3.3', () => {
+describe('[PED-002] probe P5: refused guide constructs in markdown-it 14.3.4', () => {
   it('[PED-002] with html: false raw HTML gives no html_* token: it is paragraph text, escaped when rendered', () => {
     // Act
     const md = guideParser();
