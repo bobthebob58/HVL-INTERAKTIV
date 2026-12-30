@@ -34,8 +34,9 @@ here, follows only once the vendor has published a fix or agreed.
 
 ## The drafts
 
-**Ready** means the facts were reproduced or read on 2026-11-05 and the text can be filed as it stands. **Needs the
-owner's check** means a decision or a fact only the owner can settle comes first; the draft's table says which.
+**Ready** means the facts were reproduced or read on the versions the draft's «Checked» row names, and no decision has to
+come before the filing; the rules above about versions still apply. **Needs the owner's check** means a decision or a
+fact only the owner can settle comes first; the draft's table says which.
 
 ### Lumi (`Lumieducation/H5P-Nodejs-library`)
 
@@ -85,6 +86,8 @@ the content as an exported `.h5p` file.
 | [h5p-questionset-retry-several-sets.md](h5p-questionset-retry-several-sets.md) | H5P.QuestionSet 1.21.13 | Not a barrier: "Retry" throws when a page holds several sets (D-115, Q20) | Ready |
 | [h5p-single-choice-set-xapi-response.md](h5p-single-choice-set-xapi-response.md) | H5P.SingleChoiceSet 1.11.89 | Not a barrier: a question's xAPI `answered` gives the alternative's place on screen as the response and judges by it (D-151) | Ready |
 | [h5p-editor-cropper-loader.md](h5p-editor-cropper-loader.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | Not a barrier: «Edit image» loads its script in a way that needs inline script, so a page policy without `'unsafe-inline'` gets `Cropper is not defined` (D-153) | Needs the owner's check: `master` not read |
+| [h5p-editor-list-rows.md](h5p-editor-list-rows.md) | H5P editor, `h5p-editor-php-library` ab2daa18 | Not a barrier: removing a row of a list takes the rows below it off the page too, and a later removal then deletes another item than the row shows (D-234). H5P has [a repair](https://github.com/h5p/h5p-editor-php-library/pull/404) that its main branch does not hold | Needs the owner's check: whether to add the draft as a comment to that repair; not a new issue |
+| [h5p-editor-branching-choices.md](h5p-editor-branching-choices.md) | H5PEditor.BranchingQuestion 1.0.5, H5PEditor.BranchingScenario 1.5.13 | Not a barrier: after an alternative is moved, a choice of next step is stored on another alternative (D-234) | Ready |
 | [h5p-branching-scenario-choice-statement.md](h5p-branching-scenario-choice-statement.md) | H5P.BranchingScenario 1.10.1, H5P.BranchingQuestion 1.0 | Not a barrier: no dispatched xAPI statement says which alternative was chosen at a branching question; the `answered` statement exists only for the report contract (D-154) | Needs the owner's check: newer releases not read |
 
 These cover every entry of D-080's register (`apps/server/a11y/support/upstreamRegister.ts`: its two findings and
@@ -119,6 +122,7 @@ Put the issue's link where the next reader looks for it; until then the code say
 |---|---|
 | A register entry (Paste, hub, the three English texts) | Its `UPSTREAM:` comment in `apps/server/a11y/support/upstreamRegister.ts`, as the second link; `npm run a11y:report` then shows it in the `UD-040` report |
 | A run-time repair | Its `UPSTREAM:` tag in `packages/hvl-h5p-theme/src/a11yRepairs.js` or `a11yEditorRepairs.js`, in place of "no issue filed yet" (D-080's DOC-13 amendment); for the contrast and size rules, the tags in `hvl-h5p-indicators.css` and `hvl-h5p-targets.css` |
+| The two editor lists (`h5p-editor-list-rows.md`, `h5p-editor-branching-choices.md`) | The `UPSTREAM:` tag of `packages/hvl-h5p-theme/src/editorListRows.js` or `editorBranchingChoices.js` |
 | QuestionSet | D-115 (an amendment) and the header of `apps/server/test/learningDesign/patterns/uvModuleBookRetry.browser.int.test.ts` |
 | A Lumi issue | The `UPSTREAM:` tags of its workaround: `apps/server/src/privacy/dsr/subjectErasure.ts`; `apps/server/src/h5p/storage/LanguageOverlayLibraryStorage.ts` (its `UPSTREAM:` tag names the bug: add the link there); the files named in the small-issues draft |
 | `clamscan` or ltijs | `apps/server/src/security/malware/clamdClient.ts`, `docs/ops/clamav.md`; `apps/server/src/lti/http/ExpressRouterHttpHandler.ts` |

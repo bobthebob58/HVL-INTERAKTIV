@@ -18,7 +18,8 @@
  *   apps/server/test/learningDesign/patterns/realPatternPlay.browser.int.test.ts, the browser tests of the real
  *   types and of the editor in apps/server/test/h5p/ (realTypes, editorPage, editorQuotedText, editorBlockedSave,
  *   editorFailedSave, unreadablePiece, branchingTour, pasteThenSaveTwice, uploadPastedInOtherForm),
- *   apps/server/test/support/columnForm.ts, apps/server/e2e/support/portalFrames.ts and
+ *   apps/server/test/support/columnForm.ts, apps/server/test/support/editorLists.ts,
+ *   apps/server/test/support/branchingForm.ts, apps/server/e2e/support/portalFrames.ts and
  *   apps/server/a11y/support/pages.ts
  */
 import type { Frame, Page } from 'playwright-core';

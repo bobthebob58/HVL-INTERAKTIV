@@ -8,7 +8,8 @@
  * Invariants: scripts run only through `window.eval` of the theme's own file (`runScripts: 'outside-only'`).
  * Collaborators: ../../src/a11yRepairs.js, ../../src/a11yEditorRepairs.js, ../../src/editorErrorLinks.js.
  * Tests: packages/hvl-h5p-theme/test/a11yRepairs.test.ts, packages/hvl-h5p-theme/test/a11yEditorRepairs.test.ts,
- *   packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts, packages/hvl-h5p-theme/test/editorErrorLinks.test.ts
+ *   packages/hvl-h5p-theme/test/a11yRepairsTour.test.ts, packages/hvl-h5p-theme/test/editorErrorLinks.test.ts;
+ *   `repairScript` and `codeOf` also by editorListRows.test.ts and editorBranchingChoices.test.ts beside them
  */
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
