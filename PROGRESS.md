@@ -11028,6 +11028,10 @@ Append one entry per session: date, session, what was done, gate output, and any
   - **The check: the full gate, with the whole server suite, the whole end-to-end suite and the whole accessibility suite
     on this machine,** because the storage of every file is touched. GitHub runs all of it again, with the Docker smoke
     test and a real virus scanner.
+    - GitHub's first run (52666867370, on `cd035cb`) failed at `npm run docs:api`: three generated database types stood in
+      the signatures of the new functions without being documented. The command had failed here too, and its exit code was
+      not read. Two of the types are now on the list in `apps/server/typedoc.json`, as the others are, and `markFiles`
+      asks for the project's own `Database` type. Only types changed; the code that runs is the same.
   ```text
   $ npm run build                                      exit 0
   $ npm run typecheck                                  exit 0
@@ -11048,6 +11052,7 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run doc:lint                                   12 checks passed
   $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
   $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0 (at first 4: see above)
   $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
                                                        408 files passed; 3819 tests passed (one failed first: the spec
                                                        website was rebuilt after it)

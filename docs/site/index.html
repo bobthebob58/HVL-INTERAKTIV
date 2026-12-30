@@ -33826,7 +33826,13 @@ from this version, a backup from an older version, the job&#39;s log lines, a pi
 data-subject requests; the hand-off index and <code>lumi-path.md</code>.</li>
 <li><strong>The check: the full gate, with the whole server suite, the whole end-to-end suite and the whole accessibility suite
 on this machine,</strong> because the storage of every file is touched. GitHub runs all of it again, with the Docker smoke
-test and a real virus scanner.</li>
+test and a real virus scanner.<ul>
+<li>GitHub&#39;s first run (52666867370, on <code>cd035cb</code>) failed at <code>npm run docs:api</code>: three generated database types stood in
+the signatures of the new functions without being documented. The command had failed here too, and its exit code was
+not read. Two of the types are now on the list in <code>apps/server/typedoc.json</code>, as the others are, and <code>markFiles</code>
+asks for the project&#39;s own <code>Database</code> type. Only types changed; the code that runs is the same.</li>
+</ul>
+</li>
 </ul>
 <pre class="code" tabindex="0" role="region" aria-label="Code 119, Session log"><code>$ npm run build                                      exit 0
 $ npm run typecheck                                  exit 0
@@ -33847,6 +33853,7 @@ $ npm run pointers:check                             every pointer points at its
 $ npm run doc:lint                                   12 checks passed
 $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
 $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0 (at first 4: see above)
 $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
                                                      408 files passed; 3819 tests passed (one failed first: the spec
                                                      website was rebuilt after it)

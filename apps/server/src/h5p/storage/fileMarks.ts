@@ -17,7 +17,7 @@
  * Tests: apps/server/test/http/removedFileKept.int.test.ts, apps/server/test/http/removedFileFailedSave.int.test.ts,
  *   apps/server/test/h5p/storage/removedFileLimit.int.test.ts
  */
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { Database } from '../../infra/prismaClient.js';
 import {
   ACTIVITY_FILE_LIMITS,
   activityFilesOverLimit,
@@ -36,7 +36,7 @@ import { isBeingDeleted } from './removedFiles.js';
  * @spec H5P-006
  */
 export async function markFiles(
-  tx: Pick<Prisma.TransactionClient, 'h5PContentFile'>,
+  tx: Pick<Database, 'h5PContentFile'>,
   contentId: string,
   params: unknown,
   limits: ActivityFileLimits = ACTIVITY_FILE_LIMITS,

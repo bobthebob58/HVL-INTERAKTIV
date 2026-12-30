@@ -19,6 +19,8 @@
   "intentionallyNotExported": [
     "nn",
     "PrismaClient",
+    "H5PContentFile",
+    "H5PContentFileWhereInput",
     "H5PContentUpdateManyMutationInput",
     "H5PUserData",
     "LtiAccessToken",
