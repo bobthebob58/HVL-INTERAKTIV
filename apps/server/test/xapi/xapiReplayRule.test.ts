@@ -47,6 +47,7 @@ const facts = (library: string, overrides: Partial<XapiBatchFacts> = {}): XapiBa
 
 describe('[DATA-012] replays of a root result (D-115)', () => {
   const QS = 'H5P.QuestionSet 1.21';
+  const COLUMN = 'H5P.Column 1.22';
 
   it('[DATA-012] drops a QuestionSet re-submitted after a reload with no new answers and the same score', () => {
     // Arrange
@@ -59,6 +60,18 @@ describe('[DATA-012] replays of a root result (D-115)', () => {
     // Assert
     expect(resend.discarded.replay).toBe(1);
     expect(changed.rows.map(rowLine)).toEqual(['completed root 7/9 #1']);
+  });
+
+  it('[DATA-012][INS-001] drops the score a Column of presentations sends again as it opens', () => {
+    // Arrange: the presentations repeat only their own `completed`, which is not stored for a part (D-240)
+    const store = new XapiMemoryStore('H5P.Column');
+    const [first, opened] = [pageLoad(COLUMN), pageLoad(COLUMN)];
+    // Act
+    store.post([first.answeredPart(1, [1, 1]), first.completed(1, [2, 3])], facts(COLUMN));
+    const again = store.post([opened.completed(1, [2, 3])], facts(COLUMN));
+    // Assert
+    expect(again.discarded.replay).toBe(1);
+    expect(again.rows).toEqual([]);
   });
 
   it('[DATA-012] keeps the first submission after a reload when there is no earlier result', () => {

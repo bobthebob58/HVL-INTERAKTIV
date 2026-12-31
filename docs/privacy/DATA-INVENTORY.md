@@ -136,7 +136,7 @@ Resume state of one learner in one activity (H5P-005).
 | `dataType` | H5P state type, e.g. `state` | None | n/a | Yearly purge | PG |
 | `learnerKey` | The learner's yearly pseudonym (DATA-002) | Pseudonymous | 6(1)(e) | Yearly purge | PG |
 | `contextId` | Canvas course, so state is separate per course; empty outside Canvas. The bare launch context ID, not `<platformId>:<contextId>`: a collision between two Canvas instances only shares one learner's own saved state, and changing the key would reset everyone's progress (D-103) | None | n/a | Yearly purge | PG |
-| `data` | The learner's answers so far, so they can resume (H5P's state as a JSON string, D-038) | Pseudonymous | 6(1)(e) | Yearly purge | PG |
+| `data` | The learner's answers so far, so they can resume (H5P's state as a JSON string, D-038). For a «Kolonne» (H5P.Column) also the points and the maximum of each finished task, with the task's ID and the activity's version, so that its score counts them after a break (D-240) | Pseudonymous | 6(1)(e) | Yearly purge | PG |
 | `preload` | H5P: send with the player | None | n/a | Yearly purge | PG |
 | `invalidate` | H5P: drop when the activity changes | None | n/a | Yearly purge | PG |
 | `updatedAt` | When the state was last saved | None | n/a | Yearly purge | PG |

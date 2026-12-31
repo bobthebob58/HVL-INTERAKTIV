@@ -12563,3 +12563,76 @@ loading of one spec per session are kept.
 - **Test:** `tools/h5p-libraries/test/` (`chooseRelease`, `presentPin`, `resolveManifest`, `resolveCommand`, `heldLibraries`, `manifest` and
   `gitSource`), `tools/factory/test/` (`libraryReleases`, `upstreamReleases`, `upstreamPins` and `weeklyPins`),
   `apps/server/test/h5p/spokenFeedback.browser.int.test.ts` and `apps/server/test/h5p/freeTextQuestion.browser.int.test.ts`.
+
+### D-240 · Step 113: a «Kolonne» counts each task once, when it is finished, and remembers it after a break (LTI-012, H5P-005, H5P-009, INS-001; amends D-115)
+- **Context:** a learner's score for an activity is the statement H5P sends about the activity itself (LTI-012). A «Kolonne»
+  (H5P.Column) sends it when every piece it counts as a task has reported a score, with the sum of the last report of each
+  piece. Three faults in H5P's libraries made that sum wrong or kept it from coming. Each was played in Chromium, and the first
+  two were followed to the gradebook of the mock Canvas:
+  - *Too high.* A «Sett med eittvalsspørsmål» (Single Choice Set) and an «Oppsummering» (Summary) report each question or group
+    of statements as they go, with a maximum of 1, and their own total at the end. The Column cannot tell the two apart. With a
+    set or a summary as the last task it sends a score at the first question, with 1 of 1 for the whole piece. One right answer
+    and one wrong gave Canvas 100 where 67 is right, and the attempt policy `best` (the default) keeps the highest. Each such
+    score also counted as an attempt in «Innsikt» (Insight, the teacher's tab with the class's results).
+  - *Missing.* The Column keeps the reports in memory only. After the page is opened again it waits for every task anew. The earlier
+    answers are shown, but nothing says that «Sjekk» (Check) must be pressed again, and a finished summary, or a set with every
+    answer right, has no button left to press. No score came.
+  - *Too low.* A finished Summary that is restored counts only its first group of statements: it looks its right answers up
+    under the wrong number. A book sent 1 of 3 where 2 of 3 is right, a presentation 2 of 3 where 3 of 3 is right. The same
+    happens to a Summary that is finished after the break, and to one at the end of an «Interaktiv video» (Interactive Video).
+- **Decision — two scripts on the player page,** beside the theme's other corrections of H5P's behaviour (D-080, D-209, D-223, D-236). The
+  published library files run as they are.
+  - *`columnResults.js`,* only when the activity itself is a Column:
+    - A report about a part of a piece (its statement names another `subContentId` than the piece's own) is not shown to the
+      Column. The listener the Column adds to a piece is wrapped; the statement itself is unchanged, so the bridge, «Innsikt»
+      and the list «Ting å sjå på att» (Things to look at again) get it as before.
+    - A piece's own report above its own maximum is not shown to the Column either, nor saved.
+    - The last report of each finished piece is saved with the Column's own saved state: its points, its maximum, the piece's
+      `subContentId` and the activity's content version.
+    - When the learner comes back, the saved reports are given to the Column at the first new report of a whole piece in that
+      visit, right after the Column has heard it, not when the page opens. The Column then adds up and sends the score itself,
+      once. A video's saved report waits until its clip has loaded, because only then does the video count its end summary.
+    - A saved report is used only for the same content version, the same piece in the same place, and a maximum equal to what
+      the piece itself says. A corrected answer key raises the version and keeps the learner's state (D-137), so a result
+      judged by the old key is never sent under the new version.
+  - *`summaryRestore.js`:* while a Summary restores its answers, the number it hands to its own record is taken as the place it is.
+- **Why this is not what D-115 refused.** D-115 refused a score that the bridge computes from `getScore()`, which H5P never sent. Here
+  every number was in a report H5P raised itself, and the Column's own code adds them up and sends the statement.
+  `getMaxScore()` is only a check. For state saved without reports, nothing is worked out in their place.
+- **Rejected:**
+  - *The server gives the page the learner's stored answers.* It does not store the total of a set, a presentation or a video
+    inside a Column, so it would have to compute them.
+  - *Telling the learner to press «Sjekk» again.* It is untrue for a finished set or summary, and names the wrong button for a video or
+    a question set.
+  - *Giving the saved reports to the Column when the page opens.* Opening a finished activity would then send a score that no new
+    answer lies behind.
+  - *Our own copy of the Column library.* We would maintain H5P's code.
+- **Consequences:**
+  - *Attempts:* a set or summary last in a Column gives one attempt, not one per question. A task done again on a later day gives a
+    new result, as within one visit; under `latest` it can be lower.
+  - *Opening a finished activity* normally sends no score, because the saved reports are not used then. There is one exception, the
+    same as without the scripts: when every task in the Column repeats its own result as it opens, the Column sends its score at
+    each opening. Two pieces do that: a presentation left on its summary slide, and a Multiple Choice with automatic checking
+    (off by default), when it takes one answer only or has full score. When the pieces are presentations, the server knows the repeated score as a replay (D-115) and stores no new
+    attempt, unless it differs from the learner's latest result or is the first for that version. When a Multiple Choice repeats
+    its answer, the server cannot tell it from a new answer, and each opening counts as an attempt.
+  - *Not helped:* state saved before the scripts, and scores already stored. After a corrected answer key, a Column that holds a finished
+    summary, or a finished set with every answer right (or with its retry turned off), still sends no score, because the piece has
+    no button left; a set with a mistake counts when it is taken again with «Prøv igjen» (Retry). A Column with a finished video that
+    has an end summary sends no score after a break when the clip never loads. A piece without a `subContentId`, or a page without a content version, is not remembered.
+  - *Left as it is:* a set that is left between an answer and the next question counts that answer twice when it is opened
+    again. A total above the set's maximum is not counted, so no score comes until the set is taken again. A total within it cannot
+    be told from a right one, and gives a score that is too high. The server checks only the Column's sum, so it stops
+    neither. A finished task is stored about three seconds after its result; an answer inside an unfinished set or summary at
+    the next ordinary save, within about five seconds. «Ting å sjå på att» names only what was wrong since the learner came
+    back; when nothing was, but the score is not full, it shows no list. A piece inside an H5P.Row would be counted as H5P counts it, and not be remembered; that does not arise, because the service
+    does not install H5P.Row (`tools/h5p-libraries/piece-register.json`).
+  - *Privacy:* the saved state of a Column also holds the points of each finished task, for the same purpose, in the same row as
+    the answers and deleted at the same time. The points stay when «Prøv igjen» clears an answer, until a new result comes. The
+    privacy page's two sentences about saved answers name the points.
+  - Drafts for H5P are in `docs/upstream/`. Nothing has been sent.
+- **Test:** in jsdom `packages/hvl-h5p-theme/test/columnResults.test.ts`, `columnResultsSaved.test.ts`, `summaryRestore.test.ts` and
+  `themeStructure.test.ts`; the installed scripts `apps/server/test/h5p/hvlThemeAssets.test.ts`; in Chromium with the real content
+  types `columnResults`, `columnWholePieces`, `columnResultsResumed` and `summaryRestore` (`.browser.int.test.ts`, in the same folder);
+  followed to the mock Canvas's gradebook `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`; the replay of a Column of
+  presentations `apps/server/test/xapi/xapiReplayRule.test.ts`; the privacy page `apps/web/test/support/privacyPins.ts`.

@@ -131,7 +131,7 @@ describe('the theme stylesheets', () => {
     );
     const sources = readdirSync(new URL('../src/', import.meta.url)).filter((name) => name.endsWith('.js'));
     // Assert
-    expect(loaded).toHaveLength(18);
+    expect(loaded).toHaveLength(20);
     expect([...sources].sort()).toEqual([...loaded].sort());
     expect(loaded.filter((name) => !readme.includes(`\`${name}\``))).toEqual([]);
     expect(sources.filter((name) => !readme.includes(`| \`src/${name}\` |`))).toEqual([]);

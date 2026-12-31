@@ -42,7 +42,8 @@
 - `packages/design-tokens`: `tokens.json` → CSS variables + Tailwind preset, with a contrast test.
 - `packages/hvl-h5p-theme`: `hvl-h5p-theme.css` and plain-JS client scripts, injected into H5P player and editor
   iframes (among them `xapiSingleChoiceSet.js`, the Single Choice Set correction the bridge and «Ting å sjå på att»
-  read, D-209); the xAPI bridge (`xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`,
+  read, D-209, and `columnResults.js` and `summaryRestore.js`, the points of a Column and a Summary, D-240: read what
+  changed in those two libraries before their pins are raised); the xAPI bridge (`xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`,
   `xapiSending.js`, `xapiBridge.js`) runs only in the top player document, for learners (D-102).
 - `content/`: ALU-editable YAML/Markdown (phases, patterns, guide text, portfolio templates; D-083). No code.
 - `tools/`: `spec-trace`, `spec-site`, `doc-lint`, `dependency-check`, `privacy`, `h5p-core`, `seed`,

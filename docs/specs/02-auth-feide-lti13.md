@@ -516,6 +516,28 @@ a new client-credentials token itself, or is marked failed for the author to ret
   other CoursePresentation.
 - **Amended (D-210):** the picker's note for a scenario set up without scoring names the
   editor's labels as the editor shows them in nn and nb, and a test holds the note to the editor's text files.
+- **Amended (D-240):** a «Kolonne» (H5P.Column) sends its root `completed` when every task has reported its own result,
+  with the sum of the last results, also when the tasks were done in several visits. Without the theme's scripts H5P
+  sends it at the first question of a Single Choice Set or a Summary that stands last, so that one right answer of two
+  could give 100, and sends none after a break. Opening a finished activity uses no saved result; only pieces that repeat
+  their own result as they open are heard. A Course Presentation left on its summary slide does that, and so does a
+  Multiple Choice with automatic checking (off by default), when it takes one answer only or has full score. When every
+  task does, the Column sends its score again at each opening, as H5P does without the scripts. The server drops the
+  repeat of a Column of presentations as a replay when it equals the latest result (D-115); it cannot tell a repeated
+  answer from a new one. A task done again gives a new result. Every number is one H5P reported itself, and the Column
+  adds them up.
+  - *Still no score after a break:* a state saved without results; a finished Summary, or a finished set with every
+    answer right or with its retry turned off, when an answer key in the activity was corrected afterwards (it has no
+    button to press again; another set with a mistake can be taken again); a piece without a `subContentId`; and a finished
+    video with an end summary whose clip never loads, since the video leaves the summary out of its maximum until then.
+  - *A set that counts an answer twice:* a Single Choice Set left between an answer and the next question asks that
+    question again when it is opened, and counts both answers. A total above its maximum (3 of 2) is not
+    counted: no score comes until the set is taken again. A total within it (2 of 2 where 1 is right) cannot be told
+    from a right one, and gives a score that is too high. The server's check that a score is not above its maximum
+    sees only the Column's sum, so it stops neither.
+  Verify: `apps/server/test/h5p/columnResults.browser.int.test.ts`,
+  `apps/server/test/h5p/columnResultsResumed.browser.int.test.ts` and `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`,
+  which follows both faults to the mock Canvas's gradebook.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore
