@@ -62,21 +62,26 @@ describe('[LTI-005] the picker’s note on activities that send no score', () =>
     expect(html).toContain(t('deepLinkGrading.noScore.noStatements', {}, locale));
   });
 
-  it.each(['noStatements', 'noSubmitScreen', 'noScoring', 'summaryHidden', 'activeSurface'] as const)(
-    '[LTI-013] the reason %s has its own text in all three languages',
-    (reason) => {
-      const texts = LOCALES.map((locale) => t(`deepLinkGrading.noScore.${reason}`, {}, locale));
-      expect(new Set(texts).size).toBe(LOCALES.length);
-      expect(texts.every((text) => !text.startsWith('deepLinkGrading.'))).toBe(true);
-    },
-  );
+  it.each([
+    'noStatements',
+    'noSubmitScreen',
+    'noScoring',
+    'noScoredTask',
+    'summaryHidden',
+    'activeSurface',
+  ] as const)('[LTI-013] the reason %s has its own text in all three languages', (reason) => {
+    const texts = LOCALES.map((locale) => t(`deepLinkGrading.noScore.${reason}`, {}, locale));
+    expect(new Set(texts).size).toBe(LOCALES.length);
+    expect(texts.every((text) => !text.startsWith('deepLinkGrading.'))).toBe(true);
+  });
 
-  it('[LTI-013] the five reasons have five texts; a presentation’s notes name its summary slide as the editor does', () => {
+  it('[LTI-013] the six reasons have six texts; a presentation’s notes name its summary slide as the editor does', () => {
     // Arrange
     const reasons = [
       'noStatements',
       'noSubmitScreen',
       'noScoring',
+      'noScoredTask',
       'summaryHidden',
       'activeSurface',
     ] as const;

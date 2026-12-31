@@ -16,18 +16,19 @@
  *     unknown) is refused with 404 `hvl:deep-link-choice-gone` (D-210). SECURITY: the answer is the same whether
  *     the activity exists or not, and carries no title; the page names the activity from its own list.
  *   - The list is bounded and ordered by last change, newest first.
- *   - For a graded placement each activity that can never send Canvas a score carries the reason (D-115,
+ *   - For a graded placement each activity that sends Canvas no score as it is set up carries the reason (D-115,
  *     ./noScoreActivities.ts); it stays selectable, since the teacher may still want the assignment.
  * Collaborators: ./deepLinkRoutes.ts, ./deepLinkItems.ts, ./noScoreActivities.ts, ../../http/authErrors.ts,
- *   ../../h5p/contentIds.ts.
+ *   ../../h5p/contentIds.ts, ../../h5p/scores/noScoreReason.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinkActivities.int.test.ts,
  *   apps/server/test/lti/deepLinking/noScoreNotice.int.test.ts, apps/server/test/content/archivedHidden.int.test.ts,
  *   apps/server/test/lti/deepLinking/deepLinkChoiceGone.int.test.ts
  */
 import { isContentUuid } from '../../h5p/contentIds.js';
+import type { NoScoreReason } from '../../h5p/scores/noScoreReason.js';
 import { authError } from '../../http/authErrors.js';
 import type { Database } from '../../infra/prismaClient.js';
-import { noScoreReasons, type NoScoreReason } from './noScoreActivities.js';
+import { noScoreReasons } from './noScoreActivities.js';
 
 /** The most activities the picker lists. */
 export const PICKER_LIMIT = 200;

@@ -112,7 +112,11 @@ describe('[PROD-010] the Innsikt tab', () => {
       '< 7 (skjult av omsyn til personvernet)',
       'Ikkje tilgjengeleg',
     ]);
-    expect(within(section).getByText(/sender ikkje noko sluttresultat/)).toBeTruthy();
+    expect(
+      within(section).getByText(
+        /^Slik aktiviteten er sett opp, sender han ikkje noko sluttresultat, så fullført/,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(/Færre enn 7 studentar har gjort aktiviteten/)).toBeTruthy();
     // INS-006: the privacy note gives the view's own k, and says a value hidden with another may be larger
     const note = screen.getByRole('region', { name: 'Berre samla tal' }).textContent ?? '';

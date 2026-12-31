@@ -1,6 +1,6 @@
 /**
  * CellValue — one insight value as text: the number, «< k» for a suppressed value with a hidden explanation for
- * screen readers, or «Ikkje tilgjengeleg» for a value the activity type cannot send.
+ * screen readers, or «Ikkje tilgjengeleg» for a value the activity, as it is set up, cannot send.
  *
  * Why: INS-006 shows a value about fewer than k learners as «< 5» and never as a number (D-106); a screen reader would
  *      read «< 5» as "less than 5" with no reason given, so a visually hidden phrase says that the value is hidden
@@ -22,7 +22,7 @@ import { cellText, type AnyCell, type ValueKind } from './insightFormat';
 
 /** What a value needs. */
 export interface CellValueProps {
-  /** The cell, or null when the type cannot send the value (D-115). */
+  /** The cell, or null when the activity, as it is set up, cannot send the value (D-115). */
   readonly cell: AnyCell | null;
   readonly kind: ValueKind;
   /** The minimum group size of the view. */

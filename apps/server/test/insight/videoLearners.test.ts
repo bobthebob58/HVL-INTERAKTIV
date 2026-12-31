@@ -1,14 +1,15 @@
 /**
  * Unit tests of the insight aggregates on the fixture's InteractiveVideo (L01–L20) and ImageHotspots
- * (fixtures/README.md): video engagement, "not available" where the type sends no root result, and an activity that
- * sends no learning data.
+ * (fixtures/README.md): video engagement, "not available" where the activity sends no root result as it is set up, and
+ * an activity that sends no learning data. A small group whose numbers are hidden gets the same answer whether or not
+ * somebody in it completed.
  *
- * Spec: INS-001, INS-002, INS-003, INS-005
+ * Spec: INS-001, INS-002, INS-003, INS-005, INS-006
  */
 import { describe, expect, it } from 'vitest';
 import type { ChoiceMisconception, GapMisconception } from '../../src/insight/insightReport.js';
 import { IMAGE_HOTSPOTS, INTERACTIVE_VIDEO, IV1, IV2, IV3 } from './fixtures/insightActivities.js';
-import { videoRows } from './fixtures/thirtyLearners.js';
+import { learnerKey, videoRows } from './fixtures/thirtyLearners.js';
 import { reportOf, shown } from './support/insightFixtureReport.js';
 
 const video = reportOf(INTERACTIVE_VIDEO, videoRows(), { courseLearners: 40 });
@@ -55,12 +56,51 @@ describe('[INS-001] the video fixture', () => {
     });
   });
 
+  it('[INS-001] shows them as not available also for a Kolonne whose only task is such a video', () => {
+    // Arrange: the same learners' answers, in a Kolonne that has no piece that can report a score
+    const piece = { library: 'H5P.InteractiveVideo 1.28', params: INTERACTIVE_VIDEO.params };
+    const column = { mainLibrary: 'H5P.Column', params: { content: [{ content: piece }] } };
+    // Act
+    const { activity, participation } = reportOf(column, videoRows(), { courseLearners: 40 });
+    // Assert
+    expect(activity.sendsRootResult).toBe(false);
+    expect([participation.completed, participation.completionRate, participation.medianAttempts]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(shown(participation.started)).toBe(20);
+  });
+
   it('[INS-001] says that an ImageHotspots sends no learning data', () => {
     const hotspots = reportOf(IMAGE_HOTSPOTS, []);
     expect(hotspots.activity.sendsLearningData).toBe(false);
     expect(shown(hotspots.participation.started)).toBe(0);
     expect(hotspots.participation.completed).toBeNull();
     expect(hotspots.items).toEqual([]);
+  });
+});
+
+describe('[INS-006] a hidden group whose activity cannot send a final result as it is set up', () => {
+  it('[INS-006] gives the same answer whether nobody or somebody completed before the setting was changed', () => {
+    // Arrange: three learners in a presentation whose summary slide the author has hidden afterwards
+    const presentation = {
+      mainLibrary: 'H5P.CoursePresentation',
+      params: { override: { hideSummarySlide: true }, presentation: { slides: [] } },
+    };
+    const keys = [1, 2, 3].map(learnerKey);
+    const rows = videoRows().filter((row) => keys.includes(row.learnerKey));
+    const last = (key: string) => rows.filter((row) => row.learnerKey === key).at(-1)!;
+    const results = keys
+      .slice(0, 2)
+      .map((key) => ({ ...last(key), verb: 'completed' as const, subContentId: null }));
+    // Act
+    const [none, two] = [rows, [...rows, ...results]].map((view) =>
+      reportOf(presentation, view, { courseLearners: 40 }),
+    );
+    // Assert
+    expect(two).toEqual(none);
+    expect(none?.participation).toMatchObject({ started: { suppressed: true }, completed: null });
   });
 });
 

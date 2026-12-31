@@ -3,18 +3,20 @@
  * it is a share of, the median time on the activity and the median number of attempts.
  *
  * Why: INS-001 shows started, completed, the completion rate (of the course's learners from NRPS when known, LTI-008,
- *      otherwise of those who started), median time on task and median attempts. D-115 says what each reads: where a
- *      type sends no final result, completed, the rate and attempts are "not available", never 0, and the time counts
- *      from the first to the last stored answer of each visit, which the note says.
+ *      otherwise of those who started), median time on task and median attempts. D-115 says what each reads: where an
+ *      activity, as it is set up, cannot send a final result, completed, the rate and attempts are "not available",
+ *      never 0, and the time counts from the first to the last stored answer of each visit, which the note says.
  * Spec: INS-001, INS-006, LTI-008, UD-003
  * Invariants:
  *   - A11Y: a description list, so each number is read with its name (WCAG 1.3.1); no chart, so no table is needed.
  *   - A suppressed value shows «< k» (./CellValue.tsx); a null value «Ikkje tilgjengeleg» and, once, why.
+ *     The reason stays away when completed is shown from results stored before the author changed the settings.
  *   - The rate always names its base: the course (with its learner count) or those who started.
  *   - Each value is a rounded white tile with its name above a large number (D-183; the dataviz guide's stat tile:
  *     the name in sentence case, no colon).
  * Collaborators: ./CellValue.tsx, ./insightReportShape.ts, ./InsightReportView.tsx.
- * Tests: apps/web/test/features/insight/InsightPanel.test.tsx
+ * Tests: apps/web/test/features/insight/InsightPanel.test.tsx,
+ *   apps/web/test/features/insight/ParticipationNote.test.tsx
  */
 'use client';
 
@@ -37,7 +39,7 @@ function Tile({ name, children }: { readonly name: string; readonly children: Re
 
 /**
  * The participation section.
- * @param props - The view's participation, whether the type sends a final result, and k.
+ * @param props - The view's participation, whether the activity, as it is set up, can send a final result, and k.
  * @returns The section.
  */
 export function ParticipationSection({
@@ -86,7 +88,9 @@ export function ParticipationSection({
           <CellValue cell={p.medianAttempts} kind={KIND.median} k={k} />
         </Tile>
       </dl>
-      {sendsRootResult ? null : <p>{t('insight.participation.noRootResult', locale)}</p>}
+      {!sendsRootResult && p.completed === null ? (
+        <p>{t('insight.participation.noRootResult', locale)}</p>
+      ) : null}
       <p>{t('insight.participation.timeNote', locale)}</p>
     </section>
   );

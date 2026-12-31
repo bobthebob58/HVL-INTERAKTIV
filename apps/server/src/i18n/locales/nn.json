@@ -326,8 +326,9 @@
     "formativeDescription": "Poenga frå HVL Interaktiv er formative: dei blir rekna ut i nettlesaren og er ikkje eksamensgrunnlag.",
     "noScore": {
       "noStatements": "Ingen poeng til karakterboka: bilete med klikkpunkt sender ingen resultat, så kolonna for denne oppgåva i Canvas blir ståande tom.",
-      "noSubmitScreen": "Ingen poeng til karakterboka: videoen har inga innsendingsside, så kolonna for denne oppgåva i Canvas blir ståande tom. Legg til ei innsendingsside i videoen om du vil ha poeng.",
+      "noSubmitScreen": "Ingen poeng til karakterboka: videoen har ikkje noko innsendingsbilete, så kolonna for denne oppgåva i Canvas blir ståande tom. Legg til eit innsendingsbilete i videoen om du vil ha poeng.",
       "noScoring": "Ingen poeng til karakterboka: scenarioet er sett opp utan poeng («Ingen poeng» under «Poengval»), så kolonna for denne oppgåva i Canvas blir ståande tom. Vel eit anna alternativ der om du vil ha poeng.",
+      "noScoredTask": "Ingen poeng til karakterboka: aktiviteten har inga oppgåve som sender poeng, så kolonna for denne oppgåva i Canvas blir ståande tom. Ein video sender poeng berre når han har eit innsendingsbilete. Ein kurspresentasjon gjer det berre når «Skjul samandrag» er slått av, og aldri i modus for aktiv flate.",
       "summaryHidden": "Ingen poeng til karakterboka: presentasjonen sender poenga frå oppsummeringslysbiletet, men «Skjul samandrag» er slått på, så kolonna for denne oppgåva i Canvas blir ståande tom. Slå av «Skjul samandrag» om du vil ha poeng.",
       "activeSurface": "Ingen poeng til karakterboka: presentasjonen er i modus for aktiv flate, og i den modusen sender han aldri poeng, så kolonna for denne oppgåva i Canvas blir ståande tom."
     }

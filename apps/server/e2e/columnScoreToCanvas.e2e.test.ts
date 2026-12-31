@@ -2,16 +2,19 @@
  * End-to-end test of a «Kolonne»'s score in the Canvas gradebook, on the real content types, launched from the mock
  * Canvas. A Summary last gives one result, 2 of 3 points, under «beste resultat» (best result), where a score sent
  * at the piece's first group would have stood as full marks. A «Kolonne» whose tasks are done in two launches gives
- * its score in the second, where it would otherwise have sent none. The player frame, the xAPI bridge, the grade
- * bridge and the grade worker are the real ones (../test/support/realWebApp.ts).
+ * its score in the second, where it would otherwise have sent none. A «Kolonne» with an Interactive Video without a
+ * submit screen gives the score of its other task, where H5P alone would wait for the video and send none. The player
+ * frame, the xAPI bridge, the grade bridge and the grade worker are the real ones (../test/support/realWebApp.ts).
  *
  * Spec: LTI-012, LTI-010, H5P-005
  */
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import type { Browser, Frame } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CANVAS_USERS } from '../../../tools/mock-platform/mockPlatform.mjs';
 import { asAccountUser } from '../src/h5p/HvlH5pUser.js';
+import { clipFiles, videoPiece } from '../test/h5p/support/videoActivities.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
 import { answerMultiChoice, answerSummary, pieceAt } from '../test/support/scoredPiecePlay.js';
@@ -32,7 +35,7 @@ interface Visit {
   readonly lastly: 'answered' | 'completed';
 }
 
-describeWithRealWebApp('[LTI-012] a «Kolonne» in the Canvas gradebook (D-240)', () => {
+describeWithRealWebApp('[LTI-012] a «Kolonne» in the Canvas gradebook (D-240, D-241)', () => {
   let browser: Browser;
   let app: RealWebApp;
   beforeAll(async () => {
@@ -47,11 +50,22 @@ describeWithRealWebApp('[LTI-012] a «Kolonne» in the Canvas gradebook (D-240)'
   /**
    * A student opens an assignment that holds these pieces once per visit, each time in a new browser; the grade worker
    * runs after a visit that finishes the activity.
+   * @param pieces - The pieces, from the top.
+   * @param visits - What the student does in each launch.
+   * @param files - The files the pieces name, by path, e.g. a video's clip.
    * @returns The activity's own results as the server stored them, and the scores Canvas received.
    */
-  async function throughCanvas(pieces: readonly Piece[], visits: readonly Visit[]) {
+  async function throughCanvas(
+    pieces: readonly Piece[],
+    visits: readonly Visit[],
+    files: Readonly<Record<string, Buffer>> = {},
+  ) {
     const author = asAccountUser(testActor('author', { accountId: app.authorId }));
-    const contentId = await publishActivity(app.tb, author, 'H5P.Column 1.22', columnParams(pieces));
+    const params = columnParams(pieces);
+    const streams = Object.fromEntries(
+      Object.entries(files).map(([path, file]) => [path, Readable.from([file])]),
+    );
+    const contentId = await publishActivity(app.tb, author, 'H5P.Column 1.22', params, streams);
     const course = { id: `e2e-column-${randomUUID()}`, label: 'KOL101', title: 'Kolonne' };
     const resourceLinkId = course.id;
     const { db, mock } = app.tb;
@@ -142,5 +156,17 @@ describeWithRealWebApp('[LTI-012] a «Kolonne» in the Canvas gradebook (D-240)'
     );
     // Assert
     expect(seen).toEqual({ policy: 'best', own: ['1/2'], canvas: ['50.00 of 100'] });
+  }, 180_000);
+
+  it('[LTI-012] a video without a submit screen, left alone: the other task’s 100 reaches Canvas', async () => {
+    // Act
+    const play = (player: Frame) => answerMultiChoice(pieceAt(player, 1));
+    const seen = await throughCanvas(
+      [await videoPiece(), multiChoice()],
+      [{ play, lastly: 'completed' }],
+      clipFiles(),
+    );
+    // Assert
+    expect(seen).toEqual({ policy: 'best', own: ['1/1'], canvas: ['100.00 of 100'] });
   }, 180_000);
 });

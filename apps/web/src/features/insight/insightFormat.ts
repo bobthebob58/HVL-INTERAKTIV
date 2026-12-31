@@ -8,7 +8,7 @@
  * Spec: INS-006, INS-008, INS-001, PROD-012
  * Invariants:
  *   - A suppressed cell gives «< k» and nothing derived from a value; it has none (packages/api-contract).
- *   - `null` (D-115: the type cannot send it) is "not available", never 0.
+ *   - `null` (D-115: the activity, as it is set up, cannot send it) is "not available", never 0.
  *   - Percentages are whole numbers; a share above 0 % that rounds to 0 % still says 0 %, as the server's own value.
  * Collaborators: ../../i18n/formatDate.ts (`INTL_LOCALE`), ../../i18n/translate.ts, ./CellValue.tsx,
  *   ./insightSummaries.ts, ./shortlistEntries.ts.
@@ -67,7 +67,7 @@ export function formatValue(value: number, kind: ValueKind, locale: Locale): str
 
 /**
  * Writes a cell as the tab shows it.
- * @param cell - The cell, or null when the type cannot send the value.
+ * @param cell - The cell, or null when the activity, as it is set up, cannot send the value.
  * @param kind - How a shown value is written.
  * @param k - The minimum group size of the view.
  * @param locale - The page locale.

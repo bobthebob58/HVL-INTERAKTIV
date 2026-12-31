@@ -11,7 +11,8 @@
  *   - PRIVACY: the statements carry learner numbers, not keys (./data/insightStatements.ts), and the report holds
  *     only cells from ./suppression/insightCells.ts and texts from the parameters or given by k learners (INS-006).
  *   - PRIVACY: when the learners who started number 1 to k − 1, every item and misconception cell is suppressed, a 0
- *     too, as participation and video engagement already do: "nobody answered Q2" would describe each of them.
+ *     too, as participation and video engagement already do: "nobody answered Q2" would describe each of them. An
+ *     item's share right is suppressed also where it is "not available", which would say that somebody answered.
  *   - SPEC-DEVIATION: D-106 — misconceptions are listed for every choice and gap question of the current parameters,
  *     in document order, and only for the current content version: a version is raised by a structural save
  *     (D-093), which may move options or change gaps, and by a changed answer key (D-137); older parameters are
@@ -41,8 +42,8 @@ import { activityCapabilities, videoInteractions } from './content/activityCapab
 import { BRANCHING_SCENARIO, branchingDecisions } from './content/branchingDecisions.js';
 import { questionCatalogue, type CatalogueQuestion } from './content/questionCatalogue.js';
 import type { InsightStatement } from './data/insightStatements.js';
-import type { InsightReport, MisconceptionInsight } from './insightReport.js';
-import { isShowableCount, suppressEveryCell } from './suppression/insightCells.js';
+import type { InsightReport, ItemDifficultyInsight, MisconceptionInsight } from './insightReport.js';
+import { isShowableCount, SUPPRESSED_CELL, suppressEveryCell } from './suppression/insightCells.js';
 
 /** Everything one view is built from. */
 export interface InsightReportInput {
@@ -73,6 +74,16 @@ function misconceptionsOf(
   });
 }
 
+/** The question rows of a hidden group: the same whether or not somebody answered. */
+const hiddenItems = (items: readonly ItemDifficultyInsight[]): ItemDifficultyInsight[] =>
+  // PRIVACY: a share right is null ("not available") only when somebody gave an answer that cannot be judged, such as
+  // an open question's. In a hidden group that would tell it from a question nobody answered (INS-006).
+  items.map((item) => ({
+    ...suppressEveryCell(item),
+    firstCorrect: SUPPRESSED_CELL,
+    latestCorrect: SUPPRESSED_CELL,
+  }));
+
 /**
  * Builds one insight view.
  * @param input - The scope, *k*, the activity and the view's statements.
@@ -89,7 +100,9 @@ export function buildInsightReport(input: InsightReportInput): InsightReport {
   const answers = answersByItem(statements.filter(({ item }) => !decided.has(item)));
   const started = learnersOf(statements).size;
   // PRIVACY: a hidden group of starters hides every cell about them (INS-006).
-  const within = <T>(part: T): T => (isShowableCount(size, started) ? part : suppressEveryCell(part));
+  const groupShown = isShowableCount(size, started);
+  const within = <T>(part: T): T => (groupShown ? part : suppressEveryCell(part));
+  const items = itemDifficultyInsights(size, questions, answers);
   // SPEC-DEVIATION: D-106 — INS-003 for the current version only: an older version's option indices and gap answers
   // belong to parameters that are no longer stored (D-093).
   const current = input.scope.contentVersion === input.scope.currentVersion;
@@ -104,7 +117,7 @@ export function buildInsightReport(input: InsightReportInput): InsightReport {
       sendsRootResult: capabilities.sendsRootResult,
       courseLearners: input.courseLearners,
     }),
-    items: within(itemDifficultyInsights(size, questions, answers)),
+    items: groupShown ? items : hiddenItems(items),
     misconceptions: current ? within(misconceptionsOf(size, questions, answers)) : [],
     videoEngagement:
       mainLibrary === 'H5P.InteractiveVideo'

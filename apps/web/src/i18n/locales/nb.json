@@ -283,7 +283,8 @@
     "canvasAssignment2": "Finn HVL Interaktiv i listen over verktøy. Da kommer aktivitetene dine opp.",
     "canvasAssignment3": "Velg én aktivitet, og velg «Legg inn i Canvas».",
     "canvasAssignment4": "Lagre og publiser oppgaven i Canvas.",
-    "canvasAssignmentNote": "Canvas lager en kolonne i karakterboken, og HVL Interaktiv sender poengene dit når studentene har gjort aktiviteten. Disse tre sender aldri poeng: Bilde med klikkpunkter, en Interaktiv video uten innsendingsside og et Forgrenet scenario som er satt opp uten poeng. Listen over aktiviteter sier fra om det. En aktivitet uten oppgaver, for eksempel en Kolonne med bare tekst, sender heller ingen poeng. En Interaktiv bok sender poeng først når studenten sender inn rapporten på oppsummeringssiden i boken. En Kurspresentasjon sender poeng først når studenten kommer til oppsummeringslysbildet, og som regel ingen hvis det lysbildet er slått av. I modus for aktiv flate sender den aldri poeng. Listen over aktiviteter sier fra om begge deler.",
+    "canvasAssignmentNote": "Canvas lager en kolonne i karakterboken, og HVL Interaktiv sender poengene dit når studentene har gjort aktiviteten. Disse tre sender aldri poeng: Bilde med klikkpunkter, en Interaktiv video uten svarskjerm og et Forgrenet scenario som er satt opp uten poeng. En aktivitet uten oppgaver, for eksempel en Kolonne med bare tekst, sender heller ingen poeng. Listen over aktiviteter sier fra om de tre og om en Kolonne uten oppgaver.",
+    "canvasAssignmentWhen": "En Interaktiv bok sender poeng først når studenten sender inn rapporten på oppsummeringssiden i boken. En Kurspresentasjon sender poeng først når studenten kommer til oppsummeringslysbildet, og som regel ingen hvis det lysbildet er slått av. I modus for aktiv flate sender den aldri poeng. Listen over aktiviteter sier fra om begge deler. En Interaktiv video i en Kolonne teller med bare når den har en svarskjerm. Når videoen teller med, sender Kolonnen poeng først når studenten har valgt «Send inn svar» i videoen. Uten svarskjerm kommer poengene fra de andre oppgavene.",
     "canvasCreateHeading": "Lage en ny aktivitet fra Canvas",
     "canvasCreateWhen": "Dette gjelder når listen i Canvas har valget «Lag ny aktivitet». Finner du det ikke der, lager du aktiviteten i HVL Interaktiv først og legger den inn i Canvas etterpå, slik det står ovenfor.",
     "canvasCreate1": "Åpne listen over aktivitetene dine i Canvas, som ovenfor, og velg «Lag ny aktivitet». HVL Interaktiv åpner i en ny fane.",
@@ -769,7 +770,7 @@
       "medianMinutes": "Median tid på aktiviteten",
       "medianAttempts": "Median antall forsøk",
       "minutes": "{{value}} min",
-      "noRootResult": "Denne aktivitetstypen sender ikke noe sluttresultat, så fullført, fullføringsgrad og forsøk kan ikke vises.",
+      "noRootResult": "Slik aktiviteten er satt opp, sender den ikke noe sluttresultat, så fullført, fullføringsgrad og forsøk kan ikke vises.",
       "timeNote": "Tiden er regnet fra første til siste lagrede svar hver gang en student åpnet aktiviteten. Lesing før første svar er ikke med."
     },
     "items": {

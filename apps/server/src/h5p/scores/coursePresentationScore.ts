@@ -1,6 +1,7 @@
 /**
  * coursePresentationScore — whether a «Kurspresentasjon» (`H5P.CoursePresentation`) can send its score from the
- * summary slide, where H5P sends its root `completed`, so the Canvas picker can warn when it cannot (D-205).
+ * summary slide, where H5P sends its root `completed`, so the Canvas picker and «Innsikt» (Insight) can say when it
+ * cannot (D-205).
  *
  * Why: H5P sends a presentation's score only from its summary slide. «Skjul samandrag» (Hide summary
  *      slide) removes that slide unless a «Tekstfelt som kan eksporterast» (Exportable text area) brings it
@@ -15,7 +16,8 @@
  *     the summary slide (H5P's `hasAnswerElements`).
  *   - Each setting counts when set, as H5P reads it (`!!override.activeSurface`); only `override` and
  *     `presentation.slides[].elements[].action.library` are read.
- * Collaborators: ./noScoreActivities.ts (the picker's no-score reasons).
+ * Collaborators: ./noScoreReason.ts (a presentation as the activity), ./columnScore.ts (one inside a «Kolonne»),
+ *   ../../lti/deepLinking/noScoreActivities.ts (reads the same settings in the database).
  * Tests: apps/server/test/lti/deepLinking/noScoreActivities.test.ts,
  *   apps/server/test/h5p/coursePresentationSummary.browser.int.test.ts
  */

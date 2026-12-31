@@ -5,7 +5,7 @@
  *      integration object into an inline script, and the service's pages allow none (D-040, D-070). The factory
  *      sets HVL's permission system, the learner-state storage, Nynorsk-first strings and HVL's styles and
  *      scripts, and makes `render` return the model so ../http/routes/playerRoutes.ts renders it with our template.
- * Spec: H5P-004, H5P-005, H5P-006, H5P-007, H5P-008, SEC-008, PROD-013, LTI-010
+ * Spec: H5P-004, H5P-005, H5P-006, H5P-007, H5P-008, SEC-008, PROD-013, LTI-010, LTI-012
  * Invariants:
  *   - The renderer returns the model unchanged; HTML is produced only by ./render/playerPage.ts.
  *   - Every URL comes from the HvlUrlGenerator passed in: tokens on H5P's AJAX URLs and a signed `contentUrl`
@@ -17,7 +17,9 @@
  *     Lumi 11.0.40's player reads no language file, so the overlay is there for a later Lumi that does).
  *   - Every rendered model carries its activity's parameters fitted to their semantics, whatever the stored row
  *     holds (./semantics/playedParams.ts, D-124), and after that titles with `”` for a straight double quote
- *     and `&` for a stored `&amp;` that stands alone (./semantics/titleQuotes.ts, D-232, D-238).
+ *     and `&` for a stored `&amp;` that stands alone (./semantics/titleQuotes.ts, D-232, D-238). In a «Kolonne»
+ *     (H5P.Column) the empty list of submit screens of a video is left out, so that such a video does not keep the
+ *     Kolonne from sending its score (./semantics/emptySubmitScreens.ts, D-241).
  *   - An activity that needs a library that is not installed is refused (409), never rendered without it
  *     (./libraries/neededLibraries.ts, D-238).
  *   - With `contentVersions` (createH5pRuntime always passes it), every rendered model's learner-state URL carries
@@ -26,11 +28,13 @@
  *     and adds the bridge's configuration, per viewer (./render/xapiBridgeConfig.ts, D-102), so the one shared player
  *     and the models it renders never depend on who views them.
  * Collaborators: ./h5pAssets.ts, ./HvlUrlGenerator.ts, ./render/playerPage.ts, ./render/xapiBridgeConfig.ts,
- *   ./semantics/playedParams.ts, ./semantics/titleQuotes.ts, ./libraries/neededLibraries.ts,
- *   ./storage/LanguageFallbackLibraryStorage.ts, ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts,
+ *   ./semantics/playedParams.ts, ./semantics/titleQuotes.ts, ./semantics/emptySubmitScreens.ts,
+ *   ./libraries/neededLibraries.ts, ./storage/LanguageFallbackLibraryStorage.ts,
+ *   ./storage/LanguageOverlayLibraryStorage.ts, ./createH5pRuntime.ts,
  *   ../learningDesign/safeEditing/contentVersionOnPages.ts, ./playerTexts.ts (HVL's words for H5P core's message, D-171).
  * Tests: apps/server/test/h5p/H5pFactories.test.ts, apps/server/test/h5p/permissionSystemGuard.test.ts,
- *   apps/server/test/h5p/HvlUrlGenerator.test.ts, apps/server/test/http/playerTitles.int.test.ts
+ *   apps/server/test/h5p/HvlUrlGenerator.test.ts, apps/server/test/http/playerTitles.int.test.ts,
+ *   apps/server/test/h5p/semantics/emptySubmitScreens.int.test.ts
  */
 import {
   H5PPlayer,
@@ -55,6 +59,7 @@ import type { HvlUrlGenerator } from './HvlUrlGenerator.js';
 import { EMPTY_LANGUAGE_OVERLAY, type LanguageOverlay } from './languageOverlay/languageOverlay.js';
 import { refuseMissingLibraries, refusePlayWithoutLibraries } from './libraries/neededLibraries.js';
 import { carryPlayerTexts } from './playerTexts.js';
+import { leaveOutEmptySubmitScreens } from './semantics/emptySubmitScreens.js';
 import { fitPlayedContent } from './semantics/playedParams.js';
 import { showTypographicTitleQuotes } from './semantics/titleQuotes.js';
 import { withLanguageFallback } from './storage/LanguageFallbackLibraryStorage.js';
@@ -137,6 +142,7 @@ export function createHvlPlayer(inputs: PlayerFactoryInputs): H5PPlayer {
   // SECURITY: whatever a stored row holds, the page carries only what its semantics describe (D-124).
   fitPlayedContent(player, (library) => libraries.getSemantics(library));
   showTypographicTitleQuotes(player);
+  leaveOutEmptySubmitScreens(player);
   if (inputs.contentVersions) stampContentVersion(player, inputs.contentVersions);
   if (inputs.programTexts) carryPlayerTexts(player, inputs.programTexts);
   return player;

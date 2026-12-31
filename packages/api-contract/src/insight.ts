@@ -13,7 +13,7 @@
  *     Nothing tells a cell hidden below k apart from one hidden so that it cannot be worked out from a total.
  *   - SPEC-DEVIATION: D-106 — the period is `7d`, `14d`, `30d` or `semester`, never a free date; `7d` by default.
  *   - PRIVACY: no shape here has a learner key, attempt ID, account or per-learner row (INS-006).
- *   - k is at least 3 (INS-006); a measure an activity type cannot send is null, never 0 (D-115).
+ *   - k is at least 3 (INS-006); a measure the activity, as it is set up, cannot send is null, never 0 (D-115).
  * Collaborators: ./gradeSync.ts (whose counts are exempt from suppression), apps/server/src/privacy/minimumGroupSize.ts,
  *   ./insightReport.ts, ./insightContextList.ts, ./routes/insightRoutes.ts, apps/server/src/insight/http (the insight
  *   routes), apps/web (the Innsikt tabs).

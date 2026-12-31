@@ -283,7 +283,8 @@
     "canvasAssignment2": "Find HVL Interaktiv in the list of tools. Your activities then come up.",
     "canvasAssignment3": "Choose one activity, and choose “Add to Canvas”.",
     "canvasAssignment4": "Save and publish the assignment in Canvas.",
-    "canvasAssignmentNote": "Canvas makes a column in the gradebook, and HVL Interaktiv sends the points there when students have done the activity. These three never send points: Image Hotspots, an Interactive Video without a submit screen, and a Branching Scenario that is set up without scoring. The list of activities says so. An activity without tasks, for example a Column with text only, sends no points either. An Interactive Book sends points only when the student submits the report on the book’s summary page. A Course Presentation sends points only when the student reaches the summary slide, and as a rule none if that slide is turned off. In active surface mode it never sends points. The list of activities says so in both cases.",
+    "canvasAssignmentNote": "Canvas makes a column in the gradebook, and HVL Interaktiv sends the points there when students have done the activity. These three never send points: Image Hotspots, an Interactive Video without a submit screen, and a Branching Scenario that is set up without scoring. An activity without tasks, for example a Column with text only, sends no points either. The list of activities says so for the three and for a Column without tasks.",
+    "canvasAssignmentWhen": "An Interactive Book sends points only when the student submits the report on the book’s summary page. A Course Presentation sends points only when the student reaches the summary slide, and as a rule none if that slide is turned off. In active surface mode it never sends points. The list of activities says so in both cases. An Interactive Video in a Column counts only when it has a submit screen. When the video counts, the Column sends points only when the student has chosen “Submit Answers” in the video. Without a submit screen, the points come from the other tasks.",
     "canvasCreateHeading": "Creating a new activity from Canvas",
     "canvasCreateWhen": "This applies when the list in Canvas offers “Create a new activity”. If you do not find it there, create the activity in HVL Interaktiv first and place it in Canvas afterwards, as described above.",
     "canvasCreate1": "Open the list of your activities in Canvas, as above, and choose “Create a new activity”. HVL Interaktiv opens in a new tab.",
@@ -769,7 +770,7 @@
       "medianMinutes": "Median time on the activity",
       "medianAttempts": "Median number of attempts",
       "minutes": "{{value}} min",
-      "noRootResult": "This type of activity sends no final result, so completed, completion rate and attempts cannot be shown.",
+      "noRootResult": "As it is set up, this activity sends no final result, so completed, completion rate and attempts cannot be shown.",
       "timeNote": "Time is counted from the first to the last stored answer each time a student opened the activity. Reading before the first answer is not included."
     },
     "items": {

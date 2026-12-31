@@ -1,7 +1,7 @@
 /**
  * Property tests of INS-006 (fast-check, D-114): for random datasets and any k from 3, no insight report or CSV row
- * shows a group smaller than k, no hidden value can be worked out from a total, and no free-text answer fewer than k
- * learners gave appears.
+ * shows a group smaller than k, no hidden value can be worked out from a total, no free-text answer fewer than k
+ * learners gave appears, and a hidden group's report is the same whatever its learners did.
  *
  * Spec: INS-006, INS-003, INS-009
  */
@@ -15,21 +15,10 @@ import type { FixtureRow } from './fixtures/thirtyLearners.js';
 import { cellsIn, insightInvariantViolations } from './support/reportInvariants.js';
 import { reportOf } from './support/insightFixtureReport.js';
 
-/** The CSV measures that are counts of learners (the others are shares and medians). */
-const COUNTS = new Set([
-  'started',
-  'completed',
-  'courseLearners',
-  'learners',
-  'rightOption',
-  'wrongOption',
-  'noAnswer',
-  'gapCorrect',
-  'wrongAnswer',
-  'otherWrong',
-  'empty',
-  'answered',
-]);
+/** The CSV measures of these activities that are counts of learners (the others are shares and medians). */
+const COUNT_NAMES =
+  'started completed courseLearners learners rightOption wrongOption noAnswer gapCorrect wrongAnswer otherWrong';
+const COUNTS = new Set([...COUNT_NAMES.split(' '), 'empty', 'answered']);
 const WORDS = ['uthenting', ' Uthenting ', 'henting', 'HENTING', '', 'spreidd', 'spredt', 'feil'];
 const learnerPlay = fc.record({
   opened: fc.boolean(),
@@ -37,6 +26,7 @@ const learnerPlay = fc.record({
   q2: fc.array(fc.tuple(fc.constantFrom(...WORDS), fc.constantFrom(...WORDS)), { maxLength: 2 }),
   results: fc.array(fc.integer({ min: 0, max: 5 }), { maxLength: 2 }),
   video: fc.array(fc.constantFrom(IV1, IV2, IV3), { maxLength: 3 }),
+  judged: fc.boolean(), // an open question's answer carries neither points nor a verdict
 });
 type Play = typeof learnerPlay extends fc.Arbitrary<infer T> ? T : never;
 const dataset = fc.record({
@@ -61,7 +51,10 @@ function rowsOf(n: number, play: Play, activity: 'questionSet' | 'video'): Fixtu
   if (play.opened) row('attempted', null);
   if (activity === 'video') {
     play.video.forEach((item, i) =>
-      row('answered', item, { scoreRaw: i % 2, scoreMax: 1, success: i % 2 === 1, response: '0' }),
+      row('answered', item, {
+        ...(play.judged && { scoreRaw: i % 2, scoreMax: 1, success: i % 2 === 1 }),
+        response: '0',
+      }),
     );
   } else {
     play.q1.forEach((option) =>
@@ -73,8 +66,9 @@ function rowsOf(n: number, play: Play, activity: 'questionSet' | 'video'): Fixtu
       }),
     );
     play.q2.forEach(([a, b]) => row('answered', Q2, { scoreRaw: 1, scoreMax: 2, response: `${a}[,]${b}` }));
-    play.results.forEach((raw) => row('completed', null, { scoreRaw: raw, scoreMax: 5 }));
   }
+  // The video's are stored results from while it had a submit screen.
+  play.results.forEach((raw) => row('completed', null, { scoreRaw: raw, scoreMax: 5 }));
   return steps.map((step, i) => ({
     ...step,
     learnerKey: `property-learner-${n}`,
@@ -110,6 +104,32 @@ describe('[INS-006] suppression properties', () => {
         for (const report of reports) {
           expect(insightInvariantViolations(report)).toEqual([]);
           expect(JSON.stringify(report)).not.toContain('property-learner');
+        }
+        for (const { item, firstCorrect, latestCorrect } of reports[1]?.items ?? []) {
+          const judged = learners.filter(
+            (play) => play.judged && play.video.some((id) => id === item),
+          ).length;
+          const shown = [firstCorrect, latestCorrect].some((share) => share && !share.suppressed);
+          if (shown) expect(judged).toBeGreaterThanOrEqual(k);
+        }
+      }),
+    );
+  });
+
+  it('[INS-006] for a random hidden group the report does not tell what anybody did, whatever the activity can send', () => {
+    fc.assert(
+      fc.property(dataset, ({ k, courseLearners, learners }) => {
+        const options = { size: minimumGroupSize(k), courseLearners };
+        // The set can send a final result, the video without a submit screen cannot.
+        for (const [activity, kind] of [
+          [QUESTION_SET, 'questionSet'],
+          [INTERACTIVE_VIDEO, 'video'],
+        ] as const) {
+          // Arrange: at most k − 1 learners; in the second view the same learners have only opened the activity
+          const rows = learners.slice(0, k - 1).flatMap((play, n) => rowsOf(n, play, kind));
+          const opened = rows.map((row) => ({ ...row, verb: 'attempted' as const, subContentId: null }));
+          // Act and assert
+          expect(reportOf(activity, rows, options)).toEqual(reportOf(activity, opened, options));
         }
       }),
     );

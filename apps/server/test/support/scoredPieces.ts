@@ -16,7 +16,8 @@
  * Tests: apps/server/test/h5p/columnResults.browser.int.test.ts,
  *   apps/server/test/h5p/columnResultsResumed.browser.int.test.ts,
  *   apps/server/test/h5p/columnWholePieces.browser.int.test.ts,
- *   apps/server/test/h5p/summaryRestore.browser.int.test.ts, apps/server/e2e/columnScoreToCanvas.e2e.test.ts
+ *   apps/server/test/h5p/summaryRestore.browser.int.test.ts, apps/server/e2e/columnScoreToCanvas.e2e.test.ts,
+ *   apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts
  */
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';

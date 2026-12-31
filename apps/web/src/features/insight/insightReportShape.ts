@@ -7,8 +7,8 @@
  *      answer's shape is a copy: packages/api-contract/src/insightReport.ts holds the same shape
  *      (`InsightReportResponse`), and this file, which mirrors apps/server/src/insight/insightReport.ts field
  *      for field under the same names, is kept until the tab's files import those types instead.
- *      "Not available" (a type that cannot send the data, D-115) is `null`; "suppressed"
- *      (fewer than k learners, INS-006) is a cell `{ suppressed: true }` with no value.
+ *      "Not available" (the activity, as it is set up, cannot send the data, D-115) is `null`;
+ *      "suppressed" (fewer than k learners, INS-006) is a cell `{ suppressed: true }` with no value.
  * Spec: INS-001, INS-002, INS-003, INS-005, INS-006, INS-007, PROD-013
  * Invariants:
  *   - Types only: nothing here reaches the browser bundle, and only `import type` comes from the contract.
@@ -30,7 +30,7 @@ import type {
 export interface ParticipationInsight {
   /** Learners with any stored statement in the view. */
   readonly started: InsightCountCell;
-  /** Learners with a stored root result; null when the type cannot send one (D-115). */
+  /** Learners with a stored root result; null when the activity, as it is set up, cannot send one (D-115). */
   readonly completed: InsightCountCell | null;
   /** Completed over the base below; null when completed is not available. */
   readonly completionRate: InsightRateCell | null;
@@ -40,7 +40,7 @@ export interface ParticipationInsight {
   readonly courseLearners: InsightCountCell | null;
   /** Minutes, one decimal, summed per learner from each page load's first to last stored statement (D-115). */
   readonly medianMinutesOnTask: InsightMedianCell;
-  /** Stored root results per learner who has one; null when the type cannot send one. */
+  /** Stored root results per learner who has one; null when the activity, as it is set up, cannot send one. */
   readonly medianAttempts: InsightMedianCell | null;
 }
 
