@@ -3,15 +3,17 @@
  * sends any statement, whether it can send a root result, and, for an InteractiveVideo, its answerable interactions
  * in playing order.
  *
- * Why: D-115: where a type cannot send a root result, completed, the completion rate and attempts are shown as not
- *      available, never as 0, and ImageHotspots' tab says it sends no learning data. An InteractiveVideo sends a root
- *      result only through a submit screen its author added (Q18). INS-005 shows, per InteractiveVideo interaction,
- *      the share of learners who answered it, so the interactions come from the parameters, also the ones nobody
- *      answered.
+ * Why: where an activity, as it is set up, cannot send a root result, completed, the completion rate and attempts are
+ *      shown as not available, never as 0, and ImageHotspots' tab says it sends no learning data (D-115). INS-005
+ *      shows, per InteractiveVideo interaction, the share of learners who answered it, so the interactions come from
+ *      the parameters, also the ones nobody answered.
  * Spec: INS-001, INS-005
  * Invariants:
- *   - ImageHotspots sends no statement and no root result (probe P1). An InteractiveVideo can send a root result
- *     only when `interactiveVideo.assets.endscreens` lists a submit screen. Every other type can (D-115's table).
+ *   - Whether a root result can come is asked of the rule the Canvas picker asks (../../h5p/scores/noScoreReason.ts):
+ *     none from ImageHotspots, which sends no statement at all, from a video without a submit screen, from a Course
+ *     Presentation that cannot send from its summary slide, or from a Column in which no piece can report a score.
+ *   - A BranchingScenario without scoring is the one difference: Canvas gets no score, but the scenario still sends
+ *     `completed` at its end, with a maximum of 0, so its learners are counted as completed.
  *   - An interaction is listed when its `action` is a question with a `subContentId` (./questionCatalogue.ts
  *     `isQuestion`); its time is `duration.from` in seconds. The summary task (`summary.task`, shown at the end) is
  *     listed last, with no time, when it has at least one statement set.
@@ -19,10 +21,12 @@
  *     `answered` for each question and none for itself (D-151). A set whose questions have no ID is not listed:
  *     the server stores no answer without one, so its row could only ever say that nobody answered.
  *   - The parameters are author data: nothing here throws on a field of the wrong type.
- * Collaborators: ./questionCatalogue.ts, ../../learningDesign/safeEditing/subContentNodes.ts, ../InsightService.ts,
- *   ../aggregate/participation.ts, ../aggregate/videoEngagement.ts.
- * Tests: apps/server/test/insight/questionCatalogue.test.ts
+ * Collaborators: ./questionCatalogue.ts, ../../h5p/scores/noScoreReason.ts,
+ *   ../../learningDesign/safeEditing/subContentNodes.ts, ../InsightService.ts, ../aggregate/participation.ts,
+ *   ../aggregate/videoEngagement.ts.
+ * Tests: apps/server/test/insight/questionCatalogue.test.ts, apps/server/test/insight/videoLearners.test.ts
  */
+import { noScoreReasonOf } from '../../h5p/scores/noScoreReason.js';
 import {
   isSubContentNode,
   libraryKey,
@@ -38,7 +42,7 @@ import { insightText, questionText, singleChoiceQuestions } from './questionShap
 export interface ActivityCapabilities {
   /** False for ImageHotspots, which sends no learning data at all. */
   readonly sendsStatements: boolean;
-  /** False when the type cannot send a root result as configured: completed and attempts are then not available. */
+  /** False when the activity, as it is set up, cannot send a root result: completed and attempts are then not available. */
   readonly sendsRootResult: boolean;
 }
 
@@ -68,12 +72,12 @@ const videoOf = (params: unknown): Record<string, unknown> => objectOf(objectOf(
  * @spec INS-001
  */
 export function activityCapabilities(mainLibrary: string, params: unknown): ActivityCapabilities {
-  if (mainLibrary === 'H5P.ImageHotspots') return { sendsStatements: false, sendsRootResult: false };
-  if (mainLibrary === 'H5P.InteractiveVideo') {
-    const endscreens = listOf(objectOf(videoOf(params).assets).endscreens);
-    return { sendsStatements: true, sendsRootResult: endscreens.length > 0 };
-  }
-  return { sendsStatements: true, sendsRootResult: true };
+  const reason = noScoreReasonOf(mainLibrary, params);
+  return {
+    sendsStatements: reason !== 'noStatements',
+    // WHY: a scenario without scoring sends its `completed` all the same; only the score is missing.
+    sendsRootResult: reason === undefined || reason === 'noScoring',
+  };
 }
 
 /** The interaction of an answerable node, or undefined. */

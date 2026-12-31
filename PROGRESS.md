@@ -41,7 +41,7 @@ what is done, what is verified, and what is blocked.
 | LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
 | CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed; merged as #109) |
-| KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged | 02 `LTI-012`; 01 `H5P-005`, `H5P-009`; 05 `INS-001` | ✅ Done (2026-12-31; D-240; the full gate's half that runs here passed) |
+| KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114) | 02 `LTI-012`; 01 `H5P-004`, `H5P-005`, `H5P-009`; 05 `INS-001`, `INS-006`; 00 `PROD-019` | ✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate's half that runs here passed for each) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -88,10 +88,8 @@ has a plan, tests first, a check and a decision; the owner merges.
     names them; and the Canvas picker's warning for a «Kurspresentasjon» that sends no score. HVL's Panopto address
     had not come (Q39), so Panopto waits.
   - *After pull request 4, proposed for a later step:* the pieces the register marks `untested` (offered, never
-    tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt's rule,
-    which counts every «Kurspresentasjon» as able to send a result
-    (`apps/server/src/insight/content/activityCapabilities.ts`), made to say «not available» for the two kinds the
-    picker now warns about (D-205); Memory Game's counters reported to H5P (a `definition-list` finding, D-204);
+    tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time (Innsikt's rule
+    for a «Kurspresentasjon» that sends no score was changed in step 114, D-241); Memory Game's counters reported to H5P (a `definition-list` finding, D-204);
     Memory Game 1.3.53, newer than the pinned 1.3.51 (the weekly facts list it).
   - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
     plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
@@ -280,10 +278,13 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
-- **Step 114 (planned with step 113, the full gate):** a video without a submit screen must not keep a «Kolonne» from sending its
-  score, and the teacher must be told in the Canvas picker and in «Innsikt» when an activity can send none. It has its own pull
-  request, after step 113's.
-- **Step 113 (D-240, the full gate):** the score of a «Kolonne» is right, also after a break.
+- **Step 114 (D-241, the full gate):** a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the
+  teacher is told when no score can come.
+  - *What stays:* the questions in such a video do not count in the score. A few rare activities still send no score without a
+    notice: a «Kolonne» whose only task is a video with nothing but «Sett med eittvalsspørsmål», for one. D-241 lists them.
+  - *A candidate for the owner:* the newer InteractiveVideo, 1.28.38, as a step of its own. It makes a video with a «Sett med
+    eittvalsspørsmål» count, and it changes when some scores are sent.
+- **Step 113 (D-240; merged as #110, the full gate):** the score of a «Kolonne» is right, also after a break.
   - *What stays:* state saved before the scripts is not helped; after a corrected answer key, a «Kolonne» that holds a finished
     summary, or a set with every answer right (or with its retry turned off), sends no score; and a set left between an answer
     and the next question can count that answer twice, which can make a score too high when the total stays within the
@@ -291,10 +292,8 @@ has a plan, tests first, a check and a decision; the owner merges.
   - *Drafts for H5P* about the three faults are in `docs/upstream/`; the owner decides whether to send them.
 - **Step 112 (D-239; merged as #109, the full gate):** newer releases of H5P libraries, three held back with their reasons, and repairs in the
   tools that follow H5P's releases.
-  - *Seen in the step, a small candidate for the owner:* a «Kolonne» with a scored task and a video without a submit screen
-    whose question is a «Fleirval» sends no score to Canvas. The notice in the Canvas picker and «Innsikt» would say so. The
-    newer InteractiveVideo could then be taken, without waiting for H5P's repair, once such a «Kolonne» has been played with
-    it. Step 114 repairs the score and adds the notice; the newer InteractiveVideo stays a candidate.
+  - *Seen in the step:* a «Kolonne» with a scored task and a video without a submit screen sent no score to Canvas. Step 114 repaired
+    it.
   - *Drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
 - **Step 111 (D-238; merged as #108, the full gate):** a content type whose installation was cut off stops only the activities that need it,
   and «&» in a title is shown right.
@@ -1414,7 +1413,7 @@ under the step that does it):
 | Q35 | HVL's profile (profil@hvl.no): may the large page headings be set in Georgia, as step 65 does (D-183, a deviation from D-018)? May the dark mode use the derived shades of D-176, the light rose `#F5B5C0` for wrong answers among them? May Sjøgrønn, Blågrå lys and Oransje decorate the Mørk blå 2 welcome band? Does HVL hold web licences for NB Akademie Std and Lyon Text (D-018)? The owner sends the questions; a no to Georgia is one token back to Arial | HVL (profil), ALU | Nothing; the pilot's look |
 | Q36 | The software factory (D-185, `docs/ops/software-factory.md`): a short risk review with HVL IT of the threats and answers in its §4; who at HVL receives the weekly report; the dates of the operations calendar (runbook §4.1: certificates, the Feide client secret, the Canvas key) once HVL deploys; and, when a second person maintains the code, one approving review and review from code owners in `main`'s ruleset | HVL IT, owner | Nothing; the factory's weekly run |
 | Q37 | HVL's network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace's editor (`*.github.dev`) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow `github.dev`, `*.github.dev` and `*.app.github.dev`, or say which network staff and the bachelor students should use for the preview (`.devcontainer/README.md`) | HVL IT | Nothing in the code; trying the preview from HVL's network |
-| Q38 | One word for one thing in the H5P texts (`content/h5p-tekstar`, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field's «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row's column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set's text editor should be translated (its `:tip` and `:feedback` marks must stay) | ALU and HVL's language advisers, with Q2 and Q17 | Nothing in the code; the drafts stay drafts until they are read |
+| Q38 | One word for one thing in the H5P texts (`content/h5p-tekstar`, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; a video's submit screen, which the nn editor calls «innsendingsbilete» and the learner's label «Innsendingsside», and the nb editor «svarskjerm», «svarside» and «innsendingsside», with «innsendingsbildet» in HVL's own draft; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field's «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row's column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set's text editor should be translated (its `:tip` and `:feedback` marks must stay) | ALU and HVL's language advisers, with Q2 and Q17 | Nothing in the code; the drafts stay drafts until they are read |
 | Q39 | HVL's Panopto address (for example `hvl.cloud.panopto.eu`; the owner, 2026-12-02: HVL uses Panopto, and YouTube may not be used in teaching). Until it is set on the server (`EXTERNAL_MEDIA_ORIGINS`, and `CAPTIONED_MEDIA_ORIGINS` if every video there is captioned), no Panopto video plays, and the publish check names each one (`V-VID-SOURCE`, D-196). Also needed: one real Panopto link to try an Interactive Video with, and whether a Panopto video can be shared so that it plays without the student signing in to Panopto inside the frame | The owner, HVL IT | Panopto in Interactive Video |
 | Q40 | The names of the menus in HVL's Canvas for the help page's click-by-click steps (step 78): two screenshots are enough, of «add an item to a module» with the external tool, and of an assignment with «external tool» as its submission type. Until then the help page describes the path in general words | The owner | Nothing in the code; the help page's wording |
 
@@ -11599,3 +11598,88 @@ Append one entry per session: date, session, what was done, gate output, and any
     task has been checked. The learner's answers were saved and restored as before. The failure was seen here too; the test now
     names the field, and passes as written, with every answer 1.5 s late, and with four busy processes beside it. No code that
     runs was changed.
+- **2026-12-31 · Step 114 (D-241; LTI-012, INS-001, INS-006, PROD-019, H5P-004): a video without a submit screen no longer keeps a
+  «Kolonne» from sending its score, and the teacher is told when no score can come.**
+  - **GitHub's result for step 113's pull request:** on `2596588` all required checks passed: «Session gate» in CI run
+    53016777540, the image build and app-stack smoke test in Docker run 53016777568, and CodeQL. The first push (`2e6af44`) had one red
+    test, which step 113's entry describes. On the second, the end-to-end part failed first in one of 54 tests
+    (`pickerHelpLink.e2e.test.ts`, the picker in the mock Canvas's frame) and passed when it was run again, once. The failure fits the
+    fault of the browser driver that D-224 describes. With the driver's answer 60 ms late, in memory only, the test failed at the
+    same line with the same message 3 of 3 times, and with the driver's fault repaired too it passed 3 of 3. That this
+    caused GitHub's failure is inferred. The test does not hold its launch as three other files do
+    (`e2e/support/launchHop.ts`); that stays a candidate. The pull request was merged on 2026-12-31.
+  - **The fault.** An Interactive Video sends its points only from its submit screen («Innsendingsbilete»). When the author has removed that
+    screen, or has saved before opening the tab with the questions, the video has none. H5P still counts it as a task, so a
+    «Kolonne» that holds it waited for a report that could not come, and sent no score for its other tasks either. Nobody was told.
+  - **What changed.**
+    - *The score comes.* When a «Kolonne» is handed to the player, the server leaves out the empty list of submit screens of each video
+      that stands directly in it. H5P then does not wait for the video. The stored activity is not changed, so an activity already
+      placed in Canvas is helped too. A book and a presentation keep the list, because such a video counts in their score.
+    - *The teacher is told.* The Canvas picker shows a notice for a «Kolonne» in which nothing can send a score, and «Innsikt» shows «not
+      available» where it showed 0 %. One shared rule answers both.
+    - *«Alt var rett denne gongen.»* shows in a «Kolonne» only when the score that was sent covers every piece that has points.
+    - *Small groups, an addition to the plan:* the reviews saw that «Innsikt» let a reader tell, in a group too small to show, whether somebody
+      had finished an activity that sends no score, or answered an open question in a video. Both were there before this step, and the
+      new rule would have spread the first to more activities. Now such a group's report is the same whatever its learners did.
+    - *The words.* The help page says how a video in a «Kolonne» counts, and the texts use the editor's name of the submit screen.
+  - **Tests first.** The key lines were taken away one at a time after the tests were written, and each time a test failed: without the
+    render rule, the «Kolonne» sends nothing, and Canvas gets no score where 100 is right. With the empty list taken out
+    everywhere, the book and the presentation lose their scores, which is why only a «Kolonne» gets the repair. The tests of what
+    the reviews found were written first and failed: the small groups (two), the sentence in «Innsikt» and the picker's text.
+  - **Reviews.** The studies of step 113 covered this step too. After the build, an independent checker read the change, and a helper corrected what was found.
+    After the two steps were laid together, a new end-to-end test followed the score to the mock Canvas, and three fresh readers
+    (the code; security and privacy; the papers as a first-time reader) and one who tried to refute them went through the
+    whole change: 16 points, 15 confirmed, all corrected. Two more fresh readers then read the corrections, and one more the last of them: 22 points, all small in
+    effect, and all corrected.
+    - *The two about small groups* are described above.
+    - *In the texts:* the sentence «cannot be shown» stood below numbers that were shown; the picker's notice named only the video, and
+      now also the presentation's «Skjul samandrag»; the lists of known cases missed a video whose only task is its closing Summary, which was then
+      played; and sentences in the papers and the help page that were unclear or said more than is so.
+    - *In the tests:* the random test of small groups now also gives a video results stored from earlier, and counts the learners behind each share right that is shown for a video's question. It was
+      shown to fail without each of the three rules it holds.
+  - **The browser tests' three runs.** `videoWithoutSubmitScreen.browser.int.test.ts`, 7 tests, and the end-to-end file `columnScoreToCanvas`, now 3 tests,
+    passed as written, with every answer 1.5 s late, and with four busy processes beside them.
+  - **Documents.** D-241; amendments under LTI-012 (spec 02), H5P-004 (spec 01), INS-001 and INS-006 (spec 05) and PROD-019 (spec 00); the
+    Evaluator Guide's list of known gaps; the glossary; the README of the theme and of the server; the draft for H5P about the
+    video; the reasons of the held InteractiveVideo; the hand-off index and the page on taking a new Lumi version.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       418 files passed; 3910 tests passed
+  $ npx vitest run --project server <test/h5p, http, insight, lti, xapi, web, i18n, learningDesign, validation and privacy>
+                                                       679 of 680 files passed; 27407 of 27408 tests passed (see below)
+  $ npx vitest run --root apps/server --config vitest.e2e.config.ts <columnScoreToCanvas, insightInCanvas, deepLinking>
+                                                       3 files passed; 6 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  32 files passed; 728 tests passed (see below)
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+  - The server test that failed is `taggedPdf.browser.test.ts`, «as a normal user». It cannot pass in the copy of the repository this
+    step was checked in, because a normal user may not read that folder; in the ordinary
+    folder all ten tests of that file pass.
+  - The accessibility suite ran twice. The first time one test (`language.a11y.test.ts`) found the same activity twice in the
+    bank: a run stopped halfway had left its activities in this container's test database. With them removed, the file and
+    then the whole suite passed.
+  - After these runs three points of wording were corrected and the random test of small groups was widened to the
+    latest answer; it was run again, also with its rule taken away, when it failed as it should.

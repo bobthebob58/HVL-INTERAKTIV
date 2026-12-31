@@ -2,14 +2,15 @@
  * Unit tests for which activities can never send Canvas a score (D-115's table): ImageHotspots, InteractiveVideo
  * without a submit screen and BranchingScenario without scoring, and (D-205) a Course Presentation with its summary
  * hidden and no text field to export, or in active-surface mode; read from the real patterns' skeletons and from
- * hand-made params. Every other pattern can send one.
+ * hand-made params. Every other pattern can send one. What a Kolonne (Column) needs is in
+ * apps/server/test/h5p/scores/columnScore.test.ts.
  *
  * Spec: LTI-012, LTI-013
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { noScoreReasonOf } from '../../../src/lti/deepLinking/noScoreActivities.js';
+import { noScoreReasonOf } from '../../../src/h5p/scores/noScoreReason.js';
 
 const PATTERNS = fileURLToPath(new URL('../../../../../content/laeringsdesign/patterns/', import.meta.url));
 
@@ -103,9 +104,9 @@ describe('[LTI-012] activities that send Canvas no score (D-115)', () => {
     expect(noScoreReasonOf(CP, { override: 'not an object' })).toBeUndefined();
   });
 
-  it('[LTI-012] an ImageHotspots never sends one, whatever its params; other types are never flagged', () => {
+  it('[LTI-012] an ImageHotspots never sends one, whatever its params; a type outside the rule is never flagged', () => {
     expect(noScoreReasonOf('H5P.ImageHotspots', scenario('static-end-score'))).toBe('noStatements');
     expect(noScoreReasonOf('H5P.MultiChoice', video([]))).toBeUndefined();
-    expect(noScoreReasonOf('H5P.Column', {})).toBeUndefined();
+    expect(noScoreReasonOf('H5P.InteractiveBook', {})).toBeUndefined();
   });
 });

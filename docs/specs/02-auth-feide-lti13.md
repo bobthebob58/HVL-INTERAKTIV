@@ -538,6 +538,24 @@ a new client-credentials token itself, or is marked failed for the author to ret
   Verify: `apps/server/test/h5p/columnResults.browser.int.test.ts`,
   `apps/server/test/h5p/columnResultsResumed.browser.int.test.ts` and `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`,
   which follows both faults to the mock Canvas's gradebook.
+- **Amended (D-241):** a «Kolonne» (`H5P.Column`) can send a score only when at least one piece in it can report one,
+  and the picker says so for `assignment_selection` when none can. The opposite does not hold: D-241 lists the known
+  cases that send none and get no notice. The types that count are those the installed Column library counts, and a
+  test holds the list to its file. An InteractiveVideo in it counts only when its list of submit screens holds one; a
+  CoursePresentation only when it can send its own score (as amended by D-205) and `hideSummarySlide` is off. A video
+  without a submit screen would still make the Column wait for a score that cannot come, because H5P asks whether the
+  list exists and not whether it holds anything, so the player page of a Column leaves the empty list out (`H5P-004`
+  as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
+  such a video's points are in their score. When a video with a submit screen counts as a task, the Column sends its
+  score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
+  only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+  Column does not wait for it. One rule, in
+  `apps/server/src/h5p/scores/`, serves the picker and Insight (`INS-001`). For a Column the database returns only
+  each piece's library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
+  little. Tests:
+  `apps/server/test/h5p/scores/columnScore.test.ts`, `apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts`,
+  `apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts` and
+  `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`, which follows the score to the mock Canvas's gradebook.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore

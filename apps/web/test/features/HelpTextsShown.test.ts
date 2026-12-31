@@ -88,17 +88,29 @@ const SAYS_NOT = [
     /without tasks.* no points/,
   ],
   [
-    'canvasAssignmentNote',
+    'canvasAssignmentWhen',
     /bok sender poeng først når/,
     /bok sender poeng først når/,
     /Book sends points only when/,
   ],
-  ['canvasAssignmentNote', /og som regel ingen om/, /og som regel ingen hvis/, /and as a rule none if/],
+  ['canvasAssignmentWhen', /og som regel ingen om/, /og som regel ingen hvis/, /and as a rule none if/],
   [
-    'canvasAssignmentNote',
+    'canvasAssignmentWhen',
     /aktiv flate sender han aldri poeng/,
     /aktiv flate sender den aldri poeng/,
     /active surface mode it never sends points/,
+  ],
+  [
+    'canvasAssignmentWhen',
+    /i ei Kolonne tel med berre når.*innsendingsbilete.*først når studenten har valt «Send inn svar»/,
+    /i en Kolonne teller med bare når.*svarskjerm.*først når studenten har valgt «Send inn svar»/,
+    /in a Column counts only when.*submit screen.*only when the student has chosen “Submit Answers”/,
+  ],
+  [
+    'canvasAssignmentWhen',
+    /Utan innsendingsbilete kjem poenga frå dei andre/,
+    /Uten svarskjerm kommer poengene fra de andre/,
+    /Without a submit screen, the points come from the other/,
   ],
 ] as const;
 

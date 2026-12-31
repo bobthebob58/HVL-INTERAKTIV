@@ -58,6 +58,16 @@ number of attempts.
   drops it. When all its tasks answer again as they open (a Multiple Choice with automatic checking, off by default),
   alone or beside such presentations, each opening counts as a new attempt. Verify adds
   `apps/server/test/xapi/xapiReplayRule.test.ts` and `apps/server/test/h5p/columnResults.browser.int.test.ts`.
+- **Amended (D-241):** whether a root result can come is read from how the activity is set up, by the same rule as the
+  Canvas picker (`LTI-012`). Completed, the completion rate and attempts are therefore not available also for a Column
+  in which no piece can report a score, and for a CoursePresentation in active-surface mode, or with its summary slide
+  hidden and no text field to export; the tab's sentence speaks of how the activity is set up, not of its type.
+  Results already stored are still shown when the group is large enough, and the sentence stays away then; in a hidden
+  group (`INS-006`) the numbers are not available, whether or not a result is stored. A BranchingScenario without
+  scoring still sends its root `completed`, so its numbers show. Tests:
+  `apps/server/test/insight/questionCatalogue.test.ts`, `apps/server/test/insight/videoLearners.test.ts`,
+  `apps/server/test/insight/insightSuppression.property.test.ts`,
+  `apps/web/test/features/insight/ParticipationNote.test.tsx`.
 
 #### INS-002 · MUST · S6 · Item difficulty
 For each question (sub-content) the view shows: % correct on the first attempt, % correct on the
@@ -135,6 +145,10 @@ too. The insight API has **no endpoint** that returns per-learner rows.
   HVL learners in the portal and launches with the `Learner` role in Canvas are recorded, and a version that is no
   longer current takes no new learner. Learners who cooperate with the reader of insight remain learners; the DPIA
   input records that (R41).
+- **Amended (D-241):** in a hidden group the report is the same whatever the learners did. «Not available» stands there only
+  where the activity's setup gives it, never because of what somebody did or did not do: completed, the completion rate and
+  attempts follow the setup alone, and the share right of a question is suppressed also when its answers cannot be judged,
+  such as an open question's. The property test compares each hidden group with one that has only opened the activity.
 
 #### INS-007 · MUST · S6 · Who can see insight
 Owners and co-authors of an activity can see its insight. In LTI mode, authors of the launch context

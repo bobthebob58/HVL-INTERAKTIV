@@ -12636,3 +12636,87 @@ loading of one spec per session are kept.
   types `columnResults`, `columnWholePieces`, `columnResultsResumed` and `summaryRestore` (`.browser.int.test.ts`, in the same folder);
   followed to the mock Canvas's gradebook `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`; the replay of a Column of
   presentations `apps/server/test/xapi/xapiReplayRule.test.ts`; the privacy page `apps/web/test/support/privacyPins.ts`.
+
+### D-241 · Step 114: a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the teacher is told when no score can come (LTI-012, INS-001, INS-006, PROD-019, H5P-004; amends D-115, D-205 and D-239)
+- **Context:** an Interactive Video sends a score only from a submit screen («Innsendingsbilete»). H5P's editor adds
+  one when a new video has loaded. The list of submit screens is empty when the author has removed it, or has saved
+  before opening the tab with the interactions. When such a video holds a question of an ordinary type, such as a
+  Multiple Choice, it still counts as a task in a «Kolonne» (Column), because the video's code asks whether the list
+  exists and not whether it holds anything. The Column then waits for a report that cannot come, and sends no score
+  for its other tasks either. Nobody was told: the notice in the Canvas picker (D-115) and «Innsikt» did not look
+  inside a Column.
+- **Decision — the player gets no empty list.** When the server hands an activity whose main type is H5P.Column to the
+  player, it leaves out an empty list of submit screens in a video that stands directly in it. The video is then no
+  task, as H5P's own comment in the code intends, and the Column sends the score of the other tasks. The stored
+  activity is not changed, so activities already placed in Canvas are helped, and a downloaded package is what the
+  author saved.
+- **Decision — only a Column.** In an Interactive Book and a Course Presentation a video without a submit screen
+  counts today, and its points are in their score. Without the list it would no longer count, and a book whose only
+  task is such a video would lose its score. A test holds both.
+- **Decision — one rule says when no score can come,** in `apps/server/src/h5p/scores/`, used by the Canvas picker and
+  by «Innsikt». A Column sends none when no piece in it can report a score. A video can only when it has a submit
+  screen. A Course Presentation in a Column can only when «Skjul samandrag» (Hide summary slide) and active-surface
+  mode are both off; a text field to export does not help there, as it does for a presentation that stands alone
+  (D-205). «Innsikt» then shows «not available» instead of 0 %, also for the Course Presentations of D-205, and its
+  sentence no longer blames the type of the activity. A Branching Scenario without scoring is the one difference:
+  Canvas gets no score, but the scenario still reports that it was completed, so «Innsikt» shows those numbers.
+  Results already stored are still shown when the group is large enough, and the sentence stays away then.
+- **Decision — a hidden group stays hidden.** «Innsikt» shows «< 5» for a group below the minimum size. In two places
+  the choice between «< 5» and «not available» told what somebody in such a group had done. For an activity that can
+  send no score, «not available» meant that nobody had finished. For a question whose answers cannot be judged, such
+  as an open question in a video, it meant that somebody had answered. Now the way the activity is set up decides
+  alone, and the share right is always «< 5» (INS-006). A random test compares each hidden group with one that has
+  only opened the activity: the two reports are the same.
+- **Decision — «Alt var rett denne gongen.» only when it is so.** In a Column the line appears only when the score
+  that was sent covers every piece that has points. While a video's points are left out of the score, the line does
+  not show, not even when the video was answered right, because the sent score does not say so.
+- **Decision — the words.** The help page says how a video in a «Kolonne» counts. Without a submit screen the points
+  come from the other tasks. With one, the «Kolonne» waits until the student has chosen «Send inn svar» (Submit
+  Answers) in the video, unless H5P does not count the video as a task (see the known cases below). The help page's
+  note is two texts now, one on what gives points and one on when they come. The texts use the editor's own name of
+  the submit screen.
+- **Rejected:**
+  - *Only a notice.* Activities already placed in Canvas would go on sending nothing.
+  - *Counting the video's questions anyway.* That is a score H5P never sent (D-115).
+  - *Adding a submit screen for the author.* It changes the learner's page, and a learner who does not press it still
+    gets no score.
+  - *A hint in the editor's quality check.* It would reach every author, also those who want no score, and a submit
+    screen is a choice.
+- **Consequences:**
+  - The questions in such a video are not in the score: a learner can get 100 with each of them wrong. «Innsikt» still
+    shows the answers per question.
+  - By the code, not by a test of its own: a learner who had answered the other tasks before the change gets the score
+    after one press of «Sjekk» (Check), when the finished tasks were saved with their points (D-240) or there is only
+    one other task. With older saved answers each task must be checked once more. A finished Summary, or a finished
+    set with every answer right, has no button for it, so no score comes when no other task can be checked, or when
+    such a piece was finished before D-240.
+  - *Known cases without a score and without a notice:*
+    - a Column that holds, beside other tasks, a Course Presentation in active-surface mode that has a task and where
+      «Skjul samandrag» is off;
+    - a presentation without a task, alone or as the only possible task in a Column;
+    - a video with a submit screen but no question, alone or as the only possible task in a Column;
+    - a Column whose only task is a video whose only scored questions are Single Choice Sets, or whose only task is
+      its closing Summary, also with a submit screen. InteractiveVideo 1.28.37 does not count the first as a task, and
+      adds the closing Summary after the Column has asked. Beside other tasks the points of such a video are left out.
+      The case with the Summary was played with a submit screen: alone, the Column sent nothing after «Send inn svar»;
+      beside a Multiple Choice it sent 1 of 1 when that was checked, and the Summary's point stayed out;
+    - a book without tasks or with its summary page switched off.
+  - The change the draft for H5P suggests (`docs/upstream/h5p-interactive-video-task-without-submit-screen.md`) would
+    take the score from a book or a presentation whose only task is such a video. Whoever takes an InteractiveVideo
+    with it reads this first.
+  - InteractiveVideo 1.28.38 stays held (D-239). `takeWhen` in `tools/h5p-libraries/held-libraries.json` says what
+    must be played first: it makes videos with a Single Choice Set count, and then a Column waits for «Send inn svar»
+    where it does not today.
+- **Test:** in `apps/server/test/`: `h5p/semantics/emptySubmitScreens.test.ts` and `emptySubmitScreens.int.test.ts`
+  (which activity loses the list, and that the stored one keeps it),
+  `h5p/videoWithoutSubmitScreen.browser.int.test.ts` (real plays of a «Kolonne» whose video has no submit screen, and
+  of one whose video has one; of a book and a presentation whose only task is a video without one, and of a «Kolonne»
+  that holds such a presentation; and of a «Kolonne» with a set left half done and finished after a break),
+  `../e2e/columnScoreToCanvas.e2e.test.ts` (the score followed to the mock Canvas's gradebook),
+  `h5p/scores/columnScore.test.ts`, `lti/deepLinking/noScoreActivities.test.ts`, `noScoreNotice.int.test.ts` and
+  `noScoreColumns.int.test.ts`, `lti/pages/deepLinkPickerNoScore.test.ts` and `submitScreenName.test.ts` (the notice,
+  and the editor's names of the submit screen and of «Skjul samandrag»), `insight/questionCatalogue.test.ts` and
+  `videoLearners.test.ts`, `insight/insightSuppression.property.test.ts` (the hidden groups);
+  `packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts` (the line «Alt var rett denne gongen.»); and in
+  `apps/web/test/features/`: `HelpSections.test.tsx`, `HelpTextsShown.test.ts`, `insight/InsightPanel.test.tsx` and
+  `insight/ParticipationNote.test.tsx` (the sentence stays away beside stored results that are shown).

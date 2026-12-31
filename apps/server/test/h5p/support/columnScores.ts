@@ -10,7 +10,8 @@
  *     longer timers are not waited for (a Summary has its score read aloud after 3 s).
  * Collaborators: ./xapiCapture.ts, ./xapiLearnerQuestions.ts, ./xapiStatementShape.ts.
  * Tests: ../columnResults.browser.int.test.ts, ../columnResultsResumed.browser.int.test.ts,
- *   ../columnWholePieces.browser.int.test.ts, ../summaryRestore.browser.int.test.ts
+ *   ../columnWholePieces.browser.int.test.ts, ../summaryRestore.browser.int.test.ts,
+ *   ../videoWithoutSubmitScreen.browser.int.test.ts
  */
 import type { RealTypesServer } from '../../support/realTypesPlayer.js';
 import type { XapiPlay } from './xapiCapture.js';

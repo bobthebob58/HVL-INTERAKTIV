@@ -331,7 +331,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a></td><td>✅ Done (2026-12-31; D-240; the full gate&#39;s half that runs here passed)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -1043,7 +1043,13 @@ score or grade (`prod-011`).
   break, it names only the tasks answered since the page was opened again and not quite right then; a task that was
   wrong before the break is not named. when none of the later answers was wrong but the score is not full, no list is
   shown, so it never says that all was right when it was not. verify adds a browser test of such a kolonne
-  (`apps/server/test/h5p/columnresultsresumed.browser.int.test.ts`).">
+  (`apps/server/test/h5p/columnresultsresumed.browser.int.test.ts`).
+- **amended (d-241):** in a kolonne the line «alt var rett denne gongen.» shows only when the score the kolonne sent
+  covers every piece that has points: when the kolonne's own maximum is above the maximum it sent, a piece was left
+  out (a video without a submit screen, for one), and nothing says whether that piece was answered or right. when its
+  maximum cannot be read, the sent score decides alone. verify adds a script test
+  (`packages/hvl-h5p-theme/test/taskreviewleftout.test.ts`) and a browser test of a real kolonne with such a video, left
+  unanswered and answered wrong (`apps/server/test/h5p/videowithoutsubmitscreen.browser.int.test.ts`).">
 <summary><span class="req-id">PROD-019</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">«Ting å sjå på att» after an activity</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
 short list under the activity names the tasks whose latest answer was not quite right, under the heading «Ting å sjå
@@ -1074,6 +1080,12 @@ break, it names only the tasks answered since the page was opened again and not 
 wrong before the break is not named. When none of the later answers was wrong but the score is not full, no list is
 shown, so it never says that all was right when it was not. Verify adds a browser test of such a Kolonne
 (<code>apps/server/test/h5p/columnResultsResumed.browser.int.test.ts</code>).</li>
+<li><strong>Amended (D-241):</strong> in a Kolonne the line «Alt var rett denne gongen.» shows only when the score the Kolonne sent
+covers every piece that has points: when the Kolonne&#39;s own maximum is above the maximum it sent, a piece was left
+out (a video without a submit screen, for one), and nothing says whether that piece was answered or right. When its
+maximum cannot be read, the sent score decides alone. Verify adds a script test
+(<code>packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts</code>) and a browser test of a real Kolonne with such a video, left
+unanswered and answered wrong (<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-019">00 Product and pedagogy, PROD-019</a> · Product</p></div>
 </details>
@@ -1608,7 +1620,12 @@ lock ensures only one node runs it.
   `apps/server/test/h5p/storage/unfinishedlibraryfolder.test.ts`, `apps/server/test/http/unfinishedlibrary.int.test.ts`,
   `apps/server/test/http/unfinishedlibraryofbook.int.test.ts` (the real «interaktiv bok», interactive book),
   `apps/server/test/lti/http/ltilibrarymissingpage.test.ts`,
-  `apps/server/test/h5p/unfinishedlibraryeditor.browser.int.test.ts`.">
+  `apps/server/test/h5p/unfinishedlibraryeditor.browser.int.test.ts`.
+- **amended (d-241):** the parameters are stored as the author saved them, also where the player page gets them changed.
+  for an activity whose main type is `h5p.column`, the page leaves out the empty list of submit screens of each
+  interactive video that stands directly in it (`semantics/emptysubmitscreens.ts`; the reason is in `lti-012`). the
+  stored row and a downloaded package keep the list. test:
+  `apps/server/test/h5p/semantics/emptysubmitscreens.int.test.ts`.">
 <summary><span class="req-id">H5P-004</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 1">S1</span> <span class="req-title">Production storage adapters</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><div class="table-wrap" role="region" aria-label="Table 1, H5P-004 Production storage adapters" tabindex="0"><table><thead><tr>
 <th scope="col">Interface</th><th scope="col">Implementation</th><th scope="col">Backing store</th></tr>
@@ -1702,6 +1719,11 @@ Tests: <code>apps/server/test/h5p/libraries/neededLibraries.test.ts</code>,
 <code>apps/server/test/http/unfinishedLibraryOfBook.int.test.ts</code> (the real «Interaktiv bok», Interactive Book),
 <code>apps/server/test/lti/http/ltiLibraryMissingPage.test.ts</code>,
 <code>apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-241):</strong> the parameters are stored as the author saved them, also where the player page gets them changed.
+For an activity whose main type is <code>H5P.Column</code>, the page leaves out the empty list of submit screens of each
+Interactive Video that stands directly in it (<code>semantics/emptySubmitScreens.ts</code>; the reason is in <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>). The
+stored row and a downloaded package keep the list. Test:
+<code>apps/server/test/h5p/semantics/emptySubmitScreens.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-004">01 H5P engine and security, H5P-004</a> · H5P engine</p></div>
 </details>
@@ -3162,7 +3184,25 @@ a new client-credentials token itself, or is marked failed for the author to ret
     sees only the column's sum, so it stops neither.
   verify: `apps/server/test/h5p/columnresults.browser.int.test.ts`,
   `apps/server/test/h5p/columnresultsresumed.browser.int.test.ts` and `apps/server/e2e/columnscoretocanvas.e2e.test.ts`,
-  which follows both faults to the mock canvas's gradebook.">
+  which follows both faults to the mock canvas's gradebook.
+- **amended (d-241):** a «kolonne» (`h5p.column`) can send a score only when at least one piece in it can report one,
+  and the picker says so for `assignment_selection` when none can. the opposite does not hold: d-241 lists the known
+  cases that send none and get no notice. the types that count are those the installed column library counts, and a
+  test holds the list to its file. an interactivevideo in it counts only when its list of submit screens holds one; a
+  coursepresentation only when it can send its own score (as amended by d-205) and `hidesummaryslide` is off. a video
+  without a submit screen would still make the column wait for a score that cannot come, because h5p asks whether the
+  list exists and not whether it holds anything, so the player page of a column leaves the empty list out (`h5p-004`
+  as amended) and the column sends the score of its other tasks. in a book and a presentation the list stays, since
+  such a video's points are in their score. when a video with a submit screen counts as a task, the column sends its
+  score only after the learner has chosen «send inn svar» (submit answers) there; the help page says so. a video whose
+  only scored questions are single choice sets, or whose only task is its closing summary, does not count, and the
+  column does not wait for it. one rule, in
+  `apps/server/src/h5p/scores/`, serves the picker and insight (`ins-001`). for a column the database returns only
+  each piece's library name and the settings that decide, and equal pieces only once, so a long column costs the picker
+  little. tests:
+  `apps/server/test/h5p/scores/columnscore.test.ts`, `apps/server/test/lti/deeplinking/noscorecolumns.int.test.ts`,
+  `apps/server/test/h5p/videowithoutsubmitscreen.browser.int.test.ts` and
+  `apps/server/e2e/columnscoretocanvas.e2e.test.ts`, which follows the score to the mock canvas's gradebook.">
 <summary><span class="req-id">LTI-012</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Publish scores to the Canvas gradebook (AGS)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a statement concerns the <strong>root</strong> content (no <code>subContentId</code>), has the verb <code>completed</code> or
 <code>answered</code>, and carries <code>result.score</code>, the server applies the activity&#39;s attempt policy:</p>
@@ -3266,6 +3306,24 @@ Verify: <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>,
 which follows both faults to the mock Canvas&#39;s gradebook.</li>
 </ul>
 </li>
+<li><strong>Amended (D-241):</strong> a «Kolonne» (<code>H5P.Column</code>) can send a score only when at least one piece in it can report one,
+and the picker says so for <code>assignment_selection</code> when none can. The opposite does not hold: D-241 lists the known
+cases that send none and get no notice. The types that count are those the installed Column library counts, and a
+test holds the list to its file. An InteractiveVideo in it counts only when its list of submit screens holds one; a
+CoursePresentation only when it can send its own score (as amended by D-205) and <code>hideSummarySlide</code> is off. A video
+without a submit screen would still make the Column wait for a score that cannot come, because H5P asks whether the
+list exists and not whether it holds anything, so the player page of a Column leaves the empty list out (<a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>
+as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
+such a video&#39;s points are in their score. When a video with a submit screen counts as a task, the Column sends its
+score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
+only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+Column does not wait for it. One rule, in
+<code>apps/server/src/h5p/scores/</code>, serves the picker and Insight (<a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>). For a Column the database returns only
+each piece&#39;s library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
+little. Tests:
+<code>apps/server/test/h5p/scores/columnScore.test.ts</code>, <code>apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts</code>,
+<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
+<code>apps/server/e2e/columnScoreToCanvas.e2e.test.ts</code>, which follows the score to the mock Canvas&#39;s gradebook.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-012">02 Feide, LTI and grades, LTI-012</a> · Canvas LTI and grades</p></div>
 </details>
@@ -4095,7 +4153,17 @@ number of attempts.
   presentations left on their summary slides sends its score again each time it is opened, and the replay rule (d-115)
   drops it. when all its tasks answer again as they open (a multiple choice with automatic checking, off by default),
   alone or beside such presentations, each opening counts as a new attempt. verify adds
-  `apps/server/test/xapi/xapireplayrule.test.ts` and `apps/server/test/h5p/columnresults.browser.int.test.ts`.">
+  `apps/server/test/xapi/xapireplayrule.test.ts` and `apps/server/test/h5p/columnresults.browser.int.test.ts`.
+- **amended (d-241):** whether a root result can come is read from how the activity is set up, by the same rule as the
+  canvas picker (`lti-012`). completed, the completion rate and attempts are therefore not available also for a column
+  in which no piece can report a score, and for a coursepresentation in active-surface mode, or with its summary slide
+  hidden and no text field to export; the tab's sentence speaks of how the activity is set up, not of its type.
+  results already stored are still shown when the group is large enough, and the sentence stays away then; in a hidden
+  group (`ins-006`) the numbers are not available, whether or not a result is stored. a branchingscenario without
+  scoring still sends its root `completed`, so its numbers show. tests:
+  `apps/server/test/insight/questioncatalogue.test.ts`, `apps/server/test/insight/videolearners.test.ts`,
+  `apps/server/test/insight/insightsuppression.property.test.ts`,
+  `apps/web/test/features/insight/participationnote.test.tsx`.">
 <summary><span class="req-id">INS-001</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Participation overview</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Shows: learners who <strong>started</strong>, learners who <strong>completed</strong>, completion rate (denominator from NRPS
 when available, <a class="req-ref" href="#r-LTI-008"><code>LTI-008</code></a>, otherwise &quot;of those who started&quot;), median time on task, and median
@@ -4120,6 +4188,16 @@ presentations left on their summary slides sends its score again each time it is
 drops it. When all its tasks answer again as they open (a Multiple Choice with automatic checking, off by default),
 alone or beside such presentations, each opening counts as a new attempt. Verify adds
 <code>apps/server/test/xapi/xapiReplayRule.test.ts</code> and <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-241):</strong> whether a root result can come is read from how the activity is set up, by the same rule as the
+Canvas picker (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>). Completed, the completion rate and attempts are therefore not available also for a Column
+in which no piece can report a score, and for a CoursePresentation in active-surface mode, or with its summary slide
+hidden and no text field to export; the tab&#39;s sentence speaks of how the activity is set up, not of its type.
+Results already stored are still shown when the group is large enough, and the sentence stays away then; in a hidden
+group (<a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>) the numbers are not available, whether or not a result is stored. A BranchingScenario without
+scoring still sends its root <code>completed</code>, so its numbers show. Tests:
+<code>apps/server/test/insight/questionCatalogue.test.ts</code>, <code>apps/server/test/insight/videoLearners.test.ts</code>,
+<code>apps/server/test/insight/insightSuppression.property.test.ts</code>,
+<code>apps/web/test/features/insight/ParticipationNote.test.tsx</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-INS-001">05 Insight and privacy, INS-001</a> · Teacher insight</p></div>
 </details>
@@ -4257,7 +4335,11 @@ too. the insight api has **no endpoint** that returns per-learner rows.
 - **amended (d-138, 2026-11-22):** who can be one of the *k* is narrowed where statements arrive (`lti-011`): only
   hvl learners in the portal and launches with the `learner` role in canvas are recorded, and a version that is no
   longer current takes no new learner. learners who cooperate with the reader of insight remain learners; the dpia
-  input records that (r41).">
+  input records that (r41).
+- **amended (d-241):** in a hidden group the report is the same whatever the learners did. «not available» stands there only
+  where the activity's setup gives it, never because of what somebody did or did not do: completed, the completion rate and
+  attempts follow the setup alone, and the share right of a question is suppressed also when its answers cannot be judged,
+  such as an open question's. the property test compares each hidden group with one that has only opened the activity.">
 <summary><span class="req-id">INS-006</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Minimum group size and no individual view</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Any cell, bar or list item that represents fewer than <strong>k = 5</strong> distinct learners is shown as
 &quot;&lt; 5&quot; and its value is suppressed. <em>k</em> is configurable, with a minimum of 3. If suppression of one
@@ -4279,6 +4361,10 @@ started are hidden, every question cell is. An exhaustive test checks every grou
 HVL learners in the portal and launches with the <code>Learner</code> role in Canvas are recorded, and a version that is no
 longer current takes no new learner. Learners who cooperate with the reader of insight remain learners; the DPIA
 input records that (R41).</li>
+<li><strong>Amended (D-241):</strong> in a hidden group the report is the same whatever the learners did. «Not available» stands there only
+where the activity&#39;s setup gives it, never because of what somebody did or did not do: completed, the completion rate and
+attempts follow the setup alone, and the share right of a question is suppressed also when its answers cannot be judged,
+such as an open question&#39;s. The property test compares each hidden group with one that has only opened the activity.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-INS-006">05 Insight and privacy, INS-006</a> · Teacher insight</p></div>
 </details>
@@ -5533,6 +5619,12 @@ break, it names only the tasks answered since the page was opened again and not 
 wrong before the break is not named. When none of the later answers was wrong but the score is not full, no list is
 shown, so it never says that all was right when it was not. Verify adds a browser test of such a Kolonne
 (<code>apps/server/test/h5p/columnResultsResumed.browser.int.test.ts</code>).</li>
+<li><strong>Amended (D-241):</strong> in a Kolonne the line «Alt var rett denne gongen.» shows only when the score the Kolonne sent
+covers every piece that has points: when the Kolonne&#39;s own maximum is above the maximum it sent, a piece was left
+out (a video without a submit screen, for one), and nothing says whether that piece was answered or right. When its
+maximum cannot be read, the sent score decides alone. Verify adds a script test
+(<code>packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts</code>) and a browser test of a real Kolonne with such a video, left
+unanswered and answered wrong (<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code>).</li>
 </ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
@@ -5820,8 +5912,10 @@ patch only.</p>
     textLengthCut.ts               cuts a text to its field's length, whole          SEC-008 (D-140)
     linkAddressConformance.ts      a link field's address cannot end its attribute   SEC-008 (D-140)
     titleQuotes.ts                 a title's straight quote as ”, a lone `&amp;amp;` as &amp;, in the player  SEC-008 (D-232, D-238)
+    emptySubmitScreens.ts          no empty list of submit screens for a video in a played Kolonne  LTI-012 (D-241)
     nestingDepth.ts                refuses nesting Lumi's recursive walks cannot follow  PROD-012 (S2, D-039)
     editorSemanticsHook.ts         the one semantics hook: excluded choices, video guidance  H5P-002, H5P-010 (S6, D-111)
+  scores/                      which activities can send no score as they are set up, and why  LTI-012, INS-001 (D-241)
   permissions/                 content facts and the rule tables for HvlPermissionSystem  H5P-006 (S2)
   libraries/                   seeder, audited library installer, package manifest checks  H5P-003, H5P-011, SEC-003 (S2, D-042)
     auditBeforeInstall.ts          records planned library changes before Lumi installs  H5P-011 (S2)
@@ -6089,6 +6183,11 @@ Tests: <code>apps/server/test/h5p/libraries/neededLibraries.test.ts</code>,
 <code>apps/server/test/http/unfinishedLibraryOfBook.int.test.ts</code> (the real «Interaktiv bok», Interactive Book),
 <code>apps/server/test/lti/http/ltiLibraryMissingPage.test.ts</code>,
 <code>apps/server/test/h5p/unfinishedLibraryEditor.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-241):</strong> the parameters are stored as the author saved them, also where the player page gets them changed.
+For an activity whose main type is <code>H5P.Column</code>, the page leaves out the empty list of submit screens of each
+Interactive Video that stands directly in it (<code>semantics/emptySubmitScreens.ts</code>; the reason is in <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>). The
+stored row and a downloaded package keep the list. Test:
+<code>apps/server/test/h5p/semantics/emptySubmitScreens.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-H5P-005" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-005">H5P-005</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 2">S2</span> <span class="req-title">Learner state persistence (resume)</span></h4>
 <p><code>PrismaContentUserDataStorage</code> stores H5P user data keyed by
@@ -7013,6 +7112,24 @@ Verify: <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>,
 which follows both faults to the mock Canvas&#39;s gradebook.</li>
 </ul>
 </li>
+<li><strong>Amended (D-241):</strong> a «Kolonne» (<code>H5P.Column</code>) can send a score only when at least one piece in it can report one,
+and the picker says so for <code>assignment_selection</code> when none can. The opposite does not hold: D-241 lists the known
+cases that send none and get no notice. The types that count are those the installed Column library counts, and a
+test holds the list to its file. An InteractiveVideo in it counts only when its list of submit screens holds one; a
+CoursePresentation only when it can send its own score (as amended by D-205) and <code>hideSummarySlide</code> is off. A video
+without a submit screen would still make the Column wait for a score that cannot come, because H5P asks whether the
+list exists and not whether it holds anything, so the player page of a Column leaves the empty list out (<a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>
+as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
+such a video&#39;s points are in their score. When a video with a submit screen counts as a task, the Column sends its
+score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
+only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+Column does not wait for it. One rule, in
+<code>apps/server/src/h5p/scores/</code>, serves the picker and Insight (<a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>). For a Column the database returns only
+each piece&#39;s library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
+little. Tests:
+<code>apps/server/test/h5p/scores/columnScore.test.ts</code>, <code>apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts</code>,
+<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
+<code>apps/server/e2e/columnScoreToCanvas.e2e.test.ts</code>, which follows the score to the mock Canvas&#39;s gradebook.</li>
 </ul>
 <h4 id="r-LTI-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-013">LTI-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Score integrity is honest</span></h4>
 <p>H5P computes scores in the browser, so a determined student can forge them. The system therefore
@@ -7836,6 +7953,16 @@ presentations left on their summary slides sends its score again each time it is
 drops it. When all its tasks answer again as they open (a Multiple Choice with automatic checking, off by default),
 alone or beside such presentations, each opening counts as a new attempt. Verify adds
 <code>apps/server/test/xapi/xapiReplayRule.test.ts</code> and <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-241):</strong> whether a root result can come is read from how the activity is set up, by the same rule as the
+Canvas picker (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>). Completed, the completion rate and attempts are therefore not available also for a Column
+in which no piece can report a score, and for a CoursePresentation in active-surface mode, or with its summary slide
+hidden and no text field to export; the tab&#39;s sentence speaks of how the activity is set up, not of its type.
+Results already stored are still shown when the group is large enough, and the sentence stays away then; in a hidden
+group (<a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>) the numbers are not available, whether or not a result is stored. A BranchingScenario without
+scoring still sends its root <code>completed</code>, so its numbers show. Tests:
+<code>apps/server/test/insight/questionCatalogue.test.ts</code>, <code>apps/server/test/insight/videoLearners.test.ts</code>,
+<code>apps/server/test/insight/insightSuppression.property.test.ts</code>,
+<code>apps/web/test/features/insight/ParticipationNote.test.tsx</code>.</li>
 </ul>
 <h4 id="r-INS-002" class="req-heading" tabindex="-1"><a class="req-id" href="#r-INS-002">INS-002</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Item difficulty</span></h4>
 <p>For each question (sub-content) the view shows: % correct on the first attempt, % correct on the
@@ -7918,6 +8045,10 @@ started are hidden, every question cell is. An exhaustive test checks every grou
 HVL learners in the portal and launches with the <code>Learner</code> role in Canvas are recorded, and a version that is no
 longer current takes no new learner. Learners who cooperate with the reader of insight remain learners; the DPIA
 input records that (R41).</li>
+<li><strong>Amended (D-241):</strong> in a hidden group the report is the same whatever the learners did. «Not available» stands there only
+where the activity&#39;s setup gives it, never because of what somebody did or did not do: completed, the completion rate and
+attempts follow the setup alone, and the share right of a question is suppressed also when its answers cannot be judged,
+such as an open question&#39;s. The property test compares each hidden group with one that has only opened the activity.</li>
 </ul>
 <h4 id="r-INS-007" class="req-heading" tabindex="-1"><a class="req-id" href="#r-INS-007">INS-007</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Who can see insight</span></h4>
 <p>Owners and co-authors of an activity can see its insight. In LTI mode, authors of the launch context
@@ -8613,7 +8744,7 @@ whose results HVL records (D-079); <a class="req-ref" href="#r-UD-031"><code>UD-
 <tr>
 <td><code>npm start</code></td><td>The server starts: tsx runs <code>apps/server/src/server/main.ts</code> (no build step), which syncs <code>LTI_PLATFORMS</code>, re-encrypts platform keys, starts the cleanup jobs and listens on <code>PORT</code>. With <code>npm run mock:platform</code> running, <code>curl http://localhost:3000/healthz</code> answers <code>{&quot;status&quot;:&quot;ok&quot;}</code> and <code>/lti/keys</code> the tool&#39;s public keys. Needs the setup of <code>npm test</code> plus <code>npm run h5p:fetch-core</code>; a bad configuration exits with code 1 and names the variables, never their values (<a class="req-ref" href="#r-NFR-002"><code>NFR-002</code></a>)</td></tr>
 <tr>
-<td><code>npm run test:e2e</code></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too. <strong>Launch, Deep Linking and sharing</strong>, on a synthetic content type (limitation 3): launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>); and the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>). <strong>Editing and publishing</strong>: on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); the teacher&#39;s Canvas page <code>/app/play</code> with Spel («Play») and Rediger («Edit»), where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003); «Rediger bilete» («Edit image») turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004, D-153); the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004); on «Last opp» («Upload») in H5P&#39;s editor a package that needs another minor version is refused by name in Nynorsk, and one that fits opens in the form, is saved as the author&#39;s draft and installs nothing (<code>importPackage.e2e.test.ts</code>, SEC-003, D-195); an Etterarbeid («Post-work», the phase after a session) draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi» («Make a copy»), pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014, D-152); a page left open by one teacher saves nothing after another teacher signs in in the same browser, and says so (<code>sessionChanged.e2e.test.ts</code>, AUTH-003, D-177); and a student&#39;s saved progress in an activity placed in Canvas survives an archive: the teacher archives it on <strong>Deling</strong>, where the question names the one Canvas course; the student then sees «Ikkje tilgjengeleg» («Not available»); the teacher restores it from «Arkivert» («Archived»), and the student is back with the saved answers (<code>archiveInCanvas.e2e.test.ts</code>, PROD-016, LTI-006, D-181). <strong>The test bed</strong>: a failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). <strong>The studio</strong>, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). <strong>Results and insight</strong>: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); a «Kolonne» (H5P.Column) that ends with a Summary, one group right and one wrong, and a «Kolonne» whose tasks are done in two launches, each with the right score in the gradebook (<code>columnScoreToCanvas.e2e.test.ts</code>, LTI-012, D-240); the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003, D-151); and five Canvas learners who play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010, D-154). <strong>Files and learners&#39; rights</strong>: the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>). <strong>The journeys of spec 00 §3</strong>, in part (D-101&#39;s amendments): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook (the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>; J1 whole from the picker is <code>pickerCreateNew</code>, below) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>, D-151); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; its step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not the share the journey&#39;s second step names (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); J5&#39;s first step only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its second step being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2); and J1 whole from the Canvas picker, in full Chromium with third-party cookies blocked (D-201, D-202): «Lag ny aktivitet» opens the portal&#39;s catalogue in a new tab without the ltik, marked as from Canvas; the teacher signs in with Feide, makes an activity from a pattern, finds the pattern&#39;s guidance on <strong>Rediger</strong> and publishes. Back in the Canvas tab the list updates itself, marks the activity «Ny» («New») and chooses it; the teacher places it, the mock Canvas accepts the signed answer, and Canvas&#39;s <strong>Rediger</strong> shows the guidance too. A teacher whose Canvas account is not yet joined to Feide is told so; an update then finds nothing, and opening the picker again once joins the accounts and lists the activity (<code>pickerCreateNew.e2e.test.ts</code>, LTI-005, PED-012). <strong>Help</strong>: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp («Help»), and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146); «Har du problem med HVL Interaktiv?» («Having a problem with HVL Interaktiv?») from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015, D-156). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
+<td><code>npm run test:e2e</code></td><td>Chromium flows against the whole server and the mock platform (D-065), in CI too. <strong>Launch, Deep Linking and sharing</strong>, on a synthetic content type (limitation 3): launch → play → answer → reopen in the cross-site Canvas iframe with third-party cookies blocked (checked by a canary), once with stock Chrome&#39;s partitioned frame storage and once with frame storage blocked (LTI Platform Storage), plus our error page when neither is available (<code>ltiIframe.e2e.test.ts</code>); the same launch as a browser that sends no fetch metadata makes it, taken with the <code>Origin</code> the browser sets on the last step and refused with a <code>null</code> one (<code>ltiLaunchOwnPage.e2e.test.ts</code>, D-141); the Deep Linking round trip, whose signed answer the mock Canvas accepts with a line item (<code>deepLinking.e2e.test.ts</code>); portal Feide login, sharing with the CSRF token, and logout through Feide (<code>portalSharing.e2e.test.ts</code>); and the owner edits and saves in the H5P editor inside the cookie-less Canvas iframe with the Bearer ltik (<code>ltiEditor.e2e.test.ts</code>). <strong>Editing and publishing</strong>: on the built web app with the real content types, a Feide author is refused without a reason and then publishes despite a validator error with one, which stores one ValidationAcknowledgement and leaves no reason in the audit or the log (<code>publishWithReason.e2e.test.ts</code>, PROD-003, UD-022); the teacher&#39;s Canvas page <code>/app/play</code> with Spel («Play») and Rediger («Edit»), where frame storage is blocked (LTI Platform Storage), saves from the editor inside its chrome with the teacher&#39;s ltik as Bearer, with no Set-Cookie from the tool and no ltik in any frame address (<code>appPlayEditor.e2e.test.ts</code>, LTI-006, LTI-003); «Rediger bilete» («Edit image») turns, crops and saves a saved picture, drawn and exported from the files origin (<code>editorImageTool.e2e.test.ts</code>, H5P-001, SEC-004, D-153); the editors of the ten types, and a piece pasted from another activity, ask for every uploaded file on the files origin and for none on the app origin (<code>editorFilesOrigin.e2e.test.ts</code>, SEC-004); on «Last opp» («Upload») in H5P&#39;s editor a package that needs another minor version is refused by name in Nynorsk, and one that fits opens in the form, is saved as the author&#39;s draft and installs nothing (<code>importPackage.e2e.test.ts</code>, SEC-003, D-195); an Etterarbeid («Post-work», the phase after a session) draft published on its tab shows the two suggested repetition dates, in a browser of another time zone, and «Lag ein kopi» («Make a copy»), pressed with the keyboard, opens the author&#39;s draft copy (<code>repetitionSuggestion.e2e.test.ts</code>, PROD-014, D-152); a page left open by one teacher saves nothing after another teacher signs in in the same browser, and says so (<code>sessionChanged.e2e.test.ts</code>, AUTH-003, D-177); and a student&#39;s saved progress in an activity placed in Canvas survives an archive: the teacher archives it on <strong>Deling</strong>, where the question names the one Canvas course; the student then sees «Ikkje tilgjengeleg» («Not available»); the teacher restores it from «Arkivert» («Archived»), and the student is back with the saved answers (<code>archiveInCanvas.e2e.test.ts</code>, PROD-016, LTI-006, D-181). <strong>The test bed</strong>: a failed step names itself, what failed before it (ltik redacted) and whether another process removed its rows (<code>flowRecord.e2e.test.ts</code> tests this); a closed test bed removes what it created and keeps an account an earlier run left (<code>testbedCleanup.e2e.test.ts</code>). <strong>The studio</strong>, on the built web app: J1&#39;s portal part from the filtered catalogue through a pattern, a filled placeholder and the learning design to publishing with reasons (<code>patternToPublish.e2e.test.ts</code>); a colleague&#39;s copy from the content bank (<code>bankDuplicate.e2e.test.ts</code>); both mappe downloads with nothing stored (<code>mappeDownloads.e2e.test.ts</code>); and a confirmed reset of a Canvas student&#39;s saved progress (<code>safeEditReset.e2e.test.ts</code>). <strong>Results and insight</strong>: a Canvas student&#39;s right answer through the xAPI bridge, the grade queue and the worker to the mock Canvas&#39;s gradebook, and a portal preview that stores nothing (<code>xapiToCanvas.e2e.test.ts</code>, <code>xapiPortal.e2e.test.ts</code>); a «Kolonne» (H5P.Column) that ends with a Summary, one group right and one wrong, a «Kolonne» whose tasks are done in two launches, and a «Kolonne» with a video without a submit screen that the student leaves alone, each with the right score in the gradebook (<code>columnScoreToCanvas.e2e.test.ts</code>, LTI-012, D-240, D-241); the teacher&#39;s <strong>Innsikt</strong> tab in <code>/app/play</code> showing six learners of one course, two of another course as «&lt; 5», a learner refused and another course&#39;s teacher kept to their own course (<code>insightInCanvas.e2e.test.ts</code>); five Canvas learners who answer a Single Choice Set in the real player, after which the teacher&#39;s view has a row and a distribution for each question of the set (<code>singleChoiceSetInsight.e2e.test.ts</code>, INS-002, INS-003, D-151); and five Canvas learners who play the real Branching Scenario in the player, back through its loop to a decision, after which the teacher&#39;s view through the API and the author&#39;s <strong>Innsikt</strong> tab in the portal show each decision&#39;s first choices and how many chose again (<code>branchingInsight.e2e.test.ts</code>, INS-004, LTI-010, D-154). <strong>Files and learners&#39; rights</strong>: the player&#39;s files from the files origin with no cookie, ltik or Referer, and a crafted SVG still in storage that never runs (<code>filesOrigin.e2e.test.ts</code>); a learner&#39;s export and erasure and the yearly purge through the operations CLIs, on what a real launch stored (<code>learnerDataRights.e2e.test.ts</code>). <strong>The journeys of spec 00 §3</strong>, in part (D-101&#39;s amendments): J1&#39;s Canvas half, a portal activity placed as an assignment and its score in the gradebook (the portal half is <code>patternToPublish</code> and <code>publishWithReason</code>; J1 whole from the picker is <code>pickerCreateNew</code>, below) (<code>journeyPlaceInCanvas.e2e.test.ts</code>); J1&#39;s steps 2 to 5 with the video pattern in the portal, where the editor opens with the Interactive Video skeleton, a pasted Panopto link is saved and the check then reports V-VID-CAPTIONS, with every request off the machine refused (<code>journeyVideoPattern.e2e.test.ts</code>, D-151); J2&#39;s steps 1–3 on a phone 320 px wide, resumed the next evening (<code>journeyPhoneResume.e2e.test.ts</code>; its step 4 is the manual protocol&#39;s); J3, where the tab writes an option&#39;s count, not the share the journey&#39;s second step names (<code>journeySeminarInsight.e2e.test.ts</code>); J4&#39;s Markdown export (<code>journeyPortfolio.e2e.test.ts</code>); J5&#39;s first step only, ALU&#39;s edit of the content files (<code>journeyGovernance.e2e.test.ts</code>), its second step being HTTP tests (<code>packageImport.int.test.ts</code>, <code>ajax.int.test.ts</code>) and a runbook procedure (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/ops/runbook.md" rel="noopener" class="ext">ops/runbook.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a> §2); and J1 whole from the Canvas picker, in full Chromium with third-party cookies blocked (D-201, D-202): «Lag ny aktivitet» opens the portal&#39;s catalogue in a new tab without the ltik, marked as from Canvas; the teacher signs in with Feide, makes an activity from a pattern, finds the pattern&#39;s guidance on <strong>Rediger</strong> and publishes. Back in the Canvas tab the list updates itself, marks the activity «Ny» («New») and chooses it; the teacher places it, the mock Canvas accepts the signed answer, and Canvas&#39;s <strong>Rediger</strong> shows the guidance too. A teacher whose Canvas account is not yet joined to Feide is told so; an update then finds nothing, and opening the picker again once joins the accounts and lists the activity (<code>pickerCreateNew.e2e.test.ts</code>, LTI-005, PED-012). <strong>Help</strong>: the Deep Linking picker as the page of Canvas&#39;s frame shows the header with Hjelp («Help»), and the player frame inside <code>/app/play</code> no second one (<code>pickerHelpLink.e2e.test.ts</code>, UD-013, D-146); «Har du problem med HVL Interaktiv?» («Having a problem with HVL Interaktiv?») from a portal page and from the Canvas page (a new tab), the form answered with the keyboard, and the mail link&#39;s address, subject and text, with the copy button (<code>problemReport.e2e.test.ts</code>, PROD-015, D-156). Needs the setup of <code>npm test</code>; the web app flows also need <code>npm run build</code> and <code>npm run h5p:fetch-libraries</code> (skipped without them locally, failing in CI). Run it without other test processes on the same database</td></tr>
 <tr>
 <td><code>npm run test:a11y</code></td><td>axe-core (WCAG 2.2 AA tags) on every web route, the server pages and the player and editor of all ten real types, in the light theme and with forced colours, plus reflow at 320 px, reduced motion, text spacing and 200 % zoom, keyboard walks (focus visible and not covered), target size, <code>lang</code> and first-party requests (<a class="req-ref" href="#r-UD-030"><code>UD-030</code></a>, D-079). H5P&#39;s own findings are repaired at run time or listed in <code>apps/server/a11y/support/upstreamRegister.ts</code> (D-080). Every check also walks the studio&#39;s pages, signed in with seeded data (a pattern page, the planner with gaps, the bank, <code>/mappe</code> with a word count, the <strong>Læringsdesign</strong> and <strong>Deling</strong> tabs, a copy&#39;s page), plus keyboard scripts of the studio&#39;s journeys and the editor&#39;s save choice dialog with the page around it inert (<code>axeStudioViews</code>, <code>keyboardStudioJourneys</code>, <code>axeSaveChoice</code>), and the editor page with its notice about files that no longer exist (<code>axeEditorLostFiles</code>). Also the <strong>Innsikt</strong> tab (with «&lt; 5» cells, the projection dialog and print) and the <strong>Poeng til Canvas</strong> («Scores to Canvas») tab (scores in every state, a keyboard retry), in the portal and in <code>/app/play</code> (<code>axeInsight</code>, <code>axeGradeSync</code>, and every view walk through <code>support/dataTabViews.ts</code>); the Deep Linking picker&#39;s no-score note on a graded placement (<code>axeServerPages</code>, <code>support/noScoreActivity.ts</code>); and a MultiChoice and a QuestionSet made in Nynorsk with HVL&#39;s language overlay, in the player and the editor (<code>support/nynorskActivities.ts</code>). And a Branching Scenario&#39;s decisions on the <strong>Innsikt</strong> tab (D-154), in the light theme and with forced colours, and at phone width without sideways scrolling of the page or a decision&#39;s table (<code>axeInsightBranching</code>). Needs <code>npm run build</code>, the real packages and Chromium; about 15 minutes; run it on its own</td></tr>
 <tr>
@@ -9199,8 +9330,19 @@ midnight in Oslo, so what learners do today shows tomorrow, and no view crosses 
 BranchingScenario keeps, and the view counts each decision&#39;s first choices and who chose again, never one
 learner&#39;s path (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/HEAD/docs/handoff/branching-paths.md" rel="noopener" class="ext">handoff/branching-paths.md<span aria-hidden="true"> ↗</span><span class="vh"> (opens external site)</span></a>); the repetition suggestion (<a class="req-ref" href="#r-PROD-014"><code>PROD-014</code></a>) only advises
 (D-152), and LTI Dynamic Registration (<a class="req-ref" href="#r-LTI-009"><code>LTI-009</code></a>) is a design note only. Some activities send Canvas no score as
-they are set up today: ImageHotspots never, InteractiveVideo only with a submit screen, and BranchingScenario not
-when it is set to «No scoring»; the Deep Linking picker says so beside each of them (D-115, Q18), and every
+they are set up today: ImageHotspots; an InteractiveVideo without a submit screen; a BranchingScenario set to
+«No scoring»; a CoursePresentation in active-surface mode, or with its summary slide hidden and no text field to
+export; and a Column in which no task can report a score. The Deep Linking picker says so beside each of them
+(D-115, D-205, D-241, Q18). In a Column, a video without a submit screen is left out of the score, and one with a submit
+screen, when H5P counts it as a task, keeps the whole score back until the student has chosen «Send inn svar»
+(Submit Answers); the help page says both. Some more activities send no score, and the picker does not see them:
+(a) a video with a submit screen but no question, alone or as the only possible task in a Column; (b) a
+presentation without a task, alone or as the only possible task in a Column; (c) a Column whose only task is a video
+whose only scored questions are Single Choice Sets, or whose only task is its closing Summary, also with a submit
+screen; (d) a book without tasks or with its summary page switched off; (e) a Column whose other tasks wait for a
+presentation in active-surface mode. The reason for (c): InteractiveVideo 1.28.37 does not count Single Choice Sets
+as tasks, and it adds the closing Summary after the Column has asked. Beside other tasks, the points of such a video
+are left out. Every
 ending of the <code>uv-case</code> pattern scores 10 of 10 (Q19). The grade-sync counts on <strong>Poeng til Canvas</strong> are live,
 not <em>k</em>-suppressed, and include Canvas&#39;s test student, and an activity&#39;s owner and co-authors see them for every
 course it is placed in (Q22; DPIA input R1, R13). A learner&#39;s score in a graded link counts their plays of the
@@ -23001,6 +23143,97 @@ types <code>columnResults</code>, <code>columnWholePieces</code>, <code>columnRe
 followed to the mock Canvas&#39;s gradebook <code>apps/server/e2e/columnScoreToCanvas.e2e.test.ts</code>; the replay of a Column of
 presentations <code>apps/server/test/xapi/xapiReplayRule.test.ts</code>; the privacy page <code>apps/web/test/support/privacyPins.ts</code>.</li>
 </ul>
+<h3 id="decisions--d-241--step-114-a-video-without-a-submit-screen-no-longer-keeps-a-kolonne-from-sending-its-score-and-the-teacher-is-told-when-no-score-can-come-lti-012-ins-001-ins-006-prod-019-h5p-004-amends-d-115-d-205-and-d-239" tabindex="-1">D-241 · Step 114: a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the teacher is told when no score can come (LTI-012, INS-001, INS-006, PROD-019, H5P-004; amends D-115, D-205 and D-239)</h3>
+<ul>
+<li><strong>Context:</strong> an Interactive Video sends a score only from a submit screen («Innsendingsbilete»). H5P&#39;s editor adds
+one when a new video has loaded. The list of submit screens is empty when the author has removed it, or has saved
+before opening the tab with the interactions. When such a video holds a question of an ordinary type, such as a
+Multiple Choice, it still counts as a task in a «Kolonne» (Column), because the video&#39;s code asks whether the list
+exists and not whether it holds anything. The Column then waits for a report that cannot come, and sends no score
+for its other tasks either. Nobody was told: the notice in the Canvas picker (D-115) and «Innsikt» did not look
+inside a Column.</li>
+<li><strong>Decision — the player gets no empty list.</strong> When the server hands an activity whose main type is H5P.Column to the
+player, it leaves out an empty list of submit screens in a video that stands directly in it. The video is then no
+task, as H5P&#39;s own comment in the code intends, and the Column sends the score of the other tasks. The stored
+activity is not changed, so activities already placed in Canvas are helped, and a downloaded package is what the
+author saved.</li>
+<li><strong>Decision — only a Column.</strong> In an Interactive Book and a Course Presentation a video without a submit screen
+counts today, and its points are in their score. Without the list it would no longer count, and a book whose only
+task is such a video would lose its score. A test holds both.</li>
+<li><strong>Decision — one rule says when no score can come,</strong> in <code>apps/server/src/h5p/scores/</code>, used by the Canvas picker and
+by «Innsikt». A Column sends none when no piece in it can report a score. A video can only when it has a submit
+screen. A Course Presentation in a Column can only when «Skjul samandrag» (Hide summary slide) and active-surface
+mode are both off; a text field to export does not help there, as it does for a presentation that stands alone
+(D-205). «Innsikt» then shows «not available» instead of 0 %, also for the Course Presentations of D-205, and its
+sentence no longer blames the type of the activity. A Branching Scenario without scoring is the one difference:
+Canvas gets no score, but the scenario still reports that it was completed, so «Innsikt» shows those numbers.
+Results already stored are still shown when the group is large enough, and the sentence stays away then.</li>
+<li><strong>Decision — a hidden group stays hidden.</strong> «Innsikt» shows «&lt; 5» for a group below the minimum size. In two places
+the choice between «&lt; 5» and «not available» told what somebody in such a group had done. For an activity that can
+send no score, «not available» meant that nobody had finished. For a question whose answers cannot be judged, such
+as an open question in a video, it meant that somebody had answered. Now the way the activity is set up decides
+alone, and the share right is always «&lt; 5» (INS-006). A random test compares each hidden group with one that has
+only opened the activity: the two reports are the same.</li>
+<li><strong>Decision — «Alt var rett denne gongen.» only when it is so.</strong> In a Column the line appears only when the score
+that was sent covers every piece that has points. While a video&#39;s points are left out of the score, the line does
+not show, not even when the video was answered right, because the sent score does not say so.</li>
+<li><strong>Decision — the words.</strong> The help page says how a video in a «Kolonne» counts. Without a submit screen the points
+come from the other tasks. With one, the «Kolonne» waits until the student has chosen «Send inn svar» (Submit
+Answers) in the video, unless H5P does not count the video as a task (see the known cases below). The help page&#39;s
+note is two texts now, one on what gives points and one on when they come. The texts use the editor&#39;s own name of
+the submit screen.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Only a notice.</em> Activities already placed in Canvas would go on sending nothing.</li>
+<li><em>Counting the video&#39;s questions anyway.</em> That is a score H5P never sent (D-115).</li>
+<li><em>Adding a submit screen for the author.</em> It changes the learner&#39;s page, and a learner who does not press it still
+gets no score.</li>
+<li><em>A hint in the editor&#39;s quality check.</em> It would reach every author, also those who want no score, and a submit
+screen is a choice.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>The questions in such a video are not in the score: a learner can get 100 with each of them wrong. «Innsikt» still
+shows the answers per question.</li>
+<li>By the code, not by a test of its own: a learner who had answered the other tasks before the change gets the score
+after one press of «Sjekk» (Check), when the finished tasks were saved with their points (D-240) or there is only
+one other task. With older saved answers each task must be checked once more. A finished Summary, or a finished
+set with every answer right, has no button for it, so no score comes when no other task can be checked, or when
+such a piece was finished before D-240.</li>
+<li><em>Known cases without a score and without a notice:</em><ul>
+<li>a Column that holds, beside other tasks, a Course Presentation in active-surface mode that has a task and where
+«Skjul samandrag» is off;</li>
+<li>a presentation without a task, alone or as the only possible task in a Column;</li>
+<li>a video with a submit screen but no question, alone or as the only possible task in a Column;</li>
+<li>a Column whose only task is a video whose only scored questions are Single Choice Sets, or whose only task is
+its closing Summary, also with a submit screen. InteractiveVideo 1.28.37 does not count the first as a task, and
+adds the closing Summary after the Column has asked. Beside other tasks the points of such a video are left out.
+The case with the Summary was played with a submit screen: alone, the Column sent nothing after «Send inn svar»;
+beside a Multiple Choice it sent 1 of 1 when that was checked, and the Summary&#39;s point stayed out;</li>
+<li>a book without tasks or with its summary page switched off.</li>
+</ul>
+</li>
+<li>The change the draft for H5P suggests (<code>docs/upstream/h5p-interactive-video-task-without-submit-screen.md</code>) would
+take the score from a book or a presentation whose only task is such a video. Whoever takes an InteractiveVideo
+with it reads this first.</li>
+<li>InteractiveVideo 1.28.38 stays held (D-239). <code>takeWhen</code> in <code>tools/h5p-libraries/held-libraries.json</code> says what
+must be played first: it makes videos with a Single Choice Set count, and then a Column waits for «Send inn svar»
+where it does not today.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> in <code>apps/server/test/</code>: <code>h5p/semantics/emptySubmitScreens.test.ts</code> and <code>emptySubmitScreens.int.test.ts</code>
+(which activity loses the list, and that the stored one keeps it),
+<code>h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> (real plays of a «Kolonne» whose video has no submit screen, and
+of one whose video has one; of a book and a presentation whose only task is a video without one, and of a «Kolonne»
+that holds such a presentation; and of a «Kolonne» with a set left half done and finished after a break),
+<code>../e2e/columnScoreToCanvas.e2e.test.ts</code> (the score followed to the mock Canvas&#39;s gradebook),
+<code>h5p/scores/columnScore.test.ts</code>, <code>lti/deepLinking/noScoreActivities.test.ts</code>, <code>noScoreNotice.int.test.ts</code> and
+<code>noScoreColumns.int.test.ts</code>, <code>lti/pages/deepLinkPickerNoScore.test.ts</code> and <code>submitScreenName.test.ts</code> (the notice,
+and the editor&#39;s names of the submit screen and of «Skjul samandrag»), <code>insight/questionCatalogue.test.ts</code> and
+<code>videoLearners.test.ts</code>, <code>insight/insightSuppression.property.test.ts</code> (the hidden groups);
+<code>packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts</code> (the line «Alt var rett denne gongen.»); and in
+<code>apps/web/test/features/</code>: <code>HelpSections.test.tsx</code>, <code>HelpTextsShown.test.ts</code>, <code>insight/InsightPanel.test.tsx</code> and
+<code>insight/ParticipationNote.test.tsx</code> (the sentence stays away beside stored results that are shown).</li>
+</ul>
 
 </section>
 <section class="view doc" id="progress" aria-labelledby="progress-h">
@@ -23078,7 +23311,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a></td><td>✅ Done (2026-12-31; D-240; the full gate&#39;s half that runs here passed)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -23122,10 +23355,8 @@ round, «Minnespel» offered and Timeline, Iframe Embedder and «Finn klikkpunkt
 names them; and the Canvas picker&#39;s warning for a «Kurspresentasjon» that sends no score. HVL&#39;s Panopto address
 had not come (Q39), so Panopto waits.</li>
 <li><em>After pull request 4, proposed for a later step:</em> the pieces the register marks <code>untested</code> (offered, never
-tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time; Innsikt&#39;s rule,
-which counts every «Kurspresentasjon» as able to send a result
-(<code>apps/server/src/insight/content/activityCapabilities.ts</code>), made to say «not available» for the two kinds the
-picker now warns about (D-205); Memory Game&#39;s counters reported to H5P (a <code>definition-list</code> finding, D-204);
+tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time (Innsikt&#39;s rule
+for a «Kurspresentasjon» that sends no score was changed in step 114, D-241); Memory Game&#39;s counters reported to H5P (a <code>definition-list</code> finding, D-204);
 Memory Game 1.3.53, newer than the pinned 1.3.51 (the weekly facts list it).</li>
 <li><em>Waiting on the owner or HVL:</em> HVL&#39;s Panopto address (Q39), without which no Panopto video
 plays and the publish check names each one; the menu names in HVL&#39;s Canvas (Q40); more test files from
@@ -23336,10 +23567,15 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 114 (planned with step 113, the full gate):</strong> a video without a submit screen must not keep a «Kolonne» from sending its
-score, and the teacher must be told in the Canvas picker and in «Innsikt» when an activity can send none. It has its own pull
-request, after step 113&#39;s.</li>
-<li><strong>Step 113 (D-240, the full gate):</strong> the score of a «Kolonne» is right, also after a break.<ul>
+<li><strong>Step 114 (D-241, the full gate):</strong> a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the
+teacher is told when no score can come.<ul>
+<li><em>What stays:</em> the questions in such a video do not count in the score. A few rare activities still send no score without a
+notice: a «Kolonne» whose only task is a video with nothing but «Sett med eittvalsspørsmål», for one. D-241 lists them.</li>
+<li><em>A candidate for the owner:</em> the newer InteractiveVideo, 1.28.38, as a step of its own. It makes a video with a «Sett med
+eittvalsspørsmål» count, and it changes when some scores are sent.</li>
+</ul>
+</li>
+<li><strong>Step 113 (D-240; merged as #110, the full gate):</strong> the score of a «Kolonne» is right, also after a break.<ul>
 <li><em>What stays:</em> state saved before the scripts is not helped; after a corrected answer key, a «Kolonne» that holds a finished
 summary, or a set with every answer right (or with its retry turned off), sends no score; and a set left between an answer
 and the next question can count that answer twice, which can make a score too high when the total stays within the
@@ -23349,10 +23585,8 @@ set&#39;s maximum.</li>
 </li>
 <li><strong>Step 112 (D-239; merged as #109, the full gate):</strong> newer releases of H5P libraries, three held back with their reasons, and repairs in the
 tools that follow H5P&#39;s releases.<ul>
-<li><em>Seen in the step, a small candidate for the owner:</em> a «Kolonne» with a scored task and a video without a submit screen
-whose question is a «Fleirval» sends no score to Canvas. The notice in the Canvas picker and «Innsikt» would say so. The
-newer InteractiveVideo could then be taken, without waiting for H5P&#39;s repair, once such a «Kolonne» has been played with
-it. Step 114 repairs the score and adds the notice; the newer InteractiveVideo stays a candidate.</li>
+<li><em>Seen in the step:</em> a «Kolonne» with a scored task and a video without a submit screen sent no score to Canvas. Step 114 repaired
+it.</li>
 <li><em>Drafts for H5P</em> are in <code>docs/upstream/</code>; the owner decides whether to send them.</li>
 </ul>
 </li>
@@ -24635,7 +24869,7 @@ log, «2026-11-06 · S6 gate»)</li>
 <tr>
 <td>Q37</td><td>HVL&#39;s network cuts the connection to GitHub Codespaces: on 2026-12-02 a codespace&#39;s editor (<code>*.github.dev</code>) answered «ERR_CONNECTION_RESET» there and opened on mobile data. Allow <code>github.dev</code>, <code>*.github.dev</code> and <code>*.app.github.dev</code>, or say which network staff and the bachelor students should use for the preview (<code>.devcontainer/README.md</code>)</td><td>HVL IT</td><td>Nothing in the code; trying the preview from HVL&#39;s network</td></tr>
 <tr>
-<td>Q38</td><td>One word for one thing in the H5P texts (<code>content/h5p-tekstar</code>, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field&#39;s «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row&#39;s column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set&#39;s text editor should be translated (its <code>:tip</code> and <code>:feedback</code> marks must stay)</td><td>ALU and HVL&#39;s language advisers, with Q2 and Q17</td><td>Nothing in the code; the drafts stay drafts until they are read</td></tr>
+<td>Q38</td><td>One word for one thing in the H5P texts (<code>content/h5p-tekstar</code>, D-193). The drafts use two or three for these; which should it be? A slide: «side», «lysbilete» or «skjermbilete»; the last page of a set: «innsendingsside» or «innsendingsbilete»; a video&#39;s submit screen, which the nn editor calls «innsendingsbilete» and the learner&#39;s label «Innsendingsside», and the nb editor «svarskjerm», «svarside» and «innsendingsside», with «innsendingsbildet» in HVL&#39;s own draft; «assisterande teknologi», «hjelpemiddel» or «hjelpemiddelteknologi»; «utgjevar» or «utgivar»; «Riktig», «Rett» or «korrekt»; a field&#39;s «etikett», «namn» or «merkelapp»; «Skriv inn mål» or «Konkretiser»; «Erstatt» or «Byt ut»; «Avslutt fullskjerm» or «Gå ut av fullskjerm»; «haka av» or «kryssa av»; «Kolonne» for both Column and a row&#39;s column, beside «Side» in Interactive Book; how to say «screen reader» and «mute»; and whether the half-English help text of Question Set&#39;s text editor should be translated (its <code>:tip</code> and <code>:feedback</code> marks must stay)</td><td>ALU and HVL&#39;s language advisers, with Q2 and Q17</td><td>Nothing in the code; the drafts stay drafts until they are read</td></tr>
 <tr>
 <td>Q39</td><td>HVL&#39;s Panopto address (for example <code>hvl.cloud.panopto.eu</code>; the owner, 2026-12-02: HVL uses Panopto, and YouTube may not be used in teaching). Until it is set on the server (<code>EXTERNAL_MEDIA_ORIGINS</code>, and <code>CAPTIONED_MEDIA_ORIGINS</code> if every video there is captioned), no Panopto video plays, and the publish check names each one (<code>V-VID-SOURCE</code>, D-196). Also needed: one real Panopto link to try an Interactive Video with, and whether a Panopto video can be shared so that it plays without the student signing in to Panopto inside the frame</td><td>The owner, HVL IT</td><td>Panopto in Interactive Video</td></tr>
 <tr>
@@ -35171,6 +35405,98 @@ names the field, and passes as written, with every answer 1.5 s late, and with f
 runs was changed.</li>
 </ul>
 </li>
+<li><p><strong>2026-12-31 · Step 114 (D-241; LTI-012, INS-001, INS-006, PROD-019, H5P-004): a video without a submit screen no longer keeps a
+«Kolonne» from sending its score, and the teacher is told when no score can come.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for step 113&#39;s pull request:</strong> on <code>2596588</code> all required checks passed: «Session gate» in CI run
+53016777540, the image build and app-stack smoke test in Docker run 53016777568, and CodeQL. The first push (<code>2e6af44</code>) had one red
+test, which step 113&#39;s entry describes. On the second, the end-to-end part failed first in one of 54 tests
+(<code>pickerHelpLink.e2e.test.ts</code>, the picker in the mock Canvas&#39;s frame) and passed when it was run again, once. The failure fits the
+fault of the browser driver that D-224 describes. With the driver&#39;s answer 60 ms late, in memory only, the test failed at the
+same line with the same message 3 of 3 times, and with the driver&#39;s fault repaired too it passed 3 of 3. That this
+caused GitHub&#39;s failure is inferred. The test does not hold its launch as three other files do
+(<code>e2e/support/launchHop.ts</code>); that stays a candidate. The pull request was merged on 2026-12-31.</li>
+<li><strong>The fault.</strong> An Interactive Video sends its points only from its submit screen («Innsendingsbilete»). When the author has removed that
+screen, or has saved before opening the tab with the questions, the video has none. H5P still counts it as a task, so a
+«Kolonne» that holds it waited for a report that could not come, and sent no score for its other tasks either. Nobody was told.</li>
+<li><strong>What changed.</strong><ul>
+<li><em>The score comes.</em> When a «Kolonne» is handed to the player, the server leaves out the empty list of submit screens of each video
+that stands directly in it. H5P then does not wait for the video. The stored activity is not changed, so an activity already
+placed in Canvas is helped too. A book and a presentation keep the list, because such a video counts in their score.</li>
+<li><em>The teacher is told.</em> The Canvas picker shows a notice for a «Kolonne» in which nothing can send a score, and «Innsikt» shows «not
+available» where it showed 0 %. One shared rule answers both.</li>
+<li><em>«Alt var rett denne gongen.»</em> shows in a «Kolonne» only when the score that was sent covers every piece that has points.</li>
+<li><em>Small groups, an addition to the plan:</em> the reviews saw that «Innsikt» let a reader tell, in a group too small to show, whether somebody
+had finished an activity that sends no score, or answered an open question in a video. Both were there before this step, and the
+new rule would have spread the first to more activities. Now such a group&#39;s report is the same whatever its learners did.</li>
+<li><em>The words.</em> The help page says how a video in a «Kolonne» counts, and the texts use the editor&#39;s name of the submit screen.</li>
+</ul>
+</li>
+<li><strong>Tests first.</strong> The key lines were taken away one at a time after the tests were written, and each time a test failed: without the
+render rule, the «Kolonne» sends nothing, and Canvas gets no score where 100 is right. With the empty list taken out
+everywhere, the book and the presentation lose their scores, which is why only a «Kolonne» gets the repair. The tests of what
+the reviews found were written first and failed: the small groups (two), the sentence in «Innsikt» and the picker&#39;s text.</li>
+<li><strong>Reviews.</strong> The studies of step 113 covered this step too. After the build, an independent checker read the change, and a helper corrected what was found.
+After the two steps were laid together, a new end-to-end test followed the score to the mock Canvas, and three fresh readers
+(the code; security and privacy; the papers as a first-time reader) and one who tried to refute them went through the
+whole change: 16 points, 15 confirmed, all corrected. Two more fresh readers then read the corrections, and one more the last of them: 22 points, all small in
+effect, and all corrected.<ul>
+<li><em>The two about small groups</em> are described above.</li>
+<li><em>In the texts:</em> the sentence «cannot be shown» stood below numbers that were shown; the picker&#39;s notice named only the video, and
+now also the presentation&#39;s «Skjul samandrag»; the lists of known cases missed a video whose only task is its closing Summary, which was then
+played; and sentences in the papers and the help page that were unclear or said more than is so.</li>
+<li><em>In the tests:</em> the random test of small groups now also gives a video results stored from earlier, and counts the learners behind each share right that is shown for a video&#39;s question. It was
+shown to fail without each of the three rules it holds.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> <code>videoWithoutSubmitScreen.browser.int.test.ts</code>, 7 tests, and the end-to-end file <code>columnScoreToCanvas</code>, now 3 tests,
+passed as written, with every answer 1.5 s late, and with four busy processes beside them.</li>
+<li><strong>Documents.</strong> D-241; amendments under LTI-012 (spec 02), H5P-004 (spec 01), INS-001 and INS-006 (spec 05) and PROD-019 (spec 00); the
+Evaluator Guide&#39;s list of known gaps; the glossary; the README of the theme and of the server; the draft for H5P about the
+video; the reasons of the held InteractiveVideo; the hand-off index and the page on taking a new Lumi version.</li>
+<li><strong>The check: the full gate.</strong> The whole server suite, the end-to-end suite and the Docker smoke are GitHub&#39;s (D-216).</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 126, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     418 files passed; 3910 tests passed
+$ npx vitest run --project server &lt;test/h5p, http, insight, lti, xapi, web, i18n, learningDesign, validation and privacy&gt;
+                                                     679 of 680 files passed; 27407 of 27408 tests passed (see below)
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts &lt;columnScoreToCanvas, insightInCanvas, deepLinking&gt;
+                                                     3 files passed; 6 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  32 files passed; 728 tests passed (see below)
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+<ul>
+<li>The server test that failed is <code>taggedPdf.browser.test.ts</code>, «as a normal user». It cannot pass in the copy of the repository this
+step was checked in, because a normal user may not read that folder; in the ordinary
+folder all ten tests of that file pass.</li>
+<li>The accessibility suite ran twice. The first time one test (<code>language.a11y.test.ts</code>) found the same activity twice in the
+bank: a run stopped halfway had left its activities in this container&#39;s test database. With them removed, the file and
+then the whole suite passed.</li>
+<li>After these runs three points of wording were corrected and the random test of small groups was widened to the
+latest answer; it was run again, also with its rule taken away, when it failed as it should.</li>
+</ul>
+</li>
 </ul>
 
 </section>
@@ -35376,7 +35702,9 @@ shown in <code>monospace</code>: code keeps Norwegian domain terms in their Norw
 <tr>
 <td><em>Poeng til Canvas</em></td><td>&quot;Scores to Canvas&quot;: the tab with the counts of formative scores per course: «Sendt til Canvas», «Ventar på å bli sendt» (nb: «Venter på å bli sendt»), «Feila» (nb: «Feilet») and «Oppgåva er sletta i Canvas» (nb: «Oppgaven er slettet i Canvas», the assignment is gone), and the button «Send feila poeng på nytt» (nb: «Send feilede poeng på nytt») (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-104)</td></tr>
 <tr>
-<td><em>Karakterbok</em> (nb: same)</td><td>The Canvas gradebook (<em>karakterboka</em>), which gets the formative scores of an activity placed as an assignment. The Deep Linking picker says «Ingen poeng til karakterboka» (nb: «Ingen poeng til karakterboken») beside an activity whose type, as it is set up, sends no score, so its column stays empty (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-115)</td></tr>
+<td><em>Karakterbok</em> (nb: same)</td><td>The Canvas gradebook (<em>karakterboka</em>), which gets the formative scores of an activity placed as an assignment. The Deep Linking picker says «Ingen poeng til karakterboka» (nb: «Ingen poeng til karakterboken») beside an activity that sends no score as it is set up, so its column stays empty (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-115)</td></tr>
+<tr>
+<td><em>Innsendingsbilete</em> (nb: <em>svarskjerm</em>)</td><td>&quot;Submit screen&quot;: the screen in an Interactive Video where the student sees how many questions are answered and chooses «Send inn svar» (Submit Answers). The video sends its score only from there. H5P&#39;s editor adds one when a new video has loaded, and the author can remove it; the texts use the name on the editor&#39;s button that adds one (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-241)</td></tr>
 <tr>
 <td><em>Poengregel</em> (nb: same)</td><td>&quot;Score rule&quot;: which attempt&#39;s score goes to Canvas: the best, the latest, or 100 once an attempt reaches the mastery threshold (80 % by default) (<code>LtiPlacement.attemptPolicy</code>, <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-104, D-115)</td></tr>
 <tr>

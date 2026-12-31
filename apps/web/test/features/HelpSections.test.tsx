@@ -122,18 +122,13 @@ describe('[PROD-018] the help page’s sections', () => {
       types.filter((type) => !t(key, locale).includes(contentTypeName(type, locale)));
     // Assert
     expect(unnamed('help.create3', ['H5P.MultiChoice', 'H5P.InteractiveVideo'])).toEqual([]);
-    // WHY: the three kinds that never send Canvas a score (LTI-012; the picker names the same three), then the
-    //      type the example of «no tasks» is, and the two types that send their score only at their end.
-    const note = [
-      ...['ImageHotspots', 'InteractiveVideo', 'BranchingScenario', 'Column'],
-      ...['InteractiveBook', 'CoursePresentation'],
-    ];
-    expect(
-      unnamed(
-        'help.canvasAssignmentNote',
-        note.map((name) => `H5P.${name}`),
-      ),
-    ).toEqual([]);
+    // WHY: the three kinds that never send Canvas a score (LTI-012; the picker names the same three) and the type
+    //      the example of «no tasks» is; then the two types that send their score only at their end, and the video in a
+    //      Kolonne.
+    const never = ['H5P.ImageHotspots', 'H5P.InteractiveVideo', 'H5P.BranchingScenario', 'H5P.Column'];
+    const when = ['H5P.InteractiveBook', 'H5P.CoursePresentation', 'H5P.InteractiveVideo', 'H5P.Column'];
+    expect(unnamed('help.canvasAssignmentNote', never)).toEqual([]);
+    expect(unnamed('help.canvasAssignmentWhen', when)).toEqual([]);
   });
 
   it.each(LOCALES)('[PROD-018] in %s: the Canvas text names the four tabs by their own texts', (locale) => {

@@ -4,13 +4,13 @@
  *
  * Why: the insight routes answer the Innsikt (Insight) tab and the CSV export (INS-009) from this one shape,
  *      so every aggregate it can send has passed INS-006 before it leaves the insight core, and "not
- *      available" (a type that cannot send the data, D-115) is told apart from "suppressed" (fewer than k
- *      learners) by type: null versus a cell `{ suppressed: true }`.
+ *      available" (the activity, as it is set up, cannot send the data, D-115) is told apart from "suppressed"
+ *      (fewer than k learners) by the value: null versus a cell `{ suppressed: true }`.
  * Spec: INS-001, INS-002, INS-003, INS-005, INS-006, PROD-013
  * Invariants:
  *   - PRIVACY: nothing here is about one learner: no learner key, attempt ID, per-learner row or free-text answer
  *     that fewer than k learners gave (INS-006). Every number is a cell from ./suppression/insightCells.ts.
- *   - null means "not available" (never 0): the activity type cannot send it as configured (D-115).
+ *   - null means "not available" (never 0): the activity, as it is set up, cannot send it (D-115).
  *   - Texts (question, option, feedback, label, gap answers) are plain text of at most 300 characters, from the
  *     activity's own parameters, except a wrong gap answer, which is the learners' text, trimmed and case-folded,
  *     shown only when at least k learners gave it.
@@ -30,7 +30,7 @@ import type {
 export interface ParticipationInsight {
   /** Learners with any stored statement in the view. */
   readonly started: InsightCountCell;
-  /** Learners with a stored root result; null when the type cannot send one (D-115). */
+  /** Learners with a stored root result; null when the activity, as it is set up, cannot send one (D-115). */
   readonly completed: InsightCountCell | null;
   /** Completed over the base below; null when completed is not available. */
   readonly completionRate: InsightRateCell | null;
@@ -40,7 +40,7 @@ export interface ParticipationInsight {
   readonly courseLearners: InsightCountCell | null;
   /** Minutes, one decimal, from each page load's first to last stored statement, summed per learner (D-115). */
   readonly medianMinutesOnTask: InsightMedianCell;
-  /** Stored root results per learner who has one; null when the type cannot send one. */
+  /** Stored root results per learner who has one; null when the activity, as it is set up, cannot send one. */
   readonly medianAttempts: InsightMedianCell | null;
 }
 

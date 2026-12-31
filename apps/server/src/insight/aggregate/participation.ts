@@ -8,19 +8,23 @@
  *      stored statement (never `durationMs`, whose meaning differs by type).
  * Spec: INS-001, INS-006, LTI-008
  * Invariants:
- *   - Where the type cannot send a root result (../content/activityCapabilities.ts) and none is stored, completed,
- *     the rate, its base and the attempts are null ("not available"), never 0 (D-115).
+ *   - Where the activity, as it is set up, cannot send a root result (../content/activityCapabilities.ts), completed,
+ *     the rate, its base and the attempts are null ("not available"), never 0 (D-115). Results stored before the
+ *     setting was changed are still shown, but only when the learners who started are shown.
  *   - The rate's base is the course's NRPS learner count when one is given (LTI-008), else the learners who started
  *     ("of those who started"). A count older than the course's latest changes can be below the completers; the rate
  *     is then capped at 100 %.
- *   - PRIVACY: started is the group every other number is about: when it is suppressed, so is everything else. The
- *     rate is suppressed with completed (it would reveal it) and when its base is below k; the median time needs k
- *     learners with a measured time (a page load with two or more statements); the median attempts need k
- *     completers (INS-006).
+ *   - PRIVACY: started is the group every other number is about: when it is suppressed, so is everything else.
+ *     Whether a number is then null or suppressed follows from the activity's settings alone, never from whether a
+ *     result is stored: the difference would tell whether somebody in the small group completed.
+ *   - PRIVACY: the rate is suppressed with completed (it would reveal it) and when its base is below k; the median
+ *     time needs k learners with a measured time (a page load with two or more statements); the median attempts need
+ *     k completers (INS-006).
  *   - Time is in minutes with one decimal: the sum, per learner, of last − first over their page loads.
  * Collaborators: ./learnerAnswers.ts, ../suppression/insightCells.ts, ../../xapi/xapiRootRules.ts
  *   (`isStoredRootResult`), ../buildInsightReport.ts.
- * Tests: apps/server/test/insight/thirtyLearners.test.ts, apps/server/test/insight/videoLearners.test.ts
+ * Tests: apps/server/test/insight/thirtyLearners.test.ts, apps/server/test/insight/videoLearners.test.ts,
+ *   apps/server/test/insight/insightSuppression.property.test.ts
  */
 import type { MinimumGroupSize } from '../../privacy/minimumGroupSize.js';
 import { isStoredRootResult } from '../../xapi/xapiRootRules.js';
@@ -38,7 +42,7 @@ import { learnersOf, medianOf } from './learnerAnswers.js';
 
 /** What the participation numbers need besides the statements. */
 export interface ParticipationFacts {
-  /** Whether the type can send a root result as configured (D-115). */
+  /** Whether the activity, as it is set up, can send a root result (D-115). */
   readonly sendsRootResult: boolean;
   /** The course's active learners from NRPS (LTI-008), or undefined (the portal, or no count stored). */
   readonly courseLearners: number | undefined;
@@ -101,8 +105,11 @@ export function participationInsight(
   const times = timeOnTaskByLearner(statements);
   const minutes = Math.round(medianOf(times) / (MINUTE_MS / 10)) / 10;
   const medianMinutesOnTask = withinShownGroup(medianCell(size, minutes, times.length), startedShown);
-  // WHY: "not available, never 0" — unless results are stored anyway (e.g. from a version with a submit screen).
-  if (!facts.sendsRootResult && completed === 0) {
+  // WHY: "not available, never 0", unless results are stored from before the setting was changed (e.g. when the video
+  // had a submit screen).
+  // PRIVACY: in a hidden group the setting alone decides, never whether a result is stored: "not available" beside
+  // "< k" would tell the reader that nobody, or that somebody, completed (INS-006).
+  if (!facts.sendsRootResult && (completed === 0 || !startedShown)) {
     return {
       started: countCell(size, started),
       completed: null,

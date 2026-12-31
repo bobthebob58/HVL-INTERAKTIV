@@ -1,9 +1,10 @@
 /**
  * Integration test for the Deep Linking picker's note on activities that can never send Canvas a score (D-115, D-205),
  * from a mock Canvas launch through the whole app: on `assignment_selection` the picker names ImageHotspots, an
- * InteractiveVideo without a submit screen, a BranchingScenario without scoring and a Course Presentation with its
- * summary hidden or in active-surface mode, in the launch's language; a link placement, which makes no gradebook
- * column, says nothing. The picker fetches only the settings that decide, never a presentation's or a video's text.
+ * InteractiveVideo without a submit screen, a BranchingScenario without scoring, a Course Presentation with its
+ * summary hidden or in active-surface mode and a Column with no task that can report a score, in the launch's
+ * language; a link placement, which makes no gradebook column, says nothing. The picker fetches only the settings that
+ * decide, never a presentation's or a video's text.
  *
  * Spec: LTI-005, LTI-012, LTI-013
  */
@@ -12,10 +13,10 @@ import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CANVAS_USERS, type LaunchSpec } from '../../../../../tools/mock-platform/mockPlatform.mjs';
 import { escapeHtml } from '../../../src/http/pages/htmlPage.js';
-import type { Database } from '../../../src/infra/prismaClient.js';
 import { noScoreReasons } from '../../../src/lti/deepLinking/noScoreActivities.js';
 import { t } from '../../../src/i18n/translate.js';
 import { openAppTestbed, type AppTestbed } from '../../support/appTestbed.js';
+import { countingDatabase } from '../../support/fetchedSize.js';
 import { launchFromCanvas } from '../../support/ltiLaunchDriver.js';
 import { describeWithServices } from '../../support/services.js';
 
@@ -65,6 +66,11 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
     ids.hidden = (await stored(owner, 'H5P.CoursePresentation', 'Utan samandrag', hidden)).id;
     ids.kept = (await stored(owner, 'H5P.CoursePresentation', 'Med tekstfelt', kept)).id;
     ids.surface = (await stored(owner, 'H5P.CoursePresentation', 'Aktiv flate', surface)).id;
+    const piece = (library: string, params: object) => ({ content: { library, params } });
+    const film = piece('H5P.InteractiveVideo 1.28', video);
+    const task = piece('H5P.MultiChoice 1.16', {});
+    ids.column = (await stored(owner, 'H5P.Column', 'Kolonne med video', { content: [film] })).id;
+    ids.taskColumn = (await stored(owner, 'H5P.Column', 'Kolonne', { content: [film, task] })).id;
     ids.quiz = await tb.activity(owner, { published: true, title: 'Quiz' });
   }, 60_000);
   afterAll(() => tb?.close());
@@ -84,6 +90,7 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
       ['scenario', 'noScoring'],
       ['hidden', 'summaryHidden'],
       ['surface', 'activeSurface'],
+      ['column', 'noScoredTask'],
     ] as const) {
       const noteId = describedBy(res.text, ids[key] ?? '');
       expect(noteId).toBe(`activity-${ids[key] ?? ''}-no-score`);
@@ -93,6 +100,7 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
     }
     expect(describedBy(res.text, ids.scoredVideo ?? '')).toBeUndefined();
     expect(describedBy(res.text, ids.kept ?? '')).toBeUndefined();
+    expect(describedBy(res.text, ids.taskColumn ?? '')).toBeUndefined();
     expect(describedBy(res.text, ids.quiz ?? '')).toBeUndefined();
   });
 
@@ -100,7 +108,7 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
     // Act
     const res = await pickerFor({ placement: 'assignment_selection', locale });
     // Assert
-    for (const reason of ['noSubmitScreen', 'summaryHidden', 'activeSurface'] as const) {
+    for (const reason of ['noSubmitScreen', 'summaryHidden', 'activeSurface', 'noScoredTask'] as const) {
       expect(res.text).toContain(escapeHtml(t(`deepLinkGrading.noScore.${reason}`, {}, locale)));
       expect(res.text).not.toContain(escapeHtml(t(`deepLinkGrading.noScore.${reason}`, {}, 'nn')));
     }
@@ -130,22 +138,11 @@ describeWithServices('[LTI-005] the picker names activities that send Canvas no 
         mainLibrary: 'H5P.InteractiveVideo',
       },
     ];
-    let fetched = 0;
-    const record = <T>(answer: T): T => ((fetched += JSON.stringify(answer ?? null).length), answer);
-    const recording = new Proxy(tb.db, {
-      get: (db, key) => {
-        const value = Reflect.get(db, key) as unknown;
-        if (key === 'h5PContent')
-          return { findMany: async (args: object) => record(await db.h5PContent.findMany(args as never)) };
-        if (typeof value !== 'function') return value;
-        return async (...args: unknown[]) =>
-          record(await (value as (...a: unknown[]) => unknown).apply(db, args));
-      },
-    }) as Database;
+    const { db, size } = countingDatabase(tb.db);
     // Act
-    const reasons = await noScoreReasons(recording, activities);
+    const reasons = await noScoreReasons(db, activities);
     // Assert: both still get their reason; far less than one text came back
     expect(activities.map(({ id }) => reasons.get(id))).toEqual(['summaryHidden', 'noSubmitScreen']);
-    expect(fetched).toBeLessThan(10_000);
+    expect(size()).toBeLessThan(10_000);
   });
 });

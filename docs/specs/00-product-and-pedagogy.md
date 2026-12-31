@@ -369,6 +369,12 @@ score or grade (`PROD-011`).
   wrong before the break is not named. When none of the later answers was wrong but the score is not full, no list is
   shown, so it never says that all was right when it was not. Verify adds a browser test of such a Kolonne
   (`apps/server/test/h5p/columnResultsResumed.browser.int.test.ts`).
+- **Amended (D-241):** in a Kolonne the line «Alt var rett denne gongen.» shows only when the score the Kolonne sent
+  covers every piece that has points: when the Kolonne's own maximum is above the maximum it sent, a piece was left
+  out (a video without a submit screen, for one), and nothing says whether that piece was answered or right. When its
+  maximum cannot be read, the sent score decides alone. Verify adds a script test
+  (`packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts`) and a browser test of a real Kolonne with such a video, left
+  unanswered and answered wrong (`apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts`).
 
 ---
 

@@ -158,6 +158,28 @@ describe('[INS-005] what an activity can send', () => {
       { sendsStatements: true, sendsRootResult: true },
     ],
     ['H5P.QuestionSet', QUESTION_SET.params, { sendsStatements: true, sendsRootResult: true }],
+    [
+      'H5P.Column',
+      { content: [{ content: { library: 'H5P.InteractiveVideo 1.28', params: INTERACTIVE_VIDEO.params } }] },
+      { sendsStatements: true, sendsRootResult: false },
+    ],
+    [
+      'H5P.Column',
+      { content: [{ content: { library: 'H5P.MultiChoice 1.16' } }] },
+      { sendsStatements: true, sendsRootResult: true },
+    ],
+    [
+      'H5P.CoursePresentation',
+      { override: { hideSummarySlide: true } },
+      { sendsStatements: true, sendsRootResult: false },
+    ],
+    [
+      'H5P.CoursePresentation',
+      { override: { activeSurface: true } },
+      { sendsStatements: true, sendsRootResult: false },
+    ],
+    // WHY: a scenario without scoring still sends its `completed`, so its learners are counted as completed.
+    ['H5P.BranchingScenario', {}, { sendsStatements: true, sendsRootResult: true }],
   ])('[INS-001] %s can send %o', (library, params, expected) => {
     expect(activityCapabilities(library, params)).toEqual(expected);
   });

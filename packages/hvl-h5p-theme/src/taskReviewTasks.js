@@ -16,7 +16,10 @@
  *     statement scores the place on screen of a shuffled alternative. Every other answer, and every answer when that
  *     global is missing or cannot read the set, is judged by the score as written.
  *   - At the end: the wrong tasks that have a name; else «Alt var rett» when no task is wrong and the activity's score
- *     is full, or it has none and a task was answered; else nothing.
+ *     is full, or it has none and a task was answered; else nothing. A «Kolonne» sends a score that leaves out the
+ *     pieces that cannot report one, such as a video without a submit screen, so there the line also needs that
+ *     the Kolonne's own maximum, which counts every piece, is not above the maximum it sent. When that cannot be
+ *     read, the score as sent decides.
  *   - A name is the first part of the question (an element or text, never a comment) that holds text, its lines and
  *     blocks parted by a space, spaces collapsed, cut before 160 characters at a space and ended with «…»; without a
  *     question, the task's title.
@@ -31,7 +34,9 @@
  *   packages/hvl-h5p-theme/test/taskReviewRoot.test.ts, packages/hvl-h5p-theme/test/taskReviewGuards.test.ts,
  *   packages/hvl-h5p-theme/test/taskReviewWrongTasks.test.ts,
  *   packages/hvl-h5p-theme/test/taskReviewSingleChoiceSet.test.ts,
- *   apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts
+ *   apps/server/test/h5p/taskReviewSingleChoiceSet.browser.int.test.ts,
+ *   packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts,
+ *   apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts
  */
 (function hvlTaskReviewTasks() {
   'use strict';
@@ -88,6 +93,16 @@
       return typeof map[key] === 'string';
     });
     return first === undefined ? '' : map[first];
+  }
+
+  /** Whether `source` is a «Kolonne» with points in a piece that the score it sent, of at most `sent`, leaves out. */
+  function leavesPointsOut(source, sent) {
+    if (field(field(source, 'libraryInfo'), 'machineName') !== 'H5P.Column') return false;
+    try {
+      return source.getMaxScore() > sent;
+    } catch {
+      return false;
+    }
   }
 
   /** The first part of `html` that holds text, as plain text, cut before 160 characters at a space. */
@@ -151,7 +166,7 @@
       tasks.set(id, { wrong: score.raw < score.max, name: name });
     }
 
-    function outcome(rootScore) {
+    function outcome(rootScore, source) {
       var names = [];
       var wrong = false;
       var answered = false;
@@ -161,7 +176,8 @@
         wrong = wrong || task.wrong;
         if (task.wrong && task.name) names.push(task.name);
       });
-      var right = !wrong && (rootScore ? rootScore.raw >= rootScore.max : answered);
+      var full = rootScore ? rootScore.raw >= rootScore.max : answered;
+      var right = !wrong && full && !leavesPointsOut(source, rootScore ? rootScore.max : 0);
       return { state: names.length > 0 ? 'list' : right ? 'right' : 'none', names: names };
     }
 
@@ -172,7 +188,7 @@
           if (typeof id === 'string' && id !== rootId) parents.add(id);
         });
         var verb = field(field(statement, 'verb'), 'id');
-        if (verb === VERBS + 'completed' && isRoot(statement)) return outcome(scoreOf(statement));
+        if (verb === VERBS + 'completed' && isRoot(statement)) return outcome(scoreOf(statement), source);
         if (verb === VERBS + 'answered') note(statement, source);
         return null;
       },
