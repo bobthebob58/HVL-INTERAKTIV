@@ -68,7 +68,11 @@ describeWithServices('[PROD-013] learner state in container types after an edit 
       }, 180_000);
 
       it('[PROD-013] H5P.Column saves a list of child states by position; text edits and appended children resume', () => {
-        expect(probe.saved).toEqual({ instances: [null, null, { answers: [1] }, { answers: [0] }] });
+        expect(probe.saved).toEqual({
+          instances: [null, null, { answers: [1] }, { answers: [0] }],
+          // WHY: the theme's columnResults.js keeps the points of finished tasks here (D-240); none is checked yet.
+          hvliTaskResults: { version: 2, tasks: {} },
+        });
         expect(outcomes(probe, (r) => ({ selected: r.selected }))).toMatchObject({
           textOnly: { started: true, selected: [first![1], second![0]], errors: [] },
           questionAppended: { started: true, selected: [first![1], second![0]], errors: [] },

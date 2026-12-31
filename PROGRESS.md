@@ -11593,3 +11593,9 @@ Append one entry per session: date, session, what was done, gate output, and any
   The one server test that failed is new in this step. A helper file it uses was replaced while the long run was going, so the
   run mixed the older helper with the newer test. The same mix, made on purpose, gives the same error; with the finished files
   the test passes.
+  - **After the first push** (`2e6af44`) GitHub found one test this step had made out of date, among those that are left to GitHub: 8875
+    tests passed and one failed in its half of the suite, and everything else passed. `learnerStateAfterEditComposite` compares
+    all that a «Kolonne» saves, and did not know the new field for the points of finished tasks, which is empty there because no
+    task has been checked. The learner's answers were saved and restored as before. The failure was seen here too; the test now
+    names the field, and passes as written, with every answer 1.5 s late, and with four busy processes beside it. No code that
+    runs was changed.
