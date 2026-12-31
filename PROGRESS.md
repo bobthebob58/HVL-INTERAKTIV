@@ -40,7 +40,8 @@ what is done, what is verified, and what is blocked.
 | CR | In a branching question, a removal that the author cancels is really cancelled (step 110d). H5P kept it, and deleted the alternative without a message when the author later gave it another next step and confirmed that the piece it led to may go. The script that keeps the choices of next step right now draws them there too | 01 `H5P-009` | ✅ Done (2026-12-30; D-236; the targeted check with the whole accessibility suite passed) |
 | LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
-| CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed) |
+| CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed; merged as #109) |
+| KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged | 02 `LTI-012`; 01 `H5P-005`, `H5P-009`; 05 `INS-001` | ✅ Done (2026-12-31; D-240; the full gate's half that runs here passed) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -279,12 +280,21 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
-- **Step 112 (D-239, the full gate):** newer releases of H5P libraries, three held back with their reasons, and repairs in the
+- **Step 114 (planned with step 113, the full gate):** a video without a submit screen must not keep a «Kolonne» from sending its
+  score, and the teacher must be told in the Canvas picker and in «Innsikt» when an activity can send none. It has its own pull
+  request, after step 113's.
+- **Step 113 (D-240, the full gate):** the score of a «Kolonne» is right, also after a break.
+  - *What stays:* state saved before the scripts is not helped; after a corrected answer key, a «Kolonne» that holds a finished
+    summary, or a set with every answer right (or with its retry turned off), sends no score; and a set left between an answer
+    and the next question can count that answer twice, which can make a score too high when the total stays within the
+    set's maximum.
+  - *Drafts for H5P* about the three faults are in `docs/upstream/`; the owner decides whether to send them.
+- **Step 112 (D-239; merged as #109, the full gate):** newer releases of H5P libraries, three held back with their reasons, and repairs in the
   tools that follow H5P's releases.
   - *Seen in the step, a small candidate for the owner:* a «Kolonne» with a scored task and a video without a submit screen
     whose question is a «Fleirval» sends no score to Canvas. The notice in the Canvas picker and «Innsikt» would say so. The
     newer InteractiveVideo could then be taken, without waiting for H5P's repair, once such a «Kolonne» has been played with
-    it.
+    it. Step 114 repairs the score and adds the notice; the newer InteractiveVideo stays a candidate.
   - *Drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
 - **Step 111 (D-238; merged as #108, the full gate):** a content type whose installation was cut off stops only the activities that need it,
   and «&» in a title is shown right.
@@ -11506,3 +11516,86 @@ Append one entry per session: date, session, what was done, gate output, and any
   $ npm run a11y:report                                the report is up to date
   $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
   ```
+- **2026-12-31 · Step 113 (D-240; LTI-012, H5P-005, H5P-009, INS-001): the points of a «Kolonne» and an «Oppsummering» are
+  counted right, also after a break.**
+  - **The plan.** The repository owner asked for a plan about activities that send no score, and approved two steps on 2026-12-31:
+    113, this one, and 114, the video without a submit screen. One pull request each, in this order.
+  - **GitHub's result for #109 (step 112):** all required checks passed on `a03b5f2` on the first push: «Session gate» in
+    CI run 52859434328, the image build and app-stack smoke test in Docker run 52859434493, and CodeQL. It was merged on
+    2026-12-30, at the repository owner's request.
+  - **The faults,** all in H5P's own code, each played in the real player and the first two followed to the mock Canvas:
+    - *Too high:* a «Kolonne» took the first question of a «Sett med eittvalsspørsmål» (Single Choice Set) or the first group of an
+      «Oppsummering» (Summary) for the whole piece. With such a piece last, Canvas got 100 where 67 is right, and kept it,
+      because the usual rule keeps the best score.
+    - *Missing:* a «Kolonne» forgot its finished tasks when the page was opened again, so a learner who took a break got no score.
+    - *Too low:* an «Oppsummering» that was opened again counted only its first group of statements.
+  - **What changed.** Two scripts on the player page, `columnResults.js` and `summaryRestore.js`, beside the theme's other corrections of
+    H5P. The «Kolonne» hears only a piece's own result, and saves it with the learner's answers. After a break it gets the
+    saved results back at the first new one, and sends the sum itself, once. No number is worked out here: each is one H5P
+    reported.
+  - **Privacy.** The saved answers of a «Kolonne» now also hold the points of each finished task, in the same row and deleted at the
+    same time. The data inventory, the DPIA input, row 10 of `docs/assurance/compared-with-h5p.md` and two sentences on the
+    privacy page say so.
+  - **Tests first.** With both scripts taken out, 13 of the 17 browser cases and both end-to-end cases fail: Canvas got 100 where
+    66.67 is right, and no score after the second visit. The others hold what was right already.
+  - **Reviews.** Two studies, each with a second helper that tried to break it; the build, an independent checker and a third helper who
+    corrected what was found.
+    - *Corrected after the checker:* a set's total above its own maximum (3 of 2) is no longer counted; the points of a finished
+      video with an end summary wait until its clip has loaded; what the papers said about opening a finished activity was
+      not true for a presentation left on its summary slide; tests for six lines no test held.
+    - *Then three fresh readers of the whole change* (the code; security and privacy; the papers as a first-time reader), and one who
+      tried to refute what they found. They found no fault in the two scripts and none in security. Corrected in the papers:
+      opening a finished «Kolonne» of presentations again is no new attempt, because the server knows the repeat; a set with a
+      mistake can be taken again after a break; the saved points stay when an answer is cleared; the risk about
+      learners from outside HVL names the points; and wording in the two drafts for H5P. A browser test that had under a second to press a
+      button now has the page stop the film itself: with two seconds of delay put in, it failed before and passes after.
+    - *Last, a fresh reader of the corrections:* six points of wording, all corrected.
+  - **The browser tests' three runs.** The four new files (`columnResults`, `columnWholePieces`, `columnResultsResumed`,
+    `summaryRestore`), 17 tests, passed as written, with every answer 1.5 s late, and with four busy processes beside them. So
+    did the end-to-end file `columnScoreToCanvas`, two tests.
+  - **Documents.** D-240; amendments under LTI-012 (spec 02), H5P-005 and H5P-009 (spec 01), INS-001 (spec 05) and PROD-019 (spec 00); the
+    README of the theme and of the server; two drafts for H5P in `docs/upstream/`, neither sent; CLAUDE.md's map; the hand-off index.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       416 files passed; 3898 tests passed
+  $ npx vitest run --project server <test/h5p and test/http>
+                                                       308 of 309 files passed; 20837 of 20838 tests passed (see below)
+  $ npx vitest run --project server <test/xapi and the browser files that use the changed helpers>
+                                                       20 files passed; 149 tests passed
+  $ npx vitest run --root apps/server --config vitest.e2e.config.ts e2e/columnScoreToCanvas.e2e.test.ts
+                                                       1 file passed; 2 tests passed, each of three ways
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  32 files passed; 728 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+  The one server test that failed is new in this step. A helper file it uses was replaced while the long run was going, so the
+  run mixed the older helper with the newer test. The same mix, made on purpose, gives the same error; with the finished files
+  the test passes.
+  - **After the first push** (`2e6af44`) GitHub found one test this step had made out of date, among those that are left to GitHub: 8875
+    tests passed and one failed in its half of the suite, and everything else passed. `learnerStateAfterEditComposite` compares
+    all that a «Kolonne» saves, and did not know the new field for the points of finished tasks, which is empty there because no
+    task has been checked. The learner's answers were saved and restored as before. The failure was seen here too; the test now
+    names the field, and passes as written, with every answer 1.5 s late, and with four busy processes beside it. No code that
+    runs was changed.

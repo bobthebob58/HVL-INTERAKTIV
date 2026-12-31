@@ -15,11 +15,12 @@
  *      is added here too, after the core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The markup
  *      repairs (D-080), the editor's messages and texts (D-158, D-165, D-166), the two repairs of its lists (D-234),
- *      reduced motion (UD-009) and the list «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set
- *      correction it reads (D-151, D-209) load like the prefix script. The xAPI bridge (LTI-010) runs only in the
- *      player and only for learners (D-102): its scripts come last, never in the editor, and the player page drops
- *      them for anyone else (./render/xapiBridgeConfig.ts).
- * Spec: H5P-001, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, H5P-009, PROD-019
+ *      reduced motion (UD-009), the points a «Kolonne» and a Summary count and keep after a break (D-240) and the
+ *      list «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set correction it reads (D-151,
+ *      D-209) load like the prefix script. The xAPI bridge (LTI-010) runs only in the player and only for learners
+ *      (D-102): its scripts come last, never in the editor, and the player page drops them for anyone else
+ *      (./render/xapiBridgeConfig.ts).
+ * Spec: H5P-001, H5P-005, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, LTI-012, H5P-009, PROD-019
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own
  *     H5PCore lists (`h5p.classes.php`), checked by a test against the fetched core.
@@ -38,7 +39,8 @@
  *   apps/server/test/h5p/hvlTheme.browser.int.test.ts, apps/server/test/h5p/a11yRepairs.browser.int.test.ts,
  *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/editorListRows.browser.int.test.ts,
  *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts,
- *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts
+ *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts,
+ *   apps/server/test/h5p/columnResults.browser.int.test.ts, apps/server/test/h5p/summaryRestore.browser.int.test.ts
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -94,6 +96,8 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['editorTexts.js', '@hvl-interaktiv/hvl-h5p-theme/editorTexts.js'],
   ['playerTexts.js', '@hvl-interaktiv/hvl-h5p-theme/playerTexts.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
+  ['columnResults.js', '@hvl-interaktiv/hvl-h5p-theme/columnResults.js'],
+  ['summaryRestore.js', '@hvl-interaktiv/hvl-h5p-theme/summaryRestore.js'],
   ['xapiSingleChoiceSet.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSingleChoiceSet.js'],
   ['taskReviewTasks.js', '@hvl-interaktiv/hvl-h5p-theme/taskReviewTasks.js'],
   ['taskReview.js', '@hvl-interaktiv/hvl-h5p-theme/taskReview.js'],

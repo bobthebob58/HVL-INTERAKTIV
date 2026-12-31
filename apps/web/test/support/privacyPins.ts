@@ -145,7 +145,7 @@ export const PINS: readonly Pin[] = [
     row: ['H5PUserData', '`data`'],
     category: /^Pseudonymous$/,
     retention: /^Yearly purge$/,
-    says: { nn: ['svara'], nb: ['svarene'], en: ['answers'] },
+    says: { nn: ['svara', 'poenga'], nb: ['svarene', 'poengene'], en: ['answers', 'points'] },
   },
   {
     key: 'privacy.howLong1',

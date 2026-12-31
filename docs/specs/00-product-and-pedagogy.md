@@ -364,6 +364,11 @@ score or grade (`PROD-011`).
   itself stored, not by the score in its statement, which follows the place on screen of a shuffled alternative
   (D-151). Verify adds a script test of such a set and a browser test of a real Kolonne that holds one, its order
   pinned, as a learner and as an author.
+- **Amended (D-240):** the list is built from what H5P reported on the open page. When a student finishes a Kolonne after a
+  break, it names only the tasks answered since the page was opened again and not quite right then; a task that was
+  wrong before the break is not named. When none of the later answers was wrong but the score is not full, no list is
+  shown, so it never says that all was right when it was not. Verify adds a browser test of such a Kolonne
+  (`apps/server/test/h5p/columnResultsResumed.browser.int.test.ts`).
 
 ---
 

@@ -42,8 +42,9 @@ const STYLE_ORDER = [
 ];
 /** The answer prefixes (UD-003), the content and editor markup repairs (D-080), the editor's message boxes (D-158)
  * and their links to the fields (D-165), the rows of the editor's lists and the choices of a branching question
- * (D-234), HVL's texts for the editor (D-166) and the player (D-171), the jQuery half of reduced motion (UD-009), and
- * the list «Ting å sjå på att» (D-200) after the Single Choice Set correction it reads (D-151, D-209) and its rules. */
+ * (D-234), HVL's texts for the editor (D-166) and the player (D-171), the jQuery half of reduced motion (UD-009), the
+ * points a «Kolonne» and a Summary count and keep (D-240), and the list «Ting å sjå på att» (D-200) after the Single
+ * Choice Set correction it reads (D-151, D-209) and its rules. */
 const SCRIPT_ORDER = [
   'feedbackPrefixes.js',
   'a11yRepairs.js',
@@ -55,6 +56,8 @@ const SCRIPT_ORDER = [
   'editorTexts.js',
   'playerTexts.js',
   'reducedMotion.js',
+  'columnResults.js',
+  'summaryRestore.js',
   'xapiSingleChoiceSet.js',
   'taskReviewTasks.js',
   'taskReview.js',

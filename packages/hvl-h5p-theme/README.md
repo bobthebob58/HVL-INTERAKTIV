@@ -13,7 +13,9 @@ language, and a new message is said once by a status region of the theme (`UD-01
 time, H5P markup barriers that an attribute-only change can remove (`UD-030`, D-080). Under a finished activity of
 several tasks it shows «Ting å sjå på att», the tasks the student did not get quite right, or that all were right
 (`PROD-019`, D-200). Two scripts correct faults of H5P's editor that make an author change another item of a list than
-the one on the page (`H5P-009`, D-234).
+the one on the page (`H5P-009`, D-234). Two more repair the points of an activity: a «Kolonne» (H5P.Column) counts each
+task once, when it is finished, and remembers it after a break, and an «Oppsummering» (H5P.Summary) keeps all its
+points when it is opened again (`LTI-012`, D-240).
 
 ## How to run
 
@@ -25,16 +27,17 @@ cd apps/server && npx vitest run test/h5p/hvlTheme test/h5p/hvlFeedback   # real
 cd apps/server && npx vitest run test/h5p/a11yRepairs.browser.int.test.ts   # the repaired controls by keyboard
 cd apps/server && npx vitest run test/h5p/editorErrors.browser.int.test.ts   # the editor's messages (D-158)
 cd apps/server && npx vitest run test/h5p/editorListRows test/h5p/editorBranching test/h5p/editorCancelled   # the editor's lists (D-234, D-236)
+cd apps/server && npx vitest run test/h5p/columnResults test/h5p/columnWholePieces test/h5p/summaryRestore   # the points of a «Kolonne» and a Summary (D-240)
 ```
 
 The server serves the files under `/h5p/theme/<name>?version=<content hash>` and lists them in Lumi's
 `customization.global` (`apps/server/src/h5p/h5pAssets.ts`), in this order, after Core's own styles:
 `tokens.css`, `h5p-daylight.css` (both from `@hvl-interaktiv/design-tokens`), `hvl-h5p-theme.css`,
 `hvl-h5p-targets.css`, `hvl-h5p-feedback.css`, `hvl-h5p-indicators.css`, `hvl-feedback-prefixes.css`, and the
-thirteen scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`,
+fifteen scripts `feedbackPrefixes.js`, `a11yRepairs.js`, `a11yEditorRepairs.js`, `editorErrors.js`,
 `editorErrorLinks.js`, `editorListRows.js`, `editorBranchingChoices.js`, `editorTexts.js`, `playerTexts.js`,
-`reducedMotion.js`, `xapiSingleChoiceSet.js`, `taskReviewTasks.js` and `taskReview.js` (`HVL_THEME_FILES`; `test/themeStructure.test.ts` holds this list to the
-server's). `xapiSingleChoiceSet.js` comes before the list's rules, which read it; in the editor it only defines its
+`reducedMotion.js`, `columnResults.js`, `summaryRestore.js`, `xapiSingleChoiceSet.js`, `taskReviewTasks.js` and
+`taskReview.js` (`HVL_THEME_FILES`; `test/themeStructure.test.ts` holds this list to the server's). `xapiSingleChoiceSet.js` comes before the list's rules, which read it; in the editor it only defines its
 global. A learner's player page (never the editor, never an author's preview) then gets the xAPI bridge's five
 scripts last: `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`, `xapiSending.js` and
 `xapiBridge.js` (`XAPI_BRIDGE_FILES`, D-102, D-115, D-154, D-177); the bridge reads the same correction (D-151).
@@ -50,6 +53,8 @@ scripts last: `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`,
 | `src/feedbackPrefixes.js` | Browser script: adds the prefix label to each answer state (hidden, or shown where the library uses the pseudo-elements) and puts it in front of an `aria-label` name |
 | `src/feedbackTargets.json` | Per library: which element shows a state, where the visible prefix goes (`::before`, `::after` or `"label"`), whether it has its own icon |
 | `src/reducedMotion.js` | Browser script: turns H5P's jQuery animations off (`H5P.jQuery.fx.off`) while the reader asks for reduced motion |
+| `src/columnResults.js` | Browser script, only when the activity itself is a «Kolonne», in the player only: keeps a report about a part of a piece (a question of a Single Choice Set, a group of a Summary) from the Column, saves the last report of each finished piece with the Column's own saved state (points, maximum, the piece's ID, the activity's version), and gives the saved reports to the Column at the learner's first new report after a break (a video's when it has loaded). A piece's report above its own maximum is not counted (`LTI-012`, `H5P-005`, D-240). The Column adds up and sends the score itself |
+| `src/summaryRestore.js` | Browser script, in the player only: while a Summary restores its saved answers, the number it hands to its own record is taken as the statement's place in its group, so every group keeps its point (`LTI-012`, D-240) |
 | `src/a11yRepairs.js` | Browser script: names, roles and levels the content types' own markup (what a learner sees) lacks (D-080; documented in its header) |
 | `src/a11yEditorRepairs.js` | Browser script: names, roles and labels H5P's editor, its widgets and the hub's list lack, and `inert` on the parts BranchingScenario's tour fades (D-080; documented in its header) |
 | `src/editorErrors.js` | Browser script: gives each message box of H5P's editor (`.h5p-errors`, `.libwrap.errors`, InteractiveVideo's time conflict) the interface language (`lang` of the page that holds the frame), and says each new message once, «Feil: …», in a visually hidden `role="status"` region of its own, made only in a document that holds H5P's editor (D-191); it adds nothing inside H5P's boxes, since H5P judges a field valid by its empty box (D-158) |
@@ -72,7 +77,7 @@ scripts last: `xapiBranchingChoices.js`, `xapiStatements.js`, `xapiBatching.js`,
 | `scripts/editorErrorPrefix.mjs` | The generator's part for the editor's messages: the prefix and label per language, one `::before` rule for each place H5P writes a message, and the status region's hidden style (D-158) |
 | `scripts/taskReviewTexts.mjs` | The generator's part for «Ting å sjå på att»: its four texts per language as custom properties, the box's look from the design tokens, and its status region's hidden style (D-200) |
 | `dist/hvl-feedback-prefixes.css` | Generated: `:lang()` prefix texts, the target lists for the script, the `::before` and `::after` prefixes, the editor messages' prefix, and the texts and look of «Ting å sjå på att» |
-| `test/` | Generator, theme structure and script (jsdom) tests; `test/support/` opens the jsdom documents (`prefixDocument.ts` for the prefixes, `repairDocument.ts` for both repair scripts, `branchingQuestionDocument.ts` for the choices of a branching question, `bridgeDocument.ts` for the xAPI bridge with P1's fixtures, `reviewDocument.ts` for «Ting å sjå på att») |
+| `test/` | Generator, theme structure and script (jsdom) tests; `test/support/` opens the jsdom documents (`prefixDocument.ts` for the prefixes, `repairDocument.ts` for both repair scripts, `branchingQuestionDocument.ts` for the choices of a branching question, `bridgeDocument.ts` for the xAPI bridge with P1's fixtures, `reviewDocument.ts` for «Ting å sjå på att», `columnDocument.ts` for the reports a «Kolonne» counts) |
 | `.gitignore` | Re-includes `dist/` (the root ignores every `dist/`) |
 
 ## Key flows
@@ -155,6 +160,13 @@ library, add an entry to `src/feedbackTargets.json` (choose an element whose `::
   (`apps/server/test/h5p/editorListRows.browser.int.test.ts`,
   `apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts`,
   `apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts`).
+- `LTI-012`, `H5P-005` — the points of a «Kolonne» and of a Summary in it, in a book, in a presentation or at the end of
+  a video (`src/columnResults.js`, `src/summaryRestore.js`, D-240). Tested in jsdom (`test/columnResults.test.ts`,
+  `test/columnResultsSaved.test.ts`, `test/summaryRestore.test.ts`) and with the real libraries
+  (`apps/server/test/h5p/columnResults.browser.int.test.ts`,
+  `apps/server/test/h5p/columnWholePieces.browser.int.test.ts`,
+  `apps/server/test/h5p/columnResultsResumed.browser.int.test.ts`,
+  `apps/server/test/h5p/summaryRestore.browser.int.test.ts`, `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`).
 - `LTI-010`, `H5P-009` — the xAPI bridge in the learner's player document (D-102, D-115): only the first root
   `attempted`, every `answered` and a root `completed`, cut down, each once, with a `statementId` and an `attemptId`;
   tested in jsdom (`test/xapi*.test.ts`) and in the real player

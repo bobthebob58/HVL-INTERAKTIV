@@ -1,7 +1,7 @@
 /**
  * Tests the list «Ting å sjå på att» (D-200) on a real «Kolonne» that holds a Single Choice Set of two questions,
  * in full Chromium: one question answered wrong and one right, and the list names only the wrong one. The set
- * shuffles a question's alternatives and its statement scores the place on screen; the shuffle is fixed here so that
+ * shuffles a question's alternatives and its statement scores the place on screen; the shuffle is fixed so that
  * the right alternative is always shown second, so a list that took the statement's score as written would name
  * the right question and leave out the wrong one (D-151, D-209). A learner and an author previewing the activity
  * see the same list.
@@ -16,6 +16,7 @@ import { describeWithFullChromium } from '../support/fullChromium.js';
 import { describeWithRealPackages, packageExamples } from '../support/realPackages.js';
 import { openRealTypesServer, type RealTypesServer } from '../support/realTypesPlayer.js';
 import { describeWithServices } from '../support/services.js';
+import { REVERSED_SHUFFLE } from './support/reversedShuffle.js';
 import { shownList } from './support/taskReviewPlay.js';
 import { openXapiPlay } from './support/xapiCapture.js';
 import { rootSent } from './support/xapiLearnerQuestions.js';
@@ -24,35 +25,6 @@ const PLAY_MS = 90_000;
 /** The set's two questions; the first stored alternative is the right one (the set's rule). */
 const FIRST = { question: 'Kva er formativ vurdering?', answers: ['Undervegs', 'Til slutt'] };
 const SECOND = { question: 'Kven gjev framovermelding?', answers: ['Alle', 'Berre læraren'] };
-
-/**
- * Fixes H5P's shuffle in every frame: an array comes back as a reversed copy, so the set shows its right alternative
- * last. WHY: a copy, as reversing in place would turn the order back each time the same list is shuffled again.
- * H5P.SingleChoiceSet 1.11 shuffles each question's alternatives with `H5P.shuffleArray` (scripts/single-choice.js),
- * which Core defines on `window.H5P` after this script has run. Runs after the capture's script
- * (./support/xapiCapture.ts), which also traps `window.H5P`.
- */
-const REVERSED_SHUFFLE = `(() => {
-  const reversed = (array) => (Array.isArray(array) ? array.slice().reverse() : array);
-  const fix = (value) => {
-    if (value && typeof value === 'object')
-      Object.defineProperty(value, 'shuffleArray', { configurable: true, get: () => reversed, set: () => {} });
-  };
-  // WHY: the capture's script has made window.H5P an accessor already; this one passes every value on to it.
-  const capture = Object.getOwnPropertyDescriptor(window, 'H5P');
-  let h5p;
-  Object.defineProperty(window, 'H5P', {
-    configurable: true,
-    enumerable: true,
-    get: () => (capture?.get ? capture.get() : h5p),
-    set: (value) => {
-      if (capture?.set) capture.set(value);
-      else h5p = value;
-      fix(value);
-    },
-  });
-  fix(window.H5P);
-})();`;
 
 /** Saves and publishes a «Kolonne» that holds the set, with the editor's defaults filled in. */
 async function createSetColumn(server: RealTypesServer): Promise<string> {

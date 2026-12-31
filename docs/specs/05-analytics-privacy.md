@@ -51,6 +51,13 @@ number of attempts.
   attempts count each Column re-check and each CoursePresentation summary slide reached after new answers; a learner
   who opens a Column and never checks is not counted as started; and reading before the first stored statement and
   time after the last are not counted.
+- **Amended (D-240):** a Single Choice Set or a Summary last in a «Kolonne» (H5P.Column) counts as one attempt, not as one for
+  each of its questions, and a «Kolonne» whose tasks were done in several visits counts as completed when the last is
+  done. A task done again in a later visit is a new attempt, as within one visit. A «Kolonne» of nothing but
+  presentations left on their summary slides sends its score again each time it is opened, and the replay rule (D-115)
+  drops it. When all its tasks answer again as they open (a Multiple Choice with automatic checking, off by default),
+  alone or beside such presentations, each opening counts as a new attempt. Verify adds
+  `apps/server/test/xapi/xapiReplayRule.test.ts` and `apps/server/test/h5p/columnResults.browser.int.test.ts`.
 
 #### INS-002 · MUST · S6 · Item difficulty
 For each question (sub-content) the view shows: % correct on the first attempt, % correct on the
