@@ -5,7 +5,7 @@
 | **Recipient** | H5P Group, repository `h5p/h5p-question-set` |
 | **Channel** | A public GitHub issue on that repository, with H5P's Bug Report form (see the README) |
 | **Status** | Ready |
-| **Our records** | D-115 (its amendments of 2026-11-04, Q20), D-112's amendment of 2026-10-30, PROGRESS S6 step 3 |
+| **Our records** | D-115 (its amendments of 2026-11-04, Q20), D-245, D-112's amendment of 2026-10-30, PROGRESS S6 step 3 |
 | **Checked** | 2026-11-05: QuestionSet 1.21.13 observed; the default branch (a961bac, 1.21.14, which the service runs) read, same line |
 
 ---
@@ -77,7 +77,8 @@ Scope the selector to the set, `$('.h5p-progress-dot', $myDom)`, or loop over th
 
 Our "module" pattern (`content/laeringsdesign/patterns/uv-module/skeleton.json`) turns off each set's results-page
 "Retry" (`endGame.showRetryButton: false`) and keeps each question's own "Retry" on (`override.retryButton: "on"`),
-so learners can retry every question until the set is finished. The book's own "Restart" still fails as above; we
-have not changed library behaviour at run time. Our test `uvModuleBookRetry.browser.int.test.ts` ("upstream pin:
-QuestionSet 1.21 makes uv-module’s book «Start på nytt» throw, and nothing is reset") plays this case on the real
-libraries and fails once a pinned version fixes it.
+so learners can retry every question until the set is finished. It also turns the book's own "Restart" off
+(`behaviour.enableRetry: false`), since it fails as above; a finished check cannot be retried. Books that teachers make
+themselves keep the button and the fault: we have not changed library behaviour at run time. Our test `uvModuleBookRetry.browser.int.test.ts` ("upstream pin:
+QuestionSet 1.21 makes the restart button of a book with several sets throw, and nothing is reset") turns the button on
+in its own copy of the activity, plays this case on the real libraries and fails once a pinned version fixes it.

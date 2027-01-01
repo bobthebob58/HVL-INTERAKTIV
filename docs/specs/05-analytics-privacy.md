@@ -254,6 +254,11 @@ PostgreSQL, Redis and S3-compatible storage are hosted in Norway or the EEA. All
   the EEA allow-list in `apps/server/src/config/storageResidency.ts`. These checks catch a wrong setting, not where a
   server stands: the EEA location, encryption at rest and backups stay the deployment checklist's evidence (Q5), and
   the start-up log names the database and Redis hosts and the storage region for it (`docs/ops/database-roles.md`).
+- **Amended (D-246):** the server's Redis client connects to a `rediss://` address only when Node trusts the
+  certificate Redis shows (a public certificate authority, or HVL's own through `NODE_EXTRA_CA_CERTS`), sends nothing
+  to Redis before that, and connects again by itself after a cut. This is Node's own check, which
+  `NODE_TLS_REJECT_UNAUTHORIZED=0` turns off; it must never be set in production
+  (test: `apps/server/test/infra/redisEncrypted.int.test.ts`).
 
 #### DATA-005 · MUST · S6 · DPIA input
 `docs/privacy/DPIA-INPUT.md` describes processing operations, data flows (with a diagram), risks

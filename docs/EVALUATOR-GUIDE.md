@@ -280,7 +280,7 @@ the gate output in `PROGRESS.md` lists them so (limitation 23).
 | Requirement | Verified here by | Not verified until |
 |---|---|---|
 | `DATA-003` Yearly purge | `-t "\[DATA-003\]"`: the purge with time travel at 31 July, 1 August and 31 August in Oslo time, the dry run, idempotency, the current year untouched, a login that races it (`test/privacy/purge/`, `test/auth/identity/accountPurgeRace.int.test.ts`), and the CLI's real run on a fresh database (`operationsClis.int.test.ts`) | HVL operations destroy the ended year's pseudonym secret ([ops/yearly-purge.md](ops/yearly-purge.md), step 4) |
-| `DATA-004` Data in Norway or the EEA | `-t "\[DATA-004\]"`: production refuses clear-text database, Redis and S3 connections, storage outside the EEA list, a bucket variable that is not a plain bucket name (an access point or Outposts ARN would route past the list; `bucketNameProblems` in `test/config/storageResidency.test.ts`) and the AWS SDK's own endpoint variables (`test/config/`, `test/infra/s3Client.test.ts`, `test/server/main.smoke.test.ts`); `npm run db:roles` refuses a clear-text URL to a database on another host before it connects (`test/db/databaseRolesTls.test.ts`); document review of [ops/database-roles.md](ops/database-roles.md) | HVL names its hosting (Q5) and the deployment checklist ([ops/runbook.md](ops/runbook.md) §9) is ticked against the start-up line `deployment locations` |
+| `DATA-004` Data in Norway or the EEA | `-t "\[DATA-004\]"`: production refuses clear-text database, Redis and S3 connections, storage outside the EEA list, a bucket variable that is not a plain bucket name (an access point or Outposts ARN would route past the list; `bucketNameProblems` in `test/config/storageResidency.test.ts`) and the AWS SDK's own endpoint variables (`test/config/`, `test/infra/s3Client.test.ts`, `test/server/main.smoke.test.ts`); `npm run db:roles` refuses a clear-text URL to a database on another host before it connects (`test/db/databaseRolesTls.test.ts`); the server's Redis client talks only to a Redis whose certificate Node trusts (`test/infra/redisEncrypted.int.test.ts`); document review of [ops/database-roles.md](ops/database-roles.md) | HVL names its hosting (Q5) and the deployment checklist ([ops/runbook.md](ops/runbook.md) §9) is ticked against the start-up line `deployment locations` |
 | `DATA-005` DPIA input | Document review of [privacy/DPIA-INPUT.md](privacy/DPIA-INPUT.md); `npm run privacy:dpia-check` and `-t "\[DATA-005\]"` compare it with the developer key and the inventory | HVL's data protection officer has reviewed it (Q6) |
 | `DATA-007` Audit | `-t "\[DATA-007\]"`: `purge.run`, `dataSubject.export` and `dataSubject.erase` with counts, years and fixed words only; the app role cannot change or delete audit rows (`test/db/databaseRoles.int.test.ts`, `auditAppendOnly.test.ts`); rows past 2 years go through one database function the app may run, and younger ones stay (`test/privacy/auditRetention/`, and `test/db/auditRetentionGrant.int.test.ts` for the grant, D-157) | Rows reach their 2 years in production (the first 2 years after a pilot starts); backups keep deleted rows 30 days (DPIA R27) |
 | `DATA-008` Data-subject requests | `-t "\[DATA-008\]"`: export and erasure in two years and under both pseudonym variants, the operator check, the dry run, a failed or interrupted run, and both through `npm run privacy:dsr` on a fresh database | HVL's DPO approves the routine; a Canvas admin confirms how to read a user's `lti_id` *(verify)* |
@@ -343,9 +343,9 @@ the test's browser driver read it (with whether the frame counted itself as visi
 list of its pages and frames, and which of the launch's storage messages arrived. When the browser's list has the
 frame on the tool's page while the driver still holds an earlier address and gets no answer from it, the launch went
 through and the driver lost the frame: Playwright 1.66.1 can delete the frame's new session together with its old
-one when the frame changes site twice in quick succession (D-224). `ltiEditor`, `ltiIframe` and `insightInCanvas` hold the launch's
-request until the main page has answered once (`apps/server/e2e/support/launchHop.ts`), which closes that gap for
-them; in the other flows that launch through the mock Canvas one re-run is the answer. The test also writes a screenshot
+one when the frame changes site twice in quick succession (D-224). Every flow that launches through the mock
+Canvas opens its course page with `openCourse` (`apps/server/e2e/support/launchHop.ts`), which holds the launch's
+request until the main page has answered once and so closes that gap. The test also writes a screenshot
 of each open tab, and for the flows that pass the server's log, its last 80 lines, to
 `apps/server/var/e2e-artifacts/`. On GitHub the end-to-end part keeps that folder for 14 days
 when it fails: open the failed run of «CI», then «Artifacts», then `e2e-artifacts`. The files hold test data only:
@@ -623,7 +623,7 @@ minutes after the push, the time of its longest part (D-161).
     MultiChoice, QuestionSet, InteractiveBook and BranchingScenario, and DragNBar's toolbar; its texts are drafts
     until HVL's language advisers and ALU review them (Q2, Q17), and an activity keeps the texts it was saved with.
     The editor's own words (its buttons, dialogs and messages) come from HVL's drafts in Nynorsk and Bokmål (D-166)
-    wherever the editor's own file is English, Bokmål or a mix; three whose English holds markup stay English. For a
+    wherever the editor's own file is English, Bokmål or a mix; two whose English holds markup stay English. For a
     Nynorsk author, every field of the ten types and of the pieces inside them (names, help texts, list item names,
     placeholders and dropdown choices), the H5P server library's licence and metadata forms and core words, and the
     names in the content-type list and the words of the editor widgets those types load are HVL's Nynorsk drafts too

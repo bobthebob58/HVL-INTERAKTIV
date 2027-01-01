@@ -10956,7 +10956,7 @@ loading of one spec per session are kept.
     the start-up smoke test, fails on this machine with and without the change and passes with GitHub's setting.
   - **Not covered by a permanent test:** an encrypted connection to Redis (`rediss://`, which production
     requires, `DATA-004`). It was tried by hand through a relay with TLS on both versions, with a trusted and
-    with an untrusted certificate, and behaved the same. Which Redis HVL runs is still HVL IT's to say
+    with an untrusted certificate, and behaved the same. *Amended by D-246:* it has a permanent test. Which Redis HVL runs is still HVL IT's to say
     (`docs/assurance/architecture.md`); protocol version 2 and the short wait are chosen with that in mind.
   - NFR-002 gets an amendment line (spec 00). `docs/assurance/architecture.md`, the package counts of the risk
     analysis, the threat model and `tools/sbom/README.md`, `docs/handoff/lumi-path.md`, the hand-off index and
@@ -11341,6 +11341,7 @@ loading of one spec per session are kept.
     stays the answer, and with the record a failure now says so where the record is used.
     *Amended 2026-12-30:* `insightInCanvas.e2e.test.ts` failed on GitHub with the same kind of wait (that the driver lost
     the frame is inferred) and holds its launches too, in the test and in its helper `e2e/support/insightFlow.ts`.
+    *Amended by D-246:* every file that launches through that page now holds its launches.
   - A page with a route has its browser cache turned off by Playwright, so a later test about caching must
     not use the hold. Each launch therefore fetches the player's files again. With every answer made 1.5
     seconds late the two-launch test of `ltiIframe.e2e.test.ts` took about 53 seconds before and about 61
@@ -12846,3 +12847,122 @@ loading of one spec per session are kept.
   `test/h5p/videoWithSingleChoiceSet.browser.int.test.ts` and `test/lti/pages/submitScreenName.test.ts`, with `HelpTextsShown.test.ts` and
   `HelpSections.test.tsx` in `apps/web/test/features/`. The tests of how a Kolonne counts (`columnResults*`, `columnWholePieces*`,
   `e2e/columnScoreToCanvas.e2e.test.ts`) pass unchanged.
+
+### D-244 · Step 117: texts that were untrue or missing are corrected, and the papers for the meeting with HVL's IT are brought up to date (LTI-005, PROD-006, PROD-013, PROD-018, MAPPE-003; amends D-063, D-201 and D-210)
+- **Context:** before a first meeting with HVL's IT the pages and papers were read against the code. Five texts told a teacher something
+  untrue, or left out what the teacher needs:
+  - The list in Canvas (the Deep Linking picker) said «Du har ingen aktivitetar enno» (You have no activities yet) to a teacher who has
+    activities in the portal. It lists the activities of the account the launch gave, and that is a Canvas-side account until HVL turns on the
+    linking of Canvas and Feide accounts (`feideLinking`, off by default until a test launch shows that it is safe, D-063). Until then nothing
+    a teacher makes in the portal reaches the list. The help page said that it does.
+  - The portfolio page said that results from students come in a later version. They are in the exported portfolio when at least five students
+    started the same version in the same course, or in the portal, in the same semester; else the portfolio says that they are not shown. Two
+    texts on the server that no running page shows made the same claim.
+  - The «Deling» (Sharing) tab said that a private activity leaves the content bank, and not that learners who open it from Canvas still get
+    in while it is published.
+  - The dialog that offers «Lagre som ny versjon» (Save as a new version) did not say that the link in Canvas still opens the original.
+  - For three risks in the DPIA input (R30, R31 and R43) the proposed option is to accept them with guidance to authors, and no page
+    gave that guidance.
+- **Decision — the texts say what the service does**, in `nn`, `nb` and `en`. The empty list says that activities made outside Canvas are not
+  lost, that the accounts may not be linked, and that TeCopp can help. It promises no link, because whether one exists is HVL's setting. When
+  the launch's account is known to be joined to a Feide account, only the first sentence is shown: nothing is missing then. The
+  help page's two lists of steps name that case too. The dialog's sentence about the original is conditional, since an activity may not be in
+  Canvas; it is shown in the portal only, because the editor inside Canvas offers no new version and points to the portal. «undervisinga» in
+  the message about YouTube is now «undervisninga», as in the rest of the service.
+- **Decision — the portfolio page says what can be missing later.** The portfolio reads the students' events, which the yearly purge deletes
+  from 31 August. The page therefore says to download the portfolio before then, and that single figures may be held back for the students'
+  sake also when enough of them took part.
+- **Decision — the advice on personal data is shown now**, on the help page, as a draft. It says three things: no tasks that make a student
+  write names or details about themselves or others; no scenarios about students' own private matters, since the choices in a Branching
+  Scenario are stored under a code instead of the name; and only pictures, sound and video of people who have agreed. The service is not in
+  use, so nobody acts on a draft, and ALU and the data protection officer correct it before a pilot (`docs/reference/alu-review-s5.md` §9b).
+- **Decision — the end of the test installation is proposed.** The papers propose that the test server is taken down on 30 June 2027, or ten
+  weeks after the installation if that comes after April, and at the latest on 31 July, before the yearly change of the pseudonym secret on 1
+  August. HVL decides.
+- **Decision — figures that go stale are replaced by where they are recorded.** The papers name the file with the latest accessibility run,
+  not its number of tests.
+- **Decision — «Planned next» holds only what is next.** Steps that are done are in the status table and the session log, and what each one
+  leaves is in its decision. The section keeps five lists: what is next, what waits for the owner, what waits for HVL, the candidates, and
+  what a later update must remember.
+- **Rejected:**
+  - *Turning the linking on by default.* Whether Canvas's `feide_login` is the Feide ID at HVL is known only after a test launch (Q4), and a
+    wrong link gives one teacher another's activities.
+  - *Waiting with the advice until the officer has answered.* The three risks would rest on guidance that does not exist.
+  - *A text on the help page about Panopto.* HVL's address decides what it must say (Q39).
+- **Consequences:**
+  - A teacher who has made nothing and whose accounts are not joined also reads the sentence about accounts. It is true for them too. With
+    the linking on, the very first time, the box «Lag ny aktivitet» (Create a new activity) above the list says to close the window and open it again:
+    that advice comes before asking TeCopp.
+  - Whether writing in the editor should keep a login alive is asked of HVL's IT (`docs/handoff/meeting-brief.md` §6); until then it does not.
+- **Test:** in `apps/web/test/features/`: `HelpPrivacyAdvice.test.tsx`, `HelpCanvasCreate.test.tsx`, `HelpSections.test.tsx`,
+  `MappeView.test.tsx` and `SharingPanel.test.tsx`. In `apps/server/test/`: `lti/pages/deepLinkEmptyList.test.ts`,
+  `lti/deepLinking/deepLinkCreateOffer.int.test.ts`,
+  `learningDesign/mappe/mappeView.test.ts`, `learningDesign/safeEditing/saveChoiceMessages.test.ts`,
+  `validation/rules/videoSourceRule.test.ts` and `web/helpPage.browser.int.test.ts`. The hand-off papers' figures:
+  `tools/doc-lint/test/handoffFacts.test.mjs`.
+
+### D-245 · Step 118: five small faults a teacher or a student meets in H5P's editor and player (PROD-003, PROD-009, SEC-008, H5P-005, H5P-008, H5P-009, UD-006; amends D-115, D-166, D-223 and D-234)
+- **Context:** each was played with H5P's own files before the step.
+  - *A «Sett med spørsmål» (Question Set) with an empty question.* An author who sets a question's type back to «-» leaves an entry without a
+    content type. When it stands before the last question, the set stops with a script error on its result page, and the student gets a blank
+    page. The score has been sent by then. H5P saves the answers by counting the real questions and reads them back by place in the list, so a
+    student who returns also loses the answers that come after the empty one.
+  - *The book in the pattern «uv-module».* Its button «Start på nytt» (Restart) does nothing but raise an error, because H5P's Question Set
+    looks for its progress dots in the whole page and the book holds several sets that have them (Q20).
+  - *«Gå til feltet» (Go to the field)* gives up after one second while a piece's library is still being fetched.
+  - *A row removed from a list in the editor by the keyboard* takes the focus with it, and the author starts again from the top of the page.
+  - *The upload tab* («Last opp») has one sentence in English, and the button that closes its messages is read out as «Key not found in
+    dictionary: Close».
+- **Decision — an entry without a content type is left out of what the player is given.** A Question Set's questions are filtered in the copy
+  the page carries. The stored activity and the editor's form keep the entry, so the author's choice is not changed. D-223 keeps an emptied
+  item in its place in every other list.
+- **Decision — the pattern's book has no «Start på nytt»**, until H5P repairs it. SPEC-DEVIATION: a pattern keeps retry on (PROD-009), and
+  here only the book's own button is off; every question keeps its «Prøv igjen» (Retry) until its chapter's check is finished. The hint
+  PED-H07 is not given for a book that holds more than one Question Set with progress dots, since it would send the author back to a button
+  that breaks. A set that shows its progress as text, or does not let the student go back, has no dots and does not break it.
+- **Decision — «Gå til feltet» waits while a piece that names its library has not got it yet**, within the twenty seconds it has already.
+- **Decision — after a removal the focus goes to the button that removes the row now standing in that place**, else the row before it, else
+  the list's button that adds one; only when the removed row held the focus.
+- **Decision — the sentence on the upload tab is HVL's**, and says that the help page tells how to download such a file. It is the one text
+  whose English holds a link that is replaced by a text without markup; the rule that a replacement holds no markup stays. The button's name
+  is the editor's own word for closing.
+- **Rejected:**
+  - *Giving the empty entry an empty `metadata`.* The result page then shows, with a wrong title and one dot too many, and a returning student
+    still loses answers.
+  - *Removing the empty entry when the author saves.* It changes what the author made, and what they see when they open the form again.
+  - *Repairing the book's button for every book.* The fault is in H5P's file; books that teachers make keep it until H5P has repaired it.
+- **Consequences:**
+  - A set that draws its questions at random from a pool stores places in the list. Progress saved before this rule, in such a set with an
+    empty entry, can come back at another place, or stop the set for that student until the progress is reset. The service is not in use, so
+    there is no such progress, and setting a question's type back to «-» later asks the author to reset it (PROD-013).
+  - Moving or removing an empty entry in front of a question can ask the author to reset progress once too often.
+  - A finished chapter check in the pattern's book still cannot be retried. Whether it must be possible is a question for ALU (Q20).
+  - In a list drawn as vertical tabs (the questions of a Question Set, the pages of an Interactive Book) the focus is still lost with a
+    removed tab: it is another widget of H5P's.
+  - A piece whose library is missing makes the author wait up to twenty seconds for the message that the field could not be opened.
+- **Test:** in `apps/server/test/h5p/`: `semantics/emptyQuestions.test.ts`, `questionSetEmptyQuestion.browser.int.test.ts`,
+  `unreadablePiece.browser.int.test.ts`, `editorListRows.browser.int.test.ts`, `editorTexts.browser.int.test.ts` and
+  `render/editorFieldsScript.test.ts`; in `apps/server/test/`: `http/unreadablePieceShown.int.test.ts`,
+  `learningDesign/content/editorTextsContent.test.ts`, `validation/rules/retryAndSolutionsHint.test.ts` and, in `learningDesign/patterns/`,
+  `realPatternSwitches.test.ts`, `realPatternSkeletons.test.ts`, `realPatternFindings.int.test.ts` and
+  `uvModuleBookRetry.browser.int.test.ts`; in `packages/hvl-h5p-theme/test/`: `editorListRows.test.ts` and `editorTexts.test.ts`.
+
+### D-246 · Step 119: every test that launches through the mock Canvas holds the launch, and an encrypted connection to Redis has a test (LTI-003, NFR-004, DATA-004; amends D-221 and D-224)
+- **Context:** Playwright can lose a frame that leaves one site for another within milliseconds (D-224). Three end-to-end tests and one
+  support file hold the launch until the browser driver has let go; fourteen test files and the picker's support file open the mock Canvas's
+  course page without. With the fault provoked on demand, all three of the files tried failed, and every test in them passed with the hold.
+  Production must use an encrypted connection to Redis (`rediss://`), and no test makes one (D-221).
+- **Decision — one helper opens the course page**, and sets the hold once for each page before it does. Every test that launches through the
+  mock Canvas uses it, also those that held the launch by themselves. In another engine than Chromium it only opens the page, because the
+  fault is in Playwright's code for Chromium.
+- **Decision — a test connects to Redis through a relay that encrypts**, with a certificate made during the test in Node itself, so no key is
+  stored and no other program is needed: with the certificate trusted the client connects, answers, and connects again after a cut; with an
+  untrusted one it is refused. That check is Node's own, and `NODE_TLS_REJECT_UNAUTHORIZED=0` turns it off for the whole server, so the
+  runbook's checklist says that the variable is unset.
+- **Rejected:**
+  - *Waiting for a newer Playwright.* 1.66.1 is the newest release. The repair is in a preview of 1.67; the hold goes when that is taken.
+  - *A Redis server of its own with encryption.* GitHub's job and a developer's machine would need another service for one test.
+- **Consequences:** the hold turns off the browser's cache for the page, so a test with several launches is a little slower.
+- **Test:** `apps/server/test/support/courseLaunches.test.ts` refuses a test file that opens the course page by itself, and checks that the
+  hold is set once and only for Chromium; `apps/server/test/infra/redisEncrypted.int.test.ts`; and the seventeen end-to-end files that use the
+  helper.

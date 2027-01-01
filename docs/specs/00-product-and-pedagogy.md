@@ -183,6 +183,9 @@ Activities have the states `draft` and `published`. *Publish* runs the universal
 - **Amended (D-230):** a save writes the activity's parameters after its files are copied, so it confirms its lease
   once more just before that write. A lease that is no longer its own then is the same 409: the parameters, the
   version and the learners' progress are as they were.
+- **Amended (D-245):** *Go to field* waits while a piece on the way to the field has a content type whose files the
+  editor is still fetching, for at most the twenty seconds it waits in all, before it says that the field could not be
+  opened. Test: `apps/server/test/h5p/render/editorFieldsScript.test.ts`.
 
 #### PROD-004 · MUST · S3 · Learners only see published activities
 - **Acceptance:** A learner request for a `draft` returns a friendly "not yet available" page
@@ -200,6 +203,8 @@ Visibility is one of: *only me / co-authors*, *everyone at HVL*, or *anyone with
 - **Verify:** Integration tests per visibility level.
 - **Amended (D-130, 2026-11-21):** visibility is changed in the portal, with the Feide session; a request with an
   ltik cannot change it (`LTI-003`).
+- **Amended (D-244):** the «Deling» (Sharing) tab says that students who open the activity from Canvas can do it
+  whatever is chosen there, as long as it is published.
 
 #### PROD-007 · SHOULD · S5 · Co-authoring and an institutional content bank
 Authors can add co-authors (HVL staff found by name or Feide ID) and can publish an activity to the
@@ -232,6 +237,10 @@ thresholds are informative rather than gatekeeping.
 - **Acceptance:** Pattern skeletons set the relevant behaviour fields. The hint rule `PED-H07`
   flags activities where an author has turned these off.
 - **Verify:** Unit tests on skeleton parameters.
+- **Amended (D-245):** `SPEC-DEVIATION` for the pattern `uv-module`: its book has no «Start på nytt» (Restart), because
+  H5P's button fails in a book that holds more than one Question Set. Every question keeps its own «Prøv igjen»
+  (Retry) until its chapter's check is finished; a finished check cannot be retried. `PED-H07` is not given for a
+  book that turns the button off and holds more than one Question Set with progress dots.
 
 #### PROD-010 · MUST · S6 · Teacher insight before the seminar
 Authors see aggregated, anonymised results per activity, designed to prepare the next synchronous session. See `INS-*` in [05](05-analytics-privacy.md).
@@ -259,6 +268,9 @@ changes (adding, removing or reordering questions) reset saved progress. It offe
 - **Amended (D-230):** a save that fails resets nothing: the reset, or the new version, is stored together with the
   parameters, when every file is in place. An unconfirmed save that changes the structure looks for other people's
   progress once more just before that, and asks the author when somebody has begun meanwhile.
+- **Amended (D-244):** the dialog says beside «Lagre som ny versjon» (Save as a new version) that a link in Canvas
+  still opens the original, and that the new version must be published and added to Canvas to be used there. The editor
+  inside Canvas offers no new version, so its dialog does not say it; it points to the portal, whose dialog does.
 
 #### PROD-014 · COULD · S6 · Spaced-retrieval suggestion
 After publishing an *Etterarbeid* activity, the author is shown suggested repetition dates (for
@@ -339,6 +351,11 @@ page's sections at its top links to each. «Ny aktivitet» links to the section 
   the pattern catalogue in a new tab, and that the new activity is then in the picker's list.
 - **Amended (D-210):** the Canvas text says that its part on «Lag ny aktivitet» applies where
   the list in Canvas offers that choice, and that the teacher otherwise makes the activity in HVL Interaktiv first.
+- **Amended (D-244),** in place of D-210's last part: where the list in Canvas does not offer «Lag ny aktivitet», the page says that Canvas is not
+  joined to Feide yet, that activities made in HVL Interaktiv then do not come up in the list, and that TeCopp can
+  help. The page also gives three pieces of advice on personal data, as a draft for ALU and the data protection
+  officer: no tasks that make a student write names or details about people, no scenarios about the students' own
+  private matters, and only pictures, sound and video of people who have agreed.
 
 #### PROD-019 · SHOULD · S6 · «Ting å sjå på att» after an activity
 When a student finishes a Kolonne, a Spørsmålssett, a Kurspresentasjon, an Interaktiv bok or an Interaktiv video, a
@@ -520,8 +537,8 @@ never merges, deploys or reads personal data ([docs/ops/software-factory.md](../
   from files and passed-in sources by tested code and holds no personal data.
 - **Amended (D-215):** the weekly facts also list the package updates that wait (`npm run deps:sort`:
   the newest release in the pinned major version that is at least 7 days old, sorted into tools only, code that
-  runs, and build steps and images). Once the owner says so, the AI's scheduled run takes them on the first
-  Monday of a month with `npm run deps:apply` and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
+  runs, and build steps and images). The AI's scheduled run takes them on the first Monday of a month with
+  `npm run deps:apply` and opens one pull request, «Månadleg oppdatering YYYY-MM»; the
   owner's merge approves it. The command refuses a major version, a release younger than 7 days, the held
   packages (Lumi's H5P server library and its virus-scanner package, ltijs, H5P Core and its editor, the Ubuntu image)
   and the other cases `tools/dependency-update/README.md` lists.

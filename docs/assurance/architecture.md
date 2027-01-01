@@ -109,7 +109,7 @@ file does not list»).
 | openid-client | 6.9.1 | Feide OIDC client | `apps/server/package.json`; `src/auth/feide/FeideClient.ts` |
 | Prisma, pg | `@prisma/client`, `@prisma/adapter-pg`, `prisma` 7.10.1; `pg` 8.23.1 | Database access and migrations | `apps/server/package.json`; `package-lock.json` |
 | Other server packages | `redis` 6.4.0 (protocol version 2, D-221), `cache-manager` 7.2.12 with `keyv` 5.6.0 and `cacheable` 2.6.0, `@aws-sdk/client-s3` and `@aws-sdk/lib-storage` 3.1196.0, `clamscan` 2.4.0, `pino` 10.4.0, `zod` 4.6.7 | Redis, the in-memory cache of the library list, S3, clamd client, logs, validation | `apps/server/package.json` |
-| playwright-core and Chromium | `playwright-core` 1.66.1; full Chromium build `chromium-1260` (161.0.8219.4), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,120`; `PROGRESS.md:11183-11184`; D-096, D-149 |
+| playwright-core and Chromium | `playwright-core` 1.66.1; full Chromium build `chromium-1260` (161.0.8219.4), never the headless shell | Renders the mappe PDF (`MAPPE-004`) | `deploy/Dockerfile:70-75,120`; `PROGRESS.md:10904-10905`; D-096, D-149 |
 | tini, fonts, Chromium's system libraries | From Ubuntu's archive at build time, **versions not pinned** | PID 1; æ, ø and å in the PDF | `deploy/Dockerfile:107-112,141` |
 | Seccomp profile | Docker Engine 29.9.2's default profile (SHA-256 `785b24292643…`) with one rule added (D-144); the file's SHA-256 is `42127de905b5…` | Lets Chromium keep its sandbox as non-root | `deploy/seccomp/README.md`; `tools/deploy-check/seccompRules.mjs` |
 | Browser-side scripts | H5P core and content-type JavaScript, and our theme scripts including the xAPI bridge | Run in users' browsers, served from the app origin | `packages/hvl-h5p-theme/`; D-102; `src/http/h5pPageCsp.ts:91` |
@@ -117,7 +117,23 @@ file does not list»).
 | Redis | 7. The app stack and CI by the same digest (D-145); the root compose file by tag. Must run with `maxmemory-policy noeviction`. **HVL's server: (IT to fill in)** | Sessions, caches, locks, leases, rate limits | `deploy/compose.app.yml:87`; `docker-compose.yml:27`; `.github/workflows/ci.yml:61`; `apps/server/.env.example:36-39` |
 | Object storage | Any S3-compatible store in the EEA. Local and CI use the moto emulator 5.1.16. **Which store: (IT to fill in)** | Content files and temporary uploads | `src/config/storageResidency.ts:28-45`; `deploy/compose.app.yml:94`; D-023 |
 | ClamAV (clamd) | Local stack and CI: `clamav/clamav:1.4` by digest (ClamAV 1.4.6); CI runs it twice, once without the alert settings, to show that uploads are then refused. **HVL's clamd: (IT to fill in)** | Scans every upload before it is stored (`SEC-006`), once its alert settings are proven | `deploy/compose.app.yml:101-116`; `.github/workflows/ci.yml:70-71,82-83`; `docs/ops/clamav.md` |
-| Reverse proxy | **(IT to fill in)** | TLS, compression, request ID, access log, limits for each client address (requests to login, launch and uploads; open connections to the files host) | `docs/ops/runbook.md:26,541-549` |
+| Reverse proxy | **(IT to fill in)** | TLS, compression, request ID, access log, limits for each client address (requests to login, launch and uploads; open connections to the files host) | `docs/ops/runbook.md:26,555-563` |
+
+### How long the parts are supported
+
+The date after which each part the service stands on gets no more security fixes. Read on 1 January 2027; such dates
+can change, so look them up again at the source before planning by them.
+
+| Part | Version in use | Security fixes end | Newer version and its end | Source |
+|---|---|---|---|---|
+| Node.js | 24 | 30 April 2028. It has had maintenance releases only since 20 October 2026 | 26: 30 April 2029 | The Node.js project's own schedule, `schedule.json` in `github.com/nodejs/Release` |
+| PostgreSQL | 16 | 9 November 2028 | 17: 8 November 2029. 18: 14 November 2030 | endoflife.date |
+| Redis | 7. Its last line is 7.4 | 7.2 and 7.4: 1 December 2029. 7.0 ended on 29 July 2024, so HVL's server should run 7.2 or 7.4 | 8.2: 1 September 2030 | endoflife.date |
+| Ubuntu (the image) | 24.04 | 31 May 2029 | 26.04: 29 May 2031 | endoflife.date |
+| Prisma | 7 | **No end date was found.** Version 8 is out (8.0.1 on 22 December 2026, in the npm registry), so ask the maker, or plan the move to 8 | 8: none found | — |
+
+endoflife.date is a list kept by volunteers, not the makers' own pages. Node.js 24 is the first of these to end: the
+move to Node.js 26 must be done before 30 April 2028.
 
 ## 4. Trust boundaries
 
@@ -127,7 +143,7 @@ file does not list»).
 | TB2 | **Canvas frame (cross-site)** | Canvas shows the tool in an iframe of another site; the browser posts the launch to `/lti/login` and `/lti/launch` | ltijs checks the launch token's signature against Canvas's JWKS, its audience and its nonce (used once). The last step of a launch is taken only from our own page (D-141). We check the deployment ID and the platform's active flag, which ltijs does not. The portal cookie is `SameSite=Lax`, so it is not sent in the frame: the ltik is kept in page memory and sent as a bearer token; a query ltik is accepted only on the two H5P addresses in `LTIK_QUERY_PATHS` and on the pages a launch lands on (`/app/play`, `/lti/play`, `/lti/edit`, `/lti/deeplink`), and there only when the browser came from our own pages, or, from a browser that sends no fetch metadata, within ten minutes of the launch (D-130); on `/app/play` the LTI router checks it before the web app sees it. LTI pages may be framed only by `CANVAS_ORIGINS`; `/lti/play` and `/lti/edit` may also be framed by the app's own `/app/play` page. An LTI launch never grants `admin` | `src/lti/LtiProviderFactory.ts:38-42`; `src/lti/platforms/LtiDeploymentGuard.ts`; `src/auth/requestPrincipal.ts:34-38`; `src/lti/landingLtik.ts:5-18`; `src/lti/play/appLaunchRoutes.ts:1-10`; `src/lti/http/ltiPageHeaders.ts:1-20`; `src/lti/LtiRoleMapper.ts:9`; D-050, D-051, D-058; `apps/server/e2e/ltiIframe.e2e.test.ts` (a launch with third-party cookies blocked) |
 | TB3 | **Feide** | The browser is redirected to Feide to log in; the server exchanges the code and reads the user's groups | Authorization Code with PKCE `S256`, `state` and `nonce`; the ID token's `iss`, `aud`, `nonce`, `exp` and signature (Feide's JWKS) are checked; the client secret is sent by POST and never logged. Login fails if the Groups API fails | `src/auth/feide/FeideClient.ts:1-16,70-84,102-106`; `src/auth/feide/feideGroups.ts:44`; `AUTH-001`; D-054 |
 | TB4 | **App host and files host** | Uploaded files that authors put into activities | One process, told apart by `Host`. A files-host request meets a files-only router before any session, LTI, API or web code; that router reads no cookie, ltik or `Authorization` header and sets no cookie. It serves a file only for `GET`/`HEAD` with a signed grant of the path's own kind (the player's files, the editor's files, an author's fresh uploads), answers CORS preflights (`OPTIONS`) on those paths, and answers 404 to everything else; every answer gets `CSP: sandbox; default-src 'none'; …` and `nosniff`. The app host serves no uploaded file: it answers 404 on those paths whatever the grant. **Limits:** `files.<host>` is the same *site* as the app (a separate registrable domain would isolate more, HVL's choice, Q5) | `src/http/filesOriginRouter.ts:1-34`; `src/config/filesOrigin.ts:1-20`; `src/security/ContentFileHeaders.ts:76`; `src/h5p/createH5pRuntime.ts:13-17`; `src/http/createH5pRouter.ts:58-65`; `SEC-004`; D-012, D-045, D-110, D-153 |
-| TB5 | **Reverse proxy to app** | All inbound traffic, in plain HTTP behind the proxy | The app trusts `X-Forwarded-*` only from `TRUST_PROXY` proxies (0–5, usually 1); it writes the number at every start and warns when production trusts none (`src/server/proxyTrustWarning.ts`, D-153). The proxy must terminate TLS for both names, set `X-Forwarded-Host` itself, pass `Host` on, and **leave the query string out of its access log**, because a few routes accept `?ltik=` | `src/server/createApp.ts:160-161`; `apps/server/.env.example:113-117`; `docs/ops/runbook.md:545-558`; DPIA input R26 |
+| TB5 | **Reverse proxy to app** | All inbound traffic, in plain HTTP behind the proxy | The app trusts `X-Forwarded-*` only from `TRUST_PROXY` proxies (0–5, usually 1); it writes the number at every start and warns when production trusts none (`src/server/proxyTrustWarning.ts`, D-153). The proxy must terminate TLS for both names, set `X-Forwarded-Host` itself, pass `Host` on, and **leave the query string out of its access log**, because a few routes accept `?ltik=` | `src/server/createApp.ts:160-161`; `apps/server/.env.example:113-117`; `docs/ops/runbook.md:559-572`; DPIA input R26 |
 | TB6 | **App to internal services** | SQL, Redis commands, S3 objects, uploads to clamd | In production the server refuses to start unless PostgreSQL uses `sslmode` `require`/`verify-ca`/`verify-full`, Redis uses `rediss://`, S3 uses https in an EEA region or on an allowed domain, and clamd is reached over TLS (unless on the loopback). The database has three roles; the app's role cannot change the schema or rewrite audit rows | `src/config/connectionEncryption.ts:8-11,48-59`; `src/config/storageResidency.ts:1-45`; `src/config/malwareScanConfig.ts:1-17`; `docs/ops/database-roles.md`; `DATA-004`, `DATA-010`; D-109 |
 | TB7 | **App to Canvas services (outbound)** | Client-credentials token requests, scores (AGS), roster reads (NRPS) | AGS tokens are requested with a JWT signed by the tool's own key. Our AGS client never follows a redirect; NRPS roster reads go through ltijs's own HTTP client, whose redirect handling this document has not checked. A line item or roster URL must be on an origin in `CANVAS_ORIGINS` or the platform's own, over https in production, checked when the launch records it and again before each send | `src/grades/AgsAccessTokens.ts:1-20,148-149`; `src/grades/AgsScoreClient.ts:18,128-131`; `src/grades/lineItemUrlPolicy.ts:1-15`; `src/server/main.ts:138-147`; D-104 |
 | TB8 | **App to Chromium (inside the container)** | HTML of the mappe for printing | Each export runs in a fresh context with JavaScript off, `offline: true`, and every request aborted. Chromium keeps its own sandbox through the seccomp profile and `CAP_SYS_CHROOT` | `src/learningDesign/mappe/pdf/PdfRenderer.ts:107,120-121`; `docs/ops/docker.md:81-89`; D-096 |
@@ -261,7 +277,7 @@ repository checks that it does **(IT to fill in)**.
 | Static checks | `tools/deploy-check` refuses privileged or unconfined services, host namespaces, unpinned images and any added capability but the app's one | `tools/deploy-check/deployRules.mjs:1-19` |
 | Start-up signal | The server logs `PDF export availability` with a reason code; without a working sandbox the PDF export answers 503 and the Markdown export still works | `src/learningDesign/mappe/pdf/pdfAvailability.ts:129-130`; `docs/ops/docker.md:97-112` |
 
-**What IT must check** (Q5, `PROGRESS.md:1398`):
+**What IT must check** (Q5, `PROGRESS.md:1119`):
 
 - **Does HVL's runtime allow a custom seccomp profile and `CAP_SYS_CHROOT`?** OpenShift's `restricted-v2` allows
   neither. If not, the PDF export needs a renderer container of its own (`docs/ops/docker.md:97-100`) **(IT to fill
@@ -269,7 +285,7 @@ repository checks that it does **(IT to fill in)**.
 - **The image is not byte-reproducible.** Ubuntu packages (Chromium's libraries, fonts, `tini`) are not version-pinned,
   and Chromium's version and SHA-256 are printed by the smoke test, not compared with a pinned value
   (`deploy/Dockerfile:107-112`; `deploy/smoke/smokeChecks.sh:147-150`). Two earlier builds show it: the same Chromium
-  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1925`) and
+  version (141.0.7390.37) printed SHA-256 `dd794b4e…144a` in the development sandbox (`PROGRESS.md:1646`) and
   `85918a99…1a95` on GitHub's runner (logs of jobs 127722905949 and 127736690022).
 - **No image is published or signed.** No workflow pushes, signs or attests an image (searched `.github/` and
   `deploy/`; Q33). GitHub Actions are named by commit, with the version as a comment, and the gate's service images
@@ -278,15 +294,17 @@ repository checks that it does **(IT to fill in)**.
   ([run 42165369079](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42165369079)) was cancelled by the next
   push, and [run 42166052745](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42166052745) (on `3eeea8d`) and
   [run 42170423045](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42170423045) (on `8d4eaf0`) passed. They
-  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:1168-1169,1917-1925`), without the
+  ran on GitHub's runner the smoke checks that the development sandbox had run (`PROGRESS.md:889-890,1638-1646`), without the
   sandbox's proxy extras (the logs say `sandbox extras: off`): among them EICAR refused by clamd, the files origin's
   headers, and the PDF printed with Chromium's sandbox seen in `/proc`. The workflow runs on `main` too and has passed there
   ([run 42205391749](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42205391749) on `38b1743`,
   [run 42266303382](https://github.com/bobthebob58/HVL-INTERAKTIV/actions/runs/42266303382) on `43c6673`); it builds an
   image only to test it.
-- **Size.** The image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1918`) and 1 994 MB when built
-  on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not record why they differ. A build needs
-  about 8 GB free disk at its peak (`docs/ops/docker.md:199-201`; the sandbox run's disk line, `PROGRESS.md:1925`).
+- **Size.** In early November 2026 the image was 2 777 MB when built in the development sandbox (`PROGRESS.md:1639`)
+  and 1 994 MB when built on GitHub's runner (`docker.yml` runs 42166052745 and 42170423045); the repository does not
+  record why they differ. Chromium and the packages in it have been updated since, and no later size is recorded, so
+  measure the image you install. A build needs
+  about 8 GB free disk at its peak (`docs/ops/docker.md:199-201`; the sandbox run's disk line, `PROGRESS.md:1646`).
   clamd needs about 1 GB of memory (`docs/ops/clamav.md:205`).
 - **Never run the root `docker-compose.yml` on a server**: its PostgreSQL has a fixed development password and its
   Redis has none (`docs/ops/runbook.md:471-475`).
@@ -382,7 +400,7 @@ HVL facts this document needs **(IT to fill in)**:
   its TLS proxy.
 - The reverse proxy, the secret store, the log store, monitoring and the backup target.
 - Where the image is built and stored, and whether it should be signed.
-- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1392-1396`).
+- The Feide registration (Q3) and the test Canvas developer key and deployment IDs (Q4, Q13) (`PROGRESS.md:1113-1117`).
 - Who at HVL is the system owner, who owns the test install, and who maintains the service (Q31; D-116).
 
 Known technical gaps from the repository, for the [threat model](threat-model.md) and the

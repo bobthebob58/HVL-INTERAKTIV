@@ -32,5 +32,6 @@ on another alternative, unless the choices are drawn again on `removedItem` and 
 ## Our workaround
 
 `packages/hvl-h5p-theme/src/editorListRows.js` lets an empty, hidden row hold the removed row's place while the rows are
-told. It is removed when the pinned editor holds a repair. `apps/server/test/h5p/editorListRows.browser.int.test.ts` makes
+told. That part is removed when the pinned editor holds a repair. The same script gives the focus to the list after a row
+is removed with the keyboard (D-245), which the repair does not do. `apps/server/test/h5p/editorListRows.browser.int.test.ts` makes
 the clicks above in the real editor.

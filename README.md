@@ -109,12 +109,12 @@ on `main`, then the «Weekly facts» workflow ([tools/factory](tools/factory/REA
 Lumi's H5P server library, the LTI library ltijs, H5P Core and its editor, and the pinned H5P libraries; dates that
 fall due (accepted exceptions for known advisories, certificates, keys); and whether `main`'s protection rules still
 hold. When something needs a decision the run fails, so GitHub's notice of a failed run reaches the repository owner
-(the person who holds this repository on GitHub, makes the product decisions and merges every pull request). Once the
-owner turns it on, an AI assistant (Claude), started each Monday by a scheduled task in the owner's Claude account,
-reads these results and e-mails the owner a short report; on the first Monday of a month it adds a health report made
-with `npm run factory:monthly` (fixes merged, accessibility, dependencies behind, privacy risks, open questions). A
-second scheduled task, which the owner also turns on, takes the month's package updates on the first Monday of a
-month ([tools/dependency-update](tools/dependency-update/README.md)): it lists the newer releases that are at least
+(the person who holds this repository on GitHub, makes the product decisions and merges every pull request). An AI
+assistant (Claude), started each Monday by a scheduled task in the owner's Claude account, reads these results and
+e-mails the owner a short report; on the first Monday of a month it adds a health report made with
+`npm run factory:monthly` (fixes merged, accessibility, dependencies behind, privacy risks, open questions). A second
+scheduled task takes the month's package updates on the first Monday of a month
+([tools/dependency-update](tools/dependency-update/README.md)): it lists the newer releases that are at least
 7 days old and stay in their major version (`npm run deps:sort`), writes them in as exact versions and runs the
 dependency checks (`npm run deps:apply`), runs the tests and opens one pull request, «Månadleg oppdatering» (monthly
 update), which the owner merges or closes. Lumi's H5P server library and its virus-scanner package, ltijs, H5P Core

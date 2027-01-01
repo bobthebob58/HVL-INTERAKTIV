@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **In effect in part.** It runs alongside the pilot, not instead of it. Built: the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run starts once the owner says so. The ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. The monthly report (D-187), which joins the weekly run on the first Monday of a month once the owner says so. The monthly update (D-215): the two commands and their rules; the AI's monthly run starts once the owner says so |
+| **Status** | **In effect in part.** It runs alongside the pilot, not instead of it. Built: the weekly check (D-185, `NFR-009`): GitHub's weekly runs and the weekly facts; the AI's weekly run goes every Monday. The ticket check and the ticket form (D-186, `NFR-010`); the AI's ticket run can start once the owner has made the private ticket place and named who may accept tickets. The monthly report (D-187), which joins the weekly run on the first Monday of a month. The monthly update (D-215): the two commands and their rules, and the AI's run on the first Monday of a month |
 | **Owner** | The system's named owner at HVL: the project owner, for now. The owner approves every merge and every deployment, and forwards the reports to HVL IT |
 | **Who** | The owner; HVL IT (who deploy and run the service, [runbook.md](runbook.md)); HVL's support (who file problem reports); an AI assistant that proposes changes |
 | **Builds on** | The step routine in [PROGRESS.md](../../PROGRESS.md) (tests first, a check before every push, a second read); GitHub's checks ([ci.yml](../../.github/workflows/ci.yml), [docker.yml](../../.github/workflows/docker.yml), [audit.yml](../../.github/workflows/audit.yml)); Dependabot ([dependabot.yml](../../.github/dependabot.yml)); code scanning (D-150) |
@@ -97,7 +97,7 @@ its pull requests are not merged as they are: its lock file writes a loose versi
 one. For the npm packages the project holds (point 3) it opens no version pull request; it may still propose a
 security update.
 The updates are taken with two commands ([tools/dependency-update](../../tools/dependency-update/README.md)), by
-a person at any time and, once the owner says so, by the AI's scheduled run on the first Monday of a month.
+a person at any time and by the AI's scheduled run on the first Monday of a month.
 
 1. **Sort** (`npm run deps:sort`). For every package and GitHub action the code pins: the newest release that stays
    in the pinned major version and is at least 7 days old. Before version 1 a package may break what uses it in a

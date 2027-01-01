@@ -287,6 +287,9 @@ for `assignment_selection`). Returned resource links always point to `https://in
   the activity exists or not, and no title; the page names the activity from its own list when one is ticked.
   Where the page has «Oppdater lista» it says to update the list and choose again, after clearing the choices
   where several can be ticked; otherwise it says to close the window and open it again from Canvas.
+- **Amended (D-244):** an empty list does not say that the author has made nothing, since it holds the launch's account
+  only. It says that activities made outside Canvas are not lost, that the Canvas and Feide accounts may not be joined
+  (`AUTH-005`), and that TeCopp can help. For an account that is joined it says only that there is nothing to choose.
 
 #### LTI-006 · MUST · S3 · Resource-link launch
 `onResourceLink` reads `contentId` from the custom claim. It records or updates an `LtiPlacement`

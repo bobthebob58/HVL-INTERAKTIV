@@ -207,8 +207,9 @@ for the set-up, because the impact on a screen-reader user is what the conforman
   real phone and its own full screen.
 - Editor, keyboard (WCAG 2.1.1, `UD-006`; axe cannot see these): QuestionSet's editor-mode switch cannot be used by
   keyboard (Enter and Space do nothing; its items have `tabindex="1"`); the vertical-tab buttons open with Space
-  only, not Enter; the hotspot position picker works with a pointer only, and its image is decorative. All three are
-  recorded in D-080 for the upstream list of `UD-040`.
+  only, not Enter, and when a tab is removed with the keyboard the focus goes to the page (D-245); the hotspot position
+  picker works with a pointer only, and its image is decorative. The three controls are recorded in D-080 for the
+  upstream list of `UD-040`.
 - BranchingScenario editor: the disabled «Paste» item is not announced as disabled, and it stays faded in a
   contrast theme. While the guided tour shows a step, the faded parts of the editor are inert (D-080): confirm that
   the tour's dialog is reachable, that the editor returns when the tour ends, and that the tour does not start

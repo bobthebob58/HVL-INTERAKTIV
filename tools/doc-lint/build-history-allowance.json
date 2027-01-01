@@ -7,7 +7,7 @@
   },
   "content/mappe/template.nn.md": {
     "date": 2,
-    "session": 2
+    "session": 1
   },
   "docs/EVALUATOR-GUIDE.md": {
     "date": 1,
@@ -17,9 +17,6 @@
     "date": 5
   },
   "docs/assurance/compared-with-h5p-nynorsk.md": {
-    "date": 1
-  },
-  "docs/assurance/ros-analyse.md": {
     "date": 1
   },
   "docs/assurance/threat-model.md": {

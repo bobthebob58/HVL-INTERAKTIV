@@ -42,6 +42,7 @@ what is done, what is verified, and what is blocked.
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
 | CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed; merged as #109) |
 | KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115). Last, two texts about what a «Kolonne» waits for: a line under each video that the student must send in, and a paragraph on the help page for the teacher, which also names the presentation (step 116) | 02 `LTI-012`; 01 `H5P-003`, `H5P-004`, `H5P-005`, `H5P-009`; 05 `INS-001`, `INS-006`; 00 `PROD-018`, `PROD-019`, `PROD-020`, `NFR-009`; 03 `UD-010` | ✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; step 116 on 2027-01-01, D-243; the full gate's half that runs here passed for each) |
+| FD | What would hurt on the first day with real teachers and students, the plan the repository owner approved on 2027-01-01 (steps 117–125, seven pull requests). First the texts that told a teacher something untrue, the advice on personal data that the proposal to accept three risks rests on, and the papers for the meeting with HVL's IT (step 117); five small faults in H5P's editor and player: an empty question in a «Sett med spørsmål» (Question Set), a button that does nothing in the pattern `uv-module`, «Gå til feltet», the keyboard's focus after a row is removed, and the upload tab (step 118); and one helper that holds every test launch through the mock Canvas, with a test of an encrypted connection to Redis (step 119) | 00 `PROD-003`, `PROD-006`, `PROD-009`, `PROD-013`, `PROD-018`, `NFR-004`; 01 `H5P-005`, `H5P-008`, `H5P-009`, `SEC-008`; 02 `LTI-003`, `LTI-005`; 03 `UD-006`; 04 `MAPPE-003`; 05 `DATA-004` | 🟨 In progress (steps 117, 118 and 119 done on 2027-01-01, D-244, D-245 and D-246; the targeted check with the whole accessibility suite passed; steps 120–125 follow) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -49,396 +50,116 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pas
 
 ## Planned next
 
-Agreed with the owner on 2026-11-30 and regrouped on 2026-12-01 (D-180), and kept current by every step. Each step
-has a plan, tests first, a check and a decision; the owner merges.
+Steps that are done are in the status table and the session log, and what each one leaves is in its decision (D-244).
+This section holds what is open, and the pull request being made. Every step gets a plan, tests first, a check and a
+decision; the owner merges.
 
-- **The preview in a real codespace (step 66a):** the owner opened «HVL Interaktiv – førehandsvising» in the browser
-  version of Codespaces on 2026-12-02: it started and showed its pages. Still to try there: the live reload after a
-  change to a page's code. On HVL's network the codespace did not open at all (Q37).
-- **After steps 67 and 68 (done 2026-12-02):** with the owner's go-ahead the monthly report joined the AI's Monday
-  run, on the first Monday of a month (D-187), and the update note for the owner's meeting with the programmer and
-  the LMS contact was written. Still waiting: the ticket run, once the owner has made the private ticket place and
-  named who may accept tickets (D-186).
-- **After steps 69–73 (merged 2026-12-02):** «Weekly facts» was run by hand on GitHub and passed: all 122 pinned
-  versions are upstream as pinned, and Scorecard gives 6.5 of 10 (D-188). Still for the owner: who may bypass
-  `main`'s rules (Settings → Rules), which the weekly facts cannot read.
-- **The plan of 2026-12-03 (steps 76–82, approved by the owner), in five pull requests:**
-  - *Done, pull request 1:* step 79 (a changed text is searched for in the browser tests, D-197), step 76 (a
-    teacher's file from H5P.com comes in when its types have our major and minor versions, D-195) and step 77 (the
-    publish check names a video the pages will not play, D-196).
-  - *Done, pull request 2:* step 78, the help page: which type suits which purpose, how to put several tasks
-    together, good practice, bringing in a file from H5P.com, and the two ways into Canvas (D-198, `PROD-018`).
-    Its advice texts are drafts for ALU (`docs/reference/alu-review-s5.md` §9b).
-  - *Regrouped by the owner on 2026-12-03, after pull request 2 was opened:* the three steps left go in two pull
-    requests, so the heaviest runs are made once each. Their decisions are numbered from D-199 in the order they
-    are written, and the first of each pull request records the grouping.
-  - *Done, pull request 3 (the targeted check with the whole accessibility suite, run once; #69, merged on
-    2026-12-04):* step 80, more colour and small interaction touches, from mock-up B (the owner's choice, D-199); and
-    step 82, «Ting å sjå på att» after an activity of several tasks, after a picture to the owner (D-200, `PROD-019`).
-  - *Asked for by the owner on 2026-12-03 and approved on 2026-12-04, before pull request 4 (pull request 5, one
-    full gate, row CA):* step 83, «Lag ny aktivitet» in the Canvas picker, which opens the portal in a new tab and
-    brings the new activity back to the picker's list (D-201); and step 84, the pattern's guidance beside the editor
-    (D-202). The button shows in HVL's Canvas only once `feideLinking` is turned on, after Q4's test launch and the
-    acceptance checklist's step C6 (`docs/handoff/canvas-studio.md`). The same pull request handles the two
-    advisories that turned `main` red on 2026-12-04 (D-203).
-  - *Pull request 5 is done (#70, merged on 2026-12-04).*
-  - *Pull request 4 is done (#71, merged on 2026-12-04; D-204 and D-205):* step 81, the pieces inside a «Kolonne»: a
-    register of every piece the six types that hold pieces offer, held by a test; by the owner's choice after a test
-    round, «Minnespel» offered and Timeline, Iframe Embedder and «Finn klikkpunktet» refused, named as the editor
-    names them; and the Canvas picker's warning for a «Kurspresentasjon» that sends no score. HVL's Panopto address
-    had not come (Q39), so Panopto waits.
-  - *After pull request 4, proposed for a later step:* the pieces the register marks `untested` (offered, never
-    tested as a piece: Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time (Innsikt's rule
-    for a «Kurspresentasjon» that sends no score was changed in step 114, D-241); Memory Game's counters reported to H5P (a `definition-list` finding, D-204);
-    Memory Game 1.3.53, newer than the pinned 1.3.51 (the weekly facts list it).
-  - *Waiting on the owner or HVL:* HVL's Panopto address (Q39), without which no Panopto video
-    plays and the publish check names each one; the menu names in HVL's Canvas (Q40); more test files from
-    H5P.com (a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game);
-    whether the tab's published line («Aktiviteten er publisert. … Der står han øvst i lista …») should read
-    otherwise for a teacher's very first time, when the activity appears only after the picker is reopened (D-201).
-  - *Seen in step 76 and 77, proposed for a later step:* one English sentence left on the editor's «Last opp» tab
-    («You may start with examples from H5P.org.»); the close button of the editor's upload messages has the name
-    «Key not found in dictionary: Close» (H5P's hub client asks for a key its language file spells differently);
-    two missing sound files of Single Choice Set are asked for when an Interactive Video with one opens in the
-    editor (404); a publish-check rule for an audio file at an outside address.
-  - *Seen in step 78, proposed for a later step:* the YouTube finding of step 77 writes «undervisinga» where the rest
-    of the app writes «undervisning» (for the language advisers with the rest of the Nynorsk). (The picker's warning
-    for a «Kurspresentasjon» seen in the same step is built in pull request 4, D-205.)
-- **Documents for a first-time reader (approved by the owner on 2026-12-04, D-206, row DO):**
-  - *Step 85, in its pull request (the full gate passed here):* the README, the hand-off index, the meeting brief,
-    the IT pack's index, the server and web READMEs and the Evaluator Guide's introduction rewritten to describe the
-    present; the rules `DOC-015` and `DOC-016` in the documentation standard, CLAUDE.md §7 and the step routine; the
-    document check «build-history» with its allowance list; `npm run check:comment-only`; the hand-off figures test
-    reduced to what the pages still state.
-  - *Done, steps 86–89 (#73, merged):* the comments of `apps/server` give their reasons in words; the allowance list
-    fell from 1,943 to 1,651 counts.
-  - *Done, steps 90–93 (#74, merged):* the web app, the
-    packages, tools and deploy files, the tests and the documents still on the allowance list; the list fell from
-    410 files and 1,651 counts to 57 files and 505 counts. What is left on it, for the owner to decide: the specs,
-    `docs/reference/` and `docs/upstream/` (records of what HVL supplied and what was reported upstream, with their
-    dates), the WCAG report's hand-written blocks, `content/mappe/template.nn.md`, the Evaluator Guide's table of
-    session gates, and dates that are evidence of when something was checked (for example CLAUDE.md's «KNOWN TRAPS
-    (verified 2026-10-16)»).
-  - *Seen in steps 90–93, proposed for a later step:* the comment-only proof names the packages whose unit tests a
-    change calls for, but not the web app's tests that read the server's source files; until it does, a clean-up
-    step runs the whole web and package suites. (`docs/assurance/test-environment.md` no longer says that no
-    commit with the newest controls has passed the whole gate: step 103, D-217.)
-  - *Done, step 94 (#78, merged on 2026-12-10):* eight source files have names that say what they do
-    (D-208), from a list of 17 proposals of which nine were refuted; the owner chose all eight that were left.
-  - *Seen in step 85 and done in step 106:* `cross-spawn` 7.1.2 is taken and its three exceptions are deleted
-    (D-220).
-- **The review of 2026-12-10 and its repairs (asked for by the owner on 2026-12-03; row RV):**
-  - *Done, step 95:* a review of the code written since pull request #67 was merged (`cb11ae1`) and of the test
-    suites. It read and measured and changed nothing; the session log has what it found.
-  - *Done, steps 96–98 (#79, merged on 2026-12-10):* the six faults a teacher or a learner can meet (D-209,
-    D-210, D-211).
-  - *Done, steps 99–101 (#80, merged on 2026-12-11; one full gate, the owner's choice on 2026-12-10):*
-    - step 99 (D-212): checks for the fixed rules no test guarded: a text that is empty in any of the three
-      languages; a raw colour, `uppercase` or `text-justify` written as a class in a web page; both tones of the
-      web app's focus ring; the body's line height; every test title with its ID; the root settings files and
-      `deploy/` in the header and size checks;
-    - step 100 (D-213): tests that wait for the page instead of the clock and prove what their title says, each
-      with a mutation proof; the recorder of the xAPI bridge's browser tests no longer counts a batch whose
-      connection had closed before the server read it, so «leaving the page right after «Avslutt»» passes with
-      every answer 1.5 s late; `editorBlockedSave` and «the formative notice closes» wait for the page;
-    - step 101 (D-214): a failed end-to-end run keeps a record (requests, the mock Canvas's refusals, each
-      frame's state, a screenshot of each tab, the server's last log lines), and GitHub keeps it for 14 days.
-  - *Seen in steps 96–98, proposed for a later step:* with several activities ticked the picker cannot name the
-    one that is refused, because the error answer has one fixed shape (D-210); the advice gets the teacher there.
-  - *Seen in steps 99–101, proposed for a step of its own:* under load the test's browser driver (Playwright
-    1.65.1) once lost track of the mock Canvas's inner frame after the launch's hops between the two sites: the
-    page was drawn and every request answered, and the driver still held the frame's earlier address (one busy
-    round in 42; the session log of step 101 has the record). This is the likely cause of the two one-off
-    failures in GitHub's runs of #73 and #74. The whole end-to-end suite's busy run showed the same symptom once
-    in a third test, `e2e/branchingInsight.e2e.test.ts`: its helper waited 45 s for the driver to report the
-    player's frame at `/lti/play`. That test keeps no record, so its cause is not shown; alone under load it
-    then passed five times of five. A newer Playwright alone does not cure it: on 1.65.2 (step 102) the same
-    symptom came in one of eight busy rounds of the two tests. The step would report it to Playwright's makers
-    with the record, and give every launch helper of the end-to-end tests the record (`startedPlayer` in
-    `e2e/support/gradeBridgeFlow.ts` has none). Until then the record tells such a failure from a real one where
-    a test keeps it, and one re-run is the answer.
-  - *Done, step 104 (D-218; merged as #86):* the Canvas picker's scripts run before the page is drawn, so
-    «Legg inn i Canvas», «Lag ny aktivitet», «Oppdater lista» and the notice's button work from the moment they
-    show, also on a slow network.
-  - *Seen in step 104, a small candidate for the owner:* a picker script that does not arrive at all (the
-    connection drops while the picker loads). The browser then draws the page without it, and a teacher who
-    presses «Legg inn i Canvas» gets the browser's broken-page sign where the picker was (the browser posts the
-    form itself, and the server answers 404 with a page that may not be framed). The step would answer that
-    post with a page that tells the teacher to open the picker again.
-  - *Seen in steps 99–101, proposed for a step of its own:* the browser tests that open H5P's editor, or a page
-    that frames it or an Interactive Video, cannot finish with every answer 1.5 s late, so that run says nothing
-    about them. The editor fetches 170 to 354 files each time it opens, six at a time: under 2 s as written, 42 to
-    85 s with the delay, against limits of 30 to 60 s in the tests (measured in the step; the session log has the
-    figures). The step would choose between longer limits (a broken editor then takes longer to fail on GitHub)
-    and a browser that keeps the editor's files between the tests of one file, as a teacher's browser does.
-- **Step 102 (done 2026-12-11, merged as #81; the owner's plan of the same day):** December's twelve
-  updates are taken, the upload library's security release among them; the monthly update is a part of the
-  software factory (a sorter, an apply command, a rule file with the hold list and the 7 days, the section
-  «Updates waiting» in the weekly facts, and the recipe for one pull request a month; D-215); and a full-gate
-  step leaves the whole server suite, the whole end-to-end suite and the Docker smoke to GitHub (D-216).
-  - *After the merge:* the scheduled task for the monthly update is made, and the owner started one trial run
-    by hand on 2026-12-11 (the line below; merged as #83). The weekly report's instructions have their one
-    line (say whether the month's pull request exists). The task's environment has a start-up script with the
-    packages, the generated database client and the Chromium build the pinned Playwright starts, and the
-    task's instructions let a run start Docker itself (`docs/ops/software-factory.md`, «Monthly update», point
-    7). The script has not yet run in a fresh session: the weekly report of Monday 2026-12-14 is its first.
-    January's update was taken by hand on 2026-12-30, when the owner asked for it; the scheduled run on the first Monday
-    of January finds its pull request and stops, as the task's instructions say. The next one is on the first Monday of February.
-  - *GitHub's first run:* the package-list check (`npm run sbom -- --check`), new in GitHub's «checks» part,
-    passed there on #81 and on #83.
-- **Step 103 (D-217; merged as #85):** four small faults in what the
-  factory's two tools print, and one paper brought up to date. The monthly report names each answerer once
-  («Owner» and «The owner» are one, and a pointer to other questions is no answerer); `deps:apply` prints a
-  package's own test files in a group of their own, still counted as code that runs, and leaves its own test
-  folder out of the repository's files that import a package; `docs/assurance/test-environment.md` and the
-  risk table's row ROS-04 name the commit to deploy as one on `main` where GitHub's two checks have passed.
-- **Step 104 (D-218; merged as #86):** the Canvas picker loads
-  its three scripts in the page's head, so they run before the page is drawn and its four controls work from
-  the moment they show. A press made while the rest of the page is still arriving is held and carried out when
-  it has arrived. Nothing looks different; on a slow network the picker shows a moment later than before.
-- **Step 105 (D-219; merged as #87, documents only):** a study of Lumi's `h5p-server` 11 and of the H5P Core tag
-  the weekly facts report. The owner's choice of 2026-12-16: the versions stay, and a new look after one week.
-  - *The look of 2026-12-23 (D-219's amendment):* five more releases on npm when it was read, 11.0.15 the
-    newest, and 11.0.20 later the same morning; the flaw
-    in uploaded files is still not removed, and it still breaks the same four things in our code (the Redis
-    client, the virus-scanner client, the cache and 17 H5P texts). **The owner chose to plan the upgrade,** with
-    the advisory repair of step 106 first.
-  - *The upgrade, in steps:* each step has the full gate and its own plan for the owner's approval. Made: the
-    Redis client at version 6 (step 107, D-221); the service's own lock around a library install (step 108,
-    D-222); the virus-scan client under both names and the emptying of a piece that names no content type
-    (step 109, D-223); the two Lumi packages (step 110, D-232). Step 111 kept the workarounds that
-    version 11 seemed to make unnecessary (D-238).
-  - *Seen in the look, a small candidate for the owner:* compare our checks of an imported package with the
-    input checks Lumi added in version 11 (to the tag `v11.0.20`), one by one, and write a test for each case.
-  - *Seen in step 105:* the weekly facts named a tag of H5P's Moodle plug-in as a new H5P Core. Step 112 leaves such tags
-    out (D-239).
-  - *Seen in step 105, for the next review of the editor pin (D-022):* H5P's editor repository has a commit of
-    October 2026, after our pin, that narrows which attributes the editor's text field keeps on a `div`
-    (`scripts/h5peditor-html.js`). The server cleans saved text by the field's own rule whatever the editor sends
-    (`SEC-008`). The editor's main branch is written for the unreleased Core 1.29, so the commit cannot be taken
-    by moving the pin without a review.
-  - *Seen in step 104's pull request, a small candidate for the owner:* GitHub's image job refreshes the runner's
-    package list before it installs `poppler-utils`, and once failed in its first minute because a package
-    source of the runner itself (Microsoft's) answered 403. One re-run passed. The step would refresh the list
-    without that source; it changes a workflow, so it takes the full gate.
-- **Step 106 (D-220; merged as #88, the full gate):** the four advisories that turned the daily check red
-  on 2026-12-22 are repaired by taking repaired releases: `axios` 1.22.0 and `domutils` 4.1.1 in the lock file,
-  `mysql2` 3.26.1 by an override, and `cross-spawn` 7.1.2 with its three exceptions deleted. The only exceptions
-  left are the two for `image-size`, to 2027-03-27.
-  - *To remember:* **remove the `mysql2` override from the root `package.json` when the installed Prisma names
-    `mysql2` 3.25.0 or later itself** (D-220). No check asks for it.
-  - *Not taken, for a planned step if wanted:* Prisma 8 (a new major version, 8.0.1 of 2026-12-22).
-  - *To remember too:* the dependency check's README lists every override and when each is removed.
-  - *After the merge:* see that the next daily «Advisories» run on `main` is green.
-- **Step 107 (D-221; merged as #89, the full gate):** the Redis client is `redis` 6.4.0, and the service
-  behaves as before: a command during an outage is refused at once, the client tries to reconnect at most half a
-  second apart, probes an idle connection after five seconds and speaks version 2 of Redis's protocol. Two
-  differences stay: a command that cannot be sent within five seconds is refused, where the old client let it
-  wait; and a stop of the server while a connection attempt to Redis hangs waits until the process is killed,
-  where the old client gave up when the attempt timed out.
-  - *The `redis` override is gone:* step 108 removed it together with Lumi's lock package, the only package
-    that asked for the old client (D-222). `apps/server` alone pins `redis` now.
-  - *Not covered by a permanent test:* an encrypted connection to Redis (`rediss://`), which production
-    requires. It was tried by hand on both client versions. A small candidate for the owner: a test with a TLS
-    relay in front of the test Redis.
-  - *Seen in step 107, small candidates for the owner:*
-    - a start while Redis cannot be reached, or with a wrong password, waits and logs `redis connection error`
-      instead of stopping, with the old client and the new one alike; a time limit at start would be a choice;
-    - a stop of the server that always ends: `quit()` waits for Redis's answer, so a stop while Redis is away
-      waits until the process is killed (both client versions; version 6 in one more case). Version 6's
-      `close()` was tried here and taken out: it waits without end when a command is on its way as the
-      connection breaks. The step would give the stop a time limit, with tests of each case;
-    - `quit()` and the `NX`, `XX`, `PX` and `EX` options of `SET` are marked as deprecated in version 6 and still
-      work;
-    - with `WEB_APP=dev` the server process does not end after «HVL Interaktiv server stopped», with the old
-      client and the new one alike (file watchers of the web app's development mode stay open), so
-      `main.smoke.test.ts` fails in a container whose `.env` sets it; GitHub runs the test with the web app off;
-    - counted again for step 109 (D-223): ten of version 11's messages have no Nynorsk or Bokmål text in the
-      two namespaces the service loads, and none of the ten is shown to a user.
-- **Step 108 (D-222; merged as #90, the full gate):** the lock Lumi takes around a library install is
-  `RedisLeaseLock`, a class of the service, and `@lumieducation/h5p-redis-lock` is no longer installed. Only an
-  admin's package import and the seed command reach the lock.
-  - *To remember at an update of a server that ran an earlier version:* **no administrator imports a package
-    with libraries from before the new image's seed step until every server runs the new image**, because the
-    two lock under different keys (the runbook's §2 says so); and the old counter
-    `@simple-redis-mutex:fencing-tokens` may be deleted from Redis once (D-222).
-  - *Limits that stay* (D-222): a lock in one Redis does not hold across a failover to a replica (HVL's Redis
-    is not chosen; the activity write lock has the same limit); a node whose renewals do not reach Redis
-    (a little over six seconds without Redis can be enough, about three after a slow first answer, and more
-    than ten always is) has lost its lock while
-    its install runs on, and a warning line says that the lock was lost or could not be released.
-  - *Seen in step 108, small candidates for the owner:*
-    - a message of its own for an import that is refused because another node installs the same library; the
-      admin gets the general error text today, because Lumi answers status 500;
-    - Lumi keeps, on each node, a five-minute memory of which libraries are installed, so a second node can
-      answer «already installed» or miss a new library for that long, whatever the lock does. A study first;
-    - when one library of a package fails to install, Lumi removes the unpacked package folder while the
-      package's other libraries are still being copied, and a copy that fails then deletes that library. A
-      study first, and perhaps a report to Lumi;
-    - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
-      release without a limit; the library lock has a timer of its own for each. The step would give the write
-      lock the same two limits, with tests.
-- **Step 116 (D-243, the full gate):** the student reads under each video in a «Kolonne» that the answers must be sent in, and the help
-  page tells the teacher when a «Kolonne» sends its score, also with a «Kurspresentasjon» in it.
-  - *What stays, candidates for the owner:* a line for the student about a presentation that has to be read to its last slide; and a notice
-    in the Canvas picker for a «Kolonne» that can never send a score, because it holds a presentation with a task in active-surface mode.
-- **Step 115 (D-242; merged as #112, the full gate):** the newer InteractiveVideo, 1.28.38. A video whose only questions are «Sett med
-  eittvalsspørsmål» counts as a task, as a video with a «Fleirval» does.
-  - Question 1.5.57 and MemoryGame 1.3.53 stay held (`tools/h5p-libraries/held-libraries.json`).
-- **Step 114 (D-241; merged as #111, the full gate):** a video without a submit screen no longer keeps a «Kolonne» from sending its
-  score, and the teacher is told when no score can come.
-  - *What stays:* the questions in such a video do not count in the score. A few rare activities still send no score without a
-    notice: a «Kolonne» whose only task is a video with nothing but a closing «Oppsummering», for one. D-241 lists them.
-- **Step 113 (D-240; merged as #110, the full gate):** the score of a «Kolonne» is right, also after a break.
-  - *What stays:* state saved before the scripts is not helped; after a corrected answer key, a «Kolonne» that holds a finished
-    summary, or a set with every answer right (or with its retry turned off), sends no score; and a set left between an answer
-    and the next question can count that answer twice, which can make a score too high when the total stays within the
-    set's maximum.
-  - *Drafts for H5P* about the three faults are in `docs/upstream/`; the owner decides whether to send them.
-- **Step 112 (D-239; merged as #109, the full gate):** newer releases of H5P libraries, three held back with their reasons, and repairs in the
-  tools that follow H5P's releases.
-  - *Seen in the step:* a «Kolonne» with a scored task and a video without a submit screen sent no score to Canvas. Step 114 repaired
-    it.
-  - *Drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
-- **Step 111 (D-238; merged as #108, the full gate):** a content type whose installation was cut off stops only the activities that need it,
-  and «&» in a title is shown right.
-  - *What stays:* an empty or cut-off `library.json` still stops every activity, and the runbook says how to find it. H5P's
-    editor says nothing when an author chooses a piece that needs a missing library.
-- **Step 110e (D-237; merged as #107, the full gate):** the author is told when a save finds that a file is gone, and which piece it
-  belonged to.
-  - *What stays:* «Lag ein kopi» of an activity that names a deleted file, and an imported package that lacks one of its
-    files, say nothing.
-- **Step 110d (D-236; merged as #106, the targeted check):** when an author cancelled the removal of an alternative in a branching question,
-  H5P's editor could still delete it later. The script of step 110b forgets the cancelled removal too.
-  - *What stays:* H5P takes the picture out of an alternative's feedback when the author chooses « - » as the next step and
-    then answers «Avbryt». It is in the draft for H5P.
-- **Step 110c (D-235; merged as #103, the full gate):** a save deleted a picture, video, sound or subtitle file as soon as the new version
-  of the activity no longer named it, and an open form or a copied piece that still named it lost it at its next save
-  without a message. The save now marks the file, and an hourly job deletes it a day later. Files of a content type the
-  author had changed away from were never deleted, and could be read by whoever had the address; they are marked too.
-  - *What stays* (D-235): a form or a copied piece used after the file is deleted loses it; since step 110e the author is
-    told which piece it was (D-237). A removed file comes back without a message when an open form that names it is saved.
-- **Step 110b (D-234; merged as #102, the targeted check):** when an author removed a row of a list in H5P's editor, the rows below it
-  left the page too, although they were still in the activity, and the next click could delete or move one of them unseen.
-  In a branching question, a choice of next step went to another alternative after one was moved. Two scripts of the H5P
-  theme repair both, and a third fault with the same root.
-  - *Seen in the step:* a removal the author cancels in a branching question could still be carried out later. Step 110d
-    repaired it (D-236).
-  - *Two drafts for H5P* are in `docs/upstream/`; the owner decides whether to send them.
-- **Step 110a (D-233; merged as #101, the full gate):** an open form keeps the addresses of its files after «Lagre», and a later save
-  could find that a file it named had been deleted: the author read «Lagra.», and the picture, video, sound or subtitle
-  file was gone. Lumi's two packages move from 11.0.23 to 11.0.40, where a file pasted into its own activity keeps its
-  name, and a save no longer deletes the uploads it copied; the clean-up job deletes each one twelve hours after it was
-  uploaded. The owner chose not to wait until the release is seven days old.
-  - *What it left:* a save still deleted a stored file that the new version no longer named. Step 110c ended that.
-- **Step 110 (D-232; #98, the full gate):** `@lumieducation/h5p-server` and
-  `@lumieducation/h5p-clamav-scanner` move from 10.0.4 to 11.0.23, and what the service adds round them is fitted.
-  The owner's three choices: a straight quotation mark in a title shows as ” inside an activity while the stored
-  title keeps it, a refused package names the libraries it lacks, and the monthly update holds both packages.
-  - *It does not change:* CVE-2025-7062 is still open in Lumi, and every protection against it stays. No stored
-    data changes form.
-  - *Step 111* looked at the parts version 11 seemed to make unnecessary, and kept them (D-238). The reason for each is in
-    `docs/handoff/lumi-path.md`.
-  - *The next Lumi release* is read and taken as `docs/handoff/lumi-path.md` says.
-- **Step 109 (D-223; merged as #91, the full gate):** a piece of an activity that names no content type
-  is emptied by the cleaning, and the virus-scan client answers under both names Lumi's two versions ask by.
-  The owner's choice of 2026-12-24: the upgrade in two steps, this one on the version in use, and the Lumi
-  packages when the release to take is seven days old (11.0.23 on 2026-12-31).
-  - *Limits that stay* (D-223): content inside such a piece is discarded, also where H5P's editor would have
-    shown it; a stored activity keeps it until its next save, and an export made before that carries it; files
-    that only an emptied piece pointed to stay in storage until the activity is deleted; a save sent directly
-    with a named piece inside a nameless one is refused until the activity has been opened in the editor;
-    the first save of a stored row that held such a piece asks the learner-state question in an Interactive
-    Book, a Course Presentation, a Branching Scenario, an Interactive Video and any type the check compares
-    on all its parameters, and in any type when the piece held a named piece; and until that save the check
-    before publishing and «Innsikt»'s list of questions still read the stored row.
-  - *Seen in step 109, small candidates for the owner:*
-    - H5P's Question Set stops on its result page with a script error when an entry without a type and
-      without `metadata`, which is what its editor leaves when an author sets a question's type back to «-»,
-      sits near the start of the list (`questionset.js` reads one title for each named question from the
-      start of the list, unguarded). The step would give such an entry an empty
-      `metadata` on a save, or keep it out of what the player is handed, with a browser test;
-    - a stored activity whose piece has a `library` value that is set and cannot be read opens and plays,
-      emptied, but cannot be saved or copied, because Lumi's scan of the stored row's files refuses the name
-      first (a list that holds one name is the exception, D-223). No save and no upload by an author writes
-      such a row. The step would fit the stored row before that
-      scan;
-- **Step 109c (D-226; merged as #94, the full gate):** a reader who left before a file was
-  sent, or a slow reader who left after the whole file had arrived from the storage, left the server holding
-  what it had opened: a connection to the file storage, or an open file of a content type. Every uploaded
-  file and every file of a content type is now sent through one function that closes what it was handed,
-  whatever happened to the reader; a reader who left is no longer logged as a fault.
-- **Step 109d (D-227; merged as #95, the full gate):** a download of an activity as a package
-  opened every file of the activity and of its content types ahead and left those that still waited open
-  when the person left, and an error of a waiting file could end the server. Each file is now opened when its turn comes,
-  everything opened is closed whatever happened, and the package is sent like any other file.
-- **Step 109f (D-229, D-230 and D-231; merged as #97, the full gate):** small server repairs the owner asked to
-  gather in one step with one check.
-  - *A save* that met a fault in the file storage or the database was answered as done, without the file. It now stores the
-    activity with all its files, or changes nothing and tells the author to try again; an unsaved upload is kept for
-    twelve hours, as long as a login lasts at most.
-  - *The log* writes an error by a fixed list of its fields, so a name an author gave a file cannot reach it; the error
-    line of a request carries the request's number.
-  - *Co-authors:* one owner can add at most 120 in ten minutes. The papers ask HVL's IT for both limits at the proxy.
-- **Step 109e (D-228; merged as #96, the full gate):** a reader who stayed without taking a large
-  uploaded file (a paused or preloaded video, a slow line) kept one of the server's connections to the file
-  storage for as long as the page was open, and the server has a fixed number of them. A stored file is now
-  fetched in pieces, each taken whole into memory, and the next piece only when the reader has room for it,
-  so a waiting reader keeps no connection. Every piece must belong to the same version of the file as the
-  first.
-- **Step 109b (D-225; merged as #93, the full gate):** a package entry whose file could not be created
-  left its reading abandoned: the refused package stayed open until the server restarted, and an error of
-  that reading had no handler, which ends the server. The unpacking now always ends its reading of an entry,
-  and a zero byte in an entry's name is refused before anything is unpacked.
-  - *The smaller repairs of the same study* wait for a later step; its entry describes them when they are
-    made.
-  - *A small candidate for the owner* (D-225): a package with a name longer than the file system allows is
-    answered with 500 `internal`, not 400. It leaves nothing behind and does not end the server. The step
-    would answer the disk's «name too long» as the package's fault.
-- **Step 109a (D-224; merged as #92, the targeted check):** four tests that failed by chance, each
-  studied until a failure with the same message could be produced on demand. One fault was in the admin page
-  (the keyboard focus after «Neste side», next page), repaired in the page. One was in the browser driver
-  (Playwright loses the frame during a launch inside the mock Canvas), worked around in the two test files
-  that launch the editor and the player in the frame (`ltiEditor`, which failed, and `ltiIframe`, which
-  fails the same way on demand); that it caused GitHub's one failure is inferred, since that run kept no
-  record. Two were in the
-  tests (a count of a whole table, a look at the open files a moment too early). The owner's choice of
-  2026-12-25: two small steps, this one and step 109b.
-  - *Step 109b* is the repair found while step 109a's tests were studied; see above.
-  - *Limits that stay, and small candidates for the owner* (D-224):
-    - the admin page can still lose the focus in one rarer order: a list from an earlier fetch that arrives
-      before the action's own fetch has started uses the request up, and a later list then removes the
-      button. The step would carry the request to the list it belongs to, with a test that orders the two
-      that way;
-    - the 13 other end-to-end tests that launch through the mock Canvas's course page, and the helper
-      that opens it for one of them (`e2e/support/pickerCreateFlow.ts`), do not
-      hold the launch, so the browser driver can still lose the frame there and one re-run is the answer.
-      (`insightInCanvas` was one of them until it failed in January's monthly update, most likely this way; it holds its
-      launches now.)
-      All 13 open the course page themselves, and seven of them then wait with `startedPlayer`
-      (`e2e/support/gradeBridgeFlow.ts`); the hold must be in place before that page is opened. The step
-      would give them one shared helper that sets the hold and then opens the course page, and put the hold
-      into the picker's helper;
-    - Playwright's fault itself (1.65.2 deletes a frame's new session with its old one) is not reported
-      upstream; whether to report it is the owner's choice. The monthly update's Playwright releases are the
-      moment to test whether the hold can go;
-    - other test files count more than they own, among them: three that compare exact counts of a whole
-      table (`feideLogin.int`, `ltiMalformedInput.int`, `ltiAccount.int`), two that count every account's
-      audit rows of one kind (`feideLogout.int`, `feideLoginCeiling.int`), and four that count the upload
-      folders in the machine's temporary folder (`packageImportOpenFiles.int`, `packageImport.int`,
-      `editorUpload.int`, `uploadLimits.int`). They can fail only beside a second process on the same database
-      or machine, which GitHub's jobs do not have. The step would count what each file owns.
-- **Seen in step 80, not checked here:** Firefox may draw an activity card's focus ring around the whole card (the
-  test container has only Chromium).
-- **Later:** each page loads only its own language; linting with type information; a prebuilt server; Insight in the
-  load test; a Canvas placement recorded when a teacher picks an activity (Deep Linking), so the archive question
-  can count a course where nobody has opened it yet (a schema change, only if the general warning proves too weak,
-  D-189); the mock-ups' new numbers (answers this week, new answers since yesterday, activities per phase), which
-  need server work and a privacy check (D-183); HVL's answer on the headings in Georgia (Q35); «Gå til feltet» on a
-  slow network: H5P's own focus on its first field can win (found in step 65's slowed run), and for a field that
-  H5P builds late in a Column, a Question Set or an Interactive Book the editor says that it could not open the
-  field and puts focus on the nearest part (the late runs of steps 99–101, in the editor's browser tests and end to
-  end in `patternToPublish` and `publishWithReason`; January's late runs showed it from 0.7 s per answer).
+### Next
+
+The plan the repository owner approved on 2027-01-01: seven pull requests, in this order.
+
+1. **Steps 117–119, done in the plan's first pull request:**
+   - step 117 (D-244): texts that were untrue or missing, and the papers for the first meeting with HVL's IT;
+   - step 118 (D-245): five small faults a teacher or a student meets in H5P's editor and player;
+   - step 119 (D-246): one helper opens every test launch through the mock Canvas, and encrypted Redis has a test.
+2. **Step 120:** a quicker check on GitHub, which also leaves out a package source that gave a false failure.
+3. **Step 121:** no work is overwritten without asking.
+4. **Step 122:** saving works again after a new login, a new login is not undone by a late answer to an older tab, and
+   Feide is no longer asked for the e-mail address.
+5. **Step 123:** students are told when answers or points are missing.
+6. **Step 124:** the server notices when something goes silent, and a start or a stop ends or says why. Today a start
+   while Redis cannot be reached, or with a wrong password, waits and only repeats `redis connection error` (no
+   decision); a stop waits without end while Redis is silent (D-221), and with `WEB_APP=dev` it never ends, so
+   `main.smoke.test.ts` fails where `.env` sets that.
+7. **Step 125:** a first try of the Canvas journeys in Safari's and Firefox's engines.
+
+### Waits for the owner
+
+- The private ticket place, and who may accept tickets; the AI's ticket run starts after that (D-186).
+- Who may bypass `main`'s rules (Settings → Rules); the weekly facts cannot read it (D-188).
+- Which drafts in `docs/upstream/` are sent to H5P and the other projects; nothing has been sent (D-112, D-234, D-239,
+  D-240). One report is not written yet: Memory Game's counters, a `definition-list` finding (D-204).
+- What is left on the build-history allowance list (`tools/doc-lint/build-history-allowance.json`, D-206): the specs,
+  `docs/reference/`, `docs/upstream/`, the WCAG report's own blocks, `content/mappe/template.nn.md`, the Evaluator Guide's gate table, and dates as evidence.
+- Whether the tab's line «Aktiviteten er publisert. … Der står han øvst i lista …» (The activity is published. … It is
+  at the top of the list …) should read otherwise the very first time, when the picker must be reopened first (D-201).
+- The preview in a codespace (D-184): the live reload after a change to a page's code is not tried yet.
+- Two screenshots of the menus in HVL's Canvas, for the help page's steps (Q40).
+- More test files from H5P.com: a Course Presentation, an Interactive Book, a Question Set, a Column with Memory Game
+  (no decision).
+
+### Waits for HVL
+
+- Linking of Canvas and Feide accounts, `feideLinking` (Q4). Until it is on, nothing made in the portal reaches the
+  list in Canvas (D-244), and «Lag ny aktivitet» (Create a new activity) does not show there (D-201).
+- HVL's Panopto address, and one real video to try, from the owner or HVL's IT (Q39): until the address is set no
+  Panopto video plays, and the publish check names each one (D-196).
+- The large headings in Georgia (Q35), and Codespaces on HVL's network (Q37).
+- The end of the test installation (D-244 proposes 30 June 2027), and the corrections of the help page's draft advice
+  by ALU and the data protection officer (Q17, `docs/reference/alu-review-s5.md` §9b).
+
+### Candidates
+
+Each is a proposal for the owner. «No decision» means that no decision records it.
+
+**For teachers and students**
+- A picker script that never arrives: answer the form's own post with a page that says «open the picker again» (D-218).
+- With several activities ticked, the picker cannot name the one that is refused (D-210).
+- A picker notice for a «Kolonne» that a presentation in active-surface mode stops, if step 123 leaves it (D-241).
+- «Lag ein kopi» (Make a copy), or an imported package, that lacks a file says nothing (D-237).
+- H5P's editor says nothing when an author chooses a piece that needs a missing library (D-238).
+- A publish-check rule for an audio file at an outside address (D-196).
+- The pieces marked `untested` (Lydklipp, Dialogkort, Lenke and Tabell among them), tested a batch at a time (D-204).
+- Two sound files of Single Choice Set are missing (404) when a video with one opens in the editor (no decision).
+- «Gå til feltet» (Go to the field) on a slow network: H5P's own focus on its first field can win, and a
+  field that H5P builds late in a Column, a Question Set or an Interactive Book may still not be reached (no decision;
+  D-245 repairs the case where the piece's library is still being fetched: run the eight late tests again).
+- In a list drawn as vertical tabs the keyboard's focus is lost when a tab is removed (D-245).
+- A teacher who changes an activity's phase away from «Etterarbeid» (after the session) and publishes within a second or two on a slow network
+  is told about repetition dates that are not shown (no decision).
+- The admin page can still lose the keyboard focus in one rare order of answers (D-224).
+- Firefox may draw a card's focus ring around the whole card; not checked (D-199).
+
+**Server**
+- A text of its own for an import refused because another server installs the same library (D-222).
+- Lumi's five-minute memory of installed libraries on each server; a study first (D-222).
+- A library that fails to install can take the package's other libraries with it; a study first, or a report (D-222).
+- The activity write lock gets the library lock's two time limits, for the wait and for the release (no decision).
+- A package with a too long file name is answered with 500, not 400 (D-225).
+- A stored row with an unreadable `library` value opens but cannot be saved: fit it before Lumi's file scan (D-223).
+- An empty or cut-off `library.json` still stops every activity; the runbook says how to find it (D-238).
+- Our checks of an imported package compared with the input checks of Lumi's version 11, a test for each (no decision).
+- `quit()` and four options of Redis's `SET` are deprecated in the client, and still work (D-221).
+- Prisma 8, a new major version (D-220).
+- A review of the H5P editor pin: a newer commit narrows the attributes of a `div` (D-219).
+
+**Tests and tools**
+- Editor tests cannot finish with every answer 1.5 s late: longer limits, or a browser that keeps its files (D-213).
+- `startedPlayer` keeps no record when a launch fails; give it the recorder of the other launch tests (no
+  decision; the recorder is D-214's).
+- Nine test files count more than they own, and can fail beside a second process on the same database or disk (D-224).
+- The comment-only proof does not name the web tests that read the server's source, so a clean-up runs them all
+  (no decision).
+
+**Later**
+- A Canvas placement recorded when a teacher picks an activity, if the archive question's warning is too weak (D-189).
+- The mock-ups' new numbers: answers this week, new since yesterday, activities per phase (privacy check first; D-183).
+- Each page loads only its own language; linting with type information; a prebuilt server; Insight in the load test (no
+  decision).
+
+### To remember
+
+- **Remove the `mysql2` override** in the root `package.json` when the installed Prisma names 3.25.0 or later itself. No
+  check asks for it; the dependency check's README lists every override (D-220).
+- **No administrator imports a package with libraries during an update from a server older than the service's own
+  library lock**, until every server runs the new image (D-222, `docs/ops/runbook.md` §2). The old counter
+  `@simple-redis-mutex:fencing-tokens` may then be deleted from Redis once.
+- **Held libraries:** Question 1.5.57 and MemoryGame 1.3.53 wait for their `takeWhen`
+  (`tools/h5p-libraries/held-libraries.json`, D-239). A new Lumi release is taken as `docs/handoff/lumi-path.md` says.
+- **When Playwright 1.67 is taken,** try the launch tests without the hold (D-246).
+- **The AI's scheduled runs:** the monthly report joins the Monday run on a month's first Monday (D-187). January's
+  update is taken, so the update run of 4 January stops; the next is on 1 February (D-215). That a fresh session has run
+  the start-up script of the runs' environment is not recorded yet.
 
 ---
 
@@ -1400,7 +1121,7 @@ under the step that does it):
 | Q17 | Review the studio's drafts: phase labels and texts, the guide and its references, the nine patterns, the mappe template, criteria and limits, and the content bank's consent text (with HVL's lawyers); pilot teachers try the patterns; from S6 also the H5P texts and the video guidance in `content/h5p-tekstar/` (§9a, D-111); from step 78 the advice on the help page (§9b, D-198). Packet: `docs/reference/alu-review-s5.md` (D-100). **Required before the pilot.** | ALU, Pedagogisk akademi, HVL legal | The pilot |
 | Q18 | Should InteractiveBook and InteractiveVideo send a score to Canvas? H5P sends none unless asked. Default until answered (D-115): InteractiveBook does, through H5P's own «Send inn rapport» on the summary page (`reportingIsEnabled`, set for learners only, so an author's preview never offers it; the library then says «Svara dine er sende inn til vurdering», which the language overlay can reword, D-111); an InteractiveVideo only when its author adds a submit screen, so the `fa-video` pattern sends none | ALU / owner | The pilot |
 | Q19 | Every ending of the `uv-case` pattern scores 10 of 10, as the pattern intends, so Canvas gets 100 for any completed case. Keep that as a completion mark (the default, D-115), score the choices (a pattern change ALU reviews), or give `uv-case` no Canvas score? | ALU | The pilot |
-| Q20 | In `uv-module`, a chapter check's «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question's own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. **Default applied (2026-10-30, S6 step 3):** the three chapter checks in `uv-module`'s skeleton store `endGame.showRetryButton: false`, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU's review of the patterns (Q17). **Found 2026-11-04:** the book's own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book's retry off too, once the regression test pins it, which `PED-H07` and `PROD-009` must allow (D-115's 2026-11-04 amendment). **Pinned 2026-11-04:** `uvModuleBookRetry.browser.int.test.ts` (an upstream pin) finishes the first chapter check and presses the book's «Prøv igjen» on its summary page: one `TypeError` (reading `classList`, from QuestionSet's reset), the book stays on its summary page, and the check keeps its results (D-115's amendment of the same day). **2026-12-02:** the book's button is named «Start på nytt» since D-193 (H5P's «Restart»; «Prøv igjen» was the draft's wrong word for it), and the pin presses that name; the fault is as before. **Open for the owner:** turn the book's retry off in the pattern (`behaviour.enableRetry: false`, a `PROD-009` `SPEC-DEVIATION`), or keep it on with the fault for the pilot; until then it stays on | ALU, owner | The pilot |
+| Q20 | In `uv-module`, a chapter check's «Prøv igjen» fails (QuestionSet 1.21, upstream, when a page holds several sets). Default (D-115): the pattern hides that button and keeps each question's own «Prøv igjen». Is retrying a whole chapter check needed? Then a run-time repair of QuestionSet needs its own decision. **Default applied (2026-10-30, S6 step 3):** the three chapter checks in `uv-module`'s skeleton store `endGame.showRetryButton: false`, and each question keeps its own «Prøv igjen» until its check is finished; pending ALU's review of the patterns (Q17). **Found 2026-11-04:** the book's own «Prøv igjen» fails the same way (its reset throws in the first chapter check), so a finished chapter check cannot be retried at all; D-115 then turns the book's retry off too, once the regression test pins it, which `PED-H07` and `PROD-009` must allow (D-115's 2026-11-04 amendment). **Pinned 2026-11-04:** `uvModuleBookRetry.browser.int.test.ts` (an upstream pin) finishes the first chapter check and presses the book's «Prøv igjen» on its summary page: one `TypeError` (reading `classList`, from QuestionSet's reset), the book stays on its summary page, and the check keeps its results (D-115's amendment of the same day). **2026-12-02:** the book's button is named «Start på nytt» since D-193 (H5P's «Restart»; «Prøv igjen» was the draft's wrong word for it), and the pin presses that name; the fault is as before. **2027-01-01 (D-245):** the book's retry is off in the pattern, as the repository owner approved; the pin turns it on in its own copy and keeps watching H5P's fault. **Still open for ALU:** whether a finished chapter check must be possible to retry | ALU, owner | The pilot |
 | Q21 | Confirm that container builds here may use the bridge network's direct egress, outside the agent proxy, for apt, npm and Prisma's engines only, and never for GitHub repository content (D-110, probe P3); S6 proceeds on that rule | Repository owner | — |
 | Q22 | For the DPIA (`DATA-005`, D-106 residual): the grade-sync status counts (sent, pending, failed, orphaned; since D-104's amendment of 2026-11-04 one per learner and placement) are not *k*-suppressed (spec 05 §3). In `/app/play` a Canvas author sees only the launch's course; on the activity page the activity's owner and co-authors see the counts of every course it is placed in, also a colleague's course that placed it from the bank or copied it, where they are not teachers and Canvas's gradebook would not show them anything. A count there can be about one learner. Keep (the counts carry no learner, score or name), suppress below *k* for courses the viewer does not teach, or show a portal owner only the courses they launched as a teacher (`docs/privacy/DPIA-INPUT.md`) | HVL DPO, owner | The pilot |
 | Q23 | A statement names no Canvas link (`DATA-012`), so since D-104's amendment of 2026-11-04 a learner's score in a graded link counts their plays of the same activity in the same course through any other link too, an ungraded practice link included, whose newer results also reopen the graded job. Keep it, or store the resource link with each statement (a `DATA-012` change) so that each link counts its own plays? | Owner | The pilot |
@@ -1409,7 +1130,7 @@ under the step that does it):
 | Q26 | ~~Audit records are kept 2 years (`DATA-007`), but nothing deletes them yet, and the app's database role may not (D-109's amendment of 2026-11-04). Decide how: a deletion job with its own role and grant (an amendment to D-109), or an operations step in a runbook (DPIA input R27)~~ Resolved 2026-11-29 by the owner (D-157): one database function with the 2-year limit fixed, which the app may run, called by an hourly job; nothing new for HVL IT | — | — |
 | Q27 | Staff who leave HVL keep their account, display name, activities and co-authorships; nothing deletes a staff account, and staff members' own data-subject requests are handled by hand (D-108). Decide a routine, for example from HVL's leaver list, and who handles the activities they own (DPIA input R22, R28). Since steps 63 and 64 an admin can hand a leaver's activities to a colleague on `/admin`, or archive them (D-181, D-182, R45); the routine decides who does it and when | HVL DPO, HVL IT | The pilot |
 | Q28 | A learner may object to the processing (GDPR Art. 21, since the basis is Art. 6(1)(e)), but there is no way to stop capturing one person's statements while they use activities. Accept a manual routine (an erasure after the objection, repeated as needed), or ask for an opt-out feature (its own decision; it would store who objected) (DPIA input R34) | HVL DPO, owner | The pilot |
-| Q29 | Who may log in to the portal? The recommended Feide registration leaves «Restrict login to selected organizations» off (`docs/reference/feide-values.md`), so anyone with Feide, also from schools (pupils, possibly children), can log in as a learner and play activities shared with «anyone with Feide» (spec 02's role table, D-059), and their play is stored and counted. Restrict Feide's «Restrict login to selected organizations» to HVL (and named partners), or keep it open with the DPO's basis for those users and a line in `/personvern` (DPIA input R37) | Owner, HVL IT, HVL DPO | The pilot |
+| Q29 | Who may log in to the portal? The recommended Feide registration leaves «Restrict login to selected organizations» off (`docs/reference/feide-values.md`), so anyone with Feide, also from schools (pupils, possibly children), can log in as a learner and play activities shared with «anyone with Feide» (spec 02's role table, D-059), and what the service stores of them is a pseudonymous account, the login log and their saved place in an activity; no answer of theirs is stored, so they are in no figure (D-138). Restrict Feide's «Restrict login to selected organizations» to HVL (and named partners), or keep it open with the DPO's basis for those users and a line in `/personvern` (DPIA input R37) | Owner, HVL IT, HVL DPO | The pilot |
 | Q30 | Students as insight readers: insight and the grade-sync counts go to anyone with the author role in a context, so a Canvas TA, who at HVL can be a student assistant, sees a course's *k*-suppressed aggregates, and a student author (D-059) sees them for every course their activity is placed in. Accept with HVL's confidentiality terms for student assistants, or show insight only to staff by Feide affiliation and to Canvas instructors but not TAs (an `INS-007` change; DPIA input R36) | HVL DPO, owner | The pilot |
 | Q31 | Name a system owner (*systemeigar*) and a maintainer (*forvaltar*) at HVL for HVL Interaktiv. Neither is named anywhere, and the IT assurance pack asks for them (D-116; `docs/assurance/README.md`, «Who is accountable»; ROS-19 in `docs/assurance/ros-analyse.md`): the system owner, and who owns the test install and its tester list, before stage 1; the maintainer, who rebuilds and redeploys the image with fixes and runs the key rotations, the yearly purge and the backups (`docs/ops/runbook.md` §2, §4–§7), before stage 2 at the latest. Until then the repository owner makes the product decisions; the bachelor students' project (D-101) does not replace either role | Owner, HVL IT / ALU | Stage 1 of the IT assurance pack (`docs/assurance/test-environment.md`) |
 | Q32 | May a Feide ID (`eduPersonPrincipalName`) hold letters outside a–z, digits and `.`, `-`, `_` before the `@`, for example æ, ø or å? The server keeps such a letter as written and folds only `A`–`Z` (D-142); if Feide never issues one, the Feide ID pattern can refuse it | HVL IT, Sikt | Nothing; a stricter Feide ID pattern |
@@ -1435,7 +1156,7 @@ under the step that does it):
 | R-06 | Upstream H5P accessibility barriers | High | Medium | Theme fixes where possible; report upstream; document in `UD-040` |
 | R-08 | **Settled 2026-12-29 (D-232):** `image-size` is no longer installed and its two exceptions are deleted. Before that: `image-size` (via h5p-server) had two unfixed DoS advisories, accepted until 2027-03-27 (D-030, renewed by D-148) | Low | Low | Lumi 11 reads image sizes with `probe-image-size`; `SEC-002` sniffing still lets only the accepted image formats reach it |
 | R-09 | Lumi publishes a new release of version 11 almost daily, and the service stays on one it has read, 11.0.40 (D-233), so a repair in a later release waits until it is read and taken. CVE-2025-7062 is unpatched in version 11 too | Medium | Medium | Our own file security (D-003) and adapters in our code; the monthly update holds both packages and the weekly facts name a newer release; a new one is taken by a step with the full gate when it is seven days old, or earlier when the owner decides it for that release, as `docs/handoff/lumi-path.md` says |
-| R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest |
+| R-10 | The image is built on Ubuntu 24.04, whose security support ends in 2029; Dependabot proposes no other Ubuntu version; the pinned Playwright lists Ubuntu up to 26.04 since D-149 (D-148) | Low | Medium | Fresh digests of 24.04 come monthly; the move to Ubuntu 26.04 is a step of its own (the image's packages and the smoke test go with it); look at it again by 2028-04-30 at the latest. The other support dates, read 2027-01-01, are in `docs/assurance/architecture.md` §3; the first is Node.js 24, on 2028-04-30, so Node.js 26 must be in place before then |
 | R-11 | **Settled 2026-12-23 (D-220):** `cross-spawn` 7.1.2 is taken and the three exceptions are deleted. Before that: `cross-spawn` 7.0.6 (via eslint and prisma) had a critical advisory that needs a batch file spawned on Windows, a high one for arguments on Windows (2026-12-04) and a high one for a command that is not a plain program name (2026-12-05); all three were accepted until 2027-01-31 (D-178, D-203, D-207) | Low | Low | No code here handed it an outside argument, and everything runs on Linux; the repaired release was taken in step 106 |
 
 ## Session log
@@ -11832,3 +11553,93 @@ Append one entry per session: date, session, what was done, gate output, and any
   - The server test that failed is `taggedPdf.browser.test.ts`, «as a normal user». It cannot pass in the copy of the repository these
     tests ran in, because a normal user may not read that folder; in the ordinary folder all ten tests of that file pass.
   - The suites ran on the corrected code. Afterwards only papers changed.
+- **2027-01-01 · Steps 117–119 (D-244, D-245, D-246; LTI-005, PROD-003, PROD-006, PROD-009, PROD-013, PROD-018, MAPPE-003, SEC-008, H5P-005, H5P-008,
+  H5P-009, UD-006, LTI-003, NFR-004, DATA-004): true texts and papers, five small faults, and two gaps in the tests.**
+  - **GitHub's result for step 116's pull request:** on `abec5a38` all required checks passed on the first run: «Session gate» in CI run
+    53139689975, the image build and app-stack smoke test in Docker run 53139689947, and CodeQL in run 53139688136. The pull request (#113)
+    was merged on 2027-01-01, and every check of `main` passed after it.
+  - **The need.** The repository owner asked for everything that waits in one plan. About 90 points were checked against the code, the most
+    important ones were tried, and seven pull requests came out of it, approved on 2027-01-01. This is the first. It makes the pages and papers
+    true before a first meeting with HVL's IT, and repairs small faults that were known.
+  - **Step 117, texts and papers.** The empty list in Canvas explains why activities made in the portal are not there. The portfolio page no
+    longer says that students' results come later, and says when they are deleted. «Deling» (Sharing) says that students from Canvas get in, and
+    the question about «Lagre som ny versjon» (Save as a new version) says that Canvas opens the original. The help page gives advice on personal
+    data. The papers have a proposed end date for the test server, the dates when the platforms' security updates end, what the installation
+    needs that was missing, and the order in which Canvas and Feide are linked. «Planned next» is short; the pull request shows where each old
+    point went.
+  - **Step 118, five faults.** An empty question no longer stops a «Sett med spørsmål» (Question Set); the pattern «uv-module» has no button that
+    breaks; «Gå til feltet» (Go to the field) waits for content that loads; the keyboard keeps its place when a row is removed in the editor;
+    and the upload tab has no English sentence and no nameless button.
+  - **Step 119, tests.** One helper opens the mock Canvas's course page in all seventeen end-to-end files and two support files that do, and holds
+    the launch until the browser driver is ready. A relay that encrypts tests the connection to Redis that production must use.
+  - **Tests first.** On the code before:
+    - *step 117:* 10 tests of the server's texts and 13 of the web app's failed;
+    - *step 118:* 19 script and unit tests and 8 browser tests failed;
+    - *step 119:* with Playwright's fault provoked on demand, all three files tried failed (4 of 6 tests), and with the helper all 6 passed. The
+      test of encrypted Redis fills a gap and repairs no fault, so it passed at once.
+    - Key lines of the finished code were then taken away or changed, one at a time (10 in step 117, 11 in step 118, 6 in step 119): a test caught
+      each.
+  - **Reviews.** Five checkers read one part each, and their points were corrected before the parts were joined. Four fresh readers (the code;
+    security and privacy; the papers; the words as a first-time reader) then read the whole change, and one tried to refute them: 13 points,
+    12 held and were corrected, tests first (6 failed). A last reader read the corrections: one point, corrected in the same way (2 failed). The ones that mattered most:
+    - the list in Canvas said that the accounts may not be joined also to a teacher whose accounts are;
+    - the hint about retry was silent for every book with two sets, although only sets with progress dots break the button;
+    - the portfolio page did not say that the results are deleted on 31 August, nor that single numbers can be held back.
+  - **The browser tests' three runs.** The six changed files of the server project and the whole end-to-end suite (36 files): as written, with
+    every answer 1.5 s late, and with four busy processes beside them.
+    - *The six files* passed all three ways, and *the end-to-end suite* passed as written.
+    - *With every answer late,* three end-to-end files stopped. `journeyPhoneResume` asserts that an activity opens in under 3 s (NFR-001), which
+      such a run cannot meet. `patternToPublish` and `publishWithReason` waited one second, a helper's default, for the answer to a request made
+      after a save and a publish; they now wait for that answer (D-213). `publishWithReason` then passed late. `patternToPublish` comes to its
+      last step and stops there: the page still has the phase from before the change, and announces the publish with the words of that phase.
+      It is a small fault of the page, under «Candidates». In an earlier late run both stopped long before this, at «Gå til feltet»,
+      which step 118 repairs.
+    - *With every processor busy,* one file stopped: `sessionChanged`, and in reruns about every second or third time. It is not slowness, as an
+      earlier entry says («two only ran out of time»). A record of each tab's requests shows a fault of the service: when a person signs in in a
+      second tab while the first is still asking for something, the late answer to the first tab orders the browser to delete the dead login's
+      cookie, and that deletes the new one. The person is then signed out at once. No step here changes sign-in; step 122 does, with the full gate,
+      and takes this fault with it. The test stays as it is, so it can fail by chance until then.
+  - **Documents.** D-244 to D-246; amendments in specs 00, 01, 02, 04 and 05; the papers for HVL's IT and the data protection officer; ALU's
+    review list and guides; the runbook, the Evaluator Guide, the READMEs, and the upstream pages. In the comparison with H5P only figures
+    change.
+  - **The check: the targeted check with the whole accessibility suite,** as the approved plan says, since texts used on many pages and the
+    editor's scripts change. The server's tests of the changed code ran whole. The Docker smoke is GitHub's (D-216).
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    138 requirements, traceability up to date.
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       423 files passed; 3974 tests passed
+  $ npx vitest run --project server <test/h5p, http and learningDesign>
+                                                       468 of 469 files passed; 25515 of 25516 tests passed (see below)
+  $ npx vitest run --project server <test/lti, validation, web, infra, support, insight and xapi>
+                                                       193 files passed; 1816 tests passed
+  $ npx vitest run --root apps/server --config vitest.e2e.config.ts
+                                                       36 files passed; 55 tests passed
+  $ npm run test:a11y                                  33 files passed; 735 tests passed (recorded in the report)
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           nothing new: the 31 notes it had before
+  ```
+  - The server test that failed is `taggedPdf.browser.test.ts`, «as a normal user». It cannot pass in the copy of the repository these
+    tests ran in, because a normal user may not read that folder; in the ordinary folder all ten tests of that file pass.
+  - The accessibility suite was run twice. In the first run one of its 735 tests failed: an earlier run, stopped on purpose to make the reviews'
+    corrections, had left its sample activities in that copy's test database, and the test found two where it expects one. With those rows
+    removed, all passed.
+  - The suites ran on the corrected code. Afterwards only papers changed, and the two waits named above, whose files then passed as written.
