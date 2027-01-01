@@ -569,6 +569,17 @@ a new client-credentials token itself, or is marked failed for the author to ret
   Sets.
   Tests: `apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts` and
   `apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts`.
+- **Amended (D-243):** the help page says in a paragraph of its own when a Column sends its score: when every task
+  that counts is finished. It names the two types that are finished in a way that is easy to miss, and when each
+  counts: a video with questions during playback, which counts only with a submit screen and is finished with «Send inn
+  svar»; and a CoursePresentation with tasks, which counts only when `hideSummarySlide` is off and is finished on its
+  summary slide. It also says that in active-surface mode such a presentation is never finished, so the Column never
+  sends a score. The picker gives no notice about a Column that holds such a presentation beside other tasks. The
+  paragraph leaves out the exception of InteractiveVideo 1.27 above, which concerns only activities made with the older
+  Column.
+  Tests: `apps/server/test/h5p/columnWithPresentation.browser.int.test.ts` (each sentence about a presentation, in
+  H5P's player), `apps/web/test/features/HelpTextsShown.test.ts` and
+  `apps/server/test/lti/pages/submitScreenName.test.ts`.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore

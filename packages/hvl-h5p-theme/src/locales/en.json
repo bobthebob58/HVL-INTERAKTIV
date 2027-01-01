@@ -11,5 +11,8 @@
     "intro": "These tasks were not quite right. Have another look at them:",
     "allRight": "Everything was right this time.",
     "listShown": "Below the activity there is now a list of tasks to look at again."
+  },
+  "sendAnswers": {
+    "line": "Remember “{button}” when you have answered the questions in the video. The button is behind the star named “{star}” in the video. The activity is not finished until you have submitted your answers."
   }
 }

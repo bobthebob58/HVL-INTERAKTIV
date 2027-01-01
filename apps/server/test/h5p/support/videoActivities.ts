@@ -17,10 +17,11 @@
  *   - The video's list of submit screens is empty, as the editor stores it when the author took the screen away, unless
  *     a test asks for one; it then stands at the end of the clip, where the editor puts it.
  * Collaborators: ../../support/realPackages.ts, ../../support/h5pPackageBuilder.ts, ../../support/realTypesPlayer.ts,
- *   ../../support/scoredPieces.ts (`Piece`, the set, the Summary), ./videoActivityPlay.ts, ./videoTaskPlay.ts.
+ *   ../../support/scoredPieces.ts (`Piece`, the set, the Summary), ./videoActivityPlay.ts, ./videoTaskPlay.ts,
+ *   ./sendAnswersPlay.ts.
  * Tests: ../videoWithoutSubmitScreen.browser.int.test.ts, ../videoWithSingleChoiceSet.browser.int.test.ts,
- *   ../videoWithClosingSummary.browser.int.test.ts, ../semantics/emptySubmitScreens.int.test.ts,
- *   ../../../e2e/columnScoreToCanvas.e2e.test.ts (the video piece, in an activity it saves itself)
+ *   ../videoWithClosingSummary.browser.int.test.ts, ../sendAnswersLine.browser.int.test.ts,
+ *   ../semantics/emptySubmitScreens.int.test.ts, ../../../e2e/columnScoreToCanvas.e2e.test.ts (the video piece)
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -96,9 +97,11 @@ async function columnPiece(type: string): Promise<Piece> {
   if (!found) throw new Error(`the Column example has no ${type}`);
   return { ...found.content, subContentId: randomUUID() };
 }
-const taskPiece = () => columnPiece('H5P.MultiChoice');
+/** The task that stands beside the video. */
+export const taskPiece = () => columnPiece('H5P.MultiChoice');
 
-const columnOf = (...pieces: Piece[]) => ({
+/** The params of a «Kolonne» with these pieces. */
+export const columnOf = (...pieces: Piece[]) => ({
   content: pieces.map((content) => ({ content, useSeparator: 'auto' })),
 });
 
@@ -110,11 +113,11 @@ function dependency(library: string): object {
 }
 
 /** Imports an activity with the clip's files, as a package made elsewhere would bring it. */
-async function importActivity(tb: Importer, author: TestActor, library: string, params: object) {
+export async function importActivity(tb: Importer, author: TestActor, library: string, params: object) {
   const pieces = [...JSON.stringify(params).matchAll(/"library":"(H5P\.\w+ \d+\.\d+)"/g)].map((m) => m[1]!);
   const machineName = library.split(' ')[0]!;
   const h5pJson = {
-    ...{ title: 'Video utan innsendingsbilete', language: 'nn', defaultLanguage: 'nn' },
+    ...{ title: 'Kva er undervegsvurdering?', language: 'nn', defaultLanguage: 'nn' },
     ...{ mainLibrary: machineName, embedTypes: ['iframe'], license: 'U' },
     preloadedDependencies: [...new Set([library, ...pieces])].map(dependency),
   };

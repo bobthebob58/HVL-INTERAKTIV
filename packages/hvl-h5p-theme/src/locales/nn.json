@@ -11,5 +11,8 @@
     "intro": "Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:",
     "allRight": "Alt var rett denne gongen.",
     "listShown": "Under aktiviteten står no ei liste over oppgåver å sjå på att."
+  },
+  "sendAnswers": {
+    "line": "Hugs «{button}» når du har svart på oppgåvene i videoen. Knappen finn du bak stjerna «{star}» i videoen. Aktiviteten er ikkje ferdig før du har sendt inn svara."
   }
 }

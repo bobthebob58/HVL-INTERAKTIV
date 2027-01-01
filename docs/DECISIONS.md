@@ -12675,7 +12675,7 @@ loading of one spec per session are kept.
   come from the other tasks. With one, the «Kolonne» waits until the student has chosen «Send inn svar» (Submit
   Answers) in the video, unless H5P does not count the video as a task (see the known cases below). The help page's
   note is two texts now, one on what gives points and one on when they come. The texts use the editor's own name of
-  the submit screen.
+  the submit screen. *Amended by D-243:* three texts, since what the page says about a Kolonne has its own.
 - **Rejected:**
   - *Only a notice.* Activities already placed in Canvas would go on sending nothing.
   - *Counting the video's questions anyway.* That is a score H5P never sent (D-115).
@@ -12749,7 +12749,8 @@ loading of one spec per session are kept.
   - The loss D-239 feared most is gone: a Kolonne whose video has no submit screen still sends the score of its other tasks (D-241), and a
     test holds it for a video with a set.
   - The help page tells the teacher that a Kolonne with a video waits for «Send inn svar». Neither it nor the Canvas picker says that a
-    Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task.
+    Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task. *Amended by
+    D-243:* the help page says so; the picker still does not.
   - What is left follows the rule that already applies to a video with a Multiple Choice, which is the more common video. One rule is easier to
     explain than two.
   - The service has no real learners. Later the change would touch results that learners already have.
@@ -12774,7 +12775,74 @@ loading of one spec per session are kept.
   - *A gap for the learner:* only the video itself says «Send inn svar». Its submit screen opens by itself when the video reaches it and something in
     the video is answered. The learner can also open it at any time with the star in the video's bar, but «Send inn svar» is on it only
     when something is answered. A learner who leaves the video alone therefore never gets a score for the Kolonne, and nothing says that the
-    points of the whole page wait for the video. This is so for every video a Kolonne waits for.
+    points of the whole page wait for the video. This is so for every video a Kolonne waits for. *Amended by D-243:* a line under the video says
+    so.
 - **Test:** in `apps/server/test/`: `h5p/videoWithSingleChoiceSet.browser.int.test.ts` (six of its seven tests fail with 1.28.37),
   `h5p/videoWithClosingSummary.browser.int.test.ts`, `h5p/videoWithoutSubmitScreen.browser.int.test.ts` and
   `learningDesign/patterns/skeletonCreation.browser.int.test.ts` (the version the editor offers).
+
+### D-243 · Step 116: a line under a video in a «Kolonne» says that the activity waits for «Send inn svar», and the help page says when a «Kolonne» sends its score (PROD-020, PROD-018, LTI-012, H5P-005; amends D-241 and D-242)
+- **Context:** a «Kolonne» (Column) sends its score when every piece it counts as a task has reported. An Interactive Video reports only
+  when the learner chooses «Send inn svar» (Submit Answers) in it, and a Course Presentation only when the learner has reached its summary
+  slide. D-242 named two gaps. Only the video itself says «Send inn svar», so a learner who forgets it gets no score for the whole page and
+  sees no reason. The help page told teachers that a Kolonne waits for a video, and not that it waits for a presentation. How a score is
+  counted is right (D-240, D-241, D-242) and is not changed here.
+- **Decision — one line right under the video.** In the player, an information icon and three short sentences stand under each video the
+  Kolonne still waits for: remember «Send inn svar», the button is behind the star in the video, and the activity is not finished until the
+  answers are sent in. The line comes when the video has loaded and has made its star and its submit screen, and goes away when the video has
+  reported. It is drawn by a script of its own in the H5P theme, `sendAnswersLine.js`, for everyone who opens the activity, also an author who
+  tries it, and never in the editor.
+- **Decision — only where it is true.** The line asks `columnResults.js` which pieces the Kolonne counts and which of them have reported,
+  also in an earlier visit (D-240). A video with a closing Summary gives its whole maximum, by which its saved report is known, only when its clip
+  has loaded; the star comes after that, so a video sent in before a break shows no line while it loads. The line does not ask the video
+  whether it is a task: a video with only a closing Summary answers yes after the Kolonne has asked, and the Kolonne does not wait for it. It
+  stands only in a Kolonne that is the activity itself. How `columnResults.js` counts is unchanged; its checks of a report are moved to
+  `columnReportRules.js`, because the file was full.
+- **Decision — «not finished until», and nothing about points.** The sentence is true for every video with a line: without the video's
+  report the Kolonne never finishes. «Then the activity is finished» would not be, since other tasks may be left. Points are not named,
+  because the same activity is used outside Canvas, and by teachers who try it, where none are sent.
+- **Decision — the video's own names.** The button is quoted with the words on it: the text of the video's submit screen, else the
+  activity's, else H5P's English default, marked as English. So an English video in a Nynorsk page is quoted in English, marked with the
+  content's language. The star is quoted by the name a screen reader gives it: «Oppsummering» in an activity made in Nynorsk or Bokmål, and
+  «Open summary dialog» in one made in English, which is also H5P's default, marked as English. The approved wording said only «bak
+  stjerna». That finds the button by a shape alone, which WCAG 2.2 does not allow (1.3.3 Sensory Characteristics, level A): H5P's star is a
+  button without visible words, and nothing a screen reader says is called a star. Without words for the button or for the star there is no
+  line.
+- **Decision — a paragraph about the Kolonne on the help page.** What the page says about a Kolonne is moved out of the text about when
+  points come, into a text of its own. It says that a video with questions along the way counts only with a submit screen and is finished
+  with «Send inn svar»; that a presentation with tasks counts only when «Skjul samandrag» (Hide summary slide) is off and is finished on its
+  summary slide; that in active-surface mode such a presentation is never finished, so the Kolonne never sends a score; and that the points
+  come from the other tasks when the video or the presentation does not count. Each sentence about a presentation was played in H5P's own
+  player. In active-surface mode no score comes even when the student reaches the summary slide through «Gå til lysbilete» (Go to slide) links.
+- **Rejected:**
+  - *One message under the whole activity, when only videos are left.* It is far from the button on a long page. It would need the names of
+    the videos when there are two, a rule for an activity where a presentation is also left, and an announcement to screen readers.
+  - *A change inside the video's own submit screen.* The learner who never opens it would not see it, and it would be a change to H5P's file.
+  - *Sending the video's answers without the button.* That is a score H5P never sent (D-115).
+  - *The same line for a presentation.* It was not asked for; the help page tells the teacher.
+  - *A live region for the line.* It is there from when the video stands, and is read where it stands. When the answers are sent in, H5P's own
+    submit screen says so to a screen reader.
+- **Consequences:**
+  - A learner reads the line from the start, also one who would have remembered. It is short and stands under the video only. What stands below
+    the video moves down when the line comes and up when it goes.
+  - *No line, though the Kolonne waits:* a video whose clip cannot be loaded has no star and no button, so a line would point to
+    something that is not there.
+  - *A line, though the video was sent in before a break:* rare, and read in H5P's code, not played. In InteractiveVideo 1.27 a Panopto clip that
+    asks for a login first makes the star before the closing Summary's points are added the second time. The line can then stand until the
+    learner's next answer in the activity. In 1.28 the star waits for the clip to play.
+  - After a corrected answer key, or with answers saved before D-240, the line comes back under a video that was sent in earlier. That is
+    true: the Kolonne waits for a new report, and H5P shows the button again.
+  - In a player 320 px wide, InteractiveVideo 1.28 shows the submit button as an icon only. «Send inn svar» is then the button's name for a screen
+    reader and not visible on it. At 390 px the words are there.
+  - The help page's paragraph leaves out InteractiveVideo 1.27 in the older Column 1.18, which does not count a video with only Single Choice
+    Sets (D-242).
+  - The Canvas picker still gives no notice about a Kolonne that holds, beside other tasks, a presentation that can never finish (D-241).
+    The help page says so.
+  - If `columnResults.js` is removed one day, because H5P's Column counts right by itself, the line needs another way to ask what the Column
+    waits for.
+- **Test:** in `packages/hvl-h5p-theme/test/`: `sendAnswersLine.test.ts`, `sendAnswersButton.test.ts` (the two names), `sendAnswersCss.test.ts`,
+  `columnResultsTasks.test.ts` and `taskReviewSources.test.ts`. In `apps/server/`: `test/h5p/sendAnswersLine.browser.int.test.ts` and
+  `a11y/sendAnswersLine.a11y.test.ts`; for the help page `test/h5p/columnWithPresentation.browser.int.test.ts`,
+  `test/h5p/videoWithSingleChoiceSet.browser.int.test.ts` and `test/lti/pages/submitScreenName.test.ts`, with `HelpTextsShown.test.ts` and
+  `HelpSections.test.tsx` in `apps/web/test/features/`. The tests of how a Kolonne counts (`columnResults*`, `columnWholePieces*`,
+  `e2e/columnScoreToCanvas.e2e.test.ts`) pass unchanged.

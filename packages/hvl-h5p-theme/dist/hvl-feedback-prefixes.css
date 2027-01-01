@@ -6,7 +6,8 @@
  * Where two entries match one element, the label rule comes later and wins over the icon-and-label rule.
  * `--hvl-feedback-*-shown`: the targets whose label src/feedbackPrefixes.js shows as text (no pseudo-element).
  * Then: the prefix of the H5P editor's messages (D-158), in the language of their box.
- * Last: the list «Ting å sjå på att» under an activity (D-200), its words in the language of its box.
+ * Then: the list «Ting å sjå på att» under an activity (D-200), its words in the language of its box.
+ * Last: the line under a video that a «Kolonne» waits for (D-243), its words in the interface language.
  */
 
 :root {
@@ -28,6 +29,7 @@
   --hvl-review-intro: 'Desse oppgåvene var ikkje heilt rette. Sjå på dei ein gong til:';
   --hvl-review-all-right: 'Alt var rett denne gongen.';
   --hvl-review-list-shown: 'Under aktiviteten står no ei liste over oppgåver å sjå på att.';
+  --hvl-send-answers-line: 'Hugs «{button}» når du har svart på oppgåvene i videoen. Knappen finn du bak stjerna «{star}» i videoen. Aktiviteten er ikkje ferdig før du har sendt inn svara.';
 }
 
 :lang(nb),
@@ -42,6 +44,7 @@
   --hvl-review-intro: 'Disse oppgavene var ikke helt riktige. Se på dem en gang til:';
   --hvl-review-all-right: 'Alt var riktig denne gangen.';
   --hvl-review-list-shown: 'Under aktiviteten står det nå en liste over oppgaver å se på igjen.';
+  --hvl-send-answers-line: 'Husk «{button}» når du har svart på oppgavene i videoen. Knappen finner du bak stjernen «{star}» i videoen. Aktiviteten er ikke ferdig før du har sendt inn svarene.';
 }
 
 :lang(en) {
@@ -55,6 +58,7 @@
   --hvl-review-intro: 'These tasks were not quite right. Have another look at them:';
   --hvl-review-all-right: 'Everything was right this time.';
   --hvl-review-list-shown: 'Below the activity there is now a list of tasks to look at again.';
+  --hvl-send-answers-line: 'Remember “{button}” when you have answered the questions in the video. The button is behind the star named “{star}” in the video. The activity is not finished until you have submitted your answers.';
 }
 
 .h5p-multichoice .h5p-answer.h5p-should .h5p-alternative-inner::before,
@@ -213,4 +217,36 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.hvl-send-answers {
+  display: flex;
+  gap: var(--hvl-space-s);
+  align-items: flex-start;
+  margin: var(--hvl-space-s) 0;
+  padding: var(--hvl-space-s) var(--hvl-space-m);
+  border-inline-start: 0.25rem solid var(--hvl-brand-blue-grey);
+  background: var(--hvl-surface);
+  color: var(--hvl-ink);
+  font-family: var(--hvl-font-ui);
+  font-size: 1rem;
+  line-height: var(--hvl-line-height-h5p);
+  text-align: start;
+}
+
+.hvl-send-answers svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block-start: 0.15rem;
+}
+
+.hvl-send-answers p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hvl-send-answers p span {
+  unicode-bidi: isolate;
 }

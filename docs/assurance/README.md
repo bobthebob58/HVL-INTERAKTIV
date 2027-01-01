@@ -126,7 +126,7 @@ estimates, is [human-review.md](human-review.md) §4–§6.
 | Docker image and app stack | Yes | The smoke test (`deploy/smoke/dockerSmoke.sh`, [docs/ops/docker.md](../ops/docker.md)) builds the image, starts the stack and checks it, on the development machine and, through the image workflow, on GitHub | AI only |
 | Load | A k6 load-test harness in `tools/load/` (k6 2.3.0 in a container image pinned by digest, D-114) | 20-learner smoke on one 4-CPU machine passed; the 200-learner test has not run (runbook §8) | AI only |
 | Backups and restore | Yes | Round trip on local services (`tools/ops/test/backupRoundTrip.test.mjs`); no restore drill on HVL hardware | AI only |
-| Requirements overall | 137 requirements: 136 have a test whose title names them, and 1 is planned, `LTI-009` (Dynamic Registration, a COULD: the lowest priority) | "Tested" only means a test title carries the ID; it is not proof (`docs/TRACEABILITY.md:6-7`). The generated [TRACEABILITY.md](../TRACEABILITY.md) has the current count | AI only |
+| Requirements overall | 138 requirements: 137 have a test whose title names them, and 1 is planned, `LTI-009` (Dynamic Registration, a COULD: the lowest priority) | "Tested" only means a test title carries the ID; it is not proof (`docs/TRACEABILITY.md:6-7`). The generated [TRACEABILITY.md](../TRACEABILITY.md) has the current count | AI only |
 | CI on GitHub | Yes: a pull request merges into `main` only after GitHub's check «Session gate» has passed | GitHub's runs («Where to see today's results», below) | AI only: the checks run the AI's tests |
 
 ## Where to see today's results

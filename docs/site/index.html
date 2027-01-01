@@ -226,7 +226,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <hr>
 </div>
 <dl class="glance">
-<div><dt>Requirements</dt><dd><a href="#requirements">137</a> <span class="sub">108 must · 26 should · 3 could</span></dd></div>
+<div><dt>Requirements</dt><dd><a href="#requirements">138</a> <span class="sub">108 must · 27 should · 3 could</span></dd></div>
 <div><dt>Build sessions</dt><dd>33 <span class="sub">33 of 33 done; specification complete</span></dd></div>
 <div><dt>H5P content types</dt><dd>10 <span class="sub">chosen for pedagogy and accessibility</span></dd></div>
 <div><dt>Learning-design patterns</dt><dd>9 <span class="sub">for <span lang="nn">forarbeid</span>, <span lang="nn">mellomarbeid</span> and <span lang="nn">etterarbeid</span></span></dd></div>
@@ -331,7 +331,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; the full gate&#39;s half that runs here passed for each)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115). Last, two texts about what a «Kolonne» waits for: a line under each video that the student must send in, and a paragraph on the help page for the teacher, which also names the presentation (step 116)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-018"><code>PROD-018</code></a>, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; step 116 on 2027-01-01, D-243; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -608,7 +608,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <div class="field"><label for="req-status">Status</label><select id="req-status"><option value="">All</option><option value="planned">Planned</option><option value="in code">In code</option><option value="tested">Tested</option></select></div>
 <div class="field field-actions"><button type="button" id="req-expand">Expand all</button><button type="reset" id="req-reset">Clear filters</button></div>
 </form>
-<p class="result-count" id="req-count" aria-live="polite">Showing all 137 requirements.</p>
+<p class="result-count" id="req-count" aria-live="polite">Showing all 138 requirements.</p>
 <div class="req-list"><details class="req" id="x-PROD-001" data-area="PROD" data-priority="MUST" data-session="S5" data-status="tested" data-text="prod-001 create an activity from a learning-design pattern an author can create a new activity by choosing a phase (*forarbeid*, *mellomarbeid*, *etterarbeid*)
 and then a pattern. the h5p editor opens pre-filled with a pedagogically sound skeleton and guidance.
 - **acceptance:** every pattern in [04 §4](04-laeringsdesign-page.md#4-pattern-catalogue) can be
@@ -1088,6 +1088,57 @@ maximum cannot be read, the sent score decides alone. Verify adds a script test
 unanswered and answered wrong (<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code>).</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-PROD-019">00 Product and pedagogy, PROD-019</a> · Product</p></div>
+</details>
+<details class="req" id="x-PROD-020" data-area="PROD" data-priority="SHOULD" data-session="S6" data-status="tested" data-text="prod-020 a kolonne says that it waits for the video's answers a kolonne (column) is finished only when every piece it counts as a task is. an interaktiv video (interactive video)
+in it is finished only when the student has chosen «send inn svar» (submit answers) in the video, behind the star in
+its bar. so a line stands right under each video the kolonne still waits for: «hugs «send inn svar» når du har svart på
+oppgåvene i videoen. knappen finn du bak stjerna «oppsummering» i videoen. aktiviteten er ikkje ferdig før du har
+sendt inn svara.» (remember to submit when you have answered; the button is behind the star, whose name for a screen
+reader is «oppsummering»; the activity is not finished until then.)
+everyone who opens the activity sees it, also an author who tries it. it promises no points and changes no score.
+- **acceptance:** the line comes when the video has loaded and made its star, and goes when the video has reported. it
+  stays away when the video was sent in before a break, also while the clip loads. with two videos each has its own
+  line. there is no line for a video the kolonne does not wait for (one without a submit screen, or whose only task is
+  its closing summary), for a video whose clip cannot be loaded, for a kolonne inside another activity, or in the
+  editor. the button and the star are named as the video names them, as plain text: no markup in a name takes effect,
+  and it carries the content's language, or english where the activity holds no text and h5p's default is shown. the
+  star's name makes the line true for a student who cannot see its shape (wcag 1.3.3). the sentence is in `nn`, `nb`
+  and `en`. the line has an icon and words and no animation, fits 320 px and works in forced colours. it is page
+  content, not a status message, so nothing is announced and no focus moves. it sends and stores nothing.
+- **verify:** the theme's script tests of when the line comes and goes, of the two names and of the script's source
+  (no request, no storage, no markup); a browser test that plays real kolonner with one and two videos, before and
+  after a break, with the older versions of both types and with a clip that is missing
+  (`apps/server/test/h5p/sendanswersline.browser.int.test.ts`); the accessibility suite on the line, which also finds
+  the star and the button at 390 and 320 px (`apps/server/a11y/sendanswersline.a11y.test.ts`).
+- **added (d-243):** the video alone says «send inn svar», so a student who forgets it gets no score for the whole page
+  and sees no reason why.">
+<summary><span class="req-id">PROD-020</span> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A Kolonne says that it waits for the video's answers</span> <span class="status" data-status="tested">● Tested</span></summary>
+<div class="req-body"><p>A Kolonne (Column) is finished only when every piece it counts as a task is. An Interaktiv video (Interactive Video)
+in it is finished only when the student has chosen «Send inn svar» (Submit Answers) in the video, behind the star in
+its bar. So a line stands right under each video the Kolonne still waits for: «Hugs «Send inn svar» når du har svart på
+oppgåvene i videoen. Knappen finn du bak stjerna «Oppsummering» i videoen. Aktiviteten er ikkje ferdig før du har
+sendt inn svara.» (Remember to submit when you have answered; the button is behind the star, whose name for a screen
+reader is «Oppsummering»; the activity is not finished until then.)
+Everyone who opens the activity sees it, also an author who tries it. It promises no points and changes no score.</p>
+<ul>
+<li><strong>Acceptance:</strong> The line comes when the video has loaded and made its star, and goes when the video has reported. It
+stays away when the video was sent in before a break, also while the clip loads. With two videos each has its own
+line. There is no line for a video the Kolonne does not wait for (one without a submit screen, or whose only task is
+its closing Summary), for a video whose clip cannot be loaded, for a Kolonne inside another activity, or in the
+editor. The button and the star are named as the video names them, as plain text: no markup in a name takes effect,
+and it carries the content&#39;s language, or English where the activity holds no text and H5P&#39;s default is shown. The
+star&#39;s name makes the line true for a student who cannot see its shape (WCAG 1.3.3). The sentence is in <code>nn</code>, <code>nb</code>
+and <code>en</code>. The line has an icon and words and no animation, fits 320 px and works in forced colours. It is page
+content, not a status message, so nothing is announced and no focus moves. It sends and stores nothing.</li>
+<li><strong>Verify:</strong> The theme&#39;s script tests of when the line comes and goes, of the two names and of the script&#39;s source
+(no request, no storage, no markup); a browser test that plays real Kolonner with one and two videos, before and
+after a break, with the older versions of both types and with a clip that is missing
+(<code>apps/server/test/h5p/sendAnswersLine.browser.int.test.ts</code>); the accessibility suite on the line, which also finds
+the star and the button at 390 and 320 px (<code>apps/server/a11y/sendAnswersLine.a11y.test.ts</code>).</li>
+<li><strong>Added (D-243):</strong> the video alone says «Send inn svar», so a student who forgets it gets no score for the whole page
+and sees no reason why.</li>
+</ul>
+<p class="req-source">Defined in <a href="#r-PROD-020">00 Product and pedagogy, PROD-020</a> · Product</p></div>
 </details>
 <details class="req" id="x-NFR-001" data-area="NFR" data-priority="MUST" data-session="S6" data-status="tested" data-text="nfr-001 performance an activity page (player plus content) becomes interactive in ≤ 3 s at p95 on a simulated &quot;fast 4g&quot;
 profile with 200 concurrent learners on one application node. api p95 is ≤ 300 ms excluding file downloads.
@@ -1947,7 +1998,13 @@ inside the h5p iframe.
   h5p's or a statement, and neither does anything in the editor. verify:
   `apps/server/test/h5p/columnresults.browser.int.test.ts`,
   `apps/server/test/h5p/columnwholepieces.browser.int.test.ts` and
-  `apps/server/test/h5p/summaryrestore.browser.int.test.ts`, on the real content types.">
+  `apps/server/test/h5p/summaryrestore.browser.int.test.ts`, on the real content types.
+- **amended (d-243):** `columnresults.js` also answers one question, which pieces the kolonne counts and which of them
+  have reported, through a frozen object that never hands out its record; its checks of a report are in
+  `columnreportrules.js`, loaded before it. `sendanswersline.js` asks it, and draws the line under a video the kolonne
+  waits for (`prod-020`). what is counted and sent is the same with and without the line. verify:
+  `packages/hvl-h5p-theme/test/columnresultstasks.test.ts` and
+  `apps/server/test/h5p/sendanswersline.browser.int.test.ts`.">
 <summary><span class="req-id">H5P-009</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Inject theme and client scripts into player and editor</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>Use <code>customization.global.styles</code> and <code>customization.global.scripts</code>, or <code>alterLibraryFiles</code>, to add
 <code>packages/hvl-h5p-theme/dist/hvl-h5p-theme.css</code> (<a class="req-ref" href="#r-UD-011"><code>UD-011</code></a>) and the xAPI bridge script (<a class="req-ref" href="#r-LTI-010"><code>LTI-010</code></a>)
@@ -1996,6 +2053,12 @@ H5P&#39;s or a statement, and neither does anything in the editor. Verify:
 <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>,
 <code>apps/server/test/h5p/columnWholePieces.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/summaryRestore.browser.int.test.ts</code>, on the real content types.</li>
+<li><strong>Amended (D-243):</strong> <code>columnResults.js</code> also answers one question, which pieces the Kolonne counts and which of them
+have reported, through a frozen object that never hands out its record; its checks of a report are in
+<code>columnReportRules.js</code>, loaded before it. <code>sendAnswersLine.js</code> asks it, and draws the line under a video the Kolonne
+waits for (<a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>). What is counted and sent is the same with and without the line. Verify:
+<code>packages/hvl-h5p-theme/test/columnResultsTasks.test.ts</code> and
+<code>apps/server/test/h5p/sendAnswersLine.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-H5P-009">01 H5P engine and security, H5P-009</a> · H5P engine</p></div>
 </details>
@@ -3215,7 +3278,18 @@ a new client-credentials token itself, or is marked failed for the author to ret
   interactivevideo 1.27, which only the older `h5p.column` 1.18 offers, does not count a video with only single choice
   sets.
   tests: `apps/server/test/h5p/videowithsinglechoiceset.browser.int.test.ts` and
-  `apps/server/test/h5p/videowithclosingsummary.browser.int.test.ts`.">
+  `apps/server/test/h5p/videowithclosingsummary.browser.int.test.ts`.
+- **amended (d-243):** the help page says in a paragraph of its own when a column sends its score: when every task
+  that counts is finished. it names the two types that are finished in a way that is easy to miss, and when each
+  counts: a video with questions during playback, which counts only with a submit screen and is finished with «send inn
+  svar»; and a coursepresentation with tasks, which counts only when `hidesummaryslide` is off and is finished on its
+  summary slide. it also says that in active-surface mode such a presentation is never finished, so the column never
+  sends a score. the picker gives no notice about a column that holds such a presentation beside other tasks. the
+  paragraph leaves out the exception of interactivevideo 1.27 above, which concerns only activities made with the older
+  column.
+  tests: `apps/server/test/h5p/columnwithpresentation.browser.int.test.ts` (each sentence about a presentation, in
+  h5p's player), `apps/web/test/features/helptextsshown.test.ts` and
+  `apps/server/test/lti/pages/submitscreenname.test.ts`.">
 <summary><span class="req-id">LTI-012</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Publish scores to the Canvas gradebook (AGS)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a statement concerns the <strong>root</strong> content (no <code>subContentId</code>), has the verb <code>completed</code> or
 <code>answered</code>, and carries <code>result.score</code>, the server applies the activity&#39;s attempt policy:</p>
@@ -3350,6 +3424,17 @@ InteractiveVideo 1.27, which only the older <code>H5P.Column</code> 1.18 offers,
 Sets.
 Tests: <code>apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-243):</strong> the help page says in a paragraph of its own when a Column sends its score: when every task
+that counts is finished. It names the two types that are finished in a way that is easy to miss, and when each
+counts: a video with questions during playback, which counts only with a submit screen and is finished with «Send inn
+svar»; and a CoursePresentation with tasks, which counts only when <code>hideSummarySlide</code> is off and is finished on its
+summary slide. It also says that in active-surface mode such a presentation is never finished, so the Column never
+sends a score. The picker gives no notice about a Column that holds such a presentation beside other tasks. The
+paragraph leaves out the exception of InteractiveVideo 1.27 above, which concerns only activities made with the older
+Column.
+Tests: <code>apps/server/test/h5p/columnWithPresentation.browser.int.test.ts</code> (each sentence about a presentation, in
+H5P&#39;s player), <code>apps/web/test/features/HelpTextsShown.test.ts</code> and
+<code>apps/server/test/lti/pages/submitScreenName.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-012">02 Feide, LTI and grades, LTI-012</a> · Canvas LTI and grades</p></div>
 </details>
@@ -3583,7 +3668,10 @@ animated.</li>
 `metadata.defaultlanguage`, and the player sets `lang` on the content container.
 - **verify:** playwright assertions.
 - **amended (d-200, 2026-12-03):** the list «ting å sjå på att» under an activity (`prod-019`) is in the interface
-  language; each task it quotes carries the content's language, as the content container does.">
+  language; each task it quotes carries the content's language, as the content container does.
+- **amended (d-243):** the same holds for the line under a video that a kolonne waits for (`prod-020`): the sentence is
+  in the interface language, and the names of the button and the star it quotes carry the content's language, or english
+  where the activity holds no text and h5p's own default is shown.">
 <summary><span class="req-id">UD-010</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">Language of page and parts</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p><code>&lt;html lang&gt;</code> follows the UI locale (<code>nn</code>, <code>nb</code>, <code>en</code>). Each H5P content item carries its own
 <code>metadata.defaultLanguage</code>, and the player sets <code>lang</code> on the content container.</p>
@@ -3591,6 +3679,9 @@ animated.</li>
 <li><strong>Verify:</strong> Playwright assertions.</li>
 <li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under an activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) is in the interface
 language; each task it quotes carries the content&#39;s language, as the content container does.</li>
+<li><strong>Amended (D-243):</strong> the same holds for the line under a video that a Kolonne waits for (<a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>): the sentence is
+in the interface language, and the names of the button and the star it quotes carry the content&#39;s language, or English
+where the activity holds no text and H5P&#39;s own default is shown.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-UD-010">03 Universal design, UD-010</a> · Universal design</p></div>
 </details>
@@ -5652,6 +5743,32 @@ maximum cannot be read, the sent score decides alone. Verify adds a script test
 (<code>packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts</code>) and a browser test of a real Kolonne with such a video, left
 unanswered and answered wrong (<code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code>).</li>
 </ul>
+<h4 id="r-PROD-020" class="req-heading" tabindex="-1"><a class="req-id" href="#r-PROD-020">PROD-020</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">A Kolonne says that it waits for the video's answers</span></h4>
+<p>A Kolonne (Column) is finished only when every piece it counts as a task is. An Interaktiv video (Interactive Video)
+in it is finished only when the student has chosen «Send inn svar» (Submit Answers) in the video, behind the star in
+its bar. So a line stands right under each video the Kolonne still waits for: «Hugs «Send inn svar» når du har svart på
+oppgåvene i videoen. Knappen finn du bak stjerna «Oppsummering» i videoen. Aktiviteten er ikkje ferdig før du har
+sendt inn svara.» (Remember to submit when you have answered; the button is behind the star, whose name for a screen
+reader is «Oppsummering»; the activity is not finished until then.)
+Everyone who opens the activity sees it, also an author who tries it. It promises no points and changes no score.</p>
+<ul>
+<li><strong>Acceptance:</strong> The line comes when the video has loaded and made its star, and goes when the video has reported. It
+stays away when the video was sent in before a break, also while the clip loads. With two videos each has its own
+line. There is no line for a video the Kolonne does not wait for (one without a submit screen, or whose only task is
+its closing Summary), for a video whose clip cannot be loaded, for a Kolonne inside another activity, or in the
+editor. The button and the star are named as the video names them, as plain text: no markup in a name takes effect,
+and it carries the content&#39;s language, or English where the activity holds no text and H5P&#39;s default is shown. The
+star&#39;s name makes the line true for a student who cannot see its shape (WCAG 1.3.3). The sentence is in <code>nn</code>, <code>nb</code>
+and <code>en</code>. The line has an icon and words and no animation, fits 320 px and works in forced colours. It is page
+content, not a status message, so nothing is announced and no focus moves. It sends and stores nothing.</li>
+<li><strong>Verify:</strong> The theme&#39;s script tests of when the line comes and goes, of the two names and of the script&#39;s source
+(no request, no storage, no markup); a browser test that plays real Kolonner with one and two videos, before and
+after a break, with the older versions of both types and with a clip that is missing
+(<code>apps/server/test/h5p/sendAnswersLine.browser.int.test.ts</code>); the accessibility suite on the line, which also finds
+the star and the button at 390 and 320 px (<code>apps/server/a11y/sendAnswersLine.a11y.test.ts</code>).</li>
+<li><strong>Added (D-243):</strong> the video alone says «Send inn svar», so a student who forgets it gets no score for the whole page
+and sees no reason why.</li>
+</ul>
 <hr>
 <h3 id="spec-00--6-non-functional-requirements" tabindex="-1">6. Non-functional requirements</h3>
 <h4 id="r-NFR-001" class="req-heading" tabindex="-1"><a class="req-id" href="#r-NFR-001">NFR-001</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Performance</span></h4>
@@ -6357,6 +6474,12 @@ H5P&#39;s or a statement, and neither does anything in the editor. Verify:
 <code>apps/server/test/h5p/columnResults.browser.int.test.ts</code>,
 <code>apps/server/test/h5p/columnWholePieces.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/summaryRestore.browser.int.test.ts</code>, on the real content types.</li>
+<li><strong>Amended (D-243):</strong> <code>columnResults.js</code> also answers one question, which pieces the Kolonne counts and which of them
+have reported, through a frozen object that never hands out its record; its checks of a report are in
+<code>columnReportRules.js</code>, loaded before it. <code>sendAnswersLine.js</code> asks it, and draws the line under a video the Kolonne
+waits for (<a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>). What is counted and sent is the same with and without the line. Verify:
+<code>packages/hvl-h5p-theme/test/columnResultsTasks.test.ts</code> and
+<code>apps/server/test/h5p/sendAnswersLine.browser.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-H5P-010" class="req-heading" tabindex="-1"><a class="req-id" href="#r-H5P-010">H5P-010</a> <span class="badge pri pri-should" title="RFC 2119 SHOULD">Should</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Panopto-first video guidance</span></h4>
 <p>Use <code>alterLibrarySemantics</code> on <code>H5P.InteractiveVideo</code> and <code>H5P.Video</code> to replace the upload field&#39;s
@@ -7169,6 +7292,17 @@ InteractiveVideo 1.27, which only the older <code>H5P.Column</code> 1.18 offers,
 Sets.
 Tests: <code>apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> and
 <code>apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts</code>.</li>
+<li><strong>Amended (D-243):</strong> the help page says in a paragraph of its own when a Column sends its score: when every task
+that counts is finished. It names the two types that are finished in a way that is easy to miss, and when each
+counts: a video with questions during playback, which counts only with a submit screen and is finished with «Send inn
+svar»; and a CoursePresentation with tasks, which counts only when <code>hideSummarySlide</code> is off and is finished on its
+summary slide. It also says that in active-surface mode such a presentation is never finished, so the Column never
+sends a score. The picker gives no notice about a Column that holds such a presentation beside other tasks. The
+paragraph leaves out the exception of InteractiveVideo 1.27 above, which concerns only activities made with the older
+Column.
+Tests: <code>apps/server/test/h5p/columnWithPresentation.browser.int.test.ts</code> (each sentence about a presentation, in
+H5P&#39;s player), <code>apps/web/test/features/HelpTextsShown.test.ts</code> and
+<code>apps/server/test/lti/pages/submitScreenName.test.ts</code>.</li>
 </ul>
 <h4 id="r-LTI-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-013">LTI-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Score integrity is honest</span></h4>
 <p>H5P computes scores in the browser, so a determined student can forge them. The system therefore
@@ -7475,6 +7609,9 @@ animated.</li>
 <li><strong>Verify:</strong> Playwright assertions.</li>
 <li><strong>Amended (D-200, 2026-12-03):</strong> the list «Ting å sjå på att» under an activity (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>) is in the interface
 language; each task it quotes carries the content&#39;s language, as the content container does.</li>
+<li><strong>Amended (D-243):</strong> the same holds for the line under a video that a Kolonne waits for (<a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>): the sentence is
+in the interface language, and the names of the button and the star it quotes carry the content&#39;s language, or English
+where the activity holds no text and H5P&#39;s own default is shown.</li>
 </ul>
 <h4 id="r-UD-011" class="req-heading" tabindex="-1"><a class="req-id" href="#r-UD-011">UD-011</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 4">S4</span> <span class="req-title">HVL theme inside H5P iframes</span></h4>
 <p><code>packages/hvl-h5p-theme/src/hvl-h5p-theme.css</code> is layered <strong>on top of</strong> H5P Core 1.28&#39;s Daylight
@@ -9375,16 +9512,16 @@ export; and a Column in which no task can report a score. The Deep Linking picke
 (D-115, D-205, D-241, Q18). In a Column, a video without a submit screen is left out of the score, and one with a
 submit screen, when H5P counts it as a task, keeps the whole score back until the student has chosen «Send inn
 svar» (Submit Answers); the help page says both. Some more activities send no score, and the picker does not see
-them: (a) a video with a submit screen but no question, alone or as the only possible task in a Column; (b) a
-presentation without a task, alone or as the only possible task in a Column; (c) a Column whose only task is a
-video with a submit screen, when that video&#39;s only task is its closing Summary; (d) a book without tasks or with
-its summary page switched off; (e) a Column that holds, beside other tasks, a presentation that has a task and
-where «Skjul samandrag» (Hide summary slide) is off: in active-surface mode no score ever comes, and otherwise none
-before the student has reached the summary slide. The reason for (c): InteractiveVideo adds the closing Summary
-after the Column has asked which pieces are tasks. Beside other tasks, that Summary&#39;s points are left out. In an
-activity made with the older Column 1.18, whose videos are InteractiveVideo 1.27, both also hold for a video whose
-only scored questions are Single Choice Sets: alone it sends no score, and beside other tasks its points are left
-out. Every
+them; of these, the help page tells the teacher about (e): (a) a video with a submit screen but no question, alone
+or as the only possible task in a Column; (b) a presentation without a task, alone or as the only possible task in
+a Column; (c) a Column whose only task is a video with a submit screen, when that video&#39;s only task is its closing
+Summary; (d) a book without tasks or with its summary page switched off; (e) a Column that holds, beside other
+tasks, a presentation that has a task and where «Skjul samandrag» (Hide summary slide) is off: in active-surface
+mode no score ever comes, and otherwise none before the student has reached the summary slide. The reason for (c):
+InteractiveVideo adds the closing Summary after the Column has asked which pieces are tasks. Beside other tasks,
+that Summary&#39;s points are left out. In an activity made with the older Column 1.18, whose videos are
+InteractiveVideo 1.27, both also hold for a video whose only scored questions are Single Choice Sets: alone it
+sends no score, and beside other tasks its points are left out. Every
 ending of the <code>uv-case</code> pattern scores 10 of 10 (Q19). The grade-sync counts on <strong>Poeng til Canvas</strong> are live,
 not <em>k</em>-suppressed, and include Canvas&#39;s test student, and an activity&#39;s owner and co-authors see them for every
 course it is placed in (Q22; DPIA input R1, R13). A learner&#39;s score in a graded link counts their plays of the
@@ -23224,7 +23361,7 @@ not show, not even when the video was answered right, because the sent score doe
 come from the other tasks. With one, the «Kolonne» waits until the student has chosen «Send inn svar» (Submit
 Answers) in the video, unless H5P does not count the video as a task (see the known cases below). The help page&#39;s
 note is two texts now, one on what gives points and one on when they come. The texts use the editor&#39;s own name of
-the submit screen.</li>
+the submit screen. <em>Amended by D-243:</em> three texts, since what the page says about a Kolonne has its own.</li>
 <li><strong>Rejected:</strong><ul>
 <li><em>Only a notice.</em> Activities already placed in Canvas would go on sending nothing.</li>
 <li><em>Counting the video&#39;s questions anyway.</em> That is a score H5P never sent (D-115).</li>
@@ -23309,7 +23446,8 @@ the video has no submit screen. The summary page then shows one task missing. Th
 <li>The loss D-239 feared most is gone: a Kolonne whose video has no submit screen still sends the score of its other tasks (D-241), and a
 test holds it for a video with a set.</li>
 <li>The help page tells the teacher that a Kolonne with a video waits for «Send inn svar». Neither it nor the Canvas picker says that a
-Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task.</li>
+Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task. <em>Amended by
+D-243:</em> the help page says so; the picker still does not.</li>
 <li>What is left follows the rule that already applies to a video with a Multiple Choice, which is the more common video. One rule is easier to
 explain than two.</li>
 <li>The service has no real learners. Later the change would touch results that learners already have.</li>
@@ -23338,12 +23476,84 @@ condition, so there a video with only Single Choice Sets still does not count.</
 <li><em>A gap for the learner:</em> only the video itself says «Send inn svar». Its submit screen opens by itself when the video reaches it and something in
 the video is answered. The learner can also open it at any time with the star in the video&#39;s bar, but «Send inn svar» is on it only
 when something is answered. A learner who leaves the video alone therefore never gets a score for the Kolonne, and nothing says that the
-points of the whole page wait for the video. This is so for every video a Kolonne waits for.</li>
+points of the whole page wait for the video. This is so for every video a Kolonne waits for. <em>Amended by D-243:</em> a line under the video says
+so.</li>
 </ul>
 </li>
 <li><strong>Test:</strong> in <code>apps/server/test/</code>: <code>h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> (six of its seven tests fail with 1.28.37),
 <code>h5p/videoWithClosingSummary.browser.int.test.ts</code>, <code>h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
 <code>learningDesign/patterns/skeletonCreation.browser.int.test.ts</code> (the version the editor offers).</li>
+</ul>
+<h3 id="decisions--d-243--step-116-a-line-under-a-video-in-a-kolonne-says-that-the-activity-waits-for-send-inn-svar-and-the-help-page-says-when-a-kolonne-sends-its-score-prod-020-prod-018-lti-012-h5p-005-amends-d-241-and-d-242" tabindex="-1">D-243 · Step 116: a line under a video in a «Kolonne» says that the activity waits for «Send inn svar», and the help page says when a «Kolonne» sends its score (PROD-020, PROD-018, LTI-012, H5P-005; amends D-241 and D-242)</h3>
+<ul>
+<li><strong>Context:</strong> a «Kolonne» (Column) sends its score when every piece it counts as a task has reported. An Interactive Video reports only
+when the learner chooses «Send inn svar» (Submit Answers) in it, and a Course Presentation only when the learner has reached its summary
+slide. D-242 named two gaps. Only the video itself says «Send inn svar», so a learner who forgets it gets no score for the whole page and
+sees no reason. The help page told teachers that a Kolonne waits for a video, and not that it waits for a presentation. How a score is
+counted is right (D-240, D-241, D-242) and is not changed here.</li>
+<li><strong>Decision — one line right under the video.</strong> In the player, an information icon and three short sentences stand under each video the
+Kolonne still waits for: remember «Send inn svar», the button is behind the star in the video, and the activity is not finished until the
+answers are sent in. The line comes when the video has loaded and has made its star and its submit screen, and goes away when the video has
+reported. It is drawn by a script of its own in the H5P theme, <code>sendAnswersLine.js</code>, for everyone who opens the activity, also an author who
+tries it, and never in the editor.</li>
+<li><strong>Decision — only where it is true.</strong> The line asks <code>columnResults.js</code> which pieces the Kolonne counts and which of them have reported,
+also in an earlier visit (D-240). A video with a closing Summary gives its whole maximum, by which its saved report is known, only when its clip
+has loaded; the star comes after that, so a video sent in before a break shows no line while it loads. The line does not ask the video
+whether it is a task: a video with only a closing Summary answers yes after the Kolonne has asked, and the Kolonne does not wait for it. It
+stands only in a Kolonne that is the activity itself. How <code>columnResults.js</code> counts is unchanged; its checks of a report are moved to
+<code>columnReportRules.js</code>, because the file was full.</li>
+<li><strong>Decision — «not finished until», and nothing about points.</strong> The sentence is true for every video with a line: without the video&#39;s
+report the Kolonne never finishes. «Then the activity is finished» would not be, since other tasks may be left. Points are not named,
+because the same activity is used outside Canvas, and by teachers who try it, where none are sent.</li>
+<li><strong>Decision — the video&#39;s own names.</strong> The button is quoted with the words on it: the text of the video&#39;s submit screen, else the
+activity&#39;s, else H5P&#39;s English default, marked as English. So an English video in a Nynorsk page is quoted in English, marked with the
+content&#39;s language. The star is quoted by the name a screen reader gives it: «Oppsummering» in an activity made in Nynorsk or Bokmål, and
+«Open summary dialog» in one made in English, which is also H5P&#39;s default, marked as English. The approved wording said only «bak
+stjerna». That finds the button by a shape alone, which WCAG 2.2 does not allow (1.3.3 Sensory Characteristics, level A): H5P&#39;s star is a
+button without visible words, and nothing a screen reader says is called a star. Without words for the button or for the star there is no
+line.</li>
+<li><strong>Decision — a paragraph about the Kolonne on the help page.</strong> What the page says about a Kolonne is moved out of the text about when
+points come, into a text of its own. It says that a video with questions along the way counts only with a submit screen and is finished
+with «Send inn svar»; that a presentation with tasks counts only when «Skjul samandrag» (Hide summary slide) is off and is finished on its
+summary slide; that in active-surface mode such a presentation is never finished, so the Kolonne never sends a score; and that the points
+come from the other tasks when the video or the presentation does not count. Each sentence about a presentation was played in H5P&#39;s own
+player. In active-surface mode no score comes even when the student reaches the summary slide through «Gå til lysbilete» (Go to slide) links.</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>One message under the whole activity, when only videos are left.</em> It is far from the button on a long page. It would need the names of
+the videos when there are two, a rule for an activity where a presentation is also left, and an announcement to screen readers.</li>
+<li><em>A change inside the video&#39;s own submit screen.</em> The learner who never opens it would not see it, and it would be a change to H5P&#39;s file.</li>
+<li><em>Sending the video&#39;s answers without the button.</em> That is a score H5P never sent (D-115).</li>
+<li><em>The same line for a presentation.</em> It was not asked for; the help page tells the teacher.</li>
+<li><em>A live region for the line.</em> It is there from when the video stands, and is read where it stands. When the answers are sent in, H5P&#39;s own
+submit screen says so to a screen reader.</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li>A learner reads the line from the start, also one who would have remembered. It is short and stands under the video only. What stands below
+the video moves down when the line comes and up when it goes.</li>
+<li><em>No line, though the Kolonne waits:</em> a video whose clip cannot be loaded has no star and no button, so a line would point to
+something that is not there.</li>
+<li><em>A line, though the video was sent in before a break:</em> rare, and read in H5P&#39;s code, not played. In InteractiveVideo 1.27 a Panopto clip that
+asks for a login first makes the star before the closing Summary&#39;s points are added the second time. The line can then stand until the
+learner&#39;s next answer in the activity. In 1.28 the star waits for the clip to play.</li>
+<li>After a corrected answer key, or with answers saved before D-240, the line comes back under a video that was sent in earlier. That is
+true: the Kolonne waits for a new report, and H5P shows the button again.</li>
+<li>In a player 320 px wide, InteractiveVideo 1.28 shows the submit button as an icon only. «Send inn svar» is then the button&#39;s name for a screen
+reader and not visible on it. At 390 px the words are there.</li>
+<li>The help page&#39;s paragraph leaves out InteractiveVideo 1.27 in the older Column 1.18, which does not count a video with only Single Choice
+Sets (D-242).</li>
+<li>The Canvas picker still gives no notice about a Kolonne that holds, beside other tasks, a presentation that can never finish (D-241).
+The help page says so.</li>
+<li>If <code>columnResults.js</code> is removed one day, because H5P&#39;s Column counts right by itself, the line needs another way to ask what the Column
+waits for.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> in <code>packages/hvl-h5p-theme/test/</code>: <code>sendAnswersLine.test.ts</code>, <code>sendAnswersButton.test.ts</code> (the two names), <code>sendAnswersCss.test.ts</code>,
+<code>columnResultsTasks.test.ts</code> and <code>taskReviewSources.test.ts</code>. In <code>apps/server/</code>: <code>test/h5p/sendAnswersLine.browser.int.test.ts</code> and
+<code>a11y/sendAnswersLine.a11y.test.ts</code>; for the help page <code>test/h5p/columnWithPresentation.browser.int.test.ts</code>,
+<code>test/h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> and <code>test/lti/pages/submitScreenName.test.ts</code>, with <code>HelpTextsShown.test.ts</code> and
+<code>HelpSections.test.tsx</code> in <code>apps/web/test/features/</code>. The tests of how a Kolonne counts (<code>columnResults*</code>, <code>columnWholePieces*</code>,
+<code>e2e/columnScoreToCanvas.e2e.test.ts</code>) pass unchanged.</li>
 </ul>
 
 </section>
@@ -23422,7 +23632,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; the full gate&#39;s half that runs here passed for each)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115). Last, two texts about what a «Kolonne» waits for: a line under each video that the student must send in, and a paragraph on the help page for the teacher, which also names the presentation (step 116)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-018"><code>PROD-018</code></a>, <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-010"><code>UD-010</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; step 116 on 2027-01-01, D-243; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -23678,11 +23888,14 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 115 (D-242, the full gate):</strong> the newer InteractiveVideo, 1.28.38. A video whose only questions are «Sett med
+<li><strong>Step 116 (D-243, the full gate):</strong> the student reads under each video in a «Kolonne» that the answers must be sent in, and the help
+page tells the teacher when a «Kolonne» sends its score, also with a «Kurspresentasjon» in it.<ul>
+<li><em>What stays, candidates for the owner:</em> a line for the student about a presentation that has to be read to its last slide; and a notice
+in the Canvas picker for a «Kolonne» that can never send a score, because it holds a presentation with a task in active-surface mode.</li>
+</ul>
+</li>
+<li><strong>Step 115 (D-242; merged as #112, the full gate):</strong> the newer InteractiveVideo, 1.28.38. A video whose only questions are «Sett med
 eittvalsspørsmål» counts as a task, as a video with a «Fleirval» does.<ul>
-<li><em>What stays:</em> only the video itself says «Send inn svar» (Submit Answers). Nothing tells the learner that the points of a whole
-«Kolonne» wait for it, and nothing tells the teacher that a «Kolonne» also waits until the learner has reached the summary slide of a
-«Kurspresentasjon» in it. <em>A candidate for the owner:</em> a line for each.</li>
 <li>Question 1.5.57 and MemoryGame 1.3.53 stay held (<code>tools/h5p-libraries/held-libraries.json</code>).</li>
 </ul>
 </li>
@@ -35691,6 +35904,83 @@ and the test helper <code>videoActivityPlay.ts</code>. The three browser test fi
 quick checks above, the small test projects and the code scanning ran again on the corrected text.</li>
 </ul>
 </li>
+<li><p><strong>2027-01-01 · Step 116 (D-243; PROD-020, PROD-018, LTI-012, H5P-005, UD-010): the student reads under a video in a «Kolonne» (Column) that
+the answers must be sent in, and the help page tells the teacher when a «Kolonne» sends its score.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for step 115&#39;s pull request:</strong> on <code>916441ce</code> all required checks passed on the first run: «Session gate» in CI run
+53061881423, the image build and app-stack smoke test in Docker run 53061881422, and CodeQL in run 53061877560. The pull request (#112)
+was merged on 2027-01-01, and every check of <code>main</code> passed after it.</li>
+<li><strong>The need.</strong> A «Kolonne» sends its score when every task in it is finished. A video is finished only when the student chooses «Send
+inn svar» (Submit Answers) in it, and a «Kurspresentasjon» (Course Presentation) only when the student has reached its summary slide. A
+student who forgot the button got no score for the whole page and saw no reason, and the help page named only the video.</li>
+<li><strong>What changed.</strong> A new script in the H5P theme, <code>sendAnswersLine.js</code>, draws an information icon and three short sentences under each
+video the «Kolonne» still waits for. It asks <code>columnResults.js</code> (step 113), which now answers that one question and counts as before; its
+checks of a report are in a file of their own, <code>columnReportRules.js</code>. The help page has a paragraph about a «Kolonne» in the three languages.</li>
+<li><strong>One difference from the approved wording.</strong> The line names the star as the video does, «Oppsummering» (Summary), because WCAG 2.2 does not
+allow a button to be found by its shape alone (1.3.3). The repository owner was told, with new pictures.</li>
+<li><strong>Tests first.</strong> Before the script, 21 new script tests failed, four of the six browser tests of the line (the two others hold that
+no line comes) and all seven accessibility tests. Before the text, eight tests of the help page and six
+of the names it uses failed. The five tests of a «Kolonne» that holds a presentation describe what H5P does today, so they passed at
+once; with the presentation&#39;s settings swapped, all five fail. Twelve key lines of the finished code were then taken away, one at a time:
+a test caught each.</li>
+<li><strong>Two claims of the help page were played for the first time.</strong> In active-surface mode no score comes, also when the student reaches the summary
+slide through links; and with «Skjul samandrag» (Hide summary slide) on, the score of the other tasks comes at once.</li>
+<li><strong>Reviews.</strong> Two independent checkers read the two builds: eight points, all corrected, among them the star&#39;s name. Three fresh readers
+(the code and tests; security and privacy; the papers and the words as a first-time reader) then read the whole change, and one tried to refute
+them: five points, one of them found by two readers, all corrected. Two more fresh readers read the corrections: one point, a
+sentence that was too absolute, corrected.<ul>
+<li><em>In the code:</em> a third answer from <code>columnResults.js</code>, «cannot be judged yet», guarded nothing and is gone; a star without a text of
+its own is now marked as English for a screen reader, as the button is; a character in a name that sets the writing direction can no longer
+turn the sentence around the name; and an exception for a library that is not installed, which took away a true line, is gone.</li>
+<li><em>In the words:</em> the English sentence says «the star named “…”», because an English activity calls it «Open summary dialog»; and
+D-243 names the rare Panopto case in which the line can stand under a video that was sent in before.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The two new files and <code>videoWithSingleChoiceSet.browser.int.test.ts</code>, 18 tests, and the new accessibility
+file, 7 tests, passed as written, with every answer 1.5 s late, and with four busy processes beside them.</li>
+<li><strong>Documents.</strong> D-243, with notes in D-241 and D-242; PROD-020, which is new, in spec 00; amendments in H5P-009 (spec 01), LTI-012 (spec 02) and
+UD-010 (spec 03); the Evaluator Guide&#39;s list of known gaps; the theme&#39;s and the server&#39;s READMEs; the glossary; the hand-off index; and
+<code>CLAUDE.md</code>, which says what to read before Column, Summary or InteractiveVideo is updated. Nothing in the comparison with H5P, the
+threat model&#39;s text or the privacy papers changes: the line sends, stores and logs nothing.</li>
+<li><strong>The check: the full gate,</strong> because the script that keeps track of the points is touched. The whole server suite, the end-to-end suite and
+the Docker smoke are GitHub&#39;s (D-216).</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 128, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    138 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     422 files passed; 3960 tests passed
+$ npx vitest run --project server &lt;test/h5p, http, learningDesign, insight, lti, xapi and validation&gt;
+                                                     636 of 637 files passed; 27147 of 27148 tests passed (see below)
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts &lt;columnScoreToCanvas, journeyVideoPattern&gt;
+                                                     2 files passed; 4 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  33 files passed; 735 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+<ul>
+<li>The server test that failed is <code>taggedPdf.browser.test.ts</code>, «as a normal user». It cannot pass in the copy of the repository these
+tests ran in, because a normal user may not read that folder; in the ordinary folder all ten tests of that file pass.</li>
+<li>The suites ran on the corrected code. Afterwards only papers changed.</li>
+</ul>
+</li>
 </ul>
 
 </section>
@@ -35916,11 +36206,13 @@ shown in <code>monospace</code>: code keeps Norwegian domain terms in their Norw
 <tr>
 <td><em>Ting å sjå på att</em> / <em>Alt var rett denne gongen.</em> (nb: <em>Ting å se på igjen</em> / <em>Alt var riktig denne gangen.</em>)</td><td>&quot;Things to look at again&quot; / &quot;Everything was right this time.&quot;: the short list under a finished Kolonne, Spørsmålssett, Kurspresentasjon, Interaktiv bok or Interaktiv video that names the tasks not quite right, by their questions; a study aid with no score, worked out in the student&#39;s browser (<a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, D-200)</td></tr>
 <tr>
+<td><em>Send inn svar</em> (nb: same)</td><td>&quot;Submit Answers&quot;: the button with which a student sends in the answers of an «Interaktiv video» (Interactive Video), behind the star in the video&#39;s bar; a «Kolonne» (Column) that waits for the video says so in a line under it (<a class="req-ref" href="#r-PROD-020"><code>PROD-020</code></a>, D-243)</td></tr>
+<tr>
 <td><em>Minnespel</em> (nb: <em>Memoryspill</em>)</td><td>&quot;Memory Game&quot; (<code>H5P.MemoryGame</code>): a piece a teacher can put inside a «Kolonne» (Column); the students turn cards and find pairs (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, D-204)</td></tr>
 <tr>
 <td><em>Tidslinje</em> / <em>Innbygging med iframe</em> / <em>Finn klikkpunktet</em> (nb: same)</td><td>&quot;Timeline&quot; / &quot;Iframe Embedder&quot; / &quot;Find the Hotspot&quot; (<code>H5P.Timeline</code>, <code>H5P.IFrameEmbed</code>, <code>H5P.ImageHotspotQuestion</code>): three pieces refused after a test round in a «Kolonne» (keyboard, accessible names, narrow screens, reduced motion, other origins, scoring); a refusal names a piece by these titles, as the editor&#39;s list does (<a class="req-ref" href="#r-H5P-002"><code>H5P-002</code></a>, D-204)</td></tr>
 <tr>
-<td><em>Skjul samandrag</em> / <em>modus for aktiv flate</em> (nb: <em>Skjul sammendrag</em> / <em>modus for aktiv flate</em>)</td><td>&quot;Hide summary slide&quot; / &quot;active surface mode&quot;: two settings of a «Kurspresentasjon» after which it sends, as a rule, no score; the Deep Linking picker then notes that the Canvas column stays empty (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-205)</td></tr>
+<td><em>Skjul samandrag</em> / <em>modus for aktiv flate</em> (nb: <em>Skjul sammendrag</em> / <em>modus for aktiv flate</em>)</td><td>&quot;Hide summary slide&quot; / &quot;active surface mode&quot;: two settings of a «Kurspresentasjon» after which it sends, as a rule, no score; the Deep Linking picker then notes that the Canvas column stays empty. In a «Kolonne» the first takes the presentation&#39;s points out of the score; the second alone stops the whole score when the presentation has a task (<a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>, D-205, D-243)</td></tr>
 <tr>
 <td><em>Hjelp</em></td><td>Help</td></tr>
 <tr>

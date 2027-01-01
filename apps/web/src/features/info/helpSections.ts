@@ -11,7 +11,7 @@
  *   - A section's `id` is the same in every language: other pages link to it (`helpSectionHref`).
  *   - In the two lists of types a content type is named by `contentType.*`, the text the rest of the app uses for
  *     it. Where a sentence names a type, a test holds the name (`help.create3`, `help.combineMore`,
- *     `help.canvasAssignmentNote`, `help.canvasAssignmentWhen`).
+ *     `help.canvasAssignmentNote`, `help.canvasAssignmentWhen`, `help.canvasAssignmentColumn`).
  *   - PEDAGOGY: the purposes, the «when to pick which» lines, the two pieces of advice and the two definitions
  *     are drafts for ALU (docs/reference/alu-review-s5.md §9b).
  * Collaborators: ./HelpSections.tsx (draws them), ../../app/(portal)/hjelp/page.tsx, ../../config/paths.ts.
@@ -143,7 +143,7 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         'help.canvasAssignment3',
         'help.canvasAssignment4',
       ),
-      paragraphs('help.canvasAssignmentNote', 'help.canvasAssignmentWhen'),
+      paragraphs('help.canvasAssignmentNote', 'help.canvasAssignmentWhen', 'help.canvasAssignmentColumn'),
       subheading('help.canvasCreateHeading'),
       paragraphs('help.canvasCreateWhen'),
       steps('help.canvasCreate1', 'help.canvasCreate2', 'help.canvasCreate3', 'help.canvasCreate4'),
