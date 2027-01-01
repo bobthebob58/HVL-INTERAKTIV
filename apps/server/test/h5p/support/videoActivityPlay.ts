@@ -12,7 +12,7 @@
  * Collaborators: ./xapiCapture.ts (the session), ./xapiLearnerQuestions.ts (the check button and statement tests),
  *   ./videoTaskPlay.ts (answers the video).
  * Tests: ../videoWithoutSubmitScreen.browser.int.test.ts, ../videoWithSingleChoiceSet.browser.int.test.ts,
- *   ../videoWithClosingSummary.browser.int.test.ts
+ *   ../videoWithClosingSummary.browser.int.test.ts, ../columnWithPresentation.browser.int.test.ts (`playActivity`)
  */
 import type { Browser } from 'playwright-core';
 import { expect } from 'vitest';

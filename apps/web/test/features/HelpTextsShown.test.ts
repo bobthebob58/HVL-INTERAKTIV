@@ -101,16 +101,34 @@ const SAYS_NOT = [
     /active surface mode it never sends points/,
   ],
   [
-    'canvasAssignmentWhen',
-    /i ei Kolonne tel med berre når.*innsendingsbilete.*først når studenten har valt «Send inn svar»/,
-    /i en Kolonne teller med bare når.*svarskjerm.*først når studenten har valgt «Send inn svar»/,
-    /in a Column counts only when.*submit screen.*only when the student has chosen “Submit Answers”/,
+    'canvasAssignmentColumn',
+    /Kolonne sender poeng først når alle oppgåvene som tel med, er ferdige/,
+    /Kolonne sender poeng først når alle oppgavene som teller med, er ferdige/,
+    /Column sends points only when all the tasks that count are finished/,
   ],
   [
-    'canvasAssignmentWhen',
-    /Utan innsendingsbilete kjem poenga frå dei andre/,
-    /Uten svarskjerm kommer poengene fra de andre/,
-    /Without a submit screen, the points come from the other/,
+    'canvasAssignmentColumn',
+    /video med spørsmål undervegs tel med berre når han har eit innsendingsbilete, og er ferdig først når studenten har valt «Send inn svar» i/,
+    /video med spørsmål underveis teller med bare når den har en svarskjerm, og er ferdig først når studenten har valgt «Send inn svar» i/,
+    /Video with questions during the video counts only when it has a submit screen, and is finished only when the student has chosen “Submit Answers” in/,
+  ],
+  [
+    'canvasAssignmentColumn',
+    /med oppgåver tel med berre når «Skjul samandrag» er slått av, og er ferdig først når studenten har kome til oppsummeringslysbiletet/,
+    /med oppgaver teller med bare når «Skjul sammendrag» er slått av, og er ferdig først når studenten har kommet til oppsummeringslysbildet/,
+    /with tasks counts only when “Hide Summary Slide” is off, and is finished only when the student has reached the summary slide/,
+  ],
+  [
+    'canvasAssignmentColumn',
+    /aktiv flate blir ein slik presentasjon aldri ferdig, og då sender Kolonna aldri poeng/,
+    /aktiv flate blir en slik presentasjon aldri ferdig, og da sender Kolonnen aldri poeng/,
+    /active surface mode such a presentation is never finished, and the Column then never sends points/,
+  ],
+  [
+    'canvasAssignmentColumn',
+    /Tel videoen eller presentasjonen ikkje med, kjem poenga frå dei andre oppgåvene/,
+    /Teller videoen eller presentasjonen ikke med, kommer poengene fra de andre oppgavene/,
+    /If the video or the presentation does not count, the points come from the other tasks/,
   ],
 ] as const;
 

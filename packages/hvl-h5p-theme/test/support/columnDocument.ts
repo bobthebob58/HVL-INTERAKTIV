@@ -1,7 +1,7 @@
 /**
  * columnDocument — opens a simulated player document (jsdom) with small stand-ins for H5P Core's events and
- * `newRunnable`, for H5P.Column and for a scored piece, runs src/columnResults.js in it, and tells what the Column
- * sent.
+ * `newRunnable`, for H5P.Column and for a scored piece, runs src/columnReportRules.js and src/columnResults.js
+ * in it, and tells what the Column sent.
  *
  * Why: the script's tests raise the reports by hand, so each test states one rule: which report the Column counts,
  *      what is saved, and when a saved report is used. The real libraries are played in
@@ -13,14 +13,16 @@
  *     pieces in its constructor, listens to each task, keeps the last scored report, sends the sum in a timer while
  *     every task has one, and gives back the state object it was opened with.
  *   - Scripts run only through `window.eval` of the package's own files (`runScripts: 'outside-only'`).
- * Collaborators: ../../src/columnResults.js.
- * Tests: packages/hvl-h5p-theme/test/columnResults.test.ts, packages/hvl-h5p-theme/test/columnResultsSaved.test.ts
+ * Collaborators: ../../src/columnReportRules.js, ../../src/columnResults.js.
+ * Tests: packages/hvl-h5p-theme/test/columnResults.test.ts, packages/hvl-h5p-theme/test/columnResultsSaved.test.ts,
+ *   packages/hvl-h5p-theme/test/columnResultsTasks.test.ts
  */
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
-/** The script under test. */
-export const COLUMN_SCRIPT = readFileSync(new URL('../../src/columnResults.js', import.meta.url), 'utf8');
+const source = (name: string) => readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
+/** The script under test, after the checks it reads, in the player's order. */
+export const COLUMN_SCRIPT = `${source('columnReportRules.js')}\n${source('columnResults.js')}`;
 
 /** H5P's stand-ins, as source for the page. */
 const H5P_STAND_INS = `

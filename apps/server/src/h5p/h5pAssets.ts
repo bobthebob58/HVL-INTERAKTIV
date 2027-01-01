@@ -2,8 +2,8 @@
  * h5pAssets — the files the player and the editor add to Lumi's lists: the two H5P Core 1.28 scripts that
  * h5p-server's editor list leaves out, the one editor script H5P would load in a way our page policy refuses, and
  * HVL's theme for H5P (tokens, Daylight mapping, theme, feedback prefixes, content and editor markup repairs, editor
- * message boxes and lists, reduced motion, the list «Ting å sjå på att» (Things to look at again) under a finished
- * activity).
+ * message boxes and lists, reduced motion, the line under a video whose answers a «Kolonne» waits for, the list «Ting
+ * å sjå på att» (Things to look at again) under a finished activity).
  * Why: Lumi 11.0.40 lists every core style, but its editor list lacks two core scripts that the player list has;
  *      without them a content type calls a missing H5P.Tooltip. Lumi joins our lists to its own and removes no
  *      duplicate, so a file Lumi lists is never named here. The editor's picture tool loads its script
@@ -15,12 +15,12 @@
  *      is added here too, after the core files and before the libraries' own styles.
  *      The files are added through Lumi's `customization.global` options instead of patching Lumi. The markup
  *      repairs (D-080), the editor's messages and texts (D-158, D-165, D-166), the two repairs of its lists (D-234),
- *      reduced motion (UD-009), the points a «Kolonne» and a Summary count and keep after a break (D-240) and the
- *      list «Ting å sjå på att» (D-200, for every viewer) with the Single Choice Set correction it reads (D-151,
- *      D-209) load like the prefix script. The xAPI bridge (LTI-010) runs only in the player and only for learners
- *      (D-102): its scripts come last, never in the editor, and the player page drops them for anyone else
- *      (./render/xapiBridgeConfig.ts).
- * Spec: H5P-001, H5P-005, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, LTI-012, H5P-009, PROD-019
+ *      reduced motion (UD-009), the points a «Kolonne» and a Summary count and keep after a break (D-240), the
+ *      line under a video a Kolonne waits for (D-243) and the list «Ting å sjå på att» (D-200, for every viewer) with
+ *      the Single Choice Set correction it reads (D-151, D-209) load like the prefix script. The xAPI bridge
+ *      (LTI-010) runs only in the player and only for learners (D-102): its scripts come last, never in the editor,
+ *      and the player page drops them for anyone else (./render/xapiBridgeConfig.ts).
+ * Spec: H5P-001, H5P-005, UD-003, UD-009, UD-011, UD-013, UD-030, LTI-010, LTI-012, H5P-009, PROD-019, PROD-020
  * Invariants:
  *   - With these additions, the player and the editor load every style and script that Core 1.28's own
  *     H5PCore lists (`h5p.classes.php`), checked by a test against the fetched core.
@@ -29,7 +29,8 @@
  *   - Theme URLs are `<baseUrl>/theme/<name>?version=<content hash>`; only the names in `HVL_THEME_FILES` are served
  *     there (../http/routes/staticRoutes.ts). The tokens come before the Daylight mapping, which comes before the
  *     theme, the feedback styles, the indicator styles (drop zones, task dots) and the prefixes; the theme's scripts
- *     come after every core script, and the correction and the list's rules (`taskReviewTasks.js`) before the list.
+ *     come after every core script, and each script after what it reads (`columnReportRules.js`, `columnResults.js`,
+ *     `sendAnswersLine.js`; the correction, `taskReviewTasks.js`, `taskReview.js`).
  *   - The bridge's files (`XAPI_BRIDGE_FILES`) are never in `HVL_THEME_FILES`, which also feeds the editor; they come
  *     last in the player's scripts, after the theme's, and are served under the same `/theme/` path (D-115).
  *   - The files are resolved through the packages' `exports` at start-up; a missing file stops the server.
@@ -40,7 +41,8 @@
  *   apps/server/test/h5p/xapiBridge.browser.int.test.ts, apps/server/test/h5p/editorListRows.browser.int.test.ts,
  *   apps/server/test/h5p/editorBranchingChoices.browser.int.test.ts,
  *   apps/server/test/h5p/editorCancelledRemoval.browser.int.test.ts,
- *   apps/server/test/h5p/columnResults.browser.int.test.ts, apps/server/test/h5p/summaryRestore.browser.int.test.ts
+ *   apps/server/test/h5p/columnResults.browser.int.test.ts, apps/server/test/h5p/summaryRestore.browser.int.test.ts,
+ *   apps/server/test/h5p/sendAnswersLine.browser.int.test.ts
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -96,8 +98,10 @@ const THEME_SOURCES: readonly (readonly [string, string])[] = [
   ['editorTexts.js', '@hvl-interaktiv/hvl-h5p-theme/editorTexts.js'],
   ['playerTexts.js', '@hvl-interaktiv/hvl-h5p-theme/playerTexts.js'],
   ['reducedMotion.js', '@hvl-interaktiv/hvl-h5p-theme/reducedMotion.js'],
+  ['columnReportRules.js', '@hvl-interaktiv/hvl-h5p-theme/columnReportRules.js'],
   ['columnResults.js', '@hvl-interaktiv/hvl-h5p-theme/columnResults.js'],
   ['summaryRestore.js', '@hvl-interaktiv/hvl-h5p-theme/summaryRestore.js'],
+  ['sendAnswersLine.js', '@hvl-interaktiv/hvl-h5p-theme/sendAnswersLine.js'],
   ['xapiSingleChoiceSet.js', '@hvl-interaktiv/hvl-h5p-theme/xapiSingleChoiceSet.js'],
   ['taskReviewTasks.js', '@hvl-interaktiv/hvl-h5p-theme/taskReviewTasks.js'],
   ['taskReview.js', '@hvl-interaktiv/hvl-h5p-theme/taskReview.js'],

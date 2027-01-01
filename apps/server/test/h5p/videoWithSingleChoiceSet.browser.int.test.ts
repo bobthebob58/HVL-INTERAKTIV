@@ -7,7 +7,7 @@
  * skipped, and a Kolonne waits for the summary slide of a presentation that holds one.
  *
  * The first three tests hold what the help page tells the teacher about a video in a Kolonne
- * (`help.canvasAssignmentWhen`).
+ * (`help.canvasAssignmentColumn`).
  *
  * Spec: LTI-012, H5P-009, PROD-019
  */

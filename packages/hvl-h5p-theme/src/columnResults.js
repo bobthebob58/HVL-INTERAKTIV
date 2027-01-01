@@ -9,7 +9,7 @@
  *        its first question, and one right answer of two can become 100 %.
  *      - The Column keeps the reports in memory only. After a break it waits for every task again, also for a finished
  *        set with every answer right, which has no button left, and no score comes.
- * Spec: LTI-012, H5P-005, H5P-009, INS-001
+ * Spec: LTI-012, H5P-005, H5P-009, INS-001, PROD-020
  * Invariants:
  *   - Only the page's own activity (Core's `standalone`), and only when it is an H5P.Column: a chapter of a book is
  *     left alone, since a book adds up its pieces itself. Never in H5P's editor. A piece inside an H5P.Row is counted
@@ -20,71 +20,48 @@
  *     answer and the next question counts that answer twice when it is opened again. Taken again, it counts.
  *   - The last report of each piece is saved in the Column's own saved state (`hvliTaskResults`): place, ID, points,
  *     maximum and the activity's version. No number is worked out here: each was in a report H5P raised.
- *   - A saved report is used only for the same version, the same ID in the same place, finite points from 0 to the
- *     maximum, and a maximum above 0 that equals the piece's own `getMaxScore()`. Anything else is ignored.
+ *   - A saved report is used only for the same version and when ./columnReportRules.js calls it usable: the same piece
+ *     in the same place, and a maximum equal to the piece's own. Anything else is ignored.
+ *   - `window.hvliColumnResults.tasks()` tells ./sendAnswersLine.js which pieces the Column counts, and which of them
+ *     have reported. It is frozen, gives a new list each time and never the record itself.
  *   - Opening a finished activity uses no saved report: they are handed over at the first report of a whole piece
  *     after H5P's `initialized`, and a video's when it has loaded. The Column adds up and sends the score itself, once.
  *     Some pieces repeat their own result as they open: a presentation left on its summary slide, a Multiple Choice
  *     that checks itself. When every task does, the Column sends its score at each opening, as without this file.
  *   - PRIVACY: sends and logs nothing. A task that is reset keeps its saved points until a new result (DATA-012).
  *   - Installed once per window; never throws into H5P's code; without the functions it expects, H5P runs as it is.
- * Collaborators: H5P Core (`H5P.newRunnable`, `H5P.XAPIEvent`), H5P.Column 1.18 and 1.22; ./summaryRestore.js (a
- *   Summary's own points after a break); apps/server/src/h5p/h5pAssets.ts (loads both into every player page);
- *   apps/server/src/learningDesign/safeEditing/contentVersionOnPages.ts (puts the version on the page).
+ * Collaborators: H5P Core (`H5P.newRunnable`, `H5P.XAPIEvent`), H5P.Column 1.18 and 1.22; ./columnReportRules.js
+ *   (the checks; loaded before this file); ./sendAnswersLine.js (asks what the Column waits for); ./summaryRestore.js
+ *   (a Summary's own points after a break); apps/server/src/h5p/h5pAssets.ts (loads them into every player page).
  * Tests: packages/hvl-h5p-theme/test/columnResults.test.ts, packages/hvl-h5p-theme/test/columnResultsSaved.test.ts,
+ *   packages/hvl-h5p-theme/test/columnResultsTasks.test.ts,
  *   apps/server/test/h5p/columnResults.browser.int.test.ts, apps/server/test/h5p/columnWholePieces.browser.int.test.ts,
  *   apps/server/test/h5p/columnResultsResumed.browser.int.test.ts, apps/server/e2e/columnScoreToCanvas.e2e.test.ts
  */
 (function hvlColumnResults() {
   'use strict';
   var h5p = window.H5P;
-  if (window.hvliColumnResults || window.H5PEditor || !h5p || typeof h5p.newRunnable !== 'function') return;
-  Object.defineProperty(window, 'hvliColumnResults', { value: true });
+  var rules = window.hvliColumnReportRules;
+  if (window.hvliColumnResults || window.H5PEditor || !rules || !h5p || typeof h5p.newRunnable !== 'function')
+    return;
+  Object.defineProperty(window, 'hvliColumnResults', { value: Object.freeze({ tasks: tasks }) });
 
   // UPSTREAM: https://github.com/h5p/h5p-column/blob/9f559cfc17359ffa205fb2c0af429abc15c26e07/scripts/h5p-column.js (no issue filed yet; docs/upstream/h5p-column-task-results.md)
   // `trackScoring` takes any scored report a task raises for the task's result, and `getCurrentState` leaves those
   // results out. Remove this file when the installed Column reads only a task's own result and restores it: the
-  // browser tests named above then pass without it.
+  // browser tests named above then pass without it. ./sendAnswersLine.js then needs another way to ask `tasks()`.
   var FIELD = 'hvliTaskResults';
-  var PART_ID = 'http://h5p.org/x-api/h5p-subContentId';
   var original = h5p.newRunnable;
   /** The Column being built, while its constructor runs; null otherwise. */
   var building = null;
-
-  /** The version of the activity on this page (contentVersionOnPages.ts), or 0 when the page does not say. */
-  function pageVersion() {
-    var ajax = (window.H5PIntegration || {}).ajax || {};
-    var match = /[?&]contentVersion=(\d+)/.exec(String(ajax.contentUserData));
-    return match ? Number(match[1]) : 0;
-  }
-
-  /** Whether a scored report is about a part of the piece that raised it, not about the piece. */
-  function isPart(event, piece) {
-    var about = event.getVerifiedStatementValue(['object', 'definition', 'extensions', PART_ID]);
-    return (about || '') !== (piece.subContentId || '');
-  }
-
-  function isUsable(saved, piece) {
-    return (
-      !!saved &&
-      typeof saved.id === 'string' &&
-      saved.id !== '' &&
-      saved.id === piece.subContentId &&
-      Number.isFinite(saved.raw) &&
-      Number.isFinite(saved.max) &&
-      saved.raw >= 0 &&
-      saved.raw <= saved.max &&
-      saved.max > 0 &&
-      typeof piece.getMaxScore === 'function' &&
-      piece.getMaxScore() === saved.max
-    );
-  }
+  /** The page's own Column, once it stands. */
+  var standing = null;
 
   /** Hands the Column the saved report of every piece that has not reported in this visit. */
   function handOver(column) {
     column.tasks.forEach(function each(task, place) {
       var saved = column.saved[place];
-      if (!task || column.reports[place] || !isUsable(saved, task.piece)) return;
+      if (!task || column.reports[place] || !rules.isUsable(saved, task.piece)) return;
       column.reports[place] = saved;
       var event = new h5p.XAPIEvent();
       event.setScoredResult(saved.raw, saved.max);
@@ -100,7 +77,7 @@
       var report = null;
       try {
         if (event.getScore() !== null) {
-          if (isPart(event, piece)) return;
+          if (rules.isPart(event, piece)) return;
           report = { id: piece.subContentId, raw: event.getScore(), max: event.getMaxScore() };
           if (report.max !== null && report.raw > report.max) return;
         }
@@ -147,7 +124,7 @@
 
   /** Reads the saved reports back and adds them to every state the Column gives H5P to save. */
   function remember(column, instance, previousState) {
-    var version = pageVersion();
+    var version = rules.pageVersion();
     if (!version || !instance || typeof instance.getCurrentState !== 'function') return;
     var kept = previousState && previousState[FIELD];
     if (kept && kept.version === version && kept.tasks) column.saved = Object.assign({}, kept.tasks);
@@ -181,7 +158,23 @@
     } catch {
       // WHY: without the memory the Column still counts whole pieces only.
     }
+    standing = column;
     return instance;
+  }
+
+  /**
+   * What the page's own Column waits for. Asking changes nothing, and the record itself is never handed out.
+   * @returns {{piece: object, reported: boolean}[]} Each piece the Column counts, in its order, and whether it has
+   *   reported in this visit or, by a saved report that can be used, in an earlier one. A video with an end summary
+   *   gives its whole maximum, and so makes its saved report usable, only when its clip has loaded.
+   */
+  function tasks() {
+    if (!standing) return [];
+    return standing.tasks.filter(Boolean).map(function describe(task) {
+      var place = standing.tasks.indexOf(task);
+      var reported = !!standing.reports[place] || rules.isUsable(standing.saved[place], task.piece);
+      return Object.freeze({ piece: task.piece, reported: reported });
+    });
   }
 
   h5p.newRunnable = function newRunnable(library, contentId, $attachTo, skipResize, extras) {

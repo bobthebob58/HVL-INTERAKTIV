@@ -189,6 +189,9 @@ Respect `prefers-reduced-motion`. No autoplay with sound. Nothing flashes more t
 - **Verify:** Playwright assertions.
 - **Amended (D-200, 2026-12-03):** the list «Ting å sjå på att» under an activity (`PROD-019`) is in the interface
   language; each task it quotes carries the content's language, as the content container does.
+- **Amended (D-243):** the same holds for the line under a video that a Kolonne waits for (`PROD-020`): the sentence is
+  in the interface language, and the names of the button and the star it quotes carry the content's language, or English
+  where the activity holds no text and H5P's own default is shown.
 
 #### UD-011 · MUST · S4 · HVL theme inside H5P iframes
 `packages/hvl-h5p-theme/src/hvl-h5p-theme.css` is layered **on top of** H5P Core 1.28's Daylight

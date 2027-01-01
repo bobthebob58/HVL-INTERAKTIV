@@ -376,6 +376,31 @@ score or grade (`PROD-011`).
   (`packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts`) and a browser test of a real Kolonne with such a video, left
   unanswered and answered wrong (`apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts`).
 
+#### PROD-020 · SHOULD · S6 · A Kolonne says that it waits for the video's answers
+A Kolonne (Column) is finished only when every piece it counts as a task is. An Interaktiv video (Interactive Video)
+in it is finished only when the student has chosen «Send inn svar» (Submit Answers) in the video, behind the star in
+its bar. So a line stands right under each video the Kolonne still waits for: «Hugs «Send inn svar» når du har svart på
+oppgåvene i videoen. Knappen finn du bak stjerna «Oppsummering» i videoen. Aktiviteten er ikkje ferdig før du har
+sendt inn svara.» (Remember to submit when you have answered; the button is behind the star, whose name for a screen
+reader is «Oppsummering»; the activity is not finished until then.)
+Everyone who opens the activity sees it, also an author who tries it. It promises no points and changes no score.
+- **Acceptance:** The line comes when the video has loaded and made its star, and goes when the video has reported. It
+  stays away when the video was sent in before a break, also while the clip loads. With two videos each has its own
+  line. There is no line for a video the Kolonne does not wait for (one without a submit screen, or whose only task is
+  its closing Summary), for a video whose clip cannot be loaded, for a Kolonne inside another activity, or in the
+  editor. The button and the star are named as the video names them, as plain text: no markup in a name takes effect,
+  and it carries the content's language, or English where the activity holds no text and H5P's default is shown. The
+  star's name makes the line true for a student who cannot see its shape (WCAG 1.3.3). The sentence is in `nn`, `nb`
+  and `en`. The line has an icon and words and no animation, fits 320 px and works in forced colours. It is page
+  content, not a status message, so nothing is announced and no focus moves. It sends and stores nothing.
+- **Verify:** The theme's script tests of when the line comes and goes, of the two names and of the script's source
+  (no request, no storage, no markup); a browser test that plays real Kolonner with one and two videos, before and
+  after a break, with the older versions of both types and with a clip that is missing
+  (`apps/server/test/h5p/sendAnswersLine.browser.int.test.ts`); the accessibility suite on the line, which also finds
+  the star and the button at 390 and 320 px (`apps/server/a11y/sendAnswersLine.a11y.test.ts`).
+- **Added (D-243):** the video alone says «Send inn svar», so a student who forgets it gets no score for the whole page
+  and sees no reason why.
+
 ---
 
 ## 6. Non-functional requirements

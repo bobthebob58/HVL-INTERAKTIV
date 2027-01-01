@@ -202,7 +202,7 @@ kept out of this public repository until the vendor has a fix.
 
 ## How the specification is organised
 
-The specification has **137 numbered requirements** (for example `SEC-001`), each with a priority (MUST, SHOULD or
+The specification has **138 numbered requirements** (for example `SEC-001`), each with a priority (MUST, SHOULD or
 COULD); most also say how they are verified, and many give testable acceptance criteria. The code quotes these IDs in
 file headers and test titles, so anyone can trace a requirement to its code and its tests:
 

@@ -1,9 +1,10 @@
 /**
- * Tests the source of the two scripts of the list «Ting å sjå på att» (D-200): they reach no network, keep nothing in
+ * Tests the source of the two scripts of the list «Ting å sjå på att» (D-200) and of the script of the line under a
+ * video a «Kolonne» waits for (D-243): they reach no network, keep nothing in
  * the browser's storage, write no markup and run no text as code. The browser test watches what they do while an
  * activity is played; this test holds every line of them, including lines a played activity does not reach.
  *
- * Spec: PROD-019, DATA-012
+ * Spec: PROD-019, PROD-020, DATA-012
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -24,9 +25,9 @@ const STORAGE = /\b(localStorage|sessionStorage|indexedDB|caches|cookie|setUserD
 const MARKUP_OR_CODE =
   /\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval|Function|import)\b\s*[(=]?/;
 
-describe('[PROD-019] the list’s scripts send, store and run nothing (D-200)', () => {
-  it.each(['taskReviewTasks.js', 'taskReview.js'])(
-    '[PROD-019] %s reaches no network, uses no storage, writes no markup and runs no text as code',
+describe('[PROD-019] the scripts that write under an activity send, store and run nothing (D-200, D-243)', () => {
+  it.each(['taskReviewTasks.js', 'taskReview.js', 'sendAnswersLine.js'])(
+    '[PROD-019][PROD-020] %s reaches no network, uses no storage, writes no markup and runs no text as code',
     (file) => {
       // Act
       const source = code(file);

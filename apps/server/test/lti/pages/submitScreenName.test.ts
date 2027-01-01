@@ -1,9 +1,9 @@
 /**
  * Tests that the picker's notes and the help page name an Interactive Video's submit screen as H5P's editor names it on
  * the button that adds one, in each language (D-241): in nn by HVL's own text file in `content/h5p-tekstar/`, in nb by
- * the library's own language file, and in en by the library's own text. The notes about a Course Presentation name the
- * setting that hides its summary slide as the editor names it, by the same files. A teacher who reads another name looks
- * for a button or a setting that is not there.
+ * the library's own language file, and in en by the library's own text. The notes and the help page's text about a
+ * Course Presentation name the setting that hides its summary slide as the editor names it, by the same files. A
+ * teacher who reads another name looks for a button or a setting that is not there.
  *
  * Spec: LTI-012, PROD-018, UD-013
  */
@@ -86,19 +86,23 @@ function hideSummaryLabel(locale: Locale): string {
 describeWithRealPackages(
   '[LTI-012] the name of the setting that hides a presentation’s summary slide',
   () => {
-    it.each(LOCALES)('[LTI-012] in %s both notes quote the label in the editor', (locale) => {
-      // Arrange
-      const label = hideSummaryLabel(locale);
-      const quoted = locale === 'en' ? `“${label}”` : `«${label}»`;
-      // Act
-      const notes = [
-        t('deepLinkGrading.noScore.summaryHidden', {}, locale),
-        t('deepLinkGrading.noScore.noScoredTask', {}, locale),
-      ];
-      // Assert
-      expect(label).not.toBe('');
-      expect(notes.filter((note) => !note.includes(quoted))).toEqual([]);
-    });
+    it.each(LOCALES)(
+      '[LTI-012] in %s the notes and the help page quote the label in the editor',
+      (locale) => {
+        // Arrange
+        const label = hideSummaryLabel(locale);
+        const quoted = locale === 'en' ? `“${label}”` : `«${label}»`;
+        // Act
+        const texts = [
+          t('deepLinkGrading.noScore.summaryHidden', {}, locale),
+          t('deepLinkGrading.noScore.noScoredTask', {}, locale),
+          helpText(locale, 'canvasAssignmentColumn'),
+        ];
+        // Assert
+        expect(label).not.toBe('');
+        expect(texts.filter((text) => !text.includes(quoted))).toEqual([]);
+      },
+    );
   },
 );
 
@@ -111,7 +115,7 @@ describeWithRealPackages('[LTI-012] the name of a video’s submit screen', () =
       t('deepLinkGrading.noScore.noSubmitScreen', {}, locale),
       t('deepLinkGrading.noScore.noScoredTask', {}, locale),
       helpText(locale, 'canvasAssignmentNote'),
-      helpText(locale, 'canvasAssignmentWhen'),
+      helpText(locale, 'canvasAssignmentColumn'),
     ];
     // Assert
     expect(name).toBeTruthy();

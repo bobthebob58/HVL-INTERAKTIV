@@ -676,16 +676,16 @@ minutes after the push, the time of its longest part (D-161).
     (D-115, D-205, D-241, Q18). In a Column, a video without a submit screen is left out of the score, and one with a
     submit screen, when H5P counts it as a task, keeps the whole score back until the student has chosen «Send inn
     svar» (Submit Answers); the help page says both. Some more activities send no score, and the picker does not see
-    them: (a) a video with a submit screen but no question, alone or as the only possible task in a Column; (b) a
-    presentation without a task, alone or as the only possible task in a Column; (c) a Column whose only task is a
-    video with a submit screen, when that video's only task is its closing Summary; (d) a book without tasks or with
-    its summary page switched off; (e) a Column that holds, beside other tasks, a presentation that has a task and
-    where «Skjul samandrag» (Hide summary slide) is off: in active-surface mode no score ever comes, and otherwise none
-    before the student has reached the summary slide. The reason for (c): InteractiveVideo adds the closing Summary
-    after the Column has asked which pieces are tasks. Beside other tasks, that Summary's points are left out. In an
-    activity made with the older Column 1.18, whose videos are InteractiveVideo 1.27, both also hold for a video whose
-    only scored questions are Single Choice Sets: alone it sends no score, and beside other tasks its points are left
-    out. Every
+    them; of these, the help page tells the teacher about (e): (a) a video with a submit screen but no question, alone
+    or as the only possible task in a Column; (b) a presentation without a task, alone or as the only possible task in
+    a Column; (c) a Column whose only task is a video with a submit screen, when that video's only task is its closing
+    Summary; (d) a book without tasks or with its summary page switched off; (e) a Column that holds, beside other
+    tasks, a presentation that has a task and where «Skjul samandrag» (Hide summary slide) is off: in active-surface
+    mode no score ever comes, and otherwise none before the student has reached the summary slide. The reason for (c):
+    InteractiveVideo adds the closing Summary after the Column has asked which pieces are tasks. Beside other tasks,
+    that Summary's points are left out. In an activity made with the older Column 1.18, whose videos are
+    InteractiveVideo 1.27, both also hold for a video whose only scored questions are Single Choice Sets: alone it
+    sends no score, and beside other tasks its points are left out. Every
     ending of the `uv-case` pattern scores 10 of 10 (Q19). The grade-sync counts on **Poeng til Canvas** are live,
     not *k*-suppressed, and include Canvas's test student, and an activity's owner and co-authors see them for every
     course it is placed in (Q22; DPIA input R1, R13). A learner's score in a graded link counts their plays of the
