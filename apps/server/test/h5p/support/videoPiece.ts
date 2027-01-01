@@ -10,7 +10,9 @@
  *   - The end summary shows a second before the end of the clip's 6. The submit screen's mark is set in the clip's
  *     last second, and H5P moves such a mark to the end: when the clip ends, the submit screen covers the video.
  * Collaborators: ../../support/scoredPieces.ts (`Piece`, `publishActivity`), ../../support/realTypesPlayer.ts.
- * Tests: ../columnWholePieces.browser.int.test.ts, ../summaryRestore.browser.int.test.ts
+ * Tests: ../columnWholePieces.browser.int.test.ts, ../summaryRestore.browser.int.test.ts,
+ *   ../videoWithSingleChoiceSet.browser.int.test.ts, ../videoWithClosingSummary.browser.int.test.ts (through
+ *   ./videoTaskPlay.ts)
  */
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';

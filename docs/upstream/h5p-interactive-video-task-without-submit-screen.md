@@ -5,7 +5,7 @@
 | **Recipient** | H5P Group, repository `h5p/h5p-interactive-video` |
 | **Channel** | A public GitHub issue on that repository, with H5P's Bug Report form (see the README) |
 | **Status** | Ready. Nothing has been sent to H5P |
-| **Our records** | D-241 (what the service does about it), D-239 (release 1.28.38 is held back), D-115 (which activities send a score) |
+| **Our records** | D-241 (what the service does about it), D-242 (the service runs release 1.28.38), D-115 (which activities send a score) |
 | **Checked** | InteractiveVideo 1.28.37 (commit bcfa06d2) and 1.28.38 (commit 7319be92), both read and played in Chromium; the default branch (238f0ef, 1.28.39) read, same lines |
 
 ---
@@ -79,6 +79,6 @@ that when we removed the empty list from the content of such a book and such a p
 
 ### Our workaround
 
-Before we hand a Column to the player, we leave the empty list out of each video that stands directly in it, on 1.28.37.
+Before we hand a Column to the player, we leave the empty list out of each video that stands directly in it, on 1.28.38.
 The Column then sends `completed` with the score of its other tasks. We do so only in a Column, because of the side
 effect above, and the stored content keeps its list.

@@ -367,10 +367,10 @@
     },
     {
       "machineName": "H5P.InteractiveVideo",
-      "version": "1.28.37",
+      "version": "1.28.38",
       "repository": "https://github.com/h5p/h5p-interactive-video",
-      "ref": "refs/tags/1.28.37",
-      "commit": "bcfa06d2b057cddc583fb922a75038981084be62",
+      "ref": "refs/tags/1.28.38",
+      "commit": "7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
       "build": true
     },
     {

@@ -137,7 +137,7 @@ export const UPSTREAM_ENGLISH_TEXTS: readonly UpstreamEnglishText[] = [
       'the text is written into the markup in English and has no field in the semantics or language files; ' +
       'V-PLACEHOLDER reports the missing image as an error, so such an activity is not published by mistake',
   },
-  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/bcfa06d2b057cddc583fb922a75038981084be62/src/scripts/interactive-video.js (1.28.37). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned InteractiveVideo passes its scored summary to the end screen.
+  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/7319be9206c122a9e19dc6f4f5e13b79a439fa8b/src/scripts/interactive-video.js (1.28.38). No issue filed yet (SPEC-DEVIATION: the problem is not yet reported upstream, D-080); the entry goes when a pinned InteractiveVideo passes its scored summary to the end screen.
   {
     library: 'H5P.InteractiveVideo 1.28',
     text: 'You got @score out of @total points for the @question that appeared after @minutes minutes and @seconds seconds.',

@@ -216,13 +216,15 @@ Hub (D-041):
    editor.
 2. From the merged commit, build the bundle and the image ([docker.md](docker.md), *Build the image*), and note the
    image's digest.
-3. **Staging:** run steps 2–4 above with that image. The seed step installs only new or patched libraries, writes one
-   library audit row for each (`H5P-011`) and logs the counts (`seed libraries finished`). Verify: `GET /healthz`
-   answers 200; an author creates an activity of the changed type, saves it in the editor and plays it; an existing
-   activity of that type still plays.
-   The seed step never installs a lower patch version, so an older image does not bring an older library back: for
-   that, delete the folder of each library the update raised (its decision entry lists them) as described for a
-   half-copied library, and run the older image's seed step.
+3. **Staging:** first read the update's decision entry in [docs/DECISIONS.md](../DECISIONS.md), because an update can
+   change which score an activity sends, and when. Then run steps 2–4 above with that image. The seed step installs
+   only new or patched libraries, writes one library audit row for each (`H5P-011`) and logs the counts
+   (`seed libraries finished`). Verify: `GET /healthz` answers 200; an author creates an activity of the changed type,
+   saves it in the editor and plays it; an existing activity of that type still plays.
+   The seed step never installs a lower patch version, so an older image does not bring an older library back. For
+   that, stop the app on every server, delete the folder of each library the update raised (its decision entry lists
+   them) as described for a half-copied library, run the older image's seed step and start the older image. A later
+   seed step of the newer image installs the newer version again.
 4. **Production:** run steps 2–4 above with the same image by its digest, so with the same hash-checked bundle.
    Nothing is fetched or built for production.
 

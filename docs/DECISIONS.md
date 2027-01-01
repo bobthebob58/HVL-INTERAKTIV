@@ -12516,6 +12516,7 @@ loading of one spec per session are kept.
   newer player.
 - **Decision — held back.** `tools/h5p-libraries/held-libraries.json` names each held library, the release it stays at, the reason
   and what must be true before a newer one is taken: Question 1.5.47, MemoryGame 1.3.51 and InteractiveVideo 1.28.37.
+  *Amended by D-242:* InteractiveVideo is no longer held.
 - **Decision — how a release is chosen (SEC-007).** The command takes no held release, none younger than the seven days of
   `tools/dependency-update/updateRules.json`, and no tag whose files are another library's. It never exchanges a pinned
   release for an older one, unless a hold says so. When nothing may be taken, the pinned commit stays, or the command stops
@@ -12537,7 +12538,7 @@ loading of one spec per session are kept.
   Question 1.5.57.
 - **Rejected:**
   - *Taking InteractiveVideo 1.28.38 with a note in the papers.* A score that is sent today would be gone without a word to the
-    teacher.
+    teacher. *Amended by D-242:* it is taken, and D-242 says why this reason no longer weighs most.
   - *Taking Question 1.5.57 and repairing the announcement in the H5P theme.* We would maintain H5P's code, and a later repair of
     H5P's could be read aloud twice.
   - *Keeping the wrong pin and only silencing the weekly list.*
@@ -12706,7 +12707,8 @@ loading of one spec per session are kept.
     with it reads this first.
   - InteractiveVideo 1.28.38 stays held (D-239). `takeWhen` in `tools/h5p-libraries/held-libraries.json` says what
     must be played first: it makes videos with a Single Choice Set count, and then a Column waits for «Send inn svar»
-    where it does not today.
+    where it does not today. *Amended by D-242:* it is taken. The known case of a video with only Single Choice Sets
+    is left only for InteractiveVideo 1.27, which the older Column 1.18 offers.
 - **Test:** in `apps/server/test/`: `h5p/semantics/emptySubmitScreens.test.ts` and `emptySubmitScreens.int.test.ts`
   (which activity loses the list, and that the stored one keeps it),
   `h5p/videoWithoutSubmitScreen.browser.int.test.ts` (real plays of a «Kolonne» whose video has no submit screen, and
@@ -12720,3 +12722,59 @@ loading of one spec per session are kept.
   `packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts` (the line «Alt var rett denne gongen.»); and in
   `apps/web/test/features/`: `HelpSections.test.tsx`, `HelpTextsShown.test.ts`, `insight/InsightPanel.test.tsx` and
   `insight/ParticipationNote.test.tsx` (the sentence stays away beside stored results that are shown).
+
+### D-242 · Step 115: InteractiveVideo 1.28.38 is taken, and a video whose only questions are Single Choice Sets counts (H5P-003, LTI-012, PROD-019, NFR-009; amends D-239 and D-241)
+- **Context:** D-239 held InteractiveVideo at 1.28.37. The newer release changes one condition in the player
+  (`src/scripts/interaction.js`): when a video says that it is a task. A Single Choice Set («Sett med eittvalsspørsmål») has points but no
+  function that shows solutions, and 1.28.37 looks for that function, so a video whose only scored questions are such sets was no
+  task. 1.28.38 also accepts a question that has points. Of the types a video can hold, only the Single Choice Set gets a new answer.
+  Styles, texts, languages, the saved answers and the editor are the same.
+- **Decision — 1.28.38 is taken as H5P made it,** and the hold is lifted. Nothing of our own is put beside it. Below, «such a video» is
+  a video whose only scored questions, apart from a closing Summary, are Single Choice Sets.
+- **What is gained:**
+  - A «Kolonne» (Column) with such a video that has a submit screen («Innsendingsbilete») sends the points of the video too. With 1.28.37 it
+    sent only the other tasks' score: a learner could get 100 % with every answer in the video wrong.
+  - A book or a presentation whose only task is such a video sends its score, and so does a Kolonne when the video has a submit screen.
+    With 1.28.37 none came, and nobody was told.
+- **What it costs.** A video with a Multiple Choice already behaves in these ways with either release:
+  - *A Kolonne waits.* When such a video in it has a submit screen, no score comes before the learner has chosen «Send inn svar» (Submit
+    Answers) in the video. The editor adds a submit screen to a new video, so this is the ordinary case.
+  - *A presentation counts the video also when it is skipped.* Beside another task the score can be 1 of 3 where it was 1 of 1.
+  - *A Kolonne that holds a presentation with such a video* waits until the learner has reached the presentation's summary slide, whether or
+    not the video has a submit screen. In active-surface mode that slide never sends a score, so none comes, unless «Skjul samandrag» (Hide
+    summary slide) is on, which makes the presentation no task. D-241 already names that case for other questions.
+  - *In a book* with automatic progress (the default), a page with such a video gets its «done» mark only after «Send inn svar», and never when
+    the video has no submit screen. The summary page then shows one task missing. The score is the same.
+- **Why this is accepted here, when D-239 rejected taking the release with a note in the papers:**
+  - The loss D-239 feared most is gone: a Kolonne whose video has no submit screen still sends the score of its other tasks (D-241), and a
+    test holds it for a video with a set.
+  - The help page tells the teacher that a Kolonne with a video waits for «Send inn svar». Neither it nor the Canvas picker says that a
+    Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task.
+  - What is left follows the rule that already applies to a video with a Multiple Choice, which is the more common video. One rule is easier to
+    explain than two.
+  - The service has no real learners. Later the change would touch results that learners already have.
+- **Rejected:**
+  - *Staying at 1.28.37.* H5P's main branch (1.28.39, not released) holds the same change, so waiting only moves the question.
+  - *Hiding the sets from the new condition with a script of our own.* It would take the gains away and leave us with a difference from H5P to
+    maintain.
+  - *Leaving the empty list of submit screens out of videos in a presentation too.* The Kolonne that holds the presentation would not wait, but
+    the video's points would be gone from the presentation (D-241).
+- **Consequences:**
+  - *At the upgrade:* a learner who had sent in such a video with 1.28.37, and had another task left in the Kolonne, sends it in
+    once more; H5P shows the button again. A presentation with such a video that was finished with 1.28.37 can send a new, lower score when it is
+    opened again on its summary slide. With the default policy, the best attempt, the grade in Canvas stays. It falls when the
+    teacher has chosen the latest attempt, or mastery and no attempt has reached the threshold. The upgrade itself changes no score that
+    has been sent.
+  - *Going back.* The seed step never installs a lower patch. A person stops the app on every server, deletes the folder
+    `H5P.InteractiveVideo-1.28` from the library volume, runs the older image's seed step and starts the older image. A later seed step of the
+    newer image installs 1.28.38 again. Both ways were tried with the seed command: the folder is then byte for byte as before.
+  - *Still so:* a Kolonne does not count a video whose only task is its closing Summary, because H5P adds the Summary after the
+    Kolonne has asked. The other known cases of D-241 stand. InteractiveVideo 1.27, which only the older Column 1.18 offers, keeps the old
+    condition, so there a video with only Single Choice Sets still does not count.
+  - *A gap for the learner:* only the video itself says «Send inn svar». Its submit screen opens by itself when the video reaches it and something in
+    the video is answered. The learner can also open it at any time with the star in the video's bar, but «Send inn svar» is on it only
+    when something is answered. A learner who leaves the video alone therefore never gets a score for the Kolonne, and nothing says that the
+    points of the whole page wait for the video. This is so for every video a Kolonne waits for.
+- **Test:** in `apps/server/test/`: `h5p/videoWithSingleChoiceSet.browser.int.test.ts` (six of its seven tests fail with 1.28.37),
+  `h5p/videoWithClosingSummary.browser.int.test.ts`, `h5p/videoWithoutSubmitScreen.browser.int.test.ts` and
+  `learningDesign/patterns/skeletonCreation.browser.int.test.ts` (the version the editor offers).

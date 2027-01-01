@@ -16,10 +16,11 @@
  *     samandrag» (Hide summary slide) is off: with it on, the presentation says that it is no task, also when a text
  *     field to export brings the summary slide back.
  *   - The answer «no» is certain; «yes» is not. These count here and may still send nothing: a presentation without a
- *     task; a video whose submit screen has no question to submit; and, also with a submit screen, a video whose only
- *     scored questions are Single Choice Sets (InteractiveVideo 1.28.37 does not count it as a task) or whose only
- *     task is its closing Summary (H5P adds that Summary after the Kolonne has asked whether the video is a task).
- *     Beside other tasks, the points of the last two are left out of the score.
+ *     task; a video whose submit screen has no question to submit; and a video with a submit screen whose only task is
+ *     its closing Summary (H5P adds that Summary after the Kolonne has asked whether the video is a task).
+ *     Beside other tasks, that Summary's points are left out of the score. Both also hold for a video whose only scored
+ *     questions are Single Choice Sets when it is an InteractiveVideo 1.27, the version the older H5P.Column 1.18
+ *     offers; 1.28 counts such a video.
  *   - Pieces are looked for in `content[].content` only. H5P.Row, which holds pieces of its own, is not installed; the
  *     same test fails when it is, because its pieces would then have to be read too.
  *   - The parameters are author data: nothing here throws on a field of the wrong type.

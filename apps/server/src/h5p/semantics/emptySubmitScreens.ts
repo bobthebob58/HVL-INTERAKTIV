@@ -4,10 +4,11 @@
  *
  * Why: an Interactive Video sends its score from a submit screen (nn: «Innsendingsbilete»). The list of them is empty
  *      when the author took the screen away, or saved before opening the tab with the interactions. The video's code
- *      asks whether the list exists, not whether it holds one, so such a video still says that it is a task. The
- *      Kolonne then waits for a result that cannot come and sends no score at all, and the learner's column in Canvas
- *      stays empty. Without the list the video is no task, as the comment in H5P's own code intends, and the Kolonne
- *      sends the score of the others (D-241).
+ *      asks whether the list exists, not whether it holds one, so such a video still says that it is a task when it
+ *      holds a question with points (InteractiveVideo 1.27 leaves Single Choice Sets out). The Kolonne then waits for a
+ *      result that cannot come and sends no score at all, and the learner's column in Canvas stays empty. Without the
+ *      list the video is no task, as the comment in H5P's own code intends, and the Kolonne sends the score of the
+ *      others (D-241).
  * Spec: LTI-012, H5P-004
  * Invariants:
  *   - Only an activity whose main library is H5P.Column, only a piece in its `content[].content` that is an
@@ -27,6 +28,7 @@
  * Tests: apps/server/test/h5p/semantics/emptySubmitScreens.test.ts,
  *   apps/server/test/h5p/semantics/emptySubmitScreens.int.test.ts,
  *   apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts,
+ *   apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts,
  *   apps/server/e2e/columnScoreToCanvas.e2e.test.ts
  */
 import type { H5PPlayer, IPlayerModel } from '@lumieducation/h5p-server';
@@ -45,7 +47,7 @@ function leftOut(piece: Record<string, unknown>): boolean {
   if (typeof piece.library !== 'string' || !piece.library.startsWith(INTERACTIVE_VIDEO)) return false;
   const assets = objectOf(objectOf(objectOf(piece.params).interactiveVideo).assets);
   if (!Array.isArray(assets.endscreens) || assets.endscreens.length > 0) return false;
-  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/bcfa06d2b057cddc583fb922a75038981084be62/src/scripts/interaction.js#L1495
+  // UPSTREAM: https://github.com/h5p/h5p-interactive-video/blob/7319be9206c122a9e19dc6f4f5e13b79a439fa8b/src/scripts/interaction.js#L1495
   // asks whether the list exists. This file can be removed when a release in use asks whether the list holds a submit
   // screen; docs/upstream/h5p-interactive-video-task-without-submit-screen.md is the report for H5P.
   delete assets.endscreens;
