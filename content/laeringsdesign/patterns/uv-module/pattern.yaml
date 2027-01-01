@@ -3,6 +3,8 @@
 # How to edit: content/laeringsdesign/README.md, section "patterns/". Checked by npm run content:check.
 # Three chapters, each a text of at most 1 000 words followed by a check of three questions, and the book's
 # summary page at the end. Chapter titles are headings learners see, so they are guidance too.
+# SPEC-DEVIATION (PROD-009): the book has no «Start på nytt» (Restart; `behaviour.enableRetry` is false in skeleton.json),
+# because H5P's button fails in a book with several question sets; each question keeps its «Prøv igjen» (D-245).
 id: uv-module
 phases:
   - underveis

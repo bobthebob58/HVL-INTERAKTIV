@@ -18,6 +18,9 @@
  *     forces each question's retry on (`override.retryButton: "on"`), which then also keeps its pass mark
  *     informative: D-115's Q20 default, since that button fails when a page holds several sets (the
  *     validator's PED-H07 agrees).
+ *   - InteractiveBook's own «Start på nytt» (Restart; `behaviour.enableRetry`) must be off in a book that holds more
+ *     than one Question Set with progress dots, since it fails there, and on in every other book (SPEC-DEVIATION from
+ *     PROD-009, D-245; the validator's PED-H07 agrees).
  *   - No key anywhere looks like a timer or a time limit.
  *   - Blanks matches case-insensitively. Typo tolerance is each pattern's choice, not a formative default: spec 04 §4
  *     asks for it only in `ea-terms`, and it lets a number pass with one wrong digit (12,5 ← 125), so
@@ -32,7 +35,8 @@
 import type { ContentNode } from '../../../src/validation/contentWalker.js';
 import { asArray, fieldAt } from '../../../src/validation/paramReaders.js';
 
-type Rule = (params: unknown) => string[];
+/** `inside` are the nodes within the one the rule is asked about. */
+type Rule = (params: unknown, inside: readonly ContentNode[]) => string[];
 
 const ON = new Set<unknown>([true, 'on']);
 
@@ -55,8 +59,23 @@ const overridesNotOff: Rule = (params) =>
 
 const all =
   (...rules: readonly Rule[]): Rule =>
-  (params) =>
-    rules.flatMap((rule) => rule(params));
+  (params, inside) =>
+    rules.flatMap((rule) => rule(params, inside));
+
+/** A Question Set that draws progress dots; one that shows its progress as text, or bars going back, has none. */
+const hasDots = ({ machineName, params }: ContentNode): boolean =>
+  machineName === 'H5P.QuestionSet' &&
+  fieldAt(params, 'progressType') !== 'textual' &&
+  fieldAt(params, 'disableBackwardsNavigation') !== true;
+
+/** The book's own restart is off where it fails: with more than one Question Set with dots in the book (D-245). */
+const bookRestart: Rule = (params, inside) => {
+  const sets = inside.filter(hasDots).length;
+  if (sets <= 1) return mustBeOn(['behaviour', 'enableRetry'])(params, inside);
+  return fieldAt(params, 'behaviour', 'enableRetry') === false
+    ? []
+    : [`behaviour.enableRetry is on, and the book’s restart fails with ${sets} Question Sets`];
+};
 
 /** The set forces each question's «Prøv igjen» on (D-115, Q20). */
 const questionsKeepRetry = (params: unknown): boolean => fieldAt(params, 'override', 'retryButton') === 'on';
@@ -71,7 +90,7 @@ const RULES: Readonly<Record<string, Rule>> = {
   'H5P.Blanks': all(TASK_SWITCHES, mustNotBe(['behaviour', 'caseSensitive'], true)),
   'H5P.QuestionSet': all(
     mustBeOn(['endGame', 'showResultPage'], ['endGame', 'showSolutionButton']),
-    (params) => (questionsKeepRetry(params) ? [] : mustBeOn(['endGame', 'showRetryButton'])(params)),
+    (params) => (questionsKeepRetry(params) ? [] : mustBeOn(['endGame', 'showRetryButton'])(params, [])),
     mustNotBe(['disableBackwardsNavigation'], true),
     overridesNotOff,
   ),
@@ -93,7 +112,7 @@ const RULES: Readonly<Record<string, Rule>> = {
         .filter(([required]) => required === true)
         .map(([, index]) => `interaction ${index} must be completed before the video goes on`),
   ),
-  'H5P.InteractiveBook': mustBeOn(['behaviour', 'enableRetry']),
+  'H5P.InteractiveBook': bookRestart,
   'H5P.BranchingScenario': all(
     mustNotBe(['branchingScenario', 'behaviour', 'forceContentFinished'], true),
     (params) =>
@@ -137,7 +156,8 @@ export function formativeViolations(nodes: readonly ContentNode[]): string[] {
   return [
     ...nodes.flatMap((node) => {
       const rule = node.machineName === undefined ? undefined : RULES[node.machineName];
-      const problems = [...(rule ? rule(node.params) : []), ...passMarkGates(node.params)];
+      const inside = nodes.filter((other) => other.path.startsWith(node.path) && other !== node);
+      const problems = [...(rule ? rule(node.params, inside) : []), ...passMarkGates(node.params, inside)];
       return problems.map((problem) => `${node.library} at "${node.path}": ${problem}`);
     }),
     ...timerKeys(activity?.params, 'params'),

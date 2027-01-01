@@ -2,7 +2,8 @@
  * Unit tests on the parameters every real pattern's skeleton becomes (PROD-009 "Verify: unit tests on skeleton
  * parameters"): each skeleton in `content/laeringsdesign/patterns/` is built as the creation route builds it (tokens,
  * localised semantics defaults, fresh `subContentId`s) on the pinned libraries, in nn, nb and en, without the database
- * or the editor's save. The built parameters keep retry and «Vis svar» (Show solution) on, set no time limit
+ * or the editor's save. The built parameters keep retry and «Vis svar» (Show solution) on (a book with several
+ * question sets has its own restart off, D-245), set no time limit
  * and keep pass marks informative (./realPatternSwitches.ts), and the validator gives no PED-H07 hint and no
  * error but V-PLACEHOLDER. The integration tests (./realPattern*.int.test.ts) check the same on what H5P
  * stores; these run without services. The patterns are drafts by ALU (HVL's unit for the development of

@@ -3,7 +3,8 @@
  * retry or «Vis svar» (Show solution), a pass mark that cannot be retried, a forced completion, a timer, a
  * presentation without keyboard navigation and case-sensitive matching in a fill-in task, at the node where
  * it is, and leaves formative content alone, including a fill-in task without typo tolerance (D-084) and a
- * set whose questions keep their own retry while its results-page retry is off (D-115, Q20). Without these, a
+ * set whose questions keep their own retry while its results-page retry is off (D-115, Q20). In a book with several
+ * question sets with progress dots it names a restart button that is on, since it fails there (D-245). Without these, a
  * rule that never fires would let the integration test pass on anything.
  *
  * Spec: PROD-009
@@ -136,6 +137,37 @@ describe('[PROD-009] the formative rules of the real-pattern tests', () => {
     // Assert
     expect(violations).toEqual([]);
   });
+
+  it.each([
+    [1, 'dots', true, []],
+    [2, 'dots', false, []],
+    [2, 'textual', true, []],
+    [1, 'dots', false, ['behaviour.enableRetry is not on']],
+    [2, 'textual', false, ['behaviour.enableRetry is not on']],
+    [2, 'dots', true, ['behaviour.enableRetry is on, and the book’s restart fails with 2 Question Sets']],
+  ])(
+    '[PROD-009] a book with %i question set(s) whose progress is %s, and its own restart %s: %j (D-245)',
+    (sets, progressType, enableRetry, expected) => {
+      // Arrange
+      const set = {
+        library: 'H5P.QuestionSet 1.21',
+        params: {
+          questions: [],
+          progressType,
+          endGame: { showResultPage: true, showRetryButton: false, showSolutionButton: true },
+          override: { retryButton: 'on' },
+        },
+      };
+      const chapter = { library: 'H5P.Column 1.18', params: { content: [{ content: set }] } };
+      // Act
+      const violations = violationsOf('H5P.InteractiveBook 1.15', {
+        chapters: Array.from({ length: sets }, () => structuredClone(chapter)),
+        behaviour: { enableRetry },
+      });
+      // Assert
+      expect(violations).toEqual(expected.map((problem) => `H5P.InteractiveBook 1.15 at "": ${problem}`));
+    },
+  );
 
   it('[PROD-009] leaves typo tolerance to the pattern: a fill-in task that matches exactly is still formative', () => {
     // Arrange: PEDAGOGY: exact matching keeps a number with one wrong digit wrong (D-084)

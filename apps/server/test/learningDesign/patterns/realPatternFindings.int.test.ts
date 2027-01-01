@@ -2,6 +2,7 @@
  * Integration tests for what the validator says about every real pattern right after it is created, through the whole
  * app on the real content types, in Nynorsk, Bokmål and English: no error except V-PLACEHOLDER, which flags only
  * fields that still hold guidance and the media an Interactive Video or Image Hotspots needs, and no PED-H07 hint
+ * (the book of `uv-module` turns its own restart off, which the hint leaves out, D-245)
  * (PROD-001: "zero errors apart from placeholders that are deliberately flagged"; D-086; PROD-009).
  *
  * Spec: PROD-001, PED-010, PROD-009

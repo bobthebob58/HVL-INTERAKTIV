@@ -1,7 +1,8 @@
 /**
  * Integration tests of what is shown of a piece that names no content type (D-223), with the real content types
  * and through the real routes: opened in the editor, uploaded in a package and played, such a piece arrives
- * emptied in its place in a list, or gone from under its key, with none of its text; the named pieces beside it
+ * emptied in its place in a list, or gone from under its key, with none of its text, except that a played Question Set
+ * has no such question at all (D-245); the named pieces beside it
  * arrive as they do without it, the stored row stays as it is, and an activity without such a piece is handed on
  * as it is stored. A package whose piece has a `library` that names nothing is refused by the checks before it;
  * one case of that pins the installed Lumi.
@@ -31,6 +32,9 @@ import { requestAs } from '../support/requestAs.js';
 import { describeWithServices } from '../support/services.js';
 
 const TYPES: PieceType[] = ['H5P.QuestionSet', 'H5P.Column', 'H5P.InteractiveBook'];
+/** What the player gets of `example` with emptied pieces: a Question Set without those questions, so as it was. */
+const playedPieces = (type: PieceType, example: Params): Params =>
+  type === 'H5P.QuestionSet' ? example : withPieces(type, example, emptiedPieces(SHAPES));
 /** Text in the editor's form, back as it is stored (JSON text of the parameters). */
 const plainQuotes = (json: string): Params =>
   JSON.parse(json.replaceAll('&quot;', '\\"').replaceAll('&#039;', "'")) as Params;
@@ -106,7 +110,7 @@ describeWithServices('[SEC-008] a piece that names no content type, as it is sho
         expect(await rowText(id)).toBe(before);
       });
 
-      it('[SEC-008] played: the page carries the pieces emptied, the rest as stored, and the row stays', async () => {
+      it('[SEC-008] played: the page carries the pieces emptied (a Question Set’s left out), the rest as stored, and the row stays', async () => {
         // Arrange
         let example: Params = {};
         const id = await stored(type, (params) => {
@@ -118,7 +122,7 @@ describeWithServices('[SEC-008] a piece that names no content type, as it is sho
         const played = await play(id);
         // Assert
         expect(before).toContain(NAMELESS_TEXT);
-        expect(JSON.parse(played.json)).toEqual(withPieces(type, example, emptiedPieces(SHAPES)));
+        expect(JSON.parse(played.json)).toEqual(playedPieces(type, example));
         expect(played.text).not.toMatch(new RegExp(`${NAMELESS_TEXT}|onerror`));
         expect(await rowText(id)).toBe(before);
       });
@@ -136,19 +140,21 @@ describeWithServices('[SEC-008] a piece that names no content type, as it is sho
         }
       });
 
-      it('[SEC-008] with no such piece, or one that is empty already, the activity is handed on as it is stored', async () => {
-        for (const change of [
-          (example: Params) => example,
-          (example: Params) => withPieces(type, example, emptiedPieces(SHAPES)),
-        ]) {
+      it('[SEC-008] with no such piece, or one that is empty already, the activity is handed on as it is stored, but for a played set’s empty questions', async () => {
+        for (const pieces of [[], emptiedPieces(SHAPES)]) {
           // Arrange
-          const id = await stored(type, change);
+          let example: Params = {};
+          const id = await stored(type, (params) => {
+            example = params;
+            return pieces.length > 0 ? withPieces(type, params, pieces) : params;
+          });
           const params = await paramsOf(id);
           // Act
           const [opened, played] = [await open(id), await play(id)];
           // Assert: the editor's form differs in how it writes quotes only; the page has the exact text
           expect(plainQuotes(JSON.stringify(opened.params))).toEqual(params);
-          expect(played.json).toBe(JSON.stringify(params));
+          const shown = pieces.length > 0 && type === 'H5P.QuestionSet' ? example : params;
+          expect(played.json).toBe(JSON.stringify(shown));
         }
       });
     });

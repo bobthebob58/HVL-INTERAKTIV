@@ -7,7 +7,7 @@
  *      tab), so the field may not exist yet; custom editors keep fields in their own places (UPSTREAM notes below).
  * Spec: PROD-003, UD-006, UD-021
  * Invariants:
- *   - It waits only while H5P is still building (no form yet, the deepest widget's library loading, a title's
+ *   - It waits only while H5P is still building (no form yet, the deepest widget's library asked for or loading, a title's
  *     metadata form not made yet, no IV toolbar yet, a form it closed still sliding out, a request of
  *     BranchingScenario's editor unanswered), at most 20 s;
  *     once nothing loads, a path that leads no further (metadata, CoursePresentation's slides) gets one second.
@@ -110,6 +110,10 @@ function hvliStillBuilding(form, chain) {
   // BranchingScenario asks for its tour flags by H5P.getUserData (jQuery ajax) and shows a tour once answered.
   var view = form.$form && form.$form[0].ownerDocument.defaultView;
   if (view?.document.querySelector('.bswrapper') && view.H5P.jQuery.active > 0) return true;
+  // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5peditor-library.js
+  // A piece names its library from the start; `currentLibrary` and its fields come when the library has been fetched.
+  // Remove this line when H5P sets `currentLibrary` before it fetches the library.
+  if (typeof last.loadLibrary === 'function' && last.params?.library && !last.currentLibrary) return true;
   var library = last.currentLibrary;
   return typeof library === 'string' && library !== '-' && last.children === undefined;
 }

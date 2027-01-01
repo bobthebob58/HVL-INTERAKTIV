@@ -173,9 +173,8 @@ describeWithServices('[SEC-008] a piece without a content type in H5P’s own pa
               await question.locator('.h5p-answer').first().click();
               await question.locator(CHECK).first().click();
               await p.until(`question ${n} answered`, subSent('answered'));
-              // WHY: H5P.QuestionSet 1.21 js/questionset.js, `moveQuestion` and `_updateButtons`: the set ends
-              // after the last question it started, but «Avslutt» waits for the last entry; so «Neste» ends this one.
-              await f.locator('.h5p-theme-next:visible').click();
+              // WHY: the entry without a name is left out (D-245), so the second question is the last one.
+              await f.getByRole('button', { name: n === 1 ? 'Neste' : 'Avslutt', exact: true }).click();
             }
             await p.until('the set completed', rootSent(p, 'completed'));
             await p.quiet();

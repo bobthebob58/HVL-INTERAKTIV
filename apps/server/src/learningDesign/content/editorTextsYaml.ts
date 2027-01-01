@@ -8,7 +8,8 @@
  * Invariants:
  *   - The schema is strict: an unknown key is a problem at its own line.
  *   - A key is a plain identifier (letters and digits), never one that would reach a prototype.
- *   - Every text is trimmed, one line and at most 600 characters. `en` holds no `<` or `>`; HVL's text holds none of
+ *   - Every text is trimmed, one line and at most 600 characters. `en` holds no `<` or `>`, except the one sentence on
+ *     the upload tab, `uploadInstructionsContent`, whose English holds a link (D-245); HVL's text, its too, holds none of
  *     `<`, `>`, `&`, `"`, `'` and `` ` ``: H5P's editor joins its texts into markup and into attributes in double
  *     quotation marks, and shows some as plain text, where an `&` entity would read as written; `'` and `` ` `` are
  *     refused as a margin (D-166).
@@ -34,10 +35,12 @@ export type EditorTextLanguage = (typeof EDITOR_TEXT_LANGUAGES)[number];
 const CORE_KEY = /^[A-Za-z][A-Za-z0-9]*$/;
 const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
-const englishText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH }).refine(
-  (text) => !/[<>]/.test(text),
-  'must not hold < or > (a text whose English holds markup is left to the editor)',
-);
+/** The one key whose English may hold markup: H5P links to H5P.org, and HVL's text names the help page instead. */
+const LINKED_ENGLISH_KEY = 'uploadInstructionsContent';
+const MARKUP_IN_ENGLISH = 'must not hold < or > (a text whose English holds markup is left to the editor)';
+
+const anyEnglishText = contentText({ maxLength: H5P_TEXT_MAX_LENGTH });
+const englishText = anyEnglishText.refine((text) => !/[<>]/.test(text), MARKUP_IN_ENGLISH);
 
 // SECURITY: H5P's editor joins these texts into markup and into attributes in double quotation marks; ' and ` are
 // refused as a margin, and & because some places show a text as plain text (D-166).
@@ -51,13 +54,21 @@ const coreKey = z
   .regex(CORE_KEY, 'is not an editor text key (letters and digits)')
   .refine((key) => !UNSAFE_KEYS.has(key), 'is not an editor text key');
 
-const entryOf = <L extends EditorTextLanguage>(language: L) =>
+const entryOf = <L extends EditorTextLanguage>(language: L, english = englishText) =>
   z
-    .strictObject({ en: englishText, [language]: ownText } as { en: typeof englishText } & Record<
+    .strictObject({ en: english, [language]: ownText } as { en: typeof englishText } & Record<
       L,
       typeof ownText
     >)
     .superRefine((entry, context) => checkSamePlaceholders(entry, language, context));
+
+/** The `core` group: every entry by the one rule, except that `LINKED_ENGLISH_KEY` may have markup in its `en`. */
+const coreGroup = <L extends EditorTextLanguage>(language: L) =>
+  z.record(coreKey, entryOf(language, anyEnglishText)).superRefine((core, context) => {
+    for (const [key, entry] of Object.entries(core) as [string, { readonly en: string }][])
+      if (key !== LINKED_ENGLISH_KEY && /[<>]/.test(entry.en))
+        context.addIssue({ code: 'custom', path: [key, 'en'], message: MARKUP_IN_ENGLISH });
+  });
 
 /** The `programTexts` group: only the four words, each `en` the program code's English (D-171). */
 const programTextsGroup = <L extends EditorTextLanguage>(language: L) =>
@@ -90,7 +101,7 @@ const programTextsGroup = <L extends EditorTextLanguage>(language: L) =>
 export const editorTextsSchema = <L extends EditorTextLanguage>(language: L) =>
   z.strictObject({
     status: z.enum(H5P_TEXTS_STATUSES),
-    core: z.record(coreKey, entryOf(language)),
+    core: coreGroup(language),
     programTexts: programTextsGroup(language).optional(),
   });
 

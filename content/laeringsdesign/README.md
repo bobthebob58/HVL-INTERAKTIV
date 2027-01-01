@@ -331,8 +331,10 @@ The rules:
   `content:check` measures every filled-in field in all three languages, and names the field and the language that
   is too long. Note that `&` counts as five characters there, because H5P stores it as `&amp;`.
 - Settings a pattern is about are written in the skeleton (retry and «Vis svar» on, no time limits, an informative
-  pass mark: `PROD-009`). Everything else is left out: the system adds the content type's own defaults, in the
-  author's language, when the activity is created.
+  pass mark: `PROD-009`). One exception: a book with more than one Question Set that shows progress dots (the normal
+  setting; `"progressType": "textual"` shows text instead) turns its own restart off (`"enableRetry": false` under the
+  book's `behaviour`), because H5P's button fails there (D-245). Everything else is left out: the system adds the
+  content type's own defaults, in the author's language, when the activity is created.
 - Some content types have English defaults even in Nynorsk and Bokmål, for buttons and messages (for example
   Multiple Choice, Question Set, Interactive Book and Branching Scenario). Set those fields in the skeleton with
   tokens, so the activity gets the pattern's own `nn`, `nb` and `en` texts.
@@ -434,9 +436,10 @@ The easiest way to make a skeleton is to build an example activity in the editor
   shows that a new pattern folder loads and can be created without a code change (`PED-011`).
 - The tests `apps/server/test/learningDesign/patterns/realPattern*.int.test.ts` create every folder in `patterns/`
   in each of its content types and phases, in Nynorsk, Bokmål and English, and stop on: any check error other than
-  V-PLACEHOLDER; a V-PLACEHOLDER on a field that holds no guidance; retry or «Vis svar» switched off, a time limit, a
-  pass mark that ends the attempts (`PROD-009`), or a case-sensitive fill-in task; and a new activity with no
-  V-PLACEHOLDER at all, since every pattern starts as guidance. They compare no text with a fixed wording, so
+  V-PLACEHOLDER; a V-PLACEHOLDER on a field that holds no guidance; retry or «Vis svar» switched off (a book's
+  own restart must be off when the book holds more than one Question Set with progress dots), a time limit, a pass mark
+  that ends the attempts (`PROD-009`), or a case-sensitive fill-in task; and a new activity with no V-PLACEHOLDER at
+  all, since every pattern starts as guidance. They compare no text with a fixed wording, so
   rewording a text does not break them; a text breaks them only when it makes another check report an error, or when
   it removes the last `⟦…⟧` from a pattern that has no video or image slot to report.
 - Two tests name patterns, for what the specification and the decisions fix, never for ALU's wording.

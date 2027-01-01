@@ -8,54 +8,7 @@
  * Spec: PROD-003, UD-006
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runClientScripts } from './clientScripts.js';
-
-interface Widget {
-  field?: { readonly name: string };
-  children?: Widget[];
-  currentLibrary?: string;
-  $input?: unknown[];
-  $group?: unknown[];
-  hvliInteractionsOf?: { dnb?: unknown };
-}
-
-interface Page {
-  fallback(): { focus(): void };
-  notReached(): void;
-}
-
-interface FieldsScript {
-  hvliStillBuilding(form: Widget | undefined, chain: Widget[]): boolean;
-  hvliGoToField(formOf: () => Widget | undefined, path: string, page: Page): void;
-}
-
-// WHY: the page loads ./editorFieldReveal.js before editorFields.js; both define page-level functions.
-const script = () =>
-  runClientScripts<FieldsScript>(['editorFieldReveal.js', 'editorFields.js'], { setTimeout });
-
-/** A stand-in for an editor control; `shown` and `takes` say whether it is rendered and accepts focus. */
-const control = (shown = true, takes = true, inside: unknown[] = [], classes: string[] = []) => {
-  const doc = { activeElement: null as unknown, querySelector: () => null };
-  const element = {
-    ownerDocument: doc,
-    focus: vi.fn(() => void (takes && (doc.activeElement = element))),
-    matches: () => true,
-    checkVisibility: () => shown,
-    contains: (other: unknown) => other === element,
-    classList: { contains: (name: string) => classes.includes(name) },
-    parentElement: { querySelector: (): unknown => null },
-    querySelector: () => null,
-    querySelectorAll: () => inside,
-    closest: () => null,
-  };
-  return element;
-};
-
-/** The page callbacks, with spies. */
-const page = () => {
-  const fallback = { focus: vi.fn() };
-  return { fallback: () => fallback, notReached: vi.fn(), fallbackFocus: fallback.focus };
-};
+import { control, page, script, type Widget } from './editorFieldStandIns.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -89,6 +42,36 @@ describe('[UD-006] "Gå til feltet" waits for the editor', () => {
     expect(field.focus).toHaveBeenCalledOnce();
     expect(callbacks.fallbackFocus).not.toHaveBeenCalled();
     expect(callbacks.notReached).not.toHaveBeenCalled();
+  });
+
+  it('[PROD-003] keeps waiting for a piece that names its library and has not got it yet', () => {
+    // Arrange: H5P asks for the library first, and only its answer sets `currentLibrary` and builds the fields
+    const field = control();
+    const params = { library: 'H5P.MultiChoice 1.16' };
+    const question: Widget = { field: { name: 'questions' }, loadLibrary: () => undefined, params };
+    const callbacks = page();
+    // Act
+    script().hvliGoToField(() => ({ children: [question] }), 'questions.params.question', callbacks);
+    vi.advanceTimersByTime(3_000);
+    const early = callbacks.notReached.mock.calls.length;
+    question.currentLibrary = params.library;
+    question.children = [{ field: { name: 'question' }, $input: [field] }];
+    vi.advanceTimersByTime(1_000);
+    // Assert
+    expect(early).toBe(0);
+    expect(field.focus).toHaveBeenCalledOnce();
+    expect(callbacks.notReached).not.toHaveBeenCalled();
+  });
+
+  it('[PROD-003] gives up after a second on a piece without a content type', () => {
+    // Arrange
+    const empty: Widget = { field: { name: 'questions' }, loadLibrary: () => undefined, params: {} };
+    const callbacks = page();
+    // Act
+    script().hvliGoToField(() => ({ children: [empty] }), 'questions.params.question', callbacks);
+    vi.advanceTimersByTime(1_500);
+    // Assert
+    expect(callbacks.notReached).toHaveBeenCalledOnce();
   });
 
   it('[PROD-003] a path that leads no further once everything is built gives up after a second', () => {

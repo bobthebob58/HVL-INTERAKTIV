@@ -1,17 +1,15 @@
 /**
- * Upstream pin of the book's own restart button in the `uv-module` pattern (D-115). Open question Q20 in
- * docs/handoff/README.md asks whether a chapter check in `uv-module` must be possible to retry.
+ * The book's own restart button and the `uv-module` pattern, in a browser on the real content types (D-115, D-245).
  * The pattern is an InteractiveBook 1.15 with a QuestionSet 1.21 check in each of its three chapters, and
  * QuestionSet's reset walks every `.h5p-progress-dot` in the document, not its own, so with several sets on
- * the page it throws.
- * The test creates `uv-module` through the pattern route on the real content types, plays it as its author in
- * Chromium in Nynorsk, finishes the first chapter check (whose results page offers no «Prøv igjen» (Try
- * again), D-115's default) and presses «Start på nytt» (Start again) on the book's summary page (the button's
- * Nynorsk name, D-193; D-115 and Q20 call it «Prøv igjen»). It pins what happens: one `TypeError` (reading
- * `classList`), the book stays on its summary page, and the first check keeps its results, so a finished
- * check cannot be retried. An upstream fix, or a change of the pattern's retry switches, fails the pin, and
- * Q20 and D-115 are looked at again. Whether the pattern turns the book's retry off is part of Q20, for ALU
- * (HVL's unit for the development of learning and teaching) and the owner to answer (docs/handoff/README.md).
+ * the page it throws. The pattern therefore stores the button off, and the summary page does not show it.
+ *
+ * The upstream pin keeps watching H5P's fault: in its own copy of the created activity it turns the button on, plays
+ * it as its author in Chromium in Nynorsk, finishes the first chapter check (whose results page offers no «Prøv
+ * igjen» (Try again), D-115's default) and presses «Start på nytt» (Restart) on the book's summary page. It pins what
+ * happens: one `TypeError` (reading `classList`), the book stays on its summary page, and the first check keeps its
+ * results, so a finished check cannot be retried. An upstream fix fails the pin; then the pattern can have the
+ * button again, and the two exceptions in PED-H07 (retryAndSolutionsHint.ts) can go.
  *
  * Spec: PROD-009, PED-H07
  */
@@ -25,6 +23,23 @@ import { openRealPatternBench, type PatternCreationBench } from './patternCreati
 import { createRealPatterns } from './realPatterns.js';
 
 const QUESTIONS_PER_CHECK = 3;
+
+/** Turns the book's own restart button on in the stored activity, as an author could in the editor. */
+async function turnRestartOn(bench: PatternCreationBench, contentId: string): Promise<void> {
+  const stored = await bench.tb.db.h5PContent.findUniqueOrThrow({ where: { id: contentId } });
+  const params = stored.params as { readonly behaviour: object };
+  await bench.tb.db.h5PContent.update({
+    where: { id: contentId },
+    data: { params: { ...params, behaviour: { ...params.behaviour, enableRetry: true } } },
+  });
+}
+
+/** Goes to the book's summary page and waits until it is drawn. */
+async function openSummary(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Lag samandrag og send inn' }).first().click();
+  await page.waitForFunction(() => location.hash.includes('chapter-summary'));
+  await page.locator('.h5p-interactive-book-summary-progress-container:visible').first().waitFor();
+}
 
 /**
  * Answers the visible chapter check (each question's first option, right or wrong) and finishes it
@@ -44,22 +59,42 @@ async function finishVisibleCheck(page: Page): Promise<void> {
 describeWithServices('the uv-module pattern in the player', () => {
   describeWithRealPackages('[PROD-009] uv-module’s book retry on the real content types', () => {
     let bench: PatternCreationBench;
-    let contentId = '';
-    beforeAll(async () => {
-      bench = await openRealPatternBench();
+    const createModule = async (): Promise<string> => {
       const [created] = await createRealPatterns(
         bench,
         [{ patternId: 'uv-module', contentType: 'H5P.InteractiveBook', phase: 'underveis' }],
         'nn',
       );
       if (created?.status !== 201) throw new Error(`uv-module was not created: ${created?.status ?? 'none'}`);
-      contentId = created.contentId;
+      return created.contentId;
+    };
+    beforeAll(async () => {
+      bench = await openRealPatternBench();
     }, 300_000);
     afterAll(() => bench?.close(), 60_000);
 
     describeWithBrowser('[PROD-009] in Chromium, in Nynorsk', (browser) => {
-      it('upstream pin: QuestionSet 1.21 makes uv-module’s book «Start på nytt» throw, and nothing is reset', async () => {
-        // Arrange: the author plays the book; the first chapter check is finished
+      it('[PROD-009] the pattern’s book ends on its summary page without «Start på nytt»', async () => {
+        // Arrange
+        const contentId = await createModule();
+        const context = await browser().newContext({
+          storageState: await signInRunAuthor(browser(), bench.tb),
+        });
+        const page = await context.newPage();
+        await page.goto(`${bench.tb.toolUrl}/h5p/play/${contentId}`);
+        await page.locator('.questionset:visible').first().waitFor({ timeout: 60_000 });
+        // Act
+        await finishVisibleCheck(page);
+        await openSummary(page);
+        // Assert
+        expect(await page.getByRole('button', { name: 'Start på nytt' }).count()).toBe(0);
+        await context.close();
+      }, 300_000);
+
+      it('upstream pin: QuestionSet 1.21 makes the restart button of a book with several sets throw, and nothing is reset', async () => {
+        // Arrange: the book with its button on; the author plays it and finishes the first chapter check
+        const contentId = await createModule();
+        await turnRestartOn(bench, contentId);
         const storage = await signInRunAuthor(browser(), bench.tb);
         const context = await browser().newContext({ storageState: storage });
         const page = await context.newPage();
@@ -74,10 +109,8 @@ describeWithServices('the uv-module pattern in the player', () => {
         // WHY: the results page draws its buttons after it shows; a count before them would always be 0.
         await results.getByRole('button').first().waitFor();
         const setRetries = await results.getByRole('button', { name: 'Prøv igjen' }).count();
-        await page.getByRole('button', { name: 'Lag samandrag og send inn' }).first().click();
-        await page.waitForFunction(() => location.hash.includes('chapter-summary'));
+        await openSummary(page);
         const bookRetry = page.getByRole('button', { name: 'Start på nytt', exact: true });
-        // WHY: the hash changes before the summary page is drawn; a pattern without the book's retry fails here.
         await bookRetry.first().waitFor({ timeout: 15_000 });
         const bookRetries = await bookRetry.count();
         const dotsOnSummary = await page.locator('.h5p-progress-dot').count();
@@ -101,7 +134,7 @@ describeWithServices('the uv-module pattern in the player', () => {
         expect([dotsAtLoad, dotsOnSummary]).toEqual([2 * QUESTIONS_PER_CHECK, 3 * QUESTIONS_PER_CHECK]);
         expect(setRetries).toBe(0);
         expect(bookRetries).toBe(1);
-        // Assert: once this fails, QuestionSet's reset no longer throws; look at Q20 and D-115 again
+        // Assert: once this fails, QuestionSet's reset no longer throws; look at D-115 and D-245 again
         expect(pageErrors).toEqual([expect.stringMatching(/^TypeError: .*'classList'/)]);
         expect(hashAfter).toContain('chapter-summary');
         expect(firstCheck).toEqual({ results: 1, questions: 0 });
